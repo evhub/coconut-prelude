@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a289d5c
+# __coconut_hash__ = 0xa2635bf
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/tests/test_reactive_banana.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -233,9 +233,7 @@ def test_accumulating() -> None:  #124 (line in Coconut source)
         "xy", None, "xyz"]  #126 (line in Coconut source)
     counting = lambda e: (fmap)(lambda b: (_coconut_op_U3c_U40)(b, e), B.accumB(0, fmap(const((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), e)))  #128 (line in Coconut source)
     assert _given(counting, (list)("abc")) == [0, 1, 2]  #129 (line in Coconut source)
-    pairs = lambda e: (fmap)(  #130 (line in Coconut source)
-        lambda pair: pair[0],  #131 (line in Coconut source)
-        B.mapAccum(0, fmap(lambda x: lambda total: (total + x, total + 1), e)))  #130 (line in Coconut source)
+    pairs = lambda e: (fmap)(_coconut.operator.itemgetter((0)), B.mapAccum(0, fmap(lambda x: lambda total: (total + x, total + 1), e)))  #130 (line in Coconut source)
     assert _given(pairs, [10, 20, 30]) == [10, 21, 32]  #133 (line in Coconut source)
     both = lambda e: B.accumE(1, B.unions([fmap(const((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))), e), fmap(const((_coconut_complex_partial(_coconut.operator.add, {1: 3}, 2, ()))), e)]))  #134 (line in Coconut source)
     assert _given(both, [0, 0]) == [8, 22]  #135 (line in Coconut source)

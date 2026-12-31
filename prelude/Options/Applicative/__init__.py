@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43e2b319
+# __coconut_hash__ = 0x11c9cd59
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Options/Applicative/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -52,7 +52,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -135,30 +135,30 @@ _coconut_star_import_0.finish()  # type: ignore  # NOQA (re-exported)  #43 (line
 _coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Options.Applicative.Extra")  # type: ignore  # NOQA (re-exported)  #44 (line in Coconut source)
 from prelude.Options.Applicative.Extra import *  # type: ignore  # NOQA (re-exported)  #44 (line in Coconut source)
 _coconut_star_import_1.finish()  # type: ignore  # NOQA (re-exported)  #44 (line in Coconut source)
-from prelude.Options.Applicative.Types import ParseError  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ErrorMsg  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import InfoMsg  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ShowHelpText  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import UnknownError  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import MissingError  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ExpectsArgError  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import UnexpectedError  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ReadM  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import readerAsk  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import Completer  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import mkCompleter  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import Option  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import Parser  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ParserInfo  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ParserPrefs  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ParserHelp  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ParserFailure  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import CompletionResult  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import ParserResult  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import Success  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import Failure  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import CompletionInvoked  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Options.Applicative.Types import overFailure  # NOQA (re-exported)  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ParseError  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ErrorMsg  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import InfoMsg  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ShowHelpText  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import UnknownError  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import MissingError  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ExpectsArgError  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import UnexpectedError  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ReadM  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import readerAsk  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import Completer  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import mkCompleter  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import Option  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import Parser  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ParserInfo  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ParserPrefs  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ParserHelp  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ParserFailure  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import CompletionResult  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import ParserResult  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import Success  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import Failure  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import CompletionInvoked  #45 (line in Coconut source)
+from prelude.Options.Applicative.Types import overFailure  #45 (line in Coconut source)
 
 
 __all__ = [  #73 (line in Coconut source)

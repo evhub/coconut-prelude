@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc99ecbe
+# __coconut_hash__ = 0xd65a1f1b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Backend/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -103,21 +103,21 @@ from prelude.Control.Lens.Lens import field  #15 (line in Coconut source)
 from prelude.Data.Colour import AnyColour  #16 (line in Coconut source)
 from prelude.Data.Colour import black  #16 (line in Coconut source)
 from prelude.Data.Colour.Names import white  #17 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineCap  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineCapButt  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineCapRound  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineCapSquare  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineJoin  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineJoinBevel  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineJoinMiter  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.Attributes import LineJoinRound  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontSlant  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontSlantItalic  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontSlantNormal  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontSlantOblique  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontWeight  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontWeightBold  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Diagrams.TwoD.Text import FontWeightNormal  # NOQA (re-exported)  #28 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineCap  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineCapButt  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineCapRound  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineCapSquare  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineJoin  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineJoinBevel  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineJoinMiter  #18 (line in Coconut source)
+from prelude.Diagrams.Attributes import LineJoinRound  #18 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontSlant  #28 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontSlantItalic  #28 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontSlantNormal  #28 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontSlantOblique  #28 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontWeight  #28 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontWeightBold  #28 (line in Coconut source)
+from prelude.Diagrams.TwoD.Text import FontWeightNormal  #28 (line in Coconut source)
 from prelude.Graphics.Rendering.Chart.Geometry import Point  #37 (line in Coconut source)
 
 
@@ -572,4 +572,11 @@ __all__ = [  #157 (line in Coconut source)
     "fill_color",  #182 (line in Coconut source)
     "AlignmentFns",  #183 (line in Coconut source)
     "bitmapAlignmentFns",  #184 (line in Coconut source)
-    "vectorAlignmentFns"]  #185 (line in Coconut source)
+    "vectorAlignmentFns",  #185 (line in Coconut source)
+    "FontWeightBold",  #186 (line in Coconut source)
+    "FontSlantOblique",  #187 (line in Coconut source)
+    "FontSlantItalic",  #188 (line in Coconut source)
+    "LineJoinRound",  #189 (line in Coconut source)
+    "LineJoinMiter",  #190 (line in Coconut source)
+    "LineCapSquare",  #191 (line in Coconut source)
+    "LineCapRound"]  #192 (line in Coconut source)

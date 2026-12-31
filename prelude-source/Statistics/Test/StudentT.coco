@@ -13,7 +13,7 @@ from prelude.Statistics.Types import PValue, mkPValue
 from prelude.Statistics.Test.Types import (
     AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
     Significant, Test, TestResult, isSignificant, significant,
-)  # NOQA (re-exported)
+)
 
 
 case def _significance:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb30b6a2
+# __coconut_hash__ = 0x57bcbad
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/List/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -117,7 +117,7 @@ from prelude.base.enum import enumFrom  #20 (line in Coconut source)
 from prelude.base.enum import enumFromTo  #20 (line in Coconut source)
 from prelude.base.enum import minBound  #20 (line in Coconut source)
 from prelude.base.enum import maxBound  #20 (line in Coconut source)
-from prelude.base.operators import _coconut_op_U21_U3f  # NOQA (re-exported)  #21 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U21_U3f  #21 (line in Coconut source)
 from prelude.base.types import Maybe  #22 (line in Coconut source)
 from prelude.base.types import Just  #22 (line in Coconut source)
 from prelude.base.types import nothing  #22 (line in Coconut source)
@@ -131,11 +131,11 @@ _coconut_star_import_0.finish()  # NOQA (re-exported)  #23 (line in Coconut sour
 import prelude.Data.List as _List  #24 (line in Coconut source)
 from prelude.Data.List.NonEmpty import NonEmpty  #25 (line in Coconut source)
 from prelude.Data.List.NonEmpty import fromList  #25 (line in Coconut source)
-from prelude.Data.List.Split import splitOn  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.List.Split import chunksOf  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.List.Split import splitWhen  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.List.Split import wordsBy  # NOQA (re-exported)  #26 (line in Coconut source)
-from prelude.Data.List.Split import linesBy  # NOQA (re-exported)  #26 (line in Coconut source)
+from prelude.Data.List.Split import splitOn  #26 (line in Coconut source)
+from prelude.Data.List.Split import chunksOf  #26 (line in Coconut source)
+from prelude.Data.List.Split import splitWhen  #26 (line in Coconut source)
+from prelude.Data.List.Split import wordsBy  #26 (line in Coconut source)
+from prelude.Data.List.Split import linesBy  #26 (line in Coconut source)
 from prelude.typevars import TypeForm  #27 (line in Coconut source)
 
 
@@ -1179,5 +1179,5 @@ __all__ = [  #626 (line in Coconut source)
     "disjointOrdBy",  #695 (line in Coconut source)
     "disjointOrd",  #696 (line in Coconut source)
     "allSame",  #697 (line in Coconut source)
-    "anySame"]  #698 (line in Coconut source)
-__all__.extend(_List.__all__)  # NOQA (re-exported; pyright reads this form)  #700 (line in Coconut source)
+    "anySame", "_coconut_op_U21_U3f"]  #698 (line in Coconut source)
+__all__.extend(_List.__all__)  # NOQA (re-exported; pyright reads this form)  #701 (line in Coconut source)

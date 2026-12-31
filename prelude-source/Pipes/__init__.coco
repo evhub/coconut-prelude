@@ -37,10 +37,10 @@ from copy import copy as _copy
 from itertools import tee as _tee
 
 from prelude.base.types import Unit, Just, Either, Left, Right
-from prelude.base.classes import Monadic, pure, bind, asTypeOf, Pure, \lift, liftIO  # NOQA (re-exported)
+from prelude.base.classes import Monadic, pure, bind, asTypeOf, Pure, \lift, liftIO
 from prelude.base.foldable import toList
 from prelude.Control.Monad import forever
-from prelude.Control.Monad.Morph import hoist  # NOQA (re-exported)
+from prelude.Control.Monad.Morph import hoist
 from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
 
 

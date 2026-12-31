@@ -429,14 +429,14 @@ from prelude.Diagrams.TwoD import (
     tMinSize,
     tPoints,
     showLabels,
-)  # NOQA (re-exported)
+)
 # (and these before Diagrams.Core, whose types would be hidden by the modules of the same names otherwise)
-from prelude.Diagrams.Backend import Backend, NullBackend  # NOQA (re-exported)
-from prelude.Diagrams.Envelope import envelopeV  # NOQA (re-exported)
+from prelude.Diagrams.Backend import Backend, NullBackend
+from prelude.Diagrams.Envelope import envelopeV
 from prelude.Diagrams.Trace import (
     boundaryFrom,
     boundaryFromMay,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core import (
     Point,
     P,
@@ -587,8 +587,8 @@ from prelude.Diagrams.Core import (
     toRTree,
     renderDiaT,
     renderDia,
-)  # NOQA (re-exported)
-from prelude.Diagrams.Core import operator .>, operator .>>  # NOQA (re-exported)
+)
+from prelude.Diagrams.Core import operator .>, operator .>>
 from prelude.Diagrams.Attributes import (
     Innermost,
     none,
@@ -653,7 +653,7 @@ from prelude.Diagrams.Attributes import (
     LineMiterLimit,
     lineMiterLimit,
     _lineMiterLimit,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Align import (
     envelopeBoundary,
     traceBoundary,
@@ -666,7 +666,7 @@ from prelude.Diagrams.Align import (
     center,
     snugCenterV,
     snugCenter,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.BoundingBox import (
     BoundingBox,
     emptyBox,
@@ -688,7 +688,7 @@ from prelude.Diagrams.BoundingBox import (
     outside_,
     boxGrid,
     boxQuery,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Combinators import (
     withEnvelope,
     withTrace,
@@ -713,7 +713,7 @@ from prelude.Diagrams.Combinators import (
     cat,
     cat_,
     composeAligned,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Located import (
     Located,
     Loc,
@@ -722,7 +722,7 @@ from prelude.Diagrams.Located import (
     mapLoc,
     located,
     _loc,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Segment import (
     Segment,
     Linear,
@@ -744,7 +744,7 @@ from prelude.Diagrams.Segment import (
     mkFixedSeg,
     fromFixedSeg,
     fixedSegIso,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Trail import (
     Trail,
     Line,
@@ -799,7 +799,7 @@ from prelude.Diagrams.Trail import (
     trailLocSegments,
     fixTrail,
     unfixTrail,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Parametric import (
     stdTolerance,
     atParam,
@@ -816,7 +816,7 @@ from prelude.Diagrams.Parametric import (
     stdArcLength,
     arcLengthToParam,
     stdArcLengthToParam,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Tangent import (
     tangentAtParam,
     tangentAtStart,
@@ -824,7 +824,7 @@ from prelude.Diagrams.Tangent import (
     normalAtParam,
     normalAtStart,
     normalAtEnd,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TrailLike import (
     trailLike,
     fromSegments,
@@ -834,8 +834,8 @@ from prelude.Diagrams.TrailLike import (
     fromVertices,
     explodeTrail,
     explodePath,
-)  # NOQA (re-exported)
-from prelude.Diagrams.TrailLike import operator ~~  # NOQA (re-exported)
+)
+from prelude.Diagrams.TrailLike import operator ~~
 from prelude.Diagrams.Path import (
     Path,
     _Path,
@@ -853,39 +853,39 @@ from prelude.Diagrams.Path import (
     partitionPath,
     scalePath,
     reversePath,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.CubicSpline import (
     cubicSpline,
     BSpline,
     bsplineToBeziers,
     bspline,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Transform import (
     transformed,
     translated,
     movedTo,
     movedFrom,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Deform import (
     Deformation,
     deform,
     deform_,
     asDeformation,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Names import (
     named,
     namePoint,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Query import (
     sample,
     inquire,
     value,
     resetValue,
     clearValue,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Points import (
     centroid,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Size import (
     SizeSpec,
     dims,
@@ -898,7 +898,7 @@ from prelude.Diagrams.Size import (
     sized,
     sizedAs,
     sizeAdjustment,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Angle import (
     Angle,
     rad,
@@ -920,8 +920,8 @@ from prelude.Diagrams.Angle import (
     rotation,
     rotate,
     _theta,
-)  # NOQA (re-exported)
-from prelude.Diagrams.Angle import operator @@  # NOQA (re-exported)
+)
+from prelude.Diagrams.Angle import operator @@
 from prelude.Diagrams.Direction import (
     Direction,
     _Dir,
@@ -930,8 +930,8 @@ from prelude.Diagrams.Direction import (
     fromDir,
     angleBetweenDirs,
     dirBetween,
-)  # NOQA (re-exported)
-from prelude.Diagrams.TwoD import operator |||, operator ===  # NOQA (re-exported)
+)
+from prelude.Diagrams.TwoD import operator |||, operator ===
 from prelude.Diagrams.Animation import (
     QAnimation,
     Animation,
@@ -939,13 +939,13 @@ from prelude.Diagrams.Animation import (
     animEnvelope_,
     animRect,
     animRect_,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Util import (
     applyAll,
     iterateN,
     tau,
     foldB,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

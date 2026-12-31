@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x721b99e5
+# __coconut_hash__ = 0x2120405b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Text/Earley/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -105,32 +105,32 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Text.Earley.Derived import list_  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Text.Earley.Derived import listLike  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Text.Earley.Derived import namedToken  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Text.Earley.Derived import satisfy  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Text.Earley.Derived import token  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Text.Earley.Generator import Generator  # NOQA (re-exported)  #22 (line in Coconut source)
-from prelude.Text.Earley.Generator import exactly  # NOQA (re-exported)  #22 (line in Coconut source)
-from prelude.Text.Earley.Generator import generator  # NOQA (re-exported)  #22 (line in Coconut source)
-from prelude.Text.Earley.Generator import language  # NOQA (re-exported)  #22 (line in Coconut source)
-from prelude.Text.Earley.Generator import upTo  # NOQA (re-exported)  #22 (line in Coconut source)
-from prelude.Text.Earley.Grammar import Grammar  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Text.Earley.Grammar import Prod  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Text.Earley.Grammar import named  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Text.Earley.Grammar import nonterminal  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Text.Earley.Grammar import rule  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Text.Earley.Grammar import terminal  # NOQA (re-exported)  #23 (line in Coconut source)
-from prelude.Text.Earley.Grammar import _coconut_op_U3c_U3f_U3e  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Text.Earley.Parser import Ended  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import Parsed  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import Parser  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import Report  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import Result  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import allParses  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import fullParses  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import parser  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Text.Earley.Parser import report  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Text.Earley.Derived import list_  #21 (line in Coconut source)
+from prelude.Text.Earley.Derived import listLike  #21 (line in Coconut source)
+from prelude.Text.Earley.Derived import namedToken  #21 (line in Coconut source)
+from prelude.Text.Earley.Derived import satisfy  #21 (line in Coconut source)
+from prelude.Text.Earley.Derived import token  #21 (line in Coconut source)
+from prelude.Text.Earley.Generator import Generator  #22 (line in Coconut source)
+from prelude.Text.Earley.Generator import exactly  #22 (line in Coconut source)
+from prelude.Text.Earley.Generator import generator  #22 (line in Coconut source)
+from prelude.Text.Earley.Generator import language  #22 (line in Coconut source)
+from prelude.Text.Earley.Generator import upTo  #22 (line in Coconut source)
+from prelude.Text.Earley.Grammar import Grammar  #23 (line in Coconut source)
+from prelude.Text.Earley.Grammar import Prod  #23 (line in Coconut source)
+from prelude.Text.Earley.Grammar import named  #23 (line in Coconut source)
+from prelude.Text.Earley.Grammar import nonterminal  #23 (line in Coconut source)
+from prelude.Text.Earley.Grammar import rule  #23 (line in Coconut source)
+from prelude.Text.Earley.Grammar import terminal  #23 (line in Coconut source)
+from prelude.Text.Earley.Grammar import _coconut_op_U3c_U3f_U3e  #24 (line in Coconut source)
+from prelude.Text.Earley.Parser import Ended  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import Parsed  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import Parser  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import Report  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import Result  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import allParses  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import fullParses  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import parser  #25 (line in Coconut source)
+from prelude.Text.Earley.Parser import report  #25 (line in Coconut source)
 
 
 __all__ = ["_coconut_op_U3c_U3f_U3e",  #38 (line in Coconut source)

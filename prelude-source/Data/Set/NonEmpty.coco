@@ -19,38 +19,37 @@ from prelude.base.foldable import toList as _toList
 from prelude.base.types import Either, Just, Maybe, error, nothing
 from prelude.Data.List.NonEmpty import NonEmpty, fromList as _nonempty
 from prelude.Data.Set import (
-    delete,  # NOQA (re-exported)
-    member,  # NOQA (re-exported)
-    notMember,  # NOQA (re-exported)
-    lookupLT,  # NOQA (re-exported)
-    lookupGT,  # NOQA (re-exported)
-    lookupLE,  # NOQA (re-exported)
-    lookupGE,  # NOQA (re-exported)
-    size,  # NOQA (re-exported)
-    isSubsetOf,  # NOQA (re-exported)
-    isProperSubsetOf,  # NOQA (re-exported)
-    disjoint,  # NOQA (re-exported)
-    difference,  # NOQA (re-exported)
-    intersection,  # NOQA (re-exported)
-    \filter,  # NOQA (re-exported)
-    takeWhileAntitone,  # NOQA (re-exported)
-    dropWhileAntitone,  # NOQA (re-exported)
-    lookupIndex,  # NOQA (re-exported)
-    findIndex,  # NOQA (re-exported)
-    elemAt,  # NOQA (re-exported)
-    deleteAt,  # NOQA (re-exported)
-    take,  # NOQA (re-exported)
-    drop,  # NOQA (re-exported)
-    foldr,  # NOQA (re-exported)
-    foldl,  # NOQA (re-exported)
-    findMin,  # NOQA (re-exported)
-    findMax,  # NOQA (re-exported)
-    deleteMin,  # NOQA (re-exported)
-    deleteMax,  # NOQA (re-exported)
-    deleteFindMin,  # NOQA (re-exported)
-    deleteFindMax,  # NOQA (re-exported)
-    valid,  # NOQA (re-exported)
-    Set,
+    delete,
+    member,
+    notMember,
+    lookupLT,
+    lookupGT,
+    lookupLE,
+    lookupGE,
+    size,
+    isSubsetOf,
+    isProperSubsetOf,
+    disjoint,
+    difference,
+    intersection,
+    \filter,
+    takeWhileAntitone,
+    dropWhileAntitone,
+    lookupIndex,
+    findIndex,
+    elemAt,
+    deleteAt,
+    take,
+    drop,
+    foldr,
+    foldl,
+    findMin,
+    findMax,
+    deleteMin,
+    deleteMax,
+    deleteFindMin,
+    deleteFindMax,
+    valid,
 )
 from prelude.Data.These import That, These, These_, This
 

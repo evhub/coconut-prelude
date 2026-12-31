@@ -17,7 +17,7 @@ from prelude.Numeric import (
     expm1,
     log1pexp,
     log1mexp,
-)  # NOQA (re-exported)
+)
 
 
 def double2Float(x: float) -> float =

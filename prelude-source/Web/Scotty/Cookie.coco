@@ -18,14 +18,14 @@ from prelude.Data.Time.Clock import secondsToNominalDiffTime
 from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime
 from prelude.Web.Cookie import (
 
-    SameSiteOption,  # NOQA (re-exported)
+    SameSiteOption,
     SetCookie,
     defaultSetCookie,
     parseCookiesText,
     renderSetCookieBS,
-    sameSiteLax,  # NOQA (re-exported)
-    sameSiteNone,  # NOQA (re-exported)
-    sameSiteStrict,  # NOQA (re-exported)
+    sameSiteLax,
+    sameSiteNone,
+    sameSiteStrict,
 )
 from prelude.Web.Scotty import ActionM, addHeader, header
 

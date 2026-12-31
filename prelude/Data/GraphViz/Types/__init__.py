@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb1cdcfed
+# __coconut_hash__ = 0xe0eb8844
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Types/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -114,9 +114,9 @@ from prelude.Data.GraphViz.Attributes.Complete import usedByClusters  #17 (line 
 from prelude.Data.GraphViz.Attributes.Complete import usedByEdges  #17 (line in Coconut source)
 from prelude.Data.GraphViz.Attributes.Complete import usedByGraphs  #17 (line in Coconut source)
 from prelude.Data.GraphViz.Attributes.Complete import usedByNodes  #17 (line in Coconut source)
-from prelude.Data.GraphViz.Attributes.Values import Dbl  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.GraphViz.Attributes.Values import Int  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.GraphViz.Attributes.Values import Number  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Data.GraphViz.Attributes.Values import Dbl  #25 (line in Coconut source)
+from prelude.Data.GraphViz.Attributes.Values import Int  #25 (line in Coconut source)
+from prelude.Data.GraphViz.Attributes.Values import Number  #25 (line in Coconut source)
 from prelude.Data.GraphViz.Internal.State import GraphvizState  #26 (line in Coconut source)
 from prelude.Data.GraphViz.Parsing import checkValidParseWithRest  #27 (line in Coconut source)
 from prelude.Data.GraphViz.Parsing import parse  #27 (line in Coconut source)
@@ -124,23 +124,23 @@ from prelude.Data.GraphViz.Parsing import parseLiberally  #27 (line in Coconut s
 from prelude.Data.GraphViz.Parsing import runParserWith  #27 (line in Coconut source)
 from prelude.Data.GraphViz.PreProcessing import preProcess  #33 (line in Coconut source)
 from prelude.Data.GraphViz.Printing import printIt  #34 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import DotEdge  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import DotNode  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import EdgeAttrs  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import GlobalAttributes  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import GraphAttrs  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import GraphID  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import NodeAttrs  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import Num  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import Str  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import numericValue  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.Internal.Common import withGlob  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Data.GraphViz.Types.State import ClusterLookup  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Data.GraphViz.Types.State import NodeLookup  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Data.GraphViz.Types.State import Path  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Data.GraphViz.Types.State import getDotEdges  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Data.GraphViz.Types.State import getGraphInfo  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Data.GraphViz.Types.State import getNodeLookup  # NOQA (re-exported)  #48 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import DotEdge  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import DotNode  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import EdgeAttrs  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import GlobalAttributes  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import GraphAttrs  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import GraphID  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import NodeAttrs  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import Num  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import Str  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import numericValue  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.Internal.Common import withGlob  #35 (line in Coconut source)
+from prelude.Data.GraphViz.Types.State import ClusterLookup  #48 (line in Coconut source)
+from prelude.Data.GraphViz.Types.State import NodeLookup  #48 (line in Coconut source)
+from prelude.Data.GraphViz.Types.State import Path  #48 (line in Coconut source)
+from prelude.Data.GraphViz.Types.State import getDotEdges  #48 (line in Coconut source)
+from prelude.Data.GraphViz.Types.State import getGraphInfo  #48 (line in Coconut source)
+from prelude.Data.GraphViz.Types.State import getNodeLookup  #48 (line in Coconut source)
 from prelude.typevars import TypeForm  #56 (line in Coconut source)
 from prelude.util import type_parts  #57 (line in Coconut source)
 

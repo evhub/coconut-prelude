@@ -30,7 +30,7 @@ from prelude.Data.Poly import (
     quotRemFractional,
     denseToSparse,
     sparseToDense,
-)  # NOQA (re-exported)
+)
 
 
 #: timesRing :: (Eq a, Ring a) => Poly v a -> Poly v a -> Poly v a

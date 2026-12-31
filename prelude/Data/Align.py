@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5ef7826
+# __coconut_hash__ = 0xa62eaaa0
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Data/Align.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -110,17 +110,17 @@ from prelude.base.classes import Polymorphic  #15 (line in Coconut source)
 from prelude.base.classes import rebuild  #15 (line in Coconut source)
 from prelude.base.types import Just  #16 (line in Coconut source)
 from prelude.base.types import Nothing  #16 (line in Coconut source)
-from prelude.Data.Semialign import align  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import alignWith  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import salign  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import padZip  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import padZipWith  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import lpadZip  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import lpadZipWith  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import rpadZip  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import rpadZipWith  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import unalign  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Semialign import unalignWith  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Data.Semialign import align  #17 (line in Coconut source)
+from prelude.Data.Semialign import alignWith  #17 (line in Coconut source)
+from prelude.Data.Semialign import salign  #17 (line in Coconut source)
+from prelude.Data.Semialign import padZip  #17 (line in Coconut source)
+from prelude.Data.Semialign import padZipWith  #17 (line in Coconut source)
+from prelude.Data.Semialign import lpadZip  #17 (line in Coconut source)
+from prelude.Data.Semialign import lpadZipWith  #17 (line in Coconut source)
+from prelude.Data.Semialign import rpadZip  #17 (line in Coconut source)
+from prelude.Data.Semialign import rpadZipWith  #17 (line in Coconut source)
+from prelude.Data.Semialign import unalign  #17 (line in Coconut source)
+from prelude.Data.Semialign import unalignWith  #17 (line in Coconut source)
 from prelude.Data.Semialign import _is_list_like  #30 (line in Coconut source)
 
 

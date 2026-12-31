@@ -36,7 +36,7 @@ from prelude.Control.Monad import unless, when
 from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 from prelude.Control.Monad.Logger import (
     LevelDebug, LevelError, LevelInfo, LevelOther, LevelWarn, LogLevel, LogSource,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Monad.Reader.Class import local
 from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
 from prelude.Data.Time.Format import defaultTimeLocale, formatTime

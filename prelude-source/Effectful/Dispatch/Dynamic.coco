@@ -42,7 +42,7 @@ from prelude.Effectful.Internal import (
     sendFrom,
     unsafeEff,
 )
-from prelude.Effectful.Internal import EffectHandler, LocalEnv, send  # NOQA (re-exported)
+from prelude.Effectful.Internal import EffectHandler, LocalEnv, send
 
 type EffectHandler_ = T.Any -> T.Any
 type _Runner = Eff[T.Any] -> Eff[T.Any]

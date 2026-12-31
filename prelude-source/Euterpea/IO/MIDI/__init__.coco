@@ -6,7 +6,7 @@ nothing that plays it, since Python can't without another library.)
 from prelude.Euterpea.IO.MIDI.GeneralMidi import (
     fromGM,
     toGM,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.MIDI.MEvent import (
     PTime,
     DurT,
@@ -21,7 +21,7 @@ from prelude.Euterpea.IO.MIDI.MEvent import (
     musicToMEvents,
     noteToMEvent,
     phraseToMEvents,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.MIDI.ToMidi import (
     ProgNum,
     UserPatchMap,
@@ -36,7 +36,7 @@ from prelude.Euterpea.IO.MIDI.ToMidi import (
     resolveInstrumentName,
     exportMidiFile,
     writeMidi,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.MIDI.FromMidi import (
     fromMidi,
     Chunk,
@@ -52,7 +52,7 @@ from prelude.Euterpea.IO.MIDI.FromMidi import (
     chunkToMusic,
     restructure,
     fromMidi2,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

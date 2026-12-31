@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10dc3563
+# __coconut_hash__ = 0xe1d39814
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Graphics/Vty/Image/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -92,7 +92,7 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.base.operators import _coconut_op_U3c_U7c_U3e  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.operators import _coconut_op_U3c_U7c_U3e  #8 (line in Coconut source)
 from prelude.base.types import error  #9 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import Attr  #10 (line in Coconut source)
 from prelude.Graphics.Vty.Image.Internal import BGFill  #11 (line in Coconut source)
@@ -107,14 +107,14 @@ from prelude.Graphics.Vty.Image.Internal import imageHeight  #11 (line in Coconu
 from prelude.Graphics.Vty.Image.Internal import imageWidth  #11 (line in Coconut source)
 from prelude.Graphics.Vty.Image.Internal import rewriteAttrs  #11 (line in Coconut source)
 from prelude.Graphics.Vty.Image.Internal import vertJoin  #11 (line in Coconut source)
-from prelude.Graphics.Text.Width import wcwidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import wcswidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import wctwidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import wctlwidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import safeWcwidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import safeWcswidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import safeWctwidth  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Graphics.Text.Width import safeWctlwidth  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import wcwidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import wcswidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import wctwidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import wctlwidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import safeWcwidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import safeWcswidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import safeWctwidth  #25 (line in Coconut source)
+from prelude.Graphics.Text.Width import safeWctlwidth  #25 (line in Coconut source)
 
 #: type DisplayRegion = (Int, Int) -- a width and a height
 if TYPE_CHECKING:  #37 (line in Coconut source)

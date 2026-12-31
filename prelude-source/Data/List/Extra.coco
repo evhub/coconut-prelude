@@ -18,12 +18,12 @@ _map: T.Any = map
 
 from prelude.base.classes import mappend, mempty, rebuild
 from prelude.base.enum import enumFrom, enumFromTo, minBound, maxBound
-from prelude.base.operators import operator !?  # NOQA (re-exported)
+from prelude.base.operators import operator !?
 from prelude.base.types import Maybe, Just, nothing, compare, lt, eq, gt
 from prelude.Data.List import *  # NOQA (re-exported)
 import prelude.Data.List as _List
 from prelude.Data.List.NonEmpty import NonEmpty, fromList
-from prelude.Data.List.Split import splitOn, chunksOf, splitWhen, wordsBy, linesBy  # NOQA (re-exported)
+from prelude.Data.List.Split import splitOn, chunksOf, splitWhen, wordsBy, linesBy
 from prelude.typevars import TypeForm
 
 
@@ -696,5 +696,6 @@ __all__ = [
     "disjointOrd",
     "allSame",
     "anySame",
+    (!?).__name__,
 ]
 __all__.extend(_List.__all__)  # NOQA (re-exported; pyright reads this form)

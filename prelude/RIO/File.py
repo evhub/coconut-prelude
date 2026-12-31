@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1086d54
+# __coconut_hash__ = 0xb7ccf403
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/RIO/File.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -89,16 +89,16 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.UnliftIO.IO.File import ensureFileDurable  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import withBinaryFileDurable  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import withBinaryFileAtomic  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import withBinaryFileDurableAtomic  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import writeBinaryFile  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import writeBinaryFileAtomic  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import writeBinaryFileDurable  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.UnliftIO.IO.File import writeBinaryFileDurableAtomic  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import ensureFileDurable  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import withBinaryFileDurable  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import withBinaryFileAtomic  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import withBinaryFileDurableAtomic  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import writeBinaryFile  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import writeBinaryFileAtomic  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import writeBinaryFileDurable  #5 (line in Coconut source)
+from prelude.UnliftIO.IO.File import writeBinaryFileDurableAtomic  #5 (line in Coconut source)
 
-from prelude.UnliftIO.IO import withBinaryFile  # NOQA (re-exported)  #16 (line in Coconut source)
+from prelude.UnliftIO.IO import withBinaryFile  #16 (line in Coconut source)
 
 
 __all__ = [  #19 (line in Coconut source)

@@ -21,13 +21,23 @@ from prelude.base.io import IO, unIO
 from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Control.Event.Handler import (
     AddHandler, Handler, filterIO, mapIO, newAddHandler, register,
-)  # NOQA (re-exported)
-from prelude.Control.Monad.IO.Class import MonadIO  # NOQA (re-exported)
+)
+from prelude.Control.Monad.IO.Class import MonadIO
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
 from prelude.Reactive.Banana.Combinators import stepper
 from prelude.Reactive.Banana.Types import (
-    Behavior, Event, Future, Moment, MomentIO, Network, Step, always, asMoment, atStep, runMoment,
-)  # NOQA (re-exported)
+    Behavior,
+    Event,
+    Future,
+    Moment,
+    MomentIO,
+    Network,
+    Step,
+    always,
+    asMoment,
+    atStep,
+    runMoment,
+)
 
 
 # Inputs:

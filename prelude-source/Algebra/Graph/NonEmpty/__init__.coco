@@ -11,15 +11,34 @@ NonEmpty, so it can't make an empty graph, or gives a Maybe if it could.
 """
 
 from prelude.base.types import Just, Maybe, nothing
-from prelude.Algebra.Graph import Connect, Graph, Overlay, Vertex  # NOQA (re-exported)
+from prelude.Algebra.Graph import Connect, Graph, Overlay, Vertex
 from prelude.Algebra.Graph import Empty as _Empty
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.List.NonEmpty import fromList as _nonempty, toList as _all
 from prelude.Algebra.Graph import (
-    vertex, edge, overlay, connect, isSubgraphOf, isSameAs, size, hasVertex, hasEdge, vertexCount, edgeCount,
-    edgeList, vertexSet, edgeSet, star, tree, removeEdge, replaceVertex, mergeVertices, transpose, box,
+    vertex,
+    edge,
+    overlay,
+    connect,
+    isSubgraphOf,
+    isSameAs,
+    size,
+    hasVertex,
+    hasEdge,
+    vertexCount,
+    edgeCount,
+    edgeList,
+    vertexSet,
+    edgeSet,
+    star,
+    tree,
+    removeEdge,
+    replaceVertex,
+    mergeVertices,
+    transpose,
+    box,
     simplify, sparsify, sparsifyKL,
-)  # NOQA (re-exported)
+)
 import prelude.Algebra.Graph as _G
 
 
@@ -165,4 +184,6 @@ __all__ = [
     "simplify",
     "sparsify",
     "sparsifyKL",
+    "Connect",
+    "Vertex",
 ]

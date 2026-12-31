@@ -14,7 +14,7 @@ from prelude.base.classes import (
     Polymorphic,
     asTypeOf,
 )
-from prelude.base.deriving import Bounded, deriving, Enum, Eq, Ord, Read  # NOQA (re-exported)
+from prelude.base.deriving import Bounded, deriving, Enum, Eq, Ord, Read
 from prelude.util import or_builtin
 
 

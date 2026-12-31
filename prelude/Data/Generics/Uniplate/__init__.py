@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf57a723b
+# __coconut_hash__ = 0xe9ad2e67
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/Generics/Uniplate/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -130,23 +130,23 @@ from prelude.Control.Comonad.Store import Store  #36 (line in Coconut source)
 from prelude.Control.Lens.Fold import toListOf  #37 (line in Coconut source)
 from prelude.Control.Lens.Internal import plain  #38 (line in Coconut source)
 from prelude.Control.Lens.Internal import refill  #38 (line in Coconut source)
-from prelude.Control.Lens.Plated import _inside  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import _is_a  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import children  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import contextsOf  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import contextsOnOf  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import para  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import plate  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import rewrite  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import rewriteM  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import rewriteMOnOf  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import rewriteOnOf  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import transform  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import transformM  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import transformMOnOf  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import transformOnOf  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import universe  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Control.Lens.Plated import universeOnOf  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import _inside  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import _is_a  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import children  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import contextsOf  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import contextsOnOf  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import para  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import plate  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import rewrite  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import rewriteM  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import rewriteMOnOf  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import rewriteOnOf  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import transform  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import transformM  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import transformMOnOf  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import transformOnOf  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import universe  #39 (line in Coconut source)
+from prelude.Control.Lens.Plated import universeOnOf  #39 (line in Coconut source)
 from prelude.Control.Lens.Setter import over  #58 (line in Coconut source)
 from prelude.Control.Lens.Traversal import holesOf  #59 (line in Coconut source)
 from prelude.Control.Lens.Traversal import ignored  #59 (line in Coconut source)

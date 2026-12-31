@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb95590f7
+# __coconut_hash__ = 0x26f1b863
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Text/Parsec/Pos.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -89,22 +89,22 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Text.Parsec import SourceName  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import Line  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import Column  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import SourcePos  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sourceLine  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sourceColumn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sourceName  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import incSourceLine  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import incSourceColumn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import setSourceLine  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import setSourceColumn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import setSourceName  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import newPos  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import initialPos  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import updatePosChar  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import updatePosString  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Text.Parsec import SourceName  #5 (line in Coconut source)
+from prelude.Text.Parsec import Line  #5 (line in Coconut source)
+from prelude.Text.Parsec import Column  #5 (line in Coconut source)
+from prelude.Text.Parsec import SourcePos  #5 (line in Coconut source)
+from prelude.Text.Parsec import sourceLine  #5 (line in Coconut source)
+from prelude.Text.Parsec import sourceColumn  #5 (line in Coconut source)
+from prelude.Text.Parsec import sourceName  #5 (line in Coconut source)
+from prelude.Text.Parsec import incSourceLine  #5 (line in Coconut source)
+from prelude.Text.Parsec import incSourceColumn  #5 (line in Coconut source)
+from prelude.Text.Parsec import setSourceLine  #5 (line in Coconut source)
+from prelude.Text.Parsec import setSourceColumn  #5 (line in Coconut source)
+from prelude.Text.Parsec import setSourceName  #5 (line in Coconut source)
+from prelude.Text.Parsec import newPos  #5 (line in Coconut source)
+from prelude.Text.Parsec import initialPos  #5 (line in Coconut source)
+from prelude.Text.Parsec import updatePosChar  #5 (line in Coconut source)
+from prelude.Text.Parsec import updatePosString  #5 (line in Coconut source)
 
 
 __all__ = [  #25 (line in Coconut source)

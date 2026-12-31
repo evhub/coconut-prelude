@@ -3,7 +3,7 @@ Diagrams.Backend: what diagrams are drawn with. SVG is the only one here; a
 Backend of your own says how to draw each kind of primitive.
 """
 
-from prelude.Diagrams.Core.Types import Backend, NullBackend  # NOQA (re-exported)
+from prelude.Diagrams.Core.Types import Backend, NullBackend
 
 
 __all__ = ["Backend", "NullBackend"]

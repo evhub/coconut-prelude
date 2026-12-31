@@ -14,7 +14,7 @@ from prelude.Diagrams.Core.Points import (
     mirror,
     relative2,
     relative3,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Transform import (
     Vector,
     Transformation,
@@ -39,12 +39,12 @@ from prelude.Diagrams.Core.Transform import (
     scale,
     conjugate,
     underT,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Names import (
     Name,
     toName,
-)  # NOQA (re-exported)
-from prelude.Diagrams.Core.Names import operator .>, operator .>>  # NOQA (re-exported)
+)
+from prelude.Diagrams.Core.Names import operator .>, operator .>>
 from prelude.Diagrams.Core.Style import (
     Attribute_,
     Attribute,
@@ -64,7 +64,7 @@ from prelude.Diagrams.Core.Style import (
     applyAttr,
     applyMAttr,
     applyTAttr,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Envelope import (
     Envelope,
     emptyEnvelope,
@@ -84,7 +84,7 @@ from prelude.Diagrams.Core.Envelope import (
     diameter,
     radius,
     size,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Trace import (
     Trace,
     emptyTrace,
@@ -100,20 +100,20 @@ from prelude.Diagrams.Core.Trace import (
     rayTraceP,
     maxRayTraceV,
     maxRayTraceP,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.HasOrigin import (
     moveOriginTo,
     moveOriginBy,
     moveTo,
     place,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Juxtapose import (
     juxtapose,
     juxtaposeDefault,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Query import (
     Query,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Measure import (
     Measured,
     Measure,
@@ -125,7 +125,7 @@ from prelude.Diagrams.Core.Measure import (
     scaleLocal,
     atLeast,
     atMost,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Types import (
     Annotation,
     Href,
@@ -175,12 +175,12 @@ from prelude.Diagrams.Core.Types import (
     RTree,
     Backend,
     NullBackend,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.Compile import (
     toRTree,
     renderDiaT,
     renderDia,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

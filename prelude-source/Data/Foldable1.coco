@@ -10,7 +10,7 @@ import typing as T
 
 from prelude.base.types import Ord, error
 from prelude.base.classes import mappend, bind
-from prelude.base.foldable import toList, foldrM, foldlM, maximumBy, minimumBy  # NOQA (re-exported)
+from prelude.base.foldable import toList, foldrM, foldlM, maximumBy, minimumBy
 from prelude.Data.List.NonEmpty import NonEmpty
 
 

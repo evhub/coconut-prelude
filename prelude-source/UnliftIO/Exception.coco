@@ -11,8 +11,8 @@ from prelude.base.io import unIO
 from prelude.base.types import Either, Maybe, either
 from prelude.Control.DeepSeq import force
 from prelude.Control.Exception import (
-    asyncExceptionFromException,  # NOQA (re-exported)
-    asyncExceptionToException,  # NOQA (re-exported)
+    asyncExceptionFromException,
+    asyncExceptionToException,
     _handled_type,
     evaluate as _evaluate,
     fromException as _fromException,
@@ -72,7 +72,7 @@ from prelude.Control.Exception.Safe import (
     uninterruptibleMask,
     uninterruptibleMask_,
     withException,
-)  # NOQA (re-exported)
+)
 
 
 def evaluate(thunk: () -> T.Any) -> T.Any =

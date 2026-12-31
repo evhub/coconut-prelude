@@ -327,7 +327,7 @@ async def _sign(
         (b"oauth_timestamp", b"%d" % int(nominalDiffTimeToSeconds(seconds))),
     ], _with_app(app, cred))
     signature = await genSign(app, token, req)
-    prefix = maybe(b"OAuth ", realm => b'OAuth realm="%b",' % realm, app.oauthRealm)
+    prefix = maybe(b"OAuth ", (b'OAuth realm="%b",'%.), app.oauthRealm)
     return IO.__pure__(
         add_auth(prefix, insert(b"oauth_signature", signature, token), req)
     )

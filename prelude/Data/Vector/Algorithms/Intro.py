@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3b911151
+# __coconut_hash__ = 0x1aeac5bc
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/Vector/Algorithms/Intro.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -92,18 +92,18 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Data.Vector.Algorithms.Common import Comparison  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import partialSort  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import partialSortBy  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import partialSortByBounds  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import select  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import selectBy  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import selectByBounds  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import sort  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import sortBy  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import sortByBounds  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import sortUniq  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Vector.Algorithms.Common import sortUniqBy  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import Comparison  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import partialSort  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import partialSortBy  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import partialSortByBounds  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import select  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import selectBy  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import selectByBounds  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import sort  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import sortBy  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import sortByBounds  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import sortUniq  #8 (line in Coconut source)
+from prelude.Data.Vector.Algorithms.Common import sortUniqBy  #8 (line in Coconut source)
 
 __all__ = [  #23 (line in Coconut source)
     "Comparison",  #24 (line in Coconut source)

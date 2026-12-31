@@ -61,7 +61,7 @@ from prelude.Database.Persist.Postgresql.Internal import (
     PgInterval,
     PostgresArray,
     showSqlType,
-)  # NOQA (re-exported)
+)
 from prelude.base.instances import defines, method
 from prelude.util import type_parts
 from prelude.Database.Persist.Sql.Filter import updateClause
@@ -176,13 +176,27 @@ from prelude.Database.Persist import (
     checkUnique,
     checkUniqueUpdateable,
     replaceUnique,
-)  # NOQA (re-exported)
-from prelude.Database.Persist import operator ==., operator !=., operator <., operator <=., operator >., operator >=., operator <-., operator /<-., operator ||., operator =., operator +=., operator -=., operator *=., operator /=.  # NOQA (re-exported)
+)
+from prelude.Database.Persist import (
+    operator ==.,
+    operator !=.,
+    operator <.,
+    operator <=.,
+    operator >.,
+    operator >=.,
+    operator <-.,
+    operator /<-.,
+    operator ||.,
+    operator =.,
+    operator +=.,
+    operator -=.,
+    operator *=.,
+    operator /=.,
+)
 from prelude.Database.Persist.Sql import (
     IsolationLevel,
     InsertSqlResult,
     ISRSingle,
-    ISRInsertGet,
     SqlBackend,
     setConnLogFunc,
     withBackend,
@@ -227,7 +241,7 @@ from prelude.Database.Persist.Sql import (
     withSqlPool,
     transactionSave,
     transactionUndo,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist import (
     PersistText,
     PersistByteString,
@@ -279,7 +293,7 @@ from prelude.Database.Persist import (
     Desc,
     OffsetBy,
     LimitTo,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql import (
     Row,
     CautiousMigration,
@@ -292,11 +306,11 @@ from prelude.Database.Persist.Sql import (
     PrefixExcluded,
     Migration,
     ConnectionPool,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist import (
     fieldLens,
     insertUnique_,
-)  # NOQA (re-exported)
+)
 
 
 # Connections:

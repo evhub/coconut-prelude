@@ -9,7 +9,7 @@ from prelude.base.types import (
     Left,
     Right,
     either,
-)  # NOQA (re-exported)
+)
 
 
 def lefts[A](es: Either[A, T.Any]$[]) -> A$[] =

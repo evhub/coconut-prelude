@@ -25,13 +25,13 @@ from prelude.Control.Lens.Type import Fold, Iso, Lens, Traversal
 from prelude.Data.Attoparsec.ByteString import Parser, parseOnly
 from prelude.Data.Attoparsec.Combinator import endOfInput
 from prelude.Data.CaseInsensitive import CI
-from prelude.Network.HTTP.Client import Cookie, Proxy, Response  # NOQA (re-exported)
+from prelude.Network.HTTP.Client import Cookie, Proxy, Response
 from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar
-from prelude.Network.HTTP.Client.MultipartFormData import Part  # NOQA (re-exported)
+from prelude.Network.HTTP.Client.MultipartFormData import Part
 from prelude.Network.HTTP.Types.Header import _header_name, _to_bytes
-from prelude.Network.HTTP.Types.Status import Status  # NOQA (re-exported)
+from prelude.Network.HTTP.Types.Status import Status
 from prelude.Network.Wreq.Internal.Link import links
-from prelude.Network.Wreq.Types import Link, Options, ResponseChecker  # NOQA (re-exported)
+from prelude.Network.Wreq.Types import Link, Options, ResponseChecker
 
 
 def assoc(key: T.Any) -> Traversal =

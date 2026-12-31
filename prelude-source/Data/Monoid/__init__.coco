@@ -15,7 +15,7 @@ from prelude.base.classes import (
     mconcat,
     pure,
     asTypeOf,
-)  # NOQA (re-exported)
+)
 from prelude.base.classes import \fmap, ap, liftA2, bind, alt, empty
 from prelude.base.arithmetic import LiftedNum
 from prelude.base.deriving import deriving, Read
@@ -23,7 +23,7 @@ from prelude.base.foldable import traverse
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.enum import minBound, maxBound
 from prelude.base.newtype import Wrapper
-from prelude.base.newtype import Newtype  # NOQA (re-exported)
+from prelude.base.newtype import Newtype
 
 
 # Numeric monoids:

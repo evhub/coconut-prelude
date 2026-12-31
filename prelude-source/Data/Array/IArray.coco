@@ -11,7 +11,7 @@ from prelude.Data.Array import *  # NOQA (re-exported)
 from prelude.Data.Array import Array, listArray, elems
 from prelude.Data.Ix import range_
 from prelude.base.foldable import traverse_, foldrM, foldlM
-from prelude.base.operators import operator !, operator !?  # NOQA (re-exported)
+from prelude.base.operators import operator !, operator !?
 
 IArray = Array
 

@@ -9,7 +9,7 @@ from prelude.base.classes import \fmap
 from prelude.base.newtype import Wrapper
 from prelude.Data.Functor.Compose import Compose
 from prelude.Data.Functor.Identity import Identity
-from prelude.Data.Profunctor import dimap, map_, roam  # NOQA (re-exported)
+from prelude.Data.Profunctor import dimap, map_, roam
 from prelude.Data.Profunctor.Internal import Rmapped
 
 

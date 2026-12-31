@@ -27,8 +27,19 @@ import inspect as _inspect
 
 from prelude.base.instances import defines, method
 from prelude.util import unalias
-from prelude.base.types import Either, Maybe, Unit, ErrorCall, NonTermination, FixIOException, Left, Right, Just, nothing  # NOQA (re-exported)
-from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
+from prelude.base.types import (
+    Either,
+    Maybe,
+    Unit,
+    ErrorCall,
+    NonTermination,
+    FixIOException,
+    Left,
+    Right,
+    Just,
+    nothing,
+)
+from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError
 from prelude.base.classes import Monadic, \fmap, bind, seqM, pure
 from prelude.base.masking import (
     MaskingState,
@@ -41,7 +52,7 @@ from prelude.base.masking import (
     _with_mask,
     _run_forked,
     _throw_to,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Either import fromExpected
 
 

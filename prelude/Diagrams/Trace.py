@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4e8a100
+# __coconut_hash__ = 0xe8ce4e30
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Diagrams/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -96,20 +96,20 @@ from prelude.Diagrams.Core.Transform import Vector  #8 (line in Coconut source)
 from prelude.Diagrams.Core.Types import Subdiagram  #9 (line in Coconut source)
 from prelude.Diagrams.Core.Types import location  #9 (line in Coconut source)
 from prelude.Linear.Affine import Point  #10 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import Trace  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import emptyTrace  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import appTrace  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import mkTrace  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import getTrace  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import getRayTrace  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import traceV  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import traceP  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import maxTraceV  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import maxTraceP  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import rayTraceV  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import rayTraceP  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import maxRayTraceV  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Trace import maxRayTraceP  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import Trace  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import emptyTrace  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import appTrace  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import mkTrace  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import getTrace  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import getRayTrace  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import traceV  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import traceP  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import maxTraceV  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import maxTraceP  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import rayTraceV  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import rayTraceP  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import maxRayTraceV  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Trace import maxRayTraceP  #11 (line in Coconut source)
 
 
 @_coconut_tco  #29 (line in Coconut source)

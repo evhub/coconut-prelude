@@ -10,13 +10,13 @@ that are numbers of seconds.
 from prelude.base.io import IO
 from prelude.Data.Fixed import Fixed
 from prelude.System.Clock import (
-    Boottime,  # NOQA (re-exported)
+    Boottime,
     Clock,
-    Monotonic,  # NOQA (re-exported)
-    MonotonicRaw,  # NOQA (re-exported)
-    ProcessCPUTime,  # NOQA (re-exported)
-    Realtime,  # NOQA (re-exported)
-    ThreadCPUTime,  # NOQA (re-exported)
+    Monotonic,
+    MonotonicRaw,
+    ProcessCPUTime,
+    Realtime,
+    ThreadCPUTime,
     TimeSpec,
     toNanoSecs as _toNanoSecs,
     fromNanoSecs as _fromNanoSecs,

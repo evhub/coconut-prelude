@@ -24,14 +24,14 @@ from prelude.Text.HTML.TagSoup.Parser import (
     parseOptionsFast,
     parseTags,
     parseTagsOptions,
-)  # NOQA (re-exported)
+)
 from prelude.Text.HTML.TagSoup.Render import (
     RenderOptions,
     escapeHTML,
     renderOptions,
     renderTags,
     renderTagsOptions,
-)  # NOQA (re-exported)
+)
 from prelude.Text.HTML.TagSoup.Type import (
     Attribute,
     Column,
@@ -56,7 +56,7 @@ from prelude.Text.HTML.TagSoup.Type import (
     isTagWarning,
     maybeTagText,
     maybeTagWarning,
-)  # NOQA (re-exported)
+)
 from prelude.Text.StringLike import toString
 
 operator ~==

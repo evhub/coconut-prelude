@@ -32,7 +32,7 @@ from prelude.Control.Monad.IO.Unlift import (
     liftIOOp,
     lifted,
     unlifted,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.Async import (
     Async,
     async_,
@@ -103,7 +103,7 @@ from prelude.UnliftIO.Async import (
     withAsyncOnWithUnmask,
     runConcurrently,
     EmptyWithNoAlternative,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.Chan import (
     Chan,
     newChan,
@@ -112,7 +112,7 @@ from prelude.UnliftIO.Chan import (
     dupChan,
     getChanContents,
     writeList2Chan,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.Exception import (
     AsyncExceptionWrapper,
     Handler,
@@ -178,7 +178,7 @@ from prelude.UnliftIO.Exception import (
     pureTry,
     pureTryDeep,
     fromExceptionUnwrap,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.IO import (
     ReadMode,
     WriteMode,
@@ -220,7 +220,7 @@ from prelude.UnliftIO.IO import (
     hWaitForInput,
     hReady,
     getMonotonicTime,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.IORef import (
     IORef,
     newIORef,
@@ -232,13 +232,13 @@ from prelude.UnliftIO.IORef import (
     atomicModifyIORef_,
     atomicWriteIORef,
     mkWeakIORef,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.Memoize import (
     Memoized,
     runMemoized,
     memoizeRef,
     memoizeMVar,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.MVar import (
     MVar,
     newEmptyMVar,
@@ -258,21 +258,21 @@ from prelude.UnliftIO.MVar import (
     modifyMVarMasked_,
     tryReadMVar,
     mkWeakMVar,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.QSem import (
     QSem,
     newQSem,
     waitQSem,
     signalQSem,
     withQSem,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.QSemN import (
     QSemN,
     newQSemN,
     waitQSemN,
     signalQSemN,
     withQSemN,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.STM import (
     STM,
     atomically,
@@ -341,16 +341,16 @@ from prelude.UnliftIO.STM import (
     isFullTBQueue,
     retrySTM,
     checkSTM,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.Temporary import (
     withSystemTempFile,
     withSystemTempDirectory,
     withTempFile,
     withTempDirectory,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.Timeout import (
     timeout,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "MonadIO",

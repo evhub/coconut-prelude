@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa537ecd7
+# __coconut_hash__ = 0xce54f4e3
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/tests/test_euterpea.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -674,7 +674,7 @@ def test_rendering(tmp_path) -> None:  #504 (line in Coconut source)
         ValueError))  #521 (line in Coconut source)
 
     path = str(tmp_path / "a.wav")  #524 (line in Coconut source)
-    stereo = lift(_coconut_comma_op)(lambda x: x, lambda x: -3 * x)  #525 (line in Coconut source)
+    stereo = lift(_coconut_comma_op)(lambda x: x, (_coconut_left_section(_coconut.operator.mul, -3)))  #525 (line in Coconut source)
     unIO(outFileNorm(path, 0.1, oscFixed(440).__fmap__(stereo), 8000.0))  #526 (line in Coconut source)
     _coconut_case_match_to_1 = unIO(Wav.importFile(Int32, path))  #527 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #528 (line in Coconut source)

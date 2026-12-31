@@ -427,7 +427,7 @@ def noiseBLH(seed: int) -> SigFun[float, float] =
 
 
 #: what's filtered, which is first in every filter's input
-_signal: SigFun[T.Any, float] = SigFun.__arr__(x => x[0])
+_signal: SigFun[T.Any, float] = SigFun.__arr__(.[0])
 
 
 @_lru_cache(256)
@@ -514,7 +514,7 @@ def filterBandPass(scale: int) -> SigFun[(float; float; float), float]:
         c1, c2, c3 = _resonance(scale, center, width, rate)
         return (c1 * sig + c2 * y1 - c3 * y2, y1)
 
-    return stateful((0.0, 0.0), rate => step$(rate), state => state[0])
+    return stateful((0.0, 0.0), rate => step$(rate), .[0])
 
 
 def filterBandStop(scale: int) -> SigFun[(float; float; float), float] =
@@ -569,7 +569,7 @@ def _butterworth(coefficients: (...) -> _Coefficients) -> SigFun[T.Any, float]:
 
         return next_
 
-    return stateful((0.0, 0.0, 0.0), step, state => state[0])
+    return stateful((0.0, 0.0, 0.0), step, .[0])
 
 
 #: filterLowPassBW :: Clock p => Signal p (Double, Double) Double

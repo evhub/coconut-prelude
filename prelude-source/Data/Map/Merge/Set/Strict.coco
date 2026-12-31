@@ -13,7 +13,7 @@ from prelude.base.types import Maybe, Just, nothing
 from prelude.base.classes import \fmap
 from prelude.Data.Map import fromSet
 import prelude.Data.Map.Merge.Strict as _M
-from prelude.Data.Map.Merge.Strict import (  # NOQA (re-exported)
+from prelude.Data.Map.Merge.Strict import (
     WhenMissing,
     WhenMatched,
     dropMissing,

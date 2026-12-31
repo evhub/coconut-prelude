@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2dd07810
+# __coconut_hash__ = 0x133a6105
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Control/Applicative/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -103,27 +103,27 @@ else:  #5 (line in Coconut source)
 from prelude.base.foldable import is_finite  #7 (line in Coconut source)
 from prelude.base.instances import defines  #8 (line in Coconut source)
 from prelude.base.instances import method  #8 (line in Coconut source)
-from prelude.base.classes import Generalizable  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import fmap  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import fmapConst  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import pure  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import ap  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import liftA  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import liftA2  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import bind  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import liftA3  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import seqAr  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import seqAl  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import apFlipped  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import empty  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import alt  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.classes import optional  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.base.classes import Generalizable  #9 (line in Coconut source)
+from prelude.base.classes import fmap  #9 (line in Coconut source)
+from prelude.base.classes import fmapConst  #9 (line in Coconut source)
+from prelude.base.classes import pure  #9 (line in Coconut source)
+from prelude.base.classes import ap  #9 (line in Coconut source)
+from prelude.base.classes import liftA  #9 (line in Coconut source)
+from prelude.base.classes import liftA2  #9 (line in Coconut source)
+from prelude.base.classes import bind  #9 (line in Coconut source)
+from prelude.base.classes import liftA3  #9 (line in Coconut source)
+from prelude.base.classes import seqAr  #9 (line in Coconut source)
+from prelude.base.classes import seqAl  #9 (line in Coconut source)
+from prelude.base.classes import apFlipped  #9 (line in Coconut source)
+from prelude.base.classes import empty  #9 (line in Coconut source)
+from prelude.base.classes import alt  #9 (line in Coconut source)
+from prelude.base.classes import optional  #9 (line in Coconut source)
 from prelude.base.classes import Polymorphic  #26 (line in Coconut source)
 from prelude.base.classes import Deferred  #26 (line in Coconut source)
 from prelude.base.classes import Empty  #26 (line in Coconut source)
-from prelude.base.foldable import _push  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.base.foldable import _pushed  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.base.foldable import asum  # NOQA (re-exported)  #27 (line in Coconut source)
+from prelude.base.foldable import _push  #27 (line in Coconut source)
+from prelude.base.foldable import _pushed  #27 (line in Coconut source)
+from prelude.base.foldable import asum  #27 (line in Coconut source)
 from prelude.Control.Arrow import arr  #28 (line in Coconut source)
 from prelude.Control.Arrow import fanout  #28 (line in Coconut source)
 from prelude.Control.Category import andThen  #29 (line in Coconut source)
@@ -136,10 +136,10 @@ from prelude.base.types import Left  #30 (line in Coconut source)
 from prelude.base.types import Right  #30 (line in Coconut source)
 from prelude.base.types import NonTermination  #30 (line in Coconut source)
 from prelude.base.newtype import Wrapper  #40 (line in Coconut source)
-from prelude.Data.Functor.Const import Const  # NOQA (re-exported)  #41 (line in Coconut source)
-from prelude.Data.Functor.Const import getConst  # NOQA (re-exported)  #41 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  # NOQA (re-exported)  #42 (line in Coconut source)
-from prelude.Data.Functor.Identity import runIdentity  # NOQA (re-exported)  #42 (line in Coconut source)
+from prelude.Data.Functor.Const import Const  #41 (line in Coconut source)
+from prelude.Data.Functor.Const import getConst  #41 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #42 (line in Coconut source)
+from prelude.Data.Functor.Identity import runIdentity  #42 (line in Coconut source)
 
 
 class ZipList(_coconut.NamedTuple("ZipList", [("getZipList", '_coconut.typing.Iterable[T.Any]')]), Wrapper):  #45 (line in Coconut source)

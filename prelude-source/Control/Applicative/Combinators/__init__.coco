@@ -7,4 +7,4 @@ succeeds (manyTill, sepEndBy, count_, ...) need a monad.
 """
 
 from prelude.Control.Monad.Combinators import *  # NOQA (re-exported)
-from prelude.Control.Monad.Combinators import __all__  # NOQA (re-exported)
+from prelude.Control.Monad.Combinators import __all__

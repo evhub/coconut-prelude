@@ -104,7 +104,7 @@ def test_extend() -> None:
     assert extended((m => m), Just(1)) == Just(Just(1))
     assert duplicated(nothing) == nothing
     assert duplicated(Left(1)) == Left(1)
-    assert extended((ne => ne.head), NonEmpty(1, [2])) == NonEmpty(1, [2])
+    assert extended(.head, NonEmpty(1, [2])) == NonEmpty(1, [2])
     assert extended((f => f("b")), (s => s + "!"))("a") == "ab!"
 
 

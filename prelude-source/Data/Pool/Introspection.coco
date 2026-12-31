@@ -27,7 +27,7 @@ from prelude.Data.Pool.Internal import (
     setNumStripes,
     setPoolLabel,
     takeFrom,
-)  # NOQA (re-exported)
+)
 
 
 def takeResource[A](pool: Pool[A]) -> IO[(Resource[A]; LocalPool[A])] =

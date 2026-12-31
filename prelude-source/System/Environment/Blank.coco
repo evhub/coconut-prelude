@@ -16,7 +16,7 @@ from prelude.System.Environment import (
     executablePath,
     getExecutablePath,
     unsetEnv,
-)  # NOQA (re-exported)
+)
 
 
 def getEnv(name: str) -> IO[Maybe[str]] =

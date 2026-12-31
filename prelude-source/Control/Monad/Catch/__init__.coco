@@ -48,7 +48,7 @@ from prelude.Data.Maybe import fromJust
 from prelude.Control.Monad.STM import STM, throwSTM, _catch as _catch_stm
 from prelude.Control.Monad.Trans.Control import _layer, _restored, _result, _lift_catch
 import prelude.Control.Exception as _E
-from prelude.Control.Exception import (  # NOQA (re-exported)
+from prelude.Control.Exception import (
     SomeException,
     \IOError,
     Handler,

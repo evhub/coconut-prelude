@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x15078165
+# __coconut_hash__ = 0xe684a560
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Numeric/AD/Mode/Reverse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,17 +90,17 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Numeric.AD.Derivatives import auto  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import grad  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import grad_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import gradWith  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import gradWith_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import jacobian  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import jacobian_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import jacobianWith  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import jacobianWith_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import hessian  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import hessianF  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import auto  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import grad  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import grad_  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import gradWith  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import gradWith_  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import jacobian  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import jacobian_  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import jacobianWith  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import jacobianWith_  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import hessian  #6 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import hessianF  #6 (line in Coconut source)
 
 
 __all__ = [  #21 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x348e45d5
+# __coconut_hash__ = 0x8eb3df73
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Bound/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -48,7 +48,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -120,48 +120,48 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Bound.Var import Var  # NOQA (re-exported)  #36 (line in Coconut source)
-from prelude.Bound.Var import B  # NOQA (re-exported)  #36 (line in Coconut source)
-from prelude.Bound.Var import F  # NOQA (re-exported)  #36 (line in Coconut source)
-from prelude.Bound.Var import unvar  # NOQA (re-exported)  #36 (line in Coconut source)
-from prelude.Bound.Var import _B  # NOQA (re-exported)  #36 (line in Coconut source)
-from prelude.Bound.Var import _F  # NOQA (re-exported)  #36 (line in Coconut source)
-from prelude.Bound.Class import boundBind  # NOQA (re-exported)  #44 (line in Coconut source)
-from prelude.Bound.Scope import Scope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import abstract  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import abstract1  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import abstractEither  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import instantiate  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import instantiate1  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import instantiateEither  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import instantiateVars  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import splat  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import fromScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import toScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import bindings  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import mapBound  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import mapScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import liftMBound  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import liftMScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import foldMapBound  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import foldMapScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import traverseBound_  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import traverseScope_  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import mapMBound_  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import mapMScope_  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import traverseBound  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import traverseScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import mapMBound  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import mapMScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import hoistScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import transverseScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import bitransverseScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Scope import bitraverseScope  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Bound.Term import substitute  # NOQA (re-exported)  #79 (line in Coconut source)
-from prelude.Bound.Term import substituteVar  # NOQA (re-exported)  #79 (line in Coconut source)
-from prelude.Bound.Term import isClosed  # NOQA (re-exported)  #79 (line in Coconut source)
-from prelude.Bound.Term import closed  # NOQA (re-exported)  #79 (line in Coconut source)
-from prelude.Bound.TH import makeBound  # NOQA (re-exported)  #85 (line in Coconut source)
+from prelude.Bound.Var import Var  #36 (line in Coconut source)
+from prelude.Bound.Var import B  #36 (line in Coconut source)
+from prelude.Bound.Var import F  #36 (line in Coconut source)
+from prelude.Bound.Var import unvar  #36 (line in Coconut source)
+from prelude.Bound.Var import _B  #36 (line in Coconut source)
+from prelude.Bound.Var import _F  #36 (line in Coconut source)
+from prelude.Bound.Class import boundBind  #44 (line in Coconut source)
+from prelude.Bound.Scope import Scope  #47 (line in Coconut source)
+from prelude.Bound.Scope import abstract  #47 (line in Coconut source)
+from prelude.Bound.Scope import abstract1  #47 (line in Coconut source)
+from prelude.Bound.Scope import abstractEither  #47 (line in Coconut source)
+from prelude.Bound.Scope import instantiate  #47 (line in Coconut source)
+from prelude.Bound.Scope import instantiate1  #47 (line in Coconut source)
+from prelude.Bound.Scope import instantiateEither  #47 (line in Coconut source)
+from prelude.Bound.Scope import instantiateVars  #47 (line in Coconut source)
+from prelude.Bound.Scope import splat  #47 (line in Coconut source)
+from prelude.Bound.Scope import fromScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import toScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import bindings  #47 (line in Coconut source)
+from prelude.Bound.Scope import mapBound  #47 (line in Coconut source)
+from prelude.Bound.Scope import mapScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import liftMBound  #47 (line in Coconut source)
+from prelude.Bound.Scope import liftMScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import foldMapBound  #47 (line in Coconut source)
+from prelude.Bound.Scope import foldMapScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import traverseBound_  #47 (line in Coconut source)
+from prelude.Bound.Scope import traverseScope_  #47 (line in Coconut source)
+from prelude.Bound.Scope import mapMBound_  #47 (line in Coconut source)
+from prelude.Bound.Scope import mapMScope_  #47 (line in Coconut source)
+from prelude.Bound.Scope import traverseBound  #47 (line in Coconut source)
+from prelude.Bound.Scope import traverseScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import mapMBound  #47 (line in Coconut source)
+from prelude.Bound.Scope import mapMScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import hoistScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import transverseScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import bitransverseScope  #47 (line in Coconut source)
+from prelude.Bound.Scope import bitraverseScope  #47 (line in Coconut source)
+from prelude.Bound.Term import substitute  #79 (line in Coconut source)
+from prelude.Bound.Term import substituteVar  #79 (line in Coconut source)
+from prelude.Bound.Term import isClosed  #79 (line in Coconut source)
+from prelude.Bound.Term import closed  #79 (line in Coconut source)
+from prelude.Bound.TH import makeBound  #85 (line in Coconut source)
 
 
 __all__ = [  #90 (line in Coconut source)

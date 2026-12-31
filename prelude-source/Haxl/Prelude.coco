@@ -17,7 +17,7 @@ from prelude.base.classes import bind, pure, void
 from prelude.base.foldable import forM, mapM, sequence
 from prelude.Control.Monad import foldM
 from prelude.Control.Monad.Catch import \catch, try_
-from prelude.Haxl.Core.Exception import (  # NOQA (re-exported)
+from prelude.Haxl.Core.Exception import (
     EmptyList, FetchError, HaxlException, InvalidParameter, LogicError, NotFound,
     TransientError, UnexpectedType,
 )

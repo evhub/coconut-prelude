@@ -29,17 +29,17 @@ Linear.Affine (points, as opposed to vectors), Linear.V (vectors of any size), a
 Linear.Plucker (lines) have to be imported by themselves, as in Haskell.
 """
 
-from prelude.Linear.Conjugate import (  # NOQA (re-exported)
+from prelude.Linear.Conjugate import (
     conjugate,
 )
-from prelude.Linear.Covector import (  # NOQA (re-exported)
+from prelude.Linear.Covector import (
     Covector,
 )
-from prelude.Linear.Covector import operator $*  # NOQA (re-exported)
-from prelude.Linear.Epsilon import (  # NOQA (re-exported)
+from prelude.Linear.Covector import operator $*
+from prelude.Linear.Epsilon import (
     nearZero,
 )
-from prelude.Linear.Matrix import (  # NOQA (re-exported)
+from prelude.Linear.Matrix import (
     M22,
     M23,
     M24,
@@ -90,8 +90,17 @@ from prelude.Linear.Matrix import (  # NOQA (re-exported)
     luInvFinite,
     luDetFinite,
 )
-from prelude.Linear.Matrix import operator !*!, operator !+!, operator !-!, operator !*, operator *!, operator !!*, operator *!!, operator !!/  # NOQA (re-exported)
-from prelude.Linear.Metric import (  # NOQA (re-exported)
+from prelude.Linear.Matrix import (
+    operator !*!,
+    operator !+!,
+    operator !-!,
+    operator !*,
+    operator *!,
+    operator !!*,
+    operator *!!,
+    operator !!/,
+)
+from prelude.Linear.Metric import (
     dot,
     quadrance,
     qd,
@@ -101,7 +110,7 @@ from prelude.Linear.Metric import (  # NOQA (re-exported)
     normalize,
     project,
 )
-from prelude.Linear.Projection import (  # NOQA (re-exported)
+from prelude.Linear.Projection import (
     lookAt,
     perspective,
     inversePerspective,
@@ -112,7 +121,7 @@ from prelude.Linear.Projection import (  # NOQA (re-exported)
     ortho,
     inverseOrtho,
 )
-from prelude.Linear.Quaternion import (  # NOQA (re-exported)
+from prelude.Linear.Quaternion import (
     _e,
     _i,
     _j,
@@ -135,15 +144,15 @@ from prelude.Linear.Quaternion import (  # NOQA (re-exported)
     ej,
     ek,
 )
-from prelude.Linear.V0 import (  # NOQA (re-exported)
+from prelude.Linear.V0 import (
     V0,
 )
-from prelude.Linear.V1 import (  # NOQA (re-exported)
+from prelude.Linear.V1 import (
     V1,
     _x,
     ex,
 )
-from prelude.Linear.V2 import (  # NOQA (re-exported)
+from prelude.Linear.V2 import (
     V2,
     _y,
     _xy,
@@ -154,7 +163,7 @@ from prelude.Linear.V2 import (  # NOQA (re-exported)
     unangle,
     crossZ,
 )
-from prelude.Linear.V3 import (  # NOQA (re-exported)
+from prelude.Linear.V3 import (
     V3,
     cross,
     triple,
@@ -171,7 +180,7 @@ from prelude.Linear.V3 import (  # NOQA (re-exported)
     _zyx,
     ez,
 )
-from prelude.Linear.V4 import (  # NOQA (re-exported)
+from prelude.Linear.V4 import (
     V4,
     vector,
     point,
@@ -227,7 +236,7 @@ from prelude.Linear.V4 import (  # NOQA (re-exported)
     _wzyx,
     ew,
 )
-from prelude.Linear.Vector import (  # NOQA (re-exported)
+from prelude.Linear.Vector import (
     E,
     zero,
     liftU2,
@@ -241,7 +250,13 @@ from prelude.Linear.Vector import (  # NOQA (re-exported)
     unit,
     outer,
 )
-from prelude.Linear.Vector import operator ^+^, operator ^-^, operator *^, operator ^*, operator ^/  # NOQA (re-exported)
+from prelude.Linear.Vector import (
+    operator ^+^,
+    operator ^-^,
+    operator *^,
+    operator ^*,
+    operator ^/,
+)
 
 
 __all__ = [

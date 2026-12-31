@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5827a305
+# __coconut_hash__ = 0xef4eaaa5
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Traversing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,9 +112,9 @@ from prelude.base.newtype import Wrapper  #10 (line in Coconut source)
 from prelude.Data.Functor.Compose import Compose  #11 (line in Coconut source)
 from prelude.Data.Functor.Const import Const  #12 (line in Coconut source)
 from prelude.Data.Functor.Identity import Identity  #13 (line in Coconut source)
-from prelude.Data.Profunctor import dimap  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.Data.Profunctor import traverseP  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.Data.Profunctor import wander  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.Data.Profunctor import dimap  #14 (line in Coconut source)
+from prelude.Data.Profunctor import traverseP  #14 (line in Coconut source)
+from prelude.Data.Profunctor import wander  #14 (line in Coconut source)
 from prelude.Data.Profunctor.Internal import Rmapped  #15 (line in Coconut source)
 from prelude.base.types import Left  #16 (line in Coconut source)
 from prelude.base.types import Right  #16 (line in Coconut source)

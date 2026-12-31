@@ -5,7 +5,6 @@ type is made of. They're all exported by Servant.Server and Servant.Client.
 
 import typing as T
 
-from prelude.base.classes import Monadic  # NOQA (re-exported)
 from prelude.base.io import IO
 from prelude.base.types import Maybe, nothing
 from prelude.Control.Monad.Trans.Except import ExceptT

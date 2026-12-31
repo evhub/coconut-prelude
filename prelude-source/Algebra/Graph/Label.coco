@@ -28,9 +28,9 @@ from prelude.base.newtype import Newtype
 from prelude.base.show import showParen, showsPrec, showString, show
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Data.Monoid import Any
-from prelude.Data.Semiring import one, plus, times  # NOQA (re-exported)
+from prelude.Data.Semiring import one, plus, times
 from prelude.Data.Sequence import Seq
-from prelude.Data.Star import star  # NOQA (re-exported)
+from prelude.Data.Star import star
 
 
 operator <+>

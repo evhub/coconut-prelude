@@ -9,11 +9,22 @@ Dhall.Marshal.Encode (the dhall package): how to write a value as an expression.
 """
 
 from prelude.Dhall.Marshal.Internal import (
-    defaultInterpretOptions, encodeConstructor, encodeConstructorWith, encodeField, encodeFieldWith, Encoder,
-    genericToDhall, genericToDhallWith, inject, InterpretOptions, recordEncoder, RecordEncoder, SingletonConstructors,
+    defaultInterpretOptions,
+    encodeConstructor,
+    encodeConstructorWith,
+    encodeField,
+    encodeFieldWith,
+    Encoder,
+    genericToDhall,
+    genericToDhallWith,
+    inject,
+    InterpretOptions,
+    recordEncoder,
+    RecordEncoder,
+    SingletonConstructors,
     Bare, Wrapped, unionEncoder, UnionEncoder,
-)  # NOQA (re-exported)
-from prelude.Dhall.Marshal.Internal import operator >*<, operator >|<  # NOQA (re-exported)
+)
+from prelude.Dhall.Marshal.Internal import operator >*<, operator >|<
 
 __all__ = [
     "defaultInterpretOptions",

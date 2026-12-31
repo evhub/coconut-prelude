@@ -42,7 +42,7 @@ from prelude.Graphics.Vty.Config import (
     parseConfigFile,
     userConfig,
     InputMap,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Vty.Input import (
     Input,
     Key,
@@ -96,7 +96,7 @@ from prelude.Graphics.Vty.Input import (
     EvGainedFocus,
     ResumeAfterInterrupt,
     InputEvent,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Vty.Output import (
     Mode,
     AssumedState,
@@ -113,7 +113,7 @@ from prelude.Graphics.Vty.Output import (
     BracketedPaste,
     Focus,
     Hyperlink,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Vty.Picture import (
     Cursor,
     Background,
@@ -130,7 +130,7 @@ from prelude.Graphics.Vty.Picture import (
     AbsoluteCursor,
     FilledBackground,
     ClearBackground,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Vty.Image import (
     Image,
     imageWidth,
@@ -173,8 +173,8 @@ from prelude.Graphics.Vty.Image import (
     safeWcswidth,
     safeWctwidth,
     safeWctlwidth,
-)  # NOQA (re-exported)
-from prelude.Graphics.Vty.Image import operator <|>, operator <->  # NOQA (re-exported)
+)
+from prelude.Graphics.Vty.Image import operator <|>, operator <->
 from prelude.Graphics.Vty.Attributes import (
     MaybeDefault,
     standout,
@@ -230,7 +230,7 @@ from prelude.Graphics.Vty.Attributes import (
     ColorMode16,
     ColorMode240,
     FullColor,
-)  # NOQA (re-exported)
+)
 
 
 data Vty(

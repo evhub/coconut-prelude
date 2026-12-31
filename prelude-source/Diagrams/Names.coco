@@ -8,9 +8,9 @@ find them again after it's been put together.
 
 import typing as T
 
-from prelude.Diagrams.Core.Names import Name, toName  # NOQA (re-exported)
-from prelude.Diagrams.Core.Names import operator .>, operator .>>  # NOQA (re-exported)
-from prelude.Diagrams.Core.Types import (  # NOQA (re-exported)
+from prelude.Diagrams.Core.Names import Name, toName
+from prelude.Diagrams.Core.Names import operator .>, operator .>>
+from prelude.Diagrams.Core.Types import (
     QDiagram,
     Subdiagram,
     getSub,

@@ -32,8 +32,15 @@ from prelude.Data.Map.Ordered import (
     assocs,
     toAscList,
     toMap,
-)  # NOQA (re-exported)
-from prelude.Data.Map.Ordered import operator |<, operator >|, operator <>|, operator |<>, operator !, operator !?  # NOQA (re-exported)
+)
+from prelude.Data.Map.Ordered import (
+    operator |<,
+    operator >|,
+    operator <>|,
+    operator |<>,
+    operator !,
+    operator !?,
+)
 
 
 __all__ = [

@@ -57,7 +57,7 @@ from prelude.Brick.Main import (
     makeVisible,
     ViewportScroll,
     viewportScroll,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Types import (
     lookupAttrName,
     zoom,
@@ -160,7 +160,7 @@ from prelude.Brick.Types import (
     AppEvent,
     MouseDown,
     MouseUp,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Widgets.Core import (
     drawnAs,
     textWidth,
@@ -239,8 +239,8 @@ from prelude.Brick.Widgets.Core import (
     unsafeLookupViewport,
     Pad,
     Max,
-)  # NOQA (re-exported)
-from prelude.Brick.Widgets.Core import operator <+>, operator <=>  # NOQA (re-exported)
+)
+from prelude.Brick.Widgets.Core import operator <+>, operator <=>
 from prelude.Brick.AttrMap import (
     AttrName,
     AttrMap,
@@ -256,21 +256,21 @@ from prelude.Brick.AttrMap import (
     applyAttrMappings,
     mapAttrName,
     mapAttrNames,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Util import (
     clamp,
     on,
     fg,
     bg,
     \style,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Main import (
     renderFinal,
     renderWidget,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Types import (
     BorderStyle,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

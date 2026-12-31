@@ -45,7 +45,7 @@ from prelude.Data.Binary.Put import (
     putWordhost,
     runPut,
     runPutM,
-)  # NOQA (re-exported)
+)
 from prelude.Data.ByteString.Builder import Builder
 from prelude.Data.Sequence import Seq
 from prelude.Data.Tree import Tree

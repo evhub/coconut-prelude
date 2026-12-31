@@ -37,15 +37,45 @@ do before anything runs:
 from prelude.Test.Hspec.Expectations import *  # NOQA (re-exported)
 import prelude.Test.Hspec.Expectations as _Expectations
 from prelude.Test.Hspec.Core.Hooks import (
-    ActionWith, before, before_, beforeWith, beforeAll, beforeAll_, beforeAllWith, after, after_, afterAll, afterAll_,
-    around, around_, aroundWith, aroundAll, aroundAll_, aroundAllWith, mapSubject, ignoreSubject,
-)  # NOQA (re-exported)
-from prelude.Test.Hspec.Core.Runner import hspec  # NOQA (re-exported)
+    ActionWith,
+    before,
+    before_,
+    beforeWith,
+    beforeAll,
+    beforeAll_,
+    beforeAllWith,
+    after,
+    after_,
+    afterAll,
+    afterAll_,
+    around,
+    around_,
+    aroundWith,
+    aroundAll,
+    aroundAll_,
+    aroundAllWith,
+    mapSubject,
+    ignoreSubject,
+)
+from prelude.Test.Hspec.Core.Runner import hspec
 from prelude.Test.Hspec.Core.Spec import (
-    Spec, SpecM, it, specify, describe, context, example, parallel, sequential, runIO, pending, pendingWith, xit, xspecify,
+    Spec,
+    SpecM,
+    it,
+    specify,
+    describe,
+    context,
+    example,
+    parallel,
+    sequential,
+    runIO,
+    pending,
+    pendingWith,
+    xit,
+    xspecify,
     xdescribe, xcontext, focus, fit, fspecify, fdescribe, fcontext,
-)  # NOQA (re-exported)
-from prelude.Test.Hspec.QuickCheck import prop  # NOQA (re-exported)
+)
+from prelude.Test.Hspec.QuickCheck import prop
 
 
 __all__ = [

@@ -22,9 +22,9 @@ from prelude.base.classes import (
     empty,
     alt,
     optional,
-)  # NOQA (re-exported)
+)
 from prelude.base.classes import Polymorphic, Deferred, Empty
-from prelude.base.foldable import _push, _pushed, asum  # NOQA (re-exported)
+from prelude.base.foldable import _push, _pushed, asum
 from prelude.Control.Arrow import arr, fanout
 from prelude.Control.Category import andThen
 from prelude.base.types import (
@@ -38,8 +38,8 @@ from prelude.base.types import (
     NonTermination,
 )
 from prelude.base.newtype import Wrapper
-from prelude.Data.Functor.Const import Const, getConst  # NOQA (re-exported)
-from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
+from prelude.Data.Functor.Const import Const, getConst
+from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
 data ZipList(getZipList: T.Any$[]) from Wrapper:

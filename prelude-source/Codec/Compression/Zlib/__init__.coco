@@ -4,37 +4,37 @@ Codec.Compression.GZip, which has the same functions for gzip files.
 """
 
 from prelude.Codec.Compression.Zlib.Internal import (
-    CompressionLevel,  # NOQA (re-exported)
-    CompressionStrategy,  # NOQA (re-exported)
+    CompressionLevel,
+    CompressionStrategy,
     CompressParams,
-    DataFormatError,  # NOQA (re-exported)
-    DecompressError,  # NOQA (re-exported)
+    DataFormatError,
+    DecompressError,
     DecompressParams,
-    DictionaryMismatch,  # NOQA (re-exported)
-    DictionaryRequired,  # NOQA (re-exported)
-    MemoryLevel,  # NOQA (re-exported)
-    Method,  # NOQA (re-exported)
-    TruncatedInput,  # NOQA (re-exported)
-    WindowBits,  # NOQA (re-exported)
-    bestCompression,  # NOQA (re-exported)
-    bestSpeed,  # NOQA (re-exported)
-    compressionLevel,  # NOQA (re-exported)
-    defaultCompression,  # NOQA (re-exported)
+    DictionaryMismatch,
+    DictionaryRequired,
+    MemoryLevel,
+    Method,
+    TruncatedInput,
+    WindowBits,
+    bestCompression,
+    bestSpeed,
+    compressionLevel,
+    defaultCompression,
     defaultCompressParams,
     defaultDecompressParams,
-    defaultMemoryLevel,  # NOQA (re-exported)
-    defaultStrategy,  # NOQA (re-exported)
-    defaultWindowBits,  # NOQA (re-exported)
-    deflateMethod,  # NOQA (re-exported)
-    filteredStrategy,  # NOQA (re-exported)
-    fixedStrategy,  # NOQA (re-exported)
-    huffmanOnlyStrategy,  # NOQA (re-exported)
-    maxMemoryLevel,  # NOQA (re-exported)
-    memoryLevel,  # NOQA (re-exported)
-    minMemoryLevel,  # NOQA (re-exported)
-    noCompression,  # NOQA (re-exported)
-    rleStrategy,  # NOQA (re-exported)
-    windowBits,  # NOQA (re-exported)
+    defaultMemoryLevel,
+    defaultStrategy,
+    defaultWindowBits,
+    deflateMethod,
+    filteredStrategy,
+    fixedStrategy,
+    huffmanOnlyStrategy,
+    maxMemoryLevel,
+    memoryLevel,
+    minMemoryLevel,
+    noCompression,
+    rleStrategy,
+    windowBits,
     zlibFormat,
 )
 import prelude.Codec.Compression.Zlib.Internal as _Internal

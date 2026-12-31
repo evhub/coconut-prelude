@@ -34,7 +34,6 @@ from prelude.Brick.BorderMap import (
     lookupRow,
     unsafeUnion,
 )
-from prelude.Brick.Focus import getName  # NOQA (re-exported)
 from prelude.Brick.Types.Common import BorderStyle, Edges, Location
 from prelude.Brick.Types.Internal import (
     Both,
@@ -267,12 +266,12 @@ def withBorderStyle[N](borders: BorderStyle, p: Widget[N]) -> Widget[N] =
 
 def joinBorders[N](p: Widget[N]) -> Widget[N] =
     """joinBorders :: Widget n -> Widget n -- the borders in it that touch become one"""
-    _within(context => context._replace(ctxDynBorders=True), p)
+    _within(._replace(ctxDynBorders=True), p)
 
 
 def separateBorders[N](p: Widget[N]) -> Widget[N] =
     """separateBorders :: Widget n -> Widget n -- the borders in it don't join"""
-    _within(context => context._replace(ctxDynBorders=False), p)
+    _within(._replace(ctxDynBorders=False), p)
 
 
 def freezeBorders[N](p: Widget[N]) -> Widget[N] =
@@ -1045,12 +1044,12 @@ def withHScrollBars[N](orientation: HScrollBarOrientation, p: Widget[N]) -> Widg
 
 def withVScrollBarHandles[N](p: Widget[N]) -> Widget[N] =
     """withVScrollBarHandles :: Widget n -> Widget n -- with arrows at the ends"""
-    _within(context => context._replace(ctxVScrollBarShowHandles=True), p)
+    _within(._replace(ctxVScrollBarShowHandles=True), p)
 
 
 def withHScrollBarHandles[N](p: Widget[N]) -> Widget[N] =
     """withHScrollBarHandles :: Widget n -> Widget n"""
-    _within(context => context._replace(ctxHScrollBarShowHandles=True), p)
+    _within(._replace(ctxHScrollBarShowHandles=True), p)
 
 
 def withVScrollBarRenderer[N](

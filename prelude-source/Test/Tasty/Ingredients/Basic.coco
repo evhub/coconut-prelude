@@ -3,10 +3,10 @@ Test.Tasty.Ingredients.Basic: the ingredients that come with tasty.
 """
 
 from prelude.Test.Tasty.Ingredients import Ingredient, TestManager
-from prelude.Test.Tasty.Ingredients.ConsoleReporter import (  # NOQA (re-exported)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import (
     AnsiTricks, HideSuccesses, Quiet, UseColor, consoleTestReporter,
-)  # NOQA (re-exported)
-from prelude.Test.Tasty.Ingredients.ListTests import ListTests, listingTests, testsNames  # NOQA (re-exported)
+)
+from prelude.Test.Tasty.Ingredients.ListTests import ListTests, listingTests, testsNames
 from prelude.Test.Tasty.Options import Option
 from prelude.base.types import nothing
 

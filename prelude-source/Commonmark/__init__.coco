@@ -22,24 +22,24 @@ from prelude.Commonmark.Html import (
     htmlText,
     RangedHtml,
     renderHtml,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Parser import (
     commonmark,
     commonmarkWith,
     parseCommonmarkWith,
     ParseError,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.SourceMap import (
     addName,
     runWithSourceMap,
     SourceMap,
     WithSourceMap,
     withSourceMap,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Syntax import (
     defaultSyntaxSpec,
     SyntaxSpec,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Tokens import (
     comparePos,
     LineEnd,
@@ -54,7 +54,7 @@ from prelude.Commonmark.Tokens import (
     UnicodeSpace,
     untokenize,
     WordChars,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Types import (
     addAttributes,
     Attribute,
@@ -101,7 +101,7 @@ from prelude.Commonmark.Types import (
     TwoParens,
     UpperAlpha,
     UpperRoman,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

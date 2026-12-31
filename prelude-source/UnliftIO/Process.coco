@@ -19,7 +19,7 @@ from prelude.System.Process import (
     shell,
     proc,
     showCommandForUser,
-)  # NOQA (re-exported)
+)
 import prelude.System.Process as _Process
 from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 

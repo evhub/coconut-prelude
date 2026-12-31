@@ -15,7 +15,7 @@ from prelude.Toml.Type.Key import (
     consKey,
     key,
     keysDiff,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Type.PrefixTree import (
     Branch,
     Leaf,
@@ -27,7 +27,7 @@ from prelude.Toml.Type.PrefixTree import (
     lookupT,
     singleT,
     toListT,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Type.Value import (
     Array,
     Bool,
@@ -55,7 +55,7 @@ from prelude.Toml.Type.Value import (
     showType,
     toValue,
     valueType,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Type.AnyValue import (
     AnyValue,
     TomlMatchError,
@@ -70,7 +70,7 @@ from prelude.Toml.Type.AnyValue import (
     matchZoned,
     mkMatchError,
     toMArray,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Type.TOML import (
     TOML,
     insertKeyAnyVal,
@@ -79,7 +79,7 @@ from prelude.Toml.Type.TOML import (
     insertTableArrays,
     nested,
     tomlDiff,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Type.Printer import (
     Lines,
     MultiLine,
@@ -89,7 +89,7 @@ from prelude.Toml.Type.Printer import (
     pretty,
     prettyKey,
     prettyOptions,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

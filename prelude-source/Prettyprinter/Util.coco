@@ -16,7 +16,7 @@ from prelude.Prettyprinter import (
     LayoutOptions,
     AvailablePerLine,
     putDoc,
-)  # NOQA (re-exported)
+)
 
 
 def words(text: str) -> T.List[Doc] =

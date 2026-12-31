@@ -3,7 +3,7 @@ Control.Alternative.Free.Final: a free Alternative that's a function of how to r
 in Haskell. Here, it's Control.Alternative.Free's, which does everything that can.
 """
 
-from prelude.Control.Alternative.Free import Alt, liftAlt, runAlt, hoistAlt  # NOQA (re-exported)
+from prelude.Control.Alternative.Free import Alt, liftAlt, runAlt, hoistAlt
 
 
 __all__ = ["Alt", "liftAlt", "runAlt", "hoistAlt"]

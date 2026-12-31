@@ -19,17 +19,17 @@ from prelude.Math.NumberTheory.Moduli.Class import (
     modulo,
     invertSomeMod,
     powSomeMod,
-)  # NOQA (re-exported)
-from prelude.Math.NumberTheory.Moduli.Class import operator ^%  # NOQA (re-exported)
+)
+from prelude.Math.NumberTheory.Moduli.Class import operator ^%
 from prelude.Math.NumberTheory.Moduli.Chinese import (
     chinese,
     chineseSomeMod,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.Moduli.Multiplicative import (
     PrimitiveRoot,
     isPrimitiveRoot,
     discreteLogarithm,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.Moduli.Singleton import (
     SFactors,
     sfactors,
@@ -44,7 +44,7 @@ from prelude.Math.NumberTheory.Moduli.Singleton import (
     CGDoubleOddPrimePower,
     sfactorsToCyclicGroup,
     cyclicGroupToSFactors,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.Moduli.Sqrt import (
     sqrtsMod,
     sqrtsModFactorisation,
@@ -56,7 +56,7 @@ from prelude.Math.NumberTheory.Moduli.Sqrt import (
     One,
     jacobi,
     symbolToNum,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

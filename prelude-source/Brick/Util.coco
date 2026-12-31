@@ -2,7 +2,7 @@
 Brick.Util: short names for making Attrs.
 """
 
-from prelude.Brick.Types.Internal import clOffset  # NOQA (re-exported)
+from prelude.Brick.Types.Internal import clOffset
 from prelude.Graphics.Vty.Attributes import (
     Attr,
     Style,
@@ -45,4 +45,5 @@ __all__ = [
     "fg",
     "bg",
     "style",
+    "clOffset",
 ]

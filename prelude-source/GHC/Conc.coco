@@ -25,8 +25,17 @@ from prelude.Control.Concurrent import (
     threadWaitWrite,
     throwTo,
     yield_,
-)  # NOQA (re-exported)
-from prelude.Control.Concurrent.STM import STM, TVar, atomically, retry, orElse, newTVar, readTVar, writeTVar  # NOQA (re-exported)
+)
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TVar,
+    atomically,
+    retry,
+    orElse,
+    newTVar,
+    readTVar,
+    writeTVar,
+)
 
 
 union BlockReason:

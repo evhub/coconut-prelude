@@ -1,6 +1,6 @@
 """Test.Hspec.Wai.Matcher (from the hspec-wai package): what Test.Hspec.Wai's shouldRespondWith uses."""
 
-from prelude.Test.Hspec.Wai import (  # NOQA (re-exported)
+from prelude.Test.Hspec.Wai import (
     MatchBody,
     MatchHeader,
     ResponseMatcher,

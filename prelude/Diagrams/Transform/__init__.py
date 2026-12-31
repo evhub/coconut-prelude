@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddee35ed
+# __coconut_hash__ = 0x52b0ce7b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Diagrams/Transform/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -98,33 +98,33 @@ from prelude.Control.Lens.Iso import Iso  #10 (line in Coconut source)
 from prelude.Control.Lens.Iso import iso  #10 (line in Coconut source)
 from prelude.Linear.Affine import P  #11 (line in Coconut source)
 from prelude.Linear.Affine import Point  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import Vector  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import Transformation  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import identity  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import fromLinear  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import determinant  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import inv  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import transp  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import transl  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import dropTransl  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import apply  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import papply  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import onBasis  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import matrixHomRep  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import isReflection  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import avgScale  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import transform  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import TransInv  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import translation  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import translate  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import scaling  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import scale  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import conjugate  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import underT  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.HasOrigin import moveOriginTo  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Diagrams.Core.HasOrigin import moveOriginBy  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Diagrams.Core.HasOrigin import moveTo  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Diagrams.Core.HasOrigin import place  # NOQA (re-exported)  #37 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import Vector  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import Transformation  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import identity  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import fromLinear  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import determinant  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import inv  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import transp  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import transl  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import dropTransl  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import apply  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import papply  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import onBasis  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import matrixHomRep  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import isReflection  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import avgScale  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import transform  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import TransInv  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import translation  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import translate  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import scaling  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import scale  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import conjugate  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import underT  #12 (line in Coconut source)
+from prelude.Diagrams.Core.HasOrigin import moveOriginTo  #37 (line in Coconut source)
+from prelude.Diagrams.Core.HasOrigin import moveOriginBy  #37 (line in Coconut source)
+from prelude.Diagrams.Core.HasOrigin import moveTo  #37 (line in Coconut source)
+from prelude.Diagrams.Core.HasOrigin import place  #37 (line in Coconut source)
 
 
 @_coconut_tco  #45 (line in Coconut source)

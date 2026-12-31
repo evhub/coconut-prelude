@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3e5caa69
+# __coconut_hash__ = 0x476801d
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Socket/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -766,7 +766,7 @@ if TYPE_CHECKING:  #232 (line in Coconut source)
             return getSockOpt(StructLinger, s, option).__fmap__(  #238 (line in Coconut source)
                 lambda linger: linger.sl_linger if linger.sl_onoff else 0)  #239 (line in Coconut source)
         if option in (RecvTimeOut, SendTimeOut):  #241 (line in Coconut source)
-            return getSockOpt(SocketTimeout, s, option).__fmap__(lambda timeout: timeout.microseconds)  #242 (line in Coconut source)
+            return getSockOpt(SocketTimeout, s, option).__fmap__(((lambda _coconut_obj: _coconut_obj.microseconds) if TYPE_CHECKING else _coconut.operator.attrgetter("microseconds")))  #242 (line in Coconut source)
         return getSockOpt(int, s, option)  #243 (line in Coconut source)
 
 
@@ -816,7 +816,7 @@ else:  #232 (line in Coconut source)
                 option = _coconut_match_set_name_option  #241 (line in Coconut source)
                 if option in (RecvTimeOut, SendTimeOut):  #241 (line in Coconut source)
 
-                    return _coconut_tail_call_of(getSockOpt(SocketTimeout, s, option).__fmap__)(lambda timeout: timeout.microseconds)  #242 (line in Coconut source)
+                    return _coconut_tail_call_of(getSockOpt(SocketTimeout, s, option).__fmap__)(((lambda _coconut_obj: _coconut_obj.microseconds) if TYPE_CHECKING else _coconut.operator.attrgetter("microseconds")))  #242 (line in Coconut source)
                 else:  #241 (line in Coconut source)
                     _coconut_match_check_3 = False  #241 (line in Coconut source)
 

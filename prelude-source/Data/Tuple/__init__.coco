@@ -9,7 +9,7 @@ from prelude.base.types import (
     curry,
     uncurry,
     swap,
-)  # NOQA (re-exported)
+)
 
 
 #: data Solo a = MkSolo a

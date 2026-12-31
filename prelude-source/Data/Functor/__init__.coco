@@ -10,7 +10,7 @@ from prelude.base.classes import (
     fmapConstFlipped,
     fmapFlipped,
     void,
-)  # NOQA (re-exported)
+)
 
 
 def unzip(xs: T.Any) -> (T.Any; T.Any) =

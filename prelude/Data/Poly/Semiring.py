@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xedfaee3a
+# __coconut_hash__ = 0xf92c10f8
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Poly/Semiring.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,22 +112,22 @@ from prelude.Data.Semiring import minus  #15 (line in Coconut source)
 from prelude.Data.Semiring import one  #15 (line in Coconut source)
 from prelude.Data.Semiring import plus  #15 (line in Coconut source)
 from prelude.Data.Semiring import times  #15 (line in Coconut source)
-from prelude.Data.Poly import VPoly  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import UPoly  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import X  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import Poly  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import toPoly  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import unPoly  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import leading  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import monomial  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import scale  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import eval  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import subst  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import deriv  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import integral  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import quotRemFractional  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import denseToSparse  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.Poly import sparseToDense  # NOQA (re-exported)  #16 (line in Coconut source)
+from prelude.Data.Poly import VPoly  #16 (line in Coconut source)
+from prelude.Data.Poly import UPoly  #16 (line in Coconut source)
+from prelude.Data.Poly import X  #16 (line in Coconut source)
+from prelude.Data.Poly import Poly  #16 (line in Coconut source)
+from prelude.Data.Poly import toPoly  #16 (line in Coconut source)
+from prelude.Data.Poly import unPoly  #16 (line in Coconut source)
+from prelude.Data.Poly import leading  #16 (line in Coconut source)
+from prelude.Data.Poly import monomial  #16 (line in Coconut source)
+from prelude.Data.Poly import scale  #16 (line in Coconut source)
+from prelude.Data.Poly import eval  #16 (line in Coconut source)
+from prelude.Data.Poly import subst  #16 (line in Coconut source)
+from prelude.Data.Poly import deriv  #16 (line in Coconut source)
+from prelude.Data.Poly import integral  #16 (line in Coconut source)
+from prelude.Data.Poly import quotRemFractional  #16 (line in Coconut source)
+from prelude.Data.Poly import denseToSparse  #16 (line in Coconut source)
+from prelude.Data.Poly import sparseToDense  #16 (line in Coconut source)
 
 
 #: timesRing :: (Eq a, Ring a) => Poly v a -> Poly v a -> Poly v a

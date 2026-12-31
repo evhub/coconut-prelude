@@ -58,8 +58,8 @@ from prelude.Data.Graph.Inductive.NodeMap import (
     delMapNodesM,
     delMapEdgeM,
     delMapEdgesM,
-)  # NOQA (re-exported)
-from prelude.Data.Graph.Inductive.PatriciaTree import UGr  # NOQA (re-exported)
+)
+from prelude.Data.Graph.Inductive.PatriciaTree import UGr
 from prelude.Data.Graph.Inductive.Query import *  # type: ignore  # NOQA (re-exported)
 
 

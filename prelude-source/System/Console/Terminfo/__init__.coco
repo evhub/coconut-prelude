@@ -28,7 +28,7 @@ from prelude.System.Console.Terminfo.Base import (
     tiGetStr,
     tiGetOutput1,
     tiGetOutput,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Terminfo.Keys import (
     keypadOn,
     keypadOff,
@@ -44,7 +44,7 @@ from prelude.System.Console.Terminfo.Keys import (
     keyPageUp,
     keyPageDown,
     keyEnter,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Terminfo.Color import (
     termColors,
     Color,
@@ -62,7 +62,7 @@ from prelude.System.Console.Terminfo.Color import (
     Cyan,
     White,
     ColorNumber,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Terminfo.Cursor import (
     termLines,
     termColumns,
@@ -91,7 +91,7 @@ from prelude.System.Console.Terminfo.Cursor import (
     cursorAddress,
     columnAddress,
     rowAddress,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Terminfo.Effects import (
     bell,
     visualBell,
@@ -113,13 +113,13 @@ from prelude.System.Console.Terminfo.Effects import (
     defaultAttributes,
     setAttributes,
     withAttributes,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Terminfo.Edit import (
     clearScreen,
     clearBOL,
     clearEOL,
     clearEOS,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

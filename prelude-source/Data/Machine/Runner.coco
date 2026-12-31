@@ -6,7 +6,16 @@ import typing as T
 
 from prelude.base.classes import bind, \fmap, mappend, mempty, pure
 from prelude.base.types import Just, nothing
-from prelude.Data.Machine.Type import Acting, Await, MachineT, Yield, foldlT, force, runT, runT_  # NOQA (re-exported)
+from prelude.Data.Machine.Type import (
+    Acting,
+    Await,
+    MachineT,
+    Yield,
+    foldlT,
+    force,
+    runT,
+    runT_,
+)
 
 type _M = MachineT[T.Any, T.Any]
 

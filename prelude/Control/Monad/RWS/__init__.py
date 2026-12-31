@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62f394f6
+# __coconut_hash__ = 0x66453ebc
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Monad/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,35 +90,35 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Control.Monad.Trans.RWS import RWS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import RWST  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import runRWS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import evalRWS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import execRWS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import mapRWS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import withRWS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import runRWST  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import evalRWST  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import execRWST  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import mapRWST  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import withRWST  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import rwsT  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import rws  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import reader  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import ask  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import asks  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import local  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import writer  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import tell  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import listen  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import listens  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import pass_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import censor  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import get  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import put  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import modify  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import gets  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import state  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import RWS  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import RWST  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import runRWS  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import evalRWS  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import execRWS  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import mapRWS  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import withRWS  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import runRWST  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import evalRWST  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import execRWST  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import mapRWST  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import withRWST  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import rwsT  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import rws  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import reader  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import ask  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import asks  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import local  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import writer  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import tell  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import listen  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import listens  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import pass_  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import censor  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import get  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import put  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import modify  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import gets  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import state  #6 (line in Coconut source)
 
 
 __all__ = [  #39 (line in Coconut source)

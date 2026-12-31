@@ -139,8 +139,16 @@ from prelude.Database.Esqueleto.Internal import (
     Clause,
     Render,
     SqlQuery,
-)  # NOQA (re-exported)
-from prelude.Database.Esqueleto.Internal import operator ^., operator &&., operator +., operator -., operator *., operator /., operator ++.  # NOQA (re-exported)
+)
+from prelude.Database.Esqueleto.Internal import (
+    operator ^.,
+    operator &&.,
+    operator +.,
+    operator -.,
+    operator *.,
+    operator /.,
+    operator ++.,
+)
 from prelude.Database.Persist.Sql import (
     IsolationLevel,
     SqlBackend,
@@ -198,7 +206,7 @@ from prelude.Database.Persist.Sql import (
     PrefixExcluded,
     Migration,
     ConnectionPool,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist import (
     listToJSON,
     mapToJSON,
@@ -343,15 +351,30 @@ from prelude.Database.Persist import (
     Desc,
     OffsetBy,
     LimitTo,
-)  # NOQA (re-exported)
-from prelude.Database.Persist import operator ==., operator !=., operator <., operator <=., operator >., operator >=., operator <-., operator /<-., operator ||., operator =., operator +=., operator -=., operator *=., operator /=.  # NOQA (re-exported)
+)
+from prelude.Database.Persist import (
+    operator ==.,
+    operator !=.,
+    operator <.,
+    operator <=.,
+    operator >.,
+    operator >=.,
+    operator <-.,
+    operator /<-.,
+    operator ||.,
+    operator =.,
+    operator +=.,
+    operator -=.,
+    operator *=.,
+    operator /=.,
+)
 from prelude.Database.Esqueleto.Internal import (
     deleteKey,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist import (
     fieldLens,
     insertUnique_,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

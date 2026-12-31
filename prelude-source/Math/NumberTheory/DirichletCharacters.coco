@@ -28,7 +28,7 @@ from prelude.Math.NumberTheory.RootsOfUnity import (
     RootOfUnity,
     toComplex,
     toRootOfUnity,
-)  # NOQA (re-exported)
+)
 from prelude.base.classes import \fmap, mappend
 from prelude.base.deriving import deriving, Ord
 from prelude.base.num import over

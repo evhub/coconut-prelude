@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xebb07513
+# __coconut_hash__ = 0x84ee76f1
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -139,13 +139,13 @@ from prelude.Control.Monad import unless  #35 (line in Coconut source)
 from prelude.Control.Monad import when  #35 (line in Coconut source)
 from prelude.Control.Monad.IO.Unlift import lifted  #36 (line in Coconut source)
 from prelude.Control.Monad.IO.Unlift import unlifted  #36 (line in Coconut source)
-from prelude.Control.Monad.Logger import LevelDebug  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Control.Monad.Logger import LevelError  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Control.Monad.Logger import LevelInfo  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Control.Monad.Logger import LevelOther  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Control.Monad.Logger import LevelWarn  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Control.Monad.Logger import LogLevel  # NOQA (re-exported)  #37 (line in Coconut source)
-from prelude.Control.Monad.Logger import LogSource  # NOQA (re-exported)  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LevelDebug  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LevelError  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LevelInfo  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LevelOther  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LevelWarn  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LogLevel  #37 (line in Coconut source)
+from prelude.Control.Monad.Logger import LogSource  #37 (line in Coconut source)
 from prelude.Control.Monad.Reader.Class import local  #40 (line in Coconut source)
 from prelude.Data.IORef import IORef  #41 (line in Coconut source)
 from prelude.Data.IORef import atomicModifyIORef  #41 (line in Coconut source)

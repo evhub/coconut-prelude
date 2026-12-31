@@ -17,12 +17,22 @@ what forAll, exists, existsUnique, over, monadic, and ==> make. In a test for
 pytest, assertProperty(depth, prop) raises an error with the counterexample.
 """
 
-from prelude.Test.SmallCheck.Drivers import smallCheck  # NOQA (re-exported)
+from prelude.Test.SmallCheck.Drivers import smallCheck
 from prelude.Test.SmallCheck.Internal import (
-    Property, Reason, assertProperty, changeDepth, changeDepth1, exists, existsUnique, forAll, implies, monadic, over,
+    Property,
+    Reason,
+    assertProperty,
+    changeDepth,
+    changeDepth1,
+    exists,
+    existsUnique,
+    forAll,
+    implies,
+    monadic,
+    over,
     test, operator ==>,
-)  # NOQA (re-exported)
-from prelude.Test.SmallCheck.Series import Depth  # NOQA (re-exported)
+)
+from prelude.Test.SmallCheck.Series import Depth
 
 
 __all__ = [

@@ -23,7 +23,7 @@ from prelude.Data.GraphViz.Commands.Available import (
     Patchwork,
     Sfdp,
     TwoPi,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Commands.IO import runCommand
 # (after the submodule IO, which would hide it otherwise)
 from prelude.base.io import IO

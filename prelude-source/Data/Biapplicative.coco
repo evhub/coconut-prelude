@@ -18,7 +18,7 @@ from prelude.base.foldable import traverse
 from prelude.base.instances import defines, method, noInstance
 from prelude.Data.Tagged import Tagged
 from prelude.Control.Monad.State import evalState, state
-from prelude.Data.Bifunctor import bimap, first, second  # NOQA (re-exported)
+from prelude.Data.Bifunctor import bimap, first, second
 from prelude.Data.Functor.Const import Const
 
 

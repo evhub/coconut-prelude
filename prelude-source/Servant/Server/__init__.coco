@@ -32,10 +32,9 @@ BasicAuthCheck and ErrorFormatters.
 
 import typing as T
 
-from prelude.base.types import Either  # NOQA (re-exported)
 from prelude.Network.Wai import Application
 from prelude.Servant.API.Internal import Api, Several, hoistRoutes
-from prelude.Servant.Internal import Handler, ServerError  # NOQA (re-exported)
+from prelude.Servant.Internal import Handler, ServerError
 from prelude.Servant.Server.Internal import (
     CaptureStage,
     MethodStage,
@@ -71,7 +70,7 @@ from prelude.Servant.Server.Internal import (
     routerLayout,
     runHandler,
     toApplication,
-)  # NOQA (re-exported)
+)
 
 
 def serve[S, C](api: Api[S, C], server: S) -> Application =

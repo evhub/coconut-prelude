@@ -7,7 +7,12 @@ Data.UUID.V5 (the uuid package): UUIDs from names, with SHA-1.
 import hashlib
 
 from prelude.Data.UUID import UUID
-from prelude.Data.UUID.Named import namespaceDNS, namespaceOID, namespaceURL, namespaceX500  # NOQA (re-exported)
+from prelude.Data.UUID.Named import (
+    namespaceDNS,
+    namespaceOID,
+    namespaceURL,
+    namespaceX500,
+)
 from prelude.Data.UUID.Named import generateNamed as _generateNamed
 
 

@@ -3,7 +3,7 @@ Data.Functor.Base (the recursion-schemes package): the base functors of
 lists and trees (see Data.Functor.Foldable).
 """
 
-from prelude.Data.Functor.Foldable import ListF, Nil, Cons, TreeF, NodeF  # NOQA (re-exported)
+from prelude.Data.Functor.Foldable import ListF, Nil, Cons, TreeF, NodeF
 
 
 __all__ = [

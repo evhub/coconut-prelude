@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x450f538e
+# __coconut_hash__ = 0x4876f902
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../../prelude-source/Database/PostgreSQL/Simple/Time/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -95,37 +95,37 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import Unbounded  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import NegInfinity  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import Finite  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import PosInfinity  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import LocalTimestamp  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import UTCTimestamp  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import ZonedTimestamp  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import Date  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseDay  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseTimeOfDay  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseLocalTime  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseUTCTime  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseZonedTime  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseDate  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseUTCTimestamp  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseZonedTimestamp  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseLocalTimestamp  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseCalendarDiffTime  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import dayToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import timeOfDayToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import timeZoneToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import localTimeToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import utcTimeToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import zonedTimeToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import unboundedToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import utcTimestampToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import zonedTimestampToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import localTimestampToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import dateToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import nominalDiffTimeToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.Simple.Time.Implementation import calendarDiffTimeToBuilder  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import Unbounded  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import NegInfinity  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import Finite  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import PosInfinity  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import LocalTimestamp  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import UTCTimestamp  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import ZonedTimestamp  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import Date  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseDay  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseTimeOfDay  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseLocalTime  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseUTCTime  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseZonedTime  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseDate  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseUTCTimestamp  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseZonedTimestamp  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseLocalTimestamp  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import parseCalendarDiffTime  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import dayToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import timeOfDayToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import timeZoneToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import localTimeToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import utcTimeToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import zonedTimeToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import unboundedToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import utcTimestampToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import zonedTimestampToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import localTimestampToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import dateToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import nominalDiffTimeToBuilder  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.Simple.Time.Implementation import calendarDiffTimeToBuilder  #11 (line in Coconut source)
 
 
 __all__ = [  #46 (line in Coconut source)

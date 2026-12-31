@@ -9,7 +9,7 @@ from math import isqrt as _isqrt, prod as _prod
 
 from prelude.Data.Vector import Vector
 from prelude.Math.NumberTheory.ArithmeticFunctions.Class import ArithmeticFunction
-from prelude.Math.NumberTheory.ArithmeticFunctions.Moebius import sieveBlockMoebius  # NOQA (re-exported)
+from prelude.Math.NumberTheory.ArithmeticFunctions.Moebius import sieveBlockMoebius
 from prelude.Math.NumberTheory.Primes.Internal import primes_between, split_off
 from prelude.Math.NumberTheory.Primes.Types import Prime
 from prelude.base.classes import mappend

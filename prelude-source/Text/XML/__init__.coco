@@ -37,13 +37,13 @@ from prelude.Data.XML.Types import (
     PublicID,
     SystemID,
     toName,
-)  # NOQA (re-exported)
+)
 import prelude.Data.ByteString as _B
 import prelude.Data.XML.Types as _X
 import prelude.Text.XML.Unresolved as _U
-from prelude.Text.XML.Stream.Internal import ParseSettings, RenderSettings  # NOQA (re-exported)
-from prelude.Text.XML.Stream.Parse import decodeHtmlEntities, decodeXmlEntities  # NOQA (re-exported)
-from prelude.Text.XML.Stream.Render import orderAttrs  # NOQA (re-exported)
+from prelude.Text.XML.Stream.Internal import ParseSettings, RenderSettings
+from prelude.Text.XML.Stream.Parse import decodeHtmlEntities, decodeXmlEntities
+from prelude.Text.XML.Stream.Render import orderAttrs
 from prelude.Text.XML.Unresolved import _trying
 from prelude.base.deriving import deriving, Ord, Read
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x893a0a9b
+# __coconut_hash__ = 0xc64045c5
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/Simple/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -99,9 +99,9 @@ from prelude.base.newtype import Wrapper  #9 (line in Coconut source)
 from prelude.base.types import Just  #10 (line in Coconut source)
 from prelude.base.types import Maybe  #10 (line in Coconut source)
 from prelude.base.types import nothing  #10 (line in Coconut source)
-from prelude.Data.Tuple.Only import Only  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Tuple.Only import fromOnly  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Database.PostgreSQL.LibPQ.Types import Oid  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Data.Tuple.Only import Only  #11 (line in Coconut source)
+from prelude.Data.Tuple.Only import fromOnly  #11 (line in Coconut source)
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid  #12 (line in Coconut source)
 
 
 @deriving(Read)  #15 (line in Coconut source)

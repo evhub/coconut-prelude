@@ -24,7 +24,7 @@ from prelude.base.foldable import traverse
 from prelude.base.show import showPrec
 from prelude.base.types import error, Just, Maybe, Nothing, maybe
 from prelude.Data.Maybe import mapMaybe
-from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+from prelude.Data.Map import operator !, operator !?
 import prelude.Data.Interval as I
 import prelude.Data.IntervalSet as IntervalSet
 from prelude.Data.Interval import Interval, _low_order

@@ -12,8 +12,8 @@ import typing as T
 from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, rebuild
 from prelude.base.types import _Knot, nothing, Just
-from prelude.base.io import fixIO  # NOQA (re-exported)
-from prelude.Data.Function import fix  # NOQA (re-exported)
+from prelude.base.io import fixIO
+from prelude.Data.Function import fix
 from prelude.Data.Maybe import isJust
 
 

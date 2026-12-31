@@ -32,7 +32,7 @@ from prelude.base.types import (
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import mapConcurrently
 from prelude.Control.Exception import try_
-from prelude.Control.Monad.Extra import loopM, anyM, allM, andM, orM, findM, _fold_until  # NOQA (re-exported)
+from prelude.Control.Monad.Extra import loopM, anyM, allM, andM, orM, findM, _fold_until
 
 
 def _collect(step: () -> T.Any) -> T.Any =

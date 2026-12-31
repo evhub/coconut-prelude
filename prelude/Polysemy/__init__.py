@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf259b6e0
+# __coconut_hash__ = 0xc6d34a24
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Polysemy/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -51,7 +51,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -123,39 +123,39 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Polysemy.Embed import Embed  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Polysemy.Embed import embed  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Polysemy.Internal import Action  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import Effect  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import Inspector  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import Sem  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import bindT  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import bindTSimple  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import getInitialStateT  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import getInspectorT  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import intercept  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import interceptH  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import interpret  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import interpretH  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import liftT  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import pureT  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import raiseUnder  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import raise_  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import reinterpret  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import reinterpretH  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import rewrite  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import run  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import runM  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import runT  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import runTSimple  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import send  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import stateful  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import subsume  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Internal import transform  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Polysemy.Final import Final  # NOQA (re-exported)  #69 (line in Coconut source)
-from prelude.Polysemy.Final import embedFinal  # NOQA (re-exported)  #69 (line in Coconut source)
-from prelude.Polysemy.Final import embedToFinal  # NOQA (re-exported)  #69 (line in Coconut source)
-from prelude.Polysemy.Final import runFinal  # NOQA (re-exported)  #69 (line in Coconut source)
+from prelude.Polysemy.Embed import Embed  #39 (line in Coconut source)
+from prelude.Polysemy.Embed import embed  #39 (line in Coconut source)
+from prelude.Polysemy.Internal import Action  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import Effect  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import Inspector  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import Sem  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import bindT  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import bindTSimple  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import getInitialStateT  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import getInspectorT  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import intercept  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import interceptH  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import interpret  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import interpretH  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import liftT  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import pureT  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import raiseUnder  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import raise_  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import reinterpret  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import reinterpretH  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import rewrite  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import run  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import runM  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import runT  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import runTSimple  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import send  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import stateful  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import subsume  #40 (line in Coconut source)
+from prelude.Polysemy.Internal import transform  #40 (line in Coconut source)
+from prelude.Polysemy.Final import Final  #69 (line in Coconut source)
+from prelude.Polysemy.Final import embedFinal  #69 (line in Coconut source)
+from prelude.Polysemy.Final import embedToFinal  #69 (line in Coconut source)
+from prelude.Polysemy.Final import runFinal  #69 (line in Coconut source)
 
 
 __all__ = [  #77 (line in Coconut source)

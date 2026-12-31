@@ -36,7 +36,7 @@ from prelude.Formatting.Internal import (
     hprint,
     hprintLn,
     AsFormat,
-)  # NOQA (re-exported)
+)
 from prelude.Formatting.Formatters import (
     text,
     stext,
@@ -70,7 +70,7 @@ from prelude.Formatting.Formatters import (
     center,
     fitLeft,
     fitRight,
-)  # NOQA (re-exported)
+)
 from prelude.Formatting.Combinators import (
     maybed,
     optioned,
@@ -134,8 +134,8 @@ from prelude.Formatting.Combinators import (
     \list,
     qlist,
     ListFormat,
-)  # NOQA (re-exported)
-from prelude.Formatting.Internal import operator %+, operator <%+>, operator %.  # NOQA (re-exported)
+)
+from prelude.Formatting.Internal import operator %+, operator <%+>, operator %.
 
 
 __all__ = [

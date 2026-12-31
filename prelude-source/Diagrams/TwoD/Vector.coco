@@ -8,7 +8,7 @@ import math as _math
 from prelude.Diagrams.Angle import Angle
 from prelude.Diagrams.Core.Transform import Vector
 from prelude.Diagrams.Direction import Direction
-from prelude.Linear.V2 import V2, perp  # NOQA (re-exported)
+from prelude.Linear.V2 import V2, perp
 
 
 #: unitX, unitY, unit_X, unit_Y :: V2 n

@@ -72,7 +72,7 @@ from prelude.Test.QuickCheck.Classes.Base import (
     lawsCheckOne,
     lawsCheckMany,
     assertLaws,
-)  # NOQA (re-exported)
+)
 
 
 def jsonLaws(tp: Values) -> Laws =

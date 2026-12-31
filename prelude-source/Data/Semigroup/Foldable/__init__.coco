@@ -6,7 +6,14 @@ what isn't empty, and more.
 import typing as T
 
 from prelude.base.classes import \fmap
-from prelude.Data.Foldable1 import fold1, foldlM1, foldMap1, foldrM1, intercalate1, toNonEmpty  # NOQA (re-exported)
+from prelude.Data.Foldable1 import (
+    fold1,
+    foldlM1,
+    foldMap1,
+    foldrM1,
+    intercalate1,
+    toNonEmpty,
+)
 from prelude.Data.Functor.Alt import alt1
 from prelude.Data.Functor.Apply import ap1Right
 

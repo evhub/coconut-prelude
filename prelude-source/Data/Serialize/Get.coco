@@ -53,7 +53,7 @@ from prelude.Data.Binary.Get import (
     lookAheadM,
     remaining,
     skip,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Binary.Get import (
     Done as _Decoded,
     Fail as _Failed,

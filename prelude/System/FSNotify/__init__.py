@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x431ad6dd
+# __coconut_hash__ = 0x41fa780d
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/System/FSNotify/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -135,30 +135,30 @@ from prelude.Control.Monad import void  #29 (line in Coconut source)
 from prelude.System.FSNotify import Linux as _Linux  #30 (line in Coconut source)
 from prelude.System.FSNotify import Polling as _Polling  #30 (line in Coconut source)
 from prelude.System.FSNotify.Types import _Listen  #31 (line in Coconut source)
-from prelude.System.FSNotify.Types import EventIsDirectory  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import Event  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import WatchMode  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import ThreadingMode  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import WatchConfig  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import act  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import EventChannel  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import ActionPredicate  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import Action  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import StopListening  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import IsFile  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import IsDirectory  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import Added  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import Modified  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import ModifiedAttributes  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import Removed  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import WatchedDirectoryRemoved  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import CloseWrite  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import Unknown  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import WatchModePoll  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import WatchModeOS  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import SingleThread  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import ThreadPerWatch  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.System.FSNotify.Types import ThreadPerEvent  # NOQA (re-exported)  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import EventIsDirectory  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import Event  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import WatchMode  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import ThreadingMode  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import WatchConfig  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import act  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import EventChannel  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import ActionPredicate  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import Action  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import StopListening  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import IsFile  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import IsDirectory  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import Added  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import Modified  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import ModifiedAttributes  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import Removed  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import WatchedDirectoryRemoved  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import CloseWrite  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import Unknown  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import WatchModePoll  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import WatchModeOS  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import SingleThread  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import ThreadPerWatch  #32 (line in Coconut source)
+from prelude.System.FSNotify.Types import ThreadPerEvent  #32 (line in Coconut source)
 
 #: actions that are waiting to be run
 if TYPE_CHECKING:  #60 (line in Coconut source)

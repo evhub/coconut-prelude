@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x930a7c10
+# __coconut_hash__ = 0x65a56c91
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Strong.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,14 +100,14 @@ else:  #6 (line in Coconut source)
 
 from prelude.base.newtype import Wrapper  #8 (line in Coconut source)
 from prelude.Control.Category import andThen  #9 (line in Coconut source)
-from prelude.Data.Profunctor import dimap  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import first_  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import left_  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import second_  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import strong  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import uncurry_  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import unfirst  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Profunctor import unsecond  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Profunctor import dimap  #10 (line in Coconut source)
+from prelude.Data.Profunctor import first_  #10 (line in Coconut source)
+from prelude.Data.Profunctor import left_  #10 (line in Coconut source)
+from prelude.Data.Profunctor import second_  #10 (line in Coconut source)
+from prelude.Data.Profunctor import strong  #10 (line in Coconut source)
+from prelude.Data.Profunctor import uncurry_  #10 (line in Coconut source)
+from prelude.Data.Profunctor import unfirst  #10 (line in Coconut source)
+from prelude.Data.Profunctor import unsecond  #10 (line in Coconut source)
 from prelude.Data.Profunctor.Internal import Rmapped  #20 (line in Coconut source)
 from prelude.Data.Profunctor.Internal import Within  #20 (line in Coconut source)
 from prelude.base.types import Either  #21 (line in Coconut source)

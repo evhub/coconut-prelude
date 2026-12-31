@@ -17,11 +17,35 @@ import typing as T
 
 from prelude.Data.Tree import Node
 from prelude.Algebra.Graph.AdjacencyMap import (
-    overlay, connect, fromAdjacencySets, isSubgraphOf, isEmpty, hasVertex, hasEdge, vertexCount, edgeCount,
-    vertexList, edgeList, adjacencyList, vertexSet, edgeSet, preSet, postSet, removeVertex, removeEdge,
-    replaceVertex, mergeVertices, transpose, induce, induceJust, compose, box, closure, reflexiveClosure,
+    overlay,
+    connect,
+    fromAdjacencySets,
+    isSubgraphOf,
+    isEmpty,
+    hasVertex,
+    hasEdge,
+    vertexCount,
+    edgeCount,
+    vertexList,
+    edgeList,
+    adjacencyList,
+    vertexSet,
+    edgeSet,
+    preSet,
+    postSet,
+    removeVertex,
+    removeEdge,
+    replaceVertex,
+    mergeVertices,
+    transpose,
+    induce,
+    induceJust,
+    compose,
+    box,
+    closure,
+    reflexiveClosure,
     symmetricClosure, transitiveClosure, consistent,
-)  # NOQA (re-exported)
+)
 import prelude.Algebra.Graph.AdjacencyMap as _AM
 
 

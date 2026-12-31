@@ -8,7 +8,7 @@ from prelude.System.IO.Temp import (
     withSystemTempFile,
     withTempDirectory,
     withTempFile,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "withSystemTempFile",

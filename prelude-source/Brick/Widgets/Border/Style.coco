@@ -2,7 +2,7 @@
 Brick.Widgets.Border.Style: which characters borders are drawn with.
 """
 
-from prelude.Brick.Types.Common import BorderStyle, defaultBorderStyle, unicode  # NOQA (re-exported)
+from prelude.Brick.Types.Common import BorderStyle, defaultBorderStyle, unicode
 
 
 def borderStyleFromChar(c: str) -> BorderStyle =

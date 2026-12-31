@@ -20,7 +20,7 @@ from prelude.Data.Poly.Sparse import (
     deriv,
     integral,
     quotRemFractional,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

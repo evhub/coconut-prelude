@@ -7,7 +7,7 @@ import typing as T
 from fractions import Fraction as _Fraction
 
 from prelude.base.classes import Polymorphic, ByType, Deferred, asTypeOf
-from prelude.Data.Euclidean import Field, quot  # NOQA (re-exported)
+from prelude.Data.Euclidean import Field, quot
 from prelude.Data.Semiring import fromInteger, one
 
 

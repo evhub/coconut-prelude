@@ -10,7 +10,7 @@ from prelude.Database.Persist.SqlBackend import (
     ISRInsertGet,
     SqlBackend,
     setConnLogFunc,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Raw import (
     withBackend,
     rawExecute,
@@ -19,7 +19,7 @@ from prelude.Database.Persist.Sql.Raw import (
     rawQuery,
     Single,
     rawSql,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Filter import (
     FilterTablePrefix,
     filterClause,
@@ -27,7 +27,7 @@ from prelude.Database.Persist.Sql.Filter import (
     showSqlFilter,
     orderClause,
     decorateSQLWithLimitOffset,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Migration import (
     PersistUnsafeMigrationException,
     migrate,
@@ -46,7 +46,7 @@ from prelude.Database.Persist.Sql.Migration import (
     runMigrationSilent,
     runMigrationUnsafe,
     runMigrationUnsafeQuiet,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Run import (
     runSqlConn,
     runSqlConnWithIsolation,
@@ -60,7 +60,7 @@ from prelude.Database.Persist.Sql.Run import (
     withSqlPool,
     transactionSave,
     transactionUndo,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.SqlBackend import (
     Row,
     CautiousMigration,
@@ -69,17 +69,17 @@ from prelude.Database.Persist.SqlBackend import (
     ReadCommitted,
     RepeatableRead,
     Serializable,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Filter import (
     PrefixTableName,
     PrefixExcluded,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Migration import (
     Migration,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Sql.Run import (
     ConnectionPool,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

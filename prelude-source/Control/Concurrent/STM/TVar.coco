@@ -20,7 +20,7 @@ from prelude.Control.Monad.STM import (
     stateTVar,
     swapTVar,
     atomically,
-)  # NOQA (re-exported)
+)
 
 
 def _register_delay(microseconds: int) -> TVar:

@@ -11,7 +11,7 @@ from prelude.Options.Applicative.Builder.Completer import (
     listIOCompleter,
     listCompleter,
     bashCompleter,
-)  # NOQA (re-exported)
+)
 from prelude.Options.Applicative.Common import mapParserOptions
 from prelude.Options.Applicative.Help.Chunk import Chunk, paragraph
 from prelude.Options.Applicative.Help.Pretty import Doc

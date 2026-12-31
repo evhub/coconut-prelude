@@ -18,7 +18,7 @@ from prelude.Euterpea.IO.Audio.Types import (
     mix,
     collapse,
     numChans,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.Audio.Basics import (
     outA,
     integral,
@@ -27,7 +27,7 @@ from prelude.Euterpea.IO.Audio.Basics import (
     upsample,
     apToHz,
     pchToHz,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.Audio.BasicSigFuns import (
     constA,
     Table,
@@ -78,18 +78,18 @@ from prelude.Euterpea.IO.Audio.BasicSigFuns import (
     milliseconds,
     seconds,
     countTime,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.Audio.Render import (
     Instr,
     InstrMap,
     renderSF,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.Audio.IO import (
     toSamples,
     maxSample,
     outFile,
     outFileNorm,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -25,8 +25,8 @@ import typing as T
 
 from prelude.base.show import showParen, showsPrec, showString
 from prelude.base.types import Just, Maybe, nothing
-from prelude.Data.Map.Util import BiasL, BiasR, Index  # NOQA (re-exported)
-from prelude.Data.Map.Util import operator |<, operator >|, operator |<>, operator <>|  # NOQA (re-exported)
+from prelude.Data.Map.Util import BiasL, BiasR, Index
+from prelude.Data.Map.Util import operator |<, operator >|, operator |<>, operator <>|
 
 
 # (type checkers take what a data type iterates over from its fields' types)

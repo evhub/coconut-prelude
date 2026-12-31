@@ -27,10 +27,10 @@ from prelude.Network.HTTP.Media.Accept import (
     matches,
     moreSpecificThan,
     parseAccept,
-)  # NOQA (re-exported)
-from prelude.Network.HTTP.Media.Charset import Charset, charset  # NOQA (re-exported)
-from prelude.Network.HTTP.Media.Encoding import Encoding, encoding  # NOQA (re-exported)
-from prelude.Network.HTTP.Media.Language import Language, language, toParts  # NOQA (re-exported)
+)
+from prelude.Network.HTTP.Media.Charset import Charset, charset
+from prelude.Network.HTTP.Media.Encoding import Encoding, encoding
+from prelude.Network.HTTP.Media.Language import Language, language, toParts
 from prelude.Network.HTTP.Media.MediaType import (
     MediaType,
     Parameters,
@@ -39,8 +39,8 @@ from prelude.Network.HTTP.Media.MediaType import (
     hasParameter,
     mediaType,
     mkMediaType,
-)  # NOQA (re-exported)
-from prelude.Network.HTTP.Media.RenderHeader import RenderHeader, renderHeader  # NOQA (re-exported)
+)
+from prelude.Network.HTTP.Media.RenderHeader import RenderHeader, renderHeader
 from prelude.Network.HTTP.Types.Header import _to_bytes
 
 # Qualities:

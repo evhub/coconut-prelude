@@ -19,7 +19,7 @@ from prelude.Text.Parsec import (
     initialPos,
     updatePosChar,
     updatePosString,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

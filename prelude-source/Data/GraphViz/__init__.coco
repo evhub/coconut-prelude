@@ -28,7 +28,7 @@ from prelude.Data.GraphViz.Algorithms.Clustering import (
     N,
     NodeCluster,
     clustersToNodes,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Attributes.Complete import (
     Attribute,
     customAttribute,
@@ -84,14 +84,14 @@ from prelude.Data.GraphViz.Types import (
     parseDotGraphLiberally,
     toGraphID,
     textGraphID,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Types.Canonical import (
     DotGraph,
     DotStmts,
     DotStatements,
     DotSG,
     DotSubGraph,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Attributes import (
     ArrMod,
     ArrowShape,
@@ -232,7 +232,7 @@ from prelude.Data.GraphViz.Attributes import (
     invODot,
     ordering,
     rank,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Commands import (
     Circo,
     Dot,
@@ -287,7 +287,7 @@ from prelude.Data.GraphViz.Commands import (
     runGraphvizCanvas_,
     isGraphvizInstalled,
     quitWithoutGraphviz,
-)  # NOQA (re-exported)
+)
 
 #: a node's or edge's attributes, and its label
 type AttributeNode[NL] = (Attribute[]; NL)

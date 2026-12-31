@@ -2,8 +2,8 @@
 Diagrams.Points (the diagrams-lib package): points, and the middle of some.
 """
 
-from prelude.Diagrams.Core.Points import _Point, origin  # NOQA (re-exported)
-from prelude.Diagrams.Core.Types import pointDiagram  # NOQA (re-exported)
+from prelude.Diagrams.Core.Points import _Point, origin
+from prelude.Diagrams.Core.Types import pointDiagram
 from prelude.Linear.Affine import P, Point
 from prelude.Linear.V2 import V2
 

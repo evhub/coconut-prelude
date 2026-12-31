@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56e0c36a
+# __coconut_hash__ = 0xe58e29c1
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Statistics/Test/KruskalWallis.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -108,16 +108,16 @@ from prelude.Statistics.Distribution.ChiSquared import chiSquared  #11 (line in 
 from prelude.Statistics.Sample import mean  #12 (line in Coconut source)
 from prelude.Statistics.Types import mkPValue  #13 (line in Coconut source)
 from prelude.Statistics.Test.Internal import rankUnsorted  #14 (line in Coconut source)
-from prelude.Statistics.Test.Types import AGreater  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import BGreater  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import NotSignificant  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import PositionTest  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import SamplesDiffer  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import Significant  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import Test  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import TestResult  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import isSignificant  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Statistics.Test.Types import significant  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import AGreater  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import BGreater  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import NotSignificant  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import PositionTest  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import SamplesDiffer  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import Significant  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import Test  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import TestResult  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import isSignificant  #15 (line in Coconut source)
+from prelude.Statistics.Test.Types import significant  #15 (line in Coconut source)
 
 
 def kruskalWallisRank(samples: _coconut.typing.Sequence[_coconut.typing.Sequence[T.Any]]) -> T.List[Vector[float]]:  #21 (line in Coconut source)

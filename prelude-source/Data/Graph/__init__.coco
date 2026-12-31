@@ -20,7 +20,17 @@ from prelude.Data.Array import (
     listArray,
 )
 from prelude.Data.List.NonEmpty import NonEmpty
-from prelude.Data.Tree import Node, Tree, Forest, rootLabel, subForest, foldTree, \flatten, preorder, postorder  # NOQA (re-exported)
+from prelude.Data.Tree import (
+    Node,
+    Tree,
+    Forest,
+    rootLabel,
+    subForest,
+    foldTree,
+    \flatten,
+    preorder,
+    postorder,
+)
 
 
 Vertex = int
@@ -146,7 +156,7 @@ def graphFromEdges[N, K](
     --  vertices are numbered in key order, and successor keys that aren't
     --  in the list are dropped
     """
-    table = sorted(entries, key=(entry => entry[1])) |> tuple  # type: ignore
+    table = sorted(entries, key=.[1]) |> tuple  # type: ignore
     vertex_of = {key: v for v, (_, key, _) in enumerate(table)}
     bnds = (0, len(table) - 1)
     graph = listArray(

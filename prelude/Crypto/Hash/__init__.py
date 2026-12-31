@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x615d06c4
+# __coconut_hash__ = 0x4dfe6ae8
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Crypto/Hash/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,36 +107,36 @@ else:  #12 (line in Coconut source)
 from prelude.base.types import Just  #14 (line in Coconut source)
 from prelude.base.types import Maybe  #14 (line in Coconut source)
 from prelude.base.types import nothing  #14 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2b  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2b_160  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2b_224  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2b_256  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2b_384  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2b_512  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2s  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2s_160  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2s_224  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import Blake2s_256  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import HashAlgorithm  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import MD5  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import RIPEMD160  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA1  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA224  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA256  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA384  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA3_224  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA3_256  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA3_384  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA3_512  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA512  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA512t_224  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHA512t_256  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHAKE128  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import SHAKE256  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import _digest_of  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import _new  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import hashBlockSize  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Crypto.Hash.Algorithms import hashDigestSize  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2b  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2b_160  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2b_224  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2b_256  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2b_384  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2b_512  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2s  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2s_160  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2s_224  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import Blake2s_256  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import MD5  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import RIPEMD160  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA1  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA224  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA256  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA384  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA3_224  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA3_256  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA3_384  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA3_512  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA512  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA512t_224  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHA512t_256  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHAKE128  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import SHAKE256  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import _digest_of  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import _new  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import hashBlockSize  #15 (line in Coconut source)
+from prelude.Crypto.Hash.Algorithms import hashDigestSize  #15 (line in Coconut source)
 from prelude.Data.ByteArray import ByteArrayAccess  #47 (line in Coconut source)
 from prelude.Data.ByteArray import convert  #47 (line in Coconut source)
 

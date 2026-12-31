@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d607571
+# __coconut_hash__ = 0xce9f16c4
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/UnliftIO/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -105,18 +105,18 @@ else:  #10 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #10 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #10 (line in Coconut source)
 
-from prelude.Control.Concurrent.Async import Async  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import asyncThreadId  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import pollSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitCatchSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitAnySTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitAnyCatchSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitEitherSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitEitherCatchSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitEitherSTM_  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitBothSTM  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Control.Concurrent.Async import AsyncCancelled  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import Async  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import asyncThreadId  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import pollSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitCatchSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitAnySTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitAnyCatchSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitEitherSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitEitherCatchSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitEitherSTM_  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitBothSTM  #12 (line in Coconut source)
+from prelude.Control.Concurrent.Async import AsyncCancelled  #12 (line in Coconut source)
 import os as _os  #26 (line in Coconut source)
 from threading import Lock as _Lock  #27 (line in Coconut source)
 import prelude.Control.Concurrent.Async as _Async  #28 (line in Coconut source)

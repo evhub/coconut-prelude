@@ -48,8 +48,8 @@ from prelude.base.types import (
     maybe,
     nothing,
 )
-from prelude.Control.Exception import Handler, SomeAsyncException, _handled_type, throwIO  # NOQA (re-exported)
-from prelude.Control.Monad.Catch import catch  # NOQA (re-exported)
+from prelude.Control.Exception import Handler, SomeAsyncException, _handled_type, throwIO
+from prelude.Control.Monad.Catch import catch
 from prelude.Control.Monad.State import State, execState, modify
 from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
 from prelude.Control.Monad.Trans.Resource import runResourceT, withInternalState

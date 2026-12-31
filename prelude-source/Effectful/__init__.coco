@@ -50,7 +50,7 @@ from prelude.Effectful.Internal import (
     runEff,
     runPureEff,
     withSeqEffToIO,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

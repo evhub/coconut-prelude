@@ -136,7 +136,7 @@ def test_psq_against_a_dict() -> None:
     assert all(
         [(k, p) for k, p, _ in queue] == sorted(model.items())
         and fmap((.[:2]), Q.findMin(queue)) == (
-            Just(min(model.items(), key=item => item[::-1])) if model else nothing
+            Just(min(model.items(), key=.[::-1])) if model else nothing
         )
         for model, queue in states[::20]
     )

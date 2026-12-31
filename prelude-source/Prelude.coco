@@ -14,7 +14,7 @@ from prelude.util import (
     uncurried,
     definesBind,
     definesReturn,
-)  # NOQA (re-exported)
+)
 from prelude.base.deriving import (
     Eq,
     Ord,
@@ -29,8 +29,8 @@ from prelude.base.deriving import (
     derivable,
     derivingOrd,
     derivingBoundedEnum,
-)  # NOQA (re-exported)
-from prelude.base.instances import instance, overloaded, noInstance  # NOQA (re-exported)
+)
+from prelude.base.instances import instance, overloaded, noInstance
 from prelude.base.classes import (
     Monadic,
     Polymorphic,
@@ -55,7 +55,7 @@ from prelude.base.classes import (
     mappend,
     mconcat,
     alt,
-)  # NOQA (re-exported)
+)
 from prelude.base.types import (
     Unit,
     Bool,
@@ -96,7 +96,7 @@ from prelude.base.types import (
     undefined,
     seq,
     cbv,
-)  # NOQA (re-exported)
+)
 from prelude.base.enum import (
     minBound,
     maxBound,
@@ -108,7 +108,7 @@ from prelude.base.enum import (
     enumFromThen,
     enumFromTo,
     enumFromThenTo,
-)  # NOQA (re-exported)
+)
 from prelude.base.num import (
     Int,
     Integer,
@@ -183,7 +183,7 @@ from prelude.base.num import (
     isNegativeZero,
     isIEEE,
     atan2,
-)  # NOQA (re-exported)
+)
 from prelude.base.foldable import (
     toList,
     foldr,
@@ -211,7 +211,7 @@ from prelude.base.foldable import (
     sequenceA,
     mapM,
     sequence,
-)  # NOQA (re-exported)
+)
 from prelude.Data.List import (
     cons,
     chain,
@@ -249,7 +249,7 @@ from prelude.Data.List import (
     words,
     unlines,
     unwords,
-)  # NOQA (re-exported)
+)
 from prelude.base.show import (
     ShowS,
     showsPrec,
@@ -259,7 +259,7 @@ from prelude.base.show import (
     showChar,
     showString,
     showParen,
-)  # NOQA (re-exported)
+)
 from prelude.base.read import (
     ReadS,
     readsPrec,
@@ -268,7 +268,7 @@ from prelude.base.read import (
     readParen,
     read,
     lex,
-)  # NOQA (re-exported)
+)
 from prelude.base.io import (
     IO,
     asIO,
@@ -291,8 +291,8 @@ from prelude.base.io import (
     \IOError,
     ioError,
     userError,
-)  # NOQA (re-exported)
-from prelude.base.do_notation import do, among  # NOQA (re-exported)
+)
+from prelude.base.do_notation import do, among
 from prelude.base.operators import (
     operator $$,
     operator $!,
@@ -317,7 +317,7 @@ from prelude.base.operators import (
     operator !?,
     operator !,
     operator ^^,
-)  # NOQA (re-exported)
+)
 
 
 # backwards-compatible names

@@ -29,7 +29,7 @@ prelude, and Haskell's RIO.Map, RIO.Text, and so on, are just prelude.Data.Map
 and prelude.Data.Text without their partial functions.
 """
 
-from prelude.Control.Lens.Type import Lens, Setter  # NOQA (re-exported)
+from prelude.Control.Lens.Type import Lens, Setter
 from prelude.Control.Lens import (
     field,
     lens,
@@ -38,12 +38,18 @@ from prelude.Control.Lens import (
     \set,
     sets,
     to,
-)  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator ^., operator ^?, operator ^.., operator %~, operator .~  # NOQA (re-exported)
-from prelude.Control.Monad.Reader.Class import ask, asks, local, reader  # NOQA (re-exported)
+)
+from prelude.Control.Lens.Operators import (
+    operator ^.,
+    operator ^?,
+    operator ^..,
+    operator %~,
+    operator .~,
+)
+from prelude.Control.Monad.Reader.Class import ask, asks, local, reader
 from prelude.UnliftIO.Concurrent import (
     ThreadId, forkIO, forkIOWithUnmask, myThreadId, threadDelay, yield_ as yieldThread,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude import (
     LevelDebug,
     LevelError,
@@ -165,7 +171,7 @@ from prelude.RIO.Prelude import (
     readURef,
     writeURef,
     modifyURef,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO import (
     MonadIO,
     liftIO,
@@ -475,10 +481,10 @@ from prelude.UnliftIO import (
     withTempFile,
     withTempDirectory,
     timeout,
-)  # NOQA (re-exported)
-from prelude import operator <&>  # NOQA (re-exported)
+)
+from prelude import operator <&>
 from prelude.Control.Monad.IO.Unlift import liftIO as _liftIO, lifted as _lifted
-from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess  # NOQA (re-exported)
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess
 import prelude.System.Exit as _Exit
 
 exitWith = _lifted(_Exit.exitWith)

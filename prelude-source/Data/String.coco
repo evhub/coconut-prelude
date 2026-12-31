@@ -6,8 +6,8 @@ import typing as T
 
 from prelude.base.instances import defines, method, noInstance
 from prelude.base.newtype import Wrapper
-from prelude.base.types import String  # NOQA (re-exported)
-from prelude.Data.List import lines, words, unlines, unwords  # NOQA (re-exported)
+from prelude.base.types import String
+from prelude.Data.List import lines, words, unlines, unwords
 
 
 class IsString(T.Protocol):

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd520b61d
+# __coconut_hash__ = 0xd9c971fd
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Linear/V4.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -103,25 +103,25 @@ from prelude.Linear.Internal import Vector  #8 (line in Coconut source)
 from prelude.Linear.Internal import component  #8 (line in Coconut source)
 from prelude.Linear.Internal import components  #8 (line in Coconut source)
 from prelude.Linear.V2 import V2  #9 (line in Coconut source)
-from prelude.Linear.V3 import V3  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _x  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _y  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _xy  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _yx  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _z  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _xz  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _yz  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _zx  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _zy  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _xyz  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _xzy  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _yxz  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _yzx  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _zxy  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import _zyx  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import ex  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import ey  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Linear.V3 import ez  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Linear.V3 import V3  #10 (line in Coconut source)
+from prelude.Linear.V3 import _x  #10 (line in Coconut source)
+from prelude.Linear.V3 import _y  #10 (line in Coconut source)
+from prelude.Linear.V3 import _xy  #10 (line in Coconut source)
+from prelude.Linear.V3 import _yx  #10 (line in Coconut source)
+from prelude.Linear.V3 import _z  #10 (line in Coconut source)
+from prelude.Linear.V3 import _xz  #10 (line in Coconut source)
+from prelude.Linear.V3 import _yz  #10 (line in Coconut source)
+from prelude.Linear.V3 import _zx  #10 (line in Coconut source)
+from prelude.Linear.V3 import _zy  #10 (line in Coconut source)
+from prelude.Linear.V3 import _xyz  #10 (line in Coconut source)
+from prelude.Linear.V3 import _xzy  #10 (line in Coconut source)
+from prelude.Linear.V3 import _yxz  #10 (line in Coconut source)
+from prelude.Linear.V3 import _yzx  #10 (line in Coconut source)
+from prelude.Linear.V3 import _zxy  #10 (line in Coconut source)
+from prelude.Linear.V3 import _zyx  #10 (line in Coconut source)
+from prelude.Linear.V3 import ex  #10 (line in Coconut source)
+from prelude.Linear.V3 import ey  #10 (line in Coconut source)
+from prelude.Linear.V3 import ez  #10 (line in Coconut source)
 from prelude.base.deriving import deriving  #31 (line in Coconut source)
 from prelude.base.deriving import Ord  #31 (line in Coconut source)
 from prelude.base.deriving import Read  #31 (line in Coconut source)

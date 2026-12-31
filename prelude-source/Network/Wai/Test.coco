@@ -47,7 +47,7 @@ from prelude.Network.Wai import (
     Request,
     Response,
     ResponseReceived,
-    defaultRequest,  # NOQA (re-exported)
+    defaultRequest,
     responseToStream,
     setRequestBodyChunks,
 )

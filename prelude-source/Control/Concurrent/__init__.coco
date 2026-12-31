@@ -17,14 +17,13 @@ from prelude.base.do_notation import do
 from prelude.Control.Exception import (
     ThreadKilled,
     Unmasked,
-    MaskingState,
     getMaskingState,
     mask,
     try_,
     throwTo,
     _run_thread,
     BlockedIndefinitelyOnMVar,
-)  # NOQA (re-exported)
+)
 from prelude.System.Mem.Weak import Weak
 from prelude.base.masking import (
     _interruptible_point,
@@ -44,8 +43,16 @@ from prelude.Control.Concurrent.MVar import (
     modifyMVar,
     tryTakeMVar,
     tryPutMVar,
-)  # NOQA (re-exported)
-from prelude.Control.Concurrent.Chan import Chan, newChan, writeChan, readChan, dupChan, getChanContents, writeList2Chan  # NOQA (re-exported)
+)
+from prelude.Control.Concurrent.Chan import (
+    Chan,
+    newChan,
+    writeChan,
+    readChan,
+    dupChan,
+    getChanContents,
+    writeList2Chan,
+)
 
 
 class ThreadId:

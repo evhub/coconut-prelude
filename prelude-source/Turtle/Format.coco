@@ -12,7 +12,7 @@ import typing as T
 
 from prelude.base.show import show
 from prelude.Data.Time.Format import defaultTimeLocale, formatTime
-from prelude.Formatting.Internal import AsFormat, Format, \format, fprint, hprint, later  # NOQA (re-exported)
+from prelude.Formatting.Internal import AsFormat, Format, \format, fprint, hprint, later
 from prelude.Numeric import showEFloat, showFFloat, showGFloat, showHex, showOct
 from prelude.base.io import IO
 from prelude.base.types import Just, Unit

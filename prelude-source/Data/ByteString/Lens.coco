@@ -15,7 +15,7 @@ unpackedBytes: Iso = iso(list, bytes)
 packedBytes: Iso = from_(unpackedBytes)
 
 #: unpackedChars :: Iso' ByteString String
-unpackedChars: Iso = iso(b => b.decode("latin-1"), s => "".join(s).encode("latin-1"))
+unpackedChars: Iso = iso(.decode("latin-1"), s => "".join(s).encode("latin-1"))
 
 #: packedChars :: Iso' String ByteString
 packedChars: Iso = from_(unpackedChars)

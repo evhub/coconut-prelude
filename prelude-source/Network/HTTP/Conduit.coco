@@ -38,8 +38,8 @@ from prelude.Network.HTTP.Client import (
     responseOpen,
     withManager,
 )
-from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar  # NOQA (re-exported)
-from prelude.Network.HTTP.Client.TLS import mkManagerSettings, tlsManagerSettings  # NOQA (re-exported)
+from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar
+from prelude.Network.HTTP.Client.TLS import mkManagerSettings, tlsManagerSettings
 import prelude.Network.HTTP.Client as _Client
 from prelude.Network.HTTP.Client.Types import RequestBody as _RequestBody
 

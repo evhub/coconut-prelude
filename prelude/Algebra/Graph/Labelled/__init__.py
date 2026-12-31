@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1050e69a
+# __coconut_hash__ = 0x6f901498
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Labelled/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -119,9 +119,9 @@ from prelude.Algebra.Graph.Label import Any  #19 (line in Coconut source)
 from prelude.Algebra.Graph.Label import Distance  #19 (line in Coconut source)
 from prelude.Algebra.Graph.Label import Label  #19 (line in Coconut source)
 from prelude.Algebra.Graph.Label import one  #19 (line in Coconut source)
-from prelude.Algebra.Graph.Labelled.AdjacencyMap import _From  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Algebra.Graph.Labelled.AdjacencyMap import _is_zero  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Algebra.Graph.Labelled.AdjacencyMap import _coconut_op_U2d_U3c  # NOQA (re-exported)  #20 (line in Coconut source)
+from prelude.Algebra.Graph.Labelled.AdjacencyMap import _From  #20 (line in Coconut source)
+from prelude.Algebra.Graph.Labelled.AdjacencyMap import _is_zero  #20 (line in Coconut source)
+from prelude.Algebra.Graph.Labelled.AdjacencyMap import _coconut_op_U2d_U3c  #20 (line in Coconut source)
 import prelude.Algebra.Graph.Labelled.AdjacencyMap as _AM  #21 (line in Coconut source)
 
 

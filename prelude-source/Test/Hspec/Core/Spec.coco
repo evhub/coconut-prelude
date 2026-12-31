@@ -535,7 +535,7 @@ def focus(*specs: Spec) -> Spec =
 
 def _focus_forest(forest: Forest) -> Forest =
     forest if any(item.itemIsFocused for item in _items(forest)) else tuple(
-        _map_items(item => item._replace(itemIsFocused=True), tree) for tree in forest
+        _map_items(._replace(itemIsFocused=True), tree) for tree in forest
     )
 
 

@@ -11,7 +11,7 @@ from prelude.Data.Vector.Algorithms.Common import (
     sortBy,
     sortUniq,
     sortUniqBy,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "Comparison",

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2aaa3407
+# __coconut_hash__ = 0xb273af5b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Control/Monad/Except.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -91,26 +91,26 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Control.Monad.Error.Class import MonadError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import ThrowError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import throwError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import catchError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import handleError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import liftEither  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import tryError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import withError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import mapError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import onError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Error.Class import modifyError  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import Except  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import ExceptT  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import runExcept  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import mapExcept  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import withExcept  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import runExceptT  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import withExceptT  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import mapExceptT  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Control.Monad.Trans.Except import except_  # NOQA (re-exported)  #20 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import MonadError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import ThrowError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import throwError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import catchError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import handleError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import liftEither  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import tryError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import withError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import mapError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import onError  #7 (line in Coconut source)
+from prelude.Control.Monad.Error.Class import modifyError  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import Except  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import ExceptT  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import runExcept  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import mapExcept  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import withExcept  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import runExceptT  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import withExceptT  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import mapExceptT  #20 (line in Coconut source)
+from prelude.Control.Monad.Trans.Except import except_  #20 (line in Coconut source)
 
 
 __all__ = [  #33 (line in Coconut source)

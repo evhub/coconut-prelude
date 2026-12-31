@@ -16,7 +16,7 @@ from prelude.Data.Profunctor import (
     uncurry_,
     unfirst,
     unsecond,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Profunctor.Internal import Rmapped, Within
 from prelude.base.types import Either, Left, Right
 

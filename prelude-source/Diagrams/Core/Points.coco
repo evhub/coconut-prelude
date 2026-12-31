@@ -4,7 +4,7 @@ Diagrams.Core.Points (the diagrams-core package): points in the plane.
 
 
 from prelude.Diagrams.Core.Transform import Vector
-from prelude.Linear.Affine import P, Point, _Point, relative  # NOQA (re-exported)
+from prelude.Linear.Affine import P, Point, _Point, relative
 from prelude.Linear.V2 import V2
 
 

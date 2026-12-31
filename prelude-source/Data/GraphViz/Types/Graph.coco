@@ -16,7 +16,7 @@ from prelude.base.classes import alt
 from prelude.base.deriving import Ord, Read, deriving
 from prelude.base.read import lex, \read, readsPrec
 from prelude.base.show import showParen, showsPrec
-from prelude.base.types import Just, Maybe, Nothing, error, maybe
+from prelude.base.types import Just, Maybe, Nothing, error, maybe, snd
 from prelude.Data.GraphViz.Internal.Util import noItems
 from prelude.Data.GraphViz.Algorithms import COpts, canonicaliseOptions
 from prelude.Data.GraphViz.Algorithms import Clustering as _Clustering
@@ -38,7 +38,7 @@ from prelude.Data.GraphViz.Types import (
     Num,
     Str,
     unAnonymise,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Types import Canonical as _C
 from prelude.Data.GraphViz.Types import Generalised as _G
 from prelude.Data.GraphViz.Types.Internal.Common import (
@@ -716,7 +716,7 @@ def deleteNode[N](n: N, graph: DotGraph[N]) -> DotGraph[N] =
     """
     deleteNode :: Ord n => n -> DotGraph n -> DotGraph n
     """
-    maybe(graph, context_rest => context_rest[1], decompose(n, graph))
+    maybe(graph, snd, decompose(n, graph))
 
 
 def deleteAllEdges[N](start: N, end: N, graph: DotGraph[N]) -> DotGraph[N] =

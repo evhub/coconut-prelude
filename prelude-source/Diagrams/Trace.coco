@@ -23,7 +23,7 @@ from prelude.Diagrams.Core.Trace import (
     rayTraceP,
     maxRayTraceV,
     maxRayTraceP,
-)  # NOQA (re-exported)
+)
 
 
 def boundaryFrom(sub: Subdiagram, v: Vector) -> Point =

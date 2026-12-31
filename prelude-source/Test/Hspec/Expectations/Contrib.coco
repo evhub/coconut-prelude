@@ -3,7 +3,7 @@
 from prelude.base.io import IO
 from prelude.base.types import Just, maybe
 from prelude.Control.Exception import handle, throwIO
-from prelude.Data.Either import isLeft, isRight  # NOQA (re-exported)
+from prelude.Data.Either import isLeft, isRight
 from prelude.Test.HUnit import ExpectedButGot, FailureReason, HUnitFailure, Reason
 
 

@@ -4,7 +4,7 @@ Control.Monad.IO.Class: the MonadIO class, for monads that can run IO.
 
 import typing as T
 
-from prelude.base.classes import liftIO, bot  # NOQA (re-exported)
+from prelude.base.classes import liftIO, bot
 
 
 class MonadIO(T.Protocol):

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8cf20a41
+# __coconut_hash__ = 0x9e9af4b4
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,17 +100,17 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
-from prelude import _coconut_op_U3c_U26_U3e  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude import _coconut_op_U3c_U26_U3e  #7 (line in Coconut source)
 from prelude.base.classes import fmap  #8 (line in Coconut source)
 from prelude.base.classes import mappend  #8 (line in Coconut source)
 from prelude.base.classes import mempty  #8 (line in Coconut source)
-from prelude.base.io import asIO  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.base.io import asIO  #9 (line in Coconut source)
 from prelude.Control.Monad import foldM  #10 (line in Coconut source)
-from prelude.Control.Monad.Extra import mapMaybeM  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.Extra import unlessM  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.Extra import whenM  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Either.Extra import mapLeft  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Data.List import nubOrd  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.Control.Monad.Extra import mapMaybeM  #11 (line in Coconut source)
+from prelude.Control.Monad.Extra import unlessM  #11 (line in Coconut source)
+from prelude.Control.Monad.Extra import whenM  #11 (line in Coconut source)
+from prelude.Data.Either.Extra import mapLeft  #12 (line in Coconut source)
+from prelude.Data.List import nubOrd  #13 (line in Coconut source)
 from prelude.Data.Maybe import fromMaybe  #14 (line in Coconut source)
 from prelude.Data.Monoid import First  #15 (line in Coconut source)
 
@@ -160,4 +160,9 @@ __all__ = [  #44 (line in Coconut source)
     "fromFirst",  #46 (line in Coconut source)
     "forMaybeA",  #47 (line in Coconut source)
     "forMaybeM",  #48 (line in Coconut source)
-    "foldMapM"]  #49 (line in Coconut source)
+    "foldMapM",  #49 (line in Coconut source)
+    "nubOrd",  #50 (line in Coconut source)
+    "mapLeft",  #51 (line in Coconut source)
+    "whenM",  #52 (line in Coconut source)
+    "unlessM",  #53 (line in Coconut source)
+    "asIO", "_coconut_op_U3c_U26_U3e"]  #54 (line in Coconut source)

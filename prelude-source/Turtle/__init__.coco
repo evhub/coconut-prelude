@@ -34,7 +34,7 @@ from prelude.Turtle.Format import (
     l,
     fp,
     utc,
-)  # NOQA (re-exported)
+)
 from prelude.Turtle.Pattern import (
     Pattern,
     asPattern,
@@ -92,7 +92,7 @@ from prelude.Turtle.Pattern import (
     fixed,
     sepBy1,
     sepBy,
-)  # NOQA (re-exported)
+)
 from prelude.Turtle.Options import (
     options,
     optionsExt,
@@ -120,7 +120,7 @@ from prelude.Turtle.Options import (
     ShortName,
     Description,
     HelpMessage,
-)  # NOQA (re-exported)
+)
 from prelude.Turtle.Shell import (
     sh,
     Shell,
@@ -130,7 +130,7 @@ from prelude.Turtle.Shell import (
     view,
     select,
     fromIO,
-)  # NOQA (re-exported)
+)
 from prelude.Turtle.Line import (
     NewlineForbidden,
     lineToText,
@@ -140,7 +140,7 @@ from prelude.Turtle.Line import (
     unsafeTextToLine,
     line,
     Line,
-)  # NOQA (re-exported)
+)
 from prelude.Turtle.Prelude import (
     echo,
     err,
@@ -318,8 +318,8 @@ from prelude.Turtle.Prelude import (
     FileStatus,
     Header,
     Row,
-)  # NOQA (re-exported)
-from prelude.Turtle.Prelude import operator .&&., operator .||.  # NOQA (re-exported)
+)
+from prelude.Turtle.Prelude import operator .&&., operator .||.
 from prelude.Turtle.Internal import (
     commonPrefix,
     stripPrefix,
@@ -336,7 +336,7 @@ from prelude.Turtle.Internal import (
     extension,
     splitExtension,
     splitExtensions,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Monad.Managed import (
     using,
     managed,
@@ -345,19 +345,34 @@ from prelude.Control.Monad.Managed import (
     with_,
     runManaged,
     Managed,
-)  # NOQA (re-exported)
-from prelude import operator <&>, operator >=>, operator <=<  # NOQA (re-exported)
-from prelude.Control.Applicative import liftA2, optional  # NOQA (re-exported)
-from prelude.Control.Foldl import Fold, FoldM  # NOQA (re-exported)
-from prelude.Control.Monad import guard, join, mfilter, msum, replicateM_, unless, void, when  # NOQA (re-exported)
-from prelude.Control.Monad import \forever  # NOQA (re-exported)
-from prelude.Data.Time.Clock import NominalDiffTime  # NOQA (re-exported)
-from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess  # NOQA (re-exported)
+)
+from prelude import operator <&>, operator >=>, operator <=<
+from prelude.Control.Applicative import liftA2, optional
+from prelude.Control.Foldl import Fold, FoldM
+from prelude.Control.Monad import (
+    guard,
+    join,
+    mfilter,
+    msum,
+    replicateM_,
+    unless,
+    void,
+    when,
+)
+from prelude.Control.Monad import \forever
+from prelude.Data.Time.Clock import NominalDiffTime
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess
 from prelude.System.FilePath import (
-    combine, dropExtension, hasExtension, isAbsolute, isRelative, operator </>, operator <.>,
-)  # NOQA (re-exported)
-from prelude.System.IO import Handle  # NOQA (re-exported)
-from prelude.base.classes import \alt, empty, liftIO, pure  # NOQA (re-exported)
+    combine,
+    dropExtension,
+    hasExtension,
+    isAbsolute,
+    isRelative,
+    operator </>,
+    operator <.>,
+)
+from prelude.System.IO import Handle
+from prelude.base.classes import \alt, empty, liftIO, pure
 
 
 __all__ = [

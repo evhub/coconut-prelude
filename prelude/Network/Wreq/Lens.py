@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe9d4a3c
+# __coconut_hash__ = 0x45fd621e
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Wreq/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -124,19 +124,19 @@ from prelude.Data.Attoparsec.ByteString import Parser  #25 (line in Coconut sour
 from prelude.Data.Attoparsec.ByteString import parseOnly  #25 (line in Coconut source)
 from prelude.Data.Attoparsec.Combinator import endOfInput  #26 (line in Coconut source)
 from prelude.Data.CaseInsensitive import CI  #27 (line in Coconut source)
-from prelude.Network.HTTP.Client import Cookie  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Network.HTTP.Client import Proxy  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Network.HTTP.Client import Response  # NOQA (re-exported)  #28 (line in Coconut source)
+from prelude.Network.HTTP.Client import Cookie  #28 (line in Coconut source)
+from prelude.Network.HTTP.Client import Proxy  #28 (line in Coconut source)
+from prelude.Network.HTTP.Client import Response  #28 (line in Coconut source)
 from prelude.Network.HTTP.Client.Cookies import createCookieJar  #29 (line in Coconut source)
 from prelude.Network.HTTP.Client.Cookies import destroyCookieJar  #29 (line in Coconut source)
-from prelude.Network.HTTP.Client.MultipartFormData import Part  # NOQA (re-exported)  #30 (line in Coconut source)
+from prelude.Network.HTTP.Client.MultipartFormData import Part  #30 (line in Coconut source)
 from prelude.Network.HTTP.Types.Header import _header_name  #31 (line in Coconut source)
 from prelude.Network.HTTP.Types.Header import _to_bytes  #31 (line in Coconut source)
-from prelude.Network.HTTP.Types.Status import Status  # NOQA (re-exported)  #32 (line in Coconut source)
+from prelude.Network.HTTP.Types.Status import Status  #32 (line in Coconut source)
 from prelude.Network.Wreq.Internal.Link import links  #33 (line in Coconut source)
-from prelude.Network.Wreq.Types import Link  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.Wreq.Types import Options  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.Wreq.Types import ResponseChecker  # NOQA (re-exported)  #34 (line in Coconut source)
+from prelude.Network.Wreq.Types import Link  #34 (line in Coconut source)
+from prelude.Network.Wreq.Types import Options  #34 (line in Coconut source)
+from prelude.Network.Wreq.Types import ResponseChecker  #34 (line in Coconut source)
 
 
 def assoc(key: T.Any) -> Traversal:  #37 (line in Coconut source)

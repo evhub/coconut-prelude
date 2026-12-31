@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa88bc597
+# __coconut_hash__ = 0xc79c795e
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Text/XML/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -122,28 +122,28 @@ from prelude.base.types import Right  #22 (line in Coconut source)
 from prelude.base.types import either  #22 (line in Coconut source)
 from prelude.Control.Exception import throwIO  #23 (line in Coconut source)
 from prelude.Data.Conduit import ConduitT  #24 (line in Coconut source)
-from prelude.Data.XML.Types import Content  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import ContentEntity  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import ContentText  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import Doctype  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import ExternalID  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import Instruction  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import MiscComment  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import MiscInstruction  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import Miscellaneous  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import Name  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import Prologue  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import PublicID  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import SystemID  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Data.XML.Types import toName  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Data.XML.Types import Content  #25 (line in Coconut source)
+from prelude.Data.XML.Types import ContentEntity  #25 (line in Coconut source)
+from prelude.Data.XML.Types import ContentText  #25 (line in Coconut source)
+from prelude.Data.XML.Types import Doctype  #25 (line in Coconut source)
+from prelude.Data.XML.Types import ExternalID  #25 (line in Coconut source)
+from prelude.Data.XML.Types import Instruction  #25 (line in Coconut source)
+from prelude.Data.XML.Types import MiscComment  #25 (line in Coconut source)
+from prelude.Data.XML.Types import MiscInstruction  #25 (line in Coconut source)
+from prelude.Data.XML.Types import Miscellaneous  #25 (line in Coconut source)
+from prelude.Data.XML.Types import Name  #25 (line in Coconut source)
+from prelude.Data.XML.Types import Prologue  #25 (line in Coconut source)
+from prelude.Data.XML.Types import PublicID  #25 (line in Coconut source)
+from prelude.Data.XML.Types import SystemID  #25 (line in Coconut source)
+from prelude.Data.XML.Types import toName  #25 (line in Coconut source)
 import prelude.Data.ByteString as _B  #41 (line in Coconut source)
 import prelude.Data.XML.Types as _X  #42 (line in Coconut source)
 import prelude.Text.XML.Unresolved as _U  #43 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import ParseSettings  # NOQA (re-exported)  #44 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import RenderSettings  # NOQA (re-exported)  #44 (line in Coconut source)
-from prelude.Text.XML.Stream.Parse import decodeHtmlEntities  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.XML.Stream.Parse import decodeXmlEntities  # NOQA (re-exported)  #45 (line in Coconut source)
-from prelude.Text.XML.Stream.Render import orderAttrs  # NOQA (re-exported)  #46 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import ParseSettings  #44 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import RenderSettings  #44 (line in Coconut source)
+from prelude.Text.XML.Stream.Parse import decodeHtmlEntities  #45 (line in Coconut source)
+from prelude.Text.XML.Stream.Parse import decodeXmlEntities  #45 (line in Coconut source)
+from prelude.Text.XML.Stream.Render import orderAttrs  #46 (line in Coconut source)
 from prelude.Text.XML.Unresolved import _trying  #47 (line in Coconut source)
 from prelude.base.deriving import deriving  #48 (line in Coconut source)
 from prelude.base.deriving import Ord  #48 (line in Coconut source)

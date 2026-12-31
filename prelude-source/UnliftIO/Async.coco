@@ -22,7 +22,7 @@ from prelude.Control.Concurrent.Async import (
     waitEitherSTM_,
     waitBothSTM,
     AsyncCancelled,
-)  # NOQA (re-exported)
+)
 import os as _os
 from threading import Lock as _Lock
 import prelude.Control.Concurrent.Async as _Async

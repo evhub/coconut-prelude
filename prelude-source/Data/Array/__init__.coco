@@ -14,7 +14,7 @@ from prelude.base.classes import \fmap
 from prelude.base.foldable import traverse
 from prelude.base.show import showsPrec
 from prelude.base.types import Maybe, Just, nothing, error
-from prelude.Data.Ix import (  # NOQA (re-exported)
+from prelude.Data.Ix import (
     range_,
     inRange,
     rangeSize,

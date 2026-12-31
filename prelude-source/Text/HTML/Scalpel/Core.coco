@@ -23,7 +23,7 @@ from prelude.Text.HTML.Scalpel.Scrape import (
     scrapeT,
     text,
     texts,
-)  # NOQA (re-exported)
+)
 from prelude.Text.HTML.Scalpel.Select import (
     AnyAttribute,
     AnyTag,
@@ -39,8 +39,8 @@ from prelude.Text.HTML.Scalpel.Select import (
     textSelector,
     TagSpec,
     toSelector,
-)  # NOQA (re-exported)
-from prelude.Text.HTML.Scalpel.Select import operator @==, operator @=~  # NOQA (re-exported)
+)
+from prelude.Text.HTML.Scalpel.Select import operator @==, operator @=~
 from prelude.Text.HTML.Scalpel.Serial import (
     SerialScraper,
     SerialScraperT,
@@ -52,7 +52,7 @@ from prelude.Text.HTML.Scalpel.Serial import (
     stepNext,
     untilBack,
     untilNext,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

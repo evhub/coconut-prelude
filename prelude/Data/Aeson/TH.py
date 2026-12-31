@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x327de04e
+# __coconut_hash__ = 0x58babafc
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Aeson/TH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -90,17 +90,17 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Data.Aeson import Options  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import SumEncoding  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import TaggedObject  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import UntaggedValue  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import ObjectWithSingleField  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import TwoElemArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import defaultOptions  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import defaultTaggedObject  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import deriveJSON  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import genericToJSON  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Aeson import genericParseJSON  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Data.Aeson import Options  #6 (line in Coconut source)
+from prelude.Data.Aeson import SumEncoding  #6 (line in Coconut source)
+from prelude.Data.Aeson import TaggedObject  #6 (line in Coconut source)
+from prelude.Data.Aeson import UntaggedValue  #6 (line in Coconut source)
+from prelude.Data.Aeson import ObjectWithSingleField  #6 (line in Coconut source)
+from prelude.Data.Aeson import TwoElemArray  #6 (line in Coconut source)
+from prelude.Data.Aeson import defaultOptions  #6 (line in Coconut source)
+from prelude.Data.Aeson import defaultTaggedObject  #6 (line in Coconut source)
+from prelude.Data.Aeson import deriveJSON  #6 (line in Coconut source)
+from prelude.Data.Aeson import genericToJSON  #6 (line in Coconut source)
+from prelude.Data.Aeson import genericParseJSON  #6 (line in Coconut source)
 
 
 #: mkToJSON :: Options -> Name -> Q Exp -- :: a -> Value

@@ -9,7 +9,7 @@ from prelude.base.foldable import mapM_
 from prelude.base.types import Ordering
 from prelude.Data.List import sortBy as _sortBy
 from prelude.Data.Vector import Vector
-from prelude.Numeric.MathFunctions.Comparison import within  # NOQA (re-exported)
+from prelude.Numeric.MathFunctions.Comparison import within
 
 
 def minMax(xs: float$[]) -> (float; float) =
@@ -120,4 +120,5 @@ __all__ = [
     "square",
     "for_",
     "rfor",
+    "within",
 ]

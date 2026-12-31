@@ -2,7 +2,7 @@
 Text.ParserCombinators.Parsec: Text.Parsec with the names that Parsec 2 used.
 """
 
-from prelude.Text.Parsec import operator <?>  # NOQA (re-exported)
+from prelude.Text.Parsec import operator <?>
 from prelude.Text.Parsec import (
     Parsec,
     asParsec,
@@ -100,7 +100,7 @@ from prelude.Text.Parsec import (
     GenParser,
     parserZero,
     parseFromFile,
-)  # NOQA (re-exported)
+)
 
 #: type CharParser st = GenParser Char st
 CharParser = GenParser

@@ -26,7 +26,7 @@ from prelude.util import type_parts, unalias
 from prelude.Data.Int import FixedInt
 from prelude.Data.Vector import Vector
 from prelude.System.Random.Stateful import uniformListM
-from prelude.System.Random.Stateful import uniformM, uniformRM  # NOQA (re-exported)
+from prelude.System.Random.Stateful import uniformM, uniformRM
 
 
 _low32 = 2**32 - 1

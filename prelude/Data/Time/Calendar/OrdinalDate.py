@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x244a2500
+# __coconut_hash__ = 0x9137bdc1
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/OrdinalDate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -93,19 +93,19 @@ if not TYPE_CHECKING:
 from prelude.base.types import Maybe  #6 (line in Coconut source)
 from prelude.base.types import Just  #6 (line in Coconut source)
 from prelude.base.types import nothing  #6 (line in Coconut source)
-from prelude.Data.Time.Calendar import Year  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import DayOfYear  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import WeekOfYear  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import Day  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import addDays  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import toOrdinalDate  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import fromOrdinalDate  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import fromOrdinalDateValid  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import isLeapYear  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import sundayStartWeek  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import mondayStartWeek  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import _show_year  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import _year_length  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import Year  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import DayOfYear  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import WeekOfYear  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import Day  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import addDays  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import toOrdinalDate  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import fromOrdinalDate  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import fromOrdinalDateValid  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import isLeapYear  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import sundayStartWeek  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import mondayStartWeek  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import _show_year  #7 (line in Coconut source)
+from prelude.Data.Time.Calendar import _year_length  #7 (line in Coconut source)
 
 
 YearDay = fromOrdinalDate  #24 (line in Coconut source)

@@ -23,7 +23,7 @@ from prelude.Math.NumberTheory.Primes.Types import (
     primes,
     toPrimeIntegral,
     UniqueFactorisation,
-)  # NOQA (re-exported)
+)
 
 
 def unPrime[A](p: Prime[A]) -> A =

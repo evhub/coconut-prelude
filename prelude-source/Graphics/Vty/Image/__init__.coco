@@ -5,7 +5,7 @@ by joining others:
     string(defAttr `withForeColor` green, "ok") <-> string(defAttr, "done")
 """
 
-from prelude.base.operators import operator <|>  # NOQA (re-exported)
+from prelude.base.operators import operator <|>
 from prelude.base.types import error
 from prelude.Graphics.Vty.Attributes import Attr
 from prelude.Graphics.Vty.Image.Internal import (
@@ -31,7 +31,7 @@ from prelude.Graphics.Text.Width import (
     safeWcswidth,
     safeWctwidth,
     safeWctlwidth,
-)  # NOQA (re-exported)
+)
 
 #: type DisplayRegion = (Int, Int) -- a width and a height
 type DisplayRegion = (int; int)

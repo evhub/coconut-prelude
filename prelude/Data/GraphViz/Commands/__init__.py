@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c652fd9
+# __coconut_hash__ = 0x26fbe6c8
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Commands/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -114,15 +114,15 @@ from prelude.Control.Exception import catch  #13 (line in Coconut source)
 from prelude.Control.Exception import throwIO  #13 (line in Coconut source)
 from prelude.Data.ByteString import hGetContents  #14 (line in Coconut source)
 from prelude.Data.ByteString import writeFile as _writeFile  #15 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Circo  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Dot  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Fdp  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import GraphvizCommand  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Neato  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Osage  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Patchwork  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import Sfdp  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Data.GraphViz.Commands.Available import TwoPi  # NOQA (re-exported)  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Circo  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Dot  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Fdp  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import GraphvizCommand  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Neato  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Osage  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Patchwork  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import Sfdp  #16 (line in Coconut source)
+from prelude.Data.GraphViz.Commands.Available import TwoPi  #16 (line in Coconut source)
 from prelude.Data.GraphViz.Commands.IO import runCommand  #27 (line in Coconut source)
 # (after the submodule IO, which would hide it otherwise)
 from prelude.base.io import IO  #29 (line in Coconut source)

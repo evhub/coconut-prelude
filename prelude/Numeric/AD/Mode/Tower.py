@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b8cc2bb
+# __coconut_hash__ = 0x4def6396
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Numeric/AD/Mode/Tower.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -89,20 +89,20 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Numeric.AD.Derivatives import AD  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import auto  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import taylor  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import taylor0  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import maclaurin  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import maclaurin0  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import diffs  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import diffs0  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import diffsF  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import diffs0F  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import dus  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import dus0  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import dusF  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Numeric.AD.Derivatives import dus0F  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import AD  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import auto  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import taylor  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import taylor0  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import maclaurin  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import maclaurin0  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import diffs  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import diffs0  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import diffsF  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import diffs0F  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import dus  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import dus0  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import dusF  #5 (line in Coconut source)
+from prelude.Numeric.AD.Derivatives import dus0F  #5 (line in Coconut source)
 
 
 __all__ = [  #23 (line in Coconut source)

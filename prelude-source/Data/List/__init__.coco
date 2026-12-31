@@ -29,10 +29,9 @@ from prelude.base.types import (
     nothing,
     maybe,
 )
-from prelude.base.indexing import atMaybe  # NOQA (re-exported)
+from prelude.base.indexing import atMaybe
 from prelude.base.foldable import is_finite, known_length
 from prelude.base.foldable import (
-    toList,
     foldl,
     foldr,
     foldl1,
@@ -57,7 +56,7 @@ from prelude.base.foldable import (
     find,
     mapAccumL,
     mapAccumR,
-)  # NOQA (re-exported)
+)
 
 
 # Python built-ins, before we shadow them

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5ab5485e
+# __coconut_hash__ = 0xd13995dc
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Prettyprinter/Symbols/Ascii.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -90,31 +90,31 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Prettyprinter import squotes  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import dquotes  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import parens  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import angles  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import brackets  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import braces  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import squote  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import dquote  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import lparen  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import rparen  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import langle  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import rangle  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import lbracket  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import rbracket  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import lbrace  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import rbrace  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import semi  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import colon  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import comma  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import space  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import dot  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import slash  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import backslash  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import equals  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Prettyprinter import pipe  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Prettyprinter import squotes  #6 (line in Coconut source)
+from prelude.Prettyprinter import dquotes  #6 (line in Coconut source)
+from prelude.Prettyprinter import parens  #6 (line in Coconut source)
+from prelude.Prettyprinter import angles  #6 (line in Coconut source)
+from prelude.Prettyprinter import brackets  #6 (line in Coconut source)
+from prelude.Prettyprinter import braces  #6 (line in Coconut source)
+from prelude.Prettyprinter import squote  #6 (line in Coconut source)
+from prelude.Prettyprinter import dquote  #6 (line in Coconut source)
+from prelude.Prettyprinter import lparen  #6 (line in Coconut source)
+from prelude.Prettyprinter import rparen  #6 (line in Coconut source)
+from prelude.Prettyprinter import langle  #6 (line in Coconut source)
+from prelude.Prettyprinter import rangle  #6 (line in Coconut source)
+from prelude.Prettyprinter import lbracket  #6 (line in Coconut source)
+from prelude.Prettyprinter import rbracket  #6 (line in Coconut source)
+from prelude.Prettyprinter import lbrace  #6 (line in Coconut source)
+from prelude.Prettyprinter import rbrace  #6 (line in Coconut source)
+from prelude.Prettyprinter import semi  #6 (line in Coconut source)
+from prelude.Prettyprinter import colon  #6 (line in Coconut source)
+from prelude.Prettyprinter import comma  #6 (line in Coconut source)
+from prelude.Prettyprinter import space  #6 (line in Coconut source)
+from prelude.Prettyprinter import dot  #6 (line in Coconut source)
+from prelude.Prettyprinter import slash  #6 (line in Coconut source)
+from prelude.Prettyprinter import backslash  #6 (line in Coconut source)
+from prelude.Prettyprinter import equals  #6 (line in Coconut source)
+from prelude.Prettyprinter import pipe  #6 (line in Coconut source)
 
 
 __all__ = [  #35 (line in Coconut source)

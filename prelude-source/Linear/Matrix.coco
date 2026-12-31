@@ -22,7 +22,7 @@ from prelude.Data.Distributive import distribute
 from prelude.Linear.Conjugate import conjugate
 from prelude.Linear.Metric import dot
 from prelude.Linear.Quaternion import Quaternion
-from prelude.Linear.Trace import diagonal, frobenius, trace  # NOQA (re-exported)
+from prelude.Linear.Trace import diagonal, frobenius, trace
 from prelude.Linear.V2 import V2
 from prelude.Linear.V3 import V3, cross
 from prelude.Linear.V4 import V4, _extended, _w, _xy, _xyz, _xyzw, point, vector

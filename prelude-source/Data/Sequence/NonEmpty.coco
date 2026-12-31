@@ -23,28 +23,28 @@ from prelude.base.types import Just, Maybe, Ordering, error, nothing
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Sequence import (
     Seq,
-    length,  # NOQA (re-exported)
-    lookup,  # NOQA (re-exported)
-    index,  # NOQA (re-exported)
-    filter_,  # NOQA (re-exported)
-    takeWhileL,  # NOQA (re-exported)
-    takeWhileR,  # NOQA (re-exported)
-    dropWhileL,  # NOQA (re-exported)
-    dropWhileR,  # NOQA (re-exported)
-    take,  # NOQA (re-exported)
-    drop,  # NOQA (re-exported)
-    deleteAt,  # NOQA (re-exported)
-    elemIndexL,  # NOQA (re-exported)
-    elemIndexR,  # NOQA (re-exported)
-    elemIndicesL,  # NOQA (re-exported)
-    elemIndicesR,  # NOQA (re-exported)
-    findIndexL,  # NOQA (re-exported)
-    findIndexR,  # NOQA (re-exported)
-    findIndicesL,  # NOQA (re-exported)
-    findIndicesR,  # NOQA (re-exported)
-    foldMapWithIndex,  # NOQA (re-exported)
-    foldlWithIndex,  # NOQA (re-exported)
-    foldrWithIndex,  # NOQA (re-exported)
+    length,
+    lookup,
+    index,
+    filter_,
+    takeWhileL,
+    takeWhileR,
+    dropWhileL,
+    dropWhileR,
+    take,
+    drop,
+    deleteAt,
+    elemIndexL,
+    elemIndexR,
+    elemIndicesL,
+    elemIndicesR,
+    findIndexL,
+    findIndexR,
+    findIndicesL,
+    findIndicesR,
+    foldMapWithIndex,
+    foldlWithIndex,
+    foldrWithIndex,
 )
 from prelude.Data.These import That, These, These_, This
 

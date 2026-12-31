@@ -24,7 +24,7 @@ from prelude.Text.Parsec import (
     noneOf,
     satisfy,
     GenParser,
-)  # NOQA (re-exported)
+)
 
 CharParser = GenParser
 

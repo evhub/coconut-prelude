@@ -44,7 +44,7 @@ from prelude.Text.Parsec import (
     sourceName,
     updatePosChar,
     updatePosString,
-)  # NOQA (re-exported)
+)
 
 
 type Attribute = (str; str)
@@ -395,4 +395,16 @@ __all__ = [
     "TwoParens",
     "BulletList",
     "OrderedList",
+    "updatePosString",
+    "updatePosChar",
+    "sourceName",
+    "sourceLine",
+    "sourceColumn",
+    "setSourceName",
+    "setSourceLine",
+    "setSourceColumn",
+    "newPos",
+    "initialPos",
+    "incSourceLine",
+    "incSourceColumn",
 ]

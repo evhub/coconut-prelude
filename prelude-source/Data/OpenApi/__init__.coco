@@ -95,13 +95,13 @@ from prelude.Data.OpenApi.Internal import (
     Referenced,
     lowerOpenApiSpecVersion,
     upperOpenApiSpecVersion,
-)  # NOQA (re-exported)
+)
 from prelude.Data.OpenApi.SchemaOptions import (
     SchemaOptions,
     defaultSchemaOptions,
     fromAesonOptions,
     deriveSchema,
-)  # NOQA (re-exported)
+)
 from prelude.Data.OpenApi.ParamSchema import (
     toParamSchema,
     genericToParamSchema,
@@ -110,7 +110,7 @@ from prelude.Data.OpenApi.ParamSchema import (
     binarySchema,
     byteSchema,
     passwordSchema,
-)  # NOQA (re-exported)
+)
 from prelude.Data.OpenApi.Schema import (
     declareNamedSchema,
     declareSchema,
@@ -136,7 +136,7 @@ from prelude.Data.OpenApi.Schema import (
     inlineAllSchemas,
     inlineSchemas,
     inlineSchemasWhen,
-)  # NOQA (re-exported)
+)
 from prelude.Data.OpenApi.Declare import (
     Declare,
     declare,
@@ -146,7 +146,7 @@ from prelude.Data.OpenApi.Declare import (
     evalDeclare,
     execDeclare,
     undeclare,
-)  # NOQA (re-exported)
+)
 from prelude.Data.OpenApi.Operation import (
     allOperations,
     operationsOf,
@@ -158,7 +158,7 @@ from prelude.Data.OpenApi.Operation import (
     setResponseForWith,
     prependPath,
     declareResponse,
-)  # NOQA (re-exported)
+)
 from prelude.Data.OpenApi.Schema.Validation import (
     ValidationError,
     validateToJSON,
@@ -167,7 +167,7 @@ from prelude.Data.OpenApi.Schema.Validation import (
     renderValidationErrors,
     validateJSON,
     validateJSONWithPatternChecker,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

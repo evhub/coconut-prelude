@@ -7,7 +7,7 @@ chunks.
 import prelude.Data.ByteString.Char8 as _C
 from prelude.Data.ByteString.Char8 import *  # NOQA (re-exported)
 from prelude.Data.ByteString.Char8 import cons
-from prelude.Data.ByteString.Lazy import (  # NOQA (re-exported)
+from prelude.Data.ByteString.Lazy import (
     fromChunks,
     toChunks,
     foldrChunks,

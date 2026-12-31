@@ -31,7 +31,7 @@ from prelude.Control.Monad.STM import (
     check,
     throwSTM,
     catchSTM,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.STM.TVar import (
     TVar,
     newTVar,
@@ -44,7 +44,7 @@ from prelude.Control.Concurrent.STM.TVar import (
     stateTVar,
     swapTVar,
     registerDelay,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.STM.TMVar import (
     TMVar,
     newTMVar,
@@ -60,7 +60,7 @@ from prelude.Control.Concurrent.STM.TMVar import (
     swapTMVar,
     writeTMVar,
     isEmptyTMVar,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.STM.TChan import (
     TChan,
     newTChan,
@@ -76,7 +76,7 @@ from prelude.Control.Concurrent.STM.TChan import (
     cloneTChan,
     unGetTChan,
     isEmptyTChan,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.STM.TQueue import (
     TQueue,
     newTQueue,
@@ -89,7 +89,7 @@ from prelude.Control.Concurrent.STM.TQueue import (
     tryPeekTQueue,
     unGetTQueue,
     isEmptyTQueue,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.STM.TBQueue import (
     TBQueue,
     newTBQueue,
@@ -104,7 +104,7 @@ from prelude.Control.Concurrent.STM.TBQueue import (
     lengthTBQueue,
     isEmptyTBQueue,
     isFullTBQueue,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.STM.TSem import (
     TSem,
     newTSem,
@@ -112,7 +112,7 @@ from prelude.Control.Concurrent.STM.TSem import (
     waitTSem,
     signalTSem,
     signalTSemN,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -60,7 +60,7 @@ from prelude.Data.Aeson import (
     field,
     fieldMaybe,
     operator .!=,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Yaml.Internal import (
     AesonException,
     CyclicIncludes,
@@ -88,7 +88,7 @@ from prelude.Data.Yaml.Internal import (
     _decode_all,
     _decode_one,
     _flattened,
-)  # NOQA (re-exported)
+)
 from prelude.Text.Libyaml import (
     FormatOptions,
     YamlException,
@@ -98,7 +98,7 @@ from prelude.Text.Libyaml import (
     setWidth,
     _events,
     _write_file,
-)  # NOQA (re-exported)
+)
 from prelude.Text.Libyaml import decodeFile as _file_events
 from prelude.Text.Libyaml.Emitter import emit
 from prelude.typevars import TypeForm

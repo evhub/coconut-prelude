@@ -24,7 +24,7 @@ from prelude.Hakyll.Web.Template.Internal import (
     templateBodyCompiler,
     templateCompiler,
     unsafeReadTemplateFile,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "Template",

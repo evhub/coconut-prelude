@@ -511,7 +511,7 @@ def test_shouldCache(given: T.Any, expires: T.Any) -> None:
         responseHeaders=[(mk(name.encode()), value) for name, value in given]
     )
     entry = shouldCache(_now, req, res)
-    assert entry |> fmap$(e => e.entryExpires) == (
+    assert entry |> fmap$(.entryExpires) == (
         expires |> fmap$(n => Just(addUTCTime(n, _now)))
     )
     assert (

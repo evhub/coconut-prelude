@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5457d2d4
+# __coconut_hash__ = 0x24a1cd55
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Text/Mustache/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,26 +104,26 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Text.Mustache.Compile import automaticCompile  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Compile import compileTemplate  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Compile import compileTemplateWithCache  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Compile import embedSingleTemplate  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Compile import embedTemplate  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Compile import localAutomaticCompile  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Compile import mustache  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Text.Mustache.Render import catchSubstitute  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import checkedSubstitute  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import checkedSubstituteValue  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import overText  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import substitute  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import substituteAST  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import substituteNode  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Render import substituteValue  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Text.Mustache.Types import Template  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Text.Mustache.Types import integralToMustache  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Text.Mustache.Types import object  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Text.Mustache.Types import _coconut_op_U7e_U3e  # NOQA (re-exported)  #39 (line in Coconut source)
-from prelude.Text.Mustache.Types import toMustache  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Text.Mustache.Compile import automaticCompile  #20 (line in Coconut source)
+from prelude.Text.Mustache.Compile import compileTemplate  #20 (line in Coconut source)
+from prelude.Text.Mustache.Compile import compileTemplateWithCache  #20 (line in Coconut source)
+from prelude.Text.Mustache.Compile import embedSingleTemplate  #20 (line in Coconut source)
+from prelude.Text.Mustache.Compile import embedTemplate  #20 (line in Coconut source)
+from prelude.Text.Mustache.Compile import localAutomaticCompile  #20 (line in Coconut source)
+from prelude.Text.Mustache.Compile import mustache  #20 (line in Coconut source)
+from prelude.Text.Mustache.Render import catchSubstitute  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import checkedSubstitute  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import checkedSubstituteValue  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import overText  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import substitute  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import substituteAST  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import substituteNode  #29 (line in Coconut source)
+from prelude.Text.Mustache.Render import substituteValue  #29 (line in Coconut source)
+from prelude.Text.Mustache.Types import Template  #39 (line in Coconut source)
+from prelude.Text.Mustache.Types import integralToMustache  #39 (line in Coconut source)
+from prelude.Text.Mustache.Types import object  #39 (line in Coconut source)
+from prelude.Text.Mustache.Types import _coconut_op_U7e_U3e  #39 (line in Coconut source)
+from prelude.Text.Mustache.Types import toMustache  #39 (line in Coconut source)
 
 
 __all__ = [  #48 (line in Coconut source)

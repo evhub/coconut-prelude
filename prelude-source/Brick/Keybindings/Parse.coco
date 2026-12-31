@@ -19,7 +19,7 @@ from prelude.Brick.Keybindings.KeyConfig import (
     binding,
 )
 from prelude.Brick.Keybindings.KeyEvents import KeyEvents, keyEventsList
-from prelude.Brick.Keybindings.Normalize import normalizeKey  # NOQA (re-exported)
+from prelude.Brick.Keybindings.Normalize import normalizeKey
 from prelude.Data.Ini.Config import IniParser, fieldMbOf, parseIniFile, sectionMb
 from prelude.Data.Maybe import catMaybes
 from prelude.Data.Text.IO import readFile
@@ -174,4 +174,5 @@ __all__ = [
     "keybindingIniParser",
     "keybindingsFromIni",
     "keybindingsFromFile",
+    "normalizeKey",
 ]

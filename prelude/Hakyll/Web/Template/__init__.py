@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63a5a4ee
+# __coconut_hash__ = 0x8a587585
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Hakyll/Web/Template/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -99,17 +99,17 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Hakyll.Web.Template.Internal import applyAsTemplate  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import applyTemplate  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import compileTemplateItem  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import embedTemplate  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import loadAndApplyTemplate  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import readTemplate  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import Template  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import template  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import templateBodyCompiler  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import templateCompiler  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Hakyll.Web.Template.Internal import unsafeReadTemplateFile  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import applyAsTemplate  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import applyTemplate  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import compileTemplateItem  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import embedTemplate  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import loadAndApplyTemplate  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import readTemplate  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import Template  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import template  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import templateBodyCompiler  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import templateCompiler  #15 (line in Coconut source)
+from prelude.Hakyll.Web.Template.Internal import unsafeReadTemplateFile  #15 (line in Coconut source)
 
 __all__ = [  #29 (line in Coconut source)
     "Template",  #30 (line in Coconut source)

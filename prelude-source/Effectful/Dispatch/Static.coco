@@ -22,7 +22,7 @@ from prelude.Effectful.Internal import (
     stateStaticRep,
     stateStaticRepM,
     unsafeEff_,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

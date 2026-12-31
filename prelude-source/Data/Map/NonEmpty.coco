@@ -20,74 +20,73 @@ import typing as T
 import prelude.Data.Map as _Map
 
 from prelude.base.classes import \fmap
-from prelude.base.foldable import foldl1, foldr1, toList as _toList  # NOQA (re-exported)
+from prelude.base.foldable import foldl1, foldr1, toList as _toList
 from prelude.base.types import Either, Just, Maybe, error, nothing
 from prelude.Data.List.NonEmpty import NonEmpty, fromList as _nonempty
 from prelude.Data.Map import (
-    alterF,  # NOQA (re-exported)
-    lookup,  # NOQA (re-exported)
-    findWithDefault,  # NOQA (re-exported)
-    member,  # NOQA (re-exported)
-    notMember,  # NOQA (re-exported)
-    lookupLT,  # NOQA (re-exported)
-    lookupGT,  # NOQA (re-exported)
-    lookupLE,  # NOQA (re-exported)
-    lookupGE,  # NOQA (re-exported)
-    size,  # NOQA (re-exported)
-    difference,  # NOQA (re-exported)
-    differenceWith,  # NOQA (re-exported)
-    differenceWithKey,  # NOQA (re-exported)
-    intersection,  # NOQA (re-exported)
-    intersectionWith,  # NOQA (re-exported)
-    intersectionWithKey,  # NOQA (re-exported)
-    traverseMaybeWithKey,  # NOQA (re-exported)
-    foldr,  # NOQA (re-exported)
-    foldl,  # NOQA (re-exported)
-    foldr_,  # NOQA (re-exported)
-    foldl_,  # NOQA (re-exported)
-    foldrWithKey,  # NOQA (re-exported)
-    foldlWithKey,  # NOQA (re-exported)
-    foldrWithKey_,  # NOQA (re-exported)
-    foldlWithKey_,  # NOQA (re-exported)
-    foldMapWithKey,  # NOQA (re-exported)
-    delete,  # NOQA (re-exported)
-    update,  # NOQA (re-exported)
-    updateWithKey,  # NOQA (re-exported)
-    updateLookupWithKey,  # NOQA (re-exported)
-    alter,  # NOQA (re-exported)
-    \filter,  # NOQA (re-exported)
-    filterWithKey,  # NOQA (re-exported)
-    restrictKeys,  # NOQA (re-exported)
-    withoutKeys,  # NOQA (re-exported)
-    takeWhileAntitone,  # NOQA (re-exported)
-    dropWhileAntitone,  # NOQA (re-exported)
-    mapMaybe,  # NOQA (re-exported)
-    mapMaybeWithKey,  # NOQA (re-exported)
-    isSubmapOf,  # NOQA (re-exported)
-    isSubmapOfBy,  # NOQA (re-exported)
-    isProperSubmapOf,  # NOQA (re-exported)
-    isProperSubmapOfBy,  # NOQA (re-exported)
-    lookupIndex,  # NOQA (re-exported)
-    findIndex,  # NOQA (re-exported)
-    elemAt,  # NOQA (re-exported)
-    updateAt,  # NOQA (re-exported)
-    deleteAt,  # NOQA (re-exported)
-    take,  # NOQA (re-exported)
-    drop,  # NOQA (re-exported)
-    findMin,  # NOQA (re-exported)
-    findMax,  # NOQA (re-exported)
-    deleteMin,  # NOQA (re-exported)
-    deleteMax,  # NOQA (re-exported)
-    deleteFindMin,  # NOQA (re-exported)
-    deleteFindMax,  # NOQA (re-exported)
-    updateMin,  # NOQA (re-exported)
-    updateMax,  # NOQA (re-exported)
-    updateMinWithKey,  # NOQA (re-exported)
-    updateMaxWithKey,  # NOQA (re-exported)
-    valid,  # NOQA (re-exported)
-    Map,
+    alterF,
+    lookup,
+    findWithDefault,
+    member,
+    notMember,
+    lookupLT,
+    lookupGT,
+    lookupLE,
+    lookupGE,
+    size,
+    difference,
+    differenceWith,
+    differenceWithKey,
+    intersection,
+    intersectionWith,
+    intersectionWithKey,
+    traverseMaybeWithKey,
+    foldr,
+    foldl,
+    foldr_,
+    foldl_,
+    foldrWithKey,
+    foldlWithKey,
+    foldrWithKey_,
+    foldlWithKey_,
+    foldMapWithKey,
+    delete,
+    update,
+    updateWithKey,
+    updateLookupWithKey,
+    alter,
+    \filter,
+    filterWithKey,
+    restrictKeys,
+    withoutKeys,
+    takeWhileAntitone,
+    dropWhileAntitone,
+    mapMaybe,
+    mapMaybeWithKey,
+    isSubmapOf,
+    isSubmapOfBy,
+    isProperSubmapOf,
+    isProperSubmapOfBy,
+    lookupIndex,
+    findIndex,
+    elemAt,
+    updateAt,
+    deleteAt,
+    take,
+    drop,
+    findMin,
+    findMax,
+    deleteMin,
+    deleteMax,
+    deleteFindMin,
+    deleteFindMax,
+    updateMin,
+    updateMax,
+    updateMinWithKey,
+    updateMaxWithKey,
+    valid,
 )
-from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+from prelude.Data.Map import operator !, operator !?
 from prelude.Data.Set.NonEmpty import NESet
 from prelude.Data.These import That, These, These_, This
 

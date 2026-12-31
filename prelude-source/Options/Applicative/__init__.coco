@@ -67,7 +67,7 @@ from prelude.Options.Applicative.Types import (
     Failure,
     CompletionInvoked,
     overFailure,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

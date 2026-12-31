@@ -23,7 +23,7 @@ from prelude.Text.Parsec import (
     oneOf,
     noneOf,
     satisfy,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

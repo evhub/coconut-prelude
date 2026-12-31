@@ -9,8 +9,8 @@ from prelude.base.instances import defines, method
 from prelude.base.types import error
 from prelude.base.foldable import toList
 from prelude.Data.List import sortOn
-from prelude.Data.Coerce import coerce  # NOQA (re-exported)
-from prelude.Data.Ord import Down  # NOQA (re-exported)
+from prelude.Data.Coerce import coerce
+from prelude.Data.Ord import Down
 
 
 def the[A](xs: A$[]) -> A =

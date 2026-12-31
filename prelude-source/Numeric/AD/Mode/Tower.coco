@@ -2,7 +2,7 @@
 Numeric.AD.Mode.Tower: the functions of Numeric.AD that give every order of derivative.
 """
 
-from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+from prelude.Numeric.AD.Derivatives import (
     AD,
     auto,
     taylor,

@@ -15,7 +15,7 @@ from prelude.Network.WebSockets.Connection.Options import (
     PermessageDeflate,
     SizeLimit,
     atMostSizeLimit,
-    defaultPermessageDeflate,  # NOQA (re-exported)
+    defaultPermessageDeflate,
 )
 from prelude.Network.WebSockets.Extensions import Extension
 from prelude.Network.WebSockets.Extensions.Description import (

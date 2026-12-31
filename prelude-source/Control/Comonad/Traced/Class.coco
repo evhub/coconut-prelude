@@ -3,7 +3,7 @@ Control.Comonad.Traced.Class: see Control.Comonad.Traced, whose trace and traces
 work on a comonad transformer that has a Traced inside it.
 """
 
-from prelude.Control.Comonad.Traced import trace, traces  # NOQA (re-exported)
+from prelude.Control.Comonad.Traced import trace, traces
 
 
 __all__ = ["trace", "traces"]

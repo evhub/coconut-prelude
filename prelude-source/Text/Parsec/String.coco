@@ -6,7 +6,7 @@ from prelude.Text.Parsec import (
     Parser,
     GenParser,
     parseFromFile,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -60,11 +60,11 @@ from prelude.base.num import (
     sqrt,
     tan,
     tanh,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Iso import iso
 from prelude.Control.Lens.Type import Iso
-from prelude.Data.ExactPi import Approximate, asExactPi, Exact, ExactPi  # NOQA (re-exported)
-from prelude.Numeric import log1mexp, log1pexp  # NOQA (re-exported)
+from prelude.Data.ExactPi import Approximate, asExactPi, Exact, ExactPi
+from prelude.Numeric import log1mexp, log1pexp
 from prelude.Numeric.Units.Dimensional.Dimensions import (
     DAmountOfSubstance,
     DElectricCurrent,
@@ -78,7 +78,7 @@ from prelude.Numeric.Units.Dimensional.Dimensions import (
     DOne,
     DThermodynamicTemperature,
     DTime,
-)  # NOQA (re-exported)
+)
 from prelude.Numeric.Units.Dimensional.Internal import (
     Dimensionless,
     measured,
@@ -93,7 +93,7 @@ from prelude.Numeric.Units.Dimensional.Internal import (
     siUnit,
     strengthen,
     Unit,
-)  # NOQA (re-exported)
+)
 from prelude.Numeric.Units.Dimensional.Quantities import (
     AmountOfSubstance,
     ElectricCurrent,
@@ -102,7 +102,7 @@ from prelude.Numeric.Units.Dimensional.Quantities import (
     Mass,
     ThermodynamicTemperature,
     Time,
-)  # NOQA (re-exported)
+)
 
 operator *~
 operator /~

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2917bf14
+# __coconut_hash__ = 0xeefeda40
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Event.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,8 +100,10 @@ else:  #8 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #8 (line in Coconut source)
 
+from prelude import fst  #10 (line in Coconut source)
 from prelude import maybe  #10 (line in Coconut source)
 from prelude import Maybe  #10 (line in Coconut source)
+from prelude import snd  #10 (line in Coconut source)
 from prelude.base.classes import Monadic  #11 (line in Coconut source)
 from prelude.base.deriving import deriving  #12 (line in Coconut source)
 from prelude.base.deriving import Ord  #12 (line in Coconut source)
@@ -896,7 +898,7 @@ def splitE(e: MaybeEvent[(_coconut.typing.Tuple[_coconut_typevar_A_14, _coconut_
     """
     splitE :: Event (a, b) -> (Event a, Event b)
     """  #212 (line in Coconut source)
-    return (e.__fmap__(lambda p: p[0]), e.__fmap__(lambda p: p[1]))  #213 (line in Coconut source)
+    return (e.__fmap__(fst), e.__fmap__(snd))  #213 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitE)  #209 (line in Coconut source)

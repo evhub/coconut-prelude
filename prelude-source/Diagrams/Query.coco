@@ -10,7 +10,7 @@ import typing as T
 
 from prelude.base.classes import Mempty, mempty
 from prelude.Data.Monoid import Any
-from prelude.Diagrams.Core.Query import Query  # NOQA (re-exported)
+from prelude.Diagrams.Core.Query import Query
 from prelude.Diagrams.Core.Types import QDiagram, query
 from prelude.Linear.Affine import Point
 

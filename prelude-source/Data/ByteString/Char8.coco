@@ -15,7 +15,7 @@ the low 8 bits of each character's code point, as Haskell's does:
 import builtins as _builtins
 import typing as T
 
-from prelude.base.operators import operator !?  # NOQA (re-exported)
+from prelude.base.operators import operator !?
 import prelude.Data.ByteString as _B
 from prelude.Data.ByteString import (
     ByteString,
@@ -66,7 +66,7 @@ from prelude.Data.ByteString import (
     getLine,
     getContents,
     interact,
-)  # NOQA (re-exported)
+)
 from prelude.base.types import Unit, Maybe, Just, nothing, maybe
 from prelude.base.io import IO
 

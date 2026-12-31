@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fdfdf90
+# __coconut_hash__ = 0x832f8f57
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Attributes/ColorScheme.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -89,47 +89,47 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Data.GraphViz.Internal.ColorScheme import Accent  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Blues  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Brbg  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Brewer  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import BrewerName  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import BScheme  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Bugn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Bupu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import ColorScheme  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Dark2  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Gnbu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Greens  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Greys  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Oranges  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Orrd  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Paired  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Pastel1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Pastel2  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Piyg  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Prgn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Pubu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Pubugn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Puor  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Purd  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Purples  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Rdbu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Rdgy  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Rdpu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Rdylbu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Rdylgn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Reds  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Set1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Set2  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Set3  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Spectral  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import SVG  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import X11  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Ylgn  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Ylgnbu  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Ylorbr  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.GraphViz.Internal.ColorScheme import Ylorrd  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Accent  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Blues  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Brbg  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Brewer  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import BrewerName  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import BScheme  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Bugn  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Bupu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import ColorScheme  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Dark2  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Gnbu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Greens  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Greys  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Oranges  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Orrd  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Paired  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Pastel1  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Pastel2  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Piyg  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Prgn  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Pubu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Pubugn  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Puor  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Purd  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Purples  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Rdbu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Rdgy  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Rdpu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Rdylbu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Rdylgn  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Reds  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Set1  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Set2  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Set3  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Spectral  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import SVG  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import X11  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Ylgn  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Ylgnbu  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Ylorbr  #5 (line in Coconut source)
+from prelude.Data.GraphViz.Internal.ColorScheme import Ylorrd  #5 (line in Coconut source)
 
 if TYPE_CHECKING:  #49 (line in Coconut source)
     BrewerScheme = _coconut.TypeAliasType("BrewerScheme", 'BScheme')  # type: _coconut.typing.TypeAlias  #49 (line in Coconut source)

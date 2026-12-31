@@ -19,7 +19,7 @@ from prelude.RIO.Internal import (
     modifySomeRef,
     stateRefL,
     writeRefL,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.Display import (
     display,
     textDisplay,
@@ -29,14 +29,14 @@ from prelude.RIO.Prelude.Display import (
     utf8BuilderToLazyText,
     writeFileUtf8Builder,
     Utf8Builder,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.Extra import (
     mapMaybeA,
     fromFirst,
     forMaybeA,
     forMaybeM,
     foldMapM,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.IO import (
     readFileBinary,
     writeFileBinary,
@@ -45,7 +45,7 @@ from prelude.RIO.Prelude.IO import (
     writeFileUtf8,
     withLazyFile,
     withLazyFileUtf8,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.Logger import (
     LevelDebug,
     LevelError,
@@ -104,12 +104,12 @@ from prelude.RIO.Prelude.Logger import (
     getLogLevel,
     getLogSource,
     gLogFuncClassic,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.Simple import (
     SimpleApp,
     mkSimpleApp,
     runSimpleApp,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.Trace import (
     traceIO,
     traceEventIO,
@@ -129,7 +129,7 @@ from prelude.RIO.Prelude.Trace import (
     traceDisplayEvent,
     traceDisplayMarker,
     traceDisplayStack,
-)  # NOQA (re-exported)
+)
 from prelude.RIO.Prelude.URef import (
     URef,
     IOURef,
@@ -137,8 +137,8 @@ from prelude.RIO.Prelude.URef import (
     readURef,
     writeURef,
     modifyURef,
-)  # NOQA (re-exported)
-from prelude import operator <&>  # NOQA (re-exported)
+)
+from prelude import operator <&>
 
 
 __all__ = [

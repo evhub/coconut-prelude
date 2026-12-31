@@ -5,7 +5,7 @@ Linear.V3: vectors with three elements.
 import typing as T
 
 from prelude.Linear.Internal import E, Vector, component, components
-from prelude.Linear.V2 import V2, _x, _xy, _y, _yx, ex, ey  # NOQA (re-exported)
+from prelude.Linear.V2 import V2, _x, _xy, _y, _yx, ex, ey
 from prelude.base.deriving import deriving, Ord, Read
 
 

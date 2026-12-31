@@ -439,11 +439,11 @@ def setTrace(t: Trace, d: QDiagram) -> QDiagram =
 
 
 #: envelope :: Lens' (QDiagram b v n m) (Envelope v n)
-envelope = lens((d) => d.__getEnvelope__(), (d, e) => setEnvelope(e, d))
+envelope = lens(.__getEnvelope__(), (d, e) => setEnvelope(e, d))
 
 
 #: trace :: Lens' (QDiagram b v n m) (Trace v n)
-trace = lens((d) => d.__getTrace__(), (d, t) => setTrace(t, d))
+trace = lens(.__getTrace__(), (d, t) => setTrace(t, d))
 
 
 def _sub_map(d: QDiagram) -> SubMap:

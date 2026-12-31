@@ -13,7 +13,7 @@ from prelude.Statistics.Resampling.Internal import (
     Resample, Bootstrap, Estimator, estimate, resampleVector, resampleST, resample,
     splitGen, jackknife, jackknifeMean, jackknifeVariance, jackknifeVarianceUnb,
     jackknifeStdDev, Mean, Variance, VarianceUnbiased, StdDev, Function,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

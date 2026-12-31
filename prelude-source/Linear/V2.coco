@@ -7,7 +7,7 @@ import typing as T
 from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.num import atan2, cos, pi, sin
 from prelude.Linear.Internal import E, Vector, component, components
-from prelude.Linear.V1 import _x, ex  # NOQA (re-exported)
+from prelude.Linear.V1 import _x, ex
 
 
 @deriving(Ord, Read)

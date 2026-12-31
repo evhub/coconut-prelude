@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84dc8073
+# __coconut_hash__ = 0x8399200f
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Hakyll/Core/Provider/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -103,19 +103,19 @@ from prelude.base.io import IO  #9 (line in Coconut source)
 from prelude.base.types import Just  #10 (line in Coconut source)
 from prelude.Control.Monad import filterM  #11 (line in Coconut source)
 from prelude.Hakyll.Core.Identifier import Identifier  #12 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import Provider  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceExists  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceFilePath  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceLBS  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceList  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceModificationTime  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceModified  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceString  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import Provider  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceExists  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceFilePath  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceLBS  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceList  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceModificationTime  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceModified  #13 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceString  #13 (line in Coconut source)
 from prelude.Hakyll.Core.Provider.Internal import newProvider as _new_provider  #23 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.MetadataCache import resourceBody  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.MetadataCache import resourceInvalidateMetadataCache  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.MetadataCache import resourceLookupMetadataCache  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.MetadataCache import resourceMetadata  # NOQA (re-exported)  #24 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.MetadataCache import resourceBody  #24 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.MetadataCache import resourceInvalidateMetadataCache  #24 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.MetadataCache import resourceLookupMetadataCache  #24 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.MetadataCache import resourceMetadata  #24 (line in Coconut source)
 from prelude.Hakyll.Core.Store import Store  #30 (line in Coconut source)
 
 

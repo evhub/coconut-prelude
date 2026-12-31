@@ -14,7 +14,7 @@ import typing as T
 
 from prelude.base.instances import defines, method, noInstance
 from prelude.base.classes import asTypeOf, bot, Polymorphic
-from prelude.base.types import \id  # NOQA (re-exported)
+from prelude.base.types import \id
 
 
 class SupportsAndThen(T.Protocol):

@@ -9,7 +9,7 @@ import typing as T
 from prelude.base.classes import bind, \fmap
 from prelude.base.io import IO, unIO
 from prelude.base.ok import Errors, Ok, Result
-from prelude.base.rows import RowParser, numFieldsRemaining  # NOQA (re-exported)
+from prelude.base.rows import RowParser, numFieldsRemaining
 from prelude.base.types import Maybe, Unit, maybe
 from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
 from prelude.Control.Exception import bracket, throwIO

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaae44a6d
+# __coconut_hash__ = 0xf64556d7
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Hakyll/Core/Compiler/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -139,12 +139,12 @@ from prelude.Hakyll.Core.Compiler.Internal import compilerTry  #28 (line in Coco
 from prelude.Hakyll.Core.Compiler.Internal import compilerUnsafeIO  #28 (line in Coconut source)
 from prelude.Hakyll.Core.Compiler.Internal import CompilerWrite  #28 (line in Coconut source)
 from prelude.Hakyll.Core.Compiler.Internal import Snapshot  #28 (line in Coconut source)
-from prelude.Hakyll.Core.Compiler.Require import load  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Hakyll.Core.Compiler.Require import loadAll  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Hakyll.Core.Compiler.Require import loadAllSnapshots  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Hakyll.Core.Compiler.Require import loadBody  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Hakyll.Core.Compiler.Require import loadSnapshot  # NOQA (re-exported)  #48 (line in Coconut source)
-from prelude.Hakyll.Core.Compiler.Require import loadSnapshotBody  # NOQA (re-exported)  #48 (line in Coconut source)
+from prelude.Hakyll.Core.Compiler.Require import load  #48 (line in Coconut source)
+from prelude.Hakyll.Core.Compiler.Require import loadAll  #48 (line in Coconut source)
+from prelude.Hakyll.Core.Compiler.Require import loadAllSnapshots  #48 (line in Coconut source)
+from prelude.Hakyll.Core.Compiler.Require import loadBody  #48 (line in Coconut source)
+from prelude.Hakyll.Core.Compiler.Require import loadSnapshot  #48 (line in Coconut source)
+from prelude.Hakyll.Core.Compiler.Require import loadSnapshotBody  #48 (line in Coconut source)
 from prelude.Hakyll.Core.Compiler.Require import saveSnapshot as _save_snapshot  #56 (line in Coconut source)
 from prelude.Hakyll.Core.Dependencies import AlwaysOutOfDate  #57 (line in Coconut source)
 from prelude.Hakyll.Core.Dependencies import IdentifierDependency  #57 (line in Coconut source)

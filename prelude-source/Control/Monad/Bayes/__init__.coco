@@ -60,13 +60,18 @@ from prelude.Control.Monad.Bayes.Class import (
     priorPredictive,
     posteriorPredictive,
     histogram,
-)  # NOQA (re-exported)
-from prelude.Control.Monad.Bayes.Enumerator import enumerator  # NOQA (re-exported)
-from prelude.Control.Monad.Bayes.Inference.MCMC import mcmc, MCMCConfig  # NOQA (re-exported)
-from prelude.Control.Monad.Bayes.Inference.SMC import smc, SMCConfig  # NOQA (re-exported)
-from prelude.Control.Monad.Bayes.Population import runPopulationT  # NOQA (re-exported)
-from prelude.Control.Monad.Bayes.Sampler.Strict import sampleIOfixed, sampleMean, sampler, sampleWith  # NOQA (re-exported)
-from prelude.Control.Monad.Bayes.Weighted import runWeightedT  # NOQA (re-exported)
+)
+from prelude.Control.Monad.Bayes.Enumerator import enumerator
+from prelude.Control.Monad.Bayes.Inference.MCMC import mcmc, MCMCConfig
+from prelude.Control.Monad.Bayes.Inference.SMC import smc, SMCConfig
+from prelude.Control.Monad.Bayes.Population import runPopulationT
+from prelude.Control.Monad.Bayes.Sampler.Strict import (
+    sampleIOfixed,
+    sampleMean,
+    sampler,
+    sampleWith,
+)
+from prelude.Control.Monad.Bayes.Weighted import runWeightedT
 
 __all__ = [
     "Measure",

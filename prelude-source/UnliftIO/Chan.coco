@@ -8,7 +8,7 @@ import typing as T
 from prelude.base.classes import liftIO
 from prelude.Control.Concurrent.Chan import (
     Chan,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.Chan import (
     newChan as _newChan,
     writeChan as _writeChan,

@@ -86,7 +86,7 @@ from prelude.Dhall.Marshal.Decode import (
     unit,
     utcTime,
     zonedTime,
-)  # NOQA (re-exported)
+)
 from prelude.Dhall.Marshal.Encode import (
     encodeConstructor,
     encodeConstructorWith,
@@ -100,8 +100,8 @@ from prelude.Dhall.Marshal.Encode import (
     RecordEncoder,
     unionEncoder,
     UnionEncoder,
-)  # NOQA (re-exported)
-from prelude.Dhall.Marshal.Encode import operator >*<, operator >|<  # NOQA (re-exported)
+)
+from prelude.Dhall.Marshal.Encode import operator >*<, operator >|<
 
 
 data InputSettings(

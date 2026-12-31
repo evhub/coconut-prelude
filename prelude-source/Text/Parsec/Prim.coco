@@ -2,7 +2,7 @@
 Text.Parsec.Prim: the primitive parsers and combinators.
 """
 
-from prelude.Text.Parsec import operator <?>  # NOQA (re-exported)
+from prelude.Text.Parsec import operator <?>
 from prelude.Text.Parsec import (
     Parsec,
     asParsec,
@@ -41,7 +41,7 @@ from prelude.Text.Parsec import (
     getParserState,
     setParserState,
     updateParserState,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

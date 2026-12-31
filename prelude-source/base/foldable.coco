@@ -19,7 +19,7 @@ from prelude.base.classes import (
     alt,
     empty,
 )
-from prelude.base.deriving import Foldable, Traversable  # NOQA (re-exported)
+from prelude.base.deriving import Foldable, Traversable
 from prelude.util import with_arity
 from prelude.base.types import (
     Ordering,

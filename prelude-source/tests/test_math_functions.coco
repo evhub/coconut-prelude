@@ -99,7 +99,7 @@ def test_sums():
     hard = [1.0, 1e100, 1.0, -1e100] * 100
     assert sumOf(kbn, hard) == sumOf(kb2, hard) == 200
     assert sumOf(kahan, [0.1] * 10) == 1
-    assert sumWith(KBNSum(), s => s.total, [1.0, 2.0]) == 3
+    assert sumWith(KBNSum(), .total, [1.0, 2.0]) == 3
     assert kbn(add(KBNSum(), 2.5)) == 2.5
     assert (
         kbn(add(add(KBNSum(), 1.0), 1e100) `mappend` add(add(KBNSum(), 1.0), -1e100))

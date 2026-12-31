@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x47a1fe75
+# __coconut_hash__ = 0x130c846f
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Diagrams/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -122,13 +122,13 @@ from prelude.Diagrams.Core.Names import _coconut_op_U2e_U3e_U3e  #22 (line in Co
 from prelude.Diagrams.Core.Trace import getTrace  #23 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import Vector  #24 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import scale  #24 (line in Coconut source)
-from prelude.Diagrams.Core.Types import QDiagram  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Diagrams.Core.Types import UpAnnots  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Diagrams.Core.Types import atop  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Diagrams.Core.Types import location  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Diagrams.Core.Types import lookupName  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Diagrams.Core.Types import setEnvelope  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Diagrams.Core.Types import setTrace  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import QDiagram  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import UpAnnots  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import atop  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import location  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import lookupName  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import setEnvelope  #25 (line in Coconut source)
+from prelude.Diagrams.Core.Types import setTrace  #25 (line in Coconut source)
 from prelude.Data.Monoid.Deletable import toDeletable  #34 (line in Coconut source)
 from prelude.Diagrams.Direction import Direction  #35 (line in Coconut source)
 from prelude.Diagrams.Direction import fromDirection  #35 (line in Coconut source)

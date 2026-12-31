@@ -18,9 +18,17 @@ from prelude.base.types import Maybe
 from prelude.Algebra.Graph.Internal import showGraph
 from prelude.Data.Tree import Node
 from prelude.Algebra.Graph.AdjacencyMap import (
-    overlay, connect, isSubgraphOf, isEmpty, hasVertex, hasEdge, vertexCount, vertexList, adjacencyList,
+    overlay,
+    connect,
+    isSubgraphOf,
+    isEmpty,
+    hasVertex,
+    hasEdge,
+    vertexCount,
+    vertexList,
+    adjacencyList,
     vertexSet, removeVertex, replaceVertex, mergeVertices, induce,
-)  # NOQA (re-exported)
+)
 import prelude.Algebra.Graph.AdjacencyMap as _AM
 import prelude.Algebra.Graph.Relation as _R
 

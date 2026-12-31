@@ -17,7 +17,7 @@ from prelude.base.classes import asTypeOf, mappend, mempty
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Algebra.Graph.Internal import Algebraic, foldNodes, ordered
 from prelude.Algebra.Graph.Label import Any, Distance, Label, one
-from prelude.Algebra.Graph.Labelled.AdjacencyMap import _From, _is_zero, operator -<  # NOQA (re-exported)
+from prelude.Algebra.Graph.Labelled.AdjacencyMap import _From, _is_zero, operator -<
 import prelude.Algebra.Graph.Labelled.AdjacencyMap as _AM
 
 

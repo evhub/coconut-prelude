@@ -9,7 +9,7 @@ from prelude.base.classes import liftIO
 from prelude.Control.Concurrent import (
     ThreadId,
     rtsSupportsBoundThreads,
-)  # NOQA (re-exported)
+)
 import prelude.Control.Concurrent as _Concurrent
 from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 from prelude.Control.Monad.IO.Unlift import _with_unmask
@@ -21,7 +21,7 @@ from prelude.UnliftIO.Chan import (
     dupChan,
     getChanContents,
     writeList2Chan,
-)  # NOQA (re-exported)
+)
 from prelude.UnliftIO.MVar import (
     MVar,
     newEmptyMVar,
@@ -41,7 +41,7 @@ from prelude.UnliftIO.MVar import (
     modifyMVarMasked_,
     tryReadMVar,
     mkWeakMVar,
-)  # NOQA (re-exported)
+)
 
 myThreadId: T.Any = liftIO(_Concurrent.myThreadId)
 getNumCapabilities: T.Any = liftIO(_Concurrent.getNumCapabilities)

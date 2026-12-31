@@ -17,15 +17,15 @@ stream: chunksOf(100, stream) is a stream of streams, which nothing has to
 hold in memory. The functions here are those that work for any of them.
 """
 
-from prelude.base.classes import \lift, join, liftA2, liftIO  # NOQA (re-exported)
-from prelude.Control.Monad.Morph import embed, hoist  # NOQA (re-exported)
-from prelude.Control.Applicative import liftA3  # NOQA (re-exported)
-from prelude.Control.Monad import liftM, void  # NOQA (re-exported)
-from prelude.Data.Bifunctor import bimap, first, second  # NOQA (re-exported)
-from prelude.Data.Functor.Compose import Compose  # NOQA (re-exported)
-from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
-from prelude.Data.Functor.Of import Of  # NOQA (re-exported)
-from prelude.Data.Functor.Sum import InL, InR, Sum  # NOQA (re-exported)
+from prelude.base.classes import \lift, join, liftA2, liftIO
+from prelude.Control.Monad.Morph import embed, hoist
+from prelude.Control.Applicative import liftA3
+from prelude.Control.Monad import liftM, void
+from prelude.Data.Bifunctor import bimap, first, second
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.Functor.Of import Of
+from prelude.Data.Functor.Sum import InL, InR, Sum
 from prelude.Streaming.Internal import (
     Stream,
     chunksOf,
@@ -72,8 +72,8 @@ from prelude.Streaming.Internal import (
     zips,
     zipsWith,
     zipsWith_,
-)  # NOQA (re-exported)
-from prelude.Streaming.Prelude import lazily, strictly  # NOQA (re-exported)
+)
+from prelude.Streaming.Prelude import lazily, strictly
 
 
 __all__ = [

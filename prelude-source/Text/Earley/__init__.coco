@@ -18,20 +18,20 @@ A Grammar can also be a do block, whose nonterminals are made by rule, as in
 Haskell.
 """
 
-from prelude.Text.Earley.Derived import list_, listLike, namedToken, satisfy, token  # NOQA (re-exported)
-from prelude.Text.Earley.Generator import Generator, exactly, generator, language, upTo  # NOQA (re-exported)
-from prelude.Text.Earley.Grammar import Grammar, Prod, named, nonterminal, rule, terminal  # NOQA (re-exported)
-from prelude.Text.Earley.Grammar import operator <?>  # NOQA (re-exported)
-from prelude.Text.Earley.Parser import (  # NOQA (re-exported)
-    Ended,  # NOQA (re-exported)
-    Parsed,  # NOQA (re-exported)
-    Parser,  # NOQA (re-exported)
-    Report,  # NOQA (re-exported)
-    Result,  # NOQA (re-exported)
-    allParses,  # NOQA (re-exported)
-    fullParses,  # NOQA (re-exported)
-    parser,  # NOQA (re-exported)
-    report,  # NOQA (re-exported)
+from prelude.Text.Earley.Derived import list_, listLike, namedToken, satisfy, token
+from prelude.Text.Earley.Generator import Generator, exactly, generator, language, upTo
+from prelude.Text.Earley.Grammar import Grammar, Prod, named, nonterminal, rule, terminal
+from prelude.Text.Earley.Grammar import operator <?>
+from prelude.Text.Earley.Parser import (
+    Ended,
+    Parsed,
+    Parser,
+    Report,
+    Result,
+    allParses,
+    fullParses,
+    parser,
+    report,
 )
 
 

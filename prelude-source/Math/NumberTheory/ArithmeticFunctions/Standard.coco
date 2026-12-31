@@ -18,8 +18,8 @@ from prelude.Math.NumberTheory.ArithmeticFunctions.Moebius import (
     MoebiusP,
     MoebiusZ,
     runMoebius,
-)  # NOQA (re-exported)
-from prelude.Math.NumberTheory.ArithmeticFunctions.NFreedom import nFrees, nFreesBlock  # NOQA (re-exported)
+)
+from prelude.Math.NumberTheory.ArithmeticFunctions.NFreedom import nFrees, nFreesBlock
 from prelude.Math.NumberTheory.Primes.Types import Prime
 
 

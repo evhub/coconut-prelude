@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd24cf8ab
+# __coconut_hash__ = 0xdf043935
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Spec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -2064,7 +2064,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(focus)  #528 (line in Coconut s
 
 def _focus_forest(forest: Forest) -> Forest:  #536 (line in Coconut source)
     return forest if any((item.itemIsFocused for item in _items(forest))) else tuple(  #537 (line in Coconut source)
-        (_map_items(lambda item: item._replace(itemIsFocused=True), tree) for tree in forest))  #538 (line in Coconut source)
+        (_map_items(((lambda _coconut_obj: _coconut_obj._replace(itemIsFocused=True)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", itemIsFocused=True)), tree) for tree in forest))  #538 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_focus_forest)  #536 (line in Coconut source)

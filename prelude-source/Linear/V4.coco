@@ -7,7 +7,7 @@ import typing as T
 
 from prelude.Linear.Internal import E, Vector, component, components
 from prelude.Linear.V2 import V2
-from prelude.Linear.V3 import (  # NOQA (re-exported)
+from prelude.Linear.V3 import (
     V3,
     _x,
     _y,

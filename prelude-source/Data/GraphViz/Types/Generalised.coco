@@ -33,7 +33,7 @@ from prelude.Data.GraphViz.Types import (
     NodeAttrs,
     Num,
     Str,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Types import Canonical as _C
 from prelude.Data.GraphViz.Types.Internal.Common import (
     parseBracesBased,

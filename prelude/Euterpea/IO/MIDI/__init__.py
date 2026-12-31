@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfa0abe90
+# __coconut_hash__ = 0xc3060413
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/MIDI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,48 +90,48 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Euterpea.IO.MIDI.GeneralMidi import fromGM  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.GeneralMidi import toGM  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import PTime  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import DurT  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import MEvent  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import Performance  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import MContext  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import merge  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import metro  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import perform  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import perform1  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import perform1Dur  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import musicToMEvents  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import noteToMEvent  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.MEvent import phraseToMEvents  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import ProgNum  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import UserPatchMap  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import division  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import makeGMMap  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import upmLookup  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import defUpm  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import splitByInst  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import mevsToMessages  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import toMidi  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import toMidiUPM  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import resolveInstrumentName  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import exportMidiFile  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.ToMidi import writeMidi  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import fromMidi  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import Chunk  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import ChunkPar  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import ChunkSeq  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import ChunkChord  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import ChunkEvent  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import ChunkRest  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import chunkOnset  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import chunkEnd  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import chunkDur  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import chunkEvents  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import chunkToMusic  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import restructure  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Euterpea.IO.MIDI.FromMidi import fromMidi2  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.GeneralMidi import fromGM  #6 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.GeneralMidi import toGM  #6 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import PTime  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import DurT  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import MEvent  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import Performance  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import MContext  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import merge  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import metro  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import perform  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import perform1  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import perform1Dur  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import musicToMEvents  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import noteToMEvent  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.MEvent import phraseToMEvents  #10 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import ProgNum  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import UserPatchMap  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import division  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import makeGMMap  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import upmLookup  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import defUpm  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import splitByInst  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import mevsToMessages  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import toMidi  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import toMidiUPM  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import resolveInstrumentName  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import exportMidiFile  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.ToMidi import writeMidi  #25 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import fromMidi  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import Chunk  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import ChunkPar  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import ChunkSeq  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import ChunkChord  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import ChunkEvent  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import ChunkRest  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import chunkOnset  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import chunkEnd  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import chunkDur  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import chunkEvents  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import chunkToMusic  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import restructure  #40 (line in Coconut source)
+from prelude.Euterpea.IO.MIDI.FromMidi import fromMidi2  #40 (line in Coconut source)
 
 
 __all__ = [  #58 (line in Coconut source)

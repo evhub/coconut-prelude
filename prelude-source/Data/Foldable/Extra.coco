@@ -5,7 +5,7 @@ everything in Data.Foldable.
 
 import typing as T
 
-from prelude.Control.Monad.Extra import orM, andM, anyM, allM, findM, firstJustM  # NOQA (re-exported)
+from prelude.Control.Monad.Extra import orM, andM, anyM, allM, findM, firstJustM
 from prelude.Data.Foldable import *  # NOQA (re-exported)
 import prelude.Data.Foldable as _Foldable
 from prelude.Data.List import compareLength as _compareLength

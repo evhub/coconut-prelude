@@ -17,7 +17,7 @@ from prelude.base.types import (
     compare,
     \max,
     \min,
-)  # NOQA (re-exported)
+)
 from prelude.base.newtype import Wrapper
 
 

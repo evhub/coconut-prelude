@@ -3,7 +3,7 @@ Control.Monad.RWS: the RWS monad, combining Reader, Writer, and State
 (RWST over Identity). Long chains of binds run in constant stack space.
 """
 
-from prelude.Control.Monad.Trans.RWS import (  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.RWS import (
     RWS,
     RWST,
     runRWS,

@@ -355,7 +355,7 @@ def test_datagrams() -> None:
                 assert decodeCmsg(IPv4PktInfo, found) == nothing
             case Nothing():
                 assert False, messages
-        assert [decodeCmsg(IPv4PktInfo, m).__fmap__(i => i.host) for m in filterCmsg(CmsgIdIPv4PktInfo, messages)] == [
+        assert [decodeCmsg(IPv4PktInfo, m).__fmap__(.host) for m in filterCmsg(CmsgIdIPv4PktInfo, messages)] == [
             Just(localhost)
         ]
         await close(a)

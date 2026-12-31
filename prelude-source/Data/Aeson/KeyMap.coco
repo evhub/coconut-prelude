@@ -5,7 +5,7 @@ frozendict from strs, with the functions of Data.Map.
 
 import typing as T
 
-from prelude.base.foldable import traverse  # NOQA (re-exported)
+from prelude.base.foldable import traverse
 from prelude.Data.Map import (
     alterF,
     delete,
@@ -43,8 +43,8 @@ from prelude.Data.Map import (
     union,
     unionWith,
     unionWithKey,
-)  # NOQA (re-exported)
-from prelude.Data.Semialign import alignWith  # NOQA (re-exported)
+)
+from prelude.Data.Semialign import alignWith
 
 
 type KeyMap[V] = T.Mapping[str, V]

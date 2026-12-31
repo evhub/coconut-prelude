@@ -10,7 +10,7 @@ from prelude.Data.Machine.Group.General import (
     partitioning_,
     taggedOn_,
 )
-from prelude.Data.Machine.Type import starve  # NOQA (re-exported)
+from prelude.Data.Machine.Type import starve
 
 #: groupingOn :: Monad m => (a -> a -> Bool) -> ProcessT m a b -> ProcessT m a b
 groupingOn = groupingOn_

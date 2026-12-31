@@ -3,4 +3,4 @@ Data.HashMap.Lazy: the same as Data.HashMap.Strict (Python is strict).
 """
 
 from prelude.Data.HashMap.Strict import *  # NOQA (re-exported)
-from prelude.Data.HashMap.Strict import __all__  # NOQA (re-exported)
+from prelude.Data.HashMap.Strict import __all__

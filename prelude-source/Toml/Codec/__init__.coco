@@ -8,7 +8,7 @@ from prelude.Toml.Codec.Types import (
     TomlEnv,
     TomlState,
     eitherToTomlState,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.Error import (
     BiMapError,
     KeyNotFound,
@@ -20,7 +20,7 @@ from prelude.Toml.Codec.Error import (
     TomlDecodeError,
     prettyTomlDecodeError,
     prettyTomlDecodeErrors,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.Code import (
     decode,
     decodeExact,
@@ -32,14 +32,14 @@ from prelude.Toml.Codec.Code import (
     encodeToFile,
     execTomlCodec,
     runTomlCodec,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.Di import (
     dimap,
     dimatch,
     getting,
     dioptional,
     diwrap,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.Combinator import (
     \all,
     \any,
@@ -86,7 +86,7 @@ from prelude.Toml.Codec.Combinator import (
     word,
     word8,
     zonedTime,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.BiMap import (
     ArbitraryError,
     BiMap,
@@ -100,7 +100,7 @@ from prelude.Toml.Codec.BiMap import (
     prettyBiMapError,
     prism,
     wrongConstructor,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.BiMap.Conversion import (
     _Array,
     _Bool,
@@ -147,7 +147,7 @@ from prelude.Toml.Codec.BiMap.Conversion import (
     _Word,
     _Word8,
     _ZonedTime,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Codec.Generic import (
     ByteStringAsBytes,
     ByteStringAsText,
@@ -159,7 +159,7 @@ from prelude.Toml.Codec.Generic import (
     stripTypeNameCodec,
     stripTypeNameOptions,
     stripTypeNamePrefix,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

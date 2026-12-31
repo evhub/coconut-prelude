@@ -29,7 +29,7 @@ from prelude.base.types import Just, Nothing, nothing
 from prelude.Control.Lens.Setter import \set
 from prelude.Data.Functor.Compose import Compose
 from prelude.Data.Functor.Product import Pair
-from prelude.Linear.Internal import E, Vector  # NOQA (re-exported)
+from prelude.Linear.Internal import E, Vector
 
 
 case def zero:

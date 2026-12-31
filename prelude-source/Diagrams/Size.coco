@@ -11,7 +11,7 @@ import typing as T
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Data.Maybe import fromMaybe
 from prelude.Diagrams.BoundingBox import BoundingBox, boxCenter, boxExtents
-from prelude.Diagrams.Core.Envelope import size  # NOQA (re-exported)
+from prelude.Diagrams.Core.Envelope import size
 from prelude.Diagrams.Core.Points import origin
 from prelude.Diagrams.Core.Transform import (
     Transformation,

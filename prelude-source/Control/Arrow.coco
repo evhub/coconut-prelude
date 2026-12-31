@@ -26,7 +26,7 @@ import typing as T
 from prelude.base.instances import defines, method, noInstance
 from prelude.base.classes import Monadic, \fmap, pure, empty, alt, kleisli
 from prelude.base.types import _Knot, Either, Left, Right, either, swap
-from prelude.Control.Category import andThen, dot, liftArrow, SupportsAndThen, _is_arrow  # NOQA (re-exported)
+from prelude.Control.Category import andThen, dot, liftArrow, SupportsAndThen, _is_arrow
 from prelude.Control.Monad.Fix import mfix
 
 

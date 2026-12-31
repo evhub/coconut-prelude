@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev113', '39', True)
+_coconut_header_info = ('3.4.0-post_dev116', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -2926,6 +2926,9 @@ class _coconut_base_parallel_map(map):
             func_wrapper, args = _coconut_parallel_map_func_wrapper(self.__class__, self.func, True), zip(*self.iters, strict=True)
         else:
             func_wrapper, args = _coconut_parallel_map_func_wrapper(self.__class__, self.func, True), _coconut.zip(*self.iters)
+        if _coconut_sys.version_info < (3, 7):
+            args = _coconut.iter(args)
+            args = _coconut.itertools.chain(_coconut.tuple(_coconut.itertools.islice(args, self.chunksize)), args)
         if self.timeout is None:
             return map_func(func_wrapper, args, self.chunksize)
         chunked = self.chunksize != 1 and not _coconut.isinstance(pool, _coconut_serial_pool)

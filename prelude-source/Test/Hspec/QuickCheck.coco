@@ -14,7 +14,7 @@ import typing as T
 from prelude.Test.QuickCheck import property as _property
 from prelude.Test.Hspec.Core.QuickCheck import (
     modifyArgs, modifyMaxSuccess, modifyMaxDiscardRatio, modifyMaxSize, modifyMaxShrinks,
-)  # NOQA (re-exported)
+)
 from prelude.Test.Hspec.Core.Spec import Spec, it, xit, fit
 
 

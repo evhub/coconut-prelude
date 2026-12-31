@@ -27,9 +27,14 @@ from prelude.base.do_notation import do
 from prelude.base.classes import pure
 from prelude.base.foldable import mapM
 from prelude.base.types import Just
-from prelude.Control.Lens.Getter import use, view  # NOQA (re-exported)
-from prelude.Control.Lens.Setter import assign, modifying, over  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator .~, operator .~=, operator %~, operator %~=  # NOQA (re-exported)
+from prelude.Control.Lens.Getter import use, view
+from prelude.Control.Lens.Setter import assign, modifying, over
+from prelude.Control.Lens.Operators import (
+    operator .~,
+    operator .~=,
+    operator %~,
+    operator %~=,
+)
 from prelude.Graphics.Rendering.Chart import (
     Point,
     Vector,
@@ -507,7 +512,7 @@ from prelude.Graphics.Rendering.Chart import (
     AlignmentFns,
     bitmapAlignmentFns,
     vectorAlignmentFns,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.State import (
     CState,
     colors,
@@ -521,7 +526,7 @@ from prelude.Graphics.Rendering.Chart.State import (
     plot,
     plotLeft,
     plotRight,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Colour import (
     AnyColour,
     Colour,
@@ -536,7 +541,7 @@ from prelude.Data.Colour import (
     atop,
     blend,
     affineCombo,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Colour.Names import (
     readColourName,
     aliceblue,
@@ -685,7 +690,7 @@ from prelude.Data.Colour.Names import (
     whitesmoke,
     yellow,
     yellowgreen,
-)  # NOQA (re-exported)
+)
 
 
 def setColors(cs: AnyColour[]) -> EC[T.Any, T.Any] =

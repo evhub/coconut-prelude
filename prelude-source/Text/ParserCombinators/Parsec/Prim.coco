@@ -2,7 +2,7 @@
 Text.ParserCombinators.Parsec.Prim: Text.Parsec.Prim with the names that Parsec 2 used.
 """
 
-from prelude.Text.Parsec import operator <?>  # NOQA (re-exported)
+from prelude.Text.Parsec import operator <?>
 from prelude.Text.Parsec import (
     Parsec,
     asParsec,
@@ -44,7 +44,7 @@ from prelude.Text.Parsec import (
     Parser,
     GenParser,
     parseFromFile,
-)  # NOQA (re-exported)
+)
 
 pzero = parserZero
 

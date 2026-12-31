@@ -28,7 +28,7 @@ from prelude.Text.Parsec import (
     anyToken,
     parserTrace,
     parserTraced,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

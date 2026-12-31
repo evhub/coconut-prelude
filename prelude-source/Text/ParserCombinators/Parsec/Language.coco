@@ -3,4 +3,4 @@ Text.ParserCombinators.Parsec.Language: the same as Text.Parsec.Language.
 """
 
 from prelude.Text.Parsec.Language import *  # NOQA (re-exported)
-from prelude.Text.Parsec.Language import __all__  # NOQA (re-exported)
+from prelude.Text.Parsec.Language import __all__

@@ -47,7 +47,7 @@ from prelude.base.foldable import (
     msum,
     foldrM,
     foldlM,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

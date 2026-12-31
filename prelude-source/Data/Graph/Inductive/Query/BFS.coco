@@ -8,7 +8,7 @@ import typing as T
 from prelude.Data.Graph.Inductive.Graph import (
     Context, Edge, Gr, LEdge, LPath, Path, lsuc_, node_, out, out_, suc_, toEdge,
 )
-from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree, RTree  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree, RTree
 from prelude.Data.Graph.Inductive.Internal.Thread import breadthFirst
 
 

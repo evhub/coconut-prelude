@@ -4,8 +4,8 @@ Data.Ratio: rational numbers (Python's fractions.Fraction).
 
 from fractions import Fraction
 
-from prelude.base.num import Rational, over, toRational  # NOQA (re-exported)
-from prelude.base.operators import operator %%  # NOQA (re-exported)
+from prelude.base.num import Rational, over, toRational
+from prelude.base.operators import operator %%
 
 
 Ratio = Fraction

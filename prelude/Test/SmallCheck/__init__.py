@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1495aa8e
+# __coconut_hash__ = 0xe0e0f6ab
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Test/SmallCheck/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,35 +104,35 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Test.SmallCheck.Drivers import smallCheck  # NOQA (re-exported)  #20 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import Property  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import Reason  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import assertProperty  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import changeDepth  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import changeDepth1  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import exists  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import existsUnique  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import forAll  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import implies  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import monadic  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import over  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import test  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Internal import _coconut_op_U3d_U3d_U3e  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Test.SmallCheck.Series import Depth  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.Test.SmallCheck.Drivers import smallCheck  #20 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import Property  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import Reason  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import assertProperty  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import changeDepth  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import changeDepth1  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import exists  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import existsUnique  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import forAll  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import implies  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import monadic  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import over  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import test  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Internal import _coconut_op_U3d_U3d_U3e  #21 (line in Coconut source)
+from prelude.Test.SmallCheck.Series import Depth  #35 (line in Coconut source)
 
 
-__all__ = [  #28 (line in Coconut source)
-    "forAll",  #29 (line in Coconut source)
-    "exists",  #30 (line in Coconut source)
-    "existsUnique",  #31 (line in Coconut source)
-    "over",  #32 (line in Coconut source)
-    "monadic",  #33 (line in Coconut source)
-    "implies", "_coconut_op_U3d_U3d_U3e",  #34 (line in Coconut source)
-    "changeDepth",  #36 (line in Coconut source)
-    "changeDepth1",  #37 (line in Coconut source)
-    "Depth",  #38 (line in Coconut source)
-    "smallCheck",  #39 (line in Coconut source)
-    "test",  #40 (line in Coconut source)
-    "Property",  #41 (line in Coconut source)
-    "Reason",  #42 (line in Coconut source)
-    "assertProperty"]  #43 (line in Coconut source)
+__all__ = [  #38 (line in Coconut source)
+    "forAll",  #39 (line in Coconut source)
+    "exists",  #40 (line in Coconut source)
+    "existsUnique",  #41 (line in Coconut source)
+    "over",  #42 (line in Coconut source)
+    "monadic",  #43 (line in Coconut source)
+    "implies", "_coconut_op_U3d_U3d_U3e",  #44 (line in Coconut source)
+    "changeDepth",  #46 (line in Coconut source)
+    "changeDepth1",  #47 (line in Coconut source)
+    "Depth",  #48 (line in Coconut source)
+    "smallCheck",  #49 (line in Coconut source)
+    "test",  #50 (line in Coconut source)
+    "Property",  #51 (line in Coconut source)
+    "Reason",  #52 (line in Coconut source)
+    "assertProperty"]  #53 (line in Coconut source)

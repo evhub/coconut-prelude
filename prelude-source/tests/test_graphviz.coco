@@ -117,7 +117,7 @@ def _holds(gen: T.Any, pred: T.Any -> T.Any) -> bool =
 def _round_trips(tp: T.Any, x: T.Any) -> bool = parseIt_(tp, printIt(x)) == x
 
 
-@pytest.mark.parametrize("con", by_constructor, ids=con => con.__name__)
+@pytest.mark.parametrize("con", by_constructor, ids=.__name__)
 def test_attributes(con: T.Any) -> None:
     assert _holds(by_constructor[con], a => _round_trips(A.Attribute, a))
 

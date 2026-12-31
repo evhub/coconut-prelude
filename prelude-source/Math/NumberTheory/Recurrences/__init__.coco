@@ -14,7 +14,7 @@ from prelude.Math.NumberTheory.Recurrences.Linear import (
     lucas,
     lucasPair,
     generalLucas,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.Recurrences.Bilinear import (
     binomial,
     binomialRotated,
@@ -30,10 +30,10 @@ from prelude.Math.NumberTheory.Recurrences.Bilinear import (
     binomialDiagonal,
     binomialFactors,
     faulhaberPoly,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.Recurrences.Pentagonal import (
     partition,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

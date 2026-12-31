@@ -15,9 +15,9 @@ from prelude.base.deriving import (
     derivingBoundedEnum,
     readable_function,
     readable_infix_constructors,
-    _union_of,
-    _union_variants,
-)  # NOQA (re-exported)
+    _union_of,  # NOQA (re-exported)
+    _union_variants,  # NOQA (re-exported)
+)
 
 
 # Haskell-style function application:

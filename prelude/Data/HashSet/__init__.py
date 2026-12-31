@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x611f533b
+# __coconut_hash__ = 0x35fe4156
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/HashSet/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -106,26 +106,26 @@ from prelude.base.types import Maybe  #9 (line in Coconut source)
 from prelude.base.types import Just  #9 (line in Coconut source)
 from prelude.base.types import nothing  #9 (line in Coconut source)
 
-from prelude.Data.Set import Set  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import empty  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import singleton  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import union  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import unions  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import map  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import difference  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import intersection  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import member  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import null  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import size  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import isSubsetOf  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import insert  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import delete  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import filter  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import toList  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import fromList  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import foldr  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import foldl  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Set import disjoint  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.Set import Set  #11 (line in Coconut source)
+from prelude.Data.Set import empty  #11 (line in Coconut source)
+from prelude.Data.Set import singleton  #11 (line in Coconut source)
+from prelude.Data.Set import union  #11 (line in Coconut source)
+from prelude.Data.Set import unions  #11 (line in Coconut source)
+from prelude.Data.Set import map  #11 (line in Coconut source)
+from prelude.Data.Set import difference  #11 (line in Coconut source)
+from prelude.Data.Set import intersection  #11 (line in Coconut source)
+from prelude.Data.Set import member  #11 (line in Coconut source)
+from prelude.Data.Set import null  #11 (line in Coconut source)
+from prelude.Data.Set import size  #11 (line in Coconut source)
+from prelude.Data.Set import isSubsetOf  #11 (line in Coconut source)
+from prelude.Data.Set import insert  #11 (line in Coconut source)
+from prelude.Data.Set import delete  #11 (line in Coconut source)
+from prelude.Data.Set import filter  #11 (line in Coconut source)
+from prelude.Data.Set import toList  #11 (line in Coconut source)
+from prelude.Data.Set import fromList  #11 (line in Coconut source)
+from prelude.Data.Set import foldr  #11 (line in Coconut source)
+from prelude.Data.Set import foldl  #11 (line in Coconut source)
+from prelude.Data.Set import disjoint  #11 (line in Coconut source)
 
 HashSet = Set  #34 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0f562df
+# __coconut_hash__ = 0x98597501
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Text/ParserCombinators/Parsec/Prim.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -89,47 +89,47 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Text.Parsec import _coconut_op_U3c_U3f_U3e  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import Parsec  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import asParsec  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import lazy  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import label  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import labels  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import unexpected  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parserReturn  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parserBind  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parserFail  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parserZero  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parserPlus  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parsecMap  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import many  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import skipMany  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import manyAccum  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import try_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import lookAhead  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import token  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import tokens  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import tokenPrim  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import runP  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import runParser  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parse  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parseTest  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import getPosition  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import setPosition  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import getInput  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import setInput  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import getState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import putState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import modifyState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import setState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import updateState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import State  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import getParserState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import setParserState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import updateParserState  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import Parser  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import GenParser  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Text.Parsec import parseFromFile  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Text.Parsec import _coconut_op_U3c_U3f_U3e  #5 (line in Coconut source)
+from prelude.Text.Parsec import Parsec  #6 (line in Coconut source)
+from prelude.Text.Parsec import asParsec  #6 (line in Coconut source)
+from prelude.Text.Parsec import lazy  #6 (line in Coconut source)
+from prelude.Text.Parsec import label  #6 (line in Coconut source)
+from prelude.Text.Parsec import labels  #6 (line in Coconut source)
+from prelude.Text.Parsec import unexpected  #6 (line in Coconut source)
+from prelude.Text.Parsec import parserReturn  #6 (line in Coconut source)
+from prelude.Text.Parsec import parserBind  #6 (line in Coconut source)
+from prelude.Text.Parsec import parserFail  #6 (line in Coconut source)
+from prelude.Text.Parsec import parserZero  #6 (line in Coconut source)
+from prelude.Text.Parsec import parserPlus  #6 (line in Coconut source)
+from prelude.Text.Parsec import parsecMap  #6 (line in Coconut source)
+from prelude.Text.Parsec import many  #6 (line in Coconut source)
+from prelude.Text.Parsec import skipMany  #6 (line in Coconut source)
+from prelude.Text.Parsec import manyAccum  #6 (line in Coconut source)
+from prelude.Text.Parsec import try_  #6 (line in Coconut source)
+from prelude.Text.Parsec import lookAhead  #6 (line in Coconut source)
+from prelude.Text.Parsec import token  #6 (line in Coconut source)
+from prelude.Text.Parsec import tokens  #6 (line in Coconut source)
+from prelude.Text.Parsec import tokenPrim  #6 (line in Coconut source)
+from prelude.Text.Parsec import runP  #6 (line in Coconut source)
+from prelude.Text.Parsec import runParser  #6 (line in Coconut source)
+from prelude.Text.Parsec import parse  #6 (line in Coconut source)
+from prelude.Text.Parsec import parseTest  #6 (line in Coconut source)
+from prelude.Text.Parsec import getPosition  #6 (line in Coconut source)
+from prelude.Text.Parsec import setPosition  #6 (line in Coconut source)
+from prelude.Text.Parsec import getInput  #6 (line in Coconut source)
+from prelude.Text.Parsec import setInput  #6 (line in Coconut source)
+from prelude.Text.Parsec import getState  #6 (line in Coconut source)
+from prelude.Text.Parsec import putState  #6 (line in Coconut source)
+from prelude.Text.Parsec import modifyState  #6 (line in Coconut source)
+from prelude.Text.Parsec import setState  #6 (line in Coconut source)
+from prelude.Text.Parsec import updateState  #6 (line in Coconut source)
+from prelude.Text.Parsec import State  #6 (line in Coconut source)
+from prelude.Text.Parsec import getParserState  #6 (line in Coconut source)
+from prelude.Text.Parsec import setParserState  #6 (line in Coconut source)
+from prelude.Text.Parsec import updateParserState  #6 (line in Coconut source)
+from prelude.Text.Parsec import Parser  #6 (line in Coconut source)
+from prelude.Text.Parsec import GenParser  #6 (line in Coconut source)
+from prelude.Text.Parsec import parseFromFile  #6 (line in Coconut source)
 
 pzero = parserZero  #49 (line in Coconut source)
 

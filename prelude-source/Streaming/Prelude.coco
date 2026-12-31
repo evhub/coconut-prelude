@@ -82,7 +82,7 @@ from prelude.Streaming.Internal import (
 
     switch,
     unseparate,
-)  # NOQA (re-exported)
+)
 from prelude.System.IO import (
     Handle,
     ReadMode,

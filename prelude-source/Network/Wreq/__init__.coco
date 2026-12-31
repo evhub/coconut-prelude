@@ -39,7 +39,13 @@ from prelude.Network.HTTP.Client import (
     Response,
     withManager as _withManager,
 )
-from prelude.Network.HTTP.Client.MultipartFormData import Part, partBS, partFile, partFileSource, partLBS  # NOQA (re-exported)
+from prelude.Network.HTTP.Client.MultipartFormData import (
+    Part,
+    partBS,
+    partFile,
+    partFileSource,
+    partLBS,
+)
 from prelude.Network.HTTP.Types.Header import hContentType
 from prelude.Network.Wreq.Internal import (
     defaultManagerSettings,
@@ -58,7 +64,7 @@ from prelude.Network.Wreq.Internal import (
     runRead,
     runReadHistory,
 )
-from prelude.Network.Wreq.Lens import (  # NOQA (re-exported)
+from prelude.Network.Wreq.Lens import (
     Cookie,
     Link,
     Status,
@@ -99,7 +105,7 @@ from prelude.Network.Wreq.Lens import (  # NOQA (re-exported)
     statusCode,
     statusMessage,
 )
-from prelude.Network.Wreq.Types import (  # NOQA (re-exported)
+from prelude.Network.Wreq.Types import (
     AWSAuth,
     AWSAuthVersion,
     AWSFullAuth,

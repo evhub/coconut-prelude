@@ -18,7 +18,7 @@ from prelude.base.foldable import (
     mapM,
     sequence,
     forM,
-)  # NOQA (re-exported)
+)
 
 
 import prelude.base.foldable as _foldable

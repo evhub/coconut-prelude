@@ -83,7 +83,7 @@ from prelude.Data.Attoparsec.Text import (
     operator <?>,
     operator .*>,
     operator <*.,
-)  # NOQA (re-exported)
+)
 from prelude.base.io import IO, \print
 from prelude.base.types import Either, Unit
 from prelude.Data.Attoparsec.Internal import _parse_pieces

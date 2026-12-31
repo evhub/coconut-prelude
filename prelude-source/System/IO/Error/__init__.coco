@@ -13,7 +13,7 @@ catch them as usual. show gives GHC's format, e.g.
 
 
 from prelude.base.types import Either
-from prelude.base.io import IO, \IOError, ioError, userError  # NOQA (re-exported)
+from prelude.base.io import IO, \IOError, ioError, userError
 from prelude.base.ioerror import (
     IOErrorType,
     ioeGetErrorType,
@@ -55,7 +55,7 @@ from prelude.base.ioerror import (
     isPermissionError,
     isUserError,
     isResourceVanishedError,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Exception import catch, try_
 
 

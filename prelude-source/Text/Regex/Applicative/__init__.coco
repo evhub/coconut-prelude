@@ -20,7 +20,7 @@ import typing as T
 
 from prelude.base.classes import asTypeOf, mappend, mempty, rebuild
 from prelude.base.types import Just, Maybe, nothing
-from prelude.Control.Applicative import many, optional, some  # NOQA (re-exported)
+from prelude.Control.Applicative import many, optional, some
 
 operator =~
 
@@ -719,4 +719,7 @@ __all__ = [
     (=~).__name__,
     "Greedy",
     "NonGreedy",
+    "optional",
+    "some",
+    "many",
 ]

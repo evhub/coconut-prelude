@@ -12,9 +12,9 @@ A kind of test is a type that has IsTest as a base class:
     def fileExists(name, path) = singleTest(name, FileExists(path))
 """
 
-from prelude.Test.Tasty.Core import (  # NOQA (re-exported)
+from prelude.Test.Tasty.Core import (
     IsTest, Progress, Result, SingleTest, Success, TestName, TestTree, testFailed,
-)  # NOQA (re-exported)
+)
 from prelude.Test.Tasty.Providers.ConsoleFormat import ResultDetailsPrinter
 
 

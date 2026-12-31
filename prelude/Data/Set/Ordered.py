@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a0d1941
+# __coconut_hash__ = 0xa49fcf56
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Set/Ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -122,13 +122,13 @@ from prelude.base.show import showString  #26 (line in Coconut source)
 from prelude.base.types import Just  #27 (line in Coconut source)
 from prelude.base.types import Maybe  #27 (line in Coconut source)
 from prelude.base.types import nothing  #27 (line in Coconut source)
-from prelude.Data.Map.Util import BiasL  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Data.Map.Util import BiasR  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Data.Map.Util import Index  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.Data.Map.Util import _coconut_op_U7c_U3c  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Data.Map.Util import _coconut_op_U3e_U7c  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Data.Map.Util import _coconut_op_U7c_U3c_U3e  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Data.Map.Util import _coconut_op_U3c_U3e_U7c  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.Data.Map.Util import BiasL  #28 (line in Coconut source)
+from prelude.Data.Map.Util import BiasR  #28 (line in Coconut source)
+from prelude.Data.Map.Util import Index  #28 (line in Coconut source)
+from prelude.Data.Map.Util import _coconut_op_U7c_U3c  #29 (line in Coconut source)
+from prelude.Data.Map.Util import _coconut_op_U3e_U7c  #29 (line in Coconut source)
+from prelude.Data.Map.Util import _coconut_op_U7c_U3c_U3e  #29 (line in Coconut source)
+from prelude.Data.Map.Util import _coconut_op_U3c_U3e_U7c  #29 (line in Coconut source)
 
 
 # (type checkers take what a data type iterates over from its fields' types)

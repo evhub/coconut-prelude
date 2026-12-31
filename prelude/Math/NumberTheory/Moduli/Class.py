@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe2124eb2
+# __coconut_hash__ = 0xad037ec8
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Math/NumberTheory/Moduli/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -101,13 +101,13 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #9 (line in Coconut source)
 
-from prelude.Data.Mod import invertMod  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Mod import Mod  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Mod import _coconut_op_U5e_U25  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.Mod import unMod  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Math.NumberTheory.Moduli.Multiplicative import invertGroup  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Math.NumberTheory.Moduli.Multiplicative import isMultElement  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Math.NumberTheory.Moduli.Multiplicative import MultMod  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Data.Mod import invertMod  #11 (line in Coconut source)
+from prelude.Data.Mod import Mod  #11 (line in Coconut source)
+from prelude.Data.Mod import _coconut_op_U5e_U25  #11 (line in Coconut source)
+from prelude.Data.Mod import unMod  #11 (line in Coconut source)
+from prelude.Math.NumberTheory.Moduli.Multiplicative import invertGroup  #12 (line in Coconut source)
+from prelude.Math.NumberTheory.Moduli.Multiplicative import isMultElement  #12 (line in Coconut source)
+from prelude.Math.NumberTheory.Moduli.Multiplicative import MultMod  #12 (line in Coconut source)
 from prelude.base.num import recip  #17 (line in Coconut source)
 from prelude.base.types import Just  #18 (line in Coconut source)
 from prelude.base.types import Maybe  #18 (line in Coconut source)

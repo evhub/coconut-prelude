@@ -33,13 +33,13 @@ from prelude.Diagrams.Core.Transform import (
     scale,
     conjugate,
     underT,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.Core.HasOrigin import (
     moveOriginTo,
     moveOriginBy,
     moveTo,
     place,
-)  # NOQA (re-exported)
+)
 
 
 def transformed(t: Transformation) -> Iso =

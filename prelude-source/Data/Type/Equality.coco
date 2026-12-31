@@ -7,7 +7,7 @@ matters is whether there is one, so the functions that use it ignore it.
 
 
 from prelude.base.types import Maybe
-from prelude.Data.Typeable import Refl, HRefl, TypeRep, eqT, heqT, eqTypeRep  # NOQA (re-exported)
+from prelude.Data.Typeable import Refl, HRefl, TypeRep, eqT, heqT, eqTypeRep
 
 
 def sym(refl: Refl) -> Refl =

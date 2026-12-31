@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd02cd293
+# __coconut_hash__ = 0x54905304
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Providers/ConsoleFormat.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -89,24 +89,24 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Test.Tasty.Core import ConsoleFormat  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import ConsoleFormatPrinter  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import ResultDetailsPrinter  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import noResultDetails  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import failFormat  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import infoFailFormat  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import okFormat  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import infoOkFormat  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Test.Tasty.Core import skippedFormat  # NOQA (re-exported)  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import ConsoleFormat  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import ConsoleFormatPrinter  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import ResultDetailsPrinter  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import noResultDetails  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import failFormat  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import infoFailFormat  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import okFormat  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import infoOkFormat  #5 (line in Coconut source)
+from prelude.Test.Tasty.Core import skippedFormat  #5 (line in Coconut source)
 
 
-__all__ = [  #11 (line in Coconut source)
-    "ConsoleFormat",  #12 (line in Coconut source)
-    "ConsoleFormatPrinter",  #13 (line in Coconut source)
-    "ResultDetailsPrinter",  #14 (line in Coconut source)
-    "noResultDetails",  #15 (line in Coconut source)
-    "failFormat",  #16 (line in Coconut source)
-    "infoFailFormat",  #17 (line in Coconut source)
-    "okFormat",  #18 (line in Coconut source)
-    "infoOkFormat",  #19 (line in Coconut source)
-    "skippedFormat"]  #20 (line in Coconut source)
+__all__ = [  #17 (line in Coconut source)
+    "ConsoleFormat",  #18 (line in Coconut source)
+    "ConsoleFormatPrinter",  #19 (line in Coconut source)
+    "ResultDetailsPrinter",  #20 (line in Coconut source)
+    "noResultDetails",  #21 (line in Coconut source)
+    "failFormat",  #22 (line in Coconut source)
+    "infoFailFormat",  #23 (line in Coconut source)
+    "okFormat",  #24 (line in Coconut source)
+    "infoOkFormat",  #25 (line in Coconut source)
+    "skippedFormat"]  #26 (line in Coconut source)

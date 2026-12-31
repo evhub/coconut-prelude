@@ -128,7 +128,7 @@ def test_accumulating() -> None:
     counting = e => B.accumB(0, fmap(const((.+1)), e)) |> fmap$(b => b <@ e)
     assert _given(counting, "abc" |> list) == [0, 1, 2]
     pairs = e => B.mapAccum(0, fmap(x => total => (total + x, total + 1), e)) |> fmap$(
-        pair => pair[0]
+        .[0]
     )
     assert _given(pairs, [10, 20, 30]) == [10, 21, 32]
     both = e => B.accumE(1, B.unions([fmap(const((.*2)), e), fmap(const((.+3)), e)]))

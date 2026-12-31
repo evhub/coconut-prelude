@@ -16,7 +16,7 @@ import typing as T
 
 import prelude.Data.Heap as H
 from prelude.base.types import Ordering, compare, lt, eq, gt
-from prelude.Data.List import _key_of, sort, sortBy, sortOn  # NOQA (re-exported)
+from prelude.Data.List import _key_of, sort, sortBy, sortOn
 
 type _Cmp = (T.Any, T.Any) -> Ordering
 

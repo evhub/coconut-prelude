@@ -4,4 +4,4 @@ Text.PrettyPrint.HughesPJ).
 """
 
 from prelude.Text.PrettyPrint.HughesPJ import *  # NOQA (re-exported)
-from prelude.Text.PrettyPrint.HughesPJ import __all__  # NOQA (re-exported)
+from prelude.Text.PrettyPrint.HughesPJ import __all__

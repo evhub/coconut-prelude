@@ -22,7 +22,7 @@ from prelude.Diagrams.Core.Envelope import (
     diameter,
     radius,
     size,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x81adef87
+# __coconut_hash__ = 0xf4f1f4c9
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Applicative/Free/Final.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,12 +90,12 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Control.Applicative.Free import Ap  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Applicative.Free import liftAp  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Applicative.Free import runAp  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Applicative.Free import runAp_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Applicative.Free import hoistAp  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Applicative.Free import retractAp  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Applicative.Free import Ap  #6 (line in Coconut source)
+from prelude.Control.Applicative.Free import liftAp  #6 (line in Coconut source)
+from prelude.Control.Applicative.Free import runAp  #6 (line in Coconut source)
+from prelude.Control.Applicative.Free import runAp_  #6 (line in Coconut source)
+from prelude.Control.Applicative.Free import hoistAp  #6 (line in Coconut source)
+from prelude.Control.Applicative.Free import retractAp  #6 (line in Coconut source)
 
 
-__all__ = ["Ap", "liftAp", "runAp", "runAp_", "hoistAp", "retractAp"]  #9 (line in Coconut source)
+__all__ = ["Ap", "liftAp", "runAp", "runAp_", "hoistAp", "retractAp"]  #16 (line in Coconut source)

@@ -11,7 +11,7 @@ from prelude.base.classes import (
     mappend,
     sconcat,
     stimes,
-)  # NOQA (re-exported)
+)
 from prelude.base.classes import mempty, mempty_as, _is_plain_tuple
 from prelude.base.deriving import deriving, Read
 from prelude.base.types import NonTermination, error
@@ -33,7 +33,7 @@ from prelude.Data.Monoid import (
     getAll,
     appEndo,
     getDual,
-)  # NOQA (re-exported)
+)
 
 
 @deriving(Read)

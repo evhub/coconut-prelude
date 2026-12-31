@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x90b7fecf
+# __coconut_hash__ = 0x2c915f25
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -94,19 +94,19 @@ if not TYPE_CHECKING:
 
 from prelude.Control.Lens.Iso import iso  #8 (line in Coconut source)
 from prelude.Control.Lens.Type import Iso  #9 (line in Coconut source)
-from prelude.Diagrams.Angle import Angle  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Diagrams.Angle import _get_theta  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Diagrams.Angle import rotate  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Diagrams.Angle import rotation  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Diagrams.Angle import Angle  #10 (line in Coconut source)
+from prelude.Diagrams.Angle import _get_theta  #10 (line in Coconut source)
+from prelude.Diagrams.Angle import rotate  #10 (line in Coconut source)
+from prelude.Diagrams.Angle import rotation  #10 (line in Coconut source)
 from prelude.Diagrams.Core.Envelope import diameter  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import Transformation  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import Vector  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import inv  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import scale  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import scaling  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import transform  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import translate  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Transform import translation  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import Transformation  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import Vector  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import inv  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import scale  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import scaling  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import transform  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import translate  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Transform import translation  #12 (line in Coconut source)
 from prelude.Diagrams.Direction import Direction  #22 (line in Coconut source)
 from prelude.Diagrams.TwoD.Types import T2  #23 (line in Coconut source)
 from prelude.Diagrams.TwoD.Vector import unitX  #24 (line in Coconut source)

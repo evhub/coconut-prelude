@@ -16,9 +16,26 @@ from prelude.base.io import IO
 from prelude.Criterion.Main.Options import defaultConfig
 from prelude.Criterion.Monad import Criterion, withConfig
 from prelude.Criterion.Types import (
-    Benchmark, Benchmarkable, Config, Report, bench, bgroup, env, envWithCleanup, nf, nfAppIO, nfIO, perBatchEnv,
-    perBatchEnvWithCleanup, perRunEnv, perRunEnvWithCleanup, toBenchmarkable, whnf, whnfAppIO, whnfIO,
-)  # NOQA (re-exported)
+    Benchmark,
+    Benchmarkable,
+    Config,
+    Report,
+    bench,
+    bgroup,
+    env,
+    envWithCleanup,
+    nf,
+    nfAppIO,
+    nfIO,
+    perBatchEnv,
+    perBatchEnvWithCleanup,
+    perRunEnv,
+    perRunEnvWithCleanup,
+    toBenchmarkable,
+    whnf,
+    whnfAppIO,
+    whnfIO,
+)
 
 
 @do

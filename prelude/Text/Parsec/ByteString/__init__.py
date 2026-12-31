@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x495cad46
+# __coconut_hash__ = 0x247cfd38
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Text/Parsec/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -92,11 +92,11 @@ if not TYPE_CHECKING:
 
 from prelude.base.io import IO  #6 (line in Coconut source)
 from prelude.base.types import Either  #7 (line in Coconut source)
-from prelude.Text.Parsec import Parsec  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Text.Parsec import Parser  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Text.Parsec import GenParser  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Text.Parsec import ParseError  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Text.Parsec import parse  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Text.Parsec import Parsec  #8 (line in Coconut source)
+from prelude.Text.Parsec import Parser  #8 (line in Coconut source)
+from prelude.Text.Parsec import GenParser  #8 (line in Coconut source)
+from prelude.Text.Parsec import ParseError  #8 (line in Coconut source)
+from prelude.Text.Parsec import parse  #8 (line in Coconut source)
 import prelude.Data.ByteString as _B  #15 (line in Coconut source)
 
 

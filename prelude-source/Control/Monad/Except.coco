@@ -4,7 +4,7 @@ class (as in Haskell's mtl), whose throwError and catchError work in any
 monad that can fail with an error (see Control.Monad.Error.Class).
 """
 
-from prelude.Control.Monad.Error.Class import (  # NOQA (re-exported)
+from prelude.Control.Monad.Error.Class import (
     MonadError,
     ThrowError,
     throwError,
@@ -17,7 +17,7 @@ from prelude.Control.Monad.Error.Class import (  # NOQA (re-exported)
     onError,
     modifyError,
 )
-from prelude.Control.Monad.Trans.Except import (  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.Except import (
     Except,
     ExceptT,
     runExcept,

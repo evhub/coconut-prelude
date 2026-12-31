@@ -3,7 +3,7 @@ Numeric.AD.Mode.Forward: the functions of Numeric.AD that work forwards, through
 number's derivative in one direction.
 """
 
-from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+from prelude.Numeric.AD.Derivatives import (
     AD,
     auto,
     diff,

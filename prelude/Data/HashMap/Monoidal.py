@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x50ed0e0
+# __coconut_hash__ = 0xff666024
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/HashMap/Monoidal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,24 +104,24 @@ else:  #7 (line in Coconut source)
 
 from prelude.base.classes import mempty  #9 (line in Coconut source)
 from prelude.base.classes import mempty_as  #9 (line in Coconut source)
-from prelude.Data.Map.Monoidal import delete  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import elems  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import filterWithKey  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import fromList  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import fromListWith  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import getMonoidalMap  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import insert  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import insertWith  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import keys  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import lookup  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import map  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import mapKeys  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import member  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import MonoidalMap  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import notMember  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import singleton  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import size  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Map.Monoidal import toList  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import delete  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import elems  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import filterWithKey  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import fromList  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import fromListWith  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import getMonoidalMap  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import insert  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import insertWith  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import keys  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import lookup  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import map  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import mapKeys  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import member  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import MonoidalMap  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import notMember  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import singleton  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import size  #10 (line in Coconut source)
+from prelude.Data.Map.Monoidal import toList  #10 (line in Coconut source)
 
 MonoidalHashMap = MonoidalMap  #31 (line in Coconut source)
 getMonoidalHashMap = getMonoidalMap  #32 (line in Coconut source)

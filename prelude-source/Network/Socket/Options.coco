@@ -239,7 +239,7 @@ case def getSocketOption:
             linger => linger.sl_linger if linger.sl_onoff else 0
         )
     case(s, option if option in (RecvTimeOut, SendTimeOut)) =
-        getSockOpt(SocketTimeout, s, option).__fmap__(timeout => timeout.microseconds)
+        getSockOpt(SocketTimeout, s, option).__fmap__(.microseconds)
     case(s, option) = getSockOpt(int, s, option)
 
 

@@ -90,7 +90,7 @@ from prelude.Network.Socket.Types import (
     touchSocket,
     mkSocket,
     socketToFd,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket.Info import (
     AddrInfoFlag,
     AI_ADDRCONFIG,
@@ -114,7 +114,7 @@ from prelude.Network.Socket.Info import (
     getHostName,
     ifNameToIndex,
     ifIndexToName,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket.Options import (
     SocketOption,
     SockOpt,
@@ -170,7 +170,7 @@ from prelude.Network.Socket.Options import (
     setSocketOption,
     getSocketOption,
     getSocketType,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket.Cmsg import (
     CmsgId,
     UnsupportedCmsgId,
@@ -195,7 +195,7 @@ from prelude.Network.Socket.Cmsg import (
     controlMessageId,
     encodeCmsg,
     decodeCmsg,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket.Syscall import (
     withReadable,
     withWritable,
@@ -234,7 +234,7 @@ from prelude.Network.Socket.Syscall import (
     isClosedSocketError,
     isTransientAcceptError,
     isPortUnreachableError,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket.ByteString import (
     MSG_CTRUNC,
     MSG_DONTROUTE,
@@ -246,7 +246,7 @@ from prelude.Network.Socket.ByteString import (
     MsgFlag,
     recvFd,
     sendFd,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

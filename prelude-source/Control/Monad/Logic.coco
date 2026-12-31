@@ -35,7 +35,7 @@ import typing as T
 
 from prelude.base.classes import (
     \fmap, Monadic, alt, asTypeOf, bind, empty, fail, liftIO, pure, guard,
-)  # NOQA (re-exported)
+)
 from prelude.base.instances import defines, method
 from prelude.base.types import Maybe, Just, nothing, error
 

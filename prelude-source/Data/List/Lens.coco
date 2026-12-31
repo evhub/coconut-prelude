@@ -6,7 +6,7 @@ import typing as T
 
 from prelude.base.types import Maybe
 from prelude.Control.Lens.Fold import preview
-from prelude.Control.Lens.Prism import prefixed, suffixed  # NOQA (re-exported)
+from prelude.Control.Lens.Prism import prefixed, suffixed
 
 
 def stripSuffix(suffix: T.Any, xs: T.Any) -> Maybe[T.Any] =

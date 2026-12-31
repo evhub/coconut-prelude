@@ -27,14 +27,14 @@ notation.
 from prelude.FRP.Yampa.Time import (
     localTime,
     time,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.InternalCore import (
     Time,
     DTime,
     SF,
     asSF,
     proc,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Event import (
     MaybeEvent,
     NoEvent,
@@ -62,14 +62,14 @@ from prelude.FRP.Yampa.Event import (
     mapFilterE,
     gate,
     maybeToEvent,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Arrow import (
     dup,
     arr2,
     arr3,
     arr4,
     arr5,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Basic import (
     identity,
     constant,
@@ -79,13 +79,18 @@ from prelude.FRP.Yampa.Basic import (
     changingFirst,
     changingFirstInput,
     initially,
-)  # NOQA (re-exported)
-from prelude.FRP.Yampa.Basic import operator -->, operator >--, operator -=>, operator >=-  # NOQA (re-exported)
+)
+from prelude.FRP.Yampa.Basic import (
+    operator -->,
+    operator >--,
+    operator -=>,
+    operator >=-,
+)
 from prelude.FRP.Yampa.Scan import (
     sscan,
     sscanPrim,
     stateful,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.EventS import (
     never,
     now,
@@ -110,7 +115,7 @@ from prelude.FRP.Yampa.EventS import (
     sampleWindow,
     recur,
     andThenE,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Switches import (
     switch,
     dSwitch,
@@ -134,7 +139,7 @@ from prelude.FRP.Yampa.Switches import (
     rpSwitchZ,
     drpSwitchZ,
     parC,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Hybrid import (
     hold,
     dHold,
@@ -147,17 +152,17 @@ from prelude.FRP.Yampa.Hybrid import (
     accumHoldBy,
     dAccumHoldBy,
     accumFilter,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Delays import (
     pre,
     iPre,
     fby,
     delay,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Conditional import (
     provided,
     pause,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Integration import (
     iterFrom,
     integral,
@@ -166,16 +171,16 @@ from prelude.FRP.Yampa.Integration import (
     imIntegral,
     impulseIntegral,
     \count,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Loop import (
     loopPre,
     loopIntegral,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Random import (
     noise,
     noiseR,
     occasionally,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Simulation import (
     reactimate,
     ReactHandle,
@@ -189,7 +194,7 @@ from prelude.FRP.Yampa.Simulation import (
     evalAtZero,
     evalAt,
     evalFuture,
-)  # NOQA (re-exported)
+)
 from prelude.FRP.Yampa.Task import (
     Task,
     mkTask,
@@ -201,7 +206,7 @@ from prelude.FRP.Yampa.Task import (
     snapT,
     timeOut,
     abortWhen,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Arrow import (
     runKleisli,
     Kleisli,
@@ -224,8 +229,17 @@ from prelude.Control.Arrow import (
     loop,
     preArrow,
     postArrow,
-)  # NOQA (re-exported)
-from prelude.Control.Arrow import operator ***, operator &&&, operator +++, operator |||, operator ^>>, operator >>^, operator ^<<, operator <<^  # NOQA (re-exported)
+)
+from prelude.Control.Arrow import (
+    operator ***,
+    operator &&&,
+    operator +++,
+    operator |||,
+    operator ^>>,
+    operator >>^,
+    operator ^<<,
+    operator <<^,
+)
 
 
 __all__ = [

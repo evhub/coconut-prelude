@@ -11,7 +11,7 @@ from prelude.Statistics.Types import Estimate, NormalErr, mkPValue
 from prelude.Statistics.Test.Types import (
     AGreater, BGreater, NotSignificant, PositionTest, SamplesDiffer,
     Significant, Test, TestResult, isSignificant, significant,
-)  # NOQA (re-exported)
+)
 
 
 def _tested(fitted: int, terms: float[]) -> Maybe[Test[ChiSquared]]:

@@ -75,7 +75,11 @@ from prelude.Data.List import sortBy as _sort_by
 from prelude.Text.Read import reads
 from prelude.Turtle.Format import Format, d, makeFormat
 from prelude.Turtle.Format import \format as _format
-from prelude.Turtle.Internal import readTextFile, stripPrefix as _strip_prefix, writeTextFile  # NOQA (re-exported)
+from prelude.Turtle.Internal import (
+    readTextFile,
+    stripPrefix as _strip_prefix,
+    writeTextFile,
+)
 from prelude.Turtle.Line import Line, linesToText, textToLines
 from prelude.Turtle.Pattern import Pattern, _results, asPattern, chars
 from prelude.Turtle.Pattern import matches as _matches
@@ -1672,4 +1676,6 @@ __all__ = [
     "FileStatus",
     "Header",
     "Row",
+    "readTextFile",
+    "writeTextFile",
 ]

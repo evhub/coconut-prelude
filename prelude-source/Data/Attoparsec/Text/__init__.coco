@@ -37,7 +37,7 @@ from prelude.base.foldable import mapM_
 from prelude.base.show import showLitChar
 from prelude.base.types import Maybe, Left, Right, Unit
 from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)
-from prelude.Data.Attoparsec.Combinator import operator <?>  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Combinator import operator <?>
 from prelude.Data.Attoparsec.Internal import (
     Parser,
     IResult,
@@ -68,7 +68,7 @@ from prelude.Data.Attoparsec.Internal import (
     _take_while1,
     _unsigned_str,
     \take,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Char import isAlpha, isDigit, isHexDigit, isSpace
 from prelude.Data.Scientific import Scientific, toRealFloat
 

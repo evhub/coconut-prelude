@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6511d1b2
+# __coconut_hash__ = 0xb799181b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/Poly/Multi/Semiring.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -92,23 +92,23 @@ if not TYPE_CHECKING and _coconut_sys.version_info < (3, 11):
     BaseExceptionGroup, ExceptionGroup = _coconut.BaseExceptionGroup, _coconut.ExceptionGroup
 
 
-from prelude.Data.Poly.Multi import X  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import Y  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import Z  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import VMultiPoly  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import UMultiPoly  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import MultiPoly  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import segregate  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import unsegregate  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import toMultiPoly  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import unMultiPoly  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import variable  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import monomial  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import scale  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import eval  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import subst  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import deriv  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Poly.Multi import integral  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import X  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import Y  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import Z  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import VMultiPoly  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import UMultiPoly  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import MultiPoly  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import segregate  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import unsegregate  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import toMultiPoly  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import unMultiPoly  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import variable  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import monomial  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import scale  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import eval  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import subst  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import deriv  #6 (line in Coconut source)
+from prelude.Data.Poly.Multi import integral  #6 (line in Coconut source)
 
 
 __all__ = [  #27 (line in Coconut source)

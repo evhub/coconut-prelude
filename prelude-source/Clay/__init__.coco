@@ -39,7 +39,7 @@ from prelude.Clay.Render import (
     renderWith,
     putCss,
     renderSelector,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Stylesheet import (
     Css,
     key,
@@ -55,10 +55,10 @@ from prelude.Clay.Stylesheet import (
     fontFace,
     importUrl,
     important,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Comments import (
     commenting,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Selector import (
     star,
     Refinement,
@@ -84,8 +84,8 @@ from prelude.Clay.Selector import (
     attrContains,
     attrSpace,
     attrHyph,
-)  # NOQA (re-exported)
-from prelude.Clay.Selector import operator |+, operator |~  # NOQA (re-exported)
+)
+from prelude.Clay.Selector import operator |+, operator |~
 from prelude.Clay.Pseudo import (
     after,
     before,
@@ -120,7 +120,7 @@ from prelude.Clay.Pseudo import (
     nthLastOfType,
     nthOfType,
     not_,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Elements import (
     abbr,
     cite,
@@ -234,7 +234,7 @@ from prelude.Clay.Elements import (
     var,
     video,
     wbr,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Attributes import (
     accept,
     acceptCharset,
@@ -333,7 +333,7 @@ from prelude.Clay.Attributes import (
     typemustmatch,
     usemap,
     wrap,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Size import (
     Length,
     Percent,
@@ -387,7 +387,7 @@ from prelude.Clay.Size import (
     rad,
     grad,
     turn,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Color import (
     Colored,
     aliceblue,
@@ -556,12 +556,12 @@ from prelude.Clay.Color import (
     darken,
     lerp,
     parse,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Time import (
     Time,
     sec,
     ms,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Common import (
     \all,
     auto,
@@ -580,7 +580,7 @@ from prelude.Clay.Common import (
     other,
     webkit,
     browsers,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Background import (
     backgroundColor,
     backgroundPosition,
@@ -633,7 +633,7 @@ from prelude.Clay.Background import (
     straight,
     angular,
     location,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Border import (
     solid,
     dotted,
@@ -700,7 +700,7 @@ from prelude.Clay.Border import (
     borderBottomRightRadius,
     borderSpacing,
     borderSpacing2,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Box import (
     paddingBox,
     borderBox,
@@ -718,7 +718,7 @@ from prelude.Clay.Box import (
     bsInset,
     bsColor,
     boxShadows,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Display import (
     \float,
     floatLeft,
@@ -836,7 +836,7 @@ from prelude.Clay.Display import (
     CursorValue,
     rect,
     cursorUrl,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Dynamic import (
     userInput,
     inputEnabled,
@@ -860,7 +860,7 @@ from prelude.Clay.Dynamic import (
     UserModify,
     UserSelect,
     UserFocus,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Flexbox import (
     flexEnd,
     flexStart,
@@ -890,7 +890,7 @@ from prelude.Clay.Flexbox import (
     flexFlow,
     FlexWrap,
     JustifyContentValue,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Font import (
     fontColor,
     color,
@@ -933,7 +933,7 @@ from prelude.Clay.Font import (
     Required,
     fontFamily,
     weight,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.FontFace import (
     fontFaceSrc,
     FontFaceFormat,
@@ -946,7 +946,7 @@ from prelude.Clay.FontFace import (
     FontFaceSrc,
     FontFaceSrcUrl,
     FontFaceSrcLocal,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Geometry import (
     size,
     top,
@@ -972,7 +972,7 @@ from prelude.Clay.Geometry import (
     padding,
     margin,
     withFallback,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Gradient import (
     closestSide,
     closestCorner,
@@ -993,7 +993,7 @@ from prelude.Clay.Gradient import (
     elliptical,
     radialGradient,
     repeatingRadialGradient,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Grid import (
     gridGap,
     ToGridLine,
@@ -1011,7 +1011,7 @@ from prelude.Clay.Grid import (
     gridRow,
     gridRowStart,
     gridRowEnd,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.List import (
     disc,
     armenian,
@@ -1043,7 +1043,7 @@ from prelude.Clay.List import (
     ListStyleImage,
     imageUrl,
     listStyle,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Text import (
     letterSpacing,
     wordSpacing,
@@ -1121,7 +1121,7 @@ from prelude.Clay.Text import (
     hyphenateCharacter,
     stringContent,
     contents,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Transform import (
     transform,
     transformStyle,
@@ -1159,7 +1159,7 @@ from prelude.Clay.Transform import (
     matrix3d,
     transforms,
     transformOrigin,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Transition import (
     transitionProperty,
     transitionDuration,
@@ -1183,7 +1183,7 @@ from prelude.Clay.Transition import (
     transitionDurations,
     stepsStart,
     stepsStop,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Animation import (
     animationDelay,
     animationDelays,
@@ -1213,7 +1213,7 @@ from prelude.Clay.Animation import (
     FillMode,
     animations,
     iterationCount,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Mask import (
     copy,
     sourceOver,
@@ -1243,7 +1243,7 @@ from prelude.Clay.Mask import (
     maskAttachments,
     mask,
     MaskComposite,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Filter import (
     \filter,
     Filter,
@@ -1257,7 +1257,7 @@ from prelude.Clay.Filter import (
     saturate,
     sepia,
     filters,
-)  # NOQA (re-exported)
+)
 from prelude.Clay.Property import (
     Number,
     Prefixed,
@@ -1270,7 +1270,7 @@ from prelude.Clay.Property import (
     cssNumberText,
     value,
     noCommas,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "pretty",

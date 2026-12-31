@@ -24,7 +24,7 @@ from itertools import accumulate as _accumulate
 
 from prelude.base.types import Unit, Maybe, Just, nothing, maybe, error
 from prelude.base.io import IO
-from prelude.base.operators import operator !?  # NOQA (re-exported)
+from prelude.base.operators import operator !?
 from prelude.Data.List.NonEmpty import NonEmpty
 
 

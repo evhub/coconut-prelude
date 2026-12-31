@@ -20,7 +20,7 @@ from prelude.Text.Parsec import (
     setErrorPos,
     setErrorMessage,
     mergeError,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

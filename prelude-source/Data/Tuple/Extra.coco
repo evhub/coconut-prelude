@@ -6,7 +6,7 @@ along with everything in Data.Tuple.
 import typing as T
 
 from prelude.base.classes import \fmap
-from prelude.Control.Arrow import first, second, operator ***, operator &&&  # NOQA (re-exported)
+from prelude.Control.Arrow import first, second, operator ***, operator &&&
 from prelude.Data.Tuple import *  # NOQA (re-exported)
 import prelude.Data.Tuple as _Tuple
 
@@ -110,5 +110,7 @@ __all__ = [
     "third3",
     "curry3",
     "uncurry3",
+    (***).__name__,
+    (&&&).__name__,
 ]
 __all__.extend(_Tuple.__all__)  # NOQA (re-exported; pyright reads this form)

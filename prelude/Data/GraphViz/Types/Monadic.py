@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29148e95
+# __coconut_hash__ = 0xdaf114b2
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Types/Monadic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -119,14 +119,14 @@ from prelude.Control.Monad.Writer import Writer  #22 (line in Coconut source)
 from prelude.Control.Monad.Writer import runWriter  #22 (line in Coconut source)
 from prelude.Control.Monad.Writer import tell  #22 (line in Coconut source)
 from prelude.Data.GraphViz.Attributes.Complete import Attribute  #23 (line in Coconut source)
-from prelude.Data.GraphViz.Types import DotEdge  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import DotNode  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import EdgeAttrs  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import GraphAttrs  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import GraphID  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import NodeAttrs  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import Num  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Data.GraphViz.Types import Str  # NOQA (re-exported)  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import DotEdge  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import DotNode  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import EdgeAttrs  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import GraphAttrs  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import GraphID  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import NodeAttrs  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import Num  #24 (line in Coconut source)
+from prelude.Data.GraphViz.Types import Str  #24 (line in Coconut source)
 from prelude.Data.GraphViz.Types.Generalised import DE  #34 (line in Coconut source)
 from prelude.Data.GraphViz.Types.Generalised import DN  #34 (line in Coconut source)
 from prelude.Data.GraphViz.Types.Generalised import GA  #34 (line in Coconut source)

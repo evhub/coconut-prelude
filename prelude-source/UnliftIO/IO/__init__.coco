@@ -23,7 +23,7 @@ from prelude.System.IO import (
     stderr,
     BufferMode,
     SeekMode,
-)  # NOQA (re-exported)
+)
 import prelude.System.IO as _IO
 from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 import time as _time

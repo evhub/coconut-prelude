@@ -6,7 +6,7 @@ have in common, for programs whose instructions are inside another transformer.
 import typing as T
 
 from prelude.base.classes import bind, \lift
-from prelude.Control.Monad.Free import liftF, wrap  # NOQA (re-exported)
+from prelude.Control.Monad.Free import liftF, wrap
 
 
 def wrapT(fx: T.Any) -> T.Any =

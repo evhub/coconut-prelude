@@ -40,7 +40,7 @@ from prelude.Database.PostgreSQL.Simple.Time.Implementation import (
     dateToBuilder,
     nominalDiffTimeToBuilder,
     calendarDiffTimeToBuilder,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

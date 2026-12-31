@@ -3,4 +3,4 @@ Control.Monad.State.Strict: the same as Control.Monad.State, since Python is str
 """
 
 from prelude.Control.Monad.State import *  # NOQA (re-exported)
-from prelude.Control.Monad.State import __all__  # NOQA (re-exported)
+from prelude.Control.Monad.State import __all__

@@ -8,7 +8,12 @@ systems use; Data.UUID.V5 is better for anything new.
 import hashlib
 
 from prelude.Data.UUID import UUID
-from prelude.Data.UUID.Named import namespaceDNS, namespaceOID, namespaceURL, namespaceX500  # NOQA (re-exported)
+from prelude.Data.UUID.Named import (
+    namespaceDNS,
+    namespaceOID,
+    namespaceURL,
+    namespaceX500,
+)
 from prelude.Data.UUID.Named import generateNamed as _generateNamed
 
 

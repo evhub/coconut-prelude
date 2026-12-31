@@ -19,14 +19,14 @@ from prelude.Hakyll.Core.Provider.Internal import (
     resourceModificationTime,
     resourceModified,
     resourceString,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Provider.Internal import newProvider as _new_provider
 from prelude.Hakyll.Core.Provider.MetadataCache import (
     resourceBody,
     resourceInvalidateMetadataCache,
     resourceLookupMetadataCache,
     resourceMetadata,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Store import Store
 
 

@@ -8,4 +8,4 @@ modules are available as prelude.Data.List, prelude.Control.Monad, etc.
 """
 
 from prelude.Prelude import *  # NOQA (re-exported)
-from prelude.Prelude import __all__  # NOQA (re-exported)
+from prelude.Prelude import __all__

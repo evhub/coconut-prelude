@@ -4,4 +4,4 @@ is bytes here too).
 """
 
 from prelude.Data.ByteString.Base64 import *  # NOQA (re-exported)
-from prelude.Data.ByteString.Base64 import __all__  # NOQA (re-exported)
+from prelude.Data.ByteString.Base64 import __all__

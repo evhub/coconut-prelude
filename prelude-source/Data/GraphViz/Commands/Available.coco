@@ -12,7 +12,7 @@ from prelude.Data.GraphViz.Internal.Available import (
     Sfdp,
     Osage,
     Patchwork,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

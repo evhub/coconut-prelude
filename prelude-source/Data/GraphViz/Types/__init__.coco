@@ -22,7 +22,7 @@ from prelude.Data.GraphViz.Attributes.Complete import (
     usedByGraphs,
     usedByNodes,
 )
-from prelude.Data.GraphViz.Attributes.Values import Dbl, Int, Number  # NOQA (re-exported)
+from prelude.Data.GraphViz.Attributes.Values import Dbl, Int, Number
 from prelude.Data.GraphViz.Internal.State import GraphvizState
 from prelude.Data.GraphViz.Parsing import (
     checkValidParseWithRest,
@@ -44,7 +44,7 @@ from prelude.Data.GraphViz.Types.Internal.Common import (
     Str,
     numericValue,
     withGlob,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Types.State import (
     ClusterLookup,
     NodeLookup,
@@ -52,7 +52,7 @@ from prelude.Data.GraphViz.Types.State import (
     getDotEdges,
     getGraphInfo,
     getNodeLookup,
-)  # NOQA (re-exported)
+)
 from prelude.typevars import TypeForm
 from prelude.util import type_parts
 

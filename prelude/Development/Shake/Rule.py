@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5c940a42
+# __coconut_hash__ = 0xe6acaa43
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Development/Shake/Rule.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -114,28 +114,28 @@ from prelude.Development.Shake.Internal.Core import RunResult  #15 (line in Coco
 from prelude.Development.Shake.Internal.Core import addBuiltinRuleAt  #15 (line in Coconut source)
 from prelude.Development.Shake.Internal.Core import ruleLocation  #15 (line in Coconut source)
 from prelude.Development.Shake.Internal.Monad import Action  #23 (line in Coconut source)
-from prelude.Development.Shake.Internal.Action import lintTrackAllow  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Development.Shake.Internal.Action import lintTrackRead  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Development.Shake.Internal.Action import lintTrackWrite  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import ChangedNothing  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import ChangedRecomputeDiff  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import ChangedRecomputeSame  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import ChangedStore  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import RuleResult  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import RunChanged  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import RunDependenciesChanged  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import RunDependenciesSame  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import apply  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import addUserRule  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import apply1  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import getUserRuleList  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import getUserRuleMaybe  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import getUserRuleOne  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import noIdentity  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.Core import noLint  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.Development.Shake.Internal.History import historyIsEnabled  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Development.Shake.Internal.History import historyLoad  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.Development.Shake.Internal.History import historySave  # NOQA (re-exported)  #47 (line in Coconut source)
+from prelude.Development.Shake.Internal.Action import lintTrackAllow  #24 (line in Coconut source)
+from prelude.Development.Shake.Internal.Action import lintTrackRead  #24 (line in Coconut source)
+from prelude.Development.Shake.Internal.Action import lintTrackWrite  #24 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import ChangedNothing  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import ChangedRecomputeDiff  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import ChangedRecomputeSame  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import ChangedStore  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import RuleResult  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import RunChanged  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import RunDependenciesChanged  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import RunDependenciesSame  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import apply  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import addUserRule  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import apply1  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import getUserRuleList  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import getUserRuleMaybe  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import getUserRuleOne  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import noIdentity  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.Core import noLint  #29 (line in Coconut source)
+from prelude.Development.Shake.Internal.History import historyIsEnabled  #47 (line in Coconut source)
+from prelude.Development.Shake.Internal.History import historyLoad  #47 (line in Coconut source)
+from prelude.Development.Shake.Internal.History import historySave  #47 (line in Coconut source)
 
 
 #: type BuiltinLint key value = key -> value -> IO (Maybe String)

@@ -27,7 +27,7 @@ from prelude.Data.Vector.Algorithms.Common import (
     sortByBounds,
     sortUniq,
     sortUniqBy,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Vector.Mutable import MVector, _get, _put
 
 

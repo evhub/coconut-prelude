@@ -8,7 +8,7 @@ import typing as T
 
 from prelude.base.io import IO
 from prelude.base.types import Unit
-from prelude.Data.Vector.Algorithms.Common import _rearrange, sort  # NOQA (re-exported)
+from prelude.Data.Vector.Algorithms.Common import _rearrange, sort
 from prelude.Data.Vector.Mutable import MVector
 
 

@@ -37,7 +37,7 @@ from prelude.Hakyll.Core.Dependencies import (
     AlwaysOutOfDate,
     Dependency,
     DependsOn,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Identifier import asIdentifier, Identifier, setVersion
 from prelude.Hakyll.Core.Identifier.Pattern import (
     AnyPattern,

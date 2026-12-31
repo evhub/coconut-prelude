@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3325745c
+# __coconut_hash__ = 0x9d928e89
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Run/TCP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -115,22 +115,22 @@ from prelude.base.types import Unit  #18 (line in Coconut source)
 from prelude.Control.Exception import bracket  #19 (line in Coconut source)
 from prelude.Control.Exception import mask  #19 (line in Coconut source)
 from prelude.Control.Monad.STM import STM  #20 (line in Coconut source)
-from prelude.Network.Run.Core import Connections  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import ServerSettings  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import defaultServerSettings  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import forkConnection  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import newConnections  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import nextConnection  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openClientSocket  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openClientSocketWith  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openClientSocketWithOptions  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openClientSocketWithOpts  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openTCPServerSocket  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openTCPServerSocketWithOptions  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import openTCPServerSocketWithOpts  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import resolve  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import stopConnectionsAfter  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Network.Run.Core import stopper  # NOQA (re-exported)  #21 (line in Coconut source)
+from prelude.Network.Run.Core import Connections  #21 (line in Coconut source)
+from prelude.Network.Run.Core import ServerSettings  #21 (line in Coconut source)
+from prelude.Network.Run.Core import defaultServerSettings  #21 (line in Coconut source)
+from prelude.Network.Run.Core import forkConnection  #21 (line in Coconut source)
+from prelude.Network.Run.Core import newConnections  #21 (line in Coconut source)
+from prelude.Network.Run.Core import nextConnection  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openClientSocket  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openClientSocketWith  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openClientSocketWithOptions  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openClientSocketWithOpts  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openTCPServerSocket  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openTCPServerSocketWithOptions  #21 (line in Coconut source)
+from prelude.Network.Run.Core import openTCPServerSocketWithOpts  #21 (line in Coconut source)
+from prelude.Network.Run.Core import resolve  #21 (line in Coconut source)
+from prelude.Network.Run.Core import stopConnectionsAfter  #21 (line in Coconut source)
+from prelude.Network.Run.Core import stopper  #21 (line in Coconut source)
 from prelude.Network.Socket import AI_ADDRCONFIG  #39 (line in Coconut source)
 from prelude.Network.Socket import AI_PASSIVE  #39 (line in Coconut source)
 from prelude.Network.Socket import AddrInfo  #39 (line in Coconut source)

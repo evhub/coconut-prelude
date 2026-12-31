@@ -40,10 +40,10 @@ from prelude.Bound.Var import (
     unvar,
     _B,
     _F,
-)  # NOQA (re-exported)
+)
 from prelude.Bound.Class import (
     boundBind,
-)  # NOQA (re-exported)
+)
 from prelude.Bound.Scope import (
     Scope,
     abstract,
@@ -75,16 +75,16 @@ from prelude.Bound.Scope import (
     transverseScope,
     bitransverseScope,
     bitraverseScope,
-)  # NOQA (re-exported)
+)
 from prelude.Bound.Term import (
     substitute,
     substituteVar,
     isClosed,
     closed,
-)  # NOQA (re-exported)
+)
 from prelude.Bound.TH import (
     makeBound,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x130c121d
+# __coconut_hash__ = 0x4fa1aee
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/tests/test_free_comonad.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -972,9 +972,9 @@ def test_applicative_transformer() -> None:  #274 (line in Coconut source)
     assert ApT.runApT(ident, (((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity"))), step) == [11, 12]  #276 (line in Coconut source)
     around: T.Any = (ap)(fmap((lambda x: lambda y: x + y), ApT.liftApO(Just(1))), ApT.liftApT(  #277 (line in Coconut source)
         [10, 20]))  #278 (line in Coconut source)
-    assert ApT.runApT(ident, (lambda m: m.x), around) == [11, 21]  #280 (line in Coconut source)
-    assert ApT.runApT_((lambda xs: [len(xs),]), (lambda m: m.x), around) == [2,]  #281 (line in Coconut source)
-    assert ApT.runApT(ident, (lambda m: m.x), ApT.hoistApT((lambda xs: xs[:1]), around)) == [11,]  #282 (line in Coconut source)
+    assert ApT.runApT(ident, ((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x")), around) == [11, 21]  #280 (line in Coconut source)
+    assert ApT.runApT_((lambda xs: [len(xs),]), ((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x")), around) == [2,]  #281 (line in Coconut source)
+    assert ApT.runApT(ident, ((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x")), ApT.hoistApT((_coconut.operator.itemgetter((_coconut.slice(None, 1)))), around)) == [11,]  #282 (line in Coconut source)
     joined = ApT.joinApT(around)  #283 (line in Coconut source)
     assert fmap((lambda m: runAp_((lambda xs: [xs,]), m)), joined) == Just([[10, 20],])  #284 (line in Coconut source)
 
@@ -989,7 +989,7 @@ def test_trans_free() -> None:  #287 (line in Coconut source)
         "a", "b", 2]  #292 (line in Coconut source)
     assert FreeT.retract((bind)(FreeT.liftF([1, 2]), (lambda x: FreeT.liftF([x, x])))) == [  #294 (line in Coconut source)
         1, 1, 2, 2]  #295 (line in Coconut source)
-    assert (asTypeOf)(FreeT.iterM((lambda fx: fx.next), program), Just(0)) == Just(2)  #297 (line in Coconut source)
+    assert (asTypeOf)(FreeT.iterM(((lambda _coconut_obj: _coconut_obj.next) if TYPE_CHECKING else _coconut.operator.attrgetter("next")), program), Just(0)) == Just(2)  #297 (line in Coconut source)
     again = FreeT.free(FreeT.runFree(program))  #298 (line in Coconut source)
     assert FreeT.iter((lambda fx: [fx.line, *fx.next]), fmap((lambda x: [x,]), again)) == [  #299 (line in Coconut source)
         "a", "b", 2]  #300 (line in Coconut source)

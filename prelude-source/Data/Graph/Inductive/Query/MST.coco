@@ -7,7 +7,7 @@ import typing as T
 
 from prelude.Data.Graph.Inductive.Graph import Gr, Path, matchAny, node_
 from prelude.Data.Graph.Inductive.Internal.Heap import unit
-from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree, getLPathNodes  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree, getLPathNodes
 from prelude.Data.Graph.Inductive.Query.SP import _best_first, _labeled_path
 
 

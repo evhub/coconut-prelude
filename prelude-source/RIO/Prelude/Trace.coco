@@ -11,13 +11,13 @@ from prelude.Control.Monad.IO.Unlift import lifted
 from prelude.Debug.Trace import (
     trace,
     traceEvent,
-    traceId,  # NOQA (re-exported)
+    traceId,
     traceM,
     traceMarker,
-    traceShow,  # NOQA (re-exported)
-    traceShowId,  # NOQA (re-exported)
-    traceShowM,  # NOQA (re-exported)
-    traceStack,  # NOQA (re-exported)
+    traceShow,
+    traceShowId,
+    traceShowM,
+    traceStack,
 )
 import prelude.Debug.Trace as _Trace
 from prelude.GHC.Stack import _stack_from, prettyCallStack
@@ -116,4 +116,9 @@ __all__ = [
     "traceDisplayEvent",
     "traceDisplayMarker",
     "traceDisplayStack",
+    "traceStack",
+    "traceShowM",
+    "traceShowId",
+    "traceShow",
+    "traceId",
 ]

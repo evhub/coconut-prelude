@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad2f82a7
+# __coconut_hash__ = 0x58727899
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/WeekDate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -95,21 +95,21 @@ from prelude.base.deriving import Read  #6 (line in Coconut source)
 from prelude.base.types import Maybe  #7 (line in Coconut source)
 from prelude.base.types import Just  #7 (line in Coconut source)
 from prelude.base.types import nothing  #7 (line in Coconut source)
-from prelude.Data.Time.Calendar import Year  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import WeekOfYear  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import Day  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import addDays  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import diffDays  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import toOrdinalDate  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import fromOrdinalDate  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import toWeekDate  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import fromWeekDate  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import DayOfWeek  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import dayOfWeek  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import dayOfWeekDiff  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import firstDayOfWeekOnAfter  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import _clip  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Data.Time.Calendar import _show_year  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import Year  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import WeekOfYear  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import Day  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import addDays  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import diffDays  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import toOrdinalDate  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import fromOrdinalDate  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import toWeekDate  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import fromWeekDate  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import DayOfWeek  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import dayOfWeek  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import dayOfWeekDiff  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import firstDayOfWeekOnAfter  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import _clip  #8 (line in Coconut source)
+from prelude.Data.Time.Calendar import _show_year  #8 (line in Coconut source)
 
 
 YearWeekDay = fromWeekDate  #27 (line in Coconut source)

@@ -4,7 +4,7 @@ Control.Monad.Trans.Class: the MonadTrans class.
 
 import typing as T
 
-from prelude.base.classes import \lift  # NOQA (re-exported)
+from prelude.base.classes import \lift
 from prelude.base.classes import bot
 
 

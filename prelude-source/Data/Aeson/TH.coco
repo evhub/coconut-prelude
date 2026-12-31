@@ -15,7 +15,7 @@ from prelude.Data.Aeson import (
     deriveJSON,
     genericToJSON,
     genericParseJSON,
-)  # NOQA (re-exported)
+)
 
 
 #: mkToJSON :: Options -> Name -> Q Exp -- :: a -> Value

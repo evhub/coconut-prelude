@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1875c1d3
+# __coconut_hash__ = 0xc5d55296
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -105,17 +105,17 @@ from prelude.base.instances import method  #10 (line in Coconut source)
 from prelude.base.instances import noInstance  #10 (line in Coconut source)
 from prelude.Control.Lens.Iso import iso  #11 (line in Coconut source)
 from prelude.Control.Lens.Lens import lens  #12 (line in Coconut source)
-from prelude.Diagrams.Angle import Angle  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Angle import _get_theta  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Angle import _theta  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.Diagrams.Angle import Angle  #13 (line in Coconut source)
+from prelude.Diagrams.Angle import _get_theta  #13 (line in Coconut source)
+from prelude.Diagrams.Angle import _theta  #13 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import Transformation  #14 (line in Coconut source)
 from prelude.Diagrams.Core.Transform import Vector  #14 (line in Coconut source)
-from prelude.Linear.Affine import P  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Linear.Affine import Point  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Linear.V2 import V2  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Linear.V2 import _x  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Linear.V2 import _xy  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Linear.V2 import _y  # NOQA (re-exported)  #16 (line in Coconut source)
+from prelude.Linear.Affine import P  #15 (line in Coconut source)
+from prelude.Linear.Affine import Point  #15 (line in Coconut source)
+from prelude.Linear.V2 import V2  #16 (line in Coconut source)
+from prelude.Linear.V2 import _x  #16 (line in Coconut source)
+from prelude.Linear.V2 import _xy  #16 (line in Coconut source)
+from prelude.Linear.V2 import _y  #16 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #19 (line in Coconut source)

@@ -11,7 +11,7 @@ from prelude.base.types import (
     nothing,
     maybe,
     error,
-)  # NOQA (re-exported)
+)
 
 
 def isJust(m: Maybe[T.Any]) -> bool =

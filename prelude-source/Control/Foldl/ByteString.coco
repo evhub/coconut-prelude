@@ -13,7 +13,7 @@ import typing as T
 
 import prelude.Control.Foldl as _L
 from prelude.base.types import Maybe
-from prelude.Control.Foldl import Fold, FoldM  # NOQA (re-exported)
+from prelude.Control.Foldl import Fold, FoldM
 from prelude.Control.Lens.Fold import folded
 from prelude.Data.ByteString.Lazy import toChunks
 

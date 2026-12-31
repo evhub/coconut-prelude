@@ -14,7 +14,7 @@ from prelude.Data.Profunctor import (
     right_,
     unleft,
     unright,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Profunctor.Internal import Rmapped, Within
 
 

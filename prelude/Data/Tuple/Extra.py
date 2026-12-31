@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a65e93c
+# __coconut_hash__ = 0x80929ea6
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Tuple/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -102,10 +102,10 @@ else:  #6 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
 from prelude.base.classes import fmap  #8 (line in Coconut source)
-from prelude.Control.Arrow import first  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Control.Arrow import second  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Control.Arrow import _coconut_op_U2a_U2a_U2a  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Control.Arrow import _coconut_op_U26_U26_U26  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.Control.Arrow import first  #9 (line in Coconut source)
+from prelude.Control.Arrow import second  #9 (line in Coconut source)
+from prelude.Control.Arrow import _coconut_op_U2a_U2a_U2a  #9 (line in Coconut source)
+from prelude.Control.Arrow import _coconut_op_U26_U26_U26  #9 (line in Coconut source)
 _coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Tuple")  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.Data.Tuple import *  # NOQA (re-exported)  #10 (line in Coconut source)
 _coconut_star_import_0.finish()  # NOQA (re-exported)  #10 (line in Coconut source)
@@ -284,5 +284,5 @@ __all__ = [  #98 (line in Coconut source)
     "second3",  #109 (line in Coconut source)
     "third3",  #110 (line in Coconut source)
     "curry3",  #111 (line in Coconut source)
-    "uncurry3"]  #112 (line in Coconut source)
-__all__.extend(_Tuple.__all__)  # NOQA (re-exported; pyright reads this form)  #114 (line in Coconut source)
+    "uncurry3", "_coconut_op_U2a_U2a_U2a", "_coconut_op_U26_U26_U26"]  #112 (line in Coconut source)
+__all__.extend(_Tuple.__all__)  # NOQA (re-exported; pyright reads this form)  #116 (line in Coconut source)

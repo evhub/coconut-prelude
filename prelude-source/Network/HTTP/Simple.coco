@@ -35,7 +35,7 @@ from prelude.Control.Exception import bracket, throwIO
 from prelude.Control.Monad.IO.Unlift import withRunInIO
 from prelude.Data.Aeson import Error, Success, encode, fromJSON
 from prelude.Data.Conduit import ConduitT, Source, bracketP, fuse, runConduit
-from prelude.Network.HTTP.Client import (  # NOQA (re-exported)
+from prelude.Network.HTTP.Client import (
     HttpException,
     HttpExceptionRequest,
     InvalidUrlException,
@@ -65,7 +65,7 @@ from prelude.Network.HTTP.Client import (  # NOQA (re-exported)
 import prelude.Network.HTTP.Client as _Client
 from prelude.Network.HTTP.Client.TLS import getGlobalManager
 from prelude.Network.HTTP.Conduit import bodyReaderSource, requestBodySource
-from prelude.Network.HTTP.Types.Header import (  # NOQA (re-exported)
+from prelude.Network.HTTP.Types.Header import (
     Header,
     HeaderName,
     RequestHeaders,
@@ -77,7 +77,7 @@ from prelude.Network.HTTP.Types.Header import (  # NOQA (re-exported)
     hContentType,
 )
 from prelude.Network.HTTP.Types.Status import Status
-from prelude.Network.HTTP.Types.URI import Query, QueryItem, parseQuery, renderSimpleQuery  # NOQA (re-exported)
+from prelude.Network.HTTP.Types.URI import Query, QueryItem, parseQuery
 from prelude.typevars import TypeForm
 import prelude.Data.Aeson as _Aeson
 
@@ -509,4 +509,5 @@ __all__ = [
     "getResponseHeader",
     "getResponseHeaders",
     "getResponseBody",
+    "RequestBodyBS",
 ]

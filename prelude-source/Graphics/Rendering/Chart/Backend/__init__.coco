@@ -27,7 +27,7 @@ from prelude.Graphics.Rendering.Chart.Backend.Impl import (
     withClipRegion,
     getPointAlignFn,
     getCoordAlignFn,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Backend.Types import (
     LineStyle,
     line_width,
@@ -57,7 +57,7 @@ from prelude.Graphics.Rendering.Chart.Backend.Types import (
     AlignmentFns,
     bitmapAlignmentFns,
     vectorAlignmentFns,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

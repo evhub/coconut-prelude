@@ -31,8 +31,8 @@ from prelude.base.indexing import index, atMaybe
 operator !
 operator !?
 
-(!) = index  # NOQA (re-exported)
-(!?) = atMaybe  # NOQA (re-exported)
+(!) = index
+(!?) = atMaybe
 
 
 type Map[K, V] = T.Mapping[K, V]

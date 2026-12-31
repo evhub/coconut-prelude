@@ -8,7 +8,7 @@ from prelude.Data.STRef import (
     readSTRef,
     writeSTRef,
     modifySTRef,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

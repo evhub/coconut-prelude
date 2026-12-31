@@ -4,7 +4,7 @@ place of. Numeric.AD.Mode.Forward, .Reverse, and .Tower have the functions of
 Numeric.AD that work in each way.
 """
 
-from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+from prelude.Numeric.AD.Derivatives import (
     AD,
     auto,
 )

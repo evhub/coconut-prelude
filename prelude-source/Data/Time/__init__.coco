@@ -69,7 +69,7 @@ from prelude.Data.Time.Calendar import (
     periodToDay,
     periodToDayClip,
     periodToDayValid,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Time.Clock import (
     DiffTime,
     NominalDiffTime,
@@ -90,7 +90,7 @@ from prelude.Data.Time.Clock import (
     UniversalTime,
     addUTCTime,
     diffUTCTime,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Time.LocalTime import (
     TimeOfDay,
     midnight,
@@ -139,7 +139,7 @@ from prelude.Data.Time.LocalTime import (
     zonedTimeToUTC,
     utcToLocalZonedTime,
     getZonedTime,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Time.Format import (
     TimeLocale,
     defaultTimeLocale,
@@ -150,8 +150,8 @@ from prelude.Data.Time.Format import (
     readSTime,
     readPTime,
     rfc822DateFormat,
-)  # NOQA (re-exported)
-from prelude.Data.Time.Format.ISO8601 import iso8601Show, iso8601ParseM  # NOQA (re-exported)
+)
+from prelude.Data.Time.Format.ISO8601 import iso8601Show, iso8601ParseM
 
 
 __all__ = [

@@ -4,7 +4,7 @@ Data.Containers.ListUtils: removing duplicates from lists efficiently.
 
 import typing as T
 
-from prelude.Data.List import nubOrd, _like  # NOQA (re-exported)
+from prelude.Data.List import nubOrd, _like
 
 
 def nubOrdOn[A](key: A -> T.Any, xs: A$[]) -> A$[] =

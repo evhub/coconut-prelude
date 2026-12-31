@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6d8f985
+# __coconut_hash__ = 0xa34cd099
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Monad/Cont/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,26 +90,26 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Control.Monad.Cont.Class import MonadCont  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Cont.Class import callCC  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Cont.Class import label  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Cont.Class import label_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import ContT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import Cont  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import asContT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import runContT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import evalContT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import cont  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import runCont  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import evalCont  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import mapContT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import withContT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import mapCont  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import withCont  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import resetT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import shiftT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import reset  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Control.Monad.Trans.Cont import shift  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Control.Monad.Cont.Class import MonadCont  #6 (line in Coconut source)
+from prelude.Control.Monad.Cont.Class import callCC  #6 (line in Coconut source)
+from prelude.Control.Monad.Cont.Class import label  #6 (line in Coconut source)
+from prelude.Control.Monad.Cont.Class import label_  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import ContT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import Cont  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import asContT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import runContT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import evalContT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import cont  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import runCont  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import evalCont  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import mapContT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import withContT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import mapCont  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import withCont  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import resetT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import shiftT  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import reset  #7 (line in Coconut source)
+from prelude.Control.Monad.Trans.Cont import shift  #7 (line in Coconut source)
 
 
 __all__ = [  #27 (line in Coconut source)

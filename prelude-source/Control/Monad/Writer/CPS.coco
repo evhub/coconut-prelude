@@ -3,4 +3,4 @@ Control.Monad.Writer.CPS: the same as Control.Monad.Writer, which never builds u
 """
 
 from prelude.Control.Monad.Writer import *  # NOQA (re-exported)
-from prelude.Control.Monad.Writer import __all__  # NOQA (re-exported)
+from prelude.Control.Monad.Writer import __all__

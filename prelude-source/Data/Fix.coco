@@ -24,7 +24,7 @@ import typing as T
 
 from prelude.base.classes import bind, \fmap
 from prelude.base.foldable import traverse
-from prelude.Data.Functor.Foldable import Fix, ana, cata, hylo, refold, unFix  # NOQA (re-exported)
+from prelude.Data.Functor.Foldable import Fix, ana, cata, hylo, refold, unFix
 
 
 type _Algebra = T.Any -> T.Any

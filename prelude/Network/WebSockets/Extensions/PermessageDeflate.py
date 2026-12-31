@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b44ec83
+# __coconut_hash__ = 0x260ec84d
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Extensions/PermessageDeflate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -115,10 +115,10 @@ from prelude.base.types import Right  #11 (line in Coconut source)
 from prelude.base.types import nothing  #11 (line in Coconut source)
 from prelude.Control.Monad import foldM  #12 (line in Coconut source)
 from prelude.Data.CaseInsensitive import mk  #13 (line in Coconut source)
-from prelude.Network.WebSockets.Connection.Options import PermessageDeflate  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.Network.WebSockets.Connection.Options import SizeLimit  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.Network.WebSockets.Connection.Options import atMostSizeLimit  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.Network.WebSockets.Connection.Options import defaultPermessageDeflate  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.Network.WebSockets.Connection.Options import PermessageDeflate  #14 (line in Coconut source)
+from prelude.Network.WebSockets.Connection.Options import SizeLimit  #14 (line in Coconut source)
+from prelude.Network.WebSockets.Connection.Options import atMostSizeLimit  #14 (line in Coconut source)
+from prelude.Network.WebSockets.Connection.Options import defaultPermessageDeflate  #14 (line in Coconut source)
 from prelude.Network.WebSockets.Extensions import Extension  #20 (line in Coconut source)
 from prelude.Network.WebSockets.Extensions.Description import ExtensionDescription  #21 (line in Coconut source)
 from prelude.Network.WebSockets.Extensions.Description import ExtensionDescriptions  #21 (line in Coconut source)

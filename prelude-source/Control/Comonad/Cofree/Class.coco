@@ -2,6 +2,6 @@
 Control.Comonad.Cofree.Class: see Control.Comonad.Cofree.
 """
 
-from prelude.Control.Comonad.Cofree import unwrap  # NOQA (re-exported)
+from prelude.Control.Comonad.Cofree import unwrap
 
 __all__ = ["unwrap"]

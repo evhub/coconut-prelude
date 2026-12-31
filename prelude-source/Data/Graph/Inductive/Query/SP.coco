@@ -14,7 +14,7 @@ from prelude.Data.Graph.Inductive.Internal.Heap import (
     splitMin,
     unit,
 )
-from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree
 from prelude.Data.Graph.Inductive.Internal.Thread import unvisited
 
 

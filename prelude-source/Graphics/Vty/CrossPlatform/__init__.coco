@@ -3,8 +3,9 @@ Graphics.Vty.CrossPlatform: a Vty for whichever system this is (the
 vty-crossplatform package). There isn't one for Windows here.
 """
 
-from prelude.Graphics.Vty.Platform.Unix import mkVty  # NOQA (re-exported)
+from prelude.Graphics.Vty.Platform.Unix import mkVty
 
 
 __all__ = [
+    "mkVty",
 ]

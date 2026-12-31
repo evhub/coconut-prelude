@@ -36,10 +36,10 @@ from prelude.Reactive.Banana.Combinators import (
     switchB,
     once,
     interpret,
-)  # NOQA (re-exported)
-from prelude.Reactive.Banana.Combinators import operator <@>, operator <@, operator @>  # NOQA (re-exported)
+)
+from prelude.Reactive.Banana.Combinators import operator <@>, operator <@, operator @>
 
-from prelude.Reactive.Banana.Frameworks import \compile  # NOQA (re-exported)
+from prelude.Reactive.Banana.Frameworks import \compile
 
 __all__ = [
     "compile",

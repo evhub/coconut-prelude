@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x715a980
+# __coconut_hash__ = 0x86aa3989
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Control/Monad/Morph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,12 +107,12 @@ else:  #12 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #12 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #12 (line in Coconut source)
 
-from prelude.base.classes import pure  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.classes import bind  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.classes import asTypeOf  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.classes import Polymorphic  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.classes import ByType  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.classes import lift  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.classes import pure  #14 (line in Coconut source)
+from prelude.base.classes import bind  #14 (line in Coconut source)
+from prelude.base.classes import asTypeOf  #14 (line in Coconut source)
+from prelude.base.classes import Polymorphic  #14 (line in Coconut source)
+from prelude.base.classes import ByType  #14 (line in Coconut source)
+from prelude.base.classes import lift  #14 (line in Coconut source)
 from prelude.base.instances import defines  #15 (line in Coconut source)
 from prelude.base.instances import method  #15 (line in Coconut source)
 from prelude.base.instances import instance  #15 (line in Coconut source)

@@ -169,8 +169,16 @@ from prelude.Database.Esqueleto import (
     PrefixExcluded,
     Migration,
     ConnectionPool,
-)  # NOQA (re-exported)
-from prelude.Database.Esqueleto import operator ^., operator &&., operator +., operator -., operator *., operator /., operator ++.  # NOQA (re-exported)
+)
+from prelude.Database.Esqueleto import (
+    operator ^.,
+    operator &&.,
+    operator +.,
+    operator -.,
+    operator *.,
+    operator /.,
+    operator ++.,
+)
 from prelude.Database.Esqueleto import (
     listToJSON,
     mapToJSON,
@@ -315,13 +323,28 @@ from prelude.Database.Esqueleto import (
     Desc,
     OffsetBy,
     LimitTo,
-)  # NOQA (re-exported)
-from prelude.Database.Esqueleto import operator ==., operator !=., operator <., operator <=., operator >., operator >=., operator <-., operator /<-., operator ||., operator =., operator +=., operator -=., operator *=., operator /=.  # NOQA (re-exported)
+)
+from prelude.Database.Esqueleto import (
+    operator ==.,
+    operator !=.,
+    operator <.,
+    operator <=.,
+    operator >.,
+    operator >=.,
+    operator <-.,
+    operator /<-.,
+    operator ||.,
+    operator =.,
+    operator +=.,
+    operator -=.,
+    operator *=.,
+    operator /=.,
+)
 from prelude.Database.Esqueleto import (
     deleteKey,
     fieldLens,
     insertUnique_,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

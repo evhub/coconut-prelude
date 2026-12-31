@@ -522,7 +522,7 @@ def test_rendering(tmp_path) -> None:
     )
 
     path = str(tmp_path / "a.wav")
-    stereo = lift(,)(x => x, x => -3 * x)
+    stereo = lift(,)(x => x, (-3*.))
     unIO(outFileNorm(path, 0.1, oscFixed(440).__fmap__(stereo), 8000.0))
     match unIO(Wav.importFile(Int32, path)):
         case Right(audio):

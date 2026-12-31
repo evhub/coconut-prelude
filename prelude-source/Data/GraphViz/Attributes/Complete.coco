@@ -290,7 +290,7 @@ from prelude.Data.GraphViz.Attributes.Values import (
     JLeft,
     JRight,
     JCenter,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Attributes.Internal import (
     PN,
     Compass,
@@ -309,7 +309,7 @@ from prelude.Data.GraphViz.Attributes.Internal import (
     LabelledPort,
     compassLookup,
     parseEdgeBasedPP,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Attributes.Arrows import (
     ArrowShape,
     Box,
@@ -339,7 +339,7 @@ from prelude.Data.GraphViz.Attributes.Arrows import (
     halfOpen,
     emptyArr,
     invEmpty,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Internal.Available import (
     GraphvizCommand,
     Dot,
@@ -350,7 +350,7 @@ from prelude.Data.GraphViz.Internal.Available import (
     Sfdp,
     Osage,
     Patchwork,
-)  # NOQA (re-exported)
+)
 
 
 @deriving(Ord, Read)

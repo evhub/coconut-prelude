@@ -11,7 +11,7 @@ from collections.abc import Mapping as _Mapping
 
 from prelude.base.classes import \fmap, alt, mappend, pure
 from prelude.base.types import Just, Left, Right, nothing
-from prelude.Control.Applicative import many, some  # NOQA (re-exported)
+from prelude.Control.Applicative import many, some
 from prelude.Data.Functor.Identity import Identity
 from prelude.Data.List.NonEmpty import NonEmpty
 

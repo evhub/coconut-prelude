@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ce82cea
+# __coconut_hash__ = 0xfdfa348b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/UUID/V3.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -95,25 +95,25 @@ if not TYPE_CHECKING:
 import hashlib  #8 (line in Coconut source)
 
 from prelude.Data.UUID import UUID  #10 (line in Coconut source)
-from prelude.Data.UUID.Named import namespaceDNS  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.UUID.Named import namespaceOID  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.UUID.Named import namespaceURL  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.UUID.Named import namespaceX500  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Data.UUID.Named import generateNamed as _generateNamed  #12 (line in Coconut source)
+from prelude.Data.UUID.Named import namespaceDNS  #11 (line in Coconut source)
+from prelude.Data.UUID.Named import namespaceOID  #11 (line in Coconut source)
+from prelude.Data.UUID.Named import namespaceURL  #11 (line in Coconut source)
+from prelude.Data.UUID.Named import namespaceX500  #11 (line in Coconut source)
+from prelude.Data.UUID.Named import generateNamed as _generateNamed  #17 (line in Coconut source)
 
 
-@_coconut_tco  #15 (line in Coconut source)
-def generateNamed(namespace: UUID, name: _coconut.typing.Union[bytes, _coconut.typing.Iterable[int]]) -> UUID:  #15 (line in Coconut source)
+@_coconut_tco  #20 (line in Coconut source)
+def generateNamed(namespace: UUID, name: _coconut.typing.Union[bytes, _coconut.typing.Iterable[int]]) -> UUID:  #20 (line in Coconut source)
     """
     generateNamed :: UUID -> [Word8] -> UUID
     -- given the namespace and the bytes of the name
-    """  #19 (line in Coconut source)
-    return _coconut_tail_call_of(_generateNamed)(  #20 (line in Coconut source)
-        lambda bs: hashlib.md5(bs, usedforsecurity=False).digest(), 3, namespace, name)  #21 (line in Coconut source)
+    """  #24 (line in Coconut source)
+    return _coconut_tail_call_of(_generateNamed)(  #25 (line in Coconut source)
+        lambda bs: hashlib.md5(bs, usedforsecurity=False).digest(), 3, namespace, name)  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateNamed)  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generateNamed)  #20 (line in Coconut source)
 
 
-__all__ = [  #25 (line in Coconut source)
-    "generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]  #26 (line in Coconut source)
+__all__ = [  #30 (line in Coconut source)
+    "generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]  #31 (line in Coconut source)

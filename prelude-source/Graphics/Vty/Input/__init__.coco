@@ -57,7 +57,7 @@ from prelude.Graphics.Vty.Input.Events import (
     EvGainedFocus,
     ResumeAfterInterrupt,
     InputEvent,
-)  # NOQA (re-exported)
+)
 
 
 data Input(

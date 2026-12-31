@@ -14,8 +14,8 @@ import typing as T
 import prelude.Text.Regex.Base as _Base
 import prelude.Text.Regex.TDFA as _TDFA
 from prelude.Text.Regex.Base import *  # type: ignore  # NOQA (re-exported)
-from prelude.Text.Regex.TDFA import Regex, makeRegex, makeRegexM  # NOQA (re-exported)
-from prelude.Text.Regex.TDFA import operator =~, operator =~~  # NOQA (re-exported)
+from prelude.Text.Regex.TDFA import Regex, makeRegex, makeRegexM
+from prelude.Text.Regex.TDFA import operator =~, operator =~~
 
 
 type CompOption = int

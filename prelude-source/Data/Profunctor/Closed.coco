@@ -7,7 +7,7 @@ import typing as T
 
 from prelude.base.newtype import Wrapper
 from prelude.Control.Category import andThen
-from prelude.Data.Profunctor import closed, curry_, dimap, first_  # NOQA (re-exported)
+from prelude.Data.Profunctor import closed, curry_, dimap, first_
 from prelude.Data.Profunctor.Internal import Rmapped
 
 

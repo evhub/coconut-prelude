@@ -57,7 +57,7 @@ from prelude.Brick.Types.Internal import (
     VScrollPage,
     VScrollToBeginning, VScrollToEnd, VtyContext, VtyEvent, Widget,
 )
-from prelude.Brick.Widgets.Internal import renderFinal, renderWidget  # NOQA (re-exported)
+from prelude.Brick.Widgets.Internal import renderFinal, renderWidget
 from prelude.Control.Concurrent import forkIO, killThread
 from prelude.Control.Exception import onException
 from prelude.Control.Monad import forever

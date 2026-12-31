@@ -8,7 +8,7 @@ adding the few functions Data.Map lacks.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, maybe
-from prelude.Data.Map import (  # NOQA (re-exported)
+from prelude.Data.Map import (
     Map,
     empty,
     singleton,

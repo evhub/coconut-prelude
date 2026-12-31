@@ -49,7 +49,7 @@ from prelude.Servant.Client.Internal import (
     runEndpoint,
     runRequestAcceptStatus,
     setRequestBody,
-)  # NOQA (re-exported)
+)
 from prelude.Servant.Internal import (
     BaseUrl,
     ClientApplication,
@@ -67,7 +67,7 @@ from prelude.Servant.Internal import (
     Response,
     Scheme,
     UnsupportedContentType,
-)  # NOQA (re-exported)
+)
 
 
 def client[S, C](api: Api[S, C]) -> C =

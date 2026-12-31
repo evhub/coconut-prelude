@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7fe0b511
+# __coconut_hash__ = 0x1dbb599c
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Trans/Cofree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -112,8 +112,8 @@ from prelude.base.foldable import toList  #9 (line in Coconut source)
 from prelude.base.foldable import traverse  #9 (line in Coconut source)
 from prelude.Control.Comonad import extend  #10 (line in Coconut source)
 from prelude.Control.Comonad import extract  #10 (line in Coconut source)
-from prelude.Control.Comonad.Cofree import LazyTail  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Comonad.Cofree import unwrap  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Control.Comonad.Cofree import LazyTail  #11 (line in Coconut source)
+from prelude.Control.Comonad.Cofree import unwrap  #11 (line in Coconut source)
 from prelude.Control.Comonad.Trans.Class import cohoist  #12 (line in Coconut source)
 from prelude.Data.Functor.Identity import Identity  #13 (line in Coconut source)
 

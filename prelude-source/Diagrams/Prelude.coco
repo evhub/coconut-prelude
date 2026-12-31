@@ -878,11 +878,18 @@ from prelude.Diagrams import (
     iterateN,
     tau,
     foldB,
-)  # NOQA (re-exported)
-from prelude.Diagrams import operator .>, operator .>>, operator ~~, operator @@, operator |||, operator ===  # NOQA (re-exported)
+)
+from prelude.Diagrams import (
+    operator .>,
+    operator .>>,
+    operator ~~,
+    operator @@,
+    operator |||,
+    operator ===,
+)
 from prelude.Data.Default import (
     def_,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Colour import (
     Colour,
     black,
@@ -895,7 +902,7 @@ from prelude.Data.Colour import (
     darken,
     blend,
     affineCombo,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Colour.Names import (
     readColourName,
     aliceblue,
@@ -1043,7 +1050,7 @@ from prelude.Data.Colour.Names import (
     whitesmoke,
     yellow,
     yellowgreen,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Colour.SRGB import (
     sRGB,
     toSRGB,
@@ -1053,7 +1060,7 @@ from prelude.Data.Colour.SRGB import (
     sRGB24shows,
     sRGB24reads,
     sRGB24read,
-)  # NOQA (re-exported)
+)
 from prelude.Linear.Vector import (
     E,
     zero,
@@ -1067,14 +1074,20 @@ from prelude.Linear.Vector import (
     scaled,
     unit,
     outer,
-)  # NOQA (re-exported)
-from prelude.Linear.Vector import operator ^+^, operator ^-^, operator *^, operator ^*, operator ^/  # NOQA (re-exported)
+)
+from prelude.Linear.Vector import (
+    operator ^+^,
+    operator ^-^,
+    operator *^,
+    operator ^*,
+    operator ^/,
+)
 from prelude.Linear.Affine import (
     unP,
     qdA,
     distanceA,
-)  # NOQA (re-exported)
-from prelude.Linear.Affine import operator .-., operator .+^, operator .-^  # NOQA (re-exported)
+)
+from prelude.Linear.Affine import operator .-., operator .+^, operator .-^
 from prelude.Linear.Metric import (
     dot,
     quadrance,
@@ -1084,7 +1097,7 @@ from prelude.Linear.Metric import (
     signorm,
     normalize,
     project,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Active import (
     Time,
     toTime,
@@ -1132,8 +1145,8 @@ from prelude.Data.Active import (
     movie,
     discrete,
     simulate,
-)  # NOQA (re-exported)
-from prelude.Data.Active import operator ->>, operator |>>  # NOQA (re-exported)
+)
+from prelude.Data.Active import operator ->>, operator |>>
 from prelude.Control.Lens import (
     Optic,
     Equality,
@@ -1549,8 +1562,116 @@ from prelude.Control.Lens import (
     makeLensesFor,
     makePrisms,
     constructorPrism,
-)  # NOQA (re-exported)
-from prelude.Control.Lens import operator ^., operator ^.., operator ^?, operator ^?!, operator ^@., operator ^@.., operator ^@?, operator ^@?!, operator <., operator <.>, operator %%~, operator %%@~, operator %@~, operator .@~, operator %@~=, operator &~, operator <~, operator %~, operator <%~, operator <<%~, operator %~=, operator <%~=, operator <<%~=, operator .~, operator <.~, operator <<.~, operator .~=, operator <.~=, operator <<.~=, operator ?~, operator <?~, operator <<?~, operator ?~=, operator <?~=, operator <<?~=, operator +~, operator <+~, operator <<+~, operator +~=, operator <+~=, operator <<+~=, operator -~, operator <-~, operator <<-~, operator -~=, operator <-~=, operator <<-~=, operator *~, operator <*~, operator <<*~, operator *~=, operator <*~=, operator <<*~=, operator //~, operator <//~, operator <<//~, operator //~=, operator <//~=, operator <<//~=, operator ^~, operator <^~, operator <<^~, operator ^~=, operator <^~=, operator <<^~=, operator ^^~, operator <^^~, operator <<^^~, operator ^^~=, operator <^^~=, operator <<^^~=, operator **~, operator <**~, operator <<**~, operator **~=, operator <**~=, operator <<**~=, operator ||~, operator <||~, operator <<||~, operator ||~=, operator <||~=, operator <<||~=, operator &&~, operator <&&~, operator <<&&~, operator &&~=, operator <&&~=, operator <<&&~=, operator <>~, operator <<>~, operator <<<>~, operator <>~=, operator <<>~=, operator <<<>~=, operator <|~, operator <<|~, operator <<<|~, operator <|~=, operator <<|~=, operator <<<|~=, operator |>~, operator <|>~, operator <<|>~, operator |>~=, operator <|>~=, operator <<|>~=  # NOQA (re-exported)
+)
+from prelude.Control.Lens import (
+    operator ^.,
+    operator ^..,
+    operator ^?,
+    operator ^?!,
+    operator ^@.,
+    operator ^@..,
+    operator ^@?,
+    operator ^@?!,
+    operator <.,
+    operator <.>,
+    operator %%~,
+    operator %%@~,
+    operator %@~,
+    operator .@~,
+    operator %@~=,
+    operator &~,
+    operator <~,
+    operator %~,
+    operator <%~,
+    operator <<%~,
+    operator %~=,
+    operator <%~=,
+    operator <<%~=,
+    operator .~,
+    operator <.~,
+    operator <<.~,
+    operator .~=,
+    operator <.~=,
+    operator <<.~=,
+    operator ?~,
+    operator <?~,
+    operator <<?~,
+    operator ?~=,
+    operator <?~=,
+    operator <<?~=,
+    operator +~,
+    operator <+~,
+    operator <<+~,
+    operator +~=,
+    operator <+~=,
+    operator <<+~=,
+    operator -~,
+    operator <-~,
+    operator <<-~,
+    operator -~=,
+    operator <-~=,
+    operator <<-~=,
+    operator *~,
+    operator <*~,
+    operator <<*~,
+    operator *~=,
+    operator <*~=,
+    operator <<*~=,
+    operator //~,
+    operator <//~,
+    operator <<//~,
+    operator //~=,
+    operator <//~=,
+    operator <<//~=,
+    operator ^~,
+    operator <^~,
+    operator <<^~,
+    operator ^~=,
+    operator <^~=,
+    operator <<^~=,
+    operator ^^~,
+    operator <^^~,
+    operator <<^^~,
+    operator ^^~=,
+    operator <^^~=,
+    operator <<^^~=,
+    operator **~,
+    operator <**~,
+    operator <<**~,
+    operator **~=,
+    operator <**~=,
+    operator <<**~=,
+    operator ||~,
+    operator <||~,
+    operator <<||~,
+    operator ||~=,
+    operator <||~=,
+    operator <<||~=,
+    operator &&~,
+    operator <&&~,
+    operator <<&&~,
+    operator &&~=,
+    operator <&&~=,
+    operator <<&&~=,
+    operator <>~,
+    operator <<>~,
+    operator <<<>~,
+    operator <>~=,
+    operator <<>~=,
+    operator <<<>~=,
+    operator <|~,
+    operator <<|~,
+    operator <<<|~,
+    operator <|~=,
+    operator <<|~=,
+    operator <<<|~=,
+    operator |>~,
+    operator <|>~,
+    operator <<|>~,
+    operator |>~=,
+    operator <|>~=,
+    operator <<|>~=,
+)
 
 
 __all__ = [

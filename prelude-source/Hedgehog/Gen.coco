@@ -17,8 +17,8 @@ argument, as in Gen.enumBounded(Ordering).
 This module is the Gen that Hedgehog exports, so the type is Gen.Gen.
 """
 
-from prelude.Hedgehog.Internal.State import parallel, sequential  # NOQA (re-exported)
-from prelude.Hedgehog.Internal.Gen import (  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.State import parallel, sequential
+from prelude.Hedgehog.Internal.Gen import (
     Gen,
     GenT,
     _bool as \bool,

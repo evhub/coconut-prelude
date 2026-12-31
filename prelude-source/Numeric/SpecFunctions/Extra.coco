@@ -5,7 +5,7 @@ functions.
 
 import math as _math
 
-from prelude.Numeric.SpecFunctions import bd0, logBeta, logGamma, logGammaCorrection  # NOQA (re-exported)
+from prelude.Numeric.SpecFunctions import bd0, logBeta, logGamma, logGammaCorrection
 
 
 def chooseExact(n: int, k: int) -> float =
@@ -31,4 +31,5 @@ __all__ = [
     "chooseExact",
     "logChooseFast",
     "logGammaAS245",
+    "logGammaCorrection",
 ]

@@ -2,7 +2,7 @@
 Control.Monad.ST.Lazy: the same as Control.Monad.ST, since Python is strict.
 """
 
-from prelude.Control.Monad.ST import ST, runST, stToIO, fixST  # NOQA (re-exported)
+from prelude.Control.Monad.ST import ST, runST, stToIO, fixST
 
 
 def strictToLazyST[A](st: ST[A]) -> ST[A] =

@@ -3,7 +3,7 @@ Numeric.AD.Mode.Reverse: the functions of Numeric.AD that record a computation, 
 work backwards through it.
 """
 
-from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+from prelude.Numeric.AD.Derivatives import (
     auto,
     grad,
     grad_,

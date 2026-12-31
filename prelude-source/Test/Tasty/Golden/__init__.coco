@@ -39,7 +39,7 @@ from prelude.Test.Tasty import askOption
 from prelude.Test.Tasty.Golden.Advanced import goldenTest, goldenTest2
 from prelude.Test.Tasty.Golden.Internal import (
     AcceptTests, Always, DeleteOutputFile, Never, NoCreateFile, OnPass, SizeCutoff,
-)  # NOQA (re-exported)
+)
 from prelude.Test.Tasty.Providers import TestName, TestTree
 
 type DiffCommand = (str, str) -> str[]

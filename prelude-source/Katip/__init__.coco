@@ -118,7 +118,7 @@ from prelude.Katip.Core import (
     logMsg,
     logLoc,
     logException,
-)  # NOQA (re-exported)
+)
 from prelude.Katip.Monadic import (
     getKatipContext,
     getKatipNamespace,
@@ -136,7 +136,7 @@ from prelude.Katip.Monadic import (
     logExceptionM,
     KatipContextT,
     runKatipContextT,
-)  # NOQA (re-exported)
+)
 from prelude.Katip.Scribes.Handle import (
     mkHandleScribeWithFormatter,
     mkFileScribe,
@@ -147,7 +147,7 @@ from prelude.Katip.Scribes.Handle import (
     bracketFormat,
     jsonFormat,
     mkHandleScribe,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "itemApp",

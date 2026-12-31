@@ -10,7 +10,7 @@ from prelude.Control.Monad.Managed import (
     defer,
     runManaged,
     Managed,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

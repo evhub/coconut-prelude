@@ -88,7 +88,7 @@ getShakeOptions: Action[ShakeOptions] = getEnv |> fmap$(.shared.opts)
 
 #: getProgress :: Action Progress
 #: -- how far along the build is
-getProgress: Action[Progress] = withEnv(env => env.shared.progress)
+getProgress: Action[Progress] = withEnv(.shared.progress)
 
 
 def runAfter(io: IO[T.Any]) -> Action[Unit] =

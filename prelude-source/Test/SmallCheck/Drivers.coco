@@ -9,10 +9,26 @@ from prelude.base.io import IO, putStrLn
 from prelude.base.types import Just, Maybe, Nothing, Unit
 from prelude.Data.IORef import modifyIORef, newIORef, readIORef
 from prelude.Test.SmallCheck.Internal import (
-    Argument, AtLeastTwo, BadTest, CounterExample, Exist, ExistUnique, GoodTest, NotExist, PropertyFailure,
-    PropertyFalse, PropertySuccess, PropertyTrue, Reason, TestQuality, Vacuously, assertProperty, ppFailure, runProperty,
+    Argument,
+    AtLeastTwo,
+    BadTest,
+    CounterExample,
+    Exist,
+    ExistUnique,
+    GoodTest,
+    NotExist,
+    PropertyFailure,
+    PropertyFalse,
+    PropertySuccess,
+    PropertyTrue,
+    Reason,
+    TestQuality,
+    Vacuously,
+    assertProperty,
+    ppFailure,
+    runProperty,
     test,
-)  # NOQA (re-exported)
+)
 from prelude.Test.SmallCheck.Series import Depth
 
 

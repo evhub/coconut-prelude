@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x613278c0
+# __coconut_hash__ = 0x413bd9ef
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Dhall/Marshal/Encode.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -95,41 +95,41 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Dhall.Marshal.Internal import defaultInterpretOptions  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import encodeConstructor  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import encodeConstructorWith  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import encodeField  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import encodeFieldWith  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import Encoder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import genericToDhall  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import genericToDhallWith  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import inject  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import InterpretOptions  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import recordEncoder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import RecordEncoder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import SingletonConstructors  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import Bare  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import Wrapped  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import unionEncoder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import UnionEncoder  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import _coconut_op_U3e_U2a_U3c  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Dhall.Marshal.Internal import _coconut_op_U3e_U7c_U3c  # NOQA (re-exported)  #16 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import defaultInterpretOptions  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import encodeConstructor  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import encodeConstructorWith  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import encodeField  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import encodeFieldWith  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import Encoder  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import genericToDhall  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import genericToDhallWith  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import inject  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import InterpretOptions  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import recordEncoder  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import RecordEncoder  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import SingletonConstructors  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import Bare  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import Wrapped  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import unionEncoder  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import UnionEncoder  #11 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import _coconut_op_U3e_U2a_U3c  #27 (line in Coconut source)
+from prelude.Dhall.Marshal.Internal import _coconut_op_U3e_U7c_U3c  #27 (line in Coconut source)
 
-__all__ = [  #18 (line in Coconut source)
-    "defaultInterpretOptions",  #19 (line in Coconut source)
-    "encodeConstructor",  #20 (line in Coconut source)
-    "encodeConstructorWith",  #21 (line in Coconut source)
-    "encodeField",  #22 (line in Coconut source)
-    "encodeFieldWith",  #23 (line in Coconut source)
-    "Encoder",  #24 (line in Coconut source)
-    "genericToDhall",  #25 (line in Coconut source)
-    "genericToDhallWith",  #26 (line in Coconut source)
-    "inject",  #27 (line in Coconut source)
-    "InterpretOptions",  #28 (line in Coconut source)
-    "recordEncoder",  #29 (line in Coconut source)
-    "RecordEncoder",  #30 (line in Coconut source)
-    "SingletonConstructors",  #31 (line in Coconut source)
-    "Bare",  #32 (line in Coconut source)
-    "Wrapped",  #33 (line in Coconut source)
-    "unionEncoder",  #34 (line in Coconut source)
-    "UnionEncoder", "_coconut_op_U3e_U2a_U3c", "_coconut_op_U3e_U7c_U3c"]  #35 (line in Coconut source)
+__all__ = [  #29 (line in Coconut source)
+    "defaultInterpretOptions",  #30 (line in Coconut source)
+    "encodeConstructor",  #31 (line in Coconut source)
+    "encodeConstructorWith",  #32 (line in Coconut source)
+    "encodeField",  #33 (line in Coconut source)
+    "encodeFieldWith",  #34 (line in Coconut source)
+    "Encoder",  #35 (line in Coconut source)
+    "genericToDhall",  #36 (line in Coconut source)
+    "genericToDhallWith",  #37 (line in Coconut source)
+    "inject",  #38 (line in Coconut source)
+    "InterpretOptions",  #39 (line in Coconut source)
+    "recordEncoder",  #40 (line in Coconut source)
+    "RecordEncoder",  #41 (line in Coconut source)
+    "SingletonConstructors",  #42 (line in Coconut source)
+    "Bare",  #43 (line in Coconut source)
+    "Wrapped",  #44 (line in Coconut source)
+    "unionEncoder",  #45 (line in Coconut source)
+    "UnionEncoder", "_coconut_op_U3e_U2a_U3c", "_coconut_op_U3e_U7c_U3c"]  #46 (line in Coconut source)

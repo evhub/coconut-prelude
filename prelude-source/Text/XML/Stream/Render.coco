@@ -29,7 +29,12 @@ from prelude.Data.XML.Types import (
     Name,
     toName,
 )
-from prelude.Text.XML.Stream.Internal import RenderSettings, _AttrOrder, _no_rendering, _render  # NOQA (re-exported)
+from prelude.Text.XML.Stream.Internal import (
+    RenderSettings,
+    _AttrOrder,
+    _no_rendering,
+    _render,
+)
 from prelude.Text.XML.Stream.Parse import _stepping
 
 

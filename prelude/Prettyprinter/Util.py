@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe368a1fb
+# __coconut_hash__ = 0x9ee62099
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Prettyprinter/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -100,15 +100,15 @@ else:  #5 (line in Coconut source)
 from prelude.base.io import IO  #7 (line in Coconut source)
 from prelude.base.io import putStr  #7 (line in Coconut source)
 from prelude.base.types import Unit  #8 (line in Coconut source)
-from prelude.Prettyprinter import Doc  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import pretty  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import fillSep  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import spaces  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import renderString  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import layoutPretty  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import LayoutOptions  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import AvailablePerLine  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Prettyprinter import putDoc  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.Prettyprinter import Doc  #9 (line in Coconut source)
+from prelude.Prettyprinter import pretty  #9 (line in Coconut source)
+from prelude.Prettyprinter import fillSep  #9 (line in Coconut source)
+from prelude.Prettyprinter import spaces  #9 (line in Coconut source)
+from prelude.Prettyprinter import renderString  #9 (line in Coconut source)
+from prelude.Prettyprinter import layoutPretty  #9 (line in Coconut source)
+from prelude.Prettyprinter import LayoutOptions  #9 (line in Coconut source)
+from prelude.Prettyprinter import AvailablePerLine  #9 (line in Coconut source)
+from prelude.Prettyprinter import putDoc  #9 (line in Coconut source)
 
 
 def words(text: str) -> T.List[Doc]:  #22 (line in Coconut source)

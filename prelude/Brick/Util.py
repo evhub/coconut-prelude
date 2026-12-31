@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbfb5906a
+# __coconut_hash__ = 0x790ba5c4
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Brick/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -89,7 +89,7 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Brick.Types.Internal import clOffset  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Brick.Types.Internal import clOffset  #5 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import Attr  #6 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import Style  #6 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import defAttr  #6 (line in Coconut source)
@@ -150,4 +150,5 @@ __all__ = [  #42 (line in Coconut source)
     "on",  #44 (line in Coconut source)
     "fg",  #45 (line in Coconut source)
     "bg",  #46 (line in Coconut source)
-    "style"]  #47 (line in Coconut source)
+    "style",  #47 (line in Coconut source)
+    "clOffset"]  #48 (line in Coconut source)

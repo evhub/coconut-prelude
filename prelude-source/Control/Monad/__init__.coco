@@ -25,7 +25,7 @@ from prelude.base.classes import (
     mplus,
     mzero,
     guard,
-)  # NOQA (re-exported)
+)
 from prelude.base.foldable import (
     mapM,
     mapM_,
@@ -36,7 +36,7 @@ from prelude.base.foldable import (
     msum,
     foldlM,
     sequenceA,
-)  # NOQA (re-exported)
+)
 
 
 def when(cond: bool, m: T.Any) -> T.Any =

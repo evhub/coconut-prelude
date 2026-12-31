@@ -24,10 +24,10 @@ from prelude.base.classes import (
     empty,
     alt,
     optional,
-)  # NOQA (re-exported)
+)
 from prelude.base.foldable import _push, _pushed, asum
 from prelude.base.types import Just, Left, Right, maybe, either
-from prelude.Control.Applicative import many, some, _accumulate  # NOQA (re-exported)
+from prelude.Control.Applicative import many, some, _accumulate
 from prelude.Control.Monad import replicateM
 from prelude.Control.Monad.Extra import loopM
 

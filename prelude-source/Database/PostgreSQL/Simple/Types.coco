@@ -8,8 +8,8 @@ of rows here: (User; Address), or (int; User).
 from prelude.base.deriving import Ord, Read, deriving
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Just, Maybe, nothing
-from prelude.Data.Tuple.Only import Only, fromOnly  # NOQA (re-exported)
-from prelude.Database.PostgreSQL.LibPQ.Types import Oid  # NOQA (re-exported)
+from prelude.Data.Tuple.Only import Only, fromOnly
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid
 
 
 @deriving(Read)

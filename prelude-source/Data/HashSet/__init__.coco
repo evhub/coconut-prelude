@@ -8,7 +8,7 @@ import typing as T
 
 from prelude.base.types import Maybe, Just, nothing
 
-from prelude.Data.Set import (  # NOQA (re-exported)
+from prelude.Data.Set import (
     Set,
     empty,
     singleton,

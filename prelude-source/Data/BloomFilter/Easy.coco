@@ -12,10 +12,10 @@ from math import ceil as _ceil, log as _log
 from prelude.base.types import Either, error, Left, Right
 from prelude.Data.BloomFilter import (
     Bloom,
-    elem,  # NOQA (re-exported)
+    elem,
     fromList as _fromList,
-    length,  # NOQA (re-exported)
-    notElem,  # NOQA (re-exported)
+    length,
+    notElem,
 )
 from prelude.Data.BloomFilter.Hash import cheapHashes
 from prelude.Data.BloomFilter.Mutable import _power_of_two

@@ -2,7 +2,7 @@
 System.IO.Unsafe: escape hatches out of IO.
 """
 
-from prelude.base.io import IO, unIO, fixIO  # NOQA (re-exported)
+from prelude.base.io import IO, unIO, fixIO
 
 
 def unsafePerformIO[A](io: IO[A]) -> A =

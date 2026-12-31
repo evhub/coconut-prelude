@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x452fb38d
+# __coconut_hash__ = 0x7ca94268
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Options/Applicative/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -113,9 +113,9 @@ from prelude.base.types import either  #9 (line in Coconut source)
 from prelude.Options.Applicative.Help.Chunk import Chunk  #10 (line in Coconut source)
 from prelude.Options.Applicative.Help.Chunk import noChunk  #10 (line in Coconut source)
 from prelude.Options.Applicative.Help.Pretty import Doc  #11 (line in Coconut source)
-from prelude.Options.Applicative.Help.Types import ParserHelp  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Options.Applicative.Help.Types import helpText  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Options.Applicative.Help.Types import renderHelp  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.Options.Applicative.Help.Types import ParserHelp  #12 (line in Coconut source)
+from prelude.Options.Applicative.Help.Types import helpText  #12 (line in Coconut source)
+from prelude.Options.Applicative.Help.Types import renderHelp  #12 (line in Coconut source)
 from prelude.System.Exit import ExitCode  #13 (line in Coconut source)
 
 

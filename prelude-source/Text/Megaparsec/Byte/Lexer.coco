@@ -26,7 +26,14 @@ from prelude.Text.Megaparsec import (
     _parser,
 )
 from prelude.Text.Megaparsec.Byte import char, char_, string_
-from prelude.Text.Megaparsec.Char.Lexer import space, lexeme, symbol, _digits, _integer, _numbers  # NOQA (re-exported)
+from prelude.Text.Megaparsec.Char.Lexer import (
+    space,
+    lexeme,
+    symbol,
+    _digits,
+    _integer,
+    _numbers,
+)
 
 
 def symbol_(spaces: Parsec[T.Any], s: bytes) -> Parsec[bytes] =

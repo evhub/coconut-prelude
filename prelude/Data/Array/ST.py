@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf167861d
+# __coconut_hash__ = 0x3a5d10a3
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Array/ST.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -102,25 +102,25 @@ from prelude.base.io import IO  #8 (line in Coconut source)
 from prelude.base.io import asIO  #8 (line in Coconut source)
 from prelude.base.io import unIO  #8 (line in Coconut source)
 from prelude.Data.Array import Array  #9 (line in Coconut source)
-from prelude.Data.Array.MArray import MArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import newArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import newArray_  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import newListArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import newGenArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import readArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import writeArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import modifyArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import modifyArray_  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import getBounds  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import getNumElements  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import getElems  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import getAssocs  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import freeze  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import thaw  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import unsafeFreeze  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import unsafeThaw  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import mapArray  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Data.Array.MArray import mapIndices  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import MArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import newArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import newArray_  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import newListArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import newGenArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import readArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import writeArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import modifyArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import modifyArray_  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import getBounds  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import getNumElements  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import getElems  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import getAssocs  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import freeze  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import thaw  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import unsafeFreeze  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import unsafeThaw  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import mapArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import mapIndices  #10 (line in Coconut source)
 
 
 #: data STArray s i e

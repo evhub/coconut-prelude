@@ -15,7 +15,7 @@ from prelude.base.classes import \fmap, bind, pure
 from prelude.base.show import show
 from prelude.base.types import Either, Left, Right, either, error
 from prelude.Effectful.Internal import Action, Eff, Effect, Env, runIn
-from prelude.GHC.Stack import CallStack, callStack, getCallStack, prettyCallStack  # NOQA (re-exported)
+from prelude.GHC.Stack import CallStack, callStack, getCallStack, prettyCallStack
 
 
 class Error(Effect[T.Any]):

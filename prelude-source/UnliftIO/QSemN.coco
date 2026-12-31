@@ -7,7 +7,7 @@ import typing as T
 
 from prelude.Control.Concurrent.QSemN import (
     QSemN,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.QSemN import (
     newQSemN as _newQSemN,
     waitQSemN as _waitQSemN,

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc79cbdb
+# __coconut_hash__ = 0x64a7e17b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Test/Tasty/Runners.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -94,10 +94,10 @@ import prelude.Test.Tasty.Ingredients as _Ingredients  #6 (line in Coconut sourc
 import prelude.Test.Tasty.Ingredients.Basic as _Basic  #7 (line in Coconut source)
 import prelude.Test.Tasty.Patterns as _Patterns  #8 (line in Coconut source)
 import prelude.Test.Tasty.Run as _Run  #9 (line in Coconut source)
-from prelude.Test.Tasty.CmdLine import defaultMainWithIngredients  # NOQA (re-exported)  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Test.Tasty.CmdLine import optionParser  # NOQA (re-exported)  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Test.Tasty.CmdLine import parseOptions  # NOQA (re-exported)  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Test.Tasty.CmdLine import suiteOptionParser  # NOQA (re-exported)  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Test.Tasty.CmdLine import defaultMainWithIngredients  #10 (line in Coconut source)
+from prelude.Test.Tasty.CmdLine import optionParser  #10 (line in Coconut source)
+from prelude.Test.Tasty.CmdLine import parseOptions  #10 (line in Coconut source)
+from prelude.Test.Tasty.CmdLine import suiteOptionParser  #10 (line in Coconut source)
 _coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Test.Tasty.Core")  # type: ignore  # NOQA (re-exported)  #13 (line in Coconut source)
 from prelude.Test.Tasty.Core import *  # type: ignore  # NOQA (re-exported)  #13 (line in Coconut source)
 _coconut_star_import_0.finish()  # type: ignore  # NOQA (re-exported)  #13 (line in Coconut source)
@@ -107,8 +107,8 @@ _coconut_star_import_1.finish()  # type: ignore  # NOQA (re-exported)  #14 (line
 _coconut_star_import_2 = _coconut_star_import(_coconut.globals(), "prelude.Test.Tasty.Ingredients.Basic")  # type: ignore  # NOQA (re-exported)  #15 (line in Coconut source)
 from prelude.Test.Tasty.Ingredients.Basic import *  # type: ignore  # NOQA (re-exported)  #15 (line in Coconut source)
 _coconut_star_import_2.finish()  # type: ignore  # NOQA (re-exported)  #15 (line in Coconut source)
-from prelude.Test.Tasty.Options.Core import NumThreads  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.Test.Tasty.Options.Core import coreOptions  # NOQA (re-exported)  #16 (line in Coconut source)
+from prelude.Test.Tasty.Options.Core import NumThreads  #16 (line in Coconut source)
+from prelude.Test.Tasty.Options.Core import coreOptions  #16 (line in Coconut source)
 _coconut_star_import_3 = _coconut_star_import(_coconut.globals(), "prelude.Test.Tasty.Patterns")  # type: ignore  # NOQA (re-exported)  #17 (line in Coconut source)
 from prelude.Test.Tasty.Patterns import *  # type: ignore  # NOQA (re-exported)  #17 (line in Coconut source)
 _coconut_star_import_3.finish()  # type: ignore  # NOQA (re-exported)  #17 (line in Coconut source)

@@ -76,7 +76,7 @@ from prelude.Graphics.Rendering.Chart.Geometry import (
     rotateP,
     scaleP,
     translateP,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Drawing import (
     withRotation,
     withTranslation,
@@ -126,7 +126,7 @@ from prelude.Graphics.Rendering.Chart.Drawing import (
     exes,
     stars,
     arrows,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Renderable import (
     PickFn,
     nullPickFn,
@@ -154,7 +154,7 @@ from prelude.Graphics.Rendering.Chart.Renderable import (
     rect_cornerStyle,
     rectangleToRenderable,
     drawRectangle,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Legend import (
     LegendOrientation,
     LORows,
@@ -172,7 +172,7 @@ from prelude.Graphics.Rendering.Chart.Legend import (
     legend_position,
     Legend,
     legendToRenderable,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Axis import (
     toValue,
     fromValue,
@@ -252,7 +252,7 @@ from prelude.Graphics.Rendering.Chart.Axis import (
     addIndexes,
     autoIndexAxis,
     autoIndexAxis_,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot import (
     LegendItem,
     Plot,
@@ -410,7 +410,7 @@ from prelude.Graphics.Rendering.Chart.Plot import (
     defaultNormedPlotHist,
     histToBins,
     histToPlot,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Layout import (
     LayoutAxis,
     laxis_title_style,
@@ -479,7 +479,7 @@ from prelude.Graphics.Rendering.Chart.Layout import (
     layoutlr_axes_title_styles,
     layoutlr_all_font_styles,
     layoutlr_foreground,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Backend.Types import (
     LineStyle,
     line_width,
@@ -509,7 +509,7 @@ from prelude.Graphics.Rendering.Chart.Backend.Types import (
     AlignmentFns,
     bitmapAlignmentFns,
     vectorAlignmentFns,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -8,7 +8,7 @@ Data.Data.Lens: traversals for whatever is inside a value (as in Uniplate).
 
 import typing as T
 
-from prelude.Control.Lens.Plated import uniplate  # NOQA (re-exported)
+from prelude.Control.Lens.Plated import uniplate
 from prelude.Control.Lens.Traversal import failing
 from prelude.Control.Lens.Type import Traversal
 from prelude.Data.Typeable.Lens import _cast

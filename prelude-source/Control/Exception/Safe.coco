@@ -27,7 +27,7 @@ from prelude.Control.Exception import (
     SomeAsyncException,
     Handler,
     _handled_type,
-    assert_,  # NOQA (re-exported)
+    assert_,
     displayException,
     evaluate,
     throw as _throw,
@@ -37,9 +37,9 @@ from prelude.Control.Monad.Catch import (
     ExitCase,
     ExitCaseException,
     ExitCaseSuccess,
-    MonadCatch,  # NOQA (re-exported)
-    MonadMask,  # NOQA (re-exported)
-    MonadThrow,  # NOQA (re-exported)
+    MonadCatch,
+    MonadMask,
+    MonadThrow,
     _catch_type,
     _first_handler,
     catch as catchAsync,
@@ -50,10 +50,10 @@ from prelude.Control.Monad.Catch import (
     handle as handleAsync,
     handleIOError,
     mask,
-    mask_,  # NOQA (re-exported)
+    mask_,
     throwM as _throwM,
     try_ as tryAsync,
-    uninterruptibleMask,  # NOQA (re-exported)
+    uninterruptibleMask,
     uninterruptibleMask_,
 )
 from prelude.GHC.Stack import CallStack, callStack, prettyCallStack

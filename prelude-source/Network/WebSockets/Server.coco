@@ -20,7 +20,7 @@ from prelude.Network.WebSockets.Connection.Options import (
     ConnectionOptions,
     defaultConnectionOptions,
 )
-from prelude.Network.WebSockets.Connection.PingPong import PongTimeout  # NOQA (re-exported)
+from prelude.Network.WebSockets.Connection.PingPong import PongTimeout
 from prelude.Network.WebSockets.Http import _read_request_head
 from prelude.Network.WebSockets.Stream import Stream, close, makeSocketStream
 

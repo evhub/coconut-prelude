@@ -32,7 +32,7 @@ programs that build more than once. Development.Shake.Internal has:
 
 from prelude.base.classes import (
     liftIO,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Command import (
     CmdLine,
     CmdResult,
@@ -54,10 +54,10 @@ from prelude.Development.Shake.Command import (
     cmd_,
     command,
     command_,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Database import (
     shake,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Action import (
     actionBracket,
     actionCatch,
@@ -91,13 +91,13 @@ from prelude.Development.Shake.Internal.Action import (
     withResource,
     withResources,
     withVerbosity,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Args import (
     shakeArgs,
     shakeArgsOptionsWith,
     shakeArgsWith,
     shakeOptDescrs,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.CmdOption import (
     AddEnv,
     AddPath,
@@ -122,7 +122,7 @@ from prelude.Development.Shake.Internal.CmdOption import (
     UserCommand,
     WithStderr,
     WithStdout,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Core import (
     RuleResult,
     Rules,
@@ -136,7 +136,7 @@ from prelude.Development.Shake.Internal.Core import (
     withTargetDocs,
     withoutActions,
     withoutTargets,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Derived import (
     addShakeExtra,
     copyFileChanged,
@@ -153,23 +153,23 @@ from prelude.Development.Shake.Internal.Derived import (
     writeFileChanged,
     writeFileLines,
     writeFile_,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Errors import (
     ShakeException,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.FilePattern import (
     FilePattern,
     filePattern,
     operator <//>,
     operator ?==,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.History import (
     historyDisable,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Monad import (
     Action,
     liftAction,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Options import (
     Change,
     ChangeDigest,
@@ -193,12 +193,12 @@ from prelude.Development.Shake.Internal.Options import (
     Verbosity,
     Warn,
     shakeOptions,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Progress import (
     progressDisplay,
     progressSimple,
     progressTitlebar,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Rules.Directory import (
     doesDirectoryExist,
     doesFileExist,
@@ -211,7 +211,7 @@ from prelude.Development.Shake.Internal.Rules.Directory import (
     getEnvWithDefault,
     removeFiles,
     removeFilesAfter,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Rules.File import (
     need,
     needHasChanged,
@@ -228,27 +228,27 @@ from prelude.Development.Shake.Internal.Rules.File import (
     operator ?>,
     operator |%>,
     operator ~>,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Rules.Files import (
     operator &%>,
     operator &?>,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Rules.Oracle import (
     addOracle,
     addOracleCache,
     addOracleHash,
     askOracle,
     askOracles,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Rules.OrderOnly import (
     orderOnly,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Rules.Rerun import (
     alwaysRerun,
-)  # NOQA (re-exported)
+)
 from prelude.Development.Shake.Internal.Run import (
     getTargets,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

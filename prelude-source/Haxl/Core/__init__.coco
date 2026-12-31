@@ -2,7 +2,7 @@
 Haxl.Core: everything for defining data sources, and running computations.
 """
 
-from prelude.Control.Monad.Catch import \catch, catchIf, try_  # NOQA (re-exported)
+from prelude.Control.Monad.Catch import \catch, catchIf, try_
 from prelude.Haxl.Core.Monad import (
     initEnvWithData,
     sanitizeEnv,
@@ -53,12 +53,12 @@ from prelude.Haxl.Core.Monad import (
     dumpCacheAsHaskellFn,
     dumpCacheAsHaskell,
     dumpCacheAsCoconut,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Run import (
     ReadingCompletionsFailed,
     runHaxl,
     runHaxlWithWrites,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Fetch import (
     dataFetch,
     uncachedRequest,
@@ -66,7 +66,7 @@ from prelude.Haxl.Core.Fetch import (
     cacheResultWithShow,
     cacheRequest,
     dupableCacheRequest,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Memo import (
     cachedComputation,
     preCacheComputation,
@@ -83,15 +83,15 @@ from prelude.Haxl.Core.Memo import (
     \memoize,
     memoize1,
     memoize2,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Parallel import (
     pOr,
     pAnd,
     unsafeChooseFirst,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Profile import (
     withLabel,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Stats import (
     Microseconds,
     Timestamp,
@@ -118,7 +118,7 @@ from prelude.Haxl.Core.Stats import (
     emptyProfileData,
     Profile,
     emptyProfile,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Flags import (
     ReportFlag,
     ReportOutgoneFetches,
@@ -137,7 +137,7 @@ from prelude.Haxl.Core.Flags import (
     ifTrace,
     ifReport,
     ifProfiling,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.DataSource import (
     SchedulerHint,
     TryToBatch,
@@ -170,18 +170,18 @@ from prelude.Haxl.Core.DataSource import (
     backgroundFetchSeq,
     backgroundFetchPar,
     backgroundFetchAcquireReleaseMVar,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.StateStore import (
     StateStore,
     stateEmpty,
     stateSet,
     stateGet,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.RequestStore import (
     ReqCountMap,
     getMapFromRCMap,
     getSummaryMapFromRCMap,
-)  # NOQA (re-exported)
+)
 from prelude.Haxl.Core.Exception import (
     HaxlException,
     TransientError,
@@ -201,7 +201,7 @@ from prelude.Haxl.Core.Exception import (
     asHaxlException,
     rethrowAsyncExceptions,
     tryWithRethrow,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

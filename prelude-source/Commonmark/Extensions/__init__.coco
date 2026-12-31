@@ -16,7 +16,7 @@ from prelude.Commonmark.Extensions.Alerts import (
     NoteAlert,
     TipAlert,
     WarningAlert,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Extensions.Attributes import (
     attributesSpec,
     bracketedSpanSpec,
@@ -25,24 +25,29 @@ from prelude.Commonmark.Extensions.Attributes import (
     pAttributes,
     rawAttributeSpec,
     spanWith,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Extensions.AutoIdentifiers import (
     autoIdentifiersAsciiSpec,
     autoIdentifiersSpec,
-)  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Autolink import autolinkSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.DefinitionList import definitionList, definitionListSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Emoji import emoji, emojiSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.FancyList import fancyListSpec  # NOQA (re-exported)
+)
+from prelude.Commonmark.Extensions.Autolink import autolinkSpec
+from prelude.Commonmark.Extensions.DefinitionList import (
+    definitionList,
+    definitionListSpec,
+)
+from prelude.Commonmark.Extensions.Emoji import emoji, emojiSpec
+from prelude.Commonmark.Extensions.FancyList import fancyListSpec
 from prelude.Commonmark.Extensions.Footnote import (
     footnote,
     footnoteList,
     footnoteRef,
     footnoteSpec,
-)  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.HardLineBreaks import hardLineBreaksSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.ImplicitHeadingReferences import implicitHeadingReferencesSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Math import displayMath, inlineMath, mathSpec  # NOQA (re-exported)
+)
+from prelude.Commonmark.Extensions.HardLineBreaks import hardLineBreaksSpec
+from prelude.Commonmark.Extensions.ImplicitHeadingReferences import (
+    implicitHeadingReferencesSpec,
+)
+from prelude.Commonmark.Extensions.Math import displayMath, inlineMath, mathSpec
 from prelude.Commonmark.Extensions.PipeTable import (
     CenterAlignedCol,
     ColAlignment,
@@ -51,20 +56,24 @@ from prelude.Commonmark.Extensions.PipeTable import (
     pipeTable,
     pipeTableSpec,
     RightAlignedCol,
-)  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.RebaseRelativePaths import rebaseRelativePathsSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Smart import doubleQuoted, singleQuoted, smartPunctuationSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Strikethrough import strikethrough, strikethroughSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Subscript import subscript, subscriptSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.Superscript import superscript, superscriptSpec  # NOQA (re-exported)
-from prelude.Commonmark.Extensions.TaskList import taskList, taskListSpec  # NOQA (re-exported)
+)
+from prelude.Commonmark.Extensions.RebaseRelativePaths import rebaseRelativePathsSpec
+from prelude.Commonmark.Extensions.Smart import (
+    doubleQuoted,
+    singleQuoted,
+    smartPunctuationSpec,
+)
+from prelude.Commonmark.Extensions.Strikethrough import strikethrough, strikethroughSpec
+from prelude.Commonmark.Extensions.Subscript import subscript, subscriptSpec
+from prelude.Commonmark.Extensions.Superscript import superscript, superscriptSpec
+from prelude.Commonmark.Extensions.TaskList import taskList, taskListSpec
 from prelude.Commonmark.Extensions.Wikilinks import (
     TitleAfterPipe,
     TitleBeforePipe,
     TitlePosition,
     wikilink,
     wikilinksSpec,
-)  # NOQA (re-exported)
+)
 from prelude.Commonmark.Syntax import SyntaxSpec
 
 

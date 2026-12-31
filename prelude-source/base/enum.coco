@@ -6,7 +6,7 @@ import typing as T
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
-from prelude.base.deriving import Bounded, Enum  # NOQA (re-exported)
+from prelude.base.deriving import Bounded, Enum
 from prelude.typevars import TypeForm
 
 

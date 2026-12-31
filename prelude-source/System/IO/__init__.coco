@@ -51,7 +51,7 @@ from prelude.base.io import (
     _read_line,
     _throw_eof,
     _write,
-)  # NOQA (re-exported)
+)
 from prelude.base.show import show
 from prelude.base.ioerror import (
     _make,

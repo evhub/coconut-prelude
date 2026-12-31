@@ -55,9 +55,26 @@ from prelude.Criterion.Main.Options import (
 )
 from prelude.Criterion.Monad import withConfig
 from prelude.Criterion.Types import (
-    Benchmark, Benchmarkable, Config, bench, benchNames, bgroup, env, envWithCleanup, nf, nfAppIO, nfIO, perBatchEnv,
-    perBatchEnvWithCleanup, perRunEnv, perRunEnvWithCleanup, toBenchmarkable, whnf, whnfAppIO, whnfIO,
-)  # NOQA (re-exported)
+    Benchmark,
+    Benchmarkable,
+    Config,
+    bench,
+    benchNames,
+    bgroup,
+    env,
+    envWithCleanup,
+    nf,
+    nfAppIO,
+    nfIO,
+    perBatchEnv,
+    perBatchEnvWithCleanup,
+    perRunEnv,
+    perRunEnvWithCleanup,
+    toBenchmarkable,
+    whnf,
+    whnfAppIO,
+    whnfIO,
+)
 from prelude.Options.Applicative import execParser
 from prelude.System.Environment import getProgName
 from prelude.System.Exit import ExitFailure, exitWith

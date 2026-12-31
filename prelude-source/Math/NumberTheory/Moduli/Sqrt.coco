@@ -15,7 +15,7 @@ from prelude.Math.NumberTheory.Moduli.JacobiSymbol import (
     One,
     symbolToNum,
     Zero,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.Moduli.Singleton import SFactors
 from prelude.Math.NumberTheory.Primes.Internal import jacobi_int, split_off, twos
 from prelude.Math.NumberTheory.Primes.Types import Prime

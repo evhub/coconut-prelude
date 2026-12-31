@@ -87,7 +87,7 @@ from prelude.Numeric.Units.Dimensional import (
     ThermodynamicTemperature,
     Time,
     Unit,
-)  # NOQA (re-exported)
+)
 from prelude.Numeric.Units.Dimensional.Quantities import (
     AbsorbedDose,
     AbsorbedDoseRate,
@@ -277,7 +277,7 @@ from prelude.Numeric.Units.Dimensional.Quantities import (
     VolumeFlow,
     WaveNumber,
     Work,
-)  # NOQA (re-exported)
+)
 from prelude.Numeric.Units.Dimensional.SIUnits import (
     ampere,
     applyPrefix,
@@ -352,7 +352,7 @@ from prelude.Numeric.Units.Dimensional.SIUnits import (
     yotta,
     zepto,
     zetta,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "acos",

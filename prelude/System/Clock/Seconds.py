@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbed5c469
+# __coconut_hash__ = 0xd3b9dc3b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/System/Clock/Seconds.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -96,19 +96,19 @@ if not TYPE_CHECKING:
 
 from prelude.base.io import IO  #10 (line in Coconut source)
 from prelude.Data.Fixed import Fixed  #11 (line in Coconut source)
-from prelude.System.Clock import Boottime  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import Clock  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import Monotonic  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import MonotonicRaw  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import ProcessCPUTime  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import Realtime  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import ThreadCPUTime  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import TimeSpec  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import toNanoSecs as _toNanoSecs  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import fromNanoSecs as _fromNanoSecs  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import getRes as _getRes  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import getTime as _getTime  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.System.Clock import s2ns as _s2ns  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #12 (line in Coconut source)
+from prelude.System.Clock import Boottime  #12 (line in Coconut source)
+from prelude.System.Clock import Clock  #12 (line in Coconut source)
+from prelude.System.Clock import Monotonic  #12 (line in Coconut source)
+from prelude.System.Clock import MonotonicRaw  #12 (line in Coconut source)
+from prelude.System.Clock import ProcessCPUTime  #12 (line in Coconut source)
+from prelude.System.Clock import Realtime  #12 (line in Coconut source)
+from prelude.System.Clock import ThreadCPUTime  #12 (line in Coconut source)
+from prelude.System.Clock import TimeSpec  #12 (line in Coconut source)
+from prelude.System.Clock import toNanoSecs as _toNanoSecs  #12 (line in Coconut source)
+from prelude.System.Clock import fromNanoSecs as _fromNanoSecs  #12 (line in Coconut source)
+from prelude.System.Clock import getRes as _getRes  #12 (line in Coconut source)
+from prelude.System.Clock import getTime as _getTime  #12 (line in Coconut source)
+from prelude.System.Clock import s2ns as _s2ns  #12 (line in Coconut source)
 
 
 class Seconds(Fixed):  #29 (line in Coconut source)

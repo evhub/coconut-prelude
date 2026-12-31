@@ -19,7 +19,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.classes import seqAl, seqAr
 from prelude.base.types import Maybe, Left, Right, Unit
 from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)
-from prelude.Data.Attoparsec.Combinator import operator <?>  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Combinator import operator <?>
 from prelude.Data.Attoparsec.Internal import (
     Parser,
     IResult,
@@ -49,8 +49,8 @@ from prelude.Data.Attoparsec.Internal import (
     _take_while1,
     _unsigned_bytes,
     \take,
-)  # NOQA (re-exported)
-from prelude.Data.Attoparsec.ByteString import takeByteString, takeLazyByteString  # NOQA (re-exported)
+)
+from prelude.Data.Attoparsec.ByteString import takeByteString, takeLazyByteString
 from prelude.Data.Char import isDigit, isHexDigit
 from prelude.Data.Scientific import Scientific, toRealFloat
 

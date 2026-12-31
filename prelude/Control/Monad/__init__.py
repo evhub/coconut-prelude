@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f6ec7c5
+# __coconut_hash__ = 0xa3d5de2e
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Control/Monad/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,34 +101,34 @@ else:  #5 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
 from prelude.base.classes import asTypeOf  #7 (line in Coconut source)
-from prelude.base.classes import fmap  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import fmapConst  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import void  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import pure  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import return_  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import fail  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import ap  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import liftA2  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import bind  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import bindFrom  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import seqM  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import join  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import kleisli  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import kleisliFrom  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import liftM  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import liftM2  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import mplus  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import mzero  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.classes import guard  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.foldable import mapM  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import mapM_  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import forM  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import forM_  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import sequence  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import sequence_  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import msum  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import foldlM  # NOQA (re-exported)  #29 (line in Coconut source)
-from prelude.base.foldable import sequenceA  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.classes import fmap  #8 (line in Coconut source)
+from prelude.base.classes import fmapConst  #8 (line in Coconut source)
+from prelude.base.classes import void  #8 (line in Coconut source)
+from prelude.base.classes import pure  #8 (line in Coconut source)
+from prelude.base.classes import return_  #8 (line in Coconut source)
+from prelude.base.classes import fail  #8 (line in Coconut source)
+from prelude.base.classes import ap  #8 (line in Coconut source)
+from prelude.base.classes import liftA2  #8 (line in Coconut source)
+from prelude.base.classes import bind  #8 (line in Coconut source)
+from prelude.base.classes import bindFrom  #8 (line in Coconut source)
+from prelude.base.classes import seqM  #8 (line in Coconut source)
+from prelude.base.classes import join  #8 (line in Coconut source)
+from prelude.base.classes import kleisli  #8 (line in Coconut source)
+from prelude.base.classes import kleisliFrom  #8 (line in Coconut source)
+from prelude.base.classes import liftM  #8 (line in Coconut source)
+from prelude.base.classes import liftM2  #8 (line in Coconut source)
+from prelude.base.classes import mplus  #8 (line in Coconut source)
+from prelude.base.classes import mzero  #8 (line in Coconut source)
+from prelude.base.classes import guard  #8 (line in Coconut source)
+from prelude.base.foldable import mapM  #29 (line in Coconut source)
+from prelude.base.foldable import mapM_  #29 (line in Coconut source)
+from prelude.base.foldable import forM  #29 (line in Coconut source)
+from prelude.base.foldable import forM_  #29 (line in Coconut source)
+from prelude.base.foldable import sequence  #29 (line in Coconut source)
+from prelude.base.foldable import sequence_  #29 (line in Coconut source)
+from prelude.base.foldable import msum  #29 (line in Coconut source)
+from prelude.base.foldable import foldlM  #29 (line in Coconut source)
+from prelude.base.foldable import sequenceA  #29 (line in Coconut source)
 
 
 @_coconut_tco  #42 (line in Coconut source)

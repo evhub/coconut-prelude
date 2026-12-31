@@ -13,7 +13,7 @@ from collections.abc import (
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import _is_data
-from prelude.base.deriving import Show  # NOQA (re-exported)
+from prelude.base.deriving import Show
 from prelude.base.classes import Polymorphic, Pure, Fail, Mempty, Empty
 
 

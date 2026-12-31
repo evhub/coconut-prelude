@@ -437,7 +437,7 @@ from prelude.Euterpea.Music import (
     MuteTriangle,
     OpenTriangle,
     perc,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.MIDI import (
     fromGM,
     toGM,
@@ -481,7 +481,7 @@ from prelude.Euterpea.IO.MIDI import (
     chunkToMusic,
     restructure,
     fromMidi2,
-)  # NOQA (re-exported)
+)
 from prelude.Euterpea.IO.Audio import (
     AudRate,
     CtrRate,
@@ -563,11 +563,11 @@ from prelude.Euterpea.IO.Audio import (
     maxSample,
     outFile,
     outFileNorm,
-)  # NOQA (re-exported)
+)
 from prelude.Codec.Midi import (
     exportFile,
     importFile,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

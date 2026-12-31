@@ -31,7 +31,7 @@ don't keep anything, and are for one variable or a few. diffs, dus, and taylor g
 all orders of derivatives, only computed as they're looked at.
 """
 
-from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+from prelude.Numeric.AD.Derivatives import (
     auto,
     diff,
     diff_,
@@ -81,7 +81,7 @@ from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
     unjet,
     AD,
 )
-from prelude.Numeric.AD.Newton import (  # NOQA (re-exported)
+from prelude.Numeric.AD.Newton import (
     gradientDescent,
     gradientAscent,
     stochasticGradientDescent,

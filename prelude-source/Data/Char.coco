@@ -6,9 +6,9 @@ import typing as T
 import unicodedata as _unicodedata
 
 from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
-from prelude.base.types import Char, String  # NOQA (re-exported)
-from prelude.base.show import showLitChar  # NOQA (re-exported)
-from prelude.base.read import readLitChar, lexLitChar  # NOQA (re-exported)
+from prelude.base.types import Char, String
+from prelude.base.show import showLitChar
+from prelude.base.read import readLitChar, lexLitChar
 
 
 @deriving(Ord, Enum, Bounded, Read)

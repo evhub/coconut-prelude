@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8989706
+# __coconut_hash__ = 0x10c739de
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Pool/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -111,17 +111,17 @@ else:  #13 (line in Coconut source)
 from prelude.base.classes import fmap  #15 (line in Coconut source)
 from prelude.base.io import IO  #16 (line in Coconut source)
 from prelude.base.types import Maybe  #17 (line in Coconut source)
-from prelude.Data.Pool.Internal import LocalPool  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import Pool  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import PoolConfig  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import createPool  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import defaultPoolConfig  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import destroyAllResources  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import destroyResource  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import newPool  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import putResource  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import setNumStripes  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Pool.Internal import setPoolLabel  # NOQA (re-exported)  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import LocalPool  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import Pool  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import PoolConfig  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import createPool  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import defaultPoolConfig  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import destroyAllResources  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import destroyResource  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import newPool  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import putResource  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import setNumStripes  #18 (line in Coconut source)
+from prelude.Data.Pool.Internal import setPoolLabel  #18 (line in Coconut source)
 import prelude.Data.Pool.Introspection as _I  #31 (line in Coconut source)
 
 

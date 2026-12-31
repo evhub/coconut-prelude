@@ -90,7 +90,7 @@ from prelude.Database.PostgreSQL.LibPQ.Types import (
     CopyOutRow,
     CopyOutDone,
     shown_error,
-)  # NOQA (re-exported)
+)
 
 
 def _io[A](func: () -> A) -> IO[A] =

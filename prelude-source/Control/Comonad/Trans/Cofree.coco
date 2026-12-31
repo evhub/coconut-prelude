@@ -8,7 +8,7 @@ import typing as T
 from prelude.base.classes import Monadic, \fmap, alt, bind, empty, liftA2, pure
 from prelude.base.foldable import toList, traverse
 from prelude.Control.Comonad import extend, extract
-from prelude.Control.Comonad.Cofree import LazyTail, unwrap  # NOQA (re-exported)
+from prelude.Control.Comonad.Cofree import LazyTail, unwrap
 from prelude.Control.Comonad.Trans.Class import cohoist
 from prelude.Data.Functor.Identity import Identity
 

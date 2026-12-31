@@ -3,8 +3,8 @@ Data.Bool: the Bool type and related functions.
 """
 
 
-from prelude.base.types import Bool, not_, otherwise  # NOQA (re-exported)
-from prelude.base.foldable import and_, or_  # NOQA (re-exported)
+from prelude.base.types import Bool, not_, otherwise
+from prelude.base.foldable import and_, or_
 
 
 def bool_[A](false_case: A, true_case: A, cond: bool) -> A =

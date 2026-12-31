@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x59b5d7c6
+# __coconut_hash__ = 0x70fd23c3
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Graphics/Vty/Attributes/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -95,36 +95,36 @@ if not TYPE_CHECKING:
 from prelude.base.deriving import deriving  #8 (line in Coconut source)
 from prelude.base.deriving import Read  #8 (line in Coconut source)
 from prelude.base.types import Maybe  #9 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import Color  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import ColorMode  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import black  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import red  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import green  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import yellow  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import blue  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import magenta  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import cyan  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import white  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightBlack  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightRed  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightGreen  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightYellow  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightBlue  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightMagenta  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightCyan  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import brightWhite  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import linearColor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import srgbColor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import color240  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import rgbColor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import ISOColor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import Color240  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import RGBColor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import NoColor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import ColorMode8  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import ColorMode16  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import ColorMode240  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Graphics.Vty.Attributes.Color import FullColor  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import Color  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import ColorMode  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import black  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import red  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import green  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import yellow  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import blue  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import magenta  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import cyan  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import white  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightBlack  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightRed  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightGreen  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightYellow  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightBlue  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightMagenta  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightCyan  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import brightWhite  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import linearColor  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import srgbColor  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import color240  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import rgbColor  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import ISOColor  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import Color240  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import RGBColor  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import NoColor  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import ColorMode8  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import ColorMode16  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import ColorMode240  #10 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import FullColor  #10 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #45 (line in Coconut source)

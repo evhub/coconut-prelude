@@ -22,7 +22,7 @@ from prelude.Data.UnionFind.IO import (
     descriptor,
     setDescriptor,
     modifyDescriptor,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

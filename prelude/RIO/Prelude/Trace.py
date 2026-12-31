@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf567f384
+# __coconut_hash__ = 0xb8e8fec6
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,15 +101,15 @@ import sys as _sys  #7 (line in Coconut source)
 
 from prelude.base.show import show  #9 (line in Coconut source)
 from prelude.Control.Monad.IO.Unlift import lifted  #10 (line in Coconut source)
-from prelude.Debug.Trace import trace  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceEvent  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceId  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceM  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceMarker  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceShow  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceShowId  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceShowM  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Debug.Trace import traceStack  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Debug.Trace import trace  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceEvent  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceId  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceM  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceMarker  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceShow  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceShowId  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceShowM  #11 (line in Coconut source)
+from prelude.Debug.Trace import traceStack  #11 (line in Coconut source)
 import prelude.Debug.Trace as _Trace  #22 (line in Coconut source)
 from prelude.GHC.Stack import _stack_from  #23 (line in Coconut source)
 from prelude.GHC.Stack import prettyCallStack  #23 (line in Coconut source)
@@ -253,4 +253,9 @@ __all__ = [  #100 (line in Coconut source)
     "traceDisplayId",  #115 (line in Coconut source)
     "traceDisplayEvent",  #116 (line in Coconut source)
     "traceDisplayMarker",  #117 (line in Coconut source)
-    "traceDisplayStack"]  #118 (line in Coconut source)
+    "traceDisplayStack",  #118 (line in Coconut source)
+    "traceStack",  #119 (line in Coconut source)
+    "traceShowM",  #120 (line in Coconut source)
+    "traceShowId",  #121 (line in Coconut source)
+    "traceShow",  #122 (line in Coconut source)
+    "traceId"]  #123 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb2a91261
+# __coconut_hash__ = 0x30d85543
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Diagrams/Names.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -101,24 +101,24 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #9 (line in Coconut source)
 
-from prelude.Diagrams.Core.Names import Name  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Names import toName  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Diagrams.Core.Names import _coconut_op_U2e_U3e  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Names import _coconut_op_U2e_U3e_U3e  # NOQA (re-exported)  #12 (line in Coconut source)
-from prelude.Diagrams.Core.Types import QDiagram  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import Subdiagram  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import getSub  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import localize  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import location  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import lookupName  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import mkSubdiagram  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import names  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import nameSub  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import rawSub  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import subPoint  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import withName  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import withNameAll  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Diagrams.Core.Types import withNames  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Names import Name  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Names import toName  #11 (line in Coconut source)
+from prelude.Diagrams.Core.Names import _coconut_op_U2e_U3e  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Names import _coconut_op_U2e_U3e_U3e  #12 (line in Coconut source)
+from prelude.Diagrams.Core.Types import QDiagram  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import Subdiagram  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import getSub  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import localize  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import location  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import lookupName  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import mkSubdiagram  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import names  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import nameSub  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import rawSub  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import subPoint  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import withName  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import withNameAll  #13 (line in Coconut source)
+from prelude.Diagrams.Core.Types import withNames  #13 (line in Coconut source)
 from prelude.Linear.Affine import Point  #29 (line in Coconut source)
 
 

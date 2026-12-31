@@ -22,7 +22,7 @@ from prelude.base.foldable import foldlM, toList, _push, _pushed
 from prelude.base.io import IO
 from prelude.base.newtype import Newtype
 from prelude.base.types import Unit, Either, Left, Maybe, Just, nothing, gt
-from prelude.Control.Lens.Fold import toListOf, folded, filtered  # NOQA (re-exported)
+from prelude.Control.Lens.Fold import toListOf, folded, filtered
 from prelude.Control.Lens.Type import Fold as _Optic
 from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Data.Functor.Identity import Identity, runIdentity

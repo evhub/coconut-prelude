@@ -5,7 +5,7 @@ UnliftIO.IORef (the unliftio package): Data.IORef, for any MonadUnliftIO.
 
 from prelude.Data.IORef import (
     IORef,
-)  # NOQA (re-exported)
+)
 import prelude.Data.IORef as _IORef
 from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 

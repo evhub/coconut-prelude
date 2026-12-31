@@ -8,7 +8,7 @@ import typing as T
 from prelude.base.types import Just, Maybe
 from prelude.Brick.Types.Common import (
     Edges, Location, eBottomL, eLeftL, eRightL, eTopL, origin, zipEdges
-)  # NOQA (re-exported)
+)
 from prelude.Data.IMap import (
     IMap,
     Run,
@@ -245,4 +245,8 @@ __all__ = [
     "expand",
     "translate",
     "unsafeUnion",
+    "eRightL",
+    "eBottomL",
+    "eLeftL",
+    "eTopL",
 ]

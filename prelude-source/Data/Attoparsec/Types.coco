@@ -3,7 +3,7 @@ Data.Attoparsec.Types: the types of attoparsec's parsers and their results, for
 libraries that work with both kinds of input.
 """
 
-from prelude.Data.Attoparsec.Internal import Parser, IResult, Fail, Partial, Done  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Internal import Parser, IResult, Fail, Partial, Done
 
 
 def chunkElemToChar(x: str | int) -> str =

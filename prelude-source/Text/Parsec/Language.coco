@@ -14,7 +14,12 @@ javaStyle, haskell98Def, and haskellDef are ready-made ones, and
 import typing as T
 
 from prelude.Text.Parsec import Parsec, letter, alphaNum, oneOf, char
-from prelude.Text.Parsec.Token import GenLanguageDef, GenTokenParser, LanguageDef, makeTokenParser  # NOQA (re-exported)
+from prelude.Text.Parsec.Token import (
+    GenLanguageDef,
+    GenTokenParser,
+    LanguageDef,
+    makeTokenParser,
+)
 
 
 #: the characters Haskell's operators are made of

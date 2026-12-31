@@ -21,7 +21,7 @@ from prelude.Data.Poly.Multi import (
     subst,
     deriv,
     integral,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

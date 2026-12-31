@@ -11,7 +11,7 @@ from fractions import Fraction as _Fraction
 
 from prelude.base.types import Maybe, Just, Nothing
 from prelude.base.show import ShowS, showFloat as _showFloat_str
-from prelude.base.read import lexDigits, readsPrec  # NOQA (re-exported)
+from prelude.base.read import lexDigits, readsPrec
 from prelude.Data.Char import intToDigit, digitToInt, isDigit, isOctDigit, isHexDigit
 
 

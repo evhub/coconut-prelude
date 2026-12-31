@@ -29,7 +29,7 @@ from prelude.Graphics.Rasterific.Arc import (
     Backward,
     Direction,
     Forward,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rasterific.Command import (
     DashedStroke,
     drawCommand,
@@ -99,7 +99,7 @@ from prelude.Graphics.Rasterific.Types import (
     transform,
     transformM,
     Vector,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Text.TrueType import Dpi, Font, PointSize
 from prelude.Linear.V2 import V2
 

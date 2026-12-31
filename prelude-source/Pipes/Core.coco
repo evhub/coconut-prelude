@@ -30,7 +30,7 @@ from prelude.Pipes import (
     _Return,
     operator +>>,
     operator >>~,
-)  # NOQA (re-exported)
+)
 
 
 type _Kleisli = T.Any -> Proxy[T.Any, T.Any, T.Any]

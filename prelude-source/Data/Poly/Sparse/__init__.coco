@@ -12,7 +12,7 @@ import typing as T
 
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Data.Euclidean import quotRem as _quotRem
-from prelude.Data.Poly import denseToSparse, sparseToDense  # NOQA (re-exported)
+from prelude.Data.Poly import denseToSparse, sparseToDense
 import prelude.Data.Poly.Multi as _Multi
 from prelude.Data.Poly.Multi import MultiPoly
 

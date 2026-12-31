@@ -34,7 +34,7 @@ from prelude.Control.Lens.Getter import (
     iuses,
     listening,
     listenings,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Setter import (
     sets,
     setting,
@@ -60,7 +60,7 @@ from prelude.Control.Lens.Setter import (
     censoring,
     locally,
     set_just,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Fold import (
     folding,
     ifolding,
@@ -172,7 +172,7 @@ from prelude.Control.Lens.Fold import (
     findIndicesOf,
     elemIndexOf,
     elemIndicesOf,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Lens import (
     lens,
     ilens,
@@ -195,7 +195,7 @@ from prelude.Control.Lens.Lens import (
     cloneIndexedLens,
     cloneIndexPreservingLens,
     fusing,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Iso import (
     iso,
     withIso,
@@ -227,7 +227,7 @@ from prelude.Control.Lens.Iso import (
     strict,
     lazy,
     cloneIso,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Prism import (
     prism,
     prism_,
@@ -250,7 +250,7 @@ from prelude.Control.Lens.Prism import (
     below,
     outside,
     clonePrism,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Review import (
     review,
     reviews,
@@ -260,7 +260,7 @@ from prelude.Control.Lens.Review import (
     re,
     unto,
     un,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Traversal import (
     traversal,
     traversed,
@@ -316,7 +316,7 @@ from prelude.Control.Lens.Traversal import (
     cloneIndexedTraversal,
     cloneIndexPreservingTraversal,
     confusing,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Indexed import (
     imap,
     itraverse,
@@ -352,7 +352,7 @@ from prelude.Control.Lens.Indexed import (
     index,
     withIndex,
     asIndex,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Tuple import (
     _1,
     _2,
@@ -373,7 +373,7 @@ from prelude.Control.Lens.Tuple import (
     _17,
     _18,
     _19,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.At import (
     Ixed,
     ix,
@@ -383,7 +383,7 @@ from prelude.Control.Lens.At import (
     sans,
     contains,
     icontains,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Cons import (
     _Cons,
     _Snoc,
@@ -395,13 +395,13 @@ from prelude.Control.Lens.Cons import (
     uncons,
     snoc,
     unsnoc,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Each import (
     each,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Empty import (
     _Empty,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Plated import (
     Plated,
     plate,
@@ -443,7 +443,7 @@ from prelude.Control.Lens.Plated import (
     parts,
     deep,
     composOpFold,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Wrapped import (
     _Wrapped,
     _Wrapping,
@@ -451,17 +451,17 @@ from prelude.Control.Lens.Wrapped import (
     op,
     ala,
     alaf,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.Zoom import (
     zoom,
     magnify,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Lens.TH import (
     makeLenses,
     makeLensesFor,
     makePrisms,
     constructorPrism,
-)  # NOQA (re-exported)
+)
 # (after the modules with the same names, which would hide these otherwise)
 from prelude.Control.Lens.Type import (
     Optic,
@@ -483,25 +483,150 @@ from prelude.Control.Lens.Type import (
     IndexedGetter,
     IndexedFold,
     IndexedFold1,
-)  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator ^., operator ^.., operator ^?, operator ^?!, operator ^@., operator ^@..  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator ^@?, operator ^@?!, operator <., operator <.>, operator %%~, operator %%@~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator %@~, operator .@~, operator %@~=, operator &~, operator <~, operator %~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <%~, operator <<%~, operator %~=, operator <%~=, operator <<%~=, operator .~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <.~, operator <<.~, operator .~=, operator <.~=, operator <<.~=, operator ?~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <?~, operator <<?~, operator ?~=, operator <?~=, operator <<?~=, operator +~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <+~, operator <<+~, operator +~=, operator <+~=, operator <<+~=, operator -~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <-~, operator <<-~, operator -~=, operator <-~=, operator <<-~=, operator *~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <*~, operator <<*~, operator *~=, operator <*~=, operator <<*~=, operator //~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <//~, operator <<//~, operator //~=, operator <//~=, operator <<//~=, operator ^~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <^~, operator <<^~, operator ^~=, operator <^~=, operator <<^~=, operator ^^~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <^^~, operator <<^^~, operator ^^~=, operator <^^~=, operator <<^^~=, operator **~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <**~, operator <<**~, operator **~=, operator <**~=, operator <<**~=, operator ||~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <||~, operator <<||~, operator ||~=, operator <||~=, operator <<||~=, operator &&~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <&&~, operator <<&&~, operator &&~=, operator <&&~=, operator <<&&~=, operator <>~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <<>~, operator <<<>~, operator <>~=, operator <<>~=, operator <<<>~=, operator <|~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <<|~, operator <<<|~, operator <|~=, operator <<|~=, operator <<<|~=, operator |>~  # NOQA (re-exported)
-from prelude.Control.Lens.Operators import operator <|>~, operator <<|>~, operator |>~=, operator <|>~=, operator <<|>~=  # NOQA (re-exported)
+)
+from prelude.Control.Lens.Operators import (
+    operator ^.,
+    operator ^..,
+    operator ^?,
+    operator ^?!,
+    operator ^@.,
+    operator ^@..,
+)
+from prelude.Control.Lens.Operators import (
+    operator ^@?,
+    operator ^@?!,
+    operator <.,
+    operator <.>,
+    operator %%~,
+    operator %%@~,
+)
+from prelude.Control.Lens.Operators import (
+    operator %@~,
+    operator .@~,
+    operator %@~=,
+    operator &~,
+    operator <~,
+    operator %~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <%~,
+    operator <<%~,
+    operator %~=,
+    operator <%~=,
+    operator <<%~=,
+    operator .~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <.~,
+    operator <<.~,
+    operator .~=,
+    operator <.~=,
+    operator <<.~=,
+    operator ?~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <?~,
+    operator <<?~,
+    operator ?~=,
+    operator <?~=,
+    operator <<?~=,
+    operator +~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <+~,
+    operator <<+~,
+    operator +~=,
+    operator <+~=,
+    operator <<+~=,
+    operator -~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <-~,
+    operator <<-~,
+    operator -~=,
+    operator <-~=,
+    operator <<-~=,
+    operator *~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <*~,
+    operator <<*~,
+    operator *~=,
+    operator <*~=,
+    operator <<*~=,
+    operator //~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <//~,
+    operator <<//~,
+    operator //~=,
+    operator <//~=,
+    operator <<//~=,
+    operator ^~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <^~,
+    operator <<^~,
+    operator ^~=,
+    operator <^~=,
+    operator <<^~=,
+    operator ^^~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <^^~,
+    operator <<^^~,
+    operator ^^~=,
+    operator <^^~=,
+    operator <<^^~=,
+    operator **~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <**~,
+    operator <<**~,
+    operator **~=,
+    operator <**~=,
+    operator <<**~=,
+    operator ||~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <||~,
+    operator <<||~,
+    operator ||~=,
+    operator <||~=,
+    operator <<||~=,
+    operator &&~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <&&~,
+    operator <<&&~,
+    operator &&~=,
+    operator <&&~=,
+    operator <<&&~=,
+    operator <>~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <<>~,
+    operator <<<>~,
+    operator <>~=,
+    operator <<>~=,
+    operator <<<>~=,
+    operator <|~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <<|~,
+    operator <<<|~,
+    operator <|~=,
+    operator <<|~=,
+    operator <<<|~=,
+    operator |>~,
+)
+from prelude.Control.Lens.Operators import (
+    operator <|>~,
+    operator <<|>~,
+    operator |>~=,
+    operator <|>~=,
+    operator <<|>~=,
+)
 
 
 __all__ = [

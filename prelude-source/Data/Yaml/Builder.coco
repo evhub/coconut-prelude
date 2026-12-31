@@ -21,7 +21,12 @@ from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
 from prelude.Data.Aeson import Number, _written
 from prelude.Data.Scientific import Scientific
 from prelude.Data.Yaml.Internal import defaultStringStyle, stringScalar
-from prelude.Text.Libyaml import FormatOptions, _write_file, defaultFormatOptions, setWidth  # NOQA (re-exported)
+from prelude.Text.Libyaml import (
+    FormatOptions,
+    _write_file,
+    defaultFormatOptions,
+    setWidth,
+)
 from prelude.Text.Libyaml.Emitter import emit
 from prelude.Text.Libyaml.Types import (
     Anchor,

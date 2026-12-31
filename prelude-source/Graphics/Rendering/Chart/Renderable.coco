@@ -170,7 +170,7 @@ def embedRenderable[A](program: BackendProgram[Renderable[A]]) -> Renderable[A] 
     -- something that depends on the size of text
     """
     Renderable(
-        program.__bind__(r => r.minsize), size => program.__bind__(r => r.render(size))
+        program.__bind__(.minsize), size => program.__bind__(.render(size))
     )
 
 

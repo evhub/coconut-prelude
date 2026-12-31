@@ -42,7 +42,7 @@ from prelude.Data.GraphViz.Internal.ColorScheme import (
     Ylgnbu,
     Ylorbr,
     Ylorrd,
-)  # NOQA (re-exported)
+)
 
 
 @deriving(Ord, Read)

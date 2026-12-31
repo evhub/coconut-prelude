@@ -22,11 +22,23 @@ import typing as T
 from prelude.base.classes import \fmap
 from prelude.base.do_notation import do
 from prelude.base.io import IO, unIO
-from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.base.types import Either, Just, Left, Maybe, Right, fst, nothing, snd
 from prelude.Data.These import That, These, This
 from prelude.Reactive.Banana.Types import (
-    Behavior, Event, Latch, Moment, Network, Step, asMoment, atStep, liftMoment, never, newLatch, runMoment, _both,
-)  # NOQA (re-exported)
+    Behavior,
+    Event,
+    Latch,
+    Moment,
+    Network,
+    Step,
+    asMoment,
+    atStep,
+    liftMoment,
+    never,
+    newLatch,
+    runMoment,
+    _both,
+)
 
 operator <@>
 operator <@
@@ -210,8 +222,8 @@ async def mapAccum[S, A](
     pairs = await accumE(
         (T.cast(T.Any, None), initial), event.__fmap__(func => pair => func(pair[1]))
     )
-    state = await stepper(initial, pairs.__fmap__(pair => pair[1]))
-    return Moment.__pure__((pairs.__fmap__(pair => pair[0]), state))
+    state = await stepper(initial, pairs.__fmap__(snd))
+    return Moment.__pure__((pairs.__fmap__(fst), state))
 
 
 def unions[A](events: Event[A -> A][]) -> Event[A -> A] =

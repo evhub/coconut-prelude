@@ -33,7 +33,7 @@ from prelude.Data.GraphViz.Attributes.Arrows import (
     noMods,
     normal,
     openMod,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Attributes.Colors import toColor, toWColor
 from prelude.Data.GraphViz.Attributes.Complete import Attribute
 from prelude.Data.GraphViz.Attributes.Internal import PN
@@ -110,7 +110,7 @@ from prelude.Data.GraphViz.Attributes.Values import (
     TripleOctagon,
     Underline,
     UTR,
-)  # NOQA (re-exported)
+)
 
 
 # Labels:

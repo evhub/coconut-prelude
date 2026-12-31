@@ -53,7 +53,7 @@ from prelude.Hakyll.Web.Template.Internal.Element import (
     TemplateKey,
     TrimL,
     TrimR,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Template.Internal.Trim import trim
 
 

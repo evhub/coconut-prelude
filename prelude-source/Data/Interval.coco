@@ -58,7 +58,7 @@ from prelude.Data.Tuple import swap
 from prelude.Data.ExtendedReal import (
     extended, Extended, Finite, inf, isFinite, isInfinite, NegInf, PosInf, toRealFloat,
     fromRealFloat,
-)  # NOQA (re-exported)
+)
 from prelude.Data.IntervalRelation import (
     After,
     Before,

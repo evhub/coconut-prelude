@@ -58,7 +58,7 @@ from prelude.Network.Wai.Internal import (
     ifRequest,
     modifyRequest,
     modifyResponse,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

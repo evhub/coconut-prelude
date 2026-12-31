@@ -39,7 +39,7 @@ from prelude.Database.Persist.Postgresql.JSON import (
     hasAnyKey,
     hasKey,
 )
-from prelude.Database.Persist.Postgresql.JSON import operator @>., operator <@.  # NOQA (re-exported)
+from prelude.Database.Persist.Postgresql.JSON import operator @>., operator <@.
 
 operator ->.
 operator ->>.

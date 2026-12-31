@@ -16,10 +16,26 @@ from prelude.Data.List.NonEmpty import fromList as _nonempty, toList as _all
 from prelude.Data.Tree import Node
 from prelude.Algebra.Graph.Internal import showGraph
 from prelude.Algebra.Graph.AdjacencyMap import (
-    overlay, connect, isSubgraphOf, hasVertex, hasEdge, vertexCount, edgeCount, edgeList, vertexSet, edgeSet,
-    preSet, postSet, removeEdge, replaceVertex, mergeVertices, transpose, closure, reflexiveClosure,
+    overlay,
+    connect,
+    isSubgraphOf,
+    hasVertex,
+    hasEdge,
+    vertexCount,
+    edgeCount,
+    edgeList,
+    vertexSet,
+    edgeSet,
+    preSet,
+    postSet,
+    removeEdge,
+    replaceVertex,
+    mergeVertices,
+    transpose,
+    closure,
+    reflexiveClosure,
     symmetricClosure, transitiveClosure, consistent,
-)  # NOQA (re-exported)
+)
 import prelude.Algebra.Graph.AdjacencyMap as _AM
 
 

@@ -15,7 +15,7 @@ from prelude.Codec.Archive.Tar.Pack import (
     packDirectoryEntry,
     packFileEntry,
     packSymlinkEntry,
-)  # NOQA (re-exported)
+)
 from prelude.Codec.Archive.Tar.Types import (
     BlockDevice,
     CharacterDevice,
@@ -61,7 +61,7 @@ from prelude.Codec.Archive.Tar.Types import (
     symlinkEntry,
     toLinkTarget,
     toTarPath,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

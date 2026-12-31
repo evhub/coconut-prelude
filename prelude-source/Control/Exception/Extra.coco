@@ -8,7 +8,7 @@ import typing as T
 from prelude.base.classes import bind, pure, void
 from prelude.base.io import IO
 from prelude.base.show import show
-from prelude.base.types import errorWithoutStackTrace  # NOQA (re-exported)
+from prelude.base.types import errorWithoutStackTrace
 from prelude.base.types import Either, Unit, Just, nothing, either, error
 from prelude.Control.Exception import *  # NOQA (re-exported)
 import prelude.Control.Exception as _Exception

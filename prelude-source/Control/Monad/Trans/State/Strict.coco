@@ -3,4 +3,4 @@ Control.Monad.Trans.State.Strict: the same as Control.Monad.Trans.State, since P
 """
 
 from prelude.Control.Monad.Trans.State import *  # NOQA (re-exported)
-from prelude.Control.Monad.Trans.State import __all__  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.State import __all__

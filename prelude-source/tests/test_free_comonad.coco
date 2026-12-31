@@ -277,9 +277,9 @@ def test_applicative_transformer() -> None:
     around: T.Any = \fmap((x => y => x + y), ApT.liftApO(Just(1))) `ap` ApT.liftApT(
         [10, 20]
     )
-    assert ApT.runApT(ident, (m => m.x), around) == [11, 21]
-    assert ApT.runApT_((xs => [len(xs)]), (m => m.x), around) == [2]
-    assert ApT.runApT(ident, (m => m.x), ApT.hoistApT((xs => xs[:1]), around)) == [11]
+    assert ApT.runApT(ident, .x, around) == [11, 21]
+    assert ApT.runApT_((xs => [len(xs)]), .x, around) == [2]
+    assert ApT.runApT(ident, .x, ApT.hoistApT((.[:1]), around)) == [11]
     joined = ApT.joinApT(around)
     assert \fmap((m => runAp_((xs => [xs]), m)), joined) == Just([[10, 20]])
 
@@ -294,7 +294,7 @@ def test_trans_free() -> None:
     assert FreeT.retract(FreeT.liftF([1, 2]) `bind` (x => FreeT.liftF([x, x]))) == [
         1, 1, 2, 2
     ]
-    assert FreeT.iterM((fx => fx.next), program) `asTypeOf` Just(0) == Just(2)
+    assert FreeT.iterM(.next, program) `asTypeOf` Just(0) == Just(2)
     again = FreeT.free(FreeT.runFree(program))
     assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), again)) == [
         "a", "b", 2

@@ -9,7 +9,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.instances import defines, method
 from prelude.base.deriving import (
     _constructors_named, Read, readable_infix_constructors,
-)  # NOQA (re-exported)
+)
 from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts, unalias
 

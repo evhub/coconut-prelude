@@ -19,7 +19,7 @@ This has everything in Servant.API, Servant.Server, and Servant.Links. A client
 is separate, as it is in Haskell.
 """
 
-from prelude.Control.Monad.Except import throwError  # NOQA (re-exported)
+from prelude.Control.Monad.Except import throwError
 from prelude.Servant.API import (
     Api,
     Endpoint,
@@ -139,7 +139,7 @@ from prelude.Servant.API import (
     allLinks,
     linkURI,
     safeLink,
-)  # NOQA (re-exported)
+)
 from prelude.Servant.Server import (
     CaptureStage,
     MethodStage,
@@ -219,7 +219,7 @@ from prelude.Servant.Server import (
     err503,
     err504,
     err505,
-)  # NOQA (re-exported)
+)
 
 __all__ = [
     "CaptureStage",

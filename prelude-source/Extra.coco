@@ -24,7 +24,7 @@ from prelude.Control.Concurrent.Extra import (
     signalBarrier,
     waitBarrier,
     waitBarrierMaybe,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Exception.Extra import (
     retry,
     retryBool,
@@ -43,7 +43,7 @@ from prelude.Control.Exception.Extra import (
     catchBool,
     handleBool,
     tryBool,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Monad.Extra import (
     whenJust,
     whenJustM,
@@ -80,7 +80,7 @@ from prelude.Control.Monad.Extra import (
     allM,
     operator ||^,
     operator &&^,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Either.Extra import (
     fromLeft,
     fromRight,
@@ -91,7 +91,7 @@ from prelude.Data.Either.Extra import (
     maybeToEither,
     mapLeft,
     mapRight,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Foldable.Extra import (
     notNull,
     sum_,
@@ -99,12 +99,12 @@ from prelude.Data.Foldable.Extra import (
     sumOn_,
     productOn_,
     compareLength,
-)  # NOQA (re-exported)
+)
 from prelude.Data.IORef.Extra import (
     writeIORef_,
     atomicWriteIORef_,
     atomicModifyIORef_,
-)  # NOQA (re-exported)
+)
 from prelude.Data.List.Extra import (
     lower,
     upper,
@@ -178,10 +178,10 @@ from prelude.Data.List.Extra import (
     merge,
     mergeBy,
     operator !?,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Monoid.Extra import (
     mwhen,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Tuple.Extra import (
     first,
     second,
@@ -199,17 +199,17 @@ from prelude.Data.Tuple.Extra import (
     uncurry3,
     operator ***,
     operator &&&,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Version.Extra import (
     readVersion,
-)  # NOQA (re-exported)
+)
 from prelude.Numeric.Extra import (
     showDP,
     intToDouble,
     intToFloat,
     floatToDouble,
     doubleToFloat,
-)  # NOQA (re-exported)
+)
 from prelude.System.Directory.Extra import (
     createDirectoryPrivate,
     listContents,
@@ -217,7 +217,7 @@ from prelude.System.Directory.Extra import (
     listFiles,
     listFilesInside,
     listFilesRecursive,
-)  # NOQA (re-exported)
+)
 from prelude.System.IO.Extra import (
     captureOutput,
     withBuffering,
@@ -238,16 +238,16 @@ from prelude.System.IO.Extra import (
     newTempFileWithin,
     newTempDirWithin,
     fileEq,
-)  # NOQA (re-exported)
+)
 from prelude.System.Info.Extra import (
     isWindows,
     isMac,
-)  # NOQA (re-exported)
+)
 from prelude.System.Process.Extra import (
     system_,
     systemOutput,
     systemOutput_,
-)  # NOQA (re-exported)
+)
 from prelude.System.Time.Extra import (
     Seconds,
     sleep,
@@ -256,7 +256,7 @@ from prelude.System.Time.Extra import (
     offsetTime,
     offsetTimeIncrease,
     duration,
-)  # NOQA (re-exported)
+)
 from prelude.Data.List.NonEmpty.Extra import (
     appendl,
     appendr,
@@ -266,7 +266,7 @@ from prelude.Data.List.NonEmpty.Extra import (
     minimumBy1,
     maximumOn1,
     minimumOn1,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

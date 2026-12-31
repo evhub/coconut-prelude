@@ -7,13 +7,13 @@ import prelude.Test.Tasty.Ingredients as _Ingredients
 import prelude.Test.Tasty.Ingredients.Basic as _Basic
 import prelude.Test.Tasty.Patterns as _Patterns
 import prelude.Test.Tasty.Run as _Run
-from prelude.Test.Tasty.CmdLine import (  # NOQA (re-exported)
+from prelude.Test.Tasty.CmdLine import (
     defaultMainWithIngredients, optionParser, parseOptions, suiteOptionParser,
-)  # NOQA (re-exported)
+)
 from prelude.Test.Tasty.Core import *  # type: ignore  # NOQA (re-exported)
 from prelude.Test.Tasty.Ingredients import *  # type: ignore  # NOQA (re-exported)
 from prelude.Test.Tasty.Ingredients.Basic import *  # type: ignore  # NOQA (re-exported)
-from prelude.Test.Tasty.Options.Core import NumThreads, coreOptions  # NOQA (re-exported)
+from prelude.Test.Tasty.Options.Core import NumThreads, coreOptions
 from prelude.Test.Tasty.Patterns import *  # type: ignore  # NOQA (re-exported)
 from prelude.Test.Tasty.Run import *  # type: ignore  # NOQA (re-exported)
 

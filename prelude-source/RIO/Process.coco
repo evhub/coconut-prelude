@@ -61,7 +61,7 @@ from prelude.System.Process.Typed import (
     useHandleClose,
     useHandleOpen,
     waitExitCodeSTM,
-)  # NOQA (re-exported)
+)
 
 type EnvVars = T.Mapping[str, str]
 
@@ -541,4 +541,29 @@ __all__ = [
     "exec",
     "LoggedProcessContext",
     "withProcessContextNoLogging",
+    "waitExitCodeSTM",
+    "useHandleOpen",
+    "useHandleClose",
+    "unsafeProcessHandle",
+    "setStdout",
+    "setStderr",
+    "setNewSession",
+    "setCreateGroup",
+    "setCloseFds",
+    "setChildUser",
+    "setChildGroup",
+    "mkStreamSpec",
+    "getStdout",
+    "getStdin",
+    "getStderr",
+    "getExitCodeSTM",
+    "createPipe",
+    "closed",
+    "checkExitCodeSTM",
+    "byteStringOutput",
+    "byteStringInput",
+    "StreamSpec",
+    "Process",
+    "ExitCodeException",
+    "ByteStringOutputException",
 ]

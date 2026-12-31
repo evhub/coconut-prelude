@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc85d5759
+# __coconut_hash__ = 0x268f7879
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Wai/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -108,42 +108,42 @@ if not TYPE_CHECKING:
 import prelude.Network.Wai.Application  # NOQA (first, since importing it later would hide the type Application)  #21 (line in Coconut source)
 import prelude.Network.Wai.Middleware  # NOQA (likewise)  #22 (line in Coconut source)
 import prelude.Network.Wai.Request  # NOQA (likewise)  #23 (line in Coconut source)
-from prelude.Network.Wai.Internal import StreamingBody  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import Application  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import Middleware  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ChunkedBody  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import KnownLength  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ResponseFile  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ResponseBuilder  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ResponseStream  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ResponseRaw  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import Request  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import RequestBodyLength  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import SockAddr  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import defaultRequest  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import getRequestBodyChunk  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import setRequestBodyChunks  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import consumeRequestBodyStrict  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import strictRequestBody  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import consumeRequestBodyLazy  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import lazyRequestBody  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import mapRequestHeaders  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import FilePart  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import Response  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ResponseReceived  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseFile  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseBuilder  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseLBS  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseStream  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseRaw  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseStatus  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseHeaders  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import mapResponseHeaders  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import mapResponseStatus  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import responseToStream  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import ifRequest  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import modifyRequest  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.Wai.Internal import modifyResponse  # NOQA (re-exported)  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import StreamingBody  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import Application  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import Middleware  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ChunkedBody  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import KnownLength  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ResponseFile  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ResponseBuilder  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ResponseStream  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ResponseRaw  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import Request  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import RequestBodyLength  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import SockAddr  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import defaultRequest  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import getRequestBodyChunk  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import setRequestBodyChunks  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import consumeRequestBodyStrict  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import strictRequestBody  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import consumeRequestBodyLazy  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import lazyRequestBody  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import mapRequestHeaders  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import FilePart  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import Response  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ResponseReceived  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseFile  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseBuilder  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseLBS  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseStream  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseRaw  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseStatus  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseHeaders  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import mapResponseHeaders  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import mapResponseStatus  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import responseToStream  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import ifRequest  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import modifyRequest  #24 (line in Coconut source)
+from prelude.Network.Wai.Internal import modifyResponse  #24 (line in Coconut source)
 
 
 __all__ = [  #64 (line in Coconut source)

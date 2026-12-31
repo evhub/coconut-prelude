@@ -3,7 +3,14 @@ Control.Applicative.Free.Final: a free applicative that's a function of how to r
 in Haskell. Here, it's Control.Applicative.Free's, which does everything that can.
 """
 
-from prelude.Control.Applicative.Free import Ap, liftAp, runAp, runAp_, hoistAp, retractAp  # NOQA (re-exported)
+from prelude.Control.Applicative.Free import (
+    Ap,
+    liftAp,
+    runAp,
+    runAp_,
+    hoistAp,
+    retractAp,
+)
 
 
 __all__ = ["Ap", "liftAp", "runAp", "runAp_", "hoistAp", "retractAp"]

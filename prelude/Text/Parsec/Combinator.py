@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37721bed
+# __coconut_hash__ = 0x60f8e49b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Text/Parsec/Combinator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -92,31 +92,31 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Text.Parsec import choice  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import count  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import between  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import option  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import optionMaybe  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import optional  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import skipMany1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import many1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sepBy  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sepBy1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import endBy  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import endBy1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sepEndBy  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import sepEndBy1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import chainl  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import chainl1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import chainr  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import chainr1  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import eof  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import notFollowedBy  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import manyTill  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import lookAhead  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import anyToken  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import parserTrace  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Text.Parsec import parserTraced  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.Text.Parsec import choice  #5 (line in Coconut source)
+from prelude.Text.Parsec import count  #5 (line in Coconut source)
+from prelude.Text.Parsec import between  #5 (line in Coconut source)
+from prelude.Text.Parsec import option  #5 (line in Coconut source)
+from prelude.Text.Parsec import optionMaybe  #5 (line in Coconut source)
+from prelude.Text.Parsec import optional  #5 (line in Coconut source)
+from prelude.Text.Parsec import skipMany1  #5 (line in Coconut source)
+from prelude.Text.Parsec import many1  #5 (line in Coconut source)
+from prelude.Text.Parsec import sepBy  #5 (line in Coconut source)
+from prelude.Text.Parsec import sepBy1  #5 (line in Coconut source)
+from prelude.Text.Parsec import endBy  #5 (line in Coconut source)
+from prelude.Text.Parsec import endBy1  #5 (line in Coconut source)
+from prelude.Text.Parsec import sepEndBy  #5 (line in Coconut source)
+from prelude.Text.Parsec import sepEndBy1  #5 (line in Coconut source)
+from prelude.Text.Parsec import chainl  #5 (line in Coconut source)
+from prelude.Text.Parsec import chainl1  #5 (line in Coconut source)
+from prelude.Text.Parsec import chainr  #5 (line in Coconut source)
+from prelude.Text.Parsec import chainr1  #5 (line in Coconut source)
+from prelude.Text.Parsec import eof  #5 (line in Coconut source)
+from prelude.Text.Parsec import notFollowedBy  #5 (line in Coconut source)
+from prelude.Text.Parsec import manyTill  #5 (line in Coconut source)
+from prelude.Text.Parsec import lookAhead  #5 (line in Coconut source)
+from prelude.Text.Parsec import anyToken  #5 (line in Coconut source)
+from prelude.Text.Parsec import parserTrace  #5 (line in Coconut source)
+from prelude.Text.Parsec import parserTraced  #5 (line in Coconut source)
 
 
 __all__ = [  #34 (line in Coconut source)

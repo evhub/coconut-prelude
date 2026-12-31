@@ -43,7 +43,7 @@ from prelude.Crypto.Hash.Algorithms import (
     _new,
     hashBlockSize,
     hashDigestSize,
-)  # NOQA (re-exported)
+)
 from prelude.Data.ByteArray import ByteArrayAccess, convert
 
 

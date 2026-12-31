@@ -12,7 +12,7 @@ import typing as T
 from prelude.base.types import Just, Maybe, nothing
 import prelude.Data.Poly.Multi.Laurent as _Multi
 from prelude.Data.Poly.Multi import MultiPoly
-from prelude.Data.Poly.Multi.Laurent import MultiLaurent, operator ^-  # NOQA (re-exported)
+from prelude.Data.Poly.Multi.Laurent import MultiLaurent, operator ^-
 
 #: type Laurent v a = MultiLaurent v 1 a
 Laurent = MultiLaurent

@@ -27,7 +27,7 @@ from prelude.Network.Run.Core import (
     resolve,
     stopConnectionsAfter,
     stopper,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket import (
     AF_INET,
     AF_INET6,

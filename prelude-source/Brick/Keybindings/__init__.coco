@@ -19,7 +19,7 @@ from prelude.Brick.Keybindings.KeyEvents import (
     keyEventsList,
     lookupKeyEvent,
     keyEventName,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Keybindings.KeyConfig import (
     Binding,
     binding,
@@ -40,7 +40,7 @@ from prelude.Brick.Keybindings.KeyConfig import (
     ToBinding,
     BindingList,
     Unbound,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Keybindings.KeyDispatcher import (
     EventTrigger,
     Handler,
@@ -57,7 +57,7 @@ from prelude.Brick.Keybindings.KeyDispatcher import (
     keyDispatcherToList,
     ByKey,
     ByEvent,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Keybindings.Pretty import (
     keybindingHelpBaseAttr,
     eventNameAttr,
@@ -70,17 +70,17 @@ from prelude.Brick.Keybindings.Pretty import (
     ppMaybeBinding,
     ppKey,
     ppModifier,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Keybindings.Parse import (
     parseBindingList,
     parseBinding,
     keybindingIniParser,
     keybindingsFromIni,
     keybindingsFromFile,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Keybindings.Normalize import (
     normalizeKey,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

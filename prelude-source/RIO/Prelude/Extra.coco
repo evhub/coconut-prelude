@@ -4,13 +4,13 @@ RIO.Prelude.Extra: small functions that Haskell's Prelude doesn't have.
 
 import typing as T
 
-from prelude import operator <&>  # NOQA (re-exported)
+from prelude import operator <&>
 from prelude.base.classes import \fmap, mappend, mempty
-from prelude.base.io import asIO  # NOQA (re-exported)
+from prelude.base.io import asIO
 from prelude.Control.Monad import foldM
-from prelude.Control.Monad.Extra import mapMaybeM, unlessM, whenM  # NOQA (re-exported)
-from prelude.Data.Either.Extra import mapLeft  # NOQA (re-exported)
-from prelude.Data.List import nubOrd  # NOQA (re-exported)
+from prelude.Control.Monad.Extra import mapMaybeM, unlessM, whenM
+from prelude.Data.Either.Extra import mapLeft
+from prelude.Data.List import nubOrd
 from prelude.Data.Maybe import fromMaybe
 from prelude.Data.Monoid import First
 
@@ -47,4 +47,10 @@ __all__ = [
     "forMaybeA",
     "forMaybeM",
     "foldMapM",
+    "nubOrd",
+    "mapLeft",
+    "whenM",
+    "unlessM",
+    "asIO",
+    (<&>).__name__,
 ]

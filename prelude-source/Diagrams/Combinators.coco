@@ -22,7 +22,7 @@ from prelude.Diagrams.Core.Juxtapose import juxtapose
 from prelude.Diagrams.Core.Names import operator .>>
 from prelude.Diagrams.Core.Trace import getTrace
 from prelude.Diagrams.Core.Transform import Vector, scale
-from prelude.Diagrams.Core.Types import (  # NOQA (re-exported)
+from prelude.Diagrams.Core.Types import (
     QDiagram,
     UpAnnots,
     atop,

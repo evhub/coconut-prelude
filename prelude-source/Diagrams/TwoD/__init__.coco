@@ -22,7 +22,7 @@ from prelude.Diagrams.TwoD.Types import (
     _theta,
     mkPolar,
     r2PolarIso,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Vector import (
     unitX,
     unitY,
@@ -37,7 +37,7 @@ from prelude.Diagrams.TwoD.Vector import (
     perp,
     leftTurn,
     cross2,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Transform import (
     rotation,
     rotate,
@@ -77,7 +77,7 @@ from prelude.Diagrams.TwoD.Transform import (
     shearX,
     shearingY,
     shearY,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Path import (
     FillRule,
     Winding,
@@ -110,13 +110,13 @@ from prelude.Diagrams.TwoD.Path import (
     intersectPointsP_,
     intersectPointsT,
     intersectPointsT_,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Ellipse import (
     unitCircle,
     circle,
     ellipse,
     ellipseXY,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Arc import (
     arc,
     arc_,
@@ -127,7 +127,7 @@ from prelude.Diagrams.TwoD.Arc import (
     wedge,
     arcBetween,
     annularWedge,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Polygons import (
     PolyType,
     PolyPolar,
@@ -154,7 +154,7 @@ from prelude.Diagrams.TwoD.Polygons import (
     StarFun,
     StarSkip,
     star,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Shapes import (
     hrule,
     vrule,
@@ -176,7 +176,7 @@ from prelude.Diagrams.TwoD.Shapes import (
     RoundedRectOpts,
     roundedRect,
     roundedRect_,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Arrow import (
     arrow,
     arrow_,
@@ -212,7 +212,7 @@ from prelude.Diagrams.TwoD.Arrow import (
     shaftTexture,
     shaftStyle,
     straightShaft,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Arrowheads import (
     ArrowHT,
     tri,
@@ -239,7 +239,7 @@ from prelude.Diagrams.TwoD.Arrowheads import (
     block,
     arrowtailQuill,
     arrowtailBlock,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Text import (
     Text,
     TextAlignment,
@@ -300,7 +300,7 @@ from prelude.Diagrams.TwoD.Text import (
     semiBold,
     ultraBold,
     heavy,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Image import (
     DImage,
     ImageData,
@@ -314,7 +314,7 @@ from prelude.Diagrams.TwoD.Image import (
     uncheckedImageRef,
     raster,
     rasterDia,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Deform import (
     parallelX0,
     perspectiveX1,
@@ -322,7 +322,7 @@ from prelude.Diagrams.TwoD.Deform import (
     perspectiveY1,
     facingX,
     facingY,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Combinators import (
     hcat,
     hcat_,
@@ -344,8 +344,8 @@ from prelude.Diagrams.TwoD.Combinators import (
     boundingRect,
     bg,
     bgFrame,
-)  # NOQA (re-exported)
-from prelude.Diagrams.TwoD.Combinators import operator |||, operator ===  # NOQA (re-exported)
+)
+from prelude.Diagrams.TwoD.Combinators import operator |||, operator ===
 from prelude.Diagrams.TwoD.Align import (
     alignL,
     alignR,
@@ -369,7 +369,7 @@ from prelude.Diagrams.TwoD.Align import (
     snugCenterX,
     snugCenterY,
     snugCenterXY,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Size import (
     width,
     height,
@@ -379,7 +379,7 @@ from prelude.Diagrams.TwoD.Size import (
     dims2D,
     mkWidth,
     mkHeight,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Attributes import (
     AnyColour,
     GradientStop,
@@ -433,7 +433,7 @@ from prelude.Diagrams.TwoD.Attributes import (
     fc,
     fcA,
     recommendFillColor,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Model import (
     showOrigin,
     showOrigin_,
@@ -455,7 +455,7 @@ from prelude.Diagrams.TwoD.Model import (
     tMinSize,
     tPoints,
     showLabels,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

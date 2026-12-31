@@ -13,7 +13,7 @@ from prelude.Prettyprinter import (
     layoutPretty,
     putDoc,
     renderStrict,
-)  # NOQA (re-exported)
+)
 from prelude.System.IO import Handle, hPutStr
 
 

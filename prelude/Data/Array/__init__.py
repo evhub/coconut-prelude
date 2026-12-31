@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x196ae61e
+# __coconut_hash__ = 0x7aa3f2a1
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -113,10 +113,10 @@ from prelude.base.types import Maybe  #16 (line in Coconut source)
 from prelude.base.types import Just  #16 (line in Coconut source)
 from prelude.base.types import nothing  #16 (line in Coconut source)
 from prelude.base.types import error  #16 (line in Coconut source)
-from prelude.Data.Ix import range_  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Ix import inRange  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Ix import rangeSize  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Data.Ix import index as ix_index  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Data.Ix import range_  #17 (line in Coconut source)
+from prelude.Data.Ix import inRange  #17 (line in Coconut source)
+from prelude.Data.Ix import rangeSize  #17 (line in Coconut source)
+from prelude.Data.Ix import index as ix_index  #17 (line in Coconut source)
 
 
 E = T.TypeVar("E")  #25 (line in Coconut source)

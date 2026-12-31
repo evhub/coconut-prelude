@@ -56,7 +56,7 @@ from prelude.System.Cron.Types import (
     StepField,
     CommandEntry,
     EnvVariable,
-)  # NOQA (re-exported)
+)
 from prelude.System.Cron.Parser import (
     cronScheduleLoose,
     cronSchedule,
@@ -65,7 +65,7 @@ from prelude.System.Cron.Parser import (
     parseCronSchedule,
     parseCrontab,
     parseCrontabEntry,
-)  # NOQA (re-exported)
+)
 from prelude.System.Cron.Describe import (
     OptionBuilder,
     defaultOpts,
@@ -74,7 +74,7 @@ from prelude.System.Cron.Describe import (
     verbose,
     notVerbose,
     describe,
-)  # NOQA (re-exported)
+)
 from prelude.System.Cron.Schedule import (
     Job,
     ParseError,
@@ -86,11 +86,11 @@ from prelude.System.Cron.Schedule import (
     ScheduleError,
     ScheduleT,
     Schedule,
-)  # NOQA (re-exported)
+)
 from prelude.System.Cron.Internal.Check import (
     scheduleMatches,
     nextMatch,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

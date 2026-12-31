@@ -27,7 +27,7 @@ from prelude.Data.Pool.Internal import (
     putResource,
     setNumStripes,
     setPoolLabel,
-)  # NOQA (re-exported)
+)
 import prelude.Data.Pool.Introspection as _I
 
 

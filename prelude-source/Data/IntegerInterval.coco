@@ -74,10 +74,31 @@ from prelude.Data.Interval import (
     upperBound,
     upperBound_,
     width,
-)  # NOQA (re-exported)
-from prelude.Data.Interval import operator <!, operator <=!, operator ==!, operator /=!, operator >=!, operator >!  # NOQA (re-exported)
-from prelude.Data.Interval import operator <?, operator <=?, operator ==?, operator /=?, operator >=?, operator >?  # NOQA (re-exported)
-from prelude.Data.Interval import operator <??, operator <=??, operator ==??, operator /=??, operator >=??, operator >??  # NOQA (re-exported)
+)
+from prelude.Data.Interval import (
+    operator <!,
+    operator <=!,
+    operator ==!,
+    operator /=!,
+    operator >=!,
+    operator >!,
+)
+from prelude.Data.Interval import (
+    operator <?,
+    operator <=?,
+    operator ==?,
+    operator /=?,
+    operator >=?,
+    operator >?,
+)
+from prelude.Data.Interval import (
+    operator <??,
+    operator <=??,
+    operator ==??,
+    operator /=??,
+    operator >=??,
+    operator >??,
+)
 from prelude.Data.Interval import (
     _python,
     empty as _empty_interval,

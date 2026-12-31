@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3100b704
+# __coconut_hash__ = 0xc5b4dc79
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Commonmark/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -126,19 +126,19 @@ from prelude.base.deriving import Ord  #31 (line in Coconut source)
 from prelude.base.instances import defines  #32 (line in Coconut source)
 from prelude.base.instances import method  #32 (line in Coconut source)
 from prelude.base.instances import noInstance  #32 (line in Coconut source)
-from prelude.Text.Parsec import SourcePos  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import incSourceColumn  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import incSourceLine  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import initialPos  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import newPos  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import setSourceColumn  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import setSourceLine  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import setSourceName  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import sourceColumn  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import sourceLine  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import sourceName  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import updatePosChar  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Text.Parsec import updatePosString  # NOQA (re-exported)  #33 (line in Coconut source)
+from prelude.Text.Parsec import SourcePos  #33 (line in Coconut source)
+from prelude.Text.Parsec import incSourceColumn  #33 (line in Coconut source)
+from prelude.Text.Parsec import incSourceLine  #33 (line in Coconut source)
+from prelude.Text.Parsec import initialPos  #33 (line in Coconut source)
+from prelude.Text.Parsec import newPos  #33 (line in Coconut source)
+from prelude.Text.Parsec import setSourceColumn  #33 (line in Coconut source)
+from prelude.Text.Parsec import setSourceLine  #33 (line in Coconut source)
+from prelude.Text.Parsec import setSourceName  #33 (line in Coconut source)
+from prelude.Text.Parsec import sourceColumn  #33 (line in Coconut source)
+from prelude.Text.Parsec import sourceLine  #33 (line in Coconut source)
+from prelude.Text.Parsec import sourceName  #33 (line in Coconut source)
+from prelude.Text.Parsec import updatePosChar  #33 (line in Coconut source)
+from prelude.Text.Parsec import updatePosString  #33 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #50 (line in Coconut source)
@@ -966,4 +966,16 @@ __all__ = [  #352 (line in Coconut source)
     "OneParen",  #394 (line in Coconut source)
     "TwoParens",  #395 (line in Coconut source)
     "BulletList",  #396 (line in Coconut source)
-    "OrderedList"]  #397 (line in Coconut source)
+    "OrderedList",  #397 (line in Coconut source)
+    "updatePosString",  #398 (line in Coconut source)
+    "updatePosChar",  #399 (line in Coconut source)
+    "sourceName",  #400 (line in Coconut source)
+    "sourceLine",  #401 (line in Coconut source)
+    "sourceColumn",  #402 (line in Coconut source)
+    "setSourceName",  #403 (line in Coconut source)
+    "setSourceLine",  #404 (line in Coconut source)
+    "setSourceColumn",  #405 (line in Coconut source)
+    "newPos",  #406 (line in Coconut source)
+    "initialPos",  #407 (line in Coconut source)
+    "incSourceLine",  #408 (line in Coconut source)
+    "incSourceColumn"]  #409 (line in Coconut source)

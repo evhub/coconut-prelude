@@ -97,7 +97,7 @@ from prelude.Prettyprinter import (
     Shallow,
     Deep,
     fuse,
-)  # NOQA (re-exported)
+)
 from prelude.Prettyprinter import operator <+>
 from prelude.Prettyprinter.Render.Terminal import (
     AnsiStyle,
@@ -118,7 +118,7 @@ from prelude.Prettyprinter.Render.Terminal import (
     underlined,
     renderStrict,
     putDoc,
-)  # NOQA (re-exported)
+)
 
 
 #: linebreak :: Doc

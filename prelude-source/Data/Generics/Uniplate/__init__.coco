@@ -36,7 +36,7 @@ from prelude.base.types import Maybe
 from prelude.Control.Comonad.Store import Store
 from prelude.Control.Lens.Fold import toListOf
 from prelude.Control.Lens.Internal import plain, refill
-from prelude.Control.Lens.Plated import (  # NOQA (re-exported)
+from prelude.Control.Lens.Plated import (
     _inside,
     _is_a,
     children,

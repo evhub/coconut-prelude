@@ -5,7 +5,7 @@ character, as in Data.ByteString.Char8.
 
 from prelude.base.io import IO
 from prelude.base.types import Either
-from prelude.Text.Parsec import (  # NOQA (re-exported)
+from prelude.Text.Parsec import (
     Parsec,
     Parser,
     GenParser,

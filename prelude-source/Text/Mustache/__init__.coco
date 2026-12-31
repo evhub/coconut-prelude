@@ -25,7 +25,7 @@ from prelude.Text.Mustache.Compile import (
     embedTemplate,
     localAutomaticCompile,
     mustache,
-)  # NOQA (re-exported)
+)
 from prelude.Text.Mustache.Render import (
     catchSubstitute,
     checkedSubstitute,
@@ -35,14 +35,14 @@ from prelude.Text.Mustache.Render import (
     substituteAST,
     substituteNode,
     substituteValue,
-)  # NOQA (re-exported)
+)
 from prelude.Text.Mustache.Types import (
     Template,
     integralToMustache,
     \object,
     operator ~>,
     toMustache,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

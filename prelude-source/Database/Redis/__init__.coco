@@ -45,10 +45,10 @@ from prelude.Database.Redis.Connection import (
     ClusterDownError,
     runRedis,
     runRedisNonBlocking,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.URL import (
     parseConnectInfo,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.ConnectionContext import (
     ConnectAddr,
     ConnectAddrHostPort,
@@ -56,7 +56,7 @@ from prelude.Database.Redis.ConnectionContext import (
     ConnectTimeout,
     ConnectionLostException,
     ConnectionLost,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Commands import (
     copy,
     copyOpts,
@@ -1121,7 +1121,7 @@ from prelude.Database.Redis.Commands import (
     WaitAofResult,
     wait,
     waitaof,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Transactions import (
     RedisTx,
     TxResult,
@@ -1133,7 +1133,7 @@ from prelude.Database.Redis.Transactions import (
     watch,
     unwatch,
     multiExec,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.PubSub import (
     PubSub,
     subscribe,
@@ -1162,7 +1162,7 @@ from prelude.Database.Redis.PubSub import (
     removeChannelsAndWait,
     pubSubForever,
     withPubSub,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Core import (
     Redis,
     unRedis,
@@ -1170,7 +1170,7 @@ from prelude.Database.Redis.Core import (
     liftRedis,
     Returning,
     sendRequest,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Hooks import (
     SendRequestHook,
     SendPubSubHook,
@@ -1179,7 +1179,7 @@ from prelude.Database.Redis.Hooks import (
     ReceiveHook,
     Hooks,
     defaultHooks,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Protocol import (
     Reply,
     SingleLine,
@@ -1187,7 +1187,7 @@ from prelude.Database.Redis.Protocol import (
     Integer,
     Bulk,
     MultiBulk,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Types import (
     Status,
     Ok,
@@ -1204,11 +1204,11 @@ from prelude.Database.Redis.Types import (
     VectorSet,
     encode,
     decode,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Redis.Cluster.HashSlot import (
     HashSlot,
     keyToSlot,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -13,7 +13,7 @@ from prelude.Graphics.Rendering.Chart.Plot.Types import (
     toPlot,
     joinPlot,
     mapXY,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Lines import (
     defaultPlotLineStyle,
     PlotLines,
@@ -23,7 +23,7 @@ from prelude.Graphics.Rendering.Chart.Plot.Lines import (
     plot_lines_limit_values,
     hlinePlot,
     vlinePlot,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Vectors import (
     VectorStyle,
     vector_line_style,
@@ -36,20 +36,20 @@ from prelude.Graphics.Rendering.Chart.Plot.Vectors import (
     plot_vectors_mapf,
     plot_vectors_values,
     plotVectorField,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Points import (
     PlotPoints,
     plot_points_title,
     plot_points_style,
     plot_points_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.FillBetween import (
     PlotFillBetween,
     plot_fillbetween_title,
     plot_fillbetween_style,
     plot_fillbetween_line,
     plot_fillbetween_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.ErrBars import (
     ErrValue,
     ErrPoint,
@@ -60,7 +60,7 @@ from prelude.Graphics.Rendering.Chart.Plot.ErrBars import (
     plot_errbars_tick_length,
     plot_errbars_overhang,
     plot_errbars_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Candle import (
     Candle,
     PlotCandle,
@@ -73,7 +73,7 @@ from prelude.Graphics.Rendering.Chart.Plot.Candle import (
     plot_candle_width,
     plot_candle_centre,
     plot_candle_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Bars import (
     barsIsNull,
     barsReference,
@@ -115,12 +115,12 @@ from prelude.Graphics.Rendering.Chart.Plot.Bars import (
     addLabels,
     plotBars,
     plotHBars,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Hidden import (
     PlotHidden,
     plot_hidden_x_values,
     plot_hidden_y_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Annotation import (
     PlotAnnotation,
     plot_annotation_hanchor,
@@ -130,7 +130,7 @@ from prelude.Graphics.Rendering.Chart.Plot.Annotation import (
     plot_annotation_background,
     plot_annotation_offset,
     plot_annotation_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.AreaSpots import (
     AreaSpots,
     area_spots_title,
@@ -147,7 +147,7 @@ from prelude.Graphics.Rendering.Chart.Plot.AreaSpots import (
     area_spots_4d_opacity,
     area_spots_4d_max_radius,
     area_spots_4d_values,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Pie import (
     PieItem,
     pitem_label,
@@ -167,7 +167,7 @@ from prelude.Graphics.Rendering.Chart.Plot.Pie import (
     pie_margin,
     pieToRenderable,
     pieChartToRenderable,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Plot.Histogram import (
     PlotHist,
     plot_hist_title,
@@ -184,7 +184,7 @@ from prelude.Graphics.Rendering.Chart.Plot.Histogram import (
     defaultNormedPlotHist,
     histToBins,
     histToPlot,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

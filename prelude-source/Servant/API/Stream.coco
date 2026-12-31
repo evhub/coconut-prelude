@@ -26,7 +26,7 @@ import prelude.Data.Attoparsec.ByteString.Char8 as _Char8
 from prelude.Data.Conduit import Conduit, fuse
 from prelude.Data.Conduit.Attoparsec import conduitParser
 from prelude.Data.Conduit.Combinators import \map, yieldMany
-from prelude.Servant.API.Internal import Stream, StreamBody, StreamGet, StreamPost  # NOQA (re-exported)
+from prelude.Servant.API.Internal import Stream, StreamBody, StreamGet, StreamPost
 
 
 class Framing:
@@ -140,4 +140,8 @@ __all__ = [
     "NewlineFraming",
     "NetstringFraming",
     "toSourceIO",
+    "StreamBody",
+    "StreamGet",
+    "StreamPost",
+    "Stream",
 ]

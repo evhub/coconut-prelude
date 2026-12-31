@@ -3,4 +3,4 @@ Data.IntervalMap.Strict: the same as Data.IntervalMap.Lazy, since Python is stri
 """
 
 from prelude.Data.IntervalMap.Lazy import *  # NOQA (re-exported)
-from prelude.Data.IntervalMap.Lazy import __all__  # NOQA (re-exported)
+from prelude.Data.IntervalMap.Lazy import __all__

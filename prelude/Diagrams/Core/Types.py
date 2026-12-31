@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4132ab5
+# __coconut_hash__ = 0xda9625f4
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1055,11 +1055,11 @@ def setTrace(t: Trace, d: QDiagram) -> QDiagram:  #429 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(setTrace)  #429 (line in Coconut source)
 
 
-envelope = lens(lambda d: d.__getEnvelope__(), lambda d, e: setEnvelope(e, d))  #442 (line in Coconut source)
+envelope = lens(((lambda _coconut_obj: _coconut_obj.__getEnvelope__()) if TYPE_CHECKING else _coconut.operator.methodcaller("__getEnvelope__")), lambda d, e: setEnvelope(e, d))  #442 (line in Coconut source)
 
 
 #: trace :: Lens' (QDiagram b v n m) (Trace v n)
-trace = lens(lambda d: d.__getTrace__(), lambda d, t: setTrace(t, d))  #446 (line in Coconut source)
+trace = lens(((lambda _coconut_obj: _coconut_obj.__getTrace__()) if TYPE_CHECKING else _coconut.operator.methodcaller("__getTrace__")), lambda d, t: setTrace(t, d))  #446 (line in Coconut source)
 
 
 def _sub_map(d: QDiagram) -> SubMap:  #449 (line in Coconut source)

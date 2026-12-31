@@ -35,7 +35,7 @@ from prelude.Network.Run.Core import (
     resolve,
     stopConnectionsAfter,
     stopper,
-)  # NOQA (re-exported)
+)
 from prelude.Network.Socket import (
     AI_ADDRCONFIG,
     AI_PASSIVE,

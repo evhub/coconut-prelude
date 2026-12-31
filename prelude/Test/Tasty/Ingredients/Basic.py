@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x492e29b5
+# __coconut_hash__ = 0x9bd498a2
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/Basic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -91,14 +91,14 @@ if not TYPE_CHECKING:
 
 from prelude.Test.Tasty.Ingredients import Ingredient  #5 (line in Coconut source)
 from prelude.Test.Tasty.Ingredients import TestManager  #5 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ConsoleReporter import AnsiTricks  # NOQA (re-exported)  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ConsoleReporter import HideSuccesses  # NOQA (re-exported)  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ConsoleReporter import Quiet  # NOQA (re-exported)  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ConsoleReporter import UseColor  # NOQA (re-exported)  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ConsoleReporter import consoleTestReporter  # NOQA (re-exported)  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ListTests import ListTests  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ListTests import listingTests  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Test.Tasty.Ingredients.ListTests import testsNames  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import AnsiTricks  #6 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import HideSuccesses  #6 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import Quiet  #6 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import UseColor  #6 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import consoleTestReporter  #6 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ListTests import ListTests  #9 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ListTests import listingTests  #9 (line in Coconut source)
+from prelude.Test.Tasty.Ingredients.ListTests import testsNames  #9 (line in Coconut source)
 from prelude.Test.Tasty.Options import Option  #10 (line in Coconut source)
 from prelude.base.types import nothing  #11 (line in Coconut source)
 

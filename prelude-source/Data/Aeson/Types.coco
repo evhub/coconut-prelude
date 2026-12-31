@@ -12,7 +12,7 @@ from prelude.Data.Aeson.Path import (
     formatError,
     formatPath,
     formatRelativePath,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

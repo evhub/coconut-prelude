@@ -20,7 +20,7 @@ from prelude.Data.Attoparsec.Internal import (
     lookAhead,
     satisfyElem,
     operator <?>,
-)  # NOQA (re-exported)
+)
 
 
 def try_[A](p: Parser[A]) -> Parser[A] =

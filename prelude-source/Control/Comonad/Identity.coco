@@ -2,7 +2,7 @@
 Control.Comonad.Identity: the comonad of a value by itself (see Data.Functor.Identity).
 """
 
-from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
+from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
 __all__ = ["Identity", "runIdentity"]

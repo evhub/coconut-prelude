@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa887b654
+# __coconut_hash__ = 0x240b2b9f
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Attoparsec/Combinator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,15 +107,15 @@ else:  #9 (line in Coconut source)
 import prelude.Control.Monad.Combinators as _C  #11 (line in Coconut source)
 from prelude.base.types import Either  #12 (line in Coconut source)
 from prelude.base.types import Unit  #12 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import Parser  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import asParser  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import atEnd  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import endOfInput  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import feed  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import lazy  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import lookAhead  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import satisfyElem  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _coconut_op_U3c_U3f_U3e  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import Parser  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import asParser  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import atEnd  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import endOfInput  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import feed  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import lazy  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import lookAhead  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import satisfyElem  #13 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _coconut_op_U3c_U3f_U3e  #13 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)

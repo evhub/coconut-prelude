@@ -36,16 +36,29 @@ from prelude.base.io import IO
 from prelude.base.types import Unit
 from prelude.Test.Tasty.CmdLine import defaultMainWithIngredients
 from prelude.Test.Tasty.Core import (
-    AllFinish, AllSucceed, AskOptions, DependencyType, PlusTestOptions, ResourceSpec, TestName, TestTree,
-    WithResource, after, after_, dependentTestGroup, inOrderTestGroup, sequentialTestGroup, testGroup,
-)  # NOQA (re-exported)
+    AllFinish,
+    AllSucceed,
+    AskOptions,
+    DependencyType,
+    PlusTestOptions,
+    ResourceSpec,
+    TestName,
+    TestTree,
+    WithResource,
+    after,
+    after_,
+    dependentTestGroup,
+    inOrderTestGroup,
+    sequentialTestGroup,
+    testGroup,
+)
 from prelude.Test.Tasty.Ingredients.Basic import (
     consoleTestReporter,
     includingOptions,
     listingTests,
 )
 from prelude.Test.Tasty.Options import changeOption, lookupOption, setOption, IsOption
-from prelude.Test.Tasty.Options.Core import NoTimeout, Timeout, TimeoutAfter, mkTimeout  # NOQA (re-exported)
+from prelude.Test.Tasty.Options.Core import NoTimeout, Timeout, TimeoutAfter, mkTimeout
 from prelude.typevars import TypeForm
 
 

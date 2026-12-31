@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcb1741d
+# __coconut_hash__ = 0x2c35e2e4
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -121,11 +121,11 @@ from prelude.Control.Monad.Bayes.Internal import Draw  #25 (line in Coconut sour
 from prelude.Control.Monad.Bayes.Internal import Measure  #25 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Internal import Random  #25 (line in Coconut source)
 from prelude.Control.Monad.Bayes.Internal import Score  #25 (line in Coconut source)
-from prelude.Control.Monad.Bayes.Internal import Distribution  # NOQA (re-exported)  #33 (line in Coconut source)
+from prelude.Control.Monad.Bayes.Internal import Distribution  #33 (line in Coconut source)
 from prelude.Numeric.Log import product  #34 (line in Coconut source)
 from prelude.Numeric.Log import toLog  #34 (line in Coconut source)
-from prelude.Numeric.Log import Exp  # NOQA (re-exported)  #35 (line in Coconut source)
-from prelude.Numeric.Log import Log  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Numeric.Log import Exp  #35 (line in Coconut source)
+from prelude.Numeric.Log import Log  #35 (line in Coconut source)
 from prelude.Statistics.Distribution import DiscreteDistr  #36 (line in Coconut source)
 from prelude.Statistics.Distribution import logDensity  #36 (line in Coconut source)
 from prelude.Statistics.Distribution import logProbability  #36 (line in Coconut source)

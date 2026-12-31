@@ -3,7 +3,16 @@ Control.Comonad.Store.Class: see Control.Comonad.Store, whose functions also wor
 a comonad transformer that has a Store inside it.
 """
 
-from prelude.Control.Comonad.Store import pos, peek, peeks, seek, seeks, experiment, lowerPos, lowerPeek  # NOQA (re-exported)
+from prelude.Control.Comonad.Store import (
+    pos,
+    peek,
+    peeks,
+    seek,
+    seeks,
+    experiment,
+    lowerPos,
+    lowerPeek,
+)
 
 
 __all__ = [

@@ -27,7 +27,7 @@ import typing as T
 
 from prelude.base.io import IO
 from prelude.base.types import Either, Left, Right, Unit
-from prelude.Codec.Picture.Bitmap import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Bitmap import (
     decodeBitmap,
     decodeBitmapWithPaletteAndMetadata,
     encodeBitmap,
@@ -35,7 +35,7 @@ from prelude.Codec.Picture.Bitmap import (  # NOQA (re-exported)
     writeBitmap,
     writeDynamicBitmap,
 )
-from prelude.Codec.Picture.ColorQuant import (  # NOQA (re-exported)
+from prelude.Codec.Picture.ColorQuant import (
     defaultPaletteOptions,
     MedianMeanCut,
     PaletteCreationMethod,
@@ -43,7 +43,7 @@ from prelude.Codec.Picture.ColorQuant import (  # NOQA (re-exported)
     palettize,
     Uniform,
 )
-from prelude.Codec.Picture.Gif import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Gif import (
     decodeGif,
     decodeGifImages,
     decodeGifWithPaletteAndMetadata,
@@ -59,19 +59,19 @@ from prelude.Codec.Picture.Gif import (  # NOQA (re-exported)
     writeGifImages,
     writeGifImageWithPalette,
 )
-from prelude.Codec.Picture.HDR import (  # NOQA (re-exported)
+from prelude.Codec.Picture.HDR import (
     decodeHDR,
     decodeHDRWithMetadata,
     encodeHDR,
     writeHDR,
 )
-from prelude.Codec.Picture.Jpg import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Jpg import (
     decodeJpeg,
     decodeJpegWithMetadata,
     encodeJpeg,
     encodeJpegAtQuality,
 )
-from prelude.Codec.Picture.Png import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Png import (
     decodePng,
     decodePngWithPaletteAndMetadata,
     encodeDynamicPng,
@@ -90,19 +90,19 @@ from prelude.Codec.Picture.Saving import (
     imageToTga,
     imageToTiff,
 )
-from prelude.Codec.Picture.Tga import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Tga import (
     decodeTga,
     decodeTgaWithPaletteAndMetadata,
     encodeTga,
     writeTga,
 )
-from prelude.Codec.Picture.Tiff import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Tiff import (
     decodeTiff,
     decodeTiffWithPaletteAndMetadata,
     encodeTiff,
     writeTiff,
 )
-from prelude.Codec.Picture.Types import (  # NOQA (re-exported)
+from prelude.Codec.Picture.Types import (
     colorMap,
     componentCount,
     convertImage,

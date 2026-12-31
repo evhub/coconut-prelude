@@ -5,10 +5,28 @@ Criterion.Types: benchmarks, configurations, and reports.
 import typing as T
 
 from prelude.Criterion.Measurement.Types import (
-    Bench, BenchGroup, Benchmark, Benchmarkable, Environment, Measured, addPrefix, bench, benchNames, bgroup, env,
-    envWithCleanup, measure, measureAccessors, measureKeys, nf, nfAppIO, nfIO, perBatchEnv, perBatchEnvWithCleanup,
+    Bench,
+    BenchGroup,
+    Benchmark,
+    Benchmarkable,
+    Environment,
+    Measured,
+    addPrefix,
+    bench,
+    benchNames,
+    bgroup,
+    env,
+    envWithCleanup,
+    measure,
+    measureAccessors,
+    measureKeys,
+    nf,
+    nfAppIO,
+    nfIO,
+    perBatchEnv,
+    perBatchEnvWithCleanup,
     perRunEnv, perRunEnvWithCleanup, rescale, toBenchmarkable, whnf, whnfAppIO, whnfIO,
-)  # NOQA (re-exported)
+)
 from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Maybe, nothing
 from prelude.Statistics.Types import CL, ConfInt, Estimate, cl95

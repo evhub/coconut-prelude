@@ -54,7 +54,7 @@ from prelude.System.FSNotify.Types import (
     SingleThread,
     ThreadPerWatch,
     ThreadPerEvent,
-)  # NOQA (re-exported)
+)
 
 #: actions that are waiting to be run
 type _Queue = Chan[(Action; Event)]

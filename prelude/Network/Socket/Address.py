@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe512029a
+# __coconut_hash__ = 0xf833e7d4
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Socket/Address.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -91,32 +91,32 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Network.Socket.ByteString import recvFrom  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Network.Socket.ByteString import recvFromWith  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Network.Socket.ByteString import recvWith  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Network.Socket.ByteString import sendAllTo  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Network.Socket.ByteString import sendTo  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Network.Socket.ByteString import sendToWith  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Network.Socket.Syscall import accept  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import acceptWith  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import bind  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import connect  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import connectWith  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import getPeerName  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import getSocketName  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Network.Socket.ByteString import recvFrom  #7 (line in Coconut source)
+from prelude.Network.Socket.ByteString import recvFromWith  #7 (line in Coconut source)
+from prelude.Network.Socket.ByteString import recvWith  #7 (line in Coconut source)
+from prelude.Network.Socket.ByteString import sendAllTo  #7 (line in Coconut source)
+from prelude.Network.Socket.ByteString import sendTo  #7 (line in Coconut source)
+from prelude.Network.Socket.ByteString import sendToWith  #7 (line in Coconut source)
+from prelude.Network.Socket.Syscall import accept  #15 (line in Coconut source)
+from prelude.Network.Socket.Syscall import acceptWith  #15 (line in Coconut source)
+from prelude.Network.Socket.Syscall import bind  #15 (line in Coconut source)
+from prelude.Network.Socket.Syscall import connect  #15 (line in Coconut source)
+from prelude.Network.Socket.Syscall import connectWith  #15 (line in Coconut source)
+from prelude.Network.Socket.Syscall import getPeerName  #15 (line in Coconut source)
+from prelude.Network.Socket.Syscall import getSocketName  #15 (line in Coconut source)
 
 
-__all__ = [  #19 (line in Coconut source)
-    "recvFrom",  #20 (line in Coconut source)
-    "recvFromWith",  #21 (line in Coconut source)
-    "recvWith",  #22 (line in Coconut source)
-    "sendAllTo",  #23 (line in Coconut source)
-    "sendTo",  #24 (line in Coconut source)
-    "sendToWith",  #25 (line in Coconut source)
-    "accept",  #26 (line in Coconut source)
-    "acceptWith",  #27 (line in Coconut source)
-    "bind",  #28 (line in Coconut source)
-    "connect",  #29 (line in Coconut source)
-    "connectWith",  #30 (line in Coconut source)
-    "getPeerName",  #31 (line in Coconut source)
-    "getSocketName"]  #32 (line in Coconut source)
+__all__ = [  #26 (line in Coconut source)
+    "recvFrom",  #27 (line in Coconut source)
+    "recvFromWith",  #28 (line in Coconut source)
+    "recvWith",  #29 (line in Coconut source)
+    "sendAllTo",  #30 (line in Coconut source)
+    "sendTo",  #31 (line in Coconut source)
+    "sendToWith",  #32 (line in Coconut source)
+    "accept",  #33 (line in Coconut source)
+    "acceptWith",  #34 (line in Coconut source)
+    "bind",  #35 (line in Coconut source)
+    "connect",  #36 (line in Coconut source)
+    "connectWith",  #37 (line in Coconut source)
+    "getPeerName",  #38 (line in Coconut source)
+    "getSocketName"]  #39 (line in Coconut source)

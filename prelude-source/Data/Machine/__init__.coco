@@ -29,19 +29,19 @@ Moore, Plan, Process, Source, Tee, and Wye for the types that have their names
 (from prelude.Data.Machine.Mealy import Mealy).
 """
 
-from prelude.Data.Machine.Is import (  # NOQA (re-exported)
+from prelude.Data.Machine.Is import (
     Refl,
 )
-from prelude.Data.Machine.Mealy import (  # NOQA (re-exported)
+from prelude.Data.Machine.Mealy import (
     driveMealy,
     unfoldMealy,
     logMealy,
 )
-from prelude.Data.Machine.Moore import (  # NOQA (re-exported)
+from prelude.Data.Machine.Moore import (
     unfoldMoore,
     logMoore,
 )
-from prelude.Data.Machine.Plan import (  # NOQA (re-exported)
+from prelude.Data.Machine.Plan import (
     repeatedly,
     PlanT,
     yield_,
@@ -57,7 +57,7 @@ from prelude.Data.Machine.Plan import (  # NOQA (re-exported)
     preplan,
     deconstruct,
 )
-from prelude.Data.Machine.Process import (  # NOQA (re-exported)
+from prelude.Data.Machine.Process import (
     feedTo,
     feedFrom,
     supply,
@@ -95,8 +95,8 @@ from prelude.Data.Machine.Process import (  # NOQA (re-exported)
     autoT,
     ProcessT,
 )
-from prelude.Data.Machine.Process import operator ~>, operator <~  # NOQA (re-exported)
-from prelude.Data.Machine.Source import (  # NOQA (re-exported)
+from prelude.Data.Machine.Process import operator ~>, operator <~
+from prelude.Data.Machine.Source import (
     source,
     repeated,
     cycled,
@@ -109,7 +109,7 @@ from prelude.Data.Machine.Source import (  # NOQA (re-exported)
     unfoldT,
     SourceT,
 )
-from prelude.Data.Machine.Tee import (  # NOQA (re-exported)
+from prelude.Data.Machine.Tee import (
     T_,
     L,
     R,
@@ -125,7 +125,7 @@ from prelude.Data.Machine.Tee import (  # NOQA (re-exported)
     zipping,
     TeeT,
 )
-from prelude.Data.Machine.Type import (  # NOQA (re-exported)
+from prelude.Data.Machine.Type import (
     MachineT,
     runMachineT,
     runMachine,
@@ -149,7 +149,7 @@ from prelude.Data.Machine.Type import (  # NOQA (re-exported)
     Later,
     Acting,
 )
-from prelude.Data.Machine.Wye import (  # NOQA (re-exported)
+from prelude.Data.Machine.Wye import (
     Y_,
     X,
     Y,

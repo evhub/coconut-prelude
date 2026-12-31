@@ -84,7 +84,7 @@ from prelude.Text.Libyaml.Types import (
     YamlException,
     YamlMark,
     YamlParseException,
-)  # NOQA (re-exported)
+)
 
 
 def decode(document: bytes | str) -> ConduitT[T.Any, Event, Unit] =

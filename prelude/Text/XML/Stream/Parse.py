@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16951eca
+# __coconut_hash__ = 0xd73dcbfa
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -147,7 +147,7 @@ from prelude.Data.Conduit import fuseUpstream  #42 (line in Coconut source)
 from prelude.Data.Conduit import leftover  #42 (line in Coconut source)
 from prelude.Data.Conduit import mapOutput  #42 (line in Coconut source)
 from prelude.Data.Conduit import yield_  #42 (line in Coconut source)
-from prelude.Data.Conduit.Attoparsec import PositionRange  # NOQA (re-exported)  #53 (line in Coconut source)
+from prelude.Data.Conduit.Attoparsec import PositionRange  #53 (line in Coconut source)
 from prelude.Control.Monad.Catch import throwM  #54 (line in Coconut source)
 from prelude.Data.XML.Types import Attributes  #55 (line in Coconut source)
 from prelude.Data.XML.Types import Content  #55 (line in Coconut source)
@@ -163,12 +163,12 @@ from prelude.Data.XML.Types import EventEndElement  #55 (line in Coconut source)
 from prelude.Data.XML.Types import Name  #55 (line in Coconut source)
 from prelude.Data.XML.Types import _flat  #55 (line in Coconut source)
 from prelude.Data.XML.Types import toName  #55 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import DecodeEntities  # NOQA (re-exported)  #71 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import DecodeIllegalCharacters  # NOQA (re-exported)  #71 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import ParseSettings  # NOQA (re-exported)  #71 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import _encoding_of  # NOQA (re-exported)  #71 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import _no_text  # NOQA (re-exported)  #71 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import _parse_step  # NOQA (re-exported)  #71 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import DecodeEntities  #71 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import DecodeIllegalCharacters  #71 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import ParseSettings  #71 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _encoding_of  #71 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _no_text  #71 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _parse_step  #71 (line in Coconut source)
 
 
 #: type EventPos = (Maybe PositionRange, Event)

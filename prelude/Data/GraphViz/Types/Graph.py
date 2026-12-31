@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7b11231
+# __coconut_hash__ = 0x3d6a163f
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Types/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -119,6 +119,7 @@ from prelude.base.types import Maybe  #19 (line in Coconut source)
 from prelude.base.types import Nothing  #19 (line in Coconut source)
 from prelude.base.types import error  #19 (line in Coconut source)
 from prelude.base.types import maybe  #19 (line in Coconut source)
+from prelude.base.types import snd  #19 (line in Coconut source)
 from prelude.Data.GraphViz.Internal.Util import noItems  #20 (line in Coconut source)
 from prelude.Data.GraphViz.Algorithms import COpts  #21 (line in Coconut source)
 from prelude.Data.GraphViz.Algorithms import canonicaliseOptions  #21 (line in Coconut source)
@@ -131,19 +132,19 @@ from prelude.Data.GraphViz.Attributes.Same import unSame  #24 (line in Coconut s
 from prelude.Data.GraphViz.Parsing import Parse  #25 (line in Coconut source)
 from prelude.Data.GraphViz.Printing import DotCode  #26 (line in Coconut source)
 from prelude.Data.GraphViz.Printing import unqtDot  #26 (line in Coconut source)
-from prelude.Data.GraphViz.Types import ClusterLookup  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import DotEdge  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import DotNode  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import DotRepr  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import EdgeAttrs  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import GlobalAttributes  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import GraphAttrs  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import GraphID  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import NodeAttrs  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import NodeLookup  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import Num  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import Str  # NOQA (re-exported)  #27 (line in Coconut source)
-from prelude.Data.GraphViz.Types import unAnonymise  # NOQA (re-exported)  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import ClusterLookup  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import DotEdge  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import DotNode  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import DotRepr  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import EdgeAttrs  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import GlobalAttributes  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import GraphAttrs  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import GraphID  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import NodeAttrs  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import NodeLookup  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import Num  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import Str  #27 (line in Coconut source)
+from prelude.Data.GraphViz.Types import unAnonymise  #27 (line in Coconut source)
 from prelude.Data.GraphViz.Types import Canonical as _C  #42 (line in Coconut source)
 from prelude.Data.GraphViz.Types import Generalised as _G  #43 (line in Coconut source)
 from prelude.Data.GraphViz.Types.Internal.Common import partitionGlobal  #44 (line in Coconut source)
@@ -1181,7 +1182,7 @@ def deleteNode(n: _coconut_typevar_N_23, graph: DotGraph[_coconut_typevar_N_23])
     """
     deleteNode :: Ord n => n -> DotGraph n -> DotGraph n
     """  #718 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(graph, lambda context_rest: context_rest[1], decompose(n, graph))  #719 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(graph, snd, decompose(n, graph))  #719 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteNode)  #715 (line in Coconut source)

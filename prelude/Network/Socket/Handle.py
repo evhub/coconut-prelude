@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa38f6c9e
+# __coconut_hash__ = 0x415bab68
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Socket/Handle.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -98,9 +98,9 @@ else:  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
-from prelude.Network.Socket.Syscall import _once_ready  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import _close  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.Network.Socket.Syscall import socketToHandle  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Network.Socket.Syscall import _once_ready  #8 (line in Coconut source)
+from prelude.Network.Socket.Syscall import _close  #8 (line in Coconut source)
+from prelude.Network.Socket.Syscall import socketToHandle  #8 (line in Coconut source)
 from prelude.Network.Socket.Types import Socket  #9 (line in Coconut source)
 from prelude.System.IO import IOMode  #10 (line in Coconut source)
 from prelude.System.IO import ReadMode  #10 (line in Coconut source)
@@ -161,4 +161,9 @@ def SocketHandle(s: Socket, mode: IOMode) -> T.Any:  #41 (line in Coconut source
         else _io.BufferedRWPair(raw, raw))  #47 (line in Coconut source)
     return _coconut_tail_call_of(_io.TextIOWrapper)(T.cast(T.Any, buffer), encoding="latin-1", newline="")  #49 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(SocketHandle)  #41 (line in Coconut source)
+
+
+__all__ = [  #52 (line in Coconut source)
+    "socketToHandle",]  #53 (line in Coconut source)

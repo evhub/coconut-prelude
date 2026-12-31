@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5f126bb
+# __coconut_hash__ = 0x5b2826d
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Text/Show/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -89,17 +89,17 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.base.show import Show  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import ShowS  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showsPrec  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import show  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import shows  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showList  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showListWith  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showString  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showChar  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showParen  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.base.show import showSpace  # NOQA (re-exported)  #5 (line in Coconut source)
+from prelude.base.show import Show  #5 (line in Coconut source)
+from prelude.base.show import ShowS  #5 (line in Coconut source)
+from prelude.base.show import showsPrec  #5 (line in Coconut source)
+from prelude.base.show import show  #5 (line in Coconut source)
+from prelude.base.show import shows  #5 (line in Coconut source)
+from prelude.base.show import showList  #5 (line in Coconut source)
+from prelude.base.show import showListWith  #5 (line in Coconut source)
+from prelude.base.show import showString  #5 (line in Coconut source)
+from prelude.base.show import showChar  #5 (line in Coconut source)
+from prelude.base.show import showParen  #5 (line in Coconut source)
+from prelude.base.show import showSpace  #5 (line in Coconut source)
 
 
 __all__ = [  #20 (line in Coconut source)

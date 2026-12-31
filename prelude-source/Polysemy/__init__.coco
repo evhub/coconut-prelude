@@ -36,7 +36,7 @@ Python is strict, so Haskell's lazy interpreters, such as runLazyWriter, aren't
 here.
 """
 
-from prelude.Polysemy.Embed import Embed, embed  # NOQA (re-exported)
+from prelude.Polysemy.Embed import Embed, embed
 from prelude.Polysemy.Internal import (
     Action,
     Effect,
@@ -65,13 +65,13 @@ from prelude.Polysemy.Internal import (
     stateful,
     subsume,
     transform,
-)  # NOQA (re-exported)
+)
 from prelude.Polysemy.Final import (
     Final,
     embedFinal,
     embedToFinal,
     runFinal,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

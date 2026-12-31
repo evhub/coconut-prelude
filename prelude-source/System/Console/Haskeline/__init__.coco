@@ -66,7 +66,7 @@ from prelude.System.Console.Haskeline.Completion import (
     listFiles,
     noCompletion,
     simpleCompletion,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Haskeline.Emacs import emacsCommands
 from prelude.System.Console.Haskeline.History import (
     History,
@@ -96,7 +96,7 @@ from prelude.System.Console.Haskeline.InputT import (
     useTermHandlesWith,
     withInterrupt,
     withRunInBase,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Haskeline.Key import (
     Backspace,
     ctrlChar,
@@ -123,7 +123,7 @@ from prelude.System.Console.Haskeline.Prefs import (
     Vi as _Vi,
     defaultPrefs,
     readPrefs,
-)  # NOQA (re-exported)
+)
 from prelude.System.Console.Haskeline.Term import (
     Done,
     Interrupt,

@@ -5,7 +5,7 @@ Brick.Types: the types of widgets, of events, and of what handles them.
 import typing as T
 
 from prelude.Brick.AttrMap import AttrName, attrMapLookup
-from prelude.Control.Lens.Zoom import zoom  # NOQA (re-exported)
+from prelude.Control.Lens.Zoom import zoom
 from prelude.Graphics.Vty.Attributes import Attr
 from prelude.Brick.Types.Common import (
     Location,
@@ -16,7 +16,7 @@ from prelude.Brick.Types.Common import (
     eBottomL,
     eLeftL,
     eRightL,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Types.EventM import (
     gets,
     put,
@@ -25,7 +25,7 @@ from prelude.Brick.Types.EventM import (
     nestEventM,
     nestEventM_,
     EventM,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Types.Internal import (
     Direction,
     Size,
@@ -111,10 +111,10 @@ from prelude.Brick.Types.Internal import (
     AppEvent,
     MouseDown,
     MouseUp,
-)  # NOQA (re-exported)
+)
 from prelude.Brick.Types.Common import (
     BorderStyle,
-)  # NOQA (re-exported)
+)
 
 
 def lookupAttrName(name: AttrName) -> RenderM[T.Any, Attr] =

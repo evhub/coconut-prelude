@@ -12,8 +12,22 @@ prelude.Data.Conduit explains how conduits work, and
 prelude.Data.Conduit.Combinators has these with their original names.
 """
 
-from prelude.Control.Monad.Trans.Resource import ResourceT, allocate, liftResourceT, register, release, runResourceT  # NOQA (re-exported)
-from prelude.Data.Acquire import Acquire, allocateAcquire, mkAcquire, mkAcquireType, with_, withAcquire  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.Resource import (
+    ResourceT,
+    allocate,
+    liftResourceT,
+    register,
+    release,
+    runResourceT,
+)
+from prelude.Data.Acquire import (
+    Acquire,
+    allocateAcquire,
+    mkAcquire,
+    mkAcquireType,
+    with_,
+    withAcquire,
+)
 from prelude.Data.Conduit import (
     ConduitM,
     Source,
@@ -83,7 +97,7 @@ from prelude.Data.Conduit import (
     operator $=+,
     operator =$$+,
     operator =$$+-,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Conduit.Lift import (
     runStateC,
     evalStateC,
@@ -116,7 +130,7 @@ from prelude.Data.Conduit.Lift import (
     runRWSLC,
     evalRWSLC,
     execRWSLC,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Conduit.Combinators import (
     yieldMany,
     sourceLazy,
@@ -259,7 +273,7 @@ from prelude.Data.Conduit.Combinators import (
     unlinesAscii as unlinesAsciiC,
     linesUnbounded as linesUnboundedC,
     linesUnboundedAscii as linesUnboundedAsciiC,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

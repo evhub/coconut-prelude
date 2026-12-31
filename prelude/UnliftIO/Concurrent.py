@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9563a6b7
+# __coconut_hash__ = 0x38f8ae34
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/UnliftIO/Concurrent.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -99,37 +99,37 @@ else:  #6 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
 from prelude.base.classes import liftIO  #8 (line in Coconut source)
-from prelude.Control.Concurrent import ThreadId  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Control.Concurrent import rtsSupportsBoundThreads  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.Control.Concurrent import ThreadId  #9 (line in Coconut source)
+from prelude.Control.Concurrent import rtsSupportsBoundThreads  #9 (line in Coconut source)
 import prelude.Control.Concurrent as _Concurrent  #13 (line in Coconut source)
 from prelude.Control.Monad.IO.Unlift import lifted  #14 (line in Coconut source)
 from prelude.Control.Monad.IO.Unlift import unlifted  #14 (line in Coconut source)
 from prelude.Control.Monad.IO.Unlift import _with_unmask  #15 (line in Coconut source)
-from prelude.UnliftIO.Chan import Chan  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.Chan import newChan  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.Chan import writeChan  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.Chan import readChan  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.Chan import dupChan  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.Chan import getChanContents  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.Chan import writeList2Chan  # NOQA (re-exported)  #16 (line in Coconut source)
-from prelude.UnliftIO.MVar import MVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import newEmptyMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import newMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import takeMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import putMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import readMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import swapMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import tryTakeMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import tryPutMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import isEmptyMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import withMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import withMVarMasked  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import modifyMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import modifyMVar_  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import modifyMVarMasked  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import modifyMVarMasked_  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import tryReadMVar  # NOQA (re-exported)  #25 (line in Coconut source)
-from prelude.UnliftIO.MVar import mkWeakMVar  # NOQA (re-exported)  #25 (line in Coconut source)
+from prelude.UnliftIO.Chan import Chan  #16 (line in Coconut source)
+from prelude.UnliftIO.Chan import newChan  #16 (line in Coconut source)
+from prelude.UnliftIO.Chan import writeChan  #16 (line in Coconut source)
+from prelude.UnliftIO.Chan import readChan  #16 (line in Coconut source)
+from prelude.UnliftIO.Chan import dupChan  #16 (line in Coconut source)
+from prelude.UnliftIO.Chan import getChanContents  #16 (line in Coconut source)
+from prelude.UnliftIO.Chan import writeList2Chan  #16 (line in Coconut source)
+from prelude.UnliftIO.MVar import MVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import newEmptyMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import newMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import takeMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import putMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import readMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import swapMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import tryTakeMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import tryPutMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import isEmptyMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import withMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import withMVarMasked  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import modifyMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import modifyMVar_  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import modifyMVarMasked  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import modifyMVarMasked_  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import tryReadMVar  #25 (line in Coconut source)
+from prelude.UnliftIO.MVar import mkWeakMVar  #25 (line in Coconut source)
 
 myThreadId: T.Any = liftIO(_Concurrent.myThreadId)  #46 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #46 (line in Coconut source)

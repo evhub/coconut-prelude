@@ -30,7 +30,7 @@ from prelude.Network.WebSockets.Client import (
     runClientWith,
     runClientWithSocket,
     runClientWithStream,
-)  # NOQA (re-exported)
+)
 from prelude.Network.WebSockets.Connection import (
     AcceptRequest,
     Connection,
@@ -59,7 +59,7 @@ from prelude.Network.WebSockets.Connection import (
     sendTextData,
     sendTextDatas,
     withPingThread,
-)  # NOQA (re-exported)
+)
 from prelude.Network.WebSockets.Connection.Options import (
     AtMost,
     CompressionOptions,
@@ -72,13 +72,13 @@ from prelude.Network.WebSockets.Connection.Options import (
     atMostSizeLimit,
     defaultConnectionOptions,
     defaultPermessageDeflate,
-)  # NOQA (re-exported)
+)
 from prelude.Network.WebSockets.Connection.PingPong import (
     PingPongOptions,
     PongTimeout,
     defaultPingPongOptions,
     withPingPong,
-)  # NOQA (re-exported)
+)
 from prelude.Network.WebSockets.Http import (
     ConnectionTimeout,
     HandshakeException,
@@ -93,7 +93,7 @@ from prelude.Network.WebSockets.Http import (
     Response,
     ResponseHead,
     getRequestSubprotocols,
-)  # NOQA (re-exported)
+)
 from prelude.Network.WebSockets.Server import (
     ServerApp,
     ServerOptions,
@@ -104,7 +104,7 @@ from prelude.Network.WebSockets.Server import (
     runServer,
     runServerWith,
     runServerWithOptions,
-)  # NOQA (re-exported)
+)
 from prelude.Network.WebSockets.Types import (
     Binary,
     ClientConnection,
@@ -127,7 +127,7 @@ from prelude.Network.WebSockets.Types import (
     fromDataMessage,
     fromLazyByteString,
     toLazyByteString,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

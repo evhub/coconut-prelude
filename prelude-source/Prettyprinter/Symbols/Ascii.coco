@@ -29,7 +29,7 @@ from prelude.Prettyprinter import (
     backslash,
     equals,
     pipe,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

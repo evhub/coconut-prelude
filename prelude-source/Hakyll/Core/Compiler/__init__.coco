@@ -52,7 +52,7 @@ from prelude.Hakyll.Core.Compiler.Require import (
     loadBody,
     loadSnapshot,
     loadSnapshotBody,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Compiler.Require import saveSnapshot as _save_snapshot
 from prelude.Hakyll.Core.Dependencies import (
     AlwaysOutOfDate,

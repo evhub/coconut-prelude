@@ -57,7 +57,7 @@ from prelude.Network.HTTP.Client.Cookies import (
     insertCookiesIntoRequest,
     updateCookieJar,
 )
-from prelude.Network.HTTP.Client.Types import (  # NOQA (re-exported)
+from prelude.Network.HTTP.Client.Types import (
     BodyReader,
     ConnectionClosed,
     ConnectionFailure,

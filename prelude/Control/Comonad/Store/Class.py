@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2a0982f
+# __coconut_hash__ = 0xe6fdad74
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Store/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,15 +90,15 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Control.Comonad.Store import pos  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import peek  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import peeks  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import seek  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import seeks  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import experiment  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import lowerPos  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Control.Comonad.Store import lowerPeek  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import pos  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import peek  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import peeks  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import seek  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import seeks  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import experiment  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import lowerPos  #6 (line in Coconut source)
+from prelude.Control.Comonad.Store import lowerPeek  #6 (line in Coconut source)
 
 
-__all__ = [  #9 (line in Coconut source)
-    "pos", "peek", "peeks", "seek", "seeks", "experiment", "lowerPos", "lowerPeek"]  #10 (line in Coconut source)
+__all__ = [  #18 (line in Coconut source)
+    "pos", "peek", "peeks", "seek", "seeks", "experiment", "lowerPos", "lowerPeek"]  #19 (line in Coconut source)

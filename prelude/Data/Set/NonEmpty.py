@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea1889a6
+# __coconut_hash__ = 0xc3470104
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Set/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -119,554 +119,553 @@ from prelude.base.types import error  #19 (line in Coconut source)
 from prelude.base.types import nothing  #19 (line in Coconut source)
 from prelude.Data.List.NonEmpty import NonEmpty  #20 (line in Coconut source)
 from prelude.Data.List.NonEmpty import fromList as _nonempty  #20 (line in Coconut source)
-from prelude.Data.Set import delete  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import member  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import notMember  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import lookupLT  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import lookupGT  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import lookupLE  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import lookupGE  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import size  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import isSubsetOf  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import isProperSubsetOf  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import disjoint  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import difference  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import intersection  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import filter  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import takeWhileAntitone  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import dropWhileAntitone  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import lookupIndex  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import findIndex  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import elemAt  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import deleteAt  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import take  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import drop  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import foldr  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import foldl  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import findMin  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import findMax  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import deleteMin  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import deleteMax  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import deleteFindMin  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import deleteFindMax  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import valid  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Set import Set  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.These import That  #55 (line in Coconut source)
-from prelude.Data.These import These  #55 (line in Coconut source)
-from prelude.Data.These import These_  #55 (line in Coconut source)
-from prelude.Data.These import This  #55 (line in Coconut source)
+from prelude.Data.Set import delete  #21 (line in Coconut source)
+from prelude.Data.Set import member  #21 (line in Coconut source)
+from prelude.Data.Set import notMember  #21 (line in Coconut source)
+from prelude.Data.Set import lookupLT  #21 (line in Coconut source)
+from prelude.Data.Set import lookupGT  #21 (line in Coconut source)
+from prelude.Data.Set import lookupLE  #21 (line in Coconut source)
+from prelude.Data.Set import lookupGE  #21 (line in Coconut source)
+from prelude.Data.Set import size  #21 (line in Coconut source)
+from prelude.Data.Set import isSubsetOf  #21 (line in Coconut source)
+from prelude.Data.Set import isProperSubsetOf  #21 (line in Coconut source)
+from prelude.Data.Set import disjoint  #21 (line in Coconut source)
+from prelude.Data.Set import difference  #21 (line in Coconut source)
+from prelude.Data.Set import intersection  #21 (line in Coconut source)
+from prelude.Data.Set import filter  #21 (line in Coconut source)
+from prelude.Data.Set import takeWhileAntitone  #21 (line in Coconut source)
+from prelude.Data.Set import dropWhileAntitone  #21 (line in Coconut source)
+from prelude.Data.Set import lookupIndex  #21 (line in Coconut source)
+from prelude.Data.Set import findIndex  #21 (line in Coconut source)
+from prelude.Data.Set import elemAt  #21 (line in Coconut source)
+from prelude.Data.Set import deleteAt  #21 (line in Coconut source)
+from prelude.Data.Set import take  #21 (line in Coconut source)
+from prelude.Data.Set import drop  #21 (line in Coconut source)
+from prelude.Data.Set import foldr  #21 (line in Coconut source)
+from prelude.Data.Set import foldl  #21 (line in Coconut source)
+from prelude.Data.Set import findMin  #21 (line in Coconut source)
+from prelude.Data.Set import findMax  #21 (line in Coconut source)
+from prelude.Data.Set import deleteMin  #21 (line in Coconut source)
+from prelude.Data.Set import deleteMax  #21 (line in Coconut source)
+from prelude.Data.Set import deleteFindMin  #21 (line in Coconut source)
+from prelude.Data.Set import deleteFindMax  #21 (line in Coconut source)
+from prelude.Data.Set import valid  #21 (line in Coconut source)
+from prelude.Data.These import That  #54 (line in Coconut source)
+from prelude.Data.These import These  #54 (line in Coconut source)
+from prelude.Data.These import These_  #54 (line in Coconut source)
+from prelude.Data.These import This  #54 (line in Coconut source)
 
-A = T.TypeVar("A")  #57 (line in Coconut source)
-B = T.TypeVar("B")  #58 (line in Coconut source)
+A = T.TypeVar("A")  #56 (line in Coconut source)
+B = T.TypeVar("B")  #57 (line in Coconut source)
 
 # (of a NonEmpty or a list, which are too alike for pyright to tell apart)
-_elements: _coconut.typing.Callable[[T.Any], T.Any] = _toList  #61 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #61 (line in Coconut source)
+_elements: _coconut.typing.Callable[[T.Any], T.Any] = _toList  #60 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #64 (line in Coconut source)
-class NESet(T.FrozenSet[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #64 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #63 (line in Coconut source)
+class NESet(T.FrozenSet[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #63 (line in Coconut source)
     """
     data NESet a
     -- NESet(xs) throws an error if xs is empty; see nonEmptySet
-    """  #68 (line in Coconut source)
+    """  #67 (line in Coconut source)
 
-    @_coconut_tco  #70 (line in Coconut source)
-    def __new__(cls, xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> T.Self:  #70 (line in Coconut source)
-        s = super().__new__(cls, xs)  #71 (line in Coconut source)
-        if s:  #72 (line in Coconut source)
-            return s  #72 (line in Coconut source)
-        return _coconut_tail_call_of(error)("NESet: empty set")  #72 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def __new__(cls, xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> T.Self:  #69 (line in Coconut source)
+        s = super().__new__(cls, xs)  #70 (line in Coconut source)
+        if s:  #71 (line in Coconut source)
+            return s  #71 (line in Coconut source)
+        return _coconut_tail_call_of(error)("NESet: empty set")  #71 (line in Coconut source)
 
 
     # From and to sets:
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #72 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #71 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #71 (line in Coconut source)
 
-@_coconut_tco  #78 (line in Coconut source)
-def nonEmptySet(s: T.AbstractSet[A]) -> Maybe[NESet[A]]:  #78 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def nonEmptySet(s: T.AbstractSet[A]) -> Maybe[NESet[A]]:  #77 (line in Coconut source)
     """
     nonEmptySet :: Set a -> Maybe (NESet a)
-    """  #81 (line in Coconut source)
-    if s:  #82 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(NESet(s))  #82 (line in Coconut source)
-    return nothing  #82 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    if s:  #81 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(NESet(s))  #81 (line in Coconut source)
+    return nothing  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmptySet)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmptySet)  #77 (line in Coconut source)
 
 
-def toSet(s: NESet[A]) -> T.FrozenSet[A]:  #85 (line in Coconut source)
+def toSet(s: NESet[A]) -> T.FrozenSet[A]:  #84 (line in Coconut source)
     """
     toSet :: NESet a -> Set a
-    """  #88 (line in Coconut source)
-    return frozenset(s)  #89 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return frozenset(s)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSet)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSet)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def withNonEmpty(default: B, func: _coconut.typing.Callable[[NESet[A]], B], s: T.AbstractSet[A]) -> B:  #92 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def withNonEmpty(default: B, func: _coconut.typing.Callable[[NESet[A]], B], s: T.AbstractSet[A]) -> B:  #91 (line in Coconut source)
     """
     withNonEmpty :: r -> (NESet a -> r) -> Set a -> r
-    """  #95 (line in Coconut source)
-    if s:  #96 (line in Coconut source)
-        return _coconut_tail_call_of(func)(NESet(s))  #96 (line in Coconut source)
-    return default  #96 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    if s:  #95 (line in Coconut source)
+        return _coconut_tail_call_of(func)(NESet(s))  #95 (line in Coconut source)
+    return default  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withNonEmpty)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withNonEmpty)  #91 (line in Coconut source)
 
 
-def unsafeFromSet(s: T.AbstractSet[A]) -> NESet[A]:  #99 (line in Coconut source)
+def unsafeFromSet(s: T.AbstractSet[A]) -> NESet[A]:  #98 (line in Coconut source)
     """
     unsafeFromSet :: Set a -> NESet a
     -- an error if it's empty
-    """  #103 (line in Coconut source)
-    return NESet(s)  #104 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return NESet(s)  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFromSet)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFromSet)  #98 (line in Coconut source)
 
 
-def insertSet(x: A, s: T.AbstractSet[A]) -> NESet[A]:  #107 (line in Coconut source)
+def insertSet(x: A, s: T.AbstractSet[A]) -> NESet[A]:  #106 (line in Coconut source)
     """
     insertSet :: Ord a => a -> Set a -> NESet a
-    """  #110 (line in Coconut source)
-    return NESet(_Set.insert(x, s))  #111 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return NESet(_Set.insert(x, s))  #110 (line in Coconut source)
 
 
 #: insertSetMin, insertSetMax :: a -> Set a -> NESet a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSet)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertSet)  #106 (line in Coconut source)
 
 
-insertSetMin = insertSet  #115 (line in Coconut source)
-insertSetMax = insertSet  #116 (line in Coconut source)
+insertSetMin = insertSet  #114 (line in Coconut source)
+insertSetMax = insertSet  #115 (line in Coconut source)
 
 
 # Construction:
 
 
-def singleton(x: A) -> NESet[A]:  #122 (line in Coconut source)
+def singleton(x: A) -> NESet[A]:  #121 (line in Coconut source)
     """
     singleton :: a -> NESet a
-    """  #125 (line in Coconut source)
-    return NESet([x,])  #126 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return NESet([x,])  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #121 (line in Coconut source)
 
 
-def fromList(xs: _coconut.typing.Union[NonEmpty[A], _coconut.typing.Iterable[A]]) -> NESet[A]:  #129 (line in Coconut source)
+def fromList(xs: _coconut.typing.Union[NonEmpty[A], _coconut.typing.Iterable[A]]) -> NESet[A]:  #128 (line in Coconut source)
     """
     fromList :: Ord a => NonEmpty a -> NESet a
     -- xs can also be a list, if it isn't empty
-    """  #133 (line in Coconut source)
-    return NESet(_elements(xs))  #134 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return NESet(_elements(xs))  #133 (line in Coconut source)
 
 
 #: fromAscList, fromDescList, fromDistinctAscList, fromDistinctDescList :: NonEmpty a -> NESet a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #128 (line in Coconut source)
 
 
-fromAscList = fromList  #138 (line in Coconut source)
-fromDescList = fromList  #139 (line in Coconut source)
-fromDistinctAscList = fromList  #140 (line in Coconut source)
-fromDistinctDescList = fromList  #141 (line in Coconut source)
+fromAscList = fromList  #137 (line in Coconut source)
+fromDescList = fromList  #138 (line in Coconut source)
+fromDistinctAscList = fromList  #139 (line in Coconut source)
+fromDistinctDescList = fromList  #140 (line in Coconut source)
 
 
-def powerSet(s: NESet[A]) -> NESet[NESet[A]]:  #144 (line in Coconut source)
+def powerSet(s: NESet[A]) -> NESet[NESet[A]]:  #143 (line in Coconut source)
     """
     powerSet :: NESet a -> NESet (NESet a)
     -- every subset but the empty one
-    """  #148 (line in Coconut source)
-    return NESet([NESet(part) for part in _Set.powerSet(s) if part])  #149 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return NESet([NESet(part) for part in _Set.powerSet(s) if part])  #148 (line in Coconut source)
 
 
 # Combining:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(powerSet)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(powerSet)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def insert(x: A, s: NESet[A]) -> NESet[A]:  #155 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def insert(x: A, s: NESet[A]) -> NESet[A]:  #154 (line in Coconut source)
     """
     insert :: Ord a => a -> NESet a -> NESet a
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(insertSet)(x, s)  #159 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(insertSet)(x, s)  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #154 (line in Coconut source)
 
 
-def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> NESet[A]:  #162 (line in Coconut source)
+def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> NESet[A]:  #161 (line in Coconut source)
     """
     union :: Ord a => NESet a -> NESet a -> NESet a
     -- only one of them has to be an NESet
-    """  #166 (line in Coconut source)
-    return NESet(_Set.union(s1, s2))  #167 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return NESet(_Set.union(s1, s2))  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #161 (line in Coconut source)
 
 
-@_coconut_tco  #170 (line in Coconut source)
-def unionSetLeft(s1: T.AbstractSet[A], s2: NESet[A]) -> NESet[A]:  #170 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def unionSetLeft(s1: T.AbstractSet[A], s2: NESet[A]) -> NESet[A]:  #169 (line in Coconut source)
     """
     unionSetLeft :: Ord a => Set a -> NESet a -> NESet a
-    """  #173 (line in Coconut source)
-    return _coconut_tail_call_of(union)(s1, s2)  #174 (line in Coconut source)
+    """  #172 (line in Coconut source)
+    return _coconut_tail_call_of(union)(s1, s2)  #173 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionSetLeft)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionSetLeft)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #177 (line in Coconut source)
-def unionSetRight(s1: NESet[A], s2: T.AbstractSet[A]) -> NESet[A]:  #177 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
+def unionSetRight(s1: NESet[A], s2: T.AbstractSet[A]) -> NESet[A]:  #176 (line in Coconut source)
     """
     unionSetRight :: Ord a => NESet a -> Set a -> NESet a
-    """  #180 (line in Coconut source)
-    return _coconut_tail_call_of(union)(s1, s2)  #181 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return _coconut_tail_call_of(union)(s1, s2)  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionSetRight)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionSetRight)  #176 (line in Coconut source)
 
 
-@_coconut_tco  #184 (line in Coconut source)
-def deleteMaybe(x: A, s: NESet[A]) -> Maybe[NESet[A]]:  #184 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def deleteMaybe(x: A, s: NESet[A]) -> Maybe[NESet[A]]:  #183 (line in Coconut source)
     """
     deleteMaybe :: Ord a => a -> NESet a -> Maybe (NESet a)
     -- Nothing if that leaves nothing in it
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(nonEmptySet)(_Set.delete(x, s))  #189 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(nonEmptySet)(_Set.delete(x, s))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMaybe)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMaybe)  #183 (line in Coconut source)
 
 
-def unions(ss: _coconut.typing.Union[NonEmpty[NESet[A]], _coconut.typing.Iterable[NESet[A]]]) -> NESet[A]:  #192 (line in Coconut source)
+def unions(ss: _coconut.typing.Union[NonEmpty[NESet[A]], _coconut.typing.Iterable[NESet[A]]]) -> NESet[A]:  #191 (line in Coconut source)
     """
     unions :: (Foldable1 f, Ord a) => f (NESet a) -> NESet a
-    """  #195 (line in Coconut source)
-    return NESet(_Set.unions(_elements(ss)))  #196 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return NESet(_Set.unions(_elements(ss)))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #191 (line in Coconut source)
 
 
-def cartesianProduct(s1: NESet[A], s2: NESet[B]) -> NESet[(_coconut.typing.Tuple[A, B])]:  #199 (line in Coconut source)
+def cartesianProduct(s1: NESet[A], s2: NESet[B]) -> NESet[(_coconut.typing.Tuple[A, B])]:  #198 (line in Coconut source)
     """
     cartesianProduct :: NESet a -> NESet b -> NESet (a, b)
-    """  #202 (line in Coconut source)
-    return NESet(_Set.cartesianProduct(s1, s2))  #203 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return NESet(_Set.cartesianProduct(s1, s2))  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cartesianProduct)  #198 (line in Coconut source)
 
 
-def disjointUnion(s1: NESet[A], s2: NESet[B]) -> NESet[Either[A, B]]:  #206 (line in Coconut source)
+def disjointUnion(s1: NESet[A], s2: NESet[B]) -> NESet[Either[A, B]]:  #205 (line in Coconut source)
     """
     disjointUnion :: NESet a -> NESet b -> NESet (Either a b)
-    """  #209 (line in Coconut source)
-    return NESet(_Set.disjointUnion(s1, s2))  #210 (line in Coconut source)
+    """  #208 (line in Coconut source)
+    return NESet(_Set.disjointUnion(s1, s2))  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjointUnion)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(disjointUnion)  #205 (line in Coconut source)
 
 
-def map(func: _coconut.typing.Callable[[A], B], s: NESet[A]) -> NESet[B]:  #213 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[A], B], s: NESet[A]) -> NESet[B]:  #212 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> NESet a -> NESet b
-    """  #216 (line in Coconut source)
-    return NESet(_Set.map(func, s))  #217 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return NESet(_Set.map(func, s))  #216 (line in Coconut source)
 
 
 #: mapMonotonic :: (a -> b) -> NESet a -> NESet b
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #212 (line in Coconut source)
 
 
-mapMonotonic = map  #221 (line in Coconut source)
+mapMonotonic = map  #220 (line in Coconut source)
 
 
 # As lists:
 
 
-@_coconut_tco  #227 (line in Coconut source)
-def toList(s: NESet[A]) -> NonEmpty[A]:  #227 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def toList(s: NESet[A]) -> NonEmpty[A]:  #226 (line in Coconut source)
     """
     toList :: NESet a -> NonEmpty a
     -- in ascending order
-    """  #231 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_Set.toList(s))  #232 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_Set.toList(s))  #231 (line in Coconut source)
 
 
 #: elems, toAscList :: NESet a -> NonEmpty a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #226 (line in Coconut source)
 
 
-elems = toList  #236 (line in Coconut source)
-toAscList = toList  #237 (line in Coconut source)
+elems = toList  #235 (line in Coconut source)
+toAscList = toList  #236 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def toDescList(s: NESet[A]) -> NonEmpty[A]:  #240 (line in Coconut source)
+@_coconut_tco  #239 (line in Coconut source)
+def toDescList(s: NESet[A]) -> NonEmpty[A]:  #239 (line in Coconut source)
     """
     toDescList :: NESet a -> NonEmpty a
-    """  #243 (line in Coconut source)
-    return _coconut_tail_call_of(_nonempty)(_Set.toDescList(s))  #244 (line in Coconut source)
+    """  #242 (line in Coconut source)
+    return _coconut_tail_call_of(_nonempty)(_Set.toDescList(s))  #243 (line in Coconut source)
 
 
 # Splitting:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #239 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #250 (line in Coconut source)
-    @_coconut_tco  #250 (line in Coconut source)
-    def _these(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> These_[NESet[A], NESet[A]]:  #250 (line in Coconut source)
-        """The parts that aren't empty, of which there has to be one."""  #250 (line in Coconut source)
+if TYPE_CHECKING:  #249 (line in Coconut source)
+    @_coconut_tco  #249 (line in Coconut source)
+    def _these(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> These_[NESet[A], NESet[A]]:  #249 (line in Coconut source)
+        """The parts that aren't empty, of which there has to be one."""  #249 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #250 (line in Coconut source)
-            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #250 (line in Coconut source)
-                pass  #250 (line in Coconut source)
-            else:  #250 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #250 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #249 (line in Coconut source)
+            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #249 (line in Coconut source)
+                pass  #249 (line in Coconut source)
+            else:  #249 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #249 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((parts,)))  #252 (line in Coconut source)
+        _coconut_case_item_0 = parts  #252 (line in Coconut source)
+        if _coconut.bool():  #252 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #252 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) == 2  #252 (line in Coconut source)
+            _coconut_case_left_0 = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #252 (line in Coconut source)
+            _coconut_case_right_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #252 (line in Coconut source)
+            if not _coconut_case_right_0:  #252 (line in Coconut source)
+                return This(NESet(_coconut_case_left_0))  #252 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((parts,)))  #253 (line in Coconut source)
-        _coconut_case_item_0 = parts  #253 (line in Coconut source)
+        _coconut_case_item_1 = parts  #253 (line in Coconut source)
         if _coconut.bool():  #253 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #253 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) == 2  #253 (line in Coconut source)
-            _coconut_case_left_0 = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
-            _coconut_case_right_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
-            if not _coconut_case_right_0:  #253 (line in Coconut source)
-                return This(NESet(_coconut_case_left_0))  #253 (line in Coconut source)
+            _coconut_case_right_1 = _coconut_sentinel  #253 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence)  #253 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_1) == 2  #253 (line in Coconut source)
+            _coconut_case_left_1 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
+            if not _coconut_case_left_1:  #253 (line in Coconut source)
+                return That(NESet(_coconut_case_right_1))  #253 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((parts,)))  #254 (line in Coconut source)
-        _coconut_case_item_1 = parts  #254 (line in Coconut source)
-        if _coconut.bool():  #254 (line in Coconut source)
-            _coconut_case_right_1 = _coconut_sentinel  #254 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence)  #254 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_1) == 2  #254 (line in Coconut source)
-            _coconut_case_left_1 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #254 (line in Coconut source)
-            if not _coconut_case_left_1:  #254 (line in Coconut source)
-                return That(NESet(_coconut_case_right_1))  #254 (line in Coconut source)
-        _coconut.must_not_be_text(_coconut.matched_text((parts,)))  #255 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2:  #255 (line in Coconut source)
-            _coconut_case_left_2 = _coconut_case_right_2 = _coconut_sentinel  #255 (line in Coconut source)
-            return These(NESet(_coconut_case_left_2), NESet(_coconut_case_right_2))  #255 (line in Coconut source)
+        if _coconut.isinstance(parts, _coconut.abc.Sequence) and _coconut.len(parts) == 2:  #254 (line in Coconut source)
+            _coconut_case_left_2 = _coconut_case_right_2 = _coconut_sentinel  #254 (line in Coconut source)
+            return These(NESet(_coconut_case_left_2), NESet(_coconut_case_right_2))  #254 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #250 (line in Coconut source)
-else:  #250 (line in Coconut source)
-    @_coconut_tco  #250 (line in Coconut source)
-    @_coconut_match_params('1 parts', {"parts": '(_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])', "return": 'These_[NESet[A], NESet[A]]'})  #250 (line in Coconut source)
-    def _these(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #250 (line in Coconut source)
-        """The parts that aren't empty, of which there has to be one."""  #250 (line in Coconut source)
+        raise _coconut.NotImplementedError  #249 (line in Coconut source)
+else:  #249 (line in Coconut source)
+    @_coconut_tco  #249 (line in Coconut source)
+    @_coconut_match_params('1 parts', {"parts": '(_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])', "return": 'These_[NESet[A], NESet[A]]'})  #249 (line in Coconut source)
+    def _these(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #249 (line in Coconut source)
+        """The parts that aren't empty, of which there has to be one."""  #249 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #250 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #250 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #249 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #249 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #250 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #249 (line in Coconut source)
+        if not _coconut_match_check_0:  #252 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #252 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #252 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #252 (line in Coconut source)
+                    _coconut_match_set_name_left = _coconut_match_temp_0[0]  #252 (line in Coconut source)
+                    _coconut_match_set_name_right = _coconut_match_temp_0[1]  #252 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #252 (line in Coconut source)
+                        _coconut_match_check_0 = True  #252 (line in Coconut source)
+            if _coconut_match_check_0:  #252 (line in Coconut source)
+                left = _coconut_match_set_name_left  #252 (line in Coconut source)
+                right = _coconut_match_set_name_right  #252 (line in Coconut source)
+                if not right:  #252 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #252 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((left, right) if not right)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #252 (line in Coconut source)
+
+                    return _coconut_tail_call_of(This)(NESet(left))  #252 (line in Coconut source)
+                else:  #252 (line in Coconut source)
+                    _coconut_match_check_0 = False  #252 (line in Coconut source)
+
         if not _coconut_match_check_0:  #253 (line in Coconut source)
             if _coconut_match_args_len == 1:  #253 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #253 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #253 (line in Coconut source)
-                    _coconut_match_set_name_left = _coconut_match_temp_0[0]  #253 (line in Coconut source)
-                    _coconut_match_set_name_right = _coconut_match_temp_0[1]  #253 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #253 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #253 (line in Coconut source)
+                    _coconut_match_set_name_left = _coconut_match_temp_1[0]  #253 (line in Coconut source)
+                    _coconut_match_set_name_right = _coconut_match_temp_1[1]  #253 (line in Coconut source)
                     if not _coconut_match_kwargs:  #253 (line in Coconut source)
                         _coconut_match_check_0 = True  #253 (line in Coconut source)
             if _coconut_match_check_0:  #253 (line in Coconut source)
                 left = _coconut_match_set_name_left  #253 (line in Coconut source)
                 right = _coconut_match_set_name_right  #253 (line in Coconut source)
-                if not right:  #253 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #253 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((left, right) if not right)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #253 (line in Coconut source)
+                if not left:  #253 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #253 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((left, right) if not left)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #253 (line in Coconut source)
 
-                    return _coconut_tail_call_of(This)(NESet(left))  #253 (line in Coconut source)
+                    return _coconut_tail_call_of(That)(NESet(right))  #253 (line in Coconut source)
                 else:  #253 (line in Coconut source)
                     _coconut_match_check_0 = False  #253 (line in Coconut source)
 
         if not _coconut_match_check_0:  #254 (line in Coconut source)
             if _coconut_match_args_len == 1:  #254 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #254 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #254 (line in Coconut source)
-                    _coconut_match_set_name_left = _coconut_match_temp_1[0]  #254 (line in Coconut source)
-                    _coconut_match_set_name_right = _coconut_match_temp_1[1]  #254 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #254 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #254 (line in Coconut source)
+                    _coconut_match_set_name_left = _coconut_match_temp_2[0]  #254 (line in Coconut source)
+                    _coconut_match_set_name_right = _coconut_match_temp_2[1]  #254 (line in Coconut source)
                     if not _coconut_match_kwargs:  #254 (line in Coconut source)
                         _coconut_match_check_0 = True  #254 (line in Coconut source)
             if _coconut_match_check_0:  #254 (line in Coconut source)
                 left = _coconut_match_set_name_left  #254 (line in Coconut source)
                 right = _coconut_match_set_name_right  #254 (line in Coconut source)
-                if not left:  #254 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #254 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((left, right) if not left)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #254 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((left, right))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
 
-                    return _coconut_tail_call_of(That)(NESet(right))  #254 (line in Coconut source)
-                else:  #254 (line in Coconut source)
-                    _coconut_match_check_0 = False  #254 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #255 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #255 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #255 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #255 (line in Coconut source)
-                    _coconut_match_set_name_left = _coconut_match_temp_2[0]  #255 (line in Coconut source)
-                    _coconut_match_set_name_right = _coconut_match_temp_2[1]  #255 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #255 (line in Coconut source)
-                        _coconut_match_check_0 = True  #255 (line in Coconut source)
-            if _coconut_match_check_0:  #255 (line in Coconut source)
-                left = _coconut_match_set_name_left  #255 (line in Coconut source)
-                right = _coconut_match_set_name_right  #255 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #255 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((left, right))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #255 (line in Coconut source)
-
-                return _coconut_tail_call_of(These)(NESet(left), NESet(right))  #255 (line in Coconut source)
+                return _coconut_tail_call_of(These)(NESet(left), NESet(right))  #254 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #250 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _these', _coconut_match_args, _coconut_match_kwargs)  #250 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #249 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _these', _coconut_match_args, _coconut_match_kwargs)  #249 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #258 (line in Coconut source)
-def partition(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #258 (line in Coconut source)
+@_coconut_tco  #257 (line in Coconut source)
+def partition(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #257 (line in Coconut source)
     """
     partition :: (a -> Bool) -> NESet a -> These (NESet a) (NESet a)
-    """  #261 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Set.partition(pred, s))  #262 (line in Coconut source)
+    """  #260 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Set.partition(pred, s))  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #258 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #257 (line in Coconut source)
 
 
-@_coconut_tco  #265 (line in Coconut source)
-def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #265 (line in Coconut source)
+@_coconut_tco  #264 (line in Coconut source)
+def spanAntitone(pred: _coconut.typing.Callable[[A], bool], s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #264 (line in Coconut source)
     """
     spanAntitone :: (a -> Bool) -> NESet a -> These (NESet a) (NESet a)
-    """  #268 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Set.spanAntitone(pred, s))  #269 (line in Coconut source)
+    """  #267 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Set.spanAntitone(pred, s))  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #265 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanAntitone)  #264 (line in Coconut source)
 
 
-@_coconut_tco  #272 (line in Coconut source)
-def splitAt(n: int, s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #272 (line in Coconut source)
+@_coconut_tco  #271 (line in Coconut source)
+def splitAt(n: int, s: NESet[A]) -> These_[NESet[A], NESet[A]]:  #271 (line in Coconut source)
     """
     splitAt :: Int -> NESet a -> These (NESet a) (NESet a)
-    """  #275 (line in Coconut source)
-    return _coconut_tail_call_of(_these)(_Set.splitAt(n, s))  #276 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    return _coconut_tail_call_of(_these)(_Set.splitAt(n, s))  #275 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #271 (line in Coconut source)
 
 
-@_coconut_tco  #279 (line in Coconut source)
-def split(x: A, s: NESet[A]) -> Maybe[These_[NESet[A], NESet[A]]]:  #279 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
+def split(x: A, s: NESet[A]) -> Maybe[These_[NESet[A], NESet[A]]]:  #278 (line in Coconut source)
     """
     split :: Ord a => a -> NESet a -> Maybe (These (NESet a) (NESet a))
     -- what's less than x, and what's greater
-    """  #283 (line in Coconut source)
-    _coconut_where_parts_0 = _Set.split(x, s)  #285 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    _coconut_where_parts_0 = _Set.split(x, s)  #284 (line in Coconut source)
 
 
-    if any(_coconut_where_parts_0):  #284 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_these(_coconut_where_parts_0))  #284 (line in Coconut source)
-    return nothing  #284 (line in Coconut source)
+    if any(_coconut_where_parts_0):  #283 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_these(_coconut_where_parts_0))  #283 (line in Coconut source)
+    return nothing  #283 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #278 (line in Coconut source)
 
 
-def splitMember(x: A, s: NESet[A]) -> (_coconut.typing.Tuple[bool, Maybe[These_[NESet[A], NESet[A]]]]):  #288 (line in Coconut source)
+def splitMember(x: A, s: NESet[A]) -> (_coconut.typing.Tuple[bool, Maybe[These_[NESet[A], NESet[A]]]]):  #287 (line in Coconut source)
     """
     splitMember :: Ord a => a -> NESet a -> (Bool, Maybe (These (NESet a) (NESet a)))
-    """  #291 (line in Coconut source)
-    return (x in s, split(x, s))  #292 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return (x in s, split(x, s))  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMember)  #287 (line in Coconut source)
 
 
-def splitRoot(s: NESet[A]) -> T.List[NESet[A]]:  #295 (line in Coconut source)
+def splitRoot(s: NESet[A]) -> T.List[NESet[A]]:  #294 (line in Coconut source)
     """
     splitRoot :: NESet a -> NonEmpty (NESet a)
-    """  #298 (line in Coconut source)
-    return [NESet(part) for part in _Set.splitRoot(s) if part]  #299 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    return [NESet(part) for part in _Set.splitRoot(s) if part]  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitRoot)  #294 (line in Coconut source)
 
 
-__all__ = [  #302 (line in Coconut source)
-    "NESet",  #303 (line in Coconut source)
-    "nonEmptySet",  #304 (line in Coconut source)
-    "toSet",  #305 (line in Coconut source)
-    "withNonEmpty",  #306 (line in Coconut source)
-    "unsafeFromSet",  #307 (line in Coconut source)
-    "insertSet",  #308 (line in Coconut source)
-    "insertSetMin",  #309 (line in Coconut source)
-    "insertSetMax",  #310 (line in Coconut source)
-    "singleton",  #311 (line in Coconut source)
-    "fromList",  #312 (line in Coconut source)
-    "fromAscList",  #313 (line in Coconut source)
-    "fromDescList",  #314 (line in Coconut source)
-    "fromDistinctAscList",  #315 (line in Coconut source)
-    "fromDistinctDescList",  #316 (line in Coconut source)
-    "powerSet",  #317 (line in Coconut source)
-    "insert",  #318 (line in Coconut source)
-    "union",  #319 (line in Coconut source)
-    "unions",  #320 (line in Coconut source)
-    "unionSetLeft",  #321 (line in Coconut source)
-    "unionSetRight",  #322 (line in Coconut source)
-    "deleteMaybe",  #323 (line in Coconut source)
-    "cartesianProduct",  #324 (line in Coconut source)
-    "disjointUnion",  #325 (line in Coconut source)
-    "map",  #326 (line in Coconut source)
-    "mapMonotonic",  #327 (line in Coconut source)
-    "toList",  #328 (line in Coconut source)
-    "elems",  #329 (line in Coconut source)
-    "toAscList",  #330 (line in Coconut source)
-    "toDescList",  #331 (line in Coconut source)
-    "partition",  #332 (line in Coconut source)
-    "spanAntitone",  #333 (line in Coconut source)
-    "splitAt",  #334 (line in Coconut source)
-    "split",  #335 (line in Coconut source)
-    "splitMember",  #336 (line in Coconut source)
-    "splitRoot",  #337 (line in Coconut source)
-    "delete",  #338 (line in Coconut source)
-    "member",  #339 (line in Coconut source)
-    "notMember",  #340 (line in Coconut source)
-    "lookupLT",  #341 (line in Coconut source)
-    "lookupGT",  #342 (line in Coconut source)
-    "lookupLE",  #343 (line in Coconut source)
-    "lookupGE",  #344 (line in Coconut source)
-    "size",  #345 (line in Coconut source)
-    "isSubsetOf",  #346 (line in Coconut source)
-    "isProperSubsetOf",  #347 (line in Coconut source)
-    "disjoint",  #348 (line in Coconut source)
-    "difference",  #349 (line in Coconut source)
-    "intersection",  #350 (line in Coconut source)
-    "filter",  #351 (line in Coconut source)
-    "takeWhileAntitone",  #352 (line in Coconut source)
-    "dropWhileAntitone",  #353 (line in Coconut source)
-    "lookupIndex",  #354 (line in Coconut source)
-    "findIndex",  #355 (line in Coconut source)
-    "elemAt",  #356 (line in Coconut source)
-    "deleteAt",  #357 (line in Coconut source)
-    "take",  #358 (line in Coconut source)
-    "drop",  #359 (line in Coconut source)
-    "foldr",  #360 (line in Coconut source)
-    "foldl",  #361 (line in Coconut source)
-    "findMin",  #362 (line in Coconut source)
-    "findMax",  #363 (line in Coconut source)
-    "deleteMin",  #364 (line in Coconut source)
-    "deleteMax",  #365 (line in Coconut source)
-    "deleteFindMin",  #366 (line in Coconut source)
-    "deleteFindMax",  #367 (line in Coconut source)
-    "valid"]  #368 (line in Coconut source)
+__all__ = [  #301 (line in Coconut source)
+    "NESet",  #302 (line in Coconut source)
+    "nonEmptySet",  #303 (line in Coconut source)
+    "toSet",  #304 (line in Coconut source)
+    "withNonEmpty",  #305 (line in Coconut source)
+    "unsafeFromSet",  #306 (line in Coconut source)
+    "insertSet",  #307 (line in Coconut source)
+    "insertSetMin",  #308 (line in Coconut source)
+    "insertSetMax",  #309 (line in Coconut source)
+    "singleton",  #310 (line in Coconut source)
+    "fromList",  #311 (line in Coconut source)
+    "fromAscList",  #312 (line in Coconut source)
+    "fromDescList",  #313 (line in Coconut source)
+    "fromDistinctAscList",  #314 (line in Coconut source)
+    "fromDistinctDescList",  #315 (line in Coconut source)
+    "powerSet",  #316 (line in Coconut source)
+    "insert",  #317 (line in Coconut source)
+    "union",  #318 (line in Coconut source)
+    "unions",  #319 (line in Coconut source)
+    "unionSetLeft",  #320 (line in Coconut source)
+    "unionSetRight",  #321 (line in Coconut source)
+    "deleteMaybe",  #322 (line in Coconut source)
+    "cartesianProduct",  #323 (line in Coconut source)
+    "disjointUnion",  #324 (line in Coconut source)
+    "map",  #325 (line in Coconut source)
+    "mapMonotonic",  #326 (line in Coconut source)
+    "toList",  #327 (line in Coconut source)
+    "elems",  #328 (line in Coconut source)
+    "toAscList",  #329 (line in Coconut source)
+    "toDescList",  #330 (line in Coconut source)
+    "partition",  #331 (line in Coconut source)
+    "spanAntitone",  #332 (line in Coconut source)
+    "splitAt",  #333 (line in Coconut source)
+    "split",  #334 (line in Coconut source)
+    "splitMember",  #335 (line in Coconut source)
+    "splitRoot",  #336 (line in Coconut source)
+    "delete",  #337 (line in Coconut source)
+    "member",  #338 (line in Coconut source)
+    "notMember",  #339 (line in Coconut source)
+    "lookupLT",  #340 (line in Coconut source)
+    "lookupGT",  #341 (line in Coconut source)
+    "lookupLE",  #342 (line in Coconut source)
+    "lookupGE",  #343 (line in Coconut source)
+    "size",  #344 (line in Coconut source)
+    "isSubsetOf",  #345 (line in Coconut source)
+    "isProperSubsetOf",  #346 (line in Coconut source)
+    "disjoint",  #347 (line in Coconut source)
+    "difference",  #348 (line in Coconut source)
+    "intersection",  #349 (line in Coconut source)
+    "filter",  #350 (line in Coconut source)
+    "takeWhileAntitone",  #351 (line in Coconut source)
+    "dropWhileAntitone",  #352 (line in Coconut source)
+    "lookupIndex",  #353 (line in Coconut source)
+    "findIndex",  #354 (line in Coconut source)
+    "elemAt",  #355 (line in Coconut source)
+    "deleteAt",  #356 (line in Coconut source)
+    "take",  #357 (line in Coconut source)
+    "drop",  #358 (line in Coconut source)
+    "foldr",  #359 (line in Coconut source)
+    "foldl",  #360 (line in Coconut source)
+    "findMin",  #361 (line in Coconut source)
+    "findMax",  #362 (line in Coconut source)
+    "deleteMin",  #363 (line in Coconut source)
+    "deleteMax",  #364 (line in Coconut source)
+    "deleteFindMin",  #365 (line in Coconut source)
+    "deleteFindMax",  #366 (line in Coconut source)
+    "valid"]  #367 (line in Coconut source)

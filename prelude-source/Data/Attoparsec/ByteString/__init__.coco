@@ -21,14 +21,13 @@ import typing as T
 
 from prelude.base.types import Maybe, Unit
 from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)
-from prelude.Data.Attoparsec.Combinator import operator <?>  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Combinator import operator <?>
 from prelude.Data.Attoparsec.Internal import (
     Parser,
     IResult,
     Fail,
     Partial,
     Done,
-    asParser,
     compareResults,
     eitherResult,
     match_,
@@ -50,7 +49,7 @@ from prelude.Data.Attoparsec.Internal import (
     _take_while,
     _take_while1,
     \take,
-)  # NOQA (re-exported)
+)
 
 Result = IResult
 

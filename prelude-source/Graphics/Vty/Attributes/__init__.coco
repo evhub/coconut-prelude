@@ -38,7 +38,7 @@ from prelude.Graphics.Vty.Attributes.Color import (
     ColorMode16,
     ColorMode240,
     FullColor,
-)  # NOQA (re-exported)
+)
 
 
 @deriving(Read)

@@ -33,9 +33,9 @@ from prelude.base.classes import \fmap
 from prelude.base.foldable import traverse
 from prelude.base.show import showParen, showsPrec, showString
 from prelude.base.types import error, Just, Maybe, Nothing, nothing
-from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
-from prelude.Data.Map.Util import BiasL, BiasR, Index  # NOQA (re-exported)
-from prelude.Data.Map.Util import operator |<, operator >|, operator |<>, operator <>|  # NOQA (re-exported)
+from prelude.Data.Map import operator !, operator !?
+from prelude.Data.Map.Util import BiasL, BiasR, Index
+from prelude.Data.Map.Util import operator |<, operator >|, operator |<>, operator <>|
 
 
 # (type checkers take what a data type iterates over from its fields' types)

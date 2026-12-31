@@ -7,7 +7,7 @@ the time. MaybeEvent is the type of both (Haskell's is called Event too).
 
 import typing as T
 
-from prelude import maybe, Maybe
+from prelude import fst, maybe, Maybe, snd
 from prelude.base.classes import Monadic
 from prelude.base.deriving import deriving, Ord, Read
 
@@ -210,7 +210,7 @@ def splitE[A, B](e: MaybeEvent[(A; B)]) -> (MaybeEvent[A]; MaybeEvent[B]) =
     """
     splitE :: Event (a, b) -> (Event a, Event b)
     """
-    (e.__fmap__(p => p[0]), e.__fmap__(p => p[1]))
+    (e.__fmap__(fst), e.__fmap__(snd))
 
 
 def filterE[A](pred: A -> bool, e: MaybeEvent[A]) -> MaybeEvent[A] =

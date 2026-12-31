@@ -28,7 +28,7 @@ from prelude.Data.Data import (
     showConstr,
     cast,
     _children,
-)  # NOQA (re-exported)
+)
 
 
 def _annotated_type(func: (...) -> T.Any) -> T.Any:

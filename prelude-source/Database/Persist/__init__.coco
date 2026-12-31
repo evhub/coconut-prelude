@@ -31,7 +31,7 @@ from prelude.Database.Persist.PersistValue import (
     fromPersistValue,
     SqlType,
     sqlType,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Types import (
     Key,
     toSqlKey,
@@ -76,7 +76,7 @@ from prelude.Database.Persist.Types import (
     UpdateException,
     KeyNotFound,
     UpsertError,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Class import (
     get,
     getEntity,
@@ -124,7 +124,7 @@ from prelude.Database.Persist.Class import (
     checkUnique,
     checkUniqueUpdateable,
     replaceUnique,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.PersistValue import (
     PersistText,
     PersistByteString,
@@ -151,7 +151,7 @@ from prelude.Database.Persist.PersistValue import (
     SqlDayTime,
     SqlBlob,
     SqlOther,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Types import (
     Cascade,
     Restrict,
@@ -178,11 +178,11 @@ from prelude.Database.Persist.Types import (
     Desc,
     OffsetBy,
     LimitTo,
-)  # NOQA (re-exported)
+)
 from prelude.Database.Persist.Class import (
     fieldLens,
     insertUnique_,
-)  # NOQA (re-exported)
+)
 
 operator ==.
 operator !=.

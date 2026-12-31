@@ -9,7 +9,7 @@ from prelude.base.io import IO
 from prelude.base.types import Maybe, Either, Left, Right, either
 from prelude.Options.Applicative.Help.Chunk import Chunk, noChunk
 from prelude.Options.Applicative.Help.Pretty import Doc
-from prelude.Options.Applicative.Help.Types import ParserHelp, helpText, renderHelp  # NOQA (re-exported)
+from prelude.Options.Applicative.Help.Types import ParserHelp, helpText, renderHelp
 from prelude.System.Exit import ExitCode
 
 

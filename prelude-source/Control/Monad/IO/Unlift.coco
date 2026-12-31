@@ -21,7 +21,7 @@ from functools import wraps as _wraps
 from prelude.base.classes import Monadic, ByType, liftIO, noInstance, pure
 from prelude.base.instances import defines, method
 from prelude.base.io import IO, asIO
-from prelude.Control.Monad.IO.Class import MonadIO  # NOQA (re-exported)
+from prelude.Control.Monad.IO.Class import MonadIO
 from prelude.Control.Monad.Trans.Identity import IdentityT
 from prelude.Control.Monad.Trans.Reader import ReaderT
 from prelude.Control.Monad.Trans.Resource import ResourceT

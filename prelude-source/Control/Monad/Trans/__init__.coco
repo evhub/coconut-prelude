@@ -9,7 +9,7 @@ Their pure, lift, and liftIO are placeholders until they're combined with
 (or run as) a concrete transformer, just like pure(x) in plain monads.
 """
 
-from prelude.base.classes import \lift, liftIO  # NOQA (re-exported)
+from prelude.base.classes import \lift, liftIO
 
 
 __all__ = [

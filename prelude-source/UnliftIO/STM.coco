@@ -63,7 +63,7 @@ from prelude.Control.Concurrent.STM import (
     lengthTBQueue,
     isEmptyTBQueue,
     isFullTBQueue,
-)  # NOQA (re-exported)
+)
 import prelude.Control.Concurrent.STM as _STM
 from prelude.Control.Monad.IO.Unlift import lifted
 from prelude.Control.Concurrent.STM import retry as retrySTM, check as checkSTM

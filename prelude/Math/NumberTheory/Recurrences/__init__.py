@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4417988f
+# __coconut_hash__ = 0x4e678227
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Math/NumberTheory/Recurrences/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -93,28 +93,28 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Math.NumberTheory.Recurrences.Linear import factorial  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Linear import factorialFactors  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Linear import fibonacci  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Linear import fibonacciPair  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Linear import lucas  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Linear import lucasPair  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Linear import generalLucas  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import binomial  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialRotated  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import stirling1  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import stirling2  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import lah  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import eulerian1  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import eulerian2  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import bernoulli  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import euler  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import eulerPolyAt1  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialLine  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialDiagonal  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialFactors  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Bilinear import faulhaberPoly  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Math.NumberTheory.Recurrences.Pentagonal import partition  # NOQA (re-exported)  #34 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import factorial  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import factorialFactors  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import fibonacci  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import fibonacciPair  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import lucas  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import lucasPair  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Linear import generalLucas  #9 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import binomial  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialRotated  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import stirling1  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import stirling2  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import lah  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import eulerian1  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import eulerian2  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import bernoulli  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import euler  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import eulerPolyAt1  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialLine  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialDiagonal  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import binomialFactors  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Bilinear import faulhaberPoly  #18 (line in Coconut source)
+from prelude.Math.NumberTheory.Recurrences.Pentagonal import partition  #34 (line in Coconut source)
 
 
 __all__ = [  #39 (line in Coconut source)

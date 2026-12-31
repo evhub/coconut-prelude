@@ -50,7 +50,7 @@ from prelude.Data.Conduit import (
     mapOutput,
     yield_,
 )
-from prelude.Data.Conduit.Attoparsec import PositionRange  # NOQA (re-exported)
+from prelude.Data.Conduit.Attoparsec import PositionRange
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.XML.Types import (
     Attributes,
@@ -75,7 +75,7 @@ from prelude.Text.XML.Stream.Internal import (
     _encoding_of,
     _no_text,
     _parse_step,
-)  # NOQA (re-exported)
+)
 
 
 #: type EventPos = (Maybe PositionRange, Event)

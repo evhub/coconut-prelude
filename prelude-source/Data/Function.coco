@@ -7,7 +7,7 @@ from prelude.base.types import (
     \id,
     dot,
     apply,
-)  # NOQA (re-exported)
+)
 
 
 def on[A, B, C](op: (B, B) -> C, func: A -> B) -> (A, A) -> C =

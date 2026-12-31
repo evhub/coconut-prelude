@@ -13,7 +13,7 @@ from prelude.Data.Profunctor import (
     runCostar,
     runForget,
     runStar,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

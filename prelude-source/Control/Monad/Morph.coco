@@ -11,7 +11,7 @@ and embed with __embed__(self, func).
 
 import typing as T
 
-from prelude.base.classes import pure, bind, asTypeOf, Polymorphic, ByType, \lift  # NOQA (re-exported)
+from prelude.base.classes import pure, bind, asTypeOf, Polymorphic, ByType, \lift
 from prelude.base.instances import defines, method, instance, noInstance
 from prelude.base.types import Just, nothing, Left
 from prelude.Control.Monad.Logic import Logic, hoistLogicT

@@ -99,7 +99,7 @@ from prelude.Dhall.Syntax import (
     shallowDenote,
     shift,
     freeIn,
-)  # NOQA (re-exported)
+)
 from prelude.Dhall.Eval import (
     textShow,
     showDouble,
@@ -111,14 +111,14 @@ from prelude.Dhall.Eval import (
     normalize,
     alphaNormalize,
     isNormalized,
-)  # NOQA (re-exported)
+)
 from prelude.Dhall.Pretty import (
     pretty,
     prettyExpr,
     prettyLabel,
     escapeText,
     prettyImport,
-)  # NOQA (re-exported)
+)
 
 
 def throws[A](result: Either[T.Any, A]) -> A:

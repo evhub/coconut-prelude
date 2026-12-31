@@ -170,7 +170,7 @@ from prelude.Toml.Codec import (
     word8,
     wrongConstructor,
     zonedTime,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Type import (
     AnyValue,
     Array,
@@ -248,12 +248,12 @@ from prelude.Toml.Type import (
     nested,
     tomlDiff,
     valueType,
-)  # NOQA (re-exported)
+)
 from prelude.Toml.Parser import (
     TomlParseError,
     parse,
     parseKey,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

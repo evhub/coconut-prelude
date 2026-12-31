@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62f467f7
+# __coconut_hash__ = 0x5fd683f6
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Media/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -123,27 +123,27 @@ from prelude.base.types import Nothing  #22 (line in Coconut source)
 from prelude.base.types import maybe  #22 (line in Coconut source)
 from prelude.base.types import nothing  #22 (line in Coconut source)
 from prelude.Data.Maybe import listToMaybe  #23 (line in Coconut source)
-from prelude.Network.HTTP.Media.Accept import Accept  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.HTTP.Media.Accept import hasExtensionParameters  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.HTTP.Media.Accept import matches  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.HTTP.Media.Accept import moreSpecificThan  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.HTTP.Media.Accept import parseAccept  # NOQA (re-exported)  #24 (line in Coconut source)
-from prelude.Network.HTTP.Media.Charset import Charset  # NOQA (re-exported)  #31 (line in Coconut source)
-from prelude.Network.HTTP.Media.Charset import charset  # NOQA (re-exported)  #31 (line in Coconut source)
-from prelude.Network.HTTP.Media.Encoding import Encoding  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.Network.HTTP.Media.Encoding import encoding  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.Network.HTTP.Media.Language import Language  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.HTTP.Media.Language import language  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.HTTP.Media.Language import toParts  # NOQA (re-exported)  #33 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import MediaType  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import Parameters  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import addParameter  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import getParameter  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import hasParameter  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import mediaType  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.MediaType import mkMediaType  # NOQA (re-exported)  #34 (line in Coconut source)
-from prelude.Network.HTTP.Media.RenderHeader import RenderHeader  # NOQA (re-exported)  #43 (line in Coconut source)
-from prelude.Network.HTTP.Media.RenderHeader import renderHeader  # NOQA (re-exported)  #43 (line in Coconut source)
+from prelude.Network.HTTP.Media.Accept import Accept  #24 (line in Coconut source)
+from prelude.Network.HTTP.Media.Accept import hasExtensionParameters  #24 (line in Coconut source)
+from prelude.Network.HTTP.Media.Accept import matches  #24 (line in Coconut source)
+from prelude.Network.HTTP.Media.Accept import moreSpecificThan  #24 (line in Coconut source)
+from prelude.Network.HTTP.Media.Accept import parseAccept  #24 (line in Coconut source)
+from prelude.Network.HTTP.Media.Charset import Charset  #31 (line in Coconut source)
+from prelude.Network.HTTP.Media.Charset import charset  #31 (line in Coconut source)
+from prelude.Network.HTTP.Media.Encoding import Encoding  #32 (line in Coconut source)
+from prelude.Network.HTTP.Media.Encoding import encoding  #32 (line in Coconut source)
+from prelude.Network.HTTP.Media.Language import Language  #33 (line in Coconut source)
+from prelude.Network.HTTP.Media.Language import language  #33 (line in Coconut source)
+from prelude.Network.HTTP.Media.Language import toParts  #33 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import MediaType  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import Parameters  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import addParameter  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import getParameter  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import hasParameter  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import mediaType  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.MediaType import mkMediaType  #34 (line in Coconut source)
+from prelude.Network.HTTP.Media.RenderHeader import RenderHeader  #43 (line in Coconut source)
+from prelude.Network.HTTP.Media.RenderHeader import renderHeader  #43 (line in Coconut source)
 from prelude.Network.HTTP.Types.Header import _to_bytes  #44 (line in Coconut source)
 
 # Qualities:

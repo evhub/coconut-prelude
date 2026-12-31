@@ -56,8 +56,8 @@ from prelude.Data.Map import (
     toDescList,
     toList,
     valid,
-)  # NOQA (re-exported)
-from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+)
+from prelude.Data.Map import operator !, operator !?
 
 
 class MonoidalMap[K, V](frozendict[K, V]):

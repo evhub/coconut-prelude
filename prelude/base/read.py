@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8605680c
+# __coconut_hash__ = 0xd88e4e45
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/base/read.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -102,9 +102,9 @@ from fractions import Fraction as _Fraction  #7 (line in Coconut source)
 
 from prelude.base.instances import defines  #9 (line in Coconut source)
 from prelude.base.instances import method  #9 (line in Coconut source)
-from prelude.base.deriving import _constructors_named  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.base.deriving import Read  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.base.deriving import readable_infix_constructors  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.deriving import _constructors_named  #10 (line in Coconut source)
+from prelude.base.deriving import Read  #10 (line in Coconut source)
+from prelude.base.deriving import readable_infix_constructors  #10 (line in Coconut source)
 from prelude.typevars import TypeForm  #13 (line in Coconut source)
 from prelude.util import field_types  #14 (line in Coconut source)
 from prelude.util import type_parts  #14 (line in Coconut source)

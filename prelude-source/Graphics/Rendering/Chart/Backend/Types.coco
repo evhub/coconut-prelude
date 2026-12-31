@@ -24,7 +24,7 @@ from prelude.Diagrams.Attributes import (
     LineJoinBevel,
     LineJoinMiter,
     LineJoinRound,
-)  # NOQA (re-exported)
+)
 from prelude.Diagrams.TwoD.Text import (
     FontSlant,
     FontSlantItalic,
@@ -33,7 +33,7 @@ from prelude.Diagrams.TwoD.Text import (
     FontWeight,
     FontWeightBold,
     FontWeightNormal,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Geometry import Point
 
 
@@ -183,4 +183,11 @@ __all__ = [
     "AlignmentFns",
     "bitmapAlignmentFns",
     "vectorAlignmentFns",
+    "FontWeightBold",
+    "FontSlantOblique",
+    "FontSlantItalic",
+    "LineJoinRound",
+    "LineJoinMiter",
+    "LineCapSquare",
+    "LineCapRound",
 ]

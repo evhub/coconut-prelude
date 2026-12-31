@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1e407d3
+# __coconut_hash__ = 0x31af820a
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Network/Run/UDP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -115,18 +115,18 @@ from prelude.Control.Exception import bracketOnError  #15 (line in Coconut sourc
 from prelude.Control.Exception import mask  #15 (line in Coconut source)
 from prelude.Control.Exception import try_  #15 (line in Coconut source)
 from prelude.Control.Monad.STM import STM  #16 (line in Coconut source)
-from prelude.Network.Run.Core import Connections  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import ServerSettings  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import _report  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import defaultServerSettings  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import forkConnection  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import newConnections  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import openServerSocket  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import openServerSocketWithOptions  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import openServerSocketWithOpts  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import resolve  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import stopConnectionsAfter  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Network.Run.Core import stopper  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.Network.Run.Core import Connections  #17 (line in Coconut source)
+from prelude.Network.Run.Core import ServerSettings  #17 (line in Coconut source)
+from prelude.Network.Run.Core import _report  #17 (line in Coconut source)
+from prelude.Network.Run.Core import defaultServerSettings  #17 (line in Coconut source)
+from prelude.Network.Run.Core import forkConnection  #17 (line in Coconut source)
+from prelude.Network.Run.Core import newConnections  #17 (line in Coconut source)
+from prelude.Network.Run.Core import openServerSocket  #17 (line in Coconut source)
+from prelude.Network.Run.Core import openServerSocketWithOptions  #17 (line in Coconut source)
+from prelude.Network.Run.Core import openServerSocketWithOpts  #17 (line in Coconut source)
+from prelude.Network.Run.Core import resolve  #17 (line in Coconut source)
+from prelude.Network.Run.Core import stopConnectionsAfter  #17 (line in Coconut source)
+from prelude.Network.Run.Core import stopper  #17 (line in Coconut source)
 from prelude.Network.Socket import AF_INET  #31 (line in Coconut source)
 from prelude.Network.Socket import AF_INET6  #31 (line in Coconut source)
 from prelude.Network.Socket import AI_ADDRCONFIG  #31 (line in Coconut source)

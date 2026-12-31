@@ -7,12 +7,12 @@ from prelude.Formatting.Formatters import (
     right,
     shown,
     text,
-    fixed as f,  # NOQA (re-exported)
+    fixed as f,
     \int as d,
-    \bin as b,  # NOQA (re-exported)
-    \oct as o,  # NOQA (re-exported)
-    \hex as x,  # NOQA (re-exported)
-    shortest as sf,  # NOQA (re-exported)
+    \bin as b,
+    \oct as o,
+    \hex as x,
+    shortest as sf,
 )
 
 

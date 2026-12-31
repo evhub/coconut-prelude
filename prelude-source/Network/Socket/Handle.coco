@@ -5,7 +5,7 @@ Network.Socket.Handle (the network package): sockets as handles, for System.IO.
 import io as _io
 import typing as T
 
-from prelude.Network.Socket.Syscall import _once_ready, _close, socketToHandle  # NOQA (re-exported)
+from prelude.Network.Socket.Syscall import _once_ready, _close, socketToHandle
 from prelude.Network.Socket.Types import Socket
 from prelude.System.IO import IOMode, ReadMode, WriteMode
 
@@ -47,3 +47,8 @@ def SocketHandle(s: Socket, mode: IOMode) -> T.Any:
         else _io.BufferedRWPair(raw, raw)
     )
     return _io.TextIOWrapper(T.cast(T.Any, buffer), encoding="latin-1", newline="")
+
+
+__all__ = [
+    "socketToHandle",
+]

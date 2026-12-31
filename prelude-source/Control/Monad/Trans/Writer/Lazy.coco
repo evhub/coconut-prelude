@@ -3,4 +3,4 @@ Control.Monad.Trans.Writer.Lazy: the same as Control.Monad.Trans.Writer, since P
 """
 
 from prelude.Control.Monad.Trans.Writer import *  # NOQA (re-exported)
-from prelude.Control.Monad.Trans.Writer import __all__  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.Writer import __all__

@@ -21,7 +21,7 @@ from prelude.Data.Time.Calendar import (
     firstDayOfWeekOnAfter,
     _clip,
     _show_year,
-)  # NOQA (re-exported)
+)
 
 
 YearWeekDay = fromWeekDate

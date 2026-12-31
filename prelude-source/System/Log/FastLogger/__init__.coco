@@ -31,16 +31,33 @@ from prelude.Control.Monad import when
 from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, writeIORef
 from prelude.System.Log.FastLogger.Date import (
     FormattedTime, TimeFormat, newTimeCache, simpleTimeFormat, simpleTimeFormat_,
-)  # NOQA (re-exported)
+)
 from prelude.System.Log.FastLogger.File import (
     FileLogSpec, TimedFileLogSpec, check, prefixTime, rotate,
-)  # NOQA (re-exported)
+)
 from prelude.System.Log.FastLogger.LoggerSet import (
-    BufSize, LoggerSet, defaultBufSize, flushLogStr, newFDLoggerSet, newFileLoggerSet, newFileLoggerSetN, newLoggerSet,
-    newStderrLoggerSet, newStderrLoggerSetN, newStdoutLoggerSet, newStdoutLoggerSetN, pushLogStr, pushLogStrLn,
+    BufSize,
+    LoggerSet,
+    defaultBufSize,
+    flushLogStr,
+    newFDLoggerSet,
+    newFileLoggerSet,
+    newFileLoggerSetN,
+    newLoggerSet,
+    newStderrLoggerSet,
+    newStderrLoggerSetN,
+    newStdoutLoggerSet,
+    newStdoutLoggerSetN,
+    pushLogStr,
+    pushLogStrLn,
     renewLoggerSet, replaceLoggerSet, rmLoggerSet,
-)  # NOQA (re-exported)
-from prelude.System.Log.FastLogger.LogStr import LogStr, fromLogStr, logStrLength, toLogStr  # NOQA (re-exported)
+)
+from prelude.System.Log.FastLogger.LogStr import (
+    LogStr,
+    fromLogStr,
+    logStrLength,
+    toLogStr,
+)
 
 
 #: type FastLogger = LogStr -> IO ()

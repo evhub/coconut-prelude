@@ -42,7 +42,7 @@ from prelude.Graphics.Rendering.Chart.Axis.Types import (
     invLinMap,
     vmap,
     invmap,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Axis.Floating import (
     Percent,
     LogValue,
@@ -57,13 +57,13 @@ from prelude.Graphics.Rendering.Chart.Axis.Floating import (
     LogAxisParams,
     loga_labelf,
     autoScaledLogAxis,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Axis.Int import (
     defaultIntAxis,
     autoScaledIntAxis,
     scaledIntAxis,
     stepsInt,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Axis.Time import (
     utctimeFromTV,
     tvFromUTCTime,
@@ -84,16 +84,16 @@ from prelude.Graphics.Rendering.Chart.Axis.Time import (
     noTime,
     timeValueAxis,
     autoTimeValueAxis,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Axis.Unit import (
     unitAxis,
-)  # NOQA (re-exported)
+)
 from prelude.Graphics.Rendering.Chart.Axis.Indexed import (
     PlotIndex,
     addIndexes,
     autoIndexAxis,
     autoIndexAxis_,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -14,7 +14,7 @@ from prelude.base.show import (
     showChar,
     showParen,
     showSpace,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

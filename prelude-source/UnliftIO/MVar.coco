@@ -8,7 +8,7 @@ import typing as T
 from prelude.base.classes import liftIO
 from prelude.Control.Concurrent.MVar import (
     MVar,
-)  # NOQA (re-exported)
+)
 from prelude.Control.Concurrent.MVar import (
     newEmptyMVar as _newEmptyMVar,
     newMVar as _newMVar,

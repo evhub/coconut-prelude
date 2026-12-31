@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf9595cf
+# __coconut_hash__ = 0xc146b210
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TVar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -103,17 +103,17 @@ from prelude.base.io import unIO  #8 (line in Coconut source)
 from prelude.base.types import Just  #9 (line in Coconut source)
 from prelude.System.Mem.Weak import Weak  #10 (line in Coconut source)
 from prelude.System.Mem.Weak import mkWeakPtr  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import TVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import newTVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import newTVarIO  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVarIO  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import writeTVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import modifyTVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import modifyTVar_  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import stateTVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import swapTVar  # NOQA (re-exported)  #11 (line in Coconut source)
-from prelude.Control.Monad.STM import atomically  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import TVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import newTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import newTVarIO  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVarIO  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import writeTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import modifyTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import modifyTVar_  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import stateTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import swapTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import atomically  #11 (line in Coconut source)
 
 
 def _register_delay(microseconds: int) -> TVar:  #26 (line in Coconut source)

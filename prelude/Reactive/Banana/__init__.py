@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x904f9d4d
+# __coconut_hash__ = 0xb6b61b4b
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Reactive/Banana/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -94,39 +94,39 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Reactive.Banana.Combinators import Event  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import Behavior  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import Moment  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import liftMoment  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import never  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import laterE  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import laterB  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import unionWith  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import mergeWith  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import merge  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import filterJust  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import filterE  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import apply  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import filterApply  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import whenE  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import split  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import stepper  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import accumE  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import accumB  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import mapAccum  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import unions  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import valueB  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import valueBLater  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import observeE  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import switchE  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import switchB  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import once  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import interpret  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import _coconut_op_U3c_U40_U3e  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import _coconut_op_U3c_U40  # NOQA (re-exported)  #40 (line in Coconut source)
-from prelude.Reactive.Banana.Combinators import _coconut_op_U40_U3e  # NOQA (re-exported)  #40 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import Event  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import Behavior  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import Moment  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import liftMoment  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import never  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import laterE  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import laterB  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import unionWith  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import mergeWith  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import merge  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import filterJust  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import filterE  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import apply  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import filterApply  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import whenE  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import split  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import stepper  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import accumE  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import accumB  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import mapAccum  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import unions  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import valueB  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import valueBLater  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import observeE  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import switchE  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import switchB  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import once  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import interpret  #10 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import _coconut_op_U3c_U40_U3e  #40 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import _coconut_op_U3c_U40  #40 (line in Coconut source)
+from prelude.Reactive.Banana.Combinators import _coconut_op_U40_U3e  #40 (line in Coconut source)
 
-from prelude.Reactive.Banana.Frameworks import compile  # NOQA (re-exported)  #42 (line in Coconut source)
+from prelude.Reactive.Banana.Frameworks import compile  #42 (line in Coconut source)
 
 __all__ = [  #44 (line in Coconut source)
     "compile",  #45 (line in Coconut source)

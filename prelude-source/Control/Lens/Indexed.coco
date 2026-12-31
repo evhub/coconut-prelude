@@ -14,7 +14,7 @@ import typing as T
 
 from prelude.base.classes import \fmap, pure
 from prelude.Control.Lens.Internal import Indexed, run_at, withIndices, phantom
-from prelude.Control.Lens.Traversal import indexing, indexing64  # NOQA (re-exported)
+from prelude.Control.Lens.Traversal import indexing, indexing64
 from prelude.Control.Lens.Type import Optic, IndexedTraversal, IndexedGetter
 from prelude.Data.Foldable.WithIndex import (
     itoList,
@@ -35,9 +35,16 @@ from prelude.Data.Foldable.WithIndex import (
     ifind,
     ifoldrM,
     ifoldlM,
-)  # NOQA (re-exported)
-from prelude.Data.Functor.WithIndex import imap  # NOQA (re-exported)
-from prelude.Data.Traversable.WithIndex import itraverse, ifor, imapM, iforM, imapAccumL, imapAccumR  # NOQA (re-exported)
+)
+from prelude.Data.Functor.WithIndex import imap
+from prelude.Data.Traversable.WithIndex import (
+    itraverse,
+    ifor,
+    imapM,
+    iforM,
+    imapAccumL,
+    imapAccumR,
+)
 
 
 #: itraversed :: TraversableWithIndex i t => IndexedTraversal i (t a) (t b) a b

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x74dfdde8
+# __coconut_hash__ = 0x7a25945f
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Render.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -127,194 +127,194 @@ from prelude.Data.XML.Types import EventEndDocument  #20 (line in Coconut source
 from prelude.Data.XML.Types import EventEndElement  #20 (line in Coconut source)
 from prelude.Data.XML.Types import Name  #20 (line in Coconut source)
 from prelude.Data.XML.Types import toName  #20 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import RenderSettings  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import _AttrOrder  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import _no_rendering  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.Text.XML.Stream.Internal import _render  # NOQA (re-exported)  #32 (line in Coconut source)
-from prelude.Text.XML.Stream.Parse import _stepping  #33 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import RenderSettings  #32 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _AttrOrder  #32 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _no_rendering  #32 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _render  #32 (line in Coconut source)
+from prelude.Text.XML.Stream.Parse import _stepping  #38 (line in Coconut source)
 
 
-def orderAttrs(spec: _coconut.typing.Iterable[(_coconut.typing.Tuple[(_coconut.typing.Union[Name, str]), _coconut.typing.Sequence[(_coconut.typing.Union[Name, str])]])]) -> _AttrOrder:  #36 (line in Coconut source)
+def orderAttrs(spec: _coconut.typing.Iterable[(_coconut.typing.Tuple[(_coconut.typing.Union[Name, str]), _coconut.typing.Sequence[(_coconut.typing.Union[Name, str])]])]) -> _AttrOrder:  #41 (line in Coconut source)
     """
     orderAttrs :: [(Name, [Name])] -> Name -> Map Name Text -> [(Name, Text)]
     -- an rsAttrOrder, from the names of elements, and of the attributes that
     --  come first in each
-    """  #41 (line in Coconut source)
-    return _coconut_partial(_ordered, {toName(name): list(map(toName, names)) for name, names in spec})  #42 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_partial(_ordered, {toName(name): list(map(toName, names)) for name, names in spec})  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(orderAttrs)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(orderAttrs)  #41 (line in Coconut source)
 
 
-def _ordered(  #45 (line in Coconut source)
-    spec: T.Mapping[Name, T.List[Name]],  #46 (line in Coconut source)
-    name: Name,  #47 (line in Coconut source)
-    attributes: T.Mapping[Name, str]  #48 (line in Coconut source)
-    ) -> T.List[(_coconut.typing.Tuple[Name, str])]:  #49 (line in Coconut source)
-    _coconut_where_first_0 = spec.get(name, [])  #53 (line in Coconut source)
+def _ordered(  #50 (line in Coconut source)
+    spec: T.Mapping[Name, T.List[Name]],  #51 (line in Coconut source)
+    name: Name,  #52 (line in Coconut source)
+    attributes: T.Mapping[Name, str]  #53 (line in Coconut source)
+    ) -> T.List[(_coconut.typing.Tuple[Name, str])]:  #54 (line in Coconut source)
+    _coconut_where_first_0 = spec.get(name, [])  #58 (line in Coconut source)
 
 
-    return [*((key, attributes[key]) for key in _coconut_where_first_0 if key in attributes),  #50 (line in Coconut source)
-        *(sorted(((key, value) for key, value in attributes.items() if key not in _coconut_where_first_0)))]  #51 (line in Coconut source)
+    return [*((key, attributes[key]) for key in _coconut_where_first_0 if key in attributes),  #55 (line in Coconut source)
+        *(sorted(((key, value) for key, value in attributes.items() if key not in _coconut_where_first_0)))]  #56 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordered)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordered)  #50 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
-def renderText(settings: RenderSettings) -> Conduit[Event, str]:  #56 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def renderText(settings: RenderSettings) -> Conduit[Event, str]:  #61 (line in Coconut source)
     """
     renderText :: (PrimMonad m, MonadThrow m) => RenderSettings -> ConduitT Event Text m ()
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(fuse)(_stepping(_partial(_render, settings), _no_rendering), _C.filter(bool))  #60 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(fuse)(_stepping(_partial(_render, settings), _no_rendering), _C.filter(bool))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderText)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderText)  #61 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def renderBytes(settings: RenderSettings) -> Conduit[Event, bytes]:  #63 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def renderBytes(settings: RenderSettings) -> Conduit[Event, bytes]:  #68 (line in Coconut source)
     """
     renderBytes :: PrimMonad m => RenderSettings -> ConduitT Event ByteString m ()
-    """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(fuse)(renderText(settings), _C.map(((lambda _coconut_obj: _coconut_obj.encode()) if TYPE_CHECKING else _coconut.operator.methodcaller("encode"))))  #67 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(fuse)(renderText(settings), _C.map(((lambda _coconut_obj: _coconut_obj.encode()) if TYPE_CHECKING else _coconut.operator.methodcaller("encode"))))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderBytes)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderBytes)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def renderBuilder(settings: RenderSettings) -> Conduit[Event, Builder]:  #70 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def renderBuilder(settings: RenderSettings) -> Conduit[Event, Builder]:  #75 (line in Coconut source)
     """
     renderBuilder :: Monad m => RenderSettings -> ConduitT Event Builder m ()
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(fuse)(renderBytes(settings), _C.map(byteString))  #74 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(fuse)(renderBytes(settings), _C.map(byteString))  #79 (line in Coconut source)
 
 
 # Making events:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderBuilder)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderBuilder)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def document(inside: ConduitT[T.Any, Event, T.Any]) -> ConduitT[T.Any, Event, Unit]:  #80 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def document(inside: ConduitT[T.Any, Event, T.Any]) -> ConduitT[T.Any, Event, Unit]:  #85 (line in Coconut source)
     """
     document :: Monad m => ConduitT i Event m () -> ConduitT i Event m ()
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))((seqM)(yield_(EventBeginDocument()), inside), yield_(EventEndDocument()))  #84 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))((seqM)(yield_(EventBeginDocument()), inside), yield_(EventEndDocument()))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(document)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(document)  #85 (line in Coconut source)
 
 
-class Attributes(_coconut.NamedTuple("Attributes", [("attributes", '_Attributes')])):  #87 (line in Coconut source)
+class Attributes(_coconut.NamedTuple("Attributes", [("attributes", '_Attributes')])):  #92 (line in Coconut source)
     """
     data Attributes
     -- some attributes, made by attr, that go together with (<>)
-    """  #91 (line in Coconut source)
+    """  #96 (line in Coconut source)
 
-    __slots__ = ()  #87 (line in Coconut source)
-    _coconut_is_data = True  #87 (line in Coconut source)
-    __match_args__ = ('attributes',)  #87 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #87 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #87 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #87 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #87 (line in Coconut source)
-    def __eq__(self, other):  #87 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #87 (line in Coconut source)
-    def __hash__(self):  #87 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #87 (line in Coconut source)
-    if not TYPE_CHECKING:  #87 (line in Coconut source)
-        attributes: _Attributes  #87 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #87 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #87 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #87 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #87 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #87 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (attributes,) = _coconut.data_field_getters(1)  #87 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #87 (line in Coconut source)
+    __slots__ = ()  #92 (line in Coconut source)
+    _coconut_is_data = True  #92 (line in Coconut source)
+    __match_args__ = ('attributes',)  #92 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #92 (line in Coconut source)
+    def __eq__(self, other):  #92 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #92 (line in Coconut source)
+    def __hash__(self):  #92 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #92 (line in Coconut source)
+    if not TYPE_CHECKING:  #92 (line in Coconut source)
+        attributes: _Attributes  #92 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #92 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #92 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #92 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #92 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #92 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (attributes,) = _coconut.data_field_getters(1)  #92 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #92 (line in Coconut source)
 
-    def __mappend__(self, other: Attributes) -> Attributes:  #93 (line in Coconut source)
-        return Attributes(  #93 (line in Coconut source)
-            (*self.attributes, *other.attributes))  #94 (line in Coconut source)
+    def __mappend__(self, other: Attributes) -> Attributes:  #98 (line in Coconut source)
+        return Attributes(  #98 (line in Coconut source)
+            (*self.attributes, *other.attributes))  #99 (line in Coconut source)
 
 
-    @staticmethod  #97 (line in Coconut source)
-    def __mempty__() -> Attributes:  #98 (line in Coconut source)
-        return noAttributes  #98 (line in Coconut source)
+    @staticmethod  #102 (line in Coconut source)
+    def __mempty__() -> Attributes:  #103 (line in Coconut source)
+        return noAttributes  #103 (line in Coconut source)
 
 
     #: mempty :: Attributes
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('attributes',))  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('attributes',))  #103 (line in Coconut source)
 
-noAttributes: Attributes = Attributes(())  #102 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
+noAttributes: Attributes = Attributes(())  #107 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def tag(  #105 (line in Coconut source)
-    name: _coconut.typing.Union[Name, str],  #106 (line in Coconut source)
-    attributes: Attributes,  #107 (line in Coconut source)
-    inside: ConduitT[T.Any, Event, T.Any]  #108 (line in Coconut source)
-    ) -> ConduitT[T.Any, Event, Unit]:  #109 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def tag(  #110 (line in Coconut source)
+    name: _coconut.typing.Union[Name, str],  #111 (line in Coconut source)
+    attributes: Attributes,  #112 (line in Coconut source)
+    inside: ConduitT[T.Any, Event, T.Any]  #113 (line in Coconut source)
+    ) -> ConduitT[T.Any, Event, Unit]:  #114 (line in Coconut source)
     """
     tag :: Monad m => Name -> Attributes -> ConduitT i Event m () -> ConduitT i Event m ()
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(  #113 (line in Coconut source)
-        (seqM)(  #119 (line in Coconut source)
-        yield_(  #114 (line in Coconut source)
-            EventBeginElement(  #115 (line in Coconut source)
-                toName(name), ((asTypeOf)(attributes, noAttributes)).attributes)),  #116 (line in Coconut source)
-        inside),  #119 (line in Coconut source)
-        yield_(EventEndElement(toName(name))))  #120 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(  #118 (line in Coconut source)
+        (seqM)(  #124 (line in Coconut source)
+        yield_(  #119 (line in Coconut source)
+            EventBeginElement(  #120 (line in Coconut source)
+                toName(name), ((asTypeOf)(attributes, noAttributes)).attributes)),  #121 (line in Coconut source)
+        inside),  #124 (line in Coconut source)
+        yield_(EventEndElement(toName(name))))  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def content(text: str) -> ConduitT[T.Any, Event, Unit]:  #124 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def content(text: str) -> ConduitT[T.Any, Event, Unit]:  #129 (line in Coconut source)
     """
     content :: Monad m => Text -> ConduitT i Event m ()
-    """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(yield_)(EventContent(ContentText(text)))  #128 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(yield_)(EventContent(ContentText(text)))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(content)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(content)  #129 (line in Coconut source)
 
 
-def attr(name: _coconut.typing.Union[Name, str], value: str) -> Attributes:  #131 (line in Coconut source)
+def attr(name: _coconut.typing.Union[Name, str], value: str) -> Attributes:  #136 (line in Coconut source)
     """
     attr :: Name -> Text -> Attributes
-    """  #134 (line in Coconut source)
-    return Attributes([(toName(name), [ContentText(value),]),])  #135 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return Attributes([(toName(name), [ContentText(value),]),])  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def optionalAttr(name: _coconut.typing.Union[Name, str], value: Maybe[str]) -> Attributes:  #138 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def optionalAttr(name: _coconut.typing.Union[Name, str], value: Maybe[str]) -> Attributes:  #143 (line in Coconut source)
     """
     optionalAttr :: Name -> Maybe Text -> Attributes
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(noAttributes, _coconut_partial(attr, name), value)  #142 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(noAttributes, _coconut_partial(attr, name), value)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionalAttr)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionalAttr)  #143 (line in Coconut source)
 
 
-__all__ = [  #145 (line in Coconut source)
-    "RenderSettings",  #146 (line in Coconut source)
-    "orderAttrs",  #147 (line in Coconut source)
-    "renderText",  #148 (line in Coconut source)
-    "renderBytes",  #149 (line in Coconut source)
-    "renderBuilder",  #150 (line in Coconut source)
-    "document",  #151 (line in Coconut source)
-    "Attributes",  #152 (line in Coconut source)
-    "noAttributes",  #153 (line in Coconut source)
-    "tag",  #154 (line in Coconut source)
-    "content",  #155 (line in Coconut source)
-    "attr",  #156 (line in Coconut source)
-    "optionalAttr"]  #157 (line in Coconut source)
+__all__ = [  #150 (line in Coconut source)
+    "RenderSettings",  #151 (line in Coconut source)
+    "orderAttrs",  #152 (line in Coconut source)
+    "renderText",  #153 (line in Coconut source)
+    "renderBytes",  #154 (line in Coconut source)
+    "renderBuilder",  #155 (line in Coconut source)
+    "document",  #156 (line in Coconut source)
+    "Attributes",  #157 (line in Coconut source)
+    "noAttributes",  #158 (line in Coconut source)
+    "tag",  #159 (line in Coconut source)
+    "content",  #160 (line in Coconut source)
+    "attr",  #161 (line in Coconut source)
+    "optionalAttr"]  #162 (line in Coconut source)

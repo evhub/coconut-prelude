@@ -99,7 +99,7 @@ from prelude.Servant.API.Internal import (
     StreamOf,
     Route,
     routesOf,
-)  # NOQA (re-exported)
+)
 from prelude.Servant.API.ContentTypes import (
     Accept,
     JSON,
@@ -114,7 +114,7 @@ from prelude.Servant.API.ContentTypes import (
     canHandleCTypeH,
     handleCTypeH,
     ContentTypes,
-)  # NOQA (re-exported)
+)
 from prelude.Servant.API.Modifiers import (
     Modifier,
     Required,
@@ -125,7 +125,7 @@ from prelude.Servant.API.Modifiers import (
     isLenient,
     unfoldRequestArgument,
     Modifiers,
-)  # NOQA (re-exported)
+)
 from prelude.Servant.API.ResponseHeaders import (
     ResponseHeader,
     Headers,
@@ -138,7 +138,7 @@ from prelude.Servant.API.ResponseHeaders import (
     HeaderValue,
     MissingHeader,
     UndecodableHeader,
-)  # NOQA (re-exported)
+)
 from prelude.Servant.API.Stream import (
     Stream,
     StreamBody,
@@ -149,9 +149,9 @@ from prelude.Servant.API.Stream import (
     NewlineFraming,
     NetstringFraming,
     toSourceIO,
-)  # NOQA (re-exported)
-from prelude.Network.HTTP.Types.Method import StdMethod  # NOQA (re-exported)
-from prelude.Servant.Links import Link, allLinks, linkURI, safeLink  # NOQA (re-exported)
+)
+from prelude.Network.HTTP.Types.Method import StdMethod
+from prelude.Servant.Links import Link, allLinks, linkURI, safeLink
 
 __all__ = [
     "Api",

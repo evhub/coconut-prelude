@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c40833e
+# __coconut_hash__ = 0xcb2563b7
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../prelude-source/Diagrams/Envelope.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -90,24 +90,24 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Diagrams.Core.Envelope import Envelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import emptyEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import appEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import mkEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import onEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import pointEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import pointsEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import getEnvelope  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import envelopeVMay  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import envelopeV  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import envelopePMay  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import envelopeP  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import envelopeSMay  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import envelopeS  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import extent  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import diameter  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import radius  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Diagrams.Core.Envelope import size  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import Envelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import emptyEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import appEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import mkEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import onEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import pointEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import pointsEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import getEnvelope  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import envelopeVMay  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import envelopeV  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import envelopePMay  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import envelopeP  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import envelopeSMay  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import envelopeS  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import extent  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import diameter  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import radius  #6 (line in Coconut source)
+from prelude.Diagrams.Core.Envelope import size  #6 (line in Coconut source)
 
 
 __all__ = [  #28 (line in Coconut source)

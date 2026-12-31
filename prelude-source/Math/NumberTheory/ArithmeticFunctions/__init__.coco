@@ -10,7 +10,7 @@ from prelude.Math.NumberTheory.ArithmeticFunctions.Class import (
     ArithmeticFunction,
     runFunction,
     runFunctionOnFactors,
-)  # NOQA (re-exported)
+)
 from prelude.Math.NumberTheory.ArithmeticFunctions.Standard import (
     Moebius,
     MoebiusN,
@@ -54,7 +54,7 @@ from prelude.Math.NumberTheory.ArithmeticFunctions.Standard import (
     expMangoldt,
     isNFreeA,
     isNFree,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

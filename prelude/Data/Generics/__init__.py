@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x310b86fb
+# __coconut_hash__ = 0x7d6d0d72
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Generics/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,17 +112,17 @@ from prelude.base.classes import pure  #17 (line in Coconut source)
 from prelude.base.types import Maybe  #18 (line in Coconut source)
 from prelude.base.types import Just  #18 (line in Coconut source)
 from prelude.base.types import nothing  #18 (line in Coconut source)
-from prelude.Data.Data import gmapT  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import gmapQ  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import gmapM  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import gmapQl  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import gmapQr  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import gmapQi  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import glength  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import toConstr  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import showConstr  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import cast  # NOQA (re-exported)  #19 (line in Coconut source)
-from prelude.Data.Data import _children  # NOQA (re-exported)  #19 (line in Coconut source)
+from prelude.Data.Data import gmapT  #19 (line in Coconut source)
+from prelude.Data.Data import gmapQ  #19 (line in Coconut source)
+from prelude.Data.Data import gmapM  #19 (line in Coconut source)
+from prelude.Data.Data import gmapQl  #19 (line in Coconut source)
+from prelude.Data.Data import gmapQr  #19 (line in Coconut source)
+from prelude.Data.Data import gmapQi  #19 (line in Coconut source)
+from prelude.Data.Data import glength  #19 (line in Coconut source)
+from prelude.Data.Data import toConstr  #19 (line in Coconut source)
+from prelude.Data.Data import showConstr  #19 (line in Coconut source)
+from prelude.Data.Data import cast  #19 (line in Coconut source)
+from prelude.Data.Data import _children  #19 (line in Coconut source)
 
 
 @_coconut_tco  #34 (line in Coconut source)

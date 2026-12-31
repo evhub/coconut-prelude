@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6bec61ea
+# __coconut_hash__ = 0x63543a1
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Semigroup/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,9 +100,9 @@ else:  #8 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #8 (line in Coconut source)
 
-from prelude.base.classes import mappend  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.base.classes import sconcat  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.base.classes import stimes  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.classes import mappend  #10 (line in Coconut source)
+from prelude.base.classes import sconcat  #10 (line in Coconut source)
+from prelude.base.classes import stimes  #10 (line in Coconut source)
 from prelude.base.classes import mempty  #15 (line in Coconut source)
 from prelude.base.classes import mempty_as  #15 (line in Coconut source)
 from prelude.base.classes import _is_plain_tuple  #15 (line in Coconut source)
@@ -110,23 +110,23 @@ from prelude.base.deriving import deriving  #16 (line in Coconut source)
 from prelude.base.deriving import Read  #16 (line in Coconut source)
 from prelude.base.types import NonTermination  #17 (line in Coconut source)
 from prelude.base.types import error  #17 (line in Coconut source)
-from prelude.Data.Monoid import Newtype  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Sum  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Product  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Min  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Max  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Any  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import All  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Endo  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import Dual  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getSum  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getProduct  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getMin  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getMax  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getAny  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getAll  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import appEndo  # NOQA (re-exported)  #18 (line in Coconut source)
-from prelude.Data.Monoid import getDual  # NOQA (re-exported)  #18 (line in Coconut source)
+from prelude.Data.Monoid import Newtype  #18 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #18 (line in Coconut source)
+from prelude.Data.Monoid import Product  #18 (line in Coconut source)
+from prelude.Data.Monoid import Min  #18 (line in Coconut source)
+from prelude.Data.Monoid import Max  #18 (line in Coconut source)
+from prelude.Data.Monoid import Any  #18 (line in Coconut source)
+from prelude.Data.Monoid import All  #18 (line in Coconut source)
+from prelude.Data.Monoid import Endo  #18 (line in Coconut source)
+from prelude.Data.Monoid import Dual  #18 (line in Coconut source)
+from prelude.Data.Monoid import getSum  #18 (line in Coconut source)
+from prelude.Data.Monoid import getProduct  #18 (line in Coconut source)
+from prelude.Data.Monoid import getMin  #18 (line in Coconut source)
+from prelude.Data.Monoid import getMax  #18 (line in Coconut source)
+from prelude.Data.Monoid import getAny  #18 (line in Coconut source)
+from prelude.Data.Monoid import getAll  #18 (line in Coconut source)
+from prelude.Data.Monoid import appEndo  #18 (line in Coconut source)
+from prelude.Data.Monoid import getDual  #18 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #40 (line in Coconut source)

@@ -18,7 +18,7 @@ precedence, from left to right, so what's after $// and the like needs parenthes
 import typing as T
 
 from prelude.base.classes import pure
-from prelude.base.operators import operator >=>  # NOQA (re-exported)
+from prelude.base.operators import operator >=>
 from prelude.base.types import Just, Left, Maybe, Nothing, nothing
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.XML.Types import Name
@@ -444,4 +444,5 @@ __all__ = [
     ($//).__name__,
     ($.//).__name__,
     "Axis",
+    (>=>).__name__,
 ]

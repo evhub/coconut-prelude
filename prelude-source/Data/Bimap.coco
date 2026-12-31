@@ -16,7 +16,7 @@ the same left key or the same right key.
 import typing as T
 
 import prelude.Data.Map as _Map
-from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+from prelude.Data.Map import operator !, operator !?
 from prelude.base.foldable import foldr as _foldr
 from prelude.base.show import showParen, showString, showsPrec, ShowS
 from prelude.base.types import Maybe, Just, Nothing, error

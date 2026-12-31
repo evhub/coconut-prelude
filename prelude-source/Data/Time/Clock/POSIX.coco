@@ -10,7 +10,7 @@ from prelude.Data.Time.Clock import (
     utcTimeToPOSIXSeconds,
     getPOSIXTime,
     getCurrentTime,
-)  # NOQA (re-exported)
+)
 from prelude.Data.Time.Clock.System import SystemTime
 
 

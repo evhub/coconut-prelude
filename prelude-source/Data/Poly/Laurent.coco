@@ -17,7 +17,7 @@ from prelude.Data.Euclidean import divide as _divide, \gcd as _gcd, \lcm as _lcm
 from prelude.Data.Poly import Poly, toPoly
 from prelude.Data.Poly.Internal import Arithmetic, is_zero, scaled, shows_terms
 from prelude.Data.Poly.Multi import _raised
-from prelude.Data.Poly.Multi.Laurent import operator ^-  # NOQA (re-exported)
+from prelude.Data.Poly.Multi.Laurent import operator ^-
 from prelude.Data.Semiring import isOne, times
 
 

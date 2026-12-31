@@ -8,12 +8,12 @@ both do (see Data.Mod), and SomeMod is another name for it.
 from fractions import Fraction as _Fraction
 import typing as T
 
-from prelude.Data.Mod import invertMod, Mod, operator ^%, unMod  # NOQA (re-exported)
+from prelude.Data.Mod import invertMod, Mod, operator ^%, unMod
 from prelude.Math.NumberTheory.Moduli.Multiplicative import (
     invertGroup,
     isMultElement,
     MultMod,
-)  # NOQA (re-exported)
+)
 from prelude.base.num import recip
 from prelude.base.types import Just, Maybe
 

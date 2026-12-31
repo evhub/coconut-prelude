@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d5e211e
+# __coconut_hash__ = 0x17513f71
 
-# Compiled with Coconut version 3.4.0-post_dev113
+# Compiled with Coconut version 3.4.0-post_dev116
 # This file was compiled from ../../../prelude-source/Data/Traversable/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -110,12 +110,12 @@ from prelude.base.classes import asTypeOf  #13 (line in Coconut source)
 from prelude.base.classes import fmap  #13 (line in Coconut source)
 from prelude.base.classes import mempty  #13 (line in Coconut source)
 from prelude.base.classes import rebuild  #13 (line in Coconut source)
-from prelude.base.foldable import Traversable  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.foldable import traverse  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.foldable import sequenceA  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.foldable import mapM  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.foldable import sequence  # NOQA (re-exported)  #14 (line in Coconut source)
-from prelude.base.foldable import forM  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.foldable import Traversable  #14 (line in Coconut source)
+from prelude.base.foldable import traverse  #14 (line in Coconut source)
+from prelude.base.foldable import sequenceA  #14 (line in Coconut source)
+from prelude.base.foldable import mapM  #14 (line in Coconut source)
+from prelude.base.foldable import sequence  #14 (line in Coconut source)
+from prelude.base.foldable import forM  #14 (line in Coconut source)
 
 
 import prelude.base.foldable as _foldable  #24 (line in Coconut source)

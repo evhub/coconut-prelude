@@ -35,9 +35,9 @@ import sys as _sys
 import types as _types
 
 from prelude.GHC.Stack import _calling_frame
-from prelude.Hedgehog import Gen, Range  # NOQA (re-exported)
-from prelude.Hedgehog.Internal.Gen import GenT  # NOQA (re-exported)
-from prelude.Hedgehog.Internal.Property import (  # NOQA (re-exported)
+from prelude.Hedgehog import Gen, Range
+from prelude.Hedgehog.Internal.Gen import GenT
+from prelude.Hedgehog.Internal.Property import (
     \eval,
     \property,
     Group,
@@ -83,17 +83,29 @@ from prelude.Hedgehog.Internal.Property import (  # NOQA (re-exported)
     withSkip,
     withTests,
 )
-from prelude.Hedgehog.Internal.Property import operator ===, operator /==  # NOQA (re-exported)
-from prelude.Hedgehog.Internal.Runner import (  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.Property import operator ===, operator /==
+from prelude.Hedgehog.Internal.Runner import (
     check, checkParallel, checkSequential, recheck, recheckAt,
 )
-from prelude.Hedgehog.Internal.Seed import Seed  # NOQA (re-exported)
-from prelude.Hedgehog.Internal.State import (  # NOQA (re-exported)
-    Action, Callback, Command, Concrete, Ensure, Opaque, Parallel, Require, Sequential, Symbolic, Update, Var, concrete,
+from prelude.Hedgehog.Internal.Seed import Seed
+from prelude.Hedgehog.Internal.State import (
+    Action,
+    Callback,
+    Command,
+    Concrete,
+    Ensure,
+    Opaque,
+    Parallel,
+    Require,
+    Sequential,
+    Symbolic,
+    Update,
+    Var,
+    concrete,
     executeParallel, executeSequential, opaque,
 )
-from prelude.Hedgehog.Internal.Tripping import tripping  # NOQA (re-exported)
-from prelude.Hedgehog.Main import defaultMain  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.Tripping import tripping
+from prelude.Hedgehog.Main import defaultMain
 
 
 def _group(prefix: str, names: T.Mapping[str, T.Any]) -> Group =

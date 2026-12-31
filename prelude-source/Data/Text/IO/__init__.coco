@@ -16,7 +16,7 @@ from prelude.System.IO import (
     hGetContents,
     hPutStr,
     hPutStrLn,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

@@ -30,7 +30,7 @@ from prelude.Data.GraphViz.Types import (
     NodeAttrs,
     Num,
     Str,
-)  # NOQA (re-exported)
+)
 from prelude.Data.GraphViz.Types.Generalised import (
     DE,
     DN,

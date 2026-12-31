@@ -4,7 +4,14 @@ addresses. (In Haskell, these are for any type of address; here, a SockAddr is
 the only one.)
 """
 
-from prelude.Network.Socket.ByteString import recvFrom, recvFromWith, recvWith, sendAllTo, sendTo, sendToWith  # NOQA (re-exported)
+from prelude.Network.Socket.ByteString import (
+    recvFrom,
+    recvFromWith,
+    recvWith,
+    sendAllTo,
+    sendTo,
+    sendToWith,
+)
 from prelude.Network.Socket.Syscall import (
     accept,
     acceptWith,
@@ -13,7 +20,7 @@ from prelude.Network.Socket.Syscall import (
     connectWith,
     getPeerName,
     getSocketName,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

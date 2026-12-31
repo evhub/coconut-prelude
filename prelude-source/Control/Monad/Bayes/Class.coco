@@ -30,9 +30,9 @@ from prelude.Control.Monad.Bayes.Internal import (
     Random,
     Score,
 )
-from prelude.Control.Monad.Bayes.Internal import Distribution  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Internal import Distribution
 from prelude.Numeric.Log import product, toLog
-from prelude.Numeric.Log import Exp, Log  # NOQA (re-exported)
+from prelude.Numeric.Log import Exp, Log
 from prelude.Statistics.Distribution import DiscreteDistr, logDensity, logProbability
 from prelude.Statistics.Distribution.Beta import betaDistr
 from prelude.Statistics.Distribution.Gamma import gammaDistr

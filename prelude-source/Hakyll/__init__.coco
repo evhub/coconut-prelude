@@ -62,13 +62,13 @@ from prelude.Hakyll.Core.Compiler import (
     noResult,
     withErrorMessage,
     debugCompiler,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Configuration import (
     Configuration,
     defaultConfiguration,
     shouldIgnoreFile,
     shouldWatchIgnore,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Dependencies import (
     DependencySelector,
     PatternDependency,
@@ -84,20 +84,20 @@ from prelude.Hakyll.Core.Dependencies import (
     metadataDependency,
     described,
     outOfDate,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.File import (
     CopyFile,
     copyFileCompiler,
     TmpFile,
     newTmpFile,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Identifier import (
     Identifier,
     fromFilePath,
     asIdentifier,
     toFilePath,
     setVersion,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Identifier.Pattern import (
     Pattern,
     fromGlob,
@@ -113,13 +113,13 @@ from prelude.Hakyll.Core.Identifier.Pattern import (
     capture,
     fromCapture,
     fromCaptures,
-)  # NOQA (re-exported)
-from prelude.Hakyll.Core.Identifier.Pattern import operator .&&., operator .||.  # NOQA (re-exported)
+)
+from prelude.Hakyll.Core.Identifier.Pattern import operator .&&., operator .||.
 from prelude.Hakyll.Core.Item import (
     Item,
     itemSetBody,
     withItemBody,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Metadata import (
     Metadata,
     lookupString,
@@ -130,7 +130,7 @@ from prelude.Hakyll.Core.Metadata import (
     getMetadataField,
     getMetadataField_,
     makePatternDependency,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Routes import (
     UsedMetadata,
     RoutesRead,
@@ -144,7 +144,7 @@ from prelude.Hakyll.Core.Routes import (
     gsubRoute,
     metadataRoute,
     composeRoutes,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Rules import (
     Rules,
     allOf,
@@ -156,31 +156,31 @@ from prelude.Hakyll.Core.Rules import (
     route,
     preprocess,
     rulesExtraDependencies,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.UnixFilter import (
     unixFilter,
     unixFilterLBS,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Util.File import (
     makeDirectories,
     getRecursiveContents,
     removeDirectory,
     withPermissions,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Util.String import (
     trim,
     replaceAll,
     splitAll,
     needlePrefix,
     removeWinPathSeparator,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Core.Writable import (
     write,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.CompressCss import (
     compressCss,
     compressCssCompiler,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Feed import (
     FeedConfiguration,
     validateXMLFeed,
@@ -194,7 +194,7 @@ from prelude.Hakyll.Web.Feed import (
     renderAtom,
     renderAtomNoValidate,
     renderJson,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.FileType import (
     FileType,
     Binary,
@@ -215,7 +215,7 @@ from prelude.Hakyll.Web.FileType import (
     Typst,
     fileType,
     itemFileType,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Html import (
     withTags,
     withTagList,
@@ -229,11 +229,11 @@ from prelude.Hakyll.Web.Html import (
     isExternal,
     stripTags,
     escapeHtml,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Html.RelativizeUrls import (
     relativizeUrls,
     relativizeUrlsWith,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Markdown import (
     hakyllSyntaxSpec,
     renderMarkdown,
@@ -244,16 +244,16 @@ from prelude.Hakyll.Web.Markdown import (
     markdownCompilerWithTransform,
     markdownCompilerWithTransformM,
     markdownCompiler,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Meta.JSONLD import (
     jsonldField,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Meta.OpenGraph import (
     openGraphField,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Meta.TwitterCard import (
     twitterCardField,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Paginate import (
     PageNumber,
     Paginate,
@@ -261,11 +261,11 @@ from prelude.Hakyll.Web.Paginate import (
     buildPaginateWith,
     paginateRules,
     paginateContext,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Redirect import (
     Redirect,
     createRedirects,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Tags import (
     Tags,
     getTags,
@@ -287,7 +287,7 @@ from prelude.Hakyll.Web.Tags import (
     simpleRenderLink,
     sortTagsBy,
     caseInsensitiveTags,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Template import (
     Template,
     template,
@@ -300,7 +300,7 @@ from prelude.Hakyll.Web.Template import (
     compileTemplateItem,
     unsafeReadTemplateFile,
     embedTemplate,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Template.Context import (
     ContextField,
     EmptyField,
@@ -332,7 +332,7 @@ from prelude.Hakyll.Web.Template.Context import (
     modificationTimeFieldWith,
     teaserField,
     teaserFieldWithSeparator,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Web.Template.List import (
     applyTemplateList,
     applyJoinTemplateList,
@@ -340,7 +340,7 @@ from prelude.Hakyll.Web.Template.List import (
     recentFirst,
     sortChronological,
     sortRecentFirst,
-)  # NOQA (re-exported)
+)
 from prelude.Hakyll.Main import (
     Command,
     Build,
@@ -364,7 +364,7 @@ from prelude.Hakyll.Main import (
     optionParser,
     commandParser,
     defaultCommands,
-)  # NOQA (re-exported)
+)
 
 
 __all__ = [

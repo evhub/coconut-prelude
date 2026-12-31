@@ -11,9 +11,9 @@ from prelude.UnliftIO.IO.File import (
     writeBinaryFileAtomic,
     writeBinaryFileDurable,
     writeBinaryFileDurableAtomic,
-)  # NOQA (re-exported)
+)
 
-from prelude.UnliftIO.IO import withBinaryFile  # NOQA (re-exported)
+from prelude.UnliftIO.IO import withBinaryFile
 
 
 __all__ = [

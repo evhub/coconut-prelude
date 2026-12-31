@@ -11,7 +11,7 @@ import math as _math
 from abc import abstractmethod as _abstractmethod
 from fractions import Fraction as _Fraction
 from numbers import Rational as _Rational
-from math import pi  # NOQA (re-exported)
+from math import pi
 
 from prelude.base.instances import defines, method
 
