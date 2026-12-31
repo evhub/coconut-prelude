@@ -1,0 +1,86 @@
+"""
+Numeric.Probability.Random: picking values from distributions.
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    import prelude.Numeric.Probability.Random as Rnd
+    from prelude import replicateM
+    from prelude.System.Random import mkStdGen
+
+    die = Dist.uniform(range(1, 7))
+    throws = replicateM(3, Rnd.pick(die))
+    Rnd.run(throws)                 # an IO action
+    Rnd.runSeed(mkStdGen(1), throws)
+
+Haskell's T here is a Rand of Control.Monad.Random, so all of that module's functions work with these
+too, and pick is an action of any monad with random numbers.
+"""
+
+import typing as T
+
+import prelude.Numeric.Probability.Distribution as _Dist
+from prelude.base.classes import bind, \fmap, pure
+from prelude.base.foldable import sequenceA
+from prelude.base.io import IO, \print as _print
+from prelude.Control.Monad.Random import Rand, evalRand, evalRandIO, getRandomR
+from prelude.Numeric.Probability.Distribution import Dist, Select
+from prelude.System.Random import StdGen
+
+type Rnd[A] = Rand[StdGen, A]
+
+
+def run[A](action: Rnd[A]) -> IO[A] =
+    """
+    run :: T a -> IO a
+    """
+    evalRandIO(action)
+
+
+def runSeed[A](g: StdGen, action: Rnd[A]) -> A =
+    """
+    runSeed :: StdGen -> T a -> a
+    """
+    evalRand(action, g)
+
+
+def \print(action: Rnd[T.Any]) -> IO[T.Any] =
+    """
+    print :: Show a => T a -> IO ()
+    """
+    run(action) `bind` _print
+
+
+def pick(dist: Dist[T.Any]) -> T.Any =
+    """
+    pick :: (Num prob, Ord prob, Random prob) => T prob a -> T a
+    """
+    getRandomR((0.0, 1.0)) `bind` (p => pure(_Dist.selectP(dist, p)))
+
+
+def above(p: T.Any, action: Rnd[Dist[T.Any]]) -> Rnd[Dist[Select[T.Any]]] =
+    """
+    above :: (Num prob, Ord prob, Ord a) => prob -> Distribution prob a -> Distribution prob (Select a)
+    """
+    \fmap(_Dist.above$(p), action)
+
+
+def below(p: T.Any, action: Rnd[Dist[T.Any]]) -> Rnd[Dist[Select[T.Any]]] =
+    """
+    below :: (Num prob, Ord prob, Ord a) => prob -> Distribution prob a -> Distribution prob (Select a)
+    """
+    \fmap(_Dist.below$(p), action)
+
+
+def dist(actions: T.Any$[]) -> T.Any =
+    """
+    dist :: (Fractional prob, Ord a) => [T a] -> Distribution prob a
+    -- of what some actions give
+    """
+    sequenceA(list(actions)) `bind` (_Dist.uniform ..> _Dist.norm ..> pure)
+
+
+def change(transition: T.Any -> Dist[T.Any]) -> T.Any -> T.Any =
+    """
+    change :: (Num prob, Ord prob, Random prob) => Transition prob a -> Change a
+    -- picks what each value turns into
+    """
+    transition ..> pick

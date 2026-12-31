@@ -1,0 +1,58 @@
+"""
+Apecs.Experimental.Util: spatial hashing, for finding what's near by.
+
+A spatial hash goes by two vectors: the size of a cell, which quantize divides
+a place in the world by, and the size of the table, in cells, by which flatten
+turns a cell into a number. A vector is any functor with an Applicative that
+goes element by element, such as Linear's V2.
+"""
+
+import typing as T
+from math import floor
+
+from prelude.base.classes import liftA2
+from prelude.base.foldable import foldr, sequenceA, toList
+from prelude.base.types import Just, Maybe, nothing
+
+
+def quantize(cell: T.Any, vec: T.Any) -> T.Any =
+    """
+    quantize :: (Fractional (v a), Integral b, RealFrac a, Functor v) => v a -> v a -> v b
+    -- the cell that a place is in: quantize(V2(10, 10), V2(25, -5)) == V2(2, -1)
+    """
+    liftA2((def (size: T.Any, x: T.Any) => floor(x / size)), cell, vec)
+
+
+def \flatten(size: T.Any, vec: T.Any) -> Maybe[int] =
+    """
+    flatten :: (Applicative v, Integral a, Foldable v) => v a -> v a -> Maybe a
+    -- the number of a cell in a table of some size, if it's in it
+    """
+    Just(flatten_(size, vec)) if inbounds(size, vec) else nothing
+
+
+def inbounds(size: T.Any, vec: T.Any) -> bool =
+    """
+    inbounds :: (Num a, Ord a, Applicative v, Foldable v) => v a -> v a -> Bool
+    -- whether a vector is between 0 and size, which it can be equal to
+    """
+    all(toList(liftA2((def (v: T.Any, s: T.Any) => 0 <= v <= s), vec, size)))
+
+
+def region(low: T.Any, high: T.Any) -> T.List[T.Any] =
+    """
+    region :: (Enum a, Applicative v, Traversable v) => v a -> v a -> [v a]
+    -- all the vectors from one to another
+    """
+    sequenceA(liftA2((def (a: int, b: int) => [*range(a, b + 1)]), low, high))
+
+
+def flatten_(size: T.Any, vec: T.Any) -> int =
+    """
+    flatten' :: (Applicative v, Integral a, Foldable v) => v a -> v a -> a
+    -- flatten for a vector that's known to be in bounds
+    """
+    foldr((def ((n, x), acc) => n * acc + x), 0, liftA2((,), size, vec))
+
+
+__all__ = ["quantize", "flatten", "inbounds", "region", "flatten_"]

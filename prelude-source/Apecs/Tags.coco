@@ -1,0 +1,86 @@
+"""
+Apecs.Tags: which components entities have. A component's tag is its type,
+so there's nothing to generate for a world. Components that are the same for
+all entities, or none, aren't counted: those with a Global store.
+"""
+
+import typing as T
+
+from prelude.Apecs.Core import acting, asking, Entity, Store, System, World
+from prelude.Apecs.Stores import Global, ReadOnly
+from prelude.base.types import Unit
+
+
+case def _of_entities:
+    """Whether a store's components belong to entities."""
+    type(store: Store) -> bool
+    case(_ `isinstance` Global) = False
+    case(_ `isinstance` ReadOnly) = False
+    case(_) = True
+
+
+def _stores(world: World) -> (T.Any; Store)$[] =
+    ((tp, store) for tp, store in world.stores.items() if _of_entities(store))
+
+
+def entityTags(ety: Entity) -> System[T.List[T.Any]] =
+    """
+    entityTags :: HasTags w m => Entity -> SystemT w m [WTag w]
+    -- the types of the components that an entity has, in the world's order
+    """
+    asking(world => [
+        tp for tp, store in _stores(world) if store.__explExists__(ety.unEntity)
+    ])
+
+
+#: countWorldComponents :: SystemT World m [(WorldTag, Int)]
+#: -- how many entities have each type of component
+countComponents: System[T.Mapping[T.Any, int]] = asking(world => frozendict(
+    (tp, len(store.__explMembers__())) for tp, store in _stores(world)
+))
+
+#: -- every entity that has any component, in order
+allEntities: System[T.List[Entity]] = asking(world => [
+    Entity(ety) for ety in sorted({
+        ety for _, store in _stores(world) for ety in store.__explMembers__()
+    })
+])
+
+
+def destroyAll(ety: Entity) -> System[Unit] =
+    """
+    -- takes away every component that an entity has, as destroy does for
+    --  what Haskell's makeWorldDestructible makes
+    """
+    acting(world => consume(
+        store.__explDestroy__(ety.unEntity) for _, store in _stores(world)
+    ))
+
+
+def countCombinations(
+    entities: Entity$[],
+) -> System[T.Mapping[T.FrozenSet[T.Any], int]] =
+    """
+    countCombinations :: (HasTags w m, Enum (WTag w), Ord (WTag w))
+        => IntSet -> SystemT w m (Map (Set (WTag w)) Int)
+    -- how many of the entities have each set of components
+    """
+    asking(world => frozendict(mapreduce(
+        ety => (
+            frozenset(
+                tp for tp, store in _stores(world) if store.__explExists__(ety.unEntity)
+            ),
+            1,
+        ),
+        entities,
+        reduce_func=(+),
+    )))
+
+
+__all__ = [
+    "entityTags",
+    "countComponents",
+    "allEntities",
+    "destroyAll",
+    "countCombinations",
+]

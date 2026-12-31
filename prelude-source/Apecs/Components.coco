@@ -1,0 +1,266 @@
+"""
+Apecs.Components: what systems can ask for besides components. A query is a
+type: a component's own, or one that's made of others:
+
+    type (Position; Velocity)       entities that have both
+    type (Position; Not[Frozen])    entities that have one, but not the other
+    type (Position; Maybe[Name])    a name too, if there is one
+    Either[Circle, Square]          the second if there is one, or the first
+    Filter[Player]                  that there is one, but not what it is
+    type (Position; Entity)         which entity it is
+
+What can be read can be written too. Systems find where to write a value by its
+type: a tuple's elements each go to their own stores, Just(x) goes where x does,
+and Not(Frozen) takes a component away. What a value's type doesn't tell is a
+TypeError, as for nothing: say Not(Name) instead.
+"""
+
+import typing as T
+
+from prelude.Apecs.Core import Entity, Store, World
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, nothing, Right
+from prelude.base.classes import _is_plain_tuple
+from prelude.Data.Functor.Identity import Identity
+from prelude.util import type_parts
+
+
+# What there can be in a query:
+
+
+data Not[C](component: T.Any):
+    """
+    data Not a = Not
+    -- that an entity has no component of a type. Writing Not(Velocity) takes
+    --  the component away.
+    """
+
+    @staticmethod
+    def __getStore__(world: World, tp: T.Any) -> Store = NotStore(tp, storeOf(world, tp))
+
+    def __explWrite__(self, world: World, ety: int) -> None:
+        storeOf(world, self.component).__explDestroy__(ety)
+
+
+data Filter[C](component: T.Any):
+    """
+    data Filter c = Filter
+    -- that an entity has a component of a type, without getting it
+    """
+
+    @staticmethod
+    def __getStore__(world: World, tp: T.Any) -> Store =
+        FilterStore(tp, storeOf(world, tp))
+
+
+# Their stores:
+
+
+class NotStore(Store):
+    """newtype NotStore s = NotStore s"""
+
+    def __init__(self, tp: T.Any, inner: Store) -> None:
+        self.component = tp
+        self.inner = inner
+
+    def __explGet__(self, ety: int) -> Not[T.Any] = Not(self.component)
+
+    def __explExists__(self, ety: int) -> bool = not self.inner.__explExists__(ety)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None = self.inner.__explDestroy__(ety)
+
+
+class FilterStore(Store):
+    """newtype FilterStore s = FilterStore s"""
+
+    def __init__(self, tp: T.Any, inner: Store) -> None:
+        self.component = tp
+        self.inner = inner
+
+    def __explGet__(self, ety: int) -> Filter[T.Any] = Filter(self.component)
+
+    def __explExists__(self, ety: int) -> bool = self.inner.__explExists__(ety)
+
+    def __explMembers__(self) -> int[] = self.inner.__explMembers__()
+
+
+class EntityStore(Store):
+    """data EntityStore = EntityStore"""
+
+    def __explGet__(self, ety: int) -> Entity = Entity(ety)
+
+    def __explExists__(self, ety: int) -> bool = True
+
+
+class MaybeStore(Store):
+    """newtype MaybeStore s = MaybeStore s"""
+
+    def __init__(self, inner: Store) -> None:
+        self.inner = inner
+
+    def __explGet__(self, ety: int) -> Maybe[T.Any] =
+        Just(self.inner.__explGet__(ety)) if self.inner.__explExists__(ety) else nothing
+
+    def __explExists__(self, ety: int) -> bool = True
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        match x:
+            case Just(value):
+                self.inner.__explSet__(ety, value)
+            case _:
+                self.inner.__explDestroy__(ety)
+
+
+class EitherStore(Store):
+    """data EitherStore sa sb = EitherStore sa sb"""
+
+    def __init__(self, left: Store, right: Store) -> None:
+        self.left = left
+        self.right = right
+
+    def __explGet__(self, ety: int) -> Either[T.Any, T.Any] =
+        Right(self.right.__explGet__(ety)) if self.right.__explExists__(ety) else (
+            Left(self.left.__explGet__(ety))
+        )
+
+    def __explExists__(self, ety: int) -> bool =
+        self.right.__explExists__(ety) or self.left.__explExists__(ety)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        match x:
+            case Left(value):
+                self.left.__explSet__(ety, value)
+            case Right(value):
+                self.right.__explSet__(ety, value)
+
+    def __explDestroy__(self, ety: int) -> None:
+        self.left.__explDestroy__(ety)
+        self.right.__explDestroy__(ety)
+
+    def __explMembers__(self) -> int[] =
+        sorted({*self.left.__explMembers__(), *self.right.__explMembers__()})
+
+
+class IdentityStore(Store):
+    """instance Has w m c => Has w m (Identity c)"""
+
+    def __init__(self, inner: Store) -> None:
+        self.inner = inner
+
+    def __explGet__(self, ety: int) -> Identity[T.Any] = Identity(
+        self.inner.__explGet__(ety)
+    )
+
+    def __explExists__(self, ety: int) -> bool = self.inner.__explExists__(ety)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None =
+        self.inner.__explSet__(ety, x.runIdentity)
+
+    def __explDestroy__(self, ety: int) -> None = self.inner.__explDestroy__(ety)
+
+    def __explMembers__(self) -> int[] = self.inner.__explMembers__()
+
+
+class TupleStore(Store):
+    """
+    instance (Has w m a, Has w m b) => Has w m (a, b)
+    -- the entities are the first component's that have the others too, so
+    --  put the rarest one first
+    """
+
+    def __init__(self, parts: T.List[Store]) -> None:
+        self.parts = parts
+
+    def __explGet__(self, ety: int) -> T.Tuple[T.Any, ...] =
+        tuple([part.__explGet__(ety) for part in self.parts])
+
+    def __explExists__(self, ety: int) -> bool =
+        all(part.__explExists__(ety) for part in self.parts)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        consume(part.__explSet__(ety, y) for part, y in zip(self.parts, x, strict=True))
+
+    def __explDestroy__(self, ety: int) -> None:
+        consume(part.__explDestroy__(ety) for part in self.parts)
+
+    def __explMembers__(self) -> int[] =
+        [ety for ety in first.__explMembers__() if all(
+            part.__explExists__(ety) for part in rest
+        )] where:
+            first, *rest = self.parts or [Store()]
+
+
+# Finding a store, and writing without one:
+
+
+def storeOf(world: World, tp: T.Any) -> Store =
+    """
+    getStore :: Has w m c => SystemT w m (Storage c)
+    -- the store for a query. A type of your own has one if it has a static
+    --  __getStore__(world, *args) method, where args are its parameters.
+    """
+    found if found is not None else _made_store(world, *type_parts(tp)) where:
+        found = world.stores.get(tp)
+
+
+case def _made_store:
+    """storeOf for the parts of a type that isn't in the world as it is."""
+    type(world: World, origin: T.Any, args: T.Tuple[T.Any, ...]) -> Store
+    case(world, ==tuple, args) = TupleStore([storeOf(world, arg) for arg in args])
+    case(world, ==Maybe, (arg,)) = MaybeStore(storeOf(world, arg))
+    case(world, ==Either, (a, b)) = EitherStore(storeOf(world, a), storeOf(world, b))
+    case(world, ==Identity, (arg,)) = IdentityStore(storeOf(world, arg))
+    case(_, ==Entity, _) = EntityStore()
+    case(world, origin, args if origin `defines` "__getStore__") =
+        method(origin, "__getStore__")(world, *args)
+    case(world, origin, _ if origin in world.stores) = world.stores[origin]
+    case(world, origin, _):
+        raise TypeError(
+            f"{world.name} has no {getattr(origin, '__name__', origin)}: give it to makeWorld"
+        )
+
+
+def write(world: World, ety: int, x: T.Any) -> None:
+    """
+    Give an entity a component, or whatever else the value x says. A type of
+    your own can say how with an __explWrite__(world, ety) method.
+    """
+    store = world.stores.get(getattr(x, "__component__", None))
+    if store is None:
+        _write(world, ety, x)
+    else:
+        store.__explSet__(ety, x)
+
+
+case def _write:
+    """write for a value that isn't one of the world's components."""
+    type(world: World, ety: int, x: T.Any) -> None
+    case(world, ety, xs `_is_plain_tuple`):
+        consume(write(world, ety, x) for x in xs)
+    case(world, ety, Just(x)) = write(world, ety, x)
+    case(world, ety, Left(x)) = write(world, ety, x)
+    case(world, ety, Right(x)) = write(world, ety, x)
+    case(world, ety, Identity(x)) = write(world, ety, x)
+    case(_, _, Nothing()):
+        raise TypeError(
+            "nothing doesn't say what to take away: write Not(Component), or say what type is written"
+        )
+    case(world, ety, x if x `defines` "__explWrite__") =
+        method(x, "__explWrite__")(world, ety)
+    case(world, _, x):
+        raise TypeError(f"{world.name} has no store for {x!r}")
+
+
+__all__ = [
+    "Not",
+    "Filter",
+    "NotStore",
+    "FilterStore",
+    "EntityStore",
+    "MaybeStore",
+    "EitherStore",
+    "IdentityStore",
+    "TupleStore",
+    "storeOf",
+    "write",
+]

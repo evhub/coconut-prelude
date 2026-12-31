@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4cd0023a
+# __coconut_hash__ = 0x2b5f4b
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/Katip/Core.coco by the Coconut compiler; edit that file rather than this one.
@@ -123,7 +123,7 @@ from prelude.base.deriving import Ord  #25 (line in Coconut source)
 from prelude.base.deriving import Read  #25 (line in Coconut source)
 from prelude.base.do_notation import do  #26 (line in Coconut source)
 from prelude.base.enum import enumFromTo  #27 (line in Coconut source)
-from prelude.base.foldable import sequence_  #28 (line in Coconut source)
+from prelude.base.foldable import mapM_  #28 (line in Coconut source)
 from prelude.base.instances import defines  #29 (line in Coconut source)
 from prelude.base.instances import method  #29 (line in Coconut source)
 from prelude.base.io import IO  #30 (line in Coconut source)
@@ -2481,10 +2481,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(logKatipItem)  #806 (line in Co
 @_coconut_tco  #814 (line in Coconut source)
 def _send(env: LogEnv, item: Item[T.Any]) -> IO[Unit]:  #814 (line in Coconut source)
     """Gives an item to each scribe that permits it, unless it's too far behind."""  #815 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(sequence_([  #816 (line in Coconut source)
-        (bind)(handle.shScribe.scribePermitItem(item),  #817 (line in Coconut source)
-            (lambda yes: when(yes, atomically(_offer(handle.shChan, item)))))  #818 (line in Coconut source)
-        for handle in env.logEnvScribes.values()]),  #820 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(mapM_(  #816 (line in Coconut source)
+        lambda handle: (bind)(handle.shScribe.scribePermitItem(item),  #817 (line in Coconut source)
+            (lambda yes: when(yes, atomically(_offer(handle.shChan, item))))),  #818 (line in Coconut source)
+        [*env.logEnvScribes.values(),]),  #820 (line in Coconut source)
         IO.__pure__(()))  #821 (line in Coconut source)
 
 

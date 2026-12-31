@@ -1,0 +1,106 @@
+"""
+Apecs: a fast entity-component system for games (the apecs package). An entity
+is only a number, which can have a component of each type, and systems go
+through the entities that have what they ask for:
+
+    from prelude import do, Unit, unIO
+    from prelude.Apecs import (
+        cfold, cmap, component, makeWorld, Map, newEntity_, Not, runSystem, System,
+    )
+
+    @component(Map)
+    data Position(x: float)
+
+    @component(Map)
+    data Velocity(x: float)
+
+    @component(Map)
+    data Flying()
+
+    @do
+    async def game() -> System[float]:
+        await newEntity_((Position(0), Velocity(2), Flying()))
+        await newEntity_((Position(5), Velocity(1)))
+        await cmap(type (Position; Velocity), def ((p, v)) => Position(p.x + v.x))
+        # (who isn't flying stops)
+        await cmap(type (Velocity; Not[Flying]), (_ => Not(Velocity)))
+        return cfold(Position, (total, p) => total + p.x, 0.0)
+
+    initWorld = makeWorld("World", [Position, Velocity, Flying])
+    unIO(runSystem(game(), unIO(initWorld)))  # 8
+
+Haskell finds out what a system asks for by its function's type. Here the type
+comes first, and where results are written goes by what they are. A tuple of
+components goes through the entities that have the first and looks for the
+others, so it's fastest with the rarest one first.
+"""
+
+# (the module System first, so that the type is what has the name in the end)
+from prelude.Apecs.System import (
+    cfold,
+    cfoldM,
+    cfoldM_,
+    cmap,
+    cmapIf,
+    cmapM,
+    cmapM_,
+    collect,
+    destroy,
+    exists,
+    get,
+    global_,
+    modify,
+    runSystem,
+    runWith,
+    \set,
+)
+from prelude.Apecs.Components import Filter, Not
+from prelude.Apecs.Core import component, Entity, Store, System, SystemT, World
+from prelude.Apecs.Stores import Cache, Global, Map, ReadOnly, Unique
+from prelude.Apecs.TH import makeWorld
+from prelude.Apecs.Util import EntityCounter, newEntity, newEntity_, nextEntity, runGC
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.Reader import ask, asks
+from prelude.Control.Monad.Trans import \lift
+
+__all__ = [
+    "System",
+    "SystemT",
+    "Entity",
+    "World",
+    "Store",
+    "component",
+    "Not",
+    "Filter",
+    "Map",
+    "Unique",
+    "Global",
+    "Cache",
+    "ReadOnly",
+    "get",
+    "set",
+    "destroy",
+    "exists",
+    "modify",
+    "cmap",
+    "cmapIf",
+    "cmapM",
+    "cmapM_",
+    "cfold",
+    "cfoldM",
+    "cfoldM_",
+    "collect",
+    "runSystem",
+    "runWith",
+    "runGC",
+    "EntityCounter",
+    "nextEntity",
+    "newEntity",
+    "newEntity_",
+    "global_",
+    "makeWorld",
+    "ask",
+    "asks",
+    "liftIO",
+    "lift",
+]

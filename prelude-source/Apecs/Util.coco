@@ -1,0 +1,83 @@
+"""
+Apecs.Util: new entities.
+"""
+
+import gc
+import typing as T
+
+from prelude.Apecs.Components import write
+from prelude.Apecs.Core import acting, asking, component, Entity, System, World
+from prelude.Apecs.Stores import Global, ReadOnly
+from prelude.Apecs.System import global_
+from prelude.base.io import unIO
+from prelude.base.types import Unit
+from prelude.Control.Monad import void
+from prelude.Data.IORef import atomicModifyIORef
+from prelude.Data.Monoid import Sum
+
+
+@component(ReadOnly$(Global))
+data EntityCounter(getCounter: Sum[int]):
+    """
+    newtype EntityCounter = EntityCounter {getCounter :: Sum Int}
+    -- how many entities there have been, which every world has
+    """
+
+    @staticmethod
+    def __mempty__() -> EntityCounter = EntityCounter(Sum(0))
+
+    def __mappend__(self, other: EntityCounter) -> EntityCounter =
+        EntityCounter(Sum(self.getCounter.getSum + other.getCounter.getSum))
+
+
+def _next(world: World) -> Entity =
+    """The next entity, which no other thread gets."""
+    unIO(atomicModifyIORef(
+        world.stores[EntityCounter].inner.contents,
+        (def (EntityCounter(n)) => (EntityCounter(Sum(n.getSum + 1)), Entity(n.getSum))),
+    ))
+
+
+#: nextEntity :: (MonadIO m, Get w m EntityCounter) => SystemT w m Entity
+#: -- an entity without any components yet
+nextEntity: System[Entity] = asking(_next)
+
+#: nextEntityIO :: Has w IO EntityCounter => SystemT w IO Entity
+#: -- (nextEntity is safe for threads here too)
+nextEntityIO: System[Entity] = nextEntity
+
+
+def newEntity(x: T.Any) -> System[Entity] =
+    """
+    newEntity :: (MonadIO m, Set w m c, Get w m EntityCounter) => c -> SystemT w m Entity
+    -- an entity with a component, or a tuple of them
+    """
+
+    def make(world: World) -> Entity:
+        ety = _next(world)
+        write(world, ety.unEntity, x)
+        return ety
+
+    asking(make)
+
+
+def newEntity_(x: T.Any) -> System[Unit] =
+    """
+    newEntity_ :: (MonadIO m, Set w m c, Get w m EntityCounter) => c -> SystemT w m ()
+    """
+    void(newEntity(x))
+
+
+#: runGC :: MonadIO m => SystemT w m ()
+runGC: System[Unit] = acting(_ => gc.collect())
+
+
+__all__ = [
+    "EntityCounter",
+    "global_",
+    "nextEntity",
+    "nextEntityIO",
+    "newEntity",
+    "newEntity_",
+    "runGC",
+]

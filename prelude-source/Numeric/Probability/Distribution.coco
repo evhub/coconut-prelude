@@ -1,0 +1,532 @@
+"""
+Numeric.Probability.Distribution (the probability package): values, and how likely each is.
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    from prelude import over
+
+    die = Dist.uniform(range(1, 7))
+    Dist.probability((x => x > 3), die)         # 1 % 2
+    both = Dist.norm(die + die)                 # the sum of two dice
+    Dist.filter((x => x > 10), both)            # fromFreqs [(11,2 % 3),(12,1 % 3)]
+    Dist.choose(over(1, 10), "rain", "sun")
+
+Probabilities are Fractions, for exact results, wherever only ints and Fractions go into them, and
+floats where a float does. A Dist is a monad, whose binds multiply probabilities; the same
+value can be in it several times until norm (or map, unfold, or arithmetic) adds them up.
+
+It has to be imported qualified, for its map and filter. The type is Haskell's T, and the function
+that Haskell calls ?? is probability, since that's another operator in Coconut. Two
+distributions are == if they're the same once they're normalized, which in Haskell is an error.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO, putStr
+from prelude.base.num import over, signum, sqrt
+from prelude.base.show import show, showParen, showString, showsPrec
+from prelude.base.types import Maybe, error
+from prelude.Data.Maybe import catMaybes
+from prelude.Numeric.Probability import Shape as _Shape
+
+operator >>=?
+operator ?=<<
+
+type Event[A] = A -> bool
+type Spread[A] = A$[] -> Dist[A]
+
+
+data Dist[A](decons: T.List[(A; T.Any)]) from Monadic[A]:
+    """
+    newtype T prob a = Cons {decons :: [(a, prob)]}
+    -- values with their probabilities, which add up to 1
+    """
+
+    @staticmethod
+    def __pure__[X](x: X) -> Dist[X] = Dist([(x, 1)])
+
+    def __fmap__[B](self, func: A -> B) -> Dist[B] = Dist(
+        [(func(x), p) for x, p in self.decons]
+    )
+
+    def __bind__[B](self, func: A -> Dist[B]) -> Dist[B] =
+        Dist([(y, q * p) for x, p in self.decons for y, q in _dist(func(x)).decons])
+
+    def __ap__(self, other: T.Any) -> Dist[T.Any] =
+        Dist(
+            [
+                (f(x), q * p)
+                for f, p in T.cast(T.List[T.Any], self.decons)
+                for x, q in _dist(other).decons
+            ]
+        )
+
+    @staticmethod
+    def __fromFrequencies__(xs: (T.Any; T.Any)$[]) -> Dist[T.Any] = fromFreqs(xs)
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Dist and self `equal` other
+    )
+
+    __hash__: T.Any = None
+
+    def __showsPrec__(self, d: int) -> T.Any =
+        showParen(d > 10, showString("fromFreqs ") .. _then(self))
+
+    def __add__(self, other: T.Any) -> Dist[T.Any] = _with((+), self, other)
+    def __radd__(self, other: T.Any) -> Dist[T.Any] = _with((+), other, self)
+    def __sub__(self, other: T.Any) -> Dist[T.Any] = _with((-), self, other)
+    def __rsub__(self, other: T.Any) -> Dist[T.Any] = _with((-), other, self)
+    def __mul__(self, other: T.Any) -> Dist[T.Any] = _with((*), self, other)
+    def __rmul__(self, other: T.Any) -> Dist[T.Any] = _with((*), other, self)
+    def __truediv__(self, other: T.Any) -> Dist[T.Any] = _with(_over, self, other)
+    def __rtruediv__(self, other: T.Any) -> Dist[T.Any] = _with(_over, other, self)
+    def __neg__(self) -> Dist[T.Any] = self.__fmap__(x => -T.cast(T.Any, x))
+    def __abs__(self) -> Dist[T.Any] = \map(T.cast(T.Any, abs), self)
+    def __signum__(self) -> Dist[T.Any] = \map(T.cast(T.Any, signum), self)
+
+
+def _dist(x: T.Any) -> Dist[T.Any] =
+    """A distribution, also from a placeholder such as pure(x)."""
+    T.cast(T.Any, x `asTypeOf` certainly(()))
+
+
+def _over(x: T.Any, y: T.Any) -> T.Any =
+    """Division that's exact if it can be."""
+    over(x, y) if x `isinstance` int and y `isinstance` int else x / y
+
+
+def _with(func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> Dist[T.Any] =
+    """What an operator makes of two distributions, or of one and a number."""
+    norm(Dist([
+        (func(a, b), q * p)
+        for a, p in _either(x).decons
+        for b, q in _either(y).decons
+    ]))
+
+
+def _either(x: T.Any) -> Dist[T.Any] = x if x `isinstance` Dist else certainly(x)
+
+
+# Events, and what is always so:
+
+
+def oneOf[A](xs: A$[]) -> Event[A] =
+    """
+    oneOf :: Eq a => [a] -> Event a
+    """
+    known = list(xs)
+    x => x in known
+
+
+def just[A](x: A) -> Event[A] =
+    """
+    just :: Eq a => a -> Event a
+    """
+    (.==x)
+
+
+def certainly[A](x: A) -> Dist[A] =
+    """
+    certainly :: Num prob => a -> T prob a
+    """
+    Dist([(x, 1)])
+
+
+# Making sure of them:
+
+#: how far a total can be from 1
+errorMargin: float = 10 * 2.0**-53
+
+
+def approx(x: Dist[T.Any], y: Dist[T.Any]) -> bool =
+    """
+    approx :: (RealFloat prob, Ord a) => T prob a -> T prob a -> Bool
+    -- if they are the same but for rounding
+    """
+    (
+        [a for a, _ in xs] == [b for b, _ in ys]
+        and all(abs(p - q) < errorMargin for (_, p), (_, q) in zip(xs, ys))
+    ) where:
+        xs, ys = normP(x.decons), normP(y.decons)
+
+
+def \lift[A, B](
+    func: T.List[(A; T.Any)] -> T.List[(B; T.Any)],
+    dist: Dist[A],
+) -> Dist[B] =
+    """
+    lift :: Num prob => ([(a, prob)] -> [(b, prob)]) -> T prob a -> T prob b
+    """
+    Dist(func(dist.decons))
+
+
+def size(dist: Dist[T.Any]) -> int =
+    """
+    size :: T prob a -> Int
+    """
+    len(dist.decons)
+
+
+def check[A](dist: Dist[A]) -> Dist[A] =
+    """
+    check :: (RealFloat prob, Show prob) => T prob a -> T prob a
+    -- an error unless the probabilities add up to 1
+    """
+    (
+        dist
+        if abs(1 - total) < errorMargin
+        else error(f"Illegal distribution: total probability = {show(total)}")
+    ) where:
+        total = sumP(dist.decons)
+
+
+def cons[A](xs: (A; T.Any)$[]) -> Dist[A] =
+    """
+    cons :: (RealFloat prob, Show prob) => [(a, prob)] -> T prob a
+    """
+    check(Dist(list(xs)))
+
+
+def sumP(xs: (T.Any; T.Any)$[]) -> T.Any =
+    """
+    sumP :: Num prob => [(a, prob)] -> prob
+    """
+    sum(p for _, p in xs)
+
+
+def sortP[A](xs: (A; T.Any)$[]) -> T.List[(A; T.Any)] =
+    """
+    sortP :: Ord prob => [(a, prob)] -> [(a, prob)]
+    """
+    sorted(xs, key=.[1])
+
+
+def sortPDesc[A](xs: (A; T.Any)$[]) -> T.List[(A; T.Any)] =
+    """
+    sortPDesc :: Ord prob => [(a, prob)] -> [(a, prob)]
+    -- the most likely first
+    """
+    sorted(xs, key=.[1], reverse=True)
+
+
+def sortElem[A](xs: (A; T.Any)$[]) -> T.List[(A; T.Any)] =
+    """
+    sortElem :: Ord a => [(a, prob)] -> [(a, prob)]
+    """
+    sorted(xs, key=T.cast(T.Any, .[0]))
+
+
+# Adding up what's there several times:
+
+
+def norm[A](dist: Dist[A]) -> Dist[A] =
+    """
+    norm :: (Num prob, Ord a) => T prob a -> T prob a
+    -- with each value once, in order (or in the order they came in, if they have none)
+    """
+    Dist(normP(dist.decons))
+
+
+def normP[A](xs: (A; T.Any)$[]) -> T.List[(A; T.Any)]:
+    """
+    norm' :: (Num prob, Ord a) => [(a, prob)] -> [(a, prob)]
+    """
+    pairs = list(xs)
+    added: Expected[T.Any] = safe_call(
+        collectby, .[0], pairs, value_func=.[1], reduce_func=(+)
+    )
+    # (lists, for example, can't be keys)
+    together = list(T.cast(T.Any, added.result).items()) if added else _by_order(pairs)
+    return safe_call(sortElem, together).result_or(together)
+
+
+def _by_order(pairs: T.List[(T.Any; T.Any)]) -> T.List[(T.Any; T.Any)] =
+    reduce(_put, sortElem(pairs), [])
+
+
+case def _put:
+    type(done: T.List[(T.Any; T.Any)], pair: (T.Any; T.Any)) -> T.List[(T.Any; T.Any)]
+    case([*before, (x, p)], (y, q), if x == y) = before + [(x, p + q)]
+    case(done, pair) = done + [pair]
+
+
+def equal(x: Dist[T.Any], y: Dist[T.Any]) -> bool =
+    """
+    equal :: (Num prob, Eq prob, Ord a) => T prob a -> T prob a -> Bool
+    """
+    normP(x.decons) == normP(y.decons)
+
+
+def pretty(show_prob: T.Any -> str, dist: Dist[T.Any]) -> str =
+    """
+    pretty :: (Ord a, Show a, Num prob, Ord prob) => (prob -> String) -> T prob a -> String
+    -- a line for each value, the most likely first
+    """
+    (
+        "".join(f"{x:>{width}} {show_prob(p)}\n" for x, p in shown)
+        if shown
+        else "Impossible"
+    ) where:
+        shown = [(show(x), p) for x, p in sortPDesc(normP(dist.decons))]
+        width = max((len(x) for x, _ in shown), default=0)
+
+
+def display(dist: Dist[T.Any]) -> IO[T.Any] =
+    """
+    (//%) :: (Ord a, Show a) => T Rational a -> () -> IO ()
+    -- prints a distribution, as pretty makes it
+    """
+    putStr(pretty(show, dist))
+
+
+def _then(dist: Dist[T.Any]) -> T.Any = showsPrec(11, sortPDesc(normP(dist.decons)))
+
+
+# Spreading probabilities over a list of values:
+
+
+def choose[A](p: T.Any, x: A, y: A) -> Dist[A] =
+    """
+    choose :: Num prob => prob -> a -> a -> T prob a
+    -- the first with that probability, or else the second
+    """
+    Dist([(x, p), (y, 1 - p)])
+
+
+def fromFreqs[A](xs: (A; T.Any)$[]) -> Dist[A] =
+    """
+    fromFreqs :: Fractional prob => [(a, prob)] -> T prob a
+    -- from how often each value is found
+    """
+    Dist([(x, _over(p, total)) for x, p in pairs]) where:
+        pairs = list(xs)
+        total = sumP(pairs)
+
+
+def relative[A](ns: T.Any$[], xs: A$[]) -> Dist[A] =
+    """
+    relative :: Fractional prob => [prob] -> Spread prob a
+    """
+    fromFreqs(zip(xs, ns))
+
+
+def enum[A](ns: int$[], xs: A$[]) -> Dist[A] =
+    """
+    enum :: Fractional prob => [Int] -> Spread prob a
+    -- enum([90, 9, 1], ["common", "rare", "unique"])
+    """
+    relative(ns, xs)
+
+
+def shape[A](func: _Shape.Shape, xs: A$[]) -> Dist[A] =
+    """
+    shape :: Fractional prob => (prob -> prob) -> Spread prob a
+    -- by a function of where each value is, from 0 for the first to 1 for the last
+    """
+    fromFreqs(shaped(func, xs))
+
+
+def shaped[A](func: _Shape.Shape, xs: A$[]) -> T.List[(A; T.Any)] =
+    """What shape makes a distribution from: values, and how often each is found."""
+    (
+        error("Probability.shape: empty list")
+        if not values
+        else [(x, 1) for x in values]
+        if len(values) == 1  # (it's certain, where in Haskell it's at 0)
+        else [(x, func(over(i, len(values) - 1))) for i, x in enumerate(values)]
+    ) where:
+        values = list(xs)
+
+
+def linear[A](xs: A$[]) -> Dist[A] =
+    """
+    linear :: Fractional prob => Spread prob a
+    -- each more likely than the one before it, from 0
+    """
+    shape(_Shape.linear, xs)
+
+
+def uniform[A](xs: A$[]) -> Dist[A] =
+    """
+    uniform :: Fractional prob => Spread prob a
+    -- all as likely
+    """
+    shape(_Shape.uniform, xs)
+
+
+def negExp[A](xs: A$[]) -> Dist[A] =
+    """
+    negExp :: Floating prob => Spread prob a
+    """
+    shape(_Shape.negExp, xs)
+
+
+def normal[A](xs: A$[]) -> Dist[A] =
+    """
+    normal :: Floating prob => Spread prob a
+    -- the middle is the most likely
+    """
+    shape(_Shape.normal, xs)
+
+
+# Taking them apart, and changing them:
+
+
+def extract[A](dist: Dist[A]) -> T.List[A] =
+    """
+    extract :: T prob a -> [a]
+    """
+    [x for x, _ in dist.decons]
+
+
+def \map[A, B](func: A -> B, dist: Dist[A]) -> Dist[B] =
+    """
+    map :: (Num prob, Ord b) => (a -> b) -> T prob a -> T prob b
+    -- fmap, and then norm
+    """
+    norm(dist.__fmap__(func))
+
+
+def \unfold[A](dist: Dist[Dist[A]]) -> Dist[A] =
+    """
+    unfold :: (Num prob, Ord a) => T prob (T prob a) -> T prob a
+    -- join, and then norm
+    """
+    norm(dist.__bind__(ident))
+
+
+def cond[A](test: Dist[bool], yes: Dist[A], no: Dist[A]) -> Dist[A] =
+    """
+    cond :: Num prob => T prob Bool -> T prob a -> T prob a -> T prob a
+    """
+    test.__bind__(b => yes if b else no)
+
+
+def truth(dist: Dist[bool]) -> T.Any =
+    """
+    truth :: Num prob => T prob Bool -> prob
+    -- how likely it's True
+    """
+    probability(ident, dist)
+
+
+def \filter[A](event: Event[A], dist: Dist[A]) -> Dist[A] =
+    """
+    filter :: Fractional prob => (a -> Bool) -> T prob a -> T prob a
+    -- given that something happened
+    """
+    fromFreqs([(x, p) for x, p in dist.decons if event(x)])
+
+
+def (event: T.Any) ?=<< (dist: Dist[T.Any]) -> Dist[T.Any] =
+    """
+    (?=<<) :: Fractional prob => (a -> Bool) -> T prob a -> T prob a
+    """
+    \filter(event, dist)
+
+
+def (dist: Dist[T.Any]) >>=? (event: T.Any) -> Dist[T.Any] =
+    """
+    (>>=?) :: Fractional prob => T prob a -> (a -> Bool) -> T prob a
+    """
+    \filter(event, dist)
+
+
+def mapMaybe[A, B](func: A -> Maybe[B], dist: Dist[A]) -> Dist[B] =
+    """
+    mapMaybe :: Fractional prob => (a -> Maybe b) -> T prob a -> T prob b
+    """
+    fromFreqs(catMaybes([func(x).__fmap__(def (y) => (y, p)) for x, p in dist.decons]))
+
+
+@deriving(Ord)
+union Select[A]:
+    """
+    data Select a = Case a | Other
+    """
+    data Case(x: A)
+    data Other()
+
+
+def select[A](test: T.Any -> bool, dist: Dist[A]) -> Dist[Select[A]] =
+    """
+    select :: (Num prob, Ord prob, Ord a) => (prob -> Bool) -> T prob a -> T prob (Select a)
+    -- only the values whose probability is right, with the rest as one
+    """
+    Dist([rest] + chosen) where:
+        pairs = normP(dist.decons)
+        chosen: T.List[(Select[A]; T.Any)] = [(Case(x), p) for x, p in pairs if test(p)]
+        rest: (Select[A]; T.Any) = (
+            Other(),
+            sumP([(x, p) for x, p in pairs if not test(p)]),
+        )
+
+
+def above[A](p: T.Any, dist: Dist[A]) -> Dist[Select[A]] =
+    """
+    above :: (Num prob, Ord prob, Ord a) => prob -> T prob a -> T prob (Select a)
+    """
+    select((.>=p), dist)
+
+
+def below[A](p: T.Any, dist: Dist[A]) -> Dist[Select[A]] =
+    """
+    below :: (Num prob, Ord prob, Ord a) => prob -> T prob a -> T prob (Select a)
+    """
+    select((.<=p), dist)
+
+
+def selectP[A](dist: Dist[A], p: T.Any) -> A =
+    """
+    selectP :: (Num prob, Ord prob) => T prob a -> prob -> a
+    -- the value that's at a point from 0 to 1
+    """
+    scanP(p, dist.decons)
+
+
+def scanP[A](p: T.Any, xs: (A; T.Any)$[]) -> A =
+    """
+    scanP :: (Num prob, Ord prob) => prob -> [(a, prob)] -> a
+    """
+    (
+        found[0][0]
+        if found
+        else pairs[-1][0] if pairs else error(
+            "Probability.scanP: distribution must be non-empty"
+        )
+    ) where:
+        pairs = list(xs)
+        ends = scan((+), [q for _, q in pairs])
+        found = [pair for pair, end in zip(pairs, ends) if p <= end]
+
+
+def probability[A](event: Event[A], dist: Dist[A]) -> T.Any =
+    """
+    (??) :: Num prob => Event a -> T prob a -> prob
+    -- how likely something is
+    """
+    sumP([(x, p) for x, p in dist.decons if event(x)])
+
+
+def expected(dist: Dist[T.Any]) -> T.Any =
+    """
+    expected :: Num a => T a a -> a
+    """
+    sum(x * p for x, p in dist.decons)
+
+
+def variance(dist: Dist[T.Any]) -> T.Any =
+    """
+    variance :: Num a => T a a -> a
+    """
+    expected(dist.__fmap__(x => (x - mean) ** 2)) where:
+        mean = expected(dist)
+
+
+def stdDev(dist: Dist[T.Any]) -> T.Any =
+    """
+    stdDev :: Floating a => T a a -> a
+    """
+    sqrt(variance(dist))

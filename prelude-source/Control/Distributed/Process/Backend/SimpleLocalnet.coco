@@ -15,6 +15,7 @@ A slave waits until a master spawns something on it, and ends with
 terminateSlave. What it logs goes to the master.
 """
 
+import sys as _sys
 import typing as T
 
 import prelude.Control.Distributed.Process.Node as _Node
@@ -55,7 +56,7 @@ from prelude.Control.Distributed.Process.Node import LocalNode
 from prelude.Control.Distributed.Process.Serializable import decode, encode
 from prelude.Control.Distributed.Static import RemoteTable
 from prelude.Control.Exception import throwIO
-from prelude.Control.Monad import mapM, replicateM
+from prelude.Control.Monad import mapM, replicateM, when
 from prelude.Control.Monad.Catch import bracket, finally_, try_
 from prelude.Control.Monad.IO.Class import liftIO
 from prelude.Control.Monad.STM import atomically, modifyTVar, newTVarIO, readTVarIO, TVar
@@ -68,8 +69,10 @@ from prelude.Network.Socket import (
     close,
     Datagram,
     defaultProtocol,
+    isSupportedSocketOption,
     MulticastGroup,
     ReuseAddr,
+    ReusePort,
     setSockOpt,
     SockAddrInet,
     Socket,
@@ -164,6 +167,12 @@ def _address(ip: str) -> T.Any =
 async def _join(group: (str; int)) -> IO[Socket]:
     sock = await socket(AF_INET, Datagram, defaultProtocol)
     await setSockOpt(sock, ReuseAddr, 1)
+    # (which is what lets several sockets listen to one group on macOS and the BSDs; Linux
+    # would only let programs of the same user do that then)
+    await when(
+        isSupportedSocketOption(ReusePort) and not _sys.platform.startswith("linux"),
+        setSockOpt(sock, ReusePort, 1),
+    )
     await bind(sock, SockAddrInet(group[1], 0))
     await setSockOpt(sock, AddMembership, MulticastGroup(_address(group[0])))
     return pure(sock)

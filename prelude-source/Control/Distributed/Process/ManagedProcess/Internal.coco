@@ -1,0 +1,937 @@
+"""
+Control.Distributed.Process.ManagedProcess.Internal: what servers and their
+clients send each other, what a server is made of, and the loop that runs it.
+
+In Haskell, there are two loops, for servers with priorities and those without.
+Here it's the same one, which gets its next message in either of two ways.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_, toList
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Concurrent.STM.Delay import (
+    cancelDelay, Delay as _Timer, newDelay, waitDelay,
+)
+from prelude.Control.Distributed.Process import (
+    catch,
+    catchExit,
+    die,
+    finally_,
+    forward,
+    getSelfPid,
+    liftIO,
+    mask,
+    Match,
+    matchAny,
+    matchSTM,
+    Message,
+    monitor,
+    MonitorRef,
+    Process,
+    ProcessExitException,
+    ProcessId,
+    receiveTimeout,
+    say,
+    send,
+    UnencodedMessage,
+    unwrapMessage,
+)
+from prelude.Control.Distributed.Process.Extras import (
+    ExitNormal, ExitOther, ExitReason, ExitShutdown, Shutdown,
+)
+from prelude.Control.Distributed.Process.Extras.Time import (
+    AnyDelay, asTimeout, TimeInterval,
+)
+from prelude.Control.Distributed.Process.Extras.Timer import sleep, waitFor
+from prelude.Control.Monad.Catch import throwM
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.STM import STM
+from prelude.Data.Heap import Heap, insert, null, uncons
+from prelude.Data.Heap import empty as emptyHeap
+from prelude.Data.IORef import atomicModifyIORef, IORef, newIORef, readIORef
+
+
+# What clients send:
+
+
+data CallRef[B](caller: ProcessId, tag: MonitorRef):
+    """
+    newtype CallRef a = CallRef {unCaller :: (Recipient, CallId)}
+    -- whom to reply to, and what to
+    """
+
+
+union ServerMessage:
+    """
+    data Message a b = CastMessage a | CallMessage a (CallRef b) | ChanMessage a (SendPort b)
+    """
+    data CastMessage(content: T.Any)
+    data CallMessage(content: T.Any, ref: CallRef[T.Any])
+    data ChanMessage(content: T.Any, port: T.Any)
+
+
+data CallResponse(result: T.Any, tag: MonitorRef)
+data CallRejected(reason: str, tag: MonitorRef)
+
+
+case def rejectToCaller:
+    """
+    rejectToCaller :: Message a b -> String -> Process ()
+    """
+    type(msg: ServerMessage, reason: str) -> Process[Unit]
+    case(CallMessage(_, ref), reason) = send(ref.caller, CallRejected(reason, ref.tag))
+    case(_, _) = Process.__pure__(())
+
+
+# What handlers give:
+
+
+type Action[S] = Process[ProcessAction[S]]
+type Reply[B, S] = Process[ProcessReply[B, S]]
+
+
+union ProcessAction[S]:
+    """
+    data ProcessAction s
+    -- how a server goes on
+    """
+    data ProcessSkip()
+    data ProcessActivity(activity: GenProcess[S, T.Any])
+    data ProcessExpression(expression: GenProcess[S, T.Any])
+    data ProcessContinue(state: S)
+    data ProcessTimeout(delay: AnyDelay, state: S)
+    data ProcessHibernate(interval: TimeInterval, state: S)
+    data ProcessStop(reason: ExitReason)
+    data ProcessStopping(state: S, reason: ExitReason)
+    data ProcessBecome(definition: ProcessDefinition[S], state: S)
+
+
+union ProcessReply[B, S]:
+    """
+    data ProcessReply r s
+    """
+    data ReplyWith(result: B, action: ProcessAction[S])
+    data ProcessReject(reason: str, action: ProcessAction[S])
+    data NoReply(action: ProcessAction[S])
+
+
+union ExitState[S]:
+    """
+    data ExitState s = CleanShutdown s | LastKnown s
+    -- the last state that there was, after a failure
+    """
+    data CleanShutdown(state: S)
+    data LastKnown(state: S)
+
+
+case def isCleanShutdown:
+    """
+    isCleanShutdown :: ExitState s -> Bool
+    """
+    type(last: ExitState[T.Any]) -> bool
+    case(CleanShutdown(_)) = True
+    case(LastKnown(_)) = False
+
+
+def exitState[S](last: ExitState[S]) -> S =
+    """
+    exitState :: ExitState s -> s
+    """
+    last.state
+
+
+union InitResult[S]:
+    """
+    data InitResult s = InitOk s Delay | InitStop String | InitIgnore
+    """
+    data InitOk(state: S, delay: AnyDelay)
+    data InitStop(reason: str)
+    data InitIgnore()
+
+
+# Servers:
+
+
+data Dispatcher[S](dispatch: (S, Message) -> Maybe[Process[ProcessAction[S]]]):
+    """
+    data Dispatcher s
+    -- what to do with a message, if it's one that this is for
+    """
+
+
+data ExternDispatcher[S](
+    source: STM[T.Any],
+    dispatch: (S, T.Any) -> Process[ProcessAction[S]],
+):
+    """
+    data ExternDispatcher s
+    -- what to do with what comes from somewhere else than the mailbox
+    """
+
+
+data ExitSignalDispatcher[S](
+    dispatchExit: (S, ProcessId, Message) -> Maybe[Process[ProcessAction[S]]],
+):
+    """
+    data ExitSignalDispatcher s
+    """
+
+
+union UnhandledMessagePolicy:
+    """
+    data UnhandledMessagePolicy = Terminate | DeadLetter ProcessId | Log | Drop
+    -- what happens to a message that no handler is for
+    """
+    data Terminate()
+    data DeadLetter(pid: ProcessId)
+    data Log()
+    data Drop()
+
+
+def _continue(state: T.Any, _: T.Any) -> Process[T.Any] =
+    Process.__pure__(ProcessContinue(state))
+
+
+def _nothing_to_do(_: T.Any, reason: ExitReason) -> Process[Unit] = Process.__pure__(())
+
+
+data ProcessDefinition[S](
+    apiHandlers: Dispatcher[S][] = (),
+    infoHandlers: Dispatcher[S][] = (),
+    externHandlers: ExternDispatcher[S][] = (),
+    exitHandlers: ExitSignalDispatcher[S][] = (),
+    timeoutHandler: (S, AnyDelay) -> Process[ProcessAction[S]] = _continue,
+    shutdownHandler: (ExitState[S], ExitReason) -> Process[Unit] = _nothing_to_do,
+    unhandledMessagePolicy: UnhandledMessagePolicy = Terminate(),
+):
+    """
+    data ProcessDefinition s
+    -- a server: what it does with calls and casts, with other messages, with
+    --  what comes from channels and STM, when it's asked to exit, when nothing
+    --  has come for a while, and before it ends
+    """
+
+
+union Filter[S]:
+    """
+    data Filter s = FilterOk s | FilterSafe s | FilterReject m s | FilterSkip s | FilterStop s ExitReason
+    """
+    data FilterOk(state: S)
+    data FilterSafe(state: S)
+    data FilterReject(message: str, state: S)
+    data FilterSkip(state: S)
+    data FilterStop(state: S, reason: ExitReason)
+
+
+data DispatchFilter[S](run: (S, Message) -> Process[Maybe[Filter[S]]]):
+    """
+    data DispatchFilter s
+    """
+
+
+data DispatchPriority[S](prioritise: (S, Message) -> Maybe[int]):
+    """
+    data DispatchPriority s
+    """
+
+
+union RecvTimeoutPolicy:
+    """
+    data RecvTimeoutPolicy = RecvMaxBacklog Int | RecvTimer TimeInterval
+    -- how many messages to sort at once, or for how long
+    """
+    data RecvMaxBacklog(count: int)
+    data RecvTimer(interval: TimeInterval)
+
+
+data PrioritisedProcessDefinition[S](
+    processDef: ProcessDefinition[S],
+    priorities: DispatchPriority[S][] = (),
+    filters: DispatchFilter[S][] = (),
+    recvTimeout: RecvTimeoutPolicy = RecvMaxBacklog(10_000),
+):
+    """
+    data PrioritisedProcessDefinition s
+    """
+
+
+# The state of a server:
+
+
+# (a message, or something for an ExternDispatcher)
+data _Input(message: Message, extern: ExternDispatcher[T.Any]?):
+    def value(self) -> T.Any = T.cast(T.Any, self.message).messagePayload
+
+
+data _Loop(
+    definition: PrioritisedProcessDefinition[T.Any],
+    state: T.Any,
+    timeout: AnyDelay,
+    # (whether messages are sorted)
+    sorting: bool,
+    # (by priority, and then by when they came)
+    queue: Heap[(int; int; _Input)],
+    timers: T.Mapping[int, (_Timer; Message)],
+    # (for timers, and what's in the queue)
+    count: int,
+)
+
+
+data GenProcess[S, A](unManaged: ReaderT[IORef[_Loop], Process, A]) from MonadNewtype[A]:
+    """
+    newtype GenProcess s a
+    -- a Process that can get at the server that it's in. What a Process can do,
+    --  it can as lift(proc)
+    """
+
+
+def _gen[A](func: IORef[_Loop] -> Process[A]) -> GenProcess[T.Any, A] =
+    GenProcess(ReaderT(func))
+
+
+def _look[A](func: _Loop -> A) -> GenProcess[T.Any, A] =
+    _gen(ref => liftIO(readIORef(ref)).__fmap__(func))
+
+
+def _change(func: _Loop -> _Loop) -> GenProcess[T.Any, Unit] =
+    _gen(ref => _changed(ref, func))
+
+
+def _changed(ref: IORef[_Loop], func: _Loop -> _Loop) -> Process[Unit] =
+    Process.resolve(liftIO(atomicModifyIORef(ref, loop => (func(loop), ()))))
+
+
+def _run_gen[A](ref: IORef[_Loop], proc: GenProcess[T.Any, A]) -> Process[A] =
+    Process.resolve(runReaderT(GenProcess.resolve(proc).unManaged, ref))
+
+
+#: processState :: GenProcess s s
+processState: GenProcess[T.Any, T.Any] = _look(.state)
+
+#: processDefinition :: GenProcess s (ProcessDefinition s)
+processDefinition: GenProcess[T.Any, ProcessDefinition[T.Any]] = _look(
+    .definition.processDef
+)
+
+#: processFilters :: GenProcess s [DispatchFilter s]
+processFilters: GenProcess[T.Any, DispatchFilter[T.Any][]] = _look(.definition.filters)
+
+#: processUnhandledMsgPolicy :: GenProcess s UnhandledMessagePolicy
+processUnhandledMsgPolicy: GenProcess[T.Any, UnhandledMessagePolicy] = _look(
+    .definition.processDef.unhandledMessagePolicy
+)
+
+#: currentTimeout :: GenProcess s Delay
+currentTimeout: GenProcess[T.Any, AnyDelay] = _look(.timeout)
+
+
+def setProcessState[S](state: S) -> GenProcess[S, Unit] =
+    """
+    setProcessState :: s -> GenProcess s ()
+    """
+    _change(._replace(state=state))
+
+
+def modifyProcessState[S](func: S -> S) -> GenProcess[S, Unit] =
+    """
+    modifyProcessState :: (s -> s) -> GenProcess s ()
+    """
+    _change(loop => loop._replace(state=func(loop.state)))
+
+
+def setUserTimeout(delay: AnyDelay) -> GenProcess[T.Any, Unit] =
+    """
+    setUserTimeout :: Delay -> GenProcess s ()
+    """
+    _change(._replace(timeout=delay))
+
+
+# Timers, and messages that a server gives itself:
+
+
+_PUSHED = 101
+
+
+def push(msg: Message) -> GenProcess[T.Any, Unit] =
+    """
+    push :: Message -> GenProcess s ()
+    -- something to do before anything else
+    """
+    _change(_queued$(?, _Input(msg, None), _PUSHED))
+
+
+def enqueue(msg: Message) -> GenProcess[T.Any, Unit] =
+    """
+    enqueue :: Message -> GenProcess s ()
+    -- something to do once there's nothing else left
+    """
+    _change(_queued$(?, _Input(msg, None), -1))
+
+
+def _queued(loop: _Loop, thing: _Input, priority: int) -> _Loop = loop._replace(
+    queue=insert((-priority, loop.count, thing), loop.queue), count=loop.count + 1
+)
+
+
+def _first(loop: _Loop) -> Maybe[_Input] =
+    uncons(loop.queue).__fmap__(found => found[0][2])
+
+
+def _without_first(loop: _Loop) -> _Loop =
+    loop._replace(queue=T.cast(Just[T.Any], uncons(loop.queue)).x[1])
+
+
+#: peek :: GenProcess s (Maybe Message)
+peek: GenProcess[T.Any, Maybe[Message]] = _look(
+    loop => _first(loop).__fmap__(.message)
+)
+
+
+#: dequeue :: GenProcess s (Maybe Message)
+#: -- also takes it away
+dequeue: GenProcess[T.Any, Maybe[Message]] = peek.__bind__(
+    msg => _change(_without_first).__fmap__(const(msg)) if msg `isinstance` Just
+    else pure(msg)
+)
+
+#: processQueue :: GenProcess s [Message]
+#: -- what's still to be done
+processQueue: GenProcess[T.Any, T.List[Message]] = _look(
+    loop => [entry[2].message for entry in toList(loop.queue)]
+)
+
+
+def runAfter(interval: TimeInterval, x: T.Any) -> GenProcess[T.Any, Unit] =
+    """
+    runAfter :: Serializable m => TimeInterval -> m -> GenProcess s ()
+    -- gives the server a message, later
+    """
+    _gen(ref => liftIO(newDelay(asTimeout(interval))).__bind__(
+        timer => _changed(ref, loop => loop._replace(
+            timers={**loop.timers, loop.count: (timer, UnencodedMessage(x))},
+            count=loop.count + 1,
+        ))
+    ))
+
+
+def act[S](activity: GenProcess[S, T.Any]) -> Process[ProcessAction[S]] =
+    """
+    act :: GenProcess s () -> Action s
+    """
+    Process.__pure__(ProcessActivity(activity))
+
+
+def \eval[S](expression: GenProcess[S, ProcessAction[S]]) -> Process[ProcessAction[S]] =
+    """
+    eval :: GenProcess s (ProcessAction s) -> Action s
+    """
+    Process.__pure__(ProcessExpression(expression))
+
+
+def evalAfter[S](
+    interval: TimeInterval,
+    x: T.Any,
+    state: S,
+) -> Process[ProcessAction[S]] =
+    """
+    evalAfter :: Serializable m => TimeInterval -> m -> s -> Action s
+    """
+    act(runAfter(interval, x).__bind__(_ => setProcessState(state)))
+
+
+# The loop:
+
+
+def recvLoop[S](
+    definition: ProcessDefinition[S],
+    state: S,
+    delay: AnyDelay,
+) -> Process[ExitReason] =
+    """
+    recvLoop :: ProcessDefinition s -> s -> Delay -> Process ExitReason
+    """
+    _start(PrioritisedProcessDefinition(definition), state, delay, False)
+
+
+def precvLoop[S](
+    definition: PrioritisedProcessDefinition[S],
+    state: S,
+    delay: AnyDelay,
+) -> Process[ExitReason] =
+    """
+    precvLoop :: PrioritisedProcessDefinition s -> s -> Delay -> Process ExitReason
+    """
+    _start(definition, state, delay, True)
+
+
+@do
+async def _start(
+    definition: PrioritisedProcessDefinition[T.Any],
+    state: T.Any,
+    delay: AnyDelay,
+    sorting: bool,
+) -> Process[ExitReason]:
+    empty: Heap[T.Any] = emptyHeap
+    ref = await liftIO(
+        newIORef(_Loop(definition, state, delay, sorting, empty, {}, 0))
+    )
+    return mask(restore => _supervised(ref, restore)) `finally_` _cancel_timers(ref)
+
+
+def _cancel_timers(ref: IORef[_Loop]) -> Process[Unit] = liftIO(readIORef(ref)).__bind__(
+    loop => mapM_((entry => liftIO(cancelDelay(entry[0]))), [*loop.timers.values()])
+)
+
+
+type _Restore = Process[T.Any] -> Process[T.Any]
+
+
+@do
+async def _supervised(ref: IORef[_Loop], restore: _Restore) -> Process[ExitReason]:
+    """Run a server until it ends, and then its shutdownHandler."""
+    ended = await catch(
+        catchExit(
+            type ExitReason,
+            _go_on(ref, restore, _next_action(ref)),
+            (_, reason) => pure(reason),
+        ).__fmap__(Just),
+        _failed$(ref, restore),
+    )
+    loop = await liftIO(readIORef(ref))
+    await restore(loop.definition.processDef.shutdownHandler(
+        CleanShutdown(loop.state), ended.x
+    ))
+    return pure(ended.x)
+
+
+@do
+async def _failed(
+    ref: IORef[_Loop],
+    restore: _Restore,
+    exc: BaseException,
+) -> Process[T.Any]:
+    loop = await liftIO(readIORef(ref))
+    await restore(loop.definition.processDef.shutdownHandler(
+        LastKnown(loop.state), ExitOther(str(exc) or type(exc).__name__)
+    ))
+    return throwM(exc)
+
+
+@do
+async def _go_on(
+    ref: IORef[_Loop],
+    restore: _Restore,
+    work: Process[ProcessAction[T.Any]],
+) -> Process[ExitReason]:
+    """Do some work, and then whatever it says."""
+    action = await catch(restore(work), _exit_asked$(ref, restore))
+    return _after(ref, restore, action)
+
+
+case def _after:
+    type(
+        ref: IORef[_Loop],
+        restore: _Restore,
+        action: ProcessAction[T.Any],
+    ) -> Process[ExitReason]
+    case(ref, restore, ProcessSkip()) = _go_on(ref, restore, _next_action(ref))
+    case(ref, restore, ProcessActivity(proc)) = _go_on(
+        ref, restore, _run_gen(ref, proc).__fmap__(const(ProcessSkip()))
+    )
+    case(ref, restore, ProcessExpression(proc)) = _go_on(
+        ref, restore, _run_gen(ref, proc)
+    )
+    case(ref, restore, ProcessContinue(state)) = _with(
+        ref, restore, ._replace(state=state), _next_action(ref)
+    )
+    case(ref, restore, ProcessTimeout(delay, state)) = _with(
+        ref, restore, ._replace(state=state, timeout=delay), _next_action(ref)
+    )
+    case(ref, restore, ProcessHibernate(interval, state)) = _with(
+        ref,
+        restore,
+        ._replace(state=state),
+        sleep(interval).__fmap__(const(ProcessSkip())),
+    )
+    case(ref, restore, ProcessBecome(definition, state)) = _with(
+        ref,
+        restore,
+        loop => loop._replace(
+            state=state, definition=loop.definition._replace(processDef=definition)
+        ),
+        _next_action(ref),
+    )
+    case(_, _, ProcessStop(reason)) = Process.__pure__(reason)
+    case(ref, _, ProcessStopping(state, reason)) = _changed(
+        ref, ._replace(state=state)
+    ).__fmap__(const(reason))
+
+
+def _with(
+    ref: IORef[_Loop],
+    restore: _Restore,
+    change: _Loop -> _Loop,
+    work: Process[ProcessAction[T.Any]],
+) -> Process[ExitReason] =
+    _changed(ref, change).__bind__(_ => _go_on(ref, restore, work))
+
+
+@do
+async def _exit_asked(
+    ref: IORef[_Loop],
+    restore: _Restore,
+    exc: ProcessExitException,
+) -> Process[ProcessAction[T.Any]]:
+    """What an exitHandler says, if there's one for this."""
+    loop = await liftIO(readIORef(ref))
+    handled = next(
+        (
+            found.x
+            for handler in (_trap_exit, *loop.definition.processDef.exitHandlers)
+            for found in (handler.dispatchExit(loop.state, exc.sender, exc.message),)
+            if found `isinstance` Just
+        ),
+        None,
+    )
+    return throwM(exc) if handled is None else restore(handled)
+
+
+def _reads_shutdown(_: T.Any, sender: ProcessId, msg: Message) -> Maybe[T.Any] =
+    unwrapMessage(ExitShutdown, msg).__fmap__(
+        reason => Process.__pure__(ProcessStop(reason))
+    )
+
+
+_trap_exit: ExitSignalDispatcher[T.Any] = ExitSignalDispatcher(_reads_shutdown)
+
+
+# Getting messages:
+
+
+def _next_action(ref: IORef[_Loop]) -> Process[ProcessAction[T.Any]] =
+    liftIO(readIORef(ref)).__bind__(
+        loop => _next_sorted(ref) if loop.sorting else _next_unsorted(ref, loop)
+    )
+
+
+@do
+async def _next_unsorted(
+    ref: IORef[_Loop],
+    loop: _Loop,
+) -> Process[ProcessAction[T.Any]]:
+    """The first message, whatever it is."""
+    if not null(loop.queue):
+        thing = T.cast(Just[_Input], _first(loop)).x
+        await _changed(ref, _without_first)
+        return _handled(loop, thing)
+    found = await waitFor(loop.timeout, _inputs(ref, loop))
+    return _handled(loop, found.x) if found `isinstance` Just else (
+        loop.definition.processDef.timeoutHandler(loop.state, loop.timeout)
+    )
+
+
+def _inputs(ref: IORef[_Loop], loop: _Loop) -> Match[_Input][] = [
+    *[
+        matchSTM(waitDelay(timer), _timed_out$(ref, key, msg))
+        for key, (timer, msg) in loop.timers.items()
+    ],
+    *[
+        matchSTM(
+            extern.source,
+            _from_outside$(extern),
+        )
+        for extern in loop.definition.processDef.externHandlers
+    ],
+    matchAny(msg => pure(_Input(msg, None))),
+]
+
+
+def _from_outside(extern: ExternDispatcher[T.Any], x: T.Any) -> Process[_Input] =
+    Process.__pure__(_Input(UnencodedMessage(x), extern))
+
+
+def _timed_out(ref: IORef[_Loop], key: int, msg: Message, _: Unit) -> Process[_Input] =
+    _changed(ref, loop => loop._replace(
+        timers={k: v for k, v in loop.timers.items() if k != key}
+    )).__fmap__(const(_Input(msg, None)))
+
+
+@do
+async def _next_sorted(ref: IORef[_Loop]) -> Process[ProcessAction[T.Any]]:
+    """The message with the highest priority, among those that are there."""
+    before = await liftIO(readIORef(ref))
+    # (no message can be lost between one place and the other)
+    await mask(_ => _drain(ref, *_limits(before.definition.recvTimeout)))
+    loop = await liftIO(readIORef(ref))
+    found = _first(loop)
+    if found `isinstance` Just:
+        return _filtered(ref, found.x, [*loop.definition.filters], False)
+    if (await mask(_ => _wait_for_one(ref, loop))):
+        return pure(ProcessSkip())
+    return loop.definition.processDef.timeoutHandler(loop.state, loop.timeout)
+
+
+case def _limits:
+    type(policy: RecvTimeoutPolicy) -> (float; float)
+    case(RecvMaxBacklog(n)) = (n, float("inf"))
+    case(RecvTimer(interval)) = (
+        float("inf"), _time.monotonic() + asTimeout(interval) / 1_000_000
+    )
+
+
+@do
+async def _drain(ref: IORef[_Loop], limit: float, until: float) -> Process[Unit]:
+    if limit <= 0 or _time.monotonic() > until:
+        return pure(())
+    loop = await liftIO(readIORef(ref))
+    found = await receiveTimeout(0, _inputs(ref, loop))
+    if not found `isinstance` Just:
+        return pure(())
+    await _sort_in(ref, found.x)
+    return _drain(ref, limit - 1, until)
+
+
+def _wait_for_one(ref: IORef[_Loop], loop: _Loop) -> Process[bool] =
+    waitFor(loop.timeout, _inputs(ref, loop)).__bind__(
+        found => (
+            _sort_in(ref, found.x).__fmap__(const(True))
+            if found `isinstance` Just
+            else pure(False)
+        )
+    )
+
+
+def _sort_in(ref: IORef[_Loop], thing: _Input) -> Process[Unit] =
+    _changed(ref, loop => _queued(loop, thing, _priority(loop, thing)))
+
+
+def _priority(loop: _Loop, thing: _Input) -> int = next(
+    (
+        found.x
+        for prio in loop.definition.priorities
+        for found in (prio.prioritise(loop.state, thing.message),)
+        if found `isinstance` Just
+    ),
+    -1,
+)
+
+
+# Handling them:
+
+
+@do
+async def _filtered(
+    ref: IORef[_Loop],
+    thing: _Input,
+    filters: T.List[DispatchFilter[T.Any]],
+    safe: bool,
+) -> Process[ProcessAction[T.Any]]:
+    """Ask each filter about the first message in the queue, and then handle it."""
+    loop = await liftIO(readIORef(ref))
+    if filters:
+        found = await filters[0].run(loop.state, thing.message)
+        return _filter_said(ref, thing, filters[1:], safe, found)
+    if not safe:
+        await _changed(ref, _without_first)
+        return _handled(loop, thing)
+    # (it's only taken once it's been handled, so if that fails, it's still there)
+    action = await _handled(loop, thing)
+    await _changed(ref, _without_first)
+    return pure(action)
+
+
+case def _filter_said:
+    type(
+        ref: IORef[_Loop],
+        thing: _Input,
+        filters: T.List[DispatchFilter[T.Any]],
+        safe: bool,
+        found: Maybe[Filter[T.Any]],
+    ) -> Process[ProcessAction[T.Any]]
+    case(ref, thing, filters, safe, Just(FilterOk(state))) = _changed(
+        ref, ._replace(state=state)
+    ).__bind__(_ => _filtered(ref, thing, filters, safe))
+    case(ref, thing, filters, _, Just(FilterSafe(state))) = _changed(
+        ref, ._replace(state=state)
+    ).__bind__(_ => _filtered(ref, thing, filters, True))
+    case(ref, thing, _, _, Just(FilterReject(_, state))) = _changed(
+        ref, loop => _without_first(loop)._replace(state=state)
+    ).__bind__(_ => liftIO(readIORef(ref))).__bind__(loop => _unhandled(
+        loop.definition.processDef.unhandledMessagePolicy, state, thing.message
+    ))
+    case(ref, _, _, _, Just(FilterSkip(state))) = _changed(
+        ref, loop => _without_first(loop)._replace(state=state)
+    ).__fmap__(const(ProcessSkip()))
+    case(_, _, _, _, Just(FilterStop(state, reason))) = (
+        Process.__pure__(ProcessStopping(state, reason))
+    )
+    case(ref, thing, filters, safe, _) = _filtered(ref, thing, filters, safe)
+
+
+def _handled(loop: _Loop, thing: _Input) -> Process[ProcessAction[T.Any]]:
+    """What the first handler that wants a message does with it."""
+    definition = loop.definition.processDef
+    if thing.extern is not None:
+        return Process.resolve(thing.extern.dispatch(loop.state, thing.value()))
+    if unwrapMessage(CastMessage, thing.message) == Just(CastMessage(Shutdown())):
+        return Process.__pure__(ProcessStop(ExitNormal()))
+    return Process.resolve(next(
+        (
+            found.x
+            for handler in (*definition.apiHandlers, *definition.infoHandlers)
+            for found in (handler.dispatch(loop.state, thing.message),)
+            if found `isinstance` Just
+        ),
+        None,
+    ) ?? _unhandled(definition.unhandledMessagePolicy, loop.state, thing.message))
+
+
+case def _unhandled:
+    type(
+        policy: UnhandledMessagePolicy,
+        state: T.Any,
+        msg: Message,
+    ) -> Process[ProcessAction[T.Any]]
+    case(Terminate(), _, _) = Process.__pure__(ProcessStop(ExitOther("UnhandledInput")))
+    case(DeadLetter(pid), state, msg) = forward(msg, pid).__fmap__(
+        const(ProcessContinue(state))
+    )
+    case(Drop(), state, _) = Process.__pure__(ProcessContinue(state))
+    case(Log(), state, msg) = say(
+        f"Unhandled Gen Input Message: {_payload_of(msg)!r}"
+    ).__fmap__(const(ProcessContinue(state)))
+
+
+case def _payload_of:
+    type(msg: Message) -> T.Any
+    case(UnencodedMessage(x)) = x
+    case(other) = other
+
+
+# Running a server:
+
+
+@do
+async def runLoop[A, S](
+    loop: (S, AnyDelay) -> Process[ExitReason],
+    argument: A,
+    start: A -> Process[InitResult[S]],
+) -> Process[Unit]:
+    """
+    runProcess :: (s -> Delay -> Process ExitReason) -> a -> InitHandler a s -> Process ()
+    """
+    return _initialized(loop, await start(argument))
+
+
+case def _initialized:
+    type(
+        loop: (T.Any, AnyDelay) -> Process[ExitReason],
+        result: InitResult[T.Any],
+    ) -> Process[Unit]
+    case(loop, InitOk(state, delay)) = loop(state, delay).__bind__(_ended)
+    case(_, InitStop(reason)) = die(ExitOther(reason))
+    case(_, InitIgnore()) = Process.__pure__(())
+
+
+case def _ended:
+    type(reason: ExitReason) -> Process[Unit]
+    case(ExitOther(_) as reason) = die(reason)
+    case(_) = Process.__pure__(())
+
+
+# Calling:
+
+
+@do
+async def initCall(pid: ProcessId, x: T.Any) -> Process[CallRef[T.Any]]:
+    """
+    initCall :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process (CallRef b)
+    """
+    ref = CallRef(await getSelfPid, await monitor(pid))
+    await send(pid, CallMessage(x, ref))
+    return pure(ref)
+
+
+__all__ = [
+    "CallRef",
+    "ServerMessage",
+    "CastMessage",
+    "CallMessage",
+    "ChanMessage",
+    "CallResponse",
+    "CallRejected",
+    "rejectToCaller",
+    "Action",
+    "Reply",
+    "ProcessAction",
+    "ProcessSkip",
+    "ProcessActivity",
+    "ProcessExpression",
+    "ProcessContinue",
+    "ProcessTimeout",
+    "ProcessHibernate",
+    "ProcessStop",
+    "ProcessStopping",
+    "ProcessBecome",
+    "ProcessReply",
+    "ReplyWith",
+    "ProcessReject",
+    "NoReply",
+    "ExitState",
+    "CleanShutdown",
+    "LastKnown",
+    "isCleanShutdown",
+    "exitState",
+    "InitResult",
+    "InitOk",
+    "InitStop",
+    "InitIgnore",
+    "Dispatcher",
+    "ExternDispatcher",
+    "ExitSignalDispatcher",
+    "UnhandledMessagePolicy",
+    "Terminate",
+    "DeadLetter",
+    "Log",
+    "Drop",
+    "ProcessDefinition",
+    "Filter",
+    "FilterOk",
+    "FilterSafe",
+    "FilterReject",
+    "FilterSkip",
+    "FilterStop",
+    "DispatchFilter",
+    "DispatchPriority",
+    "RecvTimeoutPolicy",
+    "RecvMaxBacklog",
+    "RecvTimer",
+    "PrioritisedProcessDefinition",
+    "GenProcess",
+    "processState",
+    "processDefinition",
+    "processFilters",
+    "processUnhandledMsgPolicy",
+    "currentTimeout",
+    "setProcessState",
+    "modifyProcessState",
+    "setUserTimeout",
+    "push",
+    "enqueue",
+    "peek",
+    "dequeue",
+    "processQueue",
+    "runAfter",
+    "act",
+    "eval",
+    "evalAfter",
+    "recvLoop",
+    "precvLoop",
+    "runLoop",
+    "initCall",
+]

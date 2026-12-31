@@ -1,0 +1,601 @@
+"""Tests for Control.Distributed.Process.Supervisor."""
+
+import typing as T
+
+import pytest
+
+import prelude.Network.Transport.InMemory as InMemory
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Distributed.Process import (
+    Closure,
+    catchExit,
+    DiedNormal,
+    expect,
+    getSelfPid,
+    link,
+    matchIf,
+    Message,
+    monitor,
+    Process,
+    ProcessId,
+    ProcessMonitorNotification,
+    receiveWait,
+    send,
+    spawnLocal,
+    UnencodedMessage,
+    unwrapMessage,
+    whereis,
+)
+from prelude.Control.Distributed.Process.Closure import mkClosure, remotable
+from prelude.Control.Distributed.Process.Extras import (
+    ExitNormal, ExitOther, ExitShutdown, isProcessAlive, Registered,
+)
+from prelude.Control.Distributed.Process.Extras.Time import (
+    Delay, Infinity, milliSeconds, seconds,
+)
+from prelude.Control.Distributed.Process.Extras.Timer import sleep, waitFor
+from prelude.Control.Distributed.Process.ManagedProcess import (
+    \call,
+    handleCall_,
+    handleInfo,
+    InitOk,
+    InitStop,
+    ProcessDefinition,
+    serve,
+    stop,
+)
+from prelude.Control.Distributed.Process.Node import (
+    closeLocalNode, initRemoteTable, newLocalNode, runProcess,
+)
+from prelude.Control.Distributed.Process.Supervisor import *  # NOQA (all of it is tested)
+from prelude.Control.Distributed.Process.Supervisor import run as run_
+from prelude.Control.Distributed.Static import staticLabel
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.IO.Class import liftIO
+
+
+def io(action: IO[T.Any]) -> T.Any:
+    return unIO(action)
+
+
+@pytest.fixture(scope="module")
+def on():
+    """What a process gives on a node."""
+    transport = io(InMemory.createTransport)
+    node = io(newLocalNode(transport, initRemoteTable))
+
+    def on_node(proc: Process[T.Any]) -> T.Any:
+        done = io(newEmptyMVar)
+        io(runProcess(node, proc.__bind__(x => liftIO(putMVar(done, x)))))
+        return io(takeMVar(done))
+
+    yield on_node
+    io(closeLocalNode(node))
+    io(transport.closeTransport)
+
+
+# Children, which tell somebody when they start, and do what they're told:
+
+
+@remotable
+@do
+async def child(who: ProcessId, name: str) -> Process[Unit]:
+    us = await getSelfPid
+    await send(who, (name, us))
+    return obeys(await expect(str))
+
+
+case def obeys:
+    type(order: str) -> Process[Unit]
+    case("end") = Process.__pure__(())
+    case("crash") = Process.__pure__(()).__bind__(_ => 1 // 0)
+    case(_) = Process.__pure__(())
+
+
+@remotable
+def ignored(_: Unit) -> Process[Unit]:
+    raise ChildInitIgnore()
+
+
+@remotable
+def failed(_: Unit) -> Process[Unit]:
+    raise ChildInitFailure("no")
+
+
+@remotable
+def stubborn(who: ProcessId) -> Process[Unit]:
+    """One that doesn't exit when it's asked to."""
+
+    @do
+    async def goes_on() -> Process[Unit]:
+        await send(who, ("stubborn", await getSelfPid))
+        return forever_()
+
+    def forever_() -> Process[T.Any] =
+        catchExit(ExitShutdown, expect(str), (_, _r) => forever_())
+
+    return goes_on()
+
+
+def spec(who: ProcessId, name: str, **more: T.Any) -> ChildSpec =
+    ChildSpec(name, mkClosure(child)(who, name), **more)
+
+
+@do
+async def started(name: str) -> Process[ProcessId]:
+    """Wait for a child to start."""
+    found = await receiveWait(
+        [matchIf(type (str; ProcessId), msg => msg[0] == name, pure)]
+    )
+    return pure(found[1])
+
+
+@do
+async def end_of(pid: ProcessId, action: Process[T.Any]) -> Process[T.Any]:
+    ref = await monitor(pid)
+    await action
+    return receiveWait([matchIf(
+        ProcessMonitorNotification, gone => gone.ref == ref, gone => pure(gone.reason)
+    )])
+
+
+sequential: ShutdownMode = SequentialShutdown(LeftToRight())
+
+many: RestartLimit = limit(maxRestarts(10), seconds(10))
+
+
+@do
+async def starts(n: int) -> Process[T.List[str]]:
+    """The next children that start, in the order in which they were made, and that no more do."""
+    some = await replicateM(n, expect(type (str; ProcessId)))
+    more = await waitFor(
+        Delay(milliSeconds(50)), [matchIf(type (str; ProcessId), _ => True, pure)]
+    )
+    return pure(
+        [name for name, _ in sorted(some, key=.[1])]
+        + (["another"] if more `isinstance` Just else [])
+    )
+
+
+# Which children are started again:
+
+
+@pytest.mark.parametrize("policy, order, again, left", [
+    (Permanent(), "crash", True, True),
+    (Permanent(), "end", True, True),
+    (Transient(), "crash", True, True),
+    (Transient(), "end", False, True),
+    (Temporary(), "crash", False, False),
+    (Temporary(), "end", False, False),
+    (Intrinsic(), "crash", True, True),
+], ids=repr)
+def test_restart_policies(
+    on,
+    policy: RestartPolicy,
+    order: str,
+    again: bool,
+    left: bool,
+) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(
+            RestartOne(many), sequential, [spec(us, "a", childRestart=policy)]
+        )
+        pid = await started("a")
+        await send(pid, order)
+        names = await starts(int(again))
+        there: T.Any = await lookupChild(sup, "a")
+        stats = await statistics(sup)
+        await shutdownAndWait(sup)
+        return pure((names, there, stats))
+
+    names, there, stats = on(talk())
+    assert names == (["a"] if again else [])
+    assert there `isinstance` Just == left
+    assert not left or isRunning(T.cast(T.Any, there).x[0]) == again
+    assert stats.totalRestarts == int(again)
+    assert (stats.definedChildren, stats.runningChildren) == (int(left), int(again))
+
+
+def test_an_intrinsic_child_that_ends(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartOne(many), sequential, [
+            spec(us, "a"), spec(us, "b", childRestart=Intrinsic()),
+        ])
+        first = await started("a")
+        pid = await started("b")
+        reason = await end_of(sup, send(pid, "end"))
+        return pure((reason, await isProcessAlive(first)))
+
+    assert on(talk()) == (DiedNormal(), False)
+
+
+def test_too_many_restarts(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(
+            RestartOne(limit(maxRestarts(1), seconds(10))), sequential, [spec(us, "a")]
+        )
+        ref = await monitor(sup)
+        await send(await started("a"), "crash")
+        await send(await started("a"), "crash")
+        gone = await expect(ProcessMonitorNotification)
+        return pure(gone.reason)
+
+    assert "ReachedMaxRestartIntensity" in repr(on(talk()))
+
+
+def test_a_pause_after_too_many_restarts(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartOne(limit(maxRestarts(1), milliSeconds(100))), sequential, [
+            spec(us, "a", childRestartDelay=Just(milliSeconds(300))),
+        ])
+        await send(await started("a"), "crash")
+        await send(await started("a"), "crash")
+        waiting = await waitUntil(sup, isRestarting)
+        already = await startChild(sup, "a")
+        pid = await started("a")
+        await send(pid, "end")
+        await started("a")
+        # (one that's stopped while it's waiting isn't started)
+        running = await lookupChild(sup, "a")
+        await send(T.cast(T.Any, running).x[0].pid, "crash")
+        await waitUntil(sup, isRestarting)
+        await stopChild(sup, "a")
+        await sleep(milliSeconds(400))
+        last = await lookupChild(sup, "a")
+        await shutdownAndWait(sup)
+        return pure((waiting, already, T.cast(T.Any, last).x[0]))
+
+    waiting, already, last = on(talk())
+    assert already == ChildStartFailed(StartFailureAlreadyRunning(waiting))
+    assert last == ChildStopped()
+
+
+@do
+async def waitUntil(sup: ProcessId, good: ChildRef -> bool) -> Process[ChildRef]:
+    there: T.Any = await lookupChild(sup, "a")
+    if good(there.x[0]):
+        return pure(there.x[0])
+    await sleep(milliSeconds(5))
+    return waitUntil(sup, good)
+
+
+# Branches:
+
+
+@pytest.mark.parametrize("strategy, names", [
+    (RestartAll(many, RestartEach(LeftToRight())), "abcd"),
+    (RestartAll(many, RestartEach(RightToLeft())), "dcba"),
+    (RestartAll(many, RestartInOrder(LeftToRight())), "abcd"),
+    (RestartAll(many, RestartInOrder(RightToLeft())), "dcba"),
+    (RestartAll(many, RestartRevOrder(LeftToRight())), "dcba"),
+    (RestartAll(many, RestartRevOrder(RightToLeft())), "abcd"),
+    (RestartLeft(many, RestartEach(LeftToRight())), "abc"),
+    (RestartLeft(many, RestartInOrder(RightToLeft())), "cba"),
+    (RestartRight(many, RestartEach(LeftToRight())), "cd"),
+    (RestartRight(many, RestartRevOrder(LeftToRight())), "dc"),
+], ids=[*"0123456789"])
+def test_branches(on, strategy: RestartStrategy, names: str) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(strategy, sequential, [spec(us, name) for name in "abcd"])
+        first = await starts(4)
+        crashing = await lookupChild(sup, "c")
+        await send(T.cast(T.Any, crashing).x[0].pid, "crash")
+        again = await starts(len(names))
+        stats = await statistics(sup)
+        await shutdownAndWait(sup)
+        return pure((first, again, stats.runningChildren, stats.totalRestarts))
+
+    assert on(talk()) == ([*"abcd"], [*names], 4, 1)
+
+
+def test_other_children_of_a_branch_that_ends(on) -> None:
+    """Those that aren't permanent don't make the others start again if they end normally."""
+
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartAll(many, RestartEach(LeftToRight())), sequential, [
+            spec(us, "a"),
+            spec(us, "b", childRestart=Transient()),
+            spec(us, "c", childRestart=Temporary()),
+            spec(us, "d", childRestart=Temporary()),
+        ])
+        await started("a")
+        await send(await started("b"), "end")
+        await send(await started("c"), "crash")
+        quiet = await starts(1)
+        left: T.Any = await listChildren(sup)
+        await send(left[0][0].pid, "crash")
+        again = await starts(2)
+        last = await listChildren(sup)
+        await shutdownAndWait(sup)
+        return pure((quiet, [child[1].childKey for child in left], again, len(last)))
+
+    # (temporary ones are never started again, but one that was stopped is)
+    assert on(talk()) == (["d"], ["a", "b", "d"], ["a", "b"], 2)
+
+
+# Adding and stopping:
+
+
+def test_adding_and_stopping(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(restartOne, sequential, [])
+        added = await addChild(sup, spec(us, "a"))
+        twice = await addChild(sup, spec(us, "a"))
+        before = await starts(0)
+        first = await startChild(sup, "a")
+        pid = await started("a")
+        again = await startChild(sup, "a")
+        not_deleted = await deleteChild(sup, "a")
+        stopped = await stopChild(sup, "a")
+        alive = await isProcessAlive(pid)
+        stopped_again = await stopChild(sup, "a")
+        restarted = await restartChild(sup, "a")
+        new = await started("a")
+        stats = await statistics(sup)
+        await stopChild(sup, "a")
+        deleted = await deleteChild(sup, "a")
+        unknown = (
+            await startChild(sup, "a"),
+            await stopChild(sup, "a"),
+            await restartChild(sup, "a"),
+            await deleteChild(sup, "a"), await lookupChild(sup, "a"),
+        )
+        direct = await startNewChild(sup, spec(us, "b", childType=Supervisor()))
+        other = await started("b")
+        last = await statistics(sup)
+        await shutdownAndWait(sup)
+        assert (added, twice, before) == (
+            ChildAdded(ChildStopped()),
+            ChildFailedToStart(StartFailureDuplicateChild(ChildStopped())),
+            [],
+        )
+        assert (first, again) == (
+            ChildStartOk(ChildRunning(pid)),
+            ChildStartFailed(StartFailureAlreadyRunning(ChildRunning(pid))),
+        )
+        assert (not_deleted, stopped, alive, stopped_again) == (
+            ChildNotStopped(ChildRunning(pid)), StopChildOk(), False, StopChildOk()
+        )
+        assert (restarted, deleted) == (
+            ChildRestartOk(ChildRunning(new)),
+            ChildDeleted(),
+        )
+        assert stats == SupervisorStats(1, 0, 1, 1, 0, 1, 0)
+        assert unknown == (
+            ChildStartUnknownId(), StopChildUnknownId(), ChildRestartUnknownId(),
+            ChildNotFound(), nothing,
+        )
+        assert direct == ChildAdded(ChildRunning(other))
+        assert last == SupervisorStats(1, 1, 0, 1, 1, 0, 0)
+        return pure("done")
+
+    assert on(talk()) == "done"
+
+
+def test_names(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartOne(many), sequential, [
+            spec(us, "a", childRegName=Just(LocalName("a child"))),
+            spec(us, "b", childRegName=Just(CustomRegister(mkClosure(tells)(us)))),
+        ])
+        a = await started("a")
+        b = await started("b")
+        found = await whereis("a child")
+        told = await expect(ProcessId)
+        # (its name is another child's afterwards)
+        await send(a, "crash")
+        new = await started("a")
+        now = await whereis("a child")
+        await shutdownAndWait(sup)
+        return pure((found == Just(a), told == b, now == Just(new)))
+
+    assert on(talk()) == (True, True, True)
+
+
+@remotable
+def tells(who: ProcessId) -> (ProcessId -> Process[Unit]) = send$(who)
+
+
+# Starting them otherwise:
+
+
+def test_children_that_do_not_start(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartOne(many), sequential, [])
+        await startNewChild(sup, ChildSpec("i", mkClosure(ignored)(())))
+        await sleep(milliSeconds(50))
+        there: T.Any = await lookupChild(sup, "i")
+        gone = await deleteChild(sup, "i")
+        unknown: Closure[T.Any] = Closure(staticLabel("nobody:knows"), b"")
+        bad: T.Any = await startNewChild(sup, ChildSpec("u", unknown))
+        none = await lookupChild(sup, "u")
+        await startNewChild(
+            sup, ChildSpec("t", mkClosure(failed)(()), childRestart=Temporary())
+        )
+        await sleep(milliSeconds(50))
+        left = await listChildren(sup)
+        await shutdownAndWait(sup)
+        return pure((there.x[0], gone, bad.failure, none, left))
+
+    there, gone, bad, none, left = on(talk())
+    assert (there, gone, none, left) == (
+        ChildStartIgnored(),
+        ChildDeleted(),
+        nothing,
+        [],
+    )
+    assert bad `isinstance` StartFailureBadClosure
+
+
+@pytest.mark.parametrize("specs, why", [
+    ([ChildSpec("u", Closure(staticLabel("nobody:knows"), b""))], "BadClosure"),
+    (
+        [ChildSpec("a", mkClosure(ignored)(())), ChildSpec("a", mkClosure(ignored)(()))],
+        "Duplicate",
+    ),
+], ids=["closure", "duplicate"])
+def test_supervisors_that_do_not_start(on, specs: T.List[ChildSpec], why: str) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        waits = await spawnLocal(
+            expect(str).__bind__(_ => run_(restartOne, sequential, specs))
+        )
+        return end_of(waits, send(waits, "go"))
+
+    assert why in repr(on(talk()))
+
+
+@remotable
+def creates(who: ProcessId) -> (ProcessId -> Process[(ProcessId; Message)]) = (sup) => (
+    spawnLocal(link(sup).__bind__(_ => child(who, "made"))).__fmap__(
+        pid => (pid, UnencodedMessage("extra"))
+    )
+)
+
+
+def test_children_that_start_by_themselves(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartOne(many), sequential, [
+            ChildSpec("made", CreateHandle(mkClosure(creates)(us))),
+        ])
+        pid = await started("made")
+        there: T.Any = await lookupChild(sup, "made")
+        await send(pid, "crash")
+        new = await started("made")
+        await shutdownAndWait(sup)
+        return pure((
+            there.x[0].pid == pid,
+            unwrapMessage(str, there.x[0].extra),
+            await isProcessAlive(new),
+        ))
+
+    assert on(talk()) == (True, Just("extra"), False)
+
+
+# Shutting down:
+
+
+@pytest.mark.parametrize("mode", [
+    SequentialShutdown(LeftToRight()),
+    SequentialShutdown(RightToLeft()),
+    ParallelShutdown(),
+], ids=["left", "right", "parallel"])
+def test_shutting_down(on, mode: ShutdownMode) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(RestartOne(many), mode, [spec(us, name) for name in "abc"])
+        pids = await mapM(started, [*"abc"])
+        refs = await mapM(monitor, pids)
+        reason = await end_of(sup, shutdown(sup))
+        gone = await mapM(
+            _ => receiveWait([matchIf(ProcessMonitorNotification, _ => True, pure)]),
+            pids,
+        )
+        return pure((reason, [[*pids].index(msg.pid) for msg in gone]))
+
+    reason, order = on(talk())
+    assert reason == DiedNormal() and sorted(order) == [0, 1, 2]
+    assert mode == ParallelShutdown() or order == (
+        [0, 1, 2] if mode == SequentialShutdown(LeftToRight()) else [2, 1, 0]
+    )
+
+
+@pytest.mark.parametrize(
+    "policy",
+    [StopTimeout(Delay(milliSeconds(50))), StopImmediately()],
+    ids=["asked", "killed"],
+)
+def test_a_child_that_does_not_stop(on, policy: ChildStopPolicy) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        sup = await start(restartOne, sequential, [
+            ChildSpec("s", mkClosure(stubborn)(us), childStop=policy)
+        ])
+        pid = await started("stubborn")
+        reason = await end_of(pid, stopChild(sup, "s"))
+        await shutdownAndWait(sup)
+        return pure(reason)
+
+    assert "StoppedBySupervisor" in repr(on(talk()))
+
+
+# Together with managed processes:
+
+
+@remotable
+def echo_server(name: str) -> Process[Unit] = serve(
+    (),
+    _ => Process.__pure__(
+        InitStop("bad name") if name == "bad" else InitOk((), Infinity())
+    ),
+    ProcessDefinition(
+        apiHandlers=[handleCall_(str, s => pure(s + "!"))],
+        infoHandlers=[handleInfo(int, (_, n) => stop(
+            ExitNormal() if n == 0 else ExitOther("told to")
+        ))],
+    ),
+)
+
+
+@remotable
+def tree(_: Unit) -> Process[Unit] = run_(RestartOne(many), ParallelShutdown(), [
+    ChildSpec(
+        "echo",
+        mkClosure(echo_server)("echo"),
+        childRegName=Just(LocalName("echo")),
+        childRestart=Transient(),
+    ),
+])
+
+
+def test_a_tree_with_a_server(on) -> None:
+    @do
+    async def talk() -> Process[T.Any]:
+        sup = await start(
+            RestartOne(many),
+            sequential,
+            [ChildSpec("t", mkClosure(tree)(()), childType=Supervisor())],
+        )
+        await sleep(milliSeconds(50))
+        first = await \call(str, Registered("echo"), "a")
+        old: T.Any = await whereis("echo")
+        # (an ExitOther isn't a normal end, so it's there again)
+        await send(old.x, 1)
+        await sleep(milliSeconds(100))
+        second = await \call(str, Registered("echo"), "b")
+        new: T.Any = await whereis("echo")
+        await shutdownAndWait(sup)
+        await sleep(milliSeconds(50))
+        return pure((first, second, old == new, await isProcessAlive(new.x)))
+
+    assert on(talk()) == ("a!", "b!", False, False)
+
+
+def test_how_many() -> None:
+    assert maxRestarts(3) == MaxRestarts(3)
+    assert getRestartIntensity(restartLeft) == defaultLimits
+    with pytest.raises(ErrorCall):
+        maxRestarts(-1)

@@ -1,0 +1,381 @@
+"""Tests for Control.Concurrent.Async.Pool."""
+
+import typing as T
+
+import pytest
+
+from prelude import do, IO, Just, Left, nothing, pure, Right, Unit, unIO
+import prelude.Control.Concurrent.Async as Async_
+from prelude.base.foldable import mapM
+from prelude.Control.Applicative import alt
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import AsyncCancelled, ExceptionInLinkedThread
+from prelude.Control.Concurrent.Async.Pool import *  # NOQA (all of it is tested)
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, readMVar, takeMVar
+from prelude.Control.Concurrent.STM import atomically, readTVarIO
+from prelude.Control.Exception import finally_, throwIO, try_
+from prelude.Control.Monad.State import modify, runStateT
+from prelude.Data.Graph.Inductive.Graph import isEmpty, prettify
+from prelude.Data.IORef import atomicModifyIORef, newIORef, readIORef
+from prelude.Data.Monoid import Sum
+from prelude.tests.helpers import raised
+
+
+def graph_of(group: TaskGroup) -> IO[str] =
+    readTVarIO(group.pool.tasks).__fmap__(g => "" if isEmpty(g) else prettify(g))
+
+
+@do
+async def new_group(slots: int) -> IO[TaskGroup]:
+    pool = await createPool
+    return createTaskGroup(pool, slots)
+
+
+def running[A](group: TaskGroup, action: IO[A]) -> IO[A] =
+    Async_.withAsync(runTaskGroup(group), _ => action)
+
+
+def test_two_tasks() -> None:
+    @do
+    async def go() -> IO[T.Any]:
+        group = await new_group(8)
+        one = await async_(group, pure(42))
+        two = await async_(group, pure(43))
+        before = await graph_of(group)
+        early = await poll(one)
+        return running(group, do_rest(group, one, two, before, early))
+
+    @do
+    async def do_rest(
+        group: T.Any,
+        one: T.Any,
+        two: T.Any,
+        before: str,
+        early: T.Any,
+    ) -> IO[T.Any]:
+        x = await wait(one)
+        y = await wait(two.__fmap__((.+1)))
+        after = await graph_of(group)
+        avail = await readTVarIO(group.avail)
+        return pure((before, early, x, y, after, avail))
+
+    assert unIO(go()) == ("0:Task->[]\n1:Task->[]\n", nothing, 42, 44, "", 8)
+
+
+def test_dependent_tasks() -> None:
+    @do
+    async def go() -> IO[T.Any]:
+        group = await new_group(8)
+        log = await newIORef([])
+        say = def (x: str) => atomicModifyIORef(log, xs => ([*xs, x], x))
+        one = await async_(group, threadDelay(20000).__bind__(_ => say("one")))
+        two = await asyncAfter(group, one, say("two"))
+        three = await asyncAfterAll(
+            group, [one.taskHandle, two.taskHandle], say("three")
+        )
+        # (even if what it waits for fails)
+        four = await async_(group, throwIO(ValueError("four")))
+        five = await asyncAfter(group, four, say("five"))
+        shown = await graph_of(group)
+        ends = await running(group, waitBoth(three, five))
+        said = await readIORef(log)
+        left = await graph_of(group)
+        return pure((shown, ends, [x for x in said if x != "five"], left))
+
+    assert unIO(go()) == (
+        "0:Task->[(Pending,1),(Pending,2)]\n1:Task->[(Pending,2)]\n2:Task->[]\n"
+        + "3:Task->[(Pending,4)]\n4:Task->[]\n",
+        ("three", "five"),
+        ["one", "two", "three"],
+        "",
+    )
+
+
+def test_cycles() -> None:
+    @do
+    async def go() -> IO[Unit]:
+        group = await new_group(1)
+        one = await async_(group, pure(1))
+        two = await asyncAfter(group, one, pure(2))
+        return atomically(makeDependent(group.pool, one.taskHandle, two.taskHandle))
+
+    assert "Cycle in task graph" in str(raised(() => unIO(go())))
+
+    @do
+    async def fine() -> IO[T.Any]:
+        group = await new_group(1)
+        one = await async_(group, pure(1))
+        two = await async_(group, pure(2))
+        await atomically(makeDependent(group.pool, one.taskHandle, two.taskHandle))
+        return running(group, waitBoth(one, two))
+
+    assert unIO(fine()) == (1, 2)
+
+
+@pytest.mark.parametrize("slots", [1, 3, 8])
+def test_no_more_than_the_slots(slots: int) -> None:
+    @do
+    async def one(counter: T.Any, n: int) -> IO[int]:
+        now = await atomicModifyIORef(counter, x => (x + 1, x + 1))
+        await threadDelay(2000)
+        await atomicModifyIORef(counter, x => (x - 1, x))
+        return pure(now)
+
+    @do
+    async def go(group: TaskGroup) -> IO[int[]]:
+        counter = await newIORef(0)
+        started = await mapM(n => async_(group, one(counter, n)), range(20))
+        return mapM(wait, list(started))
+
+    assert max(unIO(withTaskGroup(slots, go))) in range(min(slots, 2), slots + 1)
+
+
+def test_nested_tasks() -> None:
+    def nested(group: TaskGroup) -> IO[T.Any] =
+        mapTasks(
+            group, [mapTasks(group, [pure(1), pure(2)]), mapTasks(group, [pure(3)])]
+        )
+
+    assert unIO(withTaskGroup(1, nested)) == [[1, 2], [3]]
+
+
+def test_many_tasks() -> None:
+    boom = ValueError("boom")
+    actions: T.Any = [pure(1), throwIO(boom), pure(3)]
+    def using(func: T.Any) -> T.Any = unIO(withTaskGroup(2, func))
+    assert using(g => mapTasksE(g, actions)) == [Right(1), Left(boom), Right(3)]
+    assert using(g => mapTasksE_(g, actions)) == [nothing, Just(boom), nothing]
+    assert raised(() => using(g => mapTasks(g, actions))) is boom
+    assert using(g => mapTasks(g, {"a": pure(1)})) == {"a": 1}
+    assert using(g => mapConcurrently(g, x => pure(x * 2), (1, 2, 3))) == (2, 4, 6)
+    assert using(g => mapTasks(g, [])) == []
+
+    @do
+    async def in_the_background(group: TaskGroup) -> IO[int]:
+        var = await newEmptyMVar
+        await mapTasks_(group, [putMVar(var, 7)])
+        return takeMVar(var)
+
+    assert using(in_the_background) == 7
+
+
+@pytest.mark.parametrize("n", [0, 1, 2, 7, 10])
+def test_mapReduce(n: int) -> None:
+    @do
+    async def go(group: TaskGroup) -> IO[str]:
+        joined = await atomically(mapReduce(group, [pure([x]) for x in range(n)]))
+        return wait(joined)
+
+    assert list(T.cast(T.Any, unIO(withTaskGroup(2, go))) if n else []) == [*range(n)]
+
+
+def test_mapReduce_fails() -> None:
+    def go(group: TaskGroup) -> IO[T.Any] =
+        atomically(mapReduce(
+            group, [pure(Sum(1)), throwIO(KeyError("no")), pure(Sum(2))]
+        )).__bind__(wait)
+
+    assert raised(() => unIO(withTaskGroup(3, go))) `isinstance` KeyError
+
+
+def test_scatterFoldMapM() -> None:
+    def slow(x: int) -> IO[Sum[int]] = threadDelay(1000 * (x % 3)).__fmap__(_ => Sum(x))
+    assert unIO(withTaskGroup(
+        8, g => scatterFoldMapM(g, map(slow, range(1, 21)), r => IO.__pure__(r.x))
+    )) == Sum(210)
+
+    @do
+    async def counted(result: T.Any) -> T.Any:
+        await modify((.+1))
+        return pure([result.x])
+
+    total, counter = unIO(withTaskGroup(
+        2, g => runStateT(scatterFoldMapM(g, [pure(1), pure(2), pure(3)], counted), 0)
+    ))
+    assert (sorted(total), counter) == ([1, 2, 3], 3)
+
+
+def test_cancel() -> None:
+    @do
+    async def go(group: TaskGroup) -> IO[T.Any]:
+        started = await newEmptyMVar
+        ended = await newEmptyMVar
+        forever_ = await async_(group, (
+            putMVar(started, ()).__bind__(_ => threadDelay(60 * 10**6))
+            `finally_` putMVar(ended, "ended")
+        ))
+        waiting = await async_(group, pure("never"))
+        after = await asyncAfter(group, forever_, pure("never"))
+        await takeMVar(started)
+        await cancel(waiting)
+        one = await waitCatch(waiting)
+        await cancelWith(forever_, KeyError("stop"))
+        end = await takeMVar(ended)
+        two = await waitCatch(forever_)
+        three = await waitCatch(after)
+        # (again is no harm)
+        await cancel(forever_)
+        four = await async_(group, pure(4)).__bind__(wait)
+        return pure((one, end, repr(two), repr(three), four))
+
+    assert unIO(withTaskGroup(1, go)) == (
+        Left(AsyncCancelled()),
+        "ended",
+        repr(Left(KeyError("stop"))),
+        repr(Left(KeyError("stop"))),
+        4,
+    )
+
+
+def test_groups_are_left_clean() -> None:
+    """Only this group's tasks end with it, also if it ends with an exception."""
+
+    @do
+    async def go() -> IO[T.Any]:
+        pool = await createPool
+        log = await newIORef([])
+        hold = await newEmptyMVar
+        outer = def (group: TaskGroup) => async_(group, readMVar(hold))
+        return withTaskGroupIn(pool, 1, other => outer(other).__bind__(
+            theirs => inner(pool, log, hold, theirs)
+        ))
+
+    @do
+    async def inner(pool: Pool, log: T.Any, hold: T.Any, theirs: T.Any) -> IO[T.Any]:
+        result = await try_(withTaskGroupIn(pool, 2, group => (
+            async_(
+                group,
+                threadDelay(10**8) `finally_` atomicModifyIORef(
+                    log, xs => (xs + [1], ())
+                ),
+            )
+            .__bind__(_ => threadDelay(20000))
+            .__bind__(_ => throwIO(KeyError("out")))
+        )), KeyError)
+        seen = await readIORef(log)
+        await putMVar(hold, "still here")
+        x = await wait(theirs)
+        left = await readTVarIO(pool.tasks)
+        return pure((result `isinstance` Left, seen, x, isEmpty(left)))
+
+    assert unIO(go()) == (True, [1], "still here", True)
+
+
+def test_waiting() -> None:
+    slow = threadDelay(60 * 10**6)
+
+    @do
+    async def go(group: TaskGroup) -> IO[T.Any]:
+        a = await async_(group, slow)
+        b = await asyncBound(group, pure("b"))
+        c = await asyncOn(group, 2, pure("c"))
+        first = await waitAny([a, b])
+        either_ = await waitEither(a, c)
+        await waitEither_(a, c)
+        caught = await waitEitherCatch(a, c)
+        any_caught = await waitAnyCatch([a, c])
+        polled = await atomically(pollSTM(a))
+        there = await atomically(waitSTM(c))
+        there_too = await atomically(waitCatchSTM(c))
+        both = await waitEitherCancel(a, b)
+        gone = await waitCatch(a)
+        d = await async_(group, slow)
+        again = await waitEitherCatchCancel(d, b)
+        e = await async_(group, slow)
+        last = await waitAnyCancel([e, b])
+        f = await async_(group, slow)
+        very_last = await waitAnyCatchCancel([f, b])
+        return pure((
+            first[1],
+            first[0] == b,
+            either_,
+            caught,
+            any_caught[1],
+            polled,
+            there,
+            there_too,
+            both, gone, again, last[1], very_last[1], taskHandle(a),
+        ))
+
+    assert unIO(withTaskGroup(4, go)) == (
+        "b", True, Right("c"), Right(Right("c")), Right("c"), nothing, "c", Right("c"),
+        Right("b"), Left(AsyncCancelled()), Right(Right("b")), "b", Right("b"), 0,
+    )
+
+
+def test_two_actions() -> None:
+    slow = threadDelay(60 * 10**6)
+    def using(func: T.Any) -> T.Any = unIO(withTaskGroup(2, func))
+    assert using(g => race(g, slow, pure(2))) == Right(2)
+    assert using(g => race_(g, slow, pure(2))) == ()
+    assert using(g => concurrently(g, pure(1), pure(2))) == (1, 2)
+    assert raised(
+        () => using(g => concurrently(g, slow, throwIO(KeyError("no"))))
+    ) `isinstance` KeyError
+    assert using(g => withAsync(g, pure(3), wait)) == 3
+    assert using(g => withAsyncBound(g, pure(3), wait)) == 3
+    assert using(g => withAsyncOn(g, 0, pure(3), wait)) == 3
+    assert using(g => withAsyncWithUnmask(g, unmask => unmask(pure(3)), wait)) == 3
+    assert using(g => asyncWithUnmask(g, _ => pure(4)).__bind__(wait)) == 4
+
+    quick = Concurrently(_ => IO.__pure__(5))
+    add = Concurrently.__pure__(x => y => x + y).__ap__(quick).__ap__(quick)
+    assert using(add.runConcurrently) == 10
+    assert using((quick `alt` Concurrently(_ => slow)).runConcurrently) == 5
+    assert (
+        using((Concurrently.__empty__() `alt` quick).__fmap__((.+1)).runConcurrently)
+        == 6
+    )
+
+
+def test_linked() -> None:
+    @do
+    async def go(group: TaskGroup) -> IO[T.Any]:
+        bad = await async_(
+            group, threadDelay(1000).__bind__(_ => throwIO(KeyError("no")))
+        )
+        await link(bad)
+        return threadDelay(60 * 10**6)
+
+    assert raised(() => unIO(withTaskGroup(2, go))) `isinstance` ExceptionInLinkedThread
+
+    @do
+    async def both(group: TaskGroup) -> IO[T.Any]:
+        one = await async_(group, threadDelay(60 * 10**6))
+        two = await async_(
+            group, threadDelay(1000).__bind__(_ => throwIO(KeyError("no")))
+        )
+        await link2(one, two)
+        return waitCatch(one)
+
+    assert repr(unIO(withTaskGroup(2, both))) == repr(Left(KeyError("no")))
+
+
+def test_the_task_monad() -> None:
+    @do
+    async def meet(here: T.Any, there: T.Any, x: int) -> IO[int]:
+        """Only ends if the other one runs at the same time."""
+        await putMVar(here, ())
+        await readMVar(there)
+        return pure(x)
+
+    @do
+    async def go(group: TaskGroup) -> IO[int]:
+        a = await newEmptyMVar
+        b = await newEmptyMVar
+        return runTask(group, (
+            Task.__pure__(x => y => x - y)
+            .__ap__(task(meet(a, b, 10)))
+            .__ap__(task(meet(b, a, 3)))
+        ))
+
+    assert unIO(withTaskGroup(2, go)) == 7
+
+    @do
+    async def steps() -> Task[int]:
+        x = await task(IO.__pure__(1))
+        y = await task(IO.__pure__(x + 1))
+        return pure(x + y)
+
+    assert unIO(withTaskGroup(1, g => runTask(g, steps()))) == 3
+    assert unIO(withTaskGroup(1, g => runTask(g, steps().__fmap__(str)))) == "3"

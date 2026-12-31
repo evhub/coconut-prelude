@@ -46,7 +46,7 @@ from prelude.base.io import IO, asIO
 from prelude.base.types import Left, Right, Maybe, Just, Nothing, nothing
 from prelude.Data.Maybe import fromJust
 from prelude.Control.Monad.STM import STM, throwSTM, _catch as _catch_stm
-from prelude.Control.Monad.Trans.Control import _layer, _restored, _result, _lift_catch
+from prelude.Control.Monad.Trans.Control import _layer, _restored, _result
 import prelude.Control.Exception as _E
 from prelude.Control.Exception import (
     SomeException,
@@ -164,9 +164,17 @@ case def _catch_all:
         m,
         handler,
         if m `defines` "__controlT__"
-    ) = _lift_catch(m, _catch_all, m, handler)
+    ) = _layer(m, run => _catch_all(_running(run, m), handler ..> run))
     case(m `isinstance` Generalizable, handler) = _catch_all(m.generalize(), handler)
     case(m, _) = noInstance("MonadCatch", m)
+
+
+def _running(run: T.Any, m: T.Any) -> T.Any:
+    """run(m), where what's raised before there's an action is an action that throws it, as in Haskell."""
+    try:
+        return run(m)
+    except BaseException as exc:
+        return throwM(exc)
 
 
 def _catch_type(exc_type: T.Any, m: T.Any, handler: T.Any -> T.Any) -> T.Any =

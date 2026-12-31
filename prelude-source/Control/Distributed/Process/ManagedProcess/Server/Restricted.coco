@@ -1,0 +1,275 @@
+"""
+Control.Distributed.Process.ManagedProcess.Server.Restricted: handlers that
+only change the server's state, in a monad of their own that can't do much else.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Distributed.Process import Process
+from prelude.Control.Distributed.Process import say as _say
+from prelude.Control.Distributed.Process.Extras import ExitReason
+from prelude.Control.Distributed.Process.Extras.Time import AnyDelay, TimeInterval
+import prelude.Control.Distributed.Process.ManagedProcess.Server as _Server
+from prelude.Control.Distributed.Process.ManagedProcess.Internal import (
+    Dispatcher,
+    ExitSignalDispatcher,
+    NoReply,
+    ProcessAction,
+    ProcessContinue,
+    ProcessHibernate,
+    ProcessReply,
+    ProcessStop,
+    ProcessTimeout,
+    ReplyWith,
+)
+from prelude.Control.Distributed.Process.ManagedProcess.Server import Condition
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Trans.State import runStateT, StateT
+from prelude.typevars import TypeForm
+
+
+data RestrictedProcess[S, A](unRestricted: StateT[S, Process, A]) from MonadNewtype[A]:
+    """
+    newtype RestrictedProcess s a
+    """
+
+
+union Result[A]:
+    """
+    data Result a = Reply a | Timeout Delay a | Hibernate TimeInterval a | Stop ExitReason
+    """
+    data Reply(result: A)
+    data Timeout(delay: AnyDelay, result: A)
+    data Hibernate(interval: TimeInterval, result: A)
+    data Stop(reason: ExitReason)
+
+
+union RestrictedAction:
+    """
+    data RestrictedAction = RestrictedContinue | RestrictedTimeout Delay | RestrictedHibernate TimeInterval | RestrictedStop ExitReason
+    """
+    data RestrictedContinue()
+    data RestrictedTimeout(delay: AnyDelay)
+    data RestrictedHibernate(interval: TimeInterval)
+    data RestrictedStop(reason: ExitReason)
+
+
+def _changing[S, A](func: S -> (A; S)) -> RestrictedProcess[S, A] =
+    RestrictedProcess(StateT(func ..> Process.__pure__))
+
+
+def _give[A](x: A) -> RestrictedProcess[T.Any, A] = RestrictedProcess.__pure__(x)
+
+
+def say(text: str) -> RestrictedProcess[T.Any, Unit] =
+    """
+    say :: String -> RestrictedProcess s ()
+    """
+    RestrictedProcess(StateT(s => _say(text).__fmap__(const(((), s)))))
+
+
+#: getState :: RestrictedProcess s s
+getState: RestrictedProcess[T.Any, T.Any] = _changing(s => (s, s))
+
+
+def putState[S](state: S) -> RestrictedProcess[S, Unit] =
+    """
+    putState :: s -> RestrictedProcess s ()
+    """
+    _changing(_ => ((), state))
+
+
+def modifyState[S](func: S -> S) -> RestrictedProcess[S, Unit] =
+    """
+    modifyState :: (s -> s) -> RestrictedProcess s ()
+    """
+    _changing(s => ((), func(s)))
+
+
+def reply[A](x: A) -> RestrictedProcess[T.Any, Result[A]] =
+    """
+    reply :: Serializable r => r -> RestrictedProcess s (Result r)
+    """
+    _give(Reply(x))
+
+
+def noReply[A](result: Result[A]) -> RestrictedProcess[T.Any, Result[A]] =
+    """
+    noReply :: Serializable r => Result r -> RestrictedProcess s (Result r)
+    """
+    _give(result)
+
+
+def haltNoReply(reason: ExitReason) -> RestrictedProcess[T.Any, Result[T.Any]] =
+    """
+    haltNoReply :: Serializable r => ExitReason -> RestrictedProcess s (Result r)
+    """
+    _give(Stop(reason))
+
+
+#: continue :: RestrictedProcess s RestrictedAction
+continue_: RestrictedProcess[T.Any, RestrictedAction] = _give(RestrictedContinue())
+
+
+def timeoutAfter(delay: AnyDelay) -> RestrictedProcess[T.Any, RestrictedAction] =
+    """
+    timeoutAfter :: Delay -> RestrictedProcess s RestrictedAction
+    """
+    _give(RestrictedTimeout(delay))
+
+
+def hibernate(interval: TimeInterval) -> RestrictedProcess[T.Any, RestrictedAction] =
+    """
+    hibernate :: TimeInterval -> RestrictedProcess s RestrictedAction
+    """
+    _give(RestrictedHibernate(interval))
+
+
+def stop(reason: ExitReason) -> RestrictedProcess[T.Any, RestrictedAction] =
+    """
+    stop :: ExitReason -> RestrictedProcess s RestrictedAction
+    """
+    _give(RestrictedStop(reason))
+
+
+# Handlers:
+
+
+def _run(
+    proc: RestrictedProcess[T.Any, T.Any],
+    state: T.Any,
+) -> Process[(T.Any; T.Any)] =
+    Process.resolve(runStateT(RestrictedProcess.resolve(proc).unRestricted, state))
+
+
+case def _action:
+    type(action: RestrictedAction, state: T.Any) -> ProcessAction[T.Any]
+    case(RestrictedContinue(), state) = ProcessContinue(state)
+    case(RestrictedTimeout(delay), state) = ProcessTimeout(delay, state)
+    case(RestrictedHibernate(interval), state) = ProcessHibernate(interval, state)
+    case(RestrictedStop(reason), _) = ProcessStop(reason)
+
+
+case def _reply:
+    type(result: Result[T.Any], state: T.Any) -> ProcessReply[T.Any, T.Any]
+    case(Reply(x), state) = ReplyWith(x, ProcessContinue(state))
+    case(Timeout(delay, x), state) = ReplyWith(x, ProcessTimeout(delay, state))
+    case(Hibernate(interval, x), state) = ReplyWith(x, ProcessHibernate(interval, state))
+    case(Stop(reason), _) = NoReply(ProcessStop(reason))
+
+
+def _acting(handler: T.Any, state: T.Any, x: T.Any) -> Process[ProcessAction[T.Any]] =
+    _run(handler(x), state).__fmap__(found => _action(found[0], found[1]))
+
+
+def _replying(
+    handler: T.Any,
+    state: T.Any,
+    x: T.Any,
+) -> Process[ProcessReply[T.Any, T.Any]] =
+    _run(handler(x), state).__fmap__(found => _reply(found[0], found[1]))
+
+
+def handleCall[A, B, S](
+    tp: TypeForm[A],
+    handler: A -> RestrictedProcess[S, Result[B]],
+) -> Dispatcher[S] =
+    """
+    handleCall :: (Serializable a, Serializable b) => (a -> RestrictedProcess s (Result b)) -> Dispatcher s
+    """
+    _Server.handleCall(tp, _replying$(handler))
+
+
+def handleCallIf[A, B, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: A -> RestrictedProcess[S, Result[B]],
+) -> Dispatcher[S] =
+    """
+    handleCallIf :: (Serializable a, Serializable b) => Condition s a -> (a -> RestrictedProcess s (Result b)) -> Dispatcher s
+    """
+    _Server.handleCallIf(tp, cond, _replying$(handler))
+
+
+def handleCast[A, S](
+    tp: TypeForm[A],
+    handler: A -> RestrictedProcess[S, RestrictedAction],
+) -> Dispatcher[S] =
+    """
+    handleCast :: Serializable a => (a -> RestrictedProcess s RestrictedAction) -> Dispatcher s
+    """
+    _Server.handleCast(tp, _acting$(handler))
+
+
+def handleCastIf[A, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: A -> RestrictedProcess[S, RestrictedAction],
+) -> Dispatcher[S] =
+    """
+    handleCastIf :: Serializable a => Condition s a -> (a -> RestrictedProcess s RestrictedAction) -> Dispatcher s
+    """
+    _Server.handleCastIf(tp, cond, _acting$(handler))
+
+
+def handleInfo[A, S](
+    tp: TypeForm[A],
+    handler: A -> RestrictedProcess[S, RestrictedAction],
+) -> Dispatcher[S] =
+    """
+    handleInfo :: Serializable a => (a -> RestrictedProcess s RestrictedAction) -> DeferredDispatcher s
+    """
+    _Server.handleInfo(tp, _acting$(handler))
+
+
+def handleExit[A, S](
+    tp: TypeForm[A],
+    handler: A -> RestrictedProcess[S, RestrictedAction],
+) -> ExitSignalDispatcher[S] =
+    """
+    handleExit :: Serializable a => (a -> RestrictedProcess s RestrictedAction) -> ExitSignalDispatcher s
+    """
+    _Server.handleExit(tp, (_, state, x) => _acting(handler, state, x))
+
+
+def handleTimeout[S](
+    handler: AnyDelay -> RestrictedProcess[S, RestrictedAction],
+) -> ((S, AnyDelay) -> Process[ProcessAction[S]]) =
+    """
+    handleTimeout :: (Delay -> RestrictedProcess s RestrictedAction) -> TimeoutHandler s
+    """
+    _acting$(handler)
+
+
+__all__ = [
+    "RestrictedProcess",
+    "Result",
+    "Reply",
+    "Timeout",
+    "Hibernate",
+    "Stop",
+    "RestrictedAction",
+    "RestrictedContinue",
+    "RestrictedTimeout",
+    "RestrictedHibernate",
+    "RestrictedStop",
+    "say",
+    "getState",
+    "putState",
+    "modifyState",
+    "reply",
+    "noReply",
+    "haltNoReply",
+    "continue_",
+    "timeoutAfter",
+    "hibernate",
+    "stop",
+    "handleCall",
+    "handleCallIf",
+    "handleCast",
+    "handleCastIf",
+    "handleInfo",
+    "handleExit",
+    "handleTimeout",
+]

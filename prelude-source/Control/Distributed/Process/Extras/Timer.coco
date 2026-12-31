@@ -1,0 +1,192 @@
+"""
+Control.Distributed.Process.Extras.Timer (the distributed-process-extras
+package): doing things later, or again and again. A timer is a process of its own.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Distributed.Process import (
+    exit,
+    expectTimeout,
+    kill,
+    match,
+    matchIf,
+    monitor,
+    Process,
+    ProcessId,
+    ProcessMonitorNotification,
+    receiveTimeout,
+    receiveWait,
+    send,
+    spawnLocal,
+)
+from prelude.Control.Distributed.Process.Extras.Time import (
+    AnyDelay, asTimeout, Delay, Infinity, NoDelay, TimeInterval, TimeUnit, within,
+)
+
+type TimerRef = ProcessId
+
+data Tick()
+data _SleepingPill()
+data _Reset()
+data _Cancel()
+type _Config = _Reset | _Cancel
+
+
+def sleep(interval: TimeInterval) -> Process[Unit] =
+    """
+    sleep :: TimeInterval -> Process ()
+    """
+    receiveTimeout(
+        asTimeout(interval), [match(_SleepingPill, _ => pure(()))]
+    ).__fmap__(const(()))
+
+
+def sleepFor(n: int, unit: TimeUnit) -> Process[Unit] =
+    """
+    sleepFor :: Int -> TimeUnit -> Process ()
+    """
+    sleep(within(n, unit))
+
+
+def sendAfter(interval: TimeInterval, pid: ProcessId, msg: T.Any) -> Process[TimerRef] =
+    """
+    sendAfter :: Serializable a => TimeInterval -> ProcessId -> a -> Process TimerRef
+    """
+    runAfter(interval, send(pid, msg))
+
+
+def runAfter(interval: TimeInterval, proc: Process[T.Any]) -> Process[TimerRef] =
+    """
+    runAfter :: TimeInterval -> Process () -> Process TimerRef
+    """
+    spawnLocal(_run_timer(interval, proc, True))
+
+
+def exitAfter(
+    interval: TimeInterval,
+    pid: ProcessId,
+    reason: T.Any,
+) -> Process[TimerRef] =
+    """
+    exitAfter :: Serializable a => TimeInterval -> ProcessId -> a -> Process TimerRef
+    """
+    runAfter(interval, exit(pid, reason))
+
+
+def killAfter(interval: TimeInterval, pid: ProcessId, reason: str) -> Process[TimerRef] =
+    """
+    killAfter :: TimeInterval -> ProcessId -> String -> Process TimerRef
+    """
+    runAfter(interval, kill(pid, reason))
+
+
+def startTimer(interval: TimeInterval, pid: ProcessId, msg: T.Any) -> Process[TimerRef] =
+    """
+    startTimer :: Serializable a => TimeInterval -> ProcessId -> a -> Process TimerRef
+    -- sends it a message again and again
+    """
+    periodically(interval, send(pid, msg))
+
+
+def periodically(interval: TimeInterval, proc: Process[T.Any]) -> Process[TimerRef] =
+    """
+    periodically :: TimeInterval -> Process () -> Process TimerRef
+    """
+    spawnLocal(_run_timer(interval, proc, False))
+
+
+def resetTimer(timer: TimerRef) -> Process[Unit] =
+    """
+    resetTimer :: TimerRef -> Process ()
+    -- waits for the whole interval again. (In Haskell, this cancels a timer that
+    --  does something once)
+    """
+    send(timer, _Reset())
+
+
+def cancelTimer(timer: TimerRef) -> Process[Unit] =
+    """
+    cancelTimer :: TimerRef -> Process ()
+    """
+    send(timer, _Cancel())
+
+
+@do
+async def flushTimer(timer: TimerRef, ignore: T.Any, delay: AnyDelay) -> Process[Unit]:
+    """
+    flushTimer :: (Serializable a, Eq a) => TimerRef -> a -> Delay -> Process ()
+    -- cancels a timer, and takes the message that it may have sent already
+    """
+    ref = await monitor(timer)
+    await cancelTimer(timer)
+    matches = [
+        matchIf(type(ignore), (.==ignore), _ => pure(())),
+        matchIf(ProcessMonitorNotification, gone => gone.ref == ref, _ => pure(())),
+    ]
+    return waitFor(delay, matches).__fmap__(const(()))
+
+
+case def waitFor:
+    """
+    waitFor :: Delay -> [Match a] -> Process (Maybe a)
+    -- as receiveTimeout, up to a Delay
+    """
+    type(delay: AnyDelay, matches: T.Any) -> Process[Maybe[T.Any]]
+    case(Infinity(), matches) = receiveWait(matches).__fmap__(Just)
+    case(NoDelay(), matches) = receiveTimeout(0, matches)
+    case(Delay(interval), matches) = receiveTimeout(asTimeout(interval), matches)
+
+
+def ticker(interval: TimeInterval, pid: ProcessId) -> Process[TimerRef] =
+    """
+    ticker :: TimeInterval -> ProcessId -> Process TimerRef
+    -- sends it a Tick again and again
+    """
+    startTimer(interval, pid, Tick())
+
+
+def _run_timer(
+    interval: TimeInterval,
+    proc: Process[T.Any],
+    once: bool,
+) -> Process[Unit] = (
+    expectTimeout(asTimeout(interval), type _Config).__bind__(
+        _next$(interval, proc, once)
+    )
+)
+
+
+case def _next:
+    type(
+        interval: TimeInterval,
+        proc: Process[T.Any],
+        once: bool,
+        config: Maybe[_Config],
+    ) -> Process[Unit]
+    case(_, _, _, Just(_Cancel())) = pure(())
+    case(interval, proc, once, Just(_Reset())) = _run_timer(interval, proc, once)
+    case(_, proc, True, _) = proc.__fmap__(const(()))
+    case(interval, proc, once, _) = proc.__bind__(_ => _run_timer(interval, proc, once))
+
+
+__all__ = [
+    "TimerRef",
+    "Tick",
+    "sleep",
+    "sleepFor",
+    "sendAfter",
+    "runAfter",
+    "exitAfter",
+    "killAfter",
+    "startTimer",
+    "periodically",
+    "resetTimer",
+    "cancelTimer",
+    "flushTimer",
+    "waitFor",
+    "ticker",
+]

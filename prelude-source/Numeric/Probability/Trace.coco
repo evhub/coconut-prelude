@@ -1,0 +1,37 @@
+"""
+Numeric.Probability.Trace: everything that a value was on its way.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.foldable import sequenceA
+from prelude.Data.List import transpose
+from prelude.Numeric.Probability.Distribution import Dist, norm, uniform
+
+type Trace[A] = T.List[A]
+type Space[A] = T.List[Dist[A]]
+
+
+def walk(n: int, change: T.Any -> T.Any) -> T.Any -> Trace[T.Any] =
+    """
+    walk :: Int -> Change a -> Walk a
+    -- a value, and what the first n - 1 changes make it. For a transition, start with
+    --  a distribution: walk(n, (.__bind__(step)))(certainly(x))
+    """
+    x => list(iterate(change, x)$[:n])
+
+
+def merge(traces: T.Any$[]) -> T.Any =
+    """
+    merge :: (Fractional prob, Ord a) => [RTrace a] -> RSpace prob a
+    -- the distribution at each step, over some random traces
+    """
+    sequenceA(list(traces)) `bind` (zipListWith$(uniform ..> norm) ..> pure)
+
+
+def zipListWith[A, B](func: T.List[A] -> B, xs: T.List[A][]) -> T.List[B] =
+    """
+    zipListWith :: ([a] -> b) -> [[a]] -> [b]
+    """
+    [func(list(column)) for column in transpose(xs)]

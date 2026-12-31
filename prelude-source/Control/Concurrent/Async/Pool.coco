@@ -1,0 +1,988 @@
+"""
+Control.Concurrent.Async.Pool (from the async-pool package): Asyncs that wait
+for their turn, so that no more than some number of threads run at a time.
+
+    @do
+    async def sizes(urls: str[]) -> IO[int[]]:
+        return withTaskGroup(4, group => mapTasks(group, [size(url) for url in urls]))
+
+A TaskGroup has a number of slots, and each task takes one while it runs. The
+tasks of all the groups of a Pool can depend on each other: asyncAfter starts
+one once another is over. What the names that this module shares with
+Control.Concurrent.Async do is the same, except that they take the group first.
+
+This differs from Haskell's where that would leave somebody waiting: canceling
+a task that hasn't started gives the exception to who waits for it, canceling
+one waits for its thread to end, and leaving a group cancels only that group's
+tasks and not the whole pool's.
+"""
+
+import typing as T
+
+import prelude.Control.Concurrent.Async as _Async
+from prelude.base.classes import (
+    asTypeOf,
+    bind,
+    \fmap,
+    liftA2,
+    liftIO,
+    mappend,
+    mempty,
+    Monadic,
+    pure,
+    seqM,
+)
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    either,
+    error,
+    Just,
+    Left,
+    Maybe,
+    nothing,
+    Right,
+    Unit,
+)
+from prelude.Control.Concurrent import forkIO, forkIOWithUnmask, threadDelay, ThreadId
+from prelude.Control.Concurrent.Async import AsyncCancelled
+from prelude.Control.Concurrent.STM import (
+    atomically,
+    check,
+    modifyTVar,
+    newEmptyTMVar,
+    newTVar,
+    newTVarIO,
+    readTMVar,
+    readTVar,
+    retry,
+    STM,
+    TMVar,
+    tryPutTMVar,
+    TVar,
+    writeTVar,
+)
+from prelude.Control.Exception import bracket, bracket_, finally_, mask, throwTo, try_
+from prelude.Control.Monad import foldM, forever, void, when
+from prelude.Data.Graph.Inductive.Graph import (
+    delEdges,
+    delNode,
+    empty as _no_tasks,
+    gelem,
+    Gr,
+    inn,
+    insEdge,
+    insEdges,
+    insNode,
+    labNodes,
+    outdeg,
+    pre,
+    suc,
+)
+from prelude.Data.Graph.Inductive.Query.BFS import esp
+
+type Handle = int
+
+
+union State:
+    """
+    data State = Ready | Starting | Started ThreadId SomeTMVar
+    """
+    data Ready()
+    data Starting()
+    data Started(thread: ThreadId)
+
+
+union Status:
+    """
+    data Status = Pending | Completed
+    -- whether what an edge comes from is over
+    """
+    data Pending()
+    data Completed()
+
+
+class _Task:
+    """What a pool knows about a task: whose it is, how to start it, and what it's doing."""
+
+    def __init__(
+        self,
+        group: TaskGroup,
+        start: IO[ThreadId],
+        result: TMVar,
+        state: TVar[State],
+    ) -> None:
+        self.group = group
+        self.start = start
+        self.result = result
+        self.state = state
+
+    def __repr__(self) -> str = "Task"
+
+
+type TaskGraph = Gr[_Task, Status]
+
+
+data Pool(tasks: TVar[TaskGraph], tokens: TVar[int]):
+    """
+    data Pool = Pool { tasks :: TVar TaskGraph, tokens :: TVar Int }
+    -- the tasks that aren't over, with an edge to each from those that it
+    --  waits for, and the next task's Handle
+    """
+
+
+class TaskGroup:
+    """
+    data TaskGroup = TaskGroup
+        { pool :: Pool, avail :: TVar Int, pending :: TVar (IntMap (IO ThreadId, SomeTMVar)) }
+    -- avail is how many more tasks can start. The pending ones are those of
+    --  the pool whose state is Ready.
+    """
+
+    def __init__(self, pool: Pool, avail: TVar[int]) -> None:
+        self.pool = pool
+        self.avail = avail
+
+
+data Async[A](
+    taskGroup: TaskGroup,
+    taskHandle: Handle,
+    asyncWait: STM[Either[BaseException, A]],
+):
+    """
+    data Async a = Async
+        { taskGroup :: TaskGroup, taskHandle :: Handle, _asyncWait :: STM (Either SomeException a) }
+    -- a task, which may not have started yet. A Functor, as
+    --  Control.Concurrent.Async's is.
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Async[B] = Async(
+        self.taskGroup,
+        self.taskHandle,
+        self.asyncWait.__fmap__(result => result.__fmap__(func)),
+    )
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Async
+        and self.taskGroup.pool is other.taskGroup.pool
+        and self.taskHandle == other.taskHandle
+    )
+
+    def __hash__(self) -> int = hash(self.taskHandle)
+
+    def __repr__(self) -> str = f"<Async {self.taskHandle}>"
+
+
+def taskHandle(a: Async[T.Any]) -> Handle =
+    """
+    taskHandle :: Async a -> Handle
+    """
+    a.taskHandle
+
+
+# Pools and groups:
+
+
+#: createPool :: IO Pool
+createPool: IO[Pool] = newTVarIO(T.cast(TaskGraph, _no_tasks)).__bind__(
+    tasks => newTVarIO(0).__fmap__(Pool$(tasks))
+)
+
+
+def createTaskGroup(pool: Pool, slots: int) -> IO[TaskGroup] =
+    """
+    createTaskGroup :: Pool -> Int -> IO TaskGroup
+    -- a group in which at most slots tasks run at a time, once runTaskGroup
+    --  runs it
+    """
+    newTVarIO(slots).__fmap__(TaskGroup$(pool))
+
+
+def runTaskGroup(group: TaskGroup) -> IO[Unit] =
+    """
+    runTaskGroup :: TaskGroup -> IO ()
+    -- starts the group's tasks when they can start, forever
+    """
+    forever(atomically(_ready_tasks(group)).__bind__(mapM_$(_start)))
+
+
+@do
+async def _ready_tasks(group: TaskGroup) -> STM[T.List[_Task]]:
+    """Take a slot for each task that can start, the oldest first, or wait until one can."""
+    avail = await readTVar(group.avail)
+    await check(avail > 0)
+    graph = await readTVar(group.pool.tasks)
+    waiting = [
+        task for h, task in labNodes(graph)
+        if task.group is group
+        and all(status `isinstance` Completed for _, _, status in inn(graph, h))
+    ]
+    ready = await foldM(
+        (found, task) => pure(found) if len(found) == avail else (
+            readTVar(task.state).__fmap__(
+                state => found + [task] if state `isinstance` Ready else found
+            )
+        ),
+        T.cast(T.List[_Task], []),
+        waiting,
+    )
+    await check(ready != [])
+    await writeTVar(group.avail, avail - len(ready))
+    await mapM_(task => writeTVar(task.state, Starting()), ready)
+    return pure(ready)
+
+
+def _start(task: _Task) -> IO[Unit] = mask(_ => task.start.__bind__(
+    thread => atomically(writeTVar(task.state, Started(thread)))
+))
+
+
+def withTaskGroupIn[A](pool: Pool, slots: int, func: TaskGroup -> IO[A]) -> IO[A] =
+    """
+    withTaskGroupIn :: Pool -> Int -> (TaskGroup -> IO b) -> IO b
+    -- runs func with a group of tasks, of which those that aren't over when
+    --  it is are canceled
+    """
+    createTaskGroup(pool, slots).__bind__(group => _Async.withAsync(
+        runTaskGroup(group), _ => func(group) `finally_` cancelAll(group)
+    ))
+
+
+def withTaskGroup[A](slots: int, func: TaskGroup -> IO[A]) -> IO[A] =
+    """
+    withTaskGroup :: Int -> (TaskGroup -> IO b) -> IO b
+    """
+    createPool.__bind__(pool => withTaskGroupIn(pool, slots, func))
+
+
+# Tasks:
+
+
+def _async_using[A](
+    group: TaskGroup,
+    body: (IO[T.Any] -> IO[T.Any]) -> IO[A],
+) -> STM[Async[A]]:
+    """A new task for body(unmask), which is masked where unmask isn't used."""
+
+    @do
+    async def over(h: Handle, result: TMVar, x: T.Any) -> STM[Unit]:
+        # (unless it was canceled while it was starting)
+        await tryPutTMVar(result, x)
+        await modifyTVar(group.avail, (.+1))
+        return modifyTVar(group.pool.tasks, _complete$(h))
+
+    @do
+    async def make() -> STM[Async[A]]:
+        h = await readTVar(group.pool.tokens)
+        await writeTVar(group.pool.tokens, h + 1)
+        result: TMVar = await newEmptyTMVar
+        state = await newTVar(T.cast(State, Ready()))
+        start = forkIOWithUnmask(
+            unmask => try_(body(unmask), BaseException).__bind__(
+                x => atomically(over(h, result, x))
+            )
+        )
+        await modifyTVar(
+            group.pool.tasks, insNode$((h, _Task(group, start, result, state)))
+        )
+        return pure(Async(group, h, readTMVar(result)))
+
+    return make()
+
+
+def _complete(h: Handle, graph: TaskGraph) -> TaskGraph:
+    """The graph once a task is over: it stays while others wait for something else."""
+    after = suc(graph, h) if gelem(h, graph) else []
+    return _drop(h, graph) if not after else insEdges(
+        [(h, k, Completed()) for k in after], delEdges([(h, k) for k in after], graph)
+    )
+
+
+def _drop(h: Handle, graph: TaskGraph) -> TaskGraph =
+    """The graph without a task, or those before it that nobody else waits for."""
+    reduce(
+        (g, k) => _drop(k, g) if gelem(k, g) and outdeg(g, k) == 0 else g,
+        pre(graph, h),
+        delNode(h, graph),
+    ) if gelem(h, graph) else graph
+
+
+def asyncSTM[A](group: TaskGroup, action: IO[A]) -> STM[Async[A]] =
+    """
+    asyncSTM :: TaskGroup -> IO a -> STM (Async a)
+    -- a task that nobody knows of until the transaction is over, so that
+    --  makeDependent can come first
+    """
+    _async_using(group, unmask => unmask(action))
+
+
+def async_[A](group: TaskGroup, action: IO[A]) -> IO[Async[A]] =
+    """
+    async :: TaskGroup -> IO a -> IO (Async a)
+    """
+    atomically(asyncSTM(group, action))
+
+
+def asyncBound[A](group: TaskGroup, action: IO[A]) -> IO[Async[A]] =
+    """
+    asyncBound :: TaskGroup -> IO a -> IO (Async a)
+    -- (each of Python's threads is one of the system's)
+    """
+    async_(group, action)
+
+
+def asyncOn[A](group: TaskGroup, cpu: int, action: IO[A]) -> IO[Async[A]] =
+    """
+    asyncOn :: TaskGroup -> Int -> IO a -> IO (Async a)
+    -- (threads can't be put on a processor)
+    """
+    async_(group, action)
+
+
+def asyncWithUnmask[A](
+    group: TaskGroup,
+    body: (IO[T.Any] -> IO[T.Any]) -> IO[A],
+) -> IO[Async[A]] =
+    """
+    asyncWithUnmask :: TaskGroup -> ((forall b. IO b -> IO b) -> IO a) -> IO (Async a)
+    """
+    atomically(_async_using(group, body))
+
+
+def asyncAfterAll[A](
+    group: TaskGroup,
+    parents: Handle$[],
+    action: IO[A],
+) -> IO[Async[A]]:
+    """
+    asyncAfterAll :: TaskGroup -> [Handle] -> IO a -> IO (Async a)
+    -- a task that starts once others are over, whether or not they failed
+    """
+
+    @do
+    async def make() -> STM[Async[A]]:
+        child = await asyncSTM(group, action)
+        await mapM_(unsafeMakeDependent$(group.pool, child.taskHandle), parents)
+        return pure(child)
+
+    return atomically(make())
+
+
+def asyncAfter[A](
+    group: TaskGroup,
+    parent: Async[T.Any],
+    action: IO[A],
+) -> IO[Async[A]] =
+    """
+    asyncAfter :: TaskGroup -> Async b -> IO a -> IO (Async a)
+    """
+    asyncAfterAll(group, [parent.taskHandle], action)
+
+
+def makeDependent(pool: Pool, child: Handle, parent: Handle) -> STM[Unit] =
+    """
+    makeDependent :: Pool -> Handle -> Handle -> STM ()
+    -- child won't start until parent is over. It's an error if parent already
+    --  waits for child.
+    """
+    readTVar(pool.tasks).__bind__(graph => (
+        STM.__pure__(error("makeDependent: Cycle in task graph"))
+        if gelem(parent, graph) and gelem(child, graph) and esp(child, parent, graph)
+        else unsafeMakeDependent(pool, child, parent)
+    ))
+
+
+def unsafeMakeDependent(pool: Pool, child: Handle, parent: Handle) -> STM[Unit] =
+    """
+    unsafeMakeDependent :: Pool -> Handle -> Handle -> STM ()
+    -- makeDependent without looking for cycles, whose tasks never start
+    """
+    modifyTVar(
+        pool.tasks,
+        graph => insEdge((parent, child, Pending()), graph)
+        if gelem(parent, graph) and gelem(child, graph) else graph,
+    )
+
+
+# Canceling:
+
+
+def cancelWith(a: Async[T.Any], exc: BaseException) -> IO[Unit] =
+    """
+    cancelWith :: Exception e => Async a -> e -> IO ()
+    -- throws exc to a task and those that wait for it, or keeps them from
+    --  starting, and waits for them to end
+    """
+    _cancel(a.taskGroup.pool, exc, graph => [a.taskHandle])
+
+
+def cancel(a: Async[T.Any]) -> IO[Unit] =
+    """
+    cancel :: Async a -> IO ()
+    """
+    cancelWith(a, AsyncCancelled())
+
+
+def cancelAll(group: TaskGroup) -> IO[Unit] =
+    """
+    cancelAll :: TaskGroup -> IO ()
+    -- cancels all of the group's tasks, and those that wait for them
+    """
+    _cancel(group.pool, AsyncCancelled(), graph => [
+        h for h, task in labNodes(graph) if task.group is group
+    ])
+
+
+def _cancel(
+    pool: Pool,
+    exc: BaseException,
+    which: TaskGraph -> T.List[Handle],
+) -> IO[Unit]:
+    """Cancel some tasks and those after them, in one step."""
+
+    @do
+    async def stop(task: _Task) -> STM[ThreadId[]]:
+        """End a task that hasn't started, or find the thread of one that has."""
+        state = await readTVar(task.state)
+        await when(state `isinstance` Ready, tryPutTMVar(task.result, Left(exc)))
+        return retry if state `isinstance` Starting else pure(_threads(state))
+
+    @do
+    async def forget() -> STM[(ThreadId; TMVar)[]]:
+        graph = await readTVar(pool.tasks)
+        gone = _after([h for h in which(graph) if gelem(h, graph)], graph)
+        tasks = [task for h, task in labNodes(graph) if h in gone]
+        threads = await mapM(stop, tasks)
+        await writeTVar(pool.tasks, reduce((g, h) => delNode(h, g), gone, graph))
+        return pure([
+            (thread, task.result)
+            for task, found in zip(tasks, threads)
+            for thread in found
+        ])
+
+    @do
+    async def end() -> IO[Unit]:
+        running = await atomically(forget())
+        await mapM_((def ((thread, _)) => throwTo(thread, exc)), running)
+        await mapM_((def ((_, result)) => atomically(readTMVar(result))), running)
+        return pure(())
+
+    return end()
+
+
+case def _threads:
+    type(state: State) -> ThreadId[]
+    case(Started(thread)) = [thread]
+    case(_) = []
+
+
+def _after(
+    hs: T.List[Handle],
+    graph: TaskGraph,
+    found: T.FrozenSet[Handle] = frozenset(),
+) -> T.FrozenSet[Handle] =
+    """Some tasks and all that wait for them."""
+    found if not hs else _after(
+        [k for h in hs for k in suc(graph, h) if k not in found and k not in hs],
+        graph,
+        found | frozenset(hs),
+    )
+
+
+# Tasks that are canceled in the end:
+
+
+def withAsync[A, B](group: TaskGroup, action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
+    """
+    withAsync :: TaskGroup -> IO a -> (Async a -> IO b) -> IO b
+    -- runs inner with a task, and cancels it if it isn't over by then
+    """
+    bracket(async_(group, action), cancel, inner)
+
+
+def withAsyncBound[A, B](
+    group: TaskGroup,
+    action: IO[A],
+    inner: Async[A] -> IO[B],
+) -> IO[B] =
+    """
+    withAsyncBound :: TaskGroup -> IO a -> (Async a -> IO b) -> IO b
+    """
+    withAsync(group, action, inner)
+
+
+def withAsyncOn[A, B](
+    group: TaskGroup,
+    cpu: int,
+    action: IO[A],
+    inner: Async[A] -> IO[B],
+) -> IO[B] =
+    """
+    withAsyncOn :: TaskGroup -> Int -> IO a -> (Async a -> IO b) -> IO b
+    """
+    withAsync(group, action, inner)
+
+
+def withAsyncWithUnmask[A, B](
+    group: TaskGroup,
+    body: (IO[T.Any] -> IO[T.Any]) -> IO[A],
+    inner: Async[A] -> IO[B],
+) -> IO[B] =
+    """
+    withAsyncWithUnmask :: TaskGroup -> ((forall c. IO c -> IO c) -> IO a) -> (Async a -> IO b) -> IO b
+    """
+    bracket(asyncWithUnmask(group, body), cancel, inner)
+
+
+# Waiting, which is the same as for any other Async:
+
+
+def waitSTM[A](a: Async[A]) -> STM[A] =
+    """
+    waitSTM :: Async a -> STM a
+    """
+    _Async.waitSTM(T.cast(T.Any, a))
+
+
+def waitCatchSTM[A](a: Async[A]) -> STM[Either[BaseException, A]] =
+    """
+    waitCatchSTM :: Async a -> STM (Either SomeException a)
+    """
+    a.asyncWait
+
+
+def pollSTM[A](a: Async[A]) -> STM[Maybe[Either[BaseException, A]]] =
+    """
+    pollSTM :: Async a -> STM (Maybe (Either SomeException a))
+    """
+    _Async.pollSTM(T.cast(T.Any, a))
+
+
+def wait[A](a: Async[A]) -> IO[A] =
+    """
+    wait :: Async a -> IO a
+    """
+    atomically(waitSTM(a))
+
+
+def waitCatch[A](a: Async[A]) -> IO[Either[BaseException, A]] =
+    """
+    waitCatch :: Async a -> IO (Either SomeException a)
+    """
+    atomically(a.asyncWait)
+
+
+def poll[A](a: Async[A]) -> IO[Maybe[Either[BaseException, A]]] =
+    """
+    poll :: Async a -> IO (Maybe (Either SomeException a))
+    """
+    atomically(pollSTM(a))
+
+
+def waitAny[A](asyncs: Async[A]$[]) -> IO[(Async[A]; A)] =
+    """
+    waitAny :: [Async a] -> IO (Async a, a)
+    """
+    T.cast(T.Any, _Async.waitAny)(asyncs)
+
+
+def waitAnyCatch[A](asyncs: Async[A]$[]) -> IO[(Async[A]; Either[BaseException, A])] =
+    """
+    waitAnyCatch :: [Async a] -> IO (Async a, Either SomeException a)
+    """
+    T.cast(T.Any, _Async.waitAnyCatch)(asyncs)
+
+
+def waitAnyCancel[A](asyncs: Async[A][]) -> IO[(Async[A]; A)] =
+    """
+    waitAnyCancel :: [Async a] -> IO (Async a, a)
+    """
+    waitAny(asyncs) `finally_` mapM_(cancel, asyncs)
+
+
+def waitAnyCatchCancel[A](
+    asyncs: Async[A][],
+) -> IO[(Async[A]; Either[BaseException, A])] =
+    """
+    waitAnyCatchCancel :: [Async a] -> IO (Async a, Either SomeException a)
+    """
+    waitAnyCatch(asyncs) `finally_` mapM_(cancel, asyncs)
+
+
+def waitEither[A, B](a: Async[A], b: Async[B]) -> IO[Either[A, B]] =
+    """
+    waitEither :: Async a -> Async b -> IO (Either a b)
+    """
+    _Async.waitEither(T.cast(T.Any, a), T.cast(T.Any, b))
+
+
+def waitEither_(a: Async[T.Any], b: Async[T.Any]) -> IO[Unit] =
+    """
+    waitEither_ :: Async a -> Async b -> IO ()
+    """
+    void(waitEither(a, b))
+
+
+def waitEitherCatch[A, B](
+    a: Async[A],
+    b: Async[B],
+) -> IO[Either[Either[BaseException, A], Either[BaseException, B]]] =
+    """
+    waitEitherCatch :: Async a -> Async b
+        -> IO (Either (Either SomeException a) (Either SomeException b))
+    """
+    _Async.waitEitherCatch(T.cast(T.Any, a), T.cast(T.Any, b))
+
+
+def waitEitherCancel[A, B](a: Async[A], b: Async[B]) -> IO[Either[A, B]] =
+    """
+    waitEitherCancel :: Async a -> Async b -> IO (Either a b)
+    """
+    waitEither(a, b) `finally_` mapM_(cancel, [a, b])
+
+
+def waitEitherCatchCancel[A, B](
+    a: Async[A],
+    b: Async[B],
+) -> IO[Either[Either[BaseException, A], Either[BaseException, B]]] =
+    """
+    waitEitherCatchCancel :: Async a -> Async b
+        -> IO (Either (Either SomeException a) (Either SomeException b))
+    """
+    waitEitherCatch(a, b) `finally_` mapM_(cancel, [a, b])
+
+
+def waitBoth[A, B](a: Async[A], b: Async[B]) -> IO[(A; B)] =
+    """
+    waitBoth :: Async a -> Async b -> IO (a, b)
+    """
+    _Async.waitBoth(T.cast(T.Any, a), T.cast(T.Any, b))
+
+
+def link(a: Async[T.Any]) -> IO[Unit] =
+    """
+    link :: Async a -> IO ()
+    -- throws an ExceptionInLinkedThread to this thread if the task fails
+    --  (but not if it's canceled)
+    """
+    _Async.link(T.cast(T.Any, a))
+
+
+def link2(a: Async[T.Any], b: Async[T.Any]) -> IO[Unit] =
+    """
+    link2 :: Async a -> Async b -> IO ()
+    -- if one of two tasks fails, the other is canceled with its exception
+    """
+    void(forkIO(waitEitherCatch(a, b).__bind__(_other_too$(a, b))))
+
+
+case def _other_too:
+    """What link2 does once one of its tasks is over."""
+    type(a: Async[T.Any], b: Async[T.Any], result: T.Any) -> IO[Unit]
+    case(_, b, Left(Left(exc))) = cancelWith(b, exc)
+    case(a, _, Right(Left(exc))) = cancelWith(a, exc)
+    case(_, _, _) = pure(())
+
+
+# Many tasks:
+
+
+def _helped[A](group: TaskGroup, action: IO[A]) -> IO[A] =
+    """
+    action with one more slot, for what waits for tasks in a task: it doesn't
+    do anything itself, and has a slot of its own.
+    """
+    bracket_(
+        atomically(modifyTVar(group.avail, (.+1))),
+        atomically(modifyTVar(group.avail, (.-1))),
+        action,
+    )
+
+
+def _each[B](
+    group: TaskGroup,
+    actions: T.Any,
+    finish: Async[T.Any] -> IO[B],
+) -> IO[T.Any] =
+    """Start a task for each action, and then finish each of them."""
+    _helped(group, mapM(async_$(group), actions).__bind__(mapM$(finish)))
+
+
+def mapTasks(group: TaskGroup, actions: T.Any) -> IO[T.Any] =
+    """
+    mapTasks :: Traversable t => TaskGroup -> t (IO a) -> IO (t a)
+    -- the results of many actions, in whatever they were in. It can be
+    --  called in one of the group's tasks, since there's one more slot while
+    --  it waits.
+    """
+    _each(group, actions, wait)
+
+
+def mapTasksE(group: TaskGroup, actions: T.Any) -> IO[T.Any] =
+    """
+    mapTasksE :: Traversable t => TaskGroup -> t (IO a) -> IO (t (Either SomeException a))
+    """
+    _each(group, actions, waitCatch)
+
+
+def mapTasks_(group: TaskGroup, actions: IO[T.Any]$[]) -> IO[Unit] =
+    """
+    mapTasks_ :: Foldable t => TaskGroup -> t (IO a) -> IO ()
+    -- starts a task for each action, without waiting for them
+    """
+    mapM_(async_$(group), actions)
+
+
+def mapTasksE_(group: TaskGroup, actions: T.Any) -> IO[T.Any] =
+    """
+    mapTasksE_ :: Traversable t => TaskGroup -> t (IO a) -> IO (t (Maybe SomeException))
+    -- what each action failed with, if it did
+    """
+    _each(group, actions, a => waitCatch(a).__fmap__(either$(Just, _ => nothing)))
+
+
+def mapConcurrently(group: TaskGroup, func: T.Any -> IO[T.Any], xs: T.Any) -> IO[T.Any] =
+    """
+    mapConcurrently :: Traversable t => TaskGroup -> (a -> IO b) -> t a -> IO (t b)
+    """
+    _each(group, fmap(func, xs), wait)
+
+
+def mapRace[A](
+    group: TaskGroup,
+    actions: IO[A]$[],
+) -> IO[(Async[A]; Either[BaseException, A])] =
+    """
+    mapRace :: Foldable t => TaskGroup -> t (IO a) -> IO (Async a, Either SomeException a)
+    -- the first of many actions to end, which ends the others
+    """
+    atomically(_all(group, actions)).__bind__(waitAnyCatchCancel)
+
+
+def _all[A](group: TaskGroup, actions: IO[A]$[]) -> STM[T.List[Async[A]]] =
+    """A task for each action."""
+    mapM(asyncSTM$(group), list(actions)).__fmap__(list)
+
+
+def mapReduce(group: TaskGroup, actions: IO[T.Any]$[]) -> STM[Async[T.Any]] =
+    """
+    mapReduce :: (Foldable t, Monoid a) => TaskGroup -> t (IO a) -> STM (Async a)
+    -- a task whose result is that of all of the actions together. Tasks that
+    --  join two results are as many levels deep as there have to be.
+    """
+    _all(group, actions).__bind__(_joined$(group))
+
+
+def _joined(group: TaskGroup, tasks: T.List[Async[T.Any]]) -> STM[Async[T.Any]] =
+    match tasks:
+        case [] = asyncSTM(group, pure(mempty))
+        case [one] = pure(one)
+        case _ = mapM(_pair$(group), [*groupsof(2, tasks)]).__bind__(
+            joined => _joined(group, list(joined))
+        )
+
+
+case def _pair:
+    """The task that joins the results of two."""
+    type(group: TaskGroup, tasks: T.Any) -> STM[Async[T.Any]]
+    case(_, (one,)) = pure(one)
+    case(group, (a, b)) =
+        asyncSTM(group, liftA2(mappend, wait(a), wait(b))).__bind__(
+            joined => mapM_(
+                x => unsafeMakeDependent(group.pool, joined.taskHandle, x.taskHandle),
+                [a, b],
+            ) `seqM` pure(joined)
+        )
+
+
+def scatterFoldMapM(
+    group: TaskGroup,
+    actions: IO[T.Any]$[],
+    func: Either[BaseException, T.Any] -> T.Any,
+) -> T.Any:
+    """
+    scatterFoldMapM :: (Foldable t, Monoid b, MonadBaseControl IO m)
+        => TaskGroup -> t (IO a) -> (Either SomeException a -> m b) -> m b
+    -- joins what func gives for each result, as they come. func can be in
+    --  any monad over IO, and can't be called by two threads at once.
+    """
+
+    @do
+    async def go(acc: T.Any, left: T.List[Async[T.Any]]) -> T.Any:
+        if not left:
+            return pure(acc)
+        done, result = await liftIO(waitAnyCatch(left))
+        x = await func(result)
+        return go(mappend(acc, x), [a for a in left if a != done])
+
+    return liftIO(atomically(_all(group, actions))) `bind` (go$(mempty))
+
+
+# Two actions:
+
+
+def race[A, B](group: TaskGroup, a: IO[A], b: IO[B]) -> IO[Either[A, B]] =
+    """
+    race :: TaskGroup -> IO a -> IO b -> IO (Either a b)
+    """
+    withAsync(group, a, x => withAsync(group, b, y => waitEither(x, y)))
+
+
+def race_(group: TaskGroup, a: IO[T.Any], b: IO[T.Any]) -> IO[Unit] =
+    """
+    race_ :: TaskGroup -> IO a -> IO b -> IO ()
+    """
+    void(race(group, a, b))
+
+
+def concurrently[A, B](group: TaskGroup, a: IO[A], b: IO[B]) -> IO[(A; B)] =
+    """
+    concurrently :: TaskGroup -> IO a -> IO b -> IO (a, b)
+    """
+    withAsync(group, a, x => withAsync(group, b, y => waitBoth(x, y)))
+
+
+data Concurrently[A](runConcurrently: TaskGroup -> IO[A]):
+    """
+    newtype Concurrently a = Concurrently { runConcurrently :: TaskGroup -> IO a }
+    -- an Applicative whose sides run at the same time, and an Alternative
+    --  that races them
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Concurrently[B] = Concurrently(
+        group => self.runConcurrently(group).__fmap__(func)
+    )
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Concurrently[T.Any] = Concurrently(_ => pure(x))
+
+    def __ap__(self, other: Concurrently[T.Any]) -> Concurrently[T.Any] = Concurrently(
+        group => concurrently(
+            group, self.runConcurrently(group), other.runConcurrently(group)
+        ).__fmap__(def ((f, x)) => T.cast(T.Any, f)(x))
+    )
+
+    def __alt__[B](self, other: Concurrently[B]) -> Concurrently[A | B] = Concurrently(
+        group => race(
+            group, self.runConcurrently(group), other.runConcurrently(group)
+        ).__fmap__(.x)
+    )
+
+    @staticmethod
+    def __empty__() -> Concurrently[T.Any] =
+        Concurrently(_ => forever(threadDelay(10**9)))
+
+
+# The Task monad:
+
+
+data Task[A](runTask_: TaskGroup -> IO[IO[A]]) from Monadic[A]:
+    """
+    newtype Task a = Task { runTask' :: TaskGroup -> IO (IO a) }
+    -- actions for runTask: the two sides of <*> run at the same time, and
+    --  what's bound to another runs after it
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Task[B] = Task(
+        group => self.runTask_(group).__fmap__(action => action.__fmap__(func))
+    )
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Task[T.Any] = Task(_ => pure(pure(x)))
+
+    @staticmethod
+    def __liftIO__(io: IO[T.Any]) -> Task[T.Any] = task(io)
+
+    def __ap__(self, other: Task[T.Any]) -> Task[T.Any]:
+        @do
+        async def both(group: TaskGroup) -> IO[IO[T.Any]]:
+            right = await async_(group, await other.runTask_(group))
+            left = await self.runTask_(group)
+            return IO.__pure__(liftA2((f, x) => T.cast(T.Any, f)(x), left, wait(right)))
+
+        return Task(both)
+
+    def __bind__[B](self, func: A -> Task[B]) -> Task[B] = Task(
+        group => self.runTask_(group).__bind__(x => x).__bind__(
+            x => T.cast(Task[B], func(x) `asTypeOf` self).runTask_(group)
+        )
+    )
+
+
+def runTask[A](group: TaskGroup, x: Task[A]) -> IO[A] =
+    """
+    runTask :: TaskGroup -> Task a -> IO a
+    """
+    _helped(group, x.runTask_(group).__bind__(y => y))
+
+
+def task[A](action: IO[A]) -> Task[A] =
+    """
+    task :: IO a -> Task a
+    """
+    Task(_ => IO.__pure__(action))
+
+
+__all__ = [
+    "Async",
+    "withTaskGroup",
+    "withTaskGroupIn",
+    "Pool",
+    "createPool",
+    "TaskGroup",
+    "createTaskGroup",
+    "runTaskGroup",
+    "Handle",
+    "async_",
+    "asyncBound",
+    "asyncOn",
+    "asyncWithUnmask",
+    "asyncSTM",
+    "taskHandle",
+    "asyncAfter",
+    "asyncAfterAll",
+    "makeDependent",
+    "unsafeMakeDependent",
+    "withAsync",
+    "withAsyncBound",
+    "withAsyncOn",
+    "withAsyncWithUnmask",
+    "wait",
+    "poll",
+    "waitCatch",
+    "cancel",
+    "cancelWith",
+    "cancelAll",
+    "waitSTM",
+    "pollSTM",
+    "waitCatchSTM",
+    "waitAny",
+    "waitAnyCatch",
+    "waitAnyCancel",
+    "waitAnyCatchCancel",
+    "waitEither",
+    "waitEitherCatch",
+    "waitEitherCancel",
+    "waitEitherCatchCancel",
+    "waitEither_",
+    "waitBoth",
+    "link",
+    "link2",
+    "mapTasks",
+    "mapTasks_",
+    "mapTasksE",
+    "mapTasksE_",
+    "mapRace",
+    "mapReduce",
+    "scatterFoldMapM",
+    "Task",
+    "runTask",
+    "task",
+    "race",
+    "race_",
+    "concurrently",
+    "mapConcurrently",
+    "Concurrently",
+]

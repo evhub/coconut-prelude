@@ -113,6 +113,15 @@ union Message:
             case(EncodedMessage(bs)) = repr(bs)
             case(UnencodedMessage(x)) = "[unencoded message] :: " + type(x).__name__
 
+        case def shown:
+            type(self) -> str
+            case(UnencodedMessage(x `isinstance` str)) = x
+            case(UnencodedMessage(x)) = repr(x)
+            case(EncodedMessage(bs)):
+                # (its types may not be known here)
+                found = safe_call(decode, bs)
+                return bs.hex() if found.error is not None else str(found.result)
+
 
 def createMessage(x: T.Any) -> Message =
     """
@@ -318,7 +327,9 @@ class ProcessExitException(Exception):
         self.sender = sender  # NOQA (initialization)
         self.message = message  # NOQA (initialization)
 
-    def __str__(self) -> str = "exit-from=" + self.sender.__show__()
+    # (Haskell only shows the sender)
+    def __str__(self) -> str =
+        f"exit-from={self.sender.__show__()},reason={self.message.shown()}"
 
 
 class ProcessKillException(Exception):

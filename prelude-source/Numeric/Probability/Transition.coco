@@ -1,0 +1,201 @@
+"""
+Numeric.Probability.Transition: functions from a value to a distribution of what it turns
+into. Qualified, as Trans in Haskell:
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    import prelude.Numeric.Probability.Transition as Trans
+    from prelude import over
+
+    # a step to either side, or none
+    step = Trans.enum([1, 2, 1], [(. - 1), ident, (. + 1)])
+    Trans.compose([step] * 10)(0)       # where it is after ten
+"""
+
+import typing as T
+
+import prelude.Numeric.Probability.Distribution as _Dist
+from prelude.base.types import Either, Left, Right, either
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE
+from prelude.Data.Either import partitionEithers
+from prelude.Numeric.Probability.Distribution import Dist, norm, normP
+
+type Change = T.Any -> T.Any
+type Transition = T.Any -> Dist[T.Any]
+
+
+def \id(x: T.Any) -> Dist[T.Any] =
+    """
+    id :: Num prob => T prob a
+    """
+    _Dist.certainly(x)
+
+
+def \map(func: Change, transition: Transition) -> Transition =
+    """
+    map :: (Num prob, Ord a) => Change a -> T prob a -> T prob a
+    """
+    transition ..> _Dist.map$(func)
+
+
+def \unfold(dist: Dist[Transition]) -> Transition =
+    """
+    unfold :: (Num prob, Ord a) => T prob (T prob a) -> T prob a
+    -- whichever of some transitions happens
+    """
+    x => norm(dist.__bind__(transition => transition(x)))
+
+
+def compose(transitions: Transition$[]) -> Transition =
+    """
+    compose :: (Num prob, Ord a) => [T prob a] -> T prob a
+    -- one after another. The distribution is normalized after each, so
+    --  this is much faster than binds are
+    """
+    steps = list(transitions)
+    x => reduce((dist, step) => norm(dist.__bind__(step)), steps, _Dist.certainly(x))
+
+
+def untilLeft(
+    step: T.Any -> Dist[Either[T.Any, T.Any]],
+    start: Dist[T.Any],
+) -> Dist[T.Any]:
+    """
+    untilLeft :: (Num prob, Ord a, Ord b) => (a -> T prob (Either b a)) -> T prob a -> T prob b
+    -- goes on from each Right until everything is Left. If there's always something that
+    --  can go on, that's never, or with floats, once it's so unlikely that it's 0
+    """
+
+    def go(final: T.List[(T.Any; T.Any)], active: Dist[T.Any]) -> Dist[T.Any]:
+        if not active.decons:
+            return Dist(normP(final))
+        ended, going = partitionEithers([
+            either(l => Left((l, p)), r => Right((r, p)), x)
+            for x, p in norm(active.__bind__(step)).decons
+            if p
+        ])
+        return go(normP(final + list(ended)), Dist(list(going)))
+
+    return go([], start)
+
+
+def \fix(
+    func: (T.Any -> ExceptT) -> T.Any -> ExceptT,
+    start: Dist[T.Any],
+) -> Dist[T.Any] =
+    """
+    fix :: (Num prob, Ord a, Ord b)
+        => ((a -> ExceptT a (T prob) b) -> a -> ExceptT a (T prob) b) -> T prob a -> T prob b
+    -- a recursive function, which calls the one that it's given for itself
+    """
+    untilLeft(_step, start) where:
+        def _step(x: T.Any) -> Dist[Either[T.Any, T.Any]] = (
+            _Dist._dist(runExceptT(func(throwE)(x)))  # NOQA (private)
+            .__fmap__(either$(Right, Left))
+        )
+
+
+# Changes that happen for certain, or perhaps:
+
+
+def apply(change: Change) -> Transition =
+    """
+    apply :: Num prob => Change a -> T prob a
+    """
+    change ..> _Dist.certainly
+
+
+def maybe(p: T.Any, change: Change) -> Transition =
+    """
+    maybe :: Num prob => prob -> Change a -> T prob a
+    """
+    x => _Dist.choose(p, change(x), x)
+
+
+def \lift(spread: T.Any$[] -> Dist[T.Any], changes: Change$[]) -> Transition =
+    """
+    lift :: Spread prob a -> SpreadC prob a
+    -- one of some changes
+    """
+    kept = list(changes)
+    x => spread([change(x) for change in kept])
+
+
+def uniform(changes: Change$[]) -> Transition =
+    """
+    uniform :: Fractional prob => SpreadC prob a
+    """
+    \lift(_Dist.uniform, changes)
+
+
+def linear(changes: Change$[]) -> Transition =
+    """
+    linear :: Fractional prob => SpreadC prob a
+    """
+    \lift(_Dist.linear, changes)
+
+
+def normal(changes: Change$[]) -> Transition =
+    """
+    normal :: Floating prob => SpreadC prob a
+    """
+    \lift(_Dist.normal, changes)
+
+
+def enum(ns: int$[], changes: Change$[]) -> Transition =
+    """
+    enum :: RealFloat prob => [Int] -> SpreadC prob a
+    """
+    \lift(_Dist.enum$(list(ns)), changes)
+
+
+def relative(ns: T.Any$[], changes: Change$[]) -> Transition =
+    """
+    relative :: RealFloat prob => [prob] -> SpreadC prob a
+    """
+    \lift(_Dist.relative$(list(ns)), changes)
+
+
+def liftT(
+    spread: T.Any$[] -> Dist[Transition],
+    transitions: Transition$[],
+) -> Transition =
+    """
+    liftT :: (Num prob, Ord a) => Spread prob (T prob a) -> SpreadT prob a
+    -- one of some transitions
+    """
+    \unfold(spread(list(transitions)))
+
+
+def uniformT(transitions: Transition$[]) -> Transition =
+    """
+    uniformT :: (Fractional prob, Ord a) => SpreadT prob a
+    """
+    liftT(_Dist.uniform, transitions)
+
+
+def linearT(transitions: Transition$[]) -> Transition =
+    """
+    linearT :: (Fractional prob, Ord a) => SpreadT prob a
+    """
+    liftT(_Dist.linear, transitions)
+
+
+def normalT(transitions: Transition$[]) -> Transition =
+    """
+    normalT :: (Floating prob, Ord a) => SpreadT prob a
+    """
+    liftT(_Dist.normal, transitions)
+
+
+def enumT(ns: int$[], transitions: Transition$[]) -> Transition =
+    """
+    enumT :: (RealFloat prob, Ord a) => [Int] -> SpreadT prob a
+    """
+    liftT(_Dist.enum$(ns), transitions)
+
+
+def relativeT(ns: T.Any$[], transitions: Transition$[]) -> Transition =
+    """
+    relativeT :: (RealFloat prob, Ord a) => [prob] -> SpreadT prob a
+    """
+    liftT(_Dist.relative$(ns), transitions)

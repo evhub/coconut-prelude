@@ -246,7 +246,7 @@ def waitAnySTM[A](asyncs: Async[A]$[]) -> STM[(Async[A]; A)] =
     """
     waitAnySTM :: [Async a] -> STM (Async a, a)
     """
-    reduce(orElse, [waitSTM(a).__fmap__(x => (a, x)) for a in asyncs], retry)
+    reduce(orElse, [waitSTM(a).__fmap__((,)$(a)) for a in asyncs], retry)
 
 
 def waitAny[A](asyncs: Async[A]$[]) -> IO[(Async[A]; A)] =
@@ -534,7 +534,7 @@ def waitAnyCatchSTM[A](
     """
     waitAnyCatchSTM :: [Async a] -> STM (Async a, Either SomeException a)
     """
-    reduce(orElse, [waitCatchSTM(a).__fmap__(x => (a, x)) for a in asyncs], retry)
+    reduce(orElse, [waitCatchSTM(a).__fmap__((,)$(a)) for a in asyncs], retry)
 
 
 def waitAnyCatchCancel[A](

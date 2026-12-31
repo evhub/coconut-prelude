@@ -1,0 +1,42 @@
+"""
+Numeric.Probability.Shape: how likely values are, by where they are from 0 to 1.
+"""
+
+import typing as T
+
+from prelude.base.num import exp, pi, sqrt
+
+type Shape = T.Any -> T.Any
+
+
+#: linear :: Fractional prob => prob -> prob
+linear: Shape = ident
+
+
+def uniform(_x: T.Any) -> int =
+    """
+    uniform :: Fractional prob => prob -> prob
+    """
+    1
+
+
+def negExp(x: T.Any) -> T.Any =
+    """
+    negExp :: Floating prob => prob -> prob
+    """
+    exp(-x)
+
+
+def normalCurve(mean: T.Any, dev: T.Any, x: T.Any) -> T.Any =
+    """
+    normalCurve :: Floating prob => prob -> prob -> prob -> prob
+    """
+    exp(-((x - mean) / dev) ** 2 / 2) / sqrt(2 * pi)
+
+
+def normal(x: T.Any) -> T.Any =
+    """
+    normal :: Floating prob => prob -> prob
+    -- a bell curve around the middle
+    """
+    normalCurve(0.5, 0.5, x)

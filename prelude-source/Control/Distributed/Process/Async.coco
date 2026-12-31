@@ -1,0 +1,415 @@
+"""
+Control.Distributed.Process.Async (the distributed-process-async package):
+processes that work something out, and what they gave.
+
+    from prelude import do, pure
+    from prelude.Control.Distributed.Process import expect, NodeId, Process, send
+    from prelude.Control.Distributed.Process.Async import (
+        async_, AsyncDone, asyncWorker, remoteTask, task, waitBoth,
+    )
+    from prelude.Control.Distributed.Process.Closure import mkClosure, remotable
+
+    @remotable
+    def count(n: int) -> Process[int] = Process.__pure__(n + 1)
+
+    @do
+    async def both(nid: NodeId) -> Process[int]:
+        there = await async_(remoteTask(nid, mkClosure(count)(1)))
+        here = await async_(task(expect(int)))
+        await send(asyncWorker(here), 2)
+        a, b = await waitBoth(there, here)
+        return pure(a.x + b.x if a `isinstance` AsyncDone and b `isinstance` AsyncDone else -1)
+
+What there is to wait for is AsyncDone(x), or says why there isn't an x.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent.STM.TMVar import (
+    newEmptyTMVarIO, putTMVar, readTMVar, takeTMVar, TMVar, tryPutTMVar,
+)
+from prelude.Control.Distributed.Process import (
+    \call,
+    Closure,
+    DiedReason,
+    exit,
+    finally_,
+    getSelfPid,
+    kill,
+    liftIO,
+    match,
+    matchIf,
+    matchSTM,
+    monitor,
+    MonitorRef,
+    NodeId,
+    Process,
+    ProcessId,
+    ProcessMonitorNotification,
+    receiveTimeout,
+    receiveWait,
+    send,
+    spawnLocal,
+)
+from prelude.Control.Monad.STM import atomically, retry, STM
+
+type AsyncRef = ProcessId
+
+
+union AsyncResult[A]:
+    """
+    data AsyncResult a = AsyncDone a | AsyncFailed DiedReason | AsyncLinkFailed DiedReason | AsyncCancelled | AsyncPending
+    """
+    data AsyncDone(x: A)
+    data AsyncFailed(reason: DiedReason)
+    data AsyncLinkFailed(reason: DiedReason)
+    data AsyncCancelled()
+    data AsyncPending()
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> AsyncResult[B]
+            case(AsyncDone(x), func) = AsyncDone(func(x))
+            case(other, _) = T.cast(T.Any, other)
+
+
+data Async[A](
+    asyncWorker: ProcessId,
+    asyncMonitor: ProcessId,
+    asyncWait: STM[AsyncResult[A]],
+):
+    """
+    data Async a
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Async[B] = Async(
+        self.asyncWorker,
+        self.asyncMonitor,
+        self.asyncWait.__fmap__(.__fmap__(func)),
+    )
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Async and self.asyncMonitor == other.asyncMonitor
+
+    def __hash__(self) -> int = hash(self.asyncMonitor)
+
+    def __repr__(self) -> str = f"<Async {self.asyncWorker.__show__()}>"
+
+
+data AsyncTask[A](asyncTask: Process[A]):
+    """
+    data AsyncTask a
+    """
+
+
+data _CancelWait()
+
+
+def task[A](proc: Process[A]) -> AsyncTask[A] =
+    """
+    task :: Process a -> AsyncTask a
+    -- something to do on this node
+    """
+    AsyncTask(proc)
+
+
+def remoteTask[A](nid: NodeId, proc: Closure[Process[A]]) -> AsyncTask[A] =
+    """
+    remoteTask :: Static (SerializableDict a) -> NodeId -> Closure (Process a) -> AsyncTask a
+    -- something to do on another one
+    """
+    AsyncTask(call(nid, proc))
+
+
+def async_[A](todo: AsyncTask[A]) -> Process[Async[A]] =
+    """
+    async :: Serializable a => AsyncTask a -> Process (Async a)
+    -- (async is a keyword here)
+    """
+    _async(False, todo)
+
+
+def asyncLinked[A](todo: AsyncTask[A]) -> Process[Async[A]] =
+    """
+    asyncLinked :: Serializable a => AsyncTask a -> Process (Async a)
+    -- one that's stopped if this process ends
+    """
+    _async(True, todo)
+
+
+@do
+async def _async(linked: bool, todo: AsyncTask[T.Any]) -> Process[Async[T.Any]]:
+    root = await getSelfPid
+    result: TMVar[AsyncResult[T.Any]] = await liftIO(newEmptyTMVarIO)
+    start: TMVar[Unit] = await liftIO(newEmptyTMVarIO)
+    started: TMVar[ProcessId] = await liftIO(newEmptyTMVarIO)
+    guard = await spawnLocal(_guard(
+        Just(root) if linked else nothing,
+        liftIO(atomically(takeTMVar(start))).__bind__(_ => todo.asyncTask).__bind__(
+            x => liftIO(atomically(putTMVar(result, AsyncDone(x))))
+        ),
+        started,
+        result,
+    ))
+    worker = await liftIO(atomically(takeTMVar(started)))
+    await liftIO(atomically(putTMVar(start, ())))
+    return pure(Async(worker, guard, readTMVar(result)))
+
+
+@do
+async def _guard(
+    root: Maybe[ProcessId],
+    work: Process[Unit],
+    started: TMVar[ProcessId],
+    result: TMVar[AsyncResult[T.Any]],
+) -> Process[Unit]:
+    """Start a worker, and see how it ends."""
+    if root `isinstance` Just:
+        await monitor(root.x)
+    worker = await spawnLocal(work)
+    theirs = await monitor(worker)
+    # (nothing ends before it's being watched)
+    await liftIO(atomically(putTMVar(started, worker)))
+    ended = await receiveWait([
+        match(_CancelWait, _ => pure(nothing)),
+        match(ProcessMonitorNotification, gone => pure(Just(gone))),
+    ])
+    outcome: AsyncResult[T.Any] = (
+        AsyncCancelled() if not ended `isinstance` Just
+        else AsyncFailed(ended.x.reason) if ended.x.ref == theirs
+        else AsyncLinkFailed(ended.x.reason)
+    )
+    if not outcome `isinstance` AsyncFailed:
+        await kill(
+            worker, "cancel" if outcome `isinstance` AsyncCancelled else "linkFailed"
+        )
+        await receiveWait([matchIf(
+            ProcessMonitorNotification, gone => gone.ref == theirs, _ => pure(())
+        )])
+    # (if it's done, there's something already)
+    return liftIO(atomically(tryPutTMVar(result, outcome))).__fmap__(const(()))
+
+
+def monitorAsync(work: Async[T.Any]) -> Process[MonitorRef] =
+    """
+    monitorAsync :: Async a -> Process MonitorRef
+    """
+    monitor(work.asyncWorker)
+
+
+def asyncWorker(work: Async[T.Any]) -> ProcessId =
+    """
+    asyncWorker :: Async a -> ProcessId
+    """
+    work.asyncWorker
+
+
+# Asking:
+
+
+def waitSTM[A](work: Async[A]) -> STM[AsyncResult[A]] =
+    """
+    waitSTM :: Async a -> STM (AsyncResult a)
+    """
+    work.asyncWait
+
+
+def pollSTM[A](work: Async[A]) -> STM[Maybe[AsyncResult[A]]] =
+    """
+    pollSTM :: Async a -> STM (Maybe (AsyncResult a))
+    """
+    work.asyncWait.__fmap__(Just).__alt__(STM.__pure__(nothing))
+
+
+def poll[A](work: Async[A]) -> Process[AsyncResult[A]] =
+    """
+    poll :: Serializable a => Async a -> Process (AsyncResult a)
+    -- AsyncPending if it isn't done
+    """
+    check(work).__fmap__(found => found.x if found `isinstance` Just else AsyncPending())
+
+
+def check[A](work: Async[A]) -> Process[Maybe[AsyncResult[A]]] =
+    """
+    check :: Serializable a => Async a -> Process (Maybe (AsyncResult a))
+    """
+    _atomically(pollSTM(work))
+
+
+def _atomically[A](stm: STM[A]) -> Process[A] = Process.resolve(liftIO(atomically(stm)))
+
+
+def wait[A](work: Async[A]) -> Process[AsyncResult[A]] =
+    """
+    wait :: Async a -> Process (AsyncResult a)
+    """
+    _atomically(work.asyncWait)
+
+
+def waitTimeout[A](us: int, work: Async[A]) -> Process[Maybe[AsyncResult[A]]] =
+    """
+    waitTimeout :: Serializable a => Int -> Async a -> Process (Maybe (AsyncResult a))
+    """
+    receiveTimeout(us, [matchSTM(work.asyncWait, pure)])
+
+
+def waitCheckTimeout[A](us: int, work: Async[A]) -> Process[AsyncResult[A]] =
+    """
+    waitCheckTimeout :: Serializable a => Int -> Async a -> Process (AsyncResult a)
+    -- AsyncPending if that's not enough
+    """
+    waitTimeout(us, work).__fmap__(
+        found => found.x if found `isinstance` Just else AsyncPending()
+    )
+
+
+def waitCancelTimeout[A](us: int, work: Async[A]) -> Process[AsyncResult[A]] =
+    """
+    waitCancelTimeout :: Serializable a => Int -> Async a -> Process (AsyncResult a)
+    -- cancels it if that's not enough
+    """
+    waitTimeout(us, work).__bind__(
+        found => pure(found.x) if found `isinstance` Just else cancelWait(work)
+    )
+
+
+def waitAnySTM[A](works: Async[A][]) -> STM[(Async[A]; AsyncResult[A])] =
+    """
+    waitAnySTM :: [Async a] -> STM (Async a, AsyncResult a)
+    -- (in IO, in Haskell)
+    """
+    reduce(
+        ((x, y) => x.__alt__(y)),
+        [work.asyncWait.__fmap__(_with$(work)) for work in works],
+        T.cast(STM[T.Any], retry),
+    )
+
+
+def _with[A, B](x: A, y: B) -> (A; B) = (x, y)
+
+
+def waitAny[A](works: Async[A][]) -> Process[(Async[A]; AsyncResult[A])] =
+    """
+    waitAny :: Serializable a => [Async a] -> Process (Async a, AsyncResult a)
+    -- the first that's done
+    """
+    _atomically(waitAnySTM(works))
+
+
+def waitAnyTimeout[A](us: int, works: Async[A][]) -> Process[Maybe[AsyncResult[A]]] =
+    """
+    waitAnyTimeout :: Serializable a => Int -> [Async a] -> Process (Maybe (AsyncResult a))
+    """
+    receiveTimeout(us, [matchSTM(waitAnySTM(works), found => pure(found[1]))])
+
+
+def waitAnyCancel[A](works: Async[A][]) -> Process[(Async[A]; AsyncResult[A])] =
+    """
+    waitAnyCancel :: Serializable a => [Async a] -> Process (Async a, AsyncResult a)
+    -- and cancels the others
+    """
+    waitAny(works) `finally_` mapM_(cancel, works)
+
+
+def waitEither[A, B](
+    left: Async[A],
+    right: Async[B],
+) -> Process[Either[AsyncResult[A], AsyncResult[B]]] =
+    """
+    waitEither :: Async a -> Async b -> Process (Either (AsyncResult a) (AsyncResult b))
+    """
+    _atomically(left.asyncWait.__fmap__(Left).__alt__(right.asyncWait.__fmap__(Right)))
+
+
+def waitEither_(left: Async[T.Any], right: Async[T.Any]) -> Process[Unit] =
+    """
+    waitEither_ :: Async a -> Async b -> Process ()
+    """
+    waitEither(left, right).__fmap__(const(()))
+
+
+def waitBoth[A, B](
+    left: Async[A],
+    right: Async[B],
+) -> Process[(AsyncResult[A]; AsyncResult[B])] =
+    """
+    waitBoth :: Async a -> Async b -> Process (AsyncResult a, AsyncResult b)
+    """
+    _atomically(left.asyncWait.__bind__(
+        x => right.asyncWait.__fmap__(_with$(x))
+    ))
+
+
+# Stopping:
+
+
+def cancel(work: Async[T.Any]) -> Process[Unit] =
+    """
+    cancel :: Async a -> Process ()
+    -- asks for it to be stopped, without waiting for that
+    """
+    send(work.asyncMonitor, _CancelWait())
+
+
+def cancelWait[A](work: Async[A]) -> Process[AsyncResult[A]] =
+    """
+    cancelWait :: Serializable a => Async a -> Process (AsyncResult a)
+    """
+    cancel(work).__bind__(_ => wait(work))
+
+
+def cancelWith(reason: T.Any, work: Async[T.Any]) -> Process[Unit] =
+    """
+    cancelWith :: Serializable b => b -> Async a -> Process ()
+    -- asks it to exit, for some reason
+    """
+    exit(work.asyncWorker, reason)
+
+
+def cancelKill(reason: str, work: Async[T.Any]) -> Process[Unit] =
+    """
+    cancelKill :: String -> Async a -> Process ()
+    """
+    kill(work.asyncWorker, reason)
+
+
+__all__ = [
+    "AsyncRef",
+    "AsyncResult",
+    "AsyncDone",
+    "AsyncFailed",
+    "AsyncLinkFailed",
+    "AsyncCancelled",
+    "AsyncPending",
+    "Async",
+    "AsyncTask",
+    "task",
+    "remoteTask",
+    "async_",
+    "asyncLinked",
+    "monitorAsync",
+    "asyncWorker",
+    "waitSTM",
+    "pollSTM",
+    "poll",
+    "check",
+    "wait",
+    "waitTimeout",
+    "waitCheckTimeout",
+    "waitCancelTimeout",
+    "waitAnySTM",
+    "waitAny",
+    "waitAnyTimeout",
+    "waitAnyCancel",
+    "waitEither",
+    "waitEither_",
+    "waitBoth",
+    "cancel",
+    "cancelWait",
+    "cancelWith",
+    "cancelKill",
+]

@@ -1,0 +1,106 @@
+"""
+Numeric.Probability.Object: choices that a distribution or a random action can be made
+from, so that a process can be written once, for both.
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    import prelude.Numeric.Probability.Object as Obj
+    from prelude import do, pure
+
+    @do
+    async def walk(x: int) -> Dist.Dist[int]:       # or T.Any, for a Rnd too
+        step = await Obj.uniform([-1, 1])
+        return pure(x + step)
+
+A type of your own can define __fromFrequencies__, a static method. Any other monad with random numbers
+picks a value, and a transformer does what the monad inside of it does.
+"""
+
+import typing as T
+
+import prelude.Numeric.Probability.Distribution as _Dist
+from prelude.base.classes import asActionOf, ByType
+from prelude.base.instances import defines, method
+from prelude.Numeric.Probability import Shape as _Shape
+from prelude.Numeric.Probability.Random import pick
+
+
+class Object(T.Protocol):
+    """
+    class Monad obj => C prob obj | obj -> prob where
+        fromFrequencies :: [(a, prob)] -> obj a
+    """
+    @staticmethod
+    def __fromFrequencies__(xs: T.List[(T.Any; T.Any)], /) -> T.Any: ...
+
+
+case def _from_at:
+    type(xs: T.List[(T.Any; T.Any)], example: T.Any) -> T.Any
+    case(
+        xs,
+        example,
+        if example `defines` "__fromFrequencies__"
+    ) = method(example, "__fromFrequencies__")(xs)
+    # (a RandT has numbers of its own, whatever is inside of it)
+    case(
+        xs,
+        example,
+        if example `defines` "__lift__" and not example `defines` "__getRandomWith__"
+    ) =
+        method(example, "__lift__")(fromFrequencies(xs))
+    case(xs, example) = pick(_Dist.fromFreqs(xs)) `asActionOf` example
+
+
+def fromFrequencies(xs: (T.Any; T.Any)$[]) -> T.Any =
+    """
+    fromFrequencies :: C prob obj => [(a, prob)] -> obj a
+    """
+    ByType("fromFrequencies", _from_at$(list(xs)))
+
+
+def shape(func: _Shape.Shape, xs: T.Any$[]) -> T.Any =
+    """
+    shape :: (C prob obj, Fractional prob) => (prob -> prob) -> Spread obj a
+    """
+    fromFrequencies(_Dist.shaped(func, xs))
+
+
+def linear(xs: T.Any$[]) -> T.Any =
+    """
+    linear :: (C prob obj, Fractional prob) => Spread obj a
+    """
+    shape(_Shape.linear, xs)
+
+
+def uniform(xs: T.Any$[]) -> T.Any =
+    """
+    uniform :: (C prob obj, Fractional prob) => Spread obj a
+    """
+    shape(_Shape.uniform, xs)
+
+
+def negExp(xs: T.Any$[]) -> T.Any =
+    """
+    negExp :: (C prob obj, Floating prob) => Spread obj a
+    """
+    shape(_Shape.negExp, xs)
+
+
+def normal(xs: T.Any$[]) -> T.Any =
+    """
+    normal :: (C prob obj, Floating prob) => Spread obj a
+    """
+    shape(_Shape.normal, xs)
+
+
+def relative(ns: T.Any$[], xs: T.Any$[]) -> T.Any =
+    """
+    relative :: (C prob obj, Floating prob) => [prob] -> Spread obj a
+    """
+    fromFrequencies(zip(xs, ns))
+
+
+def enum(ns: int$[], xs: T.Any$[]) -> T.Any =
+    """
+    enum :: (C prob obj, Floating prob) => [Int] -> Spread obj a
+    """
+    relative(ns, xs)

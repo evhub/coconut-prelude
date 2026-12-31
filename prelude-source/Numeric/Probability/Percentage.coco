@@ -1,0 +1,66 @@
+"""
+Numeric.Probability.Percentage: probabilities that are printed in percent.
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    from prelude.Numeric.Probability.Percentage import *
+
+    die = Dist.uniform(range(1, 7))
+    display(1, Dist.filter((x => x > 4), die))
+    # 5  50.0%
+    # 6  50.0%
+
+In Haskell a type of numbers shows itself like this; here, these functions print any distribution
+that way.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.num import over
+from prelude.Numeric.Probability.Distribution import Dist, pretty
+
+__all__ = ["percent", "showPfix", "roundRel", "display", "displayBars"]
+
+
+def percent(x: T.Any) -> T.Any =
+    """
+    percent :: Float -> T
+    -- percent(5) is a probability of 1 % 20
+    """
+    over(x, 100) if x `isinstance` int else x / 100
+
+
+def showPfix(precision: int, x: T.Any) -> str =
+    """
+    showPfix :: (RealFrac prob, Show prob) => Int -> prob -> String
+    -- with that many digits after the point
+    """
+    (
+        f"{digits[:-precision]:>3}.{digits[-precision:]}%"
+        if precision
+        else f"{digits:>3}%"
+    ) where:
+        digits = str(round(x * 10 ** (precision + 2))).zfill(precision + 1)
+
+
+def roundRel(precision: int, x: T.Any) -> T.Any =
+    """
+    roundRel :: RealFrac a => Int -> a -> a
+    """
+    round(x * 10**precision) / 10**precision
+
+
+def display(precision: int, dist: Dist[T.Any]) -> IO[T.Any] =
+    """
+    (//) :: (Ord a, Show a) => Dist a -> Int -> IO ()
+    -- prints a distribution, the most likely first
+    """
+    putStr(pretty(showPfix$(precision), dist))
+
+
+def displayBars(precision: int, width: int, dist: Dist[T.Any]) -> IO[T.Any] =
+    """
+    (//*) :: (Ord a, Show a) => Dist a -> (Int, Int) -> IO ()
+    -- with a bar for each, which would be width characters for 100%
+    """
+    putStr(pretty((p => f"{showPfix(precision, p)} {'*' * round(p * width)}"), dist))

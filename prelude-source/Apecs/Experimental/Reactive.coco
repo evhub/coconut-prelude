@@ -1,0 +1,226 @@
+"""
+Apecs.Experimental.Reactive: stores that also tell something else about each
+change, such as an index that finds entities by their components.
+
+    @component(Reactive$(EnumMap, Map))
+    data Team(red: bool)
+
+    withReactive(Team, enumLookup$(Team(True)))     the entities of the red team
+"""
+
+import typing as T
+from collections import defaultdict
+
+from prelude.Apecs.Components import MaybeStore
+from prelude.Apecs.Core import Entity, Store, System
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.enum import fromEnum
+from prelude.base.io import IO, putStrLn, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Control.Monad.Trans.Reader import ReaderT
+
+
+class Reacts:
+    """
+    class Monad m => Reacts m r where
+        rempty :: m r
+        react :: Entity -> Maybe (Elem r) -> Maybe (Elem r) -> r -> m ()
+    -- a subclass takes the type of component to make a new one, and defines
+    --  __react__(ety, old, new), which is called before each change
+    """
+
+    def __react__(self, ety: Entity, old: Maybe[T.Any], new: Maybe[T.Any]) -> None:
+        raise NotImplementedError(f"{type(self).__name__} doesn't define __react__")
+
+
+class _Both(Reacts):
+    """instance (Reacts m a, Reacts m b) => Reacts m (a, b)"""
+
+    def __init__(self, parts: T.Tuple[Reacts, ...]) -> None:
+        self.parts = parts
+
+    def __react__(self, ety: Entity, old: Maybe[T.Any], new: Maybe[T.Any]) -> None:
+        consume(part.__react__(ety, old, new) for part in self.parts)
+
+
+class Reactive(Store):
+    """
+    data Reactive r s = Reactive r s
+    -- Reactive$(reacts, inner) is a store like inner's, whose changes are
+    --  told to a Reacts, or each of a tuple of them
+    """
+
+    def __init__(self, reacts: T.Any, inner: T.Any -> T.Any, tp: T.Any) -> None:
+        self.reacts: T.Any = (
+            tuple(part(tp) for part in reacts)
+            if reacts `_is_plain_tuple` else reacts(tp)
+        )
+        self.told: Reacts = (
+            _Both(self.reacts) if reacts `_is_plain_tuple` else self.reacts
+        )
+        self.inner = inner(tp)
+
+    def shown(self) -> str = f"a Reactive {self.inner.shown()}"
+
+    def _tell(self, ety: int, new: Maybe[T.Any]) -> None:
+        self.told.__react__(Entity(ety), MaybeStore(self.inner).__explGet__(ety), new)
+
+    def __explGet__(self, ety: int) -> T.Any = self.inner.__explGet__(ety)
+
+    def __explExists__(self, ety: int) -> bool = self.inner.__explExists__(ety)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        self._tell(ety, Just(x))
+        self.inner.__explSet__(ety, x)
+
+    def __explDestroy__(self, ety: int) -> None:
+        self._tell(ety, Nothing())
+        self.inner.__explDestroy__(ety)
+
+    def __explMembers__(self) -> int[] = self.inner.__explMembers__()
+
+
+def withReactive(tp: T.Any, func: T.Any -> T.Any) -> System[T.Any] =
+    """
+    withReactive :: (Component (Elem r), Has w m (Elem r), Storage (Elem r) ~ Reactive r s)
+        => (r -> m a) -> SystemT w m a
+    -- func of what the type of component's store tells about changes
+    """
+    ReaderT(world => func(world.stores[tp].reacts))
+
+
+class Printer(Reacts):
+    """
+    data Printer c = Printer
+    -- prints each change
+    """
+
+    def __init__(self, tp: T.Any) -> None:
+        self.component = tp
+
+    def __react__(self, ety: Entity, old: Maybe[T.Any], new: Maybe[T.Any]) -> None:
+        consume(
+            unIO(putStrLn(f"Entity {ety.unEntity}: {what}"))
+            for what in _change(old, new)
+        )
+
+
+case def _change:
+    """What Printer says about a change, if anything."""
+    type(old: Maybe[T.Any], new: Maybe[T.Any]) -> T.List[str]
+    case(Just(x), Nothing()) = ["destroyed component " + show(x)]
+    case(Nothing(), Just(x)) = ["created component " + show(x)]
+    case(Just(x), Just(y)) = [f"update component {show(x)} to {show(y)}"]
+    case(Nothing(), Nothing()) = []
+
+
+class _Index(Reacts):
+    """The entities that have each component, by a key that can be hashed."""
+
+    def __init__(self, tp: T.Any) -> None:
+        self.entities: T.DefaultDict[T.Any, T.Set[Entity]] = defaultdict(\set)
+
+    def key(self, x: T.Any) -> T.Any = x
+
+    def __react__(self, ety: Entity, old: Maybe[T.Any], new: Maybe[T.Any]) -> None:
+        consume(self.entities[self.key(x)].discard(ety) for x in old.__toList__())
+        consume(self.entities[self.key(x)].add(ety) for x in new.__toList__())
+
+    def lookup(self, x: T.Any) -> T.List[Entity] =
+        sorted(self.entities.get(self.key(x), ()), key=.unEntity)
+
+
+class EnumMap(_Index):
+    """
+    newtype EnumMap c = EnumMap (IORef (IntMap IntSet))
+    -- finds entities by their component, which has an Enum instance
+    """
+
+    def key(self, x: T.Any) -> int = fromEnum(x)
+
+
+class OrdMap(_Index):
+    """
+    newtype OrdMap c = OrdMap (IORef (Map c IntSet))
+    -- finds entities by their component, which here can be anything that has
+    --  a hash
+    """
+
+
+class IxMap(_Index):
+    """
+    newtype IxMap c = IxMap (IOArray c IntSet)
+    -- the same as OrdMap, which is as fast as an array here
+    """
+
+
+def enumLookup(x: T.Any, index: EnumMap) -> IO[T.List[Entity]] =
+    """
+    enumLookup :: (MonadIO m, Enum c) => c -> EnumMap c -> m [Entity]
+    """
+    IO(() => index.lookup(x))
+
+
+def ordLookup(x: T.Any, index: OrdMap) -> IO[T.List[Entity]] =
+    """
+    ordLookup :: (MonadIO m, Ord c) => c -> OrdMap c -> m [Entity]
+    """
+    IO(() => index.lookup(x))
+
+
+def ixLookup(x: T.Any, index: IxMap) -> IO[T.List[Entity]] =
+    """
+    ixLookup :: (MonadIO m, Ix c) => c -> IxMap c -> m [Entity]
+    """
+    IO(() => index.lookup(x))
+
+
+data ComponentCount(componentCountCurrent: int = 0, componentCountMax: int = 0):
+    """
+    data ComponentCount c = ComponentCount
+        { componentCountCurrent :: Int, componentCountMax :: Int }
+    -- how many entities have a component, and the most that ever had one at
+    --  the same time
+    """
+
+
+class ComponentCounter(Reacts):
+    """
+    newtype ComponentCounter c = ComponentCounter (IORef (ComponentCount c))
+    """
+
+    def __init__(self, tp: T.Any) -> None:
+        self.count = ComponentCount()
+
+    def __react__(self, ety: Entity, old: Maybe[T.Any], new: Maybe[T.Any]) -> None:
+        now = (
+            self.count.componentCountCurrent
+            + len([*new.__toList__()])
+            - len([*old.__toList__()])
+        )
+        self.count = ComponentCount(now, max(now, self.count.componentCountMax))  # NOQA (it's what changes)
+
+
+def readComponentCount(counter: ComponentCounter) -> IO[ComponentCount] =
+    """
+    readComponentCount :: MonadIO m => ComponentCounter c -> m (ComponentCount c)
+    """
+    IO(() => counter.count)
+
+
+__all__ = [
+    "Reacts",
+    "Reactive",
+    "withReactive",
+    "Printer",
+    "EnumMap",
+    "enumLookup",
+    "OrdMap",
+    "ordLookup",
+    "IxMap",
+    "ixLookup",
+    "ComponentCounter",
+    "readComponentCount",
+    "ComponentCount",
+]

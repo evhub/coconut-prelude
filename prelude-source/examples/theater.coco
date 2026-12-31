@@ -1,0 +1,178 @@
+"""
+A theater that sells tickets with Cloud Haskell's managed processes: a box
+office, which knows who has which seat, and a printer, whose paper gets stuck
+now and then. A supervisor starts it again when it does, and customers who
+didn't get their ticket ask for it once more.
+
+    python -m prelude.examples.theater 4 Ada Alan Grace Kurt Emmy
+"""
+
+import sys
+import typing as T
+
+from prelude import do, either, IO, Just, mapM, mapM_, pure, putStrLn, Right, Unit, unIO
+from prelude.Control.Distributed.Process import liftIO, Process
+from prelude.Control.Distributed.Process.Async import async_, task, wait
+from prelude.Control.Distributed.Process.Closure import mkClosure, remotable
+from prelude.Control.Distributed.Process.Extras import ExitOther, ExitReason, Registered
+from prelude.Control.Distributed.Process.Extras.Time import (
+    Infinity, milliSeconds, seconds,
+)
+from prelude.Control.Distributed.Process.Extras.Timer import sleep
+from prelude.Control.Distributed.Process.ManagedProcess import (
+    condition,
+    handleCall,
+    handleCallIf,
+    haltNoReply_,
+    InitOk,
+    ProcessDefinition,
+    reject,
+    reply,
+    safeCall,
+    serve,
+)
+from prelude.Control.Distributed.Process.Node import (
+    closeLocalNode, initRemoteTable, newLocalNode, runProcess,
+)
+from prelude.Control.Distributed.Process.Supervisor import (
+    ChildSpec,
+    limit,
+    LocalName,
+    maxRestarts,
+    RestartOne,
+    RightToLeft,
+    SequentialShutdown,
+    shutdownAndWait,
+    start,
+    statistics,
+)
+from prelude.Control.Exception import finally_
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Network.Transport.InMemory import createTransport
+
+type Seats = T.Mapping[str, int]
+
+data Reserve(name: str)
+data Ticket(name: str, seat: int)
+
+
+# The servers, which are descriptions of what they do with each message:
+
+
+def office(size: int) -> ProcessDefinition[Seats] = ProcessDefinition(apiHandlers=[
+    handleCallIf(
+        Reserve,
+        condition((seats, order) => len(seats) >= size and order.name not in seats),
+        (seats, _) => reject(seats, "sold out"),
+    ),
+    handleCall(Reserve, (seats, order) => reply(
+        seats.get(order.name, len(seats) + 1),
+        {order.name: len(seats) + 1, **seats},
+    )),
+])
+
+
+#: how many tickets the printer can print before its paper gets stuck
+ENDURANCE = 2
+
+printer: ProcessDefinition[int] = ProcessDefinition(apiHandlers=[
+    handleCallIf(
+        Ticket,
+        condition((printed, _) => printed >= ENDURANCE),
+        (_, _t) => haltNoReply_(ExitOther("the paper is stuck")),
+    ),
+    handleCall(Ticket, (printed, ticket) => reply(
+        f"[ {ticket.name}: seat {ticket.seat} ]", printed + 1
+    )),
+])
+
+
+@remotable
+def run_office(size: int) -> Process[Unit] =
+    serve({}, seats => Process.__pure__(InitOk(seats, Infinity())), office(size))
+
+
+@remotable
+def run_printer() -> Process[Unit] =
+    serve(0, printed => Process.__pure__(InitOk(printed, Infinity())), printer)
+
+
+# The customers:
+
+
+case def excuse:
+    type(why: ExitReason) -> str
+    case(ExitOther(reason)) = reason
+    case(_) = "nobody's there"
+
+
+@do
+async def buy(name: str) -> Process[str]:
+    seat = await safeCall(int, Registered("office"), Reserve(name))
+    return either(
+        why => pure(f"{name} goes home: {excuse(why)}"),
+        n => printed(Ticket(name, n)),
+        seat,
+    )
+
+
+@do
+async def printed(ticket: Ticket) -> Process[str]:
+    """Ask for a ticket until there is one."""
+    paper = await safeCall(str, Registered("printer"), ticket)
+    if paper `isinstance` Right:
+        return pure(paper.x)
+    await sleep(milliSeconds(5))
+    return printed(ticket)
+
+
+@do
+async def evening(size: int, names: str[]) -> Process[(T.List[str]; int)]:
+    """What everybody gets, and how many times something had to be started again."""
+    supervisor = await start(
+        RestartOne(limit(maxRestarts(100), seconds(1))), SequentialShutdown(RightToLeft()), [
+            ChildSpec(
+                "office",
+                mkClosure(run_office)(size),
+                childRegName=Just(LocalName("office")),
+            ),
+            ChildSpec(
+                "printer",
+                mkClosure(run_printer)(),
+                childRegName=Just(LocalName("printer")),
+            ),
+        ]
+    )
+    customers = await mapM(name => async_(task(buy(name))), names)
+    results: T.Any = await mapM(wait, customers)
+    stats = await statistics(supervisor)
+    await shutdownAndWait(supervisor)
+    return pure(([result.x for result in results], stats.totalRestarts))
+
+
+@do
+async def on_a_node(proc: Process[T.Any]) -> IO[T.Any]:
+    transport = await createTransport
+    node = await newLocalNode(transport, initRemoteTable)
+    result = await newIORef(T.cast(T.Any, None))
+    await (
+        runProcess(node, proc.__bind__(x => liftIO(writeIORef(result, x))))
+        `finally_` closeLocalNode(node)
+        `finally_` transport.closeTransport
+    )
+    return readIORef(result)
+
+
+@do
+async def main(size: int, names: str[]) -> IO[Unit]:
+    papers, repairs = await on_a_node(evening(size, names))
+    await mapM_(putStrLn, papers)
+    return putStrLn(f"(the printer was repaired {repairs} times)")
+
+
+if __name__ == "__main__":
+    match sys.argv[1:]:
+        case [size] + names if names:
+            unIO(main(int(size), names))
+        case _:
+            sys.exit("usage: theater SEATS NAME...")

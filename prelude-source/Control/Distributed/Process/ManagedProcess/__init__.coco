@@ -1,0 +1,223 @@
+"""
+Control.Distributed.Process.ManagedProcess (the distributed-process-client-server
+package): servers, which keep a state and handle messages one after another
+(as Erlang's gen_server does).
+
+    from prelude import do, Unit
+    from prelude.Control.Distributed.Process import Process, ProcessId, spawnLocal
+    from prelude.Control.Distributed.Process.Extras import ExitNormal
+    from prelude.Control.Distributed.Process.Extras.Time import Infinity
+    from prelude.Control.Distributed.Process.ManagedProcess import (
+        call, cast, continue_, handleCall, handleCast, handleCast_, InitOk, ProcessDefinition,
+        reply, serve, stop_,
+    )
+
+    data Add(n: int)
+    data Total()
+    data Stop()
+
+    counter: ProcessDefinition[int] = ProcessDefinition(apiHandlers=[
+        handleCast(Add, (total, add) => continue_(total + add.n)),
+        handleCall(Total, (total, _) => reply(total, total)),
+        handleCast_(Stop, _ => stop_(ExitNormal())),
+    ])
+
+    def run_counter(start: int) -> Process[Unit] =
+        serve(start, n => Process.__pure__(InitOk(n, Infinity())), counter)
+
+    @do
+    async def example() -> Process[int]:
+        pid = await spawnLocal(run_counter(10))
+        await cast(pid, Add(5))
+        return call(int, pid, Total())
+
+A client's functions, which take the type of the reply first, are in
+ManagedProcess.Client, what a server does in ManagedProcess.Server (which are
+both part of this module), and servers that sort their messages by how
+important they are, in ManagedProcess.Server.Priority. These run with pserve.
+
+Unlike in Haskell, a server's shutdownHandler also runs if a handler fails, for
+serve as for pserve, and what's asked for later (evalAfter) works in both.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Distributed.Process import Process
+from prelude.Control.Distributed.Process.Extras.Time import AnyDelay
+import prelude.Control.Distributed.Process.ManagedProcess.Client as _Client
+import prelude.Control.Distributed.Process.ManagedProcess.Server as _Server
+from prelude.Control.Distributed.Process.ManagedProcess.Client import *  # NOQA (re-exported)
+from prelude.Control.Distributed.Process.ManagedProcess.Internal import (
+    Action,
+    act,
+    CallRef,
+    CleanShutdown,
+    DeadLetter,
+    DispatchFilter,
+    DispatchPriority,
+    Drop,
+    \eval,
+    evalAfter,
+    exitState,
+    ExitState,
+    GenProcess,
+    InitIgnore,
+    InitOk,
+    InitResult,
+    InitStop,
+    isCleanShutdown,
+    LastKnown,
+    Log,
+    precvLoop,
+    PrioritisedProcessDefinition,
+    ProcessAction,
+    ProcessDefinition,
+    ProcessReply,
+    NoReply,
+    ProcessBecome,
+    ProcessContinue,
+    ProcessHibernate,
+    ProcessReject,
+    ProcessSkip,
+    ProcessStop,
+    ProcessStopping,
+    ProcessTimeout,
+    ReplyWith,
+    recvLoop,
+    RecvMaxBacklog,
+    RecvTimeoutPolicy,
+    RecvTimer,
+    Reply,
+    runLoop,
+    Terminate,
+    UnhandledMessagePolicy,
+)
+from prelude.Control.Distributed.Process.ManagedProcess.Server import *  # NOQA (re-exported)
+from prelude.Control.Distributed.Process.ManagedProcess.Server import ControlChannel
+from prelude.typevars import TypeForm
+
+
+def serve[A, S](
+    argument: A,
+    start: A -> Process[InitResult[S]],
+    definition: ProcessDefinition[S],
+) -> Process[Unit] =
+    """
+    serve :: a -> InitHandler a s -> ProcessDefinition s -> Process ()
+    """
+    runLoop(recvLoop$(definition), argument, start)
+
+
+def pserve[A, S](
+    argument: A,
+    start: A -> Process[InitResult[S]],
+    definition: PrioritisedProcessDefinition[S],
+) -> Process[Unit] =
+    """
+    pserve :: a -> InitHandler a s -> PrioritisedProcessDefinition s -> Process ()
+    """
+    runLoop(precvLoop$(definition), argument, start)
+
+
+def chanServe[A, B, S](
+    tp: TypeForm[B],
+    argument: A,
+    start: A -> Process[InitResult[S]],
+    make: ControlChannel[B] -> Process[ProcessDefinition[S]],
+) -> Process[Unit] =
+    """
+    chanServe :: Serializable b => a -> InitHandler a s -> (ControlChannel b -> Process (ProcessDefinition s)) -> Process ()
+    -- with a channel that the definition can use
+    """
+    _Server.newControlChan(tp).__bind__(make).__bind__(serve$(argument, start))
+
+
+#: defaultProcess :: ProcessDefinition s
+defaultProcess: ProcessDefinition[T.Any] = ProcessDefinition()
+
+#: statelessProcess :: ProcessDefinition ()
+statelessProcess: ProcessDefinition[Unit] = ProcessDefinition()
+
+
+def statelessInit(delay: AnyDelay) -> (Unit -> Process[InitResult[Unit]]) =
+    """
+    statelessInit :: Delay -> InitHandler () ()
+    """
+    (_) => Process.__pure__(InitOk((), delay))
+
+
+def prioritised[S](
+    definition: ProcessDefinition[S],
+    priorities: DispatchPriority[S][],
+) -> PrioritisedProcessDefinition[S] =
+    """
+    prioritised :: ProcessDefinition s -> [DispatchPriority s] -> PrioritisedProcessDefinition s
+    """
+    PrioritisedProcessDefinition(definition, priorities)
+
+
+def defaultProcessWithPriorities(
+    priorities: DispatchPriority[T.Any][],
+) -> PrioritisedProcessDefinition[T.Any] =
+    """
+    defaultProcessWithPriorities :: [DispatchPriority s] -> PrioritisedProcessDefinition s
+    """
+    prioritised(defaultProcess, priorities)
+
+
+__all__ = [
+    *_Client.__all__,
+    *_Server.__all__,
+    "Action",
+    "act",
+    "CallRef",
+    "CleanShutdown",
+    "DeadLetter",
+    "DispatchFilter",
+    "DispatchPriority",
+    "Drop",
+    "eval",
+    "evalAfter",
+    "exitState",
+    "ExitState",
+    "GenProcess",
+    "InitIgnore",
+    "InitOk",
+    "InitResult",
+    "InitStop",
+    "isCleanShutdown",
+    "LastKnown",
+    "Log",
+    "precvLoop",
+    "PrioritisedProcessDefinition",
+    "ProcessAction",
+    "ProcessDefinition",
+    "ProcessReply",
+    "NoReply",
+    "ProcessBecome",
+    "ProcessContinue",
+    "ProcessHibernate",
+    "ProcessReject",
+    "ProcessSkip",
+    "ProcessStop",
+    "ProcessStopping",
+    "ProcessTimeout",
+    "ReplyWith",
+    "recvLoop",
+    "RecvMaxBacklog",
+    "RecvTimeoutPolicy",
+    "RecvTimer",
+    "Reply",
+    "runLoop",
+    "Terminate",
+    "UnhandledMessagePolicy",
+    "serve",
+    "pserve",
+    "chanServe",
+    "defaultProcess",
+    "statelessProcess",
+    "statelessInit",
+    "prioritised",
+    "defaultProcessWithPriorities",
+]

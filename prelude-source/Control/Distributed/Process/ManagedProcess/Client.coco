@@ -1,0 +1,264 @@
+"""
+Control.Distributed.Process.ManagedProcess.Client: talking to servers. The
+functions that wait for a reply take its type first.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Distributed.Process import (
+    catchesExit,
+    die,
+    finally_,
+    getSelfPid,
+    handleMessageIf,
+    liftIO,
+    matchChan,
+    matchIf,
+    matchSTM,
+    monitor,
+    newChan,
+    Process,
+
+    ProcessMonitorNotification,
+    receiveWait,
+    ReceivePort,
+    sendChan,
+    terminate,
+    unmonitor,
+)
+from prelude.Control.Distributed.Process.Async import Async, async_, task
+from prelude.Control.Distributed.Process.Extras import (
+    awaitResponse, ExitOther, ExitReason, resolveOrDie, sendTo, Shutdown,
+)
+from prelude.Control.Distributed.Process.Extras.Time import (
+    AnyDelay, Delay, Infinity, TimeInterval,
+)
+from prelude.Control.Distributed.Process.Extras.Timer import waitFor
+from prelude.Control.Distributed.Process.ManagedProcess.Internal import (
+    CallRef, CallRejected, CallResponse, CastMessage, ChanMessage, initCall,
+)
+from prelude.Control.Distributed.Process.ManagedProcess.Server import ControlPort
+from prelude.Control.Distributed.Process.Serializable import fits
+from prelude.Control.Monad.STM import atomically, STM
+from prelude.typevars import TypeForm
+
+
+def sendControlMessage[A](port: ControlPort[A], x: A) -> Process[Unit] =
+    """
+    sendControlMessage :: Serializable m => ControlPort m -> m -> Process ()
+    """
+    sendChan(port.unPort, CastMessage(x))
+
+
+def shutdown(pid: T.Any) -> Process[Unit] =
+    """
+    shutdown :: ProcessId -> Process ()
+    -- asks a server to stop, once it has done what it was asked before
+    """
+    cast(pid, Shutdown())
+
+
+def cast(server: T.Any, x: T.Any) -> Process[Unit] =
+    """
+    cast :: (Addressable a, Serializable m) => a -> m -> Process ()
+    -- tells a server something, without waiting for it
+    """
+    sendTo(server, CastMessage(x))
+
+
+@do
+async def _response[A](
+    tp: TypeForm[A],
+    delay: AnyDelay,
+    server: T.Any,
+    x: T.Any,
+) -> Process[Maybe[Either[ExitReason, A]]]:
+    """What a server says, if it says something in time."""
+    pid = await resolveOrDie(server, "call:")
+    ref: CallRef[A] = await initCall(pid, x)
+    return waitFor(delay, [
+        matchIf(CallResponse, msg => msg.tag == ref.tag, msg => _typed(tp, msg.result)),
+        matchIf(
+            CallRejected,
+            msg => msg.tag == ref.tag,
+            msg => pure(Left(ExitOther(msg.reason))),
+        ),
+        matchIf(
+            ProcessMonitorNotification,
+            gone => gone.ref == ref.tag,
+            gone => pure(Left(ExitOther(repr(gone.reason)))),
+        ),
+    ]) `finally_` unmonitor(ref.tag)
+
+
+def _typed(tp: T.Any, x: T.Any) -> Process[T.Any] = Process.__pure__(
+    Right(x) if fits(tp, x)
+    else Left(ExitOther(f"the reply isn't of the type that was asked for: {x!r}"))
+)
+
+
+case def _result_or_die:
+    type(result: T.Any) -> Process[T.Any]
+    case(Just(Right(x))) = Process.__pure__(x)
+    case(Just(Left(reason))) = die(reason)
+    case(_) = terminate
+
+
+def \call[A](tp: TypeForm[A], server: T.Any, x: T.Any) -> Process[A] =
+    """
+    call :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process b
+    -- asks a server something, and waits for its reply. Ends this process if
+    --  there won't be any
+    """
+    _response(tp, Infinity(), server, x).__bind__(_result_or_die)
+
+
+@do
+async def safeCall[A](
+    tp: TypeForm[A],
+    server: T.Any,
+    x: T.Any,
+) -> Process[Either[ExitReason, A]]:
+    """
+    safeCall :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process (Either ExitReason b)
+    """
+    us = await getSelfPid
+    return catchesExit(
+        _response(tp, Infinity(), server, x).__fmap__(found => T.cast(T.Any, found).x),
+        [
+            # (when there's no such server)
+            (pid, msg) => handleMessageIf(
+                ExitOther, msg, const(pid == us), reason => pure(Left(reason))
+            )
+        ],
+    )
+
+
+def tryCall[A](tp: TypeForm[A], server: T.Any, x: T.Any) -> Process[Maybe[A]] =
+    """
+    tryCall :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process (Maybe b)
+    """
+    _response(tp, Infinity(), server, x).__fmap__(_if_right)
+
+
+case def _if_right:
+    type(result: T.Any) -> Maybe[T.Any]
+    case(Just(Right(x))) = Just(x)
+    case(_) = nothing
+
+
+def callTimeout[A](
+    tp: TypeForm[A],
+    server: T.Any,
+    x: T.Any,
+    interval: TimeInterval,
+) -> Process[Maybe[A]] =
+    """
+    callTimeout :: (Addressable s, Serializable a, Serializable b) => s -> a -> TimeInterval -> Process (Maybe b)
+    -- the reply can still come after that, which flushPendingCalls is for
+    """
+    _response(tp, Delay(interval), server, x).__bind__(
+        found => pure(nothing) if found == nothing else (
+            _result_or_die(found).__fmap__(Just)
+        )
+    )
+
+
+def flushPendingCalls[A](
+    tp: TypeForm[A],
+    interval: TimeInterval,
+    handler: A -> Process[A],
+) -> Process[Maybe[A]] =
+    """
+    flushPendingCalls :: Serializable b => TimeInterval -> (b -> Process b) -> Process (Maybe b)
+    -- does something with a reply that came too late
+    """
+    waitFor(Delay(interval), [
+        matchIf(CallResponse, msg => fits(tp, msg.result), msg => handler(msg.result)),
+    ])
+
+
+def callAsync[A](tp: TypeForm[A], server: T.Any, x: T.Any) -> Process[Async[A]] =
+    """
+    callAsync :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process (Async b)
+    """
+    async_(task(call(tp, server, x)))
+
+
+@do
+async def callChan[A](
+    tp: TypeForm[A],
+    server: T.Any,
+    x: T.Any,
+) -> Process[ReceivePort[A]]:
+    """
+    callChan :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process (ReceivePort b)
+    -- where a server can send any number of replies
+    """
+    there, here = await newChan(tp)
+    await sendTo(server, ChanMessage(x, there))
+    return pure(here)
+
+
+def syncCallChan[A](tp: TypeForm[A], server: T.Any, x: T.Any) -> Process[A] =
+    """
+    syncCallChan :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process b
+    -- the first of them
+    """
+    syncSafeCallChan(tp, server, x).__bind__(Just ..> _result_or_die)
+
+
+def syncSafeCallChan[A](
+    tp: TypeForm[A],
+    server: T.Any,
+    x: T.Any,
+) -> Process[Either[ExitReason, A]] =
+    """
+    syncSafeCallChan :: (Addressable s, Serializable a, Serializable b) => s -> a -> Process (Either ExitReason b)
+    """
+    callChan(tp, server, x).__bind__(
+        port => awaitResponse(server, [matchChan(port, y => pure(Right(y)))])
+    )
+
+
+@do
+async def callSTM[A, B](
+    server: T.Any,
+    write: A -> STM[T.Any],
+    read: STM[B],
+    x: A,
+) -> Process[Either[ExitReason, B]]:
+    """
+    callSTM :: Addressable s => s -> (a -> STM ()) -> STM b -> a -> Process (Either ExitReason b)
+    -- by way of STM, for a server on this node with a handleCallExternal
+    """
+    ref = await monitor(await resolveOrDie(server, "callSTM:"))
+    await liftIO(atomically(write(x)))
+    return receiveWait([
+        matchIf(
+            ProcessMonitorNotification,
+            gone => gone.ref == ref,
+            gone => pure(Left(ExitOther(repr(gone.reason)))),
+        ),
+        matchSTM(read, y => pure(Right(y))),
+    ]) `finally_` unmonitor(ref)
+
+
+__all__ = [
+    "sendControlMessage",
+    "shutdown",
+    "cast",
+    "call",
+    "safeCall",
+    "tryCall",
+    "callTimeout",
+    "flushPendingCalls",
+    "callAsync",
+    "callChan",
+    "syncCallChan",
+    "syncSafeCallChan",
+    "callSTM",
+]

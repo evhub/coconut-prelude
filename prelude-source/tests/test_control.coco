@@ -63,6 +63,7 @@ from prelude.Control.Exception import (
 from prelude.Control.Arrow import first, second, left, right
 from prelude.Control.Arrow import operator ***, operator &&&, operator +++, operator |||
 from prelude import operator >>>=, operator >>>, operator <*>, operator <|>
+from prelude.tests.helpers import raised
 
 
 def test_Monad() -> None:
@@ -212,3 +213,14 @@ def test_many_actions_of_a_monad_that_is_not_known_yet() -> None:
     later = x => ByType("later", example => pure(x) `asTypeOf` example)
     numbers = mapM(later, range(5000)).__bind__(xs => pure(sum(xs)))
     assert unIO(numbers `asTypeOf` IO(() => 0)) == sum(range(5000))
+
+
+def test_a_partially_applied_handler_says_what_it_catches() -> None:
+    def handles(default: str, more: str, exc: ValueError) -> IO[str] =
+        IO.__pure__(default + more + str(exc))
+
+    assert unIO(catch(throwIO(ValueError("!")), handles$("a")$("b"))) == "ab!"
+    assert (
+        raised(() => unIO(catch(throwIO(KeyError("x")), handles$("a", "b"))))
+        `isinstance` KeyError
+    )

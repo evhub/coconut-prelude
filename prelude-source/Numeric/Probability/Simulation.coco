@@ -1,0 +1,64 @@
+"""
+Numeric.Probability.Simulation: finding out about a process by running it many times, which is
+quicker than the exact distribution if there are too many ways that it can go.
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    import prelude.Numeric.Probability.Random as Rnd
+    from prelude.Numeric.Probability.Simulation import operator ~., operator ~*.
+
+    def grow(height: int) -> Dist.Dist[int] = Dist.uniform(range(height, height + 3))
+
+    Rnd.run((1000 ~. grow)(0))          # about a third each, for 0, 1, and 2
+    Rnd.run(((1000, 5) ~*. grow)(0))    # after five steps
+
+The function can give a distribution, or something random.
+"""
+
+import typing as T
+
+import prelude.Numeric.Probability.Monad as _Monad
+from prelude.Numeric.Probability.Distribution import Dist
+from prelude.Numeric.Probability.Random import dist, pick
+from prelude.Numeric.Probability.Trace import merge
+
+operator ~.
+operator ~..
+operator ~*.
+
+type _Process = T.Any -> T.Any
+
+
+def _picking(process: _Process) -> _Process =
+    """A process whose results are random, rather than distributions."""
+    process ..> (result => pick(result) if result `isinstance` Dist else result)
+
+
+def (n: int) ~. (process: _Process) -> _Process =
+    """
+    (~.) :: (C c, Fractional prob, Ord prob, Random prob, Ord a) => Int -> (a -> c a) -> Transition prob a
+    -- the distribution of what comes out of that many runs
+    """
+    x => dist([_picking(process)(x)] * n)
+
+
+def (runs_and_steps: (int; int)) ~.. (process: _Process) -> _Process =
+    """
+    (~..) :: (C c, Fractional prob, Ord prob, Random prob, Ord a)
+          => (Int, Int) -> (a -> c a) -> RExpand prob a
+    -- (k, n) ~.. process is the distribution before each of n steps, over k runs
+    """
+    runs, steps = runs_and_steps
+    x => merge([_Monad.walk(steps, _picking(process))(x)] * runs)
+
+
+def (runs_and_steps: (int; int)) ~*. (process: _Process) -> _Process =
+    """
+    (~*.) :: (C c, Fractional prob, Ord prob, Random prob, Ord a)
+          => (Int, Int) -> (a -> c a) -> Transition prob a
+    -- (k, n) ~*. process is the distribution after n steps, over k runs
+    """
+    runs, steps = runs_and_steps
+    runs ~. _Monad.iterate(steps, _picking(process))
+
+
+__all__ = [(~.).__name__, (~..).__name__, (~*.).__name__]

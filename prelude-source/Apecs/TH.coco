@@ -1,0 +1,27 @@
+"""
+Apecs.TH: making worlds. Haskell needs Template Haskell for a type of world;
+here a world is just told which components it has.
+"""
+
+import typing as T
+
+from prelude.Apecs.Core import newStore, World
+from prelude.Apecs.Util import EntityCounter
+from prelude.base.io import IO
+
+
+def makeWorld(name: str, components: T.Any[]) -> IO[World] =
+    """
+    makeWorld :: String -> [Name] -> Q [Dec]
+    -- the action that makes a world with an empty store for each component
+    --  (Haskell's initWorld, or whatever the world's name is):
+
+        initWorld = makeWorld("World", [Position, Velocity])
+        world = unIO(initWorld)
+    """
+    IO(() => World(
+        name, frozendict((tp, newStore(tp)) for tp in [*components, EntityCounter])
+    ))
+
+
+__all__ = ["makeWorld"]

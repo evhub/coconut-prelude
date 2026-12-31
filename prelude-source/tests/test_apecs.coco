@@ -1,0 +1,473 @@
+"""Tests for Apecs, most of which are apecs' own properties."""
+
+import typing as T
+
+import pytest
+
+from prelude import do, Either, Just, Left, Maybe, nothing, pure, Right, Unit, unIO
+from prelude.Apecs import *  # NOQA (all of it is tested)
+from prelude.Apecs.Experimental.Children import *  # NOQA (all of it is tested)
+from prelude.Apecs.Experimental.Components import *  # NOQA (all of it is tested)
+from prelude.Apecs.Experimental.Reactive import *  # NOQA (all of it is tested)
+from prelude.Apecs.Experimental.Stores import *  # NOQA (all of it is tested)
+from prelude.Apecs.Experimental.Util import *  # NOQA (all of it is tested)
+from prelude.Apecs.Stores import destroyReadOnly, setReadOnly
+from prelude.Apecs.Tags import *  # NOQA (all of it is tested)
+from prelude.base.deriving import deriving, Enum
+from prelude.base.foldable import mapM, mapM_, toList
+from prelude.Control.Monad.State import (
+    evalStateT,
+    modify as modify_state,
+    get as get_state,
+)
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Linear import V2
+from prelude.Test.QuickCheck import arbitrary, forAll, isSuccess, quickCheckResult
+from prelude.tests.helpers import raised
+
+
+@component(Map)
+data MapInt(n: int)
+
+@component(Cache$(2, Map))
+data CacheInt(n: int)
+
+@component(Cache$(3, Cache$(2, Map)))
+data CacheCache(n: int)
+
+@component(Map)
+data T1(n: int)
+
+@component(Map)
+data T2(n: int)
+
+@component(Map)
+data T3(n: int)
+
+@component(Unique)
+data Player(name: str)
+
+
+@component(Global)
+data Time(t: int):
+    @staticmethod
+    def __mempty__() -> Time = Time(0)
+
+
+@component(ReadOnly$(Map))
+data Fixed(n: int)
+
+
+@component(Reactive$(EnumMap, Map))
+@deriving(Enum)
+union Light:
+    data Off()
+    data On()
+
+
+@component(Reactive$((ComponentCounter, OrdMap, IxMap, Printer), Map))
+data Counted(n: int)
+
+@component(Pushdown$(Map))
+data Mode(n: int)
+
+
+initWorld = makeWorld("World", [
+    T1, T2, T3, MapInt, CacheInt, CacheCache, Player, Time, Fixed, Light, Counted, Mode,
+    Child[T2],
+])
+
+
+def in_world[A](system: System[A]) -> A =
+    """What a system gives in a new world."""
+    unIO(runWith(unIO(initWorld), system))
+
+
+def holds(prop: T.Any) -> bool = isSuccess(unIO(quickCheckResult(prop)))
+
+
+type Ints = (int; int)[]
+
+
+#: how to make a component from an int, and the type to ask for it with
+KINDS: T.Dict[str, (T.Any; int -> T.Any)] = {
+    "map": (MapInt, MapInt),
+    "cache": (CacheInt, CacheInt),
+    "two caches": (CacheCache, CacheCache),
+    "tuple": (type (T1; T2; T3), n => (T1(n), T2(n + 1), T3(n + 2))),
+    "reactive": (Light, n => [Off(), On()][n % 2]),
+    "counted": (Counted, Counted),
+    "stack": (Mode, Mode),
+    "child": (type (T1; Child[T2]), n => (T1(n), Child(global_, T2(n)))),
+}
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_what_is_set_is_there(kind: str, capsys: T.Any) -> None:
+    """genericSetSet, which also tells the results of reading once in between."""
+    tp, make = KINDS[kind]
+
+    def prop(steps: T.List[(int; int; bool)], ety: int, one: int, two: int) -> bool:
+        @do
+        async def noise() -> System[Unit]:
+            """Set and destroy things of other entities."""
+            await mapM_(
+                (def ((e, n, gone)) => (
+                    destroy(tp, Entity(e)) if gone else \set(Entity(e), make(n))
+                )),
+                [step for step in steps if step[0] != ety],
+            )
+            return pure(())
+
+        @do
+        async def go() -> System[bool]:
+            await \set(Entity(ety), make(one))
+            await noise()
+            first = await get(tp, Entity(ety))
+            await \set(Entity(ety), make(two))
+            await noise()
+            second = await get(tp, Entity(ety))
+            await destroy(tp, Entity(ety))
+            await destroy(tp, Entity(ety))
+            left = await exists(tp, Entity(ety))
+            return pure((first, second, left) == (make(one), make(two), False))
+
+        return in_world(go())
+
+    assert holds(forAll(
+        arbitrary(type (T.List[(int; int; bool)]; int; int; int)), xs => prop(*xs)
+    ))
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("tp", [MapInt, CacheInt, CacheCache], ids=.__name__)
+def test_members_are_there_once(tp: T.Any) -> None:
+    def prop(new: int[], gone: int[], old: Ints) -> bool:
+        @do
+        async def go() -> System[bool]:
+            await mapM_(n => newEntity(tp(n)), new)
+            await mapM_(e => \set(Entity(e), Not(tp)), gone)
+            await mapM_((def ((e, n)) => \set(Entity(e), tp(n))), old)
+            found = await collect(T.cast(T.Any, T.Tuple[tp, Entity]), Just)
+            expected = {
+                **{e: tp(n) for e, n in enumerate(new) if e not in gone},
+                **{e: tp(n) for e, n in old},
+            }
+            return pure(
+                sorted((e.unEntity, x) for x, e in found) == sorted(expected.items())
+            )
+
+        return in_world(go())
+
+    assert holds(forAll(arbitrary(type (int[]; int[]; Ints)), xs => prop(*xs)))
+
+
+def some() -> System[Unit] = mapM_(newEntity, [
+    T1(10),
+    (T1(20), T2(21)),
+    (T2(31), T3(32)),
+    (T1(40), T2(41), T3(42)),
+])
+
+
+def test_queries() -> None:
+    def found(tp: T.Any) -> T.Any = in_world(some().__bind__(_ => collect(tp, Just)))
+    assert found(T1) == [T1(10), T1(20), T1(40)]
+    assert found(type (T1; T2)) == [(T1(20), T2(21)), (T1(40), T2(41))]
+    assert found(type (T1; Not[T2])) == [(T1(10), Not(T2))]
+    assert found(type (T1; Not[(T2; T3)]; Entity)) == [
+        (T1(10), Not(T.Tuple[T2, T3]), Entity(0)),
+        (T1(20), Not(T.Tuple[T2, T3]), Entity(1)),
+    ]
+    assert found(type (T2; Maybe[T3])) == [
+        (T2(21), nothing), (T2(31), Just(T3(32))), (T2(41), Just(T3(42)))
+    ]
+    assert found(Either[T1, T3]) == [
+        Left(T1(10)), Left(T1(20)), Right(T3(32)), Right(T3(42))
+    ]
+    assert found(Filter[T3]) == [Filter(T3)] * 2
+    assert found(Identity[T3]) == [Identity(T3(32)), Identity(T3(42))]
+    assert found(type (T3; Time)) == [(T3(32), Time(0)), (T3(42), Time(0))]
+    assert found(Head[T2]) == [Head(T2(21))]
+    assert found(type (T1; (T2; Entity))) == [
+        (T1(20), (T2(21), Entity(1))), (T1(40), (T2(41), Entity(3)))
+    ]
+    assert found(type (T1; Unit)) == [(T1(10), ()), (T1(20), ()), (T1(40), ())]
+
+
+def test_what_cannot_be_asked_for() -> None:
+    def error_of(system: T.Any) -> str = str(raised(() => in_world(system)))
+    assert "can't go through the entities of a NotStore" in error_of(
+        collect(Not[T1], Just)
+    )
+    assert "World has no int" in error_of(get(int, Entity(0)))
+    assert "World has no store for 3" in error_of(newEntity(3))
+    assert "write Not(Component)" in error_of(newEntity(nothing))
+    assert "non-existent Map component T1 for entity 7" in error_of(get(T1, Entity(7)))
+    assert "non-existent Unique component Player" in error_of(get(Player, Entity(7)))
+    assert "can't write to the Map of Fixed, which is read-only" in error_of(
+        newEntity(Fixed(1))
+    )
+    assert "has no history" in error_of(get(Stack[T1], Entity(0)))
+    assert "Stack([])" in error_of(newEntity(Stack([])))
+    assert "can't put a Cache" in str(raised(() => Cache(3, Unique, T1)))
+    assert "int isn't a component" in str(raised(() => unIO(makeWorld("W", [int])))) or (
+        "@component(Map)" in str(raised(() => unIO(makeWorld("W", [int]))))
+    )
+
+
+def test_cmap() -> None:
+    def after(system: T.Any, tp: T.Any) -> T.Any =
+        in_world(some().__bind__(_ => system).__bind__(_ => collect(tp, Just)))
+
+    both: T.Any = type (T1; T2)
+    assert after(cmap(both, xs => T1(xs[1].n)), T1) == [T1(10), T1(21), T1(41)]
+    assert after(cmap(both, xs => (T2(0), Not(T1))), type (T2; Not[T1]))$[0] == (
+        T2(0),
+        Not(T1),
+    )
+    assert after(cmap(T1, x => Just(x) if x.n > 10 else nothing, Maybe[T1]), T1) == [
+        T1(20), T1(40)
+    ]
+    assert after(cmap(T1, x => Left(x) if x.n > 10 else Right(T2(1)), Either[T1, T2]), T2) == [
+        T2(1), T2(21), T2(31), T2(41)
+    ]
+    assert after(cmap(T1, _ => ()), T1) == [T1(10), T1(20), T1(40)]
+    assert after(cmap(T1, x => Identity(Just(T3(x.n)))), T3) == [
+        T3(10),
+        T3(20),
+        T3(32),
+        T3(40),
+    ]
+    assert after(cmapIf(T2, x => x.n > 21, T1, x => T1(-x.n)), T1) == [
+        T1(10),
+        T1(20),
+        T1(-40),
+    ]
+    assert after(cmapM(T1, x => pure(T1(x.n + 1))), T1) == [T1(11), T1(21), T1(41)]
+    assert after(cmap(T1, x => Redirect(Entity(9), x)), type (T1; Entity))[-1] == (
+        T1(40), Entity(9)
+    )
+
+
+def test_actions_in_between() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        await some()
+        log = await liftIO(newIORef([]))
+        await cmapM_(
+            type (T1; Entity),
+            (def ((x, e)) => liftIO(modifyIORef(log, (. + [(x.n, e.unEntity)])))),
+        )
+        await cmapM_(T1, x => modify(Time, global_, t => Time(t.t + x.n)))
+        total = await cfoldM(T1, (acc, x) => pure(acc + x.n), 0)
+        await cfoldM_(T1, (acc, x) => pure(acc + x.n), 0)
+        same = await cfold(T1, (acc, x) => acc + x.n, 0)
+        # (nobody has one)
+        await cmapM_(Player, _ => liftIO(modifyIORef(log, _ => [])))
+        await cmapM(Player, x => pure(x))
+        seen = await liftIO(readIORef(log))
+        time = await get(Time)
+        return pure((seen, total, same, time))
+
+    assert in_world(go()) == ([(10, 0), (20, 1), (40, 3)], 70, 70, Time(70))
+
+
+def test_modify() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        ety = await newEntity(T1(1))
+        await modify(T1, ety, x => T1(x.n + 1))
+        await modify(T1, ety, x => T2(x.n))
+        await modify(T3, ety, x => T1(100))
+        await modify(T1, ety, _ => nothing, Maybe[T1])
+        gone = await get(Maybe[T1], ety)
+        there = await get(T2, ety)
+        await \set(ety, nothing, Maybe[T2])
+        return exists(T2, ety).__fmap__(left => (gone, there, left))
+
+    assert in_world(go()) == (nothing, T2(2), False)
+
+
+def test_unique_and_global() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        one = await newEntity((Player("Ada"), Time(3)))
+        two = await newEntity(T1(1))
+        await \set(two, Player("Alan"))
+        await destroy(Player, one)
+        first = await exists(Player, one)
+        who = await collect(type (Player; Entity), Just)
+        await destroy(Player, two)
+        left = await collect(Player, Just)
+        time = await get(Time, two)
+        return pure((first, who, left, time))
+
+    assert in_world(go()) == (False, [(Player("Alan"), Entity(1))], [], Time(3))
+
+
+def test_read_only() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        await setReadOnly(Entity(4), Fixed(4))
+        await setReadOnly(Entity(5), Fixed(5))
+        await destroyReadOnly(Fixed, Entity(4))
+        return collect(Fixed, Just)
+
+    assert in_world(go()) == [Fixed(5)]
+    assert raised(() => in_world(setReadOnly(Entity(1), T1(1)))) `isinstance` TypeError
+
+
+def test_tags() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        await some()
+        await \set(Entity(3), Player("Ada"))
+        tags = await entityTags(Entity(3))
+        counts = await countComponents
+        everyone = await allEntities
+        combinations = await countCombinations(everyone)
+        await destroyAll(Entity(3))
+        left = await entityTags(Entity(3))
+        return pure((tags, counts, everyone, combinations, left))
+
+    tags, counts, everyone, combinations, left = in_world(go())
+    assert tags == [T1, T2, T3, Player]
+    assert (counts[T1], counts[T2], counts[T3], counts[MapInt]) == (3, 3, 2, 0)
+    assert Time not in counts and EntityCounter not in counts
+    assert everyone == [Entity(n) for n in range(4)]
+    assert combinations == {
+        frozenset({T1}): 1,
+        frozenset({T1, T2}): 1,
+        frozenset({T2, T3}): 1,
+        frozenset({T1, T2, T3, Player}): 1,
+    }
+    assert left == []
+
+
+def test_reactive(capsys: T.Any) -> None:
+    @do
+    async def go() -> System[T.Any]:
+        await mapM_(newEntity, [On(), Off(), On()])
+        await \set(Entity(0), Off())
+        await destroy(Light, Entity(1))
+        on = await withReactive(Light, enumLookup$(On()))
+        off = await withReactive(Light, enumLookup$(Off()))
+        await mapM_(newEntity, [Counted(7), Counted(8), Counted(7)])
+        await \set(Entity(3), Counted(9))
+        await destroy(Counted, Entity(4))
+        await destroy(Counted, Entity(4))
+        sevens = await withReactive(Counted, reacts => ordLookup(Counted(7), reacts[1]))
+        eights = await withReactive(Counted, reacts => ixLookup(Counted(8), reacts[2]))
+        counted = await withReactive(Counted, reacts => readComponentCount(reacts[0]))
+        return pure((on, off, sevens, eights, counted))
+
+    assert in_world(go()) == (
+        [Entity(2)], [Entity(0)], [Entity(5)], [], ComponentCount(2, 3)
+    )
+    assert capsys.readouterr().out.splitlines() == [
+        "Entity 3: created component Counted 7",
+        "Entity 4: created component Counted 8",
+        "Entity 5: created component Counted 7",
+        "Entity 3: update component Counted 7 to Counted 9",
+        "Entity 4: destroyed component Counted 8",
+    ]
+
+
+def test_pushdown() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        ety = await newEntity(Mode(1))
+        await \set(ety, Mode(2))
+        await \set(ety, Mode(3))
+        stack = await get(Stack[Mode], ety)
+        await destroy(Mode, ety)
+        now = await get(Mode, ety)
+        await cmap(Stack[Mode], s => Stack([*s.getStack, Mode(0)]))
+        more = await collect(Stack[Mode], Just)
+        await destroy(Stack[Mode], ety)
+        left = await exists(Mode, ety)
+        return pure((stack, now, more, left))
+
+    assert in_world(go()) == (
+        Stack([Mode(3), Mode(2), Mode(1)]),
+        Mode(2),
+        [Stack([Mode(2), Mode(1), Mode(0)])],
+        False,
+    )
+
+
+def test_children() -> None:
+    @do
+    async def go() -> System[T.Any]:
+        parent = await newEntity(T1(1))
+        kids = await mapM(n => newEntity(Child(parent, T2(n))), [0, 1])
+        family = await get(ChildList[T2], parent)
+        first = await get(Child[T2], kids[0])
+        # (the first one gets another parent)
+        await modify(ChildValue[T2], kids[0], v => Child(global_, v.component))
+        moved = await get(Child[T2], kids[0])
+        smaller = await get(Maybe[ChildList[T2]], parent)
+        values = await collect(type (ChildValue[T2]; Entity), Just)
+        parents = await collect(type (ChildList[T2]; Entity), .[1] ..> Just)
+        await destroy(ChildList[T2], global_)
+        none = await get(Maybe[ChildList[T2]], global_)
+        left = await collect(Child[T2], Just)
+        return pure((family, first, moved, smaller, values, parents, none, left))
+
+    family, first, moved, smaller, values, parents, none, left = in_world(go())
+    assert toList(family.children) == [Entity(1), Entity(2)]
+    assert first == Child(Entity(0), T2(0))
+    assert moved == Child(global_, T2(0))
+    assert toList(smaller.x.children) == [Entity(2)]
+    assert values == [(ChildValue(T2(0)), Entity(1)), (ChildValue(T2(1)), Entity(2))]
+    assert parents == [global_, Entity(0)]
+    assert none == nothing
+    assert left == [Child(Entity(0), T2(1))]
+    assert "for child component of type T2" in str(
+        raised(() => in_world(get(ChildList[T2], Entity(8))))
+    )
+
+
+def test_other_monads() -> None:
+    """A system's inner monad can be a transformer over IO."""
+
+    @do
+    async def go() -> SystemT[T.Any, T.Any]:
+        await newEntity(T1(5))
+        x = await get(T1, Entity(0))
+        await \lift(modify_state((.+x.n)))
+        return \lift(get_state)
+
+    assert unIO(evalStateT(runSystem(go(), unIO(initWorld)), 1)) == 6
+
+
+def test_many_entities() -> None:
+    @do
+    async def go() -> System[int]:
+        await mapM_(n => newEntity_((T1(n), T2(1))), range(5000))
+        await cmapM(type (T1; T2), (def ((a, b)) => pure(T1(a.n + b.n))))
+        return cfold(T1, (acc, x) => acc + x.n, 0)
+
+    assert in_world(go()) == 5000 * 5001 // 2
+
+
+def test_worlds_are_their_own() -> None:
+    one, two = unIO(initWorld), unIO(initWorld)
+    unIO(runSystem(newEntity(T1(1)), one))
+    assert len(unIO(runSystem(collect(T1, Just), two))) == 0
+    assert unIO(runSystem(nextEntity, one)) == Entity(1)
+    assert repr(one) == "<World>"
+    assert unIO(runSystem(runGC, one)) == ()
+    assert unIO(runSystem(asks(def (world: World) => world.name), one)) == "World"
+    assert unIO(runSystem(ask, one)) is one
+
+
+def test_spatial_hashing() -> None:
+    assert quantize(V2(10, 10), V2(25.0, -5.0)) == V2(2, -1)
+    assert inbounds(V2(4, 3), V2(4, 0)) and not inbounds(V2(4, 3), V2(0, -1))
+    assert flatten(V2(4, 3), V2(2, 1)) == Just(6)
+    assert flatten(V2(4, 3), V2(5, 1)) == nothing
+    assert flatten_(V2(4, 3), V2(2, 1)) == 6
+    assert region(V2(0, 1), V2(1, 2)) == [V2(0, 1), V2(0, 2), V2(1, 1), V2(1, 2)]

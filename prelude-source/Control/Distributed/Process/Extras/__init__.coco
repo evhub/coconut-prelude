@@ -1,0 +1,467 @@
+"""
+Control.Distributed.Process.Extras (the distributed-process-extras package):
+addresses of processes that aren't IDs, and more ways to start and watch them.
+
+An address is a ProcessId, a name on this node, or a (NodeId, name). A type of
+your own is one too if it defines __resolve__, which gives a
+Process[Maybe[ProcessId]].
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, method
+from prelude.base.types import error, Just, Left, Maybe, nothing, Unit
+from prelude.Control.Concurrent import myThreadId, throwTo
+from prelude.Control.Distributed.Process import (
+    bracket,
+    Closure,
+    die,
+    DidSpawn,
+    DiedNormal,
+    DiedReason,
+    exit,
+    expect,
+    finally_,
+    getProcessInfo,
+    getSelfPid,
+    kill,
+    liftIO,
+    link,
+    Match,
+    matchChan,
+    matchIf,
+    monitor as monitorPid,
+    monitorNode,
+    MonitorRef,
+    newChan,
+    NodeId,
+    NodeMonitorNotification,
+    nsend,
+    nsendRemote,
+    Process,
+    ProcessId,
+    ProcessLinkException,
+    ProcessMonitorNotification,
+    ProcessRegistrationException,
+    receiveWait,
+    register,
+    send,
+    sendChan,
+    spawnAsync,
+    spawnLocal,
+    unmonitor,
+    whereis,
+    WhereIsReply,
+    whereisRemoteAsync,
+)
+from prelude.Control.Monad.Catch import catchIf
+from prelude.Control.Distributed.Process.Closure import mkClosure, remotable, seqCP
+from prelude.typevars import TypeForm
+
+
+# Reasons:
+
+
+union ExitReason:
+    """
+    data ExitReason = ExitNormal | ExitShutdown | ExitOther String
+    """
+    data ExitNormal()
+    data ExitShutdown()
+    data ExitOther(reason: str)
+
+
+data Shutdown():
+    """
+    data Shutdown = Shutdown
+    -- asks a server to stop
+    """
+
+
+# Addresses:
+
+
+union Recipient:
+    """
+    data Recipient = Pid ProcessId | Registered String | RemoteRegistered String NodeId
+    """
+    data Pid(pid: ProcessId)
+    data Registered(name: str)
+    data RemoteRegistered(name: str, node: NodeId)
+
+
+#: class (Resolvable a, Routable a) => Addressable a
+type Addressable = ProcessId | str | (NodeId; str) | Recipient
+
+
+case def resolve:
+    """
+    resolve :: Resolvable a => a -> Process (Maybe ProcessId)
+    """
+    type(address: T.Any) -> Process[Maybe[ProcessId]]
+    case(pid `isinstance` ProcessId) = Process.__pure__(Just(pid))
+    case(name `isinstance` str) = whereis(name)
+    case(Pid(pid)) = Process.__pure__(Just(pid))
+    case(Registered(name)) = whereis(name)
+    case(RemoteRegistered(name, nid)) = whereisRemote(nid, name)
+    case(x if x `defines` "__resolve__") = method(x, "__resolve__")()
+    case((nid, name)) = whereisRemote(nid, name)
+    case(x) = error(f"resolve: {x!r} isn't an address")
+
+
+case def sendTo:
+    """
+    sendTo :: (Serializable m, Routable a) => a -> m -> Process ()
+    -- ends this process if there's no such address, except that nothing says
+    --  whether a name on another node is taken
+    """
+    type(address: T.Any, msg: T.Any) -> Process[Unit]
+    case(pid `isinstance` ProcessId, msg) = send(pid, msg)
+    case(name `isinstance` str, msg) = nsend(name, msg)
+    case(Pid(pid), msg) = send(pid, msg)
+    case(Registered(name), msg) = nsend(name, msg)
+    case(RemoteRegistered(name, nid), msg) = nsendRemote(nid, name, msg)
+    case(x, msg if x `defines` "__resolve__") = resolveOrDie(x, "sendTo:").__bind__(
+        send$(?, msg)
+    )
+    case((nid, name), msg) = nsendRemote(nid, name, msg)
+    case(x, _) = error(f"sendTo: {x!r} isn't an address")
+
+
+def deliver(msg: T.Any, address: T.Any) -> Process[Unit] =
+    """
+    deliver :: (Addressable a, Serializable m) => m -> a -> Process ()
+    """
+    sendTo(address, msg)
+
+
+def resolveOrDie(address: T.Any, message: str) -> Process[ProcessId] =
+    """
+    resolveOrDie :: Resolvable a => a -> String -> Process ProcessId
+    """
+    resolve(address).__bind__(
+        found => pure(found.x) if found `isinstance` Just else (
+            die(ExitOther(f"{message} there's no process at {address}"))
+        )
+    )
+
+
+@do
+async def whereisRemote(nid: NodeId, name: str) -> Process[Maybe[ProcessId]]:
+    """
+    whereisRemote :: NodeId -> String -> Process (Maybe ProcessId)
+    """
+    ref = await monitorNode(nid)
+    await whereisRemoteAsync(nid, name)
+    found = await receiveWait([
+        matchIf(NodeMonitorNotification, gone => gone.ref == ref, _ => pure(nothing)),
+        matchIf(WhereIsReply, reply => reply.label == name, reply => pure(reply.pid)),
+    ])
+    await unmonitor(ref)
+    return pure(found)
+
+
+def _if_there(func: ProcessId -> Process[Unit], address: T.Any) -> Process[Unit] =
+    resolve(address).__bind__(
+        found => func(found.x) if found `isinstance` Just else pure(())
+    )
+
+
+def linkTo(address: T.Any) -> Process[Unit] =
+    """
+    linkTo :: Resolvable a => a -> Process ()
+    """
+    _if_there(link, address)
+
+
+def killProc(address: T.Any, reason: str) -> Process[Unit] =
+    """
+    killProc :: Resolvable p => p -> String -> Process ()
+    """
+    _if_there(kill$(?, reason), address)
+
+
+def exitProc(address: T.Any, reason: T.Any) -> Process[Unit] =
+    """
+    exitProc :: (Resolvable p, Serializable m) => p -> m -> Process ()
+    """
+    _if_there(exit$(?, reason), address)
+
+
+def monitor(address: T.Any) -> Process[Maybe[MonitorRef]] =
+    """
+    monitor :: Resolvable a => a -> Process (Maybe MonitorRef)
+    """
+    resolve(address).__bind__(
+        found => (
+            monitorPid(found.x).__fmap__(Just)
+            if found `isinstance` Just
+            else pure(nothing)
+        )
+    )
+
+
+# Waiting:
+
+
+def _ended(ref: MonitorRef) -> Match[DiedReason] = matchIf(
+    ProcessMonitorNotification, gone => gone.ref == ref, gone => pure(gone.reason)
+)
+
+
+def awaitExit(address: T.Any) -> Process[Unit] =
+    """
+    awaitExit :: Resolvable a => a -> Process ()
+    -- waits until a process has ended
+    """
+    _if_there((
+        pid => bracket(monitorPid(pid), unmonitor, ref => receiveWait([_ended(ref)])).__fmap__(
+            const(())
+        )
+    ), address)
+
+
+def awaitResponse(address: T.Any, matches: Match[T.Any][]) -> Process[T.Any] =
+    """
+    awaitResponse :: Addressable a => a -> [Match (Either ExitReason b)] -> Process (Either ExitReason b)
+    -- waits for one of these, or for that process to end
+    """
+    resolve(address).__bind__(found => (
+        bracket(monitorPid(found.x), unmonitor, ref => receiveWait([
+            _ended(ref).__fmap__(reason => Left(ExitOther(repr(reason)))), *matches
+        ]))
+        if found `isinstance` Just
+        else pure(Left(ExitOther("UnresolvedAddress")))
+    ))
+
+
+def isProcessAlive(pid: ProcessId) -> Process[bool] =
+    """
+    isProcessAlive :: ProcessId -> Process Bool
+    """
+    getProcessInfo(pid).__fmap__(info => info `isinstance` Just)
+
+
+def matchCond[A, B](tp: TypeForm[A], cond: A -> Maybe[Process[B]]) -> Match[B] =
+    """
+    matchCond :: Serializable a => (a -> Maybe (Process b)) -> Match b
+    """
+    matchIf(
+        tp, x => cond(x) `isinstance` Just, x => T.cast(Just[Process[B]], cond(x)).x
+    )
+
+
+# Starting:
+
+
+@do
+async def spawnLinkLocal(proc: Process[T.Any]) -> Process[ProcessId]:
+    """
+    spawnLinkLocal :: Process () -> Process ProcessId
+    """
+    pid = await spawnLocal(proc)
+    await link(pid)
+    return pure(pid)
+
+
+@do
+async def spawnMonitorLocal(proc: Process[T.Any]) -> Process[(ProcessId; MonitorRef)]:
+    """
+    spawnMonitorLocal :: Process () -> Process (ProcessId, MonitorRef)
+    """
+    pid = await spawnLocal(proc)
+    ref = await monitorPid(pid)
+    return pure((pid, ref))
+
+
+def spawnSignalled[A](
+    before: Process[A],
+    after: A -> Process[T.Any],
+) -> Process[ProcessId] =
+    """
+    spawnSignalled :: Process a -> (a -> Process ()) -> Process ProcessId
+    -- gives its ID once the first of these is done, or fails if that does
+    """
+    _started(tell => getSelfPid.__bind__(us => before.__bind__(
+        x => tell(us).__bind__(_ => after(x))
+    )))
+
+
+@do
+async def _started(
+    proc: (ProcessId -> Process[Unit]) -> Process[T.Any],
+) -> Process[ProcessId]:
+    """Start a process, and wait until it says which it is."""
+    there, here = await newChan(ProcessId)
+    _, ref = await spawnMonitorLocal(proc(sendChan$(there)))
+    return (
+        receiveWait([
+            matchChan(here, pure),
+            _ended(ref).__fmap__(reason => reason).__fmap__(Left),
+        ]) `finally_` unmonitor(ref)
+    ).__bind__(
+        found => die(ExitOther(repr(found.x))) if found `isinstance` Left else pure(
+            found
+        )
+    )
+
+
+@do
+async def linkOnFailure(them: ProcessId) -> Process[Unit]:
+    """
+    linkOnFailure :: ProcessId -> Process ()
+    -- as link, except if they end normally
+    """
+    us = await getSelfPid
+    thread = await liftIO(myThreadId)
+
+    @do
+    async def watch() -> Process[Unit]:
+        ours = await monitorPid(us)
+        theirs = await monitorPid(them)
+        reason = await receiveWait([
+            _ended(ours).__fmap__(const(DiedNormal())), _ended(theirs)
+        ])
+        return pure(()) if reason == DiedNormal() else (
+            liftIO(throwTo(thread, ProcessLinkException(them, reason)))
+        )
+
+    await spawnLocal(watch())
+    return pure(())
+
+
+def whereisOrStart(name: str, proc: Process[T.Any]) -> Process[ProcessId] =
+    """
+    whereisOrStart :: String -> Process () -> Process ProcessId
+    -- the process that has a name, or a new one, which gets it
+    """
+    _started(tell => _register_or_find(name, proc, tell))
+
+
+@do
+async def _register_or_find(
+    name: str,
+    proc: Process[T.Any],
+    tell: ProcessId -> Process[Unit],
+) -> Process[Unit]:
+    us = await getSelfPid
+    taken = await catchIf(
+        exc => exc `isinstance` ProcessRegistrationException,
+        register(name, us).__fmap__(const(us)),
+        exc => pure(exc.owner.x),
+    )
+    await tell(taken)
+    return proc.__fmap__(const(())) if taken == us else pure(())
+
+
+@remotable
+@do
+async def _register_self(name: str, target: ProcessId) -> Process[Unit]:
+    us = await getSelfPid
+    await register(name, us)
+    await send(target, _Registered(us))
+    return expect(Unit)
+
+
+data _Registered(pid: ProcessId)
+
+
+@do
+async def whereisOrStartRemote(
+    nid: NodeId,
+    name: str,
+    proc: Closure[Process[T.Any]],
+) -> Process[Maybe[ProcessId]]:
+    """
+    whereisOrStartRemote :: NodeId -> String -> Closure (Process ()) -> Process (Maybe ProcessId)
+    -- nothing if that node can't be reached
+    """
+    node = await monitorNode(nid)
+    gone: Match[T.Any] = matchIf(
+        NodeMonitorNotification, gone => gone.ref == node, _ => pure(nothing)
+    )
+    await whereisRemoteAsync(nid, name)
+    found = await receiveWait([
+        gone,
+        matchIf(
+            WhereIsReply, reply => reply.label == name, reply => pure(Just(reply.pid))
+        ),
+    ])
+    result = await (
+        pure(found) if found == nothing
+        else pure(found.x) if found.x `isinstance` Just
+        else _start_remote(nid, name, proc, gone)
+    )
+    await unmonitor(node)
+    return pure(result)
+
+
+@do
+async def _start_remote(
+    nid: NodeId,
+    name: str,
+    proc: Closure[Process[T.Any]],
+    gone: Match[T.Any],
+) -> Process[Maybe[ProcessId]]:
+    us = await getSelfPid
+    ref = await spawnAsync(nid, seqCP(mkClosure(_register_self)(name, us), proc))
+    pid = await receiveWait([
+        gone, matchIf(DidSpawn, did => did.ref == ref, did => pure(Just(did.pid)))
+    ])
+    if not pid `isinstance` Just:
+        return pure(nothing)
+    watching = await monitorPid(pid.x)
+    ready = await receiveWait([
+        gone,
+        matchIf(_Registered, did => did.pid == pid.x, _ => pure(True)),
+        _ended(watching).__fmap__(const(False)),
+    ])
+    await unmonitor(watching)
+    if ready == True:
+        await send(pid.x, ())
+        return pure(pid)
+    # (somebody else was faster)
+    return pure(nothing) if ready == nothing else whereisOrStartRemote(nid, name, proc)
+
+
+def times(n: int, proc: Process[T.Any]) -> Process[Unit] =
+    """
+    times :: Int -> Process () -> Process ()
+    """
+    Process.__pure__(()) if n <= 0 else proc.__bind__(_ => times(n - 1, proc))
+
+
+__all__ = [
+    "ExitReason",
+    "ExitNormal",
+    "ExitShutdown",
+    "ExitOther",
+    "Shutdown",
+    "Recipient",
+    "Pid",
+    "Registered",
+    "RemoteRegistered",
+    "Addressable",
+    "resolve",
+    "sendTo",
+    "deliver",
+    "resolveOrDie",
+    "whereisRemote",
+    "linkTo",
+    "killProc",
+    "exitProc",
+    "monitor",
+    "awaitExit",
+    "awaitResponse",
+    "isProcessAlive",
+    "matchCond",
+    "spawnLinkLocal",
+    "spawnMonitorLocal",
+    "spawnSignalled",
+    "linkOnFailure",
+    "whereisOrStart",
+    "whereisOrStartRemote",
+    "times",
+]

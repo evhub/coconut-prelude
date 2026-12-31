@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf13f4209
+# __coconut_hash__ = 0x13ae8606
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/tests/test_async2.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,141 +87,170 @@ if not TYPE_CHECKING:
 
 
 
-from prelude import Left  #3 (line in Coconut source)
-from prelude import Right  #3 (line in Coconut source)
-from prelude import Unit  #3 (line in Coconut source)
-from prelude import IO  #3 (line in Coconut source)
-from prelude import pure  #3 (line in Coconut source)
-from prelude import bind  #3 (line in Coconut source)
-from prelude import seqM  #3 (line in Coconut source)
-from prelude import ap  #3 (line in Coconut source)
-from prelude import lt  #3 (line in Coconut source)
-from prelude import eq  #3 (line in Coconut source)
-from prelude.Data.Either import isLeft  #4 (line in Coconut source)
-from prelude.base.io import unIO  #5 (line in Coconut source)
-from prelude.Control.Concurrent import threadDelay  #6 (line in Coconut source)
-from prelude.Control.Concurrent.Async import Async  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import AsyncCancelled  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import ConcurrentlyE  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import ExceptionInLinkedThread  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import asyncOn  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import asyncBound  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import asyncWithUnmask  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import async_  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import cancel  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import cancelMany  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import compareAsyncs  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import concurrentlyE  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import link2  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import linkOnly  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import wait  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitAnyCatchCancel  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitCatch  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitEitherCancel  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import waitEitherCatchCancel  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import withAsync  #7 (line in Coconut source)
-from prelude.Control.Concurrent.Async import withAsyncWithUnmask  #7 (line in Coconut source)
-from prelude.Control.Exception import mask_  #30 (line in Coconut source)
-from prelude.Control.Exception import throwIO  #30 (line in Coconut source)
-from prelude.Control.Exception import try_  #30 (line in Coconut source)
+if TYPE_CHECKING:  #3 (line in Coconut source)
+    import typing as T  #3 (line in Coconut source)
+else:  #3 (line in Coconut source)
+    try:  #3 (line in Coconut source)
+        T = _coconut.typing  #3 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
-forever_: IO[Unit] = threadDelay(10**8)  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
+from prelude import do  #5 (line in Coconut source)
+from prelude import Left  #5 (line in Coconut source)
+from prelude import Right  #5 (line in Coconut source)
+from prelude import Unit  #5 (line in Coconut source)
+from prelude import IO  #5 (line in Coconut source)
+from prelude import pure  #5 (line in Coconut source)
+from prelude import bind  #5 (line in Coconut source)
+from prelude import seqM  #5 (line in Coconut source)
+from prelude import ap  #5 (line in Coconut source)
+from prelude import lt  #5 (line in Coconut source)
+from prelude import eq  #5 (line in Coconut source)
+from prelude.Data.Either import isLeft  #6 (line in Coconut source)
+from prelude.base.io import unIO  #7 (line in Coconut source)
+from prelude.Control.Concurrent import threadDelay  #8 (line in Coconut source)
+from prelude.Control.Concurrent.Async import Async  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import AsyncCancelled  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import ConcurrentlyE  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import ExceptionInLinkedThread  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import asyncOn  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import asyncBound  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import asyncWithUnmask  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import async_  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import cancel  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import cancelMany  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import compareAsyncs  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import concurrentlyE  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import link2  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import linkOnly  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import wait  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitAny  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitAnyCatch  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitAnyCatchCancel  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitCatch  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitEitherCancel  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import waitEitherCatchCancel  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import withAsync  #9 (line in Coconut source)
+from prelude.Control.Concurrent.Async import withAsyncWithUnmask  #9 (line in Coconut source)
+from prelude.Control.Exception import mask_  #34 (line in Coconut source)
+from prelude.Control.Exception import throwIO  #34 (line in Coconut source)
+from prelude.Control.Exception import try_  #34 (line in Coconut source)
 
-
-@_coconut_tco  #35 (line in Coconut source)
-def _failing(msg: str) -> IO[Unit]:  #35 (line in Coconut source)
-    return _coconut_tail_call_of(throwIO)(ValueError(msg))  #35 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failing)  #35 (line in Coconut source)
-
-
-def _outcome(a: Async[Unit]) -> type:  #38 (line in Coconut source)
-    return type(unIO(waitCatch(a)).x)  #38 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_outcome)  #38 (line in Coconut source)
+forever_: IO[Unit] = threadDelay(10**8)  #36 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
 
 
-def test_cancelling() -> None:  #41 (line in Coconut source)
-    asyncs = [unIO(async_(forever_)) for _ in range(3)]  #42 (line in Coconut source)
-    unIO(cancelMany(asyncs))  #43 (line in Coconut source)
-    assert [_outcome(a) for a in asyncs] == [AsyncCancelled,] * 3  #44 (line in Coconut source)
-
-    slow, quick = unIO(async_(forever_)), unIO(async_(pure(())))  #46 (line in Coconut source)
-    assert unIO(waitEitherCancel(slow, quick)) == Right(())  #47 (line in Coconut source)
-    assert _outcome(slow) is AsyncCancelled  #48 (line in Coconut source)
-
-    other, failing = unIO(async_(forever_)), unIO(async_(_failing("no")))  #50 (line in Coconut source)
-    first, result = unIO(waitAnyCatchCancel([other, failing]))  #51 (line in Coconut source)
-    assert first == failing, TYPE_CHECKING or _coconut_assert_msg('first == failing', 'first', first, 'failing', failing)  #52 (line in Coconut source)
-    assert isLeft(result)  #53 (line in Coconut source)
-    assert _outcome(other) is AsyncCancelled  #54 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def _failing(msg: str) -> IO[Unit]:  #39 (line in Coconut source)
+    return _coconut_tail_call_of(throwIO)(ValueError(msg))  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cancelling)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failing)  #39 (line in Coconut source)
 
 
-def test_wait_either_catch_cancel() -> None:  #57 (line in Coconut source)
-    slow, failing = unIO(async_(forever_)), unIO(async_(_failing("no")))  #58 (line in Coconut source)
-    result = unIO(waitEitherCatchCancel(slow, failing))  #59 (line in Coconut source)
-    assert (isinstance)(result, Right)  #60 (line in Coconut source)
-    assert isLeft(result.x)  #61 (line in Coconut source)
-    assert _outcome(slow) is AsyncCancelled  #62 (line in Coconut source)
+def _outcome(a: Async[Unit]) -> type:  #42 (line in Coconut source)
+    return type(unIO(waitCatch(a)).x)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wait_either_catch_cancel)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_outcome)  #42 (line in Coconut source)
 
 
-def test_starting() -> None:  #65 (line in Coconut source)
-    assert unIO((bind)(asyncOn(0, pure(1)), wait)) == 1  #66 (line in Coconut source)
-    assert unIO((bind)(asyncBound(pure(2)), wait)) == 2  #67 (line in Coconut source)
-    a = unIO(mask_(asyncWithUnmask(lambda unmask: unmask(forever_))))  #68 (line in Coconut source)
-    unIO(cancel(a))  #69 (line in Coconut source)
-    assert _outcome(a) is AsyncCancelled  #70 (line in Coconut source)
-    assert unIO(withAsyncWithUnmask((lambda unmask: unmask(IO(lambda: 3))), wait)) == 3  #71 (line in Coconut source)
+def test_cancelling() -> None:  #45 (line in Coconut source)
+    asyncs = [unIO(async_(forever_)) for _ in range(3)]  #46 (line in Coconut source)
+    unIO(cancelMany(asyncs))  #47 (line in Coconut source)
+    assert [_outcome(a) for a in asyncs] == [AsyncCancelled,] * 3  #48 (line in Coconut source)
+
+    slow, quick = unIO(async_(forever_)), unIO(async_(pure(())))  #50 (line in Coconut source)
+    assert unIO(waitEitherCancel(slow, quick)) == Right(())  #51 (line in Coconut source)
+    assert _outcome(slow) is AsyncCancelled  #52 (line in Coconut source)
+
+    other, failing = unIO(async_(forever_)), unIO(async_(_failing("no")))  #54 (line in Coconut source)
+    first, result = unIO(waitAnyCatchCancel([other, failing]))  #55 (line in Coconut source)
+    assert first == failing, TYPE_CHECKING or _coconut_assert_msg('first == failing', 'first', first, 'failing', failing)  #56 (line in Coconut source)
+    assert isLeft(result)  #57 (line in Coconut source)
+    assert _outcome(other) is AsyncCancelled  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_starting)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cancelling)  #45 (line in Coconut source)
 
 
-def test_linking() -> None:  #74 (line in Coconut source)
-    a = unIO(async_(forever_))  #75 (line in Coconut source)
-    b = unIO(async_((seqM)(threadDelay(1000), _failing("linked"))))  #76 (line in Coconut source)
-    unIO(link2(a, b))  #77 (line in Coconut source)
-    assert _outcome(a) is ExceptionInLinkedThread  #78 (line in Coconut source)
-
-    ignored = (bind)(async_(_failing("ignored")),  #80 (line in Coconut source)
-        (lambda c: linkOnly(lambda exc: not ((isinstance)(exc, ValueError)), c)))  #81 (line in Coconut source)
-    assert unIO((seqM)((seqM)(ignored, threadDelay(20000)), pure("ok"))) == "ok"  #83 (line in Coconut source)
-    noticed = withAsync(  #84 (line in Coconut source)
-        _failing("noticed"), lambda c: (seqM)(linkOnly(const(True), c), forever_))  #85 (line in Coconut source)
-    assert isLeft(unIO(try_(noticed, ExceptionInLinkedThread)))  #87 (line in Coconut source)
+def test_wait_either_catch_cancel() -> None:  #61 (line in Coconut source)
+    slow, failing = unIO(async_(forever_)), unIO(async_(_failing("no")))  #62 (line in Coconut source)
+    result = unIO(waitEitherCatchCancel(slow, failing))  #63 (line in Coconut source)
+    assert (isinstance)(result, Right)  #64 (line in Coconut source)
+    assert isLeft(result.x)  #65 (line in Coconut source)
+    assert _outcome(slow) is AsyncCancelled  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_linking)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wait_either_catch_cancel)  #61 (line in Coconut source)
 
 
-def test_comparing() -> None:  #90 (line in Coconut source)
-    a, b = unIO(async_(pure(1))), unIO(async_(pure(2)))  #91 (line in Coconut source)
-    assert compareAsyncs(a, a) == eq  #92 (line in Coconut source)
-    assert (compareAsyncs(a, b) == lt) != (compareAsyncs(b, a) == lt)  #93 (line in Coconut source)
+def test_starting() -> None:  #69 (line in Coconut source)
+    assert unIO((bind)(asyncOn(0, pure(1)), wait)) == 1  #70 (line in Coconut source)
+    assert unIO((bind)(asyncBound(pure(2)), wait)) == 2  #71 (line in Coconut source)
+    a = unIO(mask_(asyncWithUnmask(lambda unmask: unmask(forever_))))  #72 (line in Coconut source)
+    unIO(cancel(a))  #73 (line in Coconut source)
+    assert _outcome(a) is AsyncCancelled  #74 (line in Coconut source)
+    assert unIO(withAsyncWithUnmask((lambda unmask: unmask(IO(lambda: 3))), wait)) == 3  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comparing)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_starting)  #69 (line in Coconut source)
 
 
-def test_concurrentlyE() -> None:  #96 (line in Coconut source)
-    assert unIO(concurrentlyE(IO(lambda: Right(1)), IO(lambda: Right("a")))) == Right(  #97 (line in Coconut source)
-        (1, "a"))  #98 (line in Coconut source)
-    assert (  #100 (line in Coconut source)
-        unIO(concurrentlyE((seqM)(forever_, pure(Right(1))), IO(lambda: Left("stop"))))  #101 (line in Coconut source)
-        == Left("stop"))  #102 (line in Coconut source)
-    both = ConcurrentlyE(IO(lambda: Right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #104 (line in Coconut source)
-    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Right(1))))).runConcurrentlyE) == Right(  #105 (line in Coconut source)
-        2)  #106 (line in Coconut source)
-    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Left("e"))))).runConcurrentlyE) == Left(  #108 (line in Coconut source)
-        "e")  #109 (line in Coconut source)
+def test_linking() -> None:  #78 (line in Coconut source)
+    a = unIO(async_(forever_))  #79 (line in Coconut source)
+    b = unIO(async_((seqM)(threadDelay(1000), _failing("linked"))))  #80 (line in Coconut source)
+    unIO(link2(a, b))  #81 (line in Coconut source)
+    assert _outcome(a) is ExceptionInLinkedThread  #82 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrentlyE)  #96 (line in Coconut source)
+    ignored = (bind)(async_(_failing("ignored")),  #84 (line in Coconut source)
+        (lambda c: linkOnly(lambda exc: not ((isinstance)(exc, ValueError)), c)))  #85 (line in Coconut source)
+    assert unIO((seqM)((seqM)(ignored, threadDelay(20000)), pure("ok"))) == "ok"  #87 (line in Coconut source)
+    noticed = withAsync(  #88 (line in Coconut source)
+        _failing("noticed"), lambda c: (seqM)(linkOnly(const(True), c), forever_))  #89 (line in Coconut source)
+    assert isLeft(unIO(try_(noticed, ExceptionInLinkedThread)))  #91 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_linking)  #78 (line in Coconut source)
+
+
+def test_comparing() -> None:  #94 (line in Coconut source)
+    a, b = unIO(async_(pure(1))), unIO(async_(pure(2)))  #95 (line in Coconut source)
+    assert compareAsyncs(a, a) == eq  #96 (line in Coconut source)
+    assert (compareAsyncs(a, b) == lt) != (compareAsyncs(b, a) == lt)  #97 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comparing)  #94 (line in Coconut source)
+
+
+def test_concurrentlyE() -> None:  #100 (line in Coconut source)
+    assert unIO(concurrentlyE(IO(lambda: Right(1)), IO(lambda: Right("a")))) == Right(  #101 (line in Coconut source)
+        (1, "a"))  #102 (line in Coconut source)
+    assert (  #104 (line in Coconut source)
+        unIO(concurrentlyE((seqM)(forever_, pure(Right(1))), IO(lambda: Left("stop"))))  #105 (line in Coconut source)
+        == Left("stop"))  #106 (line in Coconut source)
+    both = ConcurrentlyE(IO(lambda: Right((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))))  #108 (line in Coconut source)
+    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Right(1))))).runConcurrentlyE) == Right(  #109 (line in Coconut source)
+        2)  #110 (line in Coconut source)
+    assert unIO(((ap)(both, ConcurrentlyE(IO(lambda: Left("e"))))).runConcurrentlyE) == Left(  #112 (line in Coconut source)
+        "e")  #113 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_concurrentlyE)  #100 (line in Coconut source)
+
+
+def test_waitAny_tells_which_one() -> None:  #117 (line in Coconut source)
+    @do  #118 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #119 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #119 (line in Coconut source)
+        quick = await async_(IO.__pure__(1))  #120 (line in Coconut source)
+        slow = await async_(threadDelay(60 * 10**6).__fmap__(lambda _: 2))  #121 (line in Coconut source)
+        first = await waitAny([quick, slow])  #122 (line in Coconut source)
+        caught = await waitAnyCatch([quick, slow])  #123 (line in Coconut source)
+        await cancel(slow)  #124 (line in Coconut source)
+        return IO.__pure__((first[0] is quick, first[1], caught[0] is quick))  #125 (line in Coconut source)
+
+
+    assert unIO(go()) == (True, 1, True)  #127 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waitAny_tells_which_one)  #117 (line in Coconut source)

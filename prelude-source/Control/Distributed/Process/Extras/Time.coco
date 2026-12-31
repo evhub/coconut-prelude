@@ -1,0 +1,182 @@
+"""
+Control.Distributed.Process.Extras.Time (the distributed-process-extras
+package): intervals of time, with their units.
+
+    from prelude.Control.Distributed.Process.Extras.Time import asTimeout, seconds, milliSeconds
+
+    asTimeout(seconds(2) + milliSeconds(5)) == 2_005_000
+"""
+
+from prelude.base.types import error
+from prelude.Data.Time.Clock import NominalDiffTime
+
+data Days()
+data Hours()
+data Minutes()
+data Seconds()
+data Millis()
+data Micros()
+
+#: data TimeUnit = Days | Hours | Minutes | Seconds | Millis | Micros
+type TimeUnit = Days | Hours | Minutes | Seconds | Millis | Micros
+
+
+data TimeInterval(unit: TimeUnit, count: int):
+    """
+    data TimeInterval = TimeInterval TimeUnit Int
+    """
+
+    def __add__(self, other: TimeInterval) -> TimeInterval =
+        microSeconds(asTimeout(self) + asTimeout(other))
+
+    def __sub__(self, other: TimeInterval) -> TimeInterval =
+        microSeconds(asTimeout(self) - asTimeout(other))
+
+    def __abs__(self) -> TimeInterval = microSeconds(abs(asTimeout(self)))
+
+
+union AnyDelay:
+    """
+    data Delay = Delay TimeInterval | Infinity | NoDelay
+    """
+    data Delay(interval: TimeInterval)
+    data Infinity()
+    data NoDelay()
+
+    with:
+        case def __add__:
+            type(self, other: AnyDelay) -> AnyDelay
+            case(NoDelay(), y) = y
+            case(x, NoDelay()) = x
+            case(Delay(x), Delay(y)) = Delay(x + y)
+            case(_, _) = Infinity()
+
+
+case def timeToMicros:
+    """
+    timeToMicros :: TimeUnit -> Int -> Int
+    """
+    type(unit: TimeUnit, n: int) -> int
+    case(Micros(), n) = n
+    case(Millis(), n) = n * 1_000
+    case(Seconds(), n) = n * 1_000_000
+    case(Minutes(), n) = n * 60_000_000
+    case(Hours(), n) = n * 3_600_000_000
+    case(Days(), n) = n * 86_400_000_000
+
+
+def asTimeout(interval: TimeInterval) -> int =
+    """
+    asTimeout :: TimeInterval -> Int
+    -- in microseconds, which is what other functions want
+    """
+    timeToMicros(interval.unit, interval.count)
+
+
+def after(n: int, unit: TimeUnit) -> int =
+    """
+    after :: Int -> TimeUnit -> Int
+    """
+    timeToMicros(unit, n)
+
+
+def within(n: int, unit: TimeUnit) -> TimeInterval =
+    """
+    within :: Int -> TimeUnit -> TimeInterval
+    """
+    TimeInterval(unit, n)
+
+
+def microSeconds(n: int) -> TimeInterval =
+    """
+    microSeconds :: Int -> TimeInterval
+    """
+    TimeInterval(Micros(), n)
+
+
+def milliSeconds(n: int) -> TimeInterval =
+    """
+    milliSeconds :: Int -> TimeInterval
+    """
+    TimeInterval(Millis(), n)
+
+
+def seconds(n: int) -> TimeInterval =
+    """
+    seconds :: Int -> TimeInterval
+    """
+    TimeInterval(Seconds(), n)
+
+
+def minutes(n: int) -> TimeInterval =
+    """
+    minutes :: Int -> TimeInterval
+    """
+    TimeInterval(Minutes(), n)
+
+
+def hours(n: int) -> TimeInterval =
+    """
+    hours :: Int -> TimeInterval
+    """
+    TimeInterval(Hours(), n)
+
+
+def timeIntervalToDiffTime(interval: TimeInterval) -> NominalDiffTime =
+    """
+    timeIntervalToDiffTime :: TimeInterval -> NominalDiffTime
+    """
+    NominalDiffTime(asTimeout(interval) * 1_000_000)
+
+
+def diffTimeToTimeInterval(diff: NominalDiffTime) -> TimeInterval =
+    """
+    diffTimeToTimeInterval :: NominalDiffTime -> TimeInterval
+    """
+    microSeconds(round(diff.picoseconds / 1_000_000))
+
+
+case def delayToDiffTime:
+    """
+    delayToDiffTime :: Delay -> NominalDiffTime
+    """
+    type(delay: AnyDelay) -> NominalDiffTime
+    case(Delay(interval)) = timeIntervalToDiffTime(interval)
+    case(NoDelay()) = NominalDiffTime(0)
+    case(Infinity()) = error("delayToDiffTime: Infinity isn't a number of seconds")
+
+
+def diffTimeToDelay(diff: NominalDiffTime) -> AnyDelay =
+    """
+    diffTimeToDelay :: NominalDiffTime -> Delay
+    """
+    Delay(diffTimeToTimeInterval(diff))
+
+
+__all__ = [
+    "Days",
+    "Hours",
+    "Minutes",
+    "Seconds",
+    "Millis",
+    "Micros",
+    "TimeUnit",
+    "TimeInterval",
+    "AnyDelay",
+    "Delay",
+    "Infinity",
+    "NoDelay",
+    "timeToMicros",
+    "asTimeout",
+    "after",
+    "within",
+    "microSeconds",
+    "milliSeconds",
+    "seconds",
+    "minutes",
+    "hours",
+    "timeIntervalToDiffTime",
+    "diffTimeToTimeInterval",
+    "delayToDiffTime",
+    "diffTimeToDelay",
+]

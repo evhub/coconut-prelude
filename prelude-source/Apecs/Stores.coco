@@ -1,0 +1,210 @@
+"""
+Apecs.Stores: where components are kept. Each of these takes the type of
+component last, as Apecs.Core's component wants it: Map, or Cache$(100, Map).
+"""
+
+import typing as T
+
+from prelude import Just, nothing, error, Maybe
+from prelude.Apecs.Core import acting, Entity, Store, System, World
+from prelude.base.classes import mempty_as
+from prelude.base.io import unIO
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+
+
+def _name(tp: T.Any) -> str = getattr(tp, "__name__", str(tp))
+
+
+class Map(Store):
+    """
+    newtype Map c = Map (IORef (IntMap c))
+    -- any number of entities have one. Its entities are in order when a
+    --  system goes through them.
+    """
+    cachable = True
+
+    def __init__(self, tp: T.Any) -> None:
+        self.component = tp
+        self.contents: T.Dict[int, T.Any] = {}
+
+    def shown(self) -> str = f"the Map of {_name(self.component)}"
+
+    def __explGet__(self, ety: int) -> T.Any = (
+        self.contents[ety] if ety in self.contents else error(
+            f"Reading non-existent Map component {_name(self.component)} for entity {ety}"
+        )
+    )
+
+    def __explExists__(self, ety: int) -> bool = ety in self.contents
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        self.contents[ety] = x  # NOQA (stores are what changes)
+
+    def __explDestroy__(self, ety: int) -> None:
+        self.contents.pop(ety, None)
+
+    def __explMembers__(self) -> int[] = sorted(self.contents)
+
+
+class Unique(Store):
+    """
+    newtype Unique c = Unique (IORef (Maybe (Int, c)))
+    -- at most one entity has one: giving it to another takes it away from
+    --  the first
+    """
+
+    def __init__(self, tp: T.Any) -> None:
+        self.component = tp
+        self.owner: Maybe[(int; T.Any)] = nothing
+
+    def shown(self) -> str = f"the Unique {_name(self.component)}"
+
+    def __explGet__(self, ety: int) -> T.Any = match self.owner:
+        case Just((_, x)) = x
+        case _ = error(
+            f"Reading non-existent Unique component {_name(self.component)} for entity {ety}"
+        )
+
+    def __explExists__(self, ety: int) -> bool = match self.owner:
+        case Just((==ety, _)) = True
+        case _ = False
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        self.owner = Just((ety, x))  # NOQA (stores are what changes)
+
+    def __explDestroy__(self, ety: int) -> None:
+        if self.__explExists__(ety):
+            self.owner = nothing  # NOQA (stores are what changes)
+
+    def __explMembers__(self) -> int[] = match self.owner:
+        case Just((ety, _)) = [ety]
+        case _ = []
+
+
+class Global(Store):
+    """
+    newtype Global c = Global (IORef c)
+    -- one that all entities share, which starts as the component's mempty:
+    --  the time, or a score. get(Time) reads it, for any entity will do.
+    """
+
+    def __init__(self, tp: T.Any) -> None:
+        self.component = tp
+        self.contents: IORef[T.Any] = unIO(newIORef(mempty_as(tp)))
+
+    def shown(self) -> str = f"the Global {_name(self.component)}"
+
+    def __explGet__(self, ety: int) -> T.Any = unIO(readIORef(self.contents))
+
+    def __explExists__(self, ety: int) -> bool = True
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        unIO(writeIORef(self.contents, x))
+
+
+class Cache(Store):
+    """
+    data Cache (n :: Nat) s
+    -- a store of a fixed size (the next power of two) in front of another,
+    --  which gets a component once something else needs its place. A dict is
+    --  as fast as a cache already, so it's only worth it for a store that's
+    --  slow: Cache$(1000, OnDisk). UCache and SCache, whose components are
+    --  unboxed, have nothing to add to that.
+    """
+    cachable = True
+
+    def __init__(self, size: int, inner: T.Any -> T.Any, tp: T.Any) -> None:
+        self.inner = inner(tp)
+        if not self.inner.cachable:
+            raise TypeError(f"can't put a Cache in front of {self.inner.shown()}")
+        self.mask = (1 << (size - 1).bit_length()) - 1
+        #: the entity and the component in each place
+        self.places: T.Dict[int, (int; T.Any)] = {}
+
+    def shown(self) -> str = f"a Cache of {self.inner.shown()}"
+
+    def _cached(self, ety: int) -> Maybe[T.Any] = match self.places.get(ety & self.mask):
+        case (==ety, x) = Just(x)
+        case _ = nothing
+
+    def __explGet__(self, ety: int) -> T.Any = match self._cached(ety):
+        case Just(x) = x
+        case _ = self.inner.__explGet__(ety)
+
+    def __explExists__(self, ety: int) -> bool =
+        self._cached(ety) `isinstance` Just or self.inner.__explExists__(ety)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        match self.places.get(ety & self.mask):
+            case (other, old) if other != ety:
+                self.inner.__explSet__(other, old)
+            case _:
+                pass
+        self.places[ety & self.mask] = (ety, x)  # NOQA (stores are what changes)
+
+    def __explDestroy__(self, ety: int) -> None:
+        if self._cached(ety) `isinstance` Just:
+            self.places.pop(ety & self.mask)
+        self.inner.__explDestroy__(ety)
+
+    def __explMembers__(
+        self,
+    ) -> int[] = [ety for _, (ety, _) in sorted(self.places.items(), key=.[0])] + [
+        ety for ety in self.inner.__explMembers__()
+        if not self._cached(ety) `isinstance` Just
+    ]
+
+
+class ReadOnly(Store):
+    """
+    newtype ReadOnly s = ReadOnly s
+    -- a store that set and destroy don't change, only setReadOnly and
+    --  destroyReadOnly: @component(ReadOnly$(Map))
+    """
+
+    def __init__(self, inner: T.Any -> T.Any, tp: T.Any) -> None:
+        self.inner = inner(tp)
+
+    def shown(self) -> str = f"{self.inner.shown()}, which is read-only"
+
+    def __explGet__(self, ety: int) -> T.Any = self.inner.__explGet__(ety)
+
+    def __explExists__(self, ety: int) -> bool = self.inner.__explExists__(ety)
+
+    def __explMembers__(self) -> int[] = self.inner.__explMembers__()
+
+
+def _read_only(world: World, tp: T.Any) -> Store:
+    """The store behind a component's ReadOnly."""
+    store: T.Any = world.stores[tp]
+    if not store `isinstance` ReadOnly:
+        raise TypeError(f"{_name(tp)} isn't read-only")
+    return store.inner
+
+
+def setReadOnly(ety: Entity, x: T.Any) -> System[Unit] =
+    """
+    setReadOnly :: Entity -> c -> SystemT w m ()
+    """
+    acting(
+        world => _read_only(world, x.__component__).__explSet__(ety.unEntity, x)
+    )
+
+
+def destroyReadOnly(tp: T.Any, ety: Entity) -> System[Unit] =
+    """
+    destroyReadOnly :: Entity -> Proxy c -> SystemT w m ()
+    """
+    acting(world => _read_only(world, tp).__explDestroy__(ety.unEntity))
+
+
+__all__ = [
+    "Map",
+    "Unique",
+    "Global",
+    "Cache",
+    "ReadOnly",
+    "setReadOnly",
+    "destroyReadOnly",
+]

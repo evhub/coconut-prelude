@@ -1,0 +1,67 @@
+"""
+Numeric.Probability.Monad: loops of actions in any monad.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+
+type Step = T.Any -> T.Any
+
+
+def compose(steps: Step$[]) -> Step =
+    """
+    compose :: Monad m => [a -> m a] -> a -> m a
+    -- one after another, from the first
+    """
+    kept = list(steps)
+    x => reduce(bind, kept, pure(x))
+
+
+def \iterate(n: int, step: Step) -> Step =
+    """
+    iterate :: Monad m => Int -> (a -> m a) -> a -> m a
+    """
+    compose([step] * n)
+
+
+def walk(n: int, step: Step) -> Step =
+    """
+    walk :: Monad m => Int -> (a -> m a) -> a -> m [a]
+    -- where it was before each of n steps
+    """
+
+    def go(left: int, x: T.Any) -> T.Any = (
+        pure([])
+        if left <= 0
+        else step(x) `bind` go$(left - 1) `bind` (xs => pure([x] + xs))
+    )
+
+    go$(n)
+
+
+def doWhile(test: T.Any -> bool, step: Step) -> Step =
+    """
+    doWhile :: Monad m => (a -> Bool) -> (a -> m a) -> a -> m a
+    """
+    x => step(x) `bind` while_(test, step)
+
+
+def while_(test: T.Any -> bool, step: Step) -> Step =
+    """
+    while :: Monad m => (a -> Bool) -> (a -> m a) -> a -> m a
+    """
+    def go(x: T.Any) -> T.Any = step(x) `bind` go if test(x) else pure(x)
+    go
+
+
+def whileTrace(test: T.Any -> T.Any, action: T.Any) -> T.Any =
+    """
+    whileTrace :: Monad m => (a -> m Bool) -> m a -> m [a]
+    -- each result, until one that the test says no to, which is the last
+    """
+    action `bind` (x => test(x) `bind` (
+        more => whileTrace(test, action) `bind` (xs => pure([x] + xs)) if more else pure(
+            [x]
+        )
+    ))

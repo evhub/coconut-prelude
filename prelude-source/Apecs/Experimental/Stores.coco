@@ -1,0 +1,93 @@
+"""
+Apecs.Experimental.Stores: components with a history.
+"""
+
+import typing as T
+
+from prelude.Apecs.Components import MaybeStore, storeOf
+from prelude.Apecs.Core import Store, World
+from prelude.base.types import Just
+
+
+data Stack[C](getStack: T.List[C]):
+    """
+    newtype Stack c = Stack {getStack :: [c]}
+    -- all that a component whose store is a Pushdown has been, newest first:
+    --  get(Stack[Mode], ety)
+    """
+
+    @staticmethod
+    def __getStore__(world: World, tp: T.Any) -> Store =
+        StackStore(_pushdown(storeOf(world, tp)))
+
+    def __explWrite__(self, world: World, ety: int) -> None:
+        if not self.getStack:
+            raise TypeError(
+                "Stack([]) doesn't say of what: write Not(Stack[Component]) instead"
+            )
+        newest: T.Any = self.getStack[0]
+        _pushdown(storeOf(world, newest.__component__)).stacks.__explSet__(ety, self)
+
+
+def _pushdown(store: T.Any) -> Pushdown:
+    if not store `isinstance` Pushdown:
+        raise TypeError(f"{store.shown()} has no history: only a Pushdown does")
+    return store
+
+
+class Pushdown(Store):
+    """
+    newtype Pushdown s c = Pushdown (s (Stack c))
+    -- setting a component puts it on top of what was there, and destroying
+    --  it brings that back: @component(Pushdown$(Map))
+    """
+
+    def __init__(self, inner: T.Any -> T.Any, tp: T.Any) -> None:
+        self.stacks = inner(tp)
+
+    def shown(self) -> str = f"a Pushdown of {self.stacks.shown()}"
+
+    def _stack(self, ety: int) -> T.List[T.Any] =
+        match MaybeStore(self.stacks).__explGet__(ety):
+            case Just(stack) = stack.getStack
+            case _ = []
+
+    def __explGet__(self, ety: int) -> T.Any = self.stacks.__explGet__(ety).getStack[0]
+
+    def __explExists__(self, ety: int) -> bool = self._stack(ety) != []
+
+    def __explSet__(self, ety: int, x: T.Any) -> None =
+        self.stacks.__explSet__(ety, Stack([x, *self._stack(ety)]))
+
+    def __explDestroy__(self, ety: int) -> None:
+        match self._stack(ety):
+            case [_, older] + rest:
+                self.stacks.__explSet__(ety, Stack([older, *rest]))
+            case _:
+                self.stacks.__explDestroy__(ety)
+
+    def __explMembers__(self) -> int[] = self.stacks.__explMembers__()
+
+
+class StackStore(Store):
+    """newtype StackStore s = StackStore s"""
+
+    def __init__(self, pushdown: Pushdown) -> None:
+        self.stacks = pushdown.stacks
+
+    def __explGet__(self, ety: int) -> T.Any = self.stacks.__explGet__(ety)
+
+    def __explExists__(self, ety: int) -> bool = self.stacks.__explExists__(ety)
+
+    def __explSet__(self, ety: int, x: T.Any) -> None:
+        if x.getStack:
+            self.stacks.__explSet__(ety, x)
+        else:
+            self.stacks.__explDestroy__(ety)
+
+    def __explDestroy__(self, ety: int) -> None = self.stacks.__explDestroy__(ety)
+
+    def __explMembers__(self) -> int[] = self.stacks.__explMembers__()
+
+
+__all__ = ["Pushdown", "Stack"]

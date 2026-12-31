@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc48a78fe
+# __coconut_hash__ = 0x8a1ae1db
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/tests/test_katip.coco by the Coconut compiler; edit that file rather than this one.
@@ -1040,4 +1040,28 @@ def test_json_scribe(tmp_path: T.Any) -> None:  #526 (line in Coconut source)
         ("one", "Info", {"n": [1, 2]}, ["app", "ns"]),  #550 (line in Coconut source)
         ("two", "Error", {"n": [1, 2]}, ["app", "ns"])]  #551 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_json_scribe)  #526 (line in Coconut source)
+
+
+def test_each_scribe_gets_every_item() -> None:  #555 (line in Coconut source)
+    @do  #556 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #557 (line in Coconut source)
+    async def run() -> IO[T.Any]:  #557 (line in Coconut source)
+        one, first = await _recording()  #558 (line in Coconut source)
+        two, second = await _recording(_coconut_partial(permitItem, ErrorS()))  #559 (line in Coconut source)
+        env = await initLogEnv("app", "test")  #560 (line in Coconut source)
+        env2 = await registerScribe("one", first, defaultScribeSettings, env)  #561 (line in Coconut source)
+        env3 = await registerScribe("two", second, defaultScribeSettings, env2)  #562 (line in Coconut source)
+        await runKatipT(env3, logMsg("x", InfoS(), "info"))  #563 (line in Coconut source)
+        await runKatipT(env3, logMsg("x", ErrorS(), "error"))  #564 (line in Coconut source)
+        await closeScribes(env3)  #565 (line in Coconut source)
+        seen = await readIORef(one)  #566 (line in Coconut source)
+        seen_too = await readIORef(two)  #567 (line in Coconut source)
+        return pure((len(seen), len(seen_too)))  #568 (line in Coconut source)
+
+    # (with the "closed" at the end)
+
+    assert unIO(run()) == (3, 2)  #571 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_each_scribe_gets_every_item)  #555 (line in Coconut source)

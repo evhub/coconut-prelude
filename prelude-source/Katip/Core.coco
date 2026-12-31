@@ -25,7 +25,7 @@ from prelude.base.classes import (
 from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.do_notation import do
 from prelude.base.enum import enumFromTo
-from prelude.base.foldable import sequence_
+from prelude.base.foldable import mapM_
 from prelude.base.instances import defines, method
 from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
@@ -813,12 +813,12 @@ def logKatipItem(item: Item[T.Any]) -> T.Any =
 
 def _send(env: LogEnv, item: Item[T.Any]) -> IO[Unit] =
     """Gives an item to each scribe that permits it, unless it's too far behind."""
-    sequence_([
-        handle.shScribe.scribePermitItem(item) `bind` (
+    mapM_(
+        handle => handle.shScribe.scribePermitItem(item) `bind` (
             yes => when(yes, atomically(_offer(handle.shChan, item)))
-        )
-        for handle in env.logEnvScribes.values()
-    ]) `seqM` IO.__pure__(())
+        ),
+        [*env.logEnvScribes.values()],
+    ) `seqM` IO.__pure__(())
 
 
 def _offer(queue: TBQueue[T.Any], item: T.Any) -> STM[Unit] =

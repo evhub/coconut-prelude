@@ -391,3 +391,31 @@ def test_select_class() -> None:
         St.evalStateT(best `bind` (x => get `bind` (s => pure(x * s))), -1), x => pure(x)
     )
     assert picked == pure(-1)
+
+
+def test_what_is_raised_before_an_action_is_caught() -> None:
+    """Exceptions of plain code count, even where there's no action of the inner monad yet."""
+
+    def raises(_: T.Any) -> T.Any:
+        raise ValueError("early")
+
+    def says(exc: ValueError) -> T.Any = pure(str(exc))
+
+    reader = R.ReaderT(_ => IO.__pure__(1)).__bind__(raises)
+    asked = R.ReaderT(raises)
+    state = St.StateT(s => IO.__pure__((1, s))).__bind__(raises)
+    assert unIO(R.runReaderT(C.catch(reader, says), 0)) == "early"
+    assert unIO(R.runReaderT(C.catch(asked, says), 0)) == "early"
+    assert unIO(St.evalStateT(C.catch(state, says), 0)) == "early"
+    assert (
+        unIO(
+            St.evalStateT(
+                R.runReaderT(C.catch(R.ReaderT(_ => St.StateT(raises)), says), 0), 0
+            )
+        )
+        == "early"
+    )
+    assert unIO(R.runReaderT(C.try_(asked), 0)) `isinstance` Left
+    assert raised(() => unIO(R.runReaderT(C.catch(
+        R.ReaderT(raises), def (exc: KeyError) => pure("other")
+    ), 0))) `isinstance` ValueError

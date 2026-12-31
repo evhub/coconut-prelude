@@ -1,0 +1,236 @@
+"""
+Apecs.System: reading and changing worlds. Functions that need to know which
+components take the type first, before Haskell's arguments:
+
+    cmap(type (Position; Velocity), def ((p, v)) => Position(p.x + v.x, p.y + v.y))
+
+Where a component is written goes by what it is. The functions that write what
+another one gives can be told the type after it, for what doesn't say it by
+itself: cmap(Health, hurt, Maybe[Health]) takes the health of an entity away if
+hurt gives nothing.
+"""
+
+import typing as T
+
+from prelude.Apecs.Components import storeOf, write
+from prelude.Apecs.Core import acting, asking, Entity, System, World
+from prelude.base.foldable import mapM_
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Monad import foldM, void
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.typevars import TypeForm
+
+
+#: global :: Entity
+#: -- an entity for where it doesn't matter which one it is, with a Global
+global_ = Entity(-1)
+
+
+def runSystem(system: T.Any, world: World) -> T.Any =
+    """
+    runSystem :: SystemT w m a -> w -> m a
+    """
+    runReaderT(system, world)
+
+
+def runWith(world: World, system: T.Any) -> T.Any =
+    """
+    runWith :: w -> SystemT w m a -> m a
+    """
+    runReaderT(system, world)
+
+
+def _writer(world: World, to: T.Any) -> ((int, T.Any) -> None) =
+    """What writes a value for an entity, of the type to if there is one."""
+    write$(world) if to is None else storeOf(world, to).__explSet__
+
+
+# One entity:
+
+
+def get[C](tp: TypeForm[C], ety: Entity = global_) -> System[C] =
+    """
+    get :: Get w m c => Entity -> SystemT w m c
+    -- an entity's component. get(Maybe[Position], ety) is for one that it
+    --  might not have, and get(Time) for a Global.
+    """
+    asking(world => T.cast(C, storeOf(world, tp).__explGet__(ety.unEntity)))
+
+
+def \set(ety: Entity, x: T.Any, tp: T.Any = None) -> System[Unit] =
+    """
+    set :: Set w m c => Entity -> c -> SystemT w m ()
+    -- also Haskell's $=, as ety `set` x
+    """
+    acting(world => _writer(world, tp)(ety.unEntity, x))
+
+
+def exists(tp: T.Any, ety: Entity) -> System[bool] =
+    """
+    exists :: Get w m c => Entity -> Proxy c -> SystemT w m Bool
+    """
+    asking(world => storeOf(world, tp).__explExists__(ety.unEntity))
+
+
+def destroy(tp: T.Any, ety: Entity) -> System[Unit] =
+    """
+    destroy :: Destroy w m c => Entity -> Proxy c -> SystemT w m ()
+    """
+    acting(world => storeOf(world, tp).__explDestroy__(ety.unEntity))
+
+
+def modify[C](
+    tp: TypeForm[C],
+    ety: Entity,
+    func: C -> T.Any,
+    to: T.Any = None,
+) -> System[Unit] =
+    """
+    modify :: (Get w m cx, Set w m cy) => Entity -> (cx -> cy) -> SystemT w m ()
+    -- does nothing if the entity doesn't have what's asked for. Also
+    --  Haskell's $~.
+    """
+
+    def change(world: World) -> None:
+        store = storeOf(world, tp)
+        if store.__explExists__(ety.unEntity):
+            _writer(world, to)(
+                ety.unEntity, func(T.cast(C, store.__explGet__(ety.unEntity)))
+            )
+
+    acting(change)
+
+
+# All of them:
+
+
+def _each(world: World, tp: T.Any) -> (int; T.Any)$[] =
+    """
+    The entities that have what's of type tp, which are found at once, each
+    with what that is, which is found when its turn comes.
+    """
+    ((ety, store.__explGet__(ety)) for ety in store.__explMembers__()) where:
+        store = storeOf(world, tp)
+
+
+def cmap[C](tp: TypeForm[C], func: C -> T.Any, to: T.Any = None) -> System[Unit] =
+    """
+    cmap :: (Get w m cx, Members w m cx, Set w m cy) => (cx -> cy) -> SystemT w m ()
+    -- writes func of the components of each entity that has those of type tp
+    """
+
+    def change(world: World) -> None:
+        put = _writer(world, to)
+        consume(put(ety, func(x)) for ety, x in _each(world, tp))
+
+    acting(change)
+
+
+def cmapIf[P, C](
+    cond_tp: TypeForm[P],
+    cond: P -> bool,
+    tp: TypeForm[C],
+    func: C -> T.Any,
+    to: T.Any = None,
+) -> System[Unit] =
+    """
+    cmapIf :: (Get w m cx, Get w m cp, Members w m cx, Set w m cy)
+        => (cp -> Bool) -> (cx -> cy) -> SystemT w m ()
+    -- cmap for the entities that also have something of type cond_tp, for
+    --  which cond is true
+    """
+
+    def change(world: World) -> None:
+        put = _writer(world, to)
+        subject = storeOf(world, tp)
+        condition = storeOf(world, cond_tp)
+        consume(
+            put(ety, func(T.cast(C, subject.__explGet__(ety))))
+            for ety in subject.__explMembers__()
+            if condition.__explExists__(ety)
+            and cond(T.cast(P, condition.__explGet__(ety)))
+        )
+
+    acting(change)
+
+
+def cmapM[C](tp: TypeForm[C], func: C -> T.Any, to: T.Any = None) -> System[Unit] =
+    """
+    cmapM :: (Get w m cx, Set w m cy, Members w m cx)
+        => (cx -> SystemT w m cy) -> SystemT w m ()
+    -- cmap for a func that gives systems, whose results are written
+    """
+    _forEach(tp, (ety, x) => func(x).__bind__(y => \set(Entity(ety), y, to)))
+
+
+def cmapM_[C](tp: TypeForm[C], func: C -> T.Any) -> System[Unit] =
+    """
+    cmapM_ :: (Get w m c, Members w m c) => (c -> SystemT w m ()) -> SystemT w m ()
+    """
+    _forEach(tp, (_, x) => func(x))
+
+
+def _forEach(tp: T.Any, func: (int, T.Any) -> T.Any) -> System[Unit] =
+    """Run func(ety, x) for each entity that has something of type tp."""
+    _members(tp).__bind__(mapM_$(ety => get(tp, Entity(ety)).__bind__(func$(ety))))
+
+
+def _members(tp: T.Any) -> System[int[]] = asking(
+    world => storeOf(world, tp).__explMembers__()
+)
+
+
+def cfold[C, A](tp: TypeForm[C], func: (A, C) -> A, start: A) -> System[A] =
+    """
+    cfold :: (Members w m c, Get w m c) => (a -> c -> a) -> a -> SystemT w m a
+    """
+    asking(world => reduce(func, (x for _, x in _each(world, tp)), start))
+
+
+def cfoldM[C, A](tp: TypeForm[C], func: (A, C) -> T.Any, start: A) -> System[A] =
+    """
+    cfoldM :: (Members w m c, Get w m c) => (a -> c -> SystemT w m a) -> a -> SystemT w m a
+    """
+    _members(tp).__bind__(
+        foldM$((acc, ety) => get(tp, Entity(ety)).__bind__(func$(acc)), start)
+    )
+
+
+def cfoldM_[C, A](tp: TypeForm[C], func: (A, C) -> T.Any, start: A) -> System[Unit] =
+    """
+    cfoldM_ :: (Members w m c, Get w m c) => (a -> c -> SystemT w m a) -> a -> SystemT w m ()
+    """
+    void(cfoldM(tp, func, start))
+
+
+def collect[C, A](tp: TypeForm[C], func: C -> Maybe[A]) -> System[T.List[A]] =
+    """
+    collect :: (Get w m components, Members w m components) => (components -> Maybe a) -> SystemT w m [a]
+    -- what's in each Just that func gives, in the order of the entities
+    --  (Haskell's are the other way around). collect(tp, Just) is everything.
+    """
+    asking(world => [
+        found.x
+        for found in (func(T.cast(C, x)) for _, x in _each(world, tp))
+        if found `isinstance` Just
+    ])
+
+
+__all__ = [
+    "global_",
+    "runSystem",
+    "runWith",
+    "get",
+    "set",
+    "exists",
+    "destroy",
+    "modify",
+    "cmap",
+    "cmapIf",
+    "cmapM",
+    "cmapM_",
+    "cfold",
+    "cfoldM",
+    "cfoldM_",
+    "collect",
+]

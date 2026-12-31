@@ -1,0 +1,307 @@
+"""Tests for Numeric.Probability, by way of the package's own examples."""
+
+import typing as T
+
+import pytest
+
+import prelude.Numeric.Probability.Distribution as Dist
+import prelude.Numeric.Probability.Expectation as Expectation
+import prelude.Numeric.Probability.Monad as MonadExt
+import prelude.Numeric.Probability.Object as Obj
+import prelude.Numeric.Probability.Random as Rnd
+import prelude.Numeric.Probability.Transition as Trans
+from prelude import do, Just, Maybe, Nothing, nothing, over, pure, show
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import unIO
+from prelude.base.types import ErrorCall
+from prelude.Control.Monad import replicateM, when
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT
+from prelude.Numeric.Probability import Shape, Trace
+from prelude.Numeric.Probability.Distribution import (
+    Case, Other, probability, operator >>=?, operator ?=<<
+)
+from prelude.Numeric.Probability.Percentage import (
+    display, displayBars, percent, roundRel, showPfix
+)
+from prelude.Numeric.Probability.Simulation import (
+    operator ~.,
+    operator ~..,
+    operator ~*.,
+)
+from prelude.System.Random import mkStdGen
+from prelude.tests.helpers import raised
+
+die = Dist.uniform(range(1, 7))
+
+
+def test_dice() -> None:
+    assert probability((x => x > 3), die) == over(1, 2)
+    assert probability((. == [6, 6]), replicateM(2, die)) == over(1, 36)
+    assert Dist.norm(replicateM(2, die)) == replicateM(2, die)
+    assert Dist.size(Dist.norm(die + die)) == 11
+    assert Dist.expected(die + die) == 7
+    assert Dist.expected(die * 2 - 1) == 6
+    assert Dist.expected(10 - die) == over(13, 2)
+    assert Dist.variance(die) == over(35, 12)
+    assert Dist.stdDev(die) == pytest.approx(1.7078, abs=1e-4)
+    assert abs(die - 4).decons == [
+        (0, over(1, 6)),
+        (1, over(1, 3)),
+        (2, over(1, 3)),
+        (3, over(1, 6)),
+    ]
+    assert (-die).decons[0] == (-1, over(1, 6))
+    assert Dist.extract(6 / Dist.uniform([2, 4])) == [over(3, 2), 3]
+
+
+def test_show() -> None:
+    assert show(Dist.uniform([2, 1, 1])) == "fromFreqs [(1,2 % 3),(2,1 % 3)]"
+    assert show(Just(Dist.certainly("x"))) == 'Just (fromFreqs [("x",1)])'
+    assert Dist.pretty(show, Dist.uniform([5, 10, 10])) == "10 2 % 3\n 5 1 % 3\n"
+    assert Dist.pretty(show, Dist.Dist([])) == "Impossible"
+
+
+def test_making() -> None:
+    assert Dist.choose(0.25, "a", "b").decons == [("a", 0.25), ("b", 0.75)]
+    assert Dist.enum([3, 1], "ab").decons == [("a", over(3, 4)), ("b", over(1, 4))]
+    assert Dist.linear([1, 2, 3]).decons == [(1, 0), (2, over(1, 3)), (3, over(2, 3))]
+    assert Dist.uniform(["only"]).decons == [("only", 1)]
+    assert Dist.linear(["only"]).decons == [("only", 1)]
+    normal = [p for _, p in Dist.normal(range(5)).decons]
+    assert normal == pytest.approx(normal[::-1])
+    assert max(normal) == normal[2]
+    falling = [p for _, p in Dist.negExp(range(3)).decons]
+    assert falling == sorted(falling, reverse=True)
+    assert Shape.normal(0.5) == pytest.approx(0.39894, abs=1e-5)
+    assert raised(() => Dist.uniform([])) `isinstance` ErrorCall
+    assert raised(() => Dist.cons([(1, 0.5)])) `isinstance` ErrorCall
+    assert Dist.cons([(1, 0.5), (2, 0.5)]) `Dist.approx` Dist.uniform([2, 1])
+
+
+def test_equality() -> None:
+    assert Dist.uniform([1, 2, 1, 2]) == Dist.uniform([2, 1])
+    assert Dist.uniform([1, 2, 2]) != Dist.uniform([2, 1])
+    # what has no order stays in the order it came in
+    assert Dist.extract(Dist.norm(Dist.uniform(["a", 1, "a"]))) == ["a", 1]
+
+
+def test_selecting() -> None:
+    odds = Dist.enum([5, 3, 1, 1], "abcd")
+    assert Dist.above(over(3, 10), odds).decons == [
+        (Other(), over(1, 5)), (Case("a"), over(1, 2)), (Case("b"), over(3, 10))
+    ]
+    assert Dist.extract(Dist.below(over(1, 10), odds)) == [Other(), Case("c"), Case("d")]
+    assert [Dist.selectP(odds, p) for p in (0, 0.5, 0.6, 0.95, 2)] == [
+        "a",
+        "a",
+        "b",
+        "d",
+        "d",
+    ]
+    assert Dist.mapMaybe((x => Just(x.upper()) if x < "c" else nothing), odds) == (
+        Dist.enum([5, 3], "AB")
+    )
+    assert probability(Dist.oneOf("ab"), odds) == over(4, 5)
+    assert Dist.truth(Dist.map((.>"a"), odds)) == over(1, 2)
+    assert Dist.cond(Dist.choose(over(1, 3), True, False), die, Dist.certainly(1)) == (
+        Dist.enum([13, 1, 1, 1, 1, 1], range(1, 7))
+    )
+
+
+@deriving(Ord)
+union Child:
+    data Boy()
+    data Girl()
+
+
+def test_boys() -> None:
+    birth = Dist.uniform([Boy(), Girl()])
+    family = replicateM(2, birth)
+    with_boy = (xs => Boy() in xs) ?=<< family
+    assert probability((. == [Boy(), Boy()]), with_boy) == over(1, 3)
+    assert Dist.map(.count(Boy()), family >>=? (xs => Boy() in xs)) == Dist.enum(
+        [2, 1], [1, 2]
+    )
+
+
+def test_monty_hall() -> None:
+    doors = {"A", "B", "C"}
+
+    def game(strategy: (str, str) -> str) -> T.Any:
+        @do
+        async def play() -> Dist.Dist[bool]:
+            prize = await Dist.uniform(doors)
+            chosen = await Dist.uniform(doors)
+            opened = await Dist.uniform(doors - {prize, chosen})
+            return pure(strategy(chosen, opened) == prize)
+
+        return Dist.truth(play())
+
+    def switch(chosen: str, opened: str) -> str =
+        next(iter(doors - {chosen, opened}))
+
+    assert game((chosen, _) => chosen) == over(1, 3)
+    assert game(switch) == over(2, 3)
+
+
+def test_bayesian_network() -> None:
+    def event(p: T.Any, x: str) -> T.Any = Trans.maybe(p, (. + [x]))
+
+    def alarm(seen: T.List[str]) -> Dist.Dist[T.Any] = (
+        event(1, "E")
+        if "A" in seen
+        else event(over(1, 2), "E")
+        if "B" in seen
+        else Trans.id
+    )(seen)
+
+    network = MonadExt.compose([event(over(1, 10), "A"), event(over(1, 5), "B"), alarm])(
+        []
+    )
+    assert probability((xs => "E" in xs), network) == over(19, 100)
+    given = Dist.filter((xs => "E" in xs), network)
+    assert probability((xs => "A" in xs), given) == over(10, 19)
+
+
+def test_transitions() -> None:
+    step = Trans.enum([1, 2, 1], [(.-1), ident, (.+1)])
+    assert Trans.compose([step] * 2)(0) == Dist.enum([1, 4, 6, 4, 1], range(-2, 3))
+    assert Trans.compose([step] * 2)(0) == Dist.norm(MonadExt.iterate(2, step)(0))
+    assert Trans.compose([])(5) == Dist.certainly(5)
+    either_ = Trans.uniformT([Trans.apply((.+1)), step])
+    assert Dist.expected(either_(0)) == over(1, 2)
+    assert Trans.map(abs, step)(0) == Dist.uniform([0, 1])
+    assert Trans.enumT([1, 1], [Trans.id, step])(3) == Dist.enum([1, 6, 1], [2, 3, 4])
+    assert Trans.linear([ident, (.+1)])(3) == Dist.linear([3, 4])
+
+
+def test_until_left() -> None:
+    from prelude import Left, Right
+
+    # three throws at most, stopping at a six
+    def throw(n: int) -> T.Any = (
+        Dist.certainly(Left("lost"))
+        if n == 0
+        else Dist.choose(over(1, 6), Left("won"), Right(n - 1))
+    )
+
+    assert Trans.untilLeft(throw, Dist.certainly(3)) == Dist.enum(
+        [125, 91], ["lost", "won"]
+    )
+
+    def by_itself(again: T.Any) -> T.Any =
+        n => (
+            pure("lost")
+            if n == 0
+            else ExceptT(Dist.choose(over(1, 6), True, False).__fmap__(Right)) `_bound` (
+                won => pure("won") if won else again(n - 1)
+            )
+        )
+
+    assert Trans.fix(by_itself, Dist.certainly(3)) == Dist.enum(
+        [125, 91], ["lost", "won"]
+    )
+    # with floats, what goes on forever ends
+    forever = Trans.untilLeft(
+        (n => Dist.choose(0.5, Left(n % 2), Right(n + 1))), Dist.certainly(0)
+    )
+    assert dict(forever.decons) == pytest.approx({0: 2 / 3, 1: 1 / 3})
+
+
+def _bound(m: T.Any, func: T.Any) -> T.Any = m.__bind__(func)
+
+
+def test_loops() -> None:
+    assert MonadExt.while_((.<5), (x => [x + 1]))(0) == [5]
+    assert MonadExt.doWhile((.<5), (x => [x + 1]))(7) == [8]
+    assert MonadExt.walk(3, (x => [x + 1]))(0) == [[0, 1, 2]]
+    assert Trace.walk(3, (.*2))(1) == [1, 2, 4]
+    spaces = Trace.walk(3, .__bind__(Trans.uniform([ident, (.+1)])))(Dist.certainly(0))
+    assert spaces[2] == Dist.enum([1, 2, 1], range(3))
+
+
+def test_random() -> None:
+    g = mkStdGen(7)
+    throws = Rnd.runSeed(g, replicateM(600, Rnd.pick(die)))
+    assert set(throws) == set(range(1, 7))
+    assert unIO(Rnd.run(Rnd.pick(Dist.certainly("x")))) == "x"
+
+    def grow(height: int) -> Dist.Dist[int] = Dist.uniform([height, height + 1])
+
+    once = Rnd.runSeed(g, (400 ~. grow)(0))
+    assert Dist.extract(once) == [0, 1]
+    assert float(Dist.expected(once)) == pytest.approx(0.5, abs=0.1)
+    later = Rnd.runSeed(g, ((400, 4) ~*. grow)(0))
+    assert float(Dist.expected(later)) == pytest.approx(2, abs=0.3)
+    history = Rnd.runSeed(g, ((400, 3) ~.. grow)(0))
+    assert [float(Dist.expected(x)) for x in history] == pytest.approx(
+        [0, 0.5, 1], abs=0.2
+    )
+    # and with what's random already
+    same = Rnd.runSeed(g, (400 ~. Rnd.change(grow))(0))
+    assert same == once
+    common = Rnd.runSeed(g, Rnd.above(0.9, (10 ~. Dist.certainly)("x")))
+    assert common.decons == [(Other(), 0), (Case("x"), 1)]
+    rare = Rnd.runSeed(g, Rnd.below(0.9, (10 ~. Dist.certainly)("x")))
+    assert rare.decons == [(Other(), 1)]
+
+
+def test_objects() -> None:
+    @do
+    async def walk(x: int) -> T.Any:
+        step = await Obj.enum([1, 3], [-1, 1])
+        other = await Obj.uniform([0, 10])
+        return pure(x + step + other)
+
+    exact = Dist.norm(Dist.certainly(5).__bind__(walk))
+    assert exact == Dist.enum([1, 3, 1, 3], [4, 6, 14, 16])
+    assert Rnd.runSeed(mkStdGen(1), walk(5)) in Dist.extract(exact)
+    assert unIO(Rnd.run(Obj.normal([3]))) == 3
+
+    @do
+    async def careful() -> ExceptT[str, Dist.Dist, int]:
+        x = await Obj.uniform([1, 2, 3])
+        await when(x > 2, throwError("too much"))
+        return pure(x)
+
+    assert Dist.size(Dist.certainly(()).__bind__(_ => runExceptT(careful()))) == 3
+    assert Dist.linear([1, 2]) == Dist.certainly(()).__bind__(_ => Obj.linear([1, 2]))
+
+
+def test_expectation() -> None:
+    assert Expectation.expected([1, 2, [3, 5]]) == over(7, 3)
+    assert Expectation.expected(Dist.uniform([die, Dist.certainly(1)])) == over(9, 4)
+    assert Expectation.variance(Dist.uniform([[1, 3], [4]])) == 1
+    assert Expectation.stdDev(Dist.uniform([1, 3])) == 1
+
+
+def test_percentages(capsys: T.Any) -> None:
+    assert [showPfix(n, x) for n, x in [(1, 0.5), (0, 1), (2, 0.0001), (1, over(1, 3))]] == [
+        " 50.0%", "100%", "  0.01%", " 33.3%"
+    ]
+    assert percent(5) == over(1, 20)
+    assert roundRel(2, 0.12345) == 0.12
+    unIO(display(1, Dist.uniform([1, 1, 2])))
+    unIO(displayBars(0, 10, Dist.uniform([1, 1, 1, 2])))
+    unIO(Dist.display(Dist.certainly(1)))
+    assert capsys.readouterr().out == (
+        "1  66.7%\n2  33.3%\n" + "1  75% ********\n2  25% **\n" + "1 1\n"
+    )
+
+
+def test_dice_until_three() -> None:
+    """The best way to play for the sum of throws that ends at a 3, where everything's lost."""
+
+    case def play:
+        type(score: Maybe[int]) -> Dist.Dist[Maybe[int]]
+        case(Just(n), if n < 18) = die.__fmap__(x => Just(n + x) if x != 3 else nothing)
+        case(Just(n)) = Dist.certainly(Just(n))
+        case(Nothing()) = Dist.certainly(nothing)
+
+    game = Trans.compose([play] * 18)(Just(0))
+    assert Dist.sumP(game.decons) == 1
+    assert probability(Dist.just(nothing), game) == lost(0) where:
+        @memoize(None)
+        def lost(n: int) -> T.Any =
+            (1 + sum(lost(n + x) for x in (1, 2, 4, 5, 6))) * over(1, 6) if n < 18 else 0

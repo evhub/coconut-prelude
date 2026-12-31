@@ -1,0 +1,1138 @@
+"""
+Control.Distributed.Process.Supervisor (the distributed-process-supervisor
+package): processes that start other ones, and start them again if they end, as
+Erlang's supervisors do.
+
+    from prelude import Just, Unit
+    from prelude.Control.Distributed.Process import expect, Process, ProcessId, say
+    from prelude.Control.Distributed.Process.Closure import mkClosure, remotable
+    from prelude.Control.Distributed.Process.Supervisor import (
+        ChildSpec, LeftToRight, LocalName, restartOne, SequentialShutdown, start, Transient,
+    )
+
+    @remotable
+    def greeter(greeting: str) -> Process[Unit] =
+        expect(str).__bind__(name => say(greeting + ", " + name))
+
+    def children() -> ChildSpec[] = [
+        ChildSpec("en", mkClosure(greeter)("Hello"), childRegName=Just(LocalName("en"))),
+        ChildSpec("once", mkClosure(greeter)("Bye"), childRestart=Transient()),
+    ]
+
+    def supervised() -> Process[ProcessId] =
+        start(restartOne, SequentialShutdown(LeftToRight()), children())
+
+A child is described by a closure, so that its supervisor can be asked for one
+from anywhere (startNewChild). What happens when a child ends goes by its own
+RestartPolicy and its supervisor's RestartStrategy, which also says how often
+that can happen before the supervisor gives up, and ends with all of its
+children: then it's up to the supervisor's own supervisor, if it has one.
+
+Unlike in Haskell, a child that's asked to exit for an ExitOther has ended
+abnormally (so a Transient one is started again), stopping a child that's
+waiting to be restarted means that it won't be, and totalRestarts counts them.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.show import show
+from prelude.base.types import Either, error, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Distributed.Process import (
+    bracket,
+    catch,
+    Closure,
+    DiedException,
+    DiedReason,
+    die,
+    exit,
+    expect,
+    getSelfPid,
+    kill,
+    link,
+    matchIf,
+    Message,
+    monitor,
+    Process,
+    ProcessExitException,
+    ProcessId,
+    ProcessMonitorNotification,
+    register,
+    say,
+    send,
+    spawnLocal,
+    unClosure,
+    unmonitor,
+    unwrapMessage,
+)
+from prelude.Control.Distributed.Process.Extras import (
+    ExitNormal, ExitOther, ExitReason, ExitShutdown, resolve,
+)
+from prelude.Control.Distributed.Process.Extras.Time import (
+    AnyDelay, asTimeout, Delay, Infinity, seconds, TimeInterval,
+)
+from prelude.Control.Distributed.Process.Extras.Timer import waitFor
+from prelude.Control.Distributed.Process.ManagedProcess import (
+    \call,
+    cast,
+    continue_,
+    Drop,
+    evalAfter,
+    ExitState,
+    handleCall,
+    handleCast,
+    handleInfo,
+    InitOk,
+    InitResult,
+    InitStop,
+    prioritised,
+    ProcessAction,
+    ProcessDefinition,
+    ProcessReply,
+    pserve,
+    reply,
+    stopWith,
+)
+from prelude.Control.Distributed.Process.ManagedProcess.Server.Priority import (
+    prioritiseCall_, prioritiseCast_, prioritiseInfo_, setPriority,
+)
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Catch import throwM
+
+type SupervisorPid = ProcessId
+type ChildPid = ProcessId
+type ChildKey = str
+type StaticLabel = str
+
+
+# How often, and which:
+
+
+data MaxRestarts(maxNumberOfRestarts: int):
+    """
+    newtype MaxRestarts = MaxR {maxNumberOfRestarts :: Int}
+    """
+
+
+case def maxRestarts:
+    """
+    maxRestarts :: Int -> MaxRestarts
+    """
+    type(n: int) -> MaxRestarts
+    case(n if n >= 0) = MaxRestarts(n)
+    case(_) = error("MaxR must be >= 0")
+
+
+data RestartLimit(maxR: MaxRestarts, maxT: TimeInterval):
+    """
+    data RestartLimit
+    -- how many restarts there can be in some time
+    """
+
+
+def limit(most: MaxRestarts, time: TimeInterval) -> RestartLimit =
+    """
+    limit :: MaxRestarts -> TimeInterval -> RestartLimit
+    """
+    RestartLimit(most, time)
+
+
+#: defaultLimits :: RestartLimit
+#: -- one in a second
+defaultLimits: RestartLimit = limit(MaxRestarts(1), seconds(1))
+
+
+union RestartOrder:
+    """
+    data RestartOrder = LeftToRight | RightToLeft
+    """
+    data LeftToRight()
+    data RightToLeft()
+
+
+union RestartMode:
+    """
+    data RestartMode = RestartEach RestartOrder | RestartInOrder RestartOrder | RestartRevOrder RestartOrder
+    -- to stop and start one after another, or to stop all of them first, and
+    --  then start them in the same order, or in the other one
+    """
+    data RestartEach(order: RestartOrder)
+    data RestartInOrder(order: RestartOrder)
+    data RestartRevOrder(order: RestartOrder)
+
+
+union ShutdownMode:
+    """
+    data ShutdownMode = SequentialShutdown RestartOrder | ParallelShutdown
+    """
+    data SequentialShutdown(order: RestartOrder)
+    data ParallelShutdown()
+
+
+union RestartStrategy:
+    """
+    data RestartStrategy = RestartOne RestartLimit | RestartAll RestartLimit RestartMode | RestartLeft RestartLimit RestartMode | RestartRight RestartLimit RestartMode
+    -- which children to restart if one ends: itself, all of them, or also those
+    --  that are before it, or after it
+    """
+    data RestartOne(intensity: RestartLimit)
+    data RestartAll(intensity: RestartLimit, mode: RestartMode)
+    data RestartLeft(intensity: RestartLimit, mode: RestartMode)
+    data RestartRight(intensity: RestartLimit, mode: RestartMode)
+
+
+#: restartOne :: RestartStrategy
+restartOne: RestartStrategy = RestartOne(defaultLimits)
+
+#: restartAll :: RestartStrategy
+restartAll: RestartStrategy = RestartAll(defaultLimits, RestartEach(LeftToRight()))
+
+#: restartLeft :: RestartStrategy
+restartLeft: RestartStrategy = RestartLeft(defaultLimits, RestartEach(LeftToRight()))
+
+#: restartRight :: RestartStrategy
+restartRight: RestartStrategy = RestartRight(defaultLimits, RestartEach(LeftToRight()))
+
+
+def getRestartIntensity(strategy: RestartStrategy) -> RestartLimit =
+    """
+    getRestartIntensity :: RestartStrategy -> RestartLimit
+    """
+    strategy.intensity
+
+
+# Children:
+
+
+union ChildRef:
+    """
+    data ChildRef = ChildRunning ChildPid | ChildRunningExtra ChildPid Message | ChildRestarting ChildPid | ChildStopped | ChildStartIgnored
+    """
+    data ChildRunning(pid: ChildPid)
+    data ChildRunningExtra(pid: ChildPid, extra: Message)
+    data ChildRestarting(pid: ChildPid)
+    data ChildStopped()
+    data ChildStartIgnored()
+
+    with:
+        def __resolve__(self) -> Process[Maybe[ProcessId]] =
+            Process.__pure__(_running_pid(self))
+
+
+case def _running_pid:
+    type(ref: ChildRef) -> Maybe[ProcessId]
+    case(ChildRunning(pid)) = Just(pid)
+    case(ChildRunningExtra(pid, _)) = Just(pid)
+    case(_) = nothing
+
+
+def isRunning(ref: ChildRef) -> bool =
+    """
+    isRunning :: ChildRef -> Bool
+    """
+    _running_pid(ref) `isinstance` Just
+
+
+def isRestarting(ref: ChildRef) -> bool =
+    """
+    isRestarting :: ChildRef -> Bool
+    """
+    ref `isinstance` ChildRestarting
+
+
+union ChildType:
+    """
+    data ChildType = Worker | Supervisor
+    """
+    data Worker()
+    data Supervisor()
+
+
+union RestartPolicy:
+    """
+    data RestartPolicy = Permanent | Temporary | Transient | Intrinsic
+    -- started again always, never, unless it ended normally, or like that, but
+    --  then its supervisor ends normally too
+    """
+    data Permanent()
+    data Temporary()
+    data Transient()
+    data Intrinsic()
+
+
+union ChildStopPolicy:
+    """
+    data ChildStopPolicy = StopTimeout Delay | StopImmediately
+    -- how long a child gets when it's asked to exit
+    """
+    data StopTimeout(delay: AnyDelay)
+    data StopImmediately()
+
+
+union RegisteredName:
+    """
+    data RegisteredName = LocalName String | CustomRegister (Closure (ChildPid -> Process ()))
+    """
+    data LocalName(name: str)
+    data CustomRegister(register: Closure[ChildPid -> Process[Unit]])
+
+
+union ChildStart:
+    """
+    data ChildStart = RunClosure (Closure (Process ())) | CreateHandle (Closure (SupervisorPid -> Process (ChildPid, Message)))
+    -- what a child does, or something that starts it by itself
+    """
+    data RunClosure(closure: Closure[Process[T.Any]])
+    data CreateHandle(create: Closure[SupervisorPid -> Process[(ChildPid; Message)]])
+
+
+data ChildSpec(
+    childKey: ChildKey,
+    childStart: ChildStart | Closure[Process[T.Any]],
+    childType: ChildType = Worker(),
+    childRestart: RestartPolicy = Permanent(),
+    childRestartDelay: Maybe[TimeInterval] = nothing,
+    childStop: ChildStopPolicy = StopTimeout(Delay(seconds(5))),
+    childRegName: Maybe[RegisteredName] = nothing,
+):
+    """
+    data ChildSpec
+    -- (a childStart that's a closure of a Process is one for RunClosure. In
+    --  Haskell, there are no defaults, and it comes after childStop.) With a
+    --  childRestartDelay, there's a pause after too many restarts, instead of
+    --  the end of the supervisor
+    """
+
+
+type Child = (ChildRef; ChildSpec)
+
+
+case def toChildStart:
+    """
+    toChildStart :: ToChildStart a => a -> Process ChildStart
+    """
+    type(start: ChildStart | Closure[Process[T.Any]]) -> ChildStart
+    case(Closure(*_) as proc) = RunClosure(proc)
+    case(start) = T.cast(T.Any, start)
+
+
+class ChildInitFailure(Exception):
+    """
+    data ChildInitFailure = ChildInitFailure String | ChildInitIgnore
+    -- for a child to raise
+    """
+
+
+class ChildInitIgnore(ChildInitFailure):
+    """
+    ChildInitIgnore :: ChildInitFailure
+    -- a child doesn't want to be started, which isn't a failure
+    """
+
+
+# Answers:
+
+
+union StartFailure:
+    """
+    data StartFailure = StartFailureDuplicateChild ChildRef | StartFailureAlreadyRunning ChildRef | StartFailureBadClosure StaticLabel | StartFailureDied DiedReason
+    """
+    data StartFailureDuplicateChild(ref: ChildRef)
+    data StartFailureAlreadyRunning(ref: ChildRef)
+    data StartFailureBadClosure(label: StaticLabel)
+    data StartFailureDied(reason: DiedReason)
+
+
+union AddChildResult:
+    """
+    data AddChildResult = ChildAdded ChildRef | ChildFailedToStart StartFailure
+    """
+    data ChildAdded(ref: ChildRef)
+    data ChildFailedToStart(failure: StartFailure)
+
+
+union StartChildResult:
+    """
+    data StartChildResult = ChildStartOk ChildRef | ChildStartFailed StartFailure | ChildStartUnknownId
+    """
+    data ChildStartOk(ref: ChildRef)
+    data ChildStartFailed(failure: StartFailure)
+    data ChildStartUnknownId()
+
+
+union RestartChildResult:
+    """
+    data RestartChildResult = ChildRestartOk ChildRef | ChildRestartFailed StartFailure | ChildRestartUnknownId
+    """
+    data ChildRestartOk(ref: ChildRef)
+    data ChildRestartFailed(failure: StartFailure)
+    data ChildRestartUnknownId()
+
+
+union DeleteChildResult:
+    """
+    data DeleteChildResult = ChildDeleted | ChildNotFound | ChildNotStopped ChildRef
+    """
+    data ChildDeleted()
+    data ChildNotFound()
+    data ChildNotStopped(ref: ChildRef)
+
+
+union StopChildResult:
+    """
+    data StopChildResult = StopChildOk | StopChildUnknownId
+    """
+    data StopChildOk()
+    data StopChildUnknownId()
+
+
+data SupervisorStats(
+    definedChildren: int,
+    definedSupervisors: int,
+    definedWorkers: int,
+    runningChildren: int,
+    runningSupervisors: int,
+    runningWorkers: int,
+    totalRestarts: int,
+):
+    """
+    data SupervisorStats
+    """
+
+
+# Requests:
+
+
+data _Find(key: ChildKey)
+data _Stats()
+data _List()
+data _Add(now: bool, spec: ChildSpec)
+data _Start(key: ChildKey)
+data _Restart(key: ChildKey)
+data _Stop(key: ChildKey)
+data _Delete(key: ChildKey)
+data _Ignore(pid: ChildPid)
+data _Delayed(key: ChildKey, reason: DiedReason)
+data _Go()
+
+
+def start(
+    strategy: RestartStrategy,
+    shutdown_mode: ShutdownMode,
+    specs: ChildSpec[],
+) -> Process[SupervisorPid] =
+    """
+    start :: RestartStrategy -> ShutdownMode -> [ChildSpec] -> Process SupervisorPid
+    """
+    spawnLocal(run(strategy, shutdown_mode, specs))
+
+
+def run(
+    strategy: RestartStrategy,
+    shutdown_mode: ShutdownMode,
+    specs: ChildSpec[],
+) -> Process[Unit] =
+    """
+    run :: RestartStrategy -> ShutdownMode -> [ChildSpec] -> Process ()
+    -- supervises in this process
+    """
+    pserve(
+        specs,
+        _started$(_State((), {}, strategy, shutdown_mode, (), 0)),
+        prioritised(_definition, _priorities),
+    )
+
+
+def statistics(supervisor: T.Any) -> Process[SupervisorStats] =
+    """
+    statistics :: Addressable a => a -> Process SupervisorStats
+    """
+    call(SupervisorStats, supervisor, _Stats())
+
+
+def lookupChild(supervisor: T.Any, key: ChildKey) -> Process[Maybe[Child]] =
+    """
+    lookupChild :: Addressable a => a -> ChildKey -> Process (Maybe (ChildRef, ChildSpec))
+    """
+    call(type Maybe[Child], supervisor, _Find(key))
+
+
+def listChildren(supervisor: T.Any) -> Process[T.List[Child]] =
+    """
+    listChildren :: Addressable a => a -> Process [Child]
+    """
+    call(type T.List[Child], supervisor, _List())
+
+
+def addChild(supervisor: T.Any, spec: ChildSpec) -> Process[AddChildResult] =
+    """
+    addChild :: Addressable a => a -> ChildSpec -> Process AddChildResult
+    -- without starting it
+    """
+    call(type AddChildResult, supervisor, _Add(False, spec))
+
+
+def startChild(supervisor: T.Any, key: ChildKey) -> Process[StartChildResult] =
+    """
+    startChild :: Addressable a => a -> ChildKey -> Process StartChildResult
+    -- one that was added, and isn't running
+    """
+    call(type StartChildResult, supervisor, _Start(key))
+
+
+def startNewChild(supervisor: T.Any, spec: ChildSpec) -> Process[AddChildResult] =
+    """
+    startNewChild :: Addressable a => a -> ChildSpec -> Process AddChildResult
+    """
+    call(type AddChildResult, supervisor, _Add(True, spec))
+
+
+def deleteChild(supervisor: T.Any, key: ChildKey) -> Process[DeleteChildResult] =
+    """
+    deleteChild :: Addressable a => a -> ChildKey -> Process DeleteChildResult
+    -- one that isn't running
+    """
+    call(type DeleteChildResult, supervisor, _Delete(key))
+
+
+def stopChild(supervisor: T.Any, key: ChildKey) -> Process[StopChildResult] =
+    """
+    stopChild :: Addressable a => a -> ChildKey -> Process StopChildResult
+    """
+    call(type StopChildResult, supervisor, _Stop(key))
+
+
+def restartChild(supervisor: T.Any, key: ChildKey) -> Process[RestartChildResult] =
+    """
+    restartChild :: Addressable a => a -> ChildKey -> Process RestartChildResult
+    -- one that was stopped
+    """
+    call(type RestartChildResult, supervisor, _Restart(key))
+
+
+def shutdown(supervisor: T.Any) -> Process[Unit] =
+    """
+    shutdown :: Resolvable a => a -> Process ()
+    """
+    resolve(supervisor).__bind__(mapM_$(exit$(?, ExitShutdown())))
+
+
+def shutdownAndWait(supervisor: T.Any) -> Process[Unit] =
+    """
+    shutdownAndWait :: Resolvable a => a -> Process ()
+    """
+    resolve(supervisor).__bind__(mapM_$(pid => _ended(
+        pid, exit(pid, ExitShutdown()), Infinity()
+    )))
+
+
+def _ended(
+    pid: ProcessId,
+    stop_it: Process[Unit],
+    delay: AnyDelay,
+) -> Process[Maybe[DiedReason]] =
+    """Do something that should end a process, and wait for that."""
+    bracket(
+        monitor(pid),
+        unmonitor,
+        ref => stop_it.__bind__(_ => waitFor(delay, [matchIf(
+            ProcessMonitorNotification,
+            gone => gone.ref == ref,
+            gone => pure(gone.reason),
+        )])),
+    )
+
+
+# What a supervisor knows:
+
+
+data _State(
+    children: T.Tuple[Child, ...],
+    active: T.Mapping[ChildPid, ChildKey],
+    strategy: RestartStrategy,
+    shutdown_mode: ShutdownMode,
+    # (when there were some, lately)
+    restarts: T.Tuple[float, ...],
+    total: int,
+):
+    def find(self, key: ChildKey) -> Maybe[Child] = next(
+        (Just(child) for child in self.children if child[1].childKey == key), nothing
+    )
+
+    def put(self, key: ChildKey, ref: ChildRef) -> _State = self._replace(children=tuple(
+        (ref, spec) if spec.childKey == key else (old, spec)
+        for old, spec in self.children
+    ))
+
+    def add(self, ref: ChildRef, spec: ChildSpec) -> _State =
+        self._replace(children=(*self.children, (ref, spec)))
+
+    def remove(self, key: ChildKey) -> _State = self._replace(children=tuple(
+        child for child in self.children if child[1].childKey != key
+    ))
+
+    def ended(self, spec: ChildSpec) -> _State = (
+        self.remove(spec.childKey) if spec.childRestart == Temporary()
+        else self.put(spec.childKey, ChildStopped())
+    )
+
+    def running(self, ref: ChildRef, spec: ChildSpec) -> _State = self.put(
+        spec.childKey, ref
+    )._replace(active={**self.active, **{
+        pid: spec.childKey for pid in _running_pid(ref).__toList__()
+    }})
+
+    def forget(self, pid: ChildPid) -> _State = self._replace(
+        active={p: key for p, key in self.active.items() if p != pid}
+    )
+
+    def restarted(self) -> Maybe[_State]:
+        """If there haven't been too many, once more."""
+        now = _time.monotonic()
+        most, slot = self.strategy.intensity
+        recent = tuple(
+            t for t in (*self.restarts, now) if now - t <= asTimeout(slot) / 1_000_000
+        )
+        return nothing if len(recent) > most.maxNumberOfRestarts else (
+            Just(self._replace(restarts=recent, total=self.total + 1))
+        )
+
+
+def _stats(state: _State) -> SupervisorStats:
+    kinds = [(isRunning(ref), spec.childType) for ref, spec in state.children]
+    alive = [kind for up, kind in kinds if up]
+    every = [kind for _, kind in kinds]
+    return SupervisorStats(
+        len(every),
+        every.count(Supervisor()),
+        every.count(Worker()),
+        len(alive),
+        alive.count(Supervisor()),
+        alive.count(Worker()),
+        state.total,
+    )
+
+
+# Starting children:
+
+
+@do
+async def _start_child(spec: ChildSpec) -> Process[Either[StartFailure, ChildRef]]:
+    how = toChildStart(spec.childStart)
+    found = await _open(how.closure if how `isinstance` RunClosure else how.create)
+    if found `isinstance` Left:
+        await say(f"child {spec.childKey} can't be started: {found.x}")
+        return pure(Left(StartFailureBadClosure(found.x)))
+    return (
+        _run_child(spec, found.x) if how `isinstance` RunClosure
+        else _create_child(spec, found.x)
+    ).__fmap__(Right)
+
+
+def _open(closure: Closure[T.Any]) -> Process[Either[str, T.Any]] =
+    # (its function can fail too)
+    catch(getSelfPid.__bind__(_ => unClosure(closure)).__fmap__(Right), _why)
+
+
+case def _why:
+    type(exc: Exception) -> Process[Either[str, T.Any]]
+    # (as if it had been raised by the child)
+    case(exc `isinstance` ChildInitFailure) = Process.__pure__(Right(throwM(exc)))
+    case(exc) = Process.__pure__(Left(str(exc) or type(exc).__name__))
+
+
+@do
+async def _run_child(spec: ChildSpec, proc: Process[T.Any]) -> Process[ChildRef]:
+    us = await getSelfPid
+    pid = await spawnLocal(_child(us, spec, proc))
+    await monitor(pid)
+    await send(pid, _Go())
+    return pure(ChildRunning(pid))
+
+
+@do
+async def _child(
+    us: SupervisorPid,
+    spec: ChildSpec,
+    proc: Process[T.Any],
+) -> Process[Unit]:
+    await link(us)
+    await mapM_(_register(await getSelfPid), spec.childRegName)
+    await expect(_Go)
+    return catch(
+        catch(Process.resolve(proc).__fmap__(const(())), _exit_of_child),
+        _failure_of_child$(us, spec),
+    )
+
+
+def _exit_of_child(exc: ProcessExitException) -> Process[Unit] = (
+    pure(()) if reason `isinstance` Just and not reason.x `isinstance` ExitOther
+    else throwM(exc)
+) where:
+    reason: T.Any = unwrapMessage(type ExitReason, exc.message)
+
+
+case def _failure_of_child:
+    type(us: SupervisorPid, spec: ChildSpec, exc: Exception) -> Process[Unit]
+    case(us, _, ChildInitIgnore()) = getSelfPid.__bind__(pid => cast(us, _Ignore(pid)))
+    case(_, spec, exc) = say(
+        f"child {spec.childKey} ended: {str(exc) or type(exc).__name__}"
+    ).__bind__(_ => throwM(exc))
+
+
+@do
+async def _create_child(
+    spec: ChildSpec,
+    create: SupervisorPid -> Process[(ChildPid; Message)],
+) -> Process[ChildRef]:
+    pid, extra = await create(await getSelfPid)
+    await monitor(pid)
+    await mapM_(_register(pid), spec.childRegName)
+    return pure(ChildRunningExtra(pid, extra))
+
+
+def _register(pid: ChildPid) -> (RegisteredName -> Process[Unit]) = _register_as$(pid)
+
+
+case def _register_as:
+    type(pid: ChildPid, name: RegisteredName) -> Process[Unit]
+    case(pid, LocalName(name)) = register(name, pid)
+    case(pid, CustomRegister(closure)) = unClosure(closure).__bind__(tell => tell(pid))
+
+
+# The server:
+
+
+def _started(state: _State, specs: ChildSpec[]) -> Process[InitResult[_State]] = catch(
+    foldM(_first_start, state, specs).__fmap__(every => InitOk(every, Infinity())),
+    _not_started,
+)
+
+
+def _not_started(exc: Exception) -> Process[InitResult[_State]] = say(
+    f"the supervisor can't be started: {exc}"
+).__fmap__(const(InitStop(str(exc))))
+
+
+@do
+async def _first_start(state: _State, spec: ChildSpec) -> Process[_State]:
+    there = state.find(spec.childKey)
+    if there `isinstance` Just:
+        return throwM(ChildInitFailure(show(StartFailureDuplicateChild(there.x[0]))))
+    started = await _start_child(spec)
+    if started `isinstance` Left:
+        return throwM(ChildInitFailure(show(started.x)))
+    return pure(state.add(started.x, spec).running(started.x, spec))
+
+
+@do
+async def _start_known(
+    state: _State,
+    spec: ChildSpec,
+) -> Process[Either[StartFailure, (ChildRef; _State)]]:
+    started = await _start_child(spec)
+    return pure(started.__fmap__(ref => (ref, state.running(ref, spec))))
+
+
+def _on_find(state: _State, req: _Find) -> Process[ProcessReply[T.Any, _State]] =
+    reply(state.find(req.key), state)
+
+
+def _on_list(state: _State, _: _List) -> Process[ProcessReply[T.Any, _State]] =
+    reply([*state.children], state)
+
+
+def _on_stats(state: _State, _: _Stats) -> Process[ProcessReply[T.Any, _State]] =
+    reply(_stats(state), state)
+
+
+@do
+async def _on_add(
+    state: _State,
+    req: _Add,
+) -> Process[ProcessReply[AddChildResult, _State]]:
+    there = state.find(req.spec.childKey)
+    if there `isinstance` Just:
+        return reply(ChildFailedToStart(StartFailureDuplicateChild(there.x[0])), state)
+    if not req.now:
+        return reply(ChildAdded(ChildStopped()), state.add(ChildStopped(), req.spec))
+    started = await _start_child(req.spec)
+    return (
+        reply(ChildFailedToStart(started.x), state) if started `isinstance` Left
+        else reply(
+            ChildAdded(started.x),
+            state.add(started.x, req.spec).running(started.x, req.spec),
+        )
+    )
+
+
+@do
+async def _again(
+    state: _State,
+    key: ChildKey,
+    unknown: T.Any,
+    failed: T.Any,
+    ok: T.Any,
+) -> Process[ProcessReply[T.Any, _State]]:
+    """Start a child that isn't running."""
+    found = state.find(key)
+    if not found `isinstance` Just:
+        return reply(unknown, state)
+    ref, spec = found.x
+    if isRunning(ref) or isRestarting(ref):
+        return reply(failed(StartFailureAlreadyRunning(ref)), state)
+    started = await _start_known(state, spec)
+    return (
+        reply(failed(started.x), state) if started `isinstance` Left
+        else reply(ok(started.x[0]), started.x[1])
+    )
+
+
+def _on_start(state: _State, req: _Start) -> Process[ProcessReply[T.Any, _State]] =
+    _again(state, req.key, ChildStartUnknownId(), ChildStartFailed, ChildStartOk)
+
+
+def _on_restart(state: _State, req: _Restart) -> Process[ProcessReply[T.Any, _State]] =
+    _again(state, req.key, ChildRestartUnknownId(), ChildRestartFailed, ChildRestartOk)
+
+
+def _on_delete(
+    state: _State,
+    req: _Delete,
+) -> Process[ProcessReply[DeleteChildResult, _State]] = (
+    reply(ChildNotFound(), state) if not found `isinstance` Just
+    else reply(ChildDeleted(), state.remove(req.key))
+    if found.x[0] `isinstance` (ChildStopped, ChildStartIgnored)
+    else reply(ChildNotStopped(found.x[0]), state)
+) where:
+    found = state.find(req.key)
+
+
+def _on_stop(
+    state: _State,
+    req: _Stop,
+) -> Process[ProcessReply[StopChildResult, _State]] = (
+    _stop_child(state, found.x).__bind__(reply$(StopChildOk()))
+    if found `isinstance` Just
+    else reply(StopChildUnknownId(), state)
+) where:
+    found = state.find(req.key)
+
+
+def _on_ignore(state: _State, req: _Ignore) -> Process[ProcessAction[_State]]:
+    key = state.active.get(req.pid)
+    if key is None:
+        return continue_(state)
+    left = state.forget(req.pid)
+    return continue_(
+        left.remove(key) if _child_of(state, key)[1].childRestart == Temporary()
+        else left.put(key, ChildStartIgnored())
+    )
+
+
+def _on_end(
+    state: _State,
+    gone: ProcessMonitorNotification,
+) -> Process[ProcessAction[_State]] = (
+    _restart(state.forget(gone.pid), child.x, gone.reason) if child `isinstance` Just
+    else continue_(state)
+) where:
+    key = state.active.get(gone.pid)
+    child = nothing if key is None else state.find(key)
+
+
+def _on_delayed(state: _State, req: _Delayed) -> Process[ProcessAction[_State]] = (
+    _restart_child(state, child.x, req.reason)
+    if child `isinstance` Just and isRestarting(child.x[0])
+    else continue_(state)
+) where:
+    child = state.find(req.key)
+
+
+# Restarting:
+
+
+def _restart(
+    state: _State,
+    child: Child,
+    reason: DiedReason,
+) -> Process[ProcessAction[_State]]:
+    """What to do about a child that has ended."""
+    ref, spec = child
+    normal = not reason `isinstance` DiedException
+    return (
+        stopWith(state.ended(spec), ExitNormal())
+        if normal and spec.childRestart == Intrinsic()
+        else continue_(state.ended(spec))
+        if spec.childRestart == Temporary()
+        or normal
+        and spec.childRestart == Transient()
+        else _restart_child(state, child, reason)
+        if state.strategy `isinstance` RestartOne
+        else _restart_branch(
+            state.put(spec.childKey, ChildStopped()), spec, state.strategy
+        )
+    )
+
+
+@do
+async def _restart_child(
+    state: _State,
+    child: Child,
+    reason: DiedReason,
+) -> Process[ProcessAction[_State]]:
+    ref, spec = child
+    allowed = state.restarted()
+    if allowed `isinstance` Just:
+        started = await _start_known(allowed.x, spec)
+        return continue_(started.x[1]) if started `isinstance` Right else stopWith(
+            allowed.x.put(spec.childKey, ChildStopped()),
+            ExitOther(f"Unrecoverable error in child {spec.childKey}"),
+        )
+    if not spec.childRestartDelay `isinstance` Just:
+        return _too_often
+    return evalAfter(
+        spec.childRestartDelay.x,
+        _Delayed(spec.childKey, reason),
+        state.put(spec.childKey, ChildRestarting(_last_pid(ref))),
+    )
+
+
+def _last_pid(ref: ChildRef) -> ProcessId = T.cast(T.Any, ref).pid
+
+
+_too_often: Process[T.Any] = die(ExitOther("ReachedMaxRestartIntensity"))
+
+
+@do
+async def _restart_branch(
+    state: _State,
+    spec: ChildSpec,
+    strategy: RestartAll | RestartLeft | RestartRight,
+) -> Process[ProcessAction[_State]]:
+    allowed = state.restarted()
+    if not allowed `isinstance` Just:
+        return _too_often
+    keys = [other.childKey for _, other in state.children]
+    place = keys.index(spec.childKey)
+    # (those that are concerned, in the order of the mode)
+    branch = _ordered(strategy.mode.order, (
+        keys if strategy `isinstance` RestartAll
+        else keys[: place + 1] if strategy `isinstance` RestartLeft
+        else keys[place:]
+    ))
+    return (
+        foldM(_stop_and_start, allowed.x, branch) if strategy.mode `isinstance` RestartEach
+        else foldM(_stop_key, allowed.x, branch).__bind__(stopped => foldM(
+            _start_key,
+            stopped,
+            branch if strategy.mode `isinstance` RestartInOrder else branch[::-1],
+        ))
+    ).__bind__(continue_)
+
+
+case def _ordered:
+    type(order: RestartOrder, keys: T.List[T.Any]) -> T.List[T.Any]
+    case(LeftToRight(), keys) = keys
+    case(RightToLeft(), keys) = keys[::-1]
+
+
+def _child_of(state: _State, key: ChildKey) -> Child =
+    T.cast(Just[Child], state.find(key)).x
+
+
+def _stop_key(state: _State, key: ChildKey) -> Process[_State] =
+    _stop_child(state, _child_of(state, key))
+
+
+@do
+async def _start_key(state: _State, key: ChildKey) -> Process[_State]:
+    spec = _child_of(state, key)[1]
+    if spec.childRestart == Temporary():
+        return pure(state.remove(key))
+    started = await _start_known(state, spec)
+    return pure(started.x[1]) if started `isinstance` Right else (
+        die(ExitOther(f"child {key} couldn't be restarted: {show(started.x)}"))
+    )
+
+
+def _stop_and_start(state: _State, key: ChildKey) -> Process[_State] =
+    # (stopping a temporary child removes it, and then there's none to start)
+    _stop_key(state, key).__bind__(
+        stopped => _start_key(stopped, key) if stopped.find(key) `isinstance` Just
+        else pure(stopped)
+    )
+
+
+# Stopping:
+
+
+@do
+async def _stop_child(state: _State, child: Child) -> Process[_State]:
+    ref, spec = child
+    pid = _running_pid(ref)
+    if not pid `isinstance` Just:
+        return pure(
+            state.put(spec.childKey, ChildStopped()) if isRestarting(ref) else state
+        )
+    await _end_child(spec.childStop, pid.x)
+    return pure(state.forget(pid.x).ended(spec))
+
+
+case def _end_child:
+    type(policy: ChildStopPolicy, pid: ChildPid) -> Process[T.Any]
+    case(
+        StopTimeout(delay),
+        pid,
+    ) = _ended(pid, exit(pid, ExitShutdown()), delay).__bind__(
+        found => pure(()) if found `isinstance` Just
+        else _end_child(StopImmediately(), pid)
+    )
+    case(StopImmediately(), pid) = _ended(
+        pid, kill(pid, "StoppedBySupervisor"), Infinity()
+    )
+
+
+def _on_shutdown(last: ExitState[_State], _: ExitReason) -> Process[Unit] =
+    _stop_all(last.state.shutdown_mode, last.state)
+
+
+case def _stop_all:
+    type(mode: ShutdownMode, state: _State) -> Process[Unit]
+    case(SequentialShutdown(order), state) = mapM_(
+        _stop_child$(state), _ordered(order, [*state.children])
+    )
+    case(ParallelShutdown(), state) = Process.resolve(
+        mapM(child => spawnLocal(_stop_child(state, child)), [*state.children])
+    ).__bind__(mapM_$(pid => _ended(pid, pure(()), Infinity())))
+
+
+_priorities = [
+    prioritiseCast_(_Ignore, _ => setPriority(100)),
+    prioritiseInfo_(ProcessMonitorNotification, _ => setPriority(99)),
+    prioritiseInfo_(_Delayed, _ => setPriority(80)),
+    prioritiseCall_(_Find, _ => setPriority(10)),
+]
+
+_definition: ProcessDefinition[_State] = ProcessDefinition(
+    apiHandlers=[
+        handleCast(_Ignore, _on_ignore),
+        handleCall(_Stop, _on_stop),
+        handleCall(_Delete, _on_delete),
+        handleCall(_Add, _on_add),
+        handleCall(_Start, _on_start),
+        handleCall(_Restart, _on_restart),
+        handleCall(_Find, _on_find),
+        handleCall(_List, _on_list),
+        handleCall(_Stats, _on_stats),
+    ],
+    infoHandlers=[
+        handleInfo(ProcessMonitorNotification, _on_end),
+        handleInfo(_Delayed, _on_delayed),
+    ],
+    shutdownHandler=_on_shutdown,
+    unhandledMessagePolicy=Drop(),
+)
+
+
+__all__ = [
+    "SupervisorPid",
+    "ChildPid",
+    "ChildKey",
+    "StaticLabel",
+    "MaxRestarts",
+    "maxRestarts",
+    "RestartLimit",
+    "limit",
+    "defaultLimits",
+    "RestartOrder",
+    "LeftToRight",
+    "RightToLeft",
+    "RestartMode",
+    "RestartEach",
+    "RestartInOrder",
+    "RestartRevOrder",
+    "ShutdownMode",
+    "SequentialShutdown",
+    "ParallelShutdown",
+    "RestartStrategy",
+    "RestartOne",
+    "RestartAll",
+    "RestartLeft",
+    "RestartRight",
+    "restartOne",
+    "restartAll",
+    "restartLeft",
+    "restartRight",
+    "getRestartIntensity",
+    "ChildRef",
+    "ChildRunning",
+    "ChildRunningExtra",
+    "ChildRestarting",
+    "ChildStopped",
+    "ChildStartIgnored",
+    "isRunning",
+    "isRestarting",
+    "ChildType",
+    "Worker",
+    "Supervisor",
+    "RestartPolicy",
+    "Permanent",
+    "Temporary",
+    "Transient",
+    "Intrinsic",
+    "ChildStopPolicy",
+    "StopTimeout",
+    "StopImmediately",
+    "RegisteredName",
+    "LocalName",
+    "CustomRegister",
+    "ChildStart",
+    "RunClosure",
+    "CreateHandle",
+    "ChildSpec",
+    "Child",
+    "toChildStart",
+    "ChildInitFailure",
+    "ChildInitIgnore",
+    "StartFailure",
+    "StartFailureDuplicateChild",
+    "StartFailureAlreadyRunning",
+    "StartFailureBadClosure",
+    "StartFailureDied",
+    "AddChildResult",
+    "ChildAdded",
+    "ChildFailedToStart",
+    "StartChildResult",
+    "ChildStartOk",
+    "ChildStartFailed",
+    "ChildStartUnknownId",
+    "RestartChildResult",
+    "ChildRestartOk",
+    "ChildRestartFailed",
+    "ChildRestartUnknownId",
+    "DeleteChildResult",
+    "ChildDeleted",
+    "ChildNotFound",
+    "ChildNotStopped",
+    "StopChildResult",
+    "StopChildOk",
+    "StopChildUnknownId",
+    "SupervisorStats",
+    "start",
+    "run",
+    "statistics",
+    "lookupChild",
+    "listChildren",
+    "addChild",
+    "startChild",
+    "startNewChild",
+    "deleteChild",
+    "stopChild",
+    "restartChild",
+    "shutdown",
+    "shutdownAndWait",
+]

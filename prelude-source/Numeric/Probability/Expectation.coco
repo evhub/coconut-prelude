@@ -1,0 +1,43 @@
+"""
+Numeric.Probability.Expectation: the mean of more than distributions of numbers: a list counts as
+its elements' mean, and a distribution as its own.
+"""
+
+import typing as T
+
+import prelude.Numeric.Probability.Distribution as _Dist
+from prelude.base.num import sqrt
+from prelude.Numeric.Probability.Distribution import Dist
+
+
+case def expected:
+    """
+    expected :: Expected a => a -> Float
+    """
+    type(x: T.Any) -> T.Any
+    case(dist `isinstance` Dist) = _Dist.expected(floatDist(dist))
+    case(xs `isinstance` (list, tuple)) =
+        _Dist.expected(_Dist.uniform([expected(x) for x in xs]))
+    case(x) = x
+
+
+def floatDist(dist: Dist[T.Any]) -> Dist[T.Any] =
+    """
+    floatDist :: (ToFloat prob, Expected a) => T prob a -> T Float Float
+    -- of the mean of each value (still exact, if they are)
+    """
+    dist.__fmap__(expected)
+
+
+def variance(dist: Dist[T.Any]) -> T.Any =
+    """
+    variance :: Expected a => Dist a -> Float
+    """
+    _Dist.variance(floatDist(dist))
+
+
+def stdDev(dist: Dist[T.Any]) -> T.Any =
+    """
+    stdDev :: Expected a => Dist a -> Float
+    """
+    sqrt(variance(dist))

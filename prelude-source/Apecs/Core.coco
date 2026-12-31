@@ -1,0 +1,157 @@
+"""
+Apecs.Core: entities, worlds, and what a store has to define.
+
+A store is an object that keeps one type of component for any number of
+entities. It's a subclass of Store that defines some of
+
+    __explGet__(ety)        the component that an entity has
+    __explExists__(ety)     whether it has one
+    __explSet__(ety, x)     give it one
+    __explDestroy__(ety)    take it away
+    __explMembers__()       the entities that have one, as ints in some order
+
+where ety is an int. They're ordinary methods that act when they're called,
+since a system goes through many entities at a time: the functions of
+Apecs.System make actions of them. What's called when a store is asked for
+something that it doesn't define raises a TypeError, where Haskell has a
+type error.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.deriving import deriving, Ord
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.util import type_parts
+
+
+@deriving(Ord)
+data Entity(unEntity: int):
+    """
+    newtype Entity = Entity {unEntity :: Int}
+    -- just a number; newEntity makes one, and a query for type
+    --  (Position; Entity) says which entity each position is of
+    """
+
+    def __fromEnum__(self) -> int = self.unEntity
+
+    @staticmethod
+    def __toEnum__(n: int) -> Entity = Entity(n)
+
+
+class Store:
+    """What stores are made from, where nothing is possible yet."""
+
+    #: whether the store is like a dict, so that a Cache can be around it
+    cachable = False
+
+    def _cannot(self, what: str) -> T.NoReturn:
+        raise TypeError(f"can't {what} {self.shown()}")
+
+    def shown(self) -> str =
+        """What messages call the store."""
+        f"a {type(self).__name__}"
+
+    def __explGet__(self, ety: int) -> T.Any = self._cannot("get anything from")
+
+    def __explExists__(self, ety: int) -> bool = self._cannot("get anything from")
+
+    def __explSet__(self, ety: int, x: T.Any) -> None = self._cannot("write to")
+
+    def __explDestroy__(self, ety: int) -> None = self._cannot("destroy anything in")
+
+    def __explMembers__(self) -> int[] = self._cannot("go through the entities of")
+
+
+data World(name: str, stores: T.Mapping[T.Any, T.Any]):
+    """
+    A game world: a store for each type of component. Apecs.TH's makeWorld
+    makes the action that makes one.
+    """
+
+    def __repr__(self) -> str = f"<{self.name}>"
+
+
+#: type SystemT w m = ReaderT w m
+#: -- what changes a world. Which world it is isn't part of the type here:
+#: --  a type of component that the world doesn't have is an error when it's
+#: --  asked for.
+type SystemT[M, A] = ReaderT[World, M, A]
+
+#: type System w = SystemT w IO
+type System[A] = ReaderT[World, IO, A]
+
+
+def asking[A](func: World -> A) -> System[A] =
+    """The system that gives what func finds in the world, or does to it."""
+    ReaderT(world => liftIO(IO(() => func(world))))
+
+
+def acting(func: World -> T.Any) -> System[Unit]:
+    """The system that does what func does to the world."""
+
+    def act(world: World) -> Unit:
+        func(world)
+        return ()
+
+    return asking(act)
+
+
+def component[C](storage: T.Any -> T.Any) -> (C -> C):
+    """
+    class Component c where type Storage c
+    -- a decorator that says how a type of component is stored, by a function
+    --  from the type to a new store:
+
+        @component(Map)
+        data Position(x: float, y: float)
+
+        @component(Cache$(100, Map))
+        data Velocity(x: float, y: float)
+
+    A union can be a component too, and so can a class that has been defined
+    already: component(Unique)(Player).
+    """
+
+    def decorate(tp: C) -> C:
+        cls: T.Any = tp
+        cls.__component__ = tp  # NOQA (this is what a decorator is for)
+        cls.__storage__ = staticmethod(storage)  # NOQA (this is what a decorator is for)
+        return tp
+
+    return decorate
+
+
+case def newStore:
+    """
+    explInit :: ExplInit m s => m s
+    -- a new store for a type of component. A type of components with others
+    --  inside, such as Child[Hitbox], has a static __newStore__ method that
+    --  takes those others.
+    """
+    type(tp: T.Any) -> T.Any
+    case(tp if type_parts(tp)[0] `defines` "__newStore__") = (
+        method(type_parts(tp)[0], "__newStore__")(*type_parts(tp)[1])
+    )
+    case(tp if type_parts(tp)[0] `hasattr` "__storage__") = cls.__storage__(cls) where:
+        cls: T.Any = type_parts(tp)[0]
+    case(tp):
+        raise TypeError(
+            f"{tp} isn't a component: write @component(Map) above it, or another store"
+        )
+
+
+__all__ = [
+    "Entity",
+    "Store",
+    "World",
+    "SystemT",
+    "System",
+    "asking",
+    "acting",
+    "component",
+    "newStore",
+]

@@ -287,21 +287,13 @@ case def _why:
             ProcessLinkException,
             NodeLinkException,
             PortLinkException,
+            ProcessExitException,
         ),
     ) =
         DiedException(str(exc))
-    case(exc `isinstance` ProcessExitException) = DiedException(
-        str(exc) + _reason(exc.message)
-    )
     case(exc) = DiedException(
         f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
     )
-
-
-case def _reason:
-    type(msg: Message) -> str
-    case(UnencodedMessage(reason `isinstance` str)) = ",reason=" + reason
-    case(_) = ""
 
 
 def localNodeId(node: LocalNode) -> NodeId =

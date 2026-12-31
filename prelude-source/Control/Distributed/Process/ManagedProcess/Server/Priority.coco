@@ -1,0 +1,373 @@
+"""
+Control.Distributed.Process.ManagedProcess.Server.Priority: servers that sort
+their messages by how important they are, and check them before handling them.
+Run them with pserve.
+
+    from prelude.Control.Distributed.Process.ManagedProcess import (
+        PrioritisedProcessDefinition, ProcessDefinition,
+    )
+    from prelude.Control.Distributed.Process.ManagedProcess.Server.Priority import (
+        ensure, prioritiseCall_, refuse, setPriority,
+    )
+
+    PrioritisedProcessDefinition(
+        ProcessDefinition(),
+        priorities=[prioritiseCall_(str, s => setPriority(10 if s == "urgent" else 1))],
+        filters=[refuse(int, (. < 0)), ensure(total => total < 100)],
+    )
+
+From 0 to 100, a higher priority goes first, and among the same ones, whichever
+came first. What has no priority comes last.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Distributed.Process import (
+    Message,
+    Process,
+    UnencodedMessage,
+    unwrapMessage,
+)
+from prelude.Control.Distributed.Process.Extras import ExitOther, ExitReason
+from prelude.Control.Distributed.Process.ManagedProcess.Internal import (
+    act,
+    CallMessage,
+    CastMessage,
+    currentTimeout,
+    dequeue,
+    DispatchFilter,
+    DispatchPriority,
+    enqueue,
+    \eval,
+    evalAfter,
+    Filter,
+    FilterOk,
+    FilterReject,
+    FilterSafe,
+    FilterSkip,
+    FilterStop,
+    GenProcess,
+    peek,
+    processDefinition,
+    processFilters,
+    processQueue,
+    processState,
+    processUnhandledMsgPolicy,
+    push,
+    rejectToCaller,
+    runAfter,
+    ServerMessage,
+    setProcessState,
+    setUserTimeout,
+)
+from prelude.typevars import TypeForm
+
+
+# Priorities:
+
+
+def setPriority(n: int) -> int =
+    """
+    setPriority :: Int -> Priority m
+    -- from 0 to 100
+    """
+    max(0, min(100, n))
+
+
+def _sent[A](kind: T.Any, tp: TypeForm[A], msg: Message) -> Maybe[A] =
+    """What a client sent, if it's of some type."""
+    unwrapMessage(kind, msg).__bind__(
+        sent => unwrapMessage(tp, UnencodedMessage(sent.content))
+    )
+
+
+def prioritiseCall[A, S](tp: TypeForm[A], func: (S, A) -> int) -> DispatchPriority[S] =
+    """
+    prioritiseCall :: (Serializable a, Serializable b) => (s -> a -> Priority b) -> DispatchPriority s
+    """
+    DispatchPriority((s, msg) => _sent(CallMessage, tp, msg).__fmap__(func$(s)))
+
+
+def prioritiseCall_[A](tp: TypeForm[A], func: A -> int) -> DispatchPriority[T.Any] =
+    """
+    prioritiseCall_ :: (Serializable a, Serializable b) => (a -> Priority b) -> DispatchPriority s
+    """
+    prioritiseCall(tp, (_, x) => func(x))
+
+
+def prioritiseCast[A, S](tp: TypeForm[A], func: (S, A) -> int) -> DispatchPriority[S] =
+    """
+    prioritiseCast :: Serializable a => (s -> a -> Priority ()) -> DispatchPriority s
+    """
+    DispatchPriority((s, msg) => _sent(CastMessage, tp, msg).__fmap__(func$(s)))
+
+
+def prioritiseCast_[A](tp: TypeForm[A], func: A -> int) -> DispatchPriority[T.Any] =
+    """
+    prioritiseCast_ :: Serializable a => (a -> Priority ()) -> DispatchPriority s
+    """
+    prioritiseCast(tp, (_, x) => func(x))
+
+
+def prioritiseInfo[A, S](tp: TypeForm[A], func: (S, A) -> int) -> DispatchPriority[S] =
+    """
+    prioritiseInfo :: Serializable a => (s -> a -> Priority ()) -> DispatchPriority s
+    """
+    DispatchPriority((s, msg) => unwrapMessage(tp, msg).__fmap__(func$(s)))
+
+
+def prioritiseInfo_[A](tp: TypeForm[A], func: A -> int) -> DispatchPriority[T.Any] =
+    """
+    prioritiseInfo_ :: Serializable a => (a -> Priority ()) -> DispatchPriority s
+    """
+    prioritiseInfo(tp, (_, x) => func(x))
+
+
+# Filters:
+
+
+#: data FilterHandler s
+#: -- (here, these are filters already)
+type FilterHandler[S] = DispatchFilter[S]
+
+
+def check[S](handler: FilterHandler[S]) -> DispatchFilter[S] =
+    """
+    check :: FilterHandler s -> DispatchFilter s
+    """
+    handler
+
+
+def info[A, S](
+    tp: TypeForm[A],
+    good: (S, A) -> Process[bool],
+    otherwise: (S, A) -> Process[Filter[S]],
+) -> DispatchFilter[S] =
+    """
+    info :: Serializable m => (s -> m -> Process Bool) -> (s -> m -> Process (Filter s)) -> FilterHandler s
+    -- what to do with messages for which something isn't True. Those that were
+    --  sent as a call or a cast count too, unlike in Haskell
+    """
+    DispatchFilter((s, msg) => _checked(good, otherwise, s, _anything(tp, msg)))
+
+
+def _anything[A](tp: TypeForm[A], msg: Message) -> Maybe[A] =
+    found if found `isinstance` Just else unwrapMessage(tp, msg) where:
+        found = _sent(ServerMessage, tp, msg)
+
+
+case def _checked:
+    type(
+        good: T.Any,
+        otherwise: T.Any,
+        state: T.Any,
+        found: Maybe[T.Any],
+    ) -> Process[Maybe[Filter[T.Any]]]
+    case(good, otherwise, state, Just(x)) = Process.resolve(good(state, x)).__bind__(
+        yes => Process.__pure__(FilterOk(state)) if yes else otherwise(state, x)
+    ).__fmap__(Just)
+    case(_, _, _, _) = Process.__pure__(nothing)
+
+
+def info_[A, S](
+    tp: TypeForm[A],
+    good: A -> Process[bool],
+    otherwise: (S, A) -> Process[Filter[S]],
+) -> DispatchFilter[S] =
+    """
+    info_ :: Serializable m => (m -> Process Bool) -> (s -> m -> Process (Filter s)) -> FilterHandler s
+    """
+    info(tp, (_, x) => good(x), otherwise)
+
+
+def api[A, S](
+    tp: TypeForm[A],
+    good: (S, A) -> Process[bool],
+    otherwise: (S, ServerMessage) -> Process[Filter[S]],
+) -> DispatchFilter[S] =
+    """
+    api :: (Serializable m, Serializable b) => (s -> m -> Process Bool) -> (s -> Message m b -> Process (Filter s)) -> FilterHandler s
+    -- only what clients sent, with whom to reply to
+    """
+    DispatchFilter((s, msg) => _checked(
+        (state, sent) => good(state, sent.content),
+        otherwise,
+        s,
+        unwrapMessage(ServerMessage, msg).__bind__(
+            sent => unwrapMessage(tp, UnencodedMessage(sent.content)).__fmap__(
+                const(sent)
+            )
+        ),
+    ))
+
+
+def api_[A, S](
+    tp: TypeForm[A],
+    good: A -> Process[bool],
+    otherwise: (S, ServerMessage) -> Process[Filter[S]],
+) -> DispatchFilter[S] =
+    """
+    api_ :: (Serializable m, Serializable b) => (m -> Process Bool) -> (s -> Message m b -> Process (Filter s)) -> FilterHandler s
+    """
+    api(tp, (_, x) => good(x), otherwise)
+
+
+def raw[S](
+    good: (S, Message) -> Process[bool],
+    otherwise: (S, Message) -> Process[Maybe[Filter[S]]],
+) -> DispatchFilter[S] =
+    """
+    raw :: (s -> Message -> Process Bool) -> (s -> Message -> Process (Maybe (Filter s))) -> FilterHandler s
+    """
+    DispatchFilter((s, msg) => Process.resolve(good(s, msg)).__bind__(
+        yes => Process.__pure__(Just(FilterOk(s))) if yes else otherwise(s, msg)
+    ))
+
+
+def raw_[S](
+    good: Message -> Process[bool],
+    otherwise: (S, Message) -> Process[Maybe[Filter[S]]],
+) -> DispatchFilter[S] =
+    """
+    raw_ :: (Message -> Process Bool) -> (s -> Message -> Process (Maybe (Filter s))) -> FilterHandler s
+    """
+    raw((_, msg) => good(msg), otherwise)
+
+
+def refuse[A](tp: TypeForm[A], bad: A -> bool) -> DispatchFilter[T.Any] =
+    """
+    refuse :: Serializable m => (m -> Bool) -> DispatchFilter s
+    -- handles some messages as if nothing were for them. (In Haskell, those
+    --  for which it's False)
+    """
+    info_(tp, x => Process.__pure__(not bad(x)), reject("RejectedByServer"))
+
+
+def reject(reason: T.Any) -> ((T.Any, T.Any) -> Process[Filter[T.Any]]) =
+    """
+    reject :: Show r => r -> s -> m -> Process (Filter s)
+    """
+    (state, _) => Process.__pure__(FilterReject(str(reason), state))
+
+
+def rejectApi(reason: T.Any) -> ((T.Any, ServerMessage) -> Process[Filter[T.Any]]) =
+    """
+    rejectApi :: (Show r, Serializable m, Serializable b) => r -> s -> Message m b -> Process (Filter s)
+    -- and tells the caller why
+    """
+    (state, msg) => rejectToCaller(msg, str(reason)).__fmap__(const(FilterSkip(state)))
+
+
+def crash[S](state: S, reason: ExitReason) -> Process[Filter[S]] =
+    """
+    crash :: s -> ExitReason -> Process (Filter s)
+    """
+    Process.__pure__(FilterStop(state, reason))
+
+
+def store[S](func: S -> S) -> DispatchFilter[S] =
+    """
+    store :: (s -> s) -> DispatchFilter s
+    -- changes the state before each message
+    """
+    DispatchFilter((s, _) => Process.__pure__(Just(FilterOk(func(s)))))
+
+
+def storeM[A, S](tp: TypeForm[A], func: (S, A) -> Process[S]) -> DispatchFilter[S] =
+    """
+    storeM :: Serializable m => (s -> m -> Process s) -> DispatchFilter s
+    """
+    info(tp, (_, _x) => Process.__pure__(False), (s, x) => func(s, x).__fmap__(FilterOk))
+
+
+_FAILED = ExitOther("FilterFailed")
+
+
+def ensure[S](func: S -> bool) -> DispatchFilter[S] =
+    """
+    ensure :: (s -> Bool) -> DispatchFilter s
+    -- stops the server if its state isn't as it should be
+    """
+    DispatchFilter((s, _) => Process.__pure__(
+        Just(FilterOk(s) if func(s) else FilterStop(s, _FAILED))
+    ))
+
+
+def ensureM[A, S](tp: TypeForm[A], func: (S, A) -> Process[bool]) -> DispatchFilter[S] =
+    """
+    ensureM :: Serializable m => (s -> m -> Process Bool) -> DispatchFilter s
+    """
+    info(tp, func, (s, _) => crash(s, _FAILED))
+
+
+def safely[S](func: (S, Message) -> bool) -> DispatchFilter[S] =
+    """
+    safely :: (s -> Message -> Bool) -> DispatchFilter s
+    -- messages that are still there if their handler is interrupted by an exit
+    --  that the server handles
+    """
+    DispatchFilter((s, msg) => Process.__pure__(
+        Just(FilterSafe(s) if func(s, msg) else FilterOk(s))
+    ))
+
+
+def safe[A, S](tp: TypeForm[A], func: (S, A) -> bool) -> DispatchFilter[S] =
+    """
+    safe :: Serializable m => (s -> m -> Bool) -> DispatchFilter s
+    """
+    safely((s, msg) => unwrapMessage(tp, msg).__fmap__(func$(s)) == Just(True))
+
+
+def apiSafe[A, S](tp: TypeForm[A], func: (S, A) -> bool) -> DispatchFilter[S] =
+    """
+    apiSafe :: (Serializable m, Serializable b) => (s -> m -> Maybe b -> Bool) -> DispatchFilter s
+    """
+    safely((s, msg) => _sent(ServerMessage, tp, msg).__fmap__(func$(s)) == Just(True))
+
+
+__all__ = [
+    "act",
+    "currentTimeout",
+    "eval",
+    "evalAfter",
+    "GenProcess",
+    "peek",
+    "dequeue",
+    "processQueue",
+    "processDefinition",
+    "processFilters",
+    "processState",
+    "processUnhandledMsgPolicy",
+    "push",
+    "enqueue",
+    "runAfter",
+    "setProcessState",
+    "setUserTimeout",
+    "setPriority",
+    "prioritiseCall",
+    "prioritiseCall_",
+    "prioritiseCast",
+    "prioritiseCast_",
+    "prioritiseInfo",
+    "prioritiseInfo_",
+    "FilterHandler",
+    "check",
+    "info",
+    "info_",
+    "api",
+    "api_",
+    "raw",
+    "raw_",
+    "refuse",
+    "reject",
+    "rejectApi",
+    "crash",
+    "store",
+    "storeM",
+    "ensure",
+    "ensureM",
+    "safely",
+    "safe",
+    "apiSafe",
+]

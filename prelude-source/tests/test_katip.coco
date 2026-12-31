@@ -550,3 +550,22 @@ def test_json_scribe(tmp_path: T.Any) -> None:
         ("one", "Info", {"n": [1, 2]}, ["app", "ns"]),
         ("two", "Error", {"n": [1, 2]}, ["app", "ns"]),
     ]
+
+
+def test_each_scribe_gets_every_item() -> None:
+    @do
+    async def run() -> IO[T.Any]:
+        one, first = await _recording()
+        two, second = await _recording(permitItem$(ErrorS()))
+        env = await initLogEnv("app", "test")
+        env2 = await registerScribe("one", first, defaultScribeSettings, env)
+        env3 = await registerScribe("two", second, defaultScribeSettings, env2)
+        await runKatipT(env3, logMsg("x", InfoS(), "info"))
+        await runKatipT(env3, logMsg("x", ErrorS(), "error"))
+        await closeScribes(env3)
+        seen = await readIORef(one)
+        seen_too = await readIORef(two)
+        return pure((len(seen), len(seen_too)))
+
+    # (with the "closed" at the end)
+    assert unIO(run()) == (3, 2)

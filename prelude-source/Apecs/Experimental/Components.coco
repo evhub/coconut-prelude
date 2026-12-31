@@ -1,0 +1,44 @@
+"""
+Apecs.Experimental.Components: writing to another entity, and looking at only one.
+"""
+
+import typing as T
+
+from prelude.Apecs.Components import storeOf, write
+from prelude.Apecs.Core import Entity, Store, World
+
+
+data Redirect[C](entity: Entity, component: C):
+    """
+    data Redirect c = Redirect Entity c
+    -- writes a component to an entity other than the one that a cmap is at
+    """
+
+    def __explWrite__(self, world: World, ety: int) -> None =
+        write(world, self.entity.unEntity, self.component)
+
+
+data Head[C](component: C):
+    """
+    newtype Head c = Head c
+    -- a query that gives only the first entity: cmap(Head[Player], …)
+    """
+
+    @staticmethod
+    def __getStore__(world: World, tp: T.Any) -> Store = HeadStore(storeOf(world, tp))
+
+
+class HeadStore(Store):
+    """newtype HeadStore s = HeadStore s"""
+
+    def __init__(self, inner: Store) -> None:
+        self.inner = inner
+
+    def __explGet__(self, ety: int) -> Head[T.Any] = Head(self.inner.__explGet__(ety))
+
+    def __explExists__(self, ety: int) -> bool = self.inner.__explExists__(ety)
+
+    def __explMembers__(self) -> int[] = self.inner.__explMembers__()[:1]
+
+
+__all__ = ["Redirect", "Head"]

@@ -1,0 +1,672 @@
+"""
+Control.Distributed.Process.ManagedProcess.Server: what servers do with
+messages.
+
+A handler's type comes first, and says which messages it's for. handleCall's
+get the server's state and the message, and give a reply and what to do next:
+`reply(answer, new_state)`, or `replyWith(answer, action)`. handleCast's, and
+the others, only give what to do next: `continue_(new_state)`, `stop(reason)`,
+and so on. Those whose names end with an underscore don't get the state: what
+they give is a function of it.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Distributed.Process import (
+    liftIO,
+    Message,
+    newChan,
+    Process,
+    ProcessId,
+    ReceivePort,
+    send,
+    sendChan,
+    SendPort,
+    UnencodedMessage,
+    unwrapMessage,
+)
+from prelude.Control.Distributed.Process.Extras import ExitReason
+from prelude.Control.Distributed.Process.Extras.Time import AnyDelay, TimeInterval
+from prelude.Control.Distributed.Process.ManagedProcess.Internal import (
+    CallMessage,
+    CallRef,
+    CallRejected,
+    CallResponse,
+    CastMessage,
+    ChanMessage,
+    Dispatcher,
+    ExitSignalDispatcher,
+    ExternDispatcher,
+    NoReply,
+    ProcessAction,
+    ProcessBecome,
+    ProcessContinue,
+    ProcessDefinition,
+    ProcessHibernate,
+    ProcessReject,
+    ProcessReply,
+    ProcessStop,
+    ProcessStopping,
+    ProcessTimeout,
+    ReplyWith,
+    ServerMessage,
+)
+from prelude.Control.Monad.STM import atomically, STM
+from prelude.typevars import TypeForm
+
+
+# When to handle a message:
+
+
+data Condition[S, M](holds: (S, M) -> bool):
+    """
+    data Condition s m
+    """
+
+
+def condition[S, M](func: (S, M) -> bool) -> Condition[S, M] =
+    """
+    condition :: (a -> b -> Bool) -> Condition a b
+    -- something about the state and the message
+    """
+    Condition(func)
+
+
+def state[S](func: S -> bool) -> Condition[S, T.Any] =
+    """
+    state :: (s -> Bool) -> Condition s m
+    """
+    Condition((s, _) => func(s))
+
+
+def \input[M](func: M -> bool) -> Condition[T.Any, M] =
+    """
+    input :: (m -> Bool) -> Condition s m
+    """
+    Condition((_, x) => func(x))
+
+
+_always: Condition[T.Any, T.Any] = Condition((_, _x) => True)
+
+
+# What to do next:
+
+
+def continue_[S](state: S) -> Process[ProcessAction[S]] =
+    """
+    continue :: s -> Action s
+    """
+    Process.__pure__(ProcessContinue(state))
+
+
+def timeoutAfter[S](delay: AnyDelay, state: S) -> Process[ProcessAction[S]] =
+    """
+    timeoutAfter :: Delay -> s -> Action s
+    -- from now on, when there's nothing to do for that long, the server's
+    --  timeoutHandler does something
+    """
+    Process.__pure__(ProcessTimeout(delay, state))
+
+
+def timeoutAfter_(delay: AnyDelay) -> T.Any =
+    """
+    timeoutAfter_ :: Delay -> (s -> Action s)
+    """
+    timeoutAfter$(delay)
+
+
+def hibernate[S](interval: TimeInterval, state: S) -> Process[ProcessAction[S]] =
+    """
+    hibernate :: TimeInterval -> s -> Process (ProcessAction s)
+    -- does nothing for a while
+    """
+    Process.__pure__(ProcessHibernate(interval, state))
+
+
+def hibernate_(interval: TimeInterval) -> T.Any =
+    """
+    hibernate_ :: TimeInterval -> (s -> Action s)
+    """
+    hibernate$(interval)
+
+
+def become[S](definition: ProcessDefinition[S], state: S) -> Process[ProcessAction[S]] =
+    """
+    become :: ProcessDefinition s -> s -> Action s
+    -- goes on as another server
+    """
+    Process.__pure__(ProcessBecome(definition, state))
+
+
+def stop(reason: ExitReason) -> Process[ProcessAction[T.Any]] =
+    """
+    stop :: ExitReason -> Action s
+    """
+    Process.__pure__(ProcessStop(reason))
+
+
+def stop_(reason: ExitReason) -> T.Any =
+    """
+    stop_ :: ExitReason -> (s -> Action s)
+    """
+    (_) => stop(reason)
+
+
+def stopWith[S](state: S, reason: ExitReason) -> Process[ProcessAction[S]] =
+    """
+    stopWith :: s -> ExitReason -> Action s
+    -- with another state for the shutdownHandler
+    """
+    Process.__pure__(ProcessStopping(state, reason))
+
+
+# Replies:
+
+
+def reply[B, S](result: B, state: S) -> Process[ProcessReply[B, S]] =
+    """
+    reply :: Serializable r => r -> s -> Reply r s
+    """
+    Process.__pure__(ReplyWith(result, ProcessContinue(state)))
+
+
+def replyWith[B, S](result: B, action: ProcessAction[S]) -> Process[ProcessReply[B, S]] =
+    """
+    replyWith :: Serializable r => r -> ProcessAction s -> Reply r s
+    """
+    Process.__pure__(ReplyWith(result, action))
+
+
+def noReply[S](action: ProcessAction[S]) -> Process[ProcessReply[T.Any, S]] =
+    """
+    noReply :: Serializable r => ProcessAction s -> Reply r s
+    -- (as when somebody else will, by way of a CallRef)
+    """
+    Process.__pure__(NoReply(action))
+
+
+def noReply_[S](state: S) -> Process[ProcessReply[T.Any, S]] =
+    """
+    noReply_ :: Serializable r => s -> Reply r s
+    """
+    noReply(ProcessContinue(state))
+
+
+def haltNoReply_(reason: ExitReason) -> Process[ProcessReply[T.Any, T.Any]] =
+    """
+    haltNoReply_ :: Serializable r => ExitReason -> Reply r s
+    """
+    noReply(ProcessStop(reason))
+
+
+def reject[S](state: S, reason: str) -> Process[ProcessReply[T.Any, S]] =
+    """
+    reject :: s -> String -> Reply r s
+    """
+    Process.__pure__(ProcessReject(reason, ProcessContinue(state)))
+
+
+def rejectWith[S](state: S, reason: T.Any) -> Process[ProcessReply[T.Any, S]] =
+    """
+    rejectWith :: Show r => s -> r -> Reply m s
+    """
+    reject(state, repr(reason))
+
+
+def replyTo[B](ref: CallRef[B], result: B) -> Process[T.Any] =
+    """
+    replyTo :: Serializable m => CallRef m -> m -> Process ()
+    -- to a call that a handler got from handleCallFrom, at any time
+    """
+    send(ref.caller, CallResponse(result, ref.tag))
+
+
+def replyChan[B](port: SendPort[B], result: B) -> Process[T.Any] =
+    """
+    replyChan :: Serializable m => SendPort m -> m -> Process ()
+    """
+    sendChan(port, result)
+
+
+case def _make_reply:
+    type(ref: CallRef[T.Any], answer: ProcessReply[T.Any, T.Any]) -> Process[T.Any]
+    case(ref, ReplyWith(result, action)) = replyTo(ref, result).__fmap__(const(action))
+    case(ref, ProcessReject(reason, action)) = send(
+        ref.caller, CallRejected(reason, ref.tag)
+    ).__fmap__(const(action))
+    case(_, NoReply(action)) = Process.__pure__(action)
+
+
+# Handlers of what clients send:
+
+
+type _Handle = (T.Any, T.Any) -> Process[T.Any]
+
+
+def _dispatcher(
+    kinds: T.Any,
+    tp: T.Any,
+    cond: Condition[T.Any, T.Any],
+    handle: _Handle,
+) -> Dispatcher[T.Any] = Dispatcher(_dispatch$(kinds, tp, cond, handle))
+
+
+def _dispatch(
+    kinds: T.Any,
+    tp: T.Any,
+    cond: Condition[T.Any, T.Any],
+    handle: _Handle,
+    state: T.Any,
+    msg: Message,
+) -> Maybe[Process[T.Any]] = unwrapMessage(kinds, msg).__bind__(
+    sent => unwrapMessage(tp, UnencodedMessage(sent.content)).__bind__(
+        x => Just(handle(state, sent)) if cond.holds(state, x) else nothing
+    )
+)
+
+
+def handleCall[A, B, S](
+    tp: TypeForm[A],
+    handler: (S, A) -> Process[ProcessReply[B, S]],
+) -> Dispatcher[S] =
+    """
+    handleCall :: (Serializable a, Serializable b) => CallHandler s a b -> Dispatcher s
+    """
+    handleCallIf(tp, _always, handler)
+
+
+def handleCallIf[A, B, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: (S, A) -> Process[ProcessReply[B, S]],
+) -> Dispatcher[S] =
+    """
+    handleCallIf :: (Serializable a, Serializable b) => Condition s a -> CallHandler s a b -> Dispatcher s
+    """
+    handleCallFromIf(tp, cond, (_, s, x) => handler(s, x))
+
+
+def handleCall_[A, B](tp: TypeForm[A], handler: A -> Process[B]) -> Dispatcher[T.Any] =
+    """
+    handleCall_ :: (Serializable a, Serializable b) => (a -> Process b) -> Dispatcher s
+    -- when it's only about the reply
+    """
+    handleCallIf_(tp, _always, handler)
+
+
+def handleCallIf_[A, B](
+    tp: TypeForm[A],
+    cond: Condition[T.Any, A],
+    handler: A -> Process[B],
+) -> Dispatcher[T.Any] =
+    """
+    handleCallIf_ :: (Serializable a, Serializable b) => Condition s a -> (a -> Process b) -> Dispatcher s
+    """
+    handleCallIf(
+        tp, cond, (s, x) => Process.resolve(handler(x)).__bind__(reply$(?, s))
+    )
+
+
+def handleCallFrom[A, B, S](
+    tp: TypeForm[A],
+    handler: (CallRef[B], S, A) -> Process[ProcessReply[B, S]],
+) -> Dispatcher[S] =
+    """
+    handleCallFrom :: (Serializable a, Serializable b) => DeferredCallHandler s a b -> Dispatcher s
+    -- also gets whom to reply to, which it can keep for later
+    """
+    handleCallFromIf(tp, _always, handler)
+
+
+def handleCallFromIf[A, B, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: (CallRef[B], S, A) -> Process[ProcessReply[B, S]],
+) -> Dispatcher[S] =
+    """
+    handleCallFromIf :: (Serializable a, Serializable b) => Condition s a -> DeferredCallHandler s a b -> Dispatcher s
+    """
+    _dispatcher(CallMessage, tp, cond, (s, msg) => Process.resolve(
+        handler(msg.ref, s, msg.content)
+    ).__bind__(_make_reply$(msg.ref)))
+
+
+def handleCallFrom_[A, B](
+    tp: TypeForm[A],
+    handler: (CallRef[B], A) -> Process[ProcessReply[B, T.Any]],
+) -> Dispatcher[T.Any] =
+    """
+    handleCallFrom_ :: (Serializable a, Serializable b) => StatelessCallHandler s a b -> Dispatcher s
+    """
+    handleCallFromIf_(tp, _always, handler)
+
+
+def handleCallFromIf_[A, B](
+    tp: TypeForm[A],
+    cond: Condition[T.Any, A],
+    handler: (CallRef[B], A) -> Process[ProcessReply[B, T.Any]],
+) -> Dispatcher[T.Any] =
+    """
+    handleCallFromIf_ :: (Serializable a, Serializable b) => Condition s a -> StatelessCallHandler s a b -> Dispatcher s
+    """
+    handleCallFromIf(tp, cond, (ref, _, x) => handler(ref, x))
+
+
+def handleRpcChan[A, B, S](
+    tp: TypeForm[A],
+    handler: (SendPort[B], S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleRpcChan :: (Serializable a, Serializable b) => ChannelHandler s a b -> Dispatcher s
+    -- for callChan's, which can get many replies
+    """
+    handleRpcChanIf(tp, _always, handler)
+
+
+def handleRpcChanIf[A, B, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: (SendPort[B], S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleRpcChanIf :: (Serializable a, Serializable b) => Condition s a -> ChannelHandler s a b -> Dispatcher s
+    """
+    _dispatcher(
+        ChanMessage, tp, cond, (s, msg) => handler(msg.port, s, msg.content)
+    )
+
+
+def handleRpcChan_[A, B, S](
+    tp: TypeForm[A],
+    handler: (SendPort[B], A) -> (S -> Process[ProcessAction[S]]),
+) -> Dispatcher[S] =
+    """
+    handleRpcChan_ :: (Serializable a, Serializable b) => StatelessChannelHandler s a b -> Dispatcher s
+    """
+    handleRpcChanIf_(tp, _always, handler)
+
+
+def handleRpcChanIf_[A, B, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: (SendPort[B], A) -> (S -> Process[ProcessAction[S]]),
+) -> Dispatcher[S] =
+    """
+    handleRpcChanIf_ :: (Serializable a, Serializable b) => Condition s a -> StatelessChannelHandler s a b -> Dispatcher s
+    """
+    handleRpcChanIf(tp, cond, (port, s, x) => handler(T.cast(T.Any, port), x)(s))
+
+
+def handleCast[A, S](
+    tp: TypeForm[A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleCast :: Serializable a => CastHandler s a -> Dispatcher s
+    """
+    handleCastIf(tp, _always, handler)
+
+
+def handleCastIf[A, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleCastIf :: Serializable a => Condition s a -> CastHandler s a -> Dispatcher s
+    """
+    _dispatcher(CastMessage, tp, cond, (s, msg) => handler(s, msg.content))
+
+
+def handleCast_[A, S](
+    tp: TypeForm[A],
+    handler: A -> (S -> Process[ProcessAction[S]]),
+) -> Dispatcher[S] =
+    """
+    handleCast_ :: Serializable a => StatelessHandler s a -> Dispatcher s
+    """
+    handleCastIf_(tp, _always, handler)
+
+
+def handleCastIf_[A, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: A -> (S -> Process[ProcessAction[S]]),
+) -> Dispatcher[S] =
+    """
+    handleCastIf_ :: Serializable a => Condition s a -> StatelessHandler s a -> Dispatcher s
+    """
+    handleCastIf(tp, cond, (s, x) => handler(x)(s))
+
+
+def action[A, S](
+    tp: TypeForm[A],
+    handler: A -> (S -> Process[ProcessAction[S]]),
+) -> Dispatcher[S] =
+    """
+    action :: Serializable a => StatelessHandler s a -> Dispatcher s
+    -- however it was sent. A call gets no reply
+    """
+    handleDispatch(tp, (s, x) => handler(x)(s))
+
+
+def handleDispatch[A, S](
+    tp: TypeForm[A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleDispatch :: Serializable a => ActionHandler s a -> Dispatcher s
+    """
+    handleDispatchIf(tp, _always, handler)
+
+
+def handleDispatchIf[A, S](
+    tp: TypeForm[A],
+    cond: Condition[S, A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleDispatchIf :: Serializable a => Condition s a -> ActionHandler s a -> Dispatcher s
+    """
+    _dispatcher(ServerMessage, tp, cond, (s, msg) => handler(s, msg.content))
+
+
+# Handlers of anything else:
+
+
+def handleInfo[A, S](
+    tp: TypeForm[A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleInfo :: Serializable a => ActionHandler s a -> DeferredDispatcher s
+    -- for messages that weren't sent as a call or a cast
+    """
+    Dispatcher((s, msg) => unwrapMessage(tp, msg).__fmap__(handler$(s)))
+
+
+def handleRaw[S](
+    handler: (S, Message) -> Process[ProcessAction[S]],
+) -> Dispatcher[S] =
+    """
+    handleRaw :: ActionHandler s Message -> DeferredDispatcher s
+    -- for any message
+    """
+    Dispatcher((s, msg) => Just(handler(s, msg)))
+
+
+def handleExternal[A, S](
+    source: STM[A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> ExternDispatcher[S] =
+    """
+    handleExternal :: Serializable a => STM a -> ActionHandler s a -> ExternDispatcher s
+    -- for what STM has
+    """
+    ExternDispatcher(source, handler)
+
+
+def handleExternal_[A, S](
+    source: STM[A],
+    handler: A -> (S -> Process[ProcessAction[S]]),
+) -> ExternDispatcher[S] =
+    """
+    handleExternal_ :: Serializable a => STM a -> StatelessHandler s a -> ExternDispatcher s
+    """
+    handleExternal(source, (s, x) => handler(x)(s))
+
+
+def handleCallExternal[A, B, S](
+    source: STM[A],
+    answer: B -> STM[T.Any],
+    handler: (S, A) -> Process[ProcessReply[B, S]],
+) -> ExternDispatcher[S] =
+    """
+    handleCallExternal :: Serializable r => STM r -> (w -> STM ()) -> CallHandler s r w -> ExternDispatcher s
+    -- for callSTM's
+    """
+    ExternDispatcher(
+        source, (s, x) => Process.resolve(handler(s, x)).__bind__(_answer$(answer))
+    )
+
+
+case def _answer:
+    type(
+        answer: T.Any -> STM[T.Any],
+        result: ProcessReply[T.Any, T.Any],
+    ) -> Process[T.Any]
+    case(answer, ReplyWith(x, action)) = (
+        liftIO(atomically(answer(x))).__fmap__(const(action))
+    )
+    case(_, other) = Process.__pure__(other.action)
+
+
+data ControlChannel[A](unControl: (SendPort[ServerMessage]; ReceivePort[ServerMessage])):
+    """
+    newtype ControlChannel m
+    -- a way to tell a server something that not everybody has
+    """
+
+
+data ControlPort[A](unPort: SendPort[ServerMessage]):
+    """
+    newtype ControlPort m
+    -- the end of it that can be sent to others
+    """
+
+
+def newControlChan[A](tp: TypeForm[A]) -> Process[ControlChannel[A]] =
+    """
+    newControlChan :: Serializable m => Process (ControlChannel m)
+    """
+    newChan(type ServerMessage).__fmap__(ControlChannel)
+
+
+def channelControlPort[A](channel: ControlChannel[A]) -> ControlPort[A] =
+    """
+    channelControlPort :: ControlChannel m -> ControlPort m
+    """
+    ControlPort(channel.unControl[0])
+
+
+def handleControlChan[A, S](
+    channel: ControlChannel[A],
+    handler: (S, A) -> Process[ProcessAction[S]],
+) -> ExternDispatcher[S] =
+    """
+    handleControlChan :: Serializable a => ControlChannel a -> ActionHandler s a -> ExternDispatcher s
+    """
+    handleExternal(channel.unControl[1].receiveSTM, (s, msg) => handler(s, msg.content))
+
+
+def handleControlChan_[A, S](
+    channel: ControlChannel[A],
+    handler: A -> (S -> Process[ProcessAction[S]]),
+) -> ExternDispatcher[S] =
+    """
+    handleControlChan_ :: Serializable a => ControlChannel a -> StatelessHandler s a -> ExternDispatcher s
+    """
+    handleControlChan(channel, (s, x) => handler(x)(s))
+
+
+def handleExit[A, S](
+    tp: TypeForm[A],
+    handler: (ProcessId, S, A) -> Process[ProcessAction[S]],
+) -> ExitSignalDispatcher[S] =
+    """
+    handleExit :: Serializable a => (ProcessId -> ActionHandler s a) -> ExitSignalDispatcher s
+    -- for when somebody asks the server to exit, for some type of reason
+    """
+    handleExitIf(tp, (_, _x) => True, handler)
+
+
+def handleExitIf[A, S](
+    tp: TypeForm[A],
+    cond: (S, A) -> bool,
+    handler: (ProcessId, S, A) -> Process[ProcessAction[S]],
+) -> ExitSignalDispatcher[S] =
+    """
+    handleExitIf :: Serializable a => (s -> a -> Bool) -> (ProcessId -> ActionHandler s a) -> ExitSignalDispatcher s
+    """
+    ExitSignalDispatcher((s, pid, msg) => unwrapMessage(tp, msg).__bind__(
+        x => Just(handler(pid, s, x)) if cond(s, x) else nothing
+    ))
+
+
+__all__ = [
+    "Condition",
+    "condition",
+    "state",
+    "input",
+    "continue_",
+    "timeoutAfter",
+    "timeoutAfter_",
+    "hibernate",
+    "hibernate_",
+    "become",
+    "stop",
+    "stop_",
+    "stopWith",
+    "reply",
+    "replyWith",
+    "noReply",
+    "noReply_",
+    "haltNoReply_",
+    "reject",
+    "rejectWith",
+    "replyTo",
+    "replyChan",
+    "handleCall",
+    "handleCallIf",
+    "handleCall_",
+    "handleCallIf_",
+    "handleCallFrom",
+    "handleCallFromIf",
+    "handleCallFrom_",
+    "handleCallFromIf_",
+    "handleRpcChan",
+    "handleRpcChanIf",
+    "handleRpcChan_",
+    "handleRpcChanIf_",
+    "handleCast",
+    "handleCastIf",
+    "handleCast_",
+    "handleCastIf_",
+    "action",
+    "handleDispatch",
+    "handleDispatchIf",
+    "handleInfo",
+    "handleRaw",
+    "handleExternal",
+    "handleExternal_",
+    "handleCallExternal",
+    "ControlChannel",
+    "ControlPort",
+    "newControlChan",
+    "channelControlPort",
+    "handleControlChan",
+    "handleControlChan_",
+    "handleExit",
+    "handleExitIf",
+]

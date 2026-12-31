@@ -44,6 +44,7 @@ from prelude.examples import (
     site,
     sudoku,
     tasks,
+    theater,
     todo,
     weather,
 )
@@ -714,3 +715,13 @@ def test_counting(dying: int) -> None:
     )))
     assert counts == {"a": 6, "b": 6, "c": 6, "d": 3, "e": 3}
     assert sorted(program.wait(timeout=60) for program in started) == [0] + [1] * dying
+
+
+def test_theater() -> None:
+    names = ["Ada", "Alan", "Grace", "Kurt", "Emmy", "Haskell"]
+    papers, repairs = unIO(theater.on_a_node(theater.evening(5, names)))
+    tickets = [paper for paper in papers if paper.startswith("[")]
+    assert sorted(paper.rstrip(" ]")[-1] for paper in tickets) == [*"12345"]
+    assert sum(paper.endswith("goes home: sold out") for paper in papers) == 1
+    # (two tickets each time)
+    assert repairs == 2

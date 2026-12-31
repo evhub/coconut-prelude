@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb2e02bc
+# __coconut_hash__ = 0x5ab03069
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/tests/test_monad_catch.coco by the Coconut compiler; edit that file rather than this one.
@@ -626,4 +626,51 @@ def test_select_class() -> None:  #388 (line in Coconut source)
         St.evalStateT((bind)(best, (lambda x: (bind)(get, (lambda s: pure(x * s))))), -1), lambda x: pure(x))  #391 (line in Coconut source)
     assert picked == pure(-1)  #393 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select_class)  #388 (line in Coconut source)
+
+
+def test_what_is_raised_before_an_action_is_caught() -> None:  #396 (line in Coconut source)
+    """Exceptions of plain code count, even where there's no action of the inner monad yet."""  #397 (line in Coconut source)
+
+    def raises(_: T.Any) -> T.Any:  #399 (line in Coconut source)
+        raise ValueError("early")  #400 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(raises, None, lambda: {"T": lambda: T})  #399 (line in Coconut source)
+
+
+    @_coconut_tco  #402 (line in Coconut source)
+    def says(exc: ValueError) -> T.Any:  #402 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(str(exc))  #402 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(says, None, lambda: {"ValueError": lambda: ValueError, "T": lambda: T})  #402 (line in Coconut source)
+
+
+    reader = R.ReaderT(lambda _: IO.__pure__(1)).__bind__(raises)  #404 (line in Coconut source)
+    asked = R.ReaderT(raises)  #405 (line in Coconut source)
+    state = St.StateT(lambda s: IO.__pure__((1, s))).__bind__(raises)  #406 (line in Coconut source)
+    assert unIO(R.runReaderT(C.catch(reader, says), 0)) == "early"  #407 (line in Coconut source)
+    assert unIO(R.runReaderT(C.catch(asked, says), 0)) == "early"  #408 (line in Coconut source)
+    assert unIO(St.evalStateT(C.catch(state, says), 0)) == "early"  #409 (line in Coconut source)
+    assert (  #410 (line in Coconut source)
+        unIO(  #411 (line in Coconut source)
+            St.evalStateT(  #412 (line in Coconut source)
+                R.runReaderT(C.catch(R.ReaderT(lambda _: St.StateT(raises)), says), 0), 0))  #413 (line in Coconut source)
+        == "early")  #416 (line in Coconut source)
+    assert (isinstance)(unIO(R.runReaderT(C.try_(asked), 0)), Left)  #418 (line in Coconut source)
+    def _coconut_lambda_builder_2():  #419 (line in Coconut source)
+        @_coconut_tco  #419 (line in Coconut source)
+        def _coconut_lambda_8(exc: KeyError):  #420 (line in Coconut source)
+            return _coconut_tail_call_of(pure)("other")  #420 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None,  #419 (line in Coconut source)
+            lambda: {"KeyError": lambda: KeyError})  #420 (line in Coconut source)
+
+
+
+
+        return _coconut_lambda_8  #419 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(R.runReaderT(C.catch(  #419 (line in Coconut source)
+        R.ReaderT(raises), _coconut_lambda_builder_2()), 0))),  #420 (line in Coconut source)
+        ValueError)  #421 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_is_raised_before_an_action_is_caught)  #396 (line in Coconut source)

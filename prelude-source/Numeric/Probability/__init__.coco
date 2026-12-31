@@ -1,0 +1,24 @@
+"""
+Numeric.Probability (the probability package): probabilistic functional programming, with
+distributions that are a monad.
+
+    import prelude.Numeric.Probability.Distribution as Dist
+    from prelude import do, over, pure
+
+    die = Dist.uniform(range(1, 7))
+
+    @do
+    async def with_a_reroll() -> Dist.Dist[int]:
+        first = await die
+        second = await die
+        return pure(first if first > 1 else second)
+
+    Dist.probability((x => x >= 5), with_a_reroll())    # 7 % 18
+    Dist.expected(die + die)                            # 7
+
+Distribution has the distributions, and Transition functions from a value to a distribution.
+Random picks from them, Simulation finds out about a process by running it many times where the
+exact answer would take too long, and Trace has what happens step by step. Monad has loops
+for any monad, Object makes both distributions and random choices, Expectation finds the mean
+of more types, and Percentage prints distributions.
+"""
