@@ -427,11 +427,69 @@ def _throwing_two(waits: (IO -> IO) -> IO[T.Any], masked: bool) -> T.List[str]:
 def test_two_exceptions_at_once(masked: bool) -> None:
     def blocked(_: T.Any) -> IO[T.Any] = threadDelay(60 * 10**6)
     said = [_throwing_two(blocked, masked) for _ in range(10)]
-    assert said == [["first", "_Second"]] * 10
+    # (unless it's masked, the second can come before the first's handler has said anything)
+    assert all(
+        x == ["first", "_Second"] or (not masked and x == ["_Second"]) for x in said
+    )
+
+
+@pytest.mark.parametrize("value_first", [False, True])
+def test_whichever_comes_first(value_first: bool) -> None:
+    """A masked thread that already has what it waited for isn't interrupted."""
+
+    @do
+    async def go() -> IO[T.Any]:
+        started = await newEmptyMVar
+        box = await newEmptyMVar
+        done = await newEmptyMVar
+        tid = await forkFinally(
+            mask_(putMVar(started, ()) `seqM` takeMVar(box) `bind` putMVar$(done)),
+            _ => pure(()),
+        )
+        await takeMVar(started)
+        await threadDelay(1000)
+        if value_first:
+            await putMVar(box, "value")
+            await throwTo(tid, ThreadKilled())
+        else:
+            await throwTo(tid, ThreadKilled())
+            await putMVar(box, "value")
+        return timeout(5 * 10**6 if value_first else 10**5, takeMVar(done))
+
+    # (they come right after each other, before the thread has woken up)
+    got = [unIO(go()) for _ in range(20)]
+    assert got == [Just("value") if value_first else nothing] * 20
+
+
+_looking = threading.Event()
+
+
+def _slow_type() -> T.Any:
+    """What a handler's annotation says, for a while."""
+    _looking.set()
+    end = time.monotonic() + 0.1
+    while time.monotonic() < end: ...
+    return _First
+
+
+def test_an_exception_while_a_handler_is_chosen() -> None:
+    """Looking at annotations ignores errors, but not what another thread throws."""
+    def handler(e: T.Any) -> IO[T.Any] = threadDelay(60 * 10**6)
+    handler.__annotations__["e"] = "_slow_type()"  # NOQA (as if it had been written there)
+
+    @do
+    async def go() -> IO[T.Any]:
+        done = await newEmptyMVar
+        tid = await forkFinally(throwIO(_First()) `catch` handler, putMVar$(done))
+        await IO(_looking.wait)
+        await throwTo(tid, _Second())
+        return timeout(10 * 10**6, takeMVar(done))
+
+    ended: T.Any = unIO(go())
+    assert ended `isinstance` Just and ended.x.x `isinstance` _Second
 
 
 def test_two_exceptions_at_once_in_a_busy_thread() -> None:
     def busy(_: T.Any) -> IO[T.Any] = forever(IO(() => sum(range(100))))
     said = [_throwing_two(busy, False) for _ in range(10)]
-    # (the second can come before the first's handler has said anything)
     assert all(x in (["first", "_Second"], ["_Second"]) for x in said)

@@ -231,13 +231,27 @@ class _Wait:
     many times it has checked, and the state that every thread's wait was in
     when it first looked as if none of them could end.
     """
-    __slots__ = ("ready", "blocked", "steps", "stuck")
+    __slots__ = ("ready", "blocked", "steps", "stuck", "won")
 
     def __init__(self, ready: () -> bool, blocked: () -> BaseException) -> None:
         self.blocked = blocked  # NOQA (initialization)
         self.ready = ready  # NOQA (initialization)
         self.steps = 0  # NOQA (counted by the waiting thread)
         self.stuck: T.Dict[int, (_Wait; int)] = {}  # NOQA (kept by the waiting thread)
+        self.won = False  # NOQA (set by a thread that throws once it's ready)
+
+    def is_over(self) -> bool:
+        """Whether it's ready, for a thread that's thrown to the one that waits."""
+        # (it can stop waiting meanwhile, and then this may not be defined any more)
+        return safe_call(self.ready).result_or(True)
+
+    def is_done(self) -> bool:
+        """Whether it's ready. Raises an exception that came before it was."""
+        if self.won and self.ready():
+            return True
+        self.won = False  # NOQA (an exception was thrown after all)
+        _interruptible_point()
+        return self.ready()
 
 
 #: what each blocked thread is waiting for, by thread ident
@@ -293,9 +307,11 @@ def _wait_until(
     wait = _Wait(ready, blocked)
     _waits[me] = wait  # NOQA (each thread's current wait)
     try:
-        # (an exception that came first wins, or else a killed thread could
-        #  take, and lose, something that was meant for another)
-        while _interruptible_point() or not ready():
+        # (whichever came first wins: if an exception didn't, a killed thread
+        #  could take, and lose, something that was meant for another; and if
+        #  what it waited for didn't, a masked thread could be interrupted by
+        #  something that needn't wait)
+        while not wait.is_done():
             step()
             wait.steps += 1  # NOQA (counting steps)
             if _deadlocked(wait):
@@ -416,6 +432,9 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
         elif _mask_states.get(tid, Unmasked()) `isinstance` (
             MaskedInterruptible, MaskedUninterruptible
         ):
+            wait = _waits.get(tid)
+            if wait is not None and not _pending.get(tid) and wait.is_over():
+                wait.won = True  # NOQA (it isn't blocked any more)
             _pending.setdefault(tid, _deque()).append(exc)  # NOQA (exceptions waiting for a masked thread)
         elif _is_on_its_way(tid):
             # (Python only has room for one)

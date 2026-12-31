@@ -38,7 +38,6 @@ from prelude.Control.Distributed.Process import (
     ProcessId,
     ProcessMonitorNotification,
     receiveChan,
-    receiveChanTimeout,
     receiveWait,
     register,
     send,
@@ -373,7 +372,10 @@ def test_a_linked_async(on) -> None:
         await spawnLocal(starts(await getSelfPid, tell))
         return wait(await liftIO(takeMVar(tell)))
 
-    assert on(talk()) == AsyncLinkFailed(DiedNormal())
+    # (it can end before anything has begun to watch it)
+    assert on(talk()) in (
+        AsyncLinkFailed(DiedNormal()), AsyncLinkFailed(DiedUnknownId())
+    )
 
 
 # Servers:
@@ -870,9 +872,14 @@ def test_messages_that_are_safe(on) -> None:
     @do
     async def talk() -> Process[T.Any]:
         out, heard = await newChan(str)
+        begins, begun = await newChan(str)
 
-        def waits(text: str, result: T.Any) -> Process[T.Any] =
-            expect(Unit).__bind__(_ => sendChan(out, text)).__bind__(_ => result)
+        def waits(text: str, result: T.Any) -> Process[T.Any] = (
+            sendChan(begins, text)
+            .__bind__(_ => expect(Unit))
+            .__bind__(_ => sendChan(out, text))
+            .__bind__(_ => result)
+        )
 
         definition = PrioritisedProcessDefinition(
             ProcessDefinition(
@@ -884,23 +891,28 @@ def test_messages_that_are_safe(on) -> None:
         )
         pid = await spawnLocal(pserve(0, begin, definition))
         await send(pid, "hello")
-        await sleep(milliSeconds(50))
+        began = [await receiveChan(begun)]
         await exit(pid, 1)
         await send(pid, "again")
-        await sleep(milliSeconds(50))
+        began_again = await receiveChan(begun)
         await send(pid, ())
         first = await receiveChan(heard)
+        began_next = await receiveChan(begun)
         await send(pid, ())
         second = await receiveChan(heard)
         work = await callAsync(str, pid, "reply")
-        await sleep(milliSeconds(50))
+        await receiveChan(begun)
         await exit(pid, 2)
-        await sleep(milliSeconds(50))
+        await receiveChan(begun)
         await send(pid, ())
-        third = await receiveChanTimeout(5_000_000, heard)
-        return pure((first, second, third, await wait(work)))
+        third = await receiveChan(heard)
+        return pure((
+            [*began, began_again, began_next], [first, second, third], await wait(work)
+        ))
 
-    assert on(talk()) == ("hello", "again", Just("reply"), AsyncDone("reply"))
+    assert on(talk()) == (
+        ["hello", "hello", "again"], ["hello", "again", "reply"], AsyncDone("reply")
+    )
 
 
 def test_servers_that_look_at_themselves(on) -> None:

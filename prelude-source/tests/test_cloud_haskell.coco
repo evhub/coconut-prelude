@@ -1,5 +1,6 @@
 """Tests for Control.Distributed.Process, on nodes in one program."""
 
+import os
 import enum
 import typing as T
 from decimal import Decimal
@@ -654,9 +655,10 @@ def test_logging(nodes, capsys) -> None:
 
 
 def test_masters_and_slaves(capsys) -> None:
-    # (another port than the usual one, since there could be others around)
+    # (this program's own port, since other runs of these tests could be around)
+    group = ("224.0.0.99", 20_000 + os.getpid() % 10_000)
     backends = [
-        run(initializeBackend("127.0.0.1", "0", initRemoteTable, ("224.0.0.99", 29_419)))
+        run(initializeBackend("127.0.0.1", "0", initRemoteTable, group))
         for _ in range(2)
     ]
     found = run(newEmptyMVar)

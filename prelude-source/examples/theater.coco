@@ -143,6 +143,8 @@ async def evening(size: int, names: str[]) -> Process[(T.List[str]; int)]:
             ),
         ]
     )
+    # (which answers once it has started them both)
+    await statistics(supervisor)
     customers = await mapM(name => async_(task(buy(name))), names)
     results: T.Any = await mapM(wait, customers)
     stats = await statistics(supervisor)

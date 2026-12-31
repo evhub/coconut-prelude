@@ -18,6 +18,7 @@ from prelude.base.classes import (
     fail,
     pure,
 )
+from prelude.base.masking import _masked
 from prelude.base.instances import defines, method
 from prelude.base.types import Just, Right
 
@@ -197,7 +198,8 @@ def _in_its_monad(block: T.Any, action: T.Any) -> T.Any:
     """
     if not action `isinstance` (Polymorphic, Generalizable):
         return action
-    null = _null_of(block.__annotations__.get("return"), block.__module__)
+    # (masked, or an exception from another thread could be taken for a wrong annotation)
+    null = _masked(() => _null_of(block.__annotations__.get("return"), block.__module__))
     return action if null is None else action `asTypeOf` null
 
 

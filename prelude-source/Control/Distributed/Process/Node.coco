@@ -266,16 +266,28 @@ async def _run_process(
         # (which can fail before it even starts)
         unmask(IO.__pure__(None).__bind__(_ => runLocalProcess(lproc, proc))), Exception
     )
-    await atomically(readTVar(node.localState).__bind__(state => writeTVar(
-        node.localState,
-        state and state._replace(localProcesses=frozendict(
-            (lpid, p) for lpid, p in state.localProcesses.items() if p is not lproc
-        )),
-    )))
     await closeConnections(node, (ends, _) => pid `impliesDeathOf` ends[0])
+    # (until the controller hears of it, this counts as running, or else someone
+    #  could find out that it has ended before what it said last arrives)
     return tellNode(
         node, NCMsg(pid, Died(pid, either(_why, const(DiedNormal()), ended)))
     )
+
+
+case def _remove:
+    """Forget a process of this node, which has ended."""
+    type(node: LocalNode, them: Identifier) -> IO[Unit]
+    case(node, them `isinstance` ProcessId if _is_local(node, them)) = atomically(
+        readTVar(node.localState).__bind__(state => writeTVar(
+            node.localState,
+            state and state._replace(localProcesses=frozendict(
+                (lpid, p)
+                for lpid, p in state.localProcesses.items()
+                if lpid != them.processLocalId
+            )),
+        ))
+    )
+    case(_, _) = pure(())
 
 
 case def _why:
@@ -602,6 +614,7 @@ async def _died(
     them: Identifier,
     reason: DiedReason,
 ) -> IO[_Watching]:
+    await _remove(node, them)
     affected = [watch for watch in state.watches if them `impliesDeathOf` watch[1]]
     # (links before monitors. If a node's gone, its neighbours find that out by themselves)
     await mapM_(watch => _notify(node, watch[0], watch[1], watch[2], reason), sorted(

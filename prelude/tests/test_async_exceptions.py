@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7cba04c6
+# __coconut_hash__ = 0x95e212e2
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/tests/test_async_exceptions.coco by the Coconut compiler; edit that file rather than this one.
@@ -657,20 +657,95 @@ def test_two_exceptions_at_once(masked: bool) -> None:  #427 (line in Coconut so
 
 
     said = [_throwing_two(blocked, masked) for _ in range(10)]  #429 (line in Coconut source)
-    assert said == [["first", "_Second"],] * 10  #430 (line in Coconut source)
+    # (unless it's masked, the second can come before the first's handler has said anything)
+    assert all(  #431 (line in Coconut source)
+        (x == ["first", "_Second"] or (not masked and x == ["_Second",]) for x in said))  #432 (line in Coconut source)
 
 
 
-def test_two_exceptions_at_once_in_a_busy_thread() -> None:  #433 (line in Coconut source)
-    @_coconut_tco  #434 (line in Coconut source)
-    def busy(_: T.Any) -> IO[T.Any]:  #434 (line in Coconut source)
-        return _coconut_tail_call_of(forever)(IO(lambda: sum(range(100))))  #434 (line in Coconut source)
+@pytest.mark.parametrize("value_first", [False, True])  #436 (line in Coconut source)
+@_coconut_lazy_annotated  #437 (line in Coconut source)
+def test_whichever_comes_first(value_first: bool) -> None:  #437 (line in Coconut source)
+    """A masked thread that already has what it waited for isn't interrupted."""  #438 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(busy, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #434 (line in Coconut source)
+    @do  #440 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #441 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #441 (line in Coconut source)
+        started = await newEmptyMVar  #442 (line in Coconut source)
+        box = await newEmptyMVar  #443 (line in Coconut source)
+        done = await newEmptyMVar  #444 (line in Coconut source)
+        tid = await forkFinally(  #445 (line in Coconut source)
+            mask_((bind)((seqM)(putMVar(started, ()), takeMVar(box)), _coconut_partial(putMVar, done))),  #446 (line in Coconut source)
+            lambda _: pure(()))  #447 (line in Coconut source)
+        await takeMVar(started)  #449 (line in Coconut source)
+        await threadDelay(1000)  #450 (line in Coconut source)
+        if value_first:  #451 (line in Coconut source)
+            await putMVar(box, "value")  #452 (line in Coconut source)
+            await throwTo(tid, ThreadKilled())  #453 (line in Coconut source)
+        else:  #454 (line in Coconut source)
+            await throwTo(tid, ThreadKilled())  #455 (line in Coconut source)
+            await putMVar(box, "value")  #456 (line in Coconut source)
+        return timeout(5 * 10**6 if value_first else 10**5, takeMVar(done))  #457 (line in Coconut source)
+
+    # (they come right after each other, before the thread has woken up)
+
+    got = [unIO(go()) for _ in range(20)]  #460 (line in Coconut source)
+    assert got == [Just("value") if value_first else nothing,] * 20  #461 (line in Coconut source)
 
 
-    said = [_throwing_two(busy, False) for _ in range(10)]  #435 (line in Coconut source)
-    # (the second can come before the first's handler has said anything)
-    assert all((x in (["first", "_Second"], ["_Second",]) for x in said))  #437 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_two_exceptions_at_once_in_a_busy_thread)  #433 (line in Coconut source)
+_looking = threading.Event()  #464 (line in Coconut source)
+
+
+def _slow_type() -> T.Any:  #467 (line in Coconut source)
+    """What a handler's annotation says, for a while."""  #468 (line in Coconut source)
+    _looking.set()  #469 (line in Coconut source)
+    end = time.monotonic() + 0.1  #470 (line in Coconut source)
+    while time.monotonic() < end:  #471 (line in Coconut source)
+        ...  #471 (line in Coconut source)
+    return _First  #472 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_slow_type)  #467 (line in Coconut source)
+
+
+def test_an_exception_while_a_handler_is_chosen() -> None:  #475 (line in Coconut source)
+    """Looking at annotations ignores errors, but not what another thread throws."""  #476 (line in Coconut source)
+    @_coconut_tco  #477 (line in Coconut source)
+    def handler(e: T.Any) -> IO[T.Any]:  #477 (line in Coconut source)
+        return _coconut_tail_call_of(threadDelay)(60 * 10**6)  #477 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(handler, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #477 (line in Coconut source)
+
+
+    handler.__annotations__["e"] = "_slow_type()"  # NOQA (as if it had been written there)  #478 (line in Coconut source)
+
+    @do  #480 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #481 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #481 (line in Coconut source)
+        done = await newEmptyMVar  #482 (line in Coconut source)
+        tid = await forkFinally((catch)(throwIO(_First()), handler), _coconut_partial(putMVar, done))  #483 (line in Coconut source)
+        await IO(_looking.wait)  #484 (line in Coconut source)
+        await throwTo(tid, _Second())  #485 (line in Coconut source)
+        return timeout(10 * 10**6, takeMVar(done))  #486 (line in Coconut source)
+
+
+    ended: T.Any = unIO(go())  #488 (line in Coconut source)
+    assert (isinstance)(ended, Just) and (isinstance)(ended.x.x, _Second)  #489 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_an_exception_while_a_handler_is_chosen)  #475 (line in Coconut source)
+
+
+def test_two_exceptions_at_once_in_a_busy_thread() -> None:  #492 (line in Coconut source)
+    @_coconut_tco  #493 (line in Coconut source)
+    def busy(_: T.Any) -> IO[T.Any]:  #493 (line in Coconut source)
+        return _coconut_tail_call_of(forever)(IO(lambda: sum(range(100))))  #493 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(busy, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #493 (line in Coconut source)
+
+
+    said = [_throwing_two(busy, False) for _ in range(10)]  #494 (line in Coconut source)
+    assert all((x in (["first", "_Second"], ["_Second",]) for x in said))  #495 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_two_exceptions_at_once_in_a_busy_thread)  #492 (line in Coconut source)

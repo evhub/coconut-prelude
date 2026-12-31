@@ -49,6 +49,7 @@ from prelude.base.masking import (
     MaskedInterruptible,
     MaskedUninterruptible,
     _interruptible_point,
+    _masked,
     _masking_state,
     _stronger,
     _with_mask,
@@ -177,8 +178,14 @@ def displayException(exc: BaseException) -> str =
     method(exc, "__displayException__")() if exc `defines` "__displayException__" else str(exc) or type(exc).__name__  # type: ignore
 
 
-def _handled_type(handler: (...) -> T.Any) -> T.Any:
+def _handled_type(handler: (...) -> T.Any) -> T.Any =
     """The exception type(s) a handler catches, from its first parameter's annotation."""
+    # (masked, since evaluating annotations catches whatever goes wrong, and an
+    #  exception from another thread would be lost in there)
+    _masked(() => _annotated_type(handler))
+
+
+def _annotated_type(handler: (...) -> T.Any) -> T.Any:
     try:
         params = _inspect.signature(handler).parameters |> tuple
         hints = T.get_type_hints(_function_of(handler))
