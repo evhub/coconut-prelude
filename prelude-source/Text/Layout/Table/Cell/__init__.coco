@@ -1,0 +1,377 @@
+"""
+Text.Layout.Table.Cell (the table-layout package): what can be in a table, and
+how to make it as wide as it has to be.
+
+A cell can be a string, a number, or a Maybe or Either of them; a WideString
+(prelude.Text.Layout.Table.Cell.WideString), some of whose characters are two
+columns wide; or Formatted text (prelude.Text.Layout.Table.Cell.Formatted), with
+colors, for example. For another type, define __visibleLength__(),
+__measureAlignment__(pred), and __buildCell__(l, r), the text with l and r
+columns added to or, if they're negative, taken from its sides.
+
+Haskell's functions make any StringBuilder, and these a str.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Text.Layout.Table.Spec import Center, CutMark, End, OccSpec, Position, Start
+
+
+data AlignInfo(before: int, after: Maybe[int]):
+    """
+    data AlignInfo = AlignInfo Int (Maybe Int)
+    -- how much is before the character that a column is lined up by, and how
+    --  much is after it, if it's there
+    """
+    @staticmethod
+    def __mempty__() -> AlignInfo = AlignInfo(0, nothing)
+
+    def __mappend__(self, other: AlignInfo) -> AlignInfo =
+        AlignInfo(
+            max(self.before, other.before), Just(max(afters)) if afters else nothing
+        ) where:
+            afters = [*self.after, *other.after]
+
+
+def widthAI(info: AlignInfo) -> int =
+    """
+    widthAI :: AlignInfo -> Int
+    """
+    info.before + _rest(info)
+
+
+def _rest(info: AlignInfo) -> int =
+    """How much there is from the character on."""
+    maybe(0, (.+1), info.after)
+
+
+data CellView[A](baseCell: A, leftAdjustment: int, rightAdjustment: int):
+    """
+    data CellView a = CellView {baseCell :: a, leftAdjustment :: Int, rightAdjustment :: Int}
+    -- a cell with spaces added to its sides, or some of it left out
+    """
+
+    def __visibleLength__(self) -> int =
+        visibleLength(self.baseCell) + self.leftAdjustment + self.rightAdjustment
+
+    def __measureAlignment__(self, pred: str -> bool) -> AlignInfo:
+        before, after = measureAlignment(pred, self.baseCell)
+        l, r = self.leftAdjustment, self.rightAdjustment
+        found = after `isinstance` Just and before >= -l and after.x >= -r
+        return (
+            AlignInfo(before + l, Just(after.x + r))
+            if after `isinstance` Just and found
+            else AlignInfo(max(0, before + maybe(0, (.+1), after) + l + r), nothing)
+        )
+
+    def __buildCell__(self, l: int, r: int) -> str =
+        buildCellView(
+            CellView(self.baseCell, self.leftAdjustment + l, self.rightAdjustment + r)
+        )
+
+
+def adjustCell[A](l: int, r: int, cell: A) -> CellView[A] =
+    """
+    adjustCell :: Int -> Int -> a -> CellView a
+    """
+    CellView(cell, l, r)
+
+
+def \dropLeft[A](n: int, cell: A) -> CellView[A] =
+    """
+    dropLeft :: Int -> a -> CellView a
+    """
+    dropBoth(n, 0, cell)
+
+
+def \dropRight[A](n: int, cell: A) -> CellView[A] =
+    """
+    dropRight :: Int -> a -> CellView a
+    """
+    dropBoth(0, n, cell)
+
+
+def dropBoth[A](l: int, r: int, cell: A) -> CellView[A] =
+    """
+    dropBoth :: Int -> Int -> a -> CellView a
+    """
+    CellView(cell, -max(0, l), -max(0, r))
+
+
+# class Cell
+
+
+case def visibleLength:
+    """
+    visibleLength :: Cell a => a -> Int
+    -- how many columns wide it is
+    """
+    type(cell: T.Any) -> int
+    case(
+        cell,
+        if cell `defines` "__visibleLength__"
+    ) = method(cell, "__visibleLength__")()
+    case(cell `isinstance` str) = len(cell)
+    case(Nothing()) = 0
+    case(Just(cell) or Left(cell) or Right(cell)) = visibleLength(cell)
+    case(cell `isinstance` (int, float)) = len(show(cell))
+    case(cell) = noInstance("Cell", cell)
+
+
+case def measureAlignment:
+    """
+    measureAlignment :: Cell a => (Char -> Bool) -> a -> AlignInfo
+    """
+    type(pred: str -> bool, cell: T.Any) -> AlignInfo
+    case(pred, cell if cell `defines` "__measureAlignment__") =
+        method(cell, "__measureAlignment__")(pred)
+    case(pred, cell `isinstance` str) = measure(len, pred, cell)
+    case(_, Nothing()) = AlignInfo(0, nothing)
+    case(pred, Just(cell) or Left(cell) or Right(cell)) = measureAlignment(pred, cell)
+    case(pred, cell `isinstance` (int, float)) = measureAlignment(pred, show(cell))
+    case(_, cell) = noInstance("Cell", cell)
+
+
+def measure(width: str -> int, pred: str -> bool, s: str) -> AlignInfo:
+    """measureAlignment of a string, given how to find how wide one is."""
+    i = next((i for i, c in enumerate(s) if pred(c)), None)
+    return (
+        AlignInfo(width(s), nothing)
+        if i is None
+        else AlignInfo(width(s[:i]), Just(width(s[i + 1 :])))
+    )
+
+
+def buildCell(cell: T.Any) -> str =
+    """
+    buildCell :: (Cell a, StringBuilder b) => a -> b
+    """
+    buildCellView(CellView(cell, 0, 0))
+
+
+case def buildCellView:
+    """
+    buildCellView :: (Cell a, StringBuilder b) => CellView a -> b
+    """
+    type(view: CellView[T.Any]) -> str
+    case(CellView(cell, l, r) if cell `defines` "__buildCell__") =
+        method(cell, "__buildCell__")(l, r)
+    case(CellView(cell `isinstance` str, l, r)) =
+        " " * l + cell[max(0, -l) : max(0, len(cell) + min(0, r))] + " " * r
+    case(CellView(Nothing(), l, r)) = " " * (l + r)
+    case(CellView(Just(cell) or Left(cell) or Right(cell), l, r)) =
+        buildCellView(CellView(cell, l, r))
+    case(CellView(cell `isinstance` (int, float), l, r)) =
+        buildCellView(CellView(show(cell), l, r))
+    case(CellView(cell, _, _)) = noInstance("Cell", cell)
+
+
+# Fitting a cell into a column:
+
+
+data CellMod[A](
+    baseCellCM: A,
+    leftAdjustmentCM: int = 0,
+    rightAdjustmentCM: int = 0,
+    leftCutMarkLenCM: int = 0,
+    rightCutMarkLenCM: int = 0,
+):
+    """
+    data CellMod a
+    -- a cell with its sides adjusted, and how much of the marks that it's been
+    --  cut there is to be seen
+    """
+
+
+def buildCellMod(mark: CutMark, mod: CellMod[T.Any]) -> str =
+    """
+    buildCellMod :: (Cell c, StringBuilder s) => CutMark -> CellMod c -> s
+    """
+    (
+        mark.leftMark[: max(0, mod.leftCutMarkLenCM)]
+        + buildCellView(
+            CellView(mod.baseCellCM, mod.leftAdjustmentCM, mod.rightAdjustmentCM)
+        )
+        + mark.rightMark[max(0, len(mark.rightMark) - max(0, mod.rightCutMarkLenCM)) :]
+    )
+
+
+def pad[A](position: Position, n: int, cell: A) -> CellMod[A] =
+    """
+    pad :: Cell a => Position o -> Int -> a -> CellMod a
+    -- a cell that's at least n wide
+    """
+    _pad(position, n - visibleLength(cell), cell)
+
+
+case def _pad[A]:
+    type(position: Position, missing: int, cell: A) -> CellMod[A]
+    case(Start(), missing, cell) = CellMod(cell, 0, max(0, missing))
+    case(End(), missing, cell) = CellMod(cell, max(0, missing), 0)
+    case(Center(), missing, cell) = CellMod(cell, l, missing - l) where:
+        l = missing // 2
+
+
+def \trim[A](position: Position, mark: CutMark, n: int, cell: A) -> CellMod[A] =
+    """
+    trim :: Cell a => Position o -> CutMark -> Int -> a -> CellMod a
+    -- a cell that's at most n wide, by cutting off what's furthest from position
+    """
+    trimOrPadBetween(position, mark, 0, n, cell)
+
+
+def trimOrPad[A](position: Position, mark: CutMark, n: int, cell: A) -> CellMod[A] =
+    """
+    trimOrPad :: Cell a => Position o -> CutMark -> Int -> a -> CellMod a
+    -- a cell that's exactly n wide
+    """
+    trimOrPadBetween(position, mark, n, n, cell)
+
+
+def trimOrPadBetween[A](
+    position: Position,
+    mark: CutMark,
+    low: int,
+    high: int,
+    cell: A,
+) -> CellMod[A]:
+    """
+    trimOrPadBetween :: Cell a => Position o -> CutMark -> Int -> Int -> a -> CellMod a
+    """
+    width = visibleLength(cell)
+    return (
+        _trim(
+            position, len(mark.leftMark), len(mark.rightMark), high, width - high, cell
+        )
+        if width > high
+        else _pad(position, low - width, cell)
+        if width < low
+        else CellMod(cell)
+    )
+
+
+case def _trim[A]:
+    """What's left of a cell that's surplus wider than n, given the lengths of the marks."""
+    type(position: Position, l: int, r: int, n: int, surplus: int, cell: A) -> CellMod[A]
+    case(Start(), _, r, n, surplus, cell) = CellMod(
+        cell, 0, -(surplus + r), 0, min(n, r)
+    )
+    case(End(), l, _, n, surplus, cell) = CellMod(cell, -(l + surplus), 0, min(n, l), 0)
+    case(Center(), l, _, n, 1, cell) = CellMod(cell, -(1 + l), 0, n, 0)
+    case(Center(), l, r, n, surplus, cell if n >= l + r) =
+        CellMod(cell, -(l + surplus - surplus // 2), -(r + surplus // 2), l, r)
+    case(Center(), l, r, n, surplus, cell) = CellMod(
+        cell, -(n + surplus), 0, *_marks(l, r, n)
+    )
+
+
+def _marks(l: int, r: int, n: int) -> (int; int) =
+    """How much of the marks on both sides fits into n (all of it, where Haskell can leave a gap)."""
+    (min(l, n - right_part), right_part) where:
+        right_part = min(r, max(n - n // 2, n - l))
+
+
+def align[A](occ: OccSpec, info: AlignInfo, cell: A) -> CellMod[A] =
+    """
+    align :: Cell a => OccSpec -> AlignInfo -> a -> CellMod a
+    -- a cell lined up with others, given how much they have on both sides
+    """
+    CellMod(
+        cell, max(0, info.before - own.before), max(0, _rest(info) - _rest(own))
+    ) where:
+        own = measureAlignment(occ.predicate, cell)
+
+
+def alignFixed[A](
+    position: Position,
+    mark: CutMark,
+    n: int,
+    occ: OccSpec,
+    info: AlignInfo,
+    cell: A,
+) -> CellMod[A]:
+    """
+    alignFixed :: Cell a => Position o -> CutMark -> Int -> OccSpec -> AlignInfo -> a -> CellMod a
+    -- align, in the n columns at position of what they all take up
+    """
+    if info.after `isinstance` Nothing:
+        return trimOrPad(position, mark, n, cell)
+    start = _view_start(position, widthAI(info) - n)
+    own = measureAlignment(occ.predicate, cell)
+    cell_start = info.before - own.before
+    cell_end = cell_start + widthAI(own)
+    return _fitted(
+        len(mark.leftMark),
+        len(mark.rightMark),
+        n,
+        start,
+        start + n,
+        cell_start,
+        cell_end,
+        cell,
+    )
+
+
+case def _view_start:
+    """Where the columns that can be seen start, given how many can't."""
+    type(position: Position, surplus: int) -> int
+    case(Start(), _) = 0
+    case(End(), surplus) = surplus
+    case(Center(), surplus) = surplus - surplus // 2
+
+
+def _fitted[A](
+    l: int,
+    r: int,
+    n: int,
+    start: int,
+    end: int,
+    cell_start: int,
+    cell_end: int,
+    cell: A,
+) -> CellMod[A]:
+    """
+    What there is of a cell in the n columns from start to end, given where it
+    is and the lengths of the marks.
+    """
+    width = cell_end - cell_start
+    if end <= cell_start:
+        return CellMod(cell, max(0, n - r), -width, 0, min(n, r))
+    if cell_end <= start:
+        return CellMod(cell, -width, max(0, n - l), min(n, l), 0)
+    # (how much space there is on each side, or, if it's negative, how much has to go)
+    before, after = cell_start - start, end - cell_end
+    if before < 0 and after < 0:
+        return CellMod(cell, before - l, after - r, *_marks(l, r, n))
+    if before < 0:
+        return CellMod(cell, before - l, after + min(0, width + before - l), n, 0)
+    if after < 0:
+        return CellMod(cell, before + min(0, width + after - r), after - r, 0, n)
+    return CellMod(cell, before, after)
+
+
+__all__ = [
+    "AlignInfo",
+    "widthAI",
+    "CellView",
+    "adjustCell",
+    "dropLeft",
+    "dropRight",
+    "dropBoth",
+    "visibleLength",
+    "measureAlignment",
+    "measure",
+    "buildCell",
+    "buildCellView",
+    "CellMod",
+    "buildCellMod",
+    "pad",
+    "trim",
+    "trimOrPad",
+    "trimOrPadBetween",
+    "align",
+    "alignFixed",
+]

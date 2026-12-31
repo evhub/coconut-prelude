@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5687dec0
+# __coconut_hash__ = 0xaec99341
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../../../prelude-source/Data/Generics/Product/Subtype.coco by the Coconut compiler; edit that file rather than this one.
@@ -106,8 +106,8 @@ else:  #12 (line in Coconut source)
 
 from prelude.Control.Lens.Lens import _replaced  # NOQA (private)  #14 (line in Coconut source)
 from prelude.Control.Lens.Lens import lens  # NOQA (private)  #14 (line in Coconut source)
-from prelude.Control.Lens.TH import _field_names  #15 (line in Coconut source)
-from prelude.Control.Lens.Type import Lens  #16 (line in Coconut source)
+from prelude.Control.Lens.Type import Lens  #15 (line in Coconut source)
+from prelude.util import field_names  #16 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #19 (line in Coconut source)
@@ -118,7 +118,7 @@ def upcast(sup: type[_coconut_typevar_A_0], sub: T.Any) -> _coconut_typevar_A_0:
     upcast :: Subtype sup sub => sub -> sup
     -- given the type to turn it into
     """  #23 (line in Coconut source)
-    return _coconut_tail_call_of(sup)(**{name: getattr(sub, name) for name in _field_names(sup)})  #24 (line in Coconut source)
+    return _coconut_tail_call_of(sup)(**{name: getattr(sub, name) for name in field_names(sup)})  #24 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(upcast)  #19 (line in Coconut source)
@@ -132,7 +132,7 @@ def smash(sup: T.Any, sub: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #27 (
     smash :: Subtype sup sub => sup -> sub -> sub
     -- sub with sup's fields
     """  #31 (line in Coconut source)
-    return _coconut_tail_call_of(_replaced)(sub, **{name: getattr(sup, name) for name in _field_names(type(sup))})  #32 (line in Coconut source)
+    return _coconut_tail_call_of(_replaced)(sub, **{name: getattr(sup, name) for name in field_names(type(sup))})  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(smash)  #27 (line in Coconut source)

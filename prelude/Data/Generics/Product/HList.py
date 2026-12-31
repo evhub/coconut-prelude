@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x654d8c87
+# __coconut_hash__ = 0x7bf52de4
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../../../prelude-source/Data/Generics/Product/HList.coco by the Coconut compiler; edit that file rather than this one.
@@ -98,8 +98,8 @@ else:  #5 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
 from prelude.Control.Lens.Iso import iso  #7 (line in Coconut source)
-from prelude.Control.Lens.TH import _field_names  #8 (line in Coconut source)
-from prelude.Control.Lens.Type import Iso  #9 (line in Coconut source)
+from prelude.Control.Lens.Type import Iso  #8 (line in Coconut source)
+from prelude.util import field_names  #9 (line in Coconut source)
 
 
 @_coconut_tco  #12 (line in Coconut source)
@@ -110,7 +110,7 @@ def list_(con: T.Any) -> Iso:  #12 (line in Coconut source)
     --  kind of list for them
     """  #17 (line in Coconut source)
     return _coconut_tail_call_of(iso)(  #18 (line in Coconut source)
-        lambda record: tuple((getattr(record, name) for name in _field_names(con))),  #19 (line in Coconut source)
+        lambda record: tuple((getattr(record, name) for name in field_names(con))),  #19 (line in Coconut source)
         lambda fields: con(*fields))  #20 (line in Coconut source)
 
 

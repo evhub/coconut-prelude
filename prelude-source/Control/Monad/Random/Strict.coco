@@ -1,0 +1,6 @@
+"""
+Control.Monad.Random.Strict: the same as Control.Monad.Random.
+"""
+
+from prelude.Control.Monad.Random import *  # NOQA (re-exported)
+from prelude.Control.Monad.Random import __all__

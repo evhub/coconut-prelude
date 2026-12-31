@@ -1,0 +1,352 @@
+"""
+Codec.Serialise.Class (the serialise package): the class of types that can be
+written in CBOR, which has instances for the prelude's types and any data type,
+union, or dataclass.
+
+A type of your own can be written in another way by defining __encode__, which
+gives an Encoding (see Codec.CBOR.Encoding), and __decode__, a static method
+that makes a value from a Term (see Codec.CBOR.Term), and the type's arguments
+if it's generic. It can raise a DeserialiseFailure:
+
+    data Celsius(degrees: float):
+        def __encode__(self) -> bytes = encodeDouble(self.degrees)
+
+        @staticmethod
+        def __decode__(term: Term) -> Celsius = Celsius(decode(float, term))
+"""
+
+import collections.abc as _abc
+import dataclasses as _dataclasses
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import asTypeOf
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Codec.CBOR.Encoding import (
+    Encoding,
+    encodeBreak,
+    encodeDouble,
+    encodeInteger,
+    encodeListLen,
+    encodeListLenIndef,
+    encodeMapLen,
+    encodeNull,
+    encodeTag,
+)
+from prelude.Codec.CBOR.Term import TSimple, TTagged, Term, encodeTerm
+from prelude.Data.Fixed import Fixed, Pico
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time.Clock import (
+    UTCTime,
+    nominalDiffTimeToSeconds,
+    posixSecondsToUTCTime,
+    secondsToNominalDiffTime,
+    utcTimeToPOSIXSeconds,
+)
+from prelude.Data.Time.Format.ISO8601 import iso8601ParseM
+from prelude.Data.Tree import Node
+from prelude.Numeric.Natural import Natural
+from prelude.typevars import TypeForm
+from prelude.util import _union_of, _union_variants, field_names, field_types, type_parts
+
+
+class DeserialiseFailure(Exception):
+    """
+    data DeserialiseFailure = DeserialiseFailure ByteOffset String
+    -- what's wrong with some bytes (without where, which the terms that values
+    --  are made from don't know)
+    """
+
+
+class Serialise(T.Protocol):
+    """
+    class Serialise a where
+        encode :: a -> Encoding
+        decode :: Decoder s a
+    -- overridden by __encode__ and __decode__
+    """
+    def __encode__(self) -> Encoding: ...
+
+    @staticmethod
+    def __decode__(term: Term, /) -> T.Any: ...
+
+
+# Writing:
+
+
+def _all(xs: T.Any$[]) -> Encoding = b"".join(map(encode, xs))
+
+
+def _long(xs: T.Any[]) -> Encoding =
+    """A list, as Haskell writes them."""
+    encodeListLenIndef + _all(xs) + encodeBreak if xs else encodeListLen(0)
+
+
+def _exactly_these(xs: T.Any[]) -> Encoding = encodeListLen(len(xs)) + _all(xs)
+
+
+def _sorted(xs: T.Any$[]) -> T.List[T.Any]:
+    """In order, if they have one, so that equal sets and maps are the same bytes."""
+    listed = list(xs)
+    return safe_call(sorted, listed).result_or(listed)
+
+
+case def encode:
+    """
+    encode :: Serialise a => a -> Encoding
+    """
+    type(x: T.Any) -> Encoding
+    case(x if x `defines` "__encode__") = method(x, "__encode__")()
+    case(x `isinstance` (bool, int)) = (
+        encodeTerm(x) if x `isinstance` bool else encodeInteger(x)
+    )
+    case(x `isinstance` float) = encodeDouble(x)
+    case(x `isinstance` (str, bytes)) = encodeTerm(x)
+    case(x if x is None or type(x) is tuple and not x) = encodeNull
+    case(x `isinstance` (TTagged, TSimple)) = encodeTerm(x)
+    case(Nothing()) = encodeListLen(0)
+    case(Just(x)) = encodeListLen(1) + encode(x)
+    case(x `isinstance` Fixed) = encodeInteger(x.__fromEnum__())
+    case(x `isinstance` _Fraction) = _exactly_these((x.numerator, x.denominator))
+    case(x `isinstance` complex) = _exactly_these((x.real, x.imag))
+    case(x `isinstance` UTCTime) = _time(x)
+    case(x `isinstance` list) = _long(x)
+    case(x `isinstance` NonEmpty) = _long([x.head, *x.tail])
+    case(x `isinstance` Seq) = _exactly_these(x.items)
+    case(x `isinstance` _abc.Mapping) =
+        encodeMapLen(len(x)) + _all(part for key in _sorted(x) for part in (key, x[key]))
+    case(x `isinstance` _abc.Set) = _exactly_these(_sorted(x))
+    case(x `isinstance` Wrapper) = encode(x.unwrap())
+    case(x `isinstance` Node) = _exactly_these((x.rootLabel, x.subForest))
+    case(x if type(x) is tuple) = _exactly_these(x)
+    case(x if type(x) `hasattr` "_fields" or _dataclasses.is_dataclass(x)) =
+        encodeListLen(len(fields) + 1) + encodeInteger(which) + _all(fields) where:
+            fields = [getattr(x, name) for name in field_names(type(x))]
+            which = _constructors(type(x)).index(type(x))
+    case(x `isinstance` _abc.Iterable) = _exactly_these(list(x))
+    case(x) = noInstance("Serialise", x)
+
+
+def _constructors(cls: T.Any) -> T.Tuple[T.Any, ...] =
+    """A union's constructors, given it or one of them, or just the type itself."""
+    _union_variants(_union_of(cls) ?? cls) or (cls,)
+
+
+def _time(t: UTCTime) -> Encoding =
+    """RFC 8943's extended time: the seconds, and the picoseconds."""
+    (
+        encodeTag(1000)
+        + encodeMapLen(2)
+        + _all((1, seconds, -12, picoseconds))
+    ) where:
+        seconds, picoseconds = divmod(
+            Pico(nominalDiffTimeToSeconds(utcTimeToPOSIXSeconds(t))).__fromEnum__(),
+            10**12,
+        )
+
+
+# Reading:
+
+
+def _expected(what: str, term: Term) -> T.NoReturn:
+    raise DeserialiseFailure(f"expected {what}, but got {_kind(term)}")
+
+
+case def _kind:
+    type(term: Term) -> str
+    case(None) = "null"
+    case(_ `isinstance` bool) = "a bool"
+    case(_ `isinstance` int) = "an integer"
+    case(_ `isinstance` float) = "a float"
+    case(_ `isinstance` str) = "a string"
+    case(_ `isinstance` bytes) = "bytes"
+    case(xs `isinstance` list) = f"a list of length {len(xs)}"
+    case(_ `isinstance` dict) = "a map"
+    case(TTagged(tag, _)) = f"something with the tag {tag}"
+    case(term) = repr(term)
+
+
+def _of_type(cls: T.Any, what: str, term: Term) -> T.Any =
+    term if term `isinstance` cls else _expected(what, term)
+
+
+def _integer(term: Term) -> int =
+    term if term `isinstance` int and not term `isinstance` bool else _expected(
+        "an integer", term
+    )
+
+
+def _list(term: Term) -> T.List[Term] = _of_type(list, "a list", term)
+
+
+def _list_of(n: int, term: Term) -> T.List[Term] =
+    term if term `isinstance` list and len(term) == n else _expected(
+        f"a list of length {n}", term
+    )
+
+
+def _arg(args: T.Any[], i: int) -> T.Any = args[i] if i < len(args) else T.Any
+
+
+def _elements(args: T.Any[], term: Term) -> T.List[T.Any] =
+    list(map(decode$(_arg(args, 0)), _list(term)))
+
+
+def decode[A](tp: TypeForm[A], term: Term) -> A =
+    """
+    decode :: Serialise a => Decoder s a
+    -- the value of a type that a Term stands for, or a DeserialiseFailure.
+    --  T.Any is the Term itself
+    """
+    _decode(origin, args, term) where:
+        origin, args = type_parts(tp)
+
+
+def _is_class(origin: T.Any, classes: T.Any) -> bool =
+    origin `isinstance` type and origin `issubclass` classes
+
+
+case def _decode:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], term: Term) -> T.Any
+    case(
+        origin,
+        args,
+        term,
+        if origin `defines` "__decode__"
+    ) = method(origin, "__decode__")(term, *args)
+    case(origin, _, term if origin in (T.Any, object)) = term
+    case(origin, _, term if origin in (None, type(None))) =
+        None if term is None else _expected("null", term)
+    case(==bool, _, term) = _of_type(bool, "a bool", term)
+    case(==int, _, term) = _integer(term)
+    case(origin, _, term if origin `_is_class` FixedInt) = _fits(origin, _integer(term))
+    case(origin, _, term if origin `_is_class` Natural) =
+        Natural(n) if n >= 0 else _expected("a natural number", term) where:
+            n = _integer(term)
+    case(origin, _, term if origin `_is_class` Fixed) = origin.MkFixed(_integer(term))
+    case(==float, _, term) =
+        # (an int can be in a field that's a float)
+        term if term `isinstance` float else float(_integer(term))
+    case(==str, _, term) = _of_type(str, "a string", term)
+    case(==bytes, _, term) = _of_type(bytes, "bytes", term)
+    case(==_Fraction, _, term) = _ratio(*map(_integer, _list_of(2, term)))
+    case(==complex, _, term) = complex(*map(decode$(float), _list_of(2, term)))
+    case(==UTCTime, _, term) = _read_time(term)
+    case(==T.Union, args, term) = _any_of(args, term)
+    case(
+        origin,
+        args,
+        term,
+        if origin in (Maybe, Just)
+    ) = _maybe(_arg(args, 0), _list(term))
+    case(==tuple, (tp, ==(...)), term) = tuple(_elements((tp,), term))
+    case(==tuple, args, term) = (
+        tuple(map(decode, args, _list_of(len(args), term)))
+        if args
+        else ()
+        if term is None
+        else _expected("null", term)
+    )
+    case(==NonEmpty, args, term) = _non_empty(_elements(args, term))
+    case(==Seq, args, term) = Seq(*_elements(args, term))
+    case(==Node, args, term) =
+        Node(
+            decode(_arg(args, 0), root),
+            [_decode(Node, args, tree) for tree in _list(trees)],
+        ) where:
+            root, trees = _list_of(2, term)
+    case(origin, args, term if origin `_is_class` Wrapper) =
+        origin(decode(next(iter(field_types(origin, args).values())), term))
+    case(
+        origin,
+        args,
+        term,
+        if origin `hasattr` "_fields"
+        or _dataclasses.is_dataclass(origin)
+        or _union_variants(origin)
+    ) = _data(origin, args, _list(term))
+    case(origin, args, term if origin `_is_class` _abc.Mapping) =
+        fd{decode(_arg(args, 0), k): decode(_arg(args, 1), x) for k, x in items} where:
+            items = _of_type(dict, "a map", term).items()
+    case(
+        origin,
+        args,
+        term,
+        if origin `_is_class` _abc.Set
+    ) = frozenset(_elements(args, term))
+    case(
+        origin,
+        args,
+        term,
+        if origin `_is_class` (list, _abc.Sequence) or origin is _abc.Iterable
+    ) =
+        _elements(args, term)
+    case(origin, _, _) = noInstance("Serialise", origin)
+
+
+def _fits(tp: T.Any, n: int) -> T.Any =
+    x if x == n else _expected(f"a number in the range of {tp.__name__}", n) where:
+        x = tp(n)
+
+
+def _ratio(n: int, d: int) -> _Fraction =
+    _Fraction(n, d) if d else _expected("a denominator that isn't zero", d)
+
+
+def _any_of(tps: T.Any[], term: Term) -> T.Any:
+    """What the first type that can makes of it."""
+    tried = [safe_call(decode, tp, term) for tp in tps]
+    worked = [result for result in tried if result]
+    return worked[0].result if worked else _expected(" or ".join(map(str, tps)), term)
+
+
+def _maybe(tp: T.Any, terms: T.List[Term]) -> Maybe[T.Any]:
+    match terms:
+        case []:
+            return nothing
+        case [term]:
+            return Just(decode(tp, term))
+        case _:
+            _expected("a list of length 0 or 1", terms)
+
+
+def _non_empty(xs: T.List[T.Any]) -> NonEmpty[T.Any] =
+    NonEmpty(xs[0], xs[1:]) if xs else _expected("a list that isn't empty", xs)
+
+
+def _data(origin: T.Any, args: T.Any[], terms: T.List[Term]) -> T.Any:
+    """A constructor's number, and then its fields."""
+    cons = _constructors(origin)
+    which = _integer(terms[0]) if terms else _expected("a constructor", terms)
+    if not 0 <= which < len(cons):
+        _expected(f"one of the {len(cons)} constructors of {origin.__name__}", which)
+    con = cons[which]
+    tps = field_types(con, tuple(args), origin).values()
+    return con(*map(decode, tps, _list_of(len(tps) + 1, terms)[1:]))
+
+
+case def _read_time:
+    """A time as _time writes it, or one of CBOR's own two kinds of them."""
+    type(term: Term) -> UTCTime
+    case(TTagged(0, text `isinstance` str)):
+        match iso8601ParseM(UTCTime, text) `asTypeOf` nothing:
+            case Just(t):
+                return t
+            case _:
+                _expected("a date from RFC 3339", text)
+    case(TTagged(1, n `isinstance` (int, float))) =
+        posixSecondsToUTCTime(secondsToNominalDiffTime(_Fraction(n)))
+    case(
+        TTagged(1000, {1: seconds `isinstance` int, -12: picoseconds `isinstance` int}),
+    ) =
+        posixSecondsToUTCTime(secondsToNominalDiffTime(
+            seconds + _Fraction(picoseconds, 10**12)
+        ))
+    case(term) = _expected("a time", term)
+
+
+__all__ = ["Serialise", "DeserialiseFailure", "encode", "decode"]

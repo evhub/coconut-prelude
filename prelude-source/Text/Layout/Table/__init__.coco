@@ -1,0 +1,524 @@
+"""
+Text.Layout.Table (the table-layout package): text in columns, as grids and as
+tables with lines, headers, and cells of several lines.
+
+    putStrLn(gridString([defColSpec, numCol], [["Jack", "184.74"], ["Jane", "1162.2"]]))
+
+    Jack  184.74
+    Jane 1162.2
+
+    putStrLn(tableString(columnHeaderTableS(
+        [fixedLeftCol(10), column(fixed(10), center, dotAlign)],
+        unicodeS,
+        titlesH(["Text", "Number"]),
+        [rowG(["A very long text", "0.42000000"]), rowG(["Short text", "100200.5"])],
+    )))
+
+    ┌────────────┬────────────┐
+    │    Text    │   Number   │
+    ╞════════════╪════════════╡
+    │ A very lo… │   0.42000… │
+    ├────────────┼────────────┤
+    │ Short text │ …00.5      │
+    └────────────┴────────────┘
+
+A column has a width (expand, fixed, expandUntil, ...), a position, a character
+to line its cells up by, if there is one, and a mark for where something was cut
+off. A row group is several rows without lines between them; colsAllG makes one
+from columns, such as of lines from justifyText. Styles are in
+prelude.Text.Layout.Table.Style, and what can be in a cell in
+prelude.Text.Layout.Table.Cell.
+
+A table's separators are LineStyles, or a type of your own that inheritStyle
+gives a meaning to; then use fullSepH and noneSepH for its headers.
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Nothing
+from prelude.Data.List import transpose
+from prelude.Text.Layout.Table.Cell import (
+    AlignInfo,
+    adjustCell,
+    align,
+    alignFixed,
+    buildCellMod,
+    pad,
+    \trim,
+    trimOrPad,
+    trimOrPadBetween,
+    widthAI,
+)
+from prelude.Text.Layout.Table.ColumnModifier import (
+    ColModInfo,
+    columnModifier,
+    deriveAlignInfo,
+    deriveColModInfoFromColumn,
+    deriveColModInfosFromColumns,
+    deriveColModInfosFromGrid,
+    ensureWidthCMI,
+    ensureWidthOfCMI,
+    fitTitlesCMI,
+    headerCellModifier,
+    unalignedCMI,
+    widthCMI,
+)
+from prelude.Text.Layout.Table.Justify import justify, justifyText
+from prelude.Text.Layout.Table.LineStyle import *  # NOQA (re-exported)
+from prelude.Text.Layout.Table.Spec import *  # NOQA (re-exported)
+from prelude.Text.Layout.Table.Style import *  # NOQA (re-exported)
+from prelude.Text.Layout.Table.Vertical import colsAsRows, colsAsRowsAll
+
+
+# Grids:
+
+
+def grid(specs: ColSpec$[], rows: Row[T.Any]$[]) -> T.List[T.List[str]] =
+    """
+    grid :: Cell a => [ColSpec] -> [Row a] -> [Row String]
+    -- rows whose cells are as wide as the others in their columns
+    """
+    [[modify(cell) for modify, cell in zip(modifiers, row)] for row in cells] where:
+        cells = list(map(list, rows))
+        cols = [spec for spec, _ in zip(specs, range(max([0, *map(len, cells)])))]
+        modifiers = [
+            columnModifier(spec.position, spec.cutMark, cmi)
+            for spec, cmi in zip(cols, deriveColModInfosFromGrid(cols, cells))
+        ]
+
+
+def gridLines(specs: ColSpec$[], rows: Row[T.Any]$[]) -> T.List[str] =
+    """
+    gridLines :: Cell a => [ColSpec] -> [Row a] -> [String]
+    """
+    list(map(concatRow$(1), grid(specs, rows)))
+
+
+def gridString(specs: ColSpec$[], rows: Row[T.Any]$[]) -> str =
+    """
+    gridString :: Cell a => [ColSpec] -> [Row a] -> String
+    """
+    concatLines(gridLines(specs, rows))
+
+
+def concatLines(lines: str$[]) -> str =
+    """
+    concatLines :: StringBuilder b => [b] -> b
+    -- (without a newline at the end)
+    """
+    "\n".join(lines)
+
+
+def concatRow(n: int, row: Row[str]) -> str =
+    """
+    concatRow :: StringBuilder b => Int -> Row b -> b
+    -- with n spaces between its cells
+    """
+    (" " * n).join(row)
+
+
+def concatGrid(n: int, rows: Row[str]$[]) -> str =
+    """
+    concatGrid :: StringBuilder b => Int -> [Row b] -> b
+    """
+    concatLines(map(concatRow$(n), rows))
+
+
+def altLines[A, B](funcs: T.List[A -> B], lines: A$[]) -> T.List[B] =
+    """
+    altLines :: [a -> b] -> [a] -> [b]
+    -- the functions take turns, such as to color every other line
+    """
+    [func(line) for func, line in zip(cycle(funcs), lines)]
+
+
+def checkeredCells[A, B](f: A -> B, g: A -> B, rows: Row[A]$[]) -> T.List[T.List[B]] =
+    """
+    checkeredCells :: (a -> b) -> (a -> b) -> [[a]] -> [[b]]
+    """
+    [altLines(funcs, row) for funcs, row in zip(cycle([[f, g], [g, f]]), rows)]
+
+
+# Row groups from columns:
+
+
+def colsG[A](positions: Position$[], columns: Col[A]$[]) -> RowGroup[A] =
+    """
+    colsG :: [Position V] -> [Col a] -> RowGroup a
+    -- where each column is, if it's shorter than the others
+    """
+    rowsG(T.cast(T.Any, colsAsRows(positions, columns)))
+
+
+def colsAllG[A](position: Position, columns: Col[A]$[]) -> RowGroup[A] =
+    """
+    colsAllG :: Position V -> [Col a] -> RowGroup a
+    """
+    colsG(cycle([position]), columns)
+
+
+# Tables:
+
+
+def _spread(
+    header: HeaderSpec[T.Any, T.Any],
+    n: int,
+    row: T.Any[],
+    missing: T.Any,
+) -> T.List[T.Any] =
+    """n things with a header's separators between them."""
+    fmap((.[0]), zipHeader(missing, row, full)) |> flattenHeader where:
+        full = (
+            fullSepH(header.sep, cycle([defHeaderColSpec]), [None] * n)
+            if header `isinstance` NoneHS
+            else header
+        )
+
+
+def _repeated(symbol: str, width: int) -> str =
+    """A line of a symbol that can be several characters long."""
+    ((symbol or " ") * width)[:width]
+
+
+def _detail_line(
+    space: str,
+    header_space: str,
+    l: str,
+    r: str,
+    header_sep: str,
+    header: str?,
+    cells: str[],
+) -> str =
+    (
+        l
+        + ("" if header is None else header_space + header + header_space + header_sep)
+        + "".join(space + cell for cell in cells)
+        + space
+        + r
+    )
+
+
+def tableLines(table: TableSpec[T.Any, T.Any, T.Any]) -> T.List[str]:
+    """
+    tableLines :: (Cell a, Cell r, Cell c) => TableSpec rowSep colSep r c a -> [String]
+    """
+    style, groups = table.tableStyle, table.rowGroups
+    row_titles, col_titles = (
+        headerContents(table.rowHeader), headerContents(table.colHeader)
+    )
+    no_row_header = table.rowHeader `isinstance` NoneHS
+    no_col_header = table.colHeader `isinstance` NoneHS
+
+    # the columns, which there are as many of as in the first row
+    columns = transpose([row for group in groups for row in group.rows])
+    n_columns = len(groups[0].rows[0]) if groups and groups[0].rows else 0
+    specs = [spec for spec, _ in zip(table.colSpecs, columns)]
+    derived = deriveColModInfosFromColumns(specs, columns)
+    cmis = derived if no_col_header else fitTitlesCMI(
+        [title for _, title in col_titles], [spec.position for spec in specs], derived
+    )
+    widths = [widthCMI(cmi) for cmi in cmis]
+    row_header_cmi = None if no_row_header else deriveColModInfoFromColumn(
+        defColSpec, [title for _, title in row_titles]
+    )
+    blank = None if row_header_cmi is None else " " * widthCMI(row_header_cmi)
+
+    def between(render: T.Any -> str, cells: str[]) -> T.List[str]:
+        """Cells with what's rendered for the separators between them, if they're drawn."""
+
+        def drawn(sep: T.Any) -> str:
+            in_header, in_group = style.headerC(sep), style.groupC(sep)
+            return (render(sep) or " " * max(len(in_header), len(in_group))) if (
+                in_header or in_group
+            ) else ""
+
+        return [
+            drawn(x.x) if x `isinstance` Left else x.x
+            for x in _spread(table.colHeader, n_columns, cells, "")
+        ]
+
+    def line(
+        across: str,
+        header_across: str,
+        l: str,
+        r: str,
+        header_sep: str,
+        render: T.Any -> str,
+    ) -> T.List[str] =
+        """A line between rows, unless there's nothing in it."""
+        [
+            _detail_line(
+                across,
+                header_across,
+                l,
+                r,
+                header_sep,
+                None if blank is None else _repeated(header_across, len(blank)),
+                between(render, [_repeated(across, width) for width in widths]),
+            )
+        ] if across or header_across else []
+
+    def content(
+        l: str,
+        r: str,
+        header_sep: str,
+        header: str?,
+        cells: str[],
+        render: T.Any -> str,
+    ) -> str =
+        _detail_line(" ", " ", l, r, header_sep, header, between(render, cells))
+
+    # the groups of rows
+    modifiers = [
+        (width, columnModifier(spec.position, spec.cutMark, cmi))
+        for width, spec, cmi in zip(widths, specs, cmis)
+    ]
+
+    def group_lines(titled: T.Any) -> T.List[str]:
+        group, title = titled
+        header_cells = [None] if row_header_cmi is None or title is None else [
+            headerCellModifier(title[0], noCutMark, row_header_cmi)(title[1])
+        ]
+        return [
+            content(
+                style.groupL if no_row_header else style.rowHeaderLeftV,
+                style.groupR,
+                style.rowHeaderSepV,
+                header,
+                [
+                    " " * width if cell `isinstance` Nothing else modify(cell)
+                    for (width, modify), cell in zip(modifiers, row)
+                ],
+                style.groupC,
+            ) for header, row in zip(header_cells :: cycle([blank]), group.rows)
+        ]
+
+    empty_group: RowGroup[T.Any] = rowG([])
+    titled_groups = [(group, None) for group in groups] if no_row_header else list(
+        zip(groups :: cycle([empty_group]), row_titles)
+    )
+
+    def group_sep(sep: T.Any) -> T.List[str] = line(
+        style.groupSepH(sep),
+        style.rowHeaderC(sep),
+        style.groupSepLC(sep) if no_row_header else style.rowHeaderLeftC(sep),
+        style.groupSepRC(sep),
+        style.rowHeaderSepC(sep, sep),
+        style.groupSepC$(sep),
+    )
+
+    body = [
+        text
+        for x in _spread(
+            table.rowHeader, len(groups), list(map(group_lines, titled_groups)), []
+        )
+        for text in (group_sep(x.x) if x `isinstance` Left else x.x)
+    ]
+    bottom = line(
+        style.groupBottomH,
+        style.rowHeaderB,
+        style.groupBottomL if no_row_header else style.rowHeaderLeftB,
+        style.groupBottomR,
+        style.rowHeaderSepBC,
+        style.groupBottomC,
+    )
+    if no_col_header:
+        return [
+            *line(
+                style.groupTopH,
+                style.rowHeaderT,
+                style.groupTopL if no_row_header else style.rowHeaderLeftT,
+                style.groupTopR,
+                style.rowHeaderSepTC,
+                style.groupTopC,
+            ),
+            *body,
+            *bottom,
+        ]
+    return [
+        *line(
+            style.headerTopH,
+            style.bothHeadersT,
+            style.headerTopL if no_row_header else style.bothHeadersTL,
+            style.headerTopR,
+            style.bothHeadersTR,
+            style.headerTopC,
+        ),
+        content(
+            style.headerL,
+            style.headerR,
+            style.bothHeadersR,
+            blank,
+            [
+                headerCellModifier(head, spec.cutMark, cmi)(title)
+                for (head, title), spec, cmi in zip(col_titles, specs, cmis)
+            ],
+            style.headerC,
+        ),
+        *line(
+            style.headerSepH,
+            style.bothHeadersB,
+            style.headerSepLC if no_row_header else style.bothHeadersBL,
+            style.headerSepRC,
+            style.bothHeadersBR,
+            sep => style.headerSepC(sep, sep),
+        ),
+        *body,
+        *bottom,
+    ]
+
+
+def tableString(table: TableSpec[T.Any, T.Any, T.Any]) -> str =
+    """
+    tableString :: (Cell a, Cell r, Cell c) => TableSpec rowSep colSep r c a -> String
+    """
+    concatLines(tableLines(table))
+
+
+__all__ = [
+    "grid",
+    "gridLines",
+    "gridString",
+    "concatLines",
+    "concatRow",
+    "concatGrid",
+    "altLines",
+    "checkeredCells",
+    "colsG",
+    "colsAllG",
+    "tableLines",
+    "tableString",
+    "AlignInfo",
+    "adjustCell",
+    "align",
+    "alignFixed",
+    "buildCellMod",
+    "pad",
+    "trim",
+    "trimOrPad",
+    "trimOrPadBetween",
+    "widthAI",
+    "ColModInfo",
+    "columnModifier",
+    "deriveAlignInfo",
+    "deriveColModInfosFromColumns",
+    "deriveColModInfosFromGrid",
+    "ensureWidthCMI",
+    "ensureWidthOfCMI",
+    "unalignedCMI",
+    "widthCMI",
+    "justify",
+    "justifyText",
+    "colsAsRows",
+    "colsAsRowsAll",
+    "Row",
+    "Col",
+    "Position",
+    "Start",
+    "Center",
+    "End",
+    "left",
+    "right",
+    "center",
+    "top",
+    "bottom",
+    "beginning",
+    "LenSpec",
+    "expand",
+    "fixed",
+    "expandUntil",
+    "fixedUntil",
+    "expandBetween",
+    "OccSpec",
+    "AlignSpec",
+    "noAlign",
+    "predAlign",
+    "charAlign",
+    "dotAlign",
+    "CutMark",
+    "noCutMark",
+    "singleCutMark",
+    "doubleCutMark",
+    "ellipsisCutMark",
+    "ColSpec",
+    "column",
+    "defColSpec",
+    "numCol",
+    "fixedCol",
+    "fixedLeftCol",
+    "HeaderColSpec",
+    "headerColumn",
+    "defHeaderColSpec",
+    "HeaderSpec",
+    "GroupHS",
+    "HeaderHS",
+    "NoneHS",
+    "noneSepH",
+    "noneH",
+    "fullSepH",
+    "fullH",
+    "titlesH",
+    "groupH",
+    "headerH",
+    "zipHeader",
+    "flattenHeader",
+    "headerContents",
+    "RowGroup",
+    "rowsG",
+    "rowG",
+    "TableSpec",
+    "simpleTableS",
+    "headerlessTableS",
+    "columnHeaderTableS",
+    "fullTableS",
+    "TableStyle",
+    "asciiS",
+    "asciiRoundS",
+    "asciiDoubleS",
+    "unicodeS",
+    "unicodeBoldHeaderS",
+    "unicodeRoundS",
+    "unicodeBoldS",
+    "unicodeBoldStripedS",
+    "unicodeDoubleFrameS",
+    "withoutBorders",
+    "withoutTopBorder",
+    "withoutBottomBorder",
+    "withoutLeftBorder",
+    "withoutRightBorder",
+    "withRoundCorners",
+    "inheritStyle",
+    "inheritStyleHeaderGroup",
+    "asciiTableStyleFromSpec",
+    "roundedAsciiTableStyleFromSpec",
+    "unicodeTableStyleFromSpec",
+    "tableStyleFromSpec",
+    "TableStyleSpec",
+    "simpleTableStyleSpec",
+    "setTableStyleSpecSeparator",
+    "LineStyle",
+    "NoLine",
+    "SingleLine",
+    "HeavyLine",
+    "DoubleLine",
+    "DashLine",
+    "HeavyDashLine",
+    "Dash4Line",
+    "HeavyDash4Line",
+    "Dash2Line",
+    "HeavyDash2Line",
+    "makeLineBold",
+    "makeLineLight",
+    "makeLineDashed",
+    "makeLineSolid",
+    "asciiHorizontal",
+    "asciiVertical",
+    "asciiJoinString",
+    "asciiJoinString4",
+    "roundedAsciiJoinString",
+    "roundedAsciiJoinString4",
+    "unicodeHorizontal",
+    "unicodeVertical",
+    "unicodeJoinString",
+    "unicodeJoinString4",
+]

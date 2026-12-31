@@ -1,0 +1,96 @@
+"""
+Control.Monad.Random (the MonadRandom package): random numbers in any monad.
+
+    from prelude.Control.Monad.Random import *
+
+    @do
+    async def roll(dice: int) -> Rand[StdGen, int]:
+        rolls = await replicateM(dice, getRandomR((1, 6)))
+        weather = await fromList([("rain", 1), ("sun", 3)])
+        return pure(sum(rolls) + (weather == "sun"))
+
+    evalRand(roll(3), mkStdGen(7))      # always the same
+    evalRandIO(roll(3))                 # an IO action
+
+IO has random numbers of its own, so getRandomR and the rest work there too, and
+in any transformer over a RandT or IO. What Haskell infers the type of is given:
+getRandom(bool).
+"""
+
+from prelude.Control.Monad.Random.Class import (
+    MonadRandom,
+    MonadInterleave,
+    getRandomWith,
+    getRandomR,
+    getRandom,
+    getRandomRs,
+    getRandoms,
+    getSplit,
+    interleave,
+    fromList,
+    fromListMay,
+    weighted,
+    weightedMay,
+    uniform,
+    uniformMay,
+)
+from prelude.Control.Monad.Trans.Random import (
+    RandT,
+    Rand,
+    liftRandT,
+    liftRand,
+    runRandT,
+    evalRandT,
+    execRandT,
+    mapRandT,
+    withRandT,
+    runRand,
+    evalRand,
+    execRand,
+    mapRand,
+    withRand,
+    evalRandIO,
+    evalRandTIO,
+)
+from prelude.System.Random import (
+    StdGen,
+    mkStdGen,
+    newStdGen,
+)
+
+__all__ = [
+    "MonadRandom",
+    "MonadInterleave",
+    "getRandomWith",
+    "getRandomR",
+    "getRandom",
+    "getRandomRs",
+    "getRandoms",
+    "getSplit",
+    "interleave",
+    "fromList",
+    "fromListMay",
+    "weighted",
+    "weightedMay",
+    "uniform",
+    "uniformMay",
+    "RandT",
+    "Rand",
+    "liftRandT",
+    "liftRand",
+    "runRandT",
+    "evalRandT",
+    "execRandT",
+    "mapRandT",
+    "withRandT",
+    "runRand",
+    "evalRand",
+    "execRand",
+    "mapRand",
+    "withRand",
+    "evalRandIO",
+    "evalRandTIO",
+    "StdGen",
+    "mkStdGen",
+    "newStdGen",
+]

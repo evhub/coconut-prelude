@@ -1,0 +1,69 @@
+"""
+Text.Layout.Table.Pandoc (the table-layout package): tables for Markdown, as
+Pandoc, GitHub, and others read them.
+"""
+
+import typing as T
+
+from prelude.Text.Layout.Table.ColumnModifier import (
+    columnModifier,
+    deriveColModInfosFromGrid,
+    ensureWidthCMI,
+    fitTitlesCMI,
+    headerCellModifier,
+    widthCMI,
+)
+from prelude.Text.Layout.Table.Spec import (
+    Center, ColSpec, End, HeaderSpec, Position, Row, Start, headerContents
+)
+
+
+def pandocPipeTableLines(
+    specs: ColSpec$[],
+    header: HeaderSpec[T.Any, T.Any],
+    rows: Row[T.Any]$[],
+) -> T.List[str] =
+    """
+    pandocPipeTableLines
+        :: Cell c => [ColSpec] -> HeaderSpec PandocSeparator c -> [Row String] -> [String]
+    -- (separators aren't used)
+    """
+    ["|" + "|".join(row) + "|" for row in [*title_row, marks, *body]] where:
+        body_rows = list(rows)
+        width = max([0, *map(len, body_rows)])
+        cols = [spec for spec, _ in zip(specs, range(width))]
+        positions = [spec.position for spec in cols]
+        titles = headerContents(header)
+        derived = deriveColModInfosFromGrid(cols, body_rows)
+        fitted = (
+            fitTitlesCMI([title for _, title in titles], positions, derived)
+            if titles
+            else derived
+        )
+        cmis = list(map(ensureWidthCMI$(2), positions, fitted))
+        title_row = [[
+            headerCellModifier(head, spec.cutMark, cmi)(title)
+            for (head, title), spec, cmi in zip(titles, cols, cmis)
+        ]] if titles else []
+        marks = [
+            _marked(position, "-" * widthCMI(cmi))
+            for position, cmi in zip(positions, cmis)
+        ]
+        modifiers = [
+            columnModifier(spec.position, spec.cutMark, cmi)
+            for spec, cmi in zip(cols, cmis)
+        ]
+        body = [
+            [modify(cell) for modify, cell in zip(modifiers, row)] for row in body_rows
+        ]
+
+
+case def _marked:
+    """The line under a column's title, which says where its cells are."""
+    type(position: Position, line: str) -> str
+    case(Start(), line) = ":" + line[1:]
+    case(End(), line) = line[1:] + ":"
+    case(Center(), line) = ":" + line[2:] + ":"
+
+
+__all__ = ["pandocPipeTableLines"]

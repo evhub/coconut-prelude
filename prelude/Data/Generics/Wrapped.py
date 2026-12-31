@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb61c2703
+# __coconut_hash__ = 0xc8680340
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../../prelude-source/Data/Generics/Wrapped.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,10 +99,10 @@ else:  #6 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
 from prelude.Control.Lens.Iso import iso  #8 (line in Coconut source)
-from prelude.Control.Lens.TH import _field_names  #9 (line in Coconut source)
-from prelude.Control.Lens.Type import Iso  #10 (line in Coconut source)
-from prelude.Data.Generics.Internal import only  #11 (line in Coconut source)
-from prelude.typevars import TypeForm  #12 (line in Coconut source)
+from prelude.Control.Lens.Type import Iso  #9 (line in Coconut source)
+from prelude.Data.Generics.Internal import only  #10 (line in Coconut source)
+from prelude.typevars import TypeForm  #11 (line in Coconut source)
+from prelude.util import field_names  #12 (line in Coconut source)
 
 
 @_coconut_tco  #15 (line in Coconut source)
@@ -110,7 +110,7 @@ def wrappedTo(x: T.Any) -> T.Any:  #15 (line in Coconut source)
     """
     wrappedTo :: Wrapped s t a b => s -> a
     """  #18 (line in Coconut source)
-    return _coconut_tail_call_of(getattr)(x, only(_field_names(type(x)), f"fields in {type(x).__name__}, not one"))  #19 (line in Coconut source)
+    return _coconut_tail_call_of(getattr)(x, only(field_names(type(x)), f"fields in {type(x).__name__}, not one"))  #19 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrappedTo)  #15 (line in Coconut source)

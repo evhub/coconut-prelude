@@ -1,0 +1,56 @@
+"""
+Text.Layout.Table.Vertical (the table-layout package): columns that aren't all
+as long as each other as rows.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List import transpose
+from prelude.Text.Layout.Table.Spec import Center, Col, End, Position, Start
+
+
+def vPad[A](x: A, positions: Position$[], columns: Col[A]$[]) -> A[][] =
+    """
+    vPad :: a -> [Position V] -> [Col a] -> [Col a]
+    -- columns as long as the longest, by adding xs to them
+    """
+    list(
+        map(
+            (position, col) => _filled(position, x, n - len(col), list(col)),
+            positions,
+            cols,
+        )
+    ) where:
+        cols = list(columns)
+        n = max([0, *map(len, cols)])
+
+
+case def _filled[A]:
+    type(position: Position, x: A, missing: int, col: A[]) -> A[]
+    case(Start(), x, missing, col) = [*col, *[x] * missing]
+    case(End(), x, missing, col) = [*[x] * missing, *col]
+    case(Center(), x, missing, col) =
+        [*[x] * (missing // 2), *col, *[x] * (missing - missing // 2)]
+
+
+def vPadAll[A](x: A, position: Position, columns: Col[A]$[]) -> A[][] =
+    """
+    vPadAll :: a -> Position V -> [Col a] -> [Col a]
+    """
+    vPad(x, cycle([position]), columns)
+
+
+def colsAsRows[A](positions: Position$[], columns: Col[A]$[]) -> Maybe[A][][] =
+    """
+    colsAsRows :: [Position V] -> [Col a] -> [Row (Maybe a)]
+    """
+    transpose(vPad(nothing, positions, [list(map(Just, col)) for col in columns]))
+
+
+def colsAsRowsAll[A](position: Position, columns: Col[A]$[]) -> Maybe[A][][] =
+    """
+    colsAsRowsAll :: Position V -> [Col a] -> [Row (Maybe a)]
+    """
+    colsAsRows(cycle([position]), columns)
+
+
+__all__ = ["vPad", "vPadAll", "colsAsRowsAll", "colsAsRows"]

@@ -1,0 +1,104 @@
+"""
+Tests of Data.Graph.AStar.
+"""
+
+import itertools
+import math
+
+from prelude.base.classes import pure, seqM
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, nothing
+from prelude.Data.Graph.AStar import aStar, aStarM
+from prelude.Data.Maybe import fromJust
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+
+
+type Point = (int; int)
+
+
+def plane(p: Point) -> frozenset[Point] =
+    f{(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} where:
+        x, y = p
+
+
+def distance(p: Point, q: Point) -> float = math.hypot(p[0] - q[0], p[1] - q[1])
+
+
+def plane_hole(p: Point) -> frozenset[Point] =
+    f{q for q in plane(p) if distance(q, (0, 0)) > 10}
+
+
+def test_open_plane():
+    goal = (3, 4)
+    path = fromJust(aStar(plane, distance, distance$(goal), (.==goal), (0, 0)))
+    assert len(path) == 7 and path[-1] == goal
+    assert all(distance(p, q) == 1 for p, q in zip([(0, 0), *path], path))
+    assert aStar(plane, distance, distance$(goal), (.==goal), goal) == Just([])
+
+
+def test_around_a_hole():
+    goal = (-11, 0)
+    path = fromJust(aStar(plane_hole, distance, distance$(goal), (.==goal), (11, 0)))
+    assert path[-1] == goal and all(distance(p, (0, 0)) > 10 for p in path)
+    # (as short as it is without a guess)
+    slow = fromJust(aStar(plane_hole, distance, const(0), (.==goal), (11, 0)))
+    assert len(path) == len(slow)
+
+
+def test_no_way():
+    assert aStar(const([]), distance, const(0), const(False), (0, 0)) == nothing
+    island = aStar(
+        n => [(n + 1) % 5, (n - 1) % 5], (_x, _y) => 1, const(0), (.==7), 0
+    )
+    assert island == nothing
+
+
+def test_guesses_that_disagree():
+    """A guess that's never too long, but that finds the longer way to B first."""
+    edges = {
+        "S": {"A": 1, "B": 3},
+        "A": {"B": 1},
+        "B": {"G": 10},
+        "G": {},
+    }
+    guess = {"S": 0, "A": 11, "B": 0, "G": 0}
+    found = aStar(
+        (x => edges[x].keys()), (x, y) => edges[x][y], (x => guess[x]), (.=="G"), "S"
+    )
+    assert found == Just(["A", "B", "G"])
+
+
+def test_against_trying_every_path():
+    def length(path: int[]) -> int = sum(
+        abs(x * 7 - y * 5) % 11 + 1 for x, y in zip(path, path[1:])
+    )
+
+    shortest = min(
+        length((0, *middle, 5))
+        for n in range(5)
+        for middle in itertools.permutations(range(1, 5), n)
+    )
+    found = aStar(const(range(6)), (x, y) => length([x, y]), const(0), (.==5), 0)
+    assert length([0, *fromJust(found)]) == shortest
+
+
+def test_with_effects():
+    goal = (3, 4)
+    asked = unIO(newIORef(0))
+    neighbors = p => modifyIORef(asked, (.+1)) `seqM` pure(plane(p))
+    found = unIO(aStarM(
+        neighbors,
+        (p, q) => pure(distance(p, q)),
+        distance$(goal) ..> pure,
+        (.==goal) ..> pure,
+        IO.__pure__((0, 0)),
+    ))
+    assert len(fromJust(found)) == 7
+    assert 7 <= unIO(readIORef(asked)) < 60
+    assert unIO(aStarM(
+        const(pure([])),
+        (_x, _y) => pure(1),
+        const(pure(0)),
+        const(pure(False)),
+        IO.__pure__(1),
+    )) == nothing

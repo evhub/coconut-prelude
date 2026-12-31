@@ -1,0 +1,555 @@
+"""
+Env (the envparse package): reading a program's settings from its environment
+variables, with everything that's wrong with them reported at once, and help
+that says what they are.
+
+    from prelude.Env import help, header, operator <=<, nonempty, parse, str_, switch, var
+
+    data Hello(name: str, quiet: bool)
+
+    hello = parse(header("envparse example"), liftA2(
+        Hello,
+        var(str_ <=< nonempty, "NAME", help("Target for the greeting")),
+        switch("QUIET", help("Whether to be quiet instead")),
+    ))
+
+If NAME isn't in the environment, that exits after printing
+
+    envparse example
+
+    Available environment variables:
+
+      NAME                   Target for the greeting
+      QUIET                  Whether to be quiet instead
+
+    Parsing errors:
+
+      NAME is unset
+
+A Parser is an Applicative and an Alternative, so parsers combine with liftA2,
+<*>, <|>, optional, and asum. prelude.Env.Generic makes one from a type, and
+Mods combine with <>. A Reader is a function that gives an Either, whose Left can be an
+error of your own: give what says how to describe it to handleError.
+
+Haskell's str is str_, and its def is def_.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mempty
+from prelude.base.foldable import asum, mapM_
+from prelude.base.io import IO
+from prelude.base.operators import operator <=<, operator <>, operator <|>, operator >=>
+from prelude.base.show import show
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Applicative import optional
+from prelude.System.Environment import getEnvironment, unsetEnv
+from prelude.System.Exit import die
+from prelude.Text.Read import readMaybe
+from prelude.typevars import TypeForm
+
+
+# What can be wrong with a variable:
+
+
+union Error:
+    """
+    data Error = UnsetError | EmptyError | UnreadError String
+    -- the errors of this package's own readers. (Haskell's AsUnset, AsEmpty,
+    --  and AsUnread aren't needed: a reader's errors can be an Error or
+    --  anything else)
+    """
+    data UnsetError()
+    data EmptyError()
+    data UnreadError(message: str)
+
+
+#: type Reader e a = String -> Either e a
+type Reader[A] = str -> Either[T.Any, A]
+
+
+# Parsers:
+
+
+data _Var[A](
+    varName: str,
+    varReader: Reader[A],
+    varHelp: Maybe[str] = nothing,
+    varHelpDef: Maybe[A -> str] = nothing,
+    varDef: Maybe[A] = nothing,
+    varSensitive: bool = False,
+):
+    """What's known about a variable."""
+
+
+union Parser[A]:
+    """
+    newtype Parser e a
+    -- a tree of variables: what a function that a parser gives makes of what
+    --  another gives, or the first of two that doesn't fail
+    """
+    data _Nope()
+    data _Done(value: A)
+    data _One(var: _Var[A])
+    data _Ap(func: T.Any, arg: T.Any)
+    data _Or(left: T.Any, right: T.Any)
+    data _Unless(parser: T.Any, default: A)  # the default if none of the variables are set
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Parser[T.Any] = _Done(x)
+
+        @staticmethod
+        def __empty__() -> Parser[T.Any] = _Nope()
+
+        def __fmap__[B](self, func: A -> B) -> Parser[B] = _Ap(_Done(func), self)
+
+        def __ap__(self, other: T.Any) -> Parser[T.Any] = _Ap(
+            self, other `asTypeOf` self
+        )
+
+        def __alt__[B](self, other: Parser[B]) -> Parser[A | B] =
+            _Or(self, other `asTypeOf` self)
+
+
+case def _variables:
+    """Every variable in a parser."""
+    type(p: Parser[T.Any]) -> T.List[_Var[T.Any]]
+    case(_One(v)) = [v]
+    case(_Ap(a, b) or _Or(a, b)) = _variables(a) + _variables(b)
+    case(_Unless(p, _)) = _variables(p)
+    case(_) = []
+
+
+case def _over_variables:
+    """A parser with its variables changed."""
+    type(func: _Var[T.Any] -> _Var[T.Any], p: T.Any) -> T.Any
+    case(func, _One(v)) = _One(func(v))
+    case(func, _Ap(a, b)) = _Ap(_over_variables(func, a), _over_variables(func, b))
+    case(func, _Or(a, b)) = _Or(_over_variables(func, a), _over_variables(func, b))
+    case(func, _Unless(p, x)) = _Unless(_over_variables(func, p), x)
+    case(_, p) = p
+
+
+def prefixed[A](prefix: str, p: Parser[A]) -> Parser[A] =
+    """
+    prefixed :: String -> Parser e a -> Parser e a
+    -- puts prefix before the name of each variable
+    """
+    _over_variables(v => v._replace(varName=prefix + v.varName), p)
+
+
+def unlessUnset[A](default: A, p: Parser[A]) -> Parser[A] =
+    """
+    -- a parser whose value is default if none of its variables are set (which
+    --  isn't in Haskell, where optional ignores ones that are wrong, too)
+    """
+    _Unless(p, default)
+
+
+def sensitive[A](p: Parser[A]) -> Parser[A] =
+    """
+    sensitive :: Parser e a -> Parser e a
+    -- its variables are taken out of the environment once they've been read
+    """
+    _over_variables(._replace(varSensitive=True), p)
+
+
+case def _run:
+    type(
+        env: T.Mapping[str, str],
+        p: Parser[T.Any],
+    ) -> Either[T.List[(str; T.Any)], T.Any]
+    case(_, _Nope()) = Left([])
+    case(_, _Done(x)) = Right(x)
+    case(env, _One(v)) = _lookup(v, env.get(v.varName))
+    case(env, _Ap(f, x)) = _both(_run(env, f), _run(env, x))
+    case(env, _Unless(p, x)) =
+        _run(env, p) if any(v.varName in env for v in _variables(p)) else Right(x)
+    case(env, _Or(a, b)):
+        first = _run(env, a)
+        if first `isinstance` Right:
+            return first
+        second = _run(env, b)
+        return second if second `isinstance` Right else first
+
+
+case def _lookup:
+    type(v: _Var[T.Any], text: str?) -> Either[T.List[(str; T.Any)], T.Any]
+    case(v, None) = maybe(Left([(v.varName, UnsetError())]), Right, v.varDef)
+    case(v, text) = either(err => Left([(v.varName, err)]), Right, v.varReader(text))
+
+
+case def _both:
+    """What a function gives, or everything that's wrong."""
+    type(
+        func: Either[T.List[(str; T.Any)], T.Any],
+        arg: Either[T.List[(str; T.Any)], T.Any],
+    ) -> Either[T.List[(str; T.Any)], T.Any]
+    case(Right(f), Right(x)) = Right(f(x))
+    case(Left(errs), Left(more)) = Left(errs + more)
+    case(Left(_) as failed, _) = failed
+    case(_, failed) = failed
+
+
+def parsePure[A](
+    p: Parser[A],
+    env: T.Mapping[str, str] | (str; str)$[],
+) -> Either[T.List[(str; T.Any)], A] =
+    """
+    parsePure :: AsUnset e => Parser e a -> [(String, String)] -> Either [(String, e)] a
+    """
+    _run(dict(env), p)
+
+
+def parseOr[A, B](
+    onFailure: str -> IO[B],
+    mod: Info -> Info,
+    p: Parser[A],
+) -> IO[Either[B, A]] =
+    """
+    parseOr :: (String -> IO a) -> (Info Error -> Info e) -> Parser e b -> IO (Either a b)
+    -- parse, with something else to do with the help if it fails
+    """
+    getEnvironment.__bind__(env => _after(parsePure(p, env))) where:
+        secrets = sorted({v.varName for v in _variables(p) if v.varSensitive})
+
+        case def _after:
+            type(result: T.Any) -> IO[Either[B, A]]
+            case(Left(errs)) =
+                onFailure(_help_info(mod(_default_info), p, errs)).__fmap__(Left)
+            case(result) = (
+                (mapM_(unsetEnv, secrets) `asTypeOf` IO.__pure__(())).__fmap__(
+                    const(result)
+                )
+            )
+
+
+def parse[A](mod: Info -> Info, p: Parser[A]) -> IO[A] =
+    """
+    parse :: AsUnset e => (Info Error -> Info e) -> Parser e a -> IO a
+    -- prints the help to stderr and exits if the environment is wrong
+    """
+    parseOr(die, mod, p).__fmap__(.x)
+
+
+# Variables:
+
+
+data Mod(change: _Var[T.Any] -> _Var[T.Any]):
+    """
+    newtype Mod t a
+    -- something else about a variable; the last one wins, if they disagree
+    """
+    def __mappend__(self, other: Mod) -> Mod = Mod(self.change ..> other.change)
+
+    @staticmethod
+    def __mempty__() -> Mod = Mod(ident)
+
+
+def _with(mod: T.Any, v: _Var[T.Any]) -> Parser[T.Any] =
+    _One((mod `asTypeOf` Mod(ident)).change(v))
+
+
+def var[A](reader: Reader[A], name: str, mod: Mod = mempty) -> Parser[A] =
+    """
+    var :: AsUnset e => Reader e a -> String -> Mod Var a -> Parser e a
+    """
+    _with(mod, _Var(name, reader))
+
+
+def flag[A](default: A, active: A, name: str, mod: Mod = mempty) -> Parser[A] =
+    """
+    flag :: a -> a -> String -> Mod Flag a -> Parser e a
+    -- active if the variable isn't empty, and default if it is, or isn't set
+    """
+    _with(
+        mod,
+        _Var(name, (s => Right(active if s else default)), varDef=Just(default)),
+    )
+
+
+def switch(name: str, mod: Mod = mempty) -> Parser[bool] =
+    """
+    switch :: String -> Mod Flag Bool -> Parser e Bool
+    """
+    flag(False, True, name, mod)
+
+
+def def_(x: T.Any) -> Mod =
+    """
+    def :: a -> Mod Var a
+    -- what a variable that isn't set is
+    """
+    Mod(._replace(varDef=Just(x)))
+
+
+def helpDef(func: T.Any -> str) -> Mod =
+    """
+    helpDef :: (a -> String) -> Mod Var a
+    -- how to show the default in the help
+    """
+    Mod(._replace(varHelpDef=Just(func)))
+
+
+#: showDef :: Show a => Mod Var a
+showDef: Mod = helpDef(show)
+
+
+def \help(text: str) -> Mod =
+    """
+    help :: HasHelp t => String -> Mod t a
+    """
+    Mod(._replace(varHelp=Just(text)))
+
+
+# Readers:
+
+
+def eitherReader[A](func: str -> Either[str, A]) -> Reader[A] =
+    """
+    eitherReader :: AsUnread e => (String -> Either String a) -> Reader e a
+    """
+    s => either(msg => Left(UnreadError(f"{msg}: {show(s)}")), Right, func(s))
+
+
+def str_(s: str) -> Either[T.Any, str] =
+    """
+    str :: IsString s => Reader e s
+    """
+    Right(s)
+
+
+def nonempty(s: str) -> Either[T.Any, str] =
+    """
+    nonempty :: (AsEmpty e, IsString s) => Reader e s
+    """
+    Right(s) if s else Left(EmptyError())
+
+
+def auto[A](tp: TypeForm[A]) -> Reader[A] =
+    """
+    auto :: (AsUnread e, Read a) => Reader e a
+    -- anything that can be read, given its type
+    """
+    s => maybe(Left(UnreadError(show(s))), Right, readMaybe(s, tp))
+
+
+def char(s: str) -> Either[T.Any, str] =
+    """
+    char :: AsUnread e => Reader e Char
+    """
+    Right(s) if len(s) == 1 else Left(UnreadError("must be a one-character string"))
+
+
+def splitOn(sep: str) -> Reader[T.List[str]] =
+    """
+    splitOn :: Char -> Reader e [String]
+    """
+    s => Right(s.split(sep) if s else [])
+
+
+# Help:
+
+
+#: type ErrorHandler e = String -> e -> Maybe String
+type ErrorHandler = (str, T.Any) -> Maybe[str]
+
+
+case def defaultErrorHandler:
+    """
+    defaultErrorHandler :: (AsUnset e, AsEmpty e, AsUnread e) => ErrorHandler e
+    -- (an error of another type is shown, which in Haskell is left out)
+    """
+    type(name: str, err: T.Any) -> Maybe[str]
+    case(name, UnsetError()) = Just(f"  {name} is unset")
+    case(name, EmptyError()) = Just(f"  {name} is empty")
+    case(name, UnreadError(msg)) = Just(
+        f"  {name} has value {msg} that cannot be parsed"
+    )
+    case(name, err) = Just(f"  {name}: {show(err)}")
+
+
+data Info(
+    infoHeader: Maybe[str] = nothing,
+    infoDesc: Maybe[str] = nothing,
+    infoFooter: Maybe[str] = nothing,
+    infoHandleError: ErrorHandler = defaultErrorHandler,
+    infoWidthMax: int = 80,
+):
+    """
+    data Info e
+    -- what goes around the help, changed by header, desc, footer, widthMax,
+    --  and handleError, which .. or ..> combine
+    """
+
+
+_default_info = Info()
+
+
+def header(text: str) -> Info -> Info =
+    """
+    header :: String -> Info e -> Info e
+    -- usually the program's name and version
+    """
+    ._replace(infoHeader=Just(text))
+
+
+def desc(text: str) -> Info -> Info =
+    """
+    desc :: String -> Info e -> Info e
+    """
+    ._replace(infoDesc=Just(text))
+
+
+def footer(text: str) -> Info -> Info =
+    """
+    footer :: String -> Info e -> Info e
+    """
+    ._replace(infoFooter=Just(text))
+
+
+def widthMax(n: int) -> Info -> Info =
+    """
+    widthMax :: Int -> Info e -> Info e
+    -- how wide the help can be, which is at least 26
+    """
+    ._replace(infoWidthMax=max(26, n))
+
+
+def handleError(handler: ErrorHandler) -> Info -> Info =
+    """
+    handleError :: ErrorHandler e -> Info x -> Info e
+    -- what to say about an error, given the variable's name; Nothing leaves it out
+    """
+    ._replace(infoHandleError=handler)
+
+
+case def _wrapped:
+    """Words in lines of up to n columns, not counting the spaces, as Haskell does."""
+    type(n: int, line: T.Tuple[str, ...], size: int, words: T.List[str]) -> T.List[str]
+    case(_, line, _, []) = [" ".join(line)] if line else []
+    case(n, line, size, [w] + ws if size + len(w) < n) =
+        _wrapped(n, (*line, w), size + len(w), ws)
+    case(n, line, _, [w] + ws if len(w) > n) =
+        _wrapped(n, line, 0, []) + [w[:n]] + _wrapped(n, (), 0, [w[n:], *ws])
+    case(n, line, _, [w] + ws) =
+        _wrapped(n, line, 0, []) + _wrapped(n, (w,), len(w), ws)
+
+
+def _split_words(n: int, text: str) -> T.List[str] = _wrapped(n, (), 0, text.split())
+
+
+# where the help for each variable starts
+_HELP_COLUMN = 25
+
+
+def _variable_help(width: int, v: _Var[T.Any]) -> T.List[str]:
+    """The lines that describe a variable."""
+    name = "  " + v.varName
+    match v.varHelp:
+        case Nothing():
+            return [name]
+        case Just(text):
+            shown = maybe(
+                "",
+                (f => maybe("", (x => f" (default: {f(x)})"), v.varDef)),
+                v.varHelpDef,
+            )
+            lines = _split_words(width - _HELP_COLUMN, text + shown)
+            margin = " " * _HELP_COLUMN
+            if len(name) >= _HELP_COLUMN:
+                return [name, *map((margin+.), lines)]
+            return [
+                name.ljust(_HELP_COLUMN) + lines[0],
+                *map((margin+.), lines[1:]),
+            ] if lines else [name]
+
+
+def helpDoc(p: Parser[T.Any], width: int = 80) -> str =
+    """
+    helpDoc :: Parser e a -> String
+    -- a list of its variables, for usage messages
+    """
+    "\n".join(["Available environment variables:\n", *lines]) where:
+        # (the first of those with the same name)
+        by_name = {v.varName: v for v in reversed(_variables(p))}
+        lines = [
+            line for _, v in sorted(by_name.items()) for line in _variable_help(width, v)
+        ]
+
+
+def _help_info(info: Info, p: Parser[T.Any], errs: T.List[(str; T.Any)]) -> str:
+    wrapped = _split_words$(info.infoWidthMax) ..> "\n".join
+    messages = [
+        info.infoHandleError(name, err) for name, err in sorted(errs, key=.[0])
+    ]
+    return "\n\n".join([
+        *info.infoHeader,
+        *fmap(wrapped, info.infoDesc),
+        helpDoc(p, info.infoWidthMax),
+        *fmap(wrapped, info.infoFooter),
+        *(
+            [
+                "Parsing errors:",
+                "\n".join(msg for message in messages for msg in message),
+            ]
+            if errs
+            else []
+        ),
+    ])
+
+
+__all__ = [
+    "parse",
+    "parseOr",
+    "Parser",
+    "Mod",
+    "Info",
+    "header",
+    "desc",
+    "footer",
+    "widthMax",
+    "handleError",
+    "ErrorHandler",
+    "defaultErrorHandler",
+    "prefixed",
+    "var",
+    "Reader",
+    "eitherReader",
+    "str_",
+    "char",
+    "nonempty",
+    "splitOn",
+    "auto",
+    "def_",
+    "helpDef",
+    "showDef",
+    "flag",
+    "switch",
+    "help",
+    "sensitive",
+    "unlessUnset",
+    "helpDoc",
+    "Error",
+    "UnsetError",
+    "EmptyError",
+    "UnreadError",
+    "optional",
+    (<=<).__name__,
+    (>=>).__name__,
+    (<>).__name__,
+    (<|>).__name__,
+    "asum",
+    "parsePure",
+]

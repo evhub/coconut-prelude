@@ -3,9 +3,10 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 (curried) function application and deriving clauses for data types.
 """
 
-import typing as T
+import dataclasses as _dataclasses
 import functools as _functools
 import inspect as _inspect
+import typing as T
 
 from prelude.base.deriving import (
     _set_attr,
@@ -251,22 +252,49 @@ case def substitute:
     case(tp, _) = tp
 
 
+def field_names(cls: T.Any) -> T.List[str] =
+    """The names of the fields of a data type or dataclass."""
+    list(cls._fields) if cls `hasattr` "_fields" else [
+        field.name for field in _dataclasses.fields(cls)
+    ]
+
+
+def field_defaults(cls: T.Any) -> T.Dict[str, T.Any] =
+    """The defaults of the fields of a data type or dataclass that have one."""
+    cls._field_defaults if cls `hasattr` "_field_defaults" else {
+        field.name: (
+            field.default
+            if field.default_factory is _dataclasses.MISSING
+            else field.default_factory()
+        ) for field in _dataclasses.fields(cls)
+        if field.default is not _dataclasses.MISSING
+        or field.default_factory is not _dataclasses.MISSING
+    }
+
+
 def field_types(
     cls: T.Any,
     args: T.Tuple[T.Any, ...] = (),
     owner: T.Any = None,
+    annotated: bool = False,
 ) -> T.Dict[str, T.Any] =
     """
-    The type of each field of a data type, from its annotations (T.Any for
+    The type of each field of a data type or dataclass, from its annotations (T.Any for
     a field with none), given the arguments of the type if it's generic:
     with data Box[A](x: A, ys: list[A]), field_types(Box, (int,)) is
     {"x": int, "ys": list[int]}. For a variant of a union, args are those
-    of the union, which is given as owner.
+    of the union, which is given as owner. What T.Annotated adds to a type
+    is only kept if annotated.
     """
     {
-        name: substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields
+        name: substitute(unalias(hints.get(name, T.Any)), known)
+        for name in field_names(cls)
     } where:
-        hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
+        hints = (
+            T.get_type_hints(cls, include_extras=annotated)
+            if cls `hasattr` "__annotations__"
+            else {}
+        )
         known: T.Dict[str, T.Any] = {
             param.__name__: arg
             for param, arg in zip(getattr(owner ?? cls, "__parameters__", ()), args)
@@ -274,6 +302,8 @@ def field_types(
 
 
 __all__ = [
+    "field_names",
+    "field_defaults",
     "field_types",
     "same_type",
     "substitute",

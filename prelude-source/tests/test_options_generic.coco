@@ -1,0 +1,251 @@
+"""
+Tests of Options.Generic, with the examples of the optparse-generic package.
+"""
+
+import dataclasses
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.Int import Int8
+from prelude.Data.List.NonEmpty import NonEmpty, fromList
+from prelude.Data.Monoid import All, Any, First, Last, Product, Sum
+from prelude.Data.Time.Calendar import Day, fromGregorian
+from prelude.Numeric.Natural import Natural
+from prelude.Options.Applicative.Builder import header, info, maybeReader, prefs, idm
+from prelude.Options.Applicative.Extra import execParserPure, renderFailure
+from prelude.Options.Applicative.Types import Failure
+from prelude.Options.Generic import *  # NOQA (all of it is tested)
+from prelude.tests.helpers import raised
+
+
+data Example(foo: int, bar: float)
+
+
+data Documented(
+    foo: T.Annotated[int, Help("Documentation for the foo flag"), Short("f")],
+    bar: T.Annotated[float, Help("Documentation for the bar flag")] = 2.5,
+    baz: T.Annotated[int, Help("Another"), Default("7")] = 0,
+)
+
+
+data Special(
+    switch: bool,
+    list_: T.List[int],
+    optional: Maybe[int],
+    first: First[int],
+    last: Last[int],
+    sum_: Sum[int],
+    product: Product[int],
+)
+
+
+union Job:
+    data Create(name: str, duration: Maybe[int])
+    data Kill(name: str)
+
+
+union Color:
+    data Red()
+    data DarkBlue()
+
+
+data Common(verbose: bool = False, color: Color = Red())
+
+
+union Tool[A]:
+    data Build(common: Common, target: T.Annotated[A, Positional()])
+    data Clean(common: Common)
+
+
+data Defaults(
+    on: bool = True,
+    xs: T.List[int] = [1, 2],
+    port: int? = None,
+    mode: Maybe[str] = Just("fast"),
+    more: T.Annotated[T.List[int], Default("3")] = [],
+)
+
+
+data Nested(inner: T.Any)
+
+data Loop(name: str, loop: Maybe[Loop])
+
+
+@dataclasses.dataclass(frozen=True)
+class Settings:
+    level: float
+    names: T.List[str] = dataclasses.field(default_factory=list)
+
+
+data Percent(value: int):
+    @staticmethod
+    def __readField__() = maybeReader(
+        s => Just(Percent(int(s[:-1]))) if s[-1:] == "%" else nothing
+    )
+
+    @staticmethod
+    def __metavar__() -> str = "N%"
+
+
+data Lisp(dryRun: bool, max_size: int):
+    @staticmethod
+    def __parseRecord__() = parseRecordWithModifiers(
+        LispFields, lispCaseModifiers._replace(shortNameModifier=firstLetter)
+    )
+
+
+data LispFields(dryRun: bool, max_size: int)
+
+
+def rendered(tp: T.Any, args: T.List[str]) -> str =
+    """What's shown for arguments that are wrong, or for --help."""
+    match execParserPure(
+        prefs(idm), info(parseRecord(tp), header("Test program")), args
+    ):
+        case Failure(failure) = renderFailure(failure, "test")[0]
+        case other = repr(other)
+
+
+def test_options():
+    assert getRecordPure(Example, ["--bar", "2.5", "--foo", "1"]) == Just(
+        Example(1, 2.5)
+    )
+    assert getRecordPure(Example, ["--bar", "2.5"]) == nothing
+    assert getRecordPure(Example, ["--bar", "x", "--foo", "1"]) == nothing
+    assert getRecordPureWith(Example, ["--bar=2.5", "--foo=1"], header("x")) == Just(
+        Example(1, 2.5)
+    )
+
+
+def test_annotations():
+    assert getRecordPure(Documented, ["-f", "1"]) == Just(Documented(1, 2.5, 7))
+    shown = rendered(Documented, ["--help"])
+    assert "Usage: test (-f|--foo INT) [--bar DOUBLE] [--baz INT]" in shown
+    assert "--bar DOUBLE" in shown and "Documentation for the bar flag" in shown
+    assert "(default: 2.5)" in shown and "(default: 7)" in shown
+
+
+def test_special_types():
+    args = [
+        "--switch",
+        *(
+            "--optional",
+            "1",
+            "--list",
+            "1",
+            "--list",
+            "2",
+            "--first",
+            "1",
+            "--first",
+            "2",
+        ),
+        *("--last", "1", "--last", "2", "--sum", "1", "--sum", "2"),
+        *("--product", "1", "--product", "2"),
+    ]
+    assert getRecordPure(Special, args) == Just(Special(
+        True, [1, 2], Just(1), First(Just(1)), Last(Just(2)), Sum(3), Product(2)
+    ))
+    assert getRecordPure(Special, []) == Just(Special(
+        False, [], nothing, First(nothing), Last(nothing), Sum(0), Product(1)
+    ))
+
+
+def test_commands():
+    assert getRecordPure(Job, ["create", "--name", "foo", "--duration=60"]) == Just(
+        Create("foo", Just(60))
+    )
+    assert getRecordPure(Job, ["kill", "--name", "foo"]) == Just(Kill("foo"))
+    assert getRecordPure(Job, []) == nothing
+    assert "Usage: test (create | kill)" in rendered(Job, ["--help"])
+    assert "Usage: test kill --name STRING" in rendered(Job, ["kill", "--help"])
+    assert getRecordPure(Either[float, int], ["left", "1.0"]) == Just(Left(1.0))
+    assert getRecordPure(Either[float, int], ["right", "2"]) == Just(Right(2))
+    assert getRecordPure(type Create | Kill, ["kill", "--name", "foo"]) == Just(
+        Kill("foo")
+    )
+
+
+def test_shared_options():
+    assert getRecordPure(Tool[int], ["build", "--verbose", "3", "--color", "darkblue"]) == Just(
+        Build(Common(True, DarkBlue()), 3)
+    )
+    assert getRecordPure(Tool[int], ["clean"]) == Just(Clean(Common()))
+    assert getRecordPure(Tool[int], ["clean", "--color", "green"]) == nothing
+
+
+def test_arguments():
+    assert getRecordPure(type (float; int), ["1.0", "2"]) == Just((1.0, 2))
+    assert getRecordPure(int, ["2"]) == Just(2)
+    assert getRecordPure(int, ["Foo"]) == nothing
+    assert getRecordPure(type T.List[int], ["1", "2"]) == Just([1, 2])
+    assert getRecordPure(T.cast(T.Any, type T.Tuple[int, ...]), ["1", "2"]) == Just(
+        (1, 2)
+    )
+    assert getRecordPure(bool, ["True"]) == Just(True)
+    assert getRecordPure(T.Tuple[()], []) == Just(())
+    assert getRecordPure(NonEmpty[int], ["1", "2"]) == Just(fromList([1, 2]))
+    assert getRecordPure(NonEmpty[int], []) == nothing
+    assert getRecordPure(Any, ["True", "False"]) == Just(Any(True))
+    assert getRecordPure(All, ["True", "False"]) == Just(All(False))
+
+
+def test_defaults():
+    assert getRecordPure(Defaults, []) == Just(
+        Defaults(True, [1, 2], None, Just("fast"), [3])
+    )
+    assert getRecordPure(
+        Defaults,
+        [
+            "--on",
+            "--xs",
+            "5",
+            "--port",
+            "80",
+            "--mode",
+            "slow",
+            "--more",
+            "4",
+            "--more",
+            "5",
+        ],
+    ) == Just(Defaults(False, [5], 80, Just("slow"), [4, 5]))
+    assert getRecordPure(Settings, ["--level", "1", "--names", "a"]) == Just(
+        Settings(1.0, ["a"])
+    )
+    assert getRecordPure(Settings, ["--level", "1"]) == Just(Settings(1.0))
+
+
+def test_reading_values():
+    assert getRecordPure(Int8, ["127"]) == Just(127)
+    assert "INT8 must be within the range [-128 .. 127]" in rendered(Int8, ["128"])
+    assert getRecordPure(Natural, ["5"]) == Just(5)
+    assert "NATURAL cannot be negative" in rendered(Natural, ["--", "-5"])
+    assert getRecordPure(Day, ["2024-02-29"]) == Just(fromGregorian(2024, 2, 29))
+    assert getRecordPure(Day, ["2023-02-29"]) == nothing
+    assert "yyyy-mm-dd" in rendered(Day, ["--help"])
+    assert getRecordPure(bytes, ["é"]) == Just("é".encode())
+    assert readField(int).run("3") == Right(3)
+    assert readIntegralBounded(Int8).run("-128") == Right(Int8(-128))
+    assert metavarOf(type Maybe[int]) == "MAYBE"
+
+
+def test_types_of_your_own():
+    assert getRecordPure(type (Percent; T.List[Percent]), ["5%", "6%"]) == Just(
+        (Percent(5), [Percent(6)])
+    )
+    assert "N%" in rendered(Percent, ["--help"])
+    assert getRecordPure(Lisp, ["--dry-run", "-m", "3"]) == Just(LispFields(True, 3))
+    assert raised(() => parseRecord(Loop)) `isinstance` TypeError
+    assert defaultModifiers.constructorNameModifier("Create") == "create"
+    assert Modifiers(ident, ident, firstLetter).shortNameModifier("abc") == Just("a")
+
+
+def test_fields():
+    parser = parseFields(int, "How many", "count", "c", "3")
+    shown = (
+        info(parser)
+        |> execParserPure$(prefs(idm), ?, ["-c", "4"])
+        |> repr
+    )
+    assert "4" in shown

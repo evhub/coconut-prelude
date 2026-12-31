@@ -1,0 +1,141 @@
+"""
+Codec.CBOR.Encoding (the cborg package): writing CBOR a piece at a time, for
+the __encode__ methods of Codec.Serialise.
+
+    encodeListLen(2) <> encodeWord(0) <> encodeString("hi")
+
+An Encoding is just its bytes. Unlike Codec.CBOR.Term's, floats keep the size
+that they're given here, which is 64 bits for encodeDouble.
+"""
+
+import struct as _struct
+
+from prelude.Codec.CBOR.Term import _head, encodeTerm
+
+type Encoding = bytes
+
+
+def encodeInteger(n: int) -> Encoding =
+    """
+    encodeInteger :: Integer -> Encoding
+    -- in as few bytes as it can be
+    """
+    encodeTerm(n)
+
+
+#: encodeWord :: Word -> Encoding
+#: encodeInt :: Int -> Encoding
+encodeWord = encodeInt = encodeInteger
+
+
+def encodeBytes(bs: bytes) -> Encoding =
+    """
+    encodeBytes :: ByteString -> Encoding
+    """
+    _head(2, len(bs)) + bs
+
+
+def encodeString(s: str) -> Encoding =
+    """
+    encodeString :: Text -> Encoding
+    """
+    encodeTerm(s)
+
+
+def encodeListLen(n: int) -> Encoding =
+    """
+    encodeListLen :: Word -> Encoding
+    -- the start of a list with so many elements, which are to follow it
+    """
+    _head(4, n)
+
+
+def encodeMapLen(n: int) -> Encoding =
+    """
+    encodeMapLen :: Word -> Encoding
+    -- the start of a map, whose keys and values take turns
+    """
+    _head(5, n)
+
+
+def encodeTag(tag: int) -> Encoding =
+    """
+    encodeTag :: Word -> Encoding
+    -- goes before what has the tag
+    """
+    _head(6, tag)
+
+
+#: encodeBytesIndef, encodeStringIndef, encodeListLenIndef, encodeMapLenIndef :: Encoding
+#: -- the start of something that goes on until encodeBreak
+encodeBytesIndef: Encoding = b"\x5f"
+encodeStringIndef: Encoding = b"\x7f"
+encodeListLenIndef: Encoding = b"\x9f"
+encodeMapLenIndef: Encoding = b"\xbf"
+
+#: encodeBreak :: Encoding
+encodeBreak: Encoding = b"\xff"
+
+
+def encodeBool(b: bool) -> Encoding =
+    """
+    encodeBool :: Bool -> Encoding
+    """
+    encodeTerm(bool(b))
+
+
+#: encodeNull, encodeUndef :: Encoding
+encodeNull: Encoding = b"\xf6"
+encodeUndef: Encoding = b"\xf7"
+
+
+def encodeSimple(n: int) -> Encoding =
+    """
+    encodeSimple :: Word8 -> Encoding
+    """
+    _head(7, n)
+
+
+def _float_as(head: bytes, fmt: str, nan: bytes, x: float) -> Encoding =
+    # (all NaNs are the same one, as in Haskell)
+    head + (nan if x != x else _struct.pack(fmt, x))
+
+
+#: encodeFloat16, encodeFloat, encodeDouble :: Float -> Encoding
+encodeFloat16: float -> Encoding = _float_as$(b"\xf9", ">e", b"\x7e\x00")
+encodeFloat: float -> Encoding = _float_as$(b"\xfa", ">f", b"\x7f\xc0\x00\x00")
+encodeDouble: float -> Encoding = _float_as$(b"\xfb", ">d", b"\x7f\xf8" + bytes(6))
+
+
+def encodePreEncoded(bs: bytes) -> Encoding =
+    """
+    encodePreEncoded :: ByteString -> Encoding
+    -- something that's already in CBOR
+    """
+    bs
+
+
+__all__ = [
+    "Encoding",
+    "encodeInteger",
+    "encodeWord",
+    "encodeInt",
+    "encodeBytes",
+    "encodeString",
+    "encodeListLen",
+    "encodeMapLen",
+    "encodeTag",
+    "encodeBytesIndef",
+    "encodeStringIndef",
+    "encodeListLenIndef",
+    "encodeMapLenIndef",
+    "encodeBreak",
+    "encodeBool",
+    "encodeNull",
+    "encodeUndef",
+    "encodeSimple",
+    "encodeFloat16",
+    "encodeFloat",
+    "encodeDouble",
+    "encodePreEncoded",
+]

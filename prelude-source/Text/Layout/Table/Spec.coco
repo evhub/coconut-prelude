@@ -1,0 +1,500 @@
+"""
+Text.Layout.Table.Spec (the table-layout package): what columns, headers, and
+tables are to look like.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.types import Either, Left, Maybe, Right, nothing
+from prelude.Text.Layout.Table.LineStyle import LineStyle, SingleLine
+from prelude.Text.Layout.Table.Style import TableStyle
+
+#: type Row a = [a]
+#: type Col a = [a]
+type Row[A] = A[]
+type Col[A] = A[]
+
+
+# Columns:
+
+
+@deriving(Read)
+union Position:
+    """
+    data Position orientation
+    -- where something is in more space than it needs: left, right, or center,
+    --  or top, bottom, or center
+    """
+    data Start()
+    data Center()
+    data End()
+
+    with:
+        @staticmethod
+        def __def__() -> Position = Start()
+
+
+#: left, right, center :: Position H
+#: top, bottom, center :: Position V
+left: Position = Start()
+right: Position = End()
+center: Position = Center()
+top: Position = Start()
+bottom: Position = End()
+beginning: Position = Start()
+
+
+union LenSpec:
+    """
+    data LenSpec
+    -- how wide a column is
+    """
+    data _Expand()
+    data _Fixed(n: int)
+    data _ExpandUntil(n: int)
+    data _FixedUntil(n: int)
+    data _ExpandBetween(low: int, high: int)
+
+    with:
+        @staticmethod
+        def __def__() -> LenSpec = _Expand()
+
+
+#: expand :: LenSpec
+#: -- as wide as what's in it
+expand: LenSpec = _Expand()
+
+
+def fixed(n: int) -> LenSpec =
+    """
+    fixed :: Int -> LenSpec
+    """
+    _Fixed(n)
+
+
+def expandUntil(n: int) -> LenSpec =
+    """
+    expandUntil :: Int -> LenSpec
+    -- as wide as what's in it, up to n
+    """
+    _ExpandUntil(n)
+
+
+def fixedUntil(n: int) -> LenSpec =
+    """
+    fixedUntil :: Int -> LenSpec
+    -- as wide as what's in it, but at least n
+    """
+    _FixedUntil(n)
+
+
+def expandBetween(low: int, high: int) -> LenSpec =
+    """
+    expandBetween :: Int -> Int -> LenSpec
+    """
+    _ExpandBetween(low, high)
+
+
+case def widthWhenFixed:
+    """How wide a column has to be made, given the width of what's in it, or None if it's that wide."""
+    type(spec: LenSpec, width: int) -> int?
+    case(_Fixed(n), _) = n
+    case(_ExpandUntil(n), width if width > n) = n
+    case(_FixedUntil(n), width if width <= n) = n
+    case(_ExpandBetween(low, _), width if width < low) = low
+    case(_ExpandBetween(_, high), width if width > high) = high
+    case(_, _) = None
+
+
+data OccSpec(predicate: str -> bool):
+    """
+    data OccSpec
+    -- the first character to line up a column by
+    """
+
+
+#: type AlignSpec
+#: -- which character to line up a column by, if any
+type AlignSpec = OccSpec?
+
+#: noAlign :: AlignSpec
+noAlign: AlignSpec = None
+
+
+def predAlign(pred: str -> bool) -> AlignSpec =
+    """
+    predAlign :: (Char -> Bool) -> AlignSpec
+    """
+    OccSpec(pred)
+
+
+def charAlign(c: str) -> AlignSpec =
+    """
+    charAlign :: Char -> AlignSpec
+    """
+    OccSpec((.==c))
+
+
+#: dotAlign :: AlignSpec
+#: -- for numbers
+dotAlign: AlignSpec = charAlign(".")
+
+
+data CutMark(leftMark: str, rightMark: str):
+    """
+    data CutMark = CutMark {leftMark :: String, rightMark :: String}
+    -- what to put where something was cut off
+    """
+    @staticmethod
+    def __def__() -> CutMark = ellipsisCutMark
+
+
+def doubleCutMark(l: str, r: str) -> CutMark =
+    """
+    doubleCutMark :: String -> String -> CutMark
+    """
+    CutMark(l, r)
+
+
+def singleCutMark(mark: str) -> CutMark =
+    """
+    singleCutMark :: String -> CutMark
+    -- which is backwards on the right
+    """
+    CutMark(mark, mark[::-1])
+
+
+#: noCutMark, ellipsisCutMark :: CutMark
+noCutMark: CutMark = singleCutMark("")
+ellipsisCutMark: CutMark = singleCutMark("…")
+
+
+data ColSpec(
+    lenSpec: LenSpec = expand,
+    position: Position = beginning,
+    alignSpec: AlignSpec = noAlign,
+    cutMark: CutMark = ellipsisCutMark,
+):
+    """
+    data ColSpec
+    -- how a column looks, usually made with column
+    """
+
+
+def column(
+    lenSpec: LenSpec,
+    position: Position,
+    alignSpec: AlignSpec = noAlign,
+    cutMark: CutMark = ellipsisCutMark,
+) -> ColSpec =
+    """
+    column :: LenSpec -> Position H -> AlignSpec -> CutMark -> ColSpec
+    """
+    ColSpec(lenSpec, position, alignSpec, cutMark)
+
+
+#: defColSpec :: ColSpec
+defColSpec: ColSpec = ColSpec()
+
+#: numCol :: ColSpec
+#: -- numbers, with their points in line
+numCol: ColSpec = column(expand, right, dotAlign)
+
+
+def fixedCol(n: int, position: Position) -> ColSpec =
+    """
+    fixedCol :: Int -> Position H -> ColSpec
+    """
+    column(fixed(n), position)
+
+
+def fixedLeftCol(n: int) -> ColSpec =
+    """
+    fixedLeftCol :: Int -> ColSpec
+    """
+    fixedCol(n, left)
+
+
+# Headers:
+
+
+data HeaderColSpec(position: Position = center, cutMark: Maybe[CutMark] = nothing):
+    """
+    data HeaderColSpec = HeaderColSpec (Position H) (Maybe CutMark)
+    -- how a column's title looks (whose CutMark is the column's by default)
+    """
+
+
+def headerColumn(
+    position: Position,
+    cutMark: Maybe[CutMark] = nothing,
+) -> HeaderColSpec =
+    """
+    headerColumn :: Position H -> Maybe CutMark -> HeaderColSpec
+    """
+    HeaderColSpec(position, cutMark)
+
+
+#: defHeaderColSpec :: HeaderColSpec
+defHeaderColSpec: HeaderColSpec = HeaderColSpec()
+
+
+union HeaderSpec[S, A]:
+    """
+    data HeaderSpec sep a
+        = GroupHS sep [HeaderSpec sep a] | HeaderHS HeaderColSpec a | NoneHS sep
+    -- titles, and the separators between them
+    """
+    data GroupHS(sep: S, headers: T.List[HeaderSpec[S, A]])
+    data HeaderHS(spec: HeaderColSpec, title: A)
+    data NoneHS(sep: S)
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> HeaderSpec[S, B]
+            case(GroupHS(sep, hs), func) = GroupHS(sep, [h.__fmap__(func) for h in hs])
+            case(HeaderHS(spec, title), func) = HeaderHS(spec, func(title))
+            case(NoneHS(sep), _) = NoneHS(sep)
+
+        case def __bimap__:
+            type(self, f: S -> T.Any, g: A -> T.Any) -> HeaderSpec[T.Any, T.Any]
+            case(GroupHS(sep, hs), f, g) = GroupHS(
+                f(sep), [h.__bimap__(f, g) for h in hs]
+            )
+            case(HeaderHS(spec, title), _, g) = HeaderHS(spec, g(title))
+            case(NoneHS(sep), f, _) = NoneHS(f(sep))
+
+        def __toList__(self) -> T.List[A] = [title for _, title in headerContents(self)]
+
+
+def noneSepH[S](sep: S) -> HeaderSpec[S, str] =
+    """
+    noneSepH :: sep -> HeaderSpec sep String
+    -- no titles, and sep between everything
+    """
+    NoneHS(sep)
+
+
+#: noneH :: Default sep => HeaderSpec sep String
+#: -- (for the separators that are LineStyles)
+noneH: HeaderSpec[LineStyle, str] = noneSepH(SingleLine())
+
+
+def fullSepH[S, A](sep: S, specs: HeaderColSpec$[], titles: A$[]) -> HeaderSpec[S, A] =
+    """
+    fullSepH :: sep -> [HeaderColSpec] -> [a] -> HeaderSpec sep a
+    """
+    GroupHS(sep, list(map(HeaderHS, specs, titles)))
+
+
+def fullH[A](specs: HeaderColSpec$[], titles: A$[]) -> HeaderSpec[LineStyle, A] =
+    """
+    fullH :: Default sep => [HeaderColSpec] -> [a] -> HeaderSpec sep a
+    """
+    fullSepH(SingleLine(), specs, titles)
+
+
+def titlesH[A](titles: A$[]) -> HeaderSpec[LineStyle, A] =
+    """
+    titlesH :: Default sep => [a] -> HeaderSpec sep a
+    -- titles in the middle of their columns
+    """
+    fullH(cycle([defHeaderColSpec]), titles)
+
+
+def groupH[S, A](sep: S, headers: HeaderSpec[S, A]$[]) -> HeaderSpec[S, A] =
+    """
+    groupH :: sep -> [HeaderSpec sep a] -> HeaderSpec sep a
+    """
+    GroupHS(sep, list(headers))
+
+
+def headerH[A](spec: HeaderColSpec, title: A) -> HeaderSpec[T.Any, A] =
+    """
+    headerH :: HeaderColSpec -> a -> HeaderSpec sep a
+    """
+    HeaderHS(spec, title)
+
+
+def zipHeader[B, S, A](
+    missing: B,
+    xs: B$[],
+    header: HeaderSpec[S, A],
+) -> HeaderSpec[S, (B; A)] =
+    """
+    zipHeader :: b -> [b] -> HeaderSpec sep a -> HeaderSpec sep (b, a)
+    -- each title with an x, or missing if there aren't enough of them
+    """
+    header.__fmap__(title => (next(supply), title)) where:
+        supply = iter(xs :: cycle([missing]))
+
+
+case def flattenHeader[S, A]:
+    """
+    flattenHeader :: HeaderSpec sep a -> [Either sep a]
+    -- the titles, with the separators between them
+    """
+    type(header: HeaderSpec[S, A]) -> T.List[Either[S, A]]
+    case(GroupHS(sep, hs)) = [
+        x
+        for i, h in enumerate(hs)
+        for x in ([Left(sep)] if i else []) + flattenHeader(h)
+    ]
+    case(HeaderHS(_, title)) = [Right(title)]
+    case(NoneHS(_)) = []
+
+
+case def headerContents[S, A]:
+    """
+    headerContents :: HeaderSpec sep a -> [(HeaderColSpec, a)]
+    """
+    type(header: HeaderSpec[S, A]) -> T.List[(HeaderColSpec; A)]
+    case(GroupHS(_, hs)) = [x for h in hs for x in headerContents(h)]
+    case(HeaderHS(spec, title)) = [(spec, title)]
+    case(NoneHS(_)) = []
+
+
+# Tables:
+
+
+data RowGroup[A](rows: T.List[T.List[T.Any]]):
+    """
+    data RowGroup a
+    -- rows without lines between them, some of whose cells can be Nothing
+    """
+
+
+def rowsG[A](rows: Row[A]$[]) -> RowGroup[A] =
+    """
+    rowsG :: [Row a] -> RowGroup a
+    """
+    RowGroup(list(map(list, rows)))
+
+
+def rowG[A](row: Row[A]) -> RowGroup[A] =
+    """
+    rowG :: Row a -> RowGroup a
+    """
+    rowsG([row])
+
+
+data TableSpec[R, C, A](
+    colSpecs: ColSpec$[],
+    tableStyle: TableStyle[R, C],
+    rowHeader: HeaderSpec[R, T.Any],
+    colHeader: HeaderSpec[C, T.Any],
+    rowGroups: T.List[RowGroup[A]],
+):
+    """
+    data TableSpec rowSep colSep r c a
+    -- a whole table
+    """
+
+
+def simpleTableS[A](
+    style: TableStyle[LineStyle, LineStyle],
+    groups: RowGroup[A]$[],
+) -> TableSpec[LineStyle, LineStyle, A] =
+    """
+    simpleTableS
+        :: (Default rowSep, Default colSep)
+        => TableStyle rowSep colSep
+        -> [RowGroup a]
+        -> TableSpec rowSep colSep String String a
+    """
+    headerlessTableS(cycle([defColSpec]), style, groups)
+
+
+def headerlessTableS[A](
+    specs: ColSpec$[],
+    style: TableStyle[LineStyle, LineStyle],
+    groups: RowGroup[A]$[],
+) -> TableSpec[LineStyle, LineStyle, A] =
+    """
+    headerlessTableS
+        :: (Default rowSep, Default colSep)
+        => [ColSpec]
+        -> TableStyle rowSep colSep
+        -> [RowGroup a]
+        -> TableSpec rowSep colSep String String a
+    """
+    fullTableS(specs, style, noneH, noneH, groups)
+
+
+def columnHeaderTableS[C, A](
+    specs: ColSpec$[],
+    style: TableStyle[LineStyle, C],
+    header: HeaderSpec[C, T.Any],
+    groups: RowGroup[A]$[],
+) -> TableSpec[LineStyle, C, A] =
+    """
+    columnHeaderTableS
+        :: Default rowSep
+        => [ColSpec]
+        -> TableStyle rowSep colSep
+        -> HeaderSpec colSep c
+        -> [RowGroup a]
+        -> TableSpec rowSep colSep String c a
+    """
+    fullTableS(specs, style, noneH, header, groups)
+
+
+def fullTableS[R, C, A](
+    specs: ColSpec$[],
+    style: TableStyle[R, C],
+    rowHeader: HeaderSpec[R, T.Any],
+    colHeader: HeaderSpec[C, T.Any],
+    groups: RowGroup[A]$[],
+) -> TableSpec[R, C, A] =
+    """
+    fullTableS
+        :: [ColSpec]
+        -> TableStyle rowSep colSep
+        -> HeaderSpec rowSep r
+        -> HeaderSpec colSep c
+        -> [RowGroup a]
+        -> TableSpec rowSep colSep r c a
+    """
+    TableSpec(specs, style, rowHeader, colHeader, list(groups))
+
+
+__all__ = [
+    "Row",
+    "Col",
+    "Position",
+    "Start",
+    "Center",
+    "End",
+    "left",
+    "right",
+    "center",
+    "top",
+    "bottom",
+    "beginning",
+    "LenSpec",
+    "expand",
+    "fixed",
+    "expandUntil",
+    "fixedUntil",
+    "expandBetween",
+    "widthWhenFixed",
+    "OccSpec", "AlignSpec", "noAlign", "predAlign", "charAlign", "dotAlign",
+    "CutMark", "noCutMark", "singleCutMark", "doubleCutMark", "ellipsisCutMark",
+    "ColSpec", "column", "defColSpec", "numCol", "fixedCol", "fixedLeftCol",
+    "HeaderColSpec", "headerColumn", "defHeaderColSpec",
+    "HeaderSpec",
+    "GroupHS",
+    "HeaderHS",
+    "NoneHS",
+    "noneSepH",
+    "noneH",
+    "fullSepH",
+    "fullH",
+    "titlesH",
+    "groupH",
+    "headerH",
+    "zipHeader", "flattenHeader", "headerContents",
+    "RowGroup", "rowsG", "rowG",
+    "TableSpec", "simpleTableS", "headerlessTableS", "columnHeaderTableS", "fullTableS",
+]

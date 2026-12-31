@@ -610,10 +610,11 @@ def test_failing_commands():
     with pytest.raises(SystemExit):
         run(sh(inshell("echo a; exit 5", empty).__fmap__(got.append)))
     assert got == ["a"]
-    assert (
-        raised(=> run(proc("cat", [], liftIO(IO(() => 1 / 0)))))
-        `isinstance` ZeroDivisionError
-    )
+    # (the command can be done before the thread that gives it its input is)
+    broken = [
+        raised(=> run(proc("cat", [], liftIO(IO(() => 1 / 0))))) for _ in range(50)
+    ]
+    assert all(exc `isinstance` ZeroDivisionError for exc in broken)
 
 
 def test_commands_that_stop():

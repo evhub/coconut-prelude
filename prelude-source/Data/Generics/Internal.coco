@@ -8,8 +8,7 @@ import typing as T
 
 from prelude.base.deriving import constructors_of
 from prelude.base.classes import _is_plain_tuple
-from prelude.Control.Lens.TH import _field_names
-from prelude.util import _union_of, field_types, type_parts, unalias
+from prelude.util import field_names, _union_of, field_types, type_parts, unalias
 
 
 def same_types(x: T.Any, y: T.Any) -> bool:
@@ -37,7 +36,7 @@ def record_types(cls: T.Any) -> T.Mapping[str, T.Any]:
     if cls `hasattr` "_fields":
         return field_types(cls)
     hints = T.get_type_hints(cls)
-    return {name: unalias(hints[name]) for name in _field_names(cls)}
+    return {name: unalias(hints[name]) for name in field_names(cls)}
 
 
 def only[A](found: A[], problem: str) -> A:
@@ -51,7 +50,7 @@ case def name_at:
     """The name of a record's field at a position, or an index into a tuple."""
     type(i: int, x: T.Any) -> str | int
     case(i, x if _is_plain_tuple(x)) = i - 1
-    case(i, x) = _field_names(type(x))[i - 1]
+    case(i, x) = field_names(type(x))[i - 1]
 
 
 def name_of_type(tp: T.Any, cls: T.Any) -> str =

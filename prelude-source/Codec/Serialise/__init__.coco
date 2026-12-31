@@ -1,0 +1,102 @@
+"""
+Codec.Serialise (the serialise package): values as bytes, in CBOR, a binary
+format like JSON that other languages can read.
+
+    data Point(x: int, y: float)
+
+    serialise(Point(1, 2.5))            # b"\\x83\\x00\\x01\\xfb@\\x04\\x00\\x00\\x00\\x00\\x00\\x00"
+    deserialise(Point, _)               # Point(1, 2.5)
+    deserialiseOrFail(int, b"\\xf6")     # Left(DeserialiseFailure("expected an integer, but got null"))
+
+The bytes are the same as in Haskell: a constructor is a list of its number and
+its fields. To read something, give its type.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit, either
+from prelude.Codec.CBOR.Term import decodeTerm
+from prelude.Codec.Serialise.Class import DeserialiseFailure, Serialise, decode, encode
+from prelude.Control.Exception import throwIO
+from prelude.Data.ByteString import hPut, \readFile, \writeFile
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.typevars import TypeForm
+
+
+def serialise(x: T.Any) -> bytes =
+    """
+    serialise :: Serialise a => a -> ByteString
+    """
+    encode(x)
+
+
+def serialiseIncremental(x: T.Any) -> Builder =
+    """
+    serialiseIncremental :: Serialise a => a -> Builder
+    """
+    byteString(encode(x))
+
+
+def deserialiseOrFail[A](tp: TypeForm[A], bs: bytes) -> Either[DeserialiseFailure, A] =
+    """
+    deserialiseOrFail :: Serialise a => ByteString -> Either DeserialiseFailure a
+    """
+    either(DeserialiseFailure ..> Left, _made$(tp), decodeTerm(bs))
+
+
+def _made(tp: T.Any, term: T.Any) -> Either[DeserialiseFailure, T.Any]:
+    try:
+        return Right(decode(tp, term))
+    except DeserialiseFailure as failure:
+        return Left(failure)
+
+
+def deserialise[A](tp: TypeForm[A], bs: bytes) -> A:
+    """
+    deserialise :: Serialise a => ByteString -> a
+    -- raises a DeserialiseFailure if it isn't one
+    """
+    match deserialiseOrFail(tp, bs):
+        case Left(failure):
+            raise failure
+        case Right(x):
+            return x
+
+
+def hPutSerialise(handle: T.Any, x: T.Any) -> IO[Unit] =
+    """
+    hPutSerialise :: Serialise a => Handle -> a -> IO ()
+    """
+    hPut(handle, serialise(x))
+
+
+def writeFileSerialise(path: str, x: T.Any) -> IO[Unit] =
+    """
+    writeFileSerialise :: Serialise a => FilePath -> a -> IO ()
+    """
+    writeFile(path, serialise(x))
+
+
+def readFileDeserialise[A](tp: TypeForm[A], path: str) -> IO[A] =
+    """
+    readFileDeserialise :: Serialise a => FilePath -> IO a
+    """
+    readFile(path).__bind__(
+        bs => either(throwIO, IO.__pure__, deserialiseOrFail(tp, bs))
+    )
+
+
+__all__ = [
+    "serialise",
+    "deserialise",
+    "deserialiseOrFail",
+    "DeserialiseFailure",
+    "serialiseIncremental",
+    "Serialise",
+    "encode",
+    "decode",
+    "writeFileSerialise",
+    "readFileDeserialise",
+    "hPutSerialise",
+]

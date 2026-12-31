@@ -1,0 +1,106 @@
+"""
+Text.Layout.Table.Justify (the table-layout package): text whose lines are all
+as wide as each other, by adding spaces between their words.
+"""
+
+import typing as T
+
+
+def justifyText(width: int, text: str) -> T.List[str] =
+    """
+    justifyText :: Int -> String -> [String]
+    """
+    justify(width, text.split())
+
+
+def justify(width: int, words: str[]) -> T.List[str] =
+    """
+    justify :: Int -> [String] -> [String]
+    -- the lines of a paragraph, the last of which isn't filled up
+    """
+    [
+        *map(concatPadLine$(width), lines[:-1]),
+        *map((line => " ".join(line.lineWords)), lines[-1:]),
+    ] where:
+        lines = fitWords(width, words)
+
+
+data Line(lineLength: int, lineWordCount: int, lineWords: T.List[str]):
+    """
+    data Line = Line {lineLength :: Int, lineWordCount :: Int, lineWords :: [String]}
+    -- lineLength is with a space between the words
+    """
+
+
+def concatPadLine(width: int, line: Line) -> str =
+    """
+    concatPadLine :: Int -> Line -> String
+    """
+    " ".join(line.lineWords) if gaps < 1 or missing <= 0 else " ".join(
+        word + space
+        for word, space in zip(
+            line.lineWords, [*mixedDimorphicSummandsBy((" "*.), missing, gaps), ""]
+        )
+    ) where:
+        gaps = line.lineWordCount - 1
+        missing = width - line.lineLength
+
+
+def fitWords(width: int, words: str[]) -> T.List[Line] =
+    """
+    fitWords :: Int -> [String] -> [Line]
+    -- as many words as fit into each line, which is one if it's too long
+    """
+    (
+        reduce(add, words, start)
+        |> map$(line => Line(len(" ".join(line)), len(line), line))
+        |> list
+    ) where:
+        start: T.List[T.List[str]] = []
+
+        def add(lines: T.List[T.List[str]], word: str) -> T.List[T.List[str]] =
+            [*lines[:-1], [*lines[-1], word]] if (
+                lines and len(" ".join([*lines[-1], word])) <= width
+            ) else [*lines, [word]]
+
+
+def dimorphicSummands(n: int, parts: int) -> T.List[int] =
+    """
+    dimorphicSummands :: Int -> Int -> [Int]
+    -- n as a sum of so many numbers that differ by at most 1, the larger first
+    """
+    dimorphicSummandsBy(ident, n, parts)
+
+
+def dimorphicSummandsBy[A](func: int -> A, n: int, parts: int) -> T.List[A] =
+    """
+    dimorphicSummandsBy :: (Int -> a) -> Int -> Int -> [a]
+    """
+    [func(q + 1)] * r + [func(q)] * (parts - r) if parts else [] where:
+        q, r = divmod(n, parts) if parts else (0, 0)
+
+
+def mixedDimorphicSummandsBy[A](func: int -> A, n: int, parts: int) -> T.List[A] =
+    """
+    mixedDimorphicSummandsBy :: (Int -> a) -> Int -> Int -> [a]
+    -- the larger and the smaller take turns, while there are some of both
+    """
+    (
+        [func(q + 1), func(q)] * both
+        + [func(q + 1)] * (r - both)
+        + [func(q)] * (parts - r - both)
+    ) where:
+        q, r = divmod(n, parts)
+        both = min(r, parts - r)
+
+
+__all__ = [
+    "justify",
+    "justifyText",
+    "Line",
+    "fitWords",
+    "concatPadLine",
+    "dimorphicSummands",
+    "dimorphicSummandsBy",
+    "mixedDimorphicSummandsBy",
+]

@@ -1,0 +1,177 @@
+"""
+Control.Monad.Trans.Random (the MonadRandom package): random numbers without
+IO, from a generator that a RandT carries around with it.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, \fmap, bind, liftIO, pure
+from prelude.base.io import IO
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.State import StateT, runStateT
+from prelude.Data.Functor.Identity import Identity
+from prelude.System.Random import StdGen, newStdGen, split
+
+
+data RandT[G, M, A](unRandT: StateT[G, M, A]) from TransNewtype[A]:
+    """
+    newtype RandT g m a -- a monad transformer with random numbers
+    -- get, put, and so on are those of the monad inside
+    """
+
+    @staticmethod
+    def __getRandomWith__(func: T.Any -> (T.Any; T.Any)) -> T.Any = liftRandT(
+        func ..> pure
+    )
+
+    def __interleave__(self) -> T.Any = liftRandT(
+        split ..> (def ((ours, rest)) => evalRandT(self, ours) |> fmap$(x => (x, rest)))
+    )
+
+
+#: type Rand g = RandT g Identity
+type Rand[G, A] = RandT[G, Identity, A]
+
+
+def liftRandT(func: T.Any -> T.Any) -> RandT[T.Any, T.Any, T.Any] =
+    """
+    liftRandT :: (g -> m (a, g)) -> RandT g m a
+    -- from a function of the generator, which gives an action in the monad inside
+    """
+    RandT(StateT(func))
+
+
+def liftRand[G, A](func: G -> (A; G)) -> RandT[G, T.Any, A] =
+    """
+    liftRand :: (g -> (a, g)) -> Rand g a
+    """
+    liftRandT(func ..> pure)
+
+
+def runRandT[G](m: RandT[G, T.Any, T.Any], g: G) -> T.Any =
+    """
+    runRandT :: RandT g m a -> g -> m (a, g)
+    """
+    runStateT(RandT.resolve(m).unRandT, g)
+
+
+def evalRandT[G](m: RandT[G, T.Any, T.Any], g: G) -> T.Any =
+    """
+    evalRandT :: Monad m => RandT g m a -> g -> m a
+    """
+    runRandT(m, g) |> fmap$(.[0])
+
+
+def execRandT[G](m: RandT[G, T.Any, T.Any], g: G) -> T.Any =
+    """
+    execRandT :: Monad m => RandT g m a -> g -> m g
+    """
+    runRandT(m, g) |> fmap$(.[1])
+
+
+def mapRandT(func: T.Any -> T.Any, m: RandT) -> RandT =
+    """
+    mapRandT :: (m (a, g) -> n (b, g)) -> RandT g m a -> RandT g n b
+    """
+    liftRandT(runRandT$(m) ..> func)
+
+
+def withRandT[G, M, A](func: G -> G, m: RandT[G, M, A]) -> RandT[G, M, A] =
+    """
+    withRandT :: (g -> g) -> RandT g m a -> RandT g m a
+    -- with a function done to the generator first
+    """
+    liftRandT(func ..> runRandT$(m))
+
+
+def runRand[G, A](m: Rand[G, A], g: G) -> (A; G) =
+    """
+    runRand :: Rand g a -> g -> (a, g)
+    """
+    (runRandT(m, g) `asTypeOf` Identity(None)).runIdentity
+
+
+def evalRand[G, A](m: Rand[G, A], g: G) -> A =
+    """
+    evalRand :: Rand g a -> g -> a
+    """
+    runRand(m, g)[0]
+
+
+def execRand[G, A](m: Rand[G, A], g: G) -> G =
+    """
+    execRand :: Rand g a -> g -> g
+    """
+    runRand(m, g)[1]
+
+
+def mapRand[G, A, B](func: (A; G) -> (B; G), m: Rand[G, A]) -> Rand[G, B] =
+    """
+    mapRand :: ((a, g) -> (b, g)) -> Rand g a -> Rand g b
+    """
+    mapRandT(fmap$(func), m)
+
+
+#: withRand :: (g -> g) -> Rand g a -> Rand g a
+withRand = withRandT
+
+
+def evalRandIO[A](m: Rand[StdGen, A]) -> IO[A] =
+    """
+    evalRandIO :: Rand StdGen a -> IO a
+    -- with a generator from the global one
+    """
+    newStdGen.__fmap__(g => evalRand(m, g))
+
+
+def evalRandTIO(m: RandT[StdGen, T.Any, T.Any]) -> T.Any =
+    """
+    evalRandTIO :: MonadIO m => RandT StdGen m a -> m a
+    """
+    liftIO(newStdGen) `bind` evalRandT$(m)
+
+
+data RandGen():
+    """
+    data RandGen g = RandGen
+    -- a RandT's own generator, for System.Random.Stateful's functions:
+    --  uniformRM((1, 6), RandGen())
+    """
+    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> T.Any = liftRand(func)
+
+
+def withRandGen[G](g: G, action: RandGen -> RandT[G, T.Any, T.Any]) -> T.Any =
+    """
+    withRandGen :: g -> (RandGen g -> RandT g m a) -> m (a, g)
+    """
+    runRandT(action(RandGen()), g)
+
+
+def withRandGen_[G](g: G, action: RandGen -> RandT[G, T.Any, T.Any]) -> T.Any =
+    """
+    withRandGen_ :: Monad m => g -> (RandGen g -> RandT g m a) -> m a
+    """
+    evalRandT(action(RandGen()), g)
+
+
+__all__ = [
+    "RandT",
+    "Rand",
+    "liftRandT",
+    "liftRand",
+    "runRandT",
+    "evalRandT",
+    "execRandT",
+    "mapRandT",
+    "withRandT",
+    "runRand",
+    "evalRand",
+    "execRand",
+    "mapRand",
+    "withRand",
+    "evalRandIO",
+    "evalRandTIO",
+    "RandGen",
+    "withRandGen",
+    "withRandGen_",
+]

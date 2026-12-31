@@ -1,0 +1,275 @@
+"""
+Text.Layout.Table.LineStyle (the table-layout package): the kinds of lines in a
+table, and the characters for them and for where they meet.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+
+
+@deriving(Read)
+union LineStyle:
+    """
+    data LineStyle = NoLine | SingleLine | HeavyLine | ...
+    """
+    data NoLine()
+    data SingleLine()  # ─ and │
+    data HeavyLine()  # ━ and ┃
+    data DoubleLine()  # ═ and ║
+    data DashLine()  # ┄ and ┆
+    data HeavyDashLine()  # ┅ and ┇
+    data Dash4Line()  # ┈ and ┊
+    data HeavyDash4Line()  # ┉ and ┋
+    data Dash2Line()  # ╌ and ╎
+    data HeavyDash2Line()  # ╍ and ╏
+
+    with:
+        @staticmethod
+        def __def__() -> LineStyle = SingleLine()
+
+
+data _Line(
+    across: str,
+    down: str,
+    join: int,
+    bold: T.Any,
+    light: T.Any,
+    dashed: T.Any,
+    solid: T.Any,
+):
+    """
+    What a kind of line looks like, which row and column of _JOINS it has, and
+    what it is in bold, light, dashed, and solid.
+    """
+
+
+_LINES: T.Mapping[T.Any, _Line] = {
+    NoLine: _Line("", "", 0, NoLine, NoLine, NoLine, NoLine),
+    SingleLine: _Line("─", "│", 1, HeavyLine, SingleLine, DashLine, SingleLine),
+    HeavyLine: _Line("━", "┃", 2, HeavyLine, SingleLine, HeavyDashLine, HeavyLine),
+    DoubleLine: _Line("═", "║", 3, DoubleLine, DoubleLine, DoubleLine, DoubleLine),
+    DashLine: _Line("┄", "┆", 1, HeavyDashLine, DashLine, DashLine, SingleLine),
+    HeavyDashLine: _Line("┅", "┇", 2, HeavyDashLine, DashLine, HeavyDashLine, HeavyLine),
+    Dash4Line: _Line("┈", "┊", 1, HeavyDash4Line, Dash4Line, Dash4Line, SingleLine),
+    HeavyDash4Line: _Line(
+        "┉", "┋", 2, HeavyDash4Line, Dash4Line, HeavyDash4Line, HeavyLine
+    ),
+    Dash2Line: _Line("╌", "╎", 1, HeavyDash2Line, Dash2Line, Dash2Line, SingleLine),
+    HeavyDash2Line: _Line(
+        "╍", "╏", 2, HeavyDash2Line, Dash2Line, HeavyDash2Line, HeavyLine
+    ),
+}
+
+
+def _line(style: LineStyle) -> _Line = _LINES[type(style)]
+
+
+def makeLineBold(style: LineStyle) -> LineStyle =
+    """
+    makeLineBold :: LineStyle -> LineStyle
+    """
+    _line(style).bold()
+
+
+def makeLineLight(style: LineStyle) -> LineStyle =
+    """
+    makeLineLight :: LineStyle -> LineStyle
+    """
+    _line(style).light()
+
+
+def makeLineDashed(style: LineStyle) -> LineStyle =
+    """
+    makeLineDashed :: LineStyle -> LineStyle
+    """
+    _line(style).dashed()
+
+
+def makeLineSolid(style: LineStyle) -> LineStyle =
+    """
+    makeLineSolid :: LineStyle -> LineStyle
+    """
+    _line(style).solid()
+
+
+# In ASCII:
+
+
+case def asciiHorizontal:
+    """
+    asciiHorizontal :: LineStyle -> String
+    """
+    type(style: LineStyle) -> str
+    case(NoLine()) = ""
+    case(DoubleLine()) = "="
+    case(_) = "-"
+
+
+case def asciiVertical:
+    """
+    asciiVertical :: LineStyle -> String
+    """
+    type(style: LineStyle) -> str
+    case(NoLine()) = ""
+    case(DoubleLine()) = "||"
+    case(_) = "|"
+
+
+def _joined(
+    across: LineStyle -> str,
+    down: LineStyle -> str,
+    join: (LineStyle, LineStyle, LineStyle, LineStyle) -> str,
+    west: LineStyle,
+    east: LineStyle,
+    north: LineStyle,
+    south: LineStyle,
+) -> str =
+    """What's where four lines meet, which join is only for if none goes straight through."""
+    (
+        across(west) or down(north) or " "
+        if west == east and north == south and NoLine() in (west, north)
+        else join(west, east, north, south)
+    )
+
+
+def _corner(
+    west: LineStyle,
+    east: LineStyle,
+    north: LineStyle,
+    south: LineStyle,
+) -> str =
+    "++" if DoubleLine() in (north, south) else "+"
+
+
+case def _rounded_corner:
+    type(west: LineStyle, east: LineStyle, north: LineStyle, south: LineStyle) -> str
+    case(_, _, NoLine(), south) = "." * max(1, len(asciiVertical(south)))
+    case(_, _, north, NoLine()) = "'" * len(asciiVertical(north))
+    case(west, east, north, south) = (":" if beside else "+") * len(
+        asciiVertical(north)
+    ) where:
+        beside = (
+            NoLine() in (west, east)
+            and north == south
+            and north in (SingleLine(), DoubleLine())
+            or DoubleLine() in (west, east if west == NoLine() else west)
+        )
+
+
+def asciiJoinString4(
+    west: LineStyle,
+    east: LineStyle,
+    north: LineStyle,
+    south: LineStyle,
+) -> str =
+    """
+    asciiJoinString4 :: LineStyle -> LineStyle -> LineStyle -> LineStyle -> String
+    -- where lines from the west, east, north, and south meet
+    """
+    _joined(asciiHorizontal, asciiVertical, _corner, west, east, north, south)
+
+
+def asciiJoinString(across: LineStyle, down: LineStyle) -> str =
+    """
+    asciiJoinString :: LineStyle -> LineStyle -> String
+    """
+    asciiJoinString4(across, across, down, down)
+
+
+def roundedAsciiJoinString4(
+    west: LineStyle,
+    east: LineStyle,
+    north: LineStyle,
+    south: LineStyle,
+) -> str =
+    """
+    roundedAsciiJoinString4 :: LineStyle -> LineStyle -> LineStyle -> LineStyle -> String
+    """
+    _joined(asciiHorizontal, asciiVertical, _rounded_corner, west, east, north, south)
+
+
+def roundedAsciiJoinString(across: LineStyle, down: LineStyle) -> str =
+    """
+    roundedAsciiJoinString :: LineStyle -> LineStyle -> String
+    """
+    roundedAsciiJoinString4(across, across, down, down)
+
+
+# In Unicode:
+
+# What's where lines from the west, east, north, and south meet, each of which is
+# none, light, heavy, or double; the last changes first. Where there's no
+# character with double lines, it's the one with heavy lines.
+_JOINS: str = (
+    " ╷╻╻╵│╽╽╹╿┃┃╹╿┃║╶┌┎╓└├┟┟┖┞┠┠╙┞┠╟╺┍┏┏┕┝┢┢┗┡┣┣┗┡┣┣╺╒┏╔╘╞┢┢┗┡┣┣╚┡┣╠"
+    + "╴┐┒╖┘┤┧┧┚┦┨┨╜┦┨╢─┬┰╥┴┼╁╁┸╀╂╂╨╀╂╫╼┮┲┲┶┾╆╆┺╄╊╊┺╄╊╊╼┮┲┲┶┾╆╆┺╄╊╊┺╄╊╊"
+    + "╸┑┓┓┙┥┪┪┛┩┫┫┛┩┫┫╾┭┱┱┵┽╅╅┹╃╉╉┹╃╉╉━┯┳┳┷┿╈╈┻╇╋╋┻╇╋╋━┯┳┳┷┿╈╈┻╇╋╋┻╇╋╋"
+    + "╸╕┓╗╛╡┪┪┛┩┫┫╝┩┫╣╾┭┱┱┵┽╅╅┹╃╉╉┹╃╉╉━┯┳┳┷┿╈╈┻╇╋╋┻╇╋╋═╤┳╦╧╪╈╈┻╇╋╋╩╇╋╬"
+)
+
+
+def unicodeHorizontal(style: LineStyle) -> str =
+    """
+    unicodeHorizontal :: LineStyle -> String
+    """
+    _line(style).across
+
+
+def unicodeVertical(style: LineStyle) -> str =
+    """
+    unicodeVertical :: LineStyle -> String
+    """
+    _line(style).down
+
+
+def _unicode_join(*lines: LineStyle) -> str =
+    _JOINS[reduce(((n, line) => 4 * n + _line(line).join), lines, 0)]
+
+
+def unicodeJoinString4(
+    west: LineStyle,
+    east: LineStyle,
+    north: LineStyle,
+    south: LineStyle,
+) -> str =
+    """
+    unicodeJoinString4 :: LineStyle -> LineStyle -> LineStyle -> LineStyle -> String
+    """
+    _joined(unicodeHorizontal, unicodeVertical, _unicode_join, west, east, north, south)
+
+
+def unicodeJoinString(across: LineStyle, down: LineStyle) -> str =
+    """
+    unicodeJoinString :: LineStyle -> LineStyle -> String
+    """
+    unicodeJoinString4(across, across, down, down)
+
+
+__all__ = [
+    "LineStyle",
+    "NoLine",
+    "SingleLine",
+    "HeavyLine",
+    "DoubleLine",
+    "DashLine",
+    "HeavyDashLine",
+    "Dash4Line",
+    "HeavyDash4Line",
+    "Dash2Line",
+    "HeavyDash2Line",
+    "makeLineBold",
+    "makeLineLight",
+    "makeLineDashed",
+    "makeLineSolid",
+    "asciiHorizontal",
+    "asciiVertical",
+    "asciiJoinString",
+    "asciiJoinString4",
+    "roundedAsciiJoinString",
+    "roundedAsciiJoinString4",
+    "unicodeHorizontal",
+    "unicodeVertical",
+    "unicodeJoinString",
+    "unicodeJoinString4",
+]

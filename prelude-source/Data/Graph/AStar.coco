@@ -1,0 +1,189 @@
+"""
+Data.Graph.AStar (the astar package): the shortest path through a graph, looking
+first where a guess says that the goal is nearest.
+
+    def plane(((x, y))) = {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)}
+    def distance((x, y), (u, v)) = abs(x - u) + abs(y - v)
+
+    aStar(plane, distance, distance$((3, 4)), (. == (3, 4)), (0, 0))
+    # Just([(0, 1), (0, 2), ...]), whose last is (3, 4)
+
+A graph is a function from a vertex to its neighbors, which don't have to be
+finite altogether. Vertices need to be hashable, and ordered.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Monad import foldM
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Heap import Entry, Heap, insert, singleton as _just_one, uncons
+import prelude.Data.OrdPSQ as PSQ
+
+
+# A path is a cons list, whose last vertex is first.
+type _Path = (T.Any; _Path)?
+
+
+data _Search(waiting: Heap[T.Any], best: PSQ.OrdPSQ):
+    """
+    The ends of paths that haven't been continued, as entries with their
+    lengths, vertices, and paths, by how long the whole path is guessed to be;
+    and for each vertex, how long the shortest path to it so far is, and the
+    guess for the rest.
+    """
+
+
+def _start(start: T.Any) -> _Search =
+    _Search(_just_one(Entry(0, (0, start, None))), PSQ.singleton(start, 0, 0))
+
+
+def _next(search: _Search) -> Maybe[((T.Any; T.Any; _Path); _Search)]:
+    """The most promising path, and the search without it."""
+    match uncons(search.waiting):
+        case Nothing():
+            return nothing
+        case Just((entry, rest)):
+            length, x, path = entry.payload
+            without = search._replace(waiting=rest)
+            return (
+                # (a shorter way there has been found since)
+                _next(without)
+                if length > _shortest(x, search)
+                else Just(((length, x, path), without))
+            )
+
+
+def _shortest(x: T.Any, search: _Search) -> T.Any = fromJust(PSQ.lookup(x, search.best))[
+    0
+]
+
+
+case def _worth_it:
+    """Whether a path is shorter than all of those with the same end so far."""
+    type(length: T.Any, known: Maybe[(T.Any; T.Any)]) -> bool
+    case(_, Nothing()) = True
+    case(length, Just((shortest, _))) = length < shortest
+
+
+def _with_path(
+    search: _Search,
+    length: T.Any,
+    y: T.Any,
+    path: _Path,
+    guess: T.Any,
+) -> _Search =
+    _Search(
+        insert(Entry(length + guess, (length, y, (y, path))), search.waiting),
+        PSQ.insert(y, length, guess, search.best),
+    )
+
+
+def _vertices(path: _Path) -> T.List[T.Any] =
+    # (each vertex in a path, and the rest of it, or None)
+    list(unfold(ident, path))[::-1]
+
+
+def _searched(
+    graph: T.Any -> T.Any$[],
+    dist: (T.Any, T.Any) -> T.Any,
+    heur: T.Any -> T.Any,
+    goal: T.Any -> bool,
+    search: _Search,
+) -> Maybe[T.List[T.Any]]:
+    match _next(search):
+        case Nothing():
+            return nothing
+        case Just(((_, x, path), _)) if goal(x):
+            return Just(_vertices(path))
+        case Just(((length, x, path), rest)):
+            def longer(s: _Search, y: T.Any) -> _Search = (
+                _with_path(
+                    s,
+                    total,
+                    y,
+                    path,
+                    heur(y) if known `isinstance` Nothing else known.x[1],
+                )
+                if _worth_it(total, known)
+                else s
+            ) where:
+                total = length + dist(x, y)
+                known: T.Any = PSQ.lookup(y, s.best)
+
+            return _searched(graph, dist, heur, goal, reduce(longer, graph(x), rest))
+
+
+def aStar[A](
+    graph: A -> A$[],
+    dist: (A, A) -> T.Any,
+    heur: A -> T.Any,
+    goal: A -> bool,
+    start: A,
+) -> Maybe[T.List[A]] =
+    """
+    aStar :: (Hashable a, Ord a, Ord c, Num c) => (a -> HashSet a) -> (a -> a -> c) -> (a -> c) -> (a -> Bool) -> a -> Maybe [a]
+    -- given each vertex's neighbors, how far each of those is from it, a guess
+    --  of how far a vertex is from the goal, which mustn't be more than it is,
+    --  what the goal is, and where to start: the path, without the start
+    """
+    _searched(graph, dist, heur, goal, _start(start))
+
+
+def _searched_in(
+    graph: T.Any -> T.Any,
+    dist: (T.Any, T.Any) -> T.Any,
+    heur: T.Any -> T.Any,
+    goal: T.Any -> T.Any,
+    search: _Search,
+) -> T.Any:
+    match _next(search):
+        case Nothing():
+            return pure(nothing)
+        case Just(((length, x, path), rest)):
+            def longer(s: _Search, y: T.Any) -> T.Any =
+                dist(x, y) `bind` (d => _longer_in(heur, s, length + d, y, path))
+
+            return goal(x) `bind` (found => (
+                pure(Just(_vertices(path)))
+                if found
+                else graph(x) `bind` (ys => (
+                    foldM(longer, rest, list(ys))
+                    `bind` _searched_in$(graph, dist, heur, goal)
+                ))
+            ))
+
+
+def _longer_in(
+    heur: T.Any -> T.Any,
+    search: _Search,
+    length: T.Any,
+    y: T.Any,
+    path: _Path,
+) -> T.Any =
+    (
+        pure(search)
+        if not _worth_it(length, known)
+        else _with_path(search, length, y, path, known.x[1]) |> pure
+        if known `isinstance` Just
+        else heur(y) |> fmap$(_with_path$(search, length, y, path))
+    ) where:
+        known: T.Any = PSQ.lookup(y, search.best)
+
+
+def aStarM(
+    graph: T.Any -> T.Any,
+    dist: (T.Any, T.Any) -> T.Any,
+    heur: T.Any -> T.Any,
+    goal: T.Any -> T.Any,
+    start: T.Any,
+) -> T.Any =
+    """
+    aStarM :: (Monad m, Hashable a, Ord a, Ord c, Num c) => (a -> m (HashSet a)) -> (a -> a -> m c) -> (a -> m c) -> (a -> m Bool) -> m a -> m (Maybe [a])
+    -- aStar, for when finding out about the graph takes effects
+    """
+    start `bind` (x => _searched_in(graph, dist, heur, goal, _start(x)))
+
+
+__all__ = ["aStar", "aStarM"]

@@ -1,0 +1,159 @@
+"""
+Text.Layout.Table.Cell.Formatted (the table-layout package): text with something
+around it that doesn't take up any space, such as colors.
+
+    red = s => formatted(setSGRCode([SetColor(...)]), plain(s), setSGRCode([Reset()]))
+
+    gridString([defColSpec, numCol], [["Jim", "1203"], ["Jack", red("-959000")]])
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Nothing, nothing
+from prelude.Text.Layout.Table.Cell import (
+    AlignInfo, buildCell, dropBoth, measureAlignment, visibleLength
+)
+
+
+union Formatted[A]:
+    """
+    data Formatted a
+    """
+    data _Concat(parts: T.Tuple[Formatted[A], ...])
+    data _Plain(value: A)
+    data _Format(prefix: str, content: Formatted[A], suffix: str)
+
+    with:
+        @staticmethod
+        def __mempty__() -> Formatted[T.Any] = _Concat(())
+
+        def __mappend__(self, other: Formatted[A]) -> Formatted[A]:
+            parts = _parts(self) + _parts(other)
+            return parts[0] if len(parts) == 1 else _Concat(parts)
+
+        def __fmap__[B](self, func: A -> B) -> Formatted[B] =
+            cataFormatted(_Concat(()), tuple ..> _Concat, func ..> _Plain, _Format, self)
+
+        def __toList__(self) -> T.List[A] =
+            cataFormatted(
+                [],
+                (xss => [x for xs in xss for x in xs]),
+                x => [x],
+                (_pre, xs, _suf) => xs,
+                self,
+            )
+
+        def __visibleLength__(self) -> int = sum(map(visibleLength, self.__toList__()))
+
+        def __measureAlignment__(self, pred: str -> bool) -> AlignInfo =
+            reduce(_measured$(pred), self.__toList__(), AlignInfo(0, nothing))
+
+        def __buildCell__(self, l: int, r: int) -> str = " " * l + built + " " * r where:
+            built = _build(
+                self
+                |> _trimmed$(False, max(0, -l))
+                |> .[1]
+                |> _trimmed$(True, max(0, -r))
+                |> .[1]
+            )
+
+
+case def _parts:
+    type(x: Formatted[T.Any]) -> T.Tuple[Formatted[T.Any], ...]
+    case(_Concat(parts)) = parts
+    case(x) = (x,)
+
+
+def _measured(pred: str -> bool, before: AlignInfo, cell: T.Any) -> AlignInfo:
+    """The alignment of what's been seen so far with another cell after it."""
+    match before.after:
+        case Just(n):
+            return AlignInfo(before.before, Just(n + visibleLength(cell)))
+        case Nothing():
+            info = measureAlignment(pred, cell)
+            return info._replace(before=before.before + info.before)
+
+
+case def _build:
+    type(x: Formatted[T.Any]) -> str
+    case(_Concat(parts)) = "".join(map(_build, parts))
+    case(_Plain(cell)) = buildCell(cell)
+    case(_Format(prefix, x, suffix)) = prefix + _build(x) + suffix
+
+
+case def _trimmed:
+    """How much is still to be taken off after taking n off one side, and what's left."""
+    type(at_end: bool, n: int, x: Formatted[T.Any]) -> (int; Formatted[T.Any])
+    case(_, 0, x) = (0, x)
+    case(at_end, n, _Plain(cell)) = (
+        max(0, n - visibleLength(cell)),
+        _Plain(dropBoth(0 if at_end else n, n if at_end else 0, cell)),
+    )
+    case(at_end, n, _Format(prefix, x, suffix)) = (
+        left_over,
+        _Format(prefix, inside, suffix),
+    ) where:
+        left_over, inside = _trimmed(at_end, n, x)
+    case(at_end, n, _Concat(parts)) = (
+        steps[-1][0],
+        _Concat(tuple(trimmed[::-1] if at_end else trimmed)),
+    ) where:
+        start: (int; T.Any) = (n, None)
+        steps = list(scan(
+            ((state, part) => _trimmed(at_end, state[0], part)),
+            parts[::-1] if at_end else parts,
+            start,
+        ))
+        trimmed = [x for _, x in steps[1:]]
+
+
+def plain[A](x: A) -> Formatted[A] =
+    """
+    plain :: a -> Formatted a
+    """
+    _Plain(x)
+
+
+def formatted[A](prefix: str, x: Formatted[A], suffix: str) -> Formatted[A] =
+    """
+    formatted :: String -> Formatted a -> String -> Formatted a
+    -- something with a prefix and a suffix that can't be seen
+    """
+    _Format(prefix, x, suffix)
+
+
+def mapAffix[A](
+    onPrefix: str -> str,
+    onSuffix: str -> str,
+    x: Formatted[A],
+) -> Formatted[A] =
+    """
+    mapAffix :: (String -> String) -> (String -> String) -> Formatted a -> Formatted a
+    """
+    cataFormatted(_Concat(()), tuple ..> _Concat, plain, changed, x) where:
+        def changed(prefix: str, y: T.Any, suffix: str) -> T.Any =
+            _Format(onPrefix(prefix), y, onSuffix(suffix))
+
+
+case def cataFormatted[A, B]:
+    """
+    cataFormatted
+        :: b -> ([b] -> b) -> (a -> b) -> (String -> b -> String -> b) -> Formatted a -> b
+    """
+    type(
+        onEmpty: B,
+        onConcat: T.List[B] -> B,
+        onPlain: A -> B,
+        onFormat: (str, B, str) -> B,
+        x: Formatted[A],
+    ) -> B
+    case(onEmpty, _, _, _, _Concat(())) = onEmpty
+    case(onEmpty, onConcat, onPlain, onFormat, _Concat(parts)) = onConcat(
+        [cataFormatted(onEmpty, onConcat, onPlain, onFormat, part) for part in parts]
+    )
+    case(_, _, onPlain, _, _Plain(x)) = onPlain(x)
+    case(onEmpty, onConcat, onPlain, onFormat, _Format(prefix, x, suffix)) =
+        onFormat(prefix, cataFormatted(onEmpty, onConcat, onPlain, onFormat, x), suffix)
+
+
+__all__ = ["Formatted", "plain", "formatted", "mapAffix", "cataFormatted"]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78440da4
+# __coconut_hash__ = 0x98f8d340
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../../prelude-source/Control/Lens/TH.coco by the Coconut compiler; edit that file rather than this one.
@@ -107,91 +107,84 @@ else:  #15 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #15 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #15 (line in Coconut source)
 import types as _types  #16 (line in Coconut source)
-import dataclasses as _dataclasses  #17 (line in Coconut source)
 
-from prelude.base.deriving import constructors_of  #19 (line in Coconut source)
-from prelude.base.types import Just  #20 (line in Coconut source)
-from prelude.base.types import nothing  #20 (line in Coconut source)
-from prelude.Control.Lens.Lens import field  #21 (line in Coconut source)
-from prelude.Control.Lens.Prism import prism_  #22 (line in Coconut source)
-from prelude.Control.Lens.Type import Prism  #23 (line in Coconut source)
-
-
-def _field_names(cls: type) -> T.List[str]:  #26 (line in Coconut source)
-    return [f.name for f in _dataclasses.fields(cls)] if _dataclasses.is_dataclass(cls) else list(cls._fields)  # type: ignore  #27 (line in Coconut source)
+from prelude.base.deriving import constructors_of  #18 (line in Coconut source)
+from prelude.base.types import Just  #19 (line in Coconut source)
+from prelude.base.types import nothing  #19 (line in Coconut source)
+from prelude.Control.Lens.Lens import field  #20 (line in Coconut source)
+from prelude.Control.Lens.Prism import prism_  #21 (line in Coconut source)
+from prelude.Control.Lens.Type import Prism  #22 (line in Coconut source)
+from prelude.util import field_names  #23 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_field_names)  #26 (line in Coconut source)
-
-
-@_coconut_tco  #30 (line in Coconut source)
-def makeLensesFor(names: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, str])], cls: type) -> T.Any:  #30 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def makeLensesFor(names: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, str])], cls: type) -> T.Any:  #26 (line in Coconut source)
     """
     makeLensesFor :: [(String, String)] -> Name -> DecsQ
     -- lenses for some of the fields of a type, as (field, name of the lens) pairs
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(_types.SimpleNamespace)(**{  #35 (line in Coconut source)
-            lens_name: field(name)  #37 (line in Coconut source)
-            for name, lens_name in names  #38 (line in Coconut source)
-            if name in _field_names(cls)})  #39 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    return _coconut_tail_call_of(_types.SimpleNamespace)(**{  #31 (line in Coconut source)
+            lens_name: field(name)  #33 (line in Coconut source)
+            for name, lens_name in names  #34 (line in Coconut source)
+            if name in field_names(cls)})  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeLensesFor)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeLensesFor)  #26 (line in Coconut source)
 
 
-@_coconut_tco  #44 (line in Coconut source)
-def makeLenses(cls: type) -> T.Any:  #44 (line in Coconut source)
+@_coconut_tco  #40 (line in Coconut source)
+def makeLenses(cls: type) -> T.Any:  #40 (line in Coconut source)
     """
     makeLenses :: Name -> DecsQ
     -- a namespace with a lens for each field of a data type (or dataclass):
     --  P = makeLenses(Point); Point(1, 2) ^. P.x == 1
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(makeLensesFor)([(name, name) for name in _field_names(cls)], cls)  #50 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(makeLensesFor)([(name, name) for name in field_names(cls)], cls)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeLenses)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeLenses)  #40 (line in Coconut source)
 
 
-def _contents(x: T.Any) -> T.Any:  #53 (line in Coconut source)
-    _coconut_where_fields_0 = tuple(tuple.__iter__(x))  #55 (line in Coconut source)
+def _contents(x: T.Any) -> T.Any:  #49 (line in Coconut source)
+    _coconut_where_fields_0 = tuple(tuple.__iter__(x))  #51 (line in Coconut source)
 
 
-    return _coconut_where_fields_0[0] if len(_coconut_where_fields_0) == 1 else _coconut_where_fields_0  #54 (line in Coconut source)
+    return _coconut_where_fields_0[0] if len(_coconut_where_fields_0) == 1 else _coconut_where_fields_0  #50 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #58 (line in Coconut source)
-def constructorPrism(con: T.Any) -> Prism:  #58 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def constructorPrism(con: T.Any) -> Prism:  #54 (line in Coconut source)
     """
     constructorPrism :: Constr -> Prism' s a
     -- the prism for one constructor, whose focus is its field, or a tuple
     --  of its fields if it doesn't have exactly one
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(prism_)(  #64 (line in Coconut source)
-        con if len(con._fields) == 1 else (lambda fields: con(*fields)),  #65 (line in Coconut source)
-        lambda s: Just(_contents(s)) if (isinstance)(s, con) else nothing)  #66 (line in Coconut source)
+    """  #59 (line in Coconut source)
+    return _coconut_tail_call_of(prism_)(  #60 (line in Coconut source)
+        con if len(con._fields) == 1 else (lambda fields: con(*fields)),  #61 (line in Coconut source)
+        lambda s: Just(_contents(s)) if (isinstance)(s, con) else nothing)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constructorPrism)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constructorPrism)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def makePrisms(tp: T.Any) -> T.Any:  #70 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def makePrisms(tp: T.Any) -> T.Any:  #66 (line in Coconut source)
     """
     makePrisms :: Name -> DecsQ
     -- a namespace with a prism for each constructor of a union, with an
     --  underscore before its name
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(_types.SimpleNamespace)(  #76 (line in Coconut source)
-        **{"_" + con.__name__: constructorPrism(con) for con in constructors_of(tp)})  #77 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of(_types.SimpleNamespace)(  #72 (line in Coconut source)
+        **{"_" + con.__name__: constructorPrism(con) for con in constructors_of(tp)})  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePrisms)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePrisms)  #66 (line in Coconut source)
 
 
-__all__ = [  #81 (line in Coconut source)
-    "makeLenses",  #82 (line in Coconut source)
-    "makeLensesFor",  #83 (line in Coconut source)
-    "makePrisms",  #84 (line in Coconut source)
-    "constructorPrism"]  #85 (line in Coconut source)
+__all__ = [  #77 (line in Coconut source)
+    "makeLenses",  #78 (line in Coconut source)
+    "makeLensesFor",  #79 (line in Coconut source)
+    "makePrisms",  #80 (line in Coconut source)
+    "constructorPrism"]  #81 (line in Coconut source)

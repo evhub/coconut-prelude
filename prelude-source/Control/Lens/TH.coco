@@ -14,17 +14,13 @@ Control.Lens.TH: making the optics for a type.
 
 import typing as T
 import types as _types
-import dataclasses as _dataclasses
 
 from prelude.base.deriving import constructors_of
 from prelude.base.types import Just, nothing
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Prism import prism_
 from prelude.Control.Lens.Type import Prism
-
-
-def _field_names(cls: type) -> T.List[str] =
-    [f.name for f in _dataclasses.fields(cls)] if _dataclasses.is_dataclass(cls) else list(cls._fields)  # type: ignore
+from prelude.util import field_names
 
 
 def makeLensesFor(names: (str; str)$[], cls: type) -> T.Any =
@@ -36,7 +32,7 @@ def makeLensesFor(names: (str; str)$[], cls: type) -> T.Any =
         **{
             lens_name: field(name)
             for name, lens_name in names
-            if name in _field_names(cls)
+            if name in field_names(cls)
         }
     )
 
@@ -47,7 +43,7 @@ def makeLenses(cls: type) -> T.Any =
     -- a namespace with a lens for each field of a data type (or dataclass):
     --  P = makeLenses(Point); Point(1, 2) ^. P.x == 1
     """
-    makeLensesFor([(name, name) for name in _field_names(cls)], cls)
+    makeLensesFor([(name, name) for name in field_names(cls)], cls)
 
 
 def _contents(x: T.Any) -> T.Any =

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51a32681
+# __coconut_hash__ = 0x2f0d2e17
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../prelude-source/tests/test_turtle.coco by the Coconut compiler; edit that file rather than this one.
@@ -696,118 +696,118 @@ def test_failing_commands():  #599 (line in Coconut source)
     with pytest.raises(SystemExit):  #610 (line in Coconut source)
         run(sh(inshell("echo a; exit 5", empty).__fmap__(got.append)))  #611 (line in Coconut source)
     assert got == ["a",]  #612 (line in Coconut source)
-    assert (  #613 (line in Coconut source)
-        (isinstance)(  #615 (line in Coconut source)
-        raised(_coconut_implicit_lambda(lambda _=None: run(proc("cat", [], liftIO(IO(lambda: 1 / 0)))))),  #614 (line in Coconut source)
-        ZeroDivisionError))  #615 (line in Coconut source)
+    # (the command can be done before the thread that gives it its input is)
+    broken = [  #614 (line in Coconut source)
+        raised(_coconut_implicit_lambda(lambda _=None: run(proc("cat", [], liftIO(IO(lambda: 1 / 0)))))) for _ in range(50)]  #615 (line in Coconut source)
+    assert all(((isinstance)(exc, ZeroDivisionError) for exc in broken))  #617 (line in Coconut source)
 
 
 
-def test_commands_that_stop():  #619 (line in Coconut source)
+def test_commands_that_stop():  #620 (line in Coconut source)
     # one that doesn't read its input, and input that never ends
-    assert run(proc("true", [], yes)) == ExitSuccess()  #621 (line in Coconut source)
-    assert run(procStrict("head", ["-n", "2"], yes)) == (ExitSuccess(), "y\ny\n")  #622 (line in Coconut source)
-    assert _values(limit(2, inproc("yes", [], empty))) == ["y", "y"]  #623 (line in Coconut source)
+    assert run(proc("true", [], yes)) == ExitSuccess()  #622 (line in Coconut source)
+    assert run(procStrict("head", ["-n", "2"], yes)) == (ExitSuccess(), "y\ny\n")  #623 (line in Coconut source)
+    assert _values(limit(2, inproc("yes", [], empty))) == ["y", "y"]  #624 (line in Coconut source)
 
 
 
-@needs_sh  #626 (line in Coconut source)
-def test_shell_commands_that_stop():  #627 (line in Coconut source)
-    start = python_time.monotonic()  #628 (line in Coconut source)
-    assert _values(limit(1, inshell("echo a; exec sleep 60", empty))) == ["a",]  #629 (line in Coconut source)
-    assert _values(limit(1, inshellWithErr("echo a; exec sleep 60", empty))) == [  #630 (line in Coconut source)
-        Right("a"),]  #631 (line in Coconut source)
-    run(runManaged(with_sleeper()))  #633 (line in Coconut source)
-    assert python_time.monotonic() - start < 30  #634 (line in Coconut source)
+@needs_sh  #627 (line in Coconut source)
+def test_shell_commands_that_stop():  #628 (line in Coconut source)
+    start = python_time.monotonic()  #629 (line in Coconut source)
+    assert _values(limit(1, inshell("echo a; exec sleep 60", empty))) == ["a",]  #630 (line in Coconut source)
+    assert _values(limit(1, inshellWithErr("echo a; exec sleep 60", empty))) == [  #631 (line in Coconut source)
+        Right("a"),]  #632 (line in Coconut source)
+    run(runManaged(with_sleeper()))  #634 (line in Coconut source)
+    assert python_time.monotonic() - start < 30  #635 (line in Coconut source)
 
 
 
-@do  #637 (line in Coconut source)
-@_coconut_lazy_annotated  #638 (line in Coconut source)
-async def with_sleeper() -> Managed[Unit]:  #638 (line in Coconut source)
-    await fork(shells("while true; do sleep 1; done", empty))  #639 (line in Coconut source)
-    await sleep(0.2)  #640 (line in Coconut source)
-    return pure(())  #641 (line in Coconut source)
+@do  #638 (line in Coconut source)
+@_coconut_lazy_annotated  #639 (line in Coconut source)
+async def with_sleeper() -> Managed[Unit]:  #639 (line in Coconut source)
+    await fork(shells("while true; do sleep 1; done", empty))  #640 (line in Coconut source)
+    await sleep(0.2)  #641 (line in Coconut source)
+    return pure(())  #642 (line in Coconut source)
 
 
 
-def test_fork():  #644 (line in Coconut source)
-    @do  #645 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"Managed": lambda: not TYPE_CHECKING and Managed, "Unit": lambda: not TYPE_CHECKING and Unit})  #646 (line in Coconut source)
-    async def block() -> Managed[Unit]:  #646 (line in Coconut source)
-        a = await fork(IO(lambda: 1))  #647 (line in Coconut source)
-        await sleep(0.01)  #648 (line in Coconut source)
-        return liftIO(wait(a).__fmap__(lambda n: ()))  #649 (line in Coconut source)
+def test_fork():  #645 (line in Coconut source)
+    @do  #646 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Managed": lambda: not TYPE_CHECKING and Managed, "Unit": lambda: not TYPE_CHECKING and Unit})  #647 (line in Coconut source)
+    async def block() -> Managed[Unit]:  #647 (line in Coconut source)
+        a = await fork(IO(lambda: 1))  #648 (line in Coconut source)
+        await sleep(0.01)  #649 (line in Coconut source)
+        return liftIO(wait(a).__fmap__(lambda n: ()))  #650 (line in Coconut source)
 
 
-    run(runManaged(block()))  #651 (line in Coconut source)
-
-
-
-def test_exit_codes():  #654 (line in Coconut source)
-    ok, bad = IO(lambda: ExitSuccess()), IO(lambda: ExitFailure(1))  #655 (line in Coconut source)
-    assert [run(c) for c in ((_coconut_op_U2e_U26_U26_U2e)(ok, bad), (_coconut_op_U2e_U26_U26_U2e)(bad, ok), (_coconut_op_U2e_U7c_U7c_U2e)(ok, bad), (_coconut_op_U2e_U7c_U7c_U2e)(bad, ok))] == [  #656 (line in Coconut source)
-        ExitFailure(1), ExitFailure(1), ExitSuccess(), ExitSuccess()]  #657 (line in Coconut source)
+    run(runManaged(block()))  #652 (line in Coconut source)
 
 
 
-@_coconut_tco  #661 (line in Coconut source)
-def _tool(directory_: str) -> str:  #661 (line in Coconut source)
-    """A program's path."""  #662 (line in Coconut source)
-    return _coconut_tail_call_of(os.path.join)(directory_, _tool_name)  #663 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tool)  #661 (line in Coconut source)
-
-
-_tool_name = "tool.exe" if os.name == "nt" else "tool"  #666 (line in Coconut source)
-
-
-def test_which(here, monkeypatch):  #669 (line in Coconut source)
-    run(mktree("one"))  #670 (line in Coconut source)
-    run(mktree("two"))  #671 (line in Coconut source)
-    (  #672 (line in Coconut source)
-        (consume)(  #675 (line in Coconut source)
-        (map)(lambda path: open(path, "w").close() or os.chmod(path, 0o755),  #674 (line in Coconut source)
-        [_tool("one"), _tool("two")])))  #673 (line in Coconut source)
-    open("one/plain", "w").close()  #677 (line in Coconut source)
-    monkeypatch.setenv("PATH", os.pathsep.join(["missing", "one", "two"]))  #678 (line in Coconut source)
-    assert (  #679 (line in Coconut source)
-        _values(whichAll(_tool_name)) == [_tool("one"), _tool("two")]  #680 (line in Coconut source)
-        and run(which(_tool_name)) == Just(_tool("one")))  #681 (line in Coconut source)
-    assert run(which("plain")) == nothing  #683 (line in Coconut source)
+def test_exit_codes():  #655 (line in Coconut source)
+    ok, bad = IO(lambda: ExitSuccess()), IO(lambda: ExitFailure(1))  #656 (line in Coconut source)
+    assert [run(c) for c in ((_coconut_op_U2e_U26_U26_U2e)(ok, bad), (_coconut_op_U2e_U26_U26_U2e)(bad, ok), (_coconut_op_U2e_U7c_U7c_U2e)(ok, bad), (_coconut_op_U2e_U7c_U7c_U2e)(bad, ok))] == [  #657 (line in Coconut source)
+        ExitFailure(1), ExitFailure(1), ExitSuccess(), ExitSuccess()]  #658 (line in Coconut source)
 
 
 
-def test_time_and_errors():  #686 (line in Coconut source)
-    result, took = run(Sh.time(IO(lambda: python_time.sleep(0.02) or 1)))  #687 (line in Coconut source)
-    assert result == 1 and 0.02 <= nominalDiffTimeToSeconds(took) < 5  #688 (line in Coconut source)
-    assert "help" in str(raised(_coconut_implicit_lambda(lambda _=None: run(die("help")))))  #689 (line in Coconut source)
-    with pytest.raises(SystemExit):  #690 (line in Coconut source)
-        run(Sh.exit(ExitFailure(2)))  #691 (line in Coconut source)
+@_coconut_tco  #662 (line in Coconut source)
+def _tool(directory_: str) -> str:  #662 (line in Coconut source)
+    """A program's path."""  #663 (line in Coconut source)
+    return _coconut_tail_call_of(os.path.join)(directory_, _tool_name)  #664 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tool)  #662 (line in Coconut source)
+
+
+_tool_name = "tool.exe" if os.name == "nt" else "tool"  #667 (line in Coconut source)
+
+
+def test_which(here, monkeypatch):  #670 (line in Coconut source)
+    run(mktree("one"))  #671 (line in Coconut source)
+    run(mktree("two"))  #672 (line in Coconut source)
+    (  #673 (line in Coconut source)
+        (consume)(  #676 (line in Coconut source)
+        (map)(lambda path: open(path, "w").close() or os.chmod(path, 0o755),  #675 (line in Coconut source)
+        [_tool("one"), _tool("two")])))  #674 (line in Coconut source)
+    open("one/plain", "w").close()  #678 (line in Coconut source)
+    monkeypatch.setenv("PATH", os.pathsep.join(["missing", "one", "two"]))  #679 (line in Coconut source)
+    assert (  #680 (line in Coconut source)
+        _values(whichAll(_tool_name)) == [_tool("one"), _tool("two")]  #681 (line in Coconut source)
+        and run(which(_tool_name)) == Just(_tool("one")))  #682 (line in Coconut source)
+    assert run(which("plain")) == nothing  #684 (line in Coconut source)
 
 
 
-def test_options(monkeypatch, capsys):  #694 (line in Coconut source)
-    parser = liftA2(  #695 (line in Coconut source)
-        (_coconut_comma_op), optText("name", "n", "Whom to greet"), argInt("times", "How many times"))  #696 (line in Coconut source)
-    monkeypatch.setattr(sys, "argv", ["greet", "--name", "Ann", "3"])  #698 (line in Coconut source)
-    assert run(options("Greets somebody", parser)) == ("Ann", 3)  #699 (line in Coconut source)
-    monkeypatch.setattr(sys, "argv", ["greet", "-nAnn", "x"])  #700 (line in Coconut source)
-    with pytest.raises(SystemExit):  #701 (line in Coconut source)
-        run(options("Greets somebody", parser))  #702 (line in Coconut source)
-    monkeypatch.setattr(sys, "argv", ["greet", "--help"])  #703 (line in Coconut source)
-    with pytest.raises(SystemExit):  #704 (line in Coconut source)
-        run(optionsExt("Head", "Foot", "What it does", "1.2", parser))  #705 (line in Coconut source)
-    shown = capsys.readouterr().out  #706 (line in Coconut source)
-    assert all(  #707 (line in Coconut source)
-        (part in shown  #708 (line in Coconut source)
-        for part in (  #709 (line in Coconut source)
-            "Head", "Foot", "What it does", "--version", "NAME", "Whom to greet")))  #710 (line in Coconut source)
-    commands = subcommandGroup("Commands:", [  #713 (line in Coconut source)
-        ("add", "Adds", fmap(_coconut_partial((_coconut_comma_op), "add"), argText("what"))),  #714 (line in Coconut source)
-        ("drop", "Drops", fmap(_coconut_partial((_coconut_comma_op), "drop"), switch("all", "a")))])  #715 (line in Coconut source)
-    monkeypatch.setattr(sys, "argv", ["tool", "drop", "-a"])  #717 (line in Coconut source)
-    assert run(options("A tool", commands)) == ("drop", True)  #718 (line in Coconut source)
-    monkeypatch.setattr(sys, "argv", ["tool", "add", "x"])  #719 (line in Coconut source)
-    assert run(options("A tool", subcommand("add", "Adds", argText("what")))) == "x"  #720 (line in Coconut source)
+def test_time_and_errors():  #687 (line in Coconut source)
+    result, took = run(Sh.time(IO(lambda: python_time.sleep(0.02) or 1)))  #688 (line in Coconut source)
+    assert result == 1 and 0.02 <= nominalDiffTimeToSeconds(took) < 5  #689 (line in Coconut source)
+    assert "help" in str(raised(_coconut_implicit_lambda(lambda _=None: run(die("help")))))  #690 (line in Coconut source)
+    with pytest.raises(SystemExit):  #691 (line in Coconut source)
+        run(Sh.exit(ExitFailure(2)))  #692 (line in Coconut source)
+
+
+
+def test_options(monkeypatch, capsys):  #695 (line in Coconut source)
+    parser = liftA2(  #696 (line in Coconut source)
+        (_coconut_comma_op), optText("name", "n", "Whom to greet"), argInt("times", "How many times"))  #697 (line in Coconut source)
+    monkeypatch.setattr(sys, "argv", ["greet", "--name", "Ann", "3"])  #699 (line in Coconut source)
+    assert run(options("Greets somebody", parser)) == ("Ann", 3)  #700 (line in Coconut source)
+    monkeypatch.setattr(sys, "argv", ["greet", "-nAnn", "x"])  #701 (line in Coconut source)
+    with pytest.raises(SystemExit):  #702 (line in Coconut source)
+        run(options("Greets somebody", parser))  #703 (line in Coconut source)
+    monkeypatch.setattr(sys, "argv", ["greet", "--help"])  #704 (line in Coconut source)
+    with pytest.raises(SystemExit):  #705 (line in Coconut source)
+        run(optionsExt("Head", "Foot", "What it does", "1.2", parser))  #706 (line in Coconut source)
+    shown = capsys.readouterr().out  #707 (line in Coconut source)
+    assert all(  #708 (line in Coconut source)
+        (part in shown  #709 (line in Coconut source)
+        for part in (  #710 (line in Coconut source)
+            "Head", "Foot", "What it does", "--version", "NAME", "Whom to greet")))  #711 (line in Coconut source)
+    commands = subcommandGroup("Commands:", [  #714 (line in Coconut source)
+        ("add", "Adds", fmap(_coconut_partial((_coconut_comma_op), "add"), argText("what"))),  #715 (line in Coconut source)
+        ("drop", "Drops", fmap(_coconut_partial((_coconut_comma_op), "drop"), switch("all", "a")))])  #716 (line in Coconut source)
+    monkeypatch.setattr(sys, "argv", ["tool", "drop", "-a"])  #718 (line in Coconut source)
+    assert run(options("A tool", commands)) == ("drop", True)  #719 (line in Coconut source)
+    monkeypatch.setattr(sys, "argv", ["tool", "add", "x"])  #720 (line in Coconut source)
+    assert run(options("A tool", subcommand("add", "Adds", argText("what")))) == "x"  #721 (line in Coconut source)

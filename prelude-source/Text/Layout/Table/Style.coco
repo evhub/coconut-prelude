@@ -1,0 +1,417 @@
+"""
+Text.Layout.Table.Style (the table-layout package): how a table's borders and
+separators are drawn.
+"""
+
+from prelude.Text.Layout.Table.LineStyle import (
+    DoubleLine,
+    HeavyLine,
+    LineStyle,
+    NoLine,
+    SingleLine,
+    asciiHorizontal,
+    asciiJoinString4,
+    asciiVertical,
+    makeLineBold,
+    roundedAsciiJoinString4,
+    unicodeHorizontal,
+    unicodeJoinString4,
+    unicodeVertical,
+)
+
+
+data TableStyle[R, C](
+    headerSepH: str,
+    headerSepLC: str,
+    headerSepRC: str,
+    headerSepC: (C, C) -> str,
+    headerTopH: str,
+    headerTopL: str,
+    headerTopR: str,
+    headerTopC: C -> str,
+    headerL: str,
+    headerR: str,
+    headerC: C -> str,
+    rowHeaderSepV: str,
+    rowHeaderSepTC: str,
+    rowHeaderSepBC: str,
+    rowHeaderSepC: (R, R) -> str,
+    rowHeaderLeftV: str,
+    rowHeaderLeftT: str,
+    rowHeaderLeftB: str,
+    rowHeaderLeftC: R -> str,
+    rowHeaderT: str,
+    rowHeaderB: str,
+    rowHeaderC: R -> str,
+    bothHeadersTL: str,
+    bothHeadersTR: str,
+    bothHeadersBL: str,
+    bothHeadersBR: str,
+    bothHeadersL: str,
+    bothHeadersR: str,
+    bothHeadersT: str,
+    bothHeadersB: str,
+    groupL: str,
+    groupR: str,
+    groupC: C -> str,
+    groupSepH: R -> str,
+    groupSepC: (R, C) -> str,
+    groupSepLC: R -> str,
+    groupSepRC: R -> str,
+    groupTopC: C -> str,
+    groupTopL: str,
+    groupTopR: str,
+    groupTopH: str,
+    groupBottomC: C -> str,
+    groupBottomL: str,
+    groupBottomR: str,
+    groupBottomH: str,
+):
+    """
+    data TableStyle rowSep colSep
+    -- the characters for each part of a table, from a header's separators, for
+    --  those that depend on them. H is a horizontal line, V a vertical one,
+    --  T, B, L, and R the top, bottom, left, and right, and C where a
+    --  separator goes through
+    """
+
+
+def inheritStyle[A, B, R, C](
+    row: R -> A,
+    col: C -> B,
+    style: TableStyle[A, B],
+) -> TableStyle[R, C] =
+    """
+    inheritStyle :: (c -> a) -> (d -> b) -> TableStyle a b -> TableStyle c d
+    -- a style for other kinds of separators, given what they are in this one
+    """
+    inheritStyleHeaderGroup(row, row, col, col, style)
+
+
+def inheritStyleHeaderGroup[A, B, R, C](
+    rowHead: R -> A,
+    row: R -> A,
+    colHead: C -> B,
+    col: C -> B,
+    style: TableStyle[A, B],
+) -> TableStyle[R, C] =
+    """
+    inheritStyleHeaderGroup
+        :: (c -> a) -> (c -> a) -> (d -> b) -> (d -> b) -> TableStyle a b -> TableStyle c d
+    -- inheritStyle, with different lines in the headers
+    """
+    style._replace(
+        headerSepC=(a, b) => style.headerSepC(colHead(a), col(b)),
+        headerTopC=colHead ..> style.headerTopC,
+        headerC=colHead ..> style.headerC,
+        rowHeaderSepC=(a, b) => style.rowHeaderSepC(rowHead(a), row(b)),
+        rowHeaderLeftC=rowHead ..> style.rowHeaderLeftC,
+        rowHeaderC=rowHead ..> style.rowHeaderC,
+        groupC=col ..> style.groupC,
+        groupSepH=row ..> style.groupSepH,
+        groupSepC=(a, b) => style.groupSepC(row(a), col(b)),
+        groupSepLC=row ..> style.groupSepLC,
+        groupSepRC=row ..> style.groupSepRC,
+        groupTopC=col ..> style.groupTopC,
+        groupBottomC=col ..> style.groupBottomC,
+    )
+
+
+def withoutBorders[R, C](style: TableStyle[R, C]) -> TableStyle[R, C] =
+    """
+    withoutBorders :: TableStyle a b -> TableStyle a b
+    """
+    (
+        style
+        |> withoutRightBorder
+        |> withoutLeftBorder
+        |> withoutBottomBorder
+        |> withoutTopBorder
+    )
+
+
+def withoutTopBorder[R, C](style: TableStyle[R, C]) -> TableStyle[R, C] =
+    """
+    withoutTopBorder :: TableStyle a b -> TableStyle a b
+    """
+    style._replace(
+        headerTopH="",
+        headerTopL="",
+        headerTopR="",
+        rowHeaderLeftT="",
+        rowHeaderT="",
+        rowHeaderSepTC="",
+        bothHeadersTL="",
+        bothHeadersTR="",
+        bothHeadersT="",
+        groupTopL="",
+        groupTopR="",
+        groupTopH="",
+        headerTopC=const(""),
+        groupTopC=const(""),
+    )
+
+
+def withoutBottomBorder[R, C](style: TableStyle[R, C]) -> TableStyle[R, C] =
+    """
+    withoutBottomBorder :: TableStyle a b -> TableStyle a b
+    """
+    style._replace(
+        rowHeaderLeftB="",
+        rowHeaderB="",
+        rowHeaderSepBC="",
+        groupBottomL="",
+        groupBottomR="",
+        groupBottomH="",
+        groupBottomC=const(""),
+    )
+
+
+def withoutLeftBorder[R, C](style: TableStyle[R, C]) -> TableStyle[R, C] =
+    """
+    withoutLeftBorder :: TableStyle a b -> TableStyle a b
+    """
+    style._replace(
+        headerSepLC="",
+        headerTopL="",
+        headerL="",
+        rowHeaderLeftV="",
+        rowHeaderLeftT="",
+        rowHeaderLeftB="",
+        bothHeadersTL="",
+        bothHeadersBL="",
+        bothHeadersL="",
+        groupL="",
+        groupTopL="",
+        groupBottomL="",
+        rowHeaderLeftC=const(""),
+        groupSepLC=const(""),
+    )
+
+
+def withoutRightBorder[R, C](style: TableStyle[R, C]) -> TableStyle[R, C] =
+    """
+    withoutRightBorder :: TableStyle a b -> TableStyle a b
+    """
+    style._replace(
+        headerSepRC="",
+        headerTopR="",
+        headerR="",
+        groupR="",
+        groupTopR="",
+        groupBottomR="",
+        groupSepRC=const(""),
+    )
+
+
+def withRoundCorners[R, C](style: TableStyle[R, C]) -> TableStyle[R, C] =
+    """
+    withRoundCorners :: TableStyle a b -> TableStyle a b
+    """
+    style._replace(
+        headerTopL="╭",
+        rowHeaderLeftT="╭",
+        bothHeadersTL="╭",
+        groupTopL="╭",
+        headerTopR="╮",
+        groupTopR="╮",
+        rowHeaderLeftB="╰",
+        groupBottomL="╰",
+        groupBottomR="╯",
+    )
+
+
+data TableStyleSpec(
+    headerSep: LineStyle,
+    headerTop: LineStyle,
+    headerLeft: LineStyle,
+    headerRight: LineStyle,
+    rowHeaderSep: LineStyle,
+    rowHeaderLeft: LineStyle,
+    rowHeaderTop: LineStyle,
+    rowHeaderBottom: LineStyle,
+    bothHeadersTop: LineStyle,
+    bothHeadersBottom: LineStyle,
+    bothHeadersLeft: LineStyle,
+    bothHeadersRight: LineStyle,
+    groupLeft: LineStyle,
+    groupRight: LineStyle,
+    groupTop: LineStyle,
+    groupBottom: LineStyle,
+):
+    """
+    data TableStyleSpec
+    -- the kind of line for each part of a table
+    """
+
+
+def simpleTableStyleSpec(headers: LineStyle, groups: LineStyle) -> TableStyleSpec =
+    """
+    simpleTableStyleSpec :: LineStyle -> LineStyle -> TableStyleSpec
+    -- one kind of line for the headers and another for the rest
+    """
+    TableStyleSpec(*[headers] * 12, *[groups] * 4)
+
+
+def setTableStyleSpecSeparator(line: LineStyle, spec: TableStyleSpec) -> TableStyleSpec =
+    """
+    setTableStyleSpecSeparator :: LineStyle -> TableStyleSpec -> TableStyleSpec
+    -- the line between the headers and the rest
+    """
+    spec._replace(
+        headerSep=line, rowHeaderSep=line, bothHeadersBottom=line, bothHeadersRight=line
+    )
+
+
+def tableStyleFromSpec(
+    across: LineStyle -> str,
+    down: LineStyle -> str,
+    join: (LineStyle, LineStyle, LineStyle, LineStyle) -> str,
+    spec: TableStyleSpec,
+) -> TableStyle[LineStyle, LineStyle] =
+    """
+    tableStyleFromSpec
+        :: (LineStyle -> String)
+        -> (LineStyle -> String)
+        -> (LineStyle -> LineStyle -> LineStyle -> LineStyle -> String)
+        -> TableStyleSpec
+        -> TableStyle LineStyle LineStyle
+    """
+    TableStyle(
+        headerSepH=across(spec.headerSep),
+        headerSepLC=join(NoLine(), spec.headerSep, spec.headerLeft, spec.groupLeft),
+        headerSepRC=join(spec.headerSep, NoLine(), spec.headerRight, spec.groupRight),
+        headerSepC=join$(spec.headerSep, spec.headerSep),
+        headerTopH=across(spec.headerTop),
+        headerTopL=join(NoLine(), spec.headerTop, NoLine(), spec.headerLeft),
+        headerTopR=join(spec.headerTop, NoLine(), NoLine(), spec.headerRight),
+        headerTopC=join$(spec.headerTop, spec.headerTop, NoLine()),
+        headerL=down(spec.headerLeft),
+        headerR=down(spec.headerRight),
+        headerC=down,
+        rowHeaderSepV=down(spec.rowHeaderSep),
+        rowHeaderSepTC=join(
+            spec.rowHeaderTop, spec.groupTop, NoLine(), spec.rowHeaderSep
+        ),
+        rowHeaderSepBC=join(
+            spec.rowHeaderBottom, spec.groupBottom, spec.rowHeaderSep, NoLine()
+        ),
+        rowHeaderSepC=(h, g) => join(h, g, spec.rowHeaderSep, spec.rowHeaderSep),
+        rowHeaderLeftV=down(spec.rowHeaderLeft),
+        rowHeaderLeftT=join(NoLine(), spec.rowHeaderTop, NoLine(), spec.rowHeaderLeft),
+        rowHeaderLeftB=join(
+            NoLine(), spec.rowHeaderBottom, spec.rowHeaderLeft, NoLine()
+        ),
+        rowHeaderLeftC=h => join(NoLine(), h, spec.rowHeaderLeft, spec.rowHeaderLeft),
+        rowHeaderT=across(spec.rowHeaderTop),
+        rowHeaderB=across(spec.rowHeaderBottom),
+        rowHeaderC=across,
+        bothHeadersTL=join(
+            NoLine(), spec.bothHeadersTop, NoLine(), spec.bothHeadersLeft
+        ),
+        bothHeadersTR=join(
+            spec.bothHeadersTop, spec.headerTop, NoLine(), spec.bothHeadersRight
+        ),
+        bothHeadersBL=join(
+            NoLine(), spec.bothHeadersBottom, spec.bothHeadersLeft, spec.rowHeaderLeft
+        ),
+        bothHeadersBR=join(
+            spec.bothHeadersBottom,
+            spec.headerSep,
+            spec.bothHeadersRight,
+            spec.rowHeaderSep,
+        ),
+        bothHeadersL=down(spec.bothHeadersLeft),
+        bothHeadersR=down(spec.bothHeadersRight),
+        bothHeadersT=across(spec.bothHeadersTop),
+        bothHeadersB=across(spec.bothHeadersBottom),
+        groupL=down(spec.groupLeft),
+        groupR=down(spec.groupRight),
+        groupC=down,
+        groupSepH=across,
+        groupSepC=(h, v) => join(h, h, v, v),
+        groupSepLC=h => join(NoLine(), h, spec.groupLeft, spec.groupLeft),
+        groupSepRC=h => join(h, NoLine(), spec.groupRight, spec.groupRight),
+        groupTopC=join$(spec.groupTop, spec.groupTop, NoLine()),
+        groupTopL=join(NoLine(), spec.groupTop, NoLine(), spec.groupLeft),
+        groupTopR=join(spec.groupTop, NoLine(), NoLine(), spec.groupRight),
+        groupTopH=across(spec.groupTop),
+        groupBottomC=v => join(spec.groupBottom, spec.groupBottom, v, NoLine()),
+        groupBottomL=join(NoLine(), spec.groupBottom, spec.groupLeft, NoLine()),
+        groupBottomR=join(spec.groupBottom, NoLine(), spec.groupRight, NoLine()),
+        groupBottomH=across(spec.groupBottom),
+    )
+
+
+#: asciiTableStyleFromSpec, roundedAsciiTableStyleFromSpec, unicodeTableStyleFromSpec
+#:     :: TableStyleSpec -> TableStyle LineStyle LineStyle
+asciiTableStyleFromSpec: TableStyleSpec -> TableStyle[LineStyle, LineStyle] = (
+    tableStyleFromSpec$(asciiHorizontal, asciiVertical, asciiJoinString4)
+)
+roundedAsciiTableStyleFromSpec: TableStyleSpec -> TableStyle[LineStyle, LineStyle] = (
+    tableStyleFromSpec$(asciiHorizontal, asciiVertical, roundedAsciiJoinString4)
+)
+unicodeTableStyleFromSpec: TableStyleSpec -> TableStyle[LineStyle, LineStyle] = (
+    tableStyleFromSpec$(unicodeHorizontal, unicodeVertical, unicodeJoinString4)
+)
+
+_single = simpleTableStyleSpec(SingleLine(), SingleLine())
+
+#: asciiS, asciiRoundS, asciiDoubleS, unicodeS, ... :: TableStyle LineStyle LineStyle
+asciiS: TableStyle[LineStyle, LineStyle] = asciiTableStyleFromSpec(_single)
+asciiRoundS: TableStyle[LineStyle, LineStyle] = roundedAsciiTableStyleFromSpec(_single)
+asciiDoubleS: TableStyle[LineStyle, LineStyle] = asciiTableStyleFromSpec(
+    simpleTableStyleSpec(DoubleLine(), SingleLine())
+)
+unicodeS: TableStyle[LineStyle, LineStyle] = unicodeTableStyleFromSpec(
+    setTableStyleSpecSeparator(DoubleLine(), _single)
+)
+unicodeBoldHeaderS: TableStyle[LineStyle, LineStyle] = inheritStyleHeaderGroup(
+    makeLineBold,
+    ident,
+    makeLineBold,
+    ident,
+    unicodeTableStyleFromSpec(simpleTableStyleSpec(HeavyLine(), SingleLine())),
+)
+unicodeRoundS: TableStyle[LineStyle, LineStyle] = withRoundCorners(unicodeS)
+unicodeBoldS: TableStyle[LineStyle, LineStyle] = unicodeTableStyleFromSpec(
+    simpleTableStyleSpec(HeavyLine(), HeavyLine())
+)
+#: -- (separates rows only by the lines between the columns)
+unicodeBoldStripedS: TableStyle[LineStyle, LineStyle] = unicodeBoldS._replace(
+    groupSepLC=const(unicodeVertical(HeavyLine())),
+    groupSepRC=const(unicodeVertical(HeavyLine())),
+    groupSepC=(_, col) => unicodeVertical(col),
+)
+unicodeDoubleFrameS: TableStyle[LineStyle, LineStyle] = unicodeTableStyleFromSpec(
+    simpleTableStyleSpec(DoubleLine(), DoubleLine())
+)
+
+
+__all__ = [
+    "TableStyle",
+    "asciiS",
+    "asciiRoundS",
+    "asciiDoubleS",
+    "unicodeS",
+    "unicodeBoldHeaderS",
+    "unicodeRoundS",
+    "unicodeBoldS",
+    "unicodeBoldStripedS",
+    "unicodeDoubleFrameS",
+    "withoutBorders",
+    "withoutTopBorder",
+    "withoutBottomBorder",
+    "withoutLeftBorder",
+    "withoutRightBorder",
+    "withRoundCorners",
+    "inheritStyle",
+    "inheritStyleHeaderGroup",
+    "asciiTableStyleFromSpec",
+    "roundedAsciiTableStyleFromSpec",
+    "unicodeTableStyleFromSpec",
+    "tableStyleFromSpec",
+    "TableStyleSpec",
+    "simpleTableStyleSpec",
+    "setTableStyleSpecSeparator",
+]

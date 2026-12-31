@@ -1,0 +1,205 @@
+"""
+Text.Layout.Table.ColumnModifier (from the table-layout package's internals):
+how to change the cells of a column so that they're all as wide as each other.
+"""
+
+import typing as T
+
+from prelude.base.types import maybe
+from prelude.Data.List import transpose
+from prelude.Text.Layout.Table.Cell import (
+    AlignInfo,
+    align,
+    alignFixed,
+    buildCellMod,
+    measureAlignment,
+    pad,
+    trimOrPad,
+    visibleLength,
+    widthAI,
+)
+from prelude.Text.Layout.Table.Spec import (
+    Center,
+    Col,
+    ColSpec,
+    CutMark,
+    End,
+    HeaderColSpec,
+    OccSpec,
+    Position,
+    Row,
+    Start,
+    widthWhenFixed,
+)
+
+
+union ColModInfo:
+    """
+    data ColModInfo
+        = FillAligned OccSpec AlignInfo | FillTo Int | FitTo Int (Maybe (OccSpec, AlignInfo))
+    -- how wide a column is, and what its cells are lined up by
+    """
+    data FillAligned(occ: OccSpec, info: AlignInfo)
+    data FillTo(n: int)
+    data FitTo(n: int, lined_up: (OccSpec; AlignInfo)?)
+
+
+case def widthCMI:
+    """
+    widthCMI :: ColModInfo -> Int
+    """
+    type(cmi: ColModInfo) -> int
+    case(FillAligned(_, info)) = widthAI(info)
+    case(FillTo(n) or FitTo(n, _)) = n
+
+
+case def unalignedCMI:
+    """
+    unalignedCMI :: ColModInfo -> ColModInfo
+    -- as wide, but without lining anything up
+    """
+    type(cmi: ColModInfo) -> ColModInfo
+    case(FillAligned(_, info)) = FillTo(widthAI(info))
+    case(FillTo(_) as cmi) = cmi
+    case(FitTo(n, _)) = FitTo(n, None)
+
+
+case def ensureWidthCMI:
+    """
+    ensureWidthCMI :: Int -> Position H -> ColModInfo -> ColModInfo
+    -- at least n wide, unless its width is fixed. (Haskell loses where the
+    --  character is that a column in the center is lined up by)
+    """
+    type(n: int, position: Position, cmi: ColModInfo) -> ColModInfo
+    case(n, position, FillAligned(occ, info) if n > widthAI(info)) =
+        FillAligned(occ, _widened(position, n - widthAI(info), info))
+    case(n, _, FillTo(m)) = FillTo(max(n, m))
+    case(_, _, cmi) = cmi
+
+
+case def _widened:
+    type(position: Position, n: int, info: AlignInfo) -> AlignInfo
+    case(End(), n, AlignInfo(before, after)) = AlignInfo(before + n, after)
+    case(Start(), n, AlignInfo(before, after)) = (
+        maybe(
+            AlignInfo(before + n, after),
+            (_ => AlignInfo(before, fmap((.+n), after))),
+            after,
+        )
+    )
+    case(Center(), n, AlignInfo(before, after)) = maybe(
+        AlignInfo(before + n, after),
+        (_ => AlignInfo(before + n // 2, fmap((. + (n - n // 2)), after))),
+        after,
+    )
+
+
+def ensureWidthOfCMI(cell: T.Any, position: Position, cmi: ColModInfo) -> ColModInfo =
+    """
+    ensureWidthOfCMI :: Cell a => a -> Position H -> ColModInfo -> ColModInfo
+    -- at least as wide as cell
+    """
+    ensureWidthCMI(visibleLength(cell), position, cmi)
+
+
+def fitTitlesCMI(
+    titles: T.Any$[],
+    positions: Position$[],
+    cmis: ColModInfo$[],
+) -> T.List[ColModInfo] =
+    """
+    fitTitlesCMI :: Cell a => [a] -> [Position H] -> [ColModInfo] -> [ColModInfo]
+    """
+    list(map(ensureWidthOfCMI, titles, positions, cmis))
+
+
+def columnModifier(position: Position, mark: CutMark, cmi: ColModInfo) -> T.Any -> str =
+    """
+    columnModifier
+        :: (Cell a, StringBuilder b) => Position H -> CutMark -> ColModInfo -> a -> b
+    -- a cell's text, once it's as wide as its column
+    """
+    _modified$(position, mark, cmi) ..> buildCellMod$(mark)
+
+
+case def _modified:
+    type(position: Position, mark: CutMark, cmi: ColModInfo, cell: T.Any) -> T.Any
+    case(_, _, FillAligned(occ, info), cell) = align(occ, info, cell)
+    case(position, _, FillTo(n), cell) = pad(position, n, cell)
+    case(position, mark, FitTo(n, None), cell) = trimOrPad(position, mark, n, cell)
+    case(position, mark, FitTo(n, (occ, info)), cell) =
+        alignFixed(position, mark, n, occ, info, cell)
+
+
+def headerCellModifier(
+    spec: HeaderColSpec,
+    mark: CutMark,
+    cmi: ColModInfo,
+) -> T.Any -> str =
+    """
+    headerCellModifier
+        :: (Cell a, StringBuilder b) => HeaderColSpec -> CutMark -> ColModInfo -> a -> b
+    """
+    columnModifier(spec.position, maybe(mark, ident, spec.cutMark), unalignedCMI(cmi))
+
+
+def deriveAlignInfo(occ: OccSpec, cell: T.Any) -> AlignInfo =
+    """
+    deriveAlignInfo :: Cell a => OccSpec -> a -> AlignInfo
+    """
+    measureAlignment(occ.predicate, cell)
+
+
+def deriveColModInfoFromColumn(spec: ColSpec, column: Col[T.Any]) -> ColModInfo:
+    """
+    deriveColModInfoFromColumn :: Cell a => ColSpec -> Col a -> ColModInfo
+    """
+    occ = spec.alignSpec
+    if occ is None:
+        width = max([0, *map(visibleLength, column)])
+        n = widthWhenFixed(spec.lenSpec, width)
+        return FillTo(width) if n is None else FitTo(n, None)
+    info = reduce(
+        ((a, b) => a.__mappend__(b)),
+        map(deriveAlignInfo$(occ), column),
+        AlignInfo.__mempty__(),
+    )
+    aligned = widthWhenFixed(spec.lenSpec, widthAI(info))
+    return FillAligned(occ, info) if aligned is None else FitTo(aligned, (occ, info))
+
+
+def deriveColModInfosFromColumns(
+    specs: ColSpec$[],
+    columns: Col[T.Any]$[],
+) -> T.List[ColModInfo] =
+    """
+    deriveColModInfosFromColumns
+        :: (Foldable col, Cell a) => [ColSpec] -> [col a] -> [ColModInfo]
+    """
+    list(map(deriveColModInfoFromColumn, specs, columns))
+
+
+def deriveColModInfosFromGrid(
+    specs: ColSpec$[],
+    rows: Row[T.Any]$[],
+) -> T.List[ColModInfo] =
+    """
+    deriveColModInfosFromGrid :: Cell a => [ColSpec] -> [Row a] -> [ColModInfo]
+    """
+    deriveColModInfosFromColumns(specs, transpose(rows))
+
+
+__all__ = [
+    "ColModInfo",
+    "widthCMI",
+    "unalignedCMI",
+    "ensureWidthCMI",
+    "ensureWidthOfCMI",
+    "fitTitlesCMI",
+    "columnModifier",
+    "headerCellModifier",
+    "deriveAlignInfo",
+    "deriveColModInfoFromColumn",
+    "deriveColModInfosFromColumns",
+    "deriveColModInfosFromGrid",
+]

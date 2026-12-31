@@ -1,0 +1,219 @@
+"""
+Control.Monad.Random.Class (the MonadRandom package): the class of monads with
+random numbers. IO has them, a RandT does, and so does any transformer whose
+inner monad does.
+
+A type of your own can define __getRandomWith__, a static method that gives an
+action from a function of a generator, which gives a value and the next one;
+and __interleave__, for MonadInterleave.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import ByType, asActionOf, bind, \fmap, pure
+from prelude.base.foldable import find, toList
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Exception import ErrorCall
+from prelude.Control.Monad.Trans.Control import controlT
+from prelude.System.Random import (
+    genWord64, getStdRandom, \random, randomR, randomRs, \randoms, split
+)
+
+
+class MonadRandom(T.Protocol):
+    """
+    class Monad m => MonadRandom m where
+        getRandomR :: Random a => (a, a) -> m a
+        getRandom :: Random a => m a
+        getRandomRs :: Random a => (a, a) -> m [a]
+        getRandoms :: Random a => m [a]
+    -- all of which are __getRandomWith__(func), an action that gives what
+    --  func makes of the generator, and leaves the generator that it returns
+    """
+    @staticmethod
+    def __getRandomWith__(func: T.Any -> (T.Any; T.Any), /) -> T.Any: ...
+
+
+class MonadInterleave(MonadRandom, T.Protocol):
+    """
+    class MonadRandom m => MonadInterleave m where
+        interleave :: m a -> m a
+    """
+    def __interleave__(self) -> T.Any: ...
+
+
+case def _random_at:
+    type(func: T.Any -> (T.Any; T.Any), example: T.Any) -> T.Any
+    case(
+        func,
+        example,
+        if example `defines` "__getRandomWith__"
+    ) = method(example, "__getRandomWith__")(func)
+    case(func, _ `isinstance` IO) = getStdRandom(func)
+    case(func, example if example `defines` "__lift__") = method(example, "__lift__")(
+        getRandomWith(func)
+    )
+    case(_, example) = noInstance("MonadRandom", example)
+
+
+def getRandomWith(func: T.Any -> (T.Any; T.Any)) -> T.Any =
+    """
+    getRandomWith :: MonadRandom m => (forall g. RandomGen g => g -> (a, g)) -> m a
+    -- what a function makes of the generator, such as uniformShuffleList$(xs)
+    """
+    ByType("getRandomWith", _random_at$(func))
+
+
+def getRandomR(bounds: (T.Any; T.Any)) -> T.Any =
+    """
+    getRandomR :: (MonadRandom m, Random a) => (a, a) -> m a
+    -- between two bounds, which are included
+    """
+    getRandomWith(randomR$(bounds))
+
+
+def getRandom(tp: T.Any) -> T.Any =
+    """
+    getRandom :: (MonadRandom m, Random a) => m a
+    -- a value of a type
+    """
+    getRandomWith(random$(tp))
+
+
+def _with_own(func: T.Any -> T.Any) -> T.Any =
+    """What a function makes of a generator that nothing else uses."""
+    getRandomWith(split ..> (def ((ours, rest)) => (func(ours), rest)))
+
+
+def getRandomRs(bounds: (T.Any; T.Any)) -> T.Any =
+    """
+    getRandomRs :: (MonadRandom m, Random a) => (a, a) -> m [a]
+    -- an infinite iterator
+    """
+    _with_own(randomRs$(bounds))
+
+
+def getRandoms(tp: T.Any) -> T.Any =
+    """
+    getRandoms :: (MonadRandom m, Random a) => m [a]
+    -- an infinite iterator
+    """
+    _with_own(randoms$(tp))
+
+
+#: getSplit :: MonadSplit g m => m g
+#: -- a generator of your own
+getSplit: T.Any = _with_own(ident)
+
+
+case def _interleaved:
+    type(m: T.Any, example: T.Any) -> T.Any
+    case(m, example if example `defines` "__interleave__") =
+        method(m `asActionOf` example, "__interleave__")()
+    case(m, example if example `defines` "__controlT__") =
+        controlT(run => interleave(run(m))) `asActionOf` example
+    case(_, example) = noInstance("MonadInterleave", example)
+
+
+def interleave(m: T.Any) -> T.Any =
+    """
+    interleave :: MonadInterleave m => m a -> m a
+    -- an action whose numbers come from a generator of its own, so that how
+    --  many it needs changes nothing after it
+    """
+    ByType("interleave", _interleaved$(m))
+
+
+# Choosing:
+
+
+case def _the_choice:
+    """What was chosen, or an error in the function that didn't find anything."""
+    type(name: str, found: Maybe[T.Any]) -> T.Any
+    case(_, Just(x)) = pure(x)
+    case(name, Nothing()):
+        raise ErrorCall(
+            f"Control.Monad.Random.Class.{name}: empty collection, or total weight <= 0"
+        )
+
+
+def fromListMay(xs: (T.Any; T.Any)$[]) -> T.Any =
+    """
+    fromListMay :: MonadRandom m => [(a, Rational)] -> m (Maybe a)
+    -- one of some values, by how much each weighs, or Nothing if together
+    --  they weigh nothing
+    """
+    (
+        getRandomWith(genWord64) `bind` (
+            word => pure(_at(total * (1 - _Fraction(word, 2**64 - 1))))
+        )
+        if total > 0
+        else pure(nothing)
+    ) where:
+        pairs = list(xs)
+        ends = list(scan((+), [_Fraction(weight) for _, weight in pairs]))
+        total = ends[-1] if ends else 0
+
+        def _at(point: _Fraction) -> Maybe[T.Any] = (
+            find((def ((_, end)) => end >= point), zip((x for x, _ in pairs), ends))
+            |> fmap$(.[0])
+        )
+
+
+def fromList(xs: (T.Any; T.Any)$[]) -> T.Any =
+    """
+    fromList :: MonadRandom m => [(a, Rational)] -> m a
+    -- fromList([("rain", 1), ("sun", 3)])
+    """
+    fromListMay(xs) `bind` _the_choice$("fromList")
+
+
+def weightedMay(xs: T.Any) -> T.Any =
+    """
+    weightedMay :: (Foldable t, MonadRandom m) => t (a, Rational) -> m (Maybe a)
+    """
+    fromListMay(toList(xs))
+
+
+def weighted(xs: T.Any) -> T.Any =
+    """
+    weighted :: (Foldable t, MonadRandom m) => t (a, Rational) -> m a
+    """
+    weightedMay(xs) `bind` _the_choice$("weighted")
+
+
+def uniformMay(xs: T.Any) -> T.Any =
+    """
+    uniformMay :: (Foldable t, MonadRandom m) => t a -> m (Maybe a)
+    """
+    fromListMay([(x, 1) for x in toList(xs)])
+
+
+def uniform(xs: T.Any) -> T.Any =
+    """
+    uniform :: (Foldable t, MonadRandom m) => t a -> m a
+    -- any of the values, all as likely as each other
+    """
+    uniformMay(xs) `bind` _the_choice$("uniform")
+
+
+__all__ = [
+    "MonadRandom",
+    "MonadInterleave",
+    "getRandomWith",
+    "getRandomR",
+    "getRandom",
+    "getRandomRs",
+    "getRandoms",
+    "getSplit",
+    "interleave",
+    "fromList",
+    "fromListMay",
+    "weighted",
+    "weightedMay",
+    "uniform",
+    "uniformMay",
+]

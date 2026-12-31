@@ -12,8 +12,8 @@ all of the fields of another record, and maybe more.
 import typing as T
 
 from prelude.Control.Lens.Lens import _replaced, lens  # NOQA (private)
-from prelude.Control.Lens.TH import _field_names
 from prelude.Control.Lens.Type import Lens
+from prelude.util import field_names
 
 
 def upcast[A](sup: type[A], sub: T.Any) -> A =
@@ -21,7 +21,7 @@ def upcast[A](sup: type[A], sub: T.Any) -> A =
     upcast :: Subtype sup sub => sub -> sup
     -- given the type to turn it into
     """
-    sup(**{name: getattr(sub, name) for name in _field_names(sup)})
+    sup(**{name: getattr(sub, name) for name in field_names(sup)})
 
 
 def smash[S](sup: T.Any, sub: S) -> S =
@@ -29,7 +29,7 @@ def smash[S](sup: T.Any, sub: S) -> S =
     smash :: Subtype sup sub => sup -> sub -> sub
     -- sub with sup's fields
     """
-    _replaced(sub, **{name: getattr(sup, name) for name in _field_names(type(sup))})
+    _replaced(sub, **{name: getattr(sup, name) for name in field_names(type(sup))})
 
 
 def super_(sup: type) -> Lens =

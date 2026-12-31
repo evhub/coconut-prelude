@@ -1,0 +1,512 @@
+"""Tests of Text.Layout.Table, many of which are from table-layout's own tests and README."""
+
+import typing as T
+
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Data.Default import def_
+from prelude.Text.Layout.Table import *  # NOQA (all of it is tested)
+from prelude.Text.Layout.Table.Cell import (
+    buildCell, dropBoth, \dropLeft, \dropRight, measureAlignment, visibleLength
+)
+from prelude.Text.Layout.Table.Cell.Formatted import (
+    cataFormatted,
+    formatted,
+    mapAffix,
+    plain,
+)
+from prelude.Text.Layout.Table.Cell.WideString import WideString
+from prelude.Text.Layout.Table.Justify import (
+    Line, concatPadLine, dimorphicSummands, fitWords, mixedDimorphicSummandsBy
+)
+from prelude.Text.Layout.Table.Pandoc import pandocPipeTableLines
+from prelude.Text.Layout.Table.Vertical import vPad, vPadAll
+
+
+custom = doubleCutMark("<..", "..>")
+uneven = doubleCutMark("<", "-->")
+colon: T.Any = charAlign(":")
+
+
+def built(mark: CutMark, mod: T.Any) -> str = buildCellMod(mark, mod)
+
+
+def test_trimming():
+    assert built(custom, \trim(left, custom, 1, "aa")) == ">"
+    assert built(custom, \trim(right, custom, 1, "aa")) == "<"
+    assert built(custom, \trim(right, custom, 3, "aa")) == "aa"
+    cases = [
+        (left, 5, "12..>"),
+        (right, 5, "<..90"),
+        (center, 8, "<..56..>"),
+        (center, 9, "<..567890"),
+        (center, 4, "<..>"),
+    ]
+    assert [built(custom, trimOrPad(p, custom, n, "1234567890")) for p, n, _ in cases] == [
+        s for _, _, s in cases
+    ]
+    assert [built(noCutMark, pad(p, 5, "ab")) for p in [left, center, right]] == [
+        "ab   ",
+        " ab  ",
+        "   ab",
+    ]
+    between = trimOrPadBetween$(left, noCutMark, 2, 4)
+    assert [built(noCutMark, between(s)) for s in ["a", "abc", "abcde"]] == [
+        "a ",
+        "abc",
+        "abcd",
+    ]
+
+
+def test_alignment():
+    info = deriveAlignInfo(colon, "abc:42")
+    assert info == AlignInfo(3, Just(2))
+    assert [built(noCutMark, align(colon, info, s)) for s in ["c:4", "x", ":x"]] == [
+        "  c:4 ", "  x   ", "   :x "
+    ]
+    even, late = (
+        deriveAlignInfo(colon, "     :     "), deriveAlignInfo(colon, "       :   ")
+    )
+    cases = [
+        (even, left, 6, "ab:42", "   ..>"),
+        (even, left, 6, "abcd:42", " ab..>"),
+        (even, left, 5, "32", "   32"),
+        (even, right, 6, "ab:1234", "<..34 "),
+        (even, right, 6, "ab:12", "<..   "),
+        (even, center, 6, "abcd:12", "<..12 "),
+        (even, center, 6, "ab:12", "ab:12 "),
+        (late, center, 6, "abcd:12", "abc..>"),
+        (late, center, 6, "ab:12", "  a..>"),
+        (even, center, 4, "abcdef:12345", "<..>"),
+        (deriveAlignInfo(colon, "abc"), left, 2, "abc", ".>"),
+    ]
+    assert [built(custom, alignFixed(p, custom, n, colon, ai, s)) for ai, p, n, s, _ in cases] == [
+        s for _, _, _, _, s in cases
+    ]
+    assert built(uneven, alignFixed(left, uneven, 5, colon, even, "x:y")) == "  -->"
+
+
+def test_fixed_widths():
+    def fits(s: str, n: int) -> bool = all(
+        len(built(mark, func(p, mark))) == n
+        for p in [left, right, center]
+        for mark in [noCutMark, ellipsisCutMark, custom, uneven]
+        for func in [
+            trimOrPad$(?, ?, n, s),
+            alignFixed$(?, ?, n, colon, AlignInfo(4, Just(5)), s),
+        ]
+    )
+
+    assert all(
+        fits(s, n) for n in range(1, 13)
+        for s in [
+            "",
+            ":",
+            "a:",
+            ":b",
+            "abcd:efghi",
+            "abcd",
+            "ab:c",
+            "abcdefghijkl",
+            "abcd:",
+        ]
+    )
+
+
+def test_cells():
+    assert [visibleLength(x) for x in ["abc", 12, 1.5, nothing, Just("ab"), Left("a"), Right(7)]] == [
+        3, 2, 3, 0, 2, 1, 1
+    ]
+    assert [buildCell(x) for x in [12, nothing, Just("ab"), Left("a")]] == [
+        "12",
+        "",
+        "ab",
+        "a",
+    ]
+    assert buildCell(adjustCell(2, 1, adjustCell(-1, 0, "abc"))) == " abc "
+    assert buildCell(adjustCell(1, 1, nothing)) == "  "
+    assert buildCell(dropBoth(1, 1, "abcd")) == "bc"
+    assert buildCell(dropBoth(3, 3, "abcd")) == ""
+    assert measureAlignment((.=="b"), adjustCell(1, -1, "abc")) == AlignInfo(2, Just(0))
+    assert measureAlignment((.=="b"), adjustCell(-2, 0, "abc")) == AlignInfo(1, nothing)
+    assert measureAlignment((.=="."), 1.25) == AlignInfo(1, Just(2))
+
+
+def test_formatted():
+    example = formatted(
+        "XXX", plain("Hello") `mappended` formatted("Z", plain("there"), "W"), "YYY"
+    )
+    assert buildCell(example) == "XXXHelloZthereWYYY"
+    assert [buildCell(\dropLeft(n, example)) for n in [0, 3, 8, 20]] == [
+        "XXXHelloZthereWYYY", "XXXloZthereWYYY", "XXXZreWYYY", "XXXZWYYY"
+    ]
+    assert [buildCell(\dropRight(n, example)) for n in [0, 3, 8, 20]] == [
+        "XXXHelloZthereWYYY", "XXXHelloZthWYYY", "XXXHeZWYYY", "XXXZWYYY"
+    ]
+    assert visibleLength(example) == 10
+    assert [measureAlignment((.==c), example) for c in "ehq"] == [
+        AlignInfo(1, Just(8)), AlignInfo(6, Just(3)), AlignInfo(10, nothing)
+    ]
+    assert buildCell(mapAffix(str.lower, const("|"), example)) == "xxxHellozthere||"
+    assert buildCell(fmap(str.upper, example)) == "XXXHELLOZTHEREWYYY"
+    assert cataFormatted(0, sum, len, (p, n, s) => len(p) + n + len(s), example) == 18
+    red = s => formatted("<", plain(s), ">")
+    assert gridString([defColSpec, numCol], [["Jim", "1203"], ["Jane", "523"], ["Jack", red("-959000")]]) == (
+        "Jim     1203\nJane     523\nJack <-959000>"
+    )
+
+
+def mappended(a: T.Any, b: T.Any) -> T.Any = a.__mappend__(b)
+
+
+def test_wide_strings():
+    wide, narrow = WideString("㐀㐁㐂"), WideString("Bien sûr!")
+    assert buildCell(wide) == "㐀㐁㐂"
+    assert [visibleLength(x) for x in [wide, narrow]] == [6, 9]
+    assert measureAlignment((.=="㐁"), wide) == AlignInfo(2, Just(2))
+    assert measureAlignment((.=="a"), wide) == AlignInfo(6, nothing)
+    assert measureAlignment((.=="n"), narrow) == AlignInfo(3, Just(5))
+    assert measureAlignment((.=="r"), narrow) == AlignInfo(7, Just(1))
+    assert [buildCell(\dropLeft(n, wide)) for n in [2, 3]] == ["㐁㐂", " 㐂"]
+    assert buildCell(\dropLeft(7, narrow)) == "r!"
+    assert buildCell(\dropLeft(1, WideString("㐀\u0308㐁"))) == " 㐁"
+    assert [buildCell(\dropRight(n, wide)) for n in [2, 3]] == ["㐀㐁", "㐀 "]
+    assert [buildCell(\dropRight(n, narrow)) for n in [3, 2]] == ["Bien s", "Bien sû"]
+    assert gridLines([fixedCol(3, left)], [[wide], [WideString("a")]]) == ["㐀…", "a  "]
+
+
+def test_justify():
+    assert fitWords(5, ["test"]) == [Line(4, 1, ["test"])]
+    assert fitWords(3, ["a", "b", "c", "d"]) == [
+        Line(3, 2, ["a", "b"]),
+        Line(3, 2, ["c", "d"]),
+    ]
+    assert fitWords(2, ["a", "b"]) == [Line(1, 1, ["a"]), Line(1, 1, ["b"])]
+    assert justify(3, ["not", "now"]) == ["not", "now"]
+    assert justify(10, ["not", "now"]) == ["not now"]
+    assert justify(3, list("abcde")) == ["a b", "c d", "e"]
+    assert justify(3, []) == []
+    assert concatPadLine(9, Line(8, 3, ["It", "is", "on"])) == "It  is on"
+    assert concatPadLine(13, Line(11, 4, ["It", "is", "on", "us"])) == "It  is on  us"
+    assert dimorphicSummands(7, 3) == [3, 2, 2]
+    assert dimorphicSummands(7, 0) == []
+    assert mixedDimorphicSummandsBy(ident, 11, 4) == [3, 2, 3, 3]
+    assert mixedDimorphicSummandsBy(ident, 9, 4) == [3, 2, 2, 2]
+
+
+def test_grids():
+    rows = [["top left", "top right"], ["bottom left", "bottom right"]]
+    assert gridString([column(expand, left), column(expand, right)], rows) == (
+        "top left       top right\nbottom left bottom right"
+    )
+    numbers = [["1.2"], ["100.5"], ["0.037"], ["5000.00001"]]
+    assert gridLines([numCol], numbers) == [
+        "   1.2    ", " 100.5    ", "   0.037  ", "5000.00001"
+    ]
+
+    def widths(spec: LenSpec, position: Position = left) -> T.Any =
+        [
+            cell
+            for row in grid(
+                [column(spec, position, noAlign, noCutMark)],
+                [["A long string"], ["Short"]],
+            )
+            for cell in row
+        ]
+
+    assert widths(expandUntil(8)) == ["A long s", "Short   "]
+    assert widths(expandUntil(8), right) == ["g string", "   Short"]
+    assert widths(fixedUntil(15)) == ["A long string  ", "Short          "]
+    assert widths(fixedUntil(8)) == widths(expand) == widths(expandBetween(3, 20))
+    assert widths(expandBetween(3, 6)) == widths(fixed(6)) == ["A long", "Short "]
+    assert widths(expandBetween(14, 20)) == widths(fixed(14))
+    assert grid(cycle([defColSpec]), []) == []
+    assert concatGrid(2, [["a", "b"], ["c", "d"]]) == "a  b\nc  d"
+    assert altLines([str.upper, str.lower], ["Ab", "Ab", "Ab"]) == ["AB", "ab", "AB"]
+    assert checkeredCells(str.upper, str.lower, [["Ab"] * 2] * 2) == [
+        ["AB", "ab"],
+        ["ab", "AB"],
+    ]
+
+
+def test_columns():
+    assert vPad(0, [top, center, bottom], [[1], [2], [3],]) == [[1], [2], [3]]
+    assert vPadAll(0, center, [[1], [1, 2, 3, 4]]) == [[0, 1, 0, 0], [1, 2, 3, 4]]
+    assert colsAsRows([bottom, top], [["a"], ["b", "c"]]) == [
+        [nothing, Just("b")], [Just("a"), Just("c")]
+    ]
+    assert colsAsRowsAll(top, [["a"], ["b", "c"]]) == [
+        [Just("a"), Just("b")], [nothing, Just("c")]
+    ]
+    info = AlignInfo(2, Just(1))
+    aligned = deriveColModInfosFromGrid([numCol], [["12.3"]])[0]
+    assert widthCMI(aligned) == 4
+    assert [widthCMI(ensureWidthCMI(9, p, aligned)) for p in [left, center, right]] == [
+        9,
+        9,
+        9,
+    ]
+    assert widthCMI(unalignedCMI(ensureWidthOfCMI("abcdef", left, aligned))) == 6
+    assert (
+        widthCMI(
+            ensureWidthCMI(
+                9, left, deriveColModInfosFromColumns([fixedCol(3, left)], [["a"]])[0]
+            )
+        )
+        == 3
+    )
+    assert columnModifier(right, noCutMark, aligned)("1.5") == " 1.5"
+    assert widthAI(info) == 4
+
+
+def shown(table: T.Any) -> str = "\n" + tableString(table) + "\n"
+
+
+def test_tables():
+    assert shown(headerlessTableS(
+        [defColSpec, numCol], unicodeRoundS, [rowG(["Jack", "184.74"]), rowG(["Jane", "162.2"])]
+    )) == """
+╭──────┬────────╮
+│ Jack │ 184.74 │
+├──────┼────────┤
+│ Jane │ 162.2  │
+╰──────┴────────╯
+"""
+    assert shown(columnHeaderTableS(
+        [fixedLeftCol(10), column(fixed(10), center, dotAlign)],
+        unicodeS,
+        titlesH(["Text", "Number"]),
+        [rowG(["A very long text", "0.42000000"]), rowG(["Short text", "100200.5"])],
+    )) == """
+┌────────────┬────────────┐
+│    Text    │   Number   │
+╞════════════╪════════════╡
+│ A very lo… │   0.42000… │
+├────────────┼────────────┤
+│ Short text │ …00.5      │
+└────────────┴────────────┘
+"""
+    text = "Lorem ipsum dolor sit amet, consectetur adipisici elit"
+    assert shown(columnHeaderTableS(
+        [fixedLeftCol(20), numCol],
+        asciiS,
+        titlesH(["Text", "Length"]),
+        [colsAllG(center, [justifyText(20, text), [str(len(text))]])],
+    )) == """
++----------------------+--------+
+|         Text         | Length |
++----------------------+--------+
+| Lorem   ipsum  dolor |        |
+| sit            amet, |     54 |
+| consectetur          |        |
+| adipisici elit       |        |
++----------------------+--------+
+"""
+    assert tableLines(simpleTableS(asciiRoundS, [])) == [".-.", "'-'"]
+    assert tableLines(simpleTableS(withoutBorders(asciiS), [rowsG([["a", 1], ["b", 2]]), rowG(["c", 3])])) == [
+        " a | 1 ", " b | 2 ", "---+---", " c | 3 "
+    ]
+
+
+def test_both_headers():
+    assert shown(fullTableS(
+        cycle([defColSpec]),
+        unicodeBoldHeaderS,
+        fullH(cycle([headerColumn(right)]), ["1", "Two"]),
+        titlesH(["a", "Second"]),
+        [rowsG([["x", "y"], ["z", "w"]]), rowG(["long", "v"])],
+    )) == """
+┏━━━━━┳━━━━━━┳━━━━━━━━┓
+┃     ┃  a   ┃ Second ┃
+┣━━━━━╋━━━━━━╇━━━━━━━━┩
+┃   1 ┃ x    │ y      │
+┃     ┃ z    │ w      │
+┣━━━━━╉──────┼────────┤
+┃ Two ┃ long │ v      │
+┗━━━━━┹──────┴────────┘
+"""
+    assert shown(fullTableS(
+        [defColSpec, defColSpec], withRoundCorners(unicodeS), titlesH(["r"]), noneH, [rowG(["x", "y"])]
+    )) == """
+╭───╥───┬───╮
+│ r ║ x │ y │
+╰───╨───┴───╯
+"""
+
+
+union Sep:
+    data Big()
+    data Small()
+    data Tiny()
+
+
+case def lines:
+    type(sep: Sep) -> (LineStyle; LineStyle)
+    case(Big()) = (HeavyLine(), HeavyLine())
+    case(Small()) = (SingleLine(), DashLine())
+    case(Tiny()) = (SingleLine(), NoLine())
+
+
+def test_separators_of_your_own():
+    style = inheritStyleHeaderGroup(
+        makeLineSolid, ident, lines ..> .[0], lines ..> .[1], unicodeS
+    )
+    titles: T.Any = [
+        fullSepH(Small(), cycle([defHeaderColSpec]), ["A", "B"]),
+        fullSepH(Tiny(), cycle([defHeaderColSpec]), ["C", "D"]),
+        headerH(defHeaderColSpec, "E"),
+    ]
+    header = groupH(Big(), titles)
+    assert flattenHeader(header) == [
+        Right("A"),
+        Left(Small()),
+        Right("B"),
+        Left(Big()),
+        Right("C"),
+        Left(Tiny()),
+        Right("D"),
+        Left(Big()),
+        Right("E"),
+    ]
+    assert shown(fullTableS(
+        cycle([defColSpec]),
+        style,
+        fullSepH(DashLine(), cycle([headerColumn(right)]), ["1", "2"]),
+        header,
+        [rowG(list("abcde")), rowG(list("fghij"))],
+    )) == """
+┌───╥───┬───┰───┬───┰───┐
+│   ║ A │ B ┃ C │ D ┃ E │
+╞═══╬═══╪═══╋═══╧═══╋═══╡
+│ 1 ║ a ┆ b ┃ c   d ┃ e │
+├───╫┄┄┄┼┄┄┄╂┄┄┄┄┄┄┄╂┄┄┄┤
+│ 2 ║ f ┆ g ┃ h   i ┃ j │
+└───╨───┴───┸───────┸───┘
+"""
+
+
+def test_line_styles():
+    styles = [
+        NoLine(), SingleLine(), HeavyLine(), DoubleLine(), DashLine(), HeavyDashLine(),
+        Dash4Line(), HeavyDash4Line(), Dash2Line(), HeavyDash2Line(),
+    ]
+    assert "".join(map(unicodeHorizontal, styles)) == "─━═┄┅┈┉╌╍"
+    assert "".join(map(unicodeVertical, styles)) == "│┃║┆┇┊┋╎╏"
+    assert "".join(map(makeLineBold ..> unicodeVertical, styles)) == "┃┃║┇┇┋┋╏╏"
+    assert "".join(map(makeLineLight ..> unicodeVertical, styles)) == "││║┆┆┊┊╎╎"
+    assert "".join(map(makeLineDashed ..> unicodeVertical, styles)) == "┆┇║┆┇┊┋╎╏"
+    assert "".join(map(makeLineSolid ..> unicodeVertical, styles)) == "│┃║│┃│┃│┃"
+    main = styles[:4]
+    assert (
+        "".join(unicodeJoinString(h, v) for h in main for v in main)
+        == " │┃║─┼╂╫━┿╋╋═╪╋╬"
+    )
+    assert (
+        "".join(unicodeJoinString4(NoLine(), h, NoLine(), v) for h in main for v in main)
+        == " ╷╻╻╶┌┎╓╺┍┏┏╺╒┏╔"
+    )
+    assert [asciiJoinString(h, v) for h in main for v in main] == [
+        " ",
+        "|",
+        "|",
+        "||",
+        "-",
+        "+",
+        "+",
+        "++",
+        "-",
+        "+",
+        "+",
+        "++",
+        "=",
+        "+",
+        "+",
+        "++",
+    ]
+    s, d, no = SingleLine(), DoubleLine(), NoLine()
+    rounded = [
+        (no, s, no, s),
+        (s, no, d, no),
+        (s, no, s, s),
+        (no, d, d, d),
+        (d, d, s, s),
+        (s, s, d, s),
+        (d, no, s, d),
+        (no, s, s, d),
+        (no, s, no, no),
+    ]
+    assert [roundedAsciiJoinString4(*lines) for lines in rounded] == [
+        ".",
+        "''",
+        ":",
+        "::",
+        ":",
+        "++",
+        ":",
+        "+",
+        ".",
+    ]
+    assert roundedAsciiJoinString(s, no) == "-"
+    assert def_(LineStyle) == SingleLine()
+
+
+def test_styles():
+    rows = [rowG(["a", "b"]), rowG(["c", "d"])]
+    corners = [tableLines(simpleTableS(style, rows)) for style in [
+        asciiS,
+        asciiRoundS,
+        asciiDoubleS,
+        unicodeS,
+        unicodeRoundS,
+        unicodeBoldS,
+        unicodeBoldStripedS,
+        unicodeDoubleFrameS,
+    ]]
+    assert [lines[0] + lines[2] + lines[-1] for lines in corners] == [
+        "+---+---++---+---++---+---+",
+        ".---.---.:---+---:'---'---'",
+        "+---+---++---+---++---+---+",
+        "┌───┬───┐├───┼───┤└───┴───┘",
+        "╭───┬───╮├───┼───┤╰───┴───╯",
+        "┏━━━┯━━━┓┠───┼───┨┗━━━┷━━━┛",
+        "┏━━━┯━━━┓┃───│───┃┗━━━┷━━━┛",
+        "╔═══╤═══╗╟───┼───╢╚═══╧═══╝",
+    ]
+    assert [tableLines(simpleTableS(without(asciiS), rows)) for without in [
+        withoutTopBorder, withoutBottomBorder, withoutLeftBorder, withoutRightBorder
+    ]] == [
+        ["| a | b |", "+---+---+", "| c | d |", "+---+---+"],
+        ["+---+---+", "| a | b |", "+---+---+", "| c | d |"],
+        ["---+---+", " a | b |", "---+---+", " c | d |", "---+---+"],
+        ["+---+---", "| a | b ", "+---+---", "| c | d ", "+---+---"],
+    ]
+    plain_groups = inheritStyle(const(NoLine()), const(NoLine()), asciiS)
+    assert tableLines(simpleTableS(plain_groups, rows)) == [
+        "+------+", "| a  b |", "| c  d |", "+------+"
+    ]
+
+
+def test_headers():
+    header = titlesH(["a", "b"])
+    assert headerContents(header) == [(defHeaderColSpec, "a"), (defHeaderColSpec, "b")]
+    zipped = zipHeader(0, [1], header)
+    assert [title for _, title in headerContents(zipped)] == [(1, "a"), (0, "b")]
+    assert flattenHeader(noneSepH(NoLine())) == []
+    assert flattenHeader(fmap(str.upper, header)) == [
+        Right("A"),
+        Left(SingleLine()),
+        Right("B"),
+    ]
+
+
+def test_pandoc():
+    assert pandocPipeTableLines(
+        [defColSpec, numCol, column(expand, center)],
+        titlesH(["Name", "Number", "x"]),
+        [["Jack", "184.74", "a"], ["Jane", "1162.2", "b"]],
+    ) == [
+        "|Name|Number |x |",
+        "|:---|------:|::|",
+        "|Jack| 184.74|a |",
+        "|Jane|1162.2 |b |",
+    ]
+    assert pandocPipeTableLines([defColSpec], noneH, [["abc"]]) == ["|:--|", "|abc|"]

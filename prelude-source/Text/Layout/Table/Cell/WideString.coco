@@ -1,0 +1,66 @@
+"""
+Text.Layout.Table.Cell.WideString (the table-layout package): strings whose
+characters can be two columns wide, as in Chinese, or none, as accents that go
+with the letter before them are.
+"""
+
+import typing as T
+
+from prelude.Graphics.Text.Width import safeWcswidth, safeWcwidth
+from prelude.Text.Layout.Table.Cell import AlignInfo, measure
+from prelude.base.newtype import Wrapper
+
+
+data WideString(text: str) from Wrapper:
+    """
+    newtype WideString = WideString String
+    """
+    __record_syntax__: T.ClassVar[bool] = False
+
+    def __mappend__(self, other: WideString) -> WideString = WideString(
+        self.text + other.text
+    )
+
+    @staticmethod
+    def __mempty__() -> WideString = WideString("")
+
+    def __visibleLength__(self) -> int = safeWcswidth(self.text)
+
+    def __measureAlignment__(self, pred: str -> bool) -> AlignInfo =
+        measure(safeWcswidth, pred, self.text)
+
+    def __buildCell__(self, l: int, r: int) -> str = (
+        " " * l
+        + _drop_right(-r, _drop_left(-l, self.text) if l < 0 else self.text)
+        + " " * r
+    )
+
+
+def _drop_left(n: int, s: str) -> str:
+    """Without the first n columns, or the accents of a character that was in them."""
+    if not s:
+        return ""
+    width = safeWcwidth(s[0])
+    if n < 0 or n == 0 and width > 0:
+        return s
+    return (
+        _drop_left(n - width, s[1:])
+        if width <= n
+        else " " * (width - n) + _drop_left(0, s[1:])
+    )
+
+
+def _drop_right(n: int, s: str) -> str:
+    """Without the last n columns."""
+    if n <= 0 or not s:
+        return s
+    width = safeWcwidth(s[-1])
+    return _drop_right(n - width, s[:-1]) if width <= n else s[:-1] + " " * (width - n)
+
+
+#: type WideText = WideString
+#: -- (Haskell has another type for Texts)
+WideText = WideString
+
+
+__all__ = ["WideString", "WideText"]

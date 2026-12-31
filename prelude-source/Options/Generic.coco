@@ -1,0 +1,692 @@
+"""
+Options.Generic (the optparse-generic package): a command line from a type.
+
+    from prelude.Options.Generic import getRecord, Help, Short
+
+    data Greet(
+        name: T.Annotated[str, Help("Who to greet"), Short("n")],
+        times: int = 1,
+        loudly: bool = False,
+        also: T.List[str] = [],
+    )
+
+    @do
+    async def main() -> IO[Unit]:
+        greet = await getRecord(Greet, "Greets someone")
+        ...
+
+    $ greet --name Ada --times 3 --loudly --also Alan --also Alonzo
+
+A field is an option with its name (without any underscores at the end, so that
+import_ is --import), and a Positional() one is an argument. Its default is its
+own, or a Default("..."), to read as if it had been given. Haskell's types for
+these change what's in the fields, so that they have to be unwrapped, but
+T.Annotated doesn't.
+
+Several types are special: a bool is a switch, a Maybe (or a str?) can be left
+out, a list can be given any number of times (a NonEmpty at least once), and the
+values of a Sum, Product, Any, All, First, or Last are put together.
+A union's constructors are commands, called what they are but in lowercase, and
+a tuple is of arguments. A field can be another record too, whose options are
+then among the others, so that several commands can have some in common.
+
+To make a type of your own readable, define __readField__, a static method that
+gives a ReadM (and maybe __metavar__, which gives a str); or define
+__parseRecord__, a static method that gives a whole Parser.
+"""
+
+import collections.abc as _abc
+import dataclasses as _dataclasses
+import typing as T
+
+from prelude.base.classes import asTypeOf, \fmap, bind, pure
+from prelude.base.operators import operator <>, operator <|>, operator <*>
+from prelude.base.deriving import constructors_of
+from prelude.base.enum import maxBound, minBound
+from prelude.base.foldable import sequenceA
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.newtype import Wrapper
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Maybe, Unit, either, maybe, nothing
+from prelude.Control.Applicative import many, optional, some
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty, fromList
+from prelude.Data.Monoid import All, Any, First, Last, Product, Sum
+from prelude.Data.Time.Format.ISO8601 import _iso_formats, iso8601ParseM
+from prelude.Numeric.Natural import Natural
+from prelude.Options.Applicative.Builder import (
+    Mod,
+    argument,
+    command,
+    completeWith,
+    flag,
+    header,
+    \help,
+    idm,
+    info,
+    long,
+    maybeReader,
+    metavar,
+    multiSuffix,
+    option,
+    prefs,
+    short,
+    showDefaultWith,
+    str_,
+    subparser,
+    \value,
+)
+from prelude.Options.Applicative.Extra import (
+    customExecParser,
+    execParserPure,
+    getParseResult,
+    handleParseResult,
+    helper,
+    parserFailure,
+)
+from prelude.Options.Applicative.Types import (
+    Failure, Parser, ParserInfo, ReadM, ShowHelpText, readerError
+)
+from prelude.Text.Read import readMaybe
+from prelude.typevars import TypeForm
+from prelude.util import (
+    _union_of, _union_variants, field_defaults, field_types, type_parts, unalias
+)
+
+
+# What can be in a field's annotation:
+
+
+data Help(text: str):
+    """
+    type (<?>) field (help :: Symbol)
+    -- T.Annotated[int, Help("How many")] is Int <?> "How many"
+    """
+
+
+data Default(text: str):
+    """
+    type (<!>) field (value :: Symbol)
+    -- a default, as it would be given; it can also be the field's own
+    """
+
+
+data Short(name: str):
+    """
+    type (<#>) field (value :: Symbol)
+    -- an option's short name, a single character
+    """
+
+
+data Positional():
+    """
+    -- for a field that's an argument, rather than an option, which in Haskell
+    --  is one without a name
+    """
+
+
+data Modifiers(
+    fieldNameModifier: str -> str,
+    constructorNameModifier: str -> str,
+    shortNameModifier: str -> Maybe[str],
+):
+    """
+    data Modifiers = Modifiers
+        { fieldNameModifier :: String -> String
+        , constructorNameModifier :: String -> String
+        , shortNameModifier :: String -> Maybe Char }
+    -- how to name things
+    """
+
+
+def _without_end(name: str) -> str = name.rstrip("_") or name
+
+
+#: defaultModifiers :: Modifiers
+defaultModifiers = Modifiers(_without_end, .lower(), const(nothing))
+
+
+def _lisp_case(name: str) -> str =
+    "".join(
+        "-" + c.lower() if c.isupper() else "-" if c == "_" else c
+        for c in name.strip("_")
+    ).lstrip("-")
+
+
+#: lispCaseModifiers :: Modifiers
+#: -- dryRun and dry_run are both dry-run
+lispCaseModifiers = Modifiers(_lisp_case, _lisp_case, const(nothing))
+
+
+def firstLetter(name: str) -> Maybe[str] =
+    """
+    firstLetter :: String -> Maybe Char
+    -- for shortNameModifier
+    """
+    Just(name[0]) if name else nothing
+
+
+data _Field(
+    tp: T.Any,
+    label: str?,
+    short_name: str? = None,
+    help_text: str? = None,
+    default: Maybe[T.Any] = nothing,
+    given: str? = None,
+    mods: Modifiers = defaultModifiers,
+    inside: T.Tuple[T.Any, ...] = (),
+):
+    """What's known about a field: its default can also be given as it would be on the command line."""
+
+
+case def _annotated:
+    """A field with what an annotation says."""
+    type(field: _Field, ann: T.Any) -> _Field
+    case(field, Help(text)) = field._replace(help_text=text)
+    case(field, Default(text)) = field._replace(given=text)
+    case(field, Short(name)) = field._replace(short_name=name[:1])
+    case(field, Positional()) = field._replace(label=None)
+    case(field, _) = field
+
+
+def _resolved(field: _Field) -> _Field:
+    """A field whose type has no annotations left."""
+    tp = unalias(field.tp)
+    return (
+        _resolved(reduce(_annotated, tp.__metadata__, field._replace(tp=tp.__origin__)))
+        if T.get_origin(tp) is T.Annotated
+        else field._replace(tp=tp)
+    )
+
+
+# class ParseField: what's in a single option or argument
+
+
+def readField[A](tp: TypeForm[A]) -> ReadM[A] =
+    """
+    readField :: ParseField a => ReadM a
+    """
+    _reader(origin, args) where:
+        origin, args = type_parts(_resolved(_Field(tp, None)).tp)
+
+
+case def _reader:
+    type(origin: T.Any, args: T.Any[]) -> ReadM[T.Any]
+    case(
+        origin,
+        args,
+        if origin `defines` "__readField__"
+    ) = method(origin, "__readField__")(*args)
+    case(origin, _ if origin in (str, T.Any, object)) = str_
+    case(==bytes, _) = \fmap(.encode(), str_)
+    case(==Natural, _) = \fmap(int, _auto(int)) `bind` (n => (
+        readerError("NATURAL cannot be negative") if n < 0 else _pure(Natural(n))
+    ))
+    case(origin, _ if origin `_is_subclass` FixedInt) = readIntegralBounded(origin)
+    case(origin, _ if origin in _iso_formats) = maybeReader(
+        s => asTypeOf(iso8601ParseM(origin, s), nothing)
+    )
+    case(origin, _ if _is_enumeration(origin)) = maybeReader(
+        s => _found(
+            [x for x in _values(origin) if s.lower() == type(x).__name__.lower()]
+        )
+    )
+    case(origin, args if origin `_is_subclass` Wrapper) =
+        \fmap(origin, readField(_only_field(origin, args)))
+    case(origin, _) = _auto(origin)
+
+
+def _auto(tp: T.Any) -> ReadM[T.Any] =
+    """What read makes of it."""
+    maybeReader(s => readMaybe(s, tp))
+
+
+def _pure(x: T.Any) -> ReadM[T.Any] = \fmap(const(x), str_)
+
+
+def _found[A](xs: A[]) -> Maybe[A] = Just(xs[0]) if xs else nothing
+
+
+def readIntegralBounded(tp: T.Any) -> ReadM[T.Any] =
+    """
+    readIntegralBounded :: (Integral a, Bounded a, Typeable a, ParseField a) => ReadM a
+    -- reads a number that has to be one of the type's
+    """
+    _auto(int) `bind` (n => (
+        _pure(tp(n)) if low <= n <= high
+        else readerError(
+            f"{metavarOf(tp)} must be within the range [{low} .. {high}]"
+        )
+    )) where:
+        low, high = int(minBound(tp)), int(maxBound(tp))
+
+
+_metavars: T.Mapping[T.Any, str] = {
+    str: "STRING",
+    bytes: "STRING",
+    float: "DOUBLE",
+    T.Any: "STRING",
+    object: "STRING",
+} | {
+    tp: name
+    for tp, name in zip(
+        _iso_formats,
+        [
+            "yyyy-mm-dd",
+            "hh:mm:ss[.sss]",
+            "yyyy-mm-ddThh:mm:ss[.sss]",
+            "yyyy-mm-ddThh:mm:ss[.sss]±hh:mm",
+            "yyyy-mm-ddThh:mm:ss[.sss]Z",
+            "±hh:mm",
+            "PyYmMdD",
+            "PyYmMdDThHmMs[.sss]S",
+        ],
+    )
+}
+
+
+def metavarOf(tp: T.Any) -> str =
+    """
+    metavar :: ParseField a => proxy a -> String
+    -- what a type's values are called in the help, which __metavar__ overrides
+    """
+    (
+        method(origin, "__metavar__")()
+        if origin `defines` "__metavar__"
+        else _metavars.get(origin) ?? getattr(origin, "__name__", str(origin)).upper()
+    ) where:
+        origin = type_parts(_resolved(_Field(tp, None)).tp)[0]
+
+
+def _is_subclass(origin: T.Any, cls: type) -> bool =
+    origin `isinstance` type and origin `issubclass` cls
+
+
+def _is_enumeration(origin: T.Any) -> bool =
+    """Whether it's a union like union Color: ..., whose constructors have no fields."""
+    _is_record(origin) and bool(_union_variants(origin)) and all(
+        not con._fields for con in constructors_of(origin)
+    )
+
+
+def _is_single(origin: T.Any) -> bool =
+    """Whether it's a data type that a single argument is made into."""
+    origin in _iso_formats or _is_enumeration(origin) or origin `_is_subclass` Wrapper
+
+
+def _values(origin: T.Any) -> T.List[T.Any] = [con() for con in constructors_of(origin)]
+
+
+def _only_field(origin: T.Any, args: T.Any[]) -> T.Any =
+    next(iter(field_types(origin, tuple(args), origin, annotated=True).values()))
+
+
+# Options and arguments:
+
+
+def _shown(x: T.Any) -> str = x if x `isinstance` str else show(x)
+
+
+def _named(field: _Field) -> Mod =
+    """What every option and argument has."""
+    (
+        (idm if field.help_text is None else help(field.help_text))
+        <> (idm if field.label is None else long(T.cast(str, field.label)))
+        <> (
+            idm
+            if None in (field.label, field.short_name)
+            else short(T.cast(str, field.short_name))
+        )
+    )
+
+
+def _default(field: _Field) -> Maybe[T.Any] =
+    """The default, if it's a value that the option or argument can have."""
+    field.default if field.given is None else either(
+        const(nothing), Just, readField(field.tp).run(field.given)
+    )
+
+
+def _one(field: _Field) -> Parser[T.Any] =
+    """An option or an argument that's given once."""
+    build(
+        readField(field.tp),
+        _named(field)
+        <> metavar(metavarOf(field.tp))
+        <> maybe(idm, (x => value(x) <> showDefaultWith(_shown)), _default(field))
+        <> (
+            completeWith([type(x).__name__.lower() for x in _values(origin)])
+            if _is_enumeration(origin) and not origin `defines` "__readField__"
+            else idm
+        ),
+    ) where:
+        build: T.Any = argument if field.label is None else option
+        origin = type_parts(field.tp)[0]
+
+
+def _several(field: _Field, each: T.Any, build: T.Any) -> Parser[T.Any] =
+    """What build makes from any number of something, or the default if there aren't any."""
+    many(_one(once)) |> fmap$(xs => (
+        build(xs)
+        if xs
+        else maybe(maybe(build([]), ident, field.default), (x => build([x])), given)
+    )) where:
+        given = nothing if field.given is None else _default(_once(field, each))
+        once = _once(field, each)._replace(given=None)
+
+
+_monoids: T.Mapping[T.Any, (T.Any; T.Any -> T.Any)] = {
+    Sum: (Sum(0), Sum),
+    Product: (Product(1), Product),
+    Any: (Any(False), Any),
+    All: (All(True), All),
+    First: (First(nothing), Just ..> First),
+    Last: (Last(nothing), Just ..> Last),
+}
+
+
+def _combined(tp: T.Any, xs: T.Any[]) -> T.Any =
+    reduce((<>), map(con, xs), empty) where:
+        empty, con = _monoids[tp]
+
+
+def parseFields(
+    tp: T.Any,
+    h: str? = None,
+    label: str? = None,
+    c: str? = None,
+    default: str? = None,
+) -> Parser[T.Any] =
+    """
+    parseFields :: ParseFields a => Maybe Text -> Maybe Text -> Maybe Char -> Maybe String -> Parser a
+    -- given a type, the help, the name (it's an argument if it doesn't have one),
+    --  the short name, and the default
+    """
+    _parse_field(_Field(tp, label, c, h, given=default))
+
+
+def _parse_field(field: _Field) -> Parser[T.Any] =
+    _parse(resolved, *type_parts(resolved.tp)) where:
+        resolved = _resolved(field)
+
+
+case def _parse:
+    type(field: _Field, origin: T.Any, args: T.Any[]) -> Parser[T.Any]
+    case(
+        field,
+        origin,
+        args,
+        if origin `defines` "__parseRecord__"
+    ) = _or_default(field, method(origin, "__parseRecord__")(*args))
+    case(field, origin, _ if origin `defines` "__readField__") = _one(field)
+    case(_, ==tuple, ()) = _pured(())
+    case(field, ==tuple, (each, ==(...))) = _several(field, each, tuple)
+    case(field, ==tuple, parts) = _in_order(
+        [
+            _parse_field(field._replace(tp=part, label=None, default=nothing))
+            for part in parts
+        ],
+        (*xs) => xs,
+    )
+    case(
+        field,
+        ==bool,
+        _,
+        if field.label is not None
+    ) = flag(on, not on, _named(field)) where:
+        on = maybe(False, ident, _default(field))
+    case(
+        field,
+        origin,
+        args,
+        if origin in (Maybe, Just)
+    ) = _maybe(field, _arg(args), nothing, Just)
+    case(field, ==T.Union, args if type(None) in args) = _maybe(
+        field, T.Union[tuple(tp for tp in args if tp is not type(None))], None, ident  # type: ignore
+    )
+    case(field, origin, args if origin in (list, _abc.Sequence, _abc.Iterable)) =
+        _several(field, _arg(args), list)
+    case(field, ==NonEmpty, args) = _or_default(
+        field, some(_one(_once(field, _arg(args)))) |> fmap$(fromList)
+    )
+    case(field, origin, _ if origin in (Any, All)) = _several(
+        field, bool, _combined$(origin)
+    )
+    case(field, origin, args if origin in _monoids) =
+        _several(field, _arg(args), _combined$(origin))
+    case(
+        field,
+        origin,
+        _,
+        if _is_single(origin)
+    ) = _one(field)
+    case(field, origin, args if origin is T.Union or _is_record(origin)) =
+        _or_default(field, _record(field, origin, args))
+    case(field, _, _) = _one(field)
+
+
+def _arg(args: T.Any[]) -> T.Any = args[0] if args else str
+
+
+def _once(field: _Field, each: T.Any) -> _Field =
+    _resolved(field._replace(tp=each, default=nothing))
+
+
+def _or_default(field: _Field, p: Parser[T.Any]) -> Parser[T.Any] =
+    maybe(p, (x => p <|> _pured(x)), field.default)
+
+
+def _maybe(
+    field: _Field,
+    tp: T.Any,
+    none: T.Any,
+    some_: T.Any -> T.Any,
+) -> Parser[T.Any] =
+    """Something that can be left out."""
+    maybe(
+        optional(_parse_field(once)) |> fmap$(maybe$(none, some_)),
+        (default => (
+            optional(_parse_field(once)) |> fmap$(maybe$(default, some_))
+        )),
+        field.default,
+    ) where:
+        once = field._replace(tp=tp, default=nothing)
+
+
+# class ParseRecord: whole types
+
+
+def _is_record(origin: T.Any) -> bool =
+    """Whether it's a data type, a union, or a dataclass."""
+    origin `isinstance` type and (
+        origin `hasattr` "_fields"
+        or _dataclasses.is_dataclass(origin)
+        or bool(_union_variants(origin))
+    )
+
+
+def _pured(x: T.Any) -> Parser[T.Any] = asTypeOf(pure(x), helper)
+
+
+def _in_order(parsers: Parser[T.Any][], build: (...) -> T.Any) -> Parser[T.Any] = (
+    sequenceA(parsers) |> fmap$(xs => build(*xs)) if parsers else _pured(build())
+)
+
+
+def _constructor(
+    field: _Field,
+    con: T.Any,
+    args: T.Any[],
+    owner: T.Any,
+) -> Parser[T.Any] =
+    """The options for a constructor's fields."""
+    _in_order(
+        [
+            _parse_field(_Field(
+                tp,
+                # (Haskell's Left and Right don't name what's in them)
+                None if owner is Either else field.mods.fieldNameModifier(name),
+                maybe(None, ident, field.mods.shortNameModifier(name)),
+                default=Just(defaults[name]) if name in defaults else nothing,
+                mods=field.mods,
+                inside=(*field.inside, owner),
+            )) for name, tp in field_types(con, tuple(args), owner, annotated=True).items()
+        ],
+        con,
+    ) where:
+        defaults = field_defaults(con)
+
+
+def _command(field: _Field, con: T.Any, args: T.Any[], owner: T.Any) -> Parser[T.Any] =
+    """The command for a constructor of a union."""
+    subparser(
+        command(name, info(helper <*> _constructor(field, con, args, owner)))
+        <> metavar(name)
+    ) where:
+        name = field.mods.constructorNameModifier(con.__name__)
+
+
+case def _record:
+    type(field: _Field, origin: T.Any, args: T.Any[]) -> Parser[T.Any]
+    case(field, origin, _ if origin in field.inside):
+        raise TypeError(
+            f"{origin.__name__} can't be on a command line, since it's inside itself"
+        )
+    # (a Python union of records has a command for each of them)
+    case(field, ==T.Union, args) = reduce(
+        (<|>),
+        [
+            _command(field, type_parts(tp)[0], type_parts(tp)[1], type_parts(tp)[0])
+            for tp in args
+        ],
+    )
+    case(
+        field,
+        origin,
+        args,
+        if origin `hasattr` "_fields" or _dataclasses.is_dataclass(origin)
+    ) =
+        _constructor(field, origin, args, _union_of(T.cast(T.Any, origin)) ?? origin)
+    case(field, origin, args) = (
+        _constructor(field, cons[0], args, origin)
+        if len(cons) == 1
+        else reduce((<|>), [_command(field, con, args, origin) for con in cons])
+    ) where:
+        cons = constructors_of(origin)
+
+
+def parseRecordWithModifiers[A](tp: TypeForm[A], mods: Modifiers) -> Parser[A] =
+    """
+    parseRecordWithModifiers :: (Generic a, GenericParseRecord (Rep a)) => Modifiers -> Parser a
+    -- parseRecord, with the options' names made in another way. To always do
+    --  that for a type, define its __parseRecord__ as what this gives
+    """
+    helper <*> _parse_field(_Field(tp, None, mods=mods))
+
+
+def parseRecord[A](tp: TypeForm[A]) -> Parser[A] =
+    """
+    parseRecord :: ParseRecord a => Parser a
+    -- (with --help)
+    """
+    parseRecordWithModifiers(tp, defaultModifiers)
+
+
+# Running them:
+
+
+def _info[A](tp: TypeForm[A], mod: Mod) -> ParserInfo[A] = info(parseRecord(tp), mod)
+
+
+def _prefs(mod: Mod) -> T.Any = prefs(multiSuffix("...") <> mod)
+
+
+def getRecordWith[A](
+    tp: TypeForm[A],
+    info_mod: Mod = idm,
+    prefs_mod: Mod = idm,
+) -> IO[A] =
+    """
+    getRecordWith :: (MonadIO io, ParseRecord a) => InfoMod a -> PrefsMod -> io a
+    """
+    customExecParser(_prefs(prefs_mod), _info(tp, info_mod))
+
+
+def getRecord[A](tp: TypeForm[A], desc: str) -> IO[A] =
+    """
+    getRecord :: (MonadIO io, ParseRecord a) => Text -> io a
+    -- a value of the type from the program's arguments, given what the program
+    --  is. It ends the program if they're wrong, or to show the help
+    """
+    getRecordWith(tp, header(desc))
+
+
+def getWithHelpWith[A](
+    tp: TypeForm[A],
+    desc: str,
+    prefs_mod: Mod = idm,
+) -> IO[(A; IO[Unit])] =
+    """
+    getWithHelpWith :: (MonadIO io, ParseRecord a) => Text -> PrefsMod -> io (a, io ())
+    """
+    getRecordWith(tp, header(desc), prefs_mod).__fmap__(x => (x, show_help)) where:
+        show_help: IO[Unit] = handleParseResult(Failure(
+            parserFailure(
+                _prefs(idm), _info(tp, header(desc)), ShowHelpText(nothing), ()
+            )
+        ))
+
+
+def getWithHelp[A](tp: TypeForm[A], desc: str) -> IO[(A; IO[Unit])] =
+    """
+    getWithHelp :: (MonadIO io, ParseRecord a) => Text -> io (a, io ())
+    -- getRecord, and an action that shows the help and ends the program
+    """
+    getWithHelpWith(tp, desc)
+
+
+def getRecordPureWith[A](
+    tp: TypeForm[A],
+    args: str[],
+    info_mod: Mod = idm,
+    prefs_mod: Mod = idm,
+) -> Maybe[A] =
+    """
+    getRecordPureWith :: ParseRecord a => [Text] -> InfoMod a -> PrefsMod -> Maybe a
+    """
+    getParseResult(
+        execParserPure(_prefs(prefs_mod), _info(tp, header("") <> info_mod), list(args))
+    )
+
+
+def getRecordPure[A](tp: TypeForm[A], args: str[]) -> Maybe[A] =
+    """
+    getRecordPure :: ParseRecord a => [Text] -> Maybe a
+    -- getRecordPure(int, ["1"]) == Just(1)
+    """
+    getRecordPureWith(tp, args)
+
+
+__all__ = [
+    "getRecord",
+    "getRecordWith",
+    "getWithHelp",
+    "getWithHelpWith",
+    "getRecordPure",
+    "getRecordPureWith",
+    "parseRecord",
+    "parseRecordWithModifiers",
+    "parseFields",
+    "readField",
+    "readIntegralBounded",
+    "metavarOf",
+    "Help",
+    "Default",
+    "Short",
+    "Positional",
+    "Modifiers",
+    "defaultModifiers",
+    "lispCaseModifiers",
+    "firstLetter",
+]

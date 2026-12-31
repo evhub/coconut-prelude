@@ -41,13 +41,23 @@ from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO, asIO, unIO
 from prelude.base.windows import is_closed
 from prelude.base.show import show
-from prelude.base.types import Either, Just, Left, Maybe, Ordering, Right, Unit, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Ordering,
+    Right,
+    Unit,
+    either,
+    nothing,
+)
 from prelude.Control.Concurrent import threadDelay as _threadDelay
 from prelude.Control.Concurrent.Async import (
     Async,
     async_,
     cancelMany,
-    poll,
     waitSTM,
     withAsync,
 )
@@ -65,9 +75,10 @@ from prelude.Control.Concurrent.STM import (
     writeTVar,
 )
 from prelude.Control.Concurrent.STM import retry as _retry
-from prelude.Control.Exception import bracket, finally_
+from prelude.Control.Exception import bracket, finally_, mask, try_
 from prelude.Control.Foldl import Fold, genericLength, premap
 from prelude.Control.Monad.Managed import Managed, managed, managed_, using, with_
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
 from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
 from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess, exitWith
 from prelude.System.FilePath import (
@@ -102,6 +113,9 @@ operator .||.
 
 #: a Pattern, or a str that stands for itself
 type AsPattern[A] = Pattern[A] | str
+
+#: what went wrong while making a command's input, if anything did
+type _Failure = IORef[Maybe[BaseException]]
 
 
 def _io[A](thunk: () -> A) -> IO[A] =
@@ -891,17 +905,23 @@ def _closed(handle: T.Any) -> (;):
     return ()
 
 
-def _feeding(handle: T.Any, s: Shell[Line]) -> IO[Unit] =
-    """Gives the lines of a Shell to a command, as long as it wants them."""
-    IO(() => (asShell(s).feed(_gives$(handle)), ())[1]) `finally_` IO(
-        () => _closed(handle)
-    )
+def _feeding(handle: T.Any, s: Shell[Line], failure: _Failure) -> IO[Unit] =
+    """
+    Gives the lines of a Shell to a command, as long as it wants them. An
+    exception is noted before the command can see that its input is over, since
+    it can be done soon after that.
+    """
+    mask(restore => (
+        try_(restore(IO(() => asShell(s).feed(_gives$(handle)))), BaseException)
+        .__bind__(result => writeIORef(failure, either(Just, (_ => nothing), result)))
+        .__bind__(_ => IO(() => _closed(handle)))
+    ))
 
 
 def _with_command[R](
     cp: _P.CreateProcess,
     s: Shell[Line],
-    use: (T.Any, T.Any, Async[Unit], _P.ProcessHandle) -> R,
+    use: (T.Any, T.Any, _Failure, _P.ProcessHandle) -> R,
 ) -> R:
     """
     Runs a command whose input is the lines of a Shell, and gives what it
@@ -909,27 +929,34 @@ def _with_command[R](
     after which it's stopped, if it's still running.
     """
 
+    failure: _Failure = unIO(newIORef(nothing))
+
     def running(
         stdin_: Maybe[T.Any],
         out: Maybe[T.Any],
         errors: Maybe[T.Any],
         ph: _P.ProcessHandle,
     ) -> IO[R] =
-        withAsync(_feeding(stdin_.x, s) if stdin_ `isinstance` Just else IO.__pure__(()), feeder => (
+        feeding: IO[Unit] = (
+            _feeding(stdin_.x, s, failure)
+            if stdin_ `isinstance` Just
+            else IO.__pure__(())
+        )
+        withAsync(feeding, _ => (
             # (it's terminated before the feeder is, which could be waiting for it to read something)
-            IO(() => use(out, errors, feeder, ph)) `finally_` _P.terminateProcess(ph)
+            IO(() => use(out, errors, failure, ph)) `finally_` _P.terminateProcess(ph)
         ))
 
     return unIO(_P.withCreateProcess(cp, running))
 
 
-def _finished(feeder: Async[Unit], ph: _P.ProcessHandle) -> ExitCode:
+def _finished(failure: _Failure, ph: _P.ProcessHandle) -> ExitCode:
     """Waits for a command, whose exit code this is, unless there was an exception in making its input."""
     code = unIO(_P.waitForProcess(ph))
-    match unIO(poll(feeder)):
-        case Just(Left(exc)):
+    match unIO(readIORef(failure)):
+        case Just(exc):
             raise exc
-        case _:
+        case Nothing():
             return code
 
 
@@ -945,7 +972,7 @@ def system(cp: _P.CreateProcess, s: Shell[Line]) -> IO[ExitCode] =
     system :: MonadIO io => CreateProcess -> Shell Line -> io ExitCode
     -- the most general way to run a command, whose std_in should be CreatePipe()
     """
-    _io(() => _with_command(cp, s, (_, _errors, feeder, ph) => _finished(feeder, ph)))
+    _io(() => _with_command(cp, s, (_, _errors, failure, ph) => _finished(failure, ph)))
 
 
 def systemStrict(cp: _P.CreateProcess, s: Shell[Line]) -> IO[(ExitCode; str)] =
@@ -956,11 +983,11 @@ def systemStrict(cp: _P.CreateProcess, s: Shell[Line]) -> IO[(ExitCode; str)] =
 def _read_all(
     out: T.Any,
     _: T.Any,
-    feeder: Async[Unit],
+    failure: _Failure,
     ph: _P.ProcessHandle,
 ) -> (ExitCode; str):
     text = out.x.read()
-    return (_finished(feeder, ph), text)
+    return (_finished(failure, ph), text)
 
 
 def systemStrictWithErr(
@@ -974,17 +1001,17 @@ def systemStrictWithErr(
 def _read_both(
     out: T.Any,
     errors: T.Any,
-    feeder: Async[Unit],
+    failure: _Failure,
     ph: _P.ProcessHandle,
 ) -> (ExitCode; str; str):
     reader = unIO(async_(IO(errors.x.read)))
-    code, text = _read_all(out, errors, feeder, ph)
+    code, text = _read_all(out, errors, failure, ph)
     return (code, text, unIO(_wait(reader)))
 
 
-def _succeeded(feeder: Async[Unit], ph: _P.ProcessHandle) -> bool:
+def _succeeded(failure: _Failure, ph: _P.ProcessHandle) -> bool:
     """True, or it raises a command's exit code if it failed."""
-    code = _finished(feeder, ph)
+    code = _finished(failure, ph)
     if code `isinstance` ExitFailure:
         unIO(exitWith(code))
     return True
@@ -996,8 +1023,8 @@ def stream(cp: _P.CreateProcess, s: Shell[Line]) -> Shell[Line] =
     -- the lines that a command writes, as it writes them; if it fails, then
     --  its exit code is raised after them
     """
-    Shell(step => _with_command(_piped(cp), s, (out, _, feeder, ph) => (
-        inhandle(out.x).feed(step) and _succeeded(feeder, ph)
+    Shell(step => _with_command(_piped(cp), s, (out, _, failure, ph) => (
+        inhandle(out.x).feed(step) and _succeeded(failure, ph)
     )))
 
 
@@ -1006,13 +1033,13 @@ def streamWithErr(cp: _P.CreateProcess, s: Shell[Line]) -> Shell[Either[Line, Li
     streamWithErr :: CreateProcess -> Shell Line -> Shell (Either Line Line)
     -- with what it writes to stderr, as Lefts
     """
-    Shell(step => _with_command(_piped(cp, errors=True), s, (out, errors, feeder, ph) => (
+    Shell(step => _with_command(_piped(cp, errors=True), s, (out, errors, failure, ph) => (
         _merged(
             inhandle(out.x).__fmap__(Right),
             inhandle(errors.x).__fmap__(Left),
             _P.terminateProcess(ph),
         ).feed(step)
-        and _succeeded(feeder, ph)
+        and _succeeded(failure, ph)
     )))
 
 

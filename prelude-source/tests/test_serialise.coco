@@ -1,0 +1,196 @@
+"""
+Tests of Codec.Serialise and Codec.CBOR.Encoding, whose bytes were worked out by
+hand from the instances of Haskell's package.
+"""
+
+import dataclasses
+import math
+import typing as T
+from fractions import Fraction
+
+from prelude.base.io import unIO
+from prelude.base.types import (
+    EQ, Either, Just, Left, Maybe, Ordering, Right, Unit, either, nothing
+)
+from prelude.Codec.CBOR.Encoding import *  # NOQA (all of it is tested)
+from prelude.Codec.CBOR.Term import Term, TSimple, TTagged, decodeTerm
+from prelude.Codec.Serialise import *  # NOQA (all of it is tested)
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.Fixed import Centi
+from prelude.Data.Int import Int8
+from prelude.Data.List.NonEmpty import NonEmpty, fromList
+from prelude.Data.Monoid import Sum
+from prelude.Data.Sequence import Seq
+from prelude.Data.These import That, These, These_
+from prelude.Data.Time.Calendar import Day, fromGregorian
+from prelude.Data.Time.Clock import UTCTime, secondsToDiffTime
+from prelude.Data.Tree import Node
+from prelude.Numeric.Natural import Natural
+from prelude.System.IO import WriteMode, withFile
+from prelude.tests.helpers import raised
+
+
+data Point(x: int, y: float)
+
+
+union Shape[A]:
+    data Dot()
+    data Circle(at: A, radius: float)
+    data Many(shapes: T.List[Shape[A]])
+
+
+@dataclasses.dataclass(frozen=True)
+class Settings[A]:
+    level: int
+    extra: A
+
+
+data Celsius(degrees: float):
+    def __encode__(self) -> bytes = encodeDouble(self.degrees)
+
+    @staticmethod
+    def __decode__(term: Term) -> Celsius = Celsius(decode(float, term))
+
+
+CASES = [
+    (int, 0, "00"),
+    (int, -500, "3901f3"),
+    (int, 2**64, "c249010000000000000000"),
+    (bool, True, "f5"),
+    (float, 1.5, "fb3ff8000000000000"),
+    (str, "é", "62c3a9"),
+    (bytes, b"ab", "426162"),
+    (Unit, (), "f6"),
+    (T.List[int], [], "80"),
+    (T.List[int], [1, 2], "9f0102ff"),
+    (type (int; str), (1, "a"), "82016161"),
+    (Maybe[int], nothing, "80"),
+    (Maybe[int], Just(1), "8101"),
+    (Either[int, str], Right("a"), "82016161"),
+    (Ordering, EQ(), "8101"),
+    (These_[int, str], That("a"), "82016161"),
+    (These_[int, str], These(1, "a"), "8302016161"),
+    (T.Mapping[str, int], fd{"b": 1, "a": 2}, "a2616102616201"),
+    (T.AbstractSet[int], f{3, 1, 2}, "83010203"),
+    (Fraction, Fraction(1, 3), "820103"),
+    (complex, 1j, "82fb0000000000000000fb3ff0000000000000"),
+    (Centi, Centi("1.25"), "187d"),
+    (Int8, Int8(-1), "20"),
+    (Natural, Natural(3), "03"),
+    (NonEmpty[int], fromList([1, 2]), "9f0102ff"),
+    (Seq[int], Seq(1, 2), "820102"),
+    (Sum[int], Sum(3), "03"),
+    (Node[int], Node(1, [Node(2, [])]), "82019f820280ff"),
+    (Point, Point(1, 2.5), "830001fb4004000000000000"),
+    (Shape[int], Dot(), "8100"),
+    (Shape[int], Many([Circle(3, 0.0), Dot()]), "82029f830103fb00000000000000008100ff"),
+    (Settings[str], Settings(1, "a"), "8300016161"),
+    (Celsius, Celsius(1.5), "fb3ff8000000000000"),
+    (Day, fromGregorian(1858, 11, 18), "820001"),
+    (T.Any, TTagged(9, [TSimple(23)]), "c981f7"),
+]
+
+
+def test_bytes():
+    assert [serialise(x).hex() for _, x, _ in CASES] == [
+        expected for _, _, expected in CASES
+    ]
+
+
+def test_reading_them():
+    assert [deserialise(tp, bytes.fromhex(bs)) for tp, _, bs in CASES] == [
+        x for _, x, _ in CASES
+    ]
+    assert [type(deserialise(tp, bytes.fromhex(bs))) for tp, _, bs in CASES] == [
+        type(x) for _, x, _ in CASES
+    ]
+
+
+def test_times():
+    t = UTCTime(fromGregorian(2024, 2, 29), secondsToDiffTime(Fraction(3601, 2)))
+    assert deserialise(UTCTime, serialise(t)) == t
+    assert serialise(t)[:4].hex() == "d903e8a2"
+    noon = UTCTime(fromGregorian(1970, 1, 1), secondsToDiffTime(43200))
+    text = encodeTag(0) + encodeString("1970-01-01T12:00:00Z")
+    assert deserialise(UTCTime, text) == noon
+    assert deserialise(UTCTime, encodeTag(1) + encodeInt(43200)) == noon
+    assert deserialise(UTCTime, encodeTag(1) + encodeDouble(43200.0)) == noon
+    before = UTCTime(fromGregorian(1969, 12, 31), secondsToDiffTime(Fraction(1, 4)))
+    assert deserialise(UTCTime, serialise(before)) == before
+    assert (
+        deserialiseOrFail(UTCTime, encodeTag(0) + encodeString("noon")) `isinstance` Left
+    )
+
+
+def test_failures():
+    def why(tp: T.Any, hexed: str) -> str =
+        either(str, repr, deserialiseOrFail(tp, bytes.fromhex(hexed)))
+
+    assert why(int, "f6") == "expected an integer, but got null"
+    assert why(int, "f5") == "expected an integer, but got a bool"
+    assert (
+        why(Int8, "1903e8")
+        == "expected a number in the range of Int8, but got an integer"
+    )
+    assert why(Natural, "20") == "expected a natural number, but got an integer"
+    assert (
+        why(type (int; int), "8101")
+        == "expected a list of length 2, but got a list of length 1"
+    )
+    assert (
+        why(Shape[int], "8103")
+        == "expected one of the 3 constructors of Shape, but got an integer"
+    )
+    assert (
+        why(Shape[int], "820001")
+        == "expected a list of length 1, but got a list of length 2"
+    )
+    assert (
+        why(Maybe[int], "820101")
+        == "expected a list of length 0 or 1, but got a list of length 2"
+    )
+    assert why(NonEmpty[int], "80").startswith("expected a list that isn't empty")
+    assert "left" in why(int, "0101")
+    assert raised(() => deserialise(str, b"\x01")) `isinstance` DeserialiseFailure
+    assert raised(() => serialise(object())) `isinstance` TypeError
+
+
+def test_python_types():
+    assert deserialise(type int?, b"\xf6") is None
+    assert deserialise(type int | str, b"\x61a") == "a"
+    assert deserialise(T.Tuple[int, ...], b"\x82\x01\x02") == (1, 2)
+    assert deserialise(float, b"\x01") == 1.0
+
+
+def test_encodings():
+    parts = [
+        encodeListLenIndef,
+        encodeMapLenIndef + encodeWord(1) + encodeBool(True) + encodeBreak,
+        encodeBytesIndef + encodeBytes(b"a") + encodeBytes(b"b") + encodeBreak,
+        encodeStringIndef + encodeString("a") + encodeBreak,
+        encodeListLen(1) + encodeInteger(-1),
+        encodeMapLen(1) + encodeNull + encodeUndef,
+        encodeSimple(100),
+        encodeFloat16(0.5) + encodeFloat(0.5) + encodeDouble(0.5),
+        encodePreEncoded(b"\x05"),
+        encodeBreak,
+    ]
+    assert decodeTerm(b"".join(parts)) == Right([
+        {1: True}, b"ab", "a", [-1], {None: TSimple(23)}, TSimple(100), 0.5, 0.5, 0.5, 5
+    ])
+    nans = [encodeFloat16(math.nan), encodeFloat(math.nan), encodeDouble(-math.nan)]
+    assert [nan.hex() for nan in nans] == ["f97e00", "fa7fc00000", "fb7ff8000000000000"]
+
+
+def test_files(tmp_path):
+    path = str(tmp_path / "point")
+    unIO(writeFileSerialise(path, Point(1, 2.5)))
+    assert unIO(readFileDeserialise(Point, path)) == Point(1, 2.5)
+    unIO(withFile(path, WriteMode(), hPutSerialise$(?, [1])))
+    assert unIO(readFileDeserialise(type int[], path)) == [1]
+    assert (
+        raised(() => unIO(readFileDeserialise(str, path)))
+        `isinstance` DeserialiseFailure
+    )
+    assert toLazyByteString(serialiseIncremental([])) == b"\x80"
+    assert encode([]) == b"\x80"

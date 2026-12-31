@@ -1,0 +1,179 @@
+"""
+Env.Generic (the envparse package): a parser of environment variables from a
+type.
+
+    data Hello(
+        name: T.Annotated[str, Help("Whom should I greet?")],
+        count: T.Annotated[int, Help("How many times?")] = 1,
+        quiet: bool = False,
+    )
+
+    parse(header("envparse example"), record(Hello))    # from NAME, COUNT, and QUIET
+
+A field's variable is its name in capitals, without the name of its type if it
+starts with that, and with an underscore between words. A field with a default
+doesn't need its variable, and nor does a Maybe (or a str?), but it's still an
+error for it to be wrong; a bool is whether it's set to something. Values are
+written as they are for prelude.Options.Generic. A field that's another data type has its own fields'
+variables, after its name: DB_HOST and DB_PORT for db: Database.
+
+To read a type in another way, define __envField__, a static method that's given
+the variable's name and Mods, and gives a Parser, or __envRecord__, which takes
+nothing and gives the Parser for the whole type.
+"""
+
+import dataclasses as _dataclasses
+import typing as T
+
+from prelude.base.classes import asTypeOf, \fmap, mempty, pure
+from prelude.base.foldable import sequenceA
+from prelude.base.instances import defines, method
+from prelude.base.operators import operator <>, operator <|>
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Data.Aeson import camelTo2
+from prelude.Env import (
+    Mod, Parser, Reader, UnreadError, \help, prefixed, switch, unlessUnset, var
+)
+from prelude.Options.Generic import _is_single, Help, readField
+from prelude.typevars import TypeForm
+from prelude.util import (
+    _union_of,
+    _union_variants,
+    field_defaults,
+    field_types,
+    type_parts,
+    unalias,
+)
+
+
+def record[A](tp: TypeForm[A]) -> Parser[A] =
+    """
+    class Record e a where
+        record :: Parser e a
+    -- the parser for a data type (or a dataclass, or a union, which is the
+    --  first of its constructors that works)
+    """
+    _record(origin, args) where:
+        origin, args = type_parts(tp)
+
+
+def _always(x: T.Any) -> Parser[T.Any] = pure(x) `asTypeOf` switch("")
+
+
+case def _record:
+    type(origin: T.Any, args: T.Any[]) -> Parser[T.Any]
+    case(
+        origin,
+        args,
+        if origin `defines` "__envRecord__"
+    ) = method(origin, "__envRecord__")(*args)
+    case(origin, args if _union_variants(origin)) =
+        reduce(
+            (<|>), [_constructor(con, args, origin) for con in _union_variants(origin)]
+        )
+    case(origin, args if _is_record(origin)) = _constructor(
+        origin, args, _union_of(origin) ?? origin
+    )
+    case(origin, _):
+        raise TypeError(f"{origin!r} isn't a data type")
+
+
+def _is_record(origin: T.Any) -> bool =
+    origin `hasattr` "_fields" or _dataclasses.is_dataclass(origin)
+
+
+def _constructor(con: T.Any, args: T.Any[], owner: T.Any) -> Parser[T.Any] = (
+    sequenceA([
+        _field(
+            tp,
+            _variable(con.__name__, name),
+            mempty,
+            Just(defaults[name]) if name in defaults else nothing,
+        )
+        for name, tp in tps.items()
+    ]) |> fmap$(xs => con(*xs))
+    if tps else _always(con())
+) where:
+    tps = field_types(con, tuple(args), owner, annotated=True)
+    defaults = field_defaults(con)
+
+
+def _variable(con: str, name: str) -> str =
+    """The name of a field's variable."""
+    (camelTo2("_", rest) or camelTo2("_", name)).upper() where:
+        rest = (name[len(con) :] if name.startswith(con.lower()) else name).strip("_")
+
+
+def field[A](tp: TypeForm[A], name: str, mod: Mod = mempty) -> Parser[A] =
+    """
+    class Field e a where
+        field :: String -> Maybe String -> Parser e a
+    -- the parser for a single variable
+    """
+    _field(tp, name, mod, nothing)
+
+
+def _field(tp: T.Any, name: str, mod: T.Any, default: Maybe[T.Any]) -> Parser[T.Any]:
+    bare = unalias(tp)
+    if T.get_origin(bare) is T.Annotated:
+        helps = [
+            \help(note.text) for note in bare.__metadata__ if note `isinstance` Help
+        ]
+        return _field(
+            bare.__origin__,
+            name,
+            reduce((<>), helps, mod `asTypeOf` Mod(ident)),
+            default,
+        )
+    return _one(*type_parts(bare), name, mod, default)
+
+
+case def _one:
+    type(
+        origin: T.Any,
+        args: T.Any[],
+        name: str,
+        mod: T.Any,
+        default: Maybe[T.Any],
+    ) -> Parser[T.Any]
+    case(origin, _, name, mod, default if origin `defines` "__envField__") =
+        _or(default, method(origin, "__envField__")(name, mod))
+    case(==bool, _, name, _, Just(True)):
+        raise TypeError(
+            f"{name} can't be on by default, since it's only off if it isn't set"
+        )
+    case(==bool, _, name, mod, _) = switch(name, mod)
+    case(==Maybe, (tp,), name, mod, default) =
+        _or(
+            Just(maybe(nothing, ident, default)),
+            \fmap(Just, _field(tp, name, mod, nothing)),
+        )
+    case(==T.Union, (*tps, ==type(None)), name, mod, default) =
+        _or(
+            Just(maybe(None, ident, default)),
+            _field(T.Union[tuple(tps)], name, mod, nothing),
+        )
+    case(
+        origin,
+        args,
+        name,
+        _,
+        default,
+        if _is_record(origin) and not _is_single(origin)
+    ) =
+        _or(default, prefixed(name + "_", _record(origin, args)))
+    case(origin, args, name, mod, default) =
+        _or(default, var(_reader(origin[tuple(args)] if args else origin), name, mod))
+
+
+def _reader(tp: T.Any) -> Reader[T.Any] =
+    """A single value, which can be anything that a command line's can be."""
+    s => either(_ => Left(UnreadError(show(s))), Right, readField(tp).run(s))
+
+
+def _or(default: Maybe[T.Any], p: Parser[T.Any]) -> Parser[T.Any] =
+    reduce((flip(unlessUnset)), default, p)
+
+
+__all__ = ["record", "field", "Help"]

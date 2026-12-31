@@ -1,0 +1,285 @@
+"""Tests of Env and Env.Generic, many of which are from envparse's own."""
+
+import dataclasses
+import os
+import typing as T
+
+
+from prelude.base.classes import liftA2, \fmap, pure, asTypeOf, empty
+from prelude.base.io import unIO, IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
+from prelude.Data.Monoid import Sum
+from prelude.Data.Time.Calendar import Day, fromGregorian
+from prelude.Env import *  # NOQA (all of it is tested)
+from prelude.Env import operator <=<, operator >=>, operator <>, operator <|>
+from prelude.Env.Generic import Help, field, record
+from prelude.tests.helpers import raised
+
+
+ENV = {
+    "foo": "bar",
+    "spec_foo": "totally-not-bar",
+    "prepromorphism": "zygohistomorphic",
+    "qux": "quux",
+    "num": "4",
+    "num2": "7",
+    "yep": "!",
+    "empty": "",
+}
+
+
+def p(parser: T.Any) -> T.Any = either(const(None), ident, parsePure(parser, ENV))
+
+
+def greater_than_5(s: str) -> Either[T.Any, int] =
+    Right(int(s)) if s.isdigit() and int(s) > 5 else Left(UnreadError("fail"))
+
+
+def test_parsing():
+    assert parsePure(pure(()) `asTypeOf` switch("x"), ENV) == Right(())
+    assert parsePure(empty `asTypeOf` switch("x"), ENV) == Left([])
+    assert parsePure(var(str_, "xyzzy"), ENV) == Left([("xyzzy", UnsetError())])
+    assert p(var(str_, "foo")) == "bar"
+    assert p(liftA2((a, b) => (a, b), var(str_, "foo"), var(str_, "qux"))) == (
+        "bar",
+        "quux",
+    )
+    assert [p(flag(4, 7, name)) for name in ["foo", "empty", "xyzzy"]] == [7, 4, 4]
+    assert [p(switch(name)) for name in ["foo", "empty", "xyzzy"]] == [
+        True,
+        False,
+        False,
+    ]
+
+
+def test_readers():
+    assert p(var(auto(int), "num")) == 4
+    assert [p(var(greater_than_5, name)) for name in ["num", "num2"]] == [None, 7]
+    assert parsePure(var(str_ <=< nonempty, "empty"), ENV) == Left(
+        [("empty", EmptyError())]
+    )
+    assert parsePure(var(nonempty >=> auto(int), "num"), ENV) == Right(4)
+    assert parsePure(var(auto(int), "foo", def_(4)), ENV) == Left(
+        [("foo", UnreadError('"bar"'))]
+    )
+    assert char("a") == Right("a")
+    assert char("ab") == Left(UnreadError("must be a one-character string"))
+    assert [splitOn(":")(s) for s in ["", "a", "a:b:", ":"]] == [
+        Right([]), Right(["a"]), Right(["a", "b", ""]), Right(["", ""])
+    ]
+    assert eitherReader(_ => Left("no"))("a") == Left(UnreadError('no: "a"'))
+    assert eitherReader(s => Right(s * 2))("a") == Right("aa")
+
+
+def test_alternatives_and_mods():
+    def one(n: int, name: str, mod: T.Any = help("a number")) -> T.Any =
+        var((_ => Right(n)), name, mod)
+
+    assert p(asum([one(1, "nope"), one(2, "still-nope"), one(3, "yep")])) == 3
+    assert p(asum([one(1, "nope"), one(2, "still-nope", def_(4)), one(3, "yep")])) == 4
+    assert p(optional(var(auto(int), "foo"))) == nothing
+    assert p(optional(var(auto(int), "num"))) == Just(4)
+    assert p(one(1, "never", def_(4) <> def_(7))) == 7
+    assert p(prefixed("spec_", var(str_, "foo"))) == "totally-not-bar"
+    assert (
+        p(prefixed("pre", prefixed("pro", var(str_, "morphism")))) == "zygohistomorphic"
+    )
+    # (the first alternative's errors are the ones that are reported)
+    assert parsePure(one(1, "a") <|> one(2, "b"), {}) == Left([("a", UnsetError())])
+
+
+def test_unless_unset():
+    both = unlessUnset(
+        (0, 0), liftA2((a, b) => (a, b), var(auto(int), "a"), var(auto(int), "b"))
+    )
+    assert parsePure(both, {}) == Right((0, 0))
+    assert parsePure(both, {"a": "1", "b": "2"}) == Right((1, 2))
+    assert parsePure(prefixed("x", both), {"xa": "1"}) == Left([("xb", UnsetError())])
+
+
+def hello() -> T.Any =
+    liftA2(
+        (name, quiet) => (name, quiet),
+        var(str_ <=< nonempty, "NAME", help("Target for the greeting")),
+        switch("QUIET", help("Whether to actually print the greeting")),
+    )
+
+
+def test_help():
+    result = unIO(
+        parseOr(
+            IO.__pure__, header("envparse example"), prefixed("HELLO_TEST_", hello())
+        )
+    )
+    assert result == Left("""envparse example
+
+Available environment variables:
+
+  HELLO_TEST_NAME        Target for the greeting
+  HELLO_TEST_QUIET       Whether to actually print the greeting
+
+Parsing errors:
+
+  HELLO_TEST_NAME is unset""")
+    parser = asum([
+        var(
+            auto(int),
+            "A_NAME_THATS_MUCH_TOO_LONG",
+            help("one two three four") <> def_(3) <> showDef,
+        ),
+        var(auto(int), "PLAIN"),
+        var(auto(int), "BLANK", help("")),
+        var(auto(int), "LONG", help("a" * 12)),
+    ])
+    assert helpDoc(parser, 35) == """Available environment variables:
+
+  A_NAME_THATS_MUCH_TOO_LONG
+                         one two
+                         three four
+                         (default:
+                         3)
+  BLANK
+  LONG                   aaaaaaaaaa
+                         aa
+  PLAIN"""
+
+
+data NonPositive(n: int)
+
+
+def positive(n: int) -> Either[T.Any, int] = Right(n) if n > 0 else Left(NonPositive(n))
+
+
+def test_errors_of_your_own(monkeypatch):
+    monkeypatch.setenv("PRELUDE_COUNT", "0")
+    monkeypatch.setenv("PRELUDE_BLANK", "")
+    parser = liftA2(
+        (n, s) => (n, s),
+        var(positive <=< auto(int), "PRELUDE_COUNT"),
+        var(nonempty, "PRELUDE_BLANK"),
+    )
+
+    case def handler:
+        type(name: str, err: T.Any) -> Maybe[str]
+        case(name, NonPositive(n)) = Just(f"  {name} must be > 0, but is {n}")
+        case(name, err) = defaultErrorHandler(name, err)
+
+    def errors(mod: T.Any) -> str =
+        either(ident, repr, unIO(parseOr(IO.__pure__, mod, parser))).split("\n\n")[-1]
+
+    assert errors(handleError(handler)) == (
+        "  PRELUDE_BLANK is empty\n  PRELUDE_COUNT must be > 0, but is 0"
+    )
+    assert errors(ident) == "  PRELUDE_BLANK is empty\n  PRELUDE_COUNT: NonPositive 0"
+    assert errors(handleError((_, _err) => nothing)) == ""
+    shown = either(ident, repr, unIO(parseOr(
+        IO.__pure__, desc("a b " * 8) ..> footer("The end") ..> widthMax(3), parser
+    )))
+    assert shown.startswith("a b a b a b a b a b a b a b a b\n\nAvailable")
+    assert "\n\nThe end\n\nParsing errors:" in shown
+
+
+def test_sensitive(monkeypatch, capsys):
+    monkeypatch.setenv("PRELUDE_FOO", "4")
+    monkeypatch.setenv("PRELUDE_BAR", "bar")
+
+    def total() -> T.Any = liftA2(
+        (+),
+        var(auto(int), "PRELUDE_FOO"),
+        sensitive(var(auto(int), "PRELUDE_BAR")),
+    )
+
+    assert raised(() => unIO(parse(header("hi"), total()))) `isinstance` SystemExit
+    assert (
+        "PRELUDE_BAR has value \"bar\" that cannot be parsed" in capsys.readouterr().err
+    )
+    assert os.environ["PRELUDE_BAR"] == "bar"
+    monkeypatch.setenv("PRELUDE_BAR", "7")
+    assert unIO(parse(header("hi"), total())) == 11
+    assert "PRELUDE_BAR" not in os.environ
+    assert os.environ["PRELUDE_FOO"] == "4"
+
+
+data Qux(quxXyz: bool, quxXyzZy: int)
+
+data Database(host: str, port: int = 5432)
+
+
+union Color:
+    data Red()
+    data Blue()
+
+
+data App(
+    name: T.Annotated[str, Help("What it's called")],
+    db: Database,
+    since: Day = fromGregorian(2020, 1, 1),
+    color: Color = Red(),
+    logs: Maybe[Database] = nothing,
+    limit: int? = None,
+    total: Sum[int] = Sum(0),
+    class_: str = "a",
+)
+
+
+@dataclasses.dataclass
+class Point[A]:
+    x: A
+    tags: T.List[int] = dataclasses.field(default_factory=list)
+
+
+data Celsius(degrees: float):
+    @staticmethod
+    def __envField__(name: str, mod: Mod) -> Parser[Celsius] =
+        \fmap(Celsius, var(auto(float), name + "_C", mod))
+
+
+union Login:
+    data Token(token: str)
+    data Password(user: str, password: str)
+
+
+def test_generic():
+    assert parsePure(record(Qux), {"XYZ": "1", "XYZ_ZY": "7"}) == Right(Qux(True, 7))
+    small = {"NAME": "x", "DB_HOST": "h"}
+    assert parsePure(record(App), small) == Right(App("x", Database("h")))
+    everything = {
+        **small,
+        "DB_PORT": "1",
+        "SINCE": "2021-02-03",
+        "COLOR": "blue",
+        "LOGS_HOST": "l",
+        "LIMIT": "3", "TOTAL": "4", "CLASS": "b",
+    }
+    assert parsePure(record(App), everything) == Right(App(
+        "x",
+        Database("h", 1),
+        fromGregorian(2021, 2, 3),
+        Blue(),
+        Just(Database("l")),
+        3,
+        Sum(4),
+        "b",
+    ))
+    assert parsePure(record(App), {"DB_PORT": "a", "COLOR": "pink", "LOGS_PORT": "1", "LIMIT": "x"}) == Left([
+        ("NAME", UnsetError()),
+        ("DB_HOST", UnsetError()),
+        ("DB_PORT", UnreadError('"a"')),
+        ("COLOR", UnreadError('"pink"')),
+        ("LOGS_HOST", UnsetError()),
+        ("LIMIT", UnreadError('"x"')),
+    ])
+    assert "  NAME                   What it's called\n" in helpDoc(record(App))
+
+
+def test_generic_types():
+    assert parsePure(record(Point[int]), {"X": "3"}) == Right(Point(3))
+    assert parsePure(record(Point[str]), {"X": "3", "TAGS": "[1,2]"}) == Right(
+        Point("3", [1, 2])
+    )
+    assert parsePure(field(Celsius, "TEMP"), {"TEMP_C": "1.5"}) == Right(Celsius(1.5))
+    assert parsePure(record(Login), {"USER": "u", "PASSWORD": "p"}) == Right(
+        Password("u", "p")
+    )
+    assert parsePure(record(Login), {"TOKEN": "t"}) == Right(Token("t"))
+    assert raised(() => record(int)) `isinstance` TypeError

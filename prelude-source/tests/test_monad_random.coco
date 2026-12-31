@@ -1,0 +1,140 @@
+"""
+Tests of Control.Monad.Random (the MonadRandom package).
+"""
+
+import typing as T
+from collections import Counter
+
+from prelude.base.classes import asTypeOf, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, nothing
+from prelude.Control.Exception import ErrorCall
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Random import *  # NOQA (all of it is tested)
+from prelude.Control.Monad.State import StateT, evalStateT, get, modify, runStateT
+from prelude.Control.Monad.Trans.Random import RandGen, withRandGen, withRandGen_
+from prelude.Data.Functor.Identity import Identity
+from prelude.System.Random import randomR, uniformShuffleList
+from prelude.System.Random.Stateful import uniformRM
+from prelude.tests.helpers import raised
+
+
+@do
+async def roll(dice: int) -> Rand[StdGen, T.List[int]]:
+    rolls = await replicateM(dice, getRandomR((1, 6)))
+    return pure(list(rolls))
+
+
+def test_rand():
+    g = mkStdGen(7)
+    first, after = runRand(roll(2), g)
+    assert (first[0], first[1]) == (
+        randomR((1, 6), g)[0],
+        randomR((1, 6), randomR((1, 6), g)[1])[0],
+    )
+    assert evalRand(roll(2), g) == first
+    assert execRand(roll(2), g) == after
+    assert evalRand(roll(100), g) |> set == {1, 2, 3, 4, 5, 6}
+    assert runRand(pure(3), g) == (3, g)
+
+
+def test_kinds_of_randomness():
+    @do
+    async def everything() -> Rand[StdGen, T.Any]:
+        flag = await getRandom(bool)
+        some = await getRandomRs((1, 6))
+        more = await getRandoms(bool)
+        own = await getSplit
+        shuffled = await getRandomWith(uniformShuffleList$([1, 2, 3]))
+        return pure((flag, list(some$[:3]), list(more$[:3]), own, sorted(shuffled)))
+
+    flag, some, more, own, shuffled = evalRand(everything(), mkStdGen(1))
+    assert (
+        flag `isinstance` bool
+        and len(some) == len(more) == 3
+        and own `isinstance` StdGen
+    )
+    assert shuffled == [1, 2, 3]
+
+
+def test_choosing():
+    @do
+    async def weather() -> Rand[StdGen, T.Any]:
+        days = await replicateM(4000, fromList([("rain", 1), ("sun", 3), ("frogs", 0)]))
+        return pure(Counter(days))
+
+    counts = evalRand(weather(), mkStdGen(5))
+    assert set(counts) == {"rain", "sun"} and 850 < counts["rain"] < 1150
+    g = mkStdGen(3)
+    assert evalRand(uniform("a"), g) == "a"
+    assert evalRand(uniformMay([]), g) == nothing
+    assert evalRand(uniformMay({1}), g) == Just(1)
+    assert evalRand(weighted([("a", 0), ("b", 0.5)]), g) == "b"
+    assert evalRand(weightedMay([("a", 0)]), g) == nothing
+    assert evalRand(fromListMay([]), g) == nothing
+    assert raised(() => evalRand(uniform([]), g)) `isinstance` ErrorCall
+
+
+def test_transformers():
+    @do
+    async def counting() -> StateT[int, T.Any, T.Any]:
+        n = await getRandomR((1, 6))
+        await modify((+)$(n))
+        total = await get
+        return pure((n, total))
+
+    n, total = evalRand(evalStateT(counting(), 10), mkStdGen(2))
+    assert total == n + 10
+    in_io = unIO(evalStateT(counting(), 10))
+    assert in_io[1] == in_io[0] + 10
+
+    @do
+    async def inside() -> RandT[StdGen, StateT[int, IO, T.Any], int]:
+        n = await getRandomR((1, 6))
+        await modify((+)$(n))
+        return pure(n)
+
+    (m, after), state = unIO(runStateT(runRandT(inside(), mkStdGen(2)), 1))
+    assert state == m + 1 and after != mkStdGen(2)
+    assert unIO(evalRandTIO(roll(3))) |> len == 3
+    assert unIO(evalRandIO(roll(3))) |> len == 3
+    assert unIO(getRandomR((2, 2))) == 2
+
+
+def test_interleave():
+    def after(dice: int) -> T.Any =
+        @do
+        async def program() -> Rand[StdGen, float]:
+            await interleave(roll(dice))
+            return getRandom(float)
+
+        evalRand(program(), mkStdGen(9))
+
+    assert after(1) == after(50)
+    assert evalRand(evalStateT(interleave(getRandomR((3, 3))), 0), mkStdGen(9)) == 3
+
+
+def test_generators():
+    g = mkStdGen(4)
+    assert withRandGen(g, uniformRM$((1, 6))) `asTypeOf` Identity(None) == Identity(
+        randomR((1, 6), g)
+    )
+    assert withRandGen_(g, uniformRM$((1, 6))) `asTypeOf` Identity(None) == Identity(
+        randomR((1, 6), g)[0]
+    )
+    assert evalRand(liftRandT(g => pure((g, g))), g) == g
+    assert evalRand(liftRand(g => (1, g)), g) == 1
+    assert evalRand(withRand(const(mkStdGen(1)), roll(3)), g) == evalRand(
+        roll(3), mkStdGen(1)
+    )
+    assert evalRand(withRandT(const(mkStdGen(1)), roll(3)), g) == evalRand(
+        roll(3), mkStdGen(1)
+    )
+    assert evalRand(mapRand((def ((x, g)) => (len(x), g)), roll(3)), g) == 3
+    assert evalRandT(mapRandT(ident, roll(0)), g) `asTypeOf` Identity(None) == Identity(
+        []
+    )
+    assert execRandT(roll(0), g) `asTypeOf` Identity(None) == Identity(g)
+    assert unIO(newStdGen) != unIO(newStdGen)
+    assert RandGen() == RandGen()
