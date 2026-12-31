@@ -201,7 +201,7 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
     ]
     assert _found(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())
     assert _found(globDir(patterns, "System")) == found
-    matched, unmatched = unIO(
+    matched, unmatched = _found(
         globDirWith(GlobOptions(includeUnmatched=True), patterns, "System")
     )
     assert matched == found

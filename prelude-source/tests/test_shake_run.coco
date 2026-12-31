@@ -546,7 +546,8 @@ def test_sharing(how: str) -> None:
     write("In", "1")
     crash(rules(True), "File")
     assert runs(True) == {"1"}
-    consume(map(os.remove, outs))
+    # (what's shared is read-only, which Windows doesn't remove)
+    consume((os.chmod(path, 0o666), os.remove(path)) for path in outs)
     write("In", "2")
     assert runs(True) == {"2"}
     assert runs(True, "--metadata=elsewhere") == {"2"}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd0e2b54
+# __coconut_hash__ = 0x14439ecf
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_glob.coco by the Coconut compiler; edit that file rather than this one.
@@ -401,7 +401,7 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:  #194 (line in Coconu
         ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"]]  #200 (line in Coconut source)
     assert _found(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())  #202 (line in Coconut source)
     assert _found(globDir(patterns, "System")) == found  #203 (line in Coconut source)
-    matched, unmatched = unIO(  #204 (line in Coconut source)
+    matched, unmatched = _found(  #204 (line in Coconut source)
         globDirWith(GlobOptions(includeUnmatched=True), patterns, "System"))  #205 (line in Coconut source)
     assert matched == found, TYPE_CHECKING or _coconut_assert_msg('matched == found', 'matched', matched, 'found', found)  #207 (line in Coconut source)
     everything = {  #208 (line in Coconut source)

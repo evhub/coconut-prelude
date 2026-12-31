@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa86458fa
+# __coconut_hash__ = 0xa2a46608
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Hakyll/Core/Identifier/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -98,7 +98,7 @@ from prelude.base.deriving import Ord  #9 (line in Coconut source)
 from prelude.base.types import Just  #10 (line in Coconut source)
 from prelude.base.types import Maybe  #10 (line in Coconut source)
 from prelude.base.types import Nothing  #10 (line in Coconut source)
-from prelude.System.FilePath import normalise  #11 (line in Coconut source)
+from prelude.Hakyll.Core.Util.File import _normal_path  #11 (line in Coconut source)
 
 
 @deriving(Ord)  #14 (line in Coconut source)
@@ -146,7 +146,7 @@ def fromFilePath(path: str) -> Identifier:  #29 (line in Coconut source)
     """
     fromFilePath :: FilePath -> Identifier
     """  #32 (line in Coconut source)
-    return _coconut_tail_call_of(Identifier)(Nothing(), normalise(path))  #33 (line in Coconut source)
+    return _coconut_tail_call_of(Identifier)(Nothing(), _normal_path(path))  #33 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFilePath)  #29 (line in Coconut source)

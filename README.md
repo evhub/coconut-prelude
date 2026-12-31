@@ -524,6 +524,16 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.55.1
+
+- The tests now also run on Windows and macOS (each file by itself, in `.github/workflows/platforms.yml`), which found what was wrong there:
+  - Waiting for a pipe or a console (`hWaitForInput`, `isEOF`, `threadWaitRead`, …) and for a connection that's refused no longer hangs or fails on Windows, and neither does a UDP server end there because something it sent got nowhere.
+  - `System.FilePath.normalise` and `dropTrailingPathSeparator` follow Haskell's rules for drives, servers, and `/` on Windows, and so does `Path`.
+  - Files that Hakyll, Brick (themes and key bindings), Shake, Turtle, and tasty-bench read and write are in UTF-8, whatever the system's encoding is, and Hakyll's identifiers have `/`s everywhere.
+  - An open log file can be renamed on Windows, so `System.Log.FastLogger`'s rotation works; Shake's shared cache can replace its read-only files; copied links to directories stay links to directories; and `getPermissions` tells programs by their extensions.
+  - Socket options and control messages have the numbers and sizes that macOS and Windows use.
+- `isPortUnreachableError`, `System.Envy.setEnvironment`, and a command that doesn't read all of its input behave the same on each system.
+
 ## Changes in 0.55.0
 
 - New: `Servant.Auth` and `Servant.Auth.Server` (**servant-auth**, **servant-auth-server**, and the rest of their family): `Auth([JWT, Cookie], User) / api` in a Servant API finds out who a request is from, and gives the handlers an `AuthResult[User]`. `acceptLogin` and `clearSession` set and clear the cookies, which are renewed with every response, and a request with a cookie also has to prove that it's from one of the site's own pages. `throwAll(api, err401)` is a whole API that only refuses. `Servant.Docs` and `Servant.OpenApi` describe it, and a way of your own to log in is a class with one method. Tests come from the Haskell package's.

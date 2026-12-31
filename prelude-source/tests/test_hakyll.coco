@@ -62,7 +62,7 @@ from prelude.Hakyll.Web.Template.Internal.Element import (
     TrimL,
     TrimR,
 )
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import needs_sh, raised
 from prelude.System.Exit import ExitFailure, ExitSuccess
 from prelude.Text.HTML.TagSoup import TagOpen
 import prelude.Hakyll.Commands as Commands
@@ -557,6 +557,7 @@ def test_store() -> None:
     assert not unIO(isMember(store, ["foo", "baz"]))
 
 
+@needs_sh
 def test_unix_filter() -> None:
     filtered = def (program: str, *args: str) => (
         getResourceString >>>= withItemBody$(unixFilter$(program, list(args)))

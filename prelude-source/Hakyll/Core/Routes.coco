@@ -16,6 +16,7 @@ from prelude.base.classes import pure
 from prelude.base.do_notation import \do
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Nothing
+from prelude.Hakyll.Core.Util.File import _normal_path
 from prelude.Hakyll.Core.Identifier import (
     asIdentifier,
     fromFilePath,
@@ -26,7 +27,7 @@ from prelude.Hakyll.Core.Identifier.Pattern import AnyPattern, asPattern, matche
 from prelude.Hakyll.Core.Metadata import Metadata
 from prelude.Hakyll.Core.Provider import Provider, resourceMetadata
 from prelude.Hakyll.Core.Util.String import removeWinPathSeparator, replaceAll
-from prelude.System.FilePath import normalise, replaceExtension
+from prelude.System.FilePath import replaceExtension
 
 #: type UsedMetadata = Bool
 type UsedMetadata = bool
@@ -142,7 +143,7 @@ def gsubRoute(pattern: str, func: str -> str) -> Routes =
         name => toFilePath(name)
         |> removeWinPathSeparator
         |> replaceAll$(pattern, func)
-        |> normalise
+        |> _normal_path
     )
 
 

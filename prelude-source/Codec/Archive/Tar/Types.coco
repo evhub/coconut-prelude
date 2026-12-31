@@ -238,7 +238,10 @@ def toLinkTarget(path: str) -> Maybe[LinkTarget] =
     """
     (
         nothing
-        if _os.path.isabs(path) or len(_encoded(path)) > 100
+        # (isabs says that /a isn't on Windows, where its drive is missing)
+        if path[:1] in ("/", _os.sep)
+        or _os.path.isabs(path)
+        or len(_encoded(path)) > 100
         else Just(LinkTarget(_encoded(_posix(path))))
     )
 

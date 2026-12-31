@@ -47,7 +47,7 @@ from prelude.Codec.Archive.Zip import (
     writeSymbolicLinkEntry,
 )
 from prelude.Data.Binary import decode, encode
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import posix, raised
 
 WORK = b"all work and no play" * 50
 ARCHIVE = Archive(
@@ -293,7 +293,7 @@ def test_extract(files: T.Any, capsys: T.Any) -> None:
     assert os.stat(out / "a.txt").st_mtime == 1000000000
     # again, over the files that are there, and saying so
     unIO(extractFilesFromArchive([*opts, OptVerbose()], archive))
-    said = capsys.readouterr().err.splitlines()
+    said = list(map(posix, capsys.readouterr().err.splitlines()))
     assert said[:2] == [" inflating: out/src/a.txt", "extracting: out/src/inner/run"]
     assert said[2] == "linking out/src/link to a.txt"
     # without the option, links are files of what they're to

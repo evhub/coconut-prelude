@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18cd393f
+# __coconut_hash__ = 0x7d883e78
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_zip.coco by the Coconut compiler; edit that file rather than this one.
@@ -142,6 +142,7 @@ from prelude.Codec.Archive.Zip import writeEntry  #12 (line in Coconut source)
 from prelude.Codec.Archive.Zip import writeSymbolicLinkEntry  #12 (line in Coconut source)
 from prelude.Data.Binary import decode  #49 (line in Coconut source)
 from prelude.Data.Binary import encode  #49 (line in Coconut source)
+from prelude.tests.helpers import posix  #50 (line in Coconut source)
 from prelude.tests.helpers import raised  #50 (line in Coconut source)
 
 WORK = b"all work and no play" * 50  #52 (line in Coconut source)
@@ -404,7 +405,7 @@ def test_extract(files: T.Any, capsys: T.Any) -> None:  #283 (line in Coconut so
     assert os.stat(out / "a.txt").st_mtime == 1000000000  #293 (line in Coconut source)
     # again, over the files that are there, and saying so
     unIO(extractFilesFromArchive([*opts, OptVerbose()], archive))  #295 (line in Coconut source)
-    said = capsys.readouterr().err.splitlines()  #296 (line in Coconut source)
+    said = list(map(posix, capsys.readouterr().err.splitlines()))  #296 (line in Coconut source)
     assert said[:2] == [" inflating: out/src/a.txt", "extracting: out/src/inner/run"]  #297 (line in Coconut source)
     assert said[2] == "linking out/src/link to a.txt", TYPE_CHECKING or _coconut_assert_msg('said[2] == "linking out/src/link to a.txt"', 'said[2]', said[2])  #298 (line in Coconut source)
     # without the option, links are files of what they're to

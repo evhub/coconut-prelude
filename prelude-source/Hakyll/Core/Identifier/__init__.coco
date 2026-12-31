@@ -8,7 +8,7 @@ Anything here that takes an Identifier also takes a str, for its path.
 
 from prelude.base.deriving import deriving, Ord
 from prelude.base.types import Just, Maybe, Nothing
-from prelude.System.FilePath import normalise
+from prelude.Hakyll.Core.Util.File import _normal_path
 
 
 @deriving(Ord)
@@ -30,7 +30,7 @@ def fromFilePath(path: str) -> Identifier =
     """
     fromFilePath :: FilePath -> Identifier
     """
-    Identifier(Nothing(), normalise(path))
+    Identifier(Nothing(), _normal_path(path))
 
 
 case def asIdentifier:

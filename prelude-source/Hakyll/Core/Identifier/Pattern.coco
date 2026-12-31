@@ -22,7 +22,7 @@ from prelude.Hakyll.Core.Identifier import (
     toFilePath,
 )
 from prelude.Hakyll.Core.Util.String import removeWinPathSeparator
-from prelude.System.FilePath import normalise
+from prelude.Hakyll.Core.Util.File import _normal_path
 from prelude.Text.Regex.Base import matchOnce
 from prelude.Text.Regex.TDFA import makeRegex
 
@@ -79,7 +79,9 @@ def fromGlob(glob: str) -> Pattern =
     """
     Glob(
         tuple(
-            _component(part) for part in _re.split(r"(\*\*|\*)", normalise(glob)) if part
+            _component(part)
+            for part in _re.split(r"(\*\*|\*)", _normal_path(glob))
+            if part
         )
     )
 

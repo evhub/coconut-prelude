@@ -43,6 +43,8 @@ make clean         # Remove all generated files
 make docs          # Generate HTML documentation with pydoc
 ```
 
+CI also runs the tests on Windows and macOS (`.github/workflows/platforms.yml`): open text files with `encoding="utf-8"`, write a path in a test with `tests/helpers.coco`'s `posix` or `native`, and mark a test whose commands are written for `sh` with `@needs_sh`.
+
 When iterating, `coconut prelude-source prelude --jobs sys` recompiles only changed files. Running pyright over everything takes a few minutes.
 
 ## Architecture
@@ -67,6 +69,7 @@ prelude-source/
 │   ├── trampoline.coco      # stack-safe interpreter for IO, State, Reader, and STM
 │   ├── io.coco              # the IO monad and basic I/O
 │   ├── masking.coco         # asynchronous exceptions: masking, throwTo, interruptible waits, deadlock detection
+│   ├── windows.coco        # what Windows does differently with files and pipes: waiting for one, telling that nothing reads one any more, and log files that can be renamed
 │   ├── ioerror.coco         # IOErrorType and GHC's IOError fields on OSErrors
 │   ├── do_notation.coco     # do notation from async functions (or generators), and among
 │   ├── http1.coco           # HTTP/1.1's heads and bodies on a socket, which Warp and http-client share

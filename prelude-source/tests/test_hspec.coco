@@ -268,7 +268,8 @@ def test_locations(capsys):
     ]
     with open(
         posix(__file__).replace("/prelude/", "/prelude-source/").removesuffix(".py")
-        + ".coco"
+        + ".coco",
+        encoding="utf-8",
     ) as file:
         source = file.read().splitlines()
     assert line > 0 and len(found) == 2

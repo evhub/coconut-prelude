@@ -17,7 +17,12 @@ from prelude.System.Directory import (
     listDirectory,
     removeDirectoryRecursive,
 )
-from prelude.System.FilePath import takeDirectory
+from prelude.System.FilePath import normalise, pathSeparator, takeDirectory
+
+
+def _normal_path(path: str) -> str =
+    """A path as identifiers have them: with /s on Windows too, so that patterns and routes mean the same there."""
+    normalise(path).replace(pathSeparator, "/")
 
 
 def _read_text(path: str) -> str:
