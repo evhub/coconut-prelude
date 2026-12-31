@@ -1,0 +1,133 @@
+"""
+Servant.Auth (the servant-auth package, and servant-auth-client's Token): users
+who show who they are with a JSON web token, in a header or in a cookie, or with
+a name and password.
+
+    api = Auth([JWT, Cookie], User) / ("name" / Get([JSON], str) | "email" / Get([JSON], str))
+
+A server gets an AuthResult[User] before any other arguments, and decides what
+to do if it isn't Authenticated: Servant.Auth.Server has the rest of what it
+needs. A client gives a Token, from anywhere that has made one. Servant.Docs and
+Servant.OpenApi know about an Auth too.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Foldable, Functor, Ord, Read, Traversable, deriving
+from prelude.Network.HTTP.Types.Header import hAuthorization
+from prelude.Servant.API.Internal import Combinator
+from prelude.typevars import TypeForm
+
+
+# Results:
+
+
+@deriving(Ord, Read, Functor, Foldable, Traversable)
+union AuthResult[A]:
+    """
+    data AuthResult val = BadPassword | NoSuchUser | Authenticated val | Indefinite
+    -- Indefinite is when there's nothing to go by, or it's no good, so that
+    --  another way can be tried: as a Monoid, the first that isn't that
+    """
+    data BadPassword()
+    data NoSuchUser()
+    data Authenticated(user: A)
+    data Indefinite()
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> AuthResult[B] = Authenticated(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> AuthResult[B]) -> AuthResult[B]
+            case(Authenticated(user), func) = func(user)
+            case(failed, _) = T.cast(T.Any, failed)
+
+        case def __mappend__[B]:
+            type(self, other: AuthResult[B]) -> AuthResult[A | B]
+            case(Indefinite(), other) = other
+            case(result, _) = result
+
+        @staticmethod
+        def __mempty__() -> AuthResult[T.Any] = Indefinite()
+
+        def __alt__[B](self, other: AuthResult[B]) -> AuthResult[A | B] =
+            self.__mappend__(other)
+
+        @staticmethod
+        def __empty__() -> AuthResult[T.Any] = Indefinite()
+
+
+# In an API:
+
+
+class JWT:
+    """
+    data JWT
+    -- a JSON web token, in the header Authorization: Bearer ...
+    """
+
+
+class Cookie:
+    """
+    data Cookie
+    -- a JSON web token in a cookie. So that no other site can use it, a request
+    --  also has to have a header with the same value as another cookie, which
+    --  only the pages of this one can read.
+    """
+
+
+class BasicAuth:
+    """
+    data BasicAuth
+    -- a name and password (this isn't Servant's BasicAuth, which is a part of
+    --  an API by itself)
+    """
+
+
+class Bearer:
+    """
+    data Bearer
+    -- anything that has a token, for a client whose server isn't one of these
+    """
+
+
+data Token(getToken: bytes):
+    """
+    newtype Token = Token {getToken :: ByteString}
+    -- what a client has for an Auth
+    """
+
+
+data Auth[A](
+    auths: T.Any[],
+    userType: TypeForm[A],
+) from Combinator[T.Tuple[AuthResult[A]], T.Tuple[Token]]:
+    """
+    data Auth (auths :: [Type]) val
+    -- the ways to find out who a user is, in the order they're tried in
+    """
+
+    def __addToRequest__(self, req: T.Any, token: Token) -> T.Any:
+        if JWT not in self.auths and Bearer not in self.auths:
+            raise TypeError(
+                f"a client can only use a token for JWT or Bearer, and there's neither in {self}"
+            )
+        return req._replace(requestHeaders=(
+            (hAuthorization, b"Bearer " + token.getToken), *req.requestHeaders
+        ))
+
+
+__all__ = [
+    "AuthResult",
+    "BadPassword",
+    "NoSuchUser",
+    "Authenticated",
+    "Indefinite",
+    "JWT",
+    "Cookie",
+    "BasicAuth",
+    "Bearer",
+    "Token",
+    "Auth",
+]

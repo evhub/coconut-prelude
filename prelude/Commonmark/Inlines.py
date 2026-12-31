@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x858ad8a1
+# __coconut_hash__ = 0xff89a313
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/Commonmark/Inlines.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1160,9 +1160,9 @@ if TYPE_CHECKING:  #635 (line in Coconut source)
             assert _coconut_case_item_1 == "\\"  #641 (line in Coconut source)
             return option(str_(output, "\\"), _escape(output))  #641 (line in Coconut source)
         if _coconut.isinstance(tok, Tok) and _coconut.bool():  #642 (line in Coconut source)
-            _coconut_case_tok_1 = _coconut_sentinel  #642 (line in Coconut source)
             _coconut_case_item_2 = _coconut.data_fields_tuple(_coconut.fields_of(Tok)(tok))[2]  #642 (line in Coconut source)
             assert _coconut_case_item_2 == "`"  #642 (line in Coconut source)
+            _coconut_case_tok_1 = tok  #642 (line in Coconut source)
             return pBacktickSpan(_coconut_case_tok_1).__fmap__(_coconut_lambda_partial(either,  #643 (line in Coconut source)
                 lambda toks: str_(output, untokenize(toks)),  #644 (line in Coconut source)
                 lambda toks: code(output, normalizeCodeSpan(untokenize(toks)))))  #645 (line in Coconut source)
@@ -1174,9 +1174,9 @@ if TYPE_CHECKING:  #635 (line in Coconut source)
                 numEntity.__alt__(charEntity).__fmap__(  #650 (line in Coconut source)
                     lambda toks: entity(output, "&" + untokenize(toks))))  #651 (line in Coconut source)
         if _coconut.isinstance(tok, Tok) and _coconut.bool():  #654 (line in Coconut source)
-            _coconut_case_tok_2 = _coconut_sentinel  #654 (line in Coconut source)
             _coconut_case_item_4 = _coconut.data_fields_tuple(_coconut.fields_of(Tok)(tok))[2]  #654 (line in Coconut source)
             assert _coconut_case_item_4 == "<"  #654 (line in Coconut source)
+            _coconut_case_tok_2 = tok  #654 (line in Coconut source)
             return option(  #655 (line in Coconut source)
                 str_(output, "<"), try_(_autolink(output)).__alt__(_html_inline(output, _coconut_case_tok_2)))  #656 (line in Coconut source)
         return parserZero  #658 (line in Coconut source)

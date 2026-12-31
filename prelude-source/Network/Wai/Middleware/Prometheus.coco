@@ -1,0 +1,233 @@
+"""
+Network.Wai.Middleware.Prometheus (the wai-middleware-prometheus package):
+metrics about a web application.
+
+    run(8080, prometheus(def_(PrometheusSettings))(app))
+
+That serves every metric that's registered at /metrics, and counts how long
+the application takes to answer, in the histogram
+http_request_duration_seconds. For a label that tells its parts apart, turn
+that off, and use instrumentHandlerValue:
+
+    settings = PrometheusSettings(prometheusInstrumentApp=False)
+    run(8080, prometheus(settings)(
+        instrumentHandlerValue(req => "/" + "/".join(req.pathInfo[:1]), app)
+    ))
+
+If there are responses made with responseRaw, such as WebSockets, use
+instrumentHandlerValueWithFilter(ignoreRawResponses, ...).
+"""
+
+from prelude.base.classes import asActionOf, bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing, maybe
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.Wai import (
+    Application,
+    ResponseRaw,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    responseLBS,
+    responseStatus,
+)
+from prelude.Prometheus import (
+    Histogram,
+    Info,
+    Label3,
+    Vector,
+    defaultBuckets,
+    exportMetricsAsText,
+    histogram,
+    observe,
+    unsafeRegister,
+    vector,
+    withLabel,
+)
+from prelude.System.Clock import Monotonic, TimeSpec, getTime, toNanoSecs
+
+
+data PrometheusSettings(
+    prometheusEndPoint: str[] = ("metrics",),
+    prometheusInstrumentApp: bool = True,
+    prometheusInstrumentPrometheus: bool = True,
+):
+    """
+    data PrometheusSettings = PrometheusSettings {
+        prometheusEndPoint :: [Text], prometheusInstrumentApp :: Bool, prometheusInstrumentPrometheus :: Bool
+    }
+    -- the path that the metrics are at, and whether to count how long the
+    --  application (as "app") and the metrics (as "prometheus") take
+    """
+    __record_syntax__ = True
+
+
+_requestLatency: Vector[Label3, Histogram] = unsafeRegister(
+    vector(("handler", "method", "status_code"), histogram(
+        Info("http_request_duration_seconds", "The HTTP request latencies in seconds."),
+        defaultBuckets,
+    ))
+)
+
+
+def _observed(
+    latencies: Vector[Label3, Histogram],
+    handler: str,
+    method: Maybe[str],
+    status: Maybe[str],
+    start: TimeSpec,
+    end: TimeSpec,
+) -> IO[Unit] =
+    withLabel(latencies, (handler, maybe("", ident, method), maybe("", ident, status)), (
+        latency => observe(latency, toNanoSecs(end - start) / 1e9)
+    )) `asActionOf` IO.__pure__(())
+
+
+def observeSeconds(
+    handler: str,
+    method: Maybe[str],
+    status: Maybe[str],
+    start: TimeSpec,
+    end: TimeSpec,
+) -> IO[Unit] =
+    """
+    observeSeconds :: Text -> Maybe Text -> Maybe Text -> TimeSpec -> TimeSpec -> IO ()
+    -- adds something to the histogram: its label, method, and status, and when
+    --  it started and ended
+    """
+    _observed(_requestLatency, handler, method, status, start, end)
+
+
+def instrumentHandlerValueWithHistogramAndFilter(
+    latencies: Vector[Label3, Histogram],
+    response_filter: Response -> Maybe[Response],
+    handler: Request -> str,
+    app: Application,
+) -> Application:
+    """
+    instrumentHandlerValueWithHistogramAndFilter
+        :: Vector Label3 Histogram -> (Response -> Maybe Response) -> (Request -> Text) -> Application -> Application
+    -- with a histogram of your own, whose labels are for the handler, method,
+    --  and status
+    """
+
+    def answered(
+        req: Request,
+        respond: Response -> IO[ResponseReceived],
+        start: TimeSpec,
+        response: Response,
+    ) -> IO[ResponseReceived] =
+        maybe(IO.__pure__(()), counted, response_filter(response)) `bind` (
+            _ => respond(response)
+        ) where:
+            counted = r => getTime(Monotonic()) `bind` (end => _observed(
+                latencies,
+                handler(req),
+                Just(req.requestMethod.decode(errors="replace")),
+                Just(str(responseStatus(r).statusCode)),
+                start,
+                end,
+            ))
+
+    return (req, respond) => getTime(Monotonic()) `bind` (
+        start => app(req, response => answered(req, respond, start, response))
+    )
+
+
+def instrumentHandlerValueWithFilter(
+    response_filter: Response -> Maybe[Response],
+    handler: Request -> str,
+    app: Application,
+) -> Application =
+    """
+    instrumentHandlerValueWithFilter
+        :: (Response -> Maybe Response) -> (Request -> Text) -> Application -> Application
+    -- responses for which the filter gives Nothing aren't counted
+    """
+    instrumentHandlerValueWithHistogramAndFilter(
+        _requestLatency, response_filter, handler, app
+    )
+
+
+def instrumentHandlerValue(handler: Request -> str, app: Application) -> Application =
+    """
+    instrumentHandlerValue :: (Request -> Text) -> Application -> Application
+    -- counts how long requests take, with a label made from each one. Keep
+    --  the number of different ones small, as each has metrics of its own
+    """
+    instrumentHandlerValueWithFilter(Just, handler, app)
+
+
+def ignoreRawResponses(response: Response) -> Maybe[Response] =
+    """
+    ignoreRawResponses :: Response -> Maybe Response
+    """
+    nothing if response `isinstance` ResponseRaw else Just(response)
+
+
+def instrumentApp(handler: str, app: Application) -> Application =
+    """
+    instrumentApp :: Text -> Application -> Application
+    -- counts how long requests take, with this label
+    """
+    instrumentHandlerValue(const(handler), app)
+
+
+@do
+async def instrumentIO[A](label: str, io: IO[A]) -> IO[A]:
+    """
+    instrumentIO :: Text -> IO a -> IO a
+    -- counts how long an action takes
+    """
+    start = await getTime(Monotonic())
+    result = await io
+    end = await getTime(Monotonic())
+    await observeSeconds(label, nothing, nothing, start, end)
+    return pure(result)
+
+
+#: metricsApp :: Application
+#: -- always answers with the metrics
+metricsApp: Application = (_req, respond) => exportMetricsAsText `bind` (
+    metrics => respond(responseLBS(
+        status200, [(hContentType, "text/plain; version=0.0.4")], metrics
+    ))
+)
+
+
+def prometheus(settings: PrometheusSettings) -> Middleware =
+    """
+    prometheus :: PrometheusSettings -> Middleware
+    -- serves the metrics, and counts how long requests take
+    """
+    app => (req, respond) => (
+        metrics if is_metrics(req) else counted(app)
+    )(req, respond) where:
+        is_metrics = req => req.requestMethod == b"GET" and [*req.pathInfo] == [
+            *settings.prometheusEndPoint
+        ]
+        metrics = (
+            instrumentApp("prometheus", metricsApp)
+            if settings.prometheusInstrumentPrometheus
+            else metricsApp
+        )
+        counted = (
+            instrumentApp$("app") if settings.prometheusInstrumentApp else ident
+        )
+
+
+__all__ = [
+    "PrometheusSettings",
+    "observeSeconds",
+    "instrumentHandlerValueWithHistogramAndFilter",
+    "instrumentHandlerValueWithFilter",
+    "instrumentHandlerValue",
+    "ignoreRawResponses",
+    "instrumentApp",
+    "instrumentIO",
+    "metricsApp",
+    "prometheus",
+]

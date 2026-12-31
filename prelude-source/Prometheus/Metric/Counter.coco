@@ -1,0 +1,129 @@
+"""
+Prometheus.Metric.Counter (from the prometheus-client package): numbers that
+only go up.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Control.Monad.Catch import onException
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Prometheus.Info import Info, checkInfo
+from prelude.Prometheus.Metric import (
+    CounterType,
+    Metric,
+    Sample,
+    SampleGroup,
+    SampleType,
+)
+from prelude.Prometheus.Metric.Observer import _timed
+from prelude.Prometheus.MonadMonitor import doIO
+
+
+data Counter(counterValue: IORef[float]):
+    """
+    newtype Counter
+    """
+
+    def __show__(self) -> str = "<Counter>"
+
+
+def _change(ref: IORef[float], func: float -> float) -> T.Any =
+    doIO(atomicModifyIORef(ref, x => (func(x), ())))
+
+
+def _number[M](
+    wrap: IORef[float] -> M,
+    tp: SampleType,
+    info: Info,
+) -> Metric[M]:
+    """A metric that's one number."""
+
+    @do
+    async def made() -> IO[(M; IO[SampleGroup[]])]:
+        ref = await newIORef(0.0)
+        return pure((wrap(ref), fmap(
+            value => [
+                SampleGroup(
+                    info, tp, [Sample(info.metricName, [], show(value).encode())]
+                )
+            ],
+            readIORef(ref),
+        )))
+
+    return checkInfo(info, Metric(made()))
+
+
+def counter(info: Info) -> Metric[Counter] =
+    """
+    counter :: Info -> Metric Counter
+    """
+    _number(Counter, CounterType(), info)
+
+
+def incCounter(c: Counter) -> T.Any =
+    """
+    incCounter :: MonadMonitor m => Counter -> m ()
+    -- adds 1
+    """
+    _change(c.counterValue, (.+1))
+
+
+case def addCounter:
+    """
+    addCounter :: MonadMonitor m => Counter -> Double -> m Bool
+    -- adds a number, unless it's negative, which gives False
+    """
+    type(c: Counter, x: float) -> T.Any
+    case(_, x if x < 0) = pure(False)
+    case(c, x) = fmap(const(True), _change(c.counterValue, (.+x)))
+
+
+case def unsafeAddCounter:
+    """
+    unsafeAddCounter :: MonadMonitor m => Counter -> Double -> m ()
+    -- adds a number, which is an error if it's negative
+    """
+    type(c: Counter, x: float) -> T.Any
+    case(_, x if x < 0):
+        return error(f"Tried to add negative value to counter: {show(x)}")
+    case(c, x) = _change(c.counterValue, (.+x))
+
+
+def addDurationToCounter[M](c: Counter, action: M) -> M =
+    """
+    addDurationToCounter :: (MonadIO m, MonadMonitor m) => Counter -> m a -> m a
+    -- adds how many seconds an action takes
+    """
+    _timed(action, addCounter$(c))
+
+
+def getCounter(c: Counter) -> IO[float] =
+    """
+    getCounter :: MonadIO m => Counter -> m Double
+    """
+    readIORef(c.counterValue)
+
+
+def countExceptions[M](c: Counter, action: M) -> M =
+    """
+    countExceptions :: (MonadCatch m, MonadMonitor m) => Counter -> m a -> m a
+    -- adds 1 if an action throws an exception, which goes on
+    """
+    onException(action, incCounter(c))
+
+
+__all__ = [
+    "Counter",
+    "counter",
+    "incCounter",
+    "addCounter",
+    "unsafeAddCounter",
+    "addDurationToCounter",
+    "getCounter",
+    "countExceptions",
+]

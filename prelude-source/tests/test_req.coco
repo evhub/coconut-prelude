@@ -34,7 +34,7 @@ from prelude.Network.HTTP.Client import (
     brConsume,
 )
 from prelude.Network.HTTP.Client.MultipartFormData import partBS
-from prelude.Network.HTTP.Req import *
+from prelude.Network.HTTP.Req import *  # NOQA (all of it is tested)
 from prelude.Network.HTTP.Types import (
     HttpVersion,
     encodePathSegments,

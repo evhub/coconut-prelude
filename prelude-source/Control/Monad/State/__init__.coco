@@ -19,6 +19,9 @@ data State[S, A](action: (S -> (A; S)) | Bind) from Monadic[A], Generalizable:
     -- State(func) wraps a function from a state to a (result, new state)
     --  pair; run it with runState(m, initial_state)
     """
+
+    _primitive = "__state__"
+
     @staticmethod
     def __pure__(x: T.Any) -> State[T.Any, T.Any] = State(s => (x, s))
 

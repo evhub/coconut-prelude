@@ -1,0 +1,315 @@
+"""
+Data.Password.Validate (the password package): whether a password is good
+enough to be a new one.
+
+    policy = defaultPasswordPolicy._replace(uppercaseChars=1, digitChars=1)
+    match validatePasswordPolicy(policy):
+        case Right(valid):
+            validatePassword(valid, mkPassword("pass"))
+            # InvalidPassword([PasswordTooShort(8, 4), NotEnoughReqChars(Uppercase(), 1, 0), NotEnoughReqChars(Digit(), 1, 0)])
+        case Left(reasons): ...
+
+There's nothing like validatePasswordPolicyTH, which finds a mistake in a
+policy when the program is compiled: a policy at the top of a module is checked
+when it's imported.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Either, Left, Right
+from prelude.base.show import show
+from prelude.Data.Password.Types import Password, unsafeShowPassword
+
+
+data CharSetPredicate(getCharSetPredicate: str -> bool):
+    """
+    newtype CharSetPredicate = CharSetPredicate {getCharSetPredicate :: Char -> Bool}
+    -- which characters a password can have
+    """
+
+
+#: defaultCharSet :: String
+#: -- every character of ASCII that can be printed
+defaultCharSet: str = "".join(map(chr, range(32, 127)))
+
+
+#: defaultCharSetPredicate :: CharSetPredicate
+defaultCharSetPredicate: CharSetPredicate = CharSetPredicate(c => " " <= c <= "~")
+
+
+def isSpecial(c: str) -> bool =
+    """
+    isSpecial :: Char -> Bool
+    -- printable ASCII that isn't a letter or a digit
+    """
+    " " <= c <= "~" and not c.isalnum()
+
+
+@deriving(Ord)
+union CharacterCategory:
+    """
+    data CharacterCategory = Uppercase | Lowercase | Special | Digit
+    """
+    data Uppercase()
+    data Lowercase()
+    data Special()
+    data Digit()
+
+
+case def categoryToPredicate:
+    """
+    categoryToPredicate :: CharacterCategory -> Char -> Bool
+    """
+    type(category: CharacterCategory) -> str -> bool
+    case(Uppercase()) = c => "A" <= c <= "Z"
+    case(Lowercase()) = c => "a" <= c <= "z"
+    case(Special()) = isSpecial
+    case(Digit()) = c => "0" <= c <= "9"
+
+
+data PasswordPolicy(
+    minimumLength: int,
+    maximumLength: int,
+    uppercaseChars: int,
+    lowercaseChars: int,
+    specialChars: int,
+    digitChars: int,
+    charSetPredicate: CharSetPredicate = defaultCharSetPredicate,
+):
+    """
+    data PasswordPolicy = PasswordPolicy {
+        minimumLength :: Int, maximumLength :: Int, uppercaseChars :: Int, lowercaseChars :: Int,
+        specialChars :: Int, digitChars :: Int, charSetPredicate :: CharSetPredicate
+    }
+    -- how many of each kind there have to be, at least. Which characters there
+    --  can be isn't part of comparing them
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` PasswordPolicy and allButCSP(self) == allButCSP(
+            T.cast(PasswordPolicy, other)
+        )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __lt__(self, other: T.Any) -> bool = allButCSP(self) < allButCSP(other)
+
+    def __le__(self, other: T.Any) -> bool = allButCSP(self) <= allButCSP(other)
+
+    def __gt__(self, other: T.Any) -> bool = allButCSP(self) > allButCSP(other)
+
+    def __ge__(self, other: T.Any) -> bool = allButCSP(self) >= allButCSP(other)
+
+    def __hash__(self) -> int = hash(tuple(allButCSP(self)))
+
+    def __show__(self) -> str = (
+        "PasswordPolicy {"
+        + ", ".join(
+            f"{name} = {show(n)}"
+            for name, n in zip(PasswordPolicy._fields, allButCSP(self))
+        )
+        + ", charSetPredicate = <FUNCTION>}"
+    )
+
+
+def allButCSP(policy: PasswordPolicy) -> T.List[int] =
+    """
+    allButCSP :: PasswordPolicy -> [Int]
+    """
+    [
+        policy.minimumLength,
+        policy.maximumLength,
+        policy.uppercaseChars,
+        policy.lowercaseChars,
+        policy.specialChars,
+        policy.digitChars,
+    ]
+
+
+@deriving(Ord)
+data ValidPasswordPolicy(fromValidPasswordPolicy: PasswordPolicy):
+    """
+    newtype ValidPasswordPolicy = VPP {fromValidPasswordPolicy :: PasswordPolicy}
+    -- made by validatePasswordPolicy
+    """
+
+
+#: defaultPasswordPolicy :: PasswordPolicy
+#: -- from 8 to 64 characters, whatever they are
+defaultPasswordPolicy: PasswordPolicy = PasswordPolicy(8, 64, 0, 0, 0, 0)
+
+#: defaultPasswordPolicy_ :: ValidPasswordPolicy
+defaultPasswordPolicy_: ValidPasswordPolicy = ValidPasswordPolicy(defaultPasswordPolicy)
+
+
+#: type MinimumLength = Int
+type MinimumLength = int
+#: type MaximumLength = Int
+type MaximumLength = int
+#: type ProvidedLength = Int
+type ProvidedLength = int
+#: type MinimumAmount = Int
+type MinimumAmount = int
+#: type ProvidedAmount = Int
+type ProvidedAmount = int
+
+
+@deriving(Ord)
+union InvalidReason:
+    """
+    data InvalidReason
+        = PasswordTooShort MinimumLength ProvidedLength
+        | PasswordTooLong MaximumLength ProvidedLength
+        | NotEnoughReqChars CharacterCategory MinimumAmount ProvidedAmount
+        | InvalidCharacters Text
+    """
+    data PasswordTooShort(least: int, provided: int)
+    data PasswordTooLong(most: int, provided: int)
+    data NotEnoughReqChars(category: CharacterCategory, least: int, provided: int)
+    data InvalidCharacters(characters: str)
+
+
+@deriving(Ord)
+union InvalidPolicyReason:
+    """
+    data InvalidPolicyReason
+        = InvalidLength MinimumLength MaximumLength            -- the least is more than the most
+        | MaxLengthBelowZero MaximumLength
+        | CategoryAmountsAboveMaxLength MaximumLength Int      -- it can't be long enough to have them all
+        | InvalidCharSetPredicate CharacterCategory MinimumAmount   -- it can't have any of these
+    """
+    data InvalidLength(least: int, most: int)
+    data MaxLengthBelowZero(most: int)
+    data CategoryAmountsAboveMaxLength(most: int, total: int)
+    data InvalidCharSetPredicate(category: CharacterCategory, least: int)
+
+
+union ValidationResult:
+    """
+    data ValidationResult = ValidPassword | InvalidPassword [InvalidReason]
+    """
+    data ValidPassword()
+    data InvalidPassword(reasons: InvalidReason[])
+
+
+def _required(policy: PasswordPolicy) -> (CharacterCategory; int)[] =
+    """How many there have to be of each category that there have to be any of."""
+    [(category, n) for category, n in [
+        (Uppercase(), policy.uppercaseChars),
+        (Lowercase(), policy.lowercaseChars),
+        (Special(), policy.specialChars),
+        (Digit(), policy.digitChars),
+    ] if n > 0]
+
+
+def validatePassword(valid: ValidPasswordPolicy, password: Password) -> ValidationResult:
+    """
+    validatePassword :: ValidPasswordPolicy -> Password -> ValidationResult
+    """
+    policy, text = valid.fromValidPasswordPolicy, unsafeShowPassword(password)
+    size, allowed = len(text), policy.charSetPredicate.getCharSetPredicate
+    invalid = "".join(c for c in text if not allowed(c))
+    found = [
+        (category, least, len([*filter(categoryToPredicate(category), text)]))
+        for category, least in _required(policy)
+    ]
+    reasons: InvalidReason[] = [
+        *(
+            [PasswordTooShort(policy.minimumLength, size)]
+            if size < policy.minimumLength
+            else []
+        ),
+        *(
+            [PasswordTooLong(policy.maximumLength, size)]
+            if size > policy.maximumLength
+            else []
+        ),
+        *([InvalidCharacters(invalid)] if invalid else []),
+        *(
+            NotEnoughReqChars(category, least, n)
+            for category, least, n in found
+            if n < least
+        ),
+    ]
+    return InvalidPassword(reasons) if reasons else ValidPassword()
+
+
+def isValidPassword(policy: ValidPasswordPolicy, password: Password) -> bool =
+    """
+    isValidPassword :: ValidPasswordPolicy -> Password -> Bool
+    """
+    validatePassword(policy, password) == ValidPassword()
+
+
+def validateCharSetPredicate(policy: PasswordPolicy) -> InvalidPolicyReason[] =
+    """
+    validateCharSetPredicate :: PasswordPolicy -> [InvalidPolicyReason]
+    """
+    [
+        InvalidCharSetPredicate(category, least)
+        for category, least in _required(policy)
+        if not any(map(
+            policy.charSetPredicate.getCharSetPredicate,
+            filter(categoryToPredicate(category), defaultCharSet),
+        ))
+    ]
+
+
+def validatePasswordPolicy(
+    policy: PasswordPolicy,
+) -> Either[InvalidPolicyReason[], ValidPasswordPolicy]:
+    """
+    validatePasswordPolicy :: PasswordPolicy -> Either [InvalidPolicyReason] ValidPasswordPolicy
+    -- whether there's any password that it would allow
+    """
+    least, most = policy.minimumLength, policy.maximumLength
+    total = sum(n for _, n in _required(policy))
+    reasons: InvalidPolicyReason[] = [
+        *([MaxLengthBelowZero(most)] if most <= 0 else []),
+        *([InvalidLength(least, most)] if least > most else []),
+        *([CategoryAmountsAboveMaxLength(most, total)] if total > most > 0 else []),
+        *validateCharSetPredicate(policy),
+    ]
+    return Left(reasons) if reasons else Right(ValidPasswordPolicy(policy))
+
+
+__all__ = [
+    "CharSetPredicate",
+    "defaultCharSet",
+    "defaultCharSetPredicate",
+    "isSpecial",
+    "CharacterCategory",
+    "Uppercase",
+    "Lowercase",
+    "Special",
+    "Digit",
+    "categoryToPredicate",
+    "PasswordPolicy",
+    "allButCSP",
+    "ValidPasswordPolicy",
+    "defaultPasswordPolicy",
+    "defaultPasswordPolicy_",
+    "MinimumLength",
+    "MaximumLength",
+    "ProvidedLength",
+    "MinimumAmount",
+    "ProvidedAmount",
+    "InvalidReason",
+    "PasswordTooShort",
+    "PasswordTooLong",
+    "NotEnoughReqChars",
+    "InvalidCharacters",
+    "InvalidPolicyReason",
+    "InvalidLength",
+    "MaxLengthBelowZero",
+    "CategoryAmountsAboveMaxLength",
+    "InvalidCharSetPredicate",
+    "ValidationResult",
+    "ValidPassword",
+    "InvalidPassword",
+    "validatePassword",
+    "isValidPassword",
+    "validateCharSetPredicate",
+    "validatePasswordPolicy",
+]

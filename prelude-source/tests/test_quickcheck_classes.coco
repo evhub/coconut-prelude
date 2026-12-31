@@ -55,7 +55,7 @@ from prelude.Test.QuickCheck import (
     resize,
     stdArgs,
 )
-from prelude.Test.QuickCheck.Classes import *
+from prelude.Test.QuickCheck.Classes import *  # NOQA (all of it is tested)
 from prelude.Text.Read import readMaybe
 from prelude.Validation import Validation
 from prelude.base.io import unIO

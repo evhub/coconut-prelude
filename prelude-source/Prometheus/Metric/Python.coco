@@ -1,0 +1,95 @@
+"""
+Prometheus.Metric.Python: numbers about Python itself, as the
+prometheus-metrics-ghc package has ones about GHC's runtime.
+
+    register(pythonMetrics)
+
+They have the same names as the ones from Python's own client for Prometheus.
+"""
+
+import gc as _gc
+import platform as _platform
+import sys as _sys
+import threading as _threading
+
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Prometheus.Info import Info
+from prelude.Prometheus.Label import LabelPairs
+from prelude.Prometheus.Metric import (
+    CounterType, GaugeType, Metric, Sample, SampleGroup, SampleType,
+)
+
+
+def _number(
+    name: str,
+    help_text: str,
+    tp: SampleType,
+    values: (LabelPairs; float)[],
+) -> SampleGroup =
+    SampleGroup(Info(name, help_text), tp, [
+        Sample(name, labels, show(value).encode()) for labels, value in values
+    ])
+
+
+#: a metric's name, what it is, and what it's called in gc.get_stats
+_COLLECTED = (
+    ("python_gc_objects_collected_total", "Objects collected during gc", "collected"),
+    (
+        "python_gc_objects_uncollectable_total",
+        "Uncollectable objects found during GC",
+        "uncollectable",
+    ),
+    (
+        "python_gc_collections_total",
+        "Number of times this generation was collected",
+        "collections",
+    ),
+)
+
+
+def _collected(labels: LabelPairs) -> SampleGroup[]:
+    generations = _gc.get_stats()
+    version = _sys.version_info
+    return [
+        *(
+            _number(name, about, CounterType(), [
+                ([*labels, ("generation", str(i))], stats[key])
+                for i, stats in enumerate(generations)
+            ])
+            for name, about, key in _COLLECTED
+        ),
+        _number("python_info", "Python platform information", GaugeType(), [([
+            *labels,
+            ("version", _platform.python_version()),
+            ("implementation", _platform.python_implementation()),
+            ("major", str(version.major)),
+            ("minor", str(version.minor)),
+            ("patchlevel", str(version.micro)),
+        ], 1)]),
+        _number(
+            "python_threads",
+            "Number of threads",
+            GaugeType(),
+            [(labels, _threading.active_count())],
+        ),
+    ]
+
+
+def pythonMetricsWithLabels(labels: LabelPairs) -> Metric[Unit] =
+    """
+    pythonMetricsWithLabels :: LabelPairs -> Metric ()
+    """
+    Metric(IO.__pure__(((), IO(() => _collected(labels)))))
+
+
+#: pythonMetrics :: Metric ()
+#: -- its garbage collector, threads, and version
+pythonMetrics: Metric[Unit] = pythonMetricsWithLabels([])
+
+
+__all__ = [
+    "pythonMetricsWithLabels",
+    "pythonMetrics",
+]

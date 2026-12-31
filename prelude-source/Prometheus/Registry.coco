@@ -1,0 +1,82 @@
+"""
+Prometheus.Registry (from the prometheus-client package): the metrics that are
+exported.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unsafePerformIO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.STM import (
+    TVar, atomically, modifyTVar, newTVarIO, readTVarIO, writeTVar,
+)
+from prelude.Control.Monad import mapM
+from prelude.Prometheus.Metric import Metric, SampleGroup
+
+
+type _Registry = T.Tuple[IO[SampleGroup[]], ...]
+
+_globalRegistry: TVar[_Registry] = unsafePerformIO(newTVarIO(()))
+
+
+@do
+async def register[S](metric: Metric[S]) -> IO[S]:
+    """
+    register :: MonadIO m => Metric s -> m s
+    -- makes a metric that's exported from now on
+    """
+    made, collect = await metric.construct
+    await atomically(modifyTVar(_globalRegistry, registry => (collect, *registry)))
+    return pure(made)
+
+
+def registerIO[S](metric: IO[Metric[S]]) -> IO[S] =
+    """
+    registerIO :: MonadIO m => m (Metric s) -> m s
+    """
+    metric.__bind__(m => register(m))
+
+
+def unsafeRegister[S](metric: Metric[S]) -> S =
+    """
+    unsafeRegister :: Metric s -> s
+    -- registers a metric at once, for metrics that are a module's variables:
+    --  requests = unsafeRegister(counter(Info("requests", "How many requests there were.")))
+    """
+    unsafePerformIO(register(metric))
+
+
+def unsafeRegisterIO[S](metric: IO[Metric[S]]) -> S =
+    """
+    unsafeRegisterIO :: IO (Metric s) -> s
+    """
+    unsafePerformIO(registerIO(metric))
+
+
+#: unregisterAll :: MonadIO m => m ()
+#: -- none of the metrics so far are exported anymore, though they still work
+unregisterAll: IO[Unit] = atomically(writeTVar(_globalRegistry, ()))
+
+
+@do
+async def _collected() -> IO[SampleGroup[]]:
+    registry = await readTVarIO(_globalRegistry)
+    groups = await mapM(ident, registry)
+    return pure([*flatten(groups)])
+
+
+#: collectMetrics :: MonadIO m => m [SampleGroup]
+#: -- the values of every registered metric, the last one registered first
+collectMetrics: IO[SampleGroup[]] = _collected()
+
+
+__all__ = [
+    "register",
+    "registerIO",
+    "unsafeRegister",
+    "unsafeRegisterIO",
+    "unregisterAll",
+    "collectMetrics",
+]

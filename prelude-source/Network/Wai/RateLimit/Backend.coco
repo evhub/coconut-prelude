@@ -1,0 +1,119 @@
+"""
+Network.Wai.RateLimit.Backend (the wai-rate-limit package): where to keep how
+often something was used.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Concurrent.STM import (
+    STM, atomically, modifyTVar, newTVarIO, readTVar, writeTVar,
+)
+from prelude.Control.Monad import mapM_, when
+from prelude.Data.Maybe import fromMaybe
+from prelude.ListT import toList
+import prelude.StmContainers.Map as Map
+
+
+class BackendError(Exception):
+    """
+    data BackendError
+    -- something went wrong in a backend. The exception that did is its cause
+    """
+
+
+data Backend[K](
+    backendGetUsage: K -> IO[int],
+    backendIncAndGetUsage: (K, int) -> IO[int],
+    backendExpireIn: (K, int) -> IO[Unit],
+):
+    """
+    data Backend key = MkBackend {
+        backendGetUsage :: key -> IO Integer,
+        backendIncAndGetUsage :: key -> Integer -> IO Integer,
+        backendExpireIn :: key -> Integer -> IO ()
+    }
+    -- how much a key was used, how to add to that, and how to forget it in so
+    --  many seconds
+    """
+
+
+# In memory:
+
+
+#: a key's usage, and when that's forgotten
+type _Usage = (int; float)
+
+
+def _current(usage: Maybe[_Usage], now: float) -> _Usage:
+    used, expires = fromMaybe((0, float("inf")), usage)
+    return (used, expires) if now < expires else (0, float("inf"))
+
+
+#: how many times usage is added before looking for what's expired
+_ENOUGH = 1024
+
+
+@do
+async def memoryBackendWith(clock: IO[float]) -> IO[Backend[T.Any]]:
+    """
+    memoryBackendWith :: Ord key => IO Double -> IO (Backend key)
+    -- with a clock of your own, in seconds, such as one for tests
+    """
+    usages = await Map.newIO()
+    # how many times are left until what's expired is taken out
+    left = await newTVarIO(_ENOUGH)
+
+    @do
+    async def clean(now: float) -> STM[Unit]:
+        every = await toList(Map.listT(usages))
+        expired = [key for key, (_, expires) in every if expires <= now]
+        await mapM_(key => Map.delete(key, usages), expired)
+        return writeTVar(left, max(_ENOUGH, len(every) - len(expired)))
+
+    @do
+    async def add(key: T.Any, by: int) -> IO[int]:
+        now = await clock
+
+        @do
+        async def added() -> STM[int]:
+            used, expires = _current(await Map.lookup(key, usages), now)
+            await Map.insert((used + by, expires), key, usages)
+            await modifyTVar(left, (.-1))
+            await when(await readTVar(left) <= 0, clean(now))
+            return pure(used + by)
+
+        return atomically(added())
+
+    @do
+    async def expire(key: T.Any, seconds: int) -> IO[Unit]:
+        now = await clock
+        return atomically(Map.lookup(key, usages) `bind` (
+            usage => Map.insert((_current(usage, now)[0], now + seconds), key, usages)
+        ))
+
+    @do
+    async def get(key: T.Any) -> IO[int]:
+        now = await clock
+        usage = await atomically(Map.lookup(key, usages))
+        return pure(_current(usage, now)[0])
+
+    return pure(Backend(get, add, expire))
+
+
+#: memoryBackend :: Ord key => IO (Backend key)
+#: -- keeps usage in memory, for a program that's the only one answering
+#: --  requests. Haskell's package only has a backend for Redis
+memoryBackend: IO[Backend[T.Any]] = memoryBackendWith(IO(_time.monotonic))
+
+
+__all__ = [
+    "BackendError",
+    "Backend",
+    "memoryBackendWith",
+    "memoryBackend",
+]

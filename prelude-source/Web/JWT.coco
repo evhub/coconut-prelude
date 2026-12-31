@@ -1,0 +1,577 @@
+"""
+Web.JWT (the jwt package): JSON web tokens, which a server signs, so that it
+can believe what they say when they come back. This module is meant to be
+imported qualified.
+
+    key = JWT.hmacSecret("secret-key")
+    token = JWT.encodeSigned(key, JWT.JOSEHeader(), JWT.JWTClaimsSet(
+        iss=JWT.stringOrURI("Foo"),
+        exp=JWT.numericDate(now + nominalDay),
+        unregisteredClaims=JWT.ClaimsMap({"admin": Bool(True)}),
+    ))
+
+    match JWT.decodeAndVerifySignature(JWT.toVerify(key), token):
+        case Just(jwt):
+            jwt.claims.iss    # Just(Foo)
+        case Nothing():
+            ...               # someone made it up
+
+Anyone can read a token's claims, and as in Haskell, nothing here looks at when
+it expires: compare its exp and nbf with the time (secondsSinceEpoch and
+getPOSIXTime), and its aud with who you are. Signatures are made with a secret
+that both sides know (HS256) or an RSA key (RS256). Which of them a token has to
+have depends on the key that you check it with, never on what it says itself.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.classes import alt, \fmap
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Crypto.Hash.Algorithms import SHA256
+from prelude.Crypto.MAC.HMAC import hmac
+import prelude.Crypto.PubKey.RSA.PKCS15 as _RSA
+from prelude.Crypto.PubKey.RSA.Types import PrivateKey, PublicKey
+import prelude.Data.Aeson as _A
+from prelude.Data.ByteArray import constEq
+from prelude.Data.ByteArray.Encoding import (
+    Base64URLUnpadded,
+    convertFromBase,
+    convertToBase,
+)
+from prelude.Data.Scientific import (
+    Scientific,
+    fromFloatDigits,
+    normalize,
+    unsafeFromRational,
+)
+from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
+from prelude.Data.X509 import PrivKeyRSA, PubKeyRSA
+from prelude.Data.X509.Memory import readKeyFileFromMemory, readPubKeyFileFromMemory
+from prelude.Network.URI import URI, parseURI, uriToString
+from prelude.typevars import TypeForm
+
+
+# Keys:
+
+
+union VerifySigner:
+    """
+    data VerifySigner = VerifyHMACSecret ByteString | VerifyRSAPrivateKey PrivateKey | VerifyRSAPublicKey PublicKey
+    -- what checks a signature
+    """
+    data VerifyHMACSecret(secret: bytes)
+    data VerifyRSAPrivateKey(key: PrivateKey)
+    data VerifyRSAPublicKey(public: PublicKey)
+
+    with:
+        def __show__(self) -> str = f"<{type(self).__name__}>"
+
+        def __repr__(self) -> str = self.__show__()
+
+
+union EncodeSigner:
+    """
+    data EncodeSigner = EncodeHMACSecret ByteString | EncodeRSAPrivateKey PrivateKey
+    -- what makes a signature
+    """
+    data EncodeHMACSecret(secret: bytes)
+    data EncodeRSAPrivateKey(key: PrivateKey)
+
+    with:
+        def __show__(self) -> str = f"<{type(self).__name__}>"
+
+        def __repr__(self) -> str = self.__show__()
+
+
+def hmacSecret(secret: str) -> EncodeSigner =
+    """
+    hmacSecret :: Text -> EncodeSigner
+    -- for a secret of bytes, use EncodeHMACSecret. It should be as long as a
+    --  hash, 32 bytes, and random
+    """
+    EncodeHMACSecret(secret.encode())
+
+
+case def toVerify:
+    """
+    toVerify :: EncodeSigner -> VerifySigner
+    """
+    type(signer: EncodeSigner) -> VerifySigner
+    case(EncodeHMACSecret(secret)) = VerifyHMACSecret(secret)
+    case(EncodeRSAPrivateKey(key)) = VerifyRSAPrivateKey(key)
+
+
+def readRsaSecret(pem: bytes) -> Maybe[PrivateKey]:
+    """
+    readRsaSecret :: ByteString -> Maybe PrivateKey
+    -- from what's in a PEM file with one key
+    """
+    match readKeyFileFromMemory(pem):
+        case [PrivKeyRSA(key)]:
+            return Just(key)
+        case _:
+            return nothing
+
+
+def readRsaPublicKey(pem: bytes) -> Maybe[PublicKey]:
+    """
+    readRsaPublicKey :: ByteString -> Maybe PublicKey
+    -- from what's in a PEM file with one key
+    """
+    match readPubKeyFileFromMemory(pem):
+        case [PubKeyRSA(key)]:
+            return Just(key)
+        case _:
+            return nothing
+
+
+# What's in a token:
+
+
+union StringOrURI:
+    """
+    data StringOrURI
+    -- made by stringOrURI, and shown as its text
+    """
+    data _S(text: str)
+    data _U(uri: URI)
+
+    with:
+        def __show__(self) -> str = stringOrURIToText(self)
+
+        def __repr__(self) -> str = self.__show__()
+
+        def __toJSON__(self) -> _A.Value = _A.String(stringOrURIToText(self))
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, StringOrURI] =
+            _A.withText("StringOrURI", s => Right(_string_or_uri(s)), v)
+
+
+def _string_or_uri(s: str) -> StringOrURI = maybe(_S(s), _U, parseURI(s))
+
+
+def stringOrURI(s: str) -> Maybe[StringOrURI] =
+    """
+    stringOrURI :: Text -> Maybe StringOrURI
+    """
+    Just(_string_or_uri(s))
+
+
+case def stringOrURIToText:
+    """
+    stringOrURIToText :: StringOrURI -> Text
+    """
+    type(s: StringOrURI) -> str
+    case(_S(text)) = text
+    case(_U(uri)) = uriToString(ident, uri)("")
+
+
+data NumericDate(seconds: Scientific):
+    """
+    newtype NumericDate = NumericDate Scientific
+    -- seconds since 1970, made by numericDate
+    """
+
+    def __toJSON__(self) -> _A.Value = _A.Number(self.seconds)
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, NumericDate] =
+        _A.withScientific("exp claim", _bounded, v)
+
+
+case def _scientific:
+    type(n: int | float | Fraction | Scientific) -> Scientific
+    case(n `isinstance` int) = Scientific(n)
+    case(n `isinstance` float) = fromFloatDigits(n)
+    case(n `isinstance` Scientific) = n
+    case(n) = unsafeFromRational(n)
+
+
+def _bounded(n: int | float | Scientific) -> Either[str, NumericDate]:
+    # (a number such as 1e999999999 would take forever to write out)
+    date = normalize(_scientific(n))
+    return (
+        Left("NumericDate too far into future")
+        if date.base10Exponent > 12
+        else Right(NumericDate(date))
+    )
+
+
+def numericDate(t: NominalDiffTime | int) -> Maybe[NumericDate] =
+    """
+    numericDate :: NominalDiffTime -> Maybe NumericDate
+    -- from how long after 1970 it is, as getPOSIXTime says, if it isn't before
+    """
+    nothing if t < 0 else Just(NumericDate(normalize(_scientific(
+        t if t `isinstance` int else T.cast(NominalDiffTime, t).seconds()
+    ))))
+
+
+def secondsSinceEpoch(date: NumericDate) -> NominalDiffTime =
+    """
+    secondsSinceEpoch :: NumericDate -> NominalDiffTime
+    """
+    secondsToNominalDiffTime(date.seconds)
+
+
+union Algorithm:
+    """
+    data Algorithm
+        = HS256   -- HMAC with SHA-256
+        | RS256   -- RSA with SHA-256
+    """
+    data HS256()
+    data RS256()
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(type(self).__name__)
+
+        @staticmethod
+        case def __parseJSON__:
+            type(v: _A.Value) -> Either[str, Algorithm]
+            case(_A.String("HS256")) = Right(HS256())
+            case(_A.String("RS256")) = Right(RS256())
+            case(_) = Left("mzero")
+
+
+data JOSEHeader(
+    typ: Maybe[str] = nothing,
+    cty: Maybe[str] = nothing,
+    alg: Maybe[Algorithm] = nothing,
+    kid: Maybe[str] = nothing,
+):
+    """
+    data JOSEHeader = JOSEHeader {typ :: Maybe Text, cty :: Maybe Text, alg :: Maybe Algorithm, kid :: Maybe Text}
+    -- typ and alg are filled in when a token is made; kid is which key it was
+    --  signed with
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: JOSEHeader) -> JOSEHeader = JOSEHeader(
+        *map(alt, self, other)
+    )
+
+    @staticmethod
+    def __mempty__() -> JOSEHeader = JOSEHeader()
+
+    def __toJSON__(self) -> _A.Value = _A.object(_present(self, JOSEHeader._fields))
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, JOSEHeader] =
+        _A.withObject("JOSEHeader", _header, v)
+
+
+def _present(values: T.Any$[], names: str$[]) -> T.List[(str; _A.Value)] =
+    """The fields that there are."""
+    [_A.pair(name, x.x) for name, x in zip(names, values) if x `isinstance` Just]
+
+
+@do
+async def _header(o: T.Mapping[str, _A.Value]) -> Either[str, JOSEHeader]:
+    typ = await _A.fieldMaybe(o, "typ", str)
+    cty = await _A.fieldMaybe(o, "cty", str)
+    alg = await _A.fieldMaybe(o, "alg", Algorithm)
+    kid = await _A.fieldMaybe(o, "kid", str)
+    return Right(JOSEHeader(typ, cty, alg, kid))
+
+
+data ClaimsMap(unClaimsMap: T.Mapping[str, _A.Value] = frozendict()):
+    """
+    newtype ClaimsMap = ClaimsMap {unClaimsMap :: Map Text Value}
+    -- the first has precedence when two are joined
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: ClaimsMap) -> ClaimsMap =
+        ClaimsMap(frozendict({**other.unClaimsMap, **self.unClaimsMap}))
+
+    @staticmethod
+    def __mempty__() -> ClaimsMap = ClaimsMap()
+
+
+_REGISTERED = ("iss", "sub", "aud", "exp", "nbf", "iat", "jti")
+
+
+def _unregistered(claims: T.Mapping[str, _A.Value]) -> T.Dict[str, _A.Value] =
+    {name: claims[name] for name in sorted(claims) if name not in _REGISTERED}
+
+
+data JWTClaimsSet(
+    iss: Maybe[StringOrURI] = nothing,
+    sub: Maybe[StringOrURI] = nothing,
+    aud: Maybe[Either[StringOrURI, StringOrURI[]]] = nothing,
+    exp: Maybe[NumericDate] = nothing,
+    nbf: Maybe[NumericDate] = nothing,
+    iat: Maybe[NumericDate] = nothing,
+    jti: Maybe[StringOrURI] = nothing,
+    unregisteredClaims: ClaimsMap = ClaimsMap(),
+):
+    """
+    data JWTClaimsSet = JWTClaimsSet {
+        iss :: Maybe StringOrURI   -- who made it
+      , sub :: Maybe StringOrURI   -- who it's about
+      , aud :: Maybe (Either StringOrURI [StringOrURI])   -- who it's for
+      , exp :: Maybe NumericDate   -- when it isn't any good anymore
+      , nbf :: Maybe NumericDate   -- when it starts to be
+      , iat :: Maybe NumericDate   -- when it was made
+      , jti :: Maybe StringOrURI   -- which one it is
+      , unregisteredClaims :: ClaimsMap
+    }
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: JWTClaimsSet) -> JWTClaimsSet = JWTClaimsSet(
+        *map(alt, self[:-1], other[:-1])
+        :: (self.unregisteredClaims.__mappend__(other.unregisteredClaims),)
+    )
+
+    @staticmethod
+    def __mempty__() -> JWTClaimsSet = JWTClaimsSet()
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        *_present(
+            self._replace(aud=fmap(either$(ident, ident), self.aud)), _REGISTERED,
+        ),
+        *_unregistered(self.unregisteredClaims.unClaimsMap).items(),
+    ])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, JWTClaimsSet] =
+        _A.withObject("JWTClaimsSet", _claims, v)
+
+
+case def _audience:
+    type(v: _A.Value?) -> Either[str, Maybe[Either[StringOrURI, StringOrURI[]]]]
+    case(_A.Array(_) as v):
+        match _A.parseJSON(type StringOrURI[], v):
+            case Right(audiences):
+                return Right(Just(Right(audiences)))
+            case Left(err):
+                return Left(err)
+    case(_A.String(s)) = Right(Just(Left(_string_or_uri(s))))
+    case(_) = Right(nothing)
+
+
+@do
+async def _claims(o: T.Mapping[str, _A.Value]) -> Either[str, JWTClaimsSet]:
+    iss = await _A.fieldMaybe(o, "iss", StringOrURI)
+    sub = await _A.fieldMaybe(o, "sub", StringOrURI)
+    aud = await _audience(o.get("aud"))
+    exp = await _A.fieldMaybe(o, "exp", NumericDate)
+    nbf = await _A.fieldMaybe(o, "nbf", NumericDate)
+    iat = await _A.fieldMaybe(o, "iat", NumericDate)
+    jti = await _A.fieldMaybe(o, "jti", StringOrURI)
+    rest = ClaimsMap(frozendict(_unregistered(o)))
+    return Right(JWTClaimsSet(iss, sub, aud, exp, nbf, iat, jti, rest))
+
+
+def auds(claims: JWTClaimsSet) -> StringOrURI[] =
+    """
+    auds :: JWTClaimsSet -> [StringOrURI]
+    -- everyone it's for
+    """
+    maybe([], either$(x => [x], ident), claims.aud)
+
+
+# Tokens:
+
+
+data Signature(text: str):
+    """
+    newtype Signature = Signature Text
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Signature and constEq(
+            self.text.encode(), T.cast(Signature, other).text.encode()
+        )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.text)
+
+
+union JWT:
+    """
+    data JWT r where
+        Unverified :: JOSEHeader -> JWTClaimsSet -> Signature -> Text -> JWT UnverifiedJWT
+        Verified   :: JOSEHeader -> JWTClaimsSet -> Signature -> JWT VerifiedJWT
+    -- the functions here say which of them they take and return, so pyright
+    --  finds where a token that nobody has checked is used as one that was
+    """
+
+    data Unverified(
+        header: JOSEHeader,
+        claims: JWTClaimsSet,
+        sig: Signature,
+        signed: str,
+    )
+
+    data Verified(header: JOSEHeader, claims: JWTClaimsSet, sig: Signature)
+
+
+def claims(jwt: JWT) -> JWTClaimsSet =
+    """
+    claims :: JWT r -> JWTClaimsSet
+    """
+    jwt.claims
+
+
+def header(jwt: JWT) -> JOSEHeader =
+    """
+    header :: JWT r -> JOSEHeader
+    """
+    jwt.header
+
+
+case def signature:
+    """
+    signature :: JWT r -> Maybe Signature
+    -- if it's been checked
+    """
+    type(jwt: JWT) -> Maybe[Signature]
+    case(Verified(_, _, sig)) = Just(sig)
+    case(Unverified(_, _, _, _)) = nothing
+
+
+def _encoded(x: T.Any) -> str = convertToBase(Base64URLUnpadded(), _A.encode(x)).decode()
+
+
+def _decoded[A](tp: TypeForm[A], s: str) -> Maybe[A] = either(
+    const(nothing), _A.decode$(tp), convertFromBase(Base64URLUnpadded(), s.encode())
+)
+
+
+case def _sign:
+    """The signature of a message, in base 64."""
+    type(signer: EncodeSigner, message: str) -> str
+    case(EncodeHMACSecret(secret), message) =
+        convertToBase(
+            Base64URLUnpadded(), hmac(SHA256(), secret, message.encode())
+        ).decode()
+    case(EncodeRSAPrivateKey(key), message):
+        match _RSA.sign(nothing, Just(SHA256()), key, message.encode()):
+            case Right(signature):
+                return convertToBase(Base64URLUnpadded(), signature).decode()
+            case Left(err):
+                raise ValueError(f"Web.JWT: can't sign with this key: {err}")
+
+
+case def _signed:
+    """Whether a signature is of a message."""
+    type(signer: VerifySigner, signature: Signature, message: str) -> bool
+    case(VerifyHMACSecret(secret), signature, message) =
+        signature == Signature(_sign(EncodeHMACSecret(secret), message))
+    case(VerifyRSAPrivateKey(key), signature, message) =
+        signature == Signature(_sign(EncodeRSAPrivateKey(key), message))
+    case(VerifyRSAPublicKey(key), signature, message) = either(
+        const(False),
+        _RSA.verify$(Just(SHA256()), key, message.encode()),
+        convertFromBase(Base64URLUnpadded(), signature.text.encode()),
+    )
+
+
+def encodeSigned(signer: EncodeSigner, header: JOSEHeader, claims: JWTClaimsSet) -> str:
+    """
+    encodeSigned :: EncodeSigner -> JOSEHeader -> JWTClaimsSet -> Text
+    """
+    alg = HS256() if signer `isinstance` EncodeHMACSecret else RS256()
+    message = (
+        f"{_encoded(header._replace(typ=Just('JWT'), alg=Just(alg)))}.{_encoded(claims)}"
+    )
+    return f"{message}.{_sign(signer, message)}"
+
+
+def encodeUnsigned(claims: JWTClaimsSet, header: JOSEHeader) -> str =
+    """
+    encodeUnsigned :: JWTClaimsSet -> JOSEHeader -> Text
+    -- which nobody can believe
+    """
+    f"{_encoded(header._replace(typ=Just('JWT'), alg=Just(HS256())))}.{_encoded(claims)}."
+
+
+def decode(token: str) -> Maybe[Unverified]:
+    """
+    decode :: Text -> Maybe (JWT UnverifiedJWT)
+    -- without checking its signature: to find out which key it should be
+    --  checked with, for example
+    """
+    match token.split("."):
+        case [head, body, sig, *_]:
+            return _decoded(JOSEHeader, head).__bind__(
+                h => _decoded(JWTClaimsSet, body).__fmap__(
+                    c => Unverified(h, c, Signature(sig), f"{head}.{body}")
+                )
+            )
+        case _:
+            return nothing
+
+
+def verify(signer: VerifySigner, jwt: Unverified) -> Maybe[Verified] =
+    """
+    verify :: VerifySigner -> JWT UnverifiedJWT -> Maybe (JWT VerifiedJWT)
+    """
+    (
+        Just(Verified(jwt.header, jwt.claims, jwt.sig))
+        if _signed(signer, jwt.sig, jwt.signed)
+        else nothing
+    )
+
+
+def decodeAndVerifySignature(signer: VerifySigner, token: str) -> Maybe[Verified] =
+    """
+    decodeAndVerifySignature :: VerifySigner -> Text -> Maybe (JWT VerifiedJWT)
+    """
+    decode(token).__bind__(jwt => verify(signer, jwt))
+
+
+def tokenIssuer(token: str) -> Maybe[StringOrURI] =
+    """
+    tokenIssuer :: Text -> Maybe StringOrURI
+    -- who a token says it's from
+    """
+    decode(token).__bind__(.claims.iss)
+
+
+__all__ = [
+    "VerifySigner",
+    "VerifyHMACSecret",
+    "VerifyRSAPrivateKey",
+    "VerifyRSAPublicKey",
+    "EncodeSigner",
+    "EncodeHMACSecret",
+    "EncodeRSAPrivateKey",
+    "hmacSecret",
+    "toVerify",
+    "readRsaSecret",
+    "readRsaPublicKey",
+    "StringOrURI",
+    "stringOrURI",
+    "stringOrURIToText",
+    "NumericDate",
+    "numericDate",
+    "secondsSinceEpoch",
+    "Algorithm",
+    "HS256",
+    "RS256",
+    "JOSEHeader",
+    "ClaimsMap",
+    "JWTClaimsSet",
+    "auds",
+    "Signature",
+    "JWT",
+    "Unverified",
+    "Verified",
+    "claims",
+    "header",
+    "signature",
+    "encodeSigned",
+    "encodeUnsigned",
+    "decode",
+    "verify",
+    "decodeAndVerifySignature",
+    "tokenIssuer",
+]

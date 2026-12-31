@@ -1,0 +1,76 @@
+"""Data.Password.Types (the password-types package): passwords, and hashes of them."""
+
+import typing as T
+
+from prelude.Data.ByteArray import constEq
+
+
+data Password(secret: str):
+    """
+    newtype Password = Password Text
+    -- it isn't shown, so that it doesn't end up in a log; make one with mkPassword
+    """
+
+    def __show__(self) -> str = "**PASSWORD**"
+
+    def __repr__(self) -> str = "**PASSWORD**"
+
+    def __str__(self) -> str = "**PASSWORD**"
+
+
+def mkPassword(text: str) -> Password =
+    """
+    mkPassword :: Text -> Password
+    """
+    Password(text)
+
+
+def unsafeShowPassword(password: Password) -> str =
+    """
+    unsafeShowPassword :: Password -> Text
+    """
+    password.secret
+
+
+def constEquals(a: bytes, b: bytes) -> bool =
+    """
+    constEquals :: ByteString -> ByteString -> Bool
+    -- in a time that doesn't tell where they're different
+    """
+    constEq(a, b)
+
+
+data PasswordHash[A](unPasswordHash: str):
+    """
+    newtype PasswordHash a = PasswordHash {unPasswordHash :: Text}
+    -- with what it was made by as its type, such as PasswordHash[Scrypt]
+    """
+    __record_syntax__ = True
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` PasswordHash and constEq(
+            self.unPasswordHash.encode(),
+            T.cast(PasswordHash, other).unPasswordHash.encode(),
+        )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.unPasswordHash)
+
+
+data Salt[A](getSalt: bytes):
+    """
+    newtype Salt a = Salt {getSalt :: ByteString}
+    -- random bytes, so that the same password has a different hash every time
+    """
+    __record_syntax__ = True
+
+
+__all__ = [
+    "Password",
+    "mkPassword",
+    "unsafeShowPassword",
+    "constEquals",
+    "PasswordHash",
+    "Salt",
+]

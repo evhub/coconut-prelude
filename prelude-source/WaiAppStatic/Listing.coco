@@ -10,7 +10,31 @@ from prelude.base.foldable import mapM_
 from prelude.base.io import IO
 from prelude.base.types import Either, Just, Left, Right
 from prelude.Data.Time import defaultTimeLocale, formatTime, posixSecondsToUTCTime
-from prelude.Lucid import *
+from prelude.Lucid import (
+    Html,
+    a_,
+    alt_,
+    body_,
+    charset_,
+    class_,
+    doctypehtml_,
+    h1_,
+    head_,
+    href_,
+    img_,
+    meta_,
+    renderBS,
+    src_,
+    style_,
+    table_,
+    tbody_,
+    td_,
+    th_,
+    thead_,
+    title_,
+    toHtml,
+    tr_,
+)
 from prelude.WaiAppStatic.Types import File, Folder, Piece, Pieces
 
 _STYLE = """

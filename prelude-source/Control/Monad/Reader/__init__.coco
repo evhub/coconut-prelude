@@ -29,6 +29,9 @@ data Reader[R, A](action: (R -> A) | Bind | _Local) from Monadic[A], Generalizab
     -- Reader(func) wraps a function from an environment to a result; run
     --  it with runReader(m, env)
     """
+
+    _primitive = "__reader__"
+
     @staticmethod
     def __pure__(x: T.Any) -> Reader[T.Any, T.Any] = Reader(_ => x)
 

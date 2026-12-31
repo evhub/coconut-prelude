@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaec3e28e
+# __coconut_hash__ = 0xeff9e8af
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_servant_docs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -100,9 +100,9 @@ from prelude import Just  #5 (line in Coconut source)
 from prelude import mappend  #5 (line in Coconut source)
 from prelude import Maybe  #5 (line in Coconut source)
 from prelude.Network.HTTP.Types import GET  #6 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Servant")  #7 (line in Coconut source)
-from prelude.Servant import *  #7 (line in Coconut source)
-_coconut_star_import_0.finish()  #7 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Servant")  # NOQA (all of it is tested)  #7 (line in Coconut source)
+from prelude.Servant import *  # NOQA (all of it is tested)  #7 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #7 (line in Coconut source)
 import prelude.Servant.Docs as D  #8 (line in Coconut source)
 from prelude.Servant.Docs import DocCapture  #9 (line in Coconut source)
 from prelude.Servant.Docs import DocIntro  #9 (line in Coconut source)

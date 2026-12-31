@@ -50,7 +50,7 @@ from prelude.Numeric.Units.Dimensional.Dynamic import (
 )
 import prelude.Numeric.Units.Dimensional.Float as F
 import prelude.Numeric.Units.Dimensional.NonSI as N
-from prelude.Numeric.Units.Dimensional.Prelude import *
+from prelude.Numeric.Units.Dimensional.Prelude import *  # NOQA (all of it is tested)
 import prelude.Numeric.Units.Dimensional.Quantities as Q
 from prelude.Numeric.Units.Dimensional.UnitNames import (
     atom,

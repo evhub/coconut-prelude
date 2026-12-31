@@ -1,0 +1,205 @@
+"""
+Prometheus.Metric.Summary (from the prometheus-client package): estimates of
+the quantiles of many values, such as their median.
+
+It doesn't keep every value, but enough of them that each quantile's estimate
+is as close as it was asked to be. (That's done as in "Effective Computation
+of Biased Quantiles over Data Streams", by Cormode, Korn, Muthukrishnan, and
+Srivastava, which older versions of the package used too.)
+"""
+
+import math as _math
+from bisect import bisect_right as _bisect_right
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Unit, error
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Prometheus.Info import Info, checkInfo
+from prelude.Prometheus.Metric import Metric, Sample, SampleGroup, SummaryType
+from prelude.Prometheus.Metric.Observer import observe, observeDuration
+
+
+#: type Quantile = (Rational, Rational)
+#: -- a quantile, and how much more or less it can really be: (0.9, 0.01) is
+#: --  somewhere from the 0.89 quantile to the 0.91 quantile
+type Quantile = (float; float)
+
+
+# Sketches:
+
+
+data _Item(value: float, width: int, delta: int):
+    """
+    A value that was kept. Its width is how many values it stands for, itself
+    and ones that are smaller, and its delta how much larger its rank could be
+    than the widths up to it add up to.
+    """
+
+
+#: how many values are taken before they're merged with the others
+_BUFFER = 256
+
+
+data _Sketch(
+    count: int,
+    total: float,
+    items: T.Tuple[_Item, ...],
+    waiting: T.Tuple[float, ...],
+):
+    """What's known about the values so far. The ones that are waiting aren't in items yet."""
+
+
+def _allowed(quantiles: Quantile[], n: int, rank: float) -> float =
+    """
+    How many values the item after a rank can stand for, for every quantile to
+    be close enough. (The paper has just 2 * eps * (n - rank) / (1 - q) for the
+    ranks below a quantile, but that's too many for an item that starts below it
+    and ends above it.)
+    """
+    min(
+        2 * eps * rank / q if q * n <= rank
+        else 2 * eps / (1 + 2 * eps / (1 - q)) * (n - rank) / (1 - q)
+        for q, eps in quantiles
+    ) if quantiles else float("inf")
+
+
+def _merge(quantiles: Quantile[], sketch: _Sketch) -> _Sketch:
+    """Puts the values that are waiting among the others, and leaves out what isn't needed."""
+    n = sketch.count
+    placed = sorted(
+        (*sketch.items, *_placed(sketch.items, sorted(sketch.waiting))), key=.value
+    )
+
+    # from the largest to the smallest, an item joins the one after it if that
+    # doesn't then stand for too many
+    def join(state: T.Any, item: _Item) -> T.Any:
+        after, kept, rank = state
+        before = rank - item.width
+        joined = item.width + after.width
+        if joined + after.delta <= _allowed(quantiles, n, before):
+            return (after._replace(width=joined), kept, before)
+        return (item, (after, kept), before)
+
+    *others, largest = placed
+    first, kept, _ = reduce(join, reversed(others), (largest, (), n - largest.width))
+    return _Sketch(n, sketch.total, (first, *_unlinked(kept)), ())
+
+
+def _placed(items: _Item[], values: float[]) -> _Item$[]:
+    """Items for new values. How many of what the next item stands for are smaller isn't known, unless it's only itself."""
+    firsts = [item.value for item in items]
+    return (
+        _Item(x, 1, items[i].width + items[i].delta - 1 if i < len(items) else 0) for x in values for i in (
+            _bisect_right(firsts, x),
+        )
+    )
+
+
+def _unlinked(cell: T.Any) -> T.Any$[] = unfold(c => c if c else None, cell)
+
+
+def _insert(quantiles: Quantile[], value: float, sketch: _Sketch) -> _Sketch:
+    added = _Sketch(
+        sketch.count + 1, sketch.total + value, sketch.items, (*sketch.waiting, value)
+    )
+    return added if len(added.waiting) < _BUFFER else _merge(quantiles, added)
+
+
+case def _estimate:
+    """The estimate of a quantile, if nothing's waiting, unless there have only been a few values, which gives the exact one."""
+    type(quantile: Quantile, sketch: _Sketch) -> float
+    case(_, _Sketch(0, *_)) = float("nan")
+    case((q, _), _Sketch(n, _, (), waiting)) = sorted(waiting)[
+        max(0, _math.ceil(q * n) - 1)
+    ]
+    case((q, eps), _Sketch(n, _, items, _)):
+        limit = _math.ceil(q * n) + eps * n
+        ranks = scan((+), map(.width, items))
+        # (the last item before the first that could be past the limit)
+        past = (
+            before.value
+            for before, item, rank in zip(items, items[1:], ranks)
+            if rank + item.width + item.delta > limit
+        )
+        return next(past, max(map(.value, items)))
+
+
+def _estimates(quantiles: Quantile[], sketch: _Sketch) -> (float; float)[]:
+    ready = _merge(quantiles, sketch) if sketch.items and sketch.waiting else sketch
+    return [(q, _estimate((q, eps), ready)) for q, eps in quantiles]
+
+
+# Summaries:
+
+
+data Summary(summaryState: IORef[_Sketch], summaryQuantiles: Quantile[]):
+    """
+    data Summary
+    """
+
+    def __show__(self) -> str = "<Summary>"
+
+    def __observe__(self, value: float) -> IO[Unit] = atomicModifyIORef(
+        self.summaryState, sketch => (_insert(self.summaryQuantiles, value, sketch), ())
+    )
+
+
+def _collected(info: Info, quantiles: Quantile[], sketch: _Sketch) -> SampleGroup[]:
+    name = info.metricName
+    return [SampleGroup(info, SummaryType(), [
+        *(
+            Sample(name, [("quantile", show(float(q)))], show(float(value)).encode())
+            for q, value in _estimates(quantiles, sketch)
+        ),
+        Sample(f"{name}_sum", [], show(sketch.total).encode()),
+        Sample(f"{name}_count", [], b"%d" % sketch.count),
+    ])]
+
+
+def summary(info: Info, quantiles: Quantile[]) -> Metric[Summary]:
+    """
+    summary :: Info -> [Quantile] -> Metric Summary
+    -- with an estimate of each of the quantiles, which are between 0 and 1
+    """
+    if any(not (0 < q < 1 and 0 < eps < 1) for q, eps in quantiles):
+        return error(
+            "Unable to create a Summary meeting the provided quantile precision requirements"
+        )
+
+    @do
+    async def made() -> IO[(Summary; IO[SampleGroup[]])]:
+        ref = await newIORef(_Sketch(0, 0.0, (), ()))
+        return pure((
+            Summary(ref, quantiles), fmap(_collected$(info, quantiles), readIORef(ref))
+        ))
+
+    return checkInfo(info, Metric(made()))
+
+
+def getSummary(s: Summary) -> IO[(float; float)[]] =
+    """
+    getSummary :: MonadIO m => Summary -> m [(Rational, Double)]
+    -- each quantile, and the estimate of it (which is NaN if there aren't any
+    --  values yet)
+    """
+    fmap(_estimates$(s.summaryQuantiles), readIORef(s.summaryState))
+
+
+#: defaultQuantiles :: [Quantile]
+#: -- the median, 0.9, and 0.99
+defaultQuantiles: Quantile[] = [(0.5, 0.05), (0.9, 0.01), (0.99, 0.001)]
+
+
+__all__ = [
+    "observe",
+    "observeDuration",
+    "Quantile",
+    "Summary",
+    "summary",
+    "getSummary",
+    "defaultQuantiles",
+]

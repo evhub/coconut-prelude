@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d9224b7
+# __coconut_hash__ = 0xbb13d313
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../../../../prelude-source/Development/Shake/Internal/Rules/Files.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -377,7 +377,8 @@ if TYPE_CHECKING:  #164 (line in Coconut source)
                     RunResult(ChangedNothing(), _coconut_case_old_0, FilesA(())))  #182 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #184 (line in Coconut source)
         if _coconut.is_instance(old, _coconut_case_instance_0):  #184 (line in Coconut source)
-            _coconut_case_old_1 = _coconut_case_how_2 = _coconut_sentinel  #184 (line in Coconut source)
+            _coconut_case_old_1 = _coconut_sentinel  #184 (line in Coconut source)
+            _coconut_case_how_2 = how  #184 (line in Coconut source)
             if RebuildLater() in _coconut_case_how_2:  #184 (line in Coconut source)
                 return (bind)(liftAction(_all_stored(opts, key)), _coconut_lambda_partial(maybe, _rebuild(opts, key, rules, _coconut_case_old_1), lambda now:  #185 (line in Coconut source)
                     ((seqM)(alwaysRerun, pure(RunResult(ChangedStore(), _put_files(0, now), now))))))  #186 (line in Coconut source)

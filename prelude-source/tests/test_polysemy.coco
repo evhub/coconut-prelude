@@ -6,7 +6,7 @@ import typing as T
 
 import pytest
 
-from prelude import *
+from prelude import *  # NOQA (all of it is tested)
 from prelude.base.do_notation import \do
 from prelude.base.classes import liftIO
 from prelude.base.io import unIO
@@ -18,7 +18,7 @@ from prelude.Control.Exception import throwIO
 from prelude.Control.Monad.Fix import mfix
 from prelude.Data.Maybe import listToMaybe, maybeToList
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
-from prelude.Polysemy import *
+from prelude.Polysemy import *  # NOQA (all of it is tested)
 from prelude.Polysemy.Async import (
     async_,
     asyncToIOFinal,

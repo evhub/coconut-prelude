@@ -1,0 +1,68 @@
+"""
+Network.Wai.RateLimit.Strategy (the wai-rate-limit package): which requests
+to allow.
+"""
+
+from prelude.base.classes import bind, seqM
+from prelude.base.io import IO
+from prelude.Network.Wai import Request
+from prelude.Network.Wai.RateLimit.Backend import Backend
+
+
+data Strategy(strategyOnRequest: Request -> IO[bool]):
+    """
+    newtype Strategy = MkStrategy {strategyOnRequest :: Request -> IO Bool}
+    """
+
+
+def _window[K](
+    backend: Backend[K],
+    seconds: int,
+    limit: int,
+    key_of: Request -> IO[K],
+    restarts: int -> bool,
+) -> Strategy =
+    Strategy(req => key_of(req) `bind` (
+        key => backend.backendIncAndGetUsage(key, 1) `bind` (
+            used => IO.__pure__(False) if used > limit
+            else backend.backendExpireIn(key, seconds) `seqM` IO.__pure__(
+                True
+            ) if restarts(used)
+            else IO.__pure__(True)
+        )
+    ))
+
+
+def fixedWindow[K](
+    backend: Backend[K],
+    seconds: int,
+    limit: int,
+    key_of: Request -> IO[K],
+) -> Strategy =
+    """
+    fixedWindow :: Backend key -> Second -> Integer -> (Request -> IO key) -> Strategy
+    -- so many requests for each key, from its first one until this many
+    --  seconds later
+    """
+    _window(backend, seconds, limit, key_of, (.==1))
+
+
+def slidingWindow[K](
+    backend: Backend[K],
+    seconds: int,
+    limit: int,
+    key_of: Request -> IO[K],
+) -> Strategy =
+    """
+    slidingWindow :: Backend key -> Second -> Integer -> (Request -> IO key) -> Strategy
+    -- each request that's allowed starts the time again, so after this many,
+    --  there have to be that many seconds without one
+    """
+    _window(backend, seconds, limit, key_of, const(True))
+
+
+__all__ = [
+    "Strategy",
+    "fixedWindow",
+    "slidingWindow",
+]

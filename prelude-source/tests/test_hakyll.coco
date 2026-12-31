@@ -16,7 +16,7 @@ from http.client import HTTPException as _HTTPException
 
 import pytest
 
-from prelude import *
+from prelude import *  # NOQA (all of it is tested)
 from prelude import operator <>, operator <|>, operator >>>=
 from prelude.base.do_notation import \do
 from prelude.base.io import unIO
@@ -28,7 +28,7 @@ from prelude.Data.Aeson import decode
 from prelude.Data.Either import isLeft
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
 from prelude.Data.Maybe import fromJust, fromMaybe
-from prelude.Hakyll import *
+from prelude.Hakyll import *  # NOQA (all of it is tested)
 from prelude.Hakyll import operator .&&., operator .||.
 from prelude.Hakyll.Core.Compiler.Internal import (
     CompilerDone,

@@ -1,0 +1,35 @@
+"""
+Data.Password (the password package): keeping passwords as hashes that take a
+long time to make, so that whoever gets hold of them can't guess many.
+
+    import prelude.Data.Password.Scrypt as Scrypt
+
+    hashed = await Scrypt.hashPassword(mkPassword("correct horse"))   # to keep
+    Scrypt.checkPassword(attempt, hashed) == PasswordCheckSuccess()
+
+Data.Password.Scrypt and PBKDF2 use Python's hashlib. The package's bcrypt and
+Argon2 aren't here, since they would have to be in Python, which is so slow
+that anyone else could guess faster than you can check. Validate decides
+whether a new password is good enough.
+"""
+
+from prelude.Data.Password.Internal import (
+    PasswordCheck,
+    PasswordCheckFail,
+    PasswordCheckSuccess,
+)
+from prelude.Data.Password.Types import (
+    Password, PasswordHash, Salt, constEquals, mkPassword, unsafeShowPassword,
+)
+
+__all__ = [
+    "PasswordCheck",
+    "PasswordCheckFail",
+    "PasswordCheckSuccess",
+    "Password",
+    "PasswordHash",
+    "Salt",
+    "constEquals",
+    "mkPassword",
+    "unsafeShowPassword",
+]

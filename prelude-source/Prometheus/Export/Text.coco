@@ -1,0 +1,53 @@
+"""
+Prometheus.Export.Text (from the prometheus-client package): the text that a
+Prometheus server reads metrics from.
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.Prometheus.Label import LabelPairs
+from prelude.Prometheus.Metric import Sample, SampleGroup
+from prelude.Prometheus.Registry import collectMetrics
+
+
+def _escaped(s: str) -> str = s.replace("\\", "\\\\").replace("\n", "\\n")
+
+
+def _label(name: str, value: str) -> str =
+    # (not as Haskell shows it, as the package does, since a server doesn't
+    # know Haskell's escapes, such as the ones for letters that aren't ASCII)
+    f'{name}="{_escaped(value).replace('"', '\\"')}"'
+
+
+def _labels(pairs: LabelPairs) -> str =
+    "{" + ",".join(starmap(_label, pairs)) + "}" if pairs else ""
+
+
+def _line(sample: Sample) -> bytes = (
+    f"{sample.sampleName}{_labels(sample.sampleLabels)} ".encode()
+    + sample.sampleValue
+    + b"\n"
+)
+
+
+def _group(group: SampleGroup) -> bytes:
+    if not group.samples:
+        return b""
+    info = group.sampleInfo
+    return b"".join((|
+        f"# HELP {info.metricName} {_escaped(info.metricHelp)}\n".encode(),
+        f"# TYPE {info.metricName} {show(group.sampleType)}\n".encode(),
+    |) :: map(_line, group.samples))
+
+
+#: exportMetricsAsText :: MonadIO m => m ByteString
+#: -- the values of every registered metric
+exportMetricsAsText: IO[bytes] = fmap(
+    groups => b"".join(map(_group, groups)), collectMetrics
+)
+
+
+__all__ = [
+    "exportMetricsAsText",
+]

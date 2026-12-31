@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbae6e722
+# __coconut_hash__ = 0xeeacd084
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -120,8 +120,8 @@ from prelude.Control.Monad.Trans.State import withStateT  # NOQA (re-exported, a
 
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #16 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #25 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #28 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #28 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #31 (line in Coconut source)
 if TYPE_CHECKING:  #16 (line in Coconut source)
     class _coconut_data_fields_State(_coconut.typing.Tuple['_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_S_0])]), Bind]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_0]):  #16 (line in Coconut source)
         __match_args__ = ('action',)  #16 (line in Coconut source)
@@ -139,6 +139,7 @@ class State(_coconut_data_fields_State[_coconut_typevar_S_0, _coconut_typevar_A_
     -- State(func) wraps a function from a state to a (result, new state)
     --  pair; run it with runState(m, initial_state)
     """  #21 (line in Coconut source)
+
     __slots__ = ()  #16 (line in Coconut source)
     _coconut_is_data = True  #16 (line in Coconut source)
     __match_args__ = ('action',)  #16 (line in Coconut source)
@@ -158,219 +159,220 @@ class State(_coconut_data_fields_State[_coconut_typevar_S_0, _coconut_typevar_A_
         __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
+    _primitive = "__state__"  #23 (line in Coconut source)
 
-    @staticmethod  #22 (line in Coconut source)
-    def __pure__(x: T.Any) -> State[T.Any, T.Any]:  #23 (line in Coconut source)
-        return State(lambda s: (x, s))  #23 (line in Coconut source)
-
-
-    @_coconut_tco  #25 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> State[_coconut_typevar_S_0, _coconut_typevar_B_0]:  #25 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda x: State(lambda s: (func(x), s)))  #26 (line in Coconut source)
+    @staticmethod  #25 (line in Coconut source)
+    def __pure__(x: T.Any) -> State[T.Any, T.Any]:  #26 (line in Coconut source)
+        return State(lambda s: (x, s))  #26 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], State[_coconut_typevar_S_0, _coconut_typevar_B_1]]) -> State[_coconut_typevar_S_0, _coconut_typevar_B_1]:  #28 (line in Coconut source)
-        return State(Bind(self, func))  #29 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> State[_coconut_typevar_S_0, _coconut_typevar_B_0]:  #28 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(lambda x: State(lambda s: (func(x), s)))  #29 (line in Coconut source)
 
 
-    @staticmethod  #31 (line in Coconut source)
-    def __state__(func: T.Any) -> State:  #32 (line in Coconut source)
-        return State(func)  #32 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], State[_coconut_typevar_S_0, _coconut_typevar_B_1]]) -> State[_coconut_typevar_S_0, _coconut_typevar_B_1]:  #31 (line in Coconut source)
+        return State(Bind(self, func))  #32 (line in Coconut source)
 
 
     @staticmethod  #34 (line in Coconut source)
-    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> State:  #35 (line in Coconut source)
-        def action(s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #36 (line in Coconut source)
-            knot = _Knot()  #37 (line in Coconut source)
-            result = runState(func(knot), s)  #38 (line in Coconut source)
-            knot.tie(result[0])  #39 (line in Coconut source)
-            return result  #40 (line in Coconut source)
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #36 (line in Coconut source)
+    def __state__(func: T.Any) -> State:  #35 (line in Coconut source)
+        return State(func)  #35 (line in Coconut source)
 
 
-        return State(action)  #42 (line in Coconut source)
+    @staticmethod  #37 (line in Coconut source)
+    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> State:  #38 (line in Coconut source)
+        def action(s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #39 (line in Coconut source)
+            knot = _Knot()  #40 (line in Coconut source)
+            result = runState(func(knot), s)  #41 (line in Coconut source)
+            knot.tie(result[0])  #42 (line in Coconut source)
+            return result  #43 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #44 (line in Coconut source)
-    def generalize(self) -> T.Any:  #44 (line in Coconut source)
-        from prelude.Control.Monad.State.Class import state as any_state  #45 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(any_state(_coconut_partial(advance, self, _run_step)), resumed)  #46 (line in Coconut source)
+        return State(action)  #45 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #48 (line in Coconut source)
-        return "<State>"  #48 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def generalize(self) -> T.Any:  #47 (line in Coconut source)
+        from prelude.Control.Monad.State.Class import state as any_state  #48 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(any_state(_coconut_partial(advance, self, _run_step)), resumed)  #49 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #51 (line in Coconut source)
+        return "<State>"  #51 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #48 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #51 (line in Coconut source)
 
-_nullState: State = State(lambda s: (None, s))  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
+_nullState: State = State(lambda s: (None, s))  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def asState(m: T.Any) -> State:  #54 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def asState(m: T.Any) -> State:  #57 (line in Coconut source)
     """
     asState :: State s a -> State s a
     -- resolves placeholders like pure(x) to State
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of((asActionOf))(m, _nullState)  #59 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullState)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asState)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asState)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def _run_step(func: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #62 (line in Coconut source)
-    return _coconut_tail_call_of(func)(s)  #62 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def _run_step(func: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #65 (line in Coconut source)
+    return _coconut_tail_call_of(func)(s)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #65 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #65 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #65 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #68 (line in Coconut source)
 
-def state(func: _coconut.typing.Callable[[_coconut_typevar_S_1], (_coconut.typing.Tuple[_coconut_typevar_A_1, _coconut_typevar_S_1])]) -> State[_coconut_typevar_S_1, _coconut_typevar_A_1]:  #65 (line in Coconut source)
+def state(func: _coconut.typing.Callable[[_coconut_typevar_S_1], (_coconut.typing.Tuple[_coconut_typevar_A_1, _coconut_typevar_S_1])]) -> State[_coconut_typevar_S_1, _coconut_typevar_A_1]:  #68 (line in Coconut source)
     """
     state :: (s -> (a, s)) -> State s a
-    """  #68 (line in Coconut source)
-    return State(func)  #69 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return State(func)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #68 (line in Coconut source)
 
 
-_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #72 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
-def runState(m: State[_coconut_typevar_S_2, _coconut_typevar_A_2], s: _coconut_typevar_S_2) -> (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_S_2]):  #72 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def runState(m: State[_coconut_typevar_S_2, _coconut_typevar_A_2], s: _coconut_typevar_S_2) -> (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_S_2]):  #75 (line in Coconut source)
     """
     runState :: State s a -> s -> (a, s)
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(drive)(asState(m), _run_step, s, asState)  #76 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(drive)(asState(m), _run_step, s, asState)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runState)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runState)  #75 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #79 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #79 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #82 (line in Coconut source)
 
-def evalState(m: State[_coconut_typevar_S_3, _coconut_typevar_A_3], s: _coconut_typevar_S_3) -> _coconut_typevar_A_3:  #79 (line in Coconut source)
+def evalState(m: State[_coconut_typevar_S_3, _coconut_typevar_A_3], s: _coconut_typevar_S_3) -> _coconut_typevar_A_3:  #82 (line in Coconut source)
     """
     evalState :: State s a -> s -> a
-    """  #82 (line in Coconut source)
-    return runState(m, s)[0]  #83 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return runState(m, s)[0]  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalState)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalState)  #82 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #89 (line in Coconut source)
 
-def execState(m: State[_coconut_typevar_S_4, T.Any], s: _coconut_typevar_S_4) -> _coconut_typevar_S_4:  #86 (line in Coconut source)
+def execState(m: State[_coconut_typevar_S_4, T.Any], s: _coconut_typevar_S_4) -> _coconut_typevar_S_4:  #89 (line in Coconut source)
     """
     execState :: State s a -> s -> s
-    """  #89 (line in Coconut source)
-    return runState(m, s)[1]  #90 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return runState(m, s)[1]  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execState)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execState)  #89 (line in Coconut source)
 
 
-_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #93 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #93 (line in Coconut source)
+_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #96 (line in Coconut source)
 
-def withState(func: _coconut.typing.Callable[[_coconut_typevar_S_5], _coconut_typevar_S_5], m: State[_coconut_typevar_S_5, _coconut_typevar_A_4]) -> State[_coconut_typevar_S_5, _coconut_typevar_A_4]:  #93 (line in Coconut source)
+def withState(func: _coconut.typing.Callable[[_coconut_typevar_S_5], _coconut_typevar_S_5], m: State[_coconut_typevar_S_5, _coconut_typevar_A_4]) -> State[_coconut_typevar_S_5, _coconut_typevar_A_4]:  #96 (line in Coconut source)
     """
     withState :: (s -> s) -> State s a -> State s a
     -- runs m on the state after applying func to it
-    """  #97 (line in Coconut source)
-    return State(lambda s: runState(m, func(s)))  #98 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return State(lambda s: runState(m, func(s)))  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withState)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withState)  #96 (line in Coconut source)
 
 
-_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #101 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #101 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #104 (line in Coconut source)
 
-def mapState(func: _coconut.typing.Callable[[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_S_6])], (_coconut.typing.Tuple[_coconut_typevar_B_2, _coconut_typevar_S_6])], m: State[_coconut_typevar_S_6, _coconut_typevar_A_5]) -> State[_coconut_typevar_S_6, _coconut_typevar_B_2]:  #101 (line in Coconut source)
+def mapState(func: _coconut.typing.Callable[[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_S_6])], (_coconut.typing.Tuple[_coconut_typevar_B_2, _coconut_typevar_S_6])], m: State[_coconut_typevar_S_6, _coconut_typevar_A_5]) -> State[_coconut_typevar_S_6, _coconut_typevar_B_2]:  #104 (line in Coconut source)
     """
     mapState :: ((a, s) -> (b, s)) -> State s a -> State s b
-    """  #104 (line in Coconut source)
-    return State(lambda s: func(runState(m, s)))  #105 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    return State(lambda s: func(runState(m, s)))  #108 (line in Coconut source)
 
 
 #: get :: State s s
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapState)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapState)  #104 (line in Coconut source)
 
 
-get: State[T.Any, T.Any] = State(lambda s: (s, s))  #109 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #109 (line in Coconut source)
+get: State[T.Any, T.Any] = State(lambda s: (s, s))  #112 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #112 (line in Coconut source)
 
 
-_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #112 (line in Coconut source)
+_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #115 (line in Coconut source)
 
-def put(s: _coconut_typevar_S_7) -> State[_coconut_typevar_S_7, Unit]:  #112 (line in Coconut source)
+def put(s: _coconut_typevar_S_7) -> State[_coconut_typevar_S_7, Unit]:  #115 (line in Coconut source)
     """
     put :: s -> State s ()
-    """  #115 (line in Coconut source)
-    return State(lambda _: ((), s))  #116 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return State(lambda _: ((), s))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #115 (line in Coconut source)
 
 
-_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #119 (line in Coconut source)
+_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #122 (line in Coconut source)
 
-def modify(func: _coconut.typing.Callable[[_coconut_typevar_S_8], _coconut_typevar_S_8]) -> State[_coconut_typevar_S_8, Unit]:  #119 (line in Coconut source)
+def modify(func: _coconut.typing.Callable[[_coconut_typevar_S_8], _coconut_typevar_S_8]) -> State[_coconut_typevar_S_8, Unit]:  #122 (line in Coconut source)
     """
     modify :: (s -> s) -> State s ()
-    """  #122 (line in Coconut source)
-    return State(lambda s: ((), func(s)))  #123 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return State(lambda s: ((), func(s)))  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #122 (line in Coconut source)
 
 
-modify_ = modify  #126 (line in Coconut source)
+modify_ = modify  #129 (line in Coconut source)
 
 
-_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #129 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #132 (line in Coconut source)
 
-def gets(func: _coconut.typing.Callable[[_coconut_typevar_S_9], _coconut_typevar_A_6]) -> State[_coconut_typevar_S_9, _coconut_typevar_A_6]:  #129 (line in Coconut source)
+def gets(func: _coconut.typing.Callable[[_coconut_typevar_S_9], _coconut_typevar_A_6]) -> State[_coconut_typevar_S_9, _coconut_typevar_A_6]:  #132 (line in Coconut source)
     """
     gets :: (s -> a) -> State s a
-    """  #132 (line in Coconut source)
-    return State(lambda s: (func(s), s))  #133 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return State(lambda s: (func(s), s))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #132 (line in Coconut source)
 
 
-__all__ = [  #136 (line in Coconut source)
-    "State",  #137 (line in Coconut source)
-    "asState",  #138 (line in Coconut source)
-    "state",  #139 (line in Coconut source)
-    "runState",  #140 (line in Coconut source)
-    "evalState",  #141 (line in Coconut source)
-    "execState",  #142 (line in Coconut source)
-    "withState",  #143 (line in Coconut source)
-    "mapState",  #144 (line in Coconut source)
-    "get",  #145 (line in Coconut source)
-    "put",  #146 (line in Coconut source)
-    "modify",  #147 (line in Coconut source)
-    "modify_",  #148 (line in Coconut source)
-    "gets",  #149 (line in Coconut source)
-    "StateT",  #150 (line in Coconut source)
-    "runStateT",  #151 (line in Coconut source)
-    "evalStateT",  #152 (line in Coconut source)
-    "execStateT",  #153 (line in Coconut source)
-    "mapStateT",  #154 (line in Coconut source)
-    "withStateT"]  #155 (line in Coconut source)
+__all__ = [  #139 (line in Coconut source)
+    "State",  #140 (line in Coconut source)
+    "asState",  #141 (line in Coconut source)
+    "state",  #142 (line in Coconut source)
+    "runState",  #143 (line in Coconut source)
+    "evalState",  #144 (line in Coconut source)
+    "execState",  #145 (line in Coconut source)
+    "withState",  #146 (line in Coconut source)
+    "mapState",  #147 (line in Coconut source)
+    "get",  #148 (line in Coconut source)
+    "put",  #149 (line in Coconut source)
+    "modify",  #150 (line in Coconut source)
+    "modify_",  #151 (line in Coconut source)
+    "gets",  #152 (line in Coconut source)
+    "StateT",  #153 (line in Coconut source)
+    "runStateT",  #154 (line in Coconut source)
+    "evalStateT",  #155 (line in Coconut source)
+    "execStateT",  #156 (line in Coconut source)
+    "mapStateT",  #157 (line in Coconut source)
+    "withStateT"]  #158 (line in Coconut source)

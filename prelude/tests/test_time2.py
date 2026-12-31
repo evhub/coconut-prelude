@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f31ae28
+# __coconut_hash__ = 0xc9523afe
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_time2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -98,9 +98,9 @@ from prelude import _coconut_op_U3c_U3e  #14 (line in Coconut source)
 from prelude.Text.ParserCombinators.ReadP import readP_to_S  #15 (line in Coconut source)
 from prelude.Text.Show import show  #16 (line in Coconut source)
 from prelude.Data.Maybe import catMaybes  #17 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Time")  #18 (line in Coconut source)
-from prelude.Data.Time import *  #18 (line in Coconut source)
-_coconut_star_import_0.finish()  #18 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Time")  # NOQA (all of it is tested)  #18 (line in Coconut source)
+from prelude.Data.Time import *  # NOQA (all of it is tested)  #18 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #18 (line in Coconut source)
 from prelude.Data.Time.Calendar import Year  #19 (line in Coconut source)
 from prelude.Data.Time.Calendar import February  #19 (line in Coconut source)
 from prelude.Data.Time.Calendar import BeforeCommonEra  #19 (line in Coconut source)
@@ -163,9 +163,9 @@ from prelude.Data.Time.Clock.TAI import taiToUTCTime  #94 (line in Coconut sourc
 from prelude.Data.Time.Clock.TAI import utcToTAITime  #94 (line in Coconut source)
 from prelude.Data.Time.Clock.TAI import utcDayLength  #94 (line in Coconut source)
 from prelude.Data.Time.Clock.TAI import diffAbsoluteTime  #94 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Data.Time.Format.ISO8601")  #101 (line in Coconut source)
-from prelude.Data.Time.Format.ISO8601 import *  #101 (line in Coconut source)
-_coconut_star_import_1.finish()  #101 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Data.Time.Format.ISO8601")  # NOQA (all of it is tested)  #101 (line in Coconut source)
+from prelude.Data.Time.Format.ISO8601 import *  # NOQA (all of it is tested)  #101 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #101 (line in Coconut source)
 
 
 @_coconut_tco  #104 (line in Coconut source)

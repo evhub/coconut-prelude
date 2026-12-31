@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8294a4d4
+# __coconut_hash__ = 0xe0ce3a5b
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_wai_static.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -111,9 +111,9 @@ from prelude.Network.HTTP.Types import status418  #12 (line in Coconut source)
 from prelude.Network.Wai import defaultRequest  #13 (line in Coconut source)
 from prelude.Network.Wai import Request  #13 (line in Coconut source)
 from prelude.Network.Wai import responseLBS  #13 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Network.Wai.Application.Static")  #14 (line in Coconut source)
-from prelude.Network.Wai.Application.Static import *  #14 (line in Coconut source)
-_coconut_star_import_0.finish()  #14 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Network.Wai.Application.Static")  # NOQA (all of it is tested)  #14 (line in Coconut source)
+from prelude.Network.Wai.Application.Static import *  # NOQA (all of it is tested)  #14 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #14 (line in Coconut source)
 from prelude.Network.Wai.Handler.Warp import withApplication  #15 (line in Coconut source)
 from prelude.Network.Wai.Test import request  #16 (line in Coconut source)
 from prelude.Network.Wai.Test import runSession  #16 (line in Coconut source)
@@ -123,9 +123,9 @@ from prelude.WaiAppStatic.CmdLine import appOf  #17 (line in Coconut source)
 from prelude.WaiAppStatic.CmdLine import Args  #17 (line in Coconut source)
 from prelude.WaiAppStatic.Storage.Embedded import EmbeddableEntry  #18 (line in Coconut source)
 from prelude.WaiAppStatic.Storage.Embedded import mkSettings  #18 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.WaiAppStatic.Types")  #19 (line in Coconut source)
-from prelude.WaiAppStatic.Types import *  #19 (line in Coconut source)
-_coconut_star_import_1.finish()  #19 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.WaiAppStatic.Types")  # NOQA (all of it is tested)  #19 (line in Coconut source)
+from prelude.WaiAppStatic.Types import *  # NOQA (all of it is tested)  #19 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #19 (line in Coconut source)
 
 EMPTY = b'"1B2M2Y8AsgTpgAmY7PhCfg=="'  #21 (line in Coconut source)
 

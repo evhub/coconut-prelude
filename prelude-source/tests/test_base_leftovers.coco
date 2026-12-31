@@ -28,7 +28,7 @@ from prelude.Control.Monad.STM import atomically
 from prelude.Data.Bifoldable1 import bifoldMap1
 from prelude.Data.Bitraversable import firstA, secondA
 from prelude.Data.Bits import operator !>>., operator !<<., And, getAnd
-from prelude.Data.Data import *
+from prelude.Data.Data import *  # NOQA (all of it is tested)
 from prelude.Data.Functor.Contravariant import operator >$, operator $<, Predicate
 from prelude.Data.Ord import Down, getDown
 from prelude.Data.STRef.Strict import newSTRef, readSTRef

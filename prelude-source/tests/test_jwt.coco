@@ -1,0 +1,280 @@
+"""Tests for Web.JWT, with the jwt package's own tokens."""
+
+from fractions import Fraction
+import typing as T
+
+from prelude.base.classes import mappend
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Crypto.PubKey.RSA import generate
+from prelude.Crypto.Random import getRandomBytes
+import prelude.Data.Aeson as A
+from prelude.Data.Aeson import Bool, String
+from prelude.Data.Maybe import fromJust, isJust
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time.Clock import secondsToNominalDiffTime
+from prelude.Data.Time.Clock.POSIX import getPOSIXTime
+from prelude.Test.QuickCheck import (
+    Gen,
+    choose,
+    elements,
+    forAll,
+    listOf,
+    oneof,
+    quickCheck,
+    withMaxSuccess,
+)
+import prelude.Web.JWT as JWT
+from prelude.Web.JWT import (
+    ClaimsMap,
+    HS256,
+    JOSEHeader,
+    JWTClaimsSet,
+    RS256,
+    Signature,
+    hmacSecret,
+    numericDate,
+    stringOrURI,
+    toVerify,
+)
+
+
+ruby_token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzb21lIjoicGF5bG9hZCJ9.Joh1R2dYzkRvDkqv3sygm5YyK8Gi4ShZqbhK2gxcs2U"
+secret = toVerify(hmacSecret("secret"))
+root = ClaimsMap(frozendict({"http://example.com/is_root": Bool(True)}))
+
+
+def test_encode():
+    claims = JWTClaimsSet(iss=stringOrURI("Foo"), unregisteredClaims=root)
+    assert JWT.encodeSigned(hmacSecret("secret-key"), JOSEHeader(), claims) == (
+        "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9"
+        + ".eyJpc3MiOiJGb28iLCJodHRwOi8vZXhhbXBsZS5jb20vaXNfcm9vdCI6dHJ1ZX0"
+        + ".9uim_nuzFyiZ3qqJrzZRieGTOLRNOYlYvmhrqg8KYfQ"
+    )
+    assert JWT.encodeUnsigned(claims._replace(iat=numericDate(1394700934)), JOSEHeader()) == (
+        "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9"
+        + ".eyJpc3MiOiJGb28iLCJpYXQiOjEzOTQ3MDA5MzQsImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ."
+    )
+
+
+def test_decode():
+    Just(jwt) = JWT.decode(ruby_token)
+    assert JWT.header(jwt) == JOSEHeader(typ=Just("JWT"), alg=Just(HS256()))
+    assert (
+        show(jwt.header)
+        == 'JOSEHeader {typ = Just "JWT", cty = Nothing, alg = Just HS256, kid = Nothing}'
+    )
+    assert JWT.claims(jwt) == JWTClaimsSet(
+        unregisteredClaims=ClaimsMap({"some": String("payload")})
+    )
+    assert JWT.signature(jwt) == nothing
+
+
+def test_verify():
+    Just(jwt) = JWT.decodeAndVerifySignature(secret, ruby_token)
+    assert JWT.signature(jwt) == Just(
+        Signature("Joh1R2dYzkRvDkqv3sygm5YyK8Gi4ShZqbhK2gxcs2U")
+    )
+    assert JWT.verify(secret, fromJust(JWT.decode(ruby_token))) == Just(jwt)
+    wrong = toVerify(hmacSecret("secret2"))
+    assert JWT.decodeAndVerifySignature(wrong, ruby_token) == nothing
+    assert JWT.decodeAndVerifySignature(secret, ruby_token[:-1] + "u") == nothing
+    assert (
+        JWT.decodeAndVerifySignature(
+            secret,
+            "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzb21lIjoicGF5bG9hZCIK." + jwt.sig.text,
+        )
+        == nothing
+    )
+
+
+def test_no_algorithm():
+    # it must be impossible for a token that says "none" to be believed
+    token = "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2p3dC1pZHAuZXhhbXBsZS5jb20iLCJzdWIiOiJtYWlsdG86bWlrZUBleGFtcGxlLmNvbSIsIm5iZiI6MTQyNTk4MDc1NSwiZXhwIjoxNDI1OTg0MzU1LCJpYXQiOjE0MjU5ODA3NTUsImp0aSI6ImlkMTIzNDU2IiwidHlwIjoiaHR0cHM6Ly9leGFtcGxlLmNvbS9yZWdpc3RlciJ9."
+    assert JWT.decode(token) == nothing == JWT.decodeAndVerifySignature(secret, token)
+    unsigned = JWT.encodeUnsigned(JWTClaimsSet(), JOSEHeader())
+    assert isJust(JWT.decode(unsigned))
+    assert JWT.decodeAndVerifySignature(secret, unsigned) == nothing
+
+
+def test_invalid():
+    bad = [
+        "",
+        "a.",
+        "a.b",
+        "a.b.c",
+        "..",
+        "\u00e9.\u00e9.\u00e9",
+        ruby_token.replace(".", ".!"),
+    ]
+    assert [JWT.decode(token) for token in bad] == [nothing] * len(bad)
+    assert (
+        [JWT.decodeAndVerifySignature(secret, token) for token in bad]
+        == [nothing] * len(bad)
+    )
+
+
+def test_strings_and_uris():
+    texts = [
+        "foo bar baz 2312j!@&^#^*!(*@",
+        "http://user@example.com:8900/foo/bar?baz=t;",
+        "",
+        "a:b",
+        "x: y",
+    ]
+    assert [show(fromJust(stringOrURI(s))) for s in texts] == texts
+    assert [JWT.stringOrURIToText(fromJust(stringOrURI(s))) for s in texts] == texts
+
+
+def test_dates():
+    assert fromJust(numericDate(1231231231)) < fromJust(numericDate(1231232231))
+    assert numericDate(-1) == nothing
+    exact = secondsToNominalDiffTime(Fraction("1777605333.111222"))
+    assert JWT.secondsSinceEpoch(fromJust(numericDate(exact))) == exact
+    assert A.eitherDecode(JWT.NumericDate, b"1777605333.005") == Right(
+        JWT.NumericDate(Scientific(1777605333005, -3))
+    )
+    assert A.eitherDecode(JWT.NumericDate, b"1777605333e9999") == Left(
+        "Error in $: NumericDate too far into future"
+    )
+    assert numericDate(unIO(getPOSIXTime)) > numericDate(1777605333)
+    assert A.encode(fromJust(numericDate(1300000000))) == b"1300000000"
+
+
+def test_claims():
+    both = JWTClaimsSet(
+        iss=stringOrURI("a"),
+        unregisteredClaims=ClaimsMap({"x": String("1"), "iss": String("no")}),
+    )
+    other = JWTClaimsSet(
+        iss=stringOrURI("b"),
+        sub=stringOrURI("c"),
+        unregisteredClaims=ClaimsMap({"x": String("2"), "a": String("3")}),
+    )
+    joined = mappend(both, other)
+    assert joined == both._replace(
+        sub=stringOrURI("c"),
+        unregisteredClaims=ClaimsMap(
+            {"x": String("1"), "iss": String("no"), "a": String("3")}
+        ),
+    )
+    # the registered claims can't be changed by the others
+    assert A.encode(joined) == b'{"iss":"a","sub":"c","a":"3","x":"1"}'
+    assert (
+        mappend(JOSEHeader(kid=Just("1")), JOSEHeader(cty=Just("JWT"), kid=Just("2")))
+        == JOSEHeader(cty=Just("JWT"), kid=Just("1"))
+    )
+    assert mappend(JWTClaimsSet.__mempty__(), both) == both
+
+
+def test_audiences():
+    one, two = fromJust(stringOrURI("one")), fromJust(stringOrURI("two"))
+    single, several = (
+        JWTClaimsSet(aud=Just(Left(one))), JWTClaimsSet(aud=Just(Right([one, two])))
+    )
+    assert [JWT.auds(c) for c in (JWTClaimsSet(), single, several)] == [
+        [],
+        [one],
+        [one, two],
+    ]
+    assert (
+        A.encode(single) == b'{"aud":"one"}'
+        and A.encode(several) == b'{"aud":["one","two"]}'
+    )
+    assert (
+        [
+            A.decode(JWTClaimsSet, A.encode(c)) |> fmap$(JWT.auds ..> list)
+            for c in (single, several)
+        ]
+        == [Just([one]), Just([one, two])]
+    )
+    assert A.decode(JWTClaimsSet, b'{"aud":5}') == Just(JWTClaimsSet())
+    assert (
+        A.decode(JWTClaimsSet, b'{"aud":[5]}')
+        == nothing
+        == A.decode(JWTClaimsSet, b'{"iss":5}')
+    )
+
+
+def test_issuer():
+    token = JWT.encodeSigned(
+        hmacSecret("k"), JOSEHeader(), JWTClaimsSet(iss=stringOrURI("Foo"))
+    )
+    assert JWT.tokenIssuer(token) == stringOrURI("Foo")
+    assert JWT.tokenIssuer(ruby_token) == nothing == JWT.tokenIssuer("a")
+
+
+def test_rsa():
+    public, private = unIO(generate(128, 3))
+    key = JWT.EncodeRSAPrivateKey(private)
+    token = JWT.encodeSigned(
+        key, JOSEHeader(kid=Just("1")), JWTClaimsSet(sub=stringOrURI("me"))
+    )
+    Just(jwt) = JWT.decodeAndVerifySignature(JWT.VerifyRSAPublicKey(public), token)
+    assert jwt.header == JOSEHeader(Just("JWT"), nothing, Just(RS256()), Just("1"))
+    assert JWT.decodeAndVerifySignature(toVerify(key), token) == Just(jwt)
+    assert (
+        JWT.decodeAndVerifySignature(JWT.VerifyRSAPublicKey(public), token[:-4])
+        == nothing
+    )
+    # the public key isn't a secret, so a signature made with it as one is no good
+    forged = JWT.encodeSigned(
+        hmacSecret(str(public.public_n)), JOSEHeader(), JWTClaimsSet()
+    )
+    assert (
+        JWT.decodeAndVerifySignature(JWT.VerifyRSAPublicKey(public), forged) == nothing
+    )
+    assert "private" not in show(key) and show(secret) == "<VerifyHMACSecret>"
+
+
+def test_no_keys():
+    assert JWT.readRsaSecret(b"") == nothing == JWT.readRsaPublicKey(b"")
+
+
+@do
+async def _claims() -> Gen[JWTClaimsSet]:
+    texts = elements(
+        [
+            nothing,
+            stringOrURI("a b"),
+            stringOrURI("http://example.com/\u00e9"),
+            stringOrURI("mailto:me@example.com"),
+        ]
+    )
+    dates = oneof(
+        [
+            elements([nothing]),
+            choose((0, 10**13)).__fmap__(
+                n => numericDate(secondsToNominalDiffTime(Fraction(n, 1000)))
+            ),
+        ]
+    )
+    fields: T.List[T.Any] = [
+        await texts,
+        await texts,
+        await listOf(texts),
+        await dates,
+        await dates,
+        await dates,
+        await texts,
+    ]
+    aud: Maybe[Either[JWT.StringOrURI, JWT.StringOrURI[]]] = Just(
+        Right([x.x for x in fields[2] if x `isinstance` Just])
+    )
+    return Gen.__pure__(
+        JWTClaimsSet(
+            fields[0], fields[1], aud, fields[3], fields[4], fields[5], fields[6], root
+        )
+    )
+
+
+def test_round_trips():
+    key = JWT.EncodeHMACSecret(unIO(getRandomBytes(32)))
+    unIO(quickCheck(withMaxSuccess(50, forAll(_claims(), claims => (
+        JWT.decodeAndVerifySignature(
+            toVerify(key), JWT.encodeSigned(key, JOSEHeader(), claims)
+        ).__fmap__(.claims)
+        == Just(claims)
+    )))))

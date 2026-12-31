@@ -6,7 +6,7 @@ katip's own tests.
 import json
 import typing as T
 
-from prelude import *
+from prelude import *  # NOQA (all of it is tested)
 from prelude.base.do_notation import do
 from prelude.Control.Exception import throwIO
 from prelude.Control.Monad.Except import catchError, ExceptT, runExceptT, throwError
@@ -22,7 +22,7 @@ from prelude.Control.Monad.State import (
 from prelude.Data.Aeson import fromJSON, parseJSON, Success, toJSON, Value
 from prelude.Data.IORef import modifyIORef, newIORef, readIORef
 from prelude.Data.Time import fromGregorian, UTCTime, timeOfDayToTime, TimeOfDay
-from prelude.Katip import *
+from prelude.Katip import *  # NOQA (all of it is tested)
 from prelude.Katip.Core import (
     equivalentPayloadSelection,
     locationToString,

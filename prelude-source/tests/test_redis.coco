@@ -52,6 +52,8 @@ from prelude.Database.Redis.Types import encode
 from prelude.base.io import IO, unIO
 from prelude.System.Timeout import timeout
 from prelude.tests.helpers import raised
+from prelude.Network.Wai.RateLimit import BackendError
+from prelude.Network.Wai.RateLimit.Redis import redisBackend
 import prelude.Database.Redis as Redis
 import prelude.Database.Redis.Sentinel as Sentinel
 
@@ -1791,3 +1793,18 @@ def test_newer_commands() -> None:
     asked, found = told(stats, bulks(bulks(0, metrics)))
     assert asked == "CLUSTER SLOT-STATS SLOTSRANGE 0 1"
     assert "KeyCount=Just(x=2)" in repr(found) and found `isinstance` Right
+
+
+def test_rate_limit_backend(conn: Redis.Connection) -> None:
+    backend = redisBackend(conn)
+    assert unIO(backend.backendGetUsage("limited")) == 0
+    assert unIO(backend.backendIncAndGetUsage("limited", 2)) == 2
+    assert unIO(backend.backendIncAndGetUsage("limited", 1)) == 3
+    unIO(backend.backendExpireIn("limited", 100))
+    assert unIO(backend.backendGetUsage("limited")) == 3
+    assert run(conn, Redis.ttl("limited")) == Right(100)
+    run(conn, Redis.set("limited", "x"))
+    assert (
+        raised(() => unIO(backend.backendIncAndGetUsage("limited", 1)))
+        `isinstance` BackendError
+    )

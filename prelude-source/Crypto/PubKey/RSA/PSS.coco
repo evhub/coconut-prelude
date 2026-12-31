@@ -1,0 +1,231 @@
+"""
+Crypto.PubKey.RSA.PSS (the crypton package): RSA's newer signatures, which are
+different every time. This module is meant to be imported qualified.
+
+    params = PSS.defaultPSSParams(SHA256())
+    signature = await PSS.signSafer(params, private, message)
+    PSS.verify(params, public, message, signature)
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right
+from prelude.Crypto.Hash import Digest, hashWith
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, SHA1, hashDigestSize
+from prelude.Crypto.PubKey.MaskGenFunction import MaskGenAlgorithm, mgf1
+from prelude.Crypto.PubKey.RSA import generateBlinder
+from prelude.Crypto.PubKey.RSA.Prim import dp, ep
+from prelude.Crypto.PubKey.RSA.Types import (
+    Blinder, Error, InvalidParameters, PrivateKey, PublicKey, private_n,
+)
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.ByteArray import constEq, xor
+
+
+data PSSParams(
+    pssHash: HashAlgorithm,
+    pssMaskGenAlg: MaskGenAlgorithm,
+    pssSaltLength: int,
+    pssTrailerField: int = 0xbc,
+):
+    """
+    data PSSParams hash seed output = PSSParams {
+        pssHash :: hash, pssMaskGenAlg :: MaskGenAlgorithm seed output, pssSaltLength :: Int, pssTrailerField :: Word8
+    }
+    """
+
+
+def defaultPSSParams(alg: HashAlgorithm) -> PSSParams =
+    """
+    defaultPSSParams :: HashAlgorithm hash => hash -> PSSParams hash seed output
+    -- with a salt that's as long as the hash
+    """
+    PSSParams(alg, mgf1(alg), hashDigestSize(alg))
+
+
+#: defaultPSSParamsSHA1 :: PSSParams SHA1 ByteString ByteString
+defaultPSSParamsSHA1: PSSParams = defaultPSSParams(SHA1())
+
+
+def _cleared(bits: int, masked: bytes) -> bytes =
+    """Without the first bits, which could make it larger than the key's n."""
+    (
+        masked
+        if bits % 8 == 1
+        else bytes([masked[0] & (0xff >> (-(bits - 1) % 8))]) + masked[1:]
+    )
+
+
+def _size(bits: int) -> int = (bits + 6) // 8
+
+
+def _hashed(params: PSSParams, digest: Digest, salt: bytes) -> bytes =
+    bytes(hashWith(params.pssHash, bytes(8) + digest.digest + salt))
+
+
+def _encoded(
+    salt: bytes,
+    params: PSSParams,
+    bits: int,
+    digest: Digest,
+) -> Either[Error, bytes]:
+    padding = _size(bits) - hashDigestSize(params.pssHash) - len(salt) - 2
+    if padding < 0:
+        return Left(InvalidParameters())
+    h = _hashed(params, digest, salt)
+    block = bytes(padding) + b"\1" + salt
+    return Right(
+        _cleared(bits, xor(block, params.pssMaskGenAlg(h, len(block)))) + h
+        + bytes([params.pssTrailerField])
+    )
+
+
+def signDigestWithSalt(
+    salt: bytes,
+    blinder: Maybe[Blinder],
+    params: PSSParams,
+    key: PrivateKey,
+    digest: Digest,
+) -> Either[Error, bytes] =
+    """
+    signDigestWithSalt
+        :: HashAlgorithm hash => ByteString -> Maybe Blinder -> PSSParams hash ByteString ByteString -> PrivateKey -> Digest hash
+        -> Either Error ByteString
+    """
+    _encoded(salt, params, private_n(key).bit_length(), digest) |> fmap$(
+        encoded => dp(blinder, key, encoded)
+    )
+
+
+def signWithSalt(
+    salt: bytes,
+    blinder: Maybe[Blinder],
+    params: PSSParams,
+    key: PrivateKey,
+    message: bytes,
+) -> Either[Error, bytes] =
+    """
+    signWithSalt
+        :: HashAlgorithm hash => ByteString -> Maybe Blinder -> PSSParams hash ByteString ByteString -> PrivateKey -> ByteString
+        -> Either Error ByteString
+    -- with a salt of your own
+    """
+    signDigestWithSalt(salt, blinder, params, key, hashWith(params.pssHash, message))
+
+
+def signDigest(
+    blinder: Maybe[Blinder],
+    params: PSSParams,
+    key: PrivateKey,
+    digest: Digest,
+) -> IO[Either[Error, bytes]] =
+    """
+    signDigest
+        :: (HashAlgorithm hash, MonadRandom m) => Maybe Blinder -> PSSParams hash ByteString ByteString -> PrivateKey -> Digest hash
+        -> m (Either Error ByteString)
+    """
+    fmap(
+        signDigestWithSalt$(?, blinder, params, key, digest),
+        getRandomBytes(params.pssSaltLength),
+    )
+
+
+def sign(
+    blinder: Maybe[Blinder],
+    params: PSSParams,
+    key: PrivateKey,
+    message: bytes,
+) -> IO[Either[Error, bytes]] =
+    """
+    sign
+        :: (HashAlgorithm hash, MonadRandom m) => Maybe Blinder -> PSSParams hash ByteString ByteString -> PrivateKey -> ByteString
+        -> m (Either Error ByteString)
+    """
+    signDigest(blinder, params, key, hashWith(params.pssHash, message))
+
+
+@do
+async def signDigestSafer(
+    params: PSSParams,
+    key: PrivateKey,
+    digest: Digest,
+) -> IO[Either[Error, bytes]]:
+    """
+    signDigestSafer
+        :: (HashAlgorithm hash, MonadRandom m) => PSSParams hash ByteString ByteString -> PrivateKey -> Digest hash
+        -> m (Either Error ByteString)
+    """
+    blinder = await generateBlinder(private_n(key))
+    return signDigest(Just(blinder), params, key, digest)
+
+
+def signSafer(
+    params: PSSParams,
+    key: PrivateKey,
+    message: bytes,
+) -> IO[Either[Error, bytes]] =
+    """
+    signSafer
+        :: (HashAlgorithm hash, MonadRandom m) => PSSParams hash ByteString ByteString -> PrivateKey -> ByteString
+        -> m (Either Error ByteString)
+    """
+    signDigestSafer(params, key, hashWith(params.pssHash, message))
+
+
+def verifyDigest(
+    params: PSSParams,
+    key: PublicKey,
+    digest: Digest,
+    signature: bytes,
+) -> bool:
+    """
+    verifyDigest :: HashAlgorithm hash => PSSParams hash ByteString ByteString -> PublicKey -> Digest hash -> ByteString -> Bool
+    """
+    bits, hash_size = key.public_n.bit_length(), hashDigestSize(params.pssHash)
+    size, salt_size = _size(bits), params.pssSaltLength
+    padding = size - hash_size - salt_size - 2
+    if (
+        len(signature) != key.public_size
+        or int.from_bytes(signature, "big") >= key.public_n
+        or padding < 0
+    ):
+        return False
+    opened = ep(key, signature)
+    before, encoded = opened[:-size], opened[-size:]
+    masked, h = encoded[: -hash_size - 1], encoded[-hash_size - 1 : -1]
+    block = _cleared(bits, xor(masked, params.pssMaskGenAlg(h, len(masked))))
+    return (
+        not any(before)
+        and encoded[-1] == params.pssTrailerField
+        and masked == _cleared(bits, masked)
+        and block[: padding + 1] == bytes(padding) + b"\1"
+        and constEq(h, _hashed(params, digest, block[padding + 1 :]))
+    )
+
+
+def verify(
+    params: PSSParams,
+    key: PublicKey,
+    message: bytes,
+    signature: bytes,
+) -> bool =
+    """
+    verify :: HashAlgorithm hash => PSSParams hash ByteString ByteString -> PublicKey -> ByteString -> ByteString -> Bool
+    """
+    verifyDigest(params, key, hashWith(params.pssHash, message), signature)
+
+
+__all__ = [
+    "PSSParams",
+    "defaultPSSParams",
+    "defaultPSSParamsSHA1",
+    "signDigestWithSalt",
+    "signWithSalt",
+    "signDigest",
+    "sign",
+    "signDigestSafer",
+    "signSafer",
+    "verifyDigest",
+    "verify",
+]

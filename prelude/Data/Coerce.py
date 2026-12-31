@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9505656
+# __coconut_hash__ = 0x6ac76c49
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/Data/Coerce.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -250,8 +250,9 @@ if TYPE_CHECKING:  #102 (line in Coconut source)
         _coconut_case_item_0 = x  #116 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Wrapper, _coconut.typing.cast(Wrapper, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #116 (line in Coconut source)
         if _coconut.bool():  #116 (line in Coconut source)
-            _coconut_case_tp_2 = _coconut_case_x_2 = _coconut_sentinel  #116 (line in Coconut source)
+            _coconut_case_tp_2 = _coconut_sentinel  #116 (line in Coconut source)
             assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_0)  #116 (line in Coconut source)
+            _coconut_case_x_2 = _coconut_case_item_0  #116 (line in Coconut source)
             if not _is(_coconut_case_x_2, _coconut_case_tp_2):  #116 (line in Coconut source)
                 return coerce(_coconut_case_tp_2, _coconut_case_x_2.unwrap())  #116 (line in Coconut source)
         _coconut_case_item_1 = x  # type: ignore  #117 (line in Coconut source)

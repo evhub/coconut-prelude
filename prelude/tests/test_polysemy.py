@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x559dcc0c
+# __coconut_hash__ = 0x4948df71
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_polysemy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -99,9 +99,9 @@ else:  #5 (line in Coconut source)
 
 import pytest  #7 (line in Coconut source)
 
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  #9 (line in Coconut source)
-from prelude import *  #9 (line in Coconut source)
-_coconut_star_import_0.finish()  #9 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  # NOQA (all of it is tested)  #9 (line in Coconut source)
+from prelude import *  # NOQA (all of it is tested)  #9 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #9 (line in Coconut source)
 from prelude.base.do_notation import do  #10 (line in Coconut source)
 from prelude.base.classes import liftIO  #11 (line in Coconut source)
 from prelude.base.io import unIO  #12 (line in Coconut source)
@@ -123,9 +123,9 @@ from prelude.Data.Maybe import maybeToList  #19 (line in Coconut source)
 from prelude.Data.IORef import newIORef  #20 (line in Coconut source)
 from prelude.Data.IORef import readIORef  #20 (line in Coconut source)
 from prelude.Data.IORef import writeIORef  #20 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Polysemy")  #21 (line in Coconut source)
-from prelude.Polysemy import *  #21 (line in Coconut source)
-_coconut_star_import_1.finish()  #21 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Polysemy")  # NOQA (all of it is tested)  #21 (line in Coconut source)
+from prelude.Polysemy import *  # NOQA (all of it is tested)  #21 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #21 (line in Coconut source)
 from prelude.Polysemy.Async import async_  #22 (line in Coconut source)
 from prelude.Polysemy.Async import asyncToIOFinal  #22 (line in Coconut source)
 from prelude.Polysemy.Async import await_  #22 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a319611
+# __coconut_hash__ = 0x32b62a74
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_katip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -99,9 +99,9 @@ else:  #7 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #7 (line in Coconut source)
 
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  #9 (line in Coconut source)
-from prelude import *  #9 (line in Coconut source)
-_coconut_star_import_0.finish()  #9 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  # NOQA (all of it is tested)  #9 (line in Coconut source)
+from prelude import *  # NOQA (all of it is tested)  #9 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #9 (line in Coconut source)
 from prelude.base.do_notation import do  #10 (line in Coconut source)
 from prelude.Control.Exception import throwIO  #11 (line in Coconut source)
 from prelude.Control.Monad.Except import catchError  #12 (line in Coconut source)
@@ -138,9 +138,9 @@ from prelude.Data.Time import fromGregorian  #24 (line in Coconut source)
 from prelude.Data.Time import UTCTime  #24 (line in Coconut source)
 from prelude.Data.Time import timeOfDayToTime  #24 (line in Coconut source)
 from prelude.Data.Time import TimeOfDay  #24 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Katip")  #25 (line in Coconut source)
-from prelude.Katip import *  #25 (line in Coconut source)
-_coconut_star_import_1.finish()  #25 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Katip")  # NOQA (all of it is tested)  #25 (line in Coconut source)
+from prelude.Katip import *  # NOQA (all of it is tested)  #25 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #25 (line in Coconut source)
 from prelude.Katip.Core import equivalentPayloadSelection  #26 (line in Coconut source)
 from prelude.Katip.Core import locationToString  #26 (line in Coconut source)
 from prelude.Katip.Core import ScribeSettings  #26 (line in Coconut source)

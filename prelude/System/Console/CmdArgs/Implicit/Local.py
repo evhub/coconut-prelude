@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5e3bcee
+# __coconut_hash__ = 0xa3320701
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../../../../prelude-source/System/Console/CmdArgs/Implicit/Local.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -1627,42 +1627,42 @@ if TYPE_CHECKING:  #317 (line in Coconut source)
             _coconut_case_x_13 = x  #319 (line in Coconut source)
             return _coconut_case_x_13._replace(arg=_coconut_case_x_13.arg._replace(argType=_coconut_case_kind_0))  #320 (line in Coconut source)
         if _coconut.isinstance(ann, FlagOptional) and _coconut.isinstance(x, ArgOf):  #321 (line in Coconut source)
-            _coconut_case_x_14 = _coconut_sentinel  #321 (line in Coconut source)
             _coconut_case_value_0 = _coconut.data_fields_tuple(_coconut.fields_of(FlagOptional)(ann))[0]  #321 (line in Coconut source)
+            _coconut_case_x_14 = x  #321 (line in Coconut source)
             return _coconut_case_x_14._replace(optional=Just(_coconut_case_value_0))  #321 (line in Coconut source)
         if _coconut.isinstance(ann, FlagType) and _coconut.isinstance(x, FlagOf):  #322 (line in Coconut source)
             _coconut_case_kind_1 = _coconut.data_fields_tuple(_coconut.fields_of(FlagType)(ann))[0]  #322 (line in Coconut source)
             _coconut_case_x_15 = x  #322 (line in Coconut source)
             return _coconut_case_x_15._replace(flag=_coconut_case_x_15.flag._replace(flagType=_coconut_case_kind_1))  #323 (line in Coconut source)
         if _coconut.isinstance(ann, Help) and _coconut.isinstance(x, FlagOf):  #324 (line in Coconut source)
-            _coconut_case_x_16 = _coconut_sentinel  #324 (line in Coconut source)
             text = _coconut.data_fields_tuple(_coconut.fields_of(Help)(ann))[0]  #324 (line in Coconut source)
+            _coconut_case_x_16 = x  #324 (line in Coconut source)
             return _coconut_case_x_16._replace(  #324 (line in Coconut source)
                 flag=_coconut_case_x_16.flag._replace(flagHelp=text))  #325 (line in Coconut source)
         if _coconut.isinstance(ann, FlagArgPos) and _coconut.isinstance(x, FlagOf):  #327 (line in Coconut source)
-            _coconut_case_x_17 = _coconut_sentinel  #327 (line in Coconut source)
             position = _coconut.data_fields_tuple(_coconut.fields_of(FlagArgPos)(ann))[0]  #327 (line in Coconut source)
+            _coconut_case_x_17 = x  #327 (line in Coconut source)
             return _arg_of(_coconut_case_x_17, Just(position))  #327 (line in Coconut source)
         _coconut_case_instance_15 = _coconut.instance_of(FlagArgs, _coconut.typing.cast(FlagArgs, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #328 (line in Coconut source)
         if _coconut.is_instance(ann, _coconut_case_instance_15) and _coconut.isinstance(x, FlagOf):  #328 (line in Coconut source)
-            _coconut_case_x_18 = _coconut_sentinel  #328 (line in Coconut source)
+            _coconut_case_x_18 = x  #328 (line in Coconut source)
             return _arg_of(_coconut_case_x_18, nothing)  #328 (line in Coconut source)
         _coconut_case_instance_16 = _coconut.instance_of(Explicit, _coconut.typing.cast(Explicit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #329 (line in Coconut source)
         if _coconut.is_instance(ann, _coconut_case_instance_16) and _coconut.isinstance(x, FlagOf):  #329 (line in Coconut source)
-            _coconut_case_x_19 = _coconut_sentinel  #329 (line in Coconut source)
+            _coconut_case_x_19 = x  #329 (line in Coconut source)
             return _coconut_case_x_19._replace(explicit=True)  #329 (line in Coconut source)
         if _coconut.isinstance(ann, FlagOptional) and _coconut.isinstance(x, FlagOf):  #330 (line in Coconut source)
-            _coconut_case_x_20 = _coconut_sentinel  #330 (line in Coconut source)
             _coconut_case_value_1 = _coconut.data_fields_tuple(_coconut.fields_of(FlagOptional)(ann))[0]  #330 (line in Coconut source)
+            _coconut_case_x_20 = x  #331 (line in Coconut source)
             if (_coconut_case_x_20.choice == nothing and _coconut_case_x_20.flag.flagInfo == FlagReq()):  #331 (line in Coconut source)
                 return _coconut_case_x_20._replace(flag=_coconut_case_x_20.flag._replace(flagInfo=FlagOpt(_coconut_case_value_1)))  #332 (line in Coconut source)
         if _coconut.isinstance(ann, Name) and _coconut.isinstance(x, FlagOf):  #333 (line in Coconut source)
-            _coconut_case_x_21 = _coconut_sentinel  #333 (line in Coconut source)
             _coconut_case_name_4 = _coconut.data_fields_tuple(_coconut.fields_of(Name)(ann))[0]  #333 (line in Coconut source)
+            _coconut_case_x_21 = x  #333 (line in Coconut source)
             return _coconut_case_x_21._replace(flag=_coconut_case_x_21.flag._replace(flagNames=[_coconut_case_name_4, *_coconut_case_x_21.flag.flagNames]))  #334 (line in Coconut source)
         if _coconut.isinstance(ann, GroupName) and _coconut.isinstance(x, FlagOf):  #335 (line in Coconut source)
-            _coconut_case_x_22 = _coconut_sentinel  #335 (line in Coconut source)
             _coconut_case_name_5 = _coconut.data_fields_tuple(_coconut.fields_of(GroupName)(ann))[0]  #335 (line in Coconut source)
+            _coconut_case_x_22 = x  #335 (line in Coconut source)
             return _coconut_case_x_22._replace(group=Just(_coconut_case_name_5))  #335 (line in Coconut source)
         _coconut_case_ann_2 = _coconut_case_x_23 = _coconut_sentinel  #336 (line in Coconut source)
         return err(f"flag ({_coconut_case_x_23.field if (isinstance)(_coconut_case_x_23, FlagOf) else 'argument'})", _coconut_case_ann_2)  #337 (line in Coconut source)

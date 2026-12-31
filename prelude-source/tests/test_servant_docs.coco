@@ -4,7 +4,7 @@ import typing as T
 
 from prelude import instance, Just, mappend, Maybe
 from prelude.Network.HTTP.Types import GET
-from prelude.Servant import *
+from prelude.Servant import *  # NOQA (all of it is tested)
 import prelude.Servant.Docs as D
 from prelude.Servant.Docs import (
     DocCapture,

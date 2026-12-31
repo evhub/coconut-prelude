@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev116', '39', True)
+_coconut_header_info = ('3.4.0-post_dev117', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -1501,6 +1501,10 @@ def _coconut_reverse_for_iter(iterable):
     if _coconut.isinstance(iterable, (_coconut.dict,) + _coconut_dict_view_types):
         return _coconut.reversed(_coconut.list(iterable))
     raise _coconut.TypeError("'%s' object is not reversible, so reversed() of it can be indexed and sliced but not iterated over (use reversed(list(...)) to iterate over it in reverse)" % (iterable.__class__.__name__,))
+def _coconut_iter_raising(err):
+    """An iterator that raises err once it's iterated over, for errors that Python's built-ins would replace with their own if __iter__ raised them (str.join replaces any TypeError from it)."""
+    raise err
+    yield
 def _coconut_reversed_arg(iterable):
     """Coconut's reversed() of iterable, for passing to a built-in like map that iterates over its arguments right away: if it can't be iterated over, raise the error explaining why now, since PyPy's built-ins replace it with their own."""
     reversed_iterable = reversed(iterable)
@@ -2456,7 +2460,10 @@ class reversed(_coconut_has_iter):
     def __copy__(self):
         return self.__class__(self.get_new_iter())
     def __iter__(self):
-        return _coconut.iter(_coconut_reverse_for_iter(self.iter))
+        try:
+            return _coconut.iter(_coconut_reverse_for_iter(self.iter))
+        except _coconut.TypeError as err:
+            return _coconut_iter_raising(err)
     def __next__(self):
         next_iter = _coconut.getattr(self, "next_iter", None)
         if next_iter is None:

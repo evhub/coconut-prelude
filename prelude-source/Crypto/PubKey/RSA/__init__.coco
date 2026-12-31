@@ -1,0 +1,111 @@
+"""
+Crypto.PubKey.RSA (the crypton package): keys whose public half can check what
+the private half signed, or encrypt what only it can decrypt.
+
+    @do
+    async def main() -> IO[bool]:
+        public, private = await generate(256, 0x10001)     # 256 bytes, or 2048 bits
+        signed = await PSS.signSafer(PSS.defaultPSSParams(SHA256()), private, b"message")
+        return pure(either(
+            const(False), PSS.verify$(PSS.defaultPSSParams(SHA256()), public, b"message"), signed
+        ))
+
+For signatures, use Crypto.PubKey.RSA.PSS, or PKCS15 where others expect that;
+for encrypting something short, such as another key, OAEP. The functions that
+end in Safer use a blinder, so that the time they take doesn't give the key
+away; use those, rather than the ones that take one, unless there's a reason
+not to. Even so, Python's numbers aren't made for secrets, as crypton's are: a
+key that matters a lot belongs in a program (or a device) that is. (crypton's
+BlindedKey, which only makes it faster, isn't here.)
+
+Data.X509.Memory reads keys from PEM files.
+"""
+
+import math as _math
+import secrets as _secrets
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Crypto.PubKey.RSA.Types import (
+    Blinder,
+    Error,
+    InvalidParameters,
+    MessageNotRecognized,
+    MessageSizeIncorrect,
+    MessageTooLong,
+    PrivateKey,
+    PublicKey,
+    SignatureTooLong,
+)
+from prelude.Math.NumberTheory.Primes.Testing import isPrime
+
+
+case def generateWith:
+    """
+    generateWith :: (Integer, Integer) -> Int -> Integer -> Maybe (PublicKey, PrivateKey)
+    -- a key from its primes, its size in bytes, and its public exponent, if
+    --  the exponent can be used with those primes
+    """
+    type(primes: (int; int), size: int, e: int) -> Maybe[(PublicKey; PrivateKey)]
+    case((p, q), _, e if e <= 1 or _math.gcd(e, (p - 1) * (q - 1)) != 1) = nothing
+    case((p, q), size, e):
+        d = pow(e, -1, (p - 1) * (q - 1))
+        public = PublicKey(size, p * q, e)
+        return Just((
+            public, PrivateKey(public, d, p, q, d % (p - 1), d % (q - 1), pow(q, -1, p))
+        ))
+
+
+def _prime(bits: int) -> int:
+    """A random prime whose first two bits are 1, so that two of them always make a number with twice as many."""
+    candidate = _secrets.randbits(bits) | (0b11 << (bits - 2)) | 1
+    return candidate if isPrime(candidate) else _prime(bits)
+
+
+def _generate(size: int, e: int) -> (PublicKey; PrivateKey):
+    p, q = _prime(8 * (size // 2)), _prime(8 * (size - size // 2))
+    match generateWith((p, q), size, e) if p != q else nothing:
+        case Just(keys):
+            return keys
+        case _:
+            return _generate(size, e)
+
+
+def generate(size: int, e: int) -> IO[(PublicKey; PrivateKey)] =
+    """
+    generate :: MonadRandom m => Int -> Integer -> m (PublicKey, PrivateKey)
+    -- a new key of this many bytes (at least 256, to be safe), with a public
+    --  exponent, which is nearly always 0x10001. It can take some seconds
+    """
+    IO(() => _generate(size, e)) if e >= 3 and e % 2 == 1 else error(
+        "Crypto.PubKey.RSA.generate: e must be odd and at least 3"
+    )
+
+
+def _blinder(n: int) -> Blinder:
+    r = _secrets.randbelow(n - 1) + 1
+    return Blinder(r, pow(r, -1, n)) if _math.gcd(r, n) == 1 else _blinder(n)
+
+
+def generateBlinder(n: int) -> IO[Blinder] =
+    """
+    generateBlinder :: MonadRandom m => Integer -> m Blinder
+    -- for a key's n; to be used once
+    """
+    IO(() => _blinder(n))
+
+
+__all__ = [
+    "Blinder",
+    "Error",
+    "InvalidParameters",
+    "MessageNotRecognized",
+    "MessageSizeIncorrect",
+    "MessageTooLong",
+    "PrivateKey",
+    "PublicKey",
+    "SignatureTooLong",
+    "generateWith",
+    "generate",
+    "generateBlinder",
+]

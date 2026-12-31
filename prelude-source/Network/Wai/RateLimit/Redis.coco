@@ -1,0 +1,48 @@
+"""
+Network.Wai.RateLimit.Redis (the wai-rate-limit-redis package): keeps how often
+something was used in Redis, for several programs to share.
+
+    conn = unIO(checkedConnect(defaultConnectInfo))
+    strategy = fixedWindow(redisBackend(conn), 30, 50, client_of)
+"""
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import void
+from prelude.Database.Redis import Connection, Reply, expire, get, incrby, runRedis
+from prelude.Database.Redis.Core import Returning
+from prelude.Network.Wai.RateLimit.Backend import Backend, BackendError
+
+
+case def _checked[A]:
+    type(reply: Either[Reply, A]) -> IO[A]
+    case(Right(x)) = pure(x)
+    case(Left(reply)) = throwIO(BackendError(f"Redis: {reply}"))
+
+
+def _run[A](conn: Connection, command: Returning[A]) -> IO[A] =
+    runRedis(conn, command).__bind__(reply => _checked(reply))
+
+
+case def _usage:
+    type(value: Maybe[bytes]) -> int
+    case(Just(n)) = int(n)
+    case(Nothing()) = 0
+
+
+def redisBackend(conn: Connection) -> Backend[bytes | str] =
+    """
+    redisBackend :: Connection -> Backend ByteString
+    """
+    Backend(
+        key => fmap(_usage, _run(conn, get(key))),
+        (key, by) => _run(conn, incrby(key, by)),
+        (key, seconds) => void(_run(conn, expire(key, seconds))),
+    )
+
+
+__all__ = [
+    "redisBackend",
+]

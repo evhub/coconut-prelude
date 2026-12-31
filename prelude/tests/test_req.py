@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6367563
+# __coconut_hash__ = 0x7d485a13
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_req.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -132,9 +132,9 @@ from prelude.Network.HTTP.Client import RequestBodyLBS  #28 (line in Coconut sou
 from prelude.Network.HTTP.Client import ResponseTimeoutException  #28 (line in Coconut source)
 from prelude.Network.HTTP.Client import brConsume  #28 (line in Coconut source)
 from prelude.Network.HTTP.Client.MultipartFormData import partBS  #36 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Network.HTTP.Req")  #37 (line in Coconut source)
-from prelude.Network.HTTP.Req import *  #37 (line in Coconut source)
-_coconut_star_import_0.finish()  #37 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Network.HTTP.Req")  # NOQA (all of it is tested)  #37 (line in Coconut source)
+from prelude.Network.HTTP.Req import *  # NOQA (all of it is tested)  #37 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #37 (line in Coconut source)
 from prelude.Network.HTTP.Types import HttpVersion  #38 (line in Coconut source)
 from prelude.Network.HTTP.Types import encodePathSegments  #38 (line in Coconut source)
 from prelude.Network.HTTP.Types import status200  #38 (line in Coconut source)

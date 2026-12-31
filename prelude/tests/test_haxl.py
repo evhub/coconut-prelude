@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10f671f7
+# __coconut_hash__ = 0x379588bd
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_haxl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -100,9 +100,9 @@ else:  #4 (line in Coconut source)
 
 import pytest  #6 (line in Coconut source)
 
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  #8 (line in Coconut source)
-from prelude import *  #8 (line in Coconut source)
-_coconut_star_import_0.finish()  #8 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  # NOQA (all of it is tested)  #8 (line in Coconut source)
+from prelude import *  # NOQA (all of it is tested)  #8 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #8 (line in Coconut source)
 from prelude.Control.Concurrent import threadDelay  #9 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import MVar  #10 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import modifyMVar_  #10 (line in Coconut source)
@@ -121,18 +121,18 @@ from prelude.Control.Monad import void  #16 (line in Coconut source)
 from prelude.Data.IORef import modifyIORef  #17 (line in Coconut source)
 from prelude.Data.IORef import newIORef  #17 (line in Coconut source)
 from prelude.Data.IORef import readIORef  #17 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Haxl.Core")  #18 (line in Coconut source)
-from prelude.Haxl.Core import *  #18 (line in Coconut source)
-_coconut_star_import_1.finish()  #18 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Haxl.Core")  # NOQA (all of it is tested)  #18 (line in Coconut source)
+from prelude.Haxl.Core import *  # NOQA (all of it is tested)  #18 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #18 (line in Coconut source)
 from prelude.Haxl.Core import testReportFlag as reports  #19 (line in Coconut source)
 from prelude.Haxl.Core.Monad import Done  #20 (line in Coconut source)
 from prelude.Haxl.Core.Parallel import biselect  #21 (line in Coconut source)
 from prelude.Haxl.DataSource.ConcurrentIO import ConcurrentIO  #22 (line in Coconut source)
 from prelude.Haxl.DataSource.ConcurrentIO import ConcurrentIOState  #22 (line in Coconut source)
 from prelude.Haxl.DataSource.ConcurrentIO import mkConcurrentIOState  #22 (line in Coconut source)
-_coconut_star_import_2 = _coconut_star_import(_coconut.globals(), "prelude.Haxl.Prelude")  #25 (line in Coconut source)
-from prelude.Haxl.Prelude import *  #25 (line in Coconut source)
-_coconut_star_import_2.finish()  #25 (line in Coconut source)
+_coconut_star_import_2 = _coconut_star_import(_coconut.globals(), "prelude.Haxl.Prelude")  # NOQA (all of it is tested)  #25 (line in Coconut source)
+from prelude.Haxl.Prelude import *  # NOQA (all of it is tested)  #25 (line in Coconut source)
+_coconut_star_import_2.finish()  # NOQA (all of it is tested)  #25 (line in Coconut source)
 from prelude.Haxl.Prelude import _coconut_op_U2e_U3e  #26 (line in Coconut source)
 from prelude.Haxl.Prelude import _coconut_op_U2e_U3d_U3d  #26 (line in Coconut source)
 from prelude.Haxl.Prelude import _coconut_op_U2e_U26_U26  #26 (line in Coconut source)

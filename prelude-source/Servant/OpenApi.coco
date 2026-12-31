@@ -68,6 +68,7 @@ from prelude.Servant.API.ContentTypes import Accept, JSON, NoContent
 from prelude.Servant.API.Internal import Api, routesOf
 from prelude.Servant.API.Modifiers import isRequired, Modifiers
 from prelude.Servant.API.ResponseHeaders import HeadersOf
+from prelude.Servant.Auth import Auth, BasicAuth, Cookie, JWT
 from prelude.Test.Hspec import describe, Spec
 from prelude.Test.Hspec.QuickCheck import prop
 from prelude.Test.QuickCheck import (
@@ -266,8 +267,31 @@ case def _under:
     ) |> mappend$(OpenApi(components=Components(securitySchemes={
         realm: SecurityScheme(SecuritySchemeHttp("basic"))
     })))
+    case(part `isinstance` Auth, document) =
+        schemes = dict(scheme for way in part.auths for scheme in _security(way))
+        over(allOperations, op => op._replace(
+            security=[*op.security, *({name: []} for name in schemes)]
+        ), document) |> mappend$(OpenApi(components=Components(securitySchemes=schemes)))
     # (what's left either doesn't change what a request is, or can't be described)
     case(_, document) = document
+
+
+case def _security:
+    """
+    The security schemes for one of an Auth's ways: none for a Cookie, which a
+    browser looks after. For one of your own, define a static __security__()
+    method that gives its name and SecurityScheme.
+    """
+    type(way: T.Any) -> (str; SecurityScheme)[]
+    case(way if way `defines` "__security__") = [method(way, "__security__")()]
+    case(way if way is Cookie) = []
+    case(way if way is JWT) = [("JwtSecurity", SecurityScheme(
+        SecuritySchemeHttp("bearer", "JWT"), "JSON Web Token-based API key"
+    ))]
+    case(way if way is BasicAuth) = [("BasicAuth", SecurityScheme(
+        SecuritySchemeHttp("basic"), "Basic access authentication"
+    ))]
+    case(way) = noInstance("HasSecurity", way)
 
 
 def _description(mods: Modifiers) -> str? =

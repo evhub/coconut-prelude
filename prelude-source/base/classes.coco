@@ -88,6 +88,9 @@ class Generalizable:
     """
     __slots__ = ()
 
+    #: the method that another monad has if it can do the same (transformers all can, if one inside of them does)
+    _primitive: str = "__lift__"
+
     def generalize(self) -> T.Any:
         """The same action in any monad that supports it, as a placeholder."""
         raise NotImplementedError
@@ -483,7 +486,7 @@ def _resolve(x: T.Any, y: T.Any, depth: int = 0) -> T.Any:
     if (
         x `isinstance` Generalizable
         and not y `isinstance` type(x)
-        and y `defines` "__lift__"
+        and (y `defines` "__lift__" or y `defines` x._primitive)
     ):
         return _resolve(x.generalize(), y, depth)
     return x

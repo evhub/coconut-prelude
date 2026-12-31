@@ -1,0 +1,159 @@
+"""
+Prometheus.Metric.Histogram (from the prometheus-client package): how many
+values there were in each range.
+"""
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Nothing, Unit, error, nothing
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Data.Map import adjust, lookupGE
+from prelude.Numeric import showFFloat
+from prelude.Prometheus.Info import Info, checkInfo
+from prelude.Prometheus.Metric import HistogramType, Metric, Sample, SampleGroup
+
+
+#: type Bucket = Double
+#: -- the largest value that's in a bucket
+type Bucket = float
+
+
+@deriving(Ord)
+data BucketCounts(
+    histTotal: float,
+    histCount: int,
+    histCountsPerBucket: frozendict[Bucket, int],
+):
+    """
+    data BucketCounts = BucketCounts {
+        histTotal :: Double, histCount :: Int, histCountsPerBucket :: Map Bucket Int
+    }
+    -- the sum of the values, how many there were, and how many are in each
+    --  bucket (without the ones in smaller buckets)
+    """
+
+
+def emptyCounts(buckets: Bucket[]) -> BucketCounts:
+    """
+    emptyCounts :: [Bucket] -> BucketCounts
+    """
+    if any(x >= y for x, y in zip(buckets, buckets[1:])):
+        return error(
+            f"Histogram buckets must be in increasing order, got: {show([*buckets])}"
+        )
+    return BucketCounts(0.0, 0, frozendict({float(b): 0 for b in buckets}))
+
+
+def insert(value: float, counts: BucketCounts) -> BucketCounts:
+    """
+    insert :: Double -> BucketCounts -> BucketCounts
+    """
+    old = counts.histCountsPerBucket
+    new = match lookupGE(value, old):
+        case Nothing() = old
+        case Just((bucket, _)) = frozendict(adjust((.+1), bucket, old))
+    return BucketCounts(counts.histTotal + value, counts.histCount + 1, new)
+
+
+data Histogram(histogramState: IORef[BucketCounts]):
+    """
+    newtype Histogram
+    """
+
+    def __show__(self) -> str = "<Histogram>"
+
+    def __observe__(self, value: float) -> IO[Unit] = atomicModifyIORef(
+        self.histogramState, counts => (insert(value, counts), ())
+    )
+
+
+def _collected(info: Info, counts: BucketCounts) -> SampleGroup[]:
+    name = info.metricName
+    buckets = sorted(counts.histCountsPerBucket.items())
+    # (each one that's exported includes the smaller ones)
+    totals = scan((+), [n for _, n in buckets])
+    return [SampleGroup(info, HistogramType(), [
+        *(
+            Sample(f"{name}_bucket", [("le", showFFloat(nothing, b)(""))], b"%d" % n)
+            for (b, _), n in zip(buckets, totals)
+        ),
+        Sample(f"{name}_bucket", [("le", "+Inf")], b"%d" % counts.histCount),
+        Sample(f"{name}_sum", [], show(counts.histTotal).encode()),
+        Sample(f"{name}_count", [], b"%d" % counts.histCount),
+    ])]
+
+
+def histogram(info: Info, buckets: Bucket[]) -> Metric[Histogram]:
+    """
+    histogram :: Info -> [Bucket] -> Metric Histogram
+    -- the buckets have to be in increasing order. There's always one more, for
+    --  everything that's larger than the last
+    """
+    none = emptyCounts(buckets)
+
+    @do
+    async def made() -> IO[(Histogram; IO[SampleGroup[]])]:
+        ref = await newIORef(none)
+        return pure((Histogram(ref), fmap(_collected$(info), readIORef(ref))))
+
+    return checkInfo(info, Metric(made()))
+
+
+def getHistogram(h: Histogram) -> IO[frozendict[Bucket, int]] =
+    """
+    getHistogram :: MonadIO m => Histogram -> m (Map Bucket Int)
+    -- how many values are in each bucket (without the ones in smaller ones)
+    """
+    fmap(.histCountsPerBucket, readIORef(h.histogramState))
+
+
+#: defaultBuckets :: [Double]
+#: -- for how many seconds it takes a network service to answer
+defaultBuckets: Bucket[] = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+
+
+def linearBuckets(start: Bucket, width: float, \count: int) -> Bucket[]:
+    """
+    linearBuckets :: Bucket -> Double -> Int -> [Bucket]
+    -- buckets that are all as wide as each other
+    """
+    if \count <= 0:
+        return error(rf"Must provide a positive number of linear buckets, got: {\count}")
+    return [*iterate((.+width), start)$[:\count]]
+
+
+def exponentialBuckets(start: Bucket, factor: float, \count: int) -> Bucket[]:
+    """
+    exponentialBuckets :: Bucket -> Double -> Int -> [Bucket]
+    -- buckets that are each factor times as large as the last
+    """
+    if \count <= 0:
+        return error(
+            rf"Must provide a positive number of exponential buckets, got: {\count}"
+        )
+    if factor <= 1:
+        return error(
+            f"Exponential buckets must have factor greater than 1 to ensure upper bounds are monotonically increasing, got: {show(factor)}"
+        )
+    if start <= 0:
+        return error(
+            f"Exponential buckets must have positive number for start bucket to ensure upper bounds are monotonically increasing, got: {show(start)}"
+        )
+    return [*iterate((.*factor), start)$[:\count]]
+
+
+__all__ = [
+    "Bucket",
+    "BucketCounts",
+    "emptyCounts",
+    "insert",
+    "Histogram",
+    "histogram",
+    "getHistogram",
+    "defaultBuckets",
+    "linearBuckets",
+    "exponentialBuckets",
+]

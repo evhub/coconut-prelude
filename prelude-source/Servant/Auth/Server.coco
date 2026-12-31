@@ -1,0 +1,704 @@
+"""
+Servant.Auth.Server (the servant-auth-server package): checking who a request
+is from, for an Auth in a Servant API.
+
+    @deriving(Ord)
+    data User(name: str, email: str)
+
+    protected = "name" / Get([JSON], str) | "email" / Get([JSON], str)
+    login = "login" / ReqBody([JSON], Login) / Post([JSON], WithHeaders(
+        [Header("Set-Cookie", SetCookie), Header("Set-Cookie", SetCookie)], NoContent
+    ))
+    api = Auth([JWT, Cookie], User) / protected | login
+
+    case def serveProtected:
+        type(result: AuthResult[User]) -> T.Any
+        case(Authenticated(user)) = (() => return_(user.name), () => return_(user.email))
+        case(_) = throwAll(protected, err401)
+
+    @do
+    async def serveLogin(login: Login) -> Handler[Headers[NoContent]]:
+        user = ...  # whoever that is, or a throwError(err401)
+        accept = await liftIO(acceptLogin(cookieSettings, jwtSettings, user))
+        return maybe(throwError(err401), accept => return_(accept(NoContent())), accept)
+
+    key = await generateKey  # or readKey(path), so that tokens still work after a restart
+    jwtSettings = defaultJWTSettings(key)
+    context = [defaultCookieSettings, jwtSettings]
+    serveWithContext(api, context, (serveProtected, serveLogin))
+
+The context always has to have the JWTSettings and CookieSettings, and a
+BasicAuthCfg if one of the ways is BasicAuth. Whenever somebody is
+Authenticated, the response has new cookies for them, so that they stay logged
+in for as long as they keep coming back.
+
+Anyone can read what's in a token, though they can't change it. It holds the
+user as JSON, in its "dat" claim, unless their type has a __toJWT__() method and
+a static __fromJWT__(claims) of its own, to and from a Web.JWT.JWTClaimsSet.
+"""
+
+import os as _os
+import types as _types
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, instance, method, noInstance
+from prelude.base.io import IO, asIO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Monad.Except import throwError
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.Aeson import parseJSON, toJSON
+from prelude.Data.ByteArray import constEq
+import prelude.Data.ByteString as _B
+from prelude.Data.ByteString.Base64 import encode as encodeBase64
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Data.Time.Calendar import ModifiedJulianDay
+from prelude.Data.Time.Clock import DiffTime, UTCTime, secondsToDiffTime
+from prelude.Data.Time.Clock.POSIX import getPOSIXTime, utcTimeToPOSIXSeconds
+from prelude.Network.HTTP.Types.Header import Header, hAuthorization, hCookie, hSetCookie
+from prelude.Network.HTTP.Types.Method import methodGet
+from prelude.Network.Wai import Request
+import prelude.Servant.API.Internal as _A
+from prelude.Servant.API.Internal import Api, BasicAuthData
+from prelude.Servant.API.ResponseHeaders import Headers, addHeader
+from prelude.Servant.Auth import (
+    Auth,
+    AuthResult,
+    Authenticated,
+    BadPassword,
+    BasicAuth,
+    Cookie,
+    Indefinite,
+    JWT,
+    NoSuchUser,
+)
+from prelude.Servant.Internal import ServerError
+from prelude.Servant.Server import err401
+from prelude.Servant.Server.Internal import (
+    AddingHeaders,
+    AuthStage,
+    Check,
+    Context,
+    Matched,
+    decodeBAHdr,
+    getContextEntry,
+    responseServerError,
+)
+from prelude.typevars import TypeForm
+from prelude.Web.Cookie import (
+    Cookies,
+    SameSiteOption,
+    SetCookie,
+    defaultSetCookie,
+    parseCookies,
+    renderSetCookieBS,
+    sameSiteLax,
+)
+import prelude.Web.JWT as _JWT
+
+
+# Settings:
+
+
+data JWTSettings(
+    signingKey: _JWT.EncodeSigner,
+    validationKeys: IO[_JWT.VerifySigner[]],
+    audienceMatches: _JWT.StringOrURI -> bool = const(True),
+):
+    """
+    data JWTSettings = JWTSettings
+        { signingKey :: JWK, jwtAlg :: Maybe Alg
+        , validationKeys :: IO JWKSet, audienceMatches :: StringOrURI -> IsMatch }
+    -- audienceMatches says whether a token that names who it's for is for us.
+    --  A key only goes with one algorithm here, so there's no jwtAlg.
+    """
+
+
+def defaultJWTSettings(key: _JWT.EncodeSigner) -> JWTSettings =
+    """
+    defaultJWTSettings :: JWK -> JWTSettings
+    -- which use one key both to make tokens and to check them
+    """
+    JWTSettings(key, IO.__pure__([_JWT.toVerify(key)]))
+
+
+data XsrfCookieSettings(
+    xsrfCookieName: bytes = b"XSRF-TOKEN",
+    xsrfCookiePath: Maybe[bytes] = Just(b"/"),
+    xsrfHeaderName: bytes = b"X-XSRF-TOKEN",
+    xsrfExcludeGet: bool = False,
+):
+    """
+    data XsrfCookieSettings = XsrfCookieSettings
+        { xsrfCookieName :: ByteString, xsrfCookiePath :: Maybe ByteString
+        , xsrfHeaderName :: ByteString, xsrfExcludeGet :: Bool }
+    -- a page has to send the cookie's value back in the header, though not for
+    --  a GET with xsrfExcludeGet
+    """
+    __record_syntax__ = True
+
+
+#: defaultXsrfCookieSettings :: XsrfCookieSettings
+defaultXsrfCookieSettings: XsrfCookieSettings = XsrfCookieSettings()
+
+
+data CookieSettings(
+    cookieIsSecure: bool = True,
+    cookieMaxAge: Maybe[DiffTime] = nothing,
+    cookieExpires: Maybe[UTCTime] = nothing,
+    cookiePath: Maybe[bytes] = Just(b"/"),
+    cookieDomain: Maybe[bytes] = nothing,
+    cookieSameSite: SameSiteOption = sameSiteLax,
+    sessionCookieName: bytes = b"JWT-Cookie",
+    cookieXsrfSetting: Maybe[XsrfCookieSettings] = Just(defaultXsrfCookieSettings),
+):
+    """
+    data CookieSettings = CookieSettings
+        { cookieIsSecure :: IsSecure, cookieMaxAge :: Maybe DiffTime
+        , cookieExpires :: Maybe UTCTime, cookiePath :: Maybe ByteString
+        , cookieDomain :: Maybe ByteString, cookieSameSite :: SameSite
+        , sessionCookieName :: ByteString, cookieXsrfSetting :: Maybe XsrfCookieSettings }
+    -- by default, a browser only sends the cookies over HTTPS. The SameSite is
+    --  one of Web.Cookie's.
+    """
+    __record_syntax__ = True
+
+
+#: defaultCookieSettings :: CookieSettings
+defaultCookieSettings: CookieSettings = CookieSettings()
+
+
+data BasicAuthCfg[A](fromBasicAuthData: BasicAuthData -> IO[AuthResult[A]]):
+    """
+    type family BasicAuthCfg
+    class FromBasicAuthData a where fromBasicAuthData :: BasicAuthData -> BasicAuthCfg -> IO (AuthResult a)
+    -- for the context, to go with BasicAuth: who has this name and password
+    """
+
+
+# Checks:
+
+
+data AuthCheck[A](runAuthCheck: Request -> IO[AuthResult[A]]) from Monadic[A]:
+    """
+    newtype AuthCheck val = AuthCheck {runAuthCheck :: Request -> IO (AuthResult val)}
+    -- a way to find out who a request is from. As a Monoid (and an
+    --  Alternative), it tries one way after another while they're Indefinite;
+    --  as a Monad, it can ask for the Request, and stops unless it's
+    --  Authenticated.
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> AuthCheck[B] =
+        AuthCheck(_ => IO.__pure__(Authenticated(x)))
+
+    def __fmap__[B](self, func: A -> B) -> AuthCheck[B] =
+        AuthCheck(req => self.runAuthCheck(req).__fmap__(.__fmap__(func)))
+
+    def __bind__[B](self, func: A -> AuthCheck[B]) -> AuthCheck[B] =
+        AuthCheck(req => self.runAuthCheck(req).__bind__(_go_on$(func, req)))
+
+    @staticmethod
+    def __fail__(_msg: str) -> AuthCheck[T.Any] = AuthCheck.__empty__()
+
+    def __mappend__[B](self, other: AuthCheck[B]) -> AuthCheck[A | B] =
+        AuthCheck(req => self.runAuthCheck(req).__bind__(
+            result => other.runAuthCheck(
+                req
+            ) if result `isinstance` Indefinite else IO.__pure__(result)
+        ))
+
+    @staticmethod
+    def __mempty__() -> AuthCheck[T.Any] = AuthCheck(_ => IO.__pure__(Indefinite()))
+
+    def __alt__[B](
+        self,
+        other: AuthCheck[B],
+    ) -> AuthCheck[A | B] = self.__mappend__(other)
+
+    @staticmethod
+    def __empty__() -> AuthCheck[T.Any] = AuthCheck.__mempty__()
+
+    @staticmethod
+    def __liftIO__[B](io: IO[B]) -> AuthCheck[B] =
+        AuthCheck(_ => asIO(io).__fmap__(Authenticated))
+
+    @staticmethod
+    def __reader__(func: Request -> T.Any) -> AuthCheck[T.Any] =
+        AuthCheck(req => IO.__pure__(Authenticated(func(req))))
+
+    def __local__(self, func: Request -> Request) -> AuthCheck[A] =
+        AuthCheck(self.runAuthCheck <.. func)
+
+    def __repr__(self) -> str = "<AuthCheck>"
+
+
+case def _go_on:
+    type(func: T.Any, req: Request, result: AuthResult[T.Any]) -> IO[AuthResult[T.Any]]
+    case(func, req, Authenticated(user)) =
+        next_check = func(user) `asActionOf` AuthCheck.__empty__()
+        next_check.runAuthCheck(req)
+    case(_, _, failed) = IO.__pure__(failed)
+
+
+def _from_token[A](
+    tp: TypeForm[A],
+    cfg: JWTSettings,
+    find: Request -> Maybe[bytes],
+) -> AuthCheck[A] =
+    """Whoever is in the token that's found in a request, if there is one and it's good."""
+    AuthCheck(req => maybe(
+        IO.__pure__(Indefinite()),
+        token => verifyJWT(tp, cfg, token).__fmap__(maybe$(Indefinite(), Authenticated)),
+        find(req)
+    ))
+
+
+def jwtAuthCheck[A](tp: TypeForm[A], cfg: JWTSettings) -> AuthCheck[A] =
+    """
+    jwtAuthCheck :: FromJWT usr => JWTSettings -> AuthCheck usr
+    """
+    _from_token(tp, cfg, _bearer_token)
+
+
+def _bearer_token(req: Request) -> Maybe[bytes] =
+    lookup(hAuthorization, req.requestHeaders).__bind__(
+        value => Just(value[7:]) if value.startswith(b"Bearer ") else nothing
+    )
+
+
+def cookieAuthCheck[A](
+    tp: TypeForm[A],
+    ccfg: CookieSettings,
+    cfg: JWTSettings,
+) -> AuthCheck[A] =
+    """
+    cookieAuthCheck :: FromJWT usr => CookieSettings -> JWTSettings -> AuthCheck usr
+    """
+    _from_token(tp, cfg, _session_token$(ccfg))
+
+
+def _session_token(ccfg: CookieSettings, req: Request) -> Maybe[bytes] =
+    lookup(ccfg.sessionCookieName, cookies) if allowed else nothing where:
+        cookies = parseCookies(maybe(b"", ident, lookup(hCookie, req.requestHeaders)))
+        allowed = maybe(True, _is_from_us$(?, req, cookies), ccfg.cookieXsrfSetting)
+
+
+def _is_from_us(xsrf: XsrfCookieSettings, req: Request, cookies: Cookies) -> bool:
+    """Whether what sent a request can read its cookies, which other sites can't."""
+    cookie = lookup(xsrf.xsrfCookieName, cookies)
+    header = lookup(mk(xsrf.xsrfHeaderName), req.requestHeaders)
+    return (
+        xsrf.xsrfExcludeGet and req.requestMethod == methodGet
+        or cookie `isinstance` Just and header `isinstance` Just and constEq(
+            cookie.x, header.x
+        )
+    )
+
+
+def basicAuthCheck[A](cfg: BasicAuthCfg[A]) -> AuthCheck[A] =
+    """
+    basicAuthCheck :: FromBasicAuthData usr => BasicAuthCfg -> AuthCheck usr
+    """
+    AuthCheck(req => maybe(
+        IO.__pure__(Indefinite()), cfg.fromBasicAuthData, decodeBAHdr(req)
+    ))
+
+
+case def runAuth:
+    """
+    runAuth :: IsAuth a v => proxy a -> proxy v -> Unapp (AuthArgs a) (AuthCheck v)
+    -- what a way in an Auth does. For one of your own, define a static
+    --  __runAuth__(userType, context) method that makes an AuthCheck.
+    """
+    type(way: T.Any, userType: T.Any, context: Context) -> AuthCheck[T.Any]
+    case(
+        way,
+        tp,
+        context if way `defines` "__runAuth__"
+    ) = method(way, "__runAuth__")(tp, context)
+    case(way, tp, context if way is JWT) = jwtAuthCheck(tp, _jwt_settings(context))
+    case(way, tp, context if way is Cookie) = cookieAuthCheck(
+        tp, _cookie_settings(context), _jwt_settings(context)
+    )
+    case(way, _, context if way is BasicAuth) = basicAuthCheck(
+        getContextEntry(context, isinstance$(?, BasicAuthCfg), "a BasicAuthCfg")
+    )
+    case(way, _, _) = noInstance("IsAuth", way)
+
+
+def runAuths(auth: Auth[T.Any], context: Context) -> AuthCheck[T.Any] =
+    """
+    runAuths :: AreAuths as ctxs v => proxy as -> Context ctxs -> AuthCheck v
+    -- all of the ways in an Auth
+    """
+    reduce(
+        (check, way) => check.__mappend__(runAuth(way, auth.userType, context)),
+        auth.auths,
+        AuthCheck.__mempty__(),
+    )
+
+
+def _jwt_settings(context: Context) -> JWTSettings =
+    getContextEntry(context, isinstance$(?, JWTSettings), "JWTSettings")
+
+
+def _cookie_settings(context: Context) -> CookieSettings =
+    getContextEntry(context, isinstance$(?, CookieSettings), "CookieSettings")
+
+
+@instance(Auth)
+class _HasServerAuth:
+    def __checks__(self: T.Any, context: Context) -> T.List[Check] =
+        check = runAuths(self, context)
+        cookies = _new_cookies$(_cookie_settings(context), _jwt_settings(context))
+        [
+            Check(AuthStage, asked => check.runAuthCheck(asked.request).__bind__(
+                result => cookies(result).__fmap__(Matched <.. AddingHeaders$(result))
+            ))
+        ]
+
+
+case def _new_cookies:
+    """The headers that keep a user logged in."""
+    type(
+        ccfg: CookieSettings,
+        cfg: JWTSettings,
+        result: AuthResult[T.Any],
+    ) -> IO[Header[]]
+    case(ccfg, cfg, Authenticated(user)) = makeXsrfCookie(ccfg).__bind__(
+        xsrf => makeSessionCookie(ccfg, cfg, user).__fmap__(
+            session => [
+                (hSetCookie, renderSetCookieBS(cookie))
+                for cookie in (xsrf, *maybe([], x => [x], session))
+            ]
+        )
+    )
+    case(_, _, _) = IO.__pure__([])
+
+
+# Tokens:
+
+
+def encodeJWT(x: T.Any) -> _JWT.JWTClaimsSet =
+    """
+    encodeJWT :: ToJWT a => a -> ClaimsSet
+    """
+    method(x, "__toJWT__")() if x `defines` "__toJWT__" else _JWT.JWTClaimsSet(
+        unregisteredClaims=_JWT.ClaimsMap(frozendict({"dat": toJSON(x)}))
+    )
+
+
+case def decodeJWT[A]:
+    """
+    decodeJWT :: FromJWT a => ClaimsSet -> Either Text a
+    """
+    type(tp: TypeForm[A], claims: _JWT.JWTClaimsSet) -> Either[str, A]
+    case(tp, claims if tp `defines` "__fromJWT__") = method(tp, "__fromJWT__")(claims)
+    case(tp, claims):
+        rest = claims.unregisteredClaims.unClaimsMap
+        return (
+            parseJSON(tp, rest["dat"]) if "dat" in rest else Left("Missing 'dat' claim")
+        )
+
+
+case def _too_small:
+    """Whether a key is easier to guess than what's made with it (which JSON Web Algorithms says not to use)."""
+    type(key: _JWT.EncodeSigner) -> bool
+    case(_JWT.EncodeHMACSecret(secret)) = len(secret) < 32
+    case(_JWT.EncodeRSAPrivateKey(key)) = key.private_pub.public_size < 256
+
+
+def makeJWT(
+    x: T.Any,
+    cfg: JWTSettings,
+    expires: Maybe[UTCTime] = nothing,
+) -> IO[Either[str, bytes]]:
+    """
+    makeJWT :: ToJWT a => a -> JWTSettings -> Maybe UTCTime -> IO (Either Error ByteString)
+    -- a token for a user, that's good until some time. It's a Left if the key
+    --  is too small: under 32 bytes, or 2048 bits for RSA.
+    """
+    claims = encodeJWT(x)
+    expiring = maybe(
+        claims,
+        t => claims._replace(exp=_JWT.numericDate(utcTimeToPOSIXSeconds(t))),
+        expires,
+    )
+    return IO.__pure__(
+        Left("KeySizeTooSmall") if _too_small(cfg.signingKey) else Right(
+            _JWT.encodeSigned(cfg.signingKey, _JWT.JOSEHeader(), expiring).encode()
+        )
+    )
+
+
+def _is_current(cfg: JWTSettings, now: T.Any, claims: _JWT.JWTClaimsSet) -> bool:
+    """Whether a token is for us, and for now."""
+    after = def (when: Maybe[_JWT.NumericDate], default: bool) -> bool => maybe(
+        default, date => _JWT.secondsSinceEpoch(date) > now, when
+    )
+    auds = _JWT.auds(claims)
+    return (
+        after(claims.exp, True)
+        and not after(claims.nbf, False)
+        and not after(claims.iat, False)
+        and (claims.aud == nothing or any(map(cfg.audienceMatches, auds)))
+    )
+
+
+@do
+async def verifyJWT[A](tp: TypeForm[A], cfg: JWTSettings, token: bytes) -> IO[Maybe[A]]:
+    """
+    verifyJWT :: FromJWT a => JWTSettings -> ByteString -> IO (Maybe a)
+    -- who a token is for, if it was signed with one of the keys, and it's
+    --  neither too late nor too early for it, and it's for us
+    """
+    keys = await cfg.validationKeys
+    now = await getPOSIXTime
+    text = token.decode("latin-1")
+    good = [
+        jwt.x.claims
+        for jwt in map(_JWT.decodeAndVerifySignature$(?, text), keys)
+        if jwt `isinstance` Just and _is_current(cfg, now, jwt.x.claims)
+    ]
+    return IO.__pure__(
+        either(const(nothing), Just, decodeJWT(tp, good[0])) if good else nothing
+    )
+
+
+# Cookies:
+
+
+def _cookie(ccfg: CookieSettings, name: bytes, value: bytes) -> SetCookie =
+    defaultSetCookie._replace(
+        setCookieName=name,
+        setCookieValue=value,
+        setCookieMaxAge=ccfg.cookieMaxAge,
+        setCookieExpires=ccfg.cookieExpires,
+        setCookiePath=ccfg.cookiePath,
+        setCookieDomain=ccfg.cookieDomain,
+        setCookieSecure=ccfg.cookieIsSecure,
+        setCookieSameSite=Just(ccfg.cookieSameSite),
+    )
+
+
+def _session_cookie(ccfg: CookieSettings, value: bytes) -> SetCookie =
+    _cookie(ccfg, ccfg.sessionCookieName, value)._replace(setCookieHttpOnly=True)
+
+
+def _xsrf_cookie(ccfg: CookieSettings, value: bytes) -> SetCookie =
+    maybe(
+        _cookie(ccfg, b"NO-XSRF-TOKEN", b""),
+        xsrf => _cookie(ccfg, xsrf.xsrfCookieName, value)._replace(
+            setCookiePath=xsrf.xsrfCookiePath
+        ),
+        ccfg.cookieXsrfSetting,
+    )
+
+
+def makeXsrfCookie(ccfg: CookieSettings) -> IO[SetCookie] =
+    """
+    makeXsrfCookie :: CookieSettings -> IO SetCookie
+    -- with a random value, that a page has to send back in a header
+    """
+    getRandomBytes(32).__fmap__(encodeBase64 ..> _xsrf_cookie$(ccfg))
+
+
+def makeSessionCookie(
+    ccfg: CookieSettings,
+    cfg: JWTSettings,
+    x: T.Any,
+) -> IO[Maybe[SetCookie]] =
+    """
+    makeSessionCookie :: ToJWT v => CookieSettings -> JWTSettings -> v -> IO (Maybe SetCookie)
+    -- with a token for a user, if one can be made
+    """
+    makeJWT(x, cfg, ccfg.cookieExpires).__fmap__(
+        either$(const(nothing), _session_cookie$(ccfg) ..> Just)
+    )
+
+
+def makeSessionCookieBS(
+    ccfg: CookieSettings,
+    cfg: JWTSettings,
+    x: T.Any,
+) -> IO[Maybe[bytes]] =
+    """
+    makeSessionCookieBS :: ToJWT v => CookieSettings -> JWTSettings -> v -> IO (Maybe ByteString)
+    """
+    makeSessionCookie(ccfg, cfg, x).__fmap__(.__fmap__(renderSetCookieBS))
+
+
+@do
+async def acceptLogin(
+    ccfg: CookieSettings,
+    cfg: JWTSettings,
+    x: T.Any,
+) -> IO[Maybe[T.Any -> Headers[T.Any]]]:
+    """
+    acceptLogin :: ToJWT session => CookieSettings -> JWTSettings -> session -> IO (Maybe (response -> withTwoCookies))
+    -- what adds the cookies for a user to a response, which has to have two
+    --  Set-Cookie headers in the API
+    """
+    session = await makeSessionCookie(ccfg, cfg, x)
+    xsrf = await makeXsrfCookie(ccfg)
+    return IO.__pure__(session.__fmap__(_with_cookies$(?, xsrf)))
+
+
+def _with_cookies(session: SetCookie, xsrf: SetCookie) -> T.Any -> Headers[T.Any] =
+    response => addHeader(session, addHeader(xsrf, response))
+
+
+def clearSession[A](ccfg: CookieSettings, response: A) -> Headers[A] =
+    """
+    clearSession :: CookieSettings -> response -> withTwoCookies
+    -- a response that makes a browser forget both cookies. (A token is still
+    --  good until it expires, if somebody has kept it.)
+    """
+    _with_cookies(_session_cookie(past, b"value"), _xsrf_cookie(past, b"value"))(
+        response
+    ) where:
+        past = ccfg._replace(
+            cookieExpires=Just(UTCTime(ModifiedJulianDay(50000), secondsToDiffTime(0))),
+            cookieMaxAge=Just(secondsToDiffTime(0)),
+        )
+
+
+# Keys:
+
+
+def fromSecret(secret: bytes) -> _JWT.EncodeSigner =
+    """
+    fromSecret :: ByteString -> JWK
+    -- which should be as good as generateSecret's
+    """
+    _JWT.EncodeHMACSecret(secret)
+
+
+#: generateSecret :: MonadRandom m => m ByteString
+generateSecret: IO[bytes] = getRandomBytes(256)
+
+
+#: generateKey :: IO JWK
+#: -- a new one each time, so that nobody is logged in anymore when a program
+#: --  that uses one is started again
+generateKey: IO[_JWT.EncodeSigner] = getRandomBytes(256).__fmap__(fromSecret)
+
+
+def writeKey(path: str) -> IO[Unit] =
+    """
+    writeKey :: FilePath -> IO ()
+    -- writes a new secret to a file, which only its owner can read
+    """
+    generateSecret.__bind__(secret => IO(() => _write_private(path, secret)))
+
+
+def _write_private(path: str, secret: bytes) -> Unit:
+    with open(path, "wb", opener=(file, flags) => _os.open(file, flags, 0o600)) as f:
+        f.write(secret)
+    return ()
+
+
+def readKey(path: str) -> IO[_JWT.EncodeSigner] =
+    """
+    readKey :: FilePath -> IO JWK
+    -- from a file that writeKey wrote
+    """
+    _B.readFile(path).__fmap__(fromSecret)
+
+
+# Refusing:
+
+
+def wwwAuthenticatedErr(realm: str) -> ServerError =
+    """
+    wwwAuthenticatedErr :: ByteString -> ServerError
+    -- an err401 that makes a browser ask for a name and password
+    """
+    err401._replace(errHeaders=[("WWW-Authenticate", f'Basic realm="{realm}"')])
+
+
+case def throwAll[S]:
+    """
+    throwAll :: ThrowAll a => ServerError -> a
+    -- a server for an API, that only ever gives this error. (Haskell knows
+    --  what the API is from the server's type.)
+    """
+    type(api: Api[S, T.Any], err: ServerError) -> S
+    case(_A.Several(apis), err) = T.cast(
+        T.Any, tuple(throwAll(api, err) for api in apis)
+    )
+    case(api `isinstance` _A.NamedRoutes, err) = T.cast(T.Any, _types.SimpleNamespace(**{
+        name: throwAll(inner, err) for name, inner in api.named().items()
+    }))
+    case(
+        _A.Under(_, _ `isinstance` _A.Endpoint),
+        err,
+    ) = T.cast(T.Any, (*_args) => throwError(err))
+    case(_A.Under(parts, api), err) =
+        inner = throwAll(api, err)
+        T.cast(
+            T.Any, ((*_args) => inner) if _A.countArgs(parts, "serverArgs") else inner
+        )
+    case(_ `isinstance` _A.Endpoint, err) = T.cast(T.Any, () => throwError(err))
+    case(_ `isinstance` _A.Raw, err) = T.cast(T.Any, _refuse$(err))
+    case(api, _) = noInstance("ThrowAll", api)
+
+
+def _refuse(err: ServerError, _req: Request, respond: T.Any) -> IO[T.Any] =
+    respond(responseServerError(err))
+
+
+__all__ = [
+    "Auth",
+    "AuthResult",
+    "Authenticated",
+    "BadPassword",
+    "BasicAuth",
+    "Cookie",
+    "Indefinite",
+    "JWT",
+    "NoSuchUser",
+    "BasicAuthData",
+    "JWTSettings",
+    "defaultJWTSettings",
+    "XsrfCookieSettings",
+    "defaultXsrfCookieSettings",
+    "CookieSettings",
+    "defaultCookieSettings",
+    "BasicAuthCfg",
+    "AuthCheck",
+    "jwtAuthCheck",
+    "cookieAuthCheck",
+    "basicAuthCheck",
+    "runAuth",
+    "runAuths",
+    "encodeJWT",
+    "decodeJWT",
+    "makeJWT",
+    "verifyJWT",
+    "makeXsrfCookie",
+    "makeSessionCookie",
+    "makeSessionCookieBS",
+    "acceptLogin",
+    "clearSession",
+    "fromSecret",
+    "generateSecret",
+    "generateKey",
+    "writeKey",
+    "readKey",
+    "wwwAuthenticatedErr",
+    "throwAll",
+]

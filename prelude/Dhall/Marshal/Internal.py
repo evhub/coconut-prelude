@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd142c511
+# __coconut_hash__ = 0x5332c5f0
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../../prelude-source/Dhall/Marshal/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -3350,7 +3350,7 @@ if TYPE_CHECKING:  #1216 (line in Coconut source)
             _coconut_case_x_2 = _coconut_sentinel  #1218 (line in Coconut source)
             return Success(_coconut_case_x_2)  #1222 (line in Coconut source)
         if _coconut.isinstance(e, ListLit):  #1223 (line in Coconut source)
-            items = _coconut_sentinel  #1223 (line in Coconut source)
+            items = _coconut.data_fields_tuple(_coconut.fields_of(ListLit)(e))[1]  #1223 (line in Coconut source)
             return _collected(map(_dynamic, items))  #1223 (line in Coconut source)
         if _coconut.isinstance(e, RecordLit):  #1224 (line in Coconut source)
             xs = _coconut_sentinel  #1224 (line in Coconut source)
@@ -3366,16 +3366,16 @@ if TYPE_CHECKING:  #1216 (line in Coconut source)
             assert _coconut_case_item_28 == "None"  #1228 (line in Coconut source)
             return Success(None)  #1228 (line in Coconut source)
         if _coconut.isinstance(e, Field) and _coconut.bool():  #1229 (line in Coconut source)
-            name = _coconut_sentinel  #1229 (line in Coconut source)
             _coconut_case_item_29 = _coconut.data_fields_tuple(_coconut.fields_of(Field)(e))[0]  #1229 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_29, Union)  #1229 (line in Coconut source)
+            name = _coconut.data_fields_tuple(_coconut.fields_of(Field)(e))[1]  #1229 (line in Coconut source)
             return Success(name)  #1229 (line in Coconut source)
         if _coconut.isinstance(e, App) and _coconut.bool():  #1230 (line in Coconut source)
-            _coconut_case_x_4 = _coconut_sentinel  #1230 (line in Coconut source)
             _coconut_case_item_30 = _coconut.data_fields_tuple(_coconut.fields_of(App)(e))[0]  #1230 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_30, Field)  #1230 (line in Coconut source)
             _coconut_case_item_31 = _coconut.data_fields_tuple(_coconut.fields_of(Field)(_coconut_case_item_30))[0]  #1230 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_31, Union)  #1230 (line in Coconut source)
+            _coconut_case_x_4 = _coconut.data_fields_tuple(_coconut.fields_of(App)(e))[1]  #1230 (line in Coconut source)
             return _dynamic(_coconut_case_x_4)  #1230 (line in Coconut source)
         if _coconut.isinstance(e, DateLiteral):  #1231 (line in Coconut source)
             _coconut_case_e_2 = _coconut_sentinel  #1231 (line in Coconut source)

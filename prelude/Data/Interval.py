@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78e5958d
+# __coconut_hash__ = 0x35af524b
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/Data/Interval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -431,7 +431,8 @@ class AnyInterval(FloatingNumber, _coconut.typing.Generic[_coconut_typevar_A_1])
                 if _coconut_case_n_1 % 2:  #231 (line in Coconut source)
                     return mapMonotonic(lambda x: x**_coconut_case_n_1, _coconut_case_self_2)  #231 (line in Coconut source)
             if _coconut.isinstance(power, int):  #232 (line in Coconut source)
-                _coconut_case_self_3 = _coconut_case_n_2 = _coconut_sentinel  #232 (line in Coconut source)
+                _coconut_case_self_3 = _coconut_sentinel  #232 (line in Coconut source)
+                _coconut_case_n_2 = power  #232 (line in Coconut source)
                 return mapMonotonic(lambda x: x**_coconut_case_n_2, abs(_coconut_case_self_3))  #232 (line in Coconut source)
             _coconut_case_self_4 = _coconut_sentinel  #233 (line in Coconut source)
             return _power(_coconut_case_self_4._real(), _alike(_coconut_case_self_4, power)[1]._real())  #233 (line in Coconut source)

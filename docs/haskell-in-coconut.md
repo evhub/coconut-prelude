@@ -230,6 +230,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Covering pixels one at a time in `ST` (Rasterific) | a loop for each pixel is slow | lists of spans for a whole shape at once, and a texture gives a row of colors for each span |
 | Several thousand names for notes, as Euterpea has (`c 4 qn`, `cs`, `qn`, …) | the names are short enough to be shadowed, and `as` is a keyword | the same names, except `as_`; import what a tune uses |
 | Arrow notation for one sample at a time (Euterpea's `proc`, at 44,100 a second) | a coroutine for each sample is slow | signal functions run over iterators of samples, so arithmetic on them (`osc * envelope`) needs no `proc`, which is there for what does |
+| A server for any API that only gives an error (`throwAll err401 :: Server api`) | no return-type dispatch | the API is an argument: `throwAll(api, err401)` |
+| Types that say what's been checked (`JWT VerifiedJWT`, a GADT) | a union has no indexed variants | functions say which variant they take: `verify(key, jwt: Unverified) -> Maybe[Verified]` |
 | Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 

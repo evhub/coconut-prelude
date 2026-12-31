@@ -1,0 +1,207 @@
+"""
+Data.Password.PBKDF2 (the password package): password hashes made by PBKDF2,
+for when it has to be a standard one; Scrypt is better otherwise. This module
+is meant to be imported qualified.
+
+    hashed = await PBKDF2.hashPassword(mkPassword("foobar"))
+    hashed.unPasswordHash    # 'sha512:25000:<the salt>:<the hash>'
+    PBKDF2.checkPassword(mkPassword("foobar"), hashed)    # PasswordCheckSuccess()
+
+The default is the package's 25,000 iterations, which was plenty in the
+2010s: today's advice for SHA512 is 210,000 or more.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, fst, nothing
+from prelude.Crypto.Hash.Algorithms import (
+    HashAlgorithm,
+    MD5,
+    SHA1,
+    SHA256,
+    SHA512,
+    hashDigestSize,
+)
+import prelude.Crypto.KDF.PBKDF2 as _PBKDF2
+from prelude.Data.Password.Internal import (
+    PasswordCheck,
+    PasswordCheckFail,
+    PasswordCheckSuccess,
+    from64,
+    matches,
+    readCount,
+    toBase64,
+)
+import prelude.Data.Password.Internal as _Internal
+from prelude.Data.Password.Types import (
+    Password, PasswordHash, Salt, mkPassword, unsafeShowPassword,
+)
+
+
+class PBKDF2:
+    """
+    data PBKDF2
+    -- only for types, such as PasswordHash[PBKDF2]
+    """
+
+
+union PBKDF2Algorithm:
+    """
+    data PBKDF2Algorithm = PBKDF2_MD5 | PBKDF2_SHA1 | PBKDF2_SHA256 | PBKDF2_SHA512
+    """
+    data PBKDF2_MD5()
+    data PBKDF2_SHA1()
+    data PBKDF2_SHA256()
+    data PBKDF2_SHA512()
+
+
+_ALGORITHMS: T.Dict[str, (PBKDF2Algorithm; HashAlgorithm)] = {
+    "md5": (PBKDF2_MD5(), MD5()),
+    "sha1": (PBKDF2_SHA1(), SHA1()),
+    "sha256": (PBKDF2_SHA256(), SHA256()),
+    "sha512": (PBKDF2_SHA512(), SHA512()),
+}
+
+_NAMES = {alg: (name, hash_) for name, (alg, hash_) in _ALGORITHMS.items()}
+
+
+data PBKDF2Params(
+    pbkdf2Salt: int = 16,
+    pbkdf2Algorithm: PBKDF2Algorithm = PBKDF2_SHA512(),
+    pbkdf2Iterations: int = 25_000,
+    pbkdf2OutputLength: int = 64,
+):
+    """
+    data PBKDF2Params = PBKDF2Params {
+        pbkdf2Salt :: Word32, pbkdf2Algorithm :: PBKDF2Algorithm, pbkdf2Iterations :: Word32, pbkdf2OutputLength :: Word32
+    }
+    -- the salt and the output are in bytes; the output is never longer than the
+    --  algorithm's hashes
+    """
+    __record_syntax__ = True
+
+
+#: defaultParams :: PBKDF2Params
+defaultParams: PBKDF2Params = PBKDF2Params()
+
+
+def _key(params: PBKDF2Params, salt: bytes, password: Password) -> bytes:
+    _, alg = _NAMES[params.pbkdf2Algorithm]
+    return _PBKDF2.generate(
+        _PBKDF2.prfHMAC(alg),
+        _PBKDF2.Parameters(
+            params.pbkdf2Iterations, min(params.pbkdf2OutputLength, hashDigestSize(alg))
+        ),
+        unsafeShowPassword(password).encode(),
+        salt,
+    )
+
+
+def hashPasswordWithSalt(
+    params: PBKDF2Params,
+    salt: Salt[PBKDF2],
+    password: Password,
+) -> PasswordHash[PBKDF2] =
+    """
+    hashPasswordWithSalt :: PBKDF2Params -> Salt PBKDF2 -> Password -> PasswordHash PBKDF2
+    -- only for tests: a salt should be used once
+    """
+    PasswordHash(":".join([
+        fst(_NAMES[params.pbkdf2Algorithm]),
+        str(params.pbkdf2Iterations),
+        toBase64(salt.getSalt),
+        toBase64(_key(params, salt.getSalt, password)),
+    ]))
+
+
+@do
+async def hashPasswordWithParams(
+    params: PBKDF2Params,
+    password: Password,
+) -> IO[PasswordHash[PBKDF2]]:
+    """
+    hashPasswordWithParams :: MonadIO m => PBKDF2Params -> Password -> m (PasswordHash PBKDF2)
+    """
+    salt = await _Internal.newSalt(params.pbkdf2Salt)
+    return pure(hashPasswordWithSalt(params, salt, password))
+
+
+def hashPassword(password: Password) -> IO[PasswordHash[PBKDF2]] =
+    """
+    hashPassword :: MonadIO m => Password -> m (PasswordHash PBKDF2)
+    """
+    hashPasswordWithParams(defaultParams, password)
+
+
+type _Parsed = (PBKDF2Params; bytes; bytes)
+
+
+def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:
+    """The parameters, the salt, and the hash."""
+    match hashed.unPasswordHash.split(":"):
+        case ["pbkdf2"] + rest if rest:
+            return _parsed(PasswordHash(":".join(rest)))
+        case [alg, iterations, salt, key] if alg in _ALGORITHMS:
+            match (readCount(iterations), from64(salt), from64(key)):
+                case (Just(n), Just(s), Just(k)) if n > 0 and k:
+                    return Just(
+                        (PBKDF2Params(len(s), _ALGORITHMS[alg][0], n, len(k)), s, k)
+                    )
+                case _:
+                    return nothing
+        case _:
+            return nothing
+
+
+def checkPassword(password: Password, hashed: PasswordHash[PBKDF2]) -> PasswordCheck =
+    """
+    checkPassword :: Password -> PasswordHash PBKDF2 -> PasswordCheck
+    """
+    matches(fmap(
+        (def (parts: _Parsed) => (parts[2], (() => _key(parts[0], parts[1], password)))),
+        _parsed(hashed),
+    ))
+
+
+def extractParams(hashed: PasswordHash[PBKDF2]) -> Maybe[PBKDF2Params] =
+    """
+    extractParams :: PasswordHash PBKDF2 -> Maybe PBKDF2Params
+    -- to find out which passwords were hashed with parameters that aren't enough anymore
+    """
+    fmap(.[0], _parsed(hashed))
+
+
+def newSalt() -> IO[Salt[PBKDF2]] =
+    """
+    newSalt :: MonadIO m => m (Salt PBKDF2)
+    """
+    _Internal.newSalt(16)
+
+
+__all__ = [
+    "PasswordCheck",
+    "PasswordCheckFail",
+    "PasswordCheckSuccess",
+    "Password",
+    "PasswordHash",
+    "Salt",
+    "mkPassword",
+    "unsafeShowPassword",
+    "PBKDF2",
+    "PBKDF2Algorithm",
+    "PBKDF2_MD5",
+    "PBKDF2_SHA1",
+    "PBKDF2_SHA256",
+    "PBKDF2_SHA512",
+    "PBKDF2Params",
+    "defaultParams",
+    "hashPasswordWithSalt",
+    "hashPasswordWithParams",
+    "hashPassword",
+    "checkPassword",
+    "extractParams",
+    "newSalt",
+]

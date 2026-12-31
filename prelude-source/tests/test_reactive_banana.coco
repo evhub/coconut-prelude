@@ -25,7 +25,7 @@ from prelude.Control.Monad.IO.Class import liftIO
 from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
 from prelude.Data.These import That, These, This
 from prelude.Reactive.Banana.Combinators import operator <@>, operator <@, operator @>
-from prelude.Reactive.Banana.Frameworks import *
+from prelude.Reactive.Banana.Frameworks import *  # NOQA (all of it is tested)
 from prelude.Test.QuickCheck import (
     arbitrary,
     forAll,

@@ -166,6 +166,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.UUID` (`.V1`, `.V3`, `.V4`, `.V5`, `.Util`) | The uuid package: `UUID`, `nextRandom`, `generateNamed`, `fromString`, `toByteString`, `version`, …; `UUID`s are `Read`, `Random`, `Binary`, and JSON values and keys |
 | `prelude.Data.ByteString.Base16`, `prelude.Data.ByteString.Base64` (`.URL`) | `encode`, `decode` (which says what's wrong), `decodeLenient`, `encodeUnpadded`, … |
 | `prelude.Crypto.Hash` (`.Algorithms`), `prelude.Crypto.MAC.HMAC`, `prelude.Crypto.KDF.PBKDF2` (`.Scrypt`, `.HKDF`), `prelude.Crypto.OTP`, `prelude.Crypto.Random` | Hashes, message authentication, keys from passwords, and one-time passwords (from the crypton package, on Python's `hashlib`): `hashWith(SHA256(), b"hello")`, `hmac(SHA256(), key, message)` |
+| `prelude.Crypto.PubKey.RSA` (`.PKCS15`, `.PSS`, `.OAEP`), `prelude.Data.X509.Memory` | RSA keys, signatures, and encryption (crypton), and reading keys from PEM files (crypton-x509-store) |
+| `prelude.Data.Password` (`.Scrypt`, `.PBKDF2`, `.Validate`) | Passwords, kept as hashes that are slow to guess, and policies for new ones (the password package) |
+| `prelude.Web.JWT` | JSON web tokens, signed with a secret or an RSA key (the jwt package): `encodeSigned`, `decodeAndVerifySignature` |
 | `prelude.Data.ByteArray` (`.Encoding`) | Functions of anything made of bytes (the memory package): `convert`, `constEq`, `xor`, `ScrubbedBytes`, `convertToBase(Base64URLUnpadded(), b)` |
 | `prelude.Data.Binary` (`.Get`, `.Put`, `.Builder`) | Binary serialization (the binary package), in the same format as Haskell's: `encode(x)` and `decode(tp, bs)` with conversions chosen by type, down to a data type's `Word8` fields; the `Get` monad (`getWord16be`, `isolate`, `lookAhead`, `label`, `runGetIncremental` for input that arrives in pieces; stack-safe) and the `Put` monad |
 | `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` types and unions, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=`; `Options` for how a type converts (`deriveJSON`, `genericToJSON`, `fieldLabelModifier`, `sumEncoding`, …), instances for `Data.Time` and the prelude's containers, and `.Types`, `.Key`, `.KeyMap`, `.Text`, and `.TH` |
@@ -296,7 +299,10 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.GraphViz` (`.Attributes.*`, `.Types.*`, `.Algorithms`, `.Commands`, …) | Drawing graphs with Graphviz (graphviz): Dot code from nodes and edges, or from `Data.Graph.Inductive`'s graphs; every attribute, with its values' types; HTML-like labels; graphs written as `do` blocks; a parser and a printer of Dot code; and running `dot`, `neato`, … |
 | `prelude.Hakyll` (`.Core.*`, `.Web.*`, …) | Static sites (hakyll): rules, compilers, routes, templates, Markdown, tags, feeds, and pagination; only what has changed is made again. `watch` serves the site as it changes, and `check` finds broken links |
 | `prelude.Network.Wai.Application.Static`, `prelude.WaiAppStatic` (`.Types`, `.Listing`, `.Storage.Filesystem`, `.Storage.Embedded`, `.CmdLine`) | Serving a folder of files, or files from memory (wai-app-static): index files, lists of what's in a folder, ETags and dates, and `python -m prelude.WaiAppStatic.CmdLine` |
+| `prelude.Network.Wai.RateLimit` (`.Redis`) | Middleware that turns away requests when there are too many (wai-rate-limit), counting them in memory or in Redis |
+| `prelude.Prometheus` (`.Metric.*`), `prelude.Network.Wai.Middleware.Prometheus` | Counters, gauges, histograms, and summaries for a Prometheus server (prometheus-client and wai-middleware-prometheus), with metrics of requests, of Python, and of the process |
 | `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
+| `prelude.Servant.Auth` (`.Server`) | Users of a Servant API, who log in with a JSON web token in a header or a cookie, or with a password (servant-auth, servant-auth-server, and servant-auth-client): `Auth([JWT, Cookie], User) / api` gives a handler an `AuthResult[User]` |
 | `prelude.Servant.Docs` | Documentation for a Servant API, in Markdown, with examples of what's sent and what comes back (servant-docs) |
 | `prelude.Data.OpenApi`, `prelude.Servant.OpenApi` | OpenAPI 3.0 documents, and schemas for types, that values can be checked with and made from (openapi3); `toOpenApi(api)` describes a Servant API (servant-openapi3) |
 | `prelude.Network.HTTP.Media` | Media types, languages, and encodings, and choosing what an `Accept` header wants the most (the http-media package) |
@@ -517,6 +523,18 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.55.0
+
+- New: `Servant.Auth` and `Servant.Auth.Server` (**servant-auth**, **servant-auth-server**, and the rest of their family): `Auth([JWT, Cookie], User) / api` in a Servant API finds out who a request is from, and gives the handlers an `AuthResult[User]`. `acceptLogin` and `clearSession` set and clear the cookies, which are renewed with every response, and a request with a cookie also has to prove that it's from one of the site's own pages. `throwAll(api, err401)` is a whole API that only refuses. `Servant.Docs` and `Servant.OpenApi` describe it, and a way of your own to log in is a class with one method. Tests come from the Haskell package's.
+- New: `Web.JWT` (**jwt**), JSON web tokens with HS256 and RS256. A token is `Unverified` or `Verified`, and pyright knows which.
+- New: `Crypto.PubKey.RSA` (**crypton**): keys, signatures (PKCS15 and PSS), and encryption (OAEP and PKCS15), tested against OpenSSL in both directions. `Data.X509.Memory` (**crypton-x509-store**) reads RSA keys from PEM files.
+- New: `Data.Password` (**password**), with scrypt and PBKDF2 hashes in the same format as Haskell's, and `Validate`'s policies. bcrypt and Argon2 are left out: they'd have to be in Python, which is too slow for them to be any good.
+- New: `Prometheus` (**prometheus-client**), and its middleware for WAI (**wai-middleware-prometheus**). What a vector's labels are is part of its type, so pyright finds a `withLabel` with too few.
+- New: `Network.Wai.RateLimit` (**wai-rate-limit**), with fixed and sliding windows, and its Redis backend.
+- `ask`, `asks`, `local`, `get`, `put`, and so on now work anywhere in a `do` block of a monad that has its own `__reader__`, `__state__`, or `__writer__`, even if it isn't a transformer. Before, a block that began with them stayed a `Reader` or a `State`.
+- A check of your own in a Servant server can add headers to the response, by resulting in `AddingHeaders(argument, headers)`. A `SetCookie` can be read from a header.
+- It's built with coconut-develop dev117.
 
 ## Changes in 0.54.2
 

@@ -55,7 +55,7 @@ from prelude.Text.Read import readMaybe
 from prelude.Text.ParserCombinators.ReadP import readP_to_S
 from prelude.typevars import TypeForm
 from prelude.util import _union_variants, field_types, type_parts
-from prelude.Web.Cookie import SetCookie, renderSetCookieBS
+from prelude.Web.Cookie import SetCookie, parseSetCookie, renderSetCookieBS
 
 
 # class ToHttpApiData:
@@ -192,6 +192,7 @@ case def _parse:
     case(==UUID, _, s) = maybe(Left("invalid UUID"), Right, _uuid_from_text(s))
     case(==Month, _, s) = _parse_month(s)
     case(==Quarter, _, s) = _parse_quarter(s)
+    case(==SetCookie, _, s) = Right(parseSetCookie(s.encode()))
     case(origin, _, s if origin in _iso_formats) =
         maybe(defaultParseError(s), Right, asTypeOf(iso8601ParseM(origin, s), nothing))
     case(origin, args, s if origin is Maybe or origin is Just) = (

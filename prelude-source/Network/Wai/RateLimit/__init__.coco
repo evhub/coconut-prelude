@@ -1,0 +1,45 @@
+"""
+Network.Wai.RateLimit (the wai-rate-limit package): middleware that turns away
+requests when there are too many of them.
+
+    # 50 requests in 30 seconds from each address
+    @do
+    async def main() -> IO[Unit]:
+        backend = await memoryBackend
+        strategy = fixedWindow(backend, 30, 50, req => pure(show(req.remoteHost)))
+        return run(8080, rateLimiting(strategy)(app))
+
+The function gives a key for each request, which could also be a user's name.
+Network.Wai.RateLimit.Redis has a backend that several programs can share.
+"""
+
+from prelude.base.classes import bind
+from prelude.Network.HTTP.Types.Status import status429
+from prelude.Network.Wai import Middleware, responseLBS
+from prelude.Network.Wai.RateLimit.Backend import (
+    Backend, BackendError, memoryBackend, memoryBackendWith,
+)
+from prelude.Network.Wai.RateLimit.Strategy import Strategy, fixedWindow, slidingWindow
+
+
+def rateLimiting(strategy: Strategy) -> Middleware =
+    """
+    rateLimiting :: Strategy -> Middleware
+    -- answers requests that aren't allowed with status 429
+    """
+    app => (req, respond) => strategy.strategyOnRequest(req) `bind` (
+        allowed => app(req, respond) if allowed
+        else respond(responseLBS(status429, [], b"Rate limit exceeded"))
+    )
+
+
+__all__ = [
+    "Backend",
+    "BackendError",
+    "memoryBackend",
+    "memoryBackendWith",
+    "Strategy",
+    "fixedWindow",
+    "slidingWindow",
+    "rateLimiting",
+]

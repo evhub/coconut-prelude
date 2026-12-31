@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62d1fe3d
+# __coconut_hash__ = 0xd5594117
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -2495,10 +2495,9 @@ if TYPE_CHECKING:  #936 (line in Coconut source)
             if state.beginning is None:  #938 (line in Coconut source)
                 return (state._replace(contents=(*state.contents, _coconut_case_content_0)), [])  #939 (line in Coconut source)
         if _coconut.isinstance(event, EventCDATA):  #941 (line in Coconut source)
-            _coconut_case_state_0 = _coconut_sentinel  #941 (line in Coconut source)
             text = _coconut.data_fields_tuple(_coconut.fields_of(EventCDATA)(event))[0]  #941 (line in Coconut source)
-            if _coconut_case_state_0.beginning is None:  #941 (line in Coconut source)
-                return (_coconut_case_state_0._replace(contents=(*_coconut_case_state_0.contents, ContentText(text))), [])  #942 (line in Coconut source)
+            if state.beginning is None:  #941 (line in Coconut source)
+                return (state._replace(contents=(*state.contents, ContentText(text))), [])  #942 (line in Coconut source)
         if state.contents:  #943 (line in Coconut source)
             _coconut_where_tidied_0 = [tidy for content in state.contents for tidy in _tidied(content)]  #946 (line in Coconut source)
             _coconut_where_new_state_0, _coconut_where_events_0 = _prettify_next(state.level, event)  #947 (line in Coconut source)

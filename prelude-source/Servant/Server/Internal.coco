@@ -32,6 +32,7 @@ from prelude.Data.List import lookup
 from prelude.Data.Maybe import fromMaybe
 from prelude.Network.HTTP.Media import renderHeader
 from prelude.Network.HTTP.Types.Header import (
+    ResponseHeaders,
     _header_name,
     hAccept,
     hAuthorization,
@@ -47,6 +48,7 @@ from prelude.Network.Wai import (
     ResponseReceived,
     getRequestBodyChunk,
     lazyRequestBody,
+    mapResponseHeaders,
     responseLBS,
     responseStream,
 )
@@ -214,6 +216,13 @@ data Check(stage: int, run: Asked -> IO[RouteResult[T.Any]], isArgument: bool = 
     """
     Something to do before a handler is run, at one of the stages, which can
     result in an argument for it.
+    """
+
+
+data AddingHeaders(argument: T.Any, headers: ResponseHeaders):
+    """
+    What a check can result in, for an argument that goes with headers for the
+    response, whatever that is (unless it's a ServerError).
     """
 
 
@@ -695,18 +704,39 @@ case def _finish:
     ) -> IO[
         ResponseReceived
     ]
-    case(route, server, req, respond, Matched(got)) =
-        found = route.handle(server, tuple(x for _, x in sorted(got, key=.[0])))
-        found(req, respond <.. Matched) if route.endpoint `isinstance` _A.Raw else runHandler(found) `bind` (
-            result => respond(
-                either(
-                    Matched <.. responseServerError,
-                    renderResult$(route.endpoint, req),
-                    result,
-                )
-            )
-        )
-    case(_, _, _, respond, failed) = respond(T.cast(T.Any, failed))
+    case(route, server, req, respond, Matched(got)):
+        results = [x for _, x in sorted(got, key=.[0])]
+        found = route.handle(server, tuple(map(_argument_of, results)))
+        headers = [h for x in results if x `isinstance` AddingHeaders for h in x.headers]
+        if route.endpoint `isinstance` _A.Raw:
+            return found(req, _with_headers$(headers) ..> Matched ..> respond)
+        return runHandler(found) `bind` (result => respond(either(
+            Matched <.. responseServerError,
+            renderResult$(route.endpoint, req) ..> _add_headers$(headers),
+            result,
+        )))
+    case(_, _, _, respond, failed):
+        return respond(T.cast(T.Any, failed))
+
+
+case def _argument_of:
+    type(x: T.Any) -> T.Any
+    case(AddingHeaders(x, _)) = x
+    case(x) = x
+
+
+def _with_headers(headers: ResponseHeaders, res: Response) -> Response =
+    """(Before its own, so that when both set a cookie, its own is what stays.)"""
+    mapResponseHeaders(own => [*headers, *own], res) if headers else res
+
+
+case def _add_headers:
+    type(
+        headers: ResponseHeaders,
+        result: RouteResult[Response],
+    ) -> RouteResult[Response]
+    case(headers, Matched(res)) = Matched(_with_headers(headers, res))
+    case(_, failed) = failed
 
 
 # Routing:
@@ -940,6 +970,7 @@ __all__ = [
     "getContextEntry",
     "Asked",
     "Check",
+    "AddingHeaders",
     "decodeBAHdr",
     "runBasicAuth",
     "checksOf",

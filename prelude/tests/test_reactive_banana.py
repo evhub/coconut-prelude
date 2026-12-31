@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2635bf
+# __coconut_hash__ = 0x77e55862
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_reactive_banana.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -126,9 +126,9 @@ from prelude.Data.These import This  #26 (line in Coconut source)
 from prelude.Reactive.Banana.Combinators import _coconut_op_U3c_U40_U3e  #27 (line in Coconut source)
 from prelude.Reactive.Banana.Combinators import _coconut_op_U3c_U40  #27 (line in Coconut source)
 from prelude.Reactive.Banana.Combinators import _coconut_op_U40_U3e  #27 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Reactive.Banana.Frameworks")  #28 (line in Coconut source)
-from prelude.Reactive.Banana.Frameworks import *  #28 (line in Coconut source)
-_coconut_star_import_0.finish()  #28 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Reactive.Banana.Frameworks")  # NOQA (all of it is tested)  #28 (line in Coconut source)
+from prelude.Reactive.Banana.Frameworks import *  # NOQA (all of it is tested)  #28 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #28 (line in Coconut source)
 from prelude.Test.QuickCheck import arbitrary  #29 (line in Coconut source)
 from prelude.Test.QuickCheck import forAll  #29 (line in Coconut source)
 from prelude.Test.QuickCheck import isSuccess  #29 (line in Coconut source)

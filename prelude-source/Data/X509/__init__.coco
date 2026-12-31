@@ -1,0 +1,32 @@
+"""
+Data.X509 (from the crypton-x509 package): keys, as other programs write them.
+Only RSA keys are here, not certificates: Python's ssl module, which
+Network.HTTP.Client uses, takes care of those.
+"""
+
+from prelude.Crypto.PubKey.RSA.Types import PrivateKey, PublicKey
+
+
+union PubKey:
+    """
+    data PubKey = PubKeyRSA PublicKey | PubKeyUnknown OID ByteString
+    -- another kind of key has its algorithm's number, such as (1, 2, 840, 10045, 2, 1)
+    """
+    data PubKeyRSA(rsa: PublicKey)
+    data PubKeyUnknown(oid: int[], bits: bytes)
+
+
+union PrivKey:
+    """
+    data PrivKey = PrivKeyRSA PrivateKey
+    """
+    data PrivKeyRSA(rsa: PrivateKey)
+
+
+__all__ = [
+    "PubKey",
+    "PubKeyRSA",
+    "PubKeyUnknown",
+    "PrivKey",
+    "PrivKeyRSA",
+]

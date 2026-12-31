@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x933da74a
+# __coconut_hash__ = 0xfa02ea5d
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_hakyll.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -109,9 +109,9 @@ from http.client import HTTPException as _HTTPException  #15 (line in Coconut so
 
 import pytest  #17 (line in Coconut source)
 
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  #19 (line in Coconut source)
-from prelude import *  #19 (line in Coconut source)
-_coconut_star_import_0.finish()  #19 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  # NOQA (all of it is tested)  #19 (line in Coconut source)
+from prelude import *  # NOQA (all of it is tested)  #19 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #19 (line in Coconut source)
 from prelude import _coconut_op_U3c_U3e  #20 (line in Coconut source)
 from prelude import _coconut_op_U3c_U7c_U3e  #20 (line in Coconut source)
 from prelude import _coconut_op_U3e_U3e_U3e_U3d  #20 (line in Coconut source)
@@ -129,9 +129,9 @@ from prelude.Data.IORef import readIORef  #29 (line in Coconut source)
 from prelude.Data.IORef import writeIORef  #29 (line in Coconut source)
 from prelude.Data.Maybe import fromJust  #30 (line in Coconut source)
 from prelude.Data.Maybe import fromMaybe  #30 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Hakyll")  #31 (line in Coconut source)
-from prelude.Hakyll import *  #31 (line in Coconut source)
-_coconut_star_import_1.finish()  #31 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Hakyll")  # NOQA (all of it is tested)  #31 (line in Coconut source)
+from prelude.Hakyll import *  # NOQA (all of it is tested)  #31 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #31 (line in Coconut source)
 from prelude.Hakyll import _coconut_op_U2e_U26_U26_U2e  #32 (line in Coconut source)
 from prelude.Hakyll import _coconut_op_U2e_U7c_U7c_U2e  #32 (line in Coconut source)
 from prelude.Hakyll.Core.Compiler.Internal import CompilerDone  #33 (line in Coconut source)

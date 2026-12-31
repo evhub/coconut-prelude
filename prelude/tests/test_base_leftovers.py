@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fb8e590
+# __coconut_hash__ = 0xd92f41a4
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_base_leftovers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -121,9 +121,9 @@ from prelude.Data.Bits import _coconut_op_U21_U3e_U3e_U2e  #30 (line in Coconut 
 from prelude.Data.Bits import _coconut_op_U21_U3c_U3c_U2e  #30 (line in Coconut source)
 from prelude.Data.Bits import And  #30 (line in Coconut source)
 from prelude.Data.Bits import getAnd  #30 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Data")  #31 (line in Coconut source)
-from prelude.Data.Data import *  #31 (line in Coconut source)
-_coconut_star_import_0.finish()  #31 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Data")  # NOQA (all of it is tested)  #31 (line in Coconut source)
+from prelude.Data.Data import *  # NOQA (all of it is tested)  #31 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #31 (line in Coconut source)
 from prelude.Data.Functor.Contravariant import _coconut_op_U3e_U24  #32 (line in Coconut source)
 from prelude.Data.Functor.Contravariant import _coconut_op_U24_U3c  #32 (line in Coconut source)
 from prelude.Data.Functor.Contravariant import Predicate  #32 (line in Coconut source)

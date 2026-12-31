@@ -1,0 +1,281 @@
+"""
+Crypto.PubKey.RSA.PKCS15 (the crypton package): signatures, and encryption, as
+in version 1.5 of the PKCS #1 standard. This module is meant to be imported
+qualified.
+
+    signature = await PKCS15.signSafer(Just(SHA256()), private, message)
+    PKCS15.verify(Just(SHA256()), public, message, signature)
+
+Its signatures (RS256, in JSON web tokens) are fine, but use OAEP for
+encryption if you can: telling anyone whether something could be decrypted is
+enough for them to decrypt it.
+"""
+
+import secrets as _secrets
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe
+from prelude.Crypto.Hash import Digest, hashWith
+from prelude.Crypto.Hash.Algorithms import (
+    HashAlgorithm,
+    MD5,
+    RIPEMD160,
+    SHA1,
+    SHA224,
+    SHA256,
+    SHA384,
+    SHA3_224,
+    SHA3_256,
+    SHA3_384,
+    SHA3_512,
+    SHA512,
+    SHA512t_224,
+    SHA512t_256,
+)
+from prelude.Crypto.PubKey.RSA import generateBlinder
+from prelude.Crypto.PubKey.RSA.Prim import dp, ep
+from prelude.Crypto.PubKey.RSA.Types import (
+    Blinder,
+    Error,
+    MessageNotRecognized,
+    MessageSizeIncorrect,
+    MessageTooLong,
+    PrivateKey,
+    PublicKey,
+    SignatureTooLong,
+    private_n,
+    private_size,
+)
+from prelude.Data.ByteArray import constEq
+
+
+# Hashes:
+
+
+#: what goes before each hash, in ASN.1: how long it all is, and which algorithm it's from
+#: (SHA3's are as OpenSSL and others write them; crypton's leave out the 0500)
+_PREFIXES = {
+    MD5: "3020300c06082a864886f70d020505000410",
+    SHA1: "3021300906052b0e03021a05000414",
+    SHA224: "302d300d06096086480165030402040500041c",
+    SHA256: "3031300d060960864801650304020105000420",
+    SHA384: "3041300d060960864801650304020205000430",
+    SHA512: "3051300d060960864801650304020305000440",
+    SHA512t_224: "302d300d06096086480165030402050500041c",
+    SHA512t_256: "3031300d060960864801650304020605000420",
+    SHA3_224: "302d300d06096086480165030402070500041c",
+    SHA3_256: "3031300d060960864801650304020805000420",
+    SHA3_384: "3041300d060960864801650304020905000430",
+    SHA3_512: "3051300d060960864801650304020a05000440",
+    RIPEMD160: "3021300906052b2403020105000414",
+}
+
+
+def hashDigestASN1(digest: Digest) -> bytes:
+    """
+    hashDigestASN1 :: (HashAlgorithmASN1 hashAlg, ByteArray out) => Digest hashAlg -> out
+    -- a digest, with which algorithm it's from
+    """
+    prefix = _PREFIXES.get(type(digest.algorithm))
+    if prefix is None:
+        raise TypeError(f"there aren't signatures of {digest.algorithm} digests")
+    return bytes.fromhex(prefix) + digest.digest
+
+
+def _info(alg: Maybe[HashAlgorithm], message: bytes) -> bytes =
+    maybe(message, (a => hashDigestASN1(hashWith(a, message))), alg)
+
+
+# Padding:
+
+
+def _nonzero(n: int) -> bytes = bytes(_secrets.randbelow(255) + 1 for _ in range(n))
+
+
+def pad(size: int, message: bytes) -> IO[Either[Error, bytes]] =
+    """
+    pad :: (MonadRandom m, ByteArray message) => Int -> message -> m (Either Error message)
+    -- for encryption
+    """
+    IO.__pure__(Left(MessageTooLong())) if len(message) > size - 11 else IO(() => Right(
+        b"\0\2" + _nonzero(size - len(message) - 3) + b"\0" + message
+    ))
+
+
+def padSignature(size: int, info: bytes) -> Either[Error, bytes] =
+    """
+    padSignature :: ByteArray signature => Int -> signature -> Either Error signature
+    """
+    Left(SignatureTooLong()) if size < len(info) + 11 else Right(
+        b"\0\1" + b"\xff" * (size - len(info) - 3) + b"\0" + info
+    )
+
+
+def unpad(padded: bytes) -> Either[Error, bytes]:
+    """
+    unpad :: ByteArray bytearray => bytearray -> Either Error bytearray
+    """
+    end = padded.find(b"\0", 2)
+    # (all of it's looked at either way)
+    good = all([constEq(padded[:2], b"\0\2"), end >= 10])
+    return Right(padded[end + 1 :]) if good else Left(MessageNotRecognized())
+
+
+# Signatures:
+
+
+def _signed(
+    blinder: Maybe[Blinder],
+    key: PrivateKey,
+    info: bytes,
+) -> Either[Error, bytes] =
+    padSignature(private_size(key), info) |> fmap$(dp$(blinder, key))
+
+
+def _blinded[A](key: PrivateKey, use: Maybe[Blinder] -> A) -> IO[A] =
+    generateBlinder(private_n(key)).__fmap__(b => use(Just(b)))
+
+
+def sign(
+    blinder: Maybe[Blinder],
+    alg: Maybe[HashAlgorithm],
+    key: PrivateKey,
+    message: bytes,
+) -> Either[Error, bytes] =
+    """
+    sign :: HashAlgorithmASN1 hashAlg => Maybe Blinder -> Maybe hashAlg -> PrivateKey -> ByteString -> Either Error ByteString
+    -- without an algorithm, the message has to be a hash already
+    """
+    _signed(blinder, key, _info(alg, message))
+
+
+def signSafer(
+    alg: Maybe[HashAlgorithm],
+    key: PrivateKey,
+    message: bytes,
+) -> IO[Either[Error, bytes]] =
+    """
+    signSafer :: (HashAlgorithmASN1 hashAlg, MonadRandom m) => Maybe hashAlg -> PrivateKey -> ByteString -> m (Either Error ByteString)
+    """
+    _blinded(key, sign$(?, alg, key, message))
+
+
+def signDigest(
+    blinder: Maybe[Blinder],
+    key: PrivateKey,
+    digest: Digest,
+) -> Either[Error, bytes] =
+    """
+    signDigest :: HashAlgorithmASN1 hashAlg => Maybe Blinder -> PrivateKey -> Digest hashAlg -> Either Error ByteString
+    """
+    _signed(blinder, key, hashDigestASN1(digest))
+
+
+def signSaferDigest(key: PrivateKey, digest: Digest) -> IO[Either[Error, bytes]] =
+    """
+    signSaferDigest :: (HashAlgorithmASN1 hashAlg, MonadRandom m) => PrivateKey -> Digest hashAlg -> m (Either Error ByteString)
+    """
+    _blinded(key, signDigest$(?, key, digest))
+
+
+def signDigestInfo(
+    blinder: Maybe[Blinder],
+    key: PrivateKey,
+    info: bytes,
+) -> Either[Error, bytes] =
+    """
+    signDigestInfo :: Maybe Blinder -> PrivateKey -> ByteString -> Either Error ByteString
+    -- of a digest that already says which algorithm it's from
+    """
+    _signed(blinder, key, info)
+
+
+def signSaferDigestInfo(key: PrivateKey, info: bytes) -> IO[Either[Error, bytes]] =
+    """
+    signSaferDigestInfo :: MonadRandom m => PrivateKey -> ByteString -> m (Either Error ByteString)
+    """
+    _blinded(key, _signed$(?, key, info))
+
+
+def _verified(key: PublicKey, info: bytes, signature: bytes) -> bool = (
+    # (what it has to be is made, rather than taking the signature apart, which
+    # is easy to get wrong)
+    len(signature) == key.public_size
+    and int.from_bytes(signature, "big") < key.public_n
+    and padSignature(key.public_size, info) == Right(ep(key, signature))
+)
+
+
+def verify(
+    alg: Maybe[HashAlgorithm],
+    key: PublicKey,
+    message: bytes,
+    signature: bytes,
+) -> bool =
+    """
+    verify :: HashAlgorithmASN1 hashAlg => Maybe hashAlg -> PublicKey -> ByteString -> ByteString -> Bool
+    """
+    _verified(key, _info(alg, message), signature)
+
+
+def verifyDigest(key: PublicKey, digest: Digest, signature: bytes) -> bool =
+    """
+    verifyDigest :: HashAlgorithmASN1 hashAlg => PublicKey -> Digest hashAlg -> ByteString -> Bool
+    """
+    _verified(key, hashDigestASN1(digest), signature)
+
+
+def verifyDigestInfo(key: PublicKey, info: bytes, signature: bytes) -> bool =
+    """
+    verifyDigestInfo :: PublicKey -> ByteString -> ByteString -> Bool
+    """
+    _verified(key, info, signature)
+
+
+# Encryption:
+
+
+def encrypt(key: PublicKey, message: bytes) -> IO[Either[Error, bytes]] =
+    """
+    encrypt :: (MonadRandom m, ByteArray ba) => PublicKey -> ba -> m (Either Error ByteString)
+    """
+    pad(key.public_size, message).__fmap__(.__fmap__(ep$(key)))
+
+
+def _decryptable(key: PrivateKey, c: bytes) -> bool =
+    len(c) == private_size(key) and int.from_bytes(c, "big") < private_n(key)
+
+
+def decrypt(blinder: Maybe[Blinder], key: PrivateKey, c: bytes) -> Either[Error, bytes] =
+    """
+    decrypt :: ByteArray ba => Maybe Blinder -> PrivateKey -> ByteString -> Either Error ba
+    """
+    unpad(dp(blinder, key, c)) if _decryptable(key, c) else Left(MessageSizeIncorrect())
+
+
+def decryptSafer(key: PrivateKey, c: bytes) -> IO[Either[Error, bytes]] =
+    """
+    decryptSafer :: (MonadRandom m, ByteArray ba) => PrivateKey -> ByteString -> m (Either Error ba)
+    """
+    _blinded(key, decrypt$(?, key, c))
+
+
+__all__ = [
+    "hashDigestASN1",
+    "pad",
+    "padSignature",
+    "unpad",
+    "sign",
+    "signSafer",
+    "signDigest",
+    "signSaferDigest",
+    "signDigestInfo",
+    "signSaferDigestInfo",
+    "verify",
+    "verifyDigest",
+    "verifyDigestInfo",
+    "encrypt",
+    "decrypt",
+    "decryptSafer",
+]

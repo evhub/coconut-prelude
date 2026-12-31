@@ -1,0 +1,520 @@
+"""Servant.Auth: servant-auth-server's own tests, and what goes with them."""
+
+import os
+import stat
+import typing as T
+from types import SimpleNamespace
+
+import pytest
+
+from prelude import IO, Just, Left, Maybe, Right, maybe, nothing, return_, unIO
+from prelude.base.classes import mappend
+from prelude.base.do_notation import do
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.Reader import ask, local
+from prelude.Data.Aeson import String, encode, toJSON
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Data.Time.Clock import UTCTime, secondsToNominalDiffTime
+from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime
+from prelude.Network.HTTP.Client import defaultManagerSettings, newManager
+from prelude.Network.HTTP.Types.Method import GET
+from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.Wai import Application, Request, defaultRequest, responseLBS
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Network.Wai.Test import SRequest, SResponse, runSession, setPath, srequest
+from prelude.Servant import (
+    Capture,
+    Get,
+    Handler,
+    Header,
+    JSON,
+    NamedRoutes,
+    NoContent,
+    NoFraming,
+    OctetStream,
+    Post,
+    Raw,
+    ReqBody,
+    StreamGet,
+    UVerb,
+    WithHeaders,
+    WithStatus,
+    addHeader,
+    err401,
+    err403,
+    serveWithContext,
+    throwError,
+)
+from prelude.Servant.API.Internal import BasicAuthData
+from prelude.Servant.Auth import Bearer, Token
+from prelude.Servant.Auth.Server import (
+    Auth,
+    AuthCheck,
+    AuthResult,
+    Authenticated,
+    BadPassword,
+    BasicAuth,
+    BasicAuthCfg,
+    Cookie,
+    CookieSettings,
+    Indefinite,
+    JWT,
+    JWTSettings,
+    NoSuchUser,
+    XsrfCookieSettings,
+    acceptLogin,
+    clearSession,
+    defaultJWTSettings,
+    defaultCookieSettings,
+    fromSecret,
+    generateKey,
+    generateSecret,
+    makeJWT,
+    makeSessionCookieBS,
+    readKey,
+    throwAll,
+    verifyJWT,
+    writeKey,
+    wwwAuthenticatedErr,
+)
+from prelude.Servant.Client import BaseUrl, Http, client, mkClientEnv, runClientM
+from prelude.Servant.Docs import docs, markdown, singleSample
+from prelude.Servant.Links import allLinks
+from prelude.Servant.OpenApi import toOpenApi
+from prelude.tests.helpers import raised
+from prelude.Web.Cookie import SetCookie, parseSetCookie
+import prelude.Web.JWT as Token_
+
+
+def made(x: T.Any) -> T.Any =
+    """What's in a Just or a Right."""
+    x.x
+
+
+data User(name: str, ident_: str)
+
+
+ali = User("ali", "ali@the-thieves-den.com")
+key = unIO(generateKey)
+past = posixSecondsToUTCTime(secondsToNominalDiffTime(0))
+future = posixSecondsToUTCTime(secondsToNominalDiffTime(3155760000))
+jwtCfg = defaultJWTSettings(key)._replace(audienceMatches=who => str(who) != "boo")
+xsrf = XsrfCookieSettings(
+    xsrfCookieName=b"TheyDinedOnMince", xsrfHeaderName=b"AndSlicesOfQuince"
+)
+cookieCfg = CookieSettings(
+    cookieExpires=Just(future),
+    cookieIsSecure=False,
+    sessionCookieName=b"RuncibleSpoon",
+    cookieXsrfSetting=Just(xsrf),
+)
+noXsrf = cookieCfg._replace(cookieXsrfSetting=nothing)
+
+
+def _who(given: BasicAuthData) -> IO[AuthResult[User]] =
+    IO.__pure__(
+        Authenticated(ali)
+        if given == BasicAuthData(b"ali", b"Open sesame")
+        else NoSuchUser() if given.basicAuthUsername == b"nobody" else Indefinite()
+    )
+
+
+class Dummy(SimpleNamespace):
+    """A record of routes, and one of what handles them."""
+
+
+_twoCookies = [Header("Set-Cookie", SetCookie), Header("Set-Cookie", SetCookie)]
+
+protected = (
+    Get([JSON], int)
+    | ReqBody([JSON], int) / Post([JSON], int)
+    | "named" / NamedRoutes(Dummy(dummyInt="dummy" / Get([JSON], int)))
+    | "header" / Get([JSON], WithHeaders([Header("Blah", int)], int))
+    | "stream" / StreamGet(NoFraming(), OctetStream, bytes)
+    | "raw" / Raw()
+)
+
+
+def _raw(_req: Request, respond: T.Any) -> IO[T.Any] =
+    respond(responseLBS(status200, [(mk(b"hi"), b"there")], b"how are you?"))
+
+
+case def _protected:
+    type(result: AuthResult[User]) -> T.Any
+    case(Authenticated(user)) = (
+        () => return_(len(user.name)),
+        n => return_(n),
+        Dummy(dummyInt=() => return_(len(user.name))),
+        () => return_(addHeader(1797, 17)),
+        () => return_([b"byte", b"string"]),
+        _raw,
+    )
+    case(Indefinite()) = throwAll(protected, err401)
+    case(_) = throwAll(protected, err403)
+
+
+case def _uverb:
+    type(result: AuthResult[User]) -> Handler[T.Any]
+    case(Authenticated(_)) = return_(WithStatus(200, 42))
+    case(Indefinite()) = return_(WithStatus(401, "Authentication required"))
+    case(_) = return_(WithStatus(403, "Forbidden"))
+
+
+def application(ways: T.Any[], ccfg: CookieSettings = cookieCfg) -> Application =
+    serveWithContext(api, [ccfg, jwtCfg, BasicAuthCfg(_who)], (
+        _protected,
+        _uverb,
+        user => liftIO(acceptLogin(ccfg, jwtCfg, user)).__fmap__(
+            accept => accept.x(NoContent())
+        ),
+        () => return_(clearSession(ccfg, NoContent())),
+    )) where:
+        api = T.cast(T.Any, (
+            Auth(ways, User) / protected
+            | "uverb" / Auth(ways, User) / UVerb(
+                GET(), [JSON], {200: int, 401: str, 403: str}
+            )
+            | "login" / ReqBody([JSON], User) / Post(
+                [JSON], WithHeaders(_twoCookies, NoContent)
+            )
+            | "logout" / Get([JSON], WithHeaders(_twoCookies, NoContent))
+        ))
+
+
+type Sent = (str; bytes)[]
+
+
+def asked(
+    app: Application,
+    path: str = "/",
+    headers: Sent = (),
+    body: T.Any = None,
+) -> SResponse =
+    unIO(
+        runSession(
+            srequest(SRequest(request, b"" if body is None else encode(body))), app
+        )
+    ) where:
+        request = setPath(defaultRequest, path)._replace(
+            requestMethod=b"GET" if body is None else b"POST",
+            requestHeaders=[
+                *((mk(name.encode()), value) for name, value in headers),
+                (mk(b"content-type"), b"application/json"),
+            ],
+        )
+
+
+def code(*args: T.Any) -> int = asked(*args).simpleStatus.statusCode
+
+
+def cookiesOf(res: SResponse) -> T.Dict[bytes, SetCookie] =
+    {
+        cookie.setCookieName: cookie
+        for name, value in res.simpleHeaders if name == mk(b"set-cookie")
+        for cookie in [parseSetCookie(value)]
+    }
+
+
+def signed(claims: Token_.JWTClaimsSet, signer: Token_.EncodeSigner = key) -> bytes =
+    Token_.encodeSigned(signer, Token_.JOSEHeader(), claims).encode()
+
+
+def claiming(**more: T.Any) -> Token_.JWTClaimsSet =
+    Token_.JWTClaimsSet(
+        unregisteredClaims=Token_.ClaimsMap({"dat": toJSON(ali)}), **more
+    )
+
+
+def bearer(token: bytes) -> Sent = [("Authorization", b"Bearer " + token)]
+
+
+def cookie(token: bytes, *others: bytes) -> (str; bytes) =
+    ("Cookie", b"; ".join([*others, b"RuncibleSpoon=" + token]))
+
+
+def token(expires: Maybe[UTCTime] = nothing) -> bytes = made(
+    unIO(makeJWT(ali, jwtCfg, expires))
+)
+
+
+both = application([JWT, Cookie])
+onlyCookies = application([Cookie])
+
+
+def test_auth() -> None:
+    assert code(both) == 401
+    assert asked(both, "/", bearer(token())).simpleBody == b"3"
+    assert asked(both, "/", [], 5).simpleStatus.statusCode == 401
+    assert asked(both, "/", bearer(token()), 5).simpleBody == b"5"
+    assert asked(both, "/named/dummy", bearer(token())).simpleBody == b"3"
+    assert asked(both, "/stream", bearer(token())).simpleBody == b"bytestring"
+    assert (
+        [code(both, path) for path in ("/named/dummy", "/stream", "/raw", "/header")]
+        == [401] * 4
+    )
+
+
+def test_headers_are_kept() -> None:
+    header = asked(both, "/header", bearer(token()))
+    assert lookup(mk(b"blah"), header.simpleHeaders) == Just(b"1797")
+    raw = asked(both, "/raw", bearer(token()))
+    assert raw.simpleBody == b"how are you?"
+    assert lookup(mk(b"hi"), raw.simpleHeaders) == Just(b"there")
+    names = {b"RuncibleSpoon", b"TheyDinedOnMince"}
+    assert [set(cookiesOf(res)) for res in (header, raw)] == [names, names]
+
+
+def test_new_cookies_work() -> None:
+    first = cookiesOf(asked(both, "/", [
+        cookie(token(), b"TheyDinedOnMince=blah"), ("AndSlicesOfQuince", b"blah")
+    ]))
+    session, secret = first[b"RuncibleSpoon"], first[b"TheyDinedOnMince"]
+    assert (session.setCookieHttpOnly, secret.setCookieHttpOnly) == (True, False)
+    assert secret.setCookieExpires == Just(future) and secret.setCookiePath == Just(b"/")
+    again = asked(both, "/", [
+        cookie(session.setCookieValue, b"TheyDinedOnMince=" + secret.setCookieValue),
+        ("AndSlicesOfQuince", secret.setCookieValue),
+    ])
+    assert again.simpleBody == b"3"
+    assert cookiesOf(again)[b"TheyDinedOnMince"].setCookieValue != secret.setCookieValue
+
+
+def test_xsrf() -> None:
+    other = [cookie(token(), b"TheyDinedOnMince=blerg"), ("AndSlicesOfQuince", b"blah")]
+    assert code(onlyCookies, "/", other) == 401
+    # (even where a 401 is one of the results)
+    refused = [asked(onlyCookies, path, [cookie(token())]) for path in ("/", "/uverb")]
+    assert (
+        [(res.simpleStatus.statusCode, cookiesOf(res)) for res in refused]
+        == [(401, {})] * 2
+    )
+    assert code(onlyCookies, "/", bearer(token())) == 401
+    getting = application(
+        [Cookie],
+        cookieCfg._replace(cookieXsrfSetting=Just(xsrf._replace(xsrfExcludeGet=True))),
+    )
+    assert asked(getting, "/", [cookie(token())]).simpleBody == b"3"
+    assert code(getting, "/", [cookie(token())], 5) == 401
+    unchecked = application([Cookie], noXsrf)
+    assert asked(unchecked, "/", [cookie(token())]).simpleBody == b"3"
+    assert asked(unchecked, "/", [cookie(token())], 5).simpleBody == b"5"
+
+
+def test_logging_in_and_out() -> None:
+    login = cookiesOf(asked(onlyCookies, "/login", [], ali))
+    assert set(login) == {b"RuncibleSpoon", b"TheyDinedOnMince"}
+    secret = login[b"TheyDinedOnMince"].setCookieValue
+    sent = [
+        cookie(login[b"RuncibleSpoon"].setCookieValue, b"TheyDinedOnMince=" + secret),
+        ("AndSlicesOfQuince", secret),
+    ]
+    assert asked(onlyCookies, "/", sent).simpleBody == b"3"
+    logout = cookiesOf(asked(onlyCookies, "/logout", sent))
+    assert set(logout) == set(login)
+    assert all(made(old.setCookieExpires) < future for old in logout.values())
+    assert all(made(old.setCookieMaxAge) == 0 for old in logout.values())
+    plain = application([Cookie], noXsrf)
+    assert set(cookiesOf(asked(plain, "/login", [], ali))) == {
+        b"RuncibleSpoon",
+        b"NO-XSRF-TOKEN",
+    }
+    assert {
+        name: c.setCookieValue for name, c in cookiesOf(asked(plain, "/logout")).items()
+    } == {b"RuncibleSpoon": b"value", b"NO-XSRF-TOKEN": b""}
+
+
+_JWTS: T.List[(str; bytes; int)] = [
+    (
+        "for somebody else",
+        signed(claiming(aud=Just(Right([made(Token_.stringOrURI("boo"))])))),
+        401,
+    ),
+    ("for nobody", signed(claiming(aud=Just(Right([])))), 401),
+    (
+        "for us",
+        signed(claiming(aud=Just(Left(made(Token_.stringOrURI("anythingElse")))))),
+        200,
+    ),
+    ("not yet", signed(claiming(nbf=Token_.numericDate(3155760000))), 401),
+    ("already", signed(claiming(nbf=Token_.numericDate(10))), 200),
+    ("made later", signed(claiming(iat=Token_.numericDate(3155760000))), 401),
+    ("expired", token(Just(past)), 401),
+    ("not expired", token(Just(future)), 200),
+    ("not signed", Token_.encodeUnsigned(claiming(), Token_.JOSEHeader()).encode(), 401),
+    ("another key", signed(claiming(), fromSecret(b"x" * 32)), 401),
+    ("without a user", signed(Token_.JWTClaimsSet()), 401),
+    ("not a user", signed(claiming()._replace(
+        unregisteredClaims=Token_.ClaimsMap({"dat": String("{{")})
+    )), 401),
+    ("nonsense", b"\xff.\x00.", 401),
+    ("empty", b"", 401),
+]
+
+
+@pytest.mark.parametrize(
+    "_what, sent, expected", _JWTS, ids=[what for what, _, _ in _JWTS]
+)
+def test_jwt(_what: str, sent: bytes, expected: int) -> None:
+    assert code(application([JWT]), "/", bearer(sent)) == expected
+
+
+def test_basic() -> None:
+    app = application([BasicAuth])
+    sent = pair => [("Authorization", b"Basic " + pair)]
+    # ali:Open sesame, thief:Open sesame, ali:phatic, and nobody:x
+    assert [code(app, "/", sent(pair)) for pair in (
+        b"YWxpOk9wZW4gc2VzYW1l",
+        b"dGhpZWY6T3BlbiBzZXNhbWU=",
+        b"YWxpOnBoYXRpYw==",
+        b"bm9ib2R5Ong=",
+    )] == [200, 401, 401, 403]
+    assert code(app) == 401
+    assert wwwAuthenticatedErr("cave").errHeaders == [
+        ("WWW-Authenticate", 'Basic realm="cave"')
+    ]
+
+
+def test_ones_own_way() -> None:
+    class Header_:
+        @staticmethod
+        def __runAuth__(tp: T.Any, _context: T.Any) -> AuthCheck[T.Any] =
+            AuthCheck(req => IO.__pure__(maybe(
+                Indefinite(),
+                name => Authenticated(tp(name.decode(), "")) if name else BadPassword(),
+                lookup(mk(b"who"), req.requestHeaders),
+            )))
+
+    app = application([JWT, Header_])
+    assert [code(app, "/", [("Who", name)]) for name in (b"Ada", b"")] == [200, 403]
+    assert asked(app, "/", [("Who", b""), *bearer(token())]).simpleBody == b"3"
+    assert raised(() => application([int])) `isinstance` TypeError
+    assert raised(() => serveWithContext(
+        Auth([JWT], User) / Get([JSON], int), [], _ => throwError(err401)
+    )) `isinstance` LookupError
+
+
+def test_result_and_check() -> None:
+    results: T.List[AuthResult[int]] = [
+        BadPassword(),
+        NoSuchUser(),
+        Authenticated(1),
+        Indefinite(),
+    ]
+    assert [r.__mappend__(Authenticated(2)) for r in results] == [
+        *results[:3],
+        Authenticated(2),
+    ]
+    assert [r.__bind__(n => Authenticated(n + 1)) for r in results] == [
+        BadPassword(), NoSuchUser(), Authenticated(2), Indefinite()
+    ]
+    assert sorted(reversed(results)) == results
+
+    @do
+    async def path() -> AuthCheck[str]:
+        req = await local(._replace(isSecure=True), ask)
+        extra = await liftIO(IO.__pure__("!"))
+        return return_(f"{req.isSecure}{extra}")
+
+    @do
+    async def never() -> AuthCheck[str]:
+        Just(x) = await return_(nothing)
+        return return_(x)
+
+    run = check => unIO(check.runAuthCheck(defaultRequest))
+    assert run(path()) == Authenticated("True!")
+    assert run(never()) == Indefinite()
+    assert run(never().__alt__(path())) == Authenticated("True!")
+    assert (
+        run(mappend(path(), AuthCheck(_ => IO.__pure__(BadPassword()))))
+        == Authenticated("True!")
+    )
+
+
+def test_keys(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "key")
+    unIO(writeKey(path))
+    assert os.path.getsize(path) == 256
+    if os.name == "posix":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    settings = defaultJWTSettings(unIO(readKey(path)))
+    sent = made(unIO(makeJWT(ali, settings, nothing)))
+    assert unIO(verifyJWT(User, settings, sent)) == Just(ali)
+    assert unIO(verifyJWT(User, jwtCfg, sent)) == nothing
+    # either of two keys, while one takes the place of the other
+    turning = JWTSettings(
+        key, IO.__pure__([Token_.toVerify(key), Token_.toVerify(unIO(readKey(path)))])
+    )
+    assert unIO(verifyJWT(User, turning, sent)) == Just(ali)
+    weak = defaultJWTSettings(fromSecret(b"short"))
+    assert unIO(makeJWT(ali, weak, nothing)) == Left("KeySizeTooSmall")
+    assert unIO(makeSessionCookieBS(cookieCfg, weak, ali)) == nothing
+    assert unIO(generateSecret) != unIO(generateSecret)
+    default = made(unIO(makeSessionCookieBS(defaultCookieSettings, jwtCfg, ali)))
+    assert default.startswith(b"JWT-Cookie=ey")
+    assert default.endswith(b"; Path=/; HttpOnly; Secure; SameSite=Lax")
+
+
+def test_own_claims() -> None:
+    data Named(name: str):
+        def __toJWT__(self) -> Token_.JWTClaimsSet =
+            Token_.JWTClaimsSet(sub=Token_.stringOrURI(self.name))
+
+        @staticmethod
+        def __fromJWT__(claims: Token_.JWTClaimsSet) -> T.Any =
+            maybe(Left("who?"), s => Right(Named(str(s))), claims.sub)
+
+    sent = made(unIO(makeJWT(Named("Ada"), jwtCfg, Just(future))))
+    assert made(Token_.decode(sent.decode())).claims.sub == Token_.stringOrURI("Ada")
+    assert unIO(verifyJWT(Named, jwtCfg, sent)) == Just(Named("Ada"))
+    assert unIO(verifyJWT(Named, jwtCfg, token())) == nothing
+
+
+def test_client() -> None:
+    api = "n" / Auth([Cookie, JWT], User) / Capture("n", int) / Get([JSON], int)
+
+    def served(result: AuthResult[User], n: int) -> Handler[int] =
+        return_(n + 1) if result == Authenticated(ali) else throwError(err401)
+
+    asking = client(api)
+    manager = unIO(newManager(defaultManagerSettings))
+    run = m => unIO(withApplication(
+        IO.__pure__(serveWithContext(api, [cookieCfg, jwtCfg], served)),
+        port => runClientM(m, mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", port))),
+    ))
+    assert run(asking(Token(token()), 4)) == Right(5)
+    assert (
+        made(run(asking(Token(b"?"), 4))).response.responseStatusCode.statusCode == 401
+    )
+    assert (
+        allLinks("n" / Auth([Bearer], User) / Get([JSON], int)) |> str |> .count("n") > 0
+    )
+    wrong = client(Auth([Cookie], User) / Get([JSON], int))
+    assert raised(() => run(wrong(Token(b"")))) `isinstance` TypeError
+
+
+data Count(count: int):
+    @staticmethod
+    def __toSamples__() -> T.Any = singleSample(Count(3))
+
+
+def test_docs_and_open_api() -> None:
+    one, two = (
+        Auth(ways, User) / Get([JSON], Count)
+        for ways in ([JWT], [JWT, Cookie, BasicAuth])
+    )
+    assert "This part of the API is protected by JSON Web Tokens ([JWTs]" in markdown(
+        docs(one)
+    )
+    text = markdown(docs(two))
+    assert "following authentication mechanisms:\n\n * JSON Web Tokens" in text
+    assert (
+        "One of the following:\n\n * A JWT Token signed with this server's key\n * Cookies"
+        in text
+    )
+    document = toOpenApi(two)
+    assert made(Just(document.paths["/"].get)).security == [
+        {"JwtSecurity": []},
+        {"BasicAuth": []},
+    ]
+    assert set(document.components.securitySchemes) == {"JwtSecurity", "BasicAuth"}

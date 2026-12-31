@@ -1,0 +1,60 @@
+"""Prometheus.Metric (from the prometheus-client package): what metrics are."""
+
+from prelude.base.io import IO
+from prelude.Prometheus.Info import Info
+from prelude.Prometheus.Label import LabelPairs
+
+
+union SampleType:
+    """
+    data SampleType = CounterType | GaugeType | SummaryType | HistogramType | UntypedType
+    """
+    data CounterType()
+    data GaugeType()
+    data SummaryType()
+    data HistogramType()
+    data UntypedType()
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(CounterType()) = "counter"
+            case(GaugeType()) = "gauge"
+            case(SummaryType()) = "summary"
+            case(HistogramType()) = "histogram"
+            case(UntypedType()) = "untyped"
+
+
+data Sample(sampleName: str, sampleLabels: LabelPairs, sampleValue: bytes):
+    """
+    data Sample = Sample Text LabelPairs ByteString
+    -- one of the values of a metric when it was collected
+    """
+
+
+data SampleGroup(sampleInfo: Info, sampleType: SampleType, samples: Sample[]):
+    """
+    data SampleGroup = SampleGroup Info SampleType [Sample]
+    -- the values of one metric
+    """
+
+
+data Metric[S](construct: IO[(S; IO[SampleGroup[]])]):
+    """
+    newtype Metric s = Metric {construct :: IO (s, IO [SampleGroup])}
+    -- how to make a new metric: it gives the metric, and an action that
+    --  collects its values. Metrics aren't exported until they're registered
+    """
+
+
+__all__ = [
+    "SampleType",
+    "CounterType",
+    "GaugeType",
+    "SummaryType",
+    "HistogramType",
+    "UntypedType",
+    "Sample",
+    "SampleGroup",
+    "Metric",
+]

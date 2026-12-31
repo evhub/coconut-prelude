@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x626542a
+# __coconut_hash__ = 0x1758de88
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_random2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -102,12 +102,12 @@ from prelude import unIO  #3 (line in Coconut source)
 from prelude import do  #3 (line in Coconut source)
 from prelude.Control.Monad.STM import atomically  #4 (line in Coconut source)
 from prelude.Control.Monad.IO.Class import liftIO  #5 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.System.Random")  #6 (line in Coconut source)
-from prelude.System.Random import *  #6 (line in Coconut source)
-_coconut_star_import_0.finish()  #6 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.System.Random.Stateful")  #7 (line in Coconut source)
-from prelude.System.Random.Stateful import *  #7 (line in Coconut source)
-_coconut_star_import_1.finish()  #7 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.System.Random")  # NOQA (all of it is tested)  #6 (line in Coconut source)
+from prelude.System.Random import *  # NOQA (all of it is tested)  #6 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #6 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.System.Random.Stateful")  # NOQA (all of it is tested)  #7 (line in Coconut source)
+from prelude.System.Random.Stateful import *  # NOQA (all of it is tested)  #7 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #7 (line in Coconut source)
 
 g = mkStdGen(42)  #9 (line in Coconut source)
 

@@ -1,0 +1,187 @@
+"""
+Prometheus.Metric.Vector (from the prometheus-client package): a metric for
+each label.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, asIO
+from prelude.base.types import error
+from prelude.Control.Monad import mapM
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Data.Map import delete
+from prelude.Prometheus.Label import labelPairs
+from prelude.Prometheus.Metric import Metric, Sample, SampleGroup
+from prelude.Prometheus.MonadMonitor import doIO
+
+
+type _Made[M] = (M; IO[SampleGroup[]])
+
+
+data Vector[L, M](
+    vectorKeys: L,
+    vectorMetric: Metric[M],
+    vectorState: IORef[frozendict[L, _Made[M]]],
+):
+    """
+    data Vector l m
+    """
+
+    def __show__(self) -> str = "<Vector>"
+
+
+case def _checked_key:
+    """Raises an error if a label can't have this name."""
+    type(key: str) -> str
+    case("instance" | "job" | "quantile" as key):
+        return error(f"The label '{key}' is reserved.")
+    case(""):
+        return error("Empty labels are not allowed.")
+    case(key if _re.fullmatch("[a-zA-Z_][a-zA-Z0-9_]*", key) is None):
+        return error(f"The label '{key}' is not valid.")
+    case(key) = key
+
+
+def _by_label(metrics: T.Any) -> (T.Any; T.Any)[] = sorted(metrics.items(), key=.[0])
+
+
+def _with_labels(keys: T.Any, label: T.Any, group: SampleGroup) -> Sample[] = [
+    s._replace(sampleLabels=[*labelPairs(keys, label), *s.sampleLabels])
+    for s in group.samples
+]
+
+
+@do
+async def _collected(keys: T.Any, ref: IORef[T.Any]) -> IO[SampleGroup[]]:
+    metrics = _by_label(await readIORef(ref))
+    collected = await mapM(
+        (def ((label, (_, collect))) => fmap(groups => (label, groups), collect)),
+        metrics,
+    )
+    groups = [(label, group) for label, gs in collected for group in gs]
+    return pure([
+        SampleGroup(groups[0][1].sampleInfo, groups[0][1].sampleType, [
+            *flatten(_with_labels(keys, label, group) for label, group in groups)
+        ])
+    ] if groups else [])
+
+
+case def vector[M]:
+    """
+    vector :: Label l => l -> Metric m -> Metric (Vector l m)
+    -- a metric like this one for each label, whose names these are:
+    --  vector(("method", "status"), counter(Info("requests", "How many requests there were.")))
+    """
+    # (these say what Label does, but with it, pyright would take the names to
+    # be the only values that the labels can have)
+    type(labels: str, metric: Metric[M]) -> Metric[Vector[str, M]]
+    type(labels: (str; str), metric: Metric[M]) -> Metric[Vector[(str; str), M]]
+    type(
+        labels: (str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str), M]]
+    type(
+        labels: (str; str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str; str), M]]
+    type(
+        labels: (str; str; str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str; str; str), M]]
+    type(
+        labels: (str; str; str; str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str; str; str; str), M]]
+    type(
+        labels: (str; str; str; str; str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str; str; str; str; str), M]]
+    type(
+        labels: (str; str; str; str; str; str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str; str; str; str; str; str), M]]
+    type(
+        labels: (str; str; str; str; str; str; str; str; str),
+        metric: Metric[M],
+    ) -> Metric[Vector[(str; str; str; str; str; str; str; str; str), M]]
+    case(labels, metric):
+        consume(map(_checked_key .. .[0], labelPairs(labels, labels)))
+
+        @do
+        async def made() -> IO[(Vector[T.Any, M]; IO[SampleGroup[]])]:
+            ref = await newIORef(frozendict())
+            return pure((Vector(labels, metric, ref), _collected(labels, ref)))
+
+        return Metric(made())
+
+
+@do
+async def _at[L, M](v: Vector[L, M], label: L) -> IO[M]:
+    """The metric for a label, which is made if there isn't one."""
+    known = (await readIORef(v.vectorState)).get(label)
+    if known is not None:
+        return pure(known[0])
+    made = await v.vectorMetric.construct
+    # (another thread could have made one by now)
+    metric, _ = await atomicModifyIORef(
+        v.vectorState,
+        metrics => (metrics, metrics[label]) if label in metrics else (
+            frozendict({**metrics, label: made}), made
+        ),
+    )
+    return pure(metric)
+
+
+def withLabel[L, M](v: Vector[L, M], label: L, func: M -> T.Any) -> T.Any =
+    """
+    withLabel :: (Label label, MonadMonitor m) => Vector label metric -> label -> (metric -> IO ()) -> m ()
+    -- does something with the metric for a label, such as
+    --  withLabel(requests, ("GET", "200"), incCounter)
+    """
+    labelPairs(v.vectorKeys, label) |> const(  # type: ignore
+        doIO(_at(v, label) `bind` (metric => asIO(func(metric))))
+    )
+
+
+def removeLabel[L](v: Vector[L, T.Any], label: L) -> T.Any =
+    """
+    removeLabel :: (Label label, MonadMonitor m) => Vector label metric -> label -> m ()
+    """
+    doIO(
+        atomicModifyIORef(
+            v.vectorState, metrics => (frozendict(delete(label, metrics)), ())
+        )
+    )
+
+
+def clearLabels(v: Vector[T.Any, T.Any]) -> T.Any =
+    """
+    clearLabels :: (Label label, MonadMonitor m) => Vector label metric -> m ()
+    """
+    doIO(atomicModifyIORef(v.vectorState, _ => (frozendict(), ())))
+
+
+@do
+async def getVectorWith[L, M, A](v: Vector[L, M], func: M -> IO[A]) -> IO[(L; A)[]]:
+    """
+    getVectorWith :: Vector label metric -> (metric -> IO a) -> IO [(label, a)]
+    -- something about the metric for each label, such as
+    --  getVectorWith(requests, getCounter)
+    """
+    metrics = _by_label(await readIORef(v.vectorState))
+    return mapM(
+        (def ((label, (metric, _))) => fmap(x => (label, x), func(metric))), metrics
+    )
+
+
+__all__ = [
+    "Vector",
+    "vector",
+    "withLabel",
+    "removeLabel",
+    "clearLabels",
+    "getVectorWith",
+]

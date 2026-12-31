@@ -1,0 +1,59 @@
+"""
+Crypto.PubKey.RSA.Prim (the crypton package): what RSA does to numbers. By
+itself, it isn't safe to use, which is what PKCS15, PSS, and OAEP are for.
+"""
+
+from prelude.base.types import Maybe, maybe
+from prelude.Crypto.PubKey.RSA.Types import (
+    Blinder, PrivateKey, PublicKey, private_e, private_n, private_size,
+)
+
+
+def _by_primes(key: PrivateKey, c: int) -> int:
+    """c to the power of d, from its powers modulo each prime, which is about three times as fast."""
+    p, q = key.private_p, key.private_q
+    of_p, of_q = pow(c, key.private_dP, p), pow(c, key.private_dQ, q)
+    m = of_q + (key.private_qinv * (of_p - of_q) % p) * q
+    # (a wrong result, from a mistake in the hardware or the key, would give
+    # the primes away)
+    return m if pow(m, private_e(key), private_n(key)) == c else pow(
+        c, key.private_d, private_n(key)
+    )
+
+
+def _power(key: PrivateKey, c: int) -> int = (
+    _by_primes(key, c)
+    if key.private_p and key.private_q
+    else pow(c, key.private_d, private_n(key))
+)
+
+
+def dp(blinder: Maybe[Blinder], key: PrivateKey, c: bytes) -> bytes:
+    """
+    dp :: ByteArray ba => Maybe Blinder -> PrivateKey -> ba -> ba
+    -- decrypts, or signs
+    """
+    n = private_n(key)
+    number = int.from_bytes(c, "big") % n
+    result = maybe(_power(key, number), (
+        b => _power(
+            key, number * pow(b.blinder_r, private_e(key), n) % n
+        ) * b.blinder_rm1 % n
+    ), blinder)
+    return result.to_bytes(private_size(key), "big")
+
+
+def ep(key: PublicKey, m: bytes) -> bytes =
+    """
+    ep :: ByteArray ba => PublicKey -> ba -> ba
+    -- encrypts, or gives what was signed
+    """
+    pow(int.from_bytes(m, "big"), key.public_e, key.public_n).to_bytes(
+        key.public_size, "big"
+    )
+
+
+__all__ = [
+    "dp",
+    "ep",
+]

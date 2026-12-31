@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4bd418b
+# __coconut_hash__ = 0x2ef6864b
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/Diagrams/Deform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -222,9 +222,10 @@ if TYPE_CHECKING:  #67 (line in Coconut source)
             return _deformed(0.01 * max((distance(p.unP, start.unP) for p in trailVertices(_coconut_case_x_0))), _coconut_case_d_0, _coconut_case_x_0)  #71 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(Trail, _coconut.typing.cast(Trail, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #72 (line in Coconut source)
         if _coconut.isinstance(x, Located) and _coconut.bool():  #72 (line in Coconut source)
-            _coconut_case_eps_0 = _coconut_case_d_1 = _coconut_case_x_1 = _coconut_case_trail_1 = _coconut_sentinel  #72 (line in Coconut source)
+            _coconut_case_eps_0 = _coconut_case_d_1 = _coconut_case_x_1 = _coconut_sentinel  #72 (line in Coconut source)
             _coconut_case_item_3 = _coconut.data_fields_tuple(_coconut.fields_of(Located)(x))[1]  #72 (line in Coconut source)
             assert _coconut.is_instance(_coconut_case_item_3, _coconut_case_instance_2)  #72 (line in Coconut source)
+            _coconut_case_trail_1 = _coconut_case_item_3  #72 (line in Coconut source)
             line = unfixTrail([  #73 (line in Coconut source)
                     piece  #75 (line in Coconut source)
                     for segment in fixTrail(_coconut_case_x_1)  #76 (line in Coconut source)

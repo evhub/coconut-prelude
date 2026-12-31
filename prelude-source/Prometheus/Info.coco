@@ -1,0 +1,37 @@
+"""Prometheus.Info (from the prometheus-client package): the names of metrics."""
+
+import re as _re
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import error
+
+
+@deriving(Ord, Read)
+data Info(metricName: str, metricHelp: str):
+    """
+    data Info = Info {metricName :: Text, metricHelp :: Text}
+    -- a metric's name, and what it measures
+    """
+    __record_syntax__ = True
+
+
+def checkInfo[A](info: Info, x: A) -> A:
+    """
+    checkInfo :: Info -> a -> a
+    -- raises an error if the name isn't one that a metric can have
+    """
+    match info.metricName:
+        case "":
+            return error("Empty metric names are not allowed.")
+        case name if name.startswith("__"):
+            return error(f"The metric '{name}' cannot start with '__'.")
+        case name if _re.fullmatch("[a-zA-Z_:][a-zA-Z0-9_:]*", name) is None:
+            return error(f"The metric '{name}' contains invalid characters.")
+        case _:
+            return x
+
+
+__all__ = [
+    "Info",
+    "checkInfo",
+]

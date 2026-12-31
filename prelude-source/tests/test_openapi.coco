@@ -23,7 +23,7 @@ import prelude.Data.Aeson as A
 from prelude.Data.Int import Int64, Int8
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Monoid import Sum
-from prelude.Data.OpenApi import *
+from prelude.Data.OpenApi import *  # NOQA (all of it is tested)
 from prelude.Data.OpenApi.Schema.Generator import validateFromJSON
 from prelude.Data.Scientific import Scientific
 from prelude.Data.Time import Day, TimeOfDay, UTCTime, ZonedTime

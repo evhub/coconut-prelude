@@ -3,8 +3,8 @@ import typing as T
 from prelude import IO, Just, Left, nothing, asTypeOf, bind, pure, unIO, do
 from prelude.Control.Monad.STM import atomically
 from prelude.Control.Monad.IO.Class import liftIO
-from prelude.System.Random import *
-from prelude.System.Random.Stateful import *
+from prelude.System.Random import *  # NOQA (all of it is tested)
+from prelude.System.Random.Stateful import *  # NOQA (all of it is tested)
 
 g = mkStdGen(42)
 

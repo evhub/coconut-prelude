@@ -1,0 +1,151 @@
+"""
+Crypto.PubKey.RSA.OAEP (the crypton package): encryption of something short
+that only the private key can undo. This module is meant to be imported
+qualified.
+
+    params = OAEP.defaultOAEPParams(SHA256())
+    encrypted = await OAEP.encrypt(params, public, b"secret")
+    await OAEP.decryptSafer(params, private, encrypted)
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Crypto.Hash import hashWith
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, hashDigestSize
+from prelude.Crypto.PubKey.MaskGenFunction import MaskGenAlgorithm, mgf1
+from prelude.Crypto.PubKey.RSA import generateBlinder
+from prelude.Crypto.PubKey.RSA.Prim import dp, ep
+from prelude.Crypto.PubKey.RSA.Types import (
+    Blinder,
+    Error,
+    InvalidParameters,
+    MessageNotRecognized,
+    MessageSizeIncorrect,
+    MessageTooLong,
+    PrivateKey,
+    PublicKey,
+    private_n,
+    private_size,
+)
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.ByteArray import constEq, xor
+
+
+data OAEPParams(
+    oaepHash: HashAlgorithm,
+    oaepMaskGenAlg: MaskGenAlgorithm,
+    oaepLabel: Maybe[bytes] = nothing,
+):
+    """
+    data OAEPParams hash seed output = OAEPParams {
+        oaepHash :: hash, oaepMaskGenAlg :: MaskGenAlgorithm seed output, oaepLabel :: Maybe ByteString
+    }
+    -- the label has to be the same to decrypt it
+    """
+
+
+def defaultOAEPParams(alg: HashAlgorithm) -> OAEPParams =
+    """
+    defaultOAEPParams :: HashAlgorithm hash => hash -> OAEPParams hash seed output
+    """
+    OAEPParams(alg, mgf1(alg))
+
+
+def _label(params: OAEPParams) -> bytes =
+    bytes(hashWith(params.oaepHash, maybe(b"", ident, params.oaepLabel)))
+
+
+def encryptWithSeed(
+    seed: bytes,
+    params: OAEPParams,
+    key: PublicKey,
+    message: bytes,
+) -> Either[Error, bytes]:
+    """
+    encryptWithSeed
+        :: HashAlgorithm hash => ByteString -> OAEPParams hash ByteString ByteString -> PublicKey -> ByteString -> Either Error ByteString
+    -- with a seed of your own, which has to be as long as the hash
+    """
+    hash_size, mask = hashDigestSize(params.oaepHash), params.oaepMaskGenAlg
+    padding = key.public_size - len(message) - 2 * hash_size - 2
+    if len(seed) != hash_size or key.public_size < 2 * hash_size + 2:
+        return Left(InvalidParameters())
+    if padding < 0:
+        return Left(MessageTooLong())
+    block = _label(params) + bytes(padding) + b"\1" + message
+    masked = xor(block, mask(seed, len(block)))
+    return Right(ep(key, b"\0" + xor(seed, mask(masked, hash_size)) + masked))
+
+
+def encrypt(
+    params: OAEPParams,
+    key: PublicKey,
+    message: bytes,
+) -> IO[Either[Error, bytes]] =
+    """
+    encrypt
+        :: (HashAlgorithm hash, MonadRandom m) => OAEPParams hash ByteString ByteString -> PublicKey -> ByteString
+        -> m (Either Error ByteString)
+    """
+    fmap(
+        encryptWithSeed$(?, params, key, message),
+        getRandomBytes(hashDigestSize(params.oaepHash)),
+    )
+
+
+def _unpad(params: OAEPParams, padded: bytes) -> Either[Error, bytes]:
+    hash_size, mask = hashDigestSize(params.oaepHash), params.oaepMaskGenAlg
+    masked_seed, masked = padded[1 : hash_size + 1], padded[hash_size + 1 :]
+    seed = xor(masked_seed, mask(masked, hash_size))
+    block = xor(masked, mask(seed, len(masked)))
+    rest = block[hash_size:].lstrip(b"\0")
+    # (each of these is looked at whatever the others are, so that nobody can
+    # tell which was wrong)
+    good = all([
+        constEq(padded[:1], b"\0"),
+        constEq(block[:hash_size], _label(params)),
+        constEq(rest[:1], b"\1"),
+    ])
+    return Right(rest[1:]) if good else Left(MessageNotRecognized())
+
+
+def decrypt(
+    blinder: Maybe[Blinder],
+    params: OAEPParams,
+    key: PrivateKey,
+    c: bytes,
+) -> Either[Error, bytes]:
+    """
+    decrypt
+        :: HashAlgorithm hash => Maybe Blinder -> OAEPParams hash ByteString ByteString -> PrivateKey -> ByteString -> Either Error ByteString
+    """
+    size = private_size(key)
+    if len(c) != size or int.from_bytes(c, "big") >= private_n(key):
+        return Left(MessageSizeIncorrect())
+    if size < 2 * hashDigestSize(params.oaepHash) + 2:
+        return Left(InvalidParameters())
+    return _unpad(params, dp(blinder, key, c))
+
+
+def decryptSafer(
+    params: OAEPParams,
+    key: PrivateKey,
+    c: bytes,
+) -> IO[Either[Error, bytes]] =
+    """
+    decryptSafer
+        :: (HashAlgorithm hash, MonadRandom m) => OAEPParams hash ByteString ByteString -> PrivateKey -> ByteString
+        -> m (Either Error ByteString)
+    """
+    fmap(b => decrypt(Just(b), params, key, c), generateBlinder(private_n(key)))
+
+
+__all__ = [
+    "OAEPParams",
+    "defaultOAEPParams",
+    "encryptWithSeed",
+    "encrypt",
+    "decrypt",
+    "decryptSafer",
+]

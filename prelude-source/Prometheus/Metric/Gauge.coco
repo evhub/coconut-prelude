@@ -1,0 +1,91 @@
+"""
+Prometheus.Metric.Gauge (from the prometheus-client package): numbers that go
+up and down.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Data.IORef import IORef, readIORef
+from prelude.Prometheus.Info import Info
+from prelude.Prometheus.Metric import GaugeType, Metric
+from prelude.Prometheus.Metric.Counter import _change, _number
+from prelude.Prometheus.Metric.Observer import _timed
+
+
+data Gauge(gaugeValue: IORef[float]):
+    """
+    newtype Gauge
+    """
+
+    def __show__(self) -> str = "<Gauge>"
+
+
+def gauge(info: Info) -> Metric[Gauge] =
+    """
+    gauge :: Info -> Metric Gauge
+    """
+    _number(Gauge, GaugeType(), info)
+
+
+def addGauge(g: Gauge, x: float) -> T.Any =
+    """
+    addGauge :: MonadMonitor m => Gauge -> Double -> m ()
+    """
+    _change(g.gaugeValue, (.+x))
+
+
+def subGauge(g: Gauge, x: float) -> T.Any =
+    """
+    subGauge :: MonadMonitor m => Gauge -> Double -> m ()
+    """
+    _change(g.gaugeValue, (.-x))
+
+
+def incGauge(g: Gauge) -> T.Any =
+    """
+    incGauge :: MonadMonitor m => Gauge -> m ()
+    """
+    addGauge(g, 1)
+
+
+def decGauge(g: Gauge) -> T.Any =
+    """
+    decGauge :: MonadMonitor m => Gauge -> m ()
+    """
+    subGauge(g, 1)
+
+
+def setGauge(g: Gauge, x: float) -> T.Any =
+    """
+    setGauge :: MonadMonitor m => Gauge -> Double -> m ()
+    """
+    _change(g.gaugeValue, const(float(x)))
+
+
+def getGauge(g: Gauge) -> IO[float] =
+    """
+    getGauge :: MonadIO m => Gauge -> m Double
+    """
+    readIORef(g.gaugeValue)
+
+
+def setGaugeToDuration[M](g: Gauge, action: M) -> M =
+    """
+    setGaugeToDuration :: (MonadIO m, MonadMonitor m) => Gauge -> m a -> m a
+    -- how many seconds an action takes
+    """
+    _timed(action, setGauge$(g))
+
+
+__all__ = [
+    "Gauge",
+    "gauge",
+    "addGauge",
+    "subGauge",
+    "incGauge",
+    "decGauge",
+    "setGauge",
+    "getGauge",
+    "setGaugeToDuration",
+]

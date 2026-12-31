@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e22752a
+# __coconut_hash__ = 0xd7ac166a
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../prelude-source/tests/test_bound.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -107,12 +107,12 @@ from prelude import toList  #5 (line in Coconut source)
 from prelude import traverse  #5 (line in Coconut source)
 from prelude.base.classes import Monadic  #6 (line in Coconut source)
 from prelude.base.types import Unit  #7 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Bound")  #8 (line in Coconut source)
-from prelude.Bound import *  #8 (line in Coconut source)
-_coconut_star_import_0.finish()  #8 (line in Coconut source)
-_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Bound.Name")  #9 (line in Coconut source)
-from prelude.Bound.Name import *  #9 (line in Coconut source)
-_coconut_star_import_1.finish()  #9 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Bound")  # NOQA (all of it is tested)  #8 (line in Coconut source)
+from prelude.Bound import *  # NOQA (all of it is tested)  #8 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (all of it is tested)  #8 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Bound.Name")  # NOQA (all of it is tested)  #9 (line in Coconut source)
+from prelude.Bound.Name import *  # NOQA (all of it is tested)  #9 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (all of it is tested)  #9 (line in Coconut source)
 from prelude.Control.Lens import over  #10 (line in Coconut source)
 from prelude.Control.Lens import preview  #10 (line in Coconut source)
 from prelude.Control.Monad.Trans.Class import lift  #11 (line in Coconut source)

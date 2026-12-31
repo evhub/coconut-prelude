@@ -25,6 +25,9 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     newtype Writer w a = Writer {runWriter :: (a, w)}
     -- a result paired with an accumulated Monoid output
     """
+
+    _primitive = "__writer__"
+
     __record_syntax__ = True
 
     @staticmethod

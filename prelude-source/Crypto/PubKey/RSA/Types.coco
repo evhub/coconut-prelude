@@ -1,0 +1,127 @@
+"""Crypto.PubKey.RSA.Types (the crypton package): RSA's keys and errors."""
+
+from prelude.base.deriving import deriving, Read
+from prelude.base.show import show
+
+
+union Error:
+    """
+    data Error
+        = MessageSizeIncorrect   -- what's to be decrypted isn't as long as the key
+        | MessageTooLong         -- what's to be encrypted is too long for the key
+        | MessageNotRecognized   -- what was decrypted isn't something that was encrypted
+        | SignatureTooLong       -- the hash is too long for the key
+        | InvalidParameters
+    """
+    data MessageSizeIncorrect()
+    data MessageTooLong()
+    data MessageNotRecognized()
+    data SignatureTooLong()
+    data InvalidParameters()
+
+
+data Blinder(blinder_r: int, blinder_rm1: int):
+    """
+    data Blinder = Blinder Integer Integer
+    -- a random number, and what undoes it, so that how long it takes to use a
+    --  private key doesn't tell anything about the key
+    """
+
+    def __show__(self) -> str = "Blinder <secret> <secret>"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+@deriving(Read)
+data PublicKey(public_size: int, public_n: int, public_e: int):
+    """
+    data PublicKey = PublicKey {public_size :: Int, public_n :: Integer, public_e :: Integer}
+    -- the size is in bytes
+    """
+    __record_syntax__ = True
+
+
+data PrivateKey(
+    private_pub: PublicKey,
+    private_d: int,
+    private_p: int,
+    private_q: int,
+    private_dP: int,
+    private_dQ: int,
+    private_qinv: int,
+):
+    """
+    data PrivateKey = PrivateKey {
+        private_pub :: PublicKey, private_d :: Integer, private_p :: Integer, private_q :: Integer,
+        private_dP :: Integer, private_dQ :: Integer, private_qinv :: Integer
+    }
+    -- the primes, and what's made from them, can be 0 if they aren't known,
+    --  which makes using the key slower. It isn't shown
+    """
+
+    def __show__(
+        self,
+    ) -> str = f"PrivateKey {{private_pub = {show(self.private_pub)}, private_d = <secret>, private_p = <secret>, private_q = <secret>, private_dP = <secret>, private_dQ = <secret>, private_qinv = <secret>}}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+def private_size(key: PrivateKey) -> int =
+    """
+    private_size :: PrivateKey -> Int
+    -- in bytes
+    """
+    key.private_pub.public_size
+
+
+def private_n(key: PrivateKey) -> int =
+    """
+    private_n :: PrivateKey -> Integer
+    """
+    key.private_pub.public_n
+
+
+def private_e(key: PrivateKey) -> int =
+    """
+    private_e :: PrivateKey -> Integer
+    """
+    key.private_pub.public_e
+
+
+data KeyPair(toPrivateKey_: PrivateKey):
+    """
+    newtype KeyPair = KeyPair PrivateKey
+    """
+
+
+def toPublicKey(pair: KeyPair) -> PublicKey =
+    """
+    toPublicKey :: KeyPair -> PublicKey
+    """
+    pair.toPrivateKey_.private_pub
+
+
+def toPrivateKey(pair: KeyPair) -> PrivateKey =
+    """
+    toPrivateKey :: KeyPair -> PrivateKey
+    """
+    pair.toPrivateKey_
+
+
+__all__ = [
+    "Error",
+    "MessageSizeIncorrect",
+    "MessageTooLong",
+    "MessageNotRecognized",
+    "SignatureTooLong",
+    "InvalidParameters",
+    "Blinder",
+    "PublicKey",
+    "PrivateKey",
+    "private_size",
+    "private_n",
+    "private_e",
+    "KeyPair",
+    "toPublicKey",
+    "toPrivateKey",
+]

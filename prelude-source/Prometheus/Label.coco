@@ -1,0 +1,60 @@
+"""
+Prometheus.Label (from the prometheus-client package): what tells the metrics
+of a vector apart.
+
+A label is a str, or a tuple of strs. The names of a vector's labels and their
+values have the same type, so that if ("method", "status") are the names, a
+label is something like ("GET", "200").
+"""
+
+import typing as T
+
+from prelude.base.types import Unit, error
+
+
+type LabelPairs = (str; str)[]
+
+type Label0 = Unit
+type Label1 = str
+type Label2 = (str; str)
+type Label3 = (str; str; str)
+type Label4 = (str; str; str; str)
+type Label5 = (str; str; str; str; str)
+type Label6 = (str; str; str; str; str; str)
+type Label7 = (str; str; str; str; str; str; str)
+type Label8 = (str; str; str; str; str; str; str; str)
+type Label9 = (str; str; str; str; str; str; str; str; str)
+
+#: class Ord l => Label l
+type Label = str | T.Tuple[str, ...]
+
+
+case def labelPairs:
+    """
+    labelPairs :: Label l => l -> l -> LabelPairs
+    -- each label's name with its value
+    """
+    type(keys: Label, values: Label) -> LabelPairs
+    case(str() as key, str() as value) = [(key, value)]
+    case(tuple() as keys, tuple() as values if len(keys) == len(values)) = [
+        *zip(keys, values)
+    ]
+    case(keys, values):
+        return error(f"The labels {values!r} aren't values for {keys!r}.")
+
+
+__all__ = [
+    "LabelPairs",
+    "Label0",
+    "Label1",
+    "Label2",
+    "Label3",
+    "Label4",
+    "Label5",
+    "Label6",
+    "Label7",
+    "Label8",
+    "Label9",
+    "Label",
+    "labelPairs",
+]

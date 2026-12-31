@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1093f9b
+# __coconut_hash__ = 0x1f35c63c
 
-# Compiled with Coconut version 3.4.0-post_dev116
+# Compiled with Coconut version 3.4.0-post_dev117
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev116', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -270,11 +270,12 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
             return _coconut_case_x_4  #85 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #86 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_2):  #86 (line in Coconut source)
-            _coconut_case_x_5 = _coconut_case_y_3 = _coconut_sentinel  #86 (line in Coconut source)
+            _coconut_case_y_3 = _coconut_sentinel  #86 (line in Coconut source)
+            _coconut_case_x_5 = x  #86 (line in Coconut source)
             return join((asTypeOf)(_coconut_case_x_5, _coconut_case_y_3), _coconut_case_y_3)  #86 (line in Coconut source)
         _coconut_case_instance_3 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #87 (line in Coconut source)
         if _coconut.is_instance(y, _coconut_case_instance_3):  #87 (line in Coconut source)
-            _coconut_case_y_4 = _coconut_sentinel  #87 (line in Coconut source)
+            _coconut_case_y_4 = y  #87 (line in Coconut source)
             return join(x, (asTypeOf)(_coconut_case_y_4, x))  #87 (line in Coconut source)
         _coconut_case_instance_4 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #88 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_4):  #88 (line in Coconut source)
@@ -609,11 +610,12 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
             return _coconut_case_x_17  #109 (line in Coconut source)
         _coconut_case_instance_8 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #110 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_8):  #110 (line in Coconut source)
-            _coconut_case_x_18 = _coconut_case_y_14 = _coconut_sentinel  #110 (line in Coconut source)
+            _coconut_case_y_14 = _coconut_sentinel  #110 (line in Coconut source)
+            _coconut_case_x_18 = x  #110 (line in Coconut source)
             return meet((asTypeOf)(_coconut_case_x_18, _coconut_case_y_14), _coconut_case_y_14)  #110 (line in Coconut source)
         _coconut_case_instance_9 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #111 (line in Coconut source)
         if _coconut.is_instance(y, _coconut_case_instance_9):  #111 (line in Coconut source)
-            _coconut_case_y_15 = _coconut_sentinel  #111 (line in Coconut source)
+            _coconut_case_y_15 = y  #111 (line in Coconut source)
             return meet(x, (asTypeOf)(_coconut_case_y_15, x))  #111 (line in Coconut source)
         _coconut_case_instance_10 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #112 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_10):  #112 (line in Coconut source)

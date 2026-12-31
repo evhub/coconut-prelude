@@ -1,0 +1,65 @@
+"""Data.Password.Internal (the password package): what the ways to hash passwords share."""
+
+import base64 as _base64
+import binascii as _binascii
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Read
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.Password.Types import Salt, constEquals
+
+
+@deriving(Read)
+union PasswordCheck:
+    """
+    data PasswordCheck = PasswordCheckSuccess | PasswordCheckFail
+    """
+    data PasswordCheckSuccess()
+    data PasswordCheckFail()
+
+
+def newSalt(size: int) -> IO[Salt[T.Any]] =
+    """
+    newSalt :: MonadIO m => Int -> m (Salt a)
+    """
+    fmap(Salt, getRandomBytes(size))
+
+
+def toBase64(b: bytes) -> str = _base64.b64encode(b).decode()
+
+
+def from64(text: str) -> Maybe[bytes]:
+    """
+    from64 :: Text -> Maybe ByteString
+    """
+    try:
+        return Just(_base64.b64decode(text, validate=True))
+    except (_binascii.Error, ValueError):
+        return nothing
+
+
+def readCount(text: str) -> Maybe[int] =
+    """A number that's written in digits alone."""
+    Just(int(text)) if text.isascii() and text.isdigit() else nothing
+
+
+def matches(found: Maybe[(bytes; () -> bytes)]) -> PasswordCheck =
+    """Whether a hash, if there's one, is the same as another that's still to be made."""
+    PasswordCheckSuccess() if maybe(
+        False, (def (pair) => constEquals(pair[0], pair[1]())), found
+    ) else PasswordCheckFail()
+
+
+__all__ = [
+    "PasswordCheck",
+    "PasswordCheckSuccess",
+    "PasswordCheckFail",
+    "newSalt",
+    "toBase64",
+    "from64",
+    "readCount",
+    "matches",
+]

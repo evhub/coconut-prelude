@@ -11,12 +11,12 @@ from prelude.Codec.Compression.GZip import compress
 from prelude.Data.CaseInsensitive import mk
 from prelude.Network.HTTP.Types import status418
 from prelude.Network.Wai import defaultRequest, Request, responseLBS
-from prelude.Network.Wai.Application.Static import *
+from prelude.Network.Wai.Application.Static import *  # NOQA (all of it is tested)
 from prelude.Network.Wai.Handler.Warp import withApplication
 from prelude.Network.Wai.Test import request, runSession, setRawPathInfo, SResponse
 from prelude.WaiAppStatic.CmdLine import appOf, Args
 from prelude.WaiAppStatic.Storage.Embedded import EmbeddableEntry, mkSettings
-from prelude.WaiAppStatic.Types import *
+from prelude.WaiAppStatic.Types import *  # NOQA (all of it is tested)
 
 EMPTY = b'"1B2M2Y8AsgTpgAmY7PhCfg=="'
 

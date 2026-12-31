@@ -1,0 +1,27 @@
+"""
+Crypto.PubKey.MaskGenFunction (the crypton package): as many bytes as are
+needed from a few, which RSA's PSS and OAEP mask what they hold with.
+"""
+
+from prelude.Crypto.Hash import hashWith
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, hashDigestSize
+
+
+#: type MaskGenAlgorithm seed output = seed -> Int -> output
+type MaskGenAlgorithm = (bytes, int) -> bytes
+
+
+def mgf1(alg: HashAlgorithm) -> MaskGenAlgorithm =
+    """
+    mgf1 :: HashAlgorithm hashAlg => hashAlg -> seed -> Int -> output
+    """
+    (seed, size) => b"".join(
+        bytes(hashWith(alg, seed + i.to_bytes(4, "big")))
+        for i in range(-(-size // hashDigestSize(alg)))
+    )[:size]
+
+
+__all__ = [
+    "MaskGenAlgorithm",
+    "mgf1",
+]

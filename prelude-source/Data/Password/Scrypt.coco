@@ -1,0 +1,175 @@
+"""
+Data.Password.Scrypt (the password package): password hashes made by scrypt,
+which takes a lot of memory as well as time, so guessing with graphics cards
+doesn't help much. This module is meant to be imported qualified.
+
+    hashed = await Scrypt.hashPassword(mkPassword("foobar"))
+    hashed.unPasswordHash    # '14|8|1|<the salt>|<the hash>'
+    Scrypt.checkPassword(mkPassword("foobar"), hashed)    # PasswordCheckSuccess()
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing
+import prelude.Crypto.KDF.Scrypt as _Scrypt
+from prelude.Data.Password.Internal import (
+    PasswordCheck,
+    PasswordCheckFail,
+    PasswordCheckSuccess,
+    from64,
+    matches,
+    readCount,
+    toBase64,
+)
+import prelude.Data.Password.Internal as _Internal
+from prelude.Data.Password.Types import (
+    Password, PasswordHash, Salt, mkPassword, unsafeShowPassword,
+)
+
+
+class Scrypt:
+    """
+    data Scrypt
+    -- only for types, such as PasswordHash[Scrypt]
+    """
+
+
+data ScryptParams(
+    scryptSalt: int = 32,
+    scryptRounds: int = 14,
+    scryptBlockSize: int = 8,
+    scryptParallelism: int = 1,
+    scryptOutputLength: int = 64,
+):
+    """
+    data ScryptParams = ScryptParams {
+        scryptSalt :: Word32, scryptRounds :: Word32, scryptBlockSize :: Word32,
+        scryptParallelism :: Word32, scryptOutputLength :: Word32
+    }
+    -- the salt and the output are in bytes; one more round takes twice as long,
+    --  and twice as much memory
+    """
+    __record_syntax__ = True
+
+
+#: defaultParams :: ScryptParams
+defaultParams: ScryptParams = ScryptParams()
+
+
+def _key(
+    params: ScryptParams,
+    salt: bytes,
+    password: Password,
+) -> bytes = _Scrypt.generate(
+    _Scrypt.Parameters(
+        2**params.scryptRounds,
+        params.scryptBlockSize,
+        params.scryptParallelism,
+        params.scryptOutputLength,
+    ),
+    unsafeShowPassword(password).encode(),
+    salt,
+)
+
+
+def hashPasswordWithSalt(
+    params: ScryptParams,
+    salt: Salt[Scrypt],
+    password: Password,
+) -> PasswordHash[Scrypt] =
+    """
+    hashPasswordWithSalt :: ScryptParams -> Salt Scrypt -> Password -> PasswordHash Scrypt
+    -- only for tests: a salt should be used once
+    """
+    PasswordHash("|".join([
+        str(params.scryptRounds),
+        str(params.scryptBlockSize),
+        str(params.scryptParallelism),
+        toBase64(salt.getSalt),
+        toBase64(_key(params, salt.getSalt, password)),
+    ]))
+
+
+@do
+async def hashPasswordWithParams(
+    params: ScryptParams,
+    password: Password,
+) -> IO[PasswordHash[Scrypt]]:
+    """
+    hashPasswordWithParams :: MonadIO m => ScryptParams -> Password -> m (PasswordHash Scrypt)
+    """
+    salt = await _Internal.newSalt(params.scryptSalt)
+    return pure(hashPasswordWithSalt(params, salt, password))
+
+
+def hashPassword(password: Password) -> IO[PasswordHash[Scrypt]] =
+    """
+    hashPassword :: MonadIO m => Password -> m (PasswordHash Scrypt)
+    """
+    hashPasswordWithParams(defaultParams, password)
+
+
+type _Parsed = (ScryptParams; bytes; bytes)
+
+
+def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:
+    """The parameters, the salt, and the hash."""
+    match hashed.unPasswordHash.split("|"):
+        case [rounds, size, parallelism, salt, key]:
+            numbers = [readCount(rounds), readCount(size), readCount(parallelism)]
+            match (*numbers, from64(salt), from64(key)):
+                case (Just(n), Just(r), Just(p), Just(s), Just(k)):
+                    return Just((ScryptParams(len(s), n, r, p, len(k)), s, k))
+                case _:
+                    return nothing
+        case _:
+            return nothing
+
+
+def checkPassword(password: Password, hashed: PasswordHash[Scrypt]) -> PasswordCheck =
+    """
+    checkPassword :: Password -> PasswordHash Scrypt -> PasswordCheck
+    """
+    matches(fmap(
+        (def (parts: _Parsed) => (parts[2], (() => _key(parts[0], parts[1], password)))),
+        _parsed(hashed),
+    ))
+
+
+def extractParams(hashed: PasswordHash[Scrypt]) -> Maybe[ScryptParams] =
+    """
+    extractParams :: PasswordHash Scrypt -> Maybe ScryptParams
+    -- to find out which passwords were hashed with parameters that aren't enough anymore
+    """
+    fmap(.[0], _parsed(hashed))
+
+
+def newSalt() -> IO[Salt[Scrypt]] =
+    """
+    newSalt :: MonadIO m => m (Salt Scrypt)
+    """
+    _Internal.newSalt(32)
+
+
+__all__ = [
+    "PasswordCheck",
+    "PasswordCheckFail",
+    "PasswordCheckSuccess",
+    "Password",
+    "PasswordHash",
+    "Salt",
+    "mkPassword",
+    "unsafeShowPassword",
+    "Scrypt",
+    "ScryptParams",
+    "defaultParams",
+    "hashPasswordWithSalt",
+    "hashPasswordWithParams",
+    "hashPassword",
+    "checkPassword",
+    "extractParams",
+    "newSalt",
+]

@@ -47,6 +47,7 @@ import prelude.Servant.API.Internal as _A
 from prelude.Servant.API.Internal import Api, routesOf, Several, Under
 from prelude.Servant.API.ContentTypes import allMime, ContentTypes, JSON, NoContent
 from prelude.Servant.API.ResponseHeaders import HeadersOf
+from prelude.Servant.Auth import Auth, BasicAuth, Cookie, JWT
 from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts
 from prelude.Web.HttpApiData import toHeader
@@ -666,7 +667,49 @@ case def _about_part:
             f"Authentication is by {part.tag}.", "Whatever proves who you are"
         ),
     )])
+    case(
+        part `isinstance` Auth,
+        action,
+        options,
+    ) = _adding(action, authInfo=[_described(
+        part, options, _about_auths([_about_auth(way) for way in part.auths])
+    )])
     case(_, action, _) = action
+
+
+case def _about_auth:
+    """
+    What to call one of an Auth's ways, and what it needs. For one of your own,
+    define a static __authDocs__() method.
+    """
+    type(way: T.Any) -> (str; str)
+    case(way if way `defines` "__authDocs__") = method(way, "__authDocs__")()
+    case(way if way is JWT) = (
+        "JSON Web Tokens ([JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token))",
+        "A JWT Token signed with this server's key",
+    )
+    case(way if way is Cookie) = (
+        "[Cookies](https://en.wikipedia.org/wiki/HTTP_cookie)",
+        "Cookies automatically set by browsers, plus a header",
+    )
+    # (Haskell's says the same for this as for a Cookie)
+    case(way if way is BasicAuth) = (
+        "[Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication)",
+        "A name and a password",
+    )
+    case(way) = noInstance("OneDoc", way)
+
+
+case def _about_auths:
+    type(ways: (str; str)[]) -> DocAuthentication
+    case([(what, needs)]) = DocAuthentication(
+        f"This part of the API is protected by {what}", needs
+    )
+    case(ways) = DocAuthentication(
+        "This part of the API is protected by the following authentication mechanisms:\n\n"
+        + " * " + "\n * ".join(what for what, _ in ways),
+        "\nOne of the following:\n\n" + " * " + "\n * ".join(needs for _, needs in ways),
+    )
 
 
 def _with_param(

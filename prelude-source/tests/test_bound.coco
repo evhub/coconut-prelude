@@ -5,8 +5,8 @@ import typing as T
 from prelude import Just, Left, nothing, Right, \show, toList, traverse
 from prelude.base.classes import Monadic
 from prelude.base.types import Unit
-from prelude.Bound import *
-from prelude.Bound.Name import *
+from prelude.Bound import *  # NOQA (all of it is tested)
+from prelude.Bound.Name import *  # NOQA (all of it is tested)
 from prelude.Control.Lens import over, preview
 from prelude.Control.Monad.Trans.Class import \lift
 from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT

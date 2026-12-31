@@ -1,0 +1,61 @@
+"""
+Prometheus.Metric.Observer (from the prometheus-client package): metrics that
+are made from many values, which are summaries and histograms.
+"""
+
+import typing as T
+
+from prelude.base.classes import asActionOf, bind, liftIO, pure
+from prelude.base.instances import method
+from prelude.Prometheus.MonadMonitor import doIO
+from prelude.System.Clock import Monotonic, TimeSpec, getTime, toNanoSecs
+
+
+def observe(metric: T.Any, value: float) -> T.Any =
+    """
+    observe :: (Observer metric, MonadMonitor m) => metric -> Double -> m ()
+    -- overridden by the __observe__ method, whose result is in IO
+    """
+    doIO(method(metric, "__observe__")(value))
+
+
+#: the time on a clock that never goes backwards
+_now: T.Any = liftIO(getTime(Monotonic()))
+
+
+def _seconds(start: TimeSpec, end: TimeSpec) -> float = toNanoSecs(end - start) / 1e9
+
+
+def timeAction(action: T.Any) -> T.Any =
+    """
+    timeAction :: MonadIO m => m a -> m (a, Double)
+    -- also gives how many seconds it took
+    """
+    (_now `bind` (
+        start => action `bind` (
+            result => _now `bind` (end => pure((result, _seconds(start, end))))
+        )
+    )) `asActionOf` action
+
+
+def _timed[M](action: M, use: float -> T.Any) -> M =
+    """An action whose time is then used for something."""
+    timeAction(action) `bind` (
+        def ((result, seconds)) => use(seconds) `bind` (_ => pure(result))
+    )
+
+
+def observeDuration[M](metric: T.Any, action: M) -> M =
+    """
+    observeDuration :: (Observer metric, MonadIO m, MonadMonitor m) => metric -> m a -> m a
+    -- observes how many seconds an action takes, if it doesn't throw an
+    --  exception
+    """
+    _timed(action, observe$(metric))
+
+
+__all__ = [
+    "observe",
+    "timeAction",
+    "observeDuration",
+]

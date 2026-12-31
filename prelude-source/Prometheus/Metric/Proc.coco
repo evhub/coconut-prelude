@@ -1,0 +1,86 @@
+"""
+Prometheus.Metric.Proc (as in the prometheus-proc package): numbers that
+Prometheus recommends for every process.
+
+    register(procMetrics)
+
+They come from Linux's /proc, so only the CPU time is there on other systems.
+"""
+
+import os as _os
+import resource as _resource
+
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Prometheus.Info import Info
+from prelude.Prometheus.Metric import (
+    CounterType, GaugeType, Metric, Sample, SampleGroup, SampleType,
+)
+
+
+def _number(name: str, help_text: str, tp: SampleType, value: float) -> SampleGroup =
+    SampleGroup(Info(name, help_text), tp, [Sample(name, [], show(value).encode())])
+
+
+def _read(path: str) -> str:
+    with open(path) as file:
+        return file.read()
+
+
+def _cpu() -> SampleGroup:
+    times = _os.times()
+    return _number(
+        "process_cpu_seconds_total",
+        "Total user and system CPU time spent in seconds.",
+        CounterType(),
+        times.user + times.system,
+    )
+
+
+def _from_proc() -> SampleGroup[]:
+    # (the program's name, which is second, is in parentheses, and can have
+    # anything in it)
+    fields = _read("/proc/self/stat").rpartition(")")[2].split()
+    booted = next(
+        int(line.split()[1])
+        for line in _read("/proc/stat").splitlines()
+        if line.startswith("btime ")
+    )
+    max_fds, _ = _resource.getrlimit(_resource.RLIMIT_NOFILE)
+    return [
+        _number(name, about, GaugeType(), value) for name, about, value in (
+            (
+                "process_open_fds",
+                "Number of open file descriptors.",
+                len(_os.listdir("/proc/self/fd")),
+            ),
+            ("process_max_fds", "Maximum number of open file descriptors.", max_fds),
+            (
+                "process_virtual_memory_bytes",
+                "Virtual memory size in bytes.",
+                int(fields[20]),
+            ),
+            (
+                "process_resident_memory_bytes",
+                "Resident memory size in bytes.",
+                int(fields[21]) * _resource.getpagesize(),
+            ),
+            (
+                "process_start_time_seconds",
+                "Start time of the process since unix epoch in seconds.",
+                booted + int(fields[19]) / _os.sysconf("SC_CLK_TCK"),
+            ),
+        )
+    ]
+
+
+#: procMetrics :: Metric ()
+procMetrics: Metric[Unit] = Metric(IO.__pure__(((), IO(
+    () => [_cpu(), *(_from_proc() if _os.path.exists("/proc/self/stat") else ())]
+))))
+
+
+__all__ = [
+    "procMetrics",
+]

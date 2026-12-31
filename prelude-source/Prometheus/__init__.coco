@@ -1,0 +1,193 @@
+"""
+Prometheus (the prometheus-client package): numbers about a program while it
+runs, for a Prometheus server to collect.
+
+    requests = unsafeRegister(counter(Info("requests", "How many requests there were.")))
+    latency = unsafeRegister(vector("page", histogram(
+        Info("latency_seconds", "How long pages took."), defaultBuckets
+    )))
+
+    @do
+    async def page(name: str) -> IO[str]:
+        await incCounter(requests)
+        text, seconds = await timeAction(render(name))
+        await withLabel(latency, name, observe$(?, seconds))
+        return pure(text)
+
+    putStrLn(unIO(exportMetricsAsText).decode())
+    # # HELP latency_seconds How long pages took.
+    # # TYPE latency_seconds histogram
+    # latency_seconds_bucket{page="home",le="0.005"} 1
+    # ...
+    # # HELP requests How many requests there were.
+    # # TYPE requests counter
+    # requests 1.0
+
+A counter only goes up, a gauge goes up and down, a histogram counts how many
+values are in each of its buckets, a summary estimates quantiles, and a vector
+has a metric for each label. Prometheus.Metric.Python and Prometheus.Metric.Proc
+have metrics of Python and of the process, and
+Network.Wai.Middleware.Prometheus serves metrics from a web application, and
+adds ones about its requests.
+
+What changes metrics can be done in IO, in any transformer over it, and in
+Monitor. What reads them is in IO.
+"""
+
+from prelude.Prometheus.Info import Info
+from prelude.Prometheus.Label import (
+    Label,
+    Label0,
+    Label1,
+    Label2,
+    Label3,
+    Label4,
+    Label5,
+    Label6,
+    Label7,
+    Label8,
+    Label9,
+    LabelPairs,
+    labelPairs,
+)
+from prelude.Prometheus.Metric import (
+    CounterType,
+    GaugeType,
+    HistogramType,
+    Metric,
+    Sample,
+    SampleGroup,
+    SampleType,
+    SummaryType,
+    UntypedType,
+)
+from prelude.Prometheus.MonadMonitor import (
+    Monitor,
+    MonitorT,
+    doIO,
+    runMonitor,
+    runMonitorT,
+)
+from prelude.Prometheus.Registry import (
+    collectMetrics,
+    register,
+    registerIO,
+    unregisterAll,
+    unsafeRegister,
+    unsafeRegisterIO,
+)
+from prelude.Prometheus.Export.Text import exportMetricsAsText
+from prelude.Prometheus.Metric.Observer import observe, observeDuration, timeAction
+from prelude.Prometheus.Metric.Counter import (
+    Counter,
+    addCounter,
+    addDurationToCounter,
+    countExceptions,
+    counter,
+    getCounter,
+    incCounter,
+    unsafeAddCounter,
+)
+from prelude.Prometheus.Metric.Gauge import (
+    Gauge,
+    addGauge,
+    decGauge,
+    gauge,
+    getGauge,
+    incGauge,
+    setGauge,
+    setGaugeToDuration,
+    subGauge,
+)
+from prelude.Prometheus.Metric.Histogram import (
+    Bucket,
+    Histogram,
+    defaultBuckets,
+    exponentialBuckets,
+    getHistogram,
+    histogram,
+    linearBuckets,
+)
+from prelude.Prometheus.Metric.Summary import (
+    Quantile, Summary, defaultQuantiles, getSummary, summary,
+)
+from prelude.Prometheus.Metric.Vector import (
+    Vector, clearLabels, getVectorWith, removeLabel, vector, withLabel,
+)
+
+
+__all__ = [
+    "Info",
+    "Label",
+    "Label0",
+    "Label1",
+    "Label2",
+    "Label3",
+    "Label4",
+    "Label5",
+    "Label6",
+    "Label7",
+    "Label8",
+    "Label9",
+    "LabelPairs",
+    "labelPairs",
+    "CounterType",
+    "GaugeType",
+    "HistogramType",
+    "Metric",
+    "Sample",
+    "SampleGroup",
+    "SampleType",
+    "SummaryType",
+    "UntypedType",
+    "Monitor",
+    "MonitorT",
+    "doIO",
+    "runMonitor",
+    "runMonitorT",
+    "collectMetrics",
+    "register",
+    "registerIO",
+    "unregisterAll",
+    "unsafeRegister",
+    "unsafeRegisterIO",
+    "exportMetricsAsText",
+    "observe",
+    "observeDuration",
+    "timeAction",
+    "Counter",
+    "addCounter",
+    "addDurationToCounter",
+    "countExceptions",
+    "counter",
+    "getCounter",
+    "incCounter",
+    "unsafeAddCounter",
+    "Gauge",
+    "addGauge",
+    "decGauge",
+    "gauge",
+    "getGauge",
+    "incGauge",
+    "setGauge",
+    "setGaugeToDuration",
+    "subGauge",
+    "Bucket",
+    "Histogram",
+    "defaultBuckets",
+    "exponentialBuckets",
+    "getHistogram",
+    "histogram",
+    "linearBuckets",
+    "Quantile",
+    "Summary",
+    "defaultQuantiles",
+    "getSummary",
+    "summary",
+    "Vector",
+    "clearLabels",
+    "getVectorWith",
+    "removeLabel",
+    "vector",
+    "withLabel",
+]

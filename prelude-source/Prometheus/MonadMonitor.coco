@@ -1,0 +1,85 @@
+"""
+Prometheus.MonadMonitor (from the prometheus-client package): the monads that
+can change metrics.
+
+They're IO, any transformer over it, and Monitor, for code that's otherwise
+pure:
+
+    @do
+    async def add(x: int, y: int) -> Monitor[int]:
+        await incCounter(additions)
+        return pure(x + y)
+
+    total, updates = runMonitor(add(1, 2))
+    unIO(updates)
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType, asActionOf, \fmap, noInstance
+from prelude.base.foldable import sequence_
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, asIO
+from prelude.base.types import Unit
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, tell
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+data MonitorT[M, A](unMonitorT: WriterT[IO[Unit][], M, A]) from TransNewtype[A]:
+    """
+    newtype MonitorT m a
+    -- collects what would be done to metrics, instead of doing it
+    """
+
+    @classmethod
+    def __doIO__(cls, io: IO[Unit]) -> MonitorT[T.Any, Unit] = MonitorT(tell([io]))
+
+
+type Monitor[A] = MonitorT[Identity, A]
+
+
+case def _doIO_at:
+    type(io: IO[Unit], example: T.Any) -> T.Any
+    case(io, example if example `defines` "__doIO__") = method(example, "__doIO__")(io)
+    case(io, _ `isinstance` IO) = io
+    case(io, example if example `defines` "__lift__") = (
+        method(example, "__lift__")(doIO(io))
+    )
+    case(_, example) = noInstance("MonadMonitor", example)
+
+
+def doIO(io: IO[Unit]) -> T.Any =
+    """
+    doIO :: MonadMonitor m => IO () -> m ()
+    -- a change to a metric, in any monad that can do that; overridden by the
+    --  static __doIO__ method
+    """
+    ByType("doIO", _doIO_at$(io))
+
+
+def runMonitorT(m: T.Any) -> T.Any =
+    """
+    runMonitorT :: Monad m => MonitorT m a -> m (a, IO ())
+    -- the result, and what's to be done to the metrics
+    """
+    fmap(
+        (def ((x, updates)) => (x, asIO(sequence_(updates)))),
+        runWriterT(MonitorT.resolve(m).unMonitorT),
+    )
+
+
+def runMonitor[A](m: Monitor[A]) -> (A; IO[Unit]) =
+    """
+    runMonitor :: Monitor a -> (a, IO ())
+    """
+    runIdentity(runMonitorT(m) `asActionOf` Identity(None))
+
+
+__all__ = [
+    "MonitorT",
+    "Monitor",
+    "doIO",
+    "runMonitorT",
+    "runMonitor",
+]

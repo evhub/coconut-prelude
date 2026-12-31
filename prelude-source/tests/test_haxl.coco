@@ -5,7 +5,7 @@ import typing as T
 
 import pytest
 
-from prelude import *
+from prelude import *  # NOQA (all of it is tested)
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.MVar import (
     MVar, modifyMVar_, newEmptyMVar, newMVar, putMVar, swapMVar, takeMVar, tryPutMVar,
@@ -15,14 +15,14 @@ from prelude.Data.Aeson import decode, encode
 from prelude.Data.Either import isLeft
 from prelude.Control.Monad import void
 from prelude.Data.IORef import modifyIORef, newIORef, readIORef
-from prelude.Haxl.Core import *
+from prelude.Haxl.Core import *  # NOQA (all of it is tested)
 from prelude.Haxl.Core import testReportFlag as reports
 from prelude.Haxl.Core.Monad import Done
 from prelude.Haxl.Core.Parallel import biselect
 from prelude.Haxl.DataSource.ConcurrentIO import (
     ConcurrentIO, ConcurrentIOState, mkConcurrentIOState,
 )
-from prelude.Haxl.Prelude import *
+from prelude.Haxl.Prelude import *  # NOQA (all of it is tested)
 from prelude.Haxl.Prelude import operator .>, operator .==, operator .&&, operator .||
 from prelude.Haxl.Prelude import operator .++
 from prelude.tests.helpers import raised
