@@ -36,7 +36,7 @@ from html import escape as _escape
 from prelude.base.classes import \fmap, bind, pure, seqM
 from prelude.base.deriving import deriving, Read
 from prelude.base.do_notation import do
-from prelude.base.io import IO, readFile, writeFile
+from prelude.base.io import IO
 from prelude.base.show import show
 from prelude.base.types import Just, Maybe, Nothing, Unit, either, error, maybe, nothing
 from prelude.Control.Concurrent import forkIO
@@ -52,6 +52,7 @@ from prelude.Control.Concurrent.STM import (
 from prelude.Control.DeepSeq import force, rnf
 from prelude.Control.Monad import mapM, replicateM_
 from prelude.Data.Csv import HasHeader, decode as _decode_csv, encode as _encode_csv
+from prelude.Data.Text.IO.Utf8 import readFile, writeFile
 from prelude.System.Exit import exitFailure, exitSuccess
 from prelude.System.IO import hPutStrLn, stderr
 from prelude.Test.Tasty import withResource

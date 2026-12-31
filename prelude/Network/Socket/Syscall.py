@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6dcf0418
+# __coconut_hash__ = 0x50801e5
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Network/Socket/Syscall.coco by the Coconut compiler; edit that file rather than this one.
@@ -1295,55 +1295,60 @@ def isTransientAcceptError(err: BaseException) -> bool:  #534 (line in Coconut s
     return (isinstance)(err, OSError) and err.errno in _TRANSIENT  #539 (line in Coconut source)
 
 
+# (Windows says that it's a connection that was reset)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isTransientAcceptError)  #534 (line in Coconut source)
 
 
-def isPortUnreachableError(err: BaseException) -> bool:  #542 (line in Coconut source)
+_UNREACHABLE = (  #543 (line in Coconut source)
+    ConnectionRefusedError, *([ConnectionResetError,] if _os.name == "nt" else []))  #544 (line in Coconut source)
+
+
+def isPortUnreachableError(err: BaseException) -> bool:  #548 (line in Coconut source)
     """
     isPortUnreachableError :: IOException -> Bool
     -- whether nothing was at the address that a datagram went to
-    """  #546 (line in Coconut source)
-    return (isinstance)(err, OSError) and err.errno == _errno.ECONNREFUSED  #547 (line in Coconut source)
+    """  #552 (line in Coconut source)
+    return (isinstance)(err, _UNREACHABLE)  #553 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPortUnreachableError)  #542 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPortUnreachableError)  #548 (line in Coconut source)
 
 
-__all__ = [  #550 (line in Coconut source)
-    "withReadable",  #551 (line in Coconut source)
-    "withWritable",  #552 (line in Coconut source)
-    "socket",  #553 (line in Coconut source)
-    "openSocket",  #554 (line in Coconut source)
-    "socketPair",  #555 (line in Coconut source)
-    "bind",  #556 (line in Coconut source)
-    "maxListenQueue",  #557 (line in Coconut source)
-    "listen",  #558 (line in Coconut source)
-    "accept",  #559 (line in Coconut source)
-    "acceptWith",  #560 (line in Coconut source)
-    "connect",  #561 (line in Coconut source)
-    "connectWith",  #562 (line in Coconut source)
-    "getSocketName",  #563 (line in Coconut source)
-    "getPeerName",  #564 (line in Coconut source)
-    "socketPort",  #565 (line in Coconut source)
-    "socketPortSafe",  #566 (line in Coconut source)
-    "getPeerCredential",  #567 (line in Coconut source)
-    "isUnixDomainSocketAvailable",  #568 (line in Coconut source)
-    "ShutdownCmd",  #569 (line in Coconut source)
-    "ShutdownReceive",  #570 (line in Coconut source)
-    "ShutdownSend",  #571 (line in Coconut source)
-    "ShutdownBoth",  #572 (line in Coconut source)
-    "shutdown",  #573 (line in Coconut source)
-    "close",  #574 (line in Coconut source)
-    "close_",  #575 (line in Coconut source)
-    "unsafeClose",  #576 (line in Coconut source)
-    "gracefulClose",  #577 (line in Coconut source)
-    "unsafeGracefulClose",  #578 (line in Coconut source)
-    "socketToHandle",  #579 (line in Coconut source)
-    "setNonBlockIfNeeded",  #580 (line in Coconut source)
-    "getNonBlock",  #581 (line in Coconut source)
-    "setCloseOnExecIfNeeded",  #582 (line in Coconut source)
-    "getCloseOnExec",  #583 (line in Coconut source)
-    "withSocketsDo",  #584 (line in Coconut source)
-    "isClosedSocketError",  #585 (line in Coconut source)
-    "isTransientAcceptError",  #586 (line in Coconut source)
-    "isPortUnreachableError"]  #587 (line in Coconut source)
+__all__ = [  #556 (line in Coconut source)
+    "withReadable",  #557 (line in Coconut source)
+    "withWritable",  #558 (line in Coconut source)
+    "socket",  #559 (line in Coconut source)
+    "openSocket",  #560 (line in Coconut source)
+    "socketPair",  #561 (line in Coconut source)
+    "bind",  #562 (line in Coconut source)
+    "maxListenQueue",  #563 (line in Coconut source)
+    "listen",  #564 (line in Coconut source)
+    "accept",  #565 (line in Coconut source)
+    "acceptWith",  #566 (line in Coconut source)
+    "connect",  #567 (line in Coconut source)
+    "connectWith",  #568 (line in Coconut source)
+    "getSocketName",  #569 (line in Coconut source)
+    "getPeerName",  #570 (line in Coconut source)
+    "socketPort",  #571 (line in Coconut source)
+    "socketPortSafe",  #572 (line in Coconut source)
+    "getPeerCredential",  #573 (line in Coconut source)
+    "isUnixDomainSocketAvailable",  #574 (line in Coconut source)
+    "ShutdownCmd",  #575 (line in Coconut source)
+    "ShutdownReceive",  #576 (line in Coconut source)
+    "ShutdownSend",  #577 (line in Coconut source)
+    "ShutdownBoth",  #578 (line in Coconut source)
+    "shutdown",  #579 (line in Coconut source)
+    "close",  #580 (line in Coconut source)
+    "close_",  #581 (line in Coconut source)
+    "unsafeClose",  #582 (line in Coconut source)
+    "gracefulClose",  #583 (line in Coconut source)
+    "unsafeGracefulClose",  #584 (line in Coconut source)
+    "socketToHandle",  #585 (line in Coconut source)
+    "setNonBlockIfNeeded",  #586 (line in Coconut source)
+    "getNonBlock",  #587 (line in Coconut source)
+    "setCloseOnExecIfNeeded",  #588 (line in Coconut source)
+    "getCloseOnExec",  #589 (line in Coconut source)
+    "withSocketsDo",  #590 (line in Coconut source)
+    "isClosedSocketError",  #591 (line in Coconut source)
+    "isTransientAcceptError",  #592 (line in Coconut source)
+    "isPortUnreachableError"]  #593 (line in Coconut source)

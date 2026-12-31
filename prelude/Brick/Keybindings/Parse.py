@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc496f7ea
+# __coconut_hash__ = 0x9fdc5b6e
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Brick/Keybindings/Parse.coco by the Coconut compiler; edit that file rather than this one.
@@ -121,7 +121,7 @@ from prelude.Data.Ini.Config import fieldMbOf  #23 (line in Coconut source)
 from prelude.Data.Ini.Config import parseIniFile  #23 (line in Coconut source)
 from prelude.Data.Ini.Config import sectionMb  #23 (line in Coconut source)
 from prelude.Data.Maybe import catMaybes  #24 (line in Coconut source)
-from prelude.Data.Text.IO import readFile  #25 (line in Coconut source)
+from prelude.Data.Text.IO.Utf8 import readFile  #25 (line in Coconut source)
 from prelude.Graphics.Vty.Input.Events import KBackTab  #26 (line in Coconut source)
 from prelude.Graphics.Vty.Input.Events import KBegin  #26 (line in Coconut source)
 from prelude.Graphics.Vty.Input.Events import KBS  #26 (line in Coconut source)

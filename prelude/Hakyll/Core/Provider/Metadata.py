@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b4b4970
+# __coconut_hash__ = 0x5ff3239a
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Hakyll/Core/Provider/Metadata.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,7 +95,6 @@ import re as _re  #6 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.do_notation import do  #9 (line in Coconut source)
 from prelude.base.io import IO  #10 (line in Coconut source)
-from prelude.base.io import readFile  #10 (line in Coconut source)
 from prelude.base.types import Either  #11 (line in Coconut source)
 from prelude.base.types import either  #11 (line in Coconut source)
 from prelude.base.types import Just  #11 (line in Coconut source)
@@ -110,280 +109,281 @@ from prelude.Data.Aeson import Value  #13 (line in Coconut source)
 from prelude.Data.Yaml import decodeEither_  #14 (line in Coconut source)
 from prelude.Data.Yaml.Internal import AesonException  #15 (line in Coconut source)
 from prelude.Data.Yaml.Internal import ParseException  #15 (line in Coconut source)
-from prelude.Hakyll.Core.Identifier import Identifier  #16 (line in Coconut source)
-from prelude.Hakyll.Core.Metadata import Metadata  #17 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import _lookup  #18 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import Provider  #18 (line in Coconut source)
-from prelude.Hakyll.Core.Provider.Internal import resourceFilePath  #18 (line in Coconut source)
+from prelude.Hakyll.Core.Util.File import readText  #16 (line in Coconut source)
+from prelude.Hakyll.Core.Identifier import Identifier  #17 (line in Coconut source)
+from prelude.Hakyll.Core.Metadata import Metadata  #18 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import _lookup  #19 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import Provider  #19 (line in Coconut source)
+from prelude.Hakyll.Core.Provider.Internal import resourceFilePath  #19 (line in Coconut source)
 
 
-class MetadataException(Exception):  #21 (line in Coconut source)
+class MetadataException(Exception):  #22 (line in Coconut source)
     """
     data MetadataException = MetadataException FilePath ParseException
-    """  #24 (line in Coconut source)
+    """  #25 (line in Coconut source)
 
-    def __init__(self, path: str, err: ParseException) -> None:  #26 (line in Coconut source)
-        super().__init__(path, err)  #27 (line in Coconut source)
-
-
-    def __str__(self) -> str:  #29 (line in Coconut source)
-        _coconut_where_path_0, _coconut_where_err_0 = self.args  #30 (line in Coconut source)
+    def __init__(self, path: str, err: ParseException) -> None:  #27 (line in Coconut source)
+        super().__init__(path, err)  #28 (line in Coconut source)
 
 
-        return f"{_coconut_where_path_0}: {_coconut_where_err_0}{_hint(str(_coconut_where_err_0))}"  #29 (line in Coconut source)
+    def __str__(self) -> str:  #30 (line in Coconut source)
+        _coconut_where_path_0, _coconut_where_err_0 = self.args  #31 (line in Coconut source)
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #30 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #30 (line in Coconut source)
-
-def _hint(problem: str) -> str:  #33 (line in Coconut source)
-    if "mapping values are not allowed in this context" in problem:  #34 (line in Coconut source)
-        return (  #35 (line in Coconut source)
-            "\nHint: if the metadata value contains characters such\n"  #36 (line in Coconut source)
-            + "as ':' or '-', try enclosing it in quotes.")  #37 (line in Coconut source)
-    if "expected an object" in problem.lower():  #39 (line in Coconut source)
-        return "\nHint: in metadata, keys and values are separated by a colon *and* a space."  #40 (line in Coconut source)
-    return ""  #41 (line in Coconut source)
+        return f"{_coconut_where_path_0}: {_coconut_where_err_0}{_hint(str(_coconut_where_err_0))}"  #30 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hint)  #33 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #31 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #31 (line in Coconut source)
+
+def _hint(problem: str) -> str:  #34 (line in Coconut source)
+    if "mapping values are not allowed in this context" in problem:  #35 (line in Coconut source)
+        return (  #36 (line in Coconut source)
+            "\nHint: if the metadata value contains characters such\n"  #37 (line in Coconut source)
+            + "as ':' or '-', try enclosing it in quotes.")  #38 (line in Coconut source)
+    if "expected an object" in problem.lower():  #40 (line in Coconut source)
+        return "\nHint: in metadata, keys and values are separated by a colon *and* a space."  #41 (line in Coconut source)
+    return ""  #42 (line in Coconut source)
 
 
-@do  #44 (line in Coconut source)
-@_coconut_lazy_annotated  #45 (line in Coconut source)
-async def loadMetadata(  #45 (line in Coconut source)
-    provider: Provider,  #46 (line in Coconut source)
-    name: Identifier  #47 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[Metadata, Maybe[str]])]:  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hint)  #34 (line in Coconut source)
+
+
+@do  #45 (line in Coconut source)
+@_coconut_lazy_annotated  #46 (line in Coconut source)
+async def loadMetadata(  #46 (line in Coconut source)
+    provider: Provider,  #47 (line in Coconut source)
+    name: Identifier  #48 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Metadata, Maybe[str]])]:  #49 (line in Coconut source)
     """
     loadMetadata :: Provider -> Identifier -> IO (Metadata, Maybe String)
     -- from a file and the .metadata file beside it, and what's in the file
     --  after its own, if it has any
-    """  #53 (line in Coconut source)
-    path = resourceFilePath(provider, name)  #54 (line in Coconut source)
-    has_header = await probablyHasMetadataHeader(path)  #55 (line in Coconut source)
-    if TYPE_CHECKING:  #56 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((metadata, Just(body))) for [metadata, body] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #58 (line in Coconut source)
-    else:  #56 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #56 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #56 (line in Coconut source)
-            if TYPE_CHECKING:  #56 (line in Coconut source)
-                _coconut_match_set_name_metadata = _coconut_sentinel  #56 (line in Coconut source)
-                _coconut_match_set_name_body = _coconut_sentinel  #56 (line in Coconut source)
-                metadata = _coconut_sentinel  #56 (line in Coconut source)
-                body = _coconut_sentinel  #56 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #58 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    path = resourceFilePath(provider, name)  #55 (line in Coconut source)
+    has_header = await probablyHasMetadataHeader(path)  #56 (line in Coconut source)
+    if TYPE_CHECKING:  #57 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((metadata, Just(body))) for [metadata, body] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #59 (line in Coconut source)
+    else:  #57 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #57 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #57 (line in Coconut source)
+            if TYPE_CHECKING:  #57 (line in Coconut source)
+                _coconut_match_set_name_metadata = _coconut_sentinel  #57 (line in Coconut source)
+                _coconut_match_set_name_body = _coconut_sentinel  #57 (line in Coconut source)
+                metadata = _coconut_sentinel  #57 (line in Coconut source)
+                body = _coconut_sentinel  #57 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #59 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #56 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #56 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((metadata, body))', _coconut_match_args, _coconut_match_kwargs)  #56 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #56 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #56 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((metadata, body))', _coconut_match_args, _coconut_match_kwargs)  #56 (line in Coconut source)
-            _coconut_match_set_name_metadata = _coconut_match_temp_0[0]  #56 (line in Coconut source)
-            _coconut_match_set_name_body = _coconut_match_temp_0[1]  #56 (line in Coconut source)
-            if _coconut_match_kwargs:  #56 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((metadata, body))', _coconut_match_args, _coconut_match_kwargs)  #56 (line in Coconut source)
-            metadata = _coconut_match_set_name_metadata  #56 (line in Coconut source)
-            body = _coconut_match_set_name_body  #56 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #56 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((metadata, body))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #56 (line in Coconut source)
-            return (metadata, Just(body))  #58 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #57 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #57 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((metadata, body))', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #57 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #57 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((metadata, body))', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
+            _coconut_match_set_name_metadata = _coconut_match_temp_0[0]  #57 (line in Coconut source)
+            _coconut_match_set_name_body = _coconut_match_temp_0[1]  #57 (line in Coconut source)
+            if _coconut_match_kwargs:  #57 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((metadata, body))', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
+            metadata = _coconut_match_set_name_metadata  #57 (line in Coconut source)
+            body = _coconut_match_set_name_body  #57 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #57 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((metadata, body))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #57 (line in Coconut source)
+            return (metadata, Just(body))  #59 (line in Coconut source)
 
-    metadata, body = await (  #56 (line in Coconut source)
-        loadMetadataHeader(path).__fmap__(  #57 (line in Coconut source)
-            ((lambda _coconut_lambda_arg_0: ([((metadata, Just(body))) for [metadata, body] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #58 (line in Coconut source)
-        if has_header else pure((frozendict(), Nothing())))  #60 (line in Coconut source)
-    info = _lookup(provider.providerFiles, name)  #62 (line in Coconut source)
-    beside = await (  #63 (line in Coconut source)
-        loadMetadataFile(resourceFilePath(provider, info.resourceInfoMetadata.x))  #64 (line in Coconut source)
-        if info is not None and (isinstance)(info.resourceInfoMetadata, Just)  #65 (line in Coconut source)
-        else pure(frozendict()))  #66 (line in Coconut source)
-    return pure((frozendict({**beside, **metadata}), body))  #68 (line in Coconut source)
-
-
-
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #71 (line in Coconut source)
-
-@_coconut_tco  #71 (line in Coconut source)
-def _checked(path: str, result: Either[ParseException, _coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #71 (line in Coconut source)
-    return _coconut_tail_call_of(either)(  #71 (line in Coconut source)
-        lambda err: throwIO(MetadataException(path, err)), pure, result)  #72 (line in Coconut source)
+    metadata, body = await (  #57 (line in Coconut source)
+        loadMetadataHeader(path).__fmap__(  #58 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([((metadata, Just(body))) for [metadata, body] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #59 (line in Coconut source)
+        if has_header else pure((frozendict(), Nothing())))  #61 (line in Coconut source)
+    info = _lookup(provider.providerFiles, name)  #63 (line in Coconut source)
+    beside = await (  #64 (line in Coconut source)
+        loadMetadataFile(resourceFilePath(provider, info.resourceInfoMetadata.x))  #65 (line in Coconut source)
+        if info is not None and (isinstance)(info.resourceInfoMetadata, Just)  #66 (line in Coconut source)
+        else pure(frozendict()))  #67 (line in Coconut source)
+    return pure((frozendict({**beside, **metadata}), body))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #71 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #72 (line in Coconut source)
+
+@_coconut_tco  #72 (line in Coconut source)
+def _checked(path: str, result: Either[ParseException, _coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #72 (line in Coconut source)
+    return _coconut_tail_call_of(either)(  #72 (line in Coconut source)
+        lambda err: throwIO(MetadataException(path, err)), pure, result)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def loadMetadataHeader(path: str) -> IO[(_coconut.typing.Tuple[Metadata, str])]:  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #72 (line in Coconut source)
+
+
+@_coconut_tco  #77 (line in Coconut source)
+def loadMetadataHeader(path: str) -> IO[(_coconut.typing.Tuple[Metadata, str])]:  #77 (line in Coconut source)
     """
     loadMetadataHeader :: FilePath -> IO (Metadata, String)
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(readFile(path).__bind__)(lambda text: _checked(path, parsePage(text)))  #80 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(readText(path).__bind__)(lambda text: _checked(path, parsePage(text)))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadMetadataHeader)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadMetadataHeader)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def loadMetadataFile(path: str) -> IO[Metadata]:  #83 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def loadMetadataFile(path: str) -> IO[Metadata]:  #84 (line in Coconut source)
     """
     loadMetadataFile :: FilePath -> IO Metadata
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(readFile(path).__bind__)(lambda text: _checked(path, parseMetadata(text)))  #87 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(readText(path).__bind__)(lambda text: _checked(path, parseMetadata(text)))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadMetadataFile)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadMetadataFile)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def probablyHasMetadataHeader(path: str) -> IO[bool]:  #90 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def probablyHasMetadataHeader(path: str) -> IO[bool]:  #91 (line in Coconut source)
     """
     probablyHasMetadataHeader :: FilePath -> IO Bool
     -- whether its first line is ---, without reading the rest of it
-    """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _starts_with_dashes(path))  #95 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _starts_with_dashes(path))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(probablyHasMetadataHeader)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(probablyHasMetadataHeader)  #91 (line in Coconut source)
 
 
-def _starts_with_dashes(path: str) -> bool:  #98 (line in Coconut source)
-    with open(path, "rb") as file:  #99 (line in Coconut source)
-        return _re.match(br"-{3,}(?=[\r\n]|\Z)", file.read(1024)) is not None  #100 (line in Coconut source)
+def _starts_with_dashes(path: str) -> bool:  #99 (line in Coconut source)
+    with open(path, "rb") as file:  #100 (line in Coconut source)
+        return _re.match(br"-{3,}(?=[\r\n]|\Z)", file.read(1024)) is not None  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starts_with_dashes)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starts_with_dashes)  #99 (line in Coconut source)
 
 
-def splitMetadata(text: str) -> (_coconut.typing.Tuple[Maybe[str], str]):  #103 (line in Coconut source)
+def splitMetadata(text: str) -> (_coconut.typing.Tuple[Maybe[str], str]):  #104 (line in Coconut source)
     """
     splitMetadata :: String -> (Maybe String, String)
-    """  #106 (line in Coconut source)
-    dashes = _re.match(r"(-{3,})(?=[\r\n]|\Z)", text)  #107 (line in Coconut source)
-    if not dashes:  #108 (line in Coconut source)
-        return Nothing(), text  #109 (line in Coconut source)
-    size = dashes.end()  #110 (line in Coconut source)
+    """  #107 (line in Coconut source)
+    dashes = _re.match(r"(-{3,})(?=[\r\n]|\Z)", text)  #108 (line in Coconut source)
+    if not dashes:  #109 (line in Coconut source)
+        return Nothing(), text  #110 (line in Coconut source)
+    size = dashes.end()  #111 (line in Coconut source)
     # (it ends at a line that starts with as many -s or .s)
-    end = _re.compile(fr"[\r\n][-.]{{{size}}}(?![-.])").search(text, size)  #112 (line in Coconut source)
-    if not end:  #113 (line in Coconut source)
-        return Nothing(), text  #114 (line in Coconut source)
-    return (  #115 (line in Coconut source)
-        Just("\n" + text[size:end.start()]),  #116 (line in Coconut source)
-        text[end.end():].lstrip("\t ").lstrip("\r\n"))  #117 (line in Coconut source)
+    end = _re.compile(fr"[\r\n][-.]{{{size}}}(?![-.])").search(text, size)  #113 (line in Coconut source)
+    if not end:  #114 (line in Coconut source)
+        return Nothing(), text  #115 (line in Coconut source)
+    return (  #116 (line in Coconut source)
+        Just("\n" + text[size:end.start()]),  #117 (line in Coconut source)
+        text[end.end():].lstrip("\t ").lstrip("\r\n"))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMetadata)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitMetadata)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #121 (line in Coconut source)
-def parseMetadata(text: str) -> Either[ParseException, Metadata]:  #121 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def parseMetadata(text: str) -> Either[ParseException, Metadata]:  #122 (line in Coconut source)
     """
     parseMetadata :: String -> Either ParseException Metadata
-    """  #124 (line in Coconut source)
-    return _coconut_tail_call_of(decodeEither_(Value, text).__bind__)(_as_metadata)  #125 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return _coconut_tail_call_of(decodeEither_(Value, text).__bind__)(_as_metadata)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMetadata)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMetadata)  #122 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #128 (line in Coconut source)
-    @_coconut_tco  #128 (line in Coconut source)
-    def _as_metadata(value: Value) -> Either[ParseException, Metadata]:  #128 (line in Coconut source)
+if TYPE_CHECKING:  #129 (line in Coconut source)
+    @_coconut_tco  #129 (line in Coconut source)
+    def _as_metadata(value: Value) -> Either[ParseException, Metadata]:  #129 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Object, 'Object', 1)  # type: _coconut_matched_fields  #130 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Null, 'Null', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
-        if _coconut.isinstance(value, Object):  #130 (line in Coconut source)
-            fields = _coconut.data_fields_tuple(_coconut.fields_of(Object)(value))[0]  #130 (line in Coconut source)
-            return Right(frozendict(fields))  #130 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Null, _coconut.typing.cast(Null, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #131 (line in Coconut source)
-        if _coconut.is_instance(value, _coconut_case_instance_0):  #131 (line in Coconut source)
-            return Right(frozendict())  #131 (line in Coconut source)
-        return Left(AesonException(  #132 (line in Coconut source)
-            f"Error in $: expected an object, but encountered {type(value).__name__}"))  #133 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Object, 'Object', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Null, 'Null', 0)  # type: _coconut_matched_fields  #132 (line in Coconut source)
+        if _coconut.isinstance(value, Object):  #131 (line in Coconut source)
+            fields = _coconut.data_fields_tuple(_coconut.fields_of(Object)(value))[0]  #131 (line in Coconut source)
+            return Right(frozendict(fields))  #131 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Null, _coconut.typing.cast(Null, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #132 (line in Coconut source)
+        if _coconut.is_instance(value, _coconut_case_instance_0):  #132 (line in Coconut source)
+            return Right(frozendict())  #132 (line in Coconut source)
+        return Left(AesonException(  #133 (line in Coconut source)
+            f"Error in $: expected an object, but encountered {type(value).__name__}"))  #134 (line in Coconut source)
 
 
-else:  #128 (line in Coconut source)
-    @_coconut_tco  #128 (line in Coconut source)
-    @_coconut_match_params('0 value', {"value": 'Value', "return": 'Either[ParseException, Metadata]'})  #128 (line in Coconut source)
-    def _as_metadata(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #128 (line in Coconut source)
+else:  #129 (line in Coconut source)
+    @_coconut_tco  #129 (line in Coconut source)
+    @_coconut_match_params('0 value', {"value": 'Value', "return": 'Either[ParseException, Metadata]'})  #129 (line in Coconut source)
+    def _as_metadata(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #128 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #128 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #129 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #129 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #128 (line in Coconut source)
-        if not _coconut_match_check_0:  #130 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #130 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #130 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_1, Object):  #130 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Object, 'Object', 1)  # type: _coconut_matched_fields  #130 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #130 (line in Coconut source)
-                        _coconut_match_set_name_fields = _coconut_match_temp_2[0]  #130 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #130 (line in Coconut source)
-                            _coconut_match_check_0 = True  #130 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_2 is None:  #130 (line in Coconut source)
-                        _coconut_match_check_0 = None  #130 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_1, Object, 'Object', 1, ())  #130 (line in Coconut source)
-            if _coconut_match_check_0:  #130 (line in Coconut source)
-                fields = _coconut_match_set_name_fields  #130 (line in Coconut source)
-
-                return _coconut_tail_call_of(Right)(frozendict(fields))  #130 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #129 (line in Coconut source)
         if not _coconut_match_check_0:  #131 (line in Coconut source)
             if _coconut_match_args_len == 1:  #131 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #131 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, Null):  #131 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Null, 'Null', 0)  # type: _coconut_matched_fields  #131 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #131 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #131 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, Object):  #131 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Object, 'Object', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #131 (line in Coconut source)
+                        _coconut_match_set_name_fields = _coconut_match_temp_2[0]  #131 (line in Coconut source)
                         if not _coconut_match_kwargs:  #131 (line in Coconut source)
                             _coconut_match_check_0 = True  #131 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_4 is None:  #131 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_2 is None:  #131 (line in Coconut source)
                         _coconut_match_check_0 = None  #131 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_3, Null, 'Null', 0, ())  #131 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_1, Object, 'Object', 1, ())  #131 (line in Coconut source)
             if _coconut_match_check_0:  #131 (line in Coconut source)
+                fields = _coconut_match_set_name_fields  #131 (line in Coconut source)
 
-                return _coconut_tail_call_of(Right)(frozendict())  #131 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(frozendict(fields))  #131 (line in Coconut source)
 
         if not _coconut_match_check_0:  #132 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("value" in _coconut_match_kwargs)):  #132 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("value")  #132 (line in Coconut source)
-                _coconut_match_set_name_value = _coconut_match_temp_5  #132 (line in Coconut source)
-                if not _coconut_match_kwargs:  #132 (line in Coconut source)
-                    _coconut_match_check_0 = True  #132 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #132 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #132 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, Null):  #132 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Null, 'Null', 0)  # type: _coconut_matched_fields  #132 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #132 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #132 (line in Coconut source)
+                            _coconut_match_check_0 = True  #132 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_4 is None:  #132 (line in Coconut source)
+                        _coconut_match_check_0 = None  #132 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_3, Null, 'Null', 0, ())  #132 (line in Coconut source)
             if _coconut_match_check_0:  #132 (line in Coconut source)
-                value = _coconut_match_set_name_value  #132 (line in Coconut source)
 
-                return _coconut_tail_call_of(Left)(AesonException(  #132 (line in Coconut source)
-                    f"Error in $: expected an object, but encountered {type(value).__name__}"))  #133 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(frozendict())  #132 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #133 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("value" in _coconut_match_kwargs)):  #133 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("value")  #133 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut_match_temp_5  #133 (line in Coconut source)
+                if not _coconut_match_kwargs:  #133 (line in Coconut source)
+                    _coconut_match_check_0 = True  #133 (line in Coconut source)
+            if _coconut_match_check_0:  #133 (line in Coconut source)
+                value = _coconut_match_set_name_value  #133 (line in Coconut source)
+
+                return _coconut_tail_call_of(Left)(AesonException(  #133 (line in Coconut source)
+                    f"Error in $: expected an object, but encountered {type(value).__name__}"))  #134 (line in Coconut source)
 
 
 
-        if not _coconut_match_check_0:  #128 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _as_metadata', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #128 (line in Coconut source)
+        if not _coconut_match_check_0:  #129 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _as_metadata', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #129 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def parsePage(text: str) -> Either[ParseException, (_coconut.typing.Tuple[Metadata, str])]:  #137 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def parsePage(text: str) -> Either[ParseException, (_coconut.typing.Tuple[Metadata, str])]:  #138 (line in Coconut source)
     """
     parsePage :: String -> Either ParseException (Metadata, String)
-    """  #140 (line in Coconut source)
-    metadata, body = splitMetadata(text)  #141 (line in Coconut source)
-    if not ((isinstance)(metadata, Just)):  #142 (line in Coconut source)
-        return _coconut_tail_call_of(Right)((frozendict(), body))  #143 (line in Coconut source)
-    return _coconut_tail_call_of(parseMetadata(metadata.x).__fmap__)(lambda fields: (fields, body))  #144 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    metadata, body = splitMetadata(text)  #142 (line in Coconut source)
+    if not ((isinstance)(metadata, Just)):  #143 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((frozendict(), body))  #144 (line in Coconut source)
+    return _coconut_tail_call_of(parseMetadata(metadata.x).__fmap__)(lambda fields: (fields, body))  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parsePage)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parsePage)  #138 (line in Coconut source)
 
 
-__all__ = [  #147 (line in Coconut source)
-    "MetadataException",  #148 (line in Coconut source)
-    "loadMetadata",  #149 (line in Coconut source)
-    "loadMetadataHeader",  #150 (line in Coconut source)
-    "loadMetadataFile",  #151 (line in Coconut source)
-    "probablyHasMetadataHeader",  #152 (line in Coconut source)
-    "splitMetadata",  #153 (line in Coconut source)
-    "parseMetadata",  #154 (line in Coconut source)
-    "parsePage"]  #155 (line in Coconut source)
+__all__ = [  #148 (line in Coconut source)
+    "MetadataException",  #149 (line in Coconut source)
+    "loadMetadata",  #150 (line in Coconut source)
+    "loadMetadataHeader",  #151 (line in Coconut source)
+    "loadMetadataFile",  #152 (line in Coconut source)
+    "probablyHasMetadataHeader",  #153 (line in Coconut source)
+    "splitMetadata",  #154 (line in Coconut source)
+    "parseMetadata",  #155 (line in Coconut source)
+    "parsePage"]  #156 (line in Coconut source)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ab72f6f
+# __coconut_hash__ = 0x9e121863
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_unliftio_files.coco by the Coconut compiler; edit that file rather than this one.
@@ -136,85 +136,86 @@ def test_modes(tmp_path, with_file):  #37 (line in Coconut source)
     path = tmp_path / "file"  #38 (line in Coconut source)
     path.write_bytes(b"Hello World\n")  #39 (line in Coconut source)
     os.chmod(path, 0o741)  #40 (line in Coconut source)
+    mode_before = os.stat(path).st_mode  #41 (line in Coconut source)
 
-    @_coconut_tco  #42 (line in Coconut source)
-    def run(mode: IOMode, func):  #42 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(  #42 (line in Coconut source)
-            asIO(with_file(str(path), mode, lambda h: IO(lambda: func(h)))))  #43 (line in Coconut source)
+    @_coconut_tco  #43 (line in Coconut source)
+    def run(mode: IOMode, func):  #43 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(  #43 (line in Coconut source)
+            asIO(with_file(str(path), mode, lambda h: IO(lambda: func(h)))))  #44 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IOMode": lambda: IOMode})  #42 (line in Coconut source)
-
-
-    assert run(ReadMode(), ((lambda _coconut_obj: _coconut_obj.read()) if TYPE_CHECKING else _coconut.operator.methodcaller("read"))) == b"Hello World\n"  #46 (line in Coconut source)
-    assert run(ReadWriteMode(), ((lambda _coconut_obj: _coconut_obj.read(5)) if TYPE_CHECKING else _coconut.operator.methodcaller("read", 5))) == b"Hello"  #47 (line in Coconut source)
-    assert (  #48 (line in Coconut source)
-        run(ReadWriteMode(), lambda h: (h.readline(), h.write(b"Goodbye yall"))[0])  #49 (line in Coconut source)
-        == b"Hello World\n")  #50 (line in Coconut source)
-    assert contents(path) == b"Hello World\nGoodbye yall"  #52 (line in Coconut source)
-    run(AppendMode(), _coconut.operator.methodcaller("write", b"!"))  #53 (line in Coconut source)
-    assert contents(path) == b"Hello World\nGoodbye yall!"  #54 (line in Coconut source)
-    run(WriteMode(), _coconut.operator.methodcaller("write", b"Goodbye"))  #55 (line in Coconut source)
-    assert contents(path) == b"Goodbye"  #56 (line in Coconut source)
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o741  #57 (line in Coconut source)
-    assert os.listdir(tmp_path) == ["file",]  #58 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IOMode": lambda: IOMode})  #43 (line in Coconut source)
 
 
-
-@pytest.mark.parametrize("with_file", ATOMIC)  #61 (line in Coconut source)
-@pytest.mark.parametrize("mode", [WriteMode(), ReadWriteMode(), AppendMode()])  #62 (line in Coconut source)
-@pytest.mark.parametrize("before", [[], [b"Hello World",]])  #63 (line in Coconut source)
-@_coconut_lazy_annotated  #64 (line in Coconut source)
-def test_exceptions_leave_nothing_behind(tmp_path, with_file, mode: IOMode, before):  #64 (line in Coconut source)
-    path = tmp_path / "file"  #65 (line in Coconut source)
-    consume(map(path.write_bytes, before))  #66 (line in Coconut source)
-    fail = lambda h: IO(lambda: (h.write(b"Goodbye"), 1 // 0)[1])  #67 (line in Coconut source)
-    assert (  #68 (line in Coconut source)
-        (isinstance)(  #70 (line in Coconut source)
-        raised(lambda: unIO(asIO(with_file(str(path), mode, fail)))),  #69 (line in Coconut source)
-        ZeroDivisionError))  #70 (line in Coconut source)
-    assert [contents(tmp_path / name) for name in os.listdir(tmp_path)] == before  #72 (line in Coconut source)
+    assert run(ReadMode(), ((lambda _coconut_obj: _coconut_obj.read()) if TYPE_CHECKING else _coconut.operator.methodcaller("read"))) == b"Hello World\n"  #47 (line in Coconut source)
+    assert run(ReadWriteMode(), ((lambda _coconut_obj: _coconut_obj.read(5)) if TYPE_CHECKING else _coconut.operator.methodcaller("read", 5))) == b"Hello"  #48 (line in Coconut source)
+    assert (  #49 (line in Coconut source)
+        run(ReadWriteMode(), lambda h: (h.readline(), h.write(b"Goodbye yall"))[0])  #50 (line in Coconut source)
+        == b"Hello World\n")  #51 (line in Coconut source)
+    assert contents(path) == b"Hello World\nGoodbye yall"  #53 (line in Coconut source)
+    run(AppendMode(), _coconut.operator.methodcaller("write", b"!"))  #54 (line in Coconut source)
+    assert contents(path) == b"Hello World\nGoodbye yall!"  #55 (line in Coconut source)
+    run(WriteMode(), _coconut.operator.methodcaller("write", b"Goodbye"))  #56 (line in Coconut source)
+    assert contents(path) == b"Goodbye"  #57 (line in Coconut source)
+    assert os.stat(path).st_mode == mode_before  #58 (line in Coconut source)
+    assert os.listdir(tmp_path) == ["file",]  #59 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("with_file", ATOMIC)  #75 (line in Coconut source)
-def test_nobody_sees_it_half_written(tmp_path, with_file):  #76 (line in Coconut source)
-    path = tmp_path / "file"  #77 (line in Coconut source)
-    path.write_bytes(b"old")  #78 (line in Coconut source)
-
-    def write(h):  #80 (line in Coconut source)
-        h.write(b"new")  #81 (line in Coconut source)
-        h.flush()  #82 (line in Coconut source)
-        seen = contents(path)  #83 (line in Coconut source)
-        path.unlink()  #84 (line in Coconut source)
-        return seen  #85 (line in Coconut source)
-
-
-    assert (  #87 (line in Coconut source)
-        unIO(asIO(with_file(str(path), WriteMode(), lambda h: IO(lambda: write(h))))) == b"old")  #88 (line in Coconut source)
-    assert contents(path) == b"new"  #90 (line in Coconut source)
+@pytest.mark.parametrize("with_file", ATOMIC)  #62 (line in Coconut source)
+@pytest.mark.parametrize("mode", [WriteMode(), ReadWriteMode(), AppendMode()])  #63 (line in Coconut source)
+@pytest.mark.parametrize("before", [[], [b"Hello World",]])  #64 (line in Coconut source)
+@_coconut_lazy_annotated  #65 (line in Coconut source)
+def test_exceptions_leave_nothing_behind(tmp_path, with_file, mode: IOMode, before):  #65 (line in Coconut source)
+    path = tmp_path / "file"  #66 (line in Coconut source)
+    consume(map(path.write_bytes, before))  #67 (line in Coconut source)
+    fail = lambda h: IO(lambda: (h.write(b"Goodbye"), 1 // 0)[1])  #68 (line in Coconut source)
+    assert (  #69 (line in Coconut source)
+        (isinstance)(  #71 (line in Coconut source)
+        raised(lambda: unIO(asIO(with_file(str(path), mode, fail)))),  #70 (line in Coconut source)
+        ZeroDivisionError))  #71 (line in Coconut source)
+    assert [contents(tmp_path / name) for name in os.listdir(tmp_path)] == before  #73 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("write", WRITES)  #93 (line in Coconut source)
-def test_write(tmp_path, write, monkeypatch):  #94 (line in Coconut source)
-    monkeypatch.chdir(tmp_path)  #95 (line in Coconut source)
-    unIO(asIO(write("relative", b"Hello World")))  #96 (line in Coconut source)
-    unIO(asIO(ensureFileDurable("relative")))  #97 (line in Coconut source)
-    assert contents(tmp_path / "relative") == b"Hello World"  #98 (line in Coconut source)
-    umask = os.umask(0)  #99 (line in Coconut source)
-    os.umask(umask)  #100 (line in Coconut source)
-    assert stat.S_IMODE(os.stat("relative").st_mode) == 0o666 & ~umask  #101 (line in Coconut source)
+@pytest.mark.parametrize("with_file", ATOMIC)  #76 (line in Coconut source)
+def test_nobody_sees_it_half_written(tmp_path, with_file):  #77 (line in Coconut source)
+    path = tmp_path / "file"  #78 (line in Coconut source)
+    path.write_bytes(b"old")  #79 (line in Coconut source)
+
+    def write(h):  #81 (line in Coconut source)
+        h.write(b"new")  #82 (line in Coconut source)
+        h.flush()  #83 (line in Coconut source)
+        seen = contents(path)  #84 (line in Coconut source)
+        path.unlink()  #85 (line in Coconut source)
+        return seen  #86 (line in Coconut source)
+
+
+    assert (  #88 (line in Coconut source)
+        unIO(asIO(with_file(str(path), WriteMode(), lambda h: IO(lambda: write(h))))) == b"old")  #89 (line in Coconut source)
+    assert contents(path) == b"new"  #91 (line in Coconut source)
 
 
 
-def test_in_a_reader(tmp_path):  #104 (line in Coconut source)
-    @do  #105 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"ReaderT": lambda: not TYPE_CHECKING and ReaderT, "str": lambda: not TYPE_CHECKING and str, "IO": lambda: not TYPE_CHECKING and IO, "int": lambda: not TYPE_CHECKING and int})  #106 (line in Coconut source)
-    async def save() -> ReaderT[str, IO, int]:  #106 (line in Coconut source)
-        n = await withBinaryFileAtomic(str(tmp_path / "x"), WriteMode(), lambda h: ReaderT(  #107 (line in Coconut source)
-            lambda text: IO(lambda: h.write(text.encode()))))  #108 (line in Coconut source)
-        return pure(n)  #110 (line in Coconut source)
+@pytest.mark.parametrize("write", WRITES)  #94 (line in Coconut source)
+def test_write(tmp_path, write, monkeypatch):  #95 (line in Coconut source)
+    monkeypatch.chdir(tmp_path)  #96 (line in Coconut source)
+    unIO(asIO(write("relative", b"Hello World")))  #97 (line in Coconut source)
+    unIO(asIO(ensureFileDurable("relative")))  #98 (line in Coconut source)
+    assert contents(tmp_path / "relative") == b"Hello World"  #99 (line in Coconut source)
+    umask = os.umask(0)  #100 (line in Coconut source)
+    os.umask(umask)  #101 (line in Coconut source)
+    assert stat.S_IMODE(os.stat("relative").st_mode) == 0o666 & ~umask  #102 (line in Coconut source)
 
 
-    assert unIO(runReaderT(save(), "text")) == 4  #112 (line in Coconut source)
-    assert contents(tmp_path / "x") == b"text"  #113 (line in Coconut source)
+
+def test_in_a_reader(tmp_path):  #105 (line in Coconut source)
+    @do  #106 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"ReaderT": lambda: not TYPE_CHECKING and ReaderT, "str": lambda: not TYPE_CHECKING and str, "IO": lambda: not TYPE_CHECKING and IO, "int": lambda: not TYPE_CHECKING and int})  #107 (line in Coconut source)
+    async def save() -> ReaderT[str, IO, int]:  #107 (line in Coconut source)
+        n = await withBinaryFileAtomic(str(tmp_path / "x"), WriteMode(), lambda h: ReaderT(  #108 (line in Coconut source)
+            lambda text: IO(lambda: h.write(text.encode()))))  #109 (line in Coconut source)
+        return pure(n)  #111 (line in Coconut source)
+
+
+    assert unIO(runReaderT(save(), "text")) == 4  #113 (line in Coconut source)
+    assert contents(tmp_path / "x") == b"text"  #114 (line in Coconut source)

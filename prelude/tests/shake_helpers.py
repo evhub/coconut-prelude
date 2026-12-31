@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32701f88
+# __coconut_hash__ = 0xcd14ecf2
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/shake_helpers.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,142 +88,147 @@ if not TYPE_CHECKING:
 
 
 import os  #3 (line in Coconut source)
-import time  #4 (line in Coconut source)
-if TYPE_CHECKING:  #5 (line in Coconut source)
-    import typing as T  #5 (line in Coconut source)
-else:  #5 (line in Coconut source)
-    try:  #5 (line in Coconut source)
-        T = _coconut.typing  #5 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
+import threading  #4 (line in Coconut source)
+import time  #5 (line in Coconut source)
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
-from prelude.base.foldable import sequence_  #7 (line in Coconut source)
-from prelude.base.io import IO  #8 (line in Coconut source)
-from prelude.base.io import unIO  #8 (line in Coconut source)
-from prelude.base.types import Unit  #9 (line in Coconut source)
-from prelude.Development.Shake import Action  #10 (line in Coconut source)
-from prelude.Development.Shake import Rules  #10 (line in Coconut source)
-from prelude.Development.Shake import liftIO  #10 (line in Coconut source)
-from prelude.Development.Shake import shakeArgs  #10 (line in Coconut source)
-from prelude.Development.Shake import shakeOptions  #10 (line in Coconut source)
-from prelude.Development.Shake.Internal.Options import ShakeOptions  #13 (line in Coconut source)
-from prelude.System.Environment import withArgs  #14 (line in Coconut source)
+from prelude.base.foldable import sequence_  #8 (line in Coconut source)
+from prelude.base.io import IO  #9 (line in Coconut source)
+from prelude.base.io import unIO  #9 (line in Coconut source)
+from prelude.base.types import Unit  #10 (line in Coconut source)
+from prelude.Development.Shake import Action  #11 (line in Coconut source)
+from prelude.Development.Shake import Rules  #11 (line in Coconut source)
+from prelude.Development.Shake import liftIO  #11 (line in Coconut source)
+from prelude.Development.Shake import shakeArgs  #11 (line in Coconut source)
+from prelude.Development.Shake import shakeOptions  #11 (line in Coconut source)
+from prelude.Development.Shake.Internal.Options import ShakeOptions  #14 (line in Coconut source)
+from prelude.System.Environment import withArgs  #15 (line in Coconut source)
 
-from prelude.tests.helpers import raised  #16 (line in Coconut source)
-
-
-_times = iter(count(time.time_ns() - 10**12, 10**9))  #19 (line in Coconut source)
+from prelude.tests.helpers import raised  #17 (line in Coconut source)
 
 
-def write(path: str, text: str) -> None:  #22 (line in Coconut source)
-    """Writes a file, whose time is never the same as before."""  #23 (line in Coconut source)
-    directory = os.path.dirname(path)  #24 (line in Coconut source)
-    if directory:  #25 (line in Coconut source)
-        os.makedirs(directory, exist_ok=True)  #26 (line in Coconut source)
-    with open(path, "w") as file:  #27 (line in Coconut source)
-        file.write(text)  #28 (line in Coconut source)
-    now = next(_times)  #29 (line in Coconut source)
-    os.utime(path, ns=(now, now))  #30 (line in Coconut source)
+_times = iter(count(time.time_ns() - 10**12, 10**9))  #20 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(write)  #22 (line in Coconut source)
+def write(path: str, text: str) -> None:  #23 (line in Coconut source)
+    """Writes a file, whose time is never the same as before."""  #24 (line in Coconut source)
+    directory = os.path.dirname(path)  #25 (line in Coconut source)
+    if directory:  #26 (line in Coconut source)
+        os.makedirs(directory, exist_ok=True)  #27 (line in Coconut source)
+    with open(path, "w", encoding="utf-8", newline="") as file:  #28 (line in Coconut source)
+        file.write(text)  #29 (line in Coconut source)
+    now = next(_times)  #30 (line in Coconut source)
+    os.utime(path, ns=(now, now))  #31 (line in Coconut source)
 
 
-@_coconut_tco  #33 (line in Coconut source)
-def append(path: str, text: str) -> None:  #33 (line in Coconut source)
-    return _coconut_tail_call_of(write)(path, (read(path) if os.path.exists(path) else "") + text)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(write)  #23 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #33 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def append(path: str, text: str) -> None:  #34 (line in Coconut source)
+    return _coconut_tail_call_of(write)(path, (read(path) if os.path.exists(path) else "") + text)  #35 (line in Coconut source)
 
 
-def read(path: str) -> str:  #37 (line in Coconut source)
-    with open(path) as file:  #38 (line in Coconut source)
-        return file.read()  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #37 (line in Coconut source)
+def read(path: str) -> str:  #38 (line in Coconut source)
+    with open(path, encoding="utf-8", newline="") as file:  #39 (line in Coconut source)
+        return file.read()  #40 (line in Coconut source)
 
 
-@_coconut_tco  #42 (line in Coconut source)
-def do_io(thunk: _coconut.typing.Callable[[], T.Any]) -> Action[T.Any]:  #42 (line in Coconut source)
-    """What a function does, in a rule."""  #43 (line in Coconut source)
-    return _coconut_tail_call_of(liftIO)(IO(thunk))  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(do_io)  #42 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def do_io(thunk: _coconut.typing.Callable[[], T.Any]) -> Action[T.Any]:  #43 (line in Coconut source)
+    """What a function does, in a rule."""  #44 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(IO(thunk))  #45 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def log(text: str) -> Action[Unit]:  #47 (line in Coconut source)
-    """Adds to a file, to say that something ran."""  #48 (line in Coconut source)
-    return _coconut_tail_call_of(do_io)(lambda: _log(text))  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(do_io)  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(log)  #47 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def log(text: str) -> Action[Unit]:  #48 (line in Coconut source)
+    """Adds to a file, to say that something ran."""  #49 (line in Coconut source)
+    return _coconut_tail_call_of(do_io)(lambda: _log(text))  #50 (line in Coconut source)
 
 
-def _log(text: str) -> (_coconut.typing.Tuple[()]):  #52 (line in Coconut source)
-    with open("log", "a") as file:  #53 (line in Coconut source)
-        file.write(text)  #54 (line in Coconut source)
-    return ()  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log)  #52 (line in Coconut source)
+_logging = threading.Lock()  #53 (line in Coconut source)
 
 
-def logged() -> str:  #58 (line in Coconut source)
-    """What has been logged since the last time."""  #59 (line in Coconut source)
-    text = read("log") if os.path.exists("log") else ""  #60 (line in Coconut source)
-    if text:  #61 (line in Coconut source)
-        os.remove("log")  #62 (line in Coconut source)
-    return text  #63 (line in Coconut source)
+def _log(text: str) -> (_coconut.typing.Tuple[()]):  #56 (line in Coconut source)
+    # (two threads can write to the same place on Windows)
+    with _logging, open("log", "a") as file:  #58 (line in Coconut source)
+        file.write(text)  #59 (line in Coconut source)
+    return ()  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log)  #56 (line in Coconut source)
 
 
-def attempt(  #66 (line in Coconut source)
-    rules: Rules[T.Any],  #67 (line in Coconut source)
-    *args: str,  #68 (line in Coconut source)
-    opts: ShakeOptions=shakeOptions) -> (  #69 (line in Coconut source)
-    _coconut.typing.Tuple[_coconut.typing.Optional[BaseException], T.List[str]]):  #70 (line in Coconut source)
-    """What a build program with these arguments raises, and its messages."""  #71 (line in Coconut source)
-    messages: T.List[str] = []  #72 (line in Coconut source)
-    quiet = opts._replace(shakeOutput=(lambda _, msg: IO(lambda: ((__coconut_none_coalesce_0__ if (__coconut_none_coalesce_0__ := messages.append(msg)) else () if __coconut_none_coalesce_0__ is None else __coconut_none_coalesce_0__) if TYPE_CHECKING else () if (__coconut_none_coalesce_0__ := messages.append(msg)) is None else __coconut_none_coalesce_0__))))  #73 (line in Coconut source)
-    return (  #74 (line in Coconut source)
-        raised(lambda: unIO(withArgs(["--exception", *args], shakeArgs(quiet, rules)))),  #75 (line in Coconut source)
-        messages)  #76 (line in Coconut source)
+def logged() -> str:  #63 (line in Coconut source)
+    """What has been logged since the last time."""  #64 (line in Coconut source)
+    text = read("log") if os.path.exists("log") else ""  #65 (line in Coconut source)
+    if text:  #66 (line in Coconut source)
+        os.remove("log")  #67 (line in Coconut source)
+    return text  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged)  #63 (line in Coconut source)
 
 
-def build(  #80 (line in Coconut source)
-    rules: Rules[T.Any],  #81 (line in Coconut source)
-    *args: str,  #82 (line in Coconut source)
-    opts: ShakeOptions=shakeOptions  #83 (line in Coconut source)
-    ) -> T.List[str]:  #84 (line in Coconut source)
-    """Runs a build program, and gives its messages."""  #85 (line in Coconut source)
-    error, messages = attempt(rules, *args, opts=opts)  #86 (line in Coconut source)
-    if error is not None:  #87 (line in Coconut source)
-        raise error  #88 (line in Coconut source)
-    return messages  #89 (line in Coconut source)
+def attempt(  #71 (line in Coconut source)
+    rules: Rules[T.Any],  #72 (line in Coconut source)
+    *args: str,  #73 (line in Coconut source)
+    opts: ShakeOptions=shakeOptions) -> (  #74 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut.typing.Optional[BaseException], T.List[str]]):  #75 (line in Coconut source)
+    """What a build program with these arguments raises, and its messages."""  #76 (line in Coconut source)
+    messages: T.List[str] = []  #77 (line in Coconut source)
+    quiet = opts._replace(shakeOutput=(lambda _, msg: IO(lambda: ((__coconut_none_coalesce_0__ if (__coconut_none_coalesce_0__ := messages.append(msg)) else () if __coconut_none_coalesce_0__ is None else __coconut_none_coalesce_0__) if TYPE_CHECKING else () if (__coconut_none_coalesce_0__ := messages.append(msg)) is None else __coconut_none_coalesce_0__))))  #78 (line in Coconut source)
+    return (  #79 (line in Coconut source)
+        raised(lambda: unIO(withArgs(["--exception", *args], shakeArgs(quiet, rules)))),  #80 (line in Coconut source)
+        messages)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(build)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt)  #71 (line in Coconut source)
 
 
-def crash(rules: Rules[T.Any], *args: str, opts: ShakeOptions=shakeOptions) -> str:  #92 (line in Coconut source)
-    """What a build that fails says."""  #93 (line in Coconut source)
-    return str(attempt(rules, *args, opts=opts)[0])  #94 (line in Coconut source)
+def build(  #85 (line in Coconut source)
+    rules: Rules[T.Any],  #86 (line in Coconut source)
+    *args: str,  #87 (line in Coconut source)
+    opts: ShakeOptions=shakeOptions  #88 (line in Coconut source)
+    ) -> T.List[str]:  #89 (line in Coconut source)
+    """Runs a build program, and gives its messages."""  #90 (line in Coconut source)
+    error, messages = attempt(rules, *args, opts=opts)  #91 (line in Coconut source)
+    if error is not None:  #92 (line in Coconut source)
+        raise error  #93 (line in Coconut source)
+    return messages  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(crash)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(build)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def all_of(*rules: Rules[T.Any]) -> Rules[Unit]:  #97 (line in Coconut source)
-    return _coconut_tail_call_of(sequence_)(rules)  #97 (line in Coconut source)
+def crash(rules: Rules[T.Any], *args: str, opts: ShakeOptions=shakeOptions) -> str:  #97 (line in Coconut source)
+    """What a build that fails says."""  #98 (line in Coconut source)
+    return str(attempt(rules, *args, opts=opts)[0])  #99 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_of)  #97 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(crash)  #97 (line in Coconut source)
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def all_of(*rules: Rules[T.Any]) -> Rules[Unit]:  #102 (line in Coconut source)
+    return _coconut_tail_call_of(sequence_)(rules)  #102 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all_of)  #102 (line in Coconut source)

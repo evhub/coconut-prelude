@@ -22,7 +22,7 @@ from prelude.Brick.Keybindings.KeyEvents import KeyEvents, keyEventsList
 from prelude.Brick.Keybindings.Normalize import normalizeKey
 from prelude.Data.Ini.Config import IniParser, fieldMbOf, parseIniFile, sectionMb
 from prelude.Data.Maybe import catMaybes
-from prelude.Data.Text.IO import readFile
+from prelude.Data.Text.IO.Utf8 import readFile
 from prelude.Graphics.Vty.Input.Events import (
     KBackTab,
     KBegin,

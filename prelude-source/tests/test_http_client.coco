@@ -1,6 +1,7 @@
 """Tests for http-client, http-client-tls, and http-conduit, with Warp as the server."""
 
 import gzip
+import os
 import typing as T
 
 
@@ -231,7 +232,10 @@ def test_streaming(tmp_path: T.Any) -> None:
 
 
 def test_multipart(tmp_path: T.Any) -> None:
-    path = tmp_path / 'a"b.txt'
+    # (Windows doesn't allow a name like that)
+    name = "a b.txt" if os.name == "nt" else 'a"b.txt'
+    quoted = name.replace('"', "%22").encode()
+    path = tmp_path / name
     path.write_bytes(b"file")
     parts = [
         partBS("a", b"1"),
@@ -241,13 +245,13 @@ def test_multipart(tmp_path: T.Any) -> None:
     ]
     expected = b"\r\n".join([
         b"--XX", b'Content-Disposition: form-data; name="a"', b"", b"1", b"--XX",
-        b'Content-Disposition: form-data; name="f"; filename="a%22b.txt"',
+        b'Content-Disposition: form-data; name="f"; filename="%s"' % quoted,
         b"Content-Type: text/plain",
         b"X-A: b",
         b"",
         b"file",
         b"--XX",
-        b'Content-Disposition: form-data; name="g"; filename="a%22b.txt"',
+        b'Content-Disposition: form-data; name="g"; filename="%s"' % quoted,
         b"Content-Type: text/plain",
         b"",
         b"file",

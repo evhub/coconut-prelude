@@ -1,0 +1,72 @@
+"""
+What only happens on Windows.
+"""
+
+import os
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.Path import (
+    absdir, absfile, dirname, filename, parent, relfile, toFilePath
+)
+from prelude.Path import operator </>
+from prelude.System.FilePath import (
+    dropTrailingPathSeparator, isRelative, normalise, splitDrive
+)
+from prelude.System.Log.FastLogger import (
+    flushLogStr, newFileLoggerSet, pushLogStr, renewLoggerSet, rmLoggerSet
+)
+
+pytestmark = pytest.mark.skipif(os.name != "nt", reason="it's about Windows")
+
+
+def test_normalise() -> None:
+    # (the examples of Haskell's documentation)
+    cases = {
+        "c:\\file/bob\\": "C:\\file\\bob\\",
+        "c:\\": "C:\\",
+        "C:.\\": "C:",
+        "\\\\server\\test": "\\\\server\\test",
+        "//server/test": "\\\\server\\test",
+        "c:/file": "C:\\file",
+        "/file": "\\file",
+        "\\": "\\",
+        "/./": "\\",
+        "./bob/./fred": "bob\\fred",
+        "./": ".\\",
+    }
+    assert {path: normalise(path) for path in cases} == cases
+
+
+def test_drives() -> None:
+    assert splitDrive("c:/file") == ("c:/", "file")
+    assert splitDrive("/test") == ("", "/test") and isRelative("/test")
+    assert dropTrailingPathSeparator("c:\\") == "c:\\"
+    assert dropTrailingPathSeparator("c:\\a\\") == "c:\\a"
+
+
+def test_paths() -> None:
+    file = absdir("c:/users/me") </> relfile("a/b.txt")
+    assert toFilePath(file) == "C:\\users\\me\\a\\b.txt"
+    assert file == absfile("C:\\users/me//a\\b.txt")
+    assert (toFilePath(parent(file)), toFilePath(filename(file))) == (
+        "C:\\users\\me\\a\\", "b.txt"
+    )
+    assert toFilePath(dirname(parent(file))) == "a\\"
+    assert toFilePath(parent(absdir("c:/"))) == "C:\\"
+
+
+def test_renaming_a_log(tmp_path: T.Any) -> None:
+    path = tmp_path / "log"
+    logs = unIO(newFileLoggerSet(10, str(path)))
+    unIO(pushLogStr(logs, "one\n"))
+    unIO(flushLogStr(logs))
+    path.rename(tmp_path / "old")
+    unIO(pushLogStr(logs, "two\n"))
+    unIO(renewLoggerSet(logs))
+    unIO(pushLogStr(logs, "three\n"))
+    unIO(rmLoggerSet(logs))
+    assert (tmp_path / "old").read_bytes() == b"one\ntwo\n"
+    assert path.read_bytes() == b"three\n"

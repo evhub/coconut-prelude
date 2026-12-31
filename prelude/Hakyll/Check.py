@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd195459d
+# __coconut_hash__ = 0x16ba023f
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Hakyll/Check.coco by the Coconut compiler; edit that file rather than this one.
@@ -104,7 +104,6 @@ from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import seqM  #9 (line in Coconut source)
 from prelude.base.do_notation import do  #10 (line in Coconut source)
 from prelude.base.io import IO  #11 (line in Coconut source)
-from prelude.base.io import readFile  #11 (line in Coconut source)
 from prelude.base.show import show  #12 (line in Coconut source)
 from prelude.base.types import Left  #13 (line in Coconut source)
 from prelude.base.types import Right  #13 (line in Coconut source)
@@ -122,6 +121,7 @@ from prelude.Hakyll.Core.Logger import error  #18 (line in Coconut source)
 from prelude.Hakyll.Core.Logger import flush  #18 (line in Coconut source)
 from prelude.Hakyll.Core.Logger import header  #18 (line in Coconut source)
 from prelude.Hakyll.Core.Logger import Logger  #18 (line in Coconut source)
+from prelude.Hakyll.Core.Util.File import readText  #19 (line in Coconut source)
 from prelude.Hakyll.Core.Util.File import getRecursiveContents  #19 (line in Coconut source)
 from prelude.Hakyll.Web.Html import getUrls  #20 (line in Coconut source)
 from prelude.Hakyll.Web.Html import isExternal  #20 (line in Coconut source)
@@ -260,7 +260,7 @@ async def check(config: Configuration, logger: Logger, wanted: Check) -> IO[Exit
 @_coconut_lazy_annotated  #66 (line in Coconut source)
 async def _check_file(checking: _Checking, path: str) -> StateT[_Checked, IO, Unit]:  #66 (line in Coconut source)
     await liftIO(header(checking.logger, f"Checking file {path}"))  #67 (line in Coconut source)
-    text = await liftIO(readFile(path))  #68 (line in Coconut source)
+    text = await liftIO(readText(path))  #68 (line in Coconut source)
     return mapM_(  #69 (line in Coconut source)
         lambda url: _check_url(  #70 (line in Coconut source)
             checking, path, "http:" + url if url.startswith("//") else url),  #71 (line in Coconut source)

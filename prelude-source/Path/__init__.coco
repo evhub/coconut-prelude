@@ -11,6 +11,7 @@ A Path is a normalized one: there are no "..", and a directory's ends with a
 slash. It can be used anywhere in Python that takes a path, such as open.
 """
 
+import os as _os
 import typing as T
 
 from prelude.base.classes import pure
@@ -133,7 +134,7 @@ def _fromJSON(base: T.Any, kind: T.Any, text: str) -> T.Any:
 # Making them:
 
 
-def _has_parent(path: str) -> bool = ".." in path.split(F.pathSeparator)
+def _has_parent(path: str) -> bool = ".." in F.splitDirectories(path)
 
 
 def _single_lead(path: str) -> str = (
@@ -143,7 +144,9 @@ def _single_lead(path: str) -> str = (
 )
 
 
-def _file(path: str) -> str = _single_lead(F.normalise(path))
+def _file(path: str) -> str =
+    # (on Windows, two separators begin the name of a server)
+    F.normalise(path) if _os.name == "nt" else _single_lead(F.normalise(path))
 
 
 def _directory(path: str) -> str =

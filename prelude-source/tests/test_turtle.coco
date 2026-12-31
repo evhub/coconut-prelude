@@ -16,7 +16,7 @@ from prelude.Control.Monad.Managed import runManaged
 from prelude.Data.Time.Clock import nominalDiffTimeToSeconds
 from prelude.base.do_notation import do
 from prelude.base.io import unsafePerformIO
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import needs_posix_paths, needs_sh, posix, raised
 from prelude.Turtle import *  # NOQA
 from prelude.Turtle import testdir as is_dir, testfile as is_file, testpath as is_there
 from prelude.Turtle import operator .&&., operator .||.
@@ -179,6 +179,7 @@ def test_split_extension(path, before, after):
     assert splitExtension(path) == (before, after)
 
 
+@needs_posix_paths
 @pytest.mark.parametrize("func, cases", [
     (root, {"": "", "/": "/", "/foo": "/", "foo": ""}),
     (directory, {
@@ -273,6 +274,7 @@ def test_common_prefix(paths, prefix_):
     assert commonPrefix(paths) == prefix_
 
 
+@needs_posix_paths
 @pytest.mark.parametrize("before, path, rest", [
     ("", "", Just("")),
     ("", "/", Just("/")),
@@ -459,7 +461,7 @@ def test_files(here):
     ]
     run(rm("c.txt"))
     assert not run(is_there("c.txt")) and run(is_there(".")) and run(is_dir("."))
-    assert run(du("a.txt")) == B(12)
+    assert run(du("a.txt")) == B(os.path.getsize("a.txt"))
     run(touch("new"))
     os.utime("new", (0, 0))
     run(touch("new"))
@@ -477,7 +479,7 @@ def test_directories(here):
     run(symlink("top.txt", "src/link"))
     run(symlink("directory", "src/linked"))
     run(symlink("nowhere", "src/broken"))
-    assert sorted(_values(ls("src"))) == [
+    assert sorted(map(posix, _values(ls("src")))) == [
         "src/broken", "src/directory", "src/link", "src/linked", "src/top.txt"
     ]
     assert len(_values(lstree("src"))) == 9
@@ -486,8 +488,10 @@ def test_directories(here):
         for d_ in ("directory", "linked")
         for name in ("deep", "file.py")
     )
-    assert _values(Sh.find(suffix(".py"), "src")) == ["src/directory/file.py"]
-    assert sorted(_values(findtree(ends(".py"), lstree("src")))) == [
+    assert list(map(posix, _values(Sh.find(suffix(".py"), "src")))) == [
+        "src/directory/file.py"
+    ]
+    assert sorted(map(posix, _values(findtree(ends(".py"), lstree("src"))))) == [
         "src/directory/file.py", "src/linked/file.py"
     ]
     run(cptree("src", "dest"))
@@ -510,6 +514,9 @@ def test_directories(here):
     )
 
 
+@pytest.mark.skipif(
+    os.name == "nt", reason="files there aren't executable by their mode"
+)
 def test_permissions(here):
     run(touch("a"))
     assert (
@@ -567,6 +574,7 @@ def test_cache(here):
 # Programs:
 
 
+@needs_sh
 def test_commands(here):
     assert (
         run(proc("true", [], empty)) == ExitSuccess()
@@ -587,6 +595,7 @@ def test_commands(here):
     ]
 
 
+@needs_sh
 def test_failing_commands():
     failed = raised(=> run(procs("false", ["x"], empty)))
     assert failed `isinstance` ProcFailed and failed.args == (
@@ -611,9 +620,13 @@ def test_commands_that_stop():
     # one that doesn't read its input, and input that never ends
     assert run(proc("true", [], yes)) == ExitSuccess()
     assert run(procStrict("head", ["-n", "2"], yes)) == (ExitSuccess(), "y\ny\n")
+    assert _values(limit(2, inproc("yes", [], empty))) == ["y", "y"]
+
+
+@needs_sh
+def test_shell_commands_that_stop():
     start = python_time.monotonic()
     assert _values(limit(1, inshell("echo a; exec sleep 60", empty))) == ["a"]
-    assert _values(limit(2, inproc("yes", [], empty))) == ["y", "y"]
     assert _values(limit(1, inshellWithErr("echo a; exec sleep 60", empty))) == [
         Right("a")
     ]
@@ -645,19 +658,27 @@ def test_exit_codes():
     ]
 
 
+def _tool(directory_: str) -> str =
+    """A program's path."""
+    os.path.join(directory_, _tool_name)
+
+
+_tool_name = "tool.exe" if os.name == "nt" else "tool"
+
+
 def test_which(here, monkeypatch):
     run(mktree("one"))
     run(mktree("two"))
     (
-        ["one/tool", "two/tool"]
+        [_tool("one"), _tool("two")]
         |> map$(path => open(path, "w").close() or os.chmod(path, 0o755))
         |> consume
     )
     open("one/plain", "w").close()
-    monkeypatch.setenv("PATH", "missing:one:two")
+    monkeypatch.setenv("PATH", os.pathsep.join(["missing", "one", "two"]))
     assert (
-        _values(whichAll("tool")) == ["one/tool", "two/tool"]
-        and run(which("tool")) == Just("one/tool")
+        _values(whichAll(_tool_name)) == [_tool("one"), _tool("two")]
+        and run(which(_tool_name)) == Just(_tool("one"))
     )
     assert run(which("plain")) == nothing
 

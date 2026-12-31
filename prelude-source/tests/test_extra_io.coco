@@ -4,7 +4,7 @@ import typing as T
 import math
 
 from prelude import Just, nothing, Left, Right, IO, unIO, bind, seqM, pure
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import needs_sh, posix, raised
 import prelude.Control.Concurrent.Extra as C
 import prelude.Control.Exception.Extra as E
 import prelude.Data.Either.Extra as Ei
@@ -154,7 +154,7 @@ def _touch(root: str, names: T.List[str]) -> None = (
     )
     |> const(None)
 ) where:
-    def dirname(path) = path.rpartition("/")[0]
+    def dirname(path) = posix(path).rpartition("/")[0]
 
 
 def test_files() -> None:
@@ -162,7 +162,7 @@ def test_files() -> None:
         def go(root: str) -> IO[T.List[str]]:
             _touch(root, names)
             return op(root) `bind` (
-                paths => pure([path[len(root) + 1 :] for path in paths])
+                paths => pure([posix(path[len(root) + 1 :]) for path in paths])
             )
 
         return unIO(I.withTempDir(go))
@@ -225,6 +225,7 @@ def test_temporary_files() -> None:
     )
 
 
+@needs_sh
 def test_output() -> None:
     assert unIO(I.captureOutput(I.putStrLn("1"))) == ("1\n", ())
     assert unIO(P.systemOutput("echo out; echo err >&2; exit 3")) == (

@@ -4,7 +4,7 @@ import os
 import typing as T
 from pathlib import Path
 
-from prelude import Just, Left, Nothing, nothing, read, show, unIO
+from prelude import IO, Just, Left, Nothing, nothing, read, show, unIO
 from prelude import operator <>
 from prelude.System.FilePath.Glob import (
     CompOptions,
@@ -29,6 +29,7 @@ from prelude.System.FilePath.Glob import (
 from prelude.System.FilePath.Glob.Primitive import (
     charRange, literal, numberRange, recursiveWildcard, singleWildcard, wildcard,
 )
+from prelude.tests.helpers import native, posix
 
 
 MATCHES = """
@@ -89,7 +90,7 @@ def test_decompile() -> None:
         "[cab]": "[a-c]",
         "<007->": "<7->", "[[:digit:]a-f]": "[0-9a-f]",
     }
-    assert {pattern: decompile(\compile(pattern)) for pattern in cases} == cases
+    assert {pattern: posix(decompile(\compile(pattern))) for pattern in cases} == cases
     assert show(\compile("a*")) == 'compile "a*"' and read('compile "a*"') == \compile(
         "a*"
     )
@@ -109,8 +110,8 @@ def test_compile_options() -> None:
     assert tryCompileWith(strict._replace(pathSepInRanges=False), "[/]") == Left(
         "compile :: path separator within []"
     )
-    posix = \match$(compileWith(compPosix, "a<1-2>"))
-    assert posix("a<1-2>") and not posix("a1")
+    in_posix = \match$(compileWith(compPosix, "a<1-2>"))
+    assert in_posix("a<1-2>") and not in_posix("a1")
     literally = CompOptions(wildcards=False, characterRanges=False)
     assert isLiteral(compileWith(literally, "a*[b]?")) and not isLiteral(\compile("a?"))
 
@@ -136,7 +137,8 @@ def test_simplify() -> None:
         "a/.": "a/.",
     }
     assert (
-        {pattern: decompile(simplify(\compile(pattern))) for pattern in cases} == cases
+        {pattern: posix(decompile(simplify(\compile(pattern)))) for pattern in cases}
+        == cases
     )
 
 
@@ -151,7 +153,7 @@ def test_common_directory() -> None:
         "/usr/lib*": ("/usr/", "lib*"), "a/b": ("a/", "b"),
     }
     assert {p: commonDirectory(p) for p in cases} == {
-        p: (d, \compile(r)) for p, (d, r) in cases.items()
+        p: (native(d), \compile(r)) for p, (d, r) in cases.items()
     }
     assert (
         [literal(d) <> r == \compile(p) for p in cases for d, r in [commonDirectory(p)]]
@@ -176,6 +178,19 @@ def _tree(tmp_path: Path) -> None:
     os.symlink(tmp_path / "System", tmp_path / "System" / "Loop")
 
 
+def _found(search: IO[T.Any]) -> T.Any =
+    """What a search finds, with paths written with /s."""
+    _with_posix(unIO(search))
+
+
+case def _with_posix:
+    type(found: T.Any) -> T.Any
+    case(str() as path) = posix(path)
+    case(found `isinstance` (list, Just)) = found |> fmap$(_with_posix)
+    case((matched, unmatched)) = (_with_posix(matched), _with_posix(unmatched))
+    case(found) = found
+
+
 def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
     _tree(tmp_path)
     monkeypatch.chdir(tmp_path)
@@ -184,8 +199,8 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
         ["System/FilePath/Glob/Directory.hs"],
         ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"],
     ]
-    assert unIO(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())
-    assert unIO(globDir(patterns, "System")) == found
+    assert _found(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())
+    assert _found(globDir(patterns, "System")) == found
     matched, unmatched = unIO(
         globDirWith(GlobOptions(includeUnmatched=True), patterns, "System")
     )
@@ -223,12 +238,14 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
         ("System", "**/System/README"): [],
         ("System", "nothing/*"): [],
         ("", "System/R*"): ["System/README"],
-        ("", "Sys*/R*"): [str(tmp_path / "System" / "README")],
-        ("System", f"{tmp_path}/System/R*"): [str(tmp_path / "System" / "README")],
+        ("", "Sys*/R*"): [(tmp_path / "System" / "README").as_posix()],
+        ("System", f"{tmp_path}/System/R*"): [
+            (tmp_path / "System" / "README").as_posix()
+        ],
         ("System", ".*"): ["System/.", "System/..", "System/.hidden"],
     }
-    assert {(d, p): unIO(globDir1(p, d)) for d, p in cases} == cases
-    assert {(d, p): unIO(globDir([p, p], d))[0] for d, p in cases if d} == {
+    assert {(d, p): _found(globDir1(p, d)) for d, p in cases} == cases
+    assert {(d, p): _found(globDir([p, p], d))[0] for d, p in cases if d} == {
         k: v for k, v in cases.items() if k[0]
     }
-    assert unIO(glob("System/*E")) == ["System/README"]
+    assert _found(glob("System/*E")) == ["System/README"]

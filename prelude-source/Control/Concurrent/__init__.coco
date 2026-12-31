@@ -10,7 +10,7 @@ import sys as _sys
 import threading as _threading
 import time as _time
 
-from prelude.base.ready import can_read
+from prelude.base.windows import can_read
 from prelude.base.types import Either, Unit, nothing
 from prelude.base.io import IO, unIO
 from prelude.base.classes import bind, seqM

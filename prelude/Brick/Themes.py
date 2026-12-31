@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9925b741
+# __coconut_hash__ = 0x633c64ee
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Brick/Themes.coco by the Coconut compiler; edit that file rather than this one.
@@ -133,8 +133,8 @@ from prelude.Data.Ini.Config import fieldMbOf  #35 (line in Coconut source)
 from prelude.Data.Ini.Config import parseIniFile  #35 (line in Coconut source)
 from prelude.Data.Ini.Config import sectionMb  #35 (line in Coconut source)
 from prelude.Data.Maybe import fromMaybe  #42 (line in Coconut source)
-from prelude.Data.Text.IO import readFile  #43 (line in Coconut source)
-from prelude.Data.Text.IO import writeFile  #43 (line in Coconut source)
+from prelude.Data.Text.IO.Utf8 import readFile  #43 (line in Coconut source)
+from prelude.Data.Text.IO.Utf8 import writeFile  #43 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import Attr  #44 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import Default  #44 (line in Coconut source)
 from prelude.Graphics.Vty.Attributes import KeepCurrent  #44 (line in Coconut source)

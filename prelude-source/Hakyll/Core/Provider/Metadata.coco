@@ -7,12 +7,13 @@ import re as _re
 
 from prelude.base.classes import pure
 from prelude.base.do_notation import \do
-from prelude.base.io import IO, readFile
+from prelude.base.io import IO
 from prelude.base.types import Either, either, Just, Left, Maybe, Nothing, Right
 from prelude.Control.Exception import throwIO
 from prelude.Data.Aeson import Null, Object, Value
 from prelude.Data.Yaml import decodeEither_
 from prelude.Data.Yaml.Internal import AesonException, ParseException
+from prelude.Hakyll.Core.Util.File import readText
 from prelude.Hakyll.Core.Identifier import Identifier
 from prelude.Hakyll.Core.Metadata import Metadata
 from prelude.Hakyll.Core.Provider.Internal import _lookup, Provider, resourceFilePath
@@ -77,14 +78,14 @@ def loadMetadataHeader(path: str) -> IO[(Metadata; str)] =
     """
     loadMetadataHeader :: FilePath -> IO (Metadata, String)
     """
-    readFile(path).__bind__(text => _checked(path, parsePage(text)))
+    readText(path).__bind__(text => _checked(path, parsePage(text)))
 
 
 def loadMetadataFile(path: str) -> IO[Metadata] =
     """
     loadMetadataFile :: FilePath -> IO Metadata
     """
-    readFile(path).__bind__(text => _checked(path, parseMetadata(text)))
+    readText(path).__bind__(text => _checked(path, parseMetadata(text)))
 
 
 def probablyHasMetadataHeader(path: str) -> IO[bool] =

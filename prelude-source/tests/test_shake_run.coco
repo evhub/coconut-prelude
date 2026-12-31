@@ -117,7 +117,7 @@ from prelude.System.Environment import withArgs
 from prelude.System.Exit import ExitFailure, ExitSuccess
 from prelude.System.Timeout import timeout
 
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import needs_sh, raised
 from prelude.tests.shake_helpers import (
     all_of,
     append,
@@ -141,6 +141,8 @@ def _directory(tmp_path: T.Any, monkeypatch: T.Any) -> None:
 
 _helper = [sys.executable, "-c", r"""
 import os, subprocess, sys, time
+sys.stdout.reconfigure(newline="\n")
+sys.stderr.reconfigure(newline="\n")
 for arg in sys.argv[1:]:
     what, rest = arg[0], arg[1:]
     if what == "o": print(rest)
@@ -157,6 +159,10 @@ for arg in sys.argv[1:]:
 """]
 
 
+#: how an argument with a space is shown
+_quoted = '"a b"' if os.name == "nt" else "'a b'"
+
+
 def test_what_commands_print() -> None:
     assert unIO(cmdIO((Stderr, Stdout), _helper, ["ostuff goes here", "eother stuff"])) == (
         "other stuff\n", "stuff goes here\n"
@@ -170,7 +176,7 @@ def test_what_commands_print() -> None:
     line, seconds = unIO(
         cmdIO((CmdLine, CmdTime), "echo", ["a b", "c"], EchoStdout(False))
     )
-    assert (line, seconds < 10) == ("echo 'a b' c", True)
+    assert (line, seconds < 10) == (f"echo {_quoted} c", True)
 
 
 def test_what_commands_are_given(monkeypatch: T.Any) -> None:
@@ -189,6 +195,7 @@ def test_what_commands_are_given(monkeypatch: T.Any) -> None:
     ]] == ["two", "x", "y", "none", "z", "hello world", "", ""]
 
 
+@needs_sh
 def test_shells_and_paths() -> None:
     write("bin/shake_helper", "#!/bin/sh\necho found\n")
     os.chmod("bin/shake_helper", 0o755)
@@ -251,7 +258,7 @@ def test_commands_in_rules() -> None:
         out => cmd(Stdout, "echo", ["a b"]) `bind` (text => writeFile_(out, text))
     )
     messages = build(rules, "out", "--verbose")
-    assert read("out") == "a b\n" and "echo 'a b'" in messages
+    assert read("out") == "a b\n" and f"echo {_quoted}" in messages
     assert "# echo (for out)" in build(rules, "out", "--rebuild")
     build(all_of(phony("x", cmd_("not_a_process")), want(["x"])), "--skip-commands")
     assert (

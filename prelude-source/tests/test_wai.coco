@@ -1259,7 +1259,11 @@ def test_warp_tls(tmp_path: T.Any) -> None:
     ))
     assert unIO(page) == "x" * 100000
     # and what isn't TLS doesn't stop the server
-    assert b"HTTP" not in _talk(port, b"GET / HTTP/1.0\r\n\r\n")
+    # (the server doesn't read what isn't TLS to its end, so that it can be a reset)
+    said: T.List[bytes] = []
+    refused = raised(() => said.append(_talk(port, b"GET / HTTP/1.0\r\n\r\n")))
+    assert b"HTTP" not in b"".join(said)
+    assert refused is None or refused `isinstance` ConnectionResetError
     assert unIO(Client.httpLbs(url, trusting)).responseBody == b"True"
     unIO(killThread(server))
 

@@ -49,7 +49,7 @@ from prelude.Test.Hspec.Formatters import (
 )
 import prelude.Test.Hspec.Megaparsec as HM
 
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import posix, raised
 
 
 plain = defaultConfig._replace(
@@ -267,7 +267,8 @@ def test_locations(capsys):
         int(n) for n in re.findall(r"test_hspec\.coco:(\d+)", capsys.readouterr().out)
     ]
     with open(
-        __file__.replace("/prelude/", "/prelude-source/").removesuffix(".py") + ".coco"
+        posix(__file__).replace("/prelude/", "/prelude-source/").removesuffix(".py")
+        + ".coco"
     ) as file:
         source = file.read().splitlines()
     assert line > 0 and len(found) == 2

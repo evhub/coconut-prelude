@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x21bc5dd8
+# __coconut_hash__ = 0x79fe3e6e
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/System/Envy.coco by the Coconut compiler; edit that file rather than this one.
@@ -1185,84 +1185,85 @@ else:  #296 (line in Coconut source)
 
 @_coconut_tco  #311 (line in Coconut source)
 def _setting(func: _coconut.typing.Callable[[EnvVar], IO[Unit]], variables: EnvList) -> IO[Either[str, Unit]]:  #311 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(  #312 (line in Coconut source)
-        _coconut_partial(either, _coconut_base_compose(str, (Left, 0, False)), Right),  #313 (line in Coconut source)
-        try_(mapM_(func, variables.variables), OSError))  #312 (line in Coconut source)
+    # (Windows' names are checked before the system is asked)
+    return _coconut_tail_call_of((fmap))(  #313 (line in Coconut source)
+        _coconut_partial(either, _coconut_base_compose(str, (Left, 0, False)), Right),  #314 (line in Coconut source)
+        try_(mapM_(func, variables.variables), (OSError, ValueError)))  #313 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_setting)  #311 (line in Coconut source)
 
 
-@_coconut_tco  #317 (line in Coconut source)
-def setEnvironment(variables: EnvList) -> IO[Either[str, Unit]]:  #317 (line in Coconut source)
+@_coconut_tco  #318 (line in Coconut source)
+def setEnvironment(variables: EnvList) -> IO[Either[str, Unit]]:  #318 (line in Coconut source)
     """
     setEnvironment :: EnvList a -> IO (Either String ())
-    """  #320 (line in Coconut source)
-    return _coconut_tail_call_of(_setting)(lambda v: setEnv(v.variableName, v.variableValue), variables)  #321 (line in Coconut source)
+    """  #321 (line in Coconut source)
+    return _coconut_tail_call_of(_setting)(lambda v: setEnv(v.variableName, v.variableValue), variables)  #322 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setEnvironment)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setEnvironment)  #318 (line in Coconut source)
 
 
-@_coconut_tco  #324 (line in Coconut source)
-def setEnvironment_(x: T.Any) -> IO[Either[str, Unit]]:  #324 (line in Coconut source)
+@_coconut_tco  #325 (line in Coconut source)
+def setEnvironment_(x: T.Any) -> IO[Either[str, Unit]]:  #325 (line in Coconut source)
     """
     setEnvironment' :: ToEnv a => a -> IO (Either String ())
-    """  #327 (line in Coconut source)
-    return _coconut_tail_call_of(setEnvironment)(toEnv(x))  #328 (line in Coconut source)
+    """  #328 (line in Coconut source)
+    return _coconut_tail_call_of(setEnvironment)(toEnv(x))  #329 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setEnvironment_)  #324 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setEnvironment_)  #325 (line in Coconut source)
 
 
-@_coconut_tco  #331 (line in Coconut source)
-def unsetEnvironment(variables: EnvList) -> IO[Either[str, Unit]]:  #331 (line in Coconut source)
+@_coconut_tco  #332 (line in Coconut source)
+def unsetEnvironment(variables: EnvList) -> IO[Either[str, Unit]]:  #332 (line in Coconut source)
     """
     unsetEnvironment :: EnvList a -> IO (Either String ())
-    """  #334 (line in Coconut source)
-    return _coconut_tail_call_of(_setting)(lambda v: unsetEnv(v.variableName), variables)  #335 (line in Coconut source)
+    """  #335 (line in Coconut source)
+    return _coconut_tail_call_of(_setting)(lambda v: unsetEnv(v.variableName), variables)  #336 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsetEnvironment)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsetEnvironment)  #332 (line in Coconut source)
 
 
-@_coconut_tco  #338 (line in Coconut source)
-def unsetEnvironment_(x: T.Any) -> IO[Either[str, Unit]]:  #338 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
+def unsetEnvironment_(x: T.Any) -> IO[Either[str, Unit]]:  #339 (line in Coconut source)
     """
     unsetEnvironment' :: ToEnv a => a -> IO (Either String ())
-    """  #341 (line in Coconut source)
-    return _coconut_tail_call_of(unsetEnvironment)(toEnv(x))  #342 (line in Coconut source)
+    """  #342 (line in Coconut source)
+    return _coconut_tail_call_of(unsetEnvironment)(toEnv(x))  #343 (line in Coconut source)
 
 
 #: showEnv :: IO ()
 #: -- prints every variable
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsetEnvironment_)  #338 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsetEnvironment_)  #339 (line in Coconut source)
 
 
-showEnv: IO[Unit] = (bind)(getEnvironment, _coconut_partial(mapM_, print))  #347 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #347 (line in Coconut source)
+showEnv: IO[Unit] = (bind)(getEnvironment, _coconut_partial(mapM_, print))  #348 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #348 (line in Coconut source)
 
 
-__all__ = [  #350 (line in Coconut source)
-    "EnvVar",  #351 (line in Coconut source)
-    "EnvList",  #352 (line in Coconut source)
-    "makeEnv",  #353 (line in Coconut source)
-    "Option",  #354 (line in Coconut source)
-    "defOption",  #355 (line in Coconut source)
-    "toVar",  #356 (line in Coconut source)
-    "fromVar",  #357 (line in Coconut source)
-    "env",  #358 (line in Coconut source)
-    "envMaybe",  #359 (line in Coconut source)
-    "gFromEnvCustom",  #360 (line in Coconut source)
-    "fromEnv",  #361 (line in Coconut source)
-    "runEnv",  #362 (line in Coconut source)
-    "decodeEnv",  #363 (line in Coconut source)
-    "decode",  #364 (line in Coconut source)
-    "decodeWithDefaults",  #365 (line in Coconut source)
-    "toEnv",  #366 (line in Coconut source)
-    "setEnvironment",  #367 (line in Coconut source)
-    "setEnvironment_",  #368 (line in Coconut source)
-    "unsetEnvironment",  #369 (line in Coconut source)
-    "unsetEnvironment_",  #370 (line in Coconut source)
-    "showEnv",  #371 (line in Coconut source)
-    "envVar"]  #372 (line in Coconut source)
+__all__ = [  #351 (line in Coconut source)
+    "EnvVar",  #352 (line in Coconut source)
+    "EnvList",  #353 (line in Coconut source)
+    "makeEnv",  #354 (line in Coconut source)
+    "Option",  #355 (line in Coconut source)
+    "defOption",  #356 (line in Coconut source)
+    "toVar",  #357 (line in Coconut source)
+    "fromVar",  #358 (line in Coconut source)
+    "env",  #359 (line in Coconut source)
+    "envMaybe",  #360 (line in Coconut source)
+    "gFromEnvCustom",  #361 (line in Coconut source)
+    "fromEnv",  #362 (line in Coconut source)
+    "runEnv",  #363 (line in Coconut source)
+    "decodeEnv",  #364 (line in Coconut source)
+    "decode",  #365 (line in Coconut source)
+    "decodeWithDefaults",  #366 (line in Coconut source)
+    "toEnv",  #367 (line in Coconut source)
+    "setEnvironment",  #368 (line in Coconut source)
+    "setEnvironment_",  #369 (line in Coconut source)
+    "unsetEnvironment",  #370 (line in Coconut source)
+    "unsetEnvironment_",  #371 (line in Coconut source)
+    "showEnv",  #372 (line in Coconut source)
+    "envVar"]  #373 (line in Coconut source)

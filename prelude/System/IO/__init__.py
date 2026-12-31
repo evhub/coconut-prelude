@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32c7a369
+# __coconut_hash__ = 0x6ca99c52
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -142,8 +142,8 @@ from prelude.base.io import _read_char  #19 (line in Coconut source)
 from prelude.base.io import _read_line  #19 (line in Coconut source)
 from prelude.base.io import _throw_eof  #19 (line in Coconut source)
 from prelude.base.io import _write  #19 (line in Coconut source)
-from prelude.base.ready import can_read  #54 (line in Coconut source)
-from prelude.base.ready import is_pipe  #54 (line in Coconut source)
+from prelude.base.windows import can_read  #54 (line in Coconut source)
+from prelude.base.windows import is_pipe  #54 (line in Coconut source)
 from prelude.base.show import show  #55 (line in Coconut source)
 from prelude.base.ioerror import _make  #56 (line in Coconut source)
 from prelude.base.ioerror import IOErrorType  #56 (line in Coconut source)

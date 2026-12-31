@@ -539,12 +539,18 @@ def isTransientAcceptError(err: BaseException) -> bool =
     err `isinstance` OSError and err.errno in _TRANSIENT
 
 
+# (Windows says that it's a connection that was reset)
+_UNREACHABLE = (
+    ConnectionRefusedError, *([ConnectionResetError] if _os.name == "nt" else [])
+)
+
+
 def isPortUnreachableError(err: BaseException) -> bool =
     """
     isPortUnreachableError :: IOException -> Bool
     -- whether nothing was at the address that a datagram went to
     """
-    err `isinstance` OSError and err.errno == _errno.ECONNREFUSED
+    err `isinstance` _UNREACHABLE
 
 
 __all__ = [

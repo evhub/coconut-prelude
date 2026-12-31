@@ -38,6 +38,7 @@ def test_modes(tmp_path, with_file):
     path = tmp_path / "file"
     path.write_bytes(b"Hello World\n")
     os.chmod(path, 0o741)
+    mode_before = os.stat(path).st_mode
 
     def run(mode: IOMode, func) = unIO(
         asIO(with_file(str(path), mode, h => IO(() => func(h))))
@@ -54,7 +55,7 @@ def test_modes(tmp_path, with_file):
     assert contents(path) == b"Hello World\nGoodbye yall!"
     run(WriteMode(), .write(b"Goodbye"))
     assert contents(path) == b"Goodbye"
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o741
+    assert os.stat(path).st_mode == mode_before
     assert os.listdir(tmp_path) == ["file"]
 
 

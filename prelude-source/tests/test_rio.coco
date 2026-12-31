@@ -149,7 +149,7 @@ from prelude.RIO.Process import (
 from prelude.RIO.Time import getCurrentTime
 from prelude.System.Exit import ExitFailure, ExitSuccess
 from prelude.System.Process.Typed import proc as plain_proc
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import needs_posix_paths, needs_sh, raised
 
 
 def run(m) = unIO(asIO(m))
@@ -292,7 +292,7 @@ def test_handles():
         )
 
     unIO(main())
-    assert out.buffer.getvalue() == b"`quoted'\nx\n"  # type: ignore
+    assert out.buffer.getvalue().split() == [b"`quoted'", b"x"]  # type: ignore
     out.close()
     assert raised(() => run(logOptionsHandle(out, False))) `isinstance` OSError
 
@@ -579,6 +579,7 @@ def test_deque():
 def with_context(m) = run(withProcessContextNoLogging(m))
 
 
+@needs_sh
 def test_processes(tmp_path):
     run(runSimpleApp(logDebug("logging allowed") `seqM` proc("true", [], runProcess_)))
     assert with_context(proc("echo", ["hello"], readProcess_)) == (b"hello\n", b"")
@@ -602,6 +603,7 @@ def test_processes(tmp_path):
     assert with_context(waited) == ExitFailure(4)
 
 
+@needs_sh
 def test_process_logs(tmp_path):
     ref, options = run(logOptionsMemory)
     echo = proc("echo", ["a b", ""], readProcess_)
@@ -613,6 +615,7 @@ def test_process_logs(tmp_path):
     assert re.fullmatch(pattern, run(readIORef(ref))) is not None
 
 
+@needs_sh
 def test_finding_programs(tmp_path):
     program = tmp_path / "program"
     program.write_text("#!/bin/sh\necho mine\n")
@@ -640,6 +643,7 @@ def test_finding_programs(tmp_path):
     assert missing `isinstance` ExecutableNotFound
 
 
+@needs_posix_paths
 def test_paths():
     assert augmentPath(["/a/", "/b"], Just("/c:/d")) == Right("/a:/b:/c:/d")
     assert augmentPath(["/a"], nothing) == Right("/a")
@@ -652,6 +656,7 @@ def test_paths():
     ]
 
 
+@needs_sh
 def test_exec():
     code = raised(() => with_context(execSpawn("sh", ["-c", "exit 5"])))
     assert code `isinstance` SystemExit and code.code == 5

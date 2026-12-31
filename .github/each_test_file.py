@@ -19,6 +19,10 @@ from pathlib import Path
 HANGS = 100  # seconds
 
 
+def text_of(output):
+    return output.decode("utf-8", "replace").replace("\r\n", "\n")
+
+
 def run(path, skipped=()):
     """The output and the hung tests of a file, if anything is wrong with it."""
     command = [
@@ -30,11 +34,11 @@ def run(path, skipped=()):
         done = subprocess.run(
             command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=environment, timeout=900
         )
-        code, output = done.returncode, done.stdout.decode("utf-8", "replace")
+        code, output = done.returncode, text_of(done.stdout)
     except subprocess.TimeoutExpired as err:
-        code, output = -1, (err.stdout or b"").decode("utf-8", "replace")
+        code, output = -1, text_of(err.stdout or b"")
     # (what faulthandler says is on the same line as the name of the test)
-    started = re.findall(r"^(prelude/tests/\S+::.*?) *(?:Timeout \(.*|(PASSED|FAILED|SKIPPED|ERROR|XFAIL)?(?: +\[ *\d+%\])?)\r?$", output, re.M)
+    started = re.findall(r"^(prelude/tests/\S+::.*?) *(?:Timeout \(.*|(PASSED|FAILED|SKIPPED|ERROR|XFAIL)?(?: +\[ *\d+%\])?)$", output, re.M)
     if "Timeout (" in output and started and not started[-1][1] and len(skipped) < 12:
         name = started[-1][0].strip()
         rest, hung = run(path, (*skipped, name))

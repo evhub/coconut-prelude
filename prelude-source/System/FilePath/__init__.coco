@@ -372,21 +372,37 @@ def normalise(p: str) -> str =
     """
     normalise :: FilePath -> FilePath
     -- removes redundant separators and "." components (but, unlike
-    --  os.path.normpath, keeps ".." components, as Haskell does)
+    --  os.path.normpath, keeps ".." components, as Haskell does); on Windows,
+    --  it also turns / into \\ and c: into C:
     """
     (
         core + pathSeparator
         if body and ends_with_separator
         else core or ("." + pathSeparator if ends_with_separator else ".")
     ) where:
-        root = pathSeparator if p.startswith(pathSeparator) else ""
-        body = pathSeparator.join(
-            part for part in p.split(pathSeparator) if part not in ("", ".")
+        drive, rest = splitDrive(p)
+        parts = _separators.split(rest)
+        body = pathSeparator.join(part for part in parts if part not in ("", "."))
+        core = (
+            _normal_drive(drive)
+            + (pathSeparator if rest[:1] in _separator_set else "")
+            + body
         )
-        core = root + body
-        ends_with_separator = p.endswith(pathSeparator) or p.endswith(
-            pathSeparator + "."
-        )
+        ends_with_separator = len(parts) > 1 and parts[-1] in ("", ".")
+
+
+_separators = _re.compile("[" + _re.escape(pathSeparators) + "]+")
+_separator_set = frozenset(pathSeparators)
+
+
+def _normal_drive(drive: str) -> str =
+    (name.upper() if name[1:] == ":" else pathSeparator.join(_separator.split(name))) + (
+        pathSeparator if name != drive else ""
+    ) where:
+        name = drive.rstrip(pathSeparators)
+
+
+_separator = _re.compile("[" + _re.escape(pathSeparators) + "]")
 
 
 def makeRelative(root: str, p: str) -> str =
@@ -441,7 +457,7 @@ def dropTrailingPathSeparator(p: str) -> str =
     """
     dropTrailingPathSeparator :: FilePath -> FilePath
     """
-    p.rstrip(pathSeparators) or p[:1] if hasTrailingPathSeparator(p) else p
+    p if isDrive(p) else p.rstrip(pathSeparators)
 
 
 def equalFilePath(a: str, b: str) -> bool =

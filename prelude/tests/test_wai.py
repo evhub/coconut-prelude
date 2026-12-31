@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7c9a385
+# __coconut_hash__ = 0x5577fe01
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_wai.coco by the Coconut compiler; edit that file rather than this one.
@@ -1470,20 +1470,24 @@ def test_warp_tls(tmp_path: T.Any) -> None:  #1209 (line in Coconut source)
         ((seqM)(sendTextData(connection, "x" * 100000), receiveData(str, connection))))  #1258 (line in Coconut source)
     assert unIO(page) == "x" * 100000  #1260 (line in Coconut source)
     # and what isn't TLS doesn't stop the server
-    assert b"HTTP" not in _talk(port, b"GET / HTTP/1.0\r\n\r\n")  #1262 (line in Coconut source)
-    assert unIO(Client.httpLbs(url, trusting)).responseBody == b"True"  #1263 (line in Coconut source)
-    unIO(killThread(server))  #1264 (line in Coconut source)
+    # (the server doesn't read what isn't TLS to its end, so that it can be a reset)
+    said: T.List[bytes] = []  #1263 (line in Coconut source)
+    refused = raised(lambda: said.append(_talk(port, b"GET / HTTP/1.0\r\n\r\n")))  #1264 (line in Coconut source)
+    assert b"HTTP" not in b"".join(said)  #1265 (line in Coconut source)
+    assert refused is None or (isinstance)(refused, ConnectionResetError)  #1266 (line in Coconut source)
+    assert unIO(Client.httpLbs(url, trusting)).responseBody == b"True"  #1267 (line in Coconut source)
+    unIO(killThread(server))  #1268 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_warp_tls)  #1209 (line in Coconut source)
 
 
-def test_warp_can_be_killed() -> None:  #1267 (line in Coconut source)
-    port, sock = unIO(openFreePort())  #1268 (line in Coconut source)
-    thread = unIO(forkIO(runSettingsSocket(defaultSettings, sock, app)))  #1269 (line in Coconut source)
-    assert _talk(port, b"GET / HTTP/1.0\r\n\r\n").endswith(b"Hello!")  #1270 (line in Coconut source)
-    unIO(killThread(thread))  #1271 (line in Coconut source)
-    unIO(threadDelay(200000))  #1272 (line in Coconut source)
-    assert (unIO)(getRequestBodyChunk(defaultRequest)) == b""  #1273 (line in Coconut source)
+def test_warp_can_be_killed() -> None:  #1271 (line in Coconut source)
+    port, sock = unIO(openFreePort())  #1272 (line in Coconut source)
+    thread = unIO(forkIO(runSettingsSocket(defaultSettings, sock, app)))  #1273 (line in Coconut source)
+    assert _talk(port, b"GET / HTTP/1.0\r\n\r\n").endswith(b"Hello!")  #1274 (line in Coconut source)
+    unIO(killThread(thread))  #1275 (line in Coconut source)
+    unIO(threadDelay(200000))  #1276 (line in Coconut source)
+    assert (unIO)(getRequestBodyChunk(defaultRequest)) == b""  #1277 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_warp_can_be_killed)  #1267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_warp_can_be_killed)  #1271 (line in Coconut source)

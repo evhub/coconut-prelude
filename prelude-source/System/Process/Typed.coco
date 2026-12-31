@@ -31,6 +31,7 @@ import subprocess as _subprocess
 
 from prelude.base.classes import bind, \fmap, pure, seqM
 from prelude.base.io import IO
+from prelude.base.windows import is_closed
 from prelude.base.show import show
 from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, nothing
 from prelude.Control.Concurrent import forkIO
@@ -141,8 +142,9 @@ def _write_all(h: Handle, bs: bytes) -> None:
     # (a process doesn't have to read all of its input)
     try:
         h.buffer.write(bs)
-    except BrokenPipeError:
-        pass
+    except OSError as err:
+        if not is_closed(err):
+            raise
     finally:
         _close(h)
 
@@ -150,8 +152,9 @@ def _write_all(h: Handle, bs: bytes) -> None:
 def _close(h: Handle) -> Unit:
     try:
         h.close()
-    except BrokenPipeError:
-        pass
+    except OSError as err:
+        if not is_closed(err):
+            raise
     return ()
 
 

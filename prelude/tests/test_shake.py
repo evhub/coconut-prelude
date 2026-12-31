@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa776a9fc
+# __coconut_hash__ = 0x56fbb4a7
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_shake.coco by the Coconut compiler; edit that file rather than this one.
@@ -572,7 +572,7 @@ def test_directories() -> None:  #392 (line in Coconut source)
         "C.txt/D.txt C.txt/E.xtx",  #424 (line in Coconut source)
         "",  #425 (line in Coconut source)
         "D.txt E.xtx"]  #426 (line in Coconut source)
-    assert "No such file or directory" in str(raised(lambda: listed("files", "missing *")))  #428 (line in Coconut source)
+    assert raised(lambda: listed("files", "missing *")) is not None  #428 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_directories)  #392 (line in Coconut source)

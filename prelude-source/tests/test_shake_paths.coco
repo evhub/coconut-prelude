@@ -29,6 +29,7 @@ from prelude.Development.Shake.Internal.FilePattern import (
     operator ?==,
     operator <//>,
 )
+from prelude.tests.helpers import native, needs_posix_paths
 
 
 matching = [
@@ -214,9 +215,12 @@ def test_kinds_of_patterns() -> None:
     ]
     assert compatible([]) and compatible(["//*a.txt", "foo/**/a*.txt"])
     assert not compatible(["//*a.txt", "foo//a*.*txt"])
-    assert ("a" <//> "/b/c", "a" </> "b" <//> "*" <.> "exe") == ("a//b/c", "a/b//*.exe")
+    assert ("a" <//> "/b/c", "a" </> "b" <//> "*" <.> "exe") == (
+        "a//b/c", native("a/b") + "//*.exe"
+    )
 
 
+@needs_posix_paths
 def test_paths(tmp_path) -> None:
     assert [(path, normaliseEx(path)) for path, _ in normalised] == normalised
     assert list(map(dropDirectory1, ["aaa/bbb", "aaa/", "aaa", ""])) == [

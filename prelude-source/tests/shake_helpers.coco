@@ -1,6 +1,7 @@
 """What the tests of Development.Shake share: building in a temporary directory."""
 
 import os
+import threading
 import time
 import typing as T
 
@@ -24,7 +25,7 @@ def write(path: str, text: str) -> None:
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(path, "w") as file:
+    with open(path, "w", encoding="utf-8", newline="") as file:
         file.write(text)
     now = next(_times)
     os.utime(path, ns=(now, now))
@@ -35,7 +36,7 @@ def append(path: str, text: str) -> None =
 
 
 def read(path: str) -> str:
-    with open(path) as file:
+    with open(path, encoding="utf-8", newline="") as file:
         return file.read()
 
 
@@ -49,8 +50,12 @@ def log(text: str) -> Action[Unit] =
     do_io(() => _log(text))
 
 
+_logging = threading.Lock()
+
+
 def _log(text: str) -> (;):
-    with open("log", "a") as file:
+    # (two threads can write to the same place on Windows)
+    with _logging, open("log", "a") as file:
         file.write(text)
     return ()
 

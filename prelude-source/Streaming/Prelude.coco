@@ -31,6 +31,7 @@ from prelude.base.do_notation import do
 from prelude.base.enum import enumFrom as _enumFrom, enumFromThen as _enumFromThen
 from prelude.base.foldable import \toList as _items
 from prelude.base.io import IO, \print as _print, putStrLn
+from prelude.base.windows import is_closed
 from prelude.base.show import \show as _show
 from prelude.base.types import (
     GT,
@@ -46,7 +47,7 @@ from prelude.base.types import (
     nothing,
 )
 from prelude.Control.Concurrent import threadDelay
-from prelude.Control.Exception import try_
+from prelude.Control.Exception import catch, throwIO
 from prelude.Data.Functor.Compose import Compose
 from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Functor.Of import Of
@@ -374,6 +375,14 @@ def toHandle(handle: Handle, stream: T.Any) -> T.Any =
     mapM_(line => liftIO(hPutStrLn(handle, line)), stream)
 
 
+def _wrote_line(line: str) -> IO[bool] =
+    """Writes a line, and whether there was somebody to read it."""
+    catch(
+        putStrLn(line).__fmap__(const(True)),
+        (def (err: OSError) => IO.__pure__(False) if is_closed(err) else throwIO(err)),
+    )
+
+
 def stdoutLn(stream: T.Any) -> T.Any:
     """
     stdoutLn :: MonadIO m => Stream (Of String) m () -> m ()
@@ -383,8 +392,8 @@ def stdoutLn(stream: T.Any) -> T.Any:
         case Return(_):
             return pure(())
         case Step(Of(line, rest)):
-            return liftIO(try_(putStrLn(line), BrokenPipeError)) `bind` (
-                wrote => stdoutLn(rest) if wrote `isinstance` Right else pure(())
+            return liftIO(_wrote_line(line)) `bind` (
+                wrote => stdoutLn(rest) if wrote else pure(())
             )
         case Effect(m):
             return onwards(m, stdoutLn)

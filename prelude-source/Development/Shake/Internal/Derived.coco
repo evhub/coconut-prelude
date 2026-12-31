@@ -18,6 +18,7 @@ from prelude.Development.Shake.Internal.Action import (
     putVerbose,
 )
 from prelude.Development.Shake.Internal.Core import Rules, getShakeOptionsRules
+from prelude.Development.Shake.Internal.History import _delete as _remove
 from prelude.Development.Shake.Internal.Monad import Action, liftAction
 from prelude.Development.Shake.Internal.Options import ShakeOptions
 from prelude.Development.Shake.Internal.Rules.File import makeDirectories, need
@@ -26,12 +27,6 @@ from prelude.Development.Shake.Internal.Rules.File import makeDirectories, need
 def _read(path: str) -> str:
     with open(path, encoding="utf-8", newline="") as file:
         return file.read()
-
-
-def _remove(path: str) -> None:
-    # (writing to a link would write to what it links to)
-    if _os.path.lexists(path):
-        _os.remove(path)
 
 
 def _write(path: str, text: str) -> (;):

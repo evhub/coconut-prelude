@@ -14,6 +14,7 @@ from prelude.base.types import Unit
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import async_, concurrently, wait
 from prelude.Control.Exception import bracket
+from prelude.Control.Monad import forever
 from prelude.Control.Monad.STM import (
     STM,
     atomically,
@@ -188,7 +189,9 @@ def test_names() -> None:
     )
     assert show(Stream) == "Stream" and show(SeqPacket) == "SeqPacket"
     assert show(NoDelay) == "NoDelay" and show(SockOpt(77, 88)) == "SockOpt 77 88"
-    assert show(CmsgIdIPv4TTL) == "CmsgIdIPv4TTL" and show(CmsgIdFds) == "CmsgIdFds"
+    assert show(CmsgIdIPv4TTL) == "CmsgIdIPv4TTL" and (
+        os.name == "nt" or show(CmsgIdFds) == "CmsgIdFds"
+    )
     assert (
         show(AddrInfo([AI_PASSIVE()]))
         == "AddrInfo [AI_PASSIVE] AF_UNSPEC NoSocketType 0 0.0.0.0:0 Nothing"
@@ -352,6 +355,11 @@ def test_datagrams() -> None:
         await sendTo(a, b"one", to_b)
         await sendAllTo(a, b"two", to_b)
         assert await recvFrom(b, 100) == (b"one", to_a)
+        if os.name == "nt":
+            # (which has nothing to do with what's too long, and Python has no sendmsg there)
+            assert await recvFrom(b, 3) == (b"two", to_a)
+            await close(a)
+            return close(b)
         assert await recvFrom(b, 2) == (b"tw", to_a)
         # with what each came with
         await setSocketOption(b, RecvIPv4TTL, 1)
@@ -453,7 +461,8 @@ def test_interrupting() -> None:
     assert with_listener((s, _) => timeout(50_000, accept(s))) == nothing
     # until what's been sent and not received takes up all of the room there is
     assert (
-        with_pair((a, b) => timeout(100_000, sendAll(a, bytes(50_000_000)))) == nothing
+        with_pair((a, b) => timeout(100_000, forever(sendAll(a, bytes(1_000_000)))))
+        == nothing
     )
 
 
@@ -516,5 +525,5 @@ def test_opening() -> None:
     s = unIO(opened())
     assert unIO(getSocketType(s)) == Stream and show(s).startswith("<socket: ")
     unIO(close(s))
-    with pytest.raises(OSError, match="Protocol|supported|Invalid"):
+    with pytest.raises(OSError, match="[Pp]rotocol|supported|Invalid"):
         unIO(socket(AF_INET, Stream, 12345))

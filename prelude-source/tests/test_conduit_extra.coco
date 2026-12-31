@@ -20,7 +20,7 @@ from prelude.Data.Conduit.Process import (
 from prelude.System.Exit import ExitFailure, ExitSuccess
 from prelude.System.Process import proc, shell
 from prelude.Test.QuickCheck import isSuccess, quickCheckResult
-from prelude.tests.helpers import raised
+from prelude.tests.helpers import needs_sh, raised
 import prelude.Control.Foldl as L
 import prelude.Data.Conduit.Binary as CB
 import prelude.Data.Conduit.Text as CT
@@ -175,6 +175,7 @@ def test_binary(tmp_path: T.Any) -> None:
     assert unIO(runConduitRes(cached)) == (3, [b"abc"])
 
 
+@needs_sh
 def test_processes() -> None:
     assert unIO(sourceCmdWithConsumer("printf 'a\\nb'; exit 3", linesUnboundedAsciiC .| sinkList)) == (
         ExitFailure(3), [b"a", b"b"]
@@ -203,6 +204,7 @@ def test_processes() -> None:
     assert raised(() => unIO(waiting)) `isinstance` ValueError
 
 
+@needs_sh
 def test_checked_processes() -> None:
     def talk(stdin: T.Any, stdout: T.Any, _stderr: T.Any) -> T.Any =
         sink, close = stdin

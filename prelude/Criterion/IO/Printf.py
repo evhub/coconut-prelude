@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0b224d5
+# __coconut_hash__ = 0x8847fc5f
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Criterion/IO/Printf.coco by the Coconut compiler; edit that file rather than this one.
@@ -101,7 +101,6 @@ from prelude.base.classes import liftIO  #7 (line in Coconut source)
 from prelude.base.classes import pure  #7 (line in Coconut source)
 from prelude.base.do_notation import do  #8 (line in Coconut source)
 from prelude.base.io import IO  #9 (line in Coconut source)
-from prelude.base.io import appendFile  #9 (line in Coconut source)
 from prelude.base.types import Just  #10 (line in Coconut source)
 from prelude.base.types import Unit  #10 (line in Coconut source)
 from prelude.Control.Monad import when  #11 (line in Coconut source)
@@ -110,96 +109,97 @@ from prelude.Criterion.Monad import getConfig  #12 (line in Coconut source)
 from prelude.Criterion.Types import Normal  #13 (line in Coconut source)
 from prelude.Criterion.Types import Verbose  #13 (line in Coconut source)
 from prelude.Criterion.Types import Verbosity  #13 (line in Coconut source)
-from prelude.Data.Csv import encode  #14 (line in Coconut source)
-from prelude.System.IO import hFlush  #15 (line in Coconut source)
-from prelude.System.IO import hPutStr  #15 (line in Coconut source)
-from prelude.System.IO import stderr  #15 (line in Coconut source)
-from prelude.System.IO import stdout  #15 (line in Coconut source)
-from prelude.Text.Printf import printfString  #16 (line in Coconut source)
+from prelude.Data.ByteString import appendFile  #14 (line in Coconut source)
+from prelude.Data.Csv import encode  #15 (line in Coconut source)
+from prelude.System.IO import hFlush  #16 (line in Coconut source)
+from prelude.System.IO import hPutStr  #16 (line in Coconut source)
+from prelude.System.IO import stderr  #16 (line in Coconut source)
+from prelude.System.IO import stdout  #16 (line in Coconut source)
+from prelude.Text.Printf import printfString  #17 (line in Coconut source)
 
 
-@do  #19 (line in Coconut source)
-@_coconut_lazy_annotated  #20 (line in Coconut source)
-async def _print_from(level: Verbosity, text: str) -> Criterion[Unit]:  #20 (line in Coconut source)
-    config = await getConfig  #21 (line in Coconut source)
-    await when(config.verbosity >= level, liftIO(_put(stdout, text)))  #22 (line in Coconut source)
-    return pure(())  #23 (line in Coconut source)
-
-
-
-@do  #26 (line in Coconut source)
-@_coconut_lazy_annotated  #27 (line in Coconut source)
-async def _put(handle: T.Any, text: str) -> IO[Unit]:  #27 (line in Coconut source)
-    await hPutStr(handle, text)  #28 (line in Coconut source)
-    return hFlush(handle)  #29 (line in Coconut source)
+@do  #20 (line in Coconut source)
+@_coconut_lazy_annotated  #21 (line in Coconut source)
+async def _print_from(level: Verbosity, text: str) -> Criterion[Unit]:  #21 (line in Coconut source)
+    config = await getConfig  #22 (line in Coconut source)
+    await when(config.verbosity >= level, liftIO(_put(stdout, text)))  #23 (line in Coconut source)
+    return pure(())  #24 (line in Coconut source)
 
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def note(fmt: str, *args: T.Any) -> Criterion[Unit]:  #32 (line in Coconut source)
+@do  #27 (line in Coconut source)
+@_coconut_lazy_annotated  #28 (line in Coconut source)
+async def _put(handle: T.Any, text: str) -> IO[Unit]:  #28 (line in Coconut source)
+    await hPutStr(handle, text)  #29 (line in Coconut source)
+    return hFlush(handle)  #30 (line in Coconut source)
+
+
+
+@_coconut_tco  #33 (line in Coconut source)
+def note(fmt: str, *args: T.Any) -> Criterion[Unit]:  #33 (line in Coconut source)
     """
     note :: CritHPrintfType r => String -> r
     -- a printf that prints nothing if the verbosity is Quiet
-    """  #36 (line in Coconut source)
-    return _coconut_tail_call_of(_print_from)(Normal(), printfString(fmt, *args))  #37 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return _coconut_tail_call_of(_print_from)(Normal(), printfString(fmt, *args))  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(note)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(note)  #33 (line in Coconut source)
 
 
-@_coconut_tco  #40 (line in Coconut source)
-def prolix(fmt: str, *args: T.Any) -> Criterion[Unit]:  #40 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def prolix(fmt: str, *args: T.Any) -> Criterion[Unit]:  #41 (line in Coconut source)
     """
     prolix :: CritHPrintfType r => String -> r
     -- a printf that only prints something if the verbosity is Verbose
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(_print_from)(Verbose(), printfString(fmt, *args))  #45 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(_print_from)(Verbose(), printfString(fmt, *args))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prolix)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prolix)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def printError(fmt: str, *args: T.Any) -> IO[Unit]:  #48 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def printError(fmt: str, *args: T.Any) -> IO[Unit]:  #49 (line in Coconut source)
     """
     printError :: CritHPrintfType r => String -> r
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(_put)(stderr, printfString(fmt, *args))  #52 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(_put)(stderr, printfString(fmt, *args))  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(printError)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(printError)  #49 (line in Coconut source)
 
 
-@do  #55 (line in Coconut source)
-@_coconut_lazy_annotated  #56 (line in Coconut source)
-async def writeCsv(row: T.Tuple[T.Any, ...]) -> Criterion[Unit]:  #56 (line in Coconut source)
+@do  #56 (line in Coconut source)
+@_coconut_lazy_annotated  #57 (line in Coconut source)
+async def writeCsv(row: T.Tuple[T.Any, ...]) -> Criterion[Unit]:  #57 (line in Coconut source)
     """
     writeCsv :: ToRecord a => a -> Criterion ()
     -- adds a row to the csvFile, if there is one
-    """  #60 (line in Coconut source)
-    config = await getConfig  #61 (line in Coconut source)
-    _coconut_case_match_to_0 = config.csvFile  #62 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #63 (line in Coconut source)
-    if TYPE_CHECKING:  #63 (line in Coconut source)
-        _coconut_match_set_name_path = _coconut_sentinel  #63 (line in Coconut source)
-        path = _coconut_sentinel  #63 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #63 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #63 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #63 (line in Coconut source)
-            _coconut_match_set_name_path = _coconut_match_temp_0[0]  #63 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #63 (line in Coconut source)
-    if _coconut_case_match_check_0:  #63 (line in Coconut source)
-        path = _coconut_match_set_name_path  #63 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #63 (line in Coconut source)
-        await liftIO(appendFile(path, encode([row,]).decode()))  #64 (line in Coconut source)
-        return pure(())  #65 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #66 (line in Coconut source)
-        return pure(())  #67 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    config = await getConfig  #62 (line in Coconut source)
+    _coconut_case_match_to_0 = config.csvFile  #63 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
+    if TYPE_CHECKING:  #64 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut_sentinel  #64 (line in Coconut source)
+        path = _coconut_sentinel  #64 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #64 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #64 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #64 (line in Coconut source)
+            _coconut_match_set_name_path = _coconut_match_temp_0[0]  #64 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #64 (line in Coconut source)
+    if _coconut_case_match_check_0:  #64 (line in Coconut source)
+        path = _coconut_match_set_name_path  #64 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #64 (line in Coconut source)
+        await liftIO(appendFile(path, encode([row,])))  #65 (line in Coconut source)
+        return pure(())  #66 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #67 (line in Coconut source)
+        return pure(())  #68 (line in Coconut source)
 
 
 
-__all__ = [  #70 (line in Coconut source)
-    "note",  #71 (line in Coconut source)
-    "prolix",  #72 (line in Coconut source)
-    "printError",  #73 (line in Coconut source)
-    "writeCsv"]  #74 (line in Coconut source)
+__all__ = [  #71 (line in Coconut source)
+    "note",  #72 (line in Coconut source)
+    "prolix",  #73 (line in Coconut source)
+    "printError",  #74 (line in Coconut source)
+    "writeCsv"]  #75 (line in Coconut source)

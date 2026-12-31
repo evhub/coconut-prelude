@@ -1,6 +1,7 @@
 """Tests for Data.Time (the time package)."""
 
 import datetime
+import os
 import random
 from fractions import Fraction
 
@@ -85,6 +86,9 @@ def _check_calendar(d: datetime.date) -> None:
     )
     assert sundayStartWeek(day) == (int(d.strftime("%U")), int(d.strftime("%w")))
     assert mondayStartWeek(day) == (int(d.strftime("%W")), d.isoweekday())
+    # (Windows only knows about these since then)
+    if os.name == "nt" and d.year < 1900:
+        return
     assert formatTime(defaultTimeLocale, "%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F", day) == d.strftime(
         "%a %A %b %B %d %e %j %m %u %U %V %w %W %y %Y %G %D %F"
     )

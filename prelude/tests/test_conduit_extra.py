@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8faa9b9d
+# __coconut_hash__ = 0x8229b44c
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_conduit_extra.coco by the Coconut compiler; edit that file rather than this one.
@@ -124,6 +124,7 @@ from prelude.System.Process import proc  #21 (line in Coconut source)
 from prelude.System.Process import shell  #21 (line in Coconut source)
 from prelude.Test.QuickCheck import isSuccess  #22 (line in Coconut source)
 from prelude.Test.QuickCheck import quickCheckResult  #22 (line in Coconut source)
+from prelude.tests.helpers import needs_sh  #23 (line in Coconut source)
 from prelude.tests.helpers import raised  #23 (line in Coconut source)
 import prelude.Control.Foldl as L  #24 (line in Coconut source)
 import prelude.Data.Conduit.Binary as CB  #25 (line in Coconut source)
@@ -313,63 +314,63 @@ def test_binary(tmp_path: T.Any) -> None:  #147 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary)  #147 (line in Coconut source)
 
 
-def test_processes() -> None:  #178 (line in Coconut source)
-    assert unIO(sourceCmdWithConsumer("printf 'a\\nb'; exit 3", (_coconut_op_U2e_U7c)(linesUnboundedAsciiC, sinkList))) == (  #179 (line in Coconut source)
-        ExitFailure(3), [b"a", b"b"])  #180 (line in Coconut source)
-    assert (unIO(sourceCmdWithConsumer("yes", CB.take(3))))[1] == b"y\ny"  #182 (line in Coconut source)
-    copied = sourceCmdWithStreams(  #183 (line in Coconut source)
-        "cat; echo err >&2", yieldMany([b"x" * 100000,] * 5), lengthCE, sinkLazy)  #184 (line in Coconut source)
-    assert unIO(copied) == (ExitSuccess(), 500000, b"err\n")  #186 (line in Coconut source)
+@needs_sh  #178 (line in Coconut source)
+@_coconut_lazy_annotated  #179 (line in Coconut source)
+def test_processes() -> None:  #179 (line in Coconut source)
+    assert unIO(sourceCmdWithConsumer("printf 'a\\nb'; exit 3", (_coconut_op_U2e_U7c)(linesUnboundedAsciiC, sinkList))) == (  #180 (line in Coconut source)
+        ExitFailure(3), [b"a", b"b"])  #181 (line in Coconut source)
+    assert (unIO(sourceCmdWithConsumer("yes", CB.take(3))))[1] == b"y\ny"  #183 (line in Coconut source)
+    copied = sourceCmdWithStreams(  #184 (line in Coconut source)
+        "cat; echo err >&2", yieldMany([b"x" * 100000,] * 5), lengthCE, sinkLazy)  #185 (line in Coconut source)
+    assert unIO(copied) == (ExitSuccess(), 500000, b"err\n")  #187 (line in Coconut source)
     # one that doesn't read its input, and a consumer that fails while the process waits
-    assert (  #188 (line in Coconut source)
-        unIO(  #189 (line in Coconut source)
-            sourceCmdWithStreams(  #190 (line in Coconut source)
-                "true", yieldMany([b"x" * 100000,] * 5), sinkNull, sinkNull)  #191 (line in Coconut source)
-        )[0]  #193 (line in Coconut source)
-        == ExitSuccess())  #194 (line in Coconut source)
-    failing = sourceProcessWithStreams(  #196 (line in Coconut source)
-        proc("cat", []), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull)  #197 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(failing)), ValueError)  #199 (line in Coconut source)
-    waiting = sourceProcessWithStreams(  #200 (line in Coconut source)
-        proc("sleep", ["30",]), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull)  #201 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(waiting)), ValueError)  #203 (line in Coconut source)
+    assert (  #189 (line in Coconut source)
+        unIO(  #190 (line in Coconut source)
+            sourceCmdWithStreams(  #191 (line in Coconut source)
+                "true", yieldMany([b"x" * 100000,] * 5), sinkNull, sinkNull)  #192 (line in Coconut source)
+        )[0]  #194 (line in Coconut source)
+        == ExitSuccess())  #195 (line in Coconut source)
+    failing = sourceProcessWithStreams(  #197 (line in Coconut source)
+        proc("cat", []), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull)  #198 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(failing)), ValueError)  #200 (line in Coconut source)
+    waiting = sourceProcessWithStreams(  #201 (line in Coconut source)
+        proc("sleep", ["30",]), pure(()), liftIO(throwIO(ValueError("no"))), sinkNull)  #202 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(waiting)), ValueError)  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_processes)  #178 (line in Coconut source)
+
+@needs_sh  #207 (line in Coconut source)
+@_coconut_lazy_annotated  #208 (line in Coconut source)
+def test_checked_processes() -> None:  #208 (line in Coconut source)
+    @_coconut_tco  #209 (line in Coconut source)
+    def talk(stdin: T.Any, stdout: T.Any, _stderr: T.Any) -> T.Any:  #209 (line in Coconut source)
+        sink, close = stdin  #210 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(  #211 (line in Coconut source)
+            (seqM)(runConduit((_coconut_op_U2e_U7c)  #213 (line in Coconut source)
+            (yield_(b"hi\n"), sink)),  #212 (line in Coconut source)
+            runConduit((_coconut_op_U2e_U7c)(stdout, headC))),  #213 (line in Coconut source)
+            (lambda x: close.__fmap__(const(x))))  #214 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"T": lambda: T})  #209 (line in Coconut source)
 
 
-def test_checked_processes() -> None:  #206 (line in Coconut source)
-    @_coconut_tco  #207 (line in Coconut source)
-    def talk(stdin: T.Any, stdout: T.Any, _stderr: T.Any) -> T.Any:  #207 (line in Coconut source)
-        sink, close = stdin  #208 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(  #209 (line in Coconut source)
-            (seqM)(runConduit((_coconut_op_U2e_U7c)  #211 (line in Coconut source)
-            (yield_(b"hi\n"), sink)),  #210 (line in Coconut source)
-            runConduit((_coconut_op_U2e_U7c)(stdout, headC))),  #211 (line in Coconut source)
-            (lambda x: close.__fmap__(const(x))))  #212 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"T": lambda: T})  #207 (line in Coconut source)
+    assert unIO(withCheckedProcessCleanup(proc("cat", []), talk)) == Just(b"hi\n")  #217 (line in Coconut source)
+    error: T.Any = raised(  #218 (line in Coconut source)
+        lambda: unIO(withCheckedProcessCleanup(shell("cat; exit 2"), talk)))  #219 (line in Coconut source)
+    assert (  #221 (line in Coconut source)
+        (isinstance)(error, ProcessExitedUnsuccessfully)  #222 (line in Coconut source)
+        and error.exitCode == ExitFailure(2))  #223 (line in Coconut source)
 
 
-    assert unIO(withCheckedProcessCleanup(proc("cat", []), talk)) == Just(b"hi\n")  #215 (line in Coconut source)
-    error: T.Any = raised(  #216 (line in Coconut source)
-        lambda: unIO(withCheckedProcessCleanup(shell("cat; exit 2"), talk)))  #217 (line in Coconut source)
-    assert (  #219 (line in Coconut source)
-        (isinstance)(error, ProcessExitedUnsuccessfully)  #220 (line in Coconut source)
-        and error.exitCode == ExitFailure(2))  #221 (line in Coconut source)
+
+def test_laws() -> None:  #227 (line in Coconut source)
+    def packing(chunks: T.List[T.List[int]]) -> bool:  #228 (line in Coconut source)
+        data = [bytes((x % 256 for x in chunk)) for chunk in chunks]  #229 (line in Coconut source)
+        return b"".join(out((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(CZ.gzip, chunksOfCE(3)), CZ.ungzip), data)) == b"".join(data)  #230 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packing, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checked_processes)  #206 (line in Coconut source)
+    assert isSuccess(unIO(quickCheckResult(packing)))  #232 (line in Coconut source)
 
-
-def test_laws() -> None:  #225 (line in Coconut source)
-    def packing(chunks: T.List[T.List[int]]) -> bool:  #226 (line in Coconut source)
-        data = [bytes((x % 256 for x in chunk)) for chunk in chunks]  #227 (line in Coconut source)
-        return b"".join(out((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(CZ.gzip, chunksOfCE(3)), CZ.ungzip), data)) == b"".join(data)  #228 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(packing, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #226 (line in Coconut source)
-
-
-    assert isSuccess(unIO(quickCheckResult(packing)))  #230 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_laws)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_laws)  #227 (line in Coconut source)

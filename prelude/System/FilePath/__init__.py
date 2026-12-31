@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc86de8cc
+# __coconut_hash__ = 0xf737325c
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/System/FilePath/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -600,182 +600,205 @@ def normalise(p: str) -> str:  #371 (line in Coconut source)
     """
     normalise :: FilePath -> FilePath
     -- removes redundant separators and "." components (but, unlike
-    --  os.path.normpath, keeps ".." components, as Haskell does)
-    """  #376 (line in Coconut source)
-    _coconut_where_root_1 = pathSeparator if p.startswith(pathSeparator) else ""  #382 (line in Coconut source)
-    _coconut_where_body_0 = pathSeparator.join(  #383 (line in Coconut source)
-        (part for part in p.split(pathSeparator) if part not in ("", ".")))  #384 (line in Coconut source)
-    _coconut_where_core_0 = _coconut_where_root_1 + _coconut_where_body_0  #386 (line in Coconut source)
-    _coconut_where_ends_with_separator_0 = p.endswith(pathSeparator) or p.endswith(  #387 (line in Coconut source)
-        pathSeparator + ".")  #388 (line in Coconut source)
+    --  os.path.normpath, keeps ".." components, as Haskell does); on Windows,
+    --  it also turns / into \\ and c: into C:
+    """  #377 (line in Coconut source)
+    _coconut_where_drive_1, _coconut_where_rest_1 = splitDrive(p)  #383 (line in Coconut source)
+    _coconut_where_parts_0 = _separators.split(_coconut_where_rest_1)  #384 (line in Coconut source)
+    _coconut_where_body_0 = pathSeparator.join((part for part in _coconut_where_parts_0 if part not in ("", ".")))  #385 (line in Coconut source)
+    _coconut_where_core_0 = (  #386 (line in Coconut source)
+        _normal_drive(_coconut_where_drive_1)  #387 (line in Coconut source)
+        + (pathSeparator if _coconut_where_rest_1[:1] in _separator_set else "")  #388 (line in Coconut source)
+        + _coconut_where_body_0)  #389 (line in Coconut source)
+    _coconut_where_ends_with_separator_0 = len(_coconut_where_parts_0) > 1 and _coconut_where_parts_0[-1] in ("", ".")  #391 (line in Coconut source)
 
 
-    return (  #377 (line in Coconut source)
-        _coconut_where_core_0 + pathSeparator  #378 (line in Coconut source)
-        if _coconut_where_body_0 and _coconut_where_ends_with_separator_0 else  #379 (line in Coconut source)
-        _coconut_where_core_0 or ("." + pathSeparator if _coconut_where_ends_with_separator_0 else "."))  #380 (line in Coconut source)
+    return (  #378 (line in Coconut source)
+        _coconut_where_core_0 + pathSeparator  #379 (line in Coconut source)
+        if _coconut_where_body_0 and _coconut_where_ends_with_separator_0 else  #380 (line in Coconut source)
+        _coconut_where_core_0 or ("." + pathSeparator if _coconut_where_ends_with_separator_0 else "."))  #381 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(normalise)  #371 (line in Coconut source)
 
 
-def makeRelative(root: str, p: str) -> str:  #392 (line in Coconut source)
+_separators = _re.compile("[" + _re.escape(pathSeparators) + "]+")  #394 (line in Coconut source)
+_separator_set = frozenset(pathSeparators)  #395 (line in Coconut source)
+
+
+def _normal_drive(drive: str) -> str:  #398 (line in Coconut source)
+    _coconut_where_name_3 = drive.rstrip(pathSeparators)  #402 (line in Coconut source)
+
+
+    return (_coconut_where_name_3.upper() if _coconut_where_name_3[1:] == ":" else pathSeparator.join(_separator.split(_coconut_where_name_3))) + (  #399 (line in Coconut source)
+        pathSeparator if _coconut_where_name_3 != drive else "")  #400 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_normal_drive)  #398 (line in Coconut source)
+
+
+_separator = _re.compile("[" + _re.escape(pathSeparators) + "]")  #405 (line in Coconut source)
+
+
+def makeRelative(root: str, p: str) -> str:  #408 (line in Coconut source)
     """
     makeRelative :: FilePath -> FilePath -> FilePath
     -- p relative to root, if p is inside root (otherwise p)
-    """  #396 (line in Coconut source)
-    _coconut_where_inside_0 = (  #404 (line in Coconut source)
-        bool(root)  #405 (line in Coconut source)
-        and _path.commonpath([_path.abspath(root), _path.abspath(p)])  #406 (line in Coconut source)
-        == _path.abspath(root))  #407 (line in Coconut source)
-    _coconut_where_rel_0 = _path.relpath(p, root) if _coconut_where_inside_0 else p  #409 (line in Coconut source)
+    """  #412 (line in Coconut source)
+    _coconut_where_inside_0 = (  #420 (line in Coconut source)
+        bool(root)  #421 (line in Coconut source)
+        and _path.commonpath([_path.abspath(root), _path.abspath(p)])  #422 (line in Coconut source)
+        == _path.abspath(root))  #423 (line in Coconut source)
+    _coconut_where_rel_0 = _path.relpath(p, root) if _coconut_where_inside_0 else p  #425 (line in Coconut source)
 
 
-    return (  #397 (line in Coconut source)
-        _coconut_where_rel_0 + pathSeparator  #398 (line in Coconut source)
-        if _coconut_where_inside_0 and _coconut_where_rel_0 != "." and hasTrailingPathSeparator(p)  #399 (line in Coconut source)
-        else _coconut_where_rel_0 if  #400 (line in Coconut source)
-        _coconut_where_inside_0 else p)  #402 (line in Coconut source)
+    return (  #413 (line in Coconut source)
+        _coconut_where_rel_0 + pathSeparator  #414 (line in Coconut source)
+        if _coconut_where_inside_0 and _coconut_where_rel_0 != "." and hasTrailingPathSeparator(p)  #415 (line in Coconut source)
+        else _coconut_where_rel_0 if  #416 (line in Coconut source)
+        _coconut_where_inside_0 else p)  #418 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelative)  #392 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelative)  #408 (line in Coconut source)
 
 
-@_coconut_tco  #412 (line in Coconut source)
-def isAbsolute(p: str) -> bool:  #412 (line in Coconut source)
+@_coconut_tco  #428 (line in Coconut source)
+def isAbsolute(p: str) -> bool:  #428 (line in Coconut source)
     """
     isAbsolute :: FilePath -> Bool
-    """  #415 (line in Coconut source)
-    return _coconut_tail_call_of(_path.isabs)(p)  #416 (line in Coconut source)
+    """  #431 (line in Coconut source)
+    return _coconut_tail_call_of(_path.isabs)(p)  #432 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAbsolute)  #412 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAbsolute)  #428 (line in Coconut source)
 
 
-def isRelative(p: str) -> bool:  #419 (line in Coconut source)
+def isRelative(p: str) -> bool:  #435 (line in Coconut source)
     """
     isRelative :: FilePath -> Bool
-    """  #422 (line in Coconut source)
-    return not isAbsolute(p)  #423 (line in Coconut source)
+    """  #438 (line in Coconut source)
+    return not isAbsolute(p)  #439 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isRelative)  #419 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isRelative)  #435 (line in Coconut source)
 
 
-@_coconut_tco  #426 (line in Coconut source)
-def hasTrailingPathSeparator(p: str) -> bool:  #426 (line in Coconut source)
+@_coconut_tco  #442 (line in Coconut source)
+def hasTrailingPathSeparator(p: str) -> bool:  #442 (line in Coconut source)
     """
     hasTrailingPathSeparator :: FilePath -> Bool
-    """  #429 (line in Coconut source)
-    if TYPE_CHECKING:  #430 (line in Coconut source)
-        return bool(p) and isPathSeparator(p[-1])  #430 (line in Coconut source)
-    else:  #430 (line in Coconut source)
-        _coconut_tail_operand_0 = bool(p)  #430 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #430 (line in Coconut source)
-            return _coconut_tail_operand_0  #430 (line in Coconut source)
-        return _coconut_tail_call_of(isPathSeparator)(p[-1])  #430 (line in Coconut source)
+    """  #445 (line in Coconut source)
+    if TYPE_CHECKING:  #446 (line in Coconut source)
+        return bool(p) and isPathSeparator(p[-1])  #446 (line in Coconut source)
+    else:  #446 (line in Coconut source)
+        _coconut_tail_operand_0 = bool(p)  #446 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #446 (line in Coconut source)
+            return _coconut_tail_operand_0  #446 (line in Coconut source)
+        return _coconut_tail_call_of(isPathSeparator)(p[-1])  #446 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasTrailingPathSeparator)  #426 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasTrailingPathSeparator)  #442 (line in Coconut source)
 
 
-def addTrailingPathSeparator(p: str) -> str:  #433 (line in Coconut source)
+def addTrailingPathSeparator(p: str) -> str:  #449 (line in Coconut source)
     """
     addTrailingPathSeparator :: FilePath -> FilePath
-    """  #436 (line in Coconut source)
-    return p if hasTrailingPathSeparator(p) else p + pathSeparator  #437 (line in Coconut source)
+    """  #452 (line in Coconut source)
+    return p if hasTrailingPathSeparator(p) else p + pathSeparator  #453 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addTrailingPathSeparator)  #433 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addTrailingPathSeparator)  #449 (line in Coconut source)
 
 
-def dropTrailingPathSeparator(p: str) -> str:  #440 (line in Coconut source)
+@_coconut_tco  #456 (line in Coconut source)
+def dropTrailingPathSeparator(p: str) -> str:  #456 (line in Coconut source)
     """
     dropTrailingPathSeparator :: FilePath -> FilePath
-    """  #443 (line in Coconut source)
-    return p.rstrip(pathSeparators) or p[:1] if hasTrailingPathSeparator(p) else p  #444 (line in Coconut source)
+    """  #459 (line in Coconut source)
+    if isDrive(p):  #460 (line in Coconut source)
+        return p  #460 (line in Coconut source)
+    return _coconut_tail_call_of(p.rstrip)(pathSeparators)  #460 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropTrailingPathSeparator)  #440 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropTrailingPathSeparator)  #456 (line in Coconut source)
 
 
-def equalFilePath(a: str, b: str) -> bool:  #447 (line in Coconut source)
+def equalFilePath(a: str, b: str) -> bool:  #463 (line in Coconut source)
     """
     equalFilePath :: FilePath -> FilePath -> Bool
-    """  #450 (line in Coconut source)
-    return dropTrailingPathSeparator(normalise(a)) == dropTrailingPathSeparator(normalise(b))  #451 (line in Coconut source)
+    """  #466 (line in Coconut source)
+    return dropTrailingPathSeparator(normalise(a)) == dropTrailingPathSeparator(normalise(b))  #467 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(equalFilePath)  #447 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(equalFilePath)  #463 (line in Coconut source)
 
 
-def isValid(p: str) -> bool:  #454 (line in Coconut source)
+def isValid(p: str) -> bool:  #470 (line in Coconut source)
     """
     isValid :: FilePath -> Bool
-    """  #457 (line in Coconut source)
-    return bool(p) and "\0" not in p  #458 (line in Coconut source)
+    """  #473 (line in Coconut source)
+    return bool(p) and "\0" not in p  #474 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isValid)  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isValid)  #470 (line in Coconut source)
 
 
-def makeValid(p: str) -> str:  #461 (line in Coconut source)
+def makeValid(p: str) -> str:  #477 (line in Coconut source)
     """
     makeValid :: FilePath -> FilePath
-    """  #464 (line in Coconut source)
-    return p.replace("\0", "_") or "_"  #465 (line in Coconut source)
+    """  #480 (line in Coconut source)
+    return p.replace("\0", "_") or "_"  #481 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeValid)  #461 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeValid)  #477 (line in Coconut source)
 
 
-__all__ = [  #468 (line in Coconut source)
-    "FilePath",  #469 (line in Coconut source)
-    "pathSeparator",  #470 (line in Coconut source)
-    "pathSeparators",  #471 (line in Coconut source)
-    "searchPathSeparator",  #472 (line in Coconut source)
-    "extSeparator",  #473 (line in Coconut source)
-    "isPathSeparator",  #474 (line in Coconut source)
-    "splitSearchPath",  #475 (line in Coconut source)
-    "splitExtension",  #476 (line in Coconut source)
-    "takeExtension",  #477 (line in Coconut source)
-    "dropExtension",  #478 (line in Coconut source)
-    "replaceExtension",  #479 (line in Coconut source)
-    "addExtension",  #480 (line in Coconut source)
-    "hasExtension",  #481 (line in Coconut source)
-    "isExtensionOf",  #482 (line in Coconut source)
-    "stripExtension",  #483 (line in Coconut source)
-    "splitExtensions",  #484 (line in Coconut source)
-    "takeExtensions",  #485 (line in Coconut source)
-    "dropExtensions", "_coconut_op_U3c_U2e_U3e",  #486 (line in Coconut source)
-    "splitFileName",  #488 (line in Coconut source)
-    "takeFileName",  #489 (line in Coconut source)
-    "replaceFileName",  #490 (line in Coconut source)
-    "dropFileName",  #491 (line in Coconut source)
-    "takeBaseName",  #492 (line in Coconut source)
-    "replaceBaseName",  #493 (line in Coconut source)
-    "takeDirectory",  #494 (line in Coconut source)
-    "replaceDirectory",  #495 (line in Coconut source)
-    "combine", "_coconut_op_U3c_U2f_U3e",  #496 (line in Coconut source)
-    "splitPath",  #498 (line in Coconut source)
-    "splitDirectories",  #499 (line in Coconut source)
-    "joinPath",  #500 (line in Coconut source)
-    "normalise",  #501 (line in Coconut source)
-    "makeRelative",  #502 (line in Coconut source)
-    "isAbsolute",  #503 (line in Coconut source)
-    "isRelative",  #504 (line in Coconut source)
-    "hasTrailingPathSeparator",  #505 (line in Coconut source)
-    "addTrailingPathSeparator",  #506 (line in Coconut source)
-    "dropTrailingPathSeparator",  #507 (line in Coconut source)
-    "equalFilePath",  #508 (line in Coconut source)
-    "isValid",  #509 (line in Coconut source)
-    "isSearchPathSeparator",  #510 (line in Coconut source)
-    "isExtSeparator",  #511 (line in Coconut source)
-    "getSearchPath",  #512 (line in Coconut source)
-    "splitDrive",  #513 (line in Coconut source)
-    "joinDrive",  #514 (line in Coconut source)
-    "takeDrive",  #515 (line in Coconut source)
-    "dropDrive",  #516 (line in Coconut source)
-    "hasDrive",  #517 (line in Coconut source)
-    "isDrive",  #518 (line in Coconut source)
-    "replaceExtensions", "_coconut_op_U2d_U3c_U2e_U3e",  #519 (line in Coconut source)
-    "makeValid"]  #521 (line in Coconut source)
+__all__ = [  #484 (line in Coconut source)
+    "FilePath",  #485 (line in Coconut source)
+    "pathSeparator",  #486 (line in Coconut source)
+    "pathSeparators",  #487 (line in Coconut source)
+    "searchPathSeparator",  #488 (line in Coconut source)
+    "extSeparator",  #489 (line in Coconut source)
+    "isPathSeparator",  #490 (line in Coconut source)
+    "splitSearchPath",  #491 (line in Coconut source)
+    "splitExtension",  #492 (line in Coconut source)
+    "takeExtension",  #493 (line in Coconut source)
+    "dropExtension",  #494 (line in Coconut source)
+    "replaceExtension",  #495 (line in Coconut source)
+    "addExtension",  #496 (line in Coconut source)
+    "hasExtension",  #497 (line in Coconut source)
+    "isExtensionOf",  #498 (line in Coconut source)
+    "stripExtension",  #499 (line in Coconut source)
+    "splitExtensions",  #500 (line in Coconut source)
+    "takeExtensions",  #501 (line in Coconut source)
+    "dropExtensions", "_coconut_op_U3c_U2e_U3e",  #502 (line in Coconut source)
+    "splitFileName",  #504 (line in Coconut source)
+    "takeFileName",  #505 (line in Coconut source)
+    "replaceFileName",  #506 (line in Coconut source)
+    "dropFileName",  #507 (line in Coconut source)
+    "takeBaseName",  #508 (line in Coconut source)
+    "replaceBaseName",  #509 (line in Coconut source)
+    "takeDirectory",  #510 (line in Coconut source)
+    "replaceDirectory",  #511 (line in Coconut source)
+    "combine", "_coconut_op_U3c_U2f_U3e",  #512 (line in Coconut source)
+    "splitPath",  #514 (line in Coconut source)
+    "splitDirectories",  #515 (line in Coconut source)
+    "joinPath",  #516 (line in Coconut source)
+    "normalise",  #517 (line in Coconut source)
+    "makeRelative",  #518 (line in Coconut source)
+    "isAbsolute",  #519 (line in Coconut source)
+    "isRelative",  #520 (line in Coconut source)
+    "hasTrailingPathSeparator",  #521 (line in Coconut source)
+    "addTrailingPathSeparator",  #522 (line in Coconut source)
+    "dropTrailingPathSeparator",  #523 (line in Coconut source)
+    "equalFilePath",  #524 (line in Coconut source)
+    "isValid",  #525 (line in Coconut source)
+    "isSearchPathSeparator",  #526 (line in Coconut source)
+    "isExtSeparator",  #527 (line in Coconut source)
+    "getSearchPath",  #528 (line in Coconut source)
+    "splitDrive",  #529 (line in Coconut source)
+    "joinDrive",  #530 (line in Coconut source)
+    "takeDrive",  #531 (line in Coconut source)
+    "dropDrive",  #532 (line in Coconut source)
+    "hasDrive",  #533 (line in Coconut source)
+    "isDrive",  #534 (line in Coconut source)
+    "replaceExtensions", "_coconut_op_U2d_U3c_U2e_U3e",  #535 (line in Coconut source)
+    "makeValid"]  #537 (line in Coconut source)

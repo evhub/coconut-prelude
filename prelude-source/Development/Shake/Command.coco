@@ -21,6 +21,7 @@ from prelude.base.classes import bind, \fmap, \pure, seqM
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO
+from prelude.base.windows import is_closed
 from prelude.base.types import Unit, Either, Left, Right, Just, Nothing, error
 from prelude.Control.Concurrent.Async import async_, wait, withAsync
 from prelude.Control.Exception import finally_, mask, onException, throwIO
@@ -91,9 +92,13 @@ data CmdResult[A](name: str, get: _Finished -> A):
     def __repr__(self) -> str = self.name
 
 
-def _as_text(what: bytes, finished: _Finished) -> str =
+def _as_text(
+    what: bytes,
+    finished: _Finished,
+    errors: str = "surrogateescape",
+) -> str =
     text if finished.binary or _os.name != "nt" else text.replace("\r\n", "\n") where:
-        text = what.decode("utf-8", "surrogateescape")
+        text = what.decode("utf-8", errors)
 
 
 #: the command's exit code, which isn't an error then
@@ -344,9 +349,10 @@ def _feed(pipe: T.IO[bytes], opts: CmdOption[]) -> None:
     try:
         with pipe:
             consume(map(_input_bytes ..> pipe.write, opts))
-    except BrokenPipeError:
-        # (it didn't want all of its input)
-        return
+    except OSError as err:
+        # (it doesn't have to want all of its input)
+        if not is_closed(err):
+            raise
 
 
 def _command_line(params: _Params) -> T.List[str] =
@@ -550,7 +556,7 @@ def _failure(params: _Params, finished: _Finished, kept: T.List[bytes]) -> str:
         (["Stderr"] if _last(WithStderr, params.opts, True) else [])
         + (["Stdout"] if _last(WithStdout, params.opts, False) else [])
     )
-    text = b"".join(kept).decode("utf-8", "replace").lstrip("\n")
+    text = _as_text(b"".join(kept), finished, "replace").lstrip("\n")
     return "\n".join([
         f"Development.Shake.{params.name}, system command failed",
         f"Command line: {actual}",

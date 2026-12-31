@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee27245b
+# __coconut_hash__ = 0xedc0c2de
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Hakyll/Core/Util/File.coco by the Coconut compiler; edit that file rather than this one.
@@ -113,103 +113,122 @@ from prelude.System.Directory import removeDirectoryRecursive  #13 (line in Coco
 from prelude.System.FilePath import takeDirectory  #20 (line in Coconut source)
 
 
-@_coconut_tco  #23 (line in Coconut source)
-def makeDirectories(path: str) -> IO[Unit]:  #23 (line in Coconut source)
+def _read_text(path: str) -> str:  #23 (line in Coconut source)
+    # (Hakyll sets the locale's encoding to this)
+    with open(path, encoding="utf-8") as file:  #25 (line in Coconut source)
+        return file.read()  #26 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read_text)  #23 (line in Coconut source)
+
+
+@_coconut_tco  #29 (line in Coconut source)
+def readText(path: str) -> IO[str]:  #29 (line in Coconut source)
+    """The text of a source or template, which is in UTF-8, whatever the locale is."""  #30 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _read_text(path))  #31 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readText)  #29 (line in Coconut source)
+
+
+@_coconut_tco  #34 (line in Coconut source)
+def makeDirectories(path: str) -> IO[Unit]:  #34 (line in Coconut source)
     """
     makeDirectories :: FilePath -> IO ()
     -- the directories that a file goes into, if they aren't there
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(createDirectoryIfMissing)(True, takeDirectory(path))  #28 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(createDirectoryIfMissing)(True, takeDirectory(path))  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeDirectories)  #23 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeDirectories)  #34 (line in Coconut source)
 
 
-def _below(directory: str, name: str) -> str:  #31 (line in Coconut source)
-    return (f"{directory}/{name}" if directory else name)  #32 (line in Coconut source)
+def _below(directory: str, name: str) -> str:  #42 (line in Coconut source)
+    return (f"{directory}/{name}" if directory else name)  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_below)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_below)  #42 (line in Coconut source)
 
 
-@do  #36 (line in Coconut source)
-@_coconut_lazy_annotated  #37 (line in Coconut source)
-async def getRecursiveContents(ignore: _coconut.typing.Callable[[str], IO[bool]], top: str) -> IO[T.List[str]]:  #37 (line in Coconut source)
+@do  #47 (line in Coconut source)
+@_coconut_lazy_annotated  #48 (line in Coconut source)
+async def getRecursiveContents(ignore: _coconut.typing.Callable[[str], IO[bool]], top: str) -> IO[T.List[str]]:  #48 (line in Coconut source)
     """
     getRecursiveContents :: (FilePath -> IO Bool) -> FilePath -> IO [FilePath]
     -- the files anywhere in a directory, relative to it, without those (and
     --  the directories) that a function of that path says to ignore, and
     --  without any that can't be read
-    """  #43 (line in Coconut source)
+    """  #54 (line in Coconut source)
 
-    @do  #45 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #46 (line in Coconut source)
-    async def go(directory: str) -> IO[T.List[str]]:  #46 (line in Coconut source)
-        if not await doesDirectoryExist(_absolute(top, directory)):  #47 (line in Coconut source)
-            return pure([])  #48 (line in Coconut source)
-        names = await withPermissions(listDirectory(_absolute(top, directory)), [])  #49 (line in Coconut source)
-        paths = await filterM(  #50 (line in Coconut source)
-            lambda path: ignore(path).__fmap__((_coconut.operator.not_)),  #51 (line in Coconut source)
-            [_below(directory, name) for name in sorted(names)])  #52 (line in Coconut source)
-        return mapM(files, paths).__fmap__(  #54 (line in Coconut source)
-            lambda found: [path for some in found for path in some])  #55 (line in Coconut source)
-
-
-    @do  #58 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #59 (line in Coconut source)
-    async def files(path: str) -> IO[T.List[str]]:  #59 (line in Coconut source)
-        if await doesDirectoryExist(_absolute(top, path)):  #60 (line in Coconut source)
-            return go(path)  #61 (line in Coconut source)
-        return doesPathExist(_absolute(top, path)).__fmap__(  #62 (line in Coconut source)
-            lambda exists: [path,] if exists else [])  #63 (line in Coconut source)
+    @do  #56 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #57 (line in Coconut source)
+    async def go(directory: str) -> IO[T.List[str]]:  #57 (line in Coconut source)
+        if not await doesDirectoryExist(_absolute(top, directory)):  #58 (line in Coconut source)
+            return pure([])  #59 (line in Coconut source)
+        names = await withPermissions(listDirectory(_absolute(top, directory)), [])  #60 (line in Coconut source)
+        paths = await filterM(  #61 (line in Coconut source)
+            lambda path: ignore(path).__fmap__((_coconut.operator.not_)),  #62 (line in Coconut source)
+            [_below(directory, name) for name in sorted(names)])  #63 (line in Coconut source)
+        return mapM(files, paths).__fmap__(  #65 (line in Coconut source)
+            lambda found: [path for some in found for path in some])  #66 (line in Coconut source)
 
 
-    return go("")  #66 (line in Coconut source)
+    @do  #69 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #70 (line in Coconut source)
+    async def files(path: str) -> IO[T.List[str]]:  #70 (line in Coconut source)
+        if await doesDirectoryExist(_absolute(top, path)):  #71 (line in Coconut source)
+            return go(path)  #72 (line in Coconut source)
+        return doesPathExist(_absolute(top, path)).__fmap__(  #73 (line in Coconut source)
+            lambda exists: [path,] if exists else [])  #74 (line in Coconut source)
+
+
+    return go("")  #77 (line in Coconut source)
 
 
 
-def _absolute(top: str, path: str) -> str:  #69 (line in Coconut source)
-    return f"{top}/{path}" if path else top  #69 (line in Coconut source)
+def _absolute(top: str, path: str) -> str:  #80 (line in Coconut source)
+    return f"{top}/{path}" if path else top  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absolute)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absolute)  #80 (line in Coconut source)
 
 
-@do  #72 (line in Coconut source)
-@_coconut_lazy_annotated  #73 (line in Coconut source)
-async def removeDirectory(path: str) -> IO[Unit]:  #73 (line in Coconut source)
+@do  #83 (line in Coconut source)
+@_coconut_lazy_annotated  #84 (line in Coconut source)
+async def removeDirectory(path: str) -> IO[Unit]:  #84 (line in Coconut source)
     """
     removeDirectory :: FilePath -> IO ()
     -- with everything in it, if it's there
-    """  #77 (line in Coconut source)
-    exists = await doesDirectoryExist(path)  #78 (line in Coconut source)
-    return when(exists, removeDirectoryRecursive(path))  #79 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    exists = await doesDirectoryExist(path)  #89 (line in Coconut source)
+    return when(exists, removeDirectoryRecursive(path))  #90 (line in Coconut source)
 
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #86 (line in Coconut source)
-def withPermissions(action: IO[_coconut_typevar_A_0], default: _coconut_typevar_A_0) -> IO[_coconut_typevar_A_0]:  #82 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def withPermissions(action: IO[_coconut_typevar_A_0], default: _coconut_typevar_A_0) -> IO[_coconut_typevar_A_0]:  #93 (line in Coconut source)
     """
     withPermissions :: IO a -> a -> IO a
     -- the default if there's no permission to do it
-    """  #86 (line in Coconut source)
-    @_coconut_tco  #87 (line in Coconut source)
-    def _coconut_lambda_0(_: PermissionError):  #87 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(default)  #87 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"PermissionError": lambda: PermissionError})  #87 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    @_coconut_tco  #98 (line in Coconut source)
+    def _coconut_lambda_0(_: PermissionError):  #98 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(default)  #98 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"PermissionError": lambda: PermissionError})  #98 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(catch)(action, _coconut_lambda_0)  #87 (line in Coconut source)
+    return _coconut_tail_call_of(catch)(action, _coconut_lambda_0)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPermissions)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPermissions)  #93 (line in Coconut source)
 
 
-__all__ = [  #90 (line in Coconut source)
-    "makeDirectories",  #91 (line in Coconut source)
-    "getRecursiveContents",  #92 (line in Coconut source)
-    "removeDirectory",  #93 (line in Coconut source)
-    "withPermissions"]  #94 (line in Coconut source)
+__all__ = [  #101 (line in Coconut source)
+    "readText",  #102 (line in Coconut source)
+    "makeDirectories",  #103 (line in Coconut source)
+    "getRecursiveContents",  #104 (line in Coconut source)
+    "removeDirectory",  #105 (line in Coconut source)
+    "withPermissions"]  #106 (line in Coconut source)

@@ -8,7 +8,7 @@ import typing as T
 
 from prelude.base.classes import liftIO, pure, seqM
 from prelude.base.do_notation import \do
-from prelude.base.io import IO, readFile
+from prelude.base.io import IO
 from prelude.base.show import show
 from prelude.base.types import Left, Right, Unit
 from prelude.Control.Exception import try_
@@ -16,7 +16,7 @@ from prelude.Control.Monad import mapM_, when
 from prelude.Control.Monad.State import get, modify, runStateT, StateT
 from prelude.Hakyll.Core.Configuration import Configuration
 from prelude.Hakyll.Core.Logger import debug, \error, flush, header, Logger
-from prelude.Hakyll.Core.Util.File import getRecursiveContents
+from prelude.Hakyll.Core.Util.File import readText, getRecursiveContents
 from prelude.Hakyll.Web.Html import getUrls, isExternal
 from prelude.Network.HTTP.Client import httpNoBody, Manager, newManager, parseRequest_
 from prelude.Network.HTTP.Client.TLS import tlsManagerSettings
@@ -65,7 +65,7 @@ async def check(config: Configuration, logger: Logger, wanted: Check) -> IO[Exit
 @do
 async def _check_file(checking: _Checking, path: str) -> StateT[_Checked, IO, Unit]:
     await liftIO(header(checking.logger, f"Checking file {path}"))
-    text = await liftIO(readFile(path))
+    text = await liftIO(readText(path))
     return mapM_(
         url => _check_url(
             checking, path, "http:" + url if url.startswith("//") else url

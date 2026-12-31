@@ -8,6 +8,7 @@ One that this system doesn't have is UnsupportedSocketOption, which
 isSupportedSocketOption and whenSupported look for.
 """
 
+import os as _os
 import socket as _socket
 import sys as _sys
 import typing as T
@@ -168,10 +169,15 @@ data MulticastGroup(group: HostAddress, interface: HostAddress = 0):
 type SockOptValue = int | StructLinger | SocketTimeout | MulticastGroup | bytes
 
 
+_LINGER = "HH" if _os.name == "nt" else "ii"
+
+
 case def _packed:
     """What the system takes for a value."""
     type(value: SockOptValue) -> int | bytes
-    case(StructLinger(on, seconds)) = pack("ii", on, seconds)
+    case(StructLinger(on, seconds)) = pack(_LINGER, on, seconds)
+    # (Windows takes milliseconds)
+    case(SocketTimeout(us) if _os.name == "nt") = -(-us // 1000)
     case(SocketTimeout(us)) = pack("@ll", us // 1_000_000, us % 1_000_000)
     case(MulticastGroup(group, interface)) = bytes(
         (*hostAddressToTuple(group), *hostAddressToTuple(interface))
@@ -203,8 +209,13 @@ case def _unpacked:
     type(tp: T.Any, s: Socket, option: SocketOption) -> T.Any
     case(tp, s, option if tp is StructLinger) =
         StructLinger(
-            *unpack("ii", s.sock.getsockopt(option.level, option.name, calcsize("ii")))
+            *unpack(
+                _LINGER, s.sock.getsockopt(option.level, option.name, calcsize(_LINGER))
+            )
         )
+    case(tp, s, option if tp is SocketTimeout and _os.name == "nt") = SocketTimeout(
+        s.sock.getsockopt(option.level, option.name) * 1000
+    )
     case(tp, s, option if tp is SocketTimeout):
         seconds, us = unpack(
             "@ll", s.sock.getsockopt(option.level, option.name, calcsize("@ll"))

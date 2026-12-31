@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc8064253
+# __coconut_hash__ = 0x85fab7e1
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_criterion.coco by the Coconut compiler; edit that file rather than this one.
@@ -696,59 +696,60 @@ def test_program(tmp_path, capsys) -> None:  #385 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #440 (line in Coconut source)
         other = _coconut_case_match_to_3  #440 (line in Coconut source)
         assert False, other  #441 (line in Coconut source)
-    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text("utf-8")  #442 (line in Coconut source)
-    assert "sums/1000" in (tmp_path / "a.html").read_text("utf-8")  #443 (line in Coconut source)
+    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text(  #442 (line in Coconut source)
+        "utf-8")  #443 (line in Coconut source)
+    assert "sums/1000" in (tmp_path / "a.html").read_text("utf-8")  #445 (line in Coconut source)
     # only running them:
-    assert (  #445 (line in Coconut source)
-        main("-n", "5", "-v1", "sort") == "benchmarking sort\n"  #446 (line in Coconut source)
-        and unIO(readIORef(cleaned)) == 1)  #447 (line in Coconut source)
-    failed = raised(lambda: main("nothing"))  #449 (line in Coconut source)
-    assert (isinstance)(failed, SystemExit) and failed.code == 64  #450 (line in Coconut source)
-    assert "none of the specified names matches" in capsys.readouterr().err  #451 (line in Coconut source)
+    assert (  #447 (line in Coconut source)
+        main("-n", "5", "-v1", "sort") == "benchmarking sort\n"  #448 (line in Coconut source)
+        and unIO(readIORef(cleaned)) == 1)  #449 (line in Coconut source)
+    failed = raised(lambda: main("nothing"))  #451 (line in Coconut source)
+    assert (isinstance)(failed, SystemExit) and failed.code == 64  #452 (line in Coconut source)
+    assert "none of the specified names matches" in capsys.readouterr().err  #453 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_program)  #385 (line in Coconut source)
 
 
-def line_start(out: str, i: int) -> str:  #454 (line in Coconut source)
-    return out.splitlines()[i].split()[0]  #454 (line in Coconut source)
+def line_start(out: str, i: int) -> str:  #456 (line in Coconut source)
+    return out.splitlines()[i].split()[0]  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(line_start)  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(line_start)  #456 (line in Coconut source)
 
 
-def test_interactively(capsys) -> None:  #457 (line in Coconut source)
-    report = unIO(benchmarkWith_(quick, whnf(abs, 1)))  #458 (line in Coconut source)
-    assert (  #459 (line in Coconut source)
-        report.reportName == "function"  #460 (line in Coconut source)
-        and 0 < report.reportAnalysis.anMean.estPoint < 1e-3)  #461 (line in Coconut source)
-    assert capsys.readouterr().out == ""  #463 (line in Coconut source)
+def test_interactively(capsys) -> None:  #459 (line in Coconut source)
+    report = unIO(benchmarkWith_(quick, whnf(abs, 1)))  #460 (line in Coconut source)
+    assert (  #461 (line in Coconut source)
+        report.reportName == "function"  #462 (line in Coconut source)
+        and 0 < report.reportAnalysis.anMean.estPoint < 1e-3)  #463 (line in Coconut source)
+    assert capsys.readouterr().out == ""  #465 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interactively)  #457 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interactively)  #459 (line in Coconut source)
 
 
-def test_constant_responses() -> None:  #466 (line in Coconut source)
+def test_constant_responses() -> None:  #468 (line in Coconut source)
     # (an R² that isn't a number is still in the files)
-    report = example()  #468 (line in Coconut source)
-    fit = (either)(error, ident, unIO(withConfig(quick, runExceptT(  #469 (line in Coconut source)
-        getGen_then(  #470 (line in Coconut source)
-            lambda gen: regress(  #471 (line in Coconut source)
-                gen,  #472 (line in Coconut source)
-                ["iters",],  #473 (line in Coconut source)
-                "cpuTime",  #474 (line in Coconut source)
-                [m._replace(measCpuTime=0.0) for m in report.reportMeasured]))))))  #475 (line in Coconut source)
-    assert (  #479 (line in Coconut source)
-        fit.regRSquare.estPoint != fit.regRSquare.estPoint  #480 (line in Coconut source)
-        and fit.regCoeffs["iters"].estPoint == 0)  #481 (line in Coconut source)
-    decoded = eitherDecode(  #483 (line in Coconut source)
-        Report,  #484 (line in Coconut source)
-        encode(  #485 (line in Coconut source)
-            report._replace(  #486 (line in Coconut source)
-                reportAnalysis=report.reportAnalysis._replace(anRegress=[fit,]))))  #487 (line in Coconut source)
-    assert (isinstance)(decoded, Right) and b'"regRSquare":{"estPoint":null' in encode(fit)  #491 (line in Coconut source)
-    assert encode([float("inf"), -float("inf")]) == b'["+inf","-inf"]'  #492 (line in Coconut source)
-    assert eitherDecode(list[float], b'["+inf","-inf",1]') == Right(  #493 (line in Coconut source)
-        [float("inf"), -float("inf"), 1])  #494 (line in Coconut source)
+    report = example()  #470 (line in Coconut source)
+    fit = (either)(error, ident, unIO(withConfig(quick, runExceptT(  #471 (line in Coconut source)
+        getGen_then(  #472 (line in Coconut source)
+            lambda gen: regress(  #473 (line in Coconut source)
+                gen,  #474 (line in Coconut source)
+                ["iters",],  #475 (line in Coconut source)
+                "cpuTime",  #476 (line in Coconut source)
+                [m._replace(measCpuTime=0.0) for m in report.reportMeasured]))))))  #477 (line in Coconut source)
+    assert (  #481 (line in Coconut source)
+        fit.regRSquare.estPoint != fit.regRSquare.estPoint  #482 (line in Coconut source)
+        and fit.regCoeffs["iters"].estPoint == 0)  #483 (line in Coconut source)
+    decoded = eitherDecode(  #485 (line in Coconut source)
+        Report,  #486 (line in Coconut source)
+        encode(  #487 (line in Coconut source)
+            report._replace(  #488 (line in Coconut source)
+                reportAnalysis=report.reportAnalysis._replace(anRegress=[fit,]))))  #489 (line in Coconut source)
+    assert (isinstance)(decoded, Right) and b'"regRSquare":{"estPoint":null' in encode(fit)  #493 (line in Coconut source)
+    assert encode([float("inf"), -float("inf")]) == b'["+inf","-inf"]'  #494 (line in Coconut source)
+    assert eitherDecode(list[float], b'["+inf","-inf",1]') == Right(  #495 (line in Coconut source)
+        [float("inf"), -float("inf"), 1])  #496 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constant_responses)  #466 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constant_responses)  #468 (line in Coconut source)

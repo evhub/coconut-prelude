@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85a17fe8
+# __coconut_hash__ = 0xefa9646a
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Control/Concurrent/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -103,7 +103,7 @@ import sys as _sys  #9 (line in Coconut source)
 import threading as _threading  #10 (line in Coconut source)
 import time as _time  #11 (line in Coconut source)
 
-from prelude.base.ready import can_read  #13 (line in Coconut source)
+from prelude.base.windows import can_read  #13 (line in Coconut source)
 from prelude.base.types import Either  #14 (line in Coconut source)
 from prelude.base.types import Unit  #14 (line in Coconut source)
 from prelude.base.types import nothing  #14 (line in Coconut source)

@@ -20,6 +20,17 @@ from prelude.System.Directory import (
 from prelude.System.FilePath import takeDirectory
 
 
+def _read_text(path: str) -> str:
+    # (Hakyll sets the locale's encoding to this)
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def readText(path: str) -> IO[str] =
+    """The text of a source or template, which is in UTF-8, whatever the locale is."""
+    IO(() => _read_text(path))
+
+
 def makeDirectories(path: str) -> IO[Unit] =
     """
     makeDirectories :: FilePath -> IO ()
@@ -88,6 +99,7 @@ def withPermissions[A](action: IO[A], default: A) -> IO[A] =
 
 
 __all__ = [
+    "readText",
     "makeDirectories",
     "getRecursiveContents",
     "removeDirectory",

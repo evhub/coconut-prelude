@@ -8,7 +8,7 @@ import typing as T
 
 from prelude.base.classes import pure
 from prelude.base.do_notation import \do
-from prelude.base.io import IO, readFile
+from prelude.base.io import IO
 from prelude.base.show import show
 from prelude.base.types import error, Just, Maybe, Nothing
 from prelude.Control.Monad import mapM
@@ -22,7 +22,7 @@ from prelude.Hakyll.Core.Identifier import (
     toFilePath,
 )
 from prelude.Hakyll.Core.Store import Found, get, set_, Store
-from prelude.Hakyll.Core.Util.File import getRecursiveContents
+from prelude.Hakyll.Core.Util.File import readText, getRecursiveContents
 from prelude.System.Directory import getModificationTime
 from prelude.System.FilePath import operator </>
 
@@ -133,7 +133,7 @@ def resourceString(provider: Provider, name: Identifier | str) -> IO[str] =
     """
     resourceString :: Provider -> Identifier -> IO String
     """
-    readFile(resourceFilePath(provider, name))
+    readText(resourceFilePath(provider, name))
 
 
 def resourceLBS(provider: Provider, name: Identifier | str) -> IO[bytes] =

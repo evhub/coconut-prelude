@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3174146
+# __coconut_hash__ = 0x70c7128e
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Hakyll/Core/Provider/Internal.coco by the Coconut compiler; edit that file rather than this one.
@@ -102,7 +102,6 @@ else:  #7 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.do_notation import do  #10 (line in Coconut source)
 from prelude.base.io import IO  #11 (line in Coconut source)
-from prelude.base.io import readFile  #11 (line in Coconut source)
 from prelude.base.show import show  #12 (line in Coconut source)
 from prelude.base.types import error  #13 (line in Coconut source)
 from prelude.base.types import Just  #13 (line in Coconut source)
@@ -120,6 +119,7 @@ from prelude.Hakyll.Core.Store import Found  #24 (line in Coconut source)
 from prelude.Hakyll.Core.Store import get  #24 (line in Coconut source)
 from prelude.Hakyll.Core.Store import set_  #24 (line in Coconut source)
 from prelude.Hakyll.Core.Store import Store  #24 (line in Coconut source)
+from prelude.Hakyll.Core.Util.File import readText  #25 (line in Coconut source)
 from prelude.Hakyll.Core.Util.File import getRecursiveContents  #25 (line in Coconut source)
 from prelude.System.Directory import getModificationTime  #26 (line in Coconut source)
 from prelude.System.FilePath import _coconut_op_U3c_U2f_U3e  #27 (line in Coconut source)
@@ -300,7 +300,7 @@ def resourceString(provider: Provider, name: _coconut.typing.Union[Identifier, s
     """
     resourceString :: Provider -> Identifier -> IO String
     """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(readFile)(resourceFilePath(provider, name))  #136 (line in Coconut source)
+    return _coconut_tail_call_of(readText)(resourceFilePath(provider, name))  #136 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resourceString)  #132 (line in Coconut source)

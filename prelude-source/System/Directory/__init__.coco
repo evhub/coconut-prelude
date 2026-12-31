@@ -340,7 +340,16 @@ def getSymbolicLinkTarget(path: str) -> IO[str] =
     """
     getSymbolicLinkTarget :: FilePath -> IO FilePath
     """
-    IO(() => _os.readlink(path))
+    IO(() => _plain(_os.readlink(path)))
+
+
+def _plain(target: str) -> str =
+    r"""Without the \\?\ that Windows puts before the absolute path of a link's target."""
+    (
+        target
+        if not target.startswith("\\\\?\\") or target.startswith("\\\\?\\UNC")
+        else target[4:]
+    )
 
 
 #: the file extension of executables on this platform ("" or ".exe")
@@ -505,6 +514,13 @@ def setOwnerSearchable(b: bool, p: Permissions) -> Permissions =
     p._replace(searchable=b)
 
 
+def _is_executable(path: str) -> bool = (
+    _os.path.splitext(path)[1].lower() in (".bat", ".cmd", ".com", ".exe")
+    if _os.name == "nt"
+    else _os.access(path, _os.X_OK)
+)
+
+
 def _get_permissions(path: str) -> Permissions:
     if not _os.path.exists(path):
         raise FileNotFoundError(path)
@@ -512,7 +528,7 @@ def _get_permissions(path: str) -> Permissions:
     return Permissions(
         readable=_os.access(path, _os.R_OK),
         writable=_os.access(path, _os.W_OK),
-        executable=not is_dir and _os.access(path, _os.X_OK),
+        executable=not is_dir and _is_executable(path),
         searchable=is_dir and _os.access(path, _os.X_OK),
     )
 

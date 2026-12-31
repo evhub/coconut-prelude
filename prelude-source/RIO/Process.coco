@@ -32,6 +32,7 @@ from prelude.RIO.Prelude.Logger import (
 from prelude.System.Exit import exitWith
 from prelude.UnliftIO.IO import getMonotonicTime
 import prelude.System.Process.Typed as _P
+from prelude.System.FilePath import dropTrailingPathSeparator
 from prelude.System.Process.Typed import (
     ByteStringOutputException,
     ExitCodeException,
@@ -313,7 +314,7 @@ def augmentPath(dirs: str[], path: Maybe[str]) -> Either[ProcessException, str] 
     -- directories, in front of a PATH
     """
     Left(PathsInvalidInPath(illegal)) if illegal else Right(_os.pathsep.join([
-        *(d.rstrip(_os.sep) or d for d in dirs),
+        *map(dropTrailingPathSeparator, dirs),
         *([path.x] if path `isinstance` Just else []),
     ])) where:
         illegal = [d for d in dirs if _os.pathsep in d]
@@ -444,7 +445,17 @@ def execSpawn(name: str, args: str[]) -> T.Any =
     execSpawn :: (HasProcessContext env, HasLogFunc env) => String -> [String] -> RIO env a
     -- runs a program with this one's input, and then exits as it did
     """
-    proc(name, args, setStdin$(inherit) ..> runProcess).__bind__(exitWith ..> liftIO)
+    liftIO(IO(_flush_all)).__bind__(
+        _ => proc(name, args, setStdin$(inherit) ..> runProcess).__bind__(
+            exitWith ..> liftIO
+        )
+    )
+
+
+def _flush_all() -> None:
+    """Writes what this program has printed, so that it comes before what another one does."""
+    _sys.stdout.flush()
+    _sys.stderr.flush()
 
 
 def _replace_with(
@@ -455,8 +466,7 @@ def _replace_with(
 ) -> T.NoReturn:
     if directory `isinstance` Just:
         _os.chdir(directory.x)
-    _sys.stdout.flush()
-    _sys.stderr.flush()
+    _flush_all()
     _os.execve(path, [path, *args], dict(env))
 
 

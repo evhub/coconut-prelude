@@ -118,11 +118,19 @@ def _linked(old: str, new: str) -> bool:
         return False
 
 
+def _delete(path: str) -> None:
+    # (writing to a link would write to what it links to)
+    if _os.path.lexists(path):
+        if _os.name == "nt" and not _os.path.islink(path):
+            # (a file that can't be written to can't be removed there either)
+            _os.chmod(path, 0o666)
+        _os.remove(path)
+
+
 def _copy(old: str, new: str, link: bool) -> None:
     """Copies or links old to new, whatever new was."""
     _os.makedirs(_os.path.dirname(new) or ".", exist_ok=True)
-    if _os.path.lexists(new):
-        _os.remove(new)
+    _delete(new)
     if link and _linked(old, new):
         # (since whoever changed one of them would change the other)
         consume(_os.chmod(path, _os.stat(path).st_mode & ~0o222) for path in (old, new))

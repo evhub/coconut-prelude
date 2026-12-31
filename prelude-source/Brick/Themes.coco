@@ -40,7 +40,7 @@ from prelude.Data.Ini.Config import (
     sectionMb,
 )
 from prelude.Data.Maybe import fromMaybe
-from prelude.Data.Text.IO import readFile, writeFile
+from prelude.Data.Text.IO.Utf8 import readFile, writeFile
 from prelude.Graphics.Vty.Attributes import (
     Attr,
     Default,

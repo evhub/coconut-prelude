@@ -39,6 +39,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.classes import liftIO, pure
 from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO, asIO, unIO
+from prelude.base.windows import is_closed
 from prelude.base.show import show
 from prelude.base.types import Either, Just, Left, Maybe, Ordering, Right, Unit, nothing
 from prelude.Control.Concurrent import threadDelay as _threadDelay
@@ -69,7 +70,11 @@ from prelude.Control.Foldl import Fold, genericLength, premap
 from prelude.Control.Monad.Managed import Managed, managed, managed_, using, with_
 from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
 from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess, exitWith
-from prelude.System.FilePath import combine, dropTrailingPathSeparator, takeDirectory
+from prelude.System.FilePath import (
+    combine,
+    pathSeparators,
+    takeDirectory,
+)
 from prelude.System.IO import AppendMode, IOMode, ReadMode, WriteMode, hClose, withFile
 from prelude.Data.List import sortBy as _sort_by
 from prelude.Text.Read import reads
@@ -77,7 +82,6 @@ from prelude.Turtle.Format import Format, d, makeFormat
 from prelude.Turtle.Format import \format as _format
 from prelude.Turtle.Internal import (
     readTextFile,
-    stripPrefix as _strip_prefix,
     writeTextFile,
 )
 from prelude.Turtle.Line import Line, linesToText, textToLines
@@ -359,11 +363,13 @@ def _copy_all(
     copy: (str, str) -> object,
 ) -> IO[Unit]:
     """Copies what's found under one directory to the same places in another."""
+    start = source.rstrip(pathSeparators)
 
     def each(old: str) -> (;):
-        rest = _strip_prefix(dropTrailingPathSeparator(source) + "/", old)
-        if rest `isinstance` Just:
-            new = combine(target, rest.x)
+        # (what's found is source, as it's written, and then a separator and the rest)
+        rest = old[len(start) :]
+        if old.startswith(start) and rest.startswith(tuple(pathSeparators)):
+            new = combine(target, rest.lstrip(pathSeparators))
             is_dir = _os.path.isdir(old) and not (
                 copy is _copy_or_link and _os.path.islink(old)
             )
@@ -376,7 +382,7 @@ def _copy_all(
 
 
 def _copy_or_link(old: str, new: str) -> object = (
-    _os.symlink(_os.readlink(old), new)
+    _os.symlink(_os.readlink(old), new, target_is_directory=_os.path.isdir(old))
     if _os.path.islink(old)
     else _shutil.copy(old, new)
 )
@@ -788,8 +794,8 @@ def du(path: str) -> IO[Size] =
 # Programs:
 
 
-def _is_executable(path: str) -> bool = _os.path.isfile(path) and _os.access(
-    path, _os.X_OK
+def _is_executable(path: str) -> bool = (
+    _os.path.isfile(path) and _D._get_permissions(path).executable
 )
 
 
@@ -865,7 +871,11 @@ def _gives(handle: T.Any, line: Line) -> bool:
     try:
         handle.write(line + "\n")
         handle.flush()
-    except (BrokenPipeError, ValueError):
+    except ValueError:
+        return False
+    except OSError as err:
+        if not is_closed(err):
+            raise
         return False
     return True
 
@@ -873,8 +883,11 @@ def _gives(handle: T.Any, line: Line) -> bool:
 def _closed(handle: T.Any) -> (;):
     try:
         handle.close()
-    except (BrokenPipeError, ValueError):
+    except ValueError:
         return ()
+    except OSError as err:
+        if not is_closed(err):
+            raise
     return ()
 
 

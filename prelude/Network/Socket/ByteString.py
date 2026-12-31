@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x819f7aa3
+# __coconut_hash__ = 0x8bd2b1c7
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Network/Socket/ByteString.coco by the Coconut compiler; edit that file rather than this one.
@@ -445,233 +445,264 @@ def getContents(s: Socket) -> IO[bytes]:  #195 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getContents)  #195 (line in Coconut source)
 
 
-def _received_from(s: Socket, most: int) -> (_coconut.typing.Tuple[bytes, SockAddr]):  #208 (line in Coconut source)
-    data, address = s.sock.recvfrom(most)  #209 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #208 (line in Coconut source)
+
+def _datagram(s: Socket, receive: _coconut.typing.Callable[[], _coconut_typevar_A_6]) -> _coconut_typevar_A_6:  #208 (line in Coconut source)
+    """
+    What receive gives. On Windows, a socket that isn't connected to anything
+    raises one of these if something that was sent from it before got nowhere,
+    which has nothing to do with what there is to receive now.
+    """  #213 (line in Coconut source)
+    try:  #214 (line in Coconut source)
+        return receive()  #215 (line in Coconut source)
+    except ConnectionResetError as err:  #216 (line in Coconut source)
+        if s.sock.type != _socket.SOCK_DGRAM or _is_connected(s):  #217 (line in Coconut source)
+            raise  #218 (line in Coconut source)
+        raise BlockingIOError() from err  #219 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_datagram)  #208 (line in Coconut source)
+
+
+def _is_connected(s: Socket) -> bool:  #222 (line in Coconut source)
+    try:  #223 (line in Coconut source)
+        s.sock.getpeername()  #224 (line in Coconut source)
+        return True  #225 (line in Coconut source)
+    except OSError:  #226 (line in Coconut source)
+        return False  #227 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_connected)  #222 (line in Coconut source)
+
+
+def _received_from(s: Socket, most: int) -> (_coconut.typing.Tuple[bytes, SockAddr]):  #230 (line in Coconut source)
+    data, address = _datagram(s, lambda: s.sock.recvfrom(most))  #231 (line in Coconut source)
     # (a connection doesn't say, since it's always the same)
-    return (data, _from_python(s.sock.getpeername() if address is None else address))  #211 (line in Coconut source)
+    return (data, _from_python(s.sock.getpeername() if address is None else address))  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_received_from)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_received_from)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #214 (line in Coconut source)
-def recvFrom(s: Socket, most: int) -> IO[(_coconut.typing.Tuple[bytes, SockAddr])]:  #214 (line in Coconut source)
+@_coconut_tco  #236 (line in Coconut source)
+def recvFrom(s: Socket, most: int) -> IO[(_coconut.typing.Tuple[bytes, SockAddr])]:  #236 (line in Coconut source)
     """
     recvFrom :: Socket -> Int -> IO (ByteString, SockAddr)
     -- a datagram, and who it's from
-    """  #218 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _once_ready(s, False, lambda: _received_from(s, most)))  #219 (line in Coconut source)
+    """  #240 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _once_ready(s, False, lambda: _received_from(s, most)))  #241 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvFrom)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvFrom)  #236 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #222 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #244 (line in Coconut source)
 
-@_coconut_tco  #229 (line in Coconut source)
-def recvFromWith(  #222 (line in Coconut source)
-    s: Socket,  #223 (line in Coconut source)
-    most: int,  #224 (line in Coconut source)
-    giveUp: STM[_coconut_typevar_A_6]  #225 (line in Coconut source)
-    ) -> IO[Either[_coconut_typevar_A_6, (_coconut.typing.Tuple[bytes, SockAddr])]]:  #226 (line in Coconut source)
+@_coconut_tco  #251 (line in Coconut source)
+def recvFromWith(  #244 (line in Coconut source)
+    s: Socket,  #245 (line in Coconut source)
+    most: int,  #246 (line in Coconut source)
+    giveUp: STM[_coconut_typevar_A_7]  #247 (line in Coconut source)
+    ) -> IO[Either[_coconut_typevar_A_7, (_coconut.typing.Tuple[bytes, SockAddr])]]:  #248 (line in Coconut source)
     """
     recvFromWith :: Socket -> Int -> STM a -> IO (Either a (ByteString, SockAddr))
-    """  #229 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _once_ready_with(s, False, giveUp, lambda: _received_from(s, most)))  #230 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _once_ready_with(s, False, giveUp, lambda: _received_from(s, most)))  #252 (line in Coconut source)
 
 
 # With control messages:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvFromWith)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvFromWith)  #244 (line in Coconut source)
 
 
-def _as_python(message: Cmsg) -> (_coconut.typing.Tuple[int, int, bytes]):  #236 (line in Coconut source)
-    return (message.cmsgId.level, message.cmsgId.kind, message.cmsgData)  #237 (line in Coconut source)
+def _as_python(message: Cmsg) -> (_coconut.typing.Tuple[int, int, bytes]):  #258 (line in Coconut source)
+    return (message.cmsgId.level, message.cmsgId.kind, message.cmsgData)  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_python)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_python)  #258 (line in Coconut source)
 
 
-@_coconut_tco  #241 (line in Coconut source)
-def _send_message(  #241 (line in Coconut source)
-    s: Socket,  #242 (line in Coconut source)
-    address: SockAddr,  #243 (line in Coconut source)
-    pieces: _coconut.typing.Sequence[bytes],  #244 (line in Coconut source)
-    messages: _coconut.typing.Sequence[Cmsg],  #245 (line in Coconut source)
-    flags: MsgFlag  #246 (line in Coconut source)
-    ) -> int:  #247 (line in Coconut source)
-    return _coconut_tail_call_of(s.sock.sendmsg)(  #248 (line in Coconut source)
-        pieces, list(map(_as_python, messages)), flags.bits, _to_python(address))  #249 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def _send_message(  #263 (line in Coconut source)
+    s: Socket,  #264 (line in Coconut source)
+    address: SockAddr,  #265 (line in Coconut source)
+    pieces: _coconut.typing.Sequence[bytes],  #266 (line in Coconut source)
+    messages: _coconut.typing.Sequence[Cmsg],  #267 (line in Coconut source)
+    flags: MsgFlag  #268 (line in Coconut source)
+    ) -> int:  #269 (line in Coconut source)
+    return _coconut_tail_call_of(s.sock.sendmsg)(  #270 (line in Coconut source)
+        pieces, list(map(_as_python, messages)), flags.bits, _to_python(address))  #271 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send_message)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send_message)  #263 (line in Coconut source)
 
 
-def _receive_message(  #253 (line in Coconut source)
-    s: Socket,  #254 (line in Coconut source)
-    most: int,  #255 (line in Coconut source)
-    most_control: int,  #256 (line in Coconut source)
-    flags: MsgFlag) -> (  #257 (line in Coconut source)
-    _coconut.typing.Tuple[SockAddr, bytes, _coconut.typing.Sequence[Cmsg], MsgFlag]):  #258 (line in Coconut source)
-    data, messages, given, address = s.sock.recvmsg(most, most_control, flags.bits)  #259 (line in Coconut source)
-    return (  #260 (line in Coconut source)
-        _from_python(address or s.sock.getpeername()),  #261 (line in Coconut source)
-        data,  #262 (line in Coconut source)
-        [Cmsg(CmsgId(level, kind), content) for level, kind, content in messages],  #263 (line in Coconut source)
-        MsgFlag(given))  #264 (line in Coconut source)
+def _receive_message(  #275 (line in Coconut source)
+    s: Socket,  #276 (line in Coconut source)
+    most: int,  #277 (line in Coconut source)
+    most_control: int,  #278 (line in Coconut source)
+    flags: MsgFlag) -> (  #279 (line in Coconut source)
+    _coconut.typing.Tuple[SockAddr, bytes, _coconut.typing.Sequence[Cmsg], MsgFlag]):  #280 (line in Coconut source)
+    data, messages, given, address = _datagram(  #281 (line in Coconut source)
+        s, lambda: s.sock.recvmsg(most, most_control, flags.bits))  #282 (line in Coconut source)
+    return (  #284 (line in Coconut source)
+        _from_python(address or s.sock.getpeername()),  #285 (line in Coconut source)
+        data,  #286 (line in Coconut source)
+        [Cmsg(CmsgId(level, kind), content) for level, kind, content in messages],  #287 (line in Coconut source)
+        MsgFlag(given))  #288 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_receive_message)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_receive_message)  #275 (line in Coconut source)
 
 
-@_coconut_tco  #268 (line in Coconut source)
-def sendMsg(  #268 (line in Coconut source)
-    s: Socket,  #269 (line in Coconut source)
-    address: SockAddr,  #270 (line in Coconut source)
-    pieces: _coconut.typing.Sequence[bytes],  #271 (line in Coconut source)
-    messages: _coconut.typing.Sequence[Cmsg],  #272 (line in Coconut source)
-    flags: MsgFlag=_NO_FLAGS  #273 (line in Coconut source)
-    ) -> IO[int]:  #274 (line in Coconut source)
+@_coconut_tco  #292 (line in Coconut source)
+def sendMsg(  #292 (line in Coconut source)
+    s: Socket,  #293 (line in Coconut source)
+    address: SockAddr,  #294 (line in Coconut source)
+    pieces: _coconut.typing.Sequence[bytes],  #295 (line in Coconut source)
+    messages: _coconut.typing.Sequence[Cmsg],  #296 (line in Coconut source)
+    flags: MsgFlag=_NO_FLAGS  #297 (line in Coconut source)
+    ) -> IO[int]:  #298 (line in Coconut source)
     """
     sendMsg :: Socket -> SockAddr -> [ByteString] -> [Cmsg] -> MsgFlag -> IO Int
     -- sends a datagram with control messages
-    """  #278 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #279 (line in Coconut source)
-        lambda: _once_ready(  #280 (line in Coconut source)
-            s, True, lambda: _send_message(s, address, pieces, messages, flags)))  #281 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #303 (line in Coconut source)
+        lambda: _once_ready(  #304 (line in Coconut source)
+            s, True, lambda: _send_message(s, address, pieces, messages, flags)))  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendMsg)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendMsg)  #292 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #286 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #310 (line in Coconut source)
 
-@_coconut_tco  #296 (line in Coconut source)
-def sendMsgWith(  #286 (line in Coconut source)
-    s: Socket,  #287 (line in Coconut source)
-    address: SockAddr,  #288 (line in Coconut source)
-    pieces: _coconut.typing.Sequence[bytes],  #289 (line in Coconut source)
-    messages: _coconut.typing.Sequence[Cmsg],  #290 (line in Coconut source)
-    flags: MsgFlag,  #291 (line in Coconut source)
-    giveUp: STM[_coconut_typevar_A_7]  #292 (line in Coconut source)
-    ) -> IO[Either[_coconut_typevar_A_7, int]]:  #293 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def sendMsgWith(  #310 (line in Coconut source)
+    s: Socket,  #311 (line in Coconut source)
+    address: SockAddr,  #312 (line in Coconut source)
+    pieces: _coconut.typing.Sequence[bytes],  #313 (line in Coconut source)
+    messages: _coconut.typing.Sequence[Cmsg],  #314 (line in Coconut source)
+    flags: MsgFlag,  #315 (line in Coconut source)
+    giveUp: STM[_coconut_typevar_A_8]  #316 (line in Coconut source)
+    ) -> IO[Either[_coconut_typevar_A_8, int]]:  #317 (line in Coconut source)
     """
     sendMsgWith :: Socket -> SockAddr -> [ByteString] -> [Cmsg] -> MsgFlag -> STM a -> IO (Either a Int)
-    """  #296 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #297 (line in Coconut source)
-        lambda: _once_ready_with(  #298 (line in Coconut source)
-            s, True, giveUp, lambda: _send_message(s, address, pieces, messages, flags)))  #299 (line in Coconut source)
+    """  #320 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #321 (line in Coconut source)
+        lambda: _once_ready_with(  #322 (line in Coconut source)
+            s, True, giveUp, lambda: _send_message(s, address, pieces, messages, flags)))  #323 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendMsgWith)  #286 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendMsgWith)  #310 (line in Coconut source)
 
 
-@_coconut_tco  #304 (line in Coconut source)
-def recvMsg(  #304 (line in Coconut source)
-    s: Socket,  #305 (line in Coconut source)
-    most: int,  #306 (line in Coconut source)
-    most_control: int,  #307 (line in Coconut source)
-    flags: MsgFlag=_NO_FLAGS  #308 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[SockAddr, bytes, _coconut.typing.Sequence[Cmsg], MsgFlag])]:  #309 (line in Coconut source)
+@_coconut_tco  #328 (line in Coconut source)
+def recvMsg(  #328 (line in Coconut source)
+    s: Socket,  #329 (line in Coconut source)
+    most: int,  #330 (line in Coconut source)
+    most_control: int,  #331 (line in Coconut source)
+    flags: MsgFlag=_NO_FLAGS  #332 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[SockAddr, bytes, _coconut.typing.Sequence[Cmsg], MsgFlag])]:  #333 (line in Coconut source)
     """
     recvMsg :: Socket -> Int -> Int -> MsgFlag -> IO (SockAddr, ByteString, [Cmsg], MsgFlag)
     -- a datagram of up to so many bytes, with control messages of up to so many
-    """  #313 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _once_ready(s, False, lambda: _receive_message(s, most, most_control, flags)))  #314 (line in Coconut source)
+    """  #337 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _once_ready(s, False, lambda: _receive_message(s, most, most_control, flags)))  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvMsg)  #304 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvMsg)  #328 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #317 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #341 (line in Coconut source)
 
-@_coconut_tco  #326 (line in Coconut source)
-def recvMsgWith(  #317 (line in Coconut source)
-    s: Socket,  #318 (line in Coconut source)
-    most: int,  #319 (line in Coconut source)
-    most_control: int,  #320 (line in Coconut source)
-    flags: MsgFlag,  #321 (line in Coconut source)
-    giveUp: STM[_coconut_typevar_A_8]  #322 (line in Coconut source)
-    ) -> IO[Either[_coconut_typevar_A_8, (_coconut.typing.Tuple[SockAddr, bytes, _coconut.typing.Sequence[Cmsg], MsgFlag])]]:  #323 (line in Coconut source)
+@_coconut_tco  #350 (line in Coconut source)
+def recvMsgWith(  #341 (line in Coconut source)
+    s: Socket,  #342 (line in Coconut source)
+    most: int,  #343 (line in Coconut source)
+    most_control: int,  #344 (line in Coconut source)
+    flags: MsgFlag,  #345 (line in Coconut source)
+    giveUp: STM[_coconut_typevar_A_9]  #346 (line in Coconut source)
+    ) -> IO[Either[_coconut_typevar_A_9, (_coconut.typing.Tuple[SockAddr, bytes, _coconut.typing.Sequence[Cmsg], MsgFlag])]]:  #347 (line in Coconut source)
     """
     recvMsgWith :: Socket -> Int -> Int -> MsgFlag -> STM a -> IO (Either a (SockAddr, ByteString, [Cmsg], MsgFlag))
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #327 (line in Coconut source)
-        lambda: _once_ready_with(  #328 (line in Coconut source)
-            s, False, giveUp, lambda: _receive_message(s, most, most_control, flags)))  #329 (line in Coconut source)
+    """  #350 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #351 (line in Coconut source)
+        lambda: _once_ready_with(  #352 (line in Coconut source)
+            s, False, giveUp, lambda: _receive_message(s, most, most_control, flags)))  #353 (line in Coconut source)
 
 
 # File descriptors:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvMsgWith)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvMsgWith)  #341 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
-def sendFd(s: Socket, fd: int) -> IO[Unit]:  #337 (line in Coconut source)
+@_coconut_tco  #361 (line in Coconut source)
+def sendFd(s: Socket, fd: int) -> IO[Unit]:  #361 (line in Coconut source)
     """
     sendFd :: Socket -> CInt -> IO ()
     -- sends an open file to the process on the other side of a Unix socket
-    """  #341 (line in Coconut source)
-    return _coconut_tail_call_of(sendManyWithFds)(s, [b"\0",], [fd,])  #342 (line in Coconut source)
+    """  #365 (line in Coconut source)
+    return _coconut_tail_call_of(sendManyWithFds)(s, [b"\0",], [fd,])  #366 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendFd)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendFd)  #361 (line in Coconut source)
 
 
-@_coconut_tco  #345 (line in Coconut source)
-def recvFd(s: Socket) -> IO[int]:  #345 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def recvFd(s: Socket) -> IO[int]:  #369 (line in Coconut source)
     """
     recvFd :: Socket -> IO CInt
     -- a file that sendFd sent, or -1
-    """  #349 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _receive_fd(s))  #350 (line in Coconut source)
+    """  #373 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _receive_fd(s))  #374 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvFd)  #345 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recvFd)  #369 (line in Coconut source)
 
 
-def _receive_fd(s: Socket) -> int:  #353 (line in Coconut source)
-    _, messages, _, _ = _once_ready(s, False, lambda: s.sock.recvmsg(16, 32))  #354 (line in Coconut source)
-    return next((  #355 (line in Coconut source)
-            fd for level, kind, content in messages  #357 (line in Coconut source)
-            if (level, kind) == (_socket.SOL_SOCKET, getattr(_socket, "SCM_RIGHTS", -1))  #358 (line in Coconut source)
-            for fd in memoryview(content).cast("i")),  #359 (line in Coconut source)
-        -1)  #361 (line in Coconut source)
+def _receive_fd(s: Socket) -> int:  #377 (line in Coconut source)
+    _, messages, _, _ = _once_ready(s, False, lambda: s.sock.recvmsg(16, 32))  #378 (line in Coconut source)
+    return next((  #379 (line in Coconut source)
+            fd for level, kind, content in messages  #381 (line in Coconut source)
+            if (level, kind) == (_socket.SOL_SOCKET, getattr(_socket, "SCM_RIGHTS", -1))  #382 (line in Coconut source)
+            for fd in memoryview(content).cast("i")),  #383 (line in Coconut source)
+        -1)  #385 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_receive_fd)  #353 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_receive_fd)  #377 (line in Coconut source)
 
 
-__all__ = [  #365 (line in Coconut source)
-    "MsgFlag",  #366 (line in Coconut source)
-    "MSG_OOB",  #367 (line in Coconut source)
-    "MSG_DONTROUTE",  #368 (line in Coconut source)
-    "MSG_PEEK",  #369 (line in Coconut source)
-    "MSG_EOR",  #370 (line in Coconut source)
-    "MSG_TRUNC",  #371 (line in Coconut source)
-    "MSG_CTRUNC",  #372 (line in Coconut source)
-    "MSG_WAITALL",  #373 (line in Coconut source)
-    "send",  #374 (line in Coconut source)
-    "sendAll",  #375 (line in Coconut source)
-    "sendTo",  #376 (line in Coconut source)
-    "sendAllTo",  #377 (line in Coconut source)
-    "sendMany",  #378 (line in Coconut source)
-    "sendManyTo",  #379 (line in Coconut source)
-    "sendManyWithFds",  #380 (line in Coconut source)
-    "sendWith",  #381 (line in Coconut source)
-    "sendAllWith",  #382 (line in Coconut source)
-    "sendManyWith",  #383 (line in Coconut source)
-    "sendToWith",  #384 (line in Coconut source)
-    "recv",  #385 (line in Coconut source)
-    "recvWith",  #386 (line in Coconut source)
-    "getContents",  #387 (line in Coconut source)
-    "recvFrom",  #388 (line in Coconut source)
-    "recvFromWith",  #389 (line in Coconut source)
-    "sendMsg",  #390 (line in Coconut source)
-    "sendMsgWith",  #391 (line in Coconut source)
-    "recvMsg",  #392 (line in Coconut source)
-    "recvMsgWith",  #393 (line in Coconut source)
-    "sendFd",  #394 (line in Coconut source)
-    "recvFd"]  #395 (line in Coconut source)
+__all__ = [  #389 (line in Coconut source)
+    "MsgFlag",  #390 (line in Coconut source)
+    "MSG_OOB",  #391 (line in Coconut source)
+    "MSG_DONTROUTE",  #392 (line in Coconut source)
+    "MSG_PEEK",  #393 (line in Coconut source)
+    "MSG_EOR",  #394 (line in Coconut source)
+    "MSG_TRUNC",  #395 (line in Coconut source)
+    "MSG_CTRUNC",  #396 (line in Coconut source)
+    "MSG_WAITALL",  #397 (line in Coconut source)
+    "send",  #398 (line in Coconut source)
+    "sendAll",  #399 (line in Coconut source)
+    "sendTo",  #400 (line in Coconut source)
+    "sendAllTo",  #401 (line in Coconut source)
+    "sendMany",  #402 (line in Coconut source)
+    "sendManyTo",  #403 (line in Coconut source)
+    "sendManyWithFds",  #404 (line in Coconut source)
+    "sendWith",  #405 (line in Coconut source)
+    "sendAllWith",  #406 (line in Coconut source)
+    "sendManyWith",  #407 (line in Coconut source)
+    "sendToWith",  #408 (line in Coconut source)
+    "recv",  #409 (line in Coconut source)
+    "recvWith",  #410 (line in Coconut source)
+    "getContents",  #411 (line in Coconut source)
+    "recvFrom",  #412 (line in Coconut source)
+    "recvFromWith",  #413 (line in Coconut source)
+    "sendMsg",  #414 (line in Coconut source)
+    "sendMsgWith",  #415 (line in Coconut source)
+    "recvMsg",  #416 (line in Coconut source)
+    "recvMsgWith",  #417 (line in Coconut source)
+    "sendFd",  #418 (line in Coconut source)
+    "recvFd"]  #419 (line in Coconut source)

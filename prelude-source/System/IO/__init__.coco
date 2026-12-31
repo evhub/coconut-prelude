@@ -51,7 +51,7 @@ from prelude.base.io import (
     _throw_eof,
     _write,
 )
-from prelude.base.ready import can_read, is_pipe
+from prelude.base.windows import can_read, is_pipe
 from prelude.base.show import show
 from prelude.base.ioerror import (
     _make,

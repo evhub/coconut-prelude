@@ -85,7 +85,7 @@ def test_read_write_mode_creates(tmp_path):
 
 def test_seeking(tmp_path: T.Any) -> None:
     path = str(tmp_path / "f.txt")
-    unIO(writeFile(path, "hello world\n"))
+    (tmp_path / "f.txt").write_bytes(b"hello world\n")
 
     @do
     async def read_around(h: T.Any) -> IO[T.List[T.Any]]:
@@ -182,10 +182,12 @@ def test_buffering(tmp_path: T.Any) -> None:
         await hPutStr(h, "e")
         unbuffered = await IO(() => os.path.getsize(path))
         mode = await hGetBuffering(h)
-        return IO.__pure__([default, blocked, lined >= 4, unbuffered, mode])
+        # (a line can end with two characters)
+        whole = 5 + 2 * len(os.linesep)
+        return IO.__pure__([default, blocked, lined >= 4, unbuffered == whole, mode])
 
     assert unIO(withFile(path, WriteMode(), sizes)) == [
-        BlockBuffering(nothing), 0, True, 7, NoBuffering()
+        BlockBuffering(nothing), 0, True, True, NoBuffering()
     ]
 
 
@@ -354,7 +356,7 @@ unIO(print(unIO(lines_until_eof([]))))
     # bytes can be read after isEOF, as long as no text has been
     assert run_program(
         "import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))",
-        "ab\n",
+        "ab",
     ) == '(False,"ab")\n'
 
 

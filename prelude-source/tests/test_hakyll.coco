@@ -1368,7 +1368,7 @@ def test_check_and_clean() -> None:
     good = '<a href="">1</a> <a href="a.html#x">2</a> <a href="/sub/a%2Ehtml?q">3</a> <a href="mailto:x">4</a>'
     assert _main("build", rules=page(good))[0] == ExitSuccess()
     assert _main("check", "--internal-links") == (
-        ExitSuccess(), "Checking file _testsite/sub/a.html\n"
+        ExitSuccess(), f"Checking file {os.path.join('_testsite', 'sub/a.html')}\n"
     )
     assert (
         _main("rebuild", rules=page('<a href="/a.html">1</a><a href="b.html">2</a>'))[0]

@@ -80,6 +80,11 @@ def watching(
     return unIO(withManagerConf(config, body))
 
 
+def make_new(path: T.Any) -> None =
+    """Makes a file without writing to it, where that's possible (it isn't on Windows)."""
+    open(path, "w").close() if os.name == "nt" else os.mkfifo(path)
+
+
 def append(path: T.Any, text: str) -> None:
     with open(path, "a") as f:
         f.write(text)
@@ -117,7 +122,7 @@ def test_events(
     check(
         () => (where_ / "new_directory").mkdir(), [("Added", "new_directory", DIRECTORY)]
     )
-    check(() => os.mkfifo(where_ / "new"), [("Added", "new", FILE)])
+    check(() => make_new(where_ / "new"), [("Added", "new", FILE)])
     check(() => append(where_ / "old", "more"), [("Modified", "old", FILE), *(
         [] if polled else [("CloseWrite", "old", FILE)]
     )])
@@ -145,7 +150,7 @@ def test_new_trees(tmp_path, mode: WatchMode):
 
     def make() -> None:
         os.makedirs(root / "a" / "b" / "c")
-        consume(os.mkfifo(root / "a" / "b" / f"f{i}") for i in range(20))
+        consume(make_new(root / "a" / "b" / f"f{i}") for i in range(20))
         os.rename(outside / "moved", root / "moved")
 
     added = [
@@ -171,11 +176,11 @@ def test_moved_directory(tmp_path):
         await watchTree(manager, str(root), act, e => IO(() => paths.append(os.path.relpath(e.eventPath, root))))  # NOQA (a test's log)
         await IO(() => os.rename(root / "one", root / "two"))
         await threadDelay(200000)
-        await IO(() => os.mkfifo(root / "two" / "deep" / "x"))
+        await IO(() => make_new(root / "two" / "deep" / "x"))
         await threadDelay(200000)
         await IO(() => os.rename(root / "two", outside / "two"))
         await threadDelay(200000)
-        await IO(() => os.mkfifo(outside / "two" / "deep" / "y"))
+        await IO(() => make_new(outside / "two" / "deep" / "y"))
         return threadDelay(200000)
 
     unIO(withManager(body))
@@ -213,11 +218,11 @@ def test_stop(tmp_path, mode: WatchMode):
         await watchTreeChan(
             manager, str(tmp_path), e => not e.eventPath.endswith("a"), two
         )
-        await IO(() => os.mkfifo(tmp_path / "a"))
+        await IO(() => make_new(tmp_path / "a"))
         first = await readChan(one)
         await stop_one
         await stop_one
-        await IO(() => os.mkfifo(tmp_path / "b"))
+        await IO(() => make_new(tmp_path / "b"))
         second = await readChan(two)
         return IO.__pure__((first, second))
 
@@ -244,7 +249,7 @@ def test_threads_and_exceptions(tmp_path):
         async def body(manager: WatchManager) -> IO[T.List[T.Any]]:
             await watchDir(manager, str(tmp_path), act, action)
             await watchDir(manager, str(tmp_path), act, action)
-            await IO(() => consume(os.mkfifo(tmp_path / f"{name}{i}") for i in range(2)))
+            await IO(() => consume(make_new(tmp_path / f"{name}{i}") for i in range(2)))
             return IO(() => eventually(errors, 4))
 
         unIO(withManagerConf(config, body))
@@ -265,8 +270,8 @@ def test_devel(tmp_path):
     async def body(manager: WatchManager) -> IO[T.List[str]]:
         await treeExtAny(manager, str(tmp_path), ".hs", path => IO(() => any_.append(os.path.basename(path))))  # NOQA (a test's log)
         await treeExtExists(manager, str(tmp_path), ".hs", path => IO(() => exists.append(os.path.basename(path))))  # NOQA (a test's log)
-        await IO(() => os.mkfifo(tmp_path / "new.hs"))
-        await IO(() => os.mkfifo(tmp_path / "new.txt"))
+        await IO(() => make_new(tmp_path / "new.hs"))
+        await IO(() => make_new(tmp_path / "new.txt"))
         await IO(() => (tmp_path / "old.hs").unlink())
         return IO(() => eventually(any_, 2))
 

@@ -26,7 +26,7 @@ def root(tmp_path: T.Any) -> str:
     files = {
         "a/b": "",
         "index/index.html": "an index",
-        "a b/c&d?.txt": "odd",
+        "a b/c&d#.txt": "odd",
         ".secret": "hidden",
         "big.txt": "x" * 3000,
     }
@@ -176,7 +176,7 @@ def test_listing(root: str) -> None:
         and "09-Sep-2001 01:46:40" in inside
     )
     assert (
-        '<a href="a%20b/c%26d%3F.txt">c&amp;d?.txt</a>' in odd
+        '<a href="a%20b/c%26d%23.txt">c&amp;d#.txt</a>' in odd
         and '<a href=".">root</a> / a b' in odd
     )
     assert seen(get(settings, "index")) == (200, b"an index")

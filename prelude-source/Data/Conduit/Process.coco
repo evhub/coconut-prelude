@@ -11,6 +11,7 @@ import typing as T
 import prelude.System.IO as _IO
 from prelude.base.classes import bind, pure, seqM, liftIO
 from prelude.base.io import IO
+from prelude.base.windows import is_closed
 from prelude.base.types import Unit, Just, nothing
 from prelude.Control.Concurrent.Async import concurrently
 from prelude.Control.Exception import bracket, catch, finally_, onException, throwIO
@@ -99,7 +100,9 @@ def _piped(cp: CreateProcess, use: (...) -> IO[T.Any]) -> IO[T.Any] =
 
 def _ignoring_closed(action: IO[Unit]) -> IO[Unit] =
     """action, unless the process has finished without reading all of its input."""
-    catch(action, def (e: BrokenPipeError) => IO.__pure__(()))
+    catch(
+        action, def (err: OSError) => IO.__pure__(()) if is_closed(err) else throwIO(err)
+    )
 
 
 def sourceProcessWithStreams[A, B](

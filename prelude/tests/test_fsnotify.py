@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4689bde
+# __coconut_hash__ = 0xd0eec50c
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_fsnotify.coco by the Coconut compiler; edit that file rather than this one.
@@ -188,218 +188,229 @@ def watching(  #62 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(watching)  #62 (line in Coconut source)
 
 
-def append(path: T.Any, text: str) -> None:  #83 (line in Coconut source)
-    with open(path, "a") as f:  #84 (line in Coconut source)
-        f.write(text)  #85 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def make_new(path: T.Any) -> None:  #83 (line in Coconut source)
+    """Makes a file without writing to it, where that's possible (it isn't on Windows)."""  #84 (line in Coconut source)
+    if os.name == "nt":  #85 (line in Coconut source)
+        return _coconut_tail_call_of(open(path, "w").close)()  #85 (line in Coconut source)
+    return _coconut_tail_call_of(os.mkfifo)(path)  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(make_new)  #83 (line in Coconut source)
 
 
-@pytest.mark.parametrize("mode", MODES, ids=repr)  #88 (line in Coconut source)
-@pytest.mark.parametrize("threads, recursive, nested", [  #89 (line in Coconut source)
-    (SingleThread(), False, True),  #90 (line in Coconut source)
-    (SingleThread(), True, True),  #91 (line in Coconut source)
-    (ThreadPerWatch(), False, False),  #92 (line in Coconut source)
-    (ThreadPerEvent(), True, False)])  #93 (line in Coconut source)
-@_coconut_lazy_annotated  #95 (line in Coconut source)
-def test_events(  #95 (line in Coconut source)
-    tmp_path,  #96 (line in Coconut source)
-    threads: ThreadingMode,  #97 (line in Coconut source)
-    mode: WatchMode,  #98 (line in Coconut source)
-    recursive: bool,  #99 (line in Coconut source)
-    nested: bool):  #100 (line in Coconut source)
-    inside = tmp_path / "sub"  #102 (line in Coconut source)
-    inside.mkdir()  #103 (line in Coconut source)
-    where_ = inside if nested else tmp_path  #104 (line in Coconut source)
-    (where_ / "old").write_text("x")  #105 (line in Coconut source)
-    (where_ / "old_directory").mkdir()  #106 (line in Coconut source)
-    os.symlink("nowhere", where_ / "broken")  #107 (line in Coconut source)
-
-    def check(act_: _coconut.typing.Callable[[], T.Any], events: T.List[T.Any]) -> None:  #109 (line in Coconut source)
-        expected = events if recursive or not nested else []  #110 (line in Coconut source)
-        got = watching(mode, recursive, tmp_path, act_, expected, threads)  #111 (line in Coconut source)
-        assert (sorted(_coconut.map(repr, got)) if threads == ThreadPerEvent() else got) == (  #112 (line in Coconut source)
-            sorted(_coconut.map(repr, expected)) if threads == ThreadPerEvent() else expected)  #113 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #109 (line in Coconut source)
+def append(path: T.Any, text: str) -> None:  #88 (line in Coconut source)
+    with open(path, "a") as f:  #89 (line in Coconut source)
+        f.write(text)  #90 (line in Coconut source)
 
 
-    polled = mode == POLL  #116 (line in Coconut source)
-    check(  #117 (line in Coconut source)
-        lambda: (where_ / "new_directory").mkdir(), [("Added", "new_directory", DIRECTORY),])  #118 (line in Coconut source)
-    check(lambda: os.mkfifo(where_ / "new"), [("Added", "new", FILE),])  #120 (line in Coconut source)
-    check(lambda: append(where_ / "old", "more"), [("Modified", "old", FILE), *(  #121 (line in Coconut source)
-        [] if polled else [("CloseWrite", "old", FILE),])])  #122 (line in Coconut source)
-    check(  #124 (line in Coconut source)
-        lambda: os.chmod(where_ / "old", 0o600),  #125 (line in Coconut source)
-        [] if polled else [("ModifiedAttributes", "old", FILE),])  #126 (line in Coconut source)
-    check(lambda: os.rename(where_ / "old", where_ / "older"), [  #128 (line in Coconut source)
-        ("Added", "older", FILE), ("Removed", "old", FILE)  #129 (line in Coconut source)
-        ] if polled else [("Removed", "old", FILE), ("Added", "older", FILE)])  #130 (line in Coconut source)
-    check(lambda: (where_ / "older").unlink(), [("Removed", "older", FILE),])  #131 (line in Coconut source)
-    check(  #132 (line in Coconut source)
-        lambda: (where_ / "old_directory").rmdir(),  #133 (line in Coconut source)
-        [("Removed", "old_directory", DIRECTORY),])  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #88 (line in Coconut source)
 
 
+@pytest.mark.parametrize("mode", MODES, ids=repr)  #93 (line in Coconut source)
+@pytest.mark.parametrize("threads, recursive, nested", [  #94 (line in Coconut source)
+    (SingleThread(), False, True),  #95 (line in Coconut source)
+    (SingleThread(), True, True),  #96 (line in Coconut source)
+    (ThreadPerWatch(), False, False),  #97 (line in Coconut source)
+    (ThreadPerEvent(), True, False)])  #98 (line in Coconut source)
+@_coconut_lazy_annotated  #100 (line in Coconut source)
+def test_events(  #100 (line in Coconut source)
+    tmp_path,  #101 (line in Coconut source)
+    threads: ThreadingMode,  #102 (line in Coconut source)
+    mode: WatchMode,  #103 (line in Coconut source)
+    recursive: bool,  #104 (line in Coconut source)
+    nested: bool):  #105 (line in Coconut source)
+    inside = tmp_path / "sub"  #107 (line in Coconut source)
+    inside.mkdir()  #108 (line in Coconut source)
+    where_ = inside if nested else tmp_path  #109 (line in Coconut source)
+    (where_ / "old").write_text("x")  #110 (line in Coconut source)
+    (where_ / "old_directory").mkdir()  #111 (line in Coconut source)
+    os.symlink("nowhere", where_ / "broken")  #112 (line in Coconut source)
 
-@pytest.mark.parametrize("mode", MODES, ids=repr)  #138 (line in Coconut source)
-@_coconut_lazy_annotated  #139 (line in Coconut source)
-def test_new_trees(tmp_path, mode: WatchMode):  #139 (line in Coconut source)
-    """Whatever is put into a new directory right away is seen, and only once."""  #140 (line in Coconut source)
-    outside, root = tmp_path / "outside", tmp_path / "root"  #141 (line in Coconut source)
-    os.makedirs(outside / "moved" / "deep")  #142 (line in Coconut source)
-    (outside / "moved" / "deep" / "file").write_text("")  #143 (line in Coconut source)
-    root.mkdir()  #144 (line in Coconut source)
+    def check(act_: _coconut.typing.Callable[[], T.Any], events: T.List[T.Any]) -> None:  #114 (line in Coconut source)
+        expected = events if recursive or not nested else []  #115 (line in Coconut source)
+        got = watching(mode, recursive, tmp_path, act_, expected, threads)  #116 (line in Coconut source)
+        assert (sorted(_coconut.map(repr, got)) if threads == ThreadPerEvent() else got) == (  #117 (line in Coconut source)
+            sorted(_coconut.map(repr, expected)) if threads == ThreadPerEvent() else expected)  #118 (line in Coconut source)
 
-    def make() -> None:  #146 (line in Coconut source)
-        os.makedirs(root / "a" / "b" / "c")  #147 (line in Coconut source)
-        consume((os.mkfifo(root / "a" / "b" / f"f{i}") for i in range(20)))  #148 (line in Coconut source)
-        os.rename(outside / "moved", root / "moved")  #149 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(make)  #146 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #114 (line in Coconut source)
 
 
-    added = [  #151 (line in Coconut source)
-        *(("Added", d, DIRECTORY) for d in ("a", "b", "c", "moved", "deep")),  #152 (line in Coconut source)
-        ("Added", "file", FILE),  #153 (line in Coconut source)
-        *(("Added", f"f{i}", FILE) for i in range(20))]  #154 (line in Coconut source)
-    assert sorted(_coconut.map(repr, watching(mode, True, root, make, added))) == sorted(  #156 (line in Coconut source)
-        _coconut.map(repr, added))  #157 (line in Coconut source)
+    polled = mode == POLL  #121 (line in Coconut source)
+    check(  #122 (line in Coconut source)
+        lambda: (where_ / "new_directory").mkdir(), [("Added", "new_directory", DIRECTORY),])  #123 (line in Coconut source)
+    check(lambda: make_new(where_ / "new"), [("Added", "new", FILE),])  #125 (line in Coconut source)
+    check(lambda: append(where_ / "old", "more"), [("Modified", "old", FILE), *(  #126 (line in Coconut source)
+        [] if polled else [("CloseWrite", "old", FILE),])])  #127 (line in Coconut source)
+    check(  #129 (line in Coconut source)
+        lambda: os.chmod(where_ / "old", 0o600),  #130 (line in Coconut source)
+        [] if polled else [("ModifiedAttributes", "old", FILE),])  #131 (line in Coconut source)
+    check(lambda: os.rename(where_ / "old", where_ / "older"), [  #133 (line in Coconut source)
+        ("Added", "older", FILE), ("Removed", "old", FILE)  #134 (line in Coconut source)
+        ] if polled else [("Removed", "old", FILE), ("Added", "older", FILE)])  #135 (line in Coconut source)
+    check(lambda: (where_ / "older").unlink(), [("Removed", "older", FILE),])  #136 (line in Coconut source)
+    check(  #137 (line in Coconut source)
+        lambda: (where_ / "old_directory").rmdir(),  #138 (line in Coconut source)
+        [("Removed", "old_directory", DIRECTORY),])  #139 (line in Coconut source)
 
 
 
-@native  #161 (line in Coconut source)
-def test_moved_directory(tmp_path):  #162 (line in Coconut source)
-    """Events have a directory's new name, and stop when it leaves."""  #163 (line in Coconut source)
-    root, outside = tmp_path / "root", tmp_path / "outside"  #164 (line in Coconut source)
-    os.makedirs(root / "one" / "deep")  #165 (line in Coconut source)
-    outside.mkdir()  #166 (line in Coconut source)
-    paths: T.List[str] = []  #167 (line in Coconut source)
+@pytest.mark.parametrize("mode", MODES, ids=repr)  #143 (line in Coconut source)
+@_coconut_lazy_annotated  #144 (line in Coconut source)
+def test_new_trees(tmp_path, mode: WatchMode):  #144 (line in Coconut source)
+    """Whatever is put into a new directory right away is seen, and only once."""  #145 (line in Coconut source)
+    outside, root = tmp_path / "outside", tmp_path / "root"  #146 (line in Coconut source)
+    os.makedirs(outside / "moved" / "deep")  #147 (line in Coconut source)
+    (outside / "moved" / "deep" / "file").write_text("")  #148 (line in Coconut source)
+    root.mkdir()  #149 (line in Coconut source)
 
-    @do  #169 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #170 (line in Coconut source)
-    async def body(manager: WatchManager) -> IO[Unit]:  #170 (line in Coconut source)
-        await watchTree(manager, str(root), act, lambda e: IO(lambda: paths.append(os.path.relpath(e.eventPath, root))))  # NOQA (a test's log)  #171 (line in Coconut source)
-        await IO(lambda: os.rename(root / "one", root / "two"))  #172 (line in Coconut source)
-        await threadDelay(200000)  #173 (line in Coconut source)
-        await IO(lambda: os.mkfifo(root / "two" / "deep" / "x"))  #174 (line in Coconut source)
-        await threadDelay(200000)  #175 (line in Coconut source)
-        await IO(lambda: os.rename(root / "two", outside / "two"))  #176 (line in Coconut source)
-        await threadDelay(200000)  #177 (line in Coconut source)
-        await IO(lambda: os.mkfifo(outside / "two" / "deep" / "y"))  #178 (line in Coconut source)
-        return threadDelay(200000)  #179 (line in Coconut source)
+    def make() -> None:  #151 (line in Coconut source)
+        os.makedirs(root / "a" / "b" / "c")  #152 (line in Coconut source)
+        consume((make_new(root / "a" / "b" / f"f{i}") for i in range(20)))  #153 (line in Coconut source)
+        os.rename(outside / "moved", root / "moved")  #154 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(make)  #151 (line in Coconut source)
 
 
-    unIO(withManager(body))  #181 (line in Coconut source)
-    assert paths == ["one", "two", "two/deep", "two/deep/x", "two"]  #182 (line in Coconut source)
-
-
-
-@native  #185 (line in Coconut source)
-def test_watched_directory_removed(tmp_path):  #186 (line in Coconut source)
-    root = tmp_path / "root"  #187 (line in Coconut source)
-    os.makedirs(root / "sub")  #188 (line in Coconut source)
-
-    def remove() -> None:  #190 (line in Coconut source)
-        (root / "sub").rmdir()  #191 (line in Coconut source)
-        root.rmdir()  #192 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(remove)  #190 (line in Coconut source)
-
-
-    removed = [  #194 (line in Coconut source)
-        ("Removed", "sub", DIRECTORY), ("WatchedDirectoryRemoved", "root", DIRECTORY)]  #195 (line in Coconut source)
-    assert watching(WatchModeOS(), True, root, remove, removed) == removed  #197 (line in Coconut source)
-    assert (  #198 (line in Coconut source)
-        (isinstance)(  #200 (line in Coconut source)
-        raised(lambda: watching(WatchModeOS(), True, root, lambda: None, [])),  #199 (line in Coconut source)
-        FileNotFoundError))  #200 (line in Coconut source)
+    added = [  #156 (line in Coconut source)
+        *(("Added", d, DIRECTORY) for d in ("a", "b", "c", "moved", "deep")),  #157 (line in Coconut source)
+        ("Added", "file", FILE),  #158 (line in Coconut source)
+        *(("Added", f"f{i}", FILE) for i in range(20))]  #159 (line in Coconut source)
+    assert sorted(_coconut.map(repr, watching(mode, True, root, make, added))) == sorted(  #161 (line in Coconut source)
+        _coconut.map(repr, added))  #162 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("mode", MODES, ids=repr)  #204 (line in Coconut source)
-@_coconut_lazy_annotated  #205 (line in Coconut source)
-def test_stop(tmp_path, mode: WatchMode):  #205 (line in Coconut source)
-    """Two watches of the same directory don't affect each other, and one can be stopped twice."""  #206 (line in Coconut source)
+@native  #166 (line in Coconut source)
+def test_moved_directory(tmp_path):  #167 (line in Coconut source)
+    """Events have a directory's new name, and stop when it leaves."""  #168 (line in Coconut source)
+    root, outside = tmp_path / "root", tmp_path / "outside"  #169 (line in Coconut source)
+    os.makedirs(root / "one" / "deep")  #170 (line in Coconut source)
+    outside.mkdir()  #171 (line in Coconut source)
+    paths: T.List[str] = []  #172 (line in Coconut source)
 
-    @do  #208 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "_coconut": lambda: not TYPE_CHECKING and _coconut, "Event": lambda: not TYPE_CHECKING and Event})  #209 (line in Coconut source)
-    async def body(manager: WatchManager) -> IO[(_coconut.typing.Tuple[Event, Event])]:  #209 (line in Coconut source)
-        one: Chan[Event] = await newChan  #210 (line in Coconut source)
-        two: Chan[Event] = await newChan  #211 (line in Coconut source)
-        stop_one = await watchDirChan(manager, str(tmp_path), act, one)  #212 (line in Coconut source)
-        await watchTreeChan(  #213 (line in Coconut source)
-            manager, str(tmp_path), lambda e: not e.eventPath.endswith("a"), two)  #214 (line in Coconut source)
-        await IO(lambda: os.mkfifo(tmp_path / "a"))  #216 (line in Coconut source)
-        first = await readChan(one)  #217 (line in Coconut source)
-        await stop_one  #218 (line in Coconut source)
-        await stop_one  #219 (line in Coconut source)
-        await IO(lambda: os.mkfifo(tmp_path / "b"))  #220 (line in Coconut source)
-        second = await readChan(two)  #221 (line in Coconut source)
-        return IO.__pure__((first, second))  #222 (line in Coconut source)
-
-
-    a, b = unIO(withManagerConf(defaultConfig._replace(confWatchMode=mode), body))  #224 (line in Coconut source)
-    assert (seen(a), seen(b)) == (("Added", "a", FILE), ("Added", "b", FILE))  #225 (line in Coconut source)
-    assert a.eventPath == str(tmp_path / "a")  #226 (line in Coconut source)
+    @do  #174 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #175 (line in Coconut source)
+    async def body(manager: WatchManager) -> IO[Unit]:  #175 (line in Coconut source)
+        await watchTree(manager, str(root), act, lambda e: IO(lambda: paths.append(os.path.relpath(e.eventPath, root))))  # NOQA (a test's log)  #176 (line in Coconut source)
+        await IO(lambda: os.rename(root / "one", root / "two"))  #177 (line in Coconut source)
+        await threadDelay(200000)  #178 (line in Coconut source)
+        await IO(lambda: make_new(root / "two" / "deep" / "x"))  #179 (line in Coconut source)
+        await threadDelay(200000)  #180 (line in Coconut source)
+        await IO(lambda: os.rename(root / "two", outside / "two"))  #181 (line in Coconut source)
+        await threadDelay(200000)  #182 (line in Coconut source)
+        await IO(lambda: make_new(outside / "two" / "deep" / "y"))  #183 (line in Coconut source)
+        return threadDelay(200000)  #184 (line in Coconut source)
 
 
-
-def test_threads_and_exceptions(tmp_path):  #229 (line in Coconut source)
-    """An action's exception is handled, and which thread it's in depends on the mode."""  #230 (line in Coconut source)
-
-    def ran(threads: ThreadingMode, name: str) -> (_coconut.typing.Tuple[int, T.List[str]]):  #232 (line in Coconut source)
-        ids: T.List[T.Any] = []  #233 (line in Coconut source)
-        errors: T.List[str] = []  #234 (line in Coconut source)
-        config = WatchConfig(POLL, threads, lambda e: IO(lambda: errors.append(type(e).__name__)))  # NOQA (a test's log)  #235 (line in Coconut source)
-
-        @do  #237 (line in Coconut source)
-        @_coconut_lazy_annotated_in(None, lambda: {"Event": lambda: not TYPE_CHECKING and Event, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #238 (line in Coconut source)
-        async def action(event: Event) -> IO[Unit]:  #238 (line in Coconut source)
-            me = await myThreadId  #239 (line in Coconut source)
-            await IO(lambda: ids.append(me))  # NOQA (a test's log)  #240 (line in Coconut source)
-            return IO(lambda: () if 1 // 0 else ())  #241 (line in Coconut source)
+    unIO(withManager(body))  #186 (line in Coconut source)
+    assert paths == ["one", "two", "two/deep", "two/deep/x", "two"]  #187 (line in Coconut source)
 
 
-        @do  #243 (line in Coconut source)
-        @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #244 (line in Coconut source)
-        async def body(manager: WatchManager) -> IO[T.List[T.Any]]:  #244 (line in Coconut source)
-            await watchDir(manager, str(tmp_path), act, action)  #245 (line in Coconut source)
-            await watchDir(manager, str(tmp_path), act, action)  #246 (line in Coconut source)
-            await IO(lambda: consume((os.mkfifo(tmp_path / f"{name}{i}") for i in range(2))))  #247 (line in Coconut source)
-            return IO(lambda: eventually(errors, 4))  #248 (line in Coconut source)
+
+@native  #190 (line in Coconut source)
+def test_watched_directory_removed(tmp_path):  #191 (line in Coconut source)
+    root = tmp_path / "root"  #192 (line in Coconut source)
+    os.makedirs(root / "sub")  #193 (line in Coconut source)
+
+    def remove() -> None:  #195 (line in Coconut source)
+        (root / "sub").rmdir()  #196 (line in Coconut source)
+        root.rmdir()  #197 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(remove)  #195 (line in Coconut source)
 
 
-        unIO(withManagerConf(config, body))  #250 (line in Coconut source)
+    removed = [  #199 (line in Coconut source)
+        ("Removed", "sub", DIRECTORY), ("WatchedDirectoryRemoved", "root", DIRECTORY)]  #200 (line in Coconut source)
+    assert watching(WatchModeOS(), True, root, remove, removed) == removed  #202 (line in Coconut source)
+    assert (  #203 (line in Coconut source)
+        (isinstance)(  #205 (line in Coconut source)
+        raised(lambda: watching(WatchModeOS(), True, root, lambda: None, [])),  #204 (line in Coconut source)
+        FileNotFoundError))  #205 (line in Coconut source)
+
+
+
+@pytest.mark.parametrize("mode", MODES, ids=repr)  #209 (line in Coconut source)
+@_coconut_lazy_annotated  #210 (line in Coconut source)
+def test_stop(tmp_path, mode: WatchMode):  #210 (line in Coconut source)
+    """Two watches of the same directory don't affect each other, and one can be stopped twice."""  #211 (line in Coconut source)
+
+    @do  #213 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "_coconut": lambda: not TYPE_CHECKING and _coconut, "Event": lambda: not TYPE_CHECKING and Event})  #214 (line in Coconut source)
+    async def body(manager: WatchManager) -> IO[(_coconut.typing.Tuple[Event, Event])]:  #214 (line in Coconut source)
+        one: Chan[Event] = await newChan  #215 (line in Coconut source)
+        two: Chan[Event] = await newChan  #216 (line in Coconut source)
+        stop_one = await watchDirChan(manager, str(tmp_path), act, one)  #217 (line in Coconut source)
+        await watchTreeChan(  #218 (line in Coconut source)
+            manager, str(tmp_path), lambda e: not e.eventPath.endswith("a"), two)  #219 (line in Coconut source)
+        await IO(lambda: make_new(tmp_path / "a"))  #221 (line in Coconut source)
+        first = await readChan(one)  #222 (line in Coconut source)
+        await stop_one  #223 (line in Coconut source)
+        await stop_one  #224 (line in Coconut source)
+        await IO(lambda: make_new(tmp_path / "b"))  #225 (line in Coconut source)
+        second = await readChan(two)  #226 (line in Coconut source)
+        return IO.__pure__((first, second))  #227 (line in Coconut source)
+
+
+    a, b = unIO(withManagerConf(defaultConfig._replace(confWatchMode=mode), body))  #229 (line in Coconut source)
+    assert (seen(a), seen(b)) == (("Added", "a", FILE), ("Added", "b", FILE))  #230 (line in Coconut source)
+    assert a.eventPath == str(tmp_path / "a")  #231 (line in Coconut source)
+
+
+
+def test_threads_and_exceptions(tmp_path):  #234 (line in Coconut source)
+    """An action's exception is handled, and which thread it's in depends on the mode."""  #235 (line in Coconut source)
+
+    def ran(threads: ThreadingMode, name: str) -> (_coconut.typing.Tuple[int, T.List[str]]):  #237 (line in Coconut source)
+        ids: T.List[T.Any] = []  #238 (line in Coconut source)
+        errors: T.List[str] = []  #239 (line in Coconut source)
+        config = WatchConfig(POLL, threads, lambda e: IO(lambda: errors.append(type(e).__name__)))  # NOQA (a test's log)  #240 (line in Coconut source)
+
+        @do  #242 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"Event": lambda: not TYPE_CHECKING and Event, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #243 (line in Coconut source)
+        async def action(event: Event) -> IO[Unit]:  #243 (line in Coconut source)
+            me = await myThreadId  #244 (line in Coconut source)
+            await IO(lambda: ids.append(me))  # NOQA (a test's log)  #245 (line in Coconut source)
+            return IO(lambda: () if 1 // 0 else ())  #246 (line in Coconut source)
+
+
+        @do  #248 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #249 (line in Coconut source)
+        async def body(manager: WatchManager) -> IO[T.List[T.Any]]:  #249 (line in Coconut source)
+            await watchDir(manager, str(tmp_path), act, action)  #250 (line in Coconut source)
+            await watchDir(manager, str(tmp_path), act, action)  #251 (line in Coconut source)
+            await IO(lambda: consume((make_new(tmp_path / f"{name}{i}") for i in range(2))))  #252 (line in Coconut source)
+            return IO(lambda: eventually(errors, 4))  #253 (line in Coconut source)
+
+
+        unIO(withManagerConf(config, body))  #255 (line in Coconut source)
         # (threads that are done might share a number)
-        return (len(ids) if threads == ThreadPerEvent() else len(set(ids)), errors)  #252 (line in Coconut source)
+        return (len(ids) if threads == ThreadPerEvent() else len(set(ids)), errors)  #257 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ran, None, lambda: {"ThreadingMode": lambda: ThreadingMode, "str": lambda: str, "_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T})  #232 (line in Coconut source)
-
-
-    assert ran(SingleThread(), "a") == (1, ["ZeroDivisionError",] * 4)  #254 (line in Coconut source)
-    assert ran(ThreadPerWatch(), "b") == (2, ["ZeroDivisionError",] * 4)  #255 (line in Coconut source)
-    assert ran(ThreadPerEvent(), "c") == (4, ["ZeroDivisionError",] * 4)  #256 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ran, None, lambda: {"ThreadingMode": lambda: ThreadingMode, "str": lambda: str, "_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T})  #237 (line in Coconut source)
 
 
-
-def test_devel(tmp_path):  #259 (line in Coconut source)
-    (tmp_path / "old.hs").write_text("")  #260 (line in Coconut source)
-    any_: T.List[str] = []  #261 (line in Coconut source)
-    exists: T.List[str] = []  #262 (line in Coconut source)
-
-    @do  #264 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #265 (line in Coconut source)
-    async def body(manager: WatchManager) -> IO[T.List[str]]:  #265 (line in Coconut source)
-        await treeExtAny(manager, str(tmp_path), ".hs", lambda path: IO(lambda: any_.append(os.path.basename(path))))  # NOQA (a test's log)  #266 (line in Coconut source)
-        await treeExtExists(manager, str(tmp_path), ".hs", lambda path: IO(lambda: exists.append(os.path.basename(path))))  # NOQA (a test's log)  #267 (line in Coconut source)
-        await IO(lambda: os.mkfifo(tmp_path / "new.hs"))  #268 (line in Coconut source)
-        await IO(lambda: os.mkfifo(tmp_path / "new.txt"))  #269 (line in Coconut source)
-        await IO(lambda: (tmp_path / "old.hs").unlink())  #270 (line in Coconut source)
-        return IO(lambda: eventually(any_, 2))  #271 (line in Coconut source)
+    assert ran(SingleThread(), "a") == (1, ["ZeroDivisionError",] * 4)  #259 (line in Coconut source)
+    assert ran(ThreadPerWatch(), "b") == (2, ["ZeroDivisionError",] * 4)  #260 (line in Coconut source)
+    assert ran(ThreadPerEvent(), "c") == (4, ["ZeroDivisionError",] * 4)  #261 (line in Coconut source)
 
 
-    unIO(withManagerConf(defaultConfig._replace(confWatchMode=POLL), body))  #273 (line in Coconut source)
-    assert (any_, exists) == (["new.hs", "old.hs"], ["new.hs",])  #274 (line in Coconut source)
+
+def test_devel(tmp_path):  #264 (line in Coconut source)
+    (tmp_path / "old.hs").write_text("")  #265 (line in Coconut source)
+    any_: T.List[str] = []  #266 (line in Coconut source)
+    exists: T.List[str] = []  #267 (line in Coconut source)
+
+    @do  #269 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #270 (line in Coconut source)
+    async def body(manager: WatchManager) -> IO[T.List[str]]:  #270 (line in Coconut source)
+        await treeExtAny(manager, str(tmp_path), ".hs", lambda path: IO(lambda: any_.append(os.path.basename(path))))  # NOQA (a test's log)  #271 (line in Coconut source)
+        await treeExtExists(manager, str(tmp_path), ".hs", lambda path: IO(lambda: exists.append(os.path.basename(path))))  # NOQA (a test's log)  #272 (line in Coconut source)
+        await IO(lambda: make_new(tmp_path / "new.hs"))  #273 (line in Coconut source)
+        await IO(lambda: make_new(tmp_path / "new.txt"))  #274 (line in Coconut source)
+        await IO(lambda: (tmp_path / "old.hs").unlink())  #275 (line in Coconut source)
+        return IO(lambda: eventually(any_, 2))  #276 (line in Coconut source)
+
+
+    unIO(withManagerConf(defaultConfig._replace(confWatchMode=POLL), body))  #278 (line in Coconut source)
+    assert (any_, exists) == (["new.hs", "old.hs"], ["new.hs",])  #279 (line in Coconut source)

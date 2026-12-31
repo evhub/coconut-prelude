@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5cec841e
+# __coconut_hash__ = 0x91d250d5
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/helpers.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,24 +87,53 @@ if not TYPE_CHECKING:
 
 
 
-if TYPE_CHECKING:  #3 (line in Coconut source)
-    import typing as T  #3 (line in Coconut source)
-else:  #3 (line in Coconut source)
-    try:  #3 (line in Coconut source)
-        T = _coconut.typing  #3 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
+import os  #3 (line in Coconut source)
+if TYPE_CHECKING:  #4 (line in Coconut source)
+    import typing as T  #4 (line in Coconut source)
+else:  #4 (line in Coconut source)
+    try:  #4 (line in Coconut source)
+        T = _coconut.typing  #4 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #4 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #4 (line in Coconut source)
+
+import pytest  #6 (line in Coconut source)
 
 
-def raised(thunk: _coconut.typing.Callable[[], T.Any]) -> _coconut.typing.Optional[BaseException]:  #6 (line in Coconut source)
+def raised(thunk: _coconut.typing.Callable[[], T.Any]) -> _coconut.typing.Optional[BaseException]:  #9 (line in Coconut source)
     """
     The exception that calling thunk raises (even one, like SystemExit,
     that isn't an Exception), or None if it returns.
-    """  #10 (line in Coconut source)
-    try:  #11 (line in Coconut source)
-        thunk()  #12 (line in Coconut source)
-    except BaseException as err:  #13 (line in Coconut source)
-        return err  #14 (line in Coconut source)
-    return None  #15 (line in Coconut source)
+    """  #13 (line in Coconut source)
+    try:  #14 (line in Coconut source)
+        thunk()  #15 (line in Coconut source)
+    except BaseException as err:  #16 (line in Coconut source)
+        return err  #17 (line in Coconut source)
+    return None  #18 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(raised)  #6 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(raised)  #9 (line in Coconut source)
+
+
+@_coconut_tco  #21 (line in Coconut source)
+def posix(path: str) -> str:  #21 (line in Coconut source)
+    """A path with /s, wherever the tests run."""  #22 (line in Coconut source)
+    return _coconut_tail_call_of(path.replace)(os.sep, "/")  #23 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posix)  #21 (line in Coconut source)
+
+
+@_coconut_tco  #26 (line in Coconut source)
+def native(path: str) -> str:  #26 (line in Coconut source)
+    """A path with this system's separators, from one with /s."""  #27 (line in Coconut source)
+    return _coconut_tail_call_of(path.replace)("/", os.sep)  #28 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(native)  #26 (line in Coconut source)
+
+
+needs_posix_paths = pytest.mark.skipif(  #31 (line in Coconut source)
+    os.name == "nt",  #32 (line in Coconut source)
+    reason="these are POSIX's paths, which mean something else on Windows")  #33 (line in Coconut source)
+needs_sh = pytest.mark.skipif(  #35 (line in Coconut source)
+    os.name == "nt", reason="the commands are written for sh, which Windows doesn't have")  #36 (line in Coconut source)

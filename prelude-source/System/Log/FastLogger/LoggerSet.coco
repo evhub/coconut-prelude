@@ -24,6 +24,7 @@ from prelude.base.classes import bind, pure
 from prelude.base.do_notation import do
 from prelude.base.operators import operator <>
 from prelude.base.io import IO
+from prelude.base.windows import open_appending
 from prelude.base.types import Just, Maybe, Unit, maybe, nothing
 from prelude.Control.Concurrent.MVar import MVar, modifyMVarMasked, newMVar
 from prelude.Control.Debounce import DebounceSettings, mkDebounce
@@ -79,14 +80,7 @@ def _fd_output(fd: int, close: bool) -> _Output = _Output(
 
 
 def _open_file(path: str) -> _Output =
-    _fd_output(
-        _os.open(
-            path,
-            _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND | getattr(_os, "O_BINARY", 0),
-            0o644,
-        ),
-        True,
-    )
+    _fd_output(open_appending(path), True)
 
 
 def _stream_output(stream: () -> T.Any) -> _Output:

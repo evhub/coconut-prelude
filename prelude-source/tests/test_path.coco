@@ -2,10 +2,14 @@
 Tests of Path, which are mostly the path package's own.
 """
 
+import os
 import typing as T
 from itertools import product
 
 import pytest
+
+if os.name == "nt":
+    pytest.skip("these are POSIX's paths", allow_module_level=True)
 
 from prelude import Just, Left, Right, asTypeOf, nothing
 from prelude.Data.Aeson import eitherDecode, encode

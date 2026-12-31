@@ -7,9 +7,10 @@ import typing as T
 
 from prelude.base.do_notation import \do
 from prelude.base.show import show
-from prelude.base.io import IO, readFile
+from prelude.base.io import IO
 from prelude.base.types import either, Left, Maybe, maybe, Right, Unit
 from prelude.Control.Monad import mapM
+from prelude.Hakyll.Core.Util.File import readText
 from prelude.Hakyll.Core.Compiler import (
     cached,
     getResourceBody,
@@ -295,7 +296,7 @@ def unsafeReadTemplateFile(path: str) -> Compiler[Template] =
     unsafeReadTemplateFile :: FilePath -> Compiler Template
     -- from anywhere, without noticing if it changes
     """
-    unsafeCompiler(readFile(path)).__bind__(_compiled$(fromFilePath(path)))
+    unsafeCompiler(readText(path)).__bind__(_compiled$(fromFilePath(path)))
 
 
 def embedTemplate(path: str) -> Template:

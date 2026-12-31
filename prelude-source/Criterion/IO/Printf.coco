@@ -6,11 +6,12 @@ import typing as T
 
 from prelude.base.classes import liftIO, pure
 from prelude.base.do_notation import do
-from prelude.base.io import IO, appendFile
+from prelude.base.io import IO
 from prelude.base.types import Just, Unit
 from prelude.Control.Monad import when
 from prelude.Criterion.Monad import Criterion, getConfig
 from prelude.Criterion.Types import Normal, Verbose, Verbosity
+from prelude.Data.ByteString import appendFile
 from prelude.Data.Csv import encode
 from prelude.System.IO import hFlush, hPutStr, stderr, stdout
 from prelude.Text.Printf import printfString
@@ -61,7 +62,7 @@ async def writeCsv(row: T.Tuple[T.Any, ...]) -> Criterion[Unit]:
     config = await getConfig
     match config.csvFile:
         case Just(path):
-            await liftIO(appendFile(path, encode([row]).decode()))
+            await liftIO(appendFile(path, encode([row])))
             return pure(())
         case _:
             return pure(())

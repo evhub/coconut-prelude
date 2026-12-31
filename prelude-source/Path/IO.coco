@@ -312,7 +312,9 @@ def listDirRecurRel(path: Path[T.Any, Dir]) -> IO[_Found[Rel]] =
 
 
 def _copy_link(source: str, target: str) -> (;) = (
-    _os.symlink(_os.readlink(source), target) or ()
+    _os.symlink(
+        _os.readlink(source), target, target_is_directory=_os.path.isdir(source)
+    ) or ()
 )
 
 

@@ -309,7 +309,8 @@ case def toEnv:
 
 
 def _setting(func: EnvVar -> IO[Unit], variables: EnvList) -> IO[Either[str, Unit]] =
-    try_(mapM_(func, variables.variables), OSError) |> fmap$(
+    # (Windows' names are checked before the system is asked)
+    try_(mapM_(func, variables.variables), (OSError, ValueError)) |> fmap$(
         either$(str ..> Left, Right)
     )
 

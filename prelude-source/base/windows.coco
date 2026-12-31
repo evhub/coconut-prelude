@@ -1,0 +1,98 @@
+"""
+What Windows does differently with files and pipes: waiting for a file
+descriptor to have something to read, or its end; telling if nothing reads
+what's written to a pipe any more; and log files that can be renamed.
+Windows' select only takes sockets, so pipes and consoles are looked at again
+and again there.
+"""
+
+import errno as _errno
+import importlib as _importlib
+import os as _os
+import select as _select
+import stat as _stat
+import time as _time
+import typing as T
+
+from prelude.base.masking import _interruptible_point
+
+
+def is_pipe(fd: int) -> bool = _stat.S_ISFIFO(_os.fstat(fd).st_mode)
+
+
+def can_read(fd: int, seconds: float?) -> bool:
+    """Whether there's something to read, or the end, within some seconds (or at some time)."""
+    if _os.name != "nt":
+        return bool(_select.select([fd], [], [], seconds)[0])
+    start = _time.monotonic()
+    while not _has_arrived(fd):
+        if seconds is not None and _time.monotonic() - start >= seconds:
+            return False
+        _interruptible_point()
+        _time.sleep(0.005)
+    return True
+
+
+def is_closed(err: OSError) -> bool =
+    """Whether writing failed because nothing reads from the pipe any more."""
+    err `isinstance` BrokenPipeError or _os.name == "nt" and err.errno == _errno.EINVAL
+
+
+def _has_arrived(fd: int) -> bool:
+    """can_read(fd, 0), on Windows."""
+    # (Pyright only knows about these there)
+    msvcrt: T.Any = _importlib.import_module("msvcrt")
+    ctypes: T.Any = _importlib.import_module("ctypes")
+    if not is_pipe(fd):
+        return not _os.isatty(fd) or bool(msvcrt.kbhit())
+    available = ctypes.c_ulong(0)
+    is_open = ctypes.windll.kernel32.PeekNamedPipe(
+        ctypes.c_void_p(msvcrt.get_osfhandle(fd)),
+        None,
+        0,
+        None,
+        ctypes.byref(available),
+        None,
+    )
+    return available.value > 0 or not is_open
+
+
+def open_appending(path: str) -> int:
+    """
+    A file descriptor that writes to the end of a file, which is made if there
+    isn't one, and which can still be renamed or removed (which Windows
+    doesn't let anybody do to a file that Python opened).
+    """
+    if _os.name != "nt":
+        return _os.open(path, _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND, 0o644)
+    msvcrt: T.Any = _importlib.import_module("msvcrt")
+    ctypes: T.Any = _importlib.import_module("ctypes")
+    create = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW
+    create.restype = ctypes.c_void_p  # NOQA (how ctypes is told)
+    handle = create(
+        path,
+        _FILE_APPEND_DATA | _SYNCHRONIZE,
+        _FILE_SHARE_ALL,
+        None,
+        _OPEN_ALWAYS,
+        _FILE_ATTRIBUTE_NORMAL,
+        None,
+    )
+    if handle in (None, ctypes.c_void_p(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error(), path)
+    return msvcrt.open_osfhandle(handle, _os.O_APPEND)
+
+
+_FILE_APPEND_DATA = 0x4
+_SYNCHRONIZE = 0x100000
+_FILE_SHARE_ALL = 0x7
+_OPEN_ALWAYS = 4
+_FILE_ATTRIBUTE_NORMAL = 0x80
+
+
+__all__ = [
+    "is_pipe",
+    "can_read",
+    "is_closed",
+    "open_appending",
+]

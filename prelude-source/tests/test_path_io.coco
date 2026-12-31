@@ -76,6 +76,7 @@ from prelude.System.IO import hClose, hPutStr
 from prelude.base.classes import asTypeOf, pure
 from prelude.base.do_notation import do
 from prelude.base.io import unsafePerformIO
+from prelude.tests.helpers import native
 
 
 run = unsafePerformIO
@@ -105,7 +106,7 @@ def populated(root):
     pdir = root </> reldir("pdir")
     run(ensureDir(pdir </> reldir("b/c")))
     run(ensureDir(pdir </> reldir("readonly-dir")))
-    os.symlink("b", pdir </> relfile("a"))
+    os.symlink("b", pdir </> relfile("a"), target_is_directory=True)
     consume(map(name => open(pdir </> relfile(name), "w").close(), _all_files))
     return pdir
 
@@ -114,9 +115,10 @@ def populated(root):
 def cyclic(root):
     pdir = root </> reldir("pdir")
     consume(map(name => run(ensureDir(pdir </> reldir(name))), ["a", "c", "e/f"]))
-    os.symlink("../c", pdir </> relfile("a/b"))
-    os.symlink("../a", pdir </> relfile("c/d"))
-    os.symlink("../../e", pdir </> relfile("e/f/g"))
+    consume(
+        os.symlink(native(target), pdir </> relfile(link), target_is_directory=True)
+        for target, link in [("../c", "a/b"), ("../a", "c/d"), ("../../e", "e/f/g")]
+    )
     return pdir
 
 
@@ -240,7 +242,12 @@ def test_current_dir(root):
 
 def test_places(root, monkeypatch):
     consume(map(name => monkeypatch.setenv(name, str(root)), [
-        "HOME", "TMPDIR", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"
+        "HOME",
+        "USERPROFILE",
+        "TMPDIR",
+        "XDG_DATA_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_CACHE_HOME",
     ]))
     assert run(getHomeDir) == run(getTempDir) == root
     kinds = [XdgData(), XdgConfig(), XdgCache()]

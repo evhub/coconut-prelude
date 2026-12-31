@@ -205,8 +205,30 @@ def getContents(s: Socket) -> IO[bytes] =
     )
 
 
+def _datagram[A](s: Socket, receive: () -> A) -> A:
+    """
+    What receive gives. On Windows, a socket that isn't connected to anything
+    raises one of these if something that was sent from it before got nowhere,
+    which has nothing to do with what there is to receive now.
+    """
+    try:
+        return receive()
+    except ConnectionResetError as err:
+        if s.sock.type != _socket.SOCK_DGRAM or _is_connected(s):
+            raise
+        raise BlockingIOError() from err
+
+
+def _is_connected(s: Socket) -> bool:
+    try:
+        s.sock.getpeername()
+        return True
+    except OSError:
+        return False
+
+
 def _received_from(s: Socket, most: int) -> (bytes; SockAddr):
-    data, address = s.sock.recvfrom(most)
+    data, address = _datagram(s, () => s.sock.recvfrom(most))
     # (a connection doesn't say, since it's always the same)
     return (data, _from_python(s.sock.getpeername() if address is None else address))
 
@@ -256,7 +278,9 @@ def _receive_message(
     most_control: int,
     flags: MsgFlag,
 ) -> (SockAddr; bytes; Cmsg[]; MsgFlag):
-    data, messages, given, address = s.sock.recvmsg(most, most_control, flags.bits)
+    data, messages, given, address = _datagram(
+        s, () => s.sock.recvmsg(most, most_control, flags.bits)
+    )
     return (
         _from_python(address or s.sock.getpeername()),
         data,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96b57218
+# __coconut_hash__ = 0x1c3a86b5
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_wai_static.coco by the Coconut compiler; edit that file rather than this one.
@@ -137,7 +137,7 @@ def root(tmp_path: T.Any) -> str:  #25 (line in Coconut source)
     files = {  #26 (line in Coconut source)
         "a/b": "",  #27 (line in Coconut source)
         "index/index.html": "an index",  #28 (line in Coconut source)
-        "a b/c&d?.txt": "odd",  #29 (line in Coconut source)
+        "a b/c&d#.txt": "odd",  #29 (line in Coconut source)
         ".secret": "hidden",  #30 (line in Coconut source)
         "big.txt": "x" * 3000}  #31 (line in Coconut source)
     consume(((tmp_path / path).parent.mkdir(exist_ok=True) for path in files))  #33 (line in Coconut source)
@@ -303,7 +303,7 @@ def test_listing(root: str) -> None:  #160 (line in Coconut source)
         and '<a href="..">..</a>' in inside  #175 (line in Coconut source)
         and "09-Sep-2001 01:46:40" in inside)  #176 (line in Coconut source)
     assert (  #178 (line in Coconut source)
-        '<a href="a%20b/c%26d%3F.txt">c&amp;d?.txt</a>' in odd  #179 (line in Coconut source)
+        '<a href="a%20b/c%26d%23.txt">c&amp;d#.txt</a>' in odd  #179 (line in Coconut source)
         and '<a href=".">root</a> / a b' in odd)  #180 (line in Coconut source)
     assert seen(get(settings, "index")) == (200, b"an index")  #182 (line in Coconut source)
     assert seen(get(settings._replace(ssListing=nothing), "a"))[0] == 403  #183 (line in Coconut source)

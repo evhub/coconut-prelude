@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8ac00a18
+# __coconut_hash__ = 0x445a6c81
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_hakyll.coco by the Coconut compiler; edit that file rather than this one.
@@ -1618,7 +1618,7 @@ def test_check_and_clean() -> None:  #1366 (line in Coconut source)
     good = '<a href="">1</a> <a href="a.html#x">2</a> <a href="/sub/a%2Ehtml?q">3</a> <a href="mailto:x">4</a>'  #1368 (line in Coconut source)
     assert _main("build", rules=page(good))[0] == ExitSuccess()  #1369 (line in Coconut source)
     assert _main("check", "--internal-links") == (  #1370 (line in Coconut source)
-        ExitSuccess(), "Checking file _testsite/sub/a.html\n")  #1371 (line in Coconut source)
+        ExitSuccess(), f"Checking file {os.path.join('_testsite', 'sub/a.html')}\n")  #1371 (line in Coconut source)
     assert (  #1373 (line in Coconut source)
         _main("rebuild", rules=page('<a href="/a.html">1</a><a href="b.html">2</a>'))[0]  #1374 (line in Coconut source)
         == ExitSuccess())  #1375 (line in Coconut source)

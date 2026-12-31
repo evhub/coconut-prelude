@@ -6,10 +6,11 @@ import typing as T
 
 from prelude.base.classes import noInstance, pure
 from prelude.base.instances import defines, method
-from prelude.base.io import IO, writeFile
+from prelude.base.io import IO
 from prelude.base.types import Unit
 from prelude.Commonmark.Html import Html, renderHtml
 from prelude.Data.ByteString import writeFile as _write_bytes
+from prelude.Data.Text.IO.Utf8 import writeFile
 from prelude.Hakyll.Core.Item import Item
 from prelude.Lucid.Base import HtmlT, renderText
 
