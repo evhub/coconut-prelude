@@ -261,6 +261,7 @@ def test_groups(capsys):
     assert unIO(checkParallel(group._replace(groupProperties=group.groupProperties[:1])))
     assert capsys.readouterr().out.endswith("  ✓ 1 succeeded.\n")
     assert unIO(checkSequential(Group("none", [])))
+    assert capsys.readouterr().out == "━━━ none ━━━\n  ✓ no properties.\n"
     assert [name for name, _ in discoverPrefix("prop_filter").groupProperties] == [
         "prop_filter_repetition", "prop_filter_even",
     ]
