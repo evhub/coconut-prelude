@@ -1,0 +1,125 @@
+"""
+Test.LeanCheck.IO: check properties, and print what was found.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
+from prelude.Test.LeanCheck.Core import tests
+
+
+union Result:
+    """
+    data Result = OK Int | Falsified Int [String] | Exception Int [String] String
+    """
+    data OK(tests: int)
+    data Falsified(tests: int, args: T.List[str])
+    data Exception_(tests: int, args: T.List[str], error: str)
+
+
+def check(prop: T.Any) -> IO[Unit] =
+    """
+    check :: Testable a => a -> IO ()
+    -- check a property for 200 choices of its arguments, and print the first
+    --  for which it's False or raises an error, if there are any
+    """
+    checkFor(200, prop)
+
+
+def checkFor(n: int, prop: T.Any) -> IO[Unit] =
+    """
+    checkFor :: Testable a => Int -> a -> IO ()
+    """
+    checkResultFor(n, prop) |> fmap$(const(()))
+
+
+def checkResult(prop: T.Any) -> IO[bool] =
+    """
+    checkResult :: Testable a => a -> IO Bool
+    -- check, and whether the property was True
+    """
+    checkResultFor(200, prop)
+
+
+@do
+async def checkResultFor(n: int, prop: T.Any) -> IO[bool]:
+    """
+    checkResultFor :: Testable a => Int -> a -> IO Bool
+    """
+    result = await IO(() => resultOf(n, prop))
+    await putStrLn(showResult(n, result))
+    return pure(result `isinstance` OK)
+
+
+def resultOf(n: int, prop: T.Any) -> Result =
+    """
+    resultOf(n, prop) is what testing a property n times finds: the first
+    failure, or how many tests there were.
+    """
+    _first_failure(0, iter(tests(prop)$[:n]))
+
+
+case def _first_failure:
+    type(before: int, left: T.Iterator[(T.List[str]; () -> bool)]) -> Result
+    case(before, (| (args, run) |) :: rest) = (
+        Exception_(before + 1, args, _described(got.error)) if got.error is not None
+        else Falsified(before + 1, args) if not got.result
+        else _first_failure(before + 1, rest)
+    ) where:
+        got = safe_call(run)
+    case(before, _) = OK(before)
+
+
+def _described(err: BaseException) -> str = f"{type(err).__name__}: {err}".rstrip(": ")
+
+
+case def showResult:
+    """
+    showResult :: Int -> Result -> String
+    -- what checkFor(n, prop) prints
+    """
+    type(n: int, result: Result) -> str
+    case(n, OK(passed)) = (
+        f"+++ OK, passed {passed} tests"
+        + (" (exhausted)" if passed < n else "")
+        + "."
+    )
+    case(_, Falsified(i, args)) =
+        f"*** Failed! Falsifiable (after {i} tests):\n" + _joined(args)
+    case(_, Exception_(i, args, err)) =
+        f"*** Failed! Exception '{err}' (after {i} tests):\n" + _joined(args)
+
+
+def _joined(args: T.List[str]) -> str = (
+    "".join(arg.removesuffix("\n") + "\n" for arg in args)
+    if any("\n" in arg for arg in args)
+    else " ".join(args)
+)
+
+
+def assertHolds(n: int, prop: T.Any) -> None:
+    """
+    assertHolds(n, prop) raises an AssertionError with the counterexample, if
+    there's one among the first n choices of a property's arguments. Use it in
+    a test for pytest.
+    """
+    result = resultOf(n, prop)
+    assert result `isinstance` OK, showResult(n, result)
+
+
+__all__ = [
+    "assertHolds",
+    "check",
+    "checkFor",
+    "checkResult",
+    "checkResultFor",
+    "Exception_",
+    "Falsified",
+    "OK",
+    "Result",
+    "resultOf",
+    "showResult",
+]

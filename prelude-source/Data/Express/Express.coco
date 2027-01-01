@@ -1,0 +1,108 @@
+"""
+Data.Express.Express: expressions for values, in terms of their constructors.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.Data.Express.Core import Expr, val, Value, value
+from prelude.Data.Express.Fold import foldApp
+from prelude.Data.Express.Utils import asTypeRep, mkFunTy, typeFromRep
+from prelude.Data.Typeable import TypeRep, typeOf, typeRep
+from prelude.Test.SmallCheck.Series import Char
+from prelude.util import field_types
+
+
+def expr(x: T.Any, tp: T.Any = None) -> Expr =
+    """
+    expr :: Express a => a -> Expr
+    -- a value as its constructors' expression: 1:2:[] for [1, 2]. A type of
+    --  its own can define __expr__; otherwise, its fields are found. (A list
+    --  that might be empty needs its type.)
+    """
+    _expr(x, typeOf(x) if tp is None else asTypeRep(tp))
+
+
+case def _expr:
+    type(x: T.Any, t: TypeRep) -> Expr
+    case(x, _ if x `defines` "__expr__") = method(x, "__expr__")()
+    case(x `isinstance` str, t if t.tycon is str and x) =
+        reduce(
+            (rest, c) => _cons(typeRep(Char), t)(value(_show_char(c), c, Char), rest),
+            reversed(x),
+            val(""),
+        )
+    case(x `isinstance` list, t) =
+        reduce(
+            (rest, y) => _cons(t.args[0], t)(_expr(y, t.args[0]), rest),
+            reversed(x),
+            Value("[]", t, x[:0]),
+        )
+    case(x `isinstance` _Fraction, t) = (
+        _constructor("%", _Fraction, [typeRep(int)] * 2, t)(
+            val(x.numerator), val(x.denominator)
+        )
+    )
+    case(x `_is_plain_tuple`, t if x) = (
+        foldApp(
+            [
+                _constructor("," * (len(x) - 1), (*xs) => xs, [*t.args], t),
+                *(_expr(y, arg) for y, arg in zip(x, t.args)),
+            ]
+        )
+    )
+    case(x, t if getattr(x, "_fields", ()) and not callable(x)) = (
+        foldApp(
+            [
+                _constructor(type(x).__name__, type(x), types, t),
+                *(_expr(y, arg) for y, arg in zip(x._asdict().values(), types)),
+            ]
+        )
+    ) where:
+        types = _types_of_fields(x, t)
+    case(x, t) = val(x, T.cast(T.Any, t))
+
+
+def _show_char(c: str) -> str =
+    """A letter as Haskell's Char shows it."""
+    "'\\''" if c == "'" else "'\"'" if c == '"' else f"'{show(c)[1:-1]}'"
+
+
+def _cons(elem: TypeRep, t: TypeRep) -> Expr = (
+    _constructor(
+        ":",
+        (x, xs) => x + xs if xs `isinstance` str else [x, *xs],
+        [elem, t],
+        t,
+    )
+)
+
+
+def _constructor(name: str, func: T.Any, args: TypeRep[], result: TypeRep) -> Expr =
+    Value(
+        name,
+        reduce((t, arg) => arg `mkFunTy` t, reversed(args), result),
+        func,
+        len(args),
+    )
+
+
+def _types_of_fields(x: T.Any, t: TypeRep) -> TypeRep[] =
+    """The types of a value's fields, from their annotations or else from what's in them."""
+    [
+        typeOf(field) if found `isinstance` T.TypeVar or found is T.Any else typeRep(
+            found
+        )
+        for field, found in zip(
+            x._asdict().values(),
+            field_types(type(x), tuple(map(typeFromRep, t.args)), t.tycon).values(),
+        )
+    ]
+
+
+__all__ = [
+    "expr",
+]

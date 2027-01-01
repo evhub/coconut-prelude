@@ -1,0 +1,105 @@
+"""
+Test.FitSpec.Dot: which sets of properties imply others, for Graphviz.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.System.IO import IO, putStr, writeFile
+from prelude.Test.FitSpec.Engine import _filterU, contains, getResultsExtra, Properties
+
+
+type _Node = (int[][]; int[])
+
+
+def _everything(node: _Node) -> int[] = [*flatten(node[0]), *node[1]]
+
+
+def groupImplications(nodes: _Node[]) -> (int[][]; int[][])[] =
+    """
+    groupImplications :: Eq i => [([[i]], [i])] -> [([[i]],[[i]])]
+    -- what sets of properties imply, without what follows from others
+    """
+    [
+        (node[0], other[0])
+        for place, node in enumerate(nodes)
+        for other in _filterU(
+            (x, y) => not _everything(x) `contains` _everything(y),
+            [
+                o
+                for o in nodes[place + 1 :]
+                if _everything(node) `contains` _everything(o)
+            ],
+        )
+    ]
+
+
+def isObvious(xs: int[][], ys: int[][]) -> bool =
+    """
+    isObvious :: Eq i => [[i]] -> [[i]] -> Bool
+    -- whether one is in the other
+    """
+    any(x `contains` y for x in xs for y in ys)
+
+
+def _sets(sets: int[][]) -> str = " ".join(f"[{','.join(map(str, s))}]" for s in sets)
+
+
+def getDotfile(
+    extra: T.Any[],
+    nMutants: int,
+    nTests: int,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any = None,
+) -> str =
+    """
+    getDotfile :: Mutable a => [a] -> Int -> Int -> a -> (a -> [Property]) -> String
+    """
+    "digraph G {\n" + "".join(
+        f'"{_sets(xs)}" -> "{_sets(ys)}"{" [ color = grey ]" if isObvious(xs, ys) else ""}\n'
+        for xs, ys in groupImplications(
+            [
+                (r.sets, r.implied)
+                for r in getResultsExtra(extra, f, properties, nMutants, nTests, tp)
+            ]
+        )
+    ) + "}\n"
+
+
+def writeDotfile(
+    path: str,
+    extra: T.Any[],
+    nMutants: int,
+    nTests: int,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any = None,
+) -> IO[Unit] =
+    """
+    writeDotfile :: Mutable a => String -> [a] -> Int -> Int -> a -> (a -> [Property]) -> IO ()
+    """
+    writeFile(path, getDotfile(extra, nMutants, nTests, f, properties, tp))
+
+
+def putDotfile(
+    extra: T.Any[],
+    nMutants: int,
+    nTests: int,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any = None,
+) -> IO[Unit] =
+    """
+    putDotfile :: Mutable a => [a] -> Int -> Int -> a -> (a -> [Property]) -> IO ()
+    """
+    putStr(getDotfile(extra, nMutants, nTests, f, properties, tp))
+
+
+__all__ = [
+    "getDotfile",
+    "groupImplications",
+    "isObvious",
+    "putDotfile",
+    "writeDotfile",
+]

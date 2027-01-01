@@ -1,0 +1,110 @@
+"""
+Test.Speculate: finds laws about functions by testing (the speculate package).
+
+Given some constants, such as functions and a few values, it prints equations,
+inequalities, and conditional equations that are true of them:
+
+    @runIO
+    def main() = speculate(
+        Args(
+            constants=[
+                constant("+", (+), type (int, int) -> int),
+                constant("abs", abs, type int -> int),
+                showConstant(0),
+            ]
+        )
+    )
+
+It prints that x + y == y + x, abs (abs x) == abs x, x <= abs x, and more.
+Laws are believed after 500 tests, with the values that LeanCheck's tiers give
+for each type, so they're true of small values, at least; and a law that
+follows from others that are shown isn't shown.
+
+Haskell finds the types of constants; here they're arguments. Haskell needs to
+be told about the types that it doesn't know, as in instances=[reifyInstances
+(undefined :: Set Int)]; here any type that LeanCheck has tiers for will do,
+except that functions need instances=[reifyInstances(type int -> int)] to be
+variables. mkOrdLessEqual, mkEq, and mkListable compare and make a type's
+values in other ways.
+
+speculate also takes settings from the command line, and report doesn't.
+
+    - Args has the settings, Engine finds laws, and Report prints them
+    - Reason, SemiReason, and CondReason find which laws follow from others
+    - Testing evaluates expressions, which are Data.Express'
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.System.Console.CmdArgs.Explicit import HelpFormatDefault, helpText
+from prelude.System.IO import IO, \print
+import prelude.Test.LeanCheck as _LeanCheck
+from prelude.Test.LeanCheck import *  # NOQA (re-exported)
+from prelude.Test.Speculate.Args import (
+    Args,
+    args,
+    background,
+    constant,
+    Expr,
+    foreground,
+    getArgs,
+    hole,
+    Instances,
+    mkEq,
+    mkListable,
+    mkNameWith,
+    mkOrd,
+    mkOrdLessEqual,
+    prepareArgs,
+    reifyEq,
+    reifyEqOrd,
+    reifyInstances,
+    reifyListable,
+    reifyName,
+    reifyOrd,
+    showConstant,
+)
+from prelude.Test.Speculate.Report import report
+
+
+@do
+async def speculate(\args: Args) -> IO[Unit]:
+    """
+    speculate :: Args -> IO ()
+    -- prints laws about the constants, with settings from these arguments
+    --  and the command line
+    """
+    changed = await getArgs(args)
+    return (
+        print(helpText([], HelpFormatDefault(), prepareArgs(args))) if changed.showHelp
+        else report(changed)
+    )
+
+
+__all__ = [
+    *_LeanCheck.__all__,
+    "args",
+    "Args",
+    "background",
+    "constant",
+    "Expr",
+    "foreground",
+    "getArgs",
+    "hole",
+    "Instances",
+    "mkEq",
+    "mkListable",
+    "mkNameWith",
+    "mkOrd",
+    "mkOrdLessEqual",
+    "prepareArgs",
+    "reifyEq",
+    "reifyEqOrd",
+    "reifyInstances",
+    "reifyListable",
+    "reifyName",
+    "reifyOrd",
+    "report",
+    "showConstant",
+    "speculate",
+]

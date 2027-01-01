@@ -1,0 +1,339 @@
+"""
+Text.Happy.GLR: parsers for grammars where something can be read in more than
+one way, as with happy --glr. They follow every way at once, and their result
+is a forest, in which each part of the input has all of its branches:
+
+    sums = glr({"int": int}, {"E": [
+        ("E '+' E", (+)), ("E '*' E", (*)), ("int", ident),
+    ]})
+    match sums([1, "+", 2, "*", 3]):
+        case ParseOK(root, forest):
+            forest.values(root)         # [7, 9]
+        case ParseError(rest, _): ...   # with what couldn't be there
+        case ParseEOF(_): ...           # there should have been more
+
+What they're made from is the same as for Text.Happy's happy, and precedence
+still decides where it can. sums.ambiguous is for tokens that could be a few
+things too: its argument has a list of them for each place.
+"""
+
+from math import prod
+import typing as T
+
+from prelude.Data.Graph import AcyclicSCC, CyclicSCC, stronglyConnComp
+from prelude.Text.Happy import Rules, _Spec, _specs
+from prelude.Text.Happy.Grammar import EOF, Precedence, toGrammar
+from prelude.Text.Happy.Tables import Accept, Reduce, Shift, Tables, genTables, info
+
+
+data Node(begin: int, end: int, symbol: str, which: int = 0):
+    """
+    type ForestId = (Int, Int, GSymbol)
+    -- a symbol that some of the tokens are, and, if it's a token that could
+    --  be a few things, which one of them
+    """
+
+
+data Branch(rule: int, children: Node[]):
+    """
+    data Branch = Branch {b_sem :: GSem, b_nodes :: [ForestId]}
+    -- one way to read a part: with which production, and its parts
+    """
+
+
+data Forest(
+    branches: T.Mapping[Node, Branch[]],
+    tokens: T.Mapping[Node, T.Any],
+    actions: ((int[]; (...) -> T.Any))[],
+):
+    """
+    type Forest = Map ForestId [Branch]
+    -- with the values of its tokens, and what the rules do with their parts
+    """
+
+    def values(self, root: Node) -> T.List[T.Any] =
+        """
+        decode :: TreeDecode a => (ForestId -> [Branch]) -> Branch -> [a]
+        -- what this is, for each of the ways to read it. Those that have the
+        --  same thing inside of it, without any more tokens, are left out,
+        --  since there's no end of them
+        """
+        self.fold(
+            (x => [x]),
+            (ways => [
+                action(*(xs[i] for i in given))
+                for rule, parts in ways
+                for given, action in [self.actions[rule]]
+                for xs in cartesian_product(*parts)
+            ]),
+            root,
+        )
+
+    def ways(self, root: Node) -> int =
+        """In how many ways it can be read, which there can be too many of to go through."""
+        self.fold(const(1), (ways => sum(prod(parts) for _, parts in ways)), root)
+
+    def fold[A](self, leaf: T.Any -> A, node: ((int; A[]))[] -> A, root: Node) -> A =
+        """
+        -- from the value of a token, and from the rules that something could
+        --  be from with what came of their parts
+        """
+        reduce(
+            (def (done, group) => {**done, **_folded(self, leaf, node, done, group)}),
+            stronglyConnComp(
+                [(n, n, parts) for n, parts in _inside(self, {}, [root]).items()]
+            ),
+            _nothing_yet,
+        )[root]
+
+
+_nothing_yet: dict[Node, T.Any] = {}
+
+
+def _inside(
+    f: Forest,
+    seen: dict[Node, T.List[Node]],
+    new: Node[],
+) -> dict[Node, T.List[Node]] =
+    """All that's in some nodes, with what each has in it."""
+    (
+        seen
+        if not here
+        else _inside(f, {**seen, **here}, [c for cs in here.values() for c in cs])
+    ) where:
+        here = {
+            n: [c for b in f.branches.get(n, ()) for c in b.children]
+            for n in new
+            if n not in seen
+        }
+
+
+case def _folded:
+    type(
+        f: Forest,
+        leaf: T.Any,
+        node: T.Any,
+        done: T.Mapping[Node, T.Any],
+        group: T.Any,
+    ) -> T.Mapping[Node, T.Any]
+    case(f, leaf, node, done, AcyclicSCC(n)) = {n: _amount(f, leaf, node, done, fs{}, n)}
+    case(f, leaf, node, done, CyclicSCC(ns)) =
+        {n: _amount(f, leaf, node, done, fs{}, n) for n in ns}
+
+
+def _amount(
+    f: Forest,
+    leaf: T.Any,
+    node: T.Any,
+    done: T.Mapping[Node, T.Any],
+    around: frozenset[Node],
+    n: Node,
+) -> T.Any = (
+    done[n] if n in done
+    else leaf(f.tokens[n]) if n in f.tokens
+    else node([
+        (b.rule, [_amount(f, leaf, node, done, inside, c) for c in b.children])
+        for b in f.branches[n]
+        if inside.isdisjoint(b.children)
+    ])
+) where:
+    inside = around | {n}
+
+
+union GLRResult:
+    """
+    data GLRResult = ParseOK RootNode Forest | ParseError Tokens Forest | ParseEOF Forest
+    -- what was read, or the tokens from the one that couldn't be there, or
+    --  that there should have been more, with what had been read until then
+    """
+    data ParseOK(root: Node, forest: Forest)
+    data ParseError(rest: T.Any[][], forest: Forest)
+    data ParseEOF(forest: Forest)
+
+
+# Stacks that share what they can:
+
+
+type _At = (int; str; int)
+
+
+data _Level(place: int, kind: str, table: T.Mapping[int, T.Mapping[(Node; _At), T.Any]]):
+    """
+    type FStack = TStack ForestId
+    -- the states that there are at a place in the input, if the next token
+    --  is of a kind. What's below each of them is some nodes, and the levels
+    --  and states before those, where None is this level itself
+    """
+
+
+def _paths(level: _Level, state: int, n: int) -> T.List[(Node[]; _Level; int)] =
+    """
+    pop :: Int -> TStack a -> [([a], TStack a)]
+    -- each way down through this many nodes
+    """
+    [((), level, state)] if n == 0 else [
+        ((*children, node), below, s)
+        for (node, (_, _, at)), lower in level.table[state].items()
+        for children, below, s in _paths(lower ?? level, at, n - 1)
+    ]
+
+
+def _reduced(t: Tables, level: _Level) -> (_Level; T.List[(Node; Branch)]) =
+    """
+    reduceAll :: [GSymbol] -> (Int, GSymbol) -> [FStack] -> PM [(FStack, Int)]
+    -- everything that could end before the next token, in as many rounds as
+    --  there's anything new in
+    """
+    (level, [(node, branch) for _, node, _, _, branch in found]) if _edges(more) == _edges(level) else (
+        _reduced(t, more)
+    ) where:
+        found = [
+            (
+                t.states[at].gotos[p.name],
+                Node(
+                    children[0].begin if children else level.place, level.place, p.name
+                ),
+                (below.place, below.kind, at),
+                None if below is level else below,
+                Branch(a.rule, children),
+            )
+            for state in level.table
+            for a in _options(t, state, level.kind)
+            if a `isinstance` Reduce
+            for p in [t.grammar.productions[a.rule]]
+            for children, below, at in _paths(level, state, len(p.symbols))
+        ]
+        more = level._replace(table=_joined(
+            level.table, [(to, (node, at), below) for to, node, at, below, _ in found]
+        ))
+
+
+def _edges(level: _Level) -> int = sum(map(len, level.table.values()))
+
+
+def _joined(
+    table: T.Mapping[int, T.Mapping[T.Any, T.Any]],
+    new: ((int; T.Any; T.Any))[],
+) -> T.Mapping[int, T.Mapping[T.Any, T.Any]] = {
+    **table,
+    **{
+        state: {**table.get(state, {}), **dict(edges)}
+        for state, edges in collectby(
+            .[0], new, value_func=(def ((_, edge, below)) => (edge, below))
+        ).items()
+    },
+}
+
+
+def _options(t: Tables, state: int, kind: str) -> T.Any[] =
+    [cell.best, *cell.others] if cell is not None else [] where:
+        cell = t.actions[state].get(kind)
+
+
+# Parsers:
+
+
+data GLRParser(tables: Tables, specs: _Spec[]):
+    """
+    doParse :: [[UserDefTok]] -> GLRResult
+    """
+
+    def __call__(self, tokens: T.Any$[]) -> GLRResult = self.ambiguous(
+        [[t] for t in tokens]
+    )
+
+    def ambiguous(self, tokens: T.Any[]$[]) -> GLRResult =
+        """A parser of what could be any of a few tokens at each place."""
+        _read(self, list(tokens), 0, {0: {}}, [])
+
+    def info(self) -> str =
+        """The grammar, and what each state does, where a few things can be done for a token."""
+        info(self.tables)
+
+    def __repr__(self) -> str = f"<GLRParser with {len(self.tables.states)} states>"
+
+
+def glr(
+    tokens: T.Mapping[str, T.Any],
+    rules: Rules,
+    start: str? = None,
+    precedence: Precedence[] = (),
+) -> GLRParser =
+    """
+    happy --glr
+    """
+    GLRParser(genTables(grammar), _specs(grammar.tokens, tokens)) where:
+        grammar = toGrammar(
+            tokens, rules, [] if start is None else [start], precedence, False
+        )
+
+
+def _read(
+    p: GLRParser,
+    tokens: T.Any[][],
+    i: int,
+    table: T.Mapping[int, T.Any],
+    seen: T.Any,
+) -> GLRResult =
+    """
+    doActions :: [FStack] -> Tokens -> PM (Either Tokens [FStack])
+    -- seen is what there's been, in pairs that end with an empty list
+    """
+    (
+        ParseOK(roots[0], _forest(t, now)) if roots else ParseEOF(_forest(t, now))
+    ) if at_end else (
+        ParseError(tokens[i:], _forest(t, now))
+        if not shifted
+        else _read(p, tokens, i + 1, _joined({}, shifted), now)
+    ) where:
+        t = p.tables
+        at_end = i == len(tokens)
+        here = [(EOF, None, 0)] if at_end else [
+            (s.kind, found[0], j)
+            for j, x in enumerate(tokens[i])
+            for s in p.specs for found in [s.test(x)] if found is not None
+        ]
+        levels = {kind: _reduced(t, _Level(i, kind, table)) for kind, _, _ in here}
+        shifted = [
+            (a.state, (Node(i, i + 1, kind, j), (i, kind, state)), level)
+            for kind, _, j in here
+            for level in [levels[kind][0]]
+            for state in level.table
+            for a in _options(t, state, kind)
+            if a `isinstance` Shift
+        ]
+        roots = [
+            node
+            for level, _ in levels.values()
+            for state, below in level.table.items()
+            if Accept() in _options(t, state, level.kind)
+            for node, _ in below
+        ]
+        now = (
+            [branch for _, branches in levels.values() for branch in branches],
+            {Node(i, i + 1, kind, j): x for kind, x, j in here},
+            seen,
+        )
+
+
+def _forest(t: Tables, seen: T.Any) -> Forest = Forest(
+    {node: list(dict.fromkeys(bs)) for node, bs in collectby(
+        .[0], flatten(map(.[0], steps)), value_func=.[1]
+    ).items()},
+    {node: x for s in steps for node, x in s[1].items()},
+    [(p.given, p.action) for p in t.grammar.productions],
+) where:
+    steps = [*takewhile((s => s != []), iterate(s => s[2] if s else [], seen))][::-1]
+
+
+__all__ = [
+    "Node",
+    "Branch",
+    "Forest",
+    "GLRResult",
+    "ParseOK",
+    "ParseError",
+    "ParseEOF",
+    "GLRParser",
+    "glr",
+]

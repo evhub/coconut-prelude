@@ -1,0 +1,117 @@
+"""
+Test.FitSpec: says whether properties specify a function completely, and
+which of them aren't needed, by testing them with mutants of it (the fitspec
+package).
+
+    def properties(sort) = [
+        property(def (xs: Word2[]) => ordered(sort(xs))),
+        property(def (xs: Word2[]) => len(sort(xs)) == len(xs)),
+        property(def (x: Word2, xs: Word2[]) => (x in sort(xs)) == (x in xs)),
+    ]
+
+    mainWith(Args(names=["sort xs"]), sorted, properties, type Word2[] -> Word2[])
+
+prints something like
+
+    Apparent incomplete and non-minimal specification based on
+    4000 test cases for each of properties 1, 2, 3, 4 and 5
+    for each of 4000 mutant variations.
+
+    3 survivors (99% killed), smallest:
+      \\xs -> case xs of
+               [0,0,1] -> [0,1,1]
+               _ -> sort xs
+
+    apparent minimal property subsets:  {1,2,3} {1,2,4}
+    conjectures:  {3}    =  {4}     96% killed (weak)
+                  {1,3} ==> {5}     98% killed (weak)
+
+so a property is missing, which should say how often each element is there,
+and two of these follow from others. Several functions are tested together in
+a tuple, whose type is such as type (int -> int; bool -> bool).
+
+The values are those of Test.LeanCheck. The type of a function can be left
+out if its parameters and its result have annotations.
+"""
+
+import prelude.Test.LeanCheck as _LeanCheck
+from prelude.Test.LeanCheck import *  # NOQA (re-exported)
+from prelude.Test.FitSpec.Engine import Properties, Property, \property
+from prelude.Test.FitSpec.Main import (
+    args,
+    Args,
+    Bindings,
+    defaultMain,
+    Definition,
+    fixargs,
+    getArgs,
+    getArgsWith,
+    mainWith,
+    NestedTuple,
+    report,
+    reportWith,
+    reportWithExtra,
+    ShowMutantAs,
+    Tuple,
+)
+from prelude.Test.FitSpec.Mutable import mutants, mutiers, mutiersEq
+from prelude.Test.FitSpec.ShowMutable import (
+    mutantS,
+    mutantSEq,
+    showMutantAsTuple,
+    showMutantBindings,
+    showMutantDefinition,
+    showMutantNested,
+)
+from prelude.Test.LeanCheck.Utils.Types import (
+    Int1,
+    Int2,
+    Int3,
+    Int4,
+    Nat,
+    Word1,
+    Word2,
+    Word3,
+    Word4,
+)
+
+
+__all__ = [
+    *_LeanCheck.__all__,
+    "args",
+    "Args",
+    "Bindings",
+    "defaultMain",
+    "Definition",
+    "fixargs",
+    "getArgs",
+    "getArgsWith",
+    "Int1",
+    "Int2",
+    "Int3",
+    "Int4",
+    "mainWith",
+    "mutants",
+    "mutantS",
+    "mutantSEq",
+    "mutiers",
+    "mutiersEq",
+    "Nat",
+    "NestedTuple",
+    "Properties",
+    "Property",
+    "property",
+    "report",
+    "reportWith",
+    "reportWithExtra",
+    "ShowMutantAs",
+    "showMutantAsTuple",
+    "showMutantBindings",
+    "showMutantDefinition",
+    "showMutantNested",
+    "Tuple",
+    "Word1",
+    "Word2",
+    "Word3",
+    "Word4",
+]

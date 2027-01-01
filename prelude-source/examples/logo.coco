@@ -1,0 +1,273 @@
+"""
+Logo: a turtle draws lines as it walks, and the drawing is an SVG file. The
+language is read by a lexer (Alex) and a parser (Happy) that are made from
+their rules, and runs in an RWST: it reads the variables, writes the lines, and
+its state is the turtle.
+
+    python -m prelude.examples.logo tree.logo tree.svg
+
+where tree.logo is, for example,
+
+    to tree :size                       ; a tree, whose branches are trees
+      if :size > 4 [
+        forward :size
+        left 25   tree :size * 0.75
+        right 50  tree :size * 0.75
+        left 25   back :size
+      ]
+    end
+
+    color green
+    left 90  tree 60
+
+There are also repeat 5 [ ... ], penup, pendown, and procedures with several
+arguments, polygon 5, 40.
+"""
+
+import math
+import sys
+import typing as T
+
+from prelude import (
+    Either, IO, Left, Right, bind, mapM_, pure, putStrLn, readFile, unIO,
+)
+from prelude.base.do_notation import do
+from prelude.Control.Monad import when
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.RWS import RWST, ask, get, local, modify, runRWST, tell
+from prelude.Graphics.Svg import (
+    D_,
+    Fill_,
+    Stroke_,
+    Stroke_linecap_,
+    ViewBox_,
+    mA,
+    lA,
+    path_,
+    renderToFile,
+    svg11_,
+    with_,
+)
+from prelude.Graphics.Svg import operator <<-
+from prelude.Text.Alex import alexScanTokens, lexer
+from prelude.Text.Happy import happy, left, nonassoc
+
+
+# What a program is:
+
+
+union Expr:
+    data Number(value: float)
+    data Variable(name: str)
+    data Negative(x: Expr)
+    data Binary(x: Expr, op: str, y: Expr)
+
+
+union Statement:
+    data Move(distance: Expr)
+    data Turn(angle: Expr)
+    data Pen(down: bool)
+    data Color(name: str)
+    data Repeat(times: Expr, body: Statement[])
+    data When(test: Expr, body: Statement[])
+    data Call(name: str, args: Expr[])
+    data Define(name: str, params: str[], body: Statement[])
+
+
+# How it's read:
+
+# (data types are tokens, and so are strs: keywords and symbols)
+data TNumber(value: float)
+data TVariable(name: str)
+data TName(name: str)
+
+_KEYWORDS = "forward back left right penup pendown color repeat if to end".split()
+
+_lexer = lexer(r"""
+    $digit = 0-9
+    @name  = [a-z] [a-z 0-9 \_]*
+""", [
+    (r"$white+", None),
+    (r"\; .*", None),
+    (r"$digit+ (\. $digit+)?", s => TNumber(float(s))),
+    (r"\: @name", s => TVariable(s[1:])),
+    (r"@name", s => s if s in _KEYWORDS else TName(s)),
+    (r"[\+\-\*\/\<\>\=\(\)\[\]\,]", s => s),
+])
+
+_program = happy({
+    "number": TNumber, "variable": TVariable, "name": TName,
+}, {
+    "many(p)": [("", () => []), ("many(p) p", (xs, x) => [*xs, x])],
+    "Block": [("'[' many(Statement) ']'", body => body)],
+    "Statement": [
+        ("'forward' Exp", Move),
+        ("'back' Exp", x => Move(Negative(x))),
+        ("'left' Exp", x => Turn(Negative(x))),
+        ("'right' Exp", Turn),
+        ("'penup'", () => Pen(False)),
+        ("'pendown'", () => Pen(True)),
+        ("'color' name", Color),
+        ("'repeat' Exp Block", Repeat),
+        ("'if' Exp Block", When),
+        ("name", name => Call(name, [])),
+        ("name Args", Call),
+        ("'to' name many(variable) many(Statement) 'end'", Define),
+    ],
+    "Args": [("Exp", x => [x]), ("Args ',' Exp", (xs, x) => [*xs, x])],
+    "Exp": [
+        *[(f"Exp '{op}' Exp", Binary$(?, op, ?)) for op in "+-*/<>="],
+        ("'-' Exp %prec NEG", Negative),
+        ("'(' Exp ')'", x => x),
+        ("number", Number),
+        ("variable", Variable),
+    ],
+}, start="many(Statement)", precedence=[
+    nonassoc("<", ">", "="), left("+", "-"), left("*", "/"), left("NEG"),
+])
+
+
+def parseLogo(text: str) -> Either[str, Statement[]]:
+    """What a program says to do, or what's wrong with it."""
+    result = safe_call(() => _program(alexScanTokens(_lexer, text.lower())))
+    return Left(str(result.error)) if result.error is not None else Right(
+        T.cast(T.List[Statement], result.result)
+    )
+
+
+# How it's run:
+
+data Turtle(x: float, y: float, heading: float, down: bool, color: str)
+data Line(start: (float; float), end: (float; float), color: str)
+data Scope(variables: T.Mapping[str, float], procedures: T.Mapping[str, Statement])
+
+type Logo[A] = RWST[Scope, Line[], Turtle, Either, A]
+
+_OPERATORS: T.Mapping[str, (float, float) -> float] = {
+    "+": (+), "-": (-), "*": (*), "/": (/),
+    "<": (x, y) => float(x < y),
+    ">": (x, y) => float(x > y),
+    "=": (x, y) => float(x == y),
+}
+
+
+@do
+async def value(expr: Expr) -> Logo[float]:
+    match expr:
+        case Number(x):
+            return pure(x)
+        case Variable(name):
+            scope: Scope = await ask
+            if name not in scope.variables:
+                return throwError(f"there's no :{name} here")
+            return pure(scope.variables[name])
+        case Negative(x):
+            return pure(-(await value(x)))
+        case Binary(x, op, y):
+            a = await value(x)
+            b = await value(y)
+            return (
+                throwError("division by zero") if op == "/" and b == 0
+                else pure(_OPERATORS[op](a, b))
+            )
+
+
+@do
+async def run(statement: Statement) -> Logo[T.Any]:
+    match statement:
+        case Move(distance):
+            d = await value(distance)
+            t: Turtle = await get
+            moved = t._replace(
+                x=t.x + d * math.cos(math.radians(t.heading)),
+                y=t.y + d * math.sin(math.radians(t.heading)),
+            )
+            await when(t.down, tell([Line((t.x, t.y), (moved.x, moved.y), t.color)]))
+            return modify(const(moved))
+        case Turn(angle):
+            turned = await value(angle)
+            return modify(t => t._replace(heading=(t.heading + turned) % 360))
+        case Pen(down):
+            return modify(._replace(down=down))
+        case Color(name):
+            return modify(._replace(color=name))
+        case Repeat(times, body):
+            n = await value(times)
+            return mapM_(const(block(body)), range(int(n)))
+        case When(test, body):
+            holds = await value(test)
+            return when(holds != 0, block(body))
+        case Call(name, args):
+            given = [await value(arg) for arg in args]
+            scope: Scope = await ask
+            return called(name, scope.procedures.get(name), given)
+        case Define(_, _, _):
+            return pure(())
+
+
+def block(body: Statement[]) -> Logo[T.Any] =
+    """Statements, one after another, in which those that are defined can be called."""
+    local(
+        scope => scope._replace(procedures={
+            **scope.procedures, **{s.name: s for s in body if s `isinstance` Define},
+        }),
+        mapM_(run, body),
+    )
+
+
+case def called:
+    """Runs a procedure, in which only its own arguments are variables."""
+    type(name: str, procedure: Statement?, args: float[]) -> Logo[T.Any]
+    case(_, Define(_, params, body), args if len(params) == len(args)) = local(
+        scope => scope._replace(variables=dict(zip(params, args))), block(body)
+    )
+    case(name, Define(_, params, _), args) = throwError(
+        f"{name} takes {len(params)} arguments, not {len(args)}"
+    )
+    case(name, _, _) = throwError(f"there's no procedure {name}")
+
+
+def draw(text: str) -> Either[str, Line[]] =
+    """The lines that a program's turtle draws, which starts out facing right."""
+    parseLogo(text) `bind` (
+        body => runRWST(block(body), Scope({}, {}), Turtle(0, 0, 0, True, "black"))
+    ) |> fmap$(def ((_, _, drawn)) => drawn)
+
+
+# What the drawing looks like:
+
+
+def toSvg(drawn: Line[]) -> T.Any:
+    """A picture that's just large enough for some lines."""
+    places = [(0.0, 0.0), *flatten((line.start, line.end) for line in drawn)]
+    (x0, y0), (x1, y1) = [
+        (edge(x for x, _ in places), edge(y for _, y in places)) for edge in (min, max)
+    ]
+    return svg11_(*(
+        path_([
+            D_ <<- mA(*rounded(line.start)) + lA(*rounded(line.end)),
+            Stroke_ <<- line.color, Stroke_linecap_ <<- "round", Fill_ <<- "none",
+        ]) for line in drawn
+    )) `with_` [
+        ViewBox_ <<- f"{x0 - 5:.1f} {y0 - 5:.1f} {x1 - x0 + 10:.1f} {y1 - y0 + 10:.1f}",
+    ]
+
+
+def rounded(place: (float; float)) -> (float; float) = place |*> (x, y) => (
+    round(x, 2), round(y, 2)
+)
+
+
+@do
+async def convert(source: str, target: str) -> IO[T.Any]:
+    text = await readFile(source)
+    match draw(text):
+        case Left(problem):
+            return putStrLn(f"{source}: {problem}")
+        case Right(drawn):
+            await renderToFile(target, toSvg(drawn))
+            return putStrLn(f"{target}: {len(drawn)} lines")
+
+
+if __name__ == "__main__":
+    unIO(convert(sys.argv[1], sys.argv[2]))

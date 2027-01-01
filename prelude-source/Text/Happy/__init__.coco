@@ -1,0 +1,547 @@
+"""
+Text.Happy: makes parsers from grammars, as Haskell's Happy does. They read
+each token once, and never go back (LALR(1)), and a grammar that doesn't say
+which of two things something is gets found out when the parser is made:
+
+    calc = happy({
+        "int": TokenInt,
+        "var": TokenVar,
+        **{c: Sym(c) for c in "+-*/()="},
+    }, {
+        "Exp": [
+            ("'let' var '=' Exp 'in' Exp", Let),
+            ("Exp '+' Exp", Plus),
+            ("Exp '-' Exp", Minus),
+            ("Exp '*' Exp", Times),
+            ("'-' Exp %prec NEG", Negate),
+            ("'(' Exp ')'", ident),
+            ("int", Int),
+            ("var", Var),
+        ],
+    }, precedence=[nonassoc("in"), left("+", "-"), left("*"), left("NEG")])
+
+    calc(tokens)
+
+The first argument says what the tokens are. Each name has either a type,
+whose instances are that token, a value that the token is equal to, or a
+function that gives something for a token, or None if it isn't one of these.
+A token that isn't there is equal to its name, as 'let' is here.
+
+The second has the rules, with what each can be, and a function of its parts.
+What's in quotes isn't given to the function, and other tokens are what's in
+their field, if their type has just one, or else themselves. ("" is nothing at
+all.) The first rule is what's parsed, or else start says which.
+
+A rule can have parameters, that can be anything that a rule can be made of:
+
+    "sepBy(p, sep)": [("p", x => [x]), ("sepBy(p, sep) sep p", (xs, _, x) => [*xs, x])],
+    "Args": [("'(' sepBy(Exp, ',') ')'", ident)],
+
+precedence has operators, those that bind the least first, and says what's
+between two of them belongs to. %prec gives a rule the precedence of something
+else, and %shift one that's lower than any, so that it goes on as long as it
+can. If it still isn't clear what some tokens are, it's an error, unless
+expect is how many times that is, and then a parser goes on instead of ending
+a rule. calc.info() is a description of everything that the parser does.
+
+Errors are given to a function, whose result is that of the whole parser:
+
+    happy(..., onError=(rest, expected) => Left(...))
+
+with the tokens from the wrong one on, and the names of those that could have
+been there. The word error in a rule is for what's missing before some token
+that can't come yet. The word catch is for a part that's wrong, after which
+the parser goes on: then report=(rest, expected, go_on) => ... is called for
+each error, and go_on() is the result of the rest.
+
+An action can be one of a monad's, as monadic(func), and the parser then is
+one too. With lexer=(action, eof), such as (alexMonadScan, EOF()), the tokens
+come from that action, until the one that's eof, and calc.action() runs it.
+
+Text.Happy.GLR makes parsers of grammars with more than one answer.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.types import error
+from prelude.Text.Happy.Grammar import (
+    CATCH, EOF, ERROR, Precedence, left, nonassoc, right, toGrammar,
+)
+from prelude.Text.Happy.Tables import (
+    Accept, Cell, MustFail, Reduce, Shift, Tables, checked, genTables, info,
+)
+from prelude.util import field_names
+
+
+type Rules = T.Mapping[str, ((str; (...) -> T.Any))[]]
+
+
+# Actions in monads:
+
+
+data _Monadic(func: (...) -> T.Any, looks: bool, again: bool):
+    """An action whose result is an action of a monad."""
+
+
+def monadic(func: (...) -> T.Any) -> T.Any =
+    """
+    {% func }
+    -- for a rule whose value is the result of an action
+    """
+    _Monadic(func, False, False)
+
+
+def monadicToken(func: (...) -> T.Any) -> T.Any =
+    """
+    {%^ func }
+    -- the same, but it's also given the next token, before the other parts
+    """
+    _Monadic(func, True, False)
+
+
+def monadicAgain(func: (...) -> T.Any) -> T.Any =
+    """
+    {%% func }
+    -- the same, and then the next token is read again, which the action
+    --  has to have put back into the lexer
+    """
+    _Monadic(func, True, True)
+
+
+# Tokens:
+
+
+data _Spec(kind: str, test: T.Any):
+    """How a token is told from others: a function to its value, or None."""
+
+
+case def _test:
+    type(spec: T.Any) -> (T.Any -> (T.Any;)?)
+    case(spec `isinstance` type) = (
+        (t => (t[0],) if t `isinstance` spec else None) if _has_one_field(spec)
+        else (t => (t,) if t `isinstance` spec else None)
+    )
+    case(spec if callable(spec)) = (
+        t => (found,) if (found := spec(t)) is not None else None
+    )
+    case(spec) = t => (t,) if t == spec else None
+
+
+def _has_one_field(tp: type) -> bool = (
+    issubclass(tp, tuple) and len(field_names(tp)) == 1
+)
+
+
+def _specs(kinds: str[], tokens: T.Mapping[str, T.Any]) -> T.List[_Spec] =
+    [_Spec(kind, _test(named.get(kind, kind[1:-1]))) for kind in kinds] where:
+        named = {
+            name if name[0] == "'" and len(name) > 2 else f"'{name}'": t
+            for name, t in tokens.items()
+        }
+
+
+# Parsers:
+
+
+data _Rule(name: str, size: int, given: int[], action: T.Any):
+    """What to do when all of a rule has been read."""
+
+
+data Parser[A](
+    tables: Tables,
+    rows: T.Mapping[str, int?][],
+    gotos: T.Mapping[str, int][],
+    defaults: (int?)[],
+    rules: _Rule[],
+    specs: _Spec[],
+    start: int,
+    onError: T.Any,
+    report: T.Any,
+    lexer: T.Any,
+):
+    """
+    A parser of lists of tokens, for calling: its rows say what each state
+    does for a token, as the number of the next state, or -1 - rule.
+    """
+
+    def __call__(self, tokens: T.Any$[]) -> A =
+        """
+        calc :: [Token] -> A
+        """
+        _finished(
+            self,
+            _begun(self, tokens if tokens `isinstance` (list, tuple) else [*tokens]),
+        )
+
+    def action(self) -> T.Any =
+        """
+        %lexer
+        -- the action that parses what its lexer gives
+        """
+        _finished(self, _begun(self, None))
+
+    def starting(self, name: str) -> Parser[T.Any] =
+        """
+        %name calc name
+        -- the parser for another of its starts
+        """
+        self._replace(start=self.tables.starting(name))
+
+    def info(self) -> str =
+        """
+        happy --info
+        -- the grammar, its conflicts, and what each state does
+        """
+        info(self.tables)
+
+    def __repr__(self) -> str = (
+        f"<Parser with {len(self.rules)} rules and {len(self.rows)} states>"
+    )
+
+
+def happy(
+    tokens: T.Mapping[str, T.Any],
+    rules: Rules,
+    start: str | str[] = (),
+    precedence: Precedence[] = (),
+    expect: int = 0,
+    partial: bool = False,
+    onError: ((T.Any[], str[]) -> T.Any)? = None,
+    report: ((T.Any[], str[], () -> T.Any) -> T.Any)? = None,
+    lexer: (T.Any; T.Any)? = None,
+) -> Parser[T.Any] =
+    """
+    -- a parser. start can be the names of a few rules, for starting to choose
+    --  from, and a partial one ends where there isn't any more that fits,
+    --  rather than at the end
+    """
+    Parser(
+        tables,
+        [{t: _encoded(c) for t, c in row.items()} for row in tables.actions],
+        [state.gotos for state in tables.states],
+        [None if r is None else -1 - r for r in tables.defaults],
+        [_Rule(p.name, len(p.symbols), p.given, p.action) for p in grammar.productions],
+        _specs(grammar.tokens, tokens),
+        0,
+        onError ?? happyError,
+        report,
+        lexer,
+    ) where:
+        grammar = toGrammar(
+            tokens,
+            rules,
+            [start] if start `isinstance` str else start,
+            precedence,
+            partial,
+        )
+        tables = checked(genTables(grammar), expect)
+
+
+case def _encoded:
+    type(c: Cell) -> int?
+    case(Cell(Shift(n), _, _)) = n
+    case(Cell(Reduce(r), _, _)) = -1 - r
+    case(Cell(Accept(), _, _)) = -1
+    case(Cell(MustFail(), _, _)) = None
+
+
+def happyError(rest: T.Any[], expected: str[]) -> T.Any =
+    """
+    happyError :: [Token] -> a
+    -- what onError is, unless it's given
+    """
+    error(
+        f"parse error at {rest[0]!r}" + wanted
+        if rest
+        else "parse error at the end" + wanted
+    ) where:
+        wanted = f", instead of {' or '.join(expected)}" if expected else ""
+
+
+# Running:
+
+
+#: A state, the value that it was reached with, and what's below.
+type _Stack = T.Any
+
+
+union _Result:
+    """What running comes to: a value, or an action, and what comes after it."""
+    data _Done(value: T.Any)
+    data _Wait(action: T.Any, next: T.Any)
+
+
+def _begun(p: Parser[T.Any], tokens: T.Any[]?) -> _Result =
+    _next(p, (p.start, None, None), tokens, 0)
+
+
+def _finished(p: Parser[T.Any], r: _Result) -> T.Any =
+    match r:
+        case _Done(x) = pure(x) if p.lexer is not None else x
+        case _Wait(action, go_on) = action `bind` (x => _monadically(p, go_on(x)))
+
+
+def _monadically(p: Parser[T.Any], r: _Result) -> T.Any =
+    """The same, when the result has to be an action."""
+    match r:
+        case _Done(x) = pure(x)
+        case _ = _finished(p, r)
+
+
+def _next(p: Parser[T.Any], stack: _Stack, tokens: T.Any[]?, at: int) -> _Result =
+    """
+    happyNewToken
+    """
+    _Wait(p.lexer[0], (t => _with_token(p, stack, None, at, t, t == p.lexer[1]))) if tokens is None else (
+        _with_token(p, stack, tokens, at, tokens[at], False) if at < len(tokens)
+        else _go(p, stack, tokens, at, None, EOF, None, stack)
+    )
+
+
+def _with_token(
+    p: Parser[T.Any],
+    stack: _Stack,
+    tokens: T.Any[]?,
+    at: int,
+    token: T.Any,
+    end: bool,
+) -> _Result =
+    _go(p, stack, tokens, at, token, kind, value, stack) where:
+        kind, value = (EOF, token) if end else _kind_of(p, token)
+
+
+def _kind_of(p: Parser[T.Any], token: T.Any) -> (str; T.Any) =
+    """What a token is called, and its value."""
+    next(
+        (
+            (s.kind, found[0])
+            for s in p.specs
+            for found in [s.test(token)]
+            if found is not None
+        ),
+        ("", token),
+    )
+
+
+def _go(
+    p: Parser[T.Any],
+    stack: _Stack,
+    tokens: T.Any[]?,
+    at: int,
+    token: T.Any,
+    kind: str,
+    value: T.Any,
+    before: _Stack,
+) -> _Result:
+    """
+    happyDoAction
+    -- before is the stack from when the token was read, from which to see what
+    --  could have been there instead of it
+    """
+    state = stack[0]
+    act = p.rows[state].get(kind, p.defaults[state])
+    if act is None:
+        return _failed(p, stack, tokens, at, token, kind, value, before)
+    if act >= 0:
+        return _next(p, (act, value, stack), tokens, at + 1)
+    if act == -1:
+        return _Done(stack[1])
+    rule = p.rules[-1 - act]
+    below, values = _popped(stack, rule.size, ())
+    given = [values[i] for i in rule.given]
+    to = p.gotos[below[0]][rule.name]
+    if rule.action `isinstance` _Monadic:
+        func, looks, again = rule.action
+        return _Wait(
+            func(token, *given) if looks else func(*given),
+            (
+                (x => _next(p, (to, x, below), tokens, at)) if again
+                else (
+                    x => _go(p, (to, x, below), tokens, at, token, kind, value, before)
+                )
+            ),
+        )
+    return _go(
+        p, (to, rule.action(*given), below), tokens, at, token, kind, value, before
+    )
+
+
+def _popped(stack: _Stack, n: int, done: T.Any[]) -> (_Stack; T.Any[]) =
+    (stack, done) if n == 0 else _popped(stack[2], n - 1, (stack[1], *done))
+
+
+# Errors:
+
+
+def _failed(
+    p: Parser[T.Any],
+    stack: _Stack,
+    tokens: T.Any[]?,
+    at: int,
+    token: T.Any,
+    kind: str,
+    value: T.Any,
+    before: _Stack,
+) -> _Result =
+    """
+    happyFail
+    -- looks for a rule that says error, or else says what's wrong, and looks
+    --  for one that says catch
+    """
+    match _fixed(p, stack):
+        case _Stuck() = _ended(p, (
+            p.onError(rest, expected) if p.report is None
+            else p.report(
+                rest,
+                expected,
+                () => _finished(p, _resumed(p, stack, tokens, at, token, kind, value)),
+            )
+        ))
+        case _Accepted(x) = _Done(x)
+        case _Shifted(to) = _go(p, to, tokens, at, token, kind, value, to)
+    where:
+        rest = (
+            tokens[at:] if tokens is not None
+            else [] if kind == EOF
+            else [token]
+        )
+        expected = [
+            t[1:-1] for t in p.tables.grammar.tokens if _would_shift(p, before, t)
+        ]
+
+
+def _ended(p: Parser[T.Any], result: T.Any) -> _Result = (
+    _Done(result) if p.lexer is None else _Wait(result, _Done)
+)
+
+
+union _Fixed:
+    """Whether a rule's error was there."""
+    data _Stuck
+    data _Accepted(value: T.Any)
+    data _Shifted(stack: _Stack)
+
+
+def _fixed(p: Parser[T.Any], stack: _Stack) -> _Fixed:
+    """
+    happyTryFixup
+    -- only rules with ordinary actions can end here
+    """
+    state = stack[0]
+    act = p.rows[state].get(ERROR, p.defaults[state])
+    if act is None:
+        return _Stuck()
+    if act >= 0:
+        return _Shifted((act, None, stack))
+    if act == -1:
+        return _Accepted(stack[1])
+    rule = p.rules[-1 - act]
+    if rule.action `isinstance` _Monadic:
+        return _Stuck()
+    below, values = _popped(stack, rule.size, ())
+    return _fixed(
+        p,
+        (
+            p.gotos[below[0]][rule.name],
+            rule.action(*(values[i] for i in rule.given)),
+            below,
+        ),
+    )
+
+
+def _would_shift(p: Parser[T.Any], stack: _Stack, kind: str) -> bool =
+    """Could this token come next? That takes ending rules, but not their actions."""
+    (
+        False
+        if act is None
+        else act >= -1 or _would_shift(p, _reduced(p, stack, act), kind)
+    ) where:
+        act = p.rows[stack[0]].get(kind, p.defaults[stack[0]])
+
+
+def _reduced(p: Parser[T.Any], stack: _Stack, act: int) -> _Stack =
+    """
+    happySimulateReduce
+    """
+    (p.gotos[below[0]][rule.name], None, below) where:
+        rule = p.rules[-1 - act]
+        below, _ = _popped(stack, rule.size, ())
+
+
+def _resumed(
+    p: Parser[T.Any],
+    stack: _Stack,
+    tokens: T.Any[]?,
+    at: int,
+    token: T.Any,
+    kind: str,
+    value: T.Any,
+) -> _Result =
+    """
+    happyResume
+    -- goes past tokens until there's one that can come after a catch in some
+    --  state that it's been in, the last one first
+    """
+    (
+        _ended(p, p.onError([], []))
+        if not frames
+        else _discarding(p, frames, tokens, at, token, kind, value)
+    ) where:
+        frames = [
+            (act, None, s) for s in _distinct(_stacks(stack))
+            for act in [p.rows[s[0]].get(CATCH)] if act is not None and act >= 0
+        ]
+
+
+def _stacks(stack: _Stack) -> T.List[_Stack] =
+    """A stack, and all of those below."""
+    [*takewhile((s => s is not None), iterate(s => None if s is None else s[2], stack))]
+
+
+def _distinct(stacks: _Stack[]) -> T.List[_Stack] =
+    """The last one in each state."""
+    [
+        s
+        for s, seen in zip(stacks, scan((so_far, s) => so_far | {s[0]}, stacks, fs{}))
+        if s[0] not in seen
+    ]
+
+
+def _discarding(
+    p: Parser[T.Any],
+    frames: _Stack[],
+    tokens: T.Any[]?,
+    at: int,
+    token: T.Any,
+    kind: str,
+    value: T.Any,
+) -> _Result:
+    found = next((s for s in frames if _would_shift(p, s, kind)), None)
+    if found is not None:
+        return _go(p, found, tokens, at, token, kind, value, found)
+    if kind == EOF:
+        return _ended(p, p.onError([], []))
+    if tokens is None:
+        return _Wait(p.lexer[0], t => _discarding(
+            p, frames, None, at, t, *((EOF, t) if t == p.lexer[1] else _kind_of(p, t))
+        ))
+    if at + 1 >= len(tokens):
+        return _discarding(p, frames, tokens, at + 1, None, EOF, None)
+    return _discarding(
+        p, frames, tokens, at + 1, tokens[at + 1], *_kind_of(p, tokens[at + 1])
+    )
+
+
+__all__ = [
+    "happy",
+    "happyError",
+    "left",
+    "monadic",
+    "monadicAgain",
+    "monadicToken",
+    "nonassoc",
+    "Parser",
+    "right",
+    "Rules",
+]

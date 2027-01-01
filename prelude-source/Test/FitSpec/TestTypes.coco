@@ -1,0 +1,10 @@
+"""
+Test.FitSpec.TestTypes: small types to test functions with, whose values can
+all be tried (those of Test.LeanCheck.Utils.Types).
+"""
+
+import prelude.Test.LeanCheck.Utils.Types as _Types
+from prelude.Test.LeanCheck.Utils.Types import *  # NOQA (re-exported)
+
+
+__all__ = [*_Types.__all__]

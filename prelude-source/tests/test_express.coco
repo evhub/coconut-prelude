@@ -1,0 +1,329 @@
+"""
+Tests for Data.Express, mostly of examples in Haskell's documentation.
+"""
+
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude.base.types import EQ, GT, Just, LT, Maybe, nothing
+from prelude.base.show import show
+from prelude.Data.Express import *  # NOQA (all of it is tested)
+from prelude.Test.SmallCheck.Series import Char
+import prelude.Data.Express.Triexpr as Triexpr
+
+from .helpers import raised
+
+
+plus: Expr = value("+", (+), type (int, int) -> int)
+times: Expr = value("*", (*), type (int, int) -> int)
+ord_: Expr = value("ord", ord, type Char -> int)
+length: Expr = value("length", len, type str -> int)
+cons: Expr = value(":", (+), type (Char, str) -> str)
+f: Expr = var("f", type int -> int)
+g: Expr = var("g", type int -> int)
+x, y, z, i, j = (var(name, int) for name in "xyzij")
+i_: Expr = hole(int)
+c_: Expr = hole(Char)
+one: Expr = val(1)
+
+
+def shown(es: Expr$[]) -> str[] = [showExpr(e) for e in es]
+
+
+def added(*es: Expr) -> Expr = reduce(plus, es)
+
+
+def test_evaluate() -> None:
+    assert evaluate(plus(one, val(2)), int) == Just(3)
+    assert evaluate(plus(one, val(2)), str) == nothing
+    assert evaluate(val(True), bool) == Just(True)
+    assert \eval(0, plus(one, one)) == 2
+    assert \eval(True, plus(one, one)) is True
+    assert evl(plus(one))(5) == 6
+    assert evl(plus)(5, 6) == 11
+    compose = value(
+        ".",
+        (p, q) => n => p(q(n)),
+        type (int -> int, int -> int) -> int -> int,
+    )
+    double = value("double", (.*2), type int -> int)
+    assert evl(compose(double, double, val(5))) == 20
+    assert evl(compose(double, double))(5) == 20
+    assert "cannot evaluate the variable x" in str(raised(() => evl(plus(one, x))))
+
+
+def test_types_are_checked() -> None:
+    fs = [
+        value("not", (not), type bool -> bool),
+        value("&&", (and), type (bool, bool) -> bool),
+        value("abs", abs, type int -> int),
+    ]
+    xs = [val(False), val(True), val(1), val(2), val("123")]
+    assert [show(e) for e in validApps(fs, val(True))] == [
+        "not True :: Bool", "(True &&) :: Bool -> Bool"
+    ]
+    apps = [applied(func, arg) for func in fs for arg in xs]
+    assert [str(e.x) for e in apps if e `isinstance` Just] == [
+        "not False :: Bool",
+        "not True :: Bool",
+        "(False &&) :: Bool -> Bool",
+        "(True &&) :: Bool -> Bool",
+        "abs 1 :: Integer",
+        "abs 2 :: Integer",
+    ]
+    assert [e.x for e in (evaluate(e, int) for e in xs) if e `isinstance` Just] == [1, 2]
+    wrong = plus(val(True))
+    assert isIllTyped(wrong) and mtyp(wrong) == nothing
+    assert show(wrong(one)) == (
+        "(True + 1) :: ill-typed # Integer -> Integer -> Integer $ Bool #"
+    ).replace("(True + 1)", "True + 1")
+    assert "type mismatch" in str(raised(() => typ(wrong)))
+
+
+def test_show() -> None:
+    assert show(x) == "x :: Integer"
+    assert show(i_) == "_ :: Integer"
+    assert show(Just(one)) == "Just (1 :: Integer)"
+    assert show(plus) == "(+) :: Integer -> Integer -> Integer"
+    assert showExpr(plus(x)) == "(x +)"
+    assert showExpr(added(x, y, times(x, y))) == "(x + y) + x * y"
+    assert showExpr(times(plus(x, y), z)) == "(x + y) * z"
+    assert showExpr(added(x, val(-1))) == "x + (-1)"
+    assert showExpr(f(plus(x, one))) == "f (x + 1)"
+    assert showExpr(plus(f(x), g(f(y)))) == "f x + g (f y)"
+    div = value("`div`", (//), type (int, int) -> int)
+    assert showExpr(div) == "div"
+    assert showExpr(div(x, y)) == "x `div` y"
+    assert showExpr(f(val(Fraction(1, 2), T.cast(T.Any, int)))) == "f (1 % 2)"
+    infix = var("<>", type (int, int) -> int)
+    assert showExpr(infix(x, plus(x, y))) == "x <> (x + y)"
+    assert showOpExpr("+", plus(x, y)) == "(x + y)"
+    assert showOpExpr("==", plus(x, y)) == "x + y"
+    if_ = value("if", (p, a, b) => a if p else b, type (bool, int, int) -> int)
+    assert showExpr(if_(val(True), x, one)) == "if True then x else 1"
+    to = value("..", (a, b) => [*range(a, b + 1)], type (int, int) -> int[])
+    assert showExpr(to(one, x)) == "[1..x]"
+    assert showExpr(to(one, plus(x, one))) == "[1 .. x + 1]"
+
+
+def test_showing_lists() -> None:
+    c, d = var("c", Char), var("d", Char)
+    assert showExpr(cons(c, cons(d, val("")))) == 'c:d:""'
+    assert showExpr(expr("abc")) == '"abc"'
+    assert showExpr(cons(c, expr("ab"))) == 'c:"ab"'
+    assert showExpr(length(cons(c, expr("ab")))) == 'length (c:"ab")'
+    assert showExpr(cons(c, var("cs", str))) == "c:cs"
+    assert showExpr(expr([1, 2, 3])) == "[1,2,3]"
+
+
+def test_expr() -> None:
+    assert show(expr([1, 2])) == "[1,2] :: [Integer]"
+    assert [e.head.name for e in unfoldApp(expr([1, 2]))] == [":", "1", ":"]
+    assert show(expr((1, True))) == "(1,True) :: (Integer,Bool)"
+    assert show(expr(Just(5))) == "Just 5 :: Maybe Integer"
+    assert show(expr(Just([1]), type Maybe[int[]])) == "Just [1] :: Maybe [Integer]"
+    assert show(expr([], type int[])) == "[] :: [Integer]"
+    assert show(expr(Fraction(3, 2))) == "3 % 2 :: Rational"
+    values_ = [
+        1,
+        True,
+        "a'\"\n",
+        [1, 2],
+        [],
+        (1, "a"),
+        Just(Just(1)),
+        Fraction(1, 3),
+        (),
+    ]
+    assert [evl(expr(v)) for v in values_] == values_
+
+
+def test_parts() -> None:
+    e = plus(f(x), plus(one, x))
+    assert shown(values(e)) == ["(+)", "f", "x", "(+)", "1", "x"]
+    assert shown(vars(e)) == ["f", "x", "x"]
+    assert shown(nubVars(e)) == ["x", "f"]
+    assert shown(consts(e)) == ["(+)", "(+)", "1"]
+    assert shown(nubConsts(e)) == ["1", "(+)"]
+    assert shown(unfoldApp(e)) == ["(+)", "f x", "1 + x"]
+    assert shown(subexprs(plus(x, one))) == ["x + 1", "(x +)", "(+)", "x", "1"]
+    assert (size(e), depth(e), height(e)) == (6, 3, 4)
+    assert (arity(plus), arity(plus(x)), arity(x)) == (2, 1, 0)
+    assert hasVar(e) and isGround(plus(one, one)) and not isGround(e)
+    assert isFun(plus(x)) and isApp(e) and isValue(x) and isConst(one) and isVar(x)
+    assert unfold(fold([x, val(True)])) == [x, val(True)]
+    assert unfoldPair(foldPair((x, one))) == (x, one)
+    assert unfoldTrio(foldTrio((x, one, y))) == (x, one, y)
+    assert showExpr(foldPair((x, one))) == "(x,1)"
+    assert "not several expressions" in str(raised(() => unfoldPair(x)))
+
+
+def test_compare() -> None:
+    assert sorted([plus(x, y), plus(x, x), one, x, y, plus(one, one), val(0)]) == [
+        x, y, val(0), one, plus(x, y), plus(x, x), plus(one, one)
+    ]
+    assert val(False) < val(True) and var("x", int) == x and var("x", bool) != x
+    assert one != val(1, T.cast(T.Any, float))
+    assert len({plus(x, y), plus(x, y)}) == 1
+
+
+def test_match() -> None:
+    assert match_(plus(one, times(x, y)), plus(x, y)) == Just({x: one, y: times(x, y)})
+    assert match_(plus(one, one), plus(x, x)) == Just({x: one})
+    assert match_(plus(one, y), plus(x, x)) == nothing
+    assert match_(val(True), x) == nothing
+    assert matchWith({x: one}, plus(one, y), plus(x, y)) == Just({x: one, y: y})
+    assert matchWith({x: y}, plus(one, y), plus(x, y)) == nothing
+    assert match_(plus(one, y), f(y)) == Just({f: plus(one), y: y})
+    assert plus(one, one) `isInstanceOf` x and not x `isInstanceOf` one
+    assert x `encompasses` plus(one, one)
+    assert f(plus(one, one)) `hasInstanceOf` plus(x, x)
+    assert not f(plus(one, y)) `hasInstanceOf` plus(x, x)
+    assert one `isSubexprOf` f(one) and not x `isSubexprOf` f(one)
+
+
+def test_substitution() -> None:
+    e = plus(plus(x, y), x)
+    assert showExpr(substituteValues(e, {x: one, y: x})) == "(1 + x) + 1"
+    assert showExpr(substituteSubexprs(e, {plus(x, y): z})) == "z + x"
+    assert showExpr(renameVarsBy((.+"'"), e)) == "(x' + y') + x'"
+    assert showExpr(mapVars(const(one), e)) == "(1 + 1) + 1"
+    assert showExpr(mapConsts(const(times), e)) == "(x * y) * x"
+    assert showExpr(
+        mapSubexprs(s => f(s) if s == y else None, e)
+    ) == "(x + f y) + x"
+
+
+def test_holes() -> None:
+    e = added(i_, i_, x)
+    assert holes(e) == [i_, i_] and nubHoles(e) == [i_]
+    assert hasHole(e) and isComplete(x) and isHole(i_) and not isHole(x)
+    assert showExpr(fill(e, [one, y])) == "(1 + y) + x"
+    assert showExpr(fill(e, [one])) == "(1 + _) + x"
+    assert showExpr(fill(e, [one, val(True)])) == "(1 + _) + x"
+    assert shown([*listVars("x", int)$[:5]]) == ["x", "y", "z", "x'", "y'"]
+    assert shown([*listVarsAsTypeOf("i", x)$[:2]]) == ["i", "j"]
+    assert typ(varAsTypeOf("p", val(True))) == typ(val(True))
+
+
+def test_canonicalize() -> None:
+    assert [
+        showExpr(canonicalize(e))
+        for e in [
+            plus(x, y),
+            plus(y, x),
+            plus(y, y),
+            plus(j, plus(val(0), f(i))),
+            plus(plus(g(y), f(x)), g(x)),
+        ]
+    ] == ["x + y", "x + y", "x + x", "x + (0 + f y)", "(f x + g y) + f y"]
+    assert canonicalization(added(y, x, y)) == {y: x, x: y}
+    assert isCanonical(plus(x, y)) and not isCanonical(plus(y, x))
+    assert showExpr(canonicalizeWith(const("ijkl"), plus(x, y))) == "i + j"
+
+
+@pytest.mark.parametrize(
+    "e, expected",
+    [
+        (i_, ["x"]),
+        (added(i_, i_), ["x + y", "x + x"]),
+        (
+            added(i_, i_, i_),
+            ["(x + y) + z", "(x + y) + x", "(x + y) + y", "(x + x) + y", "(x + x) + x"],
+        ),
+        (added(i_, ord_(c_)), ["x + ord c"]),
+        (added(i_, i_, ord_(c_)), ["(x + y) + ord c", "(x + x) + ord c"]),
+        (
+            added(i_, i_, length(cons(c_, cons(c_, val(""))))),
+            [
+                '(x + y) + length (c:d:"")',
+                '(x + y) + length (c:c:"")',
+                '(x + x) + length (c:d:"")',
+                '(x + x) + length (c:c:"")',
+            ],
+        ),
+        (val(0), ["0"]),
+        (added(i_, i, j, i_), ["((x + i) + j) + y", "((x + i) + j) + x"]),
+        (added(i, j), ["i + j"]),
+    ],
+)
+def test_canonical_variations(e: Expr, expected: str[]) -> None:
+    assert shown(canonicalVariations(e)) == expected
+    assert showExpr(mostGeneralCanonicalVariation(e)) == expected[0]
+    assert showExpr(mostSpecificCanonicalVariation(e)) == expected[-1]
+
+
+def test_names() -> None:
+    assert [
+        name(tp)
+        for tp in [
+            int, bool, str, type int[], type int[][], type bool?, type Maybe[bool],
+            type (int; int), type (int; bool), type (int; int; int), type int -> int,
+            Fraction, float, type (;), type str[],
+        ]
+    ] == [
+        "x", "p", "cs", "xs", "xss", "x", "mp", "xy", "xp", "xyz", "f", "q", "x", "u",
+        "css",
+    ]
+    firsts = [
+        [*variableNamesFromTemplate(s)$[:4]]
+        for s in ["x", "xs", "xy", "x1", "mx", "y", "xyz"]
+    ]
+    assert firsts == [
+        ["x", "y", "z", "x'"],
+        ["xs", "ys", "zs", "xs'"],
+        ["xy", "zw", "xy'", "zw'"],
+        ["x1", "x2", "x3", "x4"],
+        ["mx", "mx'", "mx''", "mx'''"],
+        ["y", "y1", "y2", "y3"],
+        ["xyz", "uvw", "xyz'", "uvw'"],
+    ]
+
+
+def test_instances() -> None:
+    assert evl(mkEquation([], one, one)) is True
+    assert evl(mkComparisonLE([], expr([1, 2]), expr([1, 3]))) is True
+    assert evl(mkComparisonLT([], one, one)) is False
+    assert mkEquation([], plus, plus) == val(False)
+    divides = mkOrdLessEqual((a, b) => b % a == 0, int)
+    assert evl(mkComparisonLE(divides, val(2), val(3))) is False
+    assert evl(mkComparisonLT(divides, val(2), val(4))) is True
+    parity = mkEq((a, b) => a % 2 == b % 2, int)
+    assert evl(mkEquation(parity, val(2), val(4))) is True
+    backwards = mkOrd((a, b) => LT() if a > b else EQ() if a == b else GT(), int)
+    assert evl(mkComparisonLT(backwards, val(2), val(1))) is True
+    assert isOrd([], one) and isEqOrd([], val("a")) and not isEq([], plus)
+    assert isEqT([], typ(val(1j))) and not isOrdT([], typ(val(1j)))
+    assert lookupName([], expr([1])) == "xs"
+    assert lookupName(mkNameWith("n", int), one) == "n"
+    assert shown([*listVarsWith(reifyName(bool), val(True))$[:2]]) == ["p", "q"]
+    assert findValidApp([ord_, plus], one) == Just(plus(one))
+
+
+def test_triexpr() -> None:
+    rules = Triexpr.fromList(
+        [
+            (plus(x, y), "sum"),
+            (plus(x, x), "double"),
+            (plus(one, x), "next"),
+            (f(x), "call"),
+            (times(x, y), "product"),
+            (x, "anything"),
+        ]
+    )
+    assert sorted(name for _, _, name in Triexpr.lookup(plus(one, one), rules)) == [
+        "anything", "call", "double", "next", "sum"
+    ]
+    assert [(showExpr(e), name) for e, known, name in Triexpr.lookup(times(x, one), rules)] == [
+        ("x", "anything"), ("f x", "call"), ("x * y", "product")
+    ]
+    known = [
+        known for _, known, name in Triexpr.lookup(plus(one, z), rules) if name == "next"
+    ]
+    assert known == [{x: z}]
+    lengths = Triexpr.map(len, rules)
+    assert sorted(n for _, n in Triexpr.toList(lengths)) == [3, 4, 4, 6, 7, 8]
+    both = Triexpr.merge(rules, Triexpr.unit(one, "one"))
+    assert [name for _, _, name in Triexpr.lookup(one, both)] == ["anything", "one"]

@@ -1,0 +1,357 @@
+"""
+Tests of Test.FitSpec, whose examples are from the fitspec package.
+"""
+
+import typing as T
+
+from prelude import Just, nothing
+from prelude.base.io import unIO
+from prelude.Test.FitSpec import (
+    Args,
+    Bindings,
+    Definition,
+    fixargs,
+    mainWith,
+    mutants,
+    mutiers,
+    NestedTuple,
+    Properties,
+    Property,
+    \property,
+    report,
+    reportWithExtra,
+    showMutantAsTuple,
+    showMutantBindings,
+    showMutantDefinition,
+    showMutantNested,
+    Word2,
+)
+from prelude.Test.FitSpec.Dot import getDotfile, writeDotfile
+from prelude.Test.FitSpec.Engine import (
+    conjectures,
+    getResults,
+    getResultsExtraTimeout,
+    propertiesHold,
+    propertiesNTests,
+    propertiesTestsExhausted,
+    propertyCE,
+    propertyHolds,
+)
+from prelude.Test.FitSpec.Mutable import Mutant
+from prelude.Test.FitSpec.PrettyPrint import (
+    above,
+    beside,
+    columns,
+    showEach,
+    showTuple,
+    table,
+)
+from prelude.Test.LeanCheck import tiers
+import pytest
+
+
+def _ordered(xs: T.Any) -> bool = all(x <= y for x, y in windowsof(2, xs))
+
+
+def _sorting(sort: T.Any) -> Property[] = [
+    property(def (xs: Word2[]) => _ordered(sort(xs))),
+    property(def (xs: Word2[]) => len(sort(xs)) == len(xs)),
+    property(def (x: Word2, xs: Word2[]) => (x in sort(xs)) == (x in xs)),
+    property(def (x: Word2, xs: Word2[]) => (x not in sort(xs)) == (x not in xs)),
+    property(def (x: Word2, xs: Word2[]) => min([x, *xs]) == sort([x, *xs])[0]),
+]
+
+
+def _sorting_by_count(sort: T.Any) -> Property[] = [
+    *_sorting(sort)[:3],
+    property(def (x: Word2, xs: Word2[]) => sort(xs).count(x) == xs.count(x)),
+]
+
+
+def _negation(negate: T.Any) -> Property[] = [
+    property(def (p: bool) => negate(negate(p)) == p),
+    property(def (p: bool) => negate(negate(negate(p))) == negate(p)),
+]
+
+
+def _output(
+    capsys: T.Any,
+    args: Args,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any,
+    extra: T.Any[] = (),
+) -> str:
+    unIO(reportWithExtra(extra, args, f, properties, tp))
+    return capsys.readouterr().out
+
+
+def test_negation(capsys: T.Any) -> None:
+    args = Args(names=["not p"])
+    assert _output(capsys, args, (not), _negation, type bool -> bool) == r"""
+Incomplete and non-minimal specification based on
+2 test cases for each of properties 1 and 2
+(test cases exhausted)
+for each of 3 mutant variations (exhausted).
+
+1 survivors (66% killed), smallest:
+  \p -> case p of
+          False -> False
+          True -> True
+          _ -> not p
+
+apparent minimal property subsets:  {1}
+No conjectures.
+
+"""[1:]
+
+
+def test_sorting(capsys: T.Any) -> None:
+    args = fixargs(400, 400)._replace(names=["sort xs"])
+    assert _output(capsys, args, sorted, _sorting, type Word2[] -> Word2[]) == """
+Apparent complete but non-minimal specification based on
+400 test cases for each of properties 1, 2, 3, 4 and 5
+for each of 400 mutant variations.
+
+0 survivors (100% killed).
+
+apparent minimal property subsets:  {1,2,3} {1,2,4} {2,3,5} {2,4,5}
+conjectures:  {3}    =  {4}     95% killed (weak)
+              {3,5} ==> {1}     96% killed (weak)
+              {2,5} ==> {1}     98% killed (weak)
+
+"""[1:]
+
+
+def test_verbose(capsys: T.Any) -> None:
+    args = fixargs(300, 300)._replace(names=["sort xs"], verbose=True, rows=3)
+    shown = _output(capsys, args, sorted, _sorting_by_count, type Word2[] -> Word2[])
+    assert shown.split("\n\n")[1:] == [
+        "Property          #Survivors   Smallest or simplest\n"
+        + " sets              (%Killed)    surviving mutant",
+        "{1,2,3} {1,2,4}   0 (100%)",
+        "{1,4}             1 (99%)      \\xs -> case xs of\n"
+        + "                                        [0,3] -> [0]\n"
+        + "                                        _ -> sort xs",
+        "{2,3} {2,4}       2 (99%)      \\xs -> case xs of\n"
+        + "                                        [0,1] -> [1,0]\n"
+        + "                                        _ -> sort xs",
+        "Conjectures:\n"
+        + "{4}   ==> {3}       99% killed (weak)\n"
+        + "{2,3}  =  {2,4}     99% killed (weak)",
+        "",
+    ]
+
+
+def test_the_original_has_to_have_the_properties(capsys: T.Any) -> None:
+    unIO(
+        report(
+            len, size => [property(def (xs: int[]) => size(xs) == 0)], type int[] -> int
+        )
+    )
+    assert capsys.readouterr().out == (
+        "ERROR: The original function-set does not follow property set for 1000 tests\n"
+        + "Counter-example to property 1:  [0]\n"
+        + "Aborting.\n"
+    )
+
+
+def _plus_and_negate(functions: T.Any) -> Property[] = [
+    property(def (x: int, y: int) => functions[0](x, y) == functions[0](y, x)),
+    property(def (x: int) => functions[1](x) == -x),
+]
+
+
+def test_several_functions(capsys: T.Any) -> None:
+    args = fixargs(60, 60)._replace(names=["x + y", "negate x"])
+    functions = ((+), (-)$(0))
+    tp = type ((int, int) -> int; int -> int)
+    shown = [
+        _output(capsys, args._replace(**changes), functions, _plus_and_negate, tp).split(
+            "\n\n"
+        )[1]
+        for changes in [
+            {}, {"showMutantAs": NestedTuple()}, {"showMutantAs": Definition()},
+            {"showMutantAs": Bindings()},
+        ]
+    ]
+    first = shown[0].splitlines()[0]
+    assert first.endswith("% killed), smallest:")
+    assert [s.splitlines()[1:] for s in shown] == [
+        [
+            r"  ( \x y -> case (x,y) of",
+            "              (0,0) -> 1",
+            "              _ -> x + y",
+            "  , negate )",
+        ],
+        [
+            r"  ( \x -> case x of",
+            r"            0 -> \y -> case y of",
+            "                         0 -> 1",
+            "                         _ -> (+) x y",
+            "            _ -> (+) x",
+            "  , negate )",
+        ],
+        ["  0 +- 0 = 1", "  x +- y = x + y"],
+        ["  0 + 0 = 1"],
+    ]
+
+
+def test_extra_mutants(capsys: T.Any) -> None:
+    shown = _output(
+        capsys,
+        fixargs(20, 20)._replace(rows=9),
+        (+),
+        (plus => [
+            property(def (x: int, y: int) => plus(x, y) == plus(y, x)),
+            property(def (x: int) => plus(x, 0) == x),
+        ]),
+        type (int, int) -> int,
+        [max, (x, y) => x + y + (x * y > 50), (x, y) => (x if x else y)],
+    )
+    assert "for each of 23 mutant variations." in shown
+    # (the one that differs for large numbers survives)
+    assert "(1,51) -> 53" in shown
+    assert r"\x y -> case (x,y) of" in shown
+
+
+def test_types_from_annotations() -> None:
+    def double(x: int) -> int = 2 * x
+    results = getResults(double, f => [property(def (x: int) => f(x) % 2 == 0)], 50, 50)
+    assert results[0].sets == [[1]]
+    assert results[0].totalMutants == 50
+    assert all(results[0].survivors[0](x) % 2 == 0 for x in range(9))
+    assert results[0].mutantsExhausted is False
+    assert conjectures(results) == []
+
+
+def test_timeout() -> None:
+    results = getResultsExtraTimeout(
+        0.3, [], sorted, _sorting, 30, 30, type Word2[] -> Word2[]
+    )
+    assert results[0].maxTests >= 30
+    assert results[0].totalMutants >= 30
+    # (there's no more to try, so it doesn't take as long as it could)
+    negation = getResultsExtraTimeout(
+        1000, [], (not), _negation, 9, 9, type bool -> bool
+    )
+    assert negation[0].mutantsExhausted
+    assert [(r.sets, r.nSurvivors) for r in negation] == [([[1]], 1), ([[2]], 3), ([[]], 3)] or (
+        len(negation) == 2
+    )
+
+
+def test_properties() -> None:
+    props = _sorting(sorted)
+    assert propertiesHold(50, props)
+    assert propertiesNTests(50, [*props[:1], *_negation(not)]) == [50, 2, 2]
+    assert propertiesTestsExhausted(50, [*props[:1], *_negation(not)]) == [
+        False,
+        True,
+        True,
+    ]
+    broken = property(def (xs: int[]) => xs[0] == 0)
+    assert propertyCE(9, broken) == Just("[]")
+    assert not propertyHolds(9, broken)
+    curried_ = property(def (x: int) => def (y: int) => x + y == y + x)
+    assert propertyCE(50, curried_) == nothing
+
+
+def test_command_line(capsys: T.Any, monkeypatch: T.Any) -> None:
+    monkeypatch.setattr(
+        "sys.argv", ["x", "-m2", "-n", "1", "-t0", "--showmutantas=bindings"]
+    )
+    unIO(mainWith(Args(names=["not p"]), (not), _negation, type bool -> bool))
+    shown = capsys.readouterr().out
+    assert (
+        "1 test case for each of properties 1 and 2\nfor each of 2 mutant variations.\n"
+        in shown
+    )
+
+
+def test_mutiers() -> None:
+    assert [*mutiers(2, int)$[:4]] == [[2], [0], [1], [-1]]
+    assert [*mutants(False)] == [False, True]
+    assert [*mutants((False, True))] == [
+        (False, True),
+        (False, False),
+        (True, True),
+        (True, False),
+    ]
+    functions = [*mutants((not), type bool -> bool)]
+    assert [(f(False), f(True)) for f in functions] == [
+        (True, False), (False, False), (True, True), (False, True)
+    ]
+
+
+@pytest.mark.parametrize("value", [[], [False], [0, 1], (), 3])
+def test_mutants_are_the_values_of_a_type(value: T.Any) -> None:
+    tp = (
+        type bool[]
+        if value in ([], [False])
+        else type int[]
+        if value `isinstance` list
+        else None
+    )
+    found = [*mutants(value, tp)$[:100]]
+    usual = [*flatten(tiers(tp ?? type(value)) if value != () else [[()]])$[:100]]
+    assert found[0] == value
+    assert sorted(map(repr, found)) == sorted(map(repr, usual)) or len(found) == 100
+
+
+def test_functions_are_all_different() -> None:
+    found = [*mutants((x, y) => [x, *y], type (int, int[]) -> int[])$[:200]]
+    shown = [
+        showMutantAsTuple([], found[0], f, type (int, int[]) -> int[]) for f in found
+    ]
+    assert shown[0] == "f"
+    assert len(frozenset(shown)) == 200
+
+
+def test_mutant() -> None:
+    f = Mutant((x, y) => x + y, 2, [((1, 2), 7)])
+    assert [f(1, 2), f(2, 1), f(1)(2), f(1)(1)] == [7, 3, 7, 2]
+
+
+def test_showing_mutants() -> None:
+    assert showMutantAsTuple(["x"], 1, 1) == "x"
+    assert showMutantAsTuple(["x"], 1, 2) == "2"
+    assert showMutantAsTuple(["x", "y"], (1, True), (1, False)) == "(x,False)"
+    swap = pair => (pair[1], pair[0])
+    wrong = Mutant(swap, 1, [(((0, False),), (True, 0))])
+    tp = type (int; bool) -> (bool; int)
+    assert showMutantDefinition(["f x"], swap, wrong, tp) == (
+        "f' (0,False) = (True,0)\nf' x         = f x\n"
+    )
+    append = (xs, ys) => [*xs, *ys]
+    lost = Mutant(append, 2, [(([0], [1]), [])])
+    lists = type (int[], int[]) -> int[]
+    assert showMutantBindings(["xs ++ ys"], append, lost, lists) == "[0] ++ [1] = []\n"
+    assert showMutantDefinition(["(++) xs ys"], append, lost, lists) == (
+        "(++-) [0] [1] = []\n(++-) xs  ys  = (++) xs ys\n"
+    )
+    assert showMutantBindings(["`append` xs ys"], append, lost, lists) == (
+        "[0] `append` [1] = []\n"
+    )
+    assert showMutantNested(["f"], append, append, lists) == "f"
+
+
+def test_dot(tmp_path: T.Any) -> None:
+    arguments = ([], 200, 200, sorted, _sorting_by_count, type Word2[] -> Word2[])
+    shown = getDotfile(*arguments)
+    assert shown.startswith('digraph G {\n"[2,3] [2,4]" -> "[4]" [ color = grey ]\n')
+    assert '"[1,2]" -> "[1]" [ color = grey ]\n' in shown
+    unIO(writeDotfile(str(tmp_path / "x.dot"), *arguments))
+    assert (tmp_path / "x.dot").read_text(encoding="utf-8") == shown
+
+
+def test_pretty_printing() -> None:
+    assert ("ab\nc" `beside` "x\ny\nz") == "abx\nc y\n  z\n"
+    assert (above("a", "b"), above("a\n", "b")) == ("a\nb", "a\nb")
+    assert table(" ", [["a", "b\nc"], ["ddd"]]) == "a   b\n    c\nddd\n"
+    assert table(" ", []) == ""
+    assert columns("|", ["a\nbc", "d"]) == "a |d\nbc|\n"
+    assert [showTuple(xs) for xs in [[], ["a"], ["a", "b"]]] == ["", "a", "(a,b)"]
+    assert [showEach("property", xs) for xs in [[1], [1, 2, 3]]] == [
+        "property 1", "each of properties 1, 2 and 3"
+    ]

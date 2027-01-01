@@ -1,0 +1,417 @@
+"""
+Test.LeanCheck.Utils.Operators: properties that operators and functions often
+have.
+
+    check(isCommutative((+)))
+    check(typed(isAssociative((+)), str))
+    check((sorted ..> sorted) === sorted)
+
+What these return has no types, so check uses ints for its arguments, unless
+typed from Test.LeanCheck says something else.
+"""
+
+import typing as T
+
+from prelude.base.types import Ordering, EQ, GT, LT
+from prelude.Test.LeanCheck.Core import operator ==>
+
+
+type _Op = (T.Any, T.Any) -> T.Any
+type _Relation = (T.Any, T.Any) -> bool
+type _Test = (T.Any, T.Any) -> bool
+type _Test3 = (T.Any, T.Any, T.Any) -> bool
+
+
+# Combining properties:
+
+
+operator ===
+operator ====
+operator &&&
+operator &&&&
+operator &&&&&
+operator |||
+operator ||||
+
+
+def (f: T.Any -> T.Any) === (g: T.Any -> T.Any) -> T.Any -> bool =
+    """
+    (===) :: Eq b => (a -> b) -> (a -> b) -> a -> Bool
+    -- whether two functions are equal
+    """
+    x => f(x) == g(x)
+
+
+def (f: _Op) ==== (g: _Op) -> _Test =
+    """
+    (====) :: Eq c => (a -> b -> c) -> (a -> b -> c) -> a -> b -> Bool
+    -- whether two functions of two arguments are equal
+    """
+    (x, y) => f(x, y) == g(x, y)
+
+
+def (p: T.Any -> bool) &&& (q: T.Any -> bool) -> T.Any -> bool =
+    """
+    (&&&) :: (a -> Bool) -> (a -> Bool) -> a -> Bool
+    """
+    x => p(x) and q(x)
+
+
+def (p: _Test) &&&& (q: _Test) -> _Test =
+    """
+    (&&&&) :: (a -> b -> Bool) -> (a -> b -> Bool) -> a -> b -> Bool
+    """
+    (x, y) => p(x, y) and q(x, y)
+
+
+def (p: _Test3) &&&&& (q: _Test3) -> _Test3 =
+    """
+    (&&&&&) :: (a -> b -> c -> Bool) -> (a -> b -> c -> Bool) -> a -> b -> c -> Bool
+    """
+    (x, y, z) => p(x, y, z) and q(x, y, z)
+
+
+def (p: T.Any -> bool) ||| (q: T.Any -> bool) -> T.Any -> bool =
+    """
+    (|||) :: (a -> Bool) -> (a -> Bool) -> a -> Bool
+    """
+    x => p(x) or q(x)
+
+
+def (p: _Test) |||| (q: _Test) -> _Test =
+    """
+    (||||) :: (a -> b -> Bool) -> (a -> b -> Bool) -> a -> b -> Bool
+    """
+    (x, y) => p(x, y) or q(x, y)
+
+
+# Operators:
+
+
+def isCommutative(op: _Op) -> _Test =
+    """
+    isCommutative :: Eq b => (a -> a -> b) -> a -> a -> Bool
+    """
+    (x, y) => op(x, y) == op(y, x)
+
+
+def isAssociative(op: _Op) -> _Test3 =
+    """
+    isAssociative :: Eq a => (a -> a -> a) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => op(x, op(y, z)) == op(op(x, y), z)
+
+
+def isLeftDistributiveOver(op: _Op, over: _Op) -> _Test3 =
+    """
+    isLeftDistributiveOver :: Eq a => (a -> a -> a) -> (a -> a -> a) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => op(x, over(y, z)) == over(op(x, y), op(x, z))
+
+
+def isDistributiveOver(op: _Op, over: _Op) -> _Test3 =
+    """
+    isDistributiveOver :: Eq a => (a -> a -> a) -> (a -> a -> a) -> a -> a -> a -> Bool
+    """
+    isLeftDistributiveOver(op, over)
+
+
+def isRightDistributiveOver(op: _Op, over: _Op) -> _Test3 =
+    """
+    isRightDistributiveOver :: Eq a => (a -> a -> a) -> (a -> a -> a) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => op(over(y, z), x) == over(op(y, x), op(z, x))
+
+
+def isFlipped(op: _Op, flipped: _Op) -> _Test =
+    """
+    isFlipped :: Eq c => (a -> b -> c) -> (b -> a -> c) -> a -> b -> Bool
+    """
+    (x, y) => op(x, y) == flipped(y, x)
+
+
+# Relations:
+
+
+def isTransitive(rel: _Relation) -> _Test3 =
+    """
+    isTransitive :: (a -> a -> Bool) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (rel(x, y) and rel(y, z)) ==> rel(x, z)
+
+
+def isReflexive(rel: _Relation) -> T.Any -> bool =
+    """
+    isReflexive :: (a -> a -> Bool) -> a -> Bool
+    """
+    x => rel(x, x)
+
+
+def isIrreflexive(rel: _Relation) -> T.Any -> bool =
+    """
+    isIrreflexive :: (a -> a -> Bool) -> a -> Bool
+    """
+    x => not rel(x, x)
+
+
+def isSymmetric(rel: _Relation) -> _Test =
+    """
+    isSymmetric :: (a -> a -> Bool) -> a -> a -> Bool
+    """
+    isCommutative(rel)
+
+
+def isAntisymmetric(rel: _Relation) -> _Test =
+    """
+    isAntisymmetric :: Eq a => (a -> a -> Bool) -> a -> a -> Bool
+    """
+    (x, y) => (rel(x, y) and rel(y, x)) ==> (x == y)
+
+
+def isAsymmetric(rel: _Relation) -> _Test =
+    """
+    isAsymmetric :: (a -> a -> Bool) -> a -> a -> Bool
+    """
+    (x, y) => rel(x, y) ==> (not rel(y, x))
+
+
+def isEquivalence(rel: _Relation) -> _Test3 =
+    """
+    isEquivalence :: (a -> a -> Bool) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (
+        isReflexive(rel)(x) and isSymmetric(rel)(x, y) and isTransitive(rel)(x, y, z)
+    )
+
+
+def isPartialOrder(rel: _Relation) -> _Test3 =
+    """
+    isPartialOrder :: Eq a => (a -> a -> Bool) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (
+        isReflexive(rel)(x) and isAntisymmetric(rel)(x, y) and isTransitive(rel)(x, y, z)
+    )
+
+
+def isStrictPartialOrder(rel: _Relation) -> _Test3 =
+    """
+    isStrictPartialOrder :: (a -> a -> Bool) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (
+        isIrreflexive(rel)(x) and isAsymmetric(rel)(x, y) and isTransitive(rel)(x, y, z)
+    )
+
+
+def isTotalOrder(rel: _Relation) -> _Test3 =
+    """
+    isTotalOrder :: Eq a => (a -> a -> Bool) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (
+        (rel(x, y) or rel(y, x))
+        and isAntisymmetric(rel)(x, y)
+        and isTransitive(rel)(x, y, z)
+    )
+
+
+def isStrictTotalOrder(rel: _Relation) -> _Test3 =
+    """
+    isStrictTotalOrder :: Eq a => (a -> a -> Bool) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (
+        (x == y or rel(x, y) or rel(y, x)) and isStrictPartialOrder(rel)(x, y, z)
+    )
+
+
+def isComparison(compare: (T.Any, T.Any) -> Ordering) -> _Test3 =
+    """
+    isComparison :: (a -> a -> Ordering) -> a -> a -> a -> Bool
+    """
+    (x, y, z) => (
+        isEquivalence(same)(x, y, z)
+        and isIrreflexive(less)(x)
+        and isTransitive(less)(x, y, z)
+        and isFlipped(less, greater)(x, y)
+    ) where:
+        same = (x, y) => compare(x, y) == EQ()
+        less = (x, y) => compare(x, y) == LT()
+        greater = (x, y) => compare(x, y) == GT()
+
+
+# Functions:
+
+
+def isIdempotent(f: T.Any -> T.Any) -> T.Any -> bool =
+    """
+    isIdempotent :: Eq a => (a -> a) -> a -> Bool
+    """
+    x => f(f(x)) == f(x)
+
+
+def isIdentity(f: T.Any -> T.Any) -> T.Any -> bool =
+    """
+    isIdentity :: Eq a => (a -> a) -> a -> Bool
+    """
+    x => f(x) == x
+
+
+def isNeverIdentity(f: T.Any -> T.Any) -> T.Any -> bool =
+    """
+    isNeverIdentity :: Eq a => (a -> a) -> a -> Bool
+    """
+    x => f(x) != x
+
+
+# Instances:
+
+
+def okEq(x: T.Any, y: T.Any, z: T.Any) -> bool =
+    """
+    okEq :: Eq a => a -> a -> a -> Bool
+    -- whether a type's == is an equivalence, and != its opposite
+    """
+    isEquivalence((==))(x, y, z) and (x != y) == (not x == y)
+
+
+def okOrd(x: T.Any, y: T.Any, z: T.Any) -> bool =
+    """
+    okOrd :: Ord a => a -> a -> a -> Bool
+    -- whether a type's comparisons agree, and order it
+    """
+    (
+        isTotalOrder((<=))(x, y, z)
+        and isStrictTotalOrder((<))(x, y, z)
+        and isFlipped((<), (>))(x, y)
+        and isFlipped((<=), (>=))(x, y)
+        and (x <= y) == (x < y or x == y)
+    )
+
+
+def okEqOrd(x: T.Any, y: T.Any, z: T.Any) -> bool =
+    """
+    okEqOrd :: (Eq a, Ord a) => a -> a -> a -> Bool
+    """
+    okEq(x, y, z) and okOrd(x, y, z)
+
+
+def okNumNonNegative(x: T.Any, y: T.Any, z: T.Any) -> bool =
+    """
+    okNumNonNegative :: (Eq a, Num a) => a -> a -> a -> Bool
+    -- whether + and * are those of a semiring, with abs to go with them
+    """
+    (
+        isCommutative((+))(x, y)
+        and isCommutative((*))(x, y)
+        and isAssociative((+))(x, y, z)
+        and isAssociative((*))(x, y, z)
+        and isDistributiveOver((*), (+))(x, y, z)
+        and x + 0 == x
+        and x * 1 == x
+        and isIdempotent(abs)(x)
+    )
+
+
+def okNum(x: T.Any, y: T.Any, z: T.Any) -> bool =
+    """
+    okNum :: (Eq a, Num a) => a -> a -> a -> Bool
+    -- whether +, *, and - are those of a ring
+    """
+    okNumNonNegative(x, y, z) and -(-x) == x and x - x == 0
+
+
+# Older names:
+
+
+#: commutative :: Eq b => (a -> a -> b) -> a -> a -> Bool
+commutative = isCommutative
+#: associative :: Eq a => (a -> a -> a) -> a -> a -> a -> Bool
+associative = isAssociative
+#: distributive :: Eq a => (a -> a -> a) -> (a -> a -> a) -> a -> a -> a -> Bool
+distributive = isDistributiveOver
+#: symmetric2 :: Eq c => (a -> b -> c) -> (b -> a -> c) -> a -> b -> Bool
+symmetric2 = isFlipped
+#: transitive :: (a -> a -> Bool) -> a -> a -> a -> Bool
+transitive = isTransitive
+#: reflexive :: (a -> a -> Bool) -> a -> Bool
+reflexive = isReflexive
+#: irreflexive :: (a -> a -> Bool) -> a -> Bool
+irreflexive = isIrreflexive
+#: symmetric :: (a -> a -> Bool) -> a -> a -> Bool
+symmetric = isSymmetric
+#: asymmetric :: (a -> a -> Bool) -> a -> a -> Bool
+asymmetric = isAsymmetric
+#: antisymmetric :: Eq a => (a -> a -> Bool) -> a -> a -> Bool
+antisymmetric = isAntisymmetric
+#: equivalence :: (a -> a -> Bool) -> a -> a -> a -> Bool
+equivalence = isEquivalence
+#: partialOrder :: Eq a => (a -> a -> Bool) -> a -> a -> a -> Bool
+partialOrder = isPartialOrder
+#: strictPartialOrder :: (a -> a -> Bool) -> a -> a -> a -> Bool
+strictPartialOrder = isStrictPartialOrder
+#: totalOrder :: Eq a => (a -> a -> Bool) -> a -> a -> a -> Bool
+totalOrder = isTotalOrder
+#: strictTotalOrder :: Eq a => (a -> a -> Bool) -> a -> a -> a -> Bool
+strictTotalOrder = isStrictTotalOrder
+#: comparison :: (a -> a -> Ordering) -> a -> a -> a -> Bool
+comparison = isComparison
+#: idempotent :: Eq a => (a -> a) -> a -> Bool
+idempotent = isIdempotent
+#: identity :: Eq a => (a -> a) -> a -> Bool
+identity = isIdentity
+#: neverIdentity :: Eq a => (a -> a) -> a -> Bool
+neverIdentity = isNeverIdentity
+
+
+__all__ = [
+    "antisymmetric",
+    "associative",
+    "asymmetric",
+    "commutative",
+    "comparison",
+    "distributive",
+    "equivalence",
+    "idempotent",
+    "identity",
+    "irreflexive",
+    "isAntisymmetric",
+    "isAssociative",
+    "isAsymmetric",
+    "isCommutative",
+    "isComparison",
+    "isDistributiveOver",
+    "isEquivalence",
+    "isFlipped",
+    "isIdempotent",
+    "isIdentity",
+    "isIrreflexive",
+    "isLeftDistributiveOver",
+    "isNeverIdentity",
+    "isPartialOrder",
+    "isReflexive",
+    "isRightDistributiveOver",
+    "isStrictPartialOrder",
+    "isStrictTotalOrder",
+    "isSymmetric",
+    "isTotalOrder",
+    "isTransitive",
+    "neverIdentity",
+    "okEq",
+    "okEqOrd",
+    "okNum",
+    "okNumNonNegative",
+    "okOrd",
+    "partialOrder",
+    "reflexive",
+    "strictPartialOrder",
+    "strictTotalOrder",
+    "symmetric",
+    "symmetric2",
+    "totalOrder",
+    "transitive",
+    (===).__name__,
+    (====).__name__,
+    (&&&).__name__,
+    (&&&&).__name__,
+    (&&&&&).__name__,
+    (|||).__name__,
+    (||||).__name__,
+]

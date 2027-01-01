@@ -1,0 +1,90 @@
+"""
+Test.Tasty.LeanCheck: LeanCheck's properties as tests for tasty (the
+tasty-leancheck package).
+
+    def reversing(xs: T.List[bool]) -> bool = xs[::-1][::-1] == xs
+
+    main = defaultMain(testProperty("reversing", reversing))
+
+--leancheck-tests says how many choices of a property's arguments to try. The
+rest of Test.LeanCheck is exported from here too.
+"""
+
+import typing as T
+
+import prelude.Test.LeanCheck as _LC
+from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe
+from prelude.Options.Applicative import Parser, metavar
+from prelude.Test.LeanCheck import *  # type: ignore  # NOQA (re-exported)
+from prelude.Test.LeanCheck.IO import OK, resultOf, showResult
+from prelude.Test.Tasty.Options import (
+    IsOption,
+    Option,
+    OptionSet,
+    lookupOption,
+    mkOptionCLParser,
+    safeRead,
+)
+from prelude.Test.Tasty.Providers import (
+    IsTest,
+    Result as TestResult,
+    TestName,
+    TestTree,
+    singleTest,
+    testFailed,
+    testPassed,
+)
+
+
+@deriving(Ord)
+data LeanCheckTests(getTests: int) from IsOption:
+    """
+    newtype LeanCheckTests = LeanCheckTests Int
+    """
+    __optionName__ = "leancheck-tests"
+    __optionHelp__ = "How many tests to do for leancheck properties"
+
+    @staticmethod
+    def __defaultValue__() -> LeanCheckTests = LeanCheckTests(200)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[LeanCheckTests] = (
+        safeRead(int, text) |> fmap$(LeanCheckTests)
+    )
+
+    @staticmethod
+    def __showDefaultValue__(x: LeanCheckTests) -> Maybe[str] = Just(str(x.getTests))
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+data LC(prop: T.Any) from IsTest:
+    """LC(prop) is how tasty runs a property."""
+    __testOptions__ = [Option(LeanCheckTests)]
+
+    def __run__(self, options: OptionSet, _: T.Any) -> IO[TestResult] =
+        IO(() => _run(lookupOption(LeanCheckTests, options).getTests, self.prop))
+
+
+def _run(n: int, prop: T.Any) -> TestResult =
+    (testPassed if result `isinstance` OK else testFailed)(showResult(n, result)) where:
+        result = resultOf(n, prop)
+
+
+def testProperty(name: TestName, prop: T.Any) -> TestTree =
+    """
+    testProperty :: Testable a => TestName -> a -> TestTree
+    """
+    singleTest(name, LC(prop))
+
+
+__all__ = [
+    "testProperty",
+    "LeanCheckTests",
+    "LC",
+]
+__all__.extend(_LC.__all__)  # NOQA (re-exported; pyright reads this form)

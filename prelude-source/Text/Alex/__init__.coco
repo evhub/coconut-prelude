@@ -1,0 +1,593 @@
+r"""
+Text.Alex: makes lexers from regular expressions, as Haskell's Alex does. Each
+rule is a pattern and what to do with the characters that it matches, and the
+one that matches the most is used, or the first of a few that match as many:
+
+    tokens = lexer(r'''
+        $digit = 0-9                          -- digits
+        $alpha = [a-zA-Z]                     -- alphabetic characters
+    ''', [
+        (r"$white+", None),                   -- (nothing is done with these)
+        (r'"--".*', None),
+        (r"let", _ => Let()),
+        (r"$digit+", s => Int(int(s))),
+        (r"[\=\+\-\*\/\(\)]", Sym),
+        (r"$alpha [$alpha $digit \_ \']*", Var),
+    ])
+    alexScanTokens(tokens, "let x = 12")      # [Let(), Var("x"), Sym("="), Int(12)]
+
+A $name is a set of characters, and a @name any pattern; the first part of a
+lexer defines them. A pattern can be
+
+    abc  "a b"  \n  \x41         these characters
+    $name  [a-z \_]  [^a-z]      one of a set (~ and ^ never mean a newline)
+    .  $white  $printable        anything but a newline, a space, or anything visible
+    $alpha # [aeiou]             one of a set, but not of another one
+    @name  ( ... )  ()           a pattern, or nothing at all
+    p*  p+  p?  p{2}  p{2,}  p{2,5}  p q  p | q
+
+and a rule can also say what's around it:
+
+    ^ p    $alpha ^ p            only at the start of a line, or after one of a set
+    p $    p / q                 only before the end of a line, or before q
+    p / {name}                   only if a function that's given to lexer says so
+
+Spaces in patterns mean nothing, and nor does what's after --. Everything else
+that isn't a letter or a digit should have a backslash before it.
+
+A rule that begins with <code> or <one, other> is only used in those states,
+and state("code", rules) is a few of them. The state at the start is "0".
+
+What the actions are given is up to the function that runs the lexer:
+
+    alexScanTokens(lexer, text)          str -> token
+    alexScanPosnTokens(lexer, text)      (AlexPosn, str) -> token
+    alexGScan(lexer, stop, state, text)  (AlexPosn, str, str, int, next, (code, state)) -> result
+    runAlex(lexer, text, action)         (AlexInput, int) -> Alex[token]
+
+Alex is a monad, for lexers with states: skip and begin("code") are actions
+that go on to the next token, and alexMonadScan is the next one. Any other
+kind can be made with alexScan, the function that they all use. The text can
+be bytes too, whose parts are then given to the actions.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Either, Left, Right, Unit, error, maybe
+from prelude.base.classes import asTypeOf
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Trans.State import StateT, get, gets, modify, runStateT
+from prelude.Text.Alex.Automaton import Accept, DFA, State, toDFA
+from prelude.Text.Alex.Syntax import Eps, nullable, readMacros, readPattern, shown
+
+
+# Where things are:
+
+
+@deriving(Ord)
+data AlexPosn(offset: int, line: int, column: int):
+    """
+    data AlexPosn = AlexPn Int Int Int
+    -- how many characters come before it, its line, and its column, which
+    --  both begin with 1
+    """
+
+
+#: alexStartPos :: AlexPosn
+alexStartPos = AlexPosn(0, 1, 1)
+
+
+def alexMove(pos: AlexPosn, text: str, tab: int = 8) -> AlexPosn =
+    """
+    alexMove :: AlexPosn -> Char -> AlexPosn
+    -- the place after some text. A tab goes to the next column that's one
+    --  more than a multiple of tab
+    """
+    AlexPosn(pos.offset + len(text), pos.line + text.\count("\n"), column) where:
+        last = text[text.rfind("\n") + 1 :]
+        start = pos.column if "\n" not in text else 1
+        column = start + len(last) if "\t" not in last else reduce(
+            (at, c) => at + tab - (at - 1) % tab if c == "\t" else at + 1, last, start
+        )
+
+
+data AlexInput(
+    pos: AlexPosn,
+    previous: str,
+    text: str,
+):
+    """
+    type AlexInput = (AlexPosn, Char, [Byte], String)
+    -- what's still to be read is text[pos.offset:], and previous is the
+    --  character before it, or a newline at the start
+    """
+
+    def take(self, n: int) -> str =
+        """The next n characters."""
+        self.text[self.pos.offset : self.pos.offset + n]
+
+
+#: alexInputPrevChar :: AlexInput -> Char
+alexInputPrevChar: AlexInput -> str = .previous
+
+
+def alexStart(text: str) -> AlexInput =
+    """
+    -- all of a text
+    """
+    AlexInput(alexStartPos, "\n", text)
+
+
+# Lexers:
+
+
+type Predicate = (T.Any, AlexInput, int, AlexInput) -> bool
+
+
+class _Steps(dict):
+    """What state comes after a state for each character, worked out once it's needed."""
+
+    def __init__(self, dfa: DFA, state: State):
+        super().__init__()
+        self.dfa = dfa  # NOQA (its own attribute)
+        self.state = state  # NOQA (its own attribute)
+
+    def __missing__(self, c: str) -> int:
+        found = self.state.steps.get(self.dfa.classOf(c), -1)
+        self[c] = found  # NOQA (remembered for the next time)
+        return found
+
+
+data Lexer[A](
+    rules: T.Any,
+    dfa: DFA,
+    steps: T.Mapping[str, int][],
+    tests: T.Mapping[str, Predicate],
+    tab: int,
+    warnings: str[],
+):
+    """
+    What lexer makes: its actions have the type A, its dfa is the machine that
+    it reads with, and its warnings say which of its patterns match nothing.
+    """
+
+    def __repr__(self) -> str = (
+        f"<Lexer with {len(self.rules)} rules and {len(self.dfa.states)} states>"
+    )
+
+
+type Rules[A] = ((str; A?))[]
+
+
+def lexer[A](
+    macros: str,
+    rules: Rules[A],
+    tab: int = 8,
+    **tests: Predicate,
+) -> Lexer[A] =
+    """
+    -- a lexer, from the definitions of macros, and rules, which are patterns
+    --  with their actions, or None to go past something. The keyword
+    --  arguments are what a pattern / {name} tests: a function of the user's
+    --  state (see alexScanUser), the input before what was matched, how long
+    --  it is, and the input after it
+    """
+    Lexer([action for _, action in rules], dfa, steps, tests, tab, warnings) where:
+        known = readMacros(macros)
+        patterns = [readPattern(known, text) for text, _ in rules]
+        codes = ["0", *sorted({c for p in patterns for c in p.startCodes} - {"0"})]
+        dfa = _checked(tests, toDFA(patterns, codes))
+        steps = [_Steps(dfa, s) for s in dfa.states]
+        warnings = [
+            f"Regular expression {shown(p.pattern)} matches the empty string."
+            for p in patterns
+            if not p.startCodes
+            and not p.pattern `isinstance` Eps
+            and nullable(p.pattern)
+        ]
+
+
+def _checked(tests: T.Mapping[str, T.Any], dfa: DFA) -> DFA =
+    error(f"lexer: there isn't a function for {missing}") if missing else dfa where:
+        missing = ", ".join(sorted(
+            {a.test for s in dfa.states for a in s.accepts if a.test is not None}
+            - set(tests)
+        ))
+
+
+def state[A](codes: str, rules: Rules[A]) -> Rules[A] =
+    """
+    <codes> { rules }
+    -- rules that are only used in the states with these names, which have
+    --  commas between them: [..., *state("string", [...])]
+    """
+    [(f"<{codes}> {text}", action) for text, action in rules]
+
+
+# Reading:
+
+
+union AlexReturn[A]:
+    """
+    data AlexReturn a = AlexEOF | AlexError AlexInput | AlexSkip AlexInput Int | AlexToken AlexInput Int a
+    -- that there isn't any more, where nothing matches, or the input after
+    --  what was matched, and how long that was, with its action
+    """
+    data AlexEOF
+    data AlexError(input: AlexInput)
+    data AlexSkip(input: AlexInput, length: int)
+    data AlexToken(input: AlexInput, length: int, action: A)
+
+
+def alexScan[A](lex: Lexer[A], before: AlexInput, code: str = "0") -> AlexReturn[A] =
+    """
+    alexScan :: AlexInput -> Int -> AlexReturn action
+    -- what the start of the input is, in the state with this name
+    """
+    alexScanUser(lex, None, before, code)
+
+
+def alexScanUser[A](
+    lex: Lexer[A],
+    user: T.Any,
+    before: AlexInput,
+    code: str = "0",
+) -> AlexReturn[A] =
+    """
+    alexScanUser :: user -> AlexInput -> Int -> AlexReturn action
+    -- user is given to the functions that patterns can test things with
+    """
+    _returned(lex, before, _run(
+        lex, user, before, before.text, before.pos.offset, _start(lex, code), None
+    ))
+
+
+def _start(lex: Lexer[T.Any], code: str) -> int =
+    lex.dfa.starts.get(code) ?? error(f"there isn't a state called {code}")
+
+
+def _run(
+    lex: Lexer[T.Any],
+    user: T.Any,
+    before: AlexInput,
+    text: str,
+    at: int,
+    current: int,
+    last: (int; int)?,
+) -> (int; (int; int)?) =
+    """Where it has to stop, and the last place where a rule matched, with which one it was."""
+    (
+        (at, now)
+        if following < 0
+        else _run(lex, user, before, text, at + 1, following, now)
+    ) where:
+        accepts = lex.dfa.states[current].accepts
+        now = last if not accepts else _accepted(lex, user, before, at, accepts) ?? last
+        following = lex.steps[current][text[at]] if at < len(text) else -1
+
+
+def _accepted(
+    lex: Lexer[T.Any],
+    user: T.Any,
+    before: AlexInput,
+    at: int,
+    accepts: Accept[],
+) -> (int; int)? =
+    next(
+        (
+            (at, a.rule)
+            for a in accepts
+            if not a.conditional() or _holds(lex, user, before, at, a)
+        ),
+        None,
+    )
+
+
+def _holds(
+    lex: Lexer[T.Any],
+    user: T.Any,
+    before: AlexInput,
+    at: int,
+    a: Accept,
+) -> bool = (
+    maybe(True, (before.previous in .), a.before)
+    and (a.ahead is None or _run(
+        lex, user, before, before.text, at, a.ahead, None
+    )[1] is not None)
+    and (a.test is None or lex.tests[a.test](
+        user, before, at - before.pos.offset, _after(lex, before, at)
+    ))
+)
+
+
+def _after(lex: Lexer[T.Any], before: AlexInput, at: int) -> AlexInput = AlexInput(
+    alexMove(before.pos, passed, lex.tab), passed[-1:] or before.previous, before.text
+) where:
+    passed = before.text[before.pos.offset : at]
+
+
+case def _returned:
+    type(
+        lex: Lexer[T.Any],
+        before: AlexInput,
+        found: (int; (int; int)?),
+    ) -> AlexReturn[T.Any]
+    case(lex, before, (at, None)) = (
+        AlexEOF() if before.pos.offset >= len(before.text)
+        else AlexError(_after(lex, before, at))
+    )
+    case(lex, before, (_, (at, rule))) = (
+        AlexSkip(after, length) if action is None else AlexToken(after, length, action)
+    ) where:
+        after = _after(lex, before, at)
+        length = at - before.pos.offset
+        action = lex.rules[rule]
+
+
+# Lists of tokens:
+
+
+def _tokens[A](
+    lex: Lexer[T.Any],
+    use: (T.Any, AlexPosn, T.Any) -> A,
+    complain: AlexPosn -> str,
+    text: T.AnyStr,
+) -> T.List[A] =
+    [*unfold(_next_token$(lex, use, complain, part), alexStart(whole))] where:
+        whole = (
+            text.decode("utf-8", "surrogateescape") if text `isinstance` bytes else text
+        )
+        part = (
+            (.encode("utf-8", "surrogateescape")) if text `isinstance` bytes else ident
+        )
+
+
+def _next_token(
+    lex: Lexer[T.Any],
+    use: T.Any,
+    complain: AlexPosn -> str,
+    part: T.Any,
+    before: AlexInput,
+) -> (T.Any; AlexInput)?:
+    match alexScan(lex, before):
+        case AlexEOF():
+            return None
+        case AlexError(after):
+            return error(complain(after.pos))
+        case AlexSkip(_, 0) | AlexToken(_, 0, _):
+            return error(f"a rule matches nothing at all at {_line_of(before.pos)}")
+        case AlexSkip(after, _):
+            return _next_token(lex, use, complain, part, after)
+        case AlexToken(after, n, action):
+            return use(action, before.pos, part(before.take(n))), after
+
+
+def _line_of(pos: AlexPosn) -> str = f"line {pos.line}, column {pos.column}"
+
+
+def alexScanTokens[A](lex: Lexer[T.AnyStr -> A], text: T.AnyStr) -> T.List[A] =
+    """
+    alexScanTokens :: String -> [token]
+    -- with %wrapper "basic": what the actions give for the tokens of a text
+    """
+    _tokens(lex, (action, _, s) => action(s), const("lexical error"), text)
+
+
+def alexScanPosnTokens[A](
+    lex: Lexer[(AlexPosn, T.AnyStr) -> A],
+    text: T.AnyStr,
+) -> T.List[A] =
+    """
+    alexScanTokens :: String -> [token]
+    -- with %wrapper "posn": the actions are also given where each token is
+    """
+    _tokens(lex, (action, pos, s) => action(pos, s), _lexical_error, text)
+
+
+def _lexical_error(pos: AlexPosn) -> str = f"lexical error at {_line_of(pos)}"
+
+
+def alexGScan(lex: Lexer[T.Any], stop: T.Any, user: T.Any, text: str) -> T.Any =
+    """
+    alexGScan :: StopAction state result -> state -> String -> result
+    -- with %wrapper "gscan": each action gets the place, the character
+    --  before it, the input from there on, its length, a function for going
+    --  on, and the start code and state, which it's to be given again. At the
+    --  end, or an error, it's stop(pos, previous, rest, (code, state))
+    """
+    _gscan(lex, stop, alexStart(text), ("0", user))
+
+
+def _gscan(lex: Lexer[T.Any], stop: T.Any, before: AlexInput, at: (str; T.Any)) -> T.Any:
+    rest = before.text[before.pos.offset :]
+    match alexScan(lex, before, at[0]):
+        case AlexEOF() | AlexError(_):
+            return stop(before.pos, before.previous, rest, at)
+        case AlexSkip(after, _):
+            return _gscan(lex, stop, after, at)
+        case AlexToken(after, n, action):
+            return action(
+                before.pos,
+                before.previous,
+                rest,
+                n,
+                (to => _gscan(lex, stop, after, to)),
+                at,
+            )
+
+
+# The monad:
+
+
+data AlexState(
+    lexer: Lexer[T.Any],
+    input: AlexInput,
+    code: str,
+    user: T.Any,
+    eof: T.Any,
+):
+    """
+    data AlexState = AlexState {alex_pos, alex_inp, alex_chr, alex_scd :: Int, alex_ust :: AlexUserState}
+    -- what a lexer knows while it's running. eof is the action for the end
+    """
+
+
+data Alex[A](unAlex: StateT[AlexState, Either, A]) from MonadNewtype[A]:
+    """
+    newtype Alex a = Alex {unAlex :: AlexState -> Either String (AlexState, a)}
+    """
+
+
+type AlexAction[A] = (AlexInput, int) -> Alex[A]
+
+
+def runAlex[A](
+    lex: Lexer[AlexAction[T.Any]],
+    text: str,
+    action: Alex[A],
+    eof: T.Any = None,
+    user: T.Any = None,
+) -> Either[str, A] =
+    """
+    runAlex :: String -> Alex a -> Either String a
+    -- eof is the token for the end, or an Alex that gives it (alexEOF), and
+    --  user the state at the start that's for the actions (alexInitUserState)
+    """
+    runStateT(
+        Alex.resolve(action).unAlex,
+        AlexState(lex, alexStart(text), "0", user, eof),
+    ).__fmap__(.[0]) `asTypeOf` Right(None)
+
+
+def _gets[A](func: AlexState -> A) -> Alex[A] = Alex.over(gets(func))
+
+
+def _sets(func: AlexState -> AlexState) -> Alex[Unit] = Alex.over(modify(func))
+
+
+#: alexGetInput :: Alex AlexInput
+alexGetInput: Alex[AlexInput] = _gets(.input)
+
+
+def alexSetInput(to: AlexInput) -> Alex[Unit] =
+    """
+    alexSetInput :: AlexInput -> Alex ()
+    """
+    _sets(._replace(input=to))
+
+
+def alexError(message: str) -> Alex[T.Any] =
+    """
+    alexError :: String -> Alex a
+    """
+    Alex(StateT(const(Left(message))))
+
+
+#: alexGetStartCode :: Alex Int
+alexGetStartCode: Alex[str] = _gets(.code)
+
+
+def alexSetStartCode(code: str) -> Alex[Unit] =
+    """
+    alexSetStartCode :: Int -> Alex ()
+    """
+    _sets(._replace(code=code))
+
+
+#: alexGetUserState :: Alex AlexUserState
+alexGetUserState: Alex[T.Any] = _gets(.user)
+
+
+def alexSetUserState(user: T.Any) -> Alex[Unit] =
+    """
+    alexSetUserState :: AlexUserState -> Alex ()
+    """
+    _sets(._replace(user=user))
+
+
+case def _scanned:
+    type(s: AlexState, found: AlexReturn[T.Any]) -> Alex[T.Any]
+    case(s, AlexEOF()) = s.eof if s.eof `isinstance` Alex else Alex.__pure__(s.eof)
+    case(_, AlexError(after)) = alexError(_lexical_error(after.pos))
+    case(s, AlexSkip(after, _)) = alexSetInput(after).__bind__(_ => alexMonadScan)
+    case(s, AlexToken(after, n, action)) =
+        alexSetInput(after).__bind__(_ => action(s.input, n))
+
+
+#: alexMonadScan :: Alex token
+#: -- the next token
+alexMonadScan: Alex[T.Any] = Alex.over(get).__bind__(
+    s => _scanned(s, alexScanUser(s.lexer, s.user, s.input, s.code))
+)
+
+
+def skip(_before: AlexInput, _n: int) -> Alex[T.Any] =
+    """
+    skip :: AlexAction token
+    -- goes past this one
+    """
+    alexMonadScan
+
+
+def begin(code: str) -> AlexAction[T.Any] =
+    """
+    begin :: Int -> AlexAction token
+    -- goes past this one, and on in another state
+    """
+    (_, _n) => alexSetStartCode(code).__bind__(_ => alexMonadScan)
+
+
+def andBegin[A](action: AlexAction[A], code: str) -> AlexAction[A] =
+    """
+    andBegin :: AlexAction token -> Int -> AlexAction token
+    -- and then goes on in another state
+    """
+    (before, n) => alexSetStartCode(code).__bind__(_ => action(before, n))
+
+
+def token[A](func: (AlexInput, int) -> A) -> AlexAction[A] =
+    """
+    token :: (AlexInput -> Int -> token) -> AlexAction token
+    """
+    (before, n) => Alex.__pure__(func(before, n))
+
+
+__all__ = [
+    "Alex",
+    "AlexAction",
+    "alexError",
+    "AlexError",
+    "alexGetInput",
+    "alexGetStartCode",
+    "alexGetUserState",
+    "alexGScan",
+    "AlexInput",
+    "alexInputPrevChar",
+    "alexMonadScan",
+    "alexMove",
+    "AlexPosn",
+    "AlexReturn",
+    "alexScan",
+    "alexScanPosnTokens",
+    "alexScanTokens",
+    "alexScanUser",
+    "alexSetInput",
+    "alexSetStartCode",
+    "alexSetUserState",
+    "AlexSkip",
+    "alexStart",
+    "alexStartPos",
+    "AlexState",
+    "AlexToken",
+    "andBegin",
+    "begin",
+    "lexer",
+    "Lexer",
+    "Predicate",
+    "Rules",
+    "runAlex",
+    "skip",
+    "state",
+    "token",
+]

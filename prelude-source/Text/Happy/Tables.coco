@@ -1,0 +1,526 @@
+"""
+Text.Happy.Tables: the states of a parser, and what it does in each of them
+for each token. The states are those of LR(0), and the tokens that can come
+after a rule are found as DeRemer and Pennello do for LALR(1).
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.Graph import stronglyConnComp
+from prelude.Text.Happy.Grammar import (
+    CATCH, EOF, ERROR, Grammar, No, Prio, PrioLowest, Priority, Production, start_name,
+)
+
+
+#: Lr0 Int Int: a production's number, and how much of it there's been
+type Item = (int; int)
+
+
+data LR0(items: Item[], gotos: T.Mapping[str, int]):
+    """
+    type ItemSetWithGotos = (Set Lr0Item, [(Name, Int)])
+    -- a state: the places in productions that it can be at, and the next
+    --  state for each symbol
+    """
+
+
+union Action:
+    """
+    data LRAction = LR'Shift Int Priority | LR'Reduce Int Priority | LR'Accept | LR'MustFail
+    """
+    data Shift(state: int)
+    data Reduce(rule: int)
+    data Accept
+    data MustFail
+
+
+data Cell(best: Action, priority: Priority, others: Action[]):
+    """
+    LR'Multiple [LRAction] LRAction
+    -- what to do for a token, and what else there could be, if nothing
+    --  says which is right
+    """
+
+
+type Row = T.Mapping[str, Cell]
+
+
+data Tables(
+    grammar: Grammar,
+    states: LR0[],
+    actions: Row[],
+    defaults: (int?)[],
+):
+    """
+    data Tables = Tables {lr0items, la_prop, la_spont, lookaheads, lr1items, gotoTable, lalrActionTable, conflicts}
+    -- the defaults are the rules that states use for tokens that they don't
+    --  have an action for
+    """
+
+    def starting(self, name: str) -> int =
+        """The state that a start begins in."""
+        self.grammar.starts.index(name)
+
+    def conflicts(self) -> (int; int) =
+        """
+        countConflicts :: ActionTable -> (Array Int (Int, Int), (Int, Int))
+        -- how many are shift/reduce, and how many reduce/reduce
+        """
+        sum(c.best `isinstance` Shift for c in cells), sum(
+            c.best `isinstance` Reduce for c in cells
+        ) where:
+            cells = [c for row in self.actions for c in row.values() if c.others]
+
+
+# LR(0) states:
+
+
+def _firsts_of(g: Grammar) -> T.Mapping[str, int[]] =
+    """The numbers of each symbol's productions."""
+    collectby(.[1].name, enumerate(g.productions), value_func=.[0])
+
+
+def _begun(
+    ps: Production[],
+    by_name: T.Mapping[str, int[]],
+    seen: dict[str, None],
+    new: str[],
+) -> T.List[str] =
+    """The symbols that could be at the start of some others, which are among them."""
+    [*seen] if not here else _begun(
+        ps,
+        by_name,
+        {**seen, **here},
+        [ps[r].symbols[0] for s in here for r in by_name[s] if ps[r].symbols],
+    ) where:
+        here = {s: None for s in new if s in by_name and s not in seen}
+
+
+def states_of(g: Grammar) -> T.List[LR0] =
+    """
+    genLR0Items :: Grammar e -> Precalc -> [ItemSetWithGotos]
+    """
+    [
+        LR0(sorted(s), {x: numbers[to] for x, to in gotos.items()})
+        for s, gotos in found.items()
+    ] where:
+        ps = g.productions
+        by_name = _firsts_of(g)
+        begun = {s: _begun(ps, by_name, {}, [s]) for s in by_name}
+
+        def next_of(kernel: frozenset[Item]) -> T.Mapping[str, frozenset[Item]] =
+            {x: frozenset(to) for x, to in collectby(
+                .[0],
+                [
+                    (ps[r].symbols[dot], (r, dot + 1))
+                    for r, dot in (*sorted(kernel), *(
+                        (r, 0) for s in dict.fromkeys(
+                            s for i, at in sorted(kernel) for name in ps[i].symbols[
+                                at : at + 1
+                            ]
+                            for s in begun.get(name, ())
+                        )
+                        for r in by_name[s]
+                    ))
+                    if dot < len(ps[r].symbols)
+                ],
+                value_func=.[1],
+            ).items()}
+
+        found = _explored(
+            next_of, {}, [frozenset([(i, 0)]) for i, _ in enumerate(g.starts)]
+        )
+        numbers = {s: i for i, s in enumerate(found)}
+
+
+def _explored(
+    next_of: T.Any,
+    found: T.Mapping[T.Any, T.Any],
+    new: T.Any[],
+) -> T.Mapping[T.Any, T.Any] =
+    found if not here else _explored(
+        next_of,
+        {**found, **here},
+        [to for gotos in here.values() for to in gotos.values()],
+    ) where:
+        here = {s: next_of(s) for s in dict.fromkeys(new) if s not in found}
+
+
+# What can come next:
+
+
+type _Move = (int; str)
+
+
+def _nullable(ps: Production[], known: frozenset[str]) -> frozenset[str] =
+    """The symbols that can be nothing at all."""
+    known if more == known else _nullable(ps, more) where:
+        more = frozenset(p.name for p in ps if known.issuperset(p.symbols))
+
+
+def _spread(
+    own: T.Mapping[_Move, frozenset[str]],
+    of: T.Mapping[_Move, _Move[]],
+) -> T.Mapping[_Move, frozenset[str]] =
+    """What each has, along with what all of those that it's connected to do."""
+    reduce(
+        (
+            def (done, group) => {
+                **done,
+                **dict.fromkeys(group, _all_of(own, of, done, group)),
+            }
+        ),
+        [
+            list(c.__toList__())
+            for c in stronglyConnComp([(m, m, [*of.get(m, ())]) for m in own])
+        ],
+        {},
+    )
+
+
+def _all_of(own: T.Any, of: T.Any, done: T.Any, group: _Move[]) -> frozenset[str] =
+    fs{}.union(
+        *(own[m] for m in group),
+        *(done[to] for m in group for to in of.get(m, ()) if to in done),
+    )
+
+
+def _path(states: LR0[], start: int, symbols: str[]) -> T.List[int] =
+    """The states from one on, through some symbols."""
+    [*scan((s, x) => states[s].gotos[x], symbols, start)]
+
+
+def lookaheads(g: Grammar, states: LR0[]) -> T.Mapping[(int; int), frozenset[str]] =
+    """
+    calcLookaheads :: Int -> [(Int, Lr0Item, NameSet)] -> Array Int [(Int, Lr0Item, NameSet)] -> Array Int [(Lr0Item, NameSet)]
+    -- the tokens that a rule can be reduced for, by the state and the rule
+    """
+    collectby(
+        .[0],
+        [(at, follow[m]) for at, m in back],
+        value_func=.[1],
+        reduce_func=(|),
+    ) where:
+        ps = g.productions
+        by_name = _firsts_of(g)
+        empty = _nullable(ps, fs{})
+        moves = [
+            (s, x) for s, state in enumerate(states) for x in state.gotos if x in by_name
+        ]
+        end = ERROR if g.partial else EOF
+        direct = {
+            (s, x): frozenset(t for t in states[to].gotos if t not in by_name) | (
+                frozenset([end]) if s < len(g.starts) and x == g.starts[s] else fs{}
+            )
+            for s, x in moves for to in [states[s].gotos[x]]
+        }
+        reads = {
+            (s, x): [
+                (to, y)
+                for to in [states[s].gotos[x]]
+                for y in states[to].gotos
+                if y in empty
+            ]
+            for s, x in moves
+        }
+        walks = [
+            (s, x, r, _path(states, s, ps[r].symbols))
+            for s, x in moves
+            for r in by_name[x]
+        ]
+        includes = collectby(.[0], [
+            ((path[i], y), (s, x))
+            for s, x, r, path in walks
+            for i, y in enumerate(ps[r].symbols)
+            if y in by_name and empty.issuperset(ps[r].symbols[i + 1 :])
+        ], value_func=.[1])
+        follow = _spread(_spread(direct, reads), includes)
+        back = [((path[-1], r), (s, x)) for s, x, r, path in walks]
+
+
+# What to do:
+
+
+case def _settled:
+    """
+    res :: LRAction -> LRAction -> LRAction
+    -- what to do when there are two things that could be done
+    """
+    type(a: Cell, b: Cell) -> Cell
+    case(Cell(MustFail(), _, _) as a, _) = a
+    case(_, Cell(MustFail(), _, _) as b) = b
+    case(Cell(Accept(), _, _) as a, _) = a
+    case(_, Cell(Accept(), _, _) as b) = b
+    case(a, b if a.best == b.best) = a._replace(others=_unique([*a.others, *b.others]))
+    case(Cell(Shift(_), _, _) as a, b) = _settled(b, a)
+    case(a, b) =
+        match _chosen(a, b):
+            case None = Cell(MustFail(), No(), [])
+            case (best, None) = best._replace(others=_unique([*a.others, *b.others]))
+            case (best, other) = best._replace(
+                others=_unique([T.cast(T.Any, other).best, *a.others, *b.others])
+            )
+
+
+def _unique(actions: Action[]) -> Action[] = list(dict.fromkeys(actions))
+
+
+case def _chosen:
+    """The one that goes first, and the other if that's only a guess; or None for neither."""
+    type(a: Cell, b: Cell) -> (Cell; Cell?)?
+    case(Cell(_, PrioLowest(), _) as a, Cell(Reduce(_), PrioLowest(), _) as b) = b, a
+    case(Cell(_, PrioLowest(), _), Cell(_, PrioLowest(), _)) = None
+    case(a, Cell(_, PrioLowest(), _)) = a, None
+    case(Cell(_, PrioLowest(), _), b) = b, None
+    case(Cell(Reduce(r), Prio(_, i), _) as a, Cell(Reduce(s), Prio(_, j), _) as b) = (
+        (b, None) if i < j else (a, b) if r < s else (b, a)
+    )
+    case(Cell(Reduce(_), Prio(assoc, i), _) as a, Cell(_, Prio(_, j), _) as b) = (
+        (b, None) if i < j
+        else (a, None) if i > j or assoc == "left"
+        else (b, None) if assoc == "right"
+        else None
+    )
+    case(Cell(Reduce(r), _, _) as a, Cell(Reduce(s), _, _) as b) = (
+        (a, b) if r < s else (b, a)
+    )
+    case(a, b) = b, a
+
+
+def _row(
+    g: Grammar,
+    state: LR0,
+    ahead: T.Mapping[int, frozenset[str]],
+    terminals: str[],
+) -> Row =
+    """
+    genActionTable :: Grammar e -> ([Name] -> NameSet) -> [Lr1State] -> ActionTable
+    """
+    {t: cells[t] for t in terminals if t in cells} where:
+        end = ERROR if g.partial else EOF
+        shifts = [
+            (t, Cell(Shift(to), g.priorities.get(t[1:-1], No()), []))
+            for t, to in state.gotos.items() if t[0] == "'" or t in (ERROR, CATCH)
+        ]
+        accepts = [
+            (end, Cell(Accept(), No(), []))
+            for r, dot in state.items if r < len(g.starts) and dot == 1
+        ]
+        reduces = [
+            (t, Cell(Reduce(r), g.productions[r].priority, []))
+            for r, tokens in sorted(ahead.items()) for t in tokens if t != CATCH
+        ]
+        cells = collectby(
+            .[0], [*accepts, *shifts, *reduces], value_func=.[1], reduce_func=_settled
+        )
+
+
+def _default(row: Row) -> int? =
+    """
+    getDefault :: [(Name, LRAction)] -> LRAction
+    -- the rule to use when there isn't anything else to do
+    """
+    match row.get(ERROR):
+        case Cell(Reduce(r), _, _) = r
+        case Cell(_, _, _) = None
+        case _ = None if catches else next(
+            (c.best.rule for c in row.values() if c.best `isinstance` Reduce), None
+        )
+    where:
+        catches = CATCH in row and row[CATCH].best `isinstance` Shift
+
+
+def genTables(g: Grammar) -> Tables =
+    """
+    genTables :: (e -> [Name]) -> Grammar e -> Tables
+    """
+    Tables(g, states, rows, [*map(_default, rows)]) where:
+        states = states_of(g)
+        ahead = collectby(
+            .[0],
+            [(s, (r, ts)) for (s, r), ts in lookaheads(g, states).items()],
+            value_func=.[1],
+        )
+        terminals = g.terminals()
+        rows = [
+            _row(g, state, dict(ahead.get(s, ())), terminals)
+            for s, state in enumerate(states)
+        ]
+
+
+# Unused things:
+
+
+def unused(t: Tables) -> (T.List[int]; T.List[str]) =
+    """
+    (redundancies :: ([Int], [String])) in Tables
+    -- the rules and the tokens that are never used
+    """
+    [
+        r
+        for r in range(len(t.grammar.starts), len(t.grammar.productions))
+        if r not in reduced
+    ], [x[1:-1] for x in t.grammar.tokens if x not in shifted] where:
+        reduced = {
+            a.rule for row in t.actions for c in row.values() for a in (
+                c.best,
+                *c.others,
+            )
+            if a `isinstance` Reduce
+        }
+        shifted = {
+            x for row in t.actions for x, c in row.items() for a in (c.best, *c.others)
+            if a `isinstance` Shift
+        }
+
+
+# For people:
+
+
+def info(t: Tables) -> str =
+    """
+    genInfoFile :: [Set Lr0Item] -> Grammar e -> ActionTable -> GotoTable -> ... -> String
+    -- what's in the file that happy --info makes: the grammar, and what the
+    --  parser does in each of its states
+    """
+    "\n".join([
+        *_conflicts_info(t),
+        _banner("Grammar"),
+        *(
+            _padded(50, f"\t{p}") + f"  ({i})"
+            for i, p in enumerate(t.grammar.productions)
+        ),
+        _banner("Terminals"),
+        *("\t" + x for x in t.grammar.tokens),
+        _banner("Non-terminals"),
+        *(
+            "\t" + _padded(15, x) + (
+                " rule  " if len(rs) == 1 else " rules "
+            ) + ", ".join(map(str, rs))
+            for x, rs in _firsts_of(t.grammar).items()
+        ),
+        _banner("States"),
+        *(line for s, state in enumerate(t.states) for line in _state_info(t, s, state)),
+        _banner("Grammar Totals"),
+        f"Number of rules: {len(t.grammar.productions)}",
+        f"Number of terminals: {len(t.grammar.tokens)}",
+        f"Number of non-terminals: {len(t.grammar.nonterminals())}",
+        f"Number of states: {len(t.states)}",
+        "",
+    ])
+
+
+def _conflicts_info(t: Tables) -> T.List[str] = [
+    *(
+        f"state {s} contains {' and '.join(found)}."
+        for s, row in enumerate(t.actions)
+        for sr, rr in [_counted(row)]
+        for found in [[
+            f"{n} {kind} conflicts"
+            for n, kind in ((sr, "shift/reduce"), (rr, "reduce/reduce"))
+            if n
+        ]]
+        if found
+    ),
+    *(f"rule {r} is unused" for r in rules),
+    *(f"terminal {x} is unused" for x in tokens),
+] where:
+    rules, tokens = unused(t)
+
+
+def _counted(row: Row) -> (int; int) = (
+    sum(c.best `isinstance` Shift for c in cells),
+    sum(c.best `isinstance` Reduce for c in cells),
+) where:
+    cells = [c for c in row.values() if c.others]
+
+
+def _padded(n: int, s: str) -> str = s.ljust(n)
+
+
+def _banner(s: str) -> str = f"{'-' * 77}\n{s}\n{'-' * 77}"
+
+
+def _state_info(t: Tables, s: int, state: LR0) -> T.List[str] = [
+    f"State {s}",
+    "",
+    *(
+        _padded(
+            50, f"\t{p.name} -> {' '.join([*p.symbols[:dot], '.', *p.symbols[dot:]])}"
+        )
+        + f"   (rule {r})"
+        for r, dot in state.items
+        for p in [t.grammar.productions[r]]
+    ),
+    "",
+    *("\t" + _padded(15, x) + _cell_info(c) for x, c in t.actions[s].items()),
+    "",
+    *(
+        "\t" + _padded(15, x) + f"goto state {to}"
+        for x, to in state.gotos.items() if x not in t.actions[s]
+    ),
+    "",
+]
+
+
+def _cell_info(c: Cell) -> str =
+    "\n".join([_action_info(c.best), *(f"\t\t\t({_action_info(a)})" for a in c.others)])
+
+
+case def _action_info:
+    type(a: Action) -> str
+    case(Shift(n)) = f"shift, and enter state {n}"
+    case(Reduce(n)) = f"reduce using rule {n}"
+    case(Accept()) = "accept"
+    case(MustFail()) = "fail"
+
+
+def checked(t: Tables, expect: int) -> Tables =
+    """
+    %expect
+    -- an error, unless there are this many shift/reduce conflicts, and no
+    --  reduce/reduce ones
+    """
+    t if found == (expect, 0) else error(
+        f"happy: the grammar has {found[0]} shift/reduce and {found[1]} reduce/reduce conflicts"
+        + (f", instead of {expect} and 0" if expect else "")
+        + "".join("\n" + line for line in _ambiguities(t))
+    ) where:
+        found = t.conflicts()
+
+
+def _ambiguities(t: Tables) -> T.List[str] = [
+    f"before {x}: {' or '.join(_option(t, s, x, a) for a in (c.best, *c.others))}"
+    for s, row in enumerate(t.actions) for x, c in row.items() if c.others
+]
+
+
+case def _option:
+    type(t: Tables, s: int, x: str, a: Action) -> str
+    case(t, _, _, Reduce(r)) = repr(t.grammar.productions[r])
+    case(t, _, _, Shift(to)) = " / ".join(
+        f"{p.name} -> {' '.join([*p.symbols[:dot - 1], '.', *p.symbols[dot - 1:]])}"
+        for r, dot in t.states[to].items
+        for p in [t.grammar.productions[r]]
+    )
+    case(_, _, _, a) = _action_info(a)
+
+
+__all__ = [
+    "Action",
+    "Cell",
+    "checked",
+    "genTables",
+    "info",
+    "Item",
+    "lookaheads",
+    "LR0",
+    "Reduce",
+    "Row",
+    "Shift",
+    "start_name",
+    "states_of",
+    "Tables",
+    "unused",
+]

@@ -1,0 +1,350 @@
+"""
+Text.Happy.Grammar: reads the productions of a grammar, fills in the
+parameters of those that have any, and finds the priorities of all of them.
+"""
+
+import re
+import typing as T
+
+from prelude.base.types import error
+
+
+#: The tokens that a parser makes up: the end, and the ones for errors.
+EOF = "%eof"
+ERROR = "error"
+CATCH = "catch"
+
+
+union Priority:
+    """
+    data Priority = No | Prio Assoc Int | PrioLowest
+    -- whether it goes before others, as those of higher levels do. The
+    --  lowest is %shift's, which goes after everything
+    """
+    data No
+    data Prio(assoc: str, level: int)
+    data PrioLowest
+
+
+data Precedence(assoc: str, names: str[]):
+    """
+    %left, %right, or %nonassoc, with the names of tokens, or of what comes
+    after %prec
+    """
+
+
+def left(*names: str) -> Precedence =
+    """
+    %left
+    -- operators that a - b - c is (a - b) - c for
+    """
+    Precedence("left", names)
+
+
+def right(*names: str) -> Precedence =
+    """
+    %right
+    -- operators that a ^ b ^ c is a ^ (b ^ c) for
+    """
+    Precedence("right", names)
+
+
+def nonassoc(*names: str) -> Precedence =
+    """
+    %nonassoc
+    -- operators that a < b < c is an error for
+    """
+    Precedence("none", names)
+
+
+data Production(
+    name: str,
+    symbols: str[],
+    given: int[],
+    action: T.Any,
+    priority: Priority,
+):
+    """
+    data Production e = Production Name [Name] (e, [Int]) Priority
+    -- what a symbol can be, and which of the symbols in it its action is
+    --  given. Those of tokens have quotes around them
+    """
+
+    def __repr__(self) -> str = f"{self.name} -> {' '.join(self.symbols)}"
+
+
+data Grammar(
+    productions: Production[],
+    starts: str[],
+    tokens: str[],
+    partial: bool,
+    priorities: T.Mapping[str, Priority],
+):
+    """
+    data Grammar e = Grammar {productions, lookupProdNo, token_specs, terminals, non_terminals, starts, priorities, ...}
+    -- its first productions are for the starts, with names of their own
+    """
+
+    def nonterminals(self) -> T.List[str] =
+        """The symbols that productions are for."""
+        list(dict.fromkeys(map(.name, self.productions)))
+
+    def terminals(self) -> T.List[str] =
+        """All of the tokens."""
+        [ERROR, CATCH, *self.tokens, EOF]
+
+
+# What's in a rule:
+
+
+data _Term(name: str, args: _Term[], quoted: bool):
+    """
+    data Term = App RuleName [Term]
+    """
+
+
+data _Right(terms: _Term[], prec: str?, shift: bool):
+    """The right side of a production."""
+
+
+_WORDS = re.compile(r"""\s*('[^']+'|"[^"]+"|%?[^\W\d]\w*|[(),])""")
+
+
+def _words(text: str) -> T.List[str] =
+    found if "".join(found) == "".join(re.sub(r"\s+", "", text)) or _spaced(found, text) else error(
+        f"happy: can't read the rule {text!r}"
+    ) where:
+        found = _WORDS.findall(text)
+
+
+def _spaced(found: str[], text: str) -> bool =
+    """Is there nothing else? Spaces inside of quotes are part of a token's name."""
+    not _WORDS.sub("", text).strip() and bool(found)
+
+
+case def _terms:
+    """The terms at the start of some words, until a comma or a closing parenthesis, and the rest."""
+    type(words: str[], done: _Term[]) -> (_Term[]; str[])
+    case([] | (["," | ")"] + _) as rest, done) = done, rest
+    case([name, "("] + rest, done) = _terms(
+        after, [*done, _Term(name, args, False)]
+    ) where:
+        args, after = _arguments(rest, [])
+    case([name] + rest, done) = _terms(rest, [*done, _Term(name, [], name[0] in "'\"")])
+
+
+case def _arguments:
+    type(words: str[], done: _Term[]) -> (_Term[]; str[])
+    case(words, done) =
+        match _terms(words, []):
+            case ([arg], [","] + rest) = _arguments(rest, [*done, arg])
+            case ([arg], [")"] + rest) = ([*done, arg], rest)
+            case _ = error(f"happy: can't read {' '.join(words)}")
+
+
+def _quoted(name: str) -> str = f"'{name}'"
+
+
+def _right(text: str) -> _Right =
+    _Right(terms, prec[0] if prec else None, "%shift" in words) if not rest else error(
+        f"happy: can't read the rule {text!r}"
+    ) where:
+        words = _words(text) if text.strip() else []
+        at = words.index("%prec") if "%prec" in words else len(words)
+        prec = words[at + 1 : at + 2]
+        plain = [w for w in words[:at] + words[at + 2 :] if w != "%shift"]
+        terms, rest = _terms(plain, [])
+
+
+# Parameters:
+
+
+type _Inst = (str; str[])
+
+
+data _Rule(name: str, params: str[], rights: ((_Right; T.Any))[]):
+    """
+    data Rule e = Rule RuleName [RuleName] [Prod e] (Maybe String)
+    """
+
+
+data _Made(name: str, rights: ((str[]; int[]; T.Any; _Right))[], used: frozenset[_Inst]):
+    """
+    data Rule1 e = Rule1 RuleName [Prod1 e] (Maybe (String, Subst))
+    -- a rule without parameters, and those with them that it uses
+    """
+
+
+def _read_rule(name: str, alternatives: T.Any) -> _Rule =
+    match _terms(_words(name), []):
+        case ([_Term(plain, params, False)], []) = _Rule(
+            plain,
+            [*map(.name, params)],
+            [(_right(text), action) for text, action in alternatives],
+        )
+        case _ = error(f"happy: {name!r} isn't a name for a rule")
+
+
+def _inst_name(name: str, args: str[]) -> str = (
+    name if not args else f"{name}({', '.join(args)})"
+)
+
+
+def _from_term(known: T.Mapping[str, str], term: _Term) -> (str; frozenset[_Inst]) =
+    """
+    from_term :: Subst -> Term -> M1 RuleName
+    -- its name, and the rules with parameters that are used for it
+    """
+    (known.get(term.name) ?? term.name, fs{}) if not term.args else (
+        _inst_name(term.name, args),
+        frozenset([(term.name, args)]).union(*map(.[1], found)),
+    ) where:
+        found = [_from_term(known, t) for t in term.args]
+        args = tuple(map(.[0], found))
+
+
+def _instance(rule: _Rule, args: str[]) -> _Made =
+    """
+    inst_rule :: Rule e -> [RuleName] -> M2 (Rule1 e)
+    """
+    _Made(
+        _inst_name(rule.name, args),
+        [
+            (
+                tuple(map(.[0], terms)),
+                tuple(
+                    i
+                    for i, t in enumerate(r.terms)
+                    if not t.quoted and t.name not in (ERROR, CATCH)
+                ),
+                action,
+                r,
+            )
+            for (r, action), terms in zip(rule.rights, made)
+        ],
+        fs{}.union(*(used for terms in made for _, used in terms)),
+    ) if len(args) == len(rule.params) else error(
+        f"happy: {rule.name} needs {len(rule.params)} arguments, not {len(args)}"
+    ) where:
+        known = dict(zip(rule.params, args))
+        made = [[_from_term(known, t) for t in r.terms] for r, _ in rule.rights]
+
+
+def _expanded(
+    rules: T.Mapping[str, _Rule],
+    made: T.Mapping[_Inst, _Made],
+    new: _Made[],
+) -> T.Mapping[_Inst, _Made] =
+    """
+    make_insts :: Funs e -> [Inst] -> Set Inst -> Either String [Rule1 e]
+    """
+    (
+        made
+        if not missing
+        else _expanded(rules, {**made, **missing}, list(missing.values()))
+    ) where:
+        missing = {
+            inst: _instance(
+                rules.get(inst[0]) ?? error(f"happy: there isn't a rule {inst[0]}"),
+                inst[1],
+            )
+            for m in new for inst in sorted(m.used) if inst not in made
+        }
+
+
+# Grammars:
+
+
+def start_name(name: str) -> str =
+    """The name of the production for a start."""
+    f"%start_{name}"
+
+
+def toGrammar(
+    tokens: str$[],
+    rules: T.Mapping[str, T.Any],
+    starts: str[],
+    precedence: Precedence[],
+    partial: bool,
+) -> Grammar =
+    """
+    mangler :: FilePath -> AbsSyn String -> Either [String] (Grammar, Directives)
+    """
+    Grammar(
+        [
+            *(Production(start_name(s), (s,), (0,), None, No()) for s in firsts),
+            *(
+                Production(m.name, names, given, action, _priority(levels, names, r))
+                for m in made
+                for symbols, given, action, r in m.rights
+                for names in [
+                    tuple(
+                        _resolved(known, set(nonterminals), m.name, s) for s in symbols
+                    )
+                ]
+            ),
+        ],
+        firsts,
+        known + [s for s in quoted if s not in known],
+        partial,
+        levels,
+    ) where:
+        read = [_read_rule(name, alternatives) for name, alternatives in rules.items()]
+        plain = [_instance(r, ()) for r in read if not r.params]
+        made = [
+            *plain,
+            *_expanded({r.name: r for r in read if r.params}, {}, plain).values(),
+        ]
+        nonterminals = [m.name for m in made]
+        firsts = starts if starts else nonterminals[:1]
+        known = [t if t[0] in "'\"" and len(t) > 2 else _quoted(t) for t in tokens]
+        quoted = list(dict.fromkeys(
+            _plain_quotes(s)
+            for m in made for symbols, *_ in m.rights for s in symbols if s[0] in "'\""
+        ))
+        levels = {
+            name: Prio(p.assoc, i)
+            for i, p in enumerate(precedence, 1)
+            for name in p.names
+        }
+
+
+def _plain_quotes(name: str) -> str =
+    """A token that's written in either kind of quotes."""
+    _quoted(name[1:-1])
+
+
+def _resolved(known: str[], nonterminals: set[str], rule: str, symbol: str) -> str = (
+    _plain_quotes(symbol) if symbol[0] in "'\""
+    else symbol if symbol in nonterminals or symbol in (ERROR, CATCH)
+    else _quoted(symbol) if _quoted(symbol) in known
+    else error(f"happy: {symbol} isn't a token or a rule, in {rule}")
+)
+
+
+def _priority(levels: T.Mapping[str, Priority], symbols: str[], r: _Right) -> Priority =
+    """
+    mkPrec :: [Name] -> Prec -> Either String Priority
+    -- that of %prec, %shift, or else of the last token
+    """
+    PrioLowest() if r.shift else (
+        levels.get(r.prec) ?? error(f"happy: {r.prec} doesn't have a precedence")
+    ) if r.prec is not None else levels.get(last[0][1:-1], No()) if last else No() where:
+        last = [s for s in symbols if s[0] == "'"][-1:]
+
+
+__all__ = [
+    "CATCH",
+    "EOF",
+    "ERROR",
+    "Grammar",
+    "left",
+    "nonassoc",
+    "Precedence",
+    "Prio",
+    "Priority",
+    "Production",
+    "right",
+    "start_name",
+    "toGrammar",
+]

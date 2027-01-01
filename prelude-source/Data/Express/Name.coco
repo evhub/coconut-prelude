@@ -1,0 +1,82 @@
+"""
+Data.Express.Name: what variables of a type are called: x for a number, xs for
+a list of them, p for a bool.
+
+A type can say what its variables are called with a static method
+__variableName__.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Maybe, Ordering
+from prelude.Data.Express.Utils import asTypeRep, isFunTy, variableNamesFromTemplate
+from prelude.Data.Typeable import TypeRep
+from prelude.Test.SmallCheck.Series import Char
+
+
+_NAMES: T.Mapping[T.Any, str] = {
+    bool: "p",
+    str: "cs",
+    Char: "c",
+    Ordering: "o",
+    _Fraction: "q",
+}
+
+
+def name(tp: T.Any) -> str =
+    """
+    name :: Name a => a -> String
+    -- what a variable of a type is called first
+    """
+    _name_of(asTypeRep(tp))
+
+
+case def _name_of:
+    type(t: TypeRep) -> str
+    case(t if isFunTy(t)) = "f"
+    case(TypeRep(tycon, _) if tycon in _NAMES) = _NAMES[tycon]
+    case(TypeRep(tycon, (elem,)) if tycon is list) = _name_of(elem) + "s"
+    case(TypeRep(tycon, ()) if tycon is tuple) = "u"
+    case(TypeRep(tycon, (elem,)) if tycon is Maybe) = "m" + _name_of(elem)
+    case(TypeRep(tycon, args) if tycon is Either and args) =
+        "e" + _names_together(args)
+    case(TypeRep(tycon, args) if tycon is tuple and len(args) < 4) =
+        _names_together(args)
+    case(TypeRep(tycon, args) if tycon is tuple) = "".join(map(_name_of, args))
+    case(TypeRep(tycon, _)) = (
+        method(tycon, "__variableName__")() if tycon `defines` "__variableName__"
+        else "x"
+    )
+
+
+def _names_together(ts: TypeRep[]) -> str =
+    """A different name for each of them: xy for two numbers."""
+    "".join(
+        reduce(
+            (before, t) => [
+                *before,
+                next(iter(
+                    n for n in variableNamesFromTemplate(_name_of(t)) if n not in before
+                )),
+            ],
+            ts,
+            [],
+        )
+    )
+
+
+def names(tp: T.Any) -> str$[] =
+    """
+    names :: Name a => a -> [String]
+    -- all that variables of a type are called, without an end
+    """
+    variableNamesFromTemplate(name(tp))
+
+
+__all__ = [
+    "name",
+    "names",
+    "variableNamesFromTemplate",
+]

@@ -1,0 +1,115 @@
+"""
+Test.FitSpec.PrettyPrint: text of several lines, side by side, and tables.
+"""
+
+import typing as T
+
+
+def _padded(filler: T.Any, rows: T.Any[][]) -> T.Any[][] =
+    """
+    normalize :: a -> [[a]] -> [[a]]
+    -- rows that are all as long as the longest
+    """
+    [[*row, *([filler] * (longest - len(row)))] for row in rows] where:
+        longest = max(map(len, rows), default=0)
+
+
+def _unlines(rows: str$[]) -> str = "".join(f"{row}\n" for row in rows)
+
+
+def beside(left: str, right: str) -> str =
+    """
+    beside :: String -> String -> String
+    -- the lines of one text to the left of another's
+    """
+    _unlines(x.ljust(width) + y for x, y in zip(lefts, rights)) where:
+        lefts, rights = _padded("", [left.splitlines(), right.splitlines()])
+        width = max(map(len, lefts), default=0)
+
+
+def above(top: str, bottom: str) -> str =
+    """
+    above :: String -> String -> String
+    -- one text over another, with a new line between them if there's none
+    """
+    top + ("" if top.endswith("\n") or bottom.startswith("\n") else "\n") + bottom
+
+
+case def showTuple:
+    """
+    showTuple :: [String] -> String
+    """
+    type(parts: str[]) -> str
+    case([]) = ""
+    case([part]) = part
+    case([part, *parts] if any("\n" in s for s in (part, *parts))) =
+        ("( " `beside` part) + "".join(", " `beside` s for s in parts)[:-1] + " )\n"
+    case(parts) = f"({','.join(parts)})"
+
+
+def table(separator: str, rows: str[][]) -> str =
+    """
+    table :: String -> [[String]] -> String
+    -- rows of cells, which can have several lines
+    """
+    _unlines(
+        separator.join(cells).rstrip(" ") for cells in zip(*(
+            [line.ljust(max(map(len, column))) for line in column] for column in columns
+        ))
+    ) where:
+        columns = [
+            [line for cell in column for line in cell]
+            for column in zip(*(
+                _padded("", [cell.splitlines() for cell in row])
+                for row in _padded("", rows)
+            ))
+        ]
+
+
+def columns(separator: str, texts: str[]) -> str =
+    """
+    columns :: String -> [String] -> String
+    """
+    table(separator, [texts])
+
+
+def _plural(what: str) -> str = (
+    what + "s" if what.endswith(("se", "n"))
+    else what[:-1] + "ies" if what.endswith("y")
+    else what
+)
+
+
+def showQuantity(n: int, what: str) -> str =
+    """
+    showQuantity :: Int -> String -> String
+    """
+    f"{n} {what if n == 1 else _plural(what)}"
+
+
+case def showEach:
+    """
+    showEach :: Show a => String -> [a] -> String
+    """
+    type(what: str, xs: T.Any[]) -> str
+    case(what, [x]) = f"{what} {x}"
+    case(what, [*xs, x]) = f"each of {_plural(what)} {', '.join(map(str, xs))} and {x}"
+
+
+def headToUpper(s: str) -> str =
+    """
+    headToUpper :: String -> String
+    """
+    s[:1].upper() + s[1:]
+
+
+__all__ = [
+    "above",
+    "beside",
+    "columns",
+    "headToUpper",
+    "showEach",
+    "showQuantity",
+    "showTuple",
+    "table",
+]

@@ -1,0 +1,391 @@
+"""
+Test.Speculate.Engine: finds the equations, inequalities, and conditional
+equations that are true of some constants.
+
+Expressions are made smallest first, with holes for variables. One that's
+equal to another in every test gives equations, and isn't used to make larger
+ones, since whatever those equal is known already.
+"""
+
+import typing as T
+
+from prelude.Data.Express.Utils import boolTy, typeKey
+from prelude.Test.Speculate.CondReason import (
+    canonicalizeCEqnWith,
+    Chy,
+    cinsert,
+    Class,
+    CondEquation,
+    narrow,
+)
+import prelude.Test.Speculate.Testing as _Testing
+from prelude.Test.Speculate.Testing import *  # NOQA (re-exported)
+from prelude.Test.Speculate.Reason import (
+    append,
+    complete,
+    dwoBy,
+    emptyThy,
+    Equation,
+    equivalent,
+    insert,
+    keepUpToLength,
+    normalize,
+    normalizeE,
+    Thy,
+)
+from prelude.Test.Speculate.SemiReason import Shy, stheorize
+
+
+#: a theory, and the expressions of each size, up to those that are equal
+type Found = (Thy; Expr[][])
+
+
+def _rehole(e: Expr) -> Expr = mapVars(holeAsTypeOf, e)
+
+
+def _expansions(tests: Testing, n: int, e: Expr) -> Expr[] =
+    """
+    expansions :: Instances -> Int -> Expr -> [Expr]
+    -- every way to fill an expression's holes with this many variables of
+    --  each type
+    """
+    reduce(
+        (so_far, h) => [
+            fill(partly, [name `varAsTypeOf` h for name in chosen])
+            for partly in so_far
+            for chosen in cartesian_product(
+                [*tests.names(h)$[:n]], repeat=holes(e).count(h)
+            )
+        ],
+        dict.fromkeys(holes(e)),
+        [e],
+    )
+
+
+def theoryAndRepresentativesFromAtoms(
+    tests: Testing,
+    maxSize: int,
+    atoms: Expr[][],
+    keep: Expr -> bool = const(True),
+) -> Found =
+    """
+    theoryAndRepresentativesFromAtomsKeeping :: (Expr -> Bool) -> (Expr -> Expr -> Bool) -> Int -> [[Expr]] -> (Thy,[[Expr]])
+    -- what's true of some constants, given by their sizes, and expressions
+    --  of each size that aren't equal to each other
+    """
+    reduce(
+        (found, n) => _expand(tests, keep, atoms[n] if n < len(atoms) else [], found),
+        range(maxSize),
+        (
+            emptyThy.updated(
+                keepE=keepUpToLength(maxSize),
+                closureLimit=2,
+                canReduceTo=dwoBy((x, y) => key(x) > key(y)),
+                sortKey=key,
+            ),
+            [],
+        ),
+    ) where:
+        key = indexKey([atom for tier in atoms for atom in tier])
+
+
+def _expand(tests: Testing, keep: Expr -> bool, atoms: Expr[], found: Found) -> Found =
+    """Goes on to expressions that are one larger."""
+    (complete(thy), es) where:
+        known = found[1]
+        candidates = [
+            *atoms,
+            *(
+                e
+                for funcs, args in zip(known, reversed(known))
+                for e in _applications(funcs, args)
+                if keep(e)
+            ),
+        ]
+        thy, es = reduce(_consider$(tests), candidates, (found[0], [*known, []]))
+
+
+def _applications(funcs: Expr[], args: Expr[]) -> Expr[] =
+    """Each function applied to each argument that it takes."""
+    [
+        e
+        for func in funcs
+        if isFun(func)
+        for e in (func(arg) for arg in args)
+        if e.tp is not None
+    ]
+
+
+def _consider(tests: Testing, found: Found, e: Expr) -> Found =
+    """
+    consider :: (Expr -> Expr -> Bool) -> Int -> Expr -> (Thy,[[Expr]]) -> (Thy,[[Expr]])
+    -- adds an expression of the last size, or what it's equal to
+    """
+    (
+        found if seen
+        # (it's a function, or always raises an error)
+        else (thy, added) if not tests.equal(normal, normal)
+        else (
+            append(thy, [*_equations_between(tests, thy, schema, schema), *equations]),
+            (
+                es if any(unrepeatedVars(x) and unrepeatedVars(y) for x, y in equations)
+                else added
+            ),
+        )
+    ) where:
+        thy, es = found
+        normal = _rehole(normalizeE(thy, fastMostGeneralVariation(e)))
+        # (the normal form is only better if it has fewer variables)
+        schema = e if len(holes(e)) <= len(holes(normal)) else normal
+        known = [other for tier in es for other in tier if other.tp == e.tp]
+        seen = normal in frozenset(known)
+        added = [*es[:-1], [*es[-1], e]]
+        equations = [] if seen else [
+            equation
+            for other in known if tests.equal(schema, other)
+            for equation in _equations_between(tests, thy, schema, other)
+        ]
+
+
+def _equations_between(tests: Testing, thy: Thy, x: Expr, y: Expr) -> Equation[] =
+    """
+    equivalencesBetween :: (Expr -> Expr -> Bool) -> Expr -> Expr -> [(Expr,Expr)]
+    -- the ways to fill two expressions' holes that make them equal, without
+    --  those that are instances of others
+    """
+    reduce(
+        (kept, pair) => kept if any(
+            pair `isInstanceOf` other for other in kept
+        ) or not (def ((a, b)) => (
+            normalize(thy, a) == normalize(thy, b) or tests.equal(a, b)
+        ))(unfoldPair(pair))
+        else [*kept, pair],
+        (
+            pair for pair in fastCanonicalVariations(foldPair((x, y)))
+            if pair.arg != pair.func.arg
+        ),
+        [],
+    ) |> \map$(unfoldPair) |> list
+
+
+def theoryFromAtoms(tests: Testing, maxSize: int, atoms: Expr[][]) -> Thy =
+    """
+    theoryFromAtoms :: (Expr -> Expr -> Bool) -> Int -> [[Expr]] -> Thy
+    """
+    theoryAndRepresentativesFromAtoms(tests, maxSize, atoms)[0]
+
+
+def representativesFromAtoms(tests: Testing, maxSize: int, atoms: Expr[][]) -> Expr[][] =
+    """
+    representativesFromAtoms :: (Expr -> Expr -> Bool) -> Int -> [[Expr]] -> [[Expr]]
+    """
+    theoryAndRepresentativesFromAtoms(tests, maxSize, atoms)[1]
+
+
+# Classes of equal expressions:
+
+
+def classesFromSchemas(tests: Testing, maxVars: int, thy: Thy, es: Expr[]) -> Class[] =
+    """
+    classesFromSchemas :: Instances -> Int -> Int -> Thy -> [Expr] -> [Class Expr]
+    -- expressions with up to this many variables of each type, each with the
+    --  others that it's equal to
+    """
+    reduce(
+        _merge_equal$(tests),
+        collectby(
+            normalizeE$(thy),
+            (e for schema in es for e in _expansions(tests, maxVars, schema)),
+        ).values(),
+        {},
+    ) |> classes => [(e, others) for same in classes.values() for e, *others in same]
+
+
+def _merge_equal(
+    tests: Testing,
+    classes: T.Mapping[T.Any, Expr[][]],
+    es: Expr[],
+) -> T.Mapping[T.Any, Expr[][]] =
+    """Adds a class to those of its type, or to one of them that's equal to it."""
+    {
+        **classes,
+        es[0].tp: (
+            [*same, es] if place is None
+            else [*same[:place], [*same[place], *es], *same[place + 1 :]]
+        ),
+    } where:
+        same = classes.get(es[0].tp, [])
+        place = next(
+            (n for n, others in enumerate(same) if tests.equal(others[0], es[0])), None
+        )
+
+
+def classesFromSchemasAndVariables(thy: Thy, vs: Expr[], es: Expr[]) -> Class[] =
+    """
+    classesFromSchemasAndVariables :: Thy -> [Expr] -> [Expr] -> [Class Expr]
+    -- as classesFromSchemas, with these variables, and only going by a theory
+    """
+    collectby(
+        normalizeE$(thy),
+        (e for schema in es for e in _expansions_with(vs, schema) if not hasHole(e)),
+    ).values() |> \map$((def ([e, *others]) => (e, others))) |> list
+
+
+def _expansions_with(vs: Expr[], e: Expr) -> Expr[] =
+    """
+    expansionsWith :: [Expr] -> Expr -> [Expr]
+    -- every way to fill an expression's holes with these variables
+    """
+    reduce(
+        (so_far, same) => [
+            fill(partly, chosen)
+            for partly in so_far
+            for chosen in cartesian_product(
+                same, repeat=holes(e).count(holeAsTypeOf(same[0]))
+            )
+        ],
+        [
+            [v for v in vs if v.tp == t]
+            for t in sorted(dict.fromkeys(\map(typ, vs)), key=typeKey)
+        ],
+        [e],
+    )
+
+
+def distinctFromSchemas(tests: Testing, maxVars: int, thy: Thy, es: Expr[]) -> Expr[] =
+    """
+    distinctFromSchemas :: Instances -> Int -> Int -> Thy -> [Expr] -> [Expr]
+    """
+    [e for e, _ in classesFromSchemas(tests, maxVars, thy, es)]
+
+
+# Inequalities:
+
+
+def semiTheoryFromThyAndReps(
+    tests: Testing,
+    maxVars: int,
+    thy: Thy,
+    es: Expr[],
+) -> Shy =
+    """
+    semiTheoryFromThyAndReps :: Instances -> Int -> Int -> Thy -> [Expr] -> Shy
+    """
+    stheorize(
+        thy,
+        [
+            (x, y)
+            for x in distinct for y in distinct
+            if x.tp == y.tp and x != y and tests.lessOrEqual(x, y)
+        ],
+    ) where:
+        distinct = distinctFromSchemas(
+            tests, maxVars, thy, [e for e in es if tests.isOrd(e)]
+        )
+
+
+# Conditional equations:
+
+
+def conditionalTheoryFromThyAndReps(
+    tests: Testing,
+    maxVars: int,
+    maxCondSize: int,
+    thy: Thy,
+    es: Expr[],
+) -> Chy =
+    """
+    conditionalTheoryFromThyAndReps :: Instances -> Int -> Int -> Int -> Thy -> [Expr] -> Chy
+    """
+    reduce(
+        (chy, equation) => cinsert(equation, chy),
+        sorted(equations, key=(equation => thy.sortKey(foldTrio(equation)))),
+        Chy([], implications, conditions, thy),
+    ) |> chy => chy._replace(
+        cequations=[
+            equation for equation in chy.cequations
+            if not _sub_consequence(thy, conditions, *equation)
+        ]
+    ) where:
+        classes = classesFromSchemas(
+            tests, maxVars, thy, [e for e in es if tests.isEq(e)]
+        )
+        conditions = [
+            c for c in classes if c[0].tp == boolTy and c[0].size <= maxCondSize
+        ]
+        distinct = [e for e, _ in classes if e.tp != boolTy]
+        preds = [c for c, _ in conditions if not isAssignment(c)]
+        implications = dict(
+            (p, implied)
+            for p in preds
+            if (implied := [q for q in preds if tests.lessOrEqual(p, q)])
+        )
+        canonical = e => canonicalizeCEqnWith(thy, tests.instances, e) == e
+        equations: CondEquation[] = [
+            (condition, x, y)
+            for x in distinct
+            for y in distinct
+            if x.tp == y.tp and x != y and canonical((val(False), x, y))
+            for condition in narrow(c => tests.condEqual(c, x, y), implications)
+            if condition != val(False)
+            and frozenset([*x.nubVars, *y.nubVars]).issuperset(condition.nubVars)
+            and canonical((condition, x, y))
+            and not _sub_consequence(thy, [], condition, x, y)
+        ]
+
+
+def _sub_consequence(
+    thy: Thy,
+    conditions: Class[],
+    condition: Expr,
+    x: Expr,
+    y: Expr,
+) -> bool =
+    """
+    subConsequence :: Thy -> [Class Expr] -> Expr -> Expr -> Expr -> Bool
+    -- whether two expressions are equal just because a condition such as
+    --  a == b is, or one that's equal to it
+    """
+    any(
+        _sub_consequence(thy, conditions, other, x, y)
+        for c, others in conditions if c == condition
+        for other in others
+    ) if equation is None else any(
+        part `isSubexprOf` e and equivalent(
+            once, substituteSubexprs(e, {part: whole}), other
+        )
+        for e, other in ((x, y), (y, x))
+        for part, whole in (equation, equation[::-1])
+    ) or equivalent(insert(equation, thy).updated(closureLimit=1), x, y) where:
+        equation = unEquation(condition)
+        once = thy.updated(closureLimit=1)
+
+
+def psortBy[A](less: (A, A) -> bool, xs: A[]) -> (A; A)[] =
+    """
+    psortBy :: (a -> a -> Bool) -> [a] -> [(a,a)]
+    -- each thing with what comes right after it in a partial order
+    """
+    [
+        (xs[n], xs[m])
+        for n, places in enumerate(above)
+        for m in places
+        if not any(m in above[k] for k in places)
+    ] where:
+        above = [
+            {m: None for m, y in enumerate(xs) if less(x, y)} for x in xs
+        ]
+
+
+__all__ = [
+    *_Testing.__all__,
+    "classesFromSchemas",
+    "conditionalTheoryFromThyAndReps",
+    "distinctFromSchemas",
+    "Found",
+    "psortBy",
+    "representativesFromAtoms",
+    "semiTheoryFromThyAndReps",
+    "theoryAndRepresentativesFromAtoms",
+    "theoryFromAtoms",
+]

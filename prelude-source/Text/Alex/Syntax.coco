@@ -1,0 +1,394 @@
+"""
+Text.Alex.Syntax: reads the patterns and macros of a lexer. Spaces, and
+comments from -- to the end of a line, can be anywhere in them.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Nothing, Right, error, nothing
+from prelude.Text.Alex.CharSet import (
+    CharSet, charSet, charSetComplement, charSetMinus, charSetRange, charSetSingleton,
+    setUnions,
+)
+from prelude.Text.Megaparsec import (
+    Parsec,
+    between,
+    choice,
+    eof,
+    errorBundlePretty,
+    many,
+    notFollowedBy,
+    option,
+    optional,
+    runParser,
+    satisfy,
+    sepBy1,
+    single,
+    some,
+    takeWhile1P,
+    takeWhileP,
+    try_,
+)
+from prelude.Text.Megaparsec.Char import string
+
+
+# What patterns are:
+
+
+union RExp:
+    """
+    data RExp = Eps | Ch CharSet | RExp :%% RExp | RExp :|| RExp | Star RExp | Plus RExp | Ques RExp
+    -- a regular expression: nothing, one of some characters, one after
+    --  another, one or the other, any number, at least one, or perhaps one
+    """
+    data Eps
+    data Ch(chars: CharSet)
+    data Seq(first: RExp, second: RExp)
+    data Alt(first: RExp, second: RExp)
+    data Star(inside: RExp)
+    data Plus(inside: RExp)
+    data Ques(inside: RExp)
+
+    with:
+        def __showsPrec__(self, _d: int) -> (str -> str) = (shown(self) + .)
+
+
+case def shown:
+    """
+    show :: RExp -> String
+    -- without saying which characters
+    """
+    type(pattern: RExp) -> str
+    case(Eps()) = "()"
+    case(Ch(_)) = "[..]"
+    case(Seq(a, b)) = shown(a) + shown(b)
+    case(Alt(a, b)) = shown(a) + "|" + shown(b)
+    case(Star(a)) = shown(a) + "*"
+    case(Plus(a)) = shown(a) + "+"
+    case(Ques(a)) = shown(a) + "?"
+
+
+case def nullable:
+    """
+    nullable :: RExp -> Bool
+    -- can it be of no characters?
+    """
+    type(pattern: RExp) -> bool
+    case(Eps() | Star(_) | Ques(_)) = True
+    case(Ch(_)) = False
+    case(Seq(a, b)) = nullable(a) and nullable(b)
+    case(Alt(a, b)) = nullable(a) or nullable(b)
+    case(Plus(a)) = nullable(a)
+
+
+union RightContext:
+    """
+    data RightContext r = NoRightContext | RightContextRExp r | RightContextCode Code
+    -- what has to come next
+    """
+    data NoRightContext
+    data RightContextRExp(pattern: RExp)
+    data RightContextCode(name: str)
+
+
+data Pattern(
+    startCodes: str[],
+    before: Maybe[CharSet],
+    pattern: RExp,
+    after: RightContext,
+):
+    """
+    data RECtx = RECtx {reCtxStartCodes :: [(String, StartCode)], reCtxPreCtx :: Maybe CharSet, reCtxRE :: RExp, reCtxPostCtx :: RightContext RExp, ...}
+    -- what a rule matches, and where: with any of some start codes, after one
+    --  of some characters, and before something
+    """
+
+
+data Macros(
+    sets: T.Mapping[str, CharSet],
+    patterns: T.Mapping[str, RExp],
+):
+    """
+    (Map String CharSet, Map String RExp)
+    -- what's written $name and @name
+    """
+
+
+#: initialParserEnv :: (Map String CharSet, Map String RExp)
+predefined = Macros(
+    {
+        "white": charSet(" \t\n\v\f\r"),
+        "printable": charSetRange(" ", "\U0010FFFF"),
+        ".": charSetComplement(charSetSingleton("\n")),
+    },
+    {},
+)
+
+
+# Tokens:
+
+
+_SPECIAL = frozenset(r".;,$|*+?#~-{}()[]^/%@<>" + '"\\')
+
+_ESCAPES = {"a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v"}
+
+
+_comment: Parsec[str] = try_(string("--")).__bind__(_ => takeWhileP(nothing, (.!="\n")))
+
+_space: Parsec[T.Any] = many(choice([takeWhile1P(nothing, .isspace()), _comment]))
+
+
+def _token[A](p: Parsec[A]) -> Parsec[A] = p.__bind__(x => _space.__fmap__(const(x)))
+
+
+def _symbol(c: str) -> Parsec[str] = _token(single(c))
+
+
+def _digits(base: int, allowed: str) -> Parsec[str] =
+    takeWhile1P(Just("digits"), (. in allowed)).__fmap__(s => chr(int(s, base)))
+
+
+_escape: Parsec[str] = single("\\").__bind__(_ => choice([
+    _digits(10, "0123456789"),
+    try_(single("x").__bind__(_ => _digits(16, "0123456789abcdefABCDEF"))),
+    try_(single("o").__bind__(_ => _digits(8, "01234567"))),
+    satisfy(.isprintable()).__fmap__(c => _ESCAPES[c] if c in _ESCAPES else c),
+]))
+
+_char: Parsec[str] = _token(choice([
+    _escape,
+    satisfy(c => c not in _SPECIAL and c.isprintable() and not c.isspace()),
+]))
+
+
+def _is_id(c: str) -> bool = c.isalnum() or c in "_'"
+
+
+def _name(sign: str) -> Parsec[str] = single(sign).__bind__(_ => choice([
+    between(single("{"), single("}"), takeWhile1P(Just("a name"), _is_id)),
+    satisfy(.isalpha()).__bind__(c => takeWhileP(nothing, _is_id).__fmap__((c+.))),
+]))
+
+
+def _macro(sign: str) -> Parsec[str] =
+    """The name of a macro that's used, rather than the beginning of the next definition."""
+    try_(_token(_name(sign)).__bind__(
+        name => notFollowedBy(single("=")).__fmap__(const(name))
+    ))
+
+
+_number: Parsec[int] = _token(takeWhile1P(Just("a number"), .isdigit())).__fmap__(int)
+
+
+# Sets:
+
+
+def _found[A](kind: str, known: T.Mapping[str, A], name: str) -> Parsec[A] = (
+    pure(known[name]) if name in known
+    else T.cast(T.Any, Parsec).__fail__(f"unknown {kind} macro: {name}")
+)
+
+
+@do
+async def _set(macros: Macros) -> Parsec[CharSet]:
+    first = await _set0(macros)
+    without = await many(_symbol("#").__bind__(_ => _set0(macros)))
+    return pure(reduce(charSetMinus, without, first))
+
+
+def _set0(macros: Macros) -> Parsec[CharSet] = choice([
+    _range(),
+    _symbol(".").__fmap__(const(macros.sets["."])),
+    _macro("$").__bind__(_found$("set", macros.sets)),
+    _symbol("[").__bind__(_ => _inside_brackets(macros)),
+    _symbol("~").__bind__(_ => _set0(macros)).__fmap__(_all_but$(macros)),
+])
+
+
+@do
+async def _inside_brackets(macros: Macros) -> Parsec[CharSet]:
+    negated = await optional(_symbol("^"))
+    sets = await many(_set(macros))
+    await _symbol("]")
+    found = setUnions(sets)
+    return pure(found if negated == nothing else _all_but(macros, found))
+
+
+def _all_but(macros: Macros, chars: CharSet) -> CharSet =
+    """What isn't in a set, which never has the end of a line."""
+    macros.sets["."] `charSetMinus` chars
+
+
+@do
+async def _range() -> Parsec[CharSet]:
+    first = await _char
+    last = await option(first, _symbol("-").__bind__(_ => _char))
+    return pure(charSetRange(first, last))
+
+
+# Patterns:
+
+
+def _seq(parts: RExp[]) -> RExp = reduce(Seq, parts) if parts else Eps()
+
+
+def _rexp(macros: Macros) -> Parsec[RExp] =
+    sepBy1(some(_term(macros)).__fmap__(_seq), _symbol("|")).__fmap__(
+        ps => reduce(Alt, ps)
+    )
+
+
+@do
+async def _term(macros: Macros) -> Parsec[RExp]:
+    inside = await _rexp0(macros)
+    repeat = await option(ident, _repeat)
+    return pure(repeat(inside))
+
+
+_repeat: Parsec[RExp -> RExp] = choice([
+    _symbol("*").__fmap__(const(Star)),
+    _symbol("+").__fmap__(const(Plus)),
+    _symbol("?").__fmap__(const(Ques)),
+    _symbol("{").__bind__(_ => _times()),
+])
+
+
+@do
+async def _times() -> Parsec[RExp -> RExp]:
+    least = await _number
+    more = await optional(_symbol(",").__bind__(_ => optional(_number)))
+    await _symbol("}")
+    return pure(_repeated$(least, more))
+
+
+case def _repeated:
+    """
+    repeat_rng :: Int -> Maybe (Maybe Int) -> (RExp -> RExp)
+    """
+    type(least: int, more: Maybe[Maybe[int]], p: RExp) -> RExp
+    case(least, Nothing(), p) = _seq([p] * least)
+    case(least, Just(Nothing()), p) = _seq([*([p] * least), Star(p)])
+    case(least, Just(Just(most)), p) = _seq([
+        *([p] * least),
+        *(
+            ()
+            if most <= least
+            else (
+                reduce(
+                    (rest, _) => Ques(Seq(p, rest)), range(most - least - 1), Ques(p)
+                ),
+            )
+        ),
+    ])
+
+
+def _rexp0(macros: Macros) -> Parsec[RExp] = choice([
+    _symbol("(").__bind__(_ => option(Eps(), _rexp(macros))).__bind__(
+        p => _symbol(")").__fmap__(const(p))
+    ),
+    _token(between(single('"'), single('"'), takeWhileP(nothing, (.!='"')))).__fmap__(
+        map$(charSetSingleton ..> Ch) ..> list ..> _seq
+    ),
+    _macro("@").__bind__(_found$("regex", macros.patterns)),
+    _set(macros).__fmap__(Ch),
+])
+
+
+# Rules:
+
+
+_start_codes: Parsec[str[]] = between(
+    _symbol("<"),
+    _symbol(">"),
+    sepBy1(_token(takeWhile1P(Just("a start code"), _is_id)), _symbol(",")),
+)
+
+
+def _before(macros: Macros) -> Parsec[CharSet] = choice([
+    _symbol("^").__fmap__(const(charSetSingleton("\n"))),
+    _set(macros).__bind__(s => _symbol("^").__fmap__(const(s))),
+])
+
+
+def _after(macros: Macros) -> Parsec[RightContext] = choice([
+    _symbol("$").__fmap__(const(RightContextRExp(Ch(charSetSingleton("\n"))))),
+    _symbol("/").__bind__(_ => choice([
+        between(_symbol("{"), _symbol("}"), _token(takeWhile1P(Just("a name"), _is_id))).__fmap__(
+            RightContextCode
+        ),
+        _rexp(macros).__fmap__(RightContextRExp),
+    ])),
+    pure(NoRightContext()),
+])
+
+
+@do
+async def _rule(macros: Macros) -> Parsec[Pattern]:
+    codes = await option([], _start_codes)
+    before = await optional(try_(_before(macros)))
+    pattern = await _rexp(macros)
+    after = await _after(macros)
+    return pure(Pattern(codes, before, pattern, after))
+
+
+@do
+async def _definitions(macros: Macros) -> Parsec[Macros]:
+    """One macro after another, each of which can use those before it."""
+    found = await optional(choice([
+        _defined("$").__bind__(name => _set(macros).__fmap__(
+            s => macros._replace(sets={**macros.sets, name: s})
+        )),
+        _defined("@").__bind__(name => _rexp(macros).__fmap__(
+            p => macros._replace(patterns={**macros.patterns, name: p})
+        )),
+    ]))
+    return pure(macros) if found == nothing else _definitions(T.cast(T.Any, found).x)
+
+
+def _defined(sign: str) -> Parsec[str] =
+    _token(_name(sign)).__bind__(name => _symbol("=").__fmap__(const(name)))
+
+
+def _read[A](p: Parsec[A], what: str, text: str) -> A =
+    match runParser(whole, what, text):
+        case Right(x) = x
+        case found = error(errorBundlePretty(found.x))
+    where:
+        whole = _space.__bind__(_ => p).__bind__(x => eof.__fmap__(const(x)))
+
+
+def readMacros(text: str) -> Macros =
+    """
+    -- $name = a set, and @name = a pattern
+    """
+    _read(_definitions(predefined), "macros", text)
+
+
+def readPattern(macros: Macros, text: str) -> Pattern =
+    """
+    -- <codes> set ^ pattern / what's next
+    """
+    _read(_rule(macros), text, text)
+
+
+__all__ = [
+    "Alt",
+    "Ch",
+    "Macros",
+    "nullable",
+    "Pattern",
+    "Plus",
+    "predefined",
+    "Ques",
+    "readMacros",
+    "readPattern",
+    "RExp",
+    "RightContext",
+    "RightContextCode",
+    "RightContextRExp",
+    "Seq",
+    "shown",
+    "Star",
+]

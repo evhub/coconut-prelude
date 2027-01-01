@@ -1,0 +1,345 @@
+"""
+Test.FitSpec.ShowMutable: how mutants differ from what they're made from, as
+Haskell's code for them.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe
+from prelude.Data.Express.Utils import isFunTy, typeFromRep
+from prelude.Data.Typeable import TypeRep
+from prelude.Test.FitSpec.Mutable import (
+    applied,
+    argumentTypes,
+    finalType,
+    Mutant,
+    typeOfValue,
+)
+from prelude.Test.FitSpec.PrettyPrint import beside, showTuple, table
+from prelude.Test.LeanCheck.Core import list_
+from prelude.Test.LeanCheck.Error import errorToNothing
+
+
+union MutantS:
+    """
+    data MutantS = Unmutated String | Atom String | Tuple [MutantS] | Function [([String],MutantS)]
+    -- what a mutant is, next to the original; a function is the arguments
+    --  that it's different for, as they're shown, with its results
+    """
+    data Unmutated(shown: str)
+    data Atom(shown: str)
+    data Tuple(parts: MutantS[])
+    data Function(bindings: T.Any[])
+
+
+def mutantSEq(x: T.Any, new: T.Any) -> MutantS =
+    """
+    mutantSEq :: (Eq a, Show a) => a -> a -> MutantS
+    """
+    Unmutated(show(x)) if x == new else Atom(show(new))
+
+
+def mutantSTuple(parts: MutantS[]) -> MutantS =
+    """
+    mutantSTuple :: [MutantS] -> MutantS
+    """
+    Tuple(parts)
+
+
+def mutantS(x: T.Any, new: T.Any, tp: T.Any = None) -> MutantS =
+    """
+    mutantS :: ShowMutable a => a -> a -> MutantS
+    -- a type of its own can define __mutantS__, which gets the mutant
+    """
+    _mutantS(x, new, typeOfValue(x, tp))
+
+
+case def _mutantS:
+    type(x: T.Any, new: T.Any, t: TypeRep) -> MutantS
+    case(x, new, _ if x `defines` "__mutantS__") = method(x, "__mutantS__")(new)
+    case(func, new, t if isFunTy(t)) = _nested(
+        [
+            (args, found.x)
+            for args, y in _different(func, new, argumentTypes(t))
+            for found in [_mutant_at(func, args, y, finalType(t))]
+            if found `isinstance` Just and not isUnmutated(found.x)
+        ]
+    )
+    case(xs, new, TypeRep(==tuple, types) if types) =
+        Tuple([_mutantS(x, y, t) for x, y, t in zip(xs, new, types)])
+    case(x, new, _) = mutantSEq(x, new)
+
+
+def _mutant_at(
+    func: T.Any,
+    args: T.Tuple[T.Any, ...],
+    y: () -> T.Any,
+    result: TypeRep,
+) -> Maybe[MutantS] =
+    """What a function's result is, next to the original, unless one of them fails."""
+    errorToNothing(() => _mutantS(applied(func, args), y(), result))
+
+
+case def _different:
+    """Where a function might differ from another one, and what gives its result there."""
+    type(
+        func: T.Any,
+        new: T.Any,
+        arguments: TypeRep[],
+    ) -> T.Iterator[(T.Tuple[T.Any, ...]; () -> T.Any)]
+    case(func, class Mutant(==func, _, changes), _) = (
+        (args, const(y)) for args, y in changes
+    )
+    case(_, new, arguments) = (
+        (args, applied$(new, args))
+        for args in cartesian_product(
+            *(list_(typeFromRep(t))$[:most] for t in arguments)
+        )
+    ) where:
+        most = 200 if len(arguments) < 3 else 30 if len(arguments) == 3 else 10
+
+
+case def _nested:
+    """A function of one argument after another."""
+    type(found: (T.Tuple[T.Any, ...]; MutantS)[]) -> MutantS
+    case([((_,), _), *_] as found) =
+        Function([([show(args[0])], result) for args, result in found[:10]])
+    case(found) = Function(
+        [
+            ([shown], _nested(rest))
+            for shown, rest in collectby(
+                (def ((args, _)) => show(args[0])),
+                found,
+                value_func=(def ((args, result)) => (args[1:], result)),
+            ).items()
+        ][:10]
+    )
+
+
+case def isUnmutated:
+    """
+    isUnmutated :: MutantS -> Bool
+    """
+    type(m: MutantS) -> bool
+    case(Unmutated(_)) = True
+    case(Atom(_)) = False
+    case(Tuple(parts)) = all(map(isUnmutated, parts))
+    case(Function(bindings)) = all(isUnmutated(result) for _, result in bindings)
+
+
+case def \flatten:
+    """
+    flatten :: MutantS -> MutantS
+    -- functions of several arguments instead of ones that give functions
+    """
+    type(m: MutantS) -> MutantS
+    case(Tuple(parts)) = Tuple([*map(flatten, parts)])
+    case(Function([([], result)])) = flatten(result)
+    case(Function(bindings)) = (
+        Function(
+            [
+                ([*args, *more], result)
+                for args, inside in flat for more, result in inside.bindings
+            ][:10]
+        ) if all(inside `isinstance` Function for _, inside in flat)
+        else Function(flat)
+    ) where:
+        flat: T.Any[] = [
+            (args, flatten(result)) for args, result in T.cast(T.Any, bindings)
+        ]
+    case(m) = m
+
+
+# Names:
+
+
+def _with_primes(names: str[]) -> str[] = [
+    name + "'" * n for n in range(10) for name in names
+]
+
+
+_FUNCTIONS: str[] = _with_primes(["f", "g", "h"])
+
+_DEFAULTS: str[] = ["f", *_with_primes(["x", "y", "z", "w"])]
+
+
+def _or_usual(names: str[], usual: str[]) -> str[] = [*names, *usual[len(names) :]]
+
+
+case def _names_in:
+    """The names of a function and its arguments in something like "f x y" or "x + y"."""
+    type(words: str[]) -> str[]
+    case([x, op, y] if _is_infix(op)) = [op, x, y]
+    case([]) = _DEFAULTS
+    case(words) = words
+
+
+def _is_infix(name: str) -> bool = name[0] != "(" and not name[0].isalpha()
+
+
+def _prefix(name: str) -> str = name[1:-1] if name[0] == "`" else f"({name})"
+
+
+case def _call:
+    """A function with arguments, as they're written."""
+    type(func: str, args: str[]) -> str
+    case(func, [x, y] if _is_infix(func)) = f"{x} {func} {y}"
+    case(func, args) = " ".join([_prefix(func) if _is_infix(func) else func, *args])
+
+
+case def _primed:
+    """The name of a mutant."""
+    type(name: str) -> str
+    case("`" + name) = f"`{name[:-1]}'`"
+    case("(" + name) = f"({name[:-1]}-)"
+    case(name) = name + ("-" if _is_infix(name) else "'")
+
+
+# Showing:
+
+
+def showMutantAsTuple(names: str[], x: T.Any, new: T.Any, tp: T.Any = None) -> str =
+    """
+    showMutantAsTuple :: ShowMutable a => [String] -> a -> a -> String
+    -- a mutant as functions, with these names for the original: "sort xs",
+    --  or "x + y"
+    """
+    _as_tuple(names, flatten(mutantS(x, new, tp)))
+
+
+def showMutantNested(names: str[], x: T.Any, new: T.Any, tp: T.Any = None) -> str =
+    """
+    showMutantNested :: ShowMutable a => [String] -> a -> a -> String
+    -- with a case for each argument
+    """
+    _as_tuple(names, mutantS(x, new, tp))
+
+
+def showMutantDefinition(names: str[], x: T.Any, new: T.Any, tp: T.Any = None) -> str =
+    """
+    showMutantDefinition :: ShowMutable a => [String] -> a -> a -> String
+    -- as definitions of other functions, such as sort'
+    """
+    _as_bindings(True, names, flatten(mutantS(x, new, tp)))
+
+
+def showMutantBindings(names: str[], x: T.Any, new: T.Any, tp: T.Any = None) -> str =
+    """
+    showMutantBindings :: ShowMutable a => [String] -> a -> a -> String
+    -- only what's different
+    """
+    _as_bindings(False, names, flatten(mutantS(x, new, tp)))
+
+
+case def _shown:
+    """
+    showMutantS :: MutantS -> String
+    """
+    type(m: MutantS) -> str
+    case(Unmutated(s) | Atom(s)) = s
+    case(Tuple(parts)) = showTuple([*map(_shown, parts)])
+    case(Function(bindings)) = _lambda(["??"], bindings)
+
+
+case def _as_tuple:
+    type(names: str[], m: MutantS) -> str
+    case(names, Tuple(parts)) =
+        showTuple(
+            [_part(name, m) for name, m in zip(_or_usual(names, _FUNCTIONS), parts)]
+        )
+    case(names, m) = _as_tuple(names, Tuple([m]))
+
+
+case def _part:
+    type(name: str, m: MutantS) -> str
+    case(name, Unmutated(_)) = name
+    case(name, Function(bindings)) = _lambda(_names_in(name.split()), bindings)
+    case(_, m) = _shown(m)
+
+
+case def _as_bindings:
+    type(new: bool, names: str[], m: MutantS) -> str
+    case(new, names, Tuple(parts)) = "".join(
+        _binding(new, _names_in(name.split()), m)
+        for name, m in zip([*names, *_FUNCTIONS], parts)
+    )
+    case(new, names, m) = _as_bindings(new, names, Tuple([m]))
+
+
+case def _binding:
+    type(new: bool, names: str[], m: MutantS) -> str
+    case(_, _, Unmutated(_) | Function([])) = ""
+    case(new, names, Function(bindings)) = _equations(new, names, bindings)
+    case(new, names, m) = (
+        f"{_call(_primed(names[0]) if new else names[0], [])} = " `beside` _shown(m)
+    )
+
+
+case def _lambda:
+    """
+    showLambda :: [String] -> [([String],MutantS)] -> String
+    """
+    type(names: str[], bindings: T.Any[]) -> str
+    case([], []) = "undefined "
+    case([name, *_], []) = _call(name, [])
+    case(_, [([], m)]) = _shown(m)
+    case(_, [([], _), *_]) = "undefined "
+    case(names, [(args, _), *_] as bindings) =
+        f"\\{' '.join(bound)} -> " `beside` (
+            f"case {showTuple(bound)} of\n" + ("  " `beside` cases)
+        ) where:
+            func, *variables = _or_usual(names, _DEFAULTS)
+            bound = variables[: len(args)]
+            unbound = variables[len(args) :]
+            cases = "".join(
+                f"{showTuple(xs)} -> " `beside` _result_of(
+                    _call(func, bound), unbound, m
+                )
+                for xs, m in bindings
+            ) + f"_ -> {_call(func, bound)}"
+
+
+case def _result_of:
+    type(called: str, unbound: str[], m: MutantS) -> str
+    case(called, unbound, Function(bindings)) = _lambda([called, *unbound], bindings)
+    case(_, _, m) = _shown(m)
+
+
+def _equations(new: bool, names: str[], bindings: T.Any[]) -> str =
+    """
+    showBindings :: Bool -> [String] -> [([String],MutantS)] -> String
+    """
+    table(
+        " ",
+        [
+            *(
+                [xs[0], func_, xs[1], "=", _shown(m)] if len(xs) == 2 and _is_infix(func_)
+                else [func_, *xs, "=", _shown(m)]
+                for xs, m in bindings
+            ),
+            *([[*_call(func_, bound).split(), "=", _call(func, bound)]] if new else []),
+        ],
+    ) where:
+        func, *variables = _or_usual(names, _DEFAULTS)
+        func_ = _primed(func) if new else func
+        bound = variables[: len(bindings[0][0])]
+
+
+__all__ = [
+    "Atom",
+    "flatten",
+    "Function",
+    "isUnmutated",
+    "MutantS",
+    "mutantS",
+    "mutantSEq",
+    "mutantSTuple",
+    "showMutantAsTuple",
+    "showMutantBindings",
+    "showMutantDefinition",
+    "showMutantNested",
+    "Tuple",
+    "Unmutated",
+]

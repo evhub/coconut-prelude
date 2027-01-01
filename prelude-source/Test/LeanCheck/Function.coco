@@ -1,0 +1,356 @@
+"""
+Test.LeanCheck.Function: functions as arguments of properties. tiers(A -> B)
+has them, as tables of what they give for some values of A, and a result for
+the rest; and they're shown as the tables that they are:
+
+    check(def (p: int -> bool, xs: T.List[int]) => list(filter(p, xs)) == xs)
+
+prints
+
+    *** Failed! Falsifiable (after 3 tests):
+    \\_ -> False
+    [0]
+
+showFunction shows any other function whose parameters' types are annotated in
+the same way.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Ordering, LT, EQ, GT, Just, Maybe, nothing
+from prelude.Test.LeanCheck.Core import (
+    Tiered,
+    _arguments_of,
+    asTiers,
+    choicesWith,
+    concatMapT,
+    cons0,
+    flattenT,
+    list_,
+    mapT,
+    products,
+    setsOf,
+    tiers,
+    tiersFrom,
+)
+from prelude.Test.SmallCheck.Series import _call
+from prelude.typevars import Ta, Tb
+
+
+operator -->>
+
+
+# Listing functions:
+
+
+class Fn:
+    """
+    A function that tiers((A, B) -> C) gives. It can be called like any other, and shown.
+    """
+
+    def __init__(self, func: T.Any, types: T.List[T.Any]) -> None:
+        self._func = func  # NOQA (setting a field)
+        self.types = types  # NOQA (setting a field)
+
+    def __call__(self, *args: T.Any) -> T.Any = _call(
+        self._func, args[: len(self.types)]
+    )
+
+    def __argumentTypes__(self) -> T.List[T.Any] = self.types
+
+    def __show__(self) -> str = showFunction(8, self)
+
+    def __repr__(self) -> str = f"<{showFunctionLine(3, self)}>"
+
+
+def functions(params: T.List[T.Any], result: T.Any) -> Tiered[T.Any] =
+    """
+    functions(params, result) is the functions that take params: what
+    tiers((A, B) -> C) is.
+    """
+    mapT(
+        (func => Fn(func, params)),
+        reduce((found, tp) => tiers(tp) -->> found, reversed(params), tiers(result)),
+    )
+
+
+def (xss: Ta$[]$[]) -->> (yss: Tb$[]$[]) -> Tiered[Ta -> Tb] =
+    """
+    (-->>) :: Eq a => [[a]] -> [[b]] -> [[a->b]]
+    -- the functions from some values to others, each of which takes one
+    --  argument
+    """
+    (
+        mapT(
+            (ys => _mutated$(_undefined, [*zip(all_xs, ys)])),
+            products(yss for _ in all_xs),
+        ) if finite(xss)
+        else concatMapT(
+            (def ((r, rest)) => mapT(
+                (pairs => _mutated$(const(r), pairs)), exceptionPairs(xss, rest)
+            )),
+            choicesWith((,), yss),
+        )
+    ) where:
+        all_xs = [*flattenT(xss)] if finite(xss) else []
+
+
+def _undefined(x: T.Any) -> T.Any:
+    raise ValueError(f"a function was called with {x!r}, which isn't of its type")
+
+
+def _mutated(otherwise: T.Any, pairs: T.Any[], x: T.Any) -> T.Any =
+    """A function that's different for some arguments."""
+    (found[0] if found else otherwise(x)) where:
+        found = [y for x2, y in pairs if x2 == x]
+
+
+def exceptionPairs[A, B](xss: A$[]$[], yss: B$[]$[]) -> Tiered[(A; B)[]] =
+    """
+    exceptionPairs :: [[a]] -> [[b]] -> [[ [(a,b)] ]]
+    -- results for some of the values, but not all
+    """
+    concatMapT(
+        (keys => mapT((ys => [*zip(keys, ys)]), products(yss for _ in keys))),
+        _but_last(setsOf(xss)),
+    )
+
+
+def _but_last(xss: Tiered[T.Any]) -> Tiered[T.Any] =
+    tiersFrom(n => None if xss.at(n + 1) is None else xss.at(n))
+
+
+def finite(xss: T.Any$[]$[]) -> bool =
+    """
+    finite :: [[a]] -> Bool
+    -- whether there are at most 12 values, in at most 60 tiers
+    """
+    len(tuple(flatten(iter(asTiers(xss))$[:60])$[:13])) <= 12
+
+
+# Comparing functions:
+
+
+def _maybe(thunk: () -> T.Any) -> Maybe[T.Any] = (
+    Just(got.result) if got.error is None else nothing
+) where:
+    got = safe_call(thunk)
+
+
+def funToList[A](func: (...) -> A) -> T.Iterator[A] =
+    """
+    funToList :: Listable a => (a -> b) -> [b]
+    -- what a function gives for each value of its argument's type
+    """
+    map(func, _arguments(func))
+
+
+def funToListMaybe[A](func: (...) -> A) -> T.Iterator[Maybe[A]] =
+    """
+    funToListMaybe :: Listable a => (a -> b) -> [Maybe b]
+    -- as funToList, with Nothing where the function raises an error
+    """
+    (_maybe(() => func(x)) for x in _arguments(func))
+
+
+def _arguments(func: T.Any) -> T.Iterator[T.Any] =
+    list_(_arguments_of(func)[0])
+
+
+def areEqualFor(n: int, f: (...) -> T.Any, g: (...) -> T.Any) -> bool =
+    """
+    areEqualFor :: (Listable a, Eq b) => Int -> (a -> b) -> (a -> b) -> Bool
+    -- whether two functions give the same for the first n values
+    """
+    _first_results(n, f) == _first_results(n, g)
+
+
+def compareFor(n: int, f: (...) -> T.Any, g: (...) -> T.Any) -> Ordering =
+    """
+    compareFor :: (Listable a, Ord b) => Int -> (a -> b) -> (a -> b) -> Ordering
+    """
+    (EQ() if left == right else LT() if left < right else GT()) where:
+        left, right = (_first_results(n, func) for func in (f, g))
+
+
+def _first_results(n: int, func: T.Any) -> T.List[T.Any] = [*funToListMaybe(func)$[:n]]
+
+
+# Showing functions:
+
+
+#: type Binding = ([String], Maybe String)
+type Binding = (T.List[str]; Maybe[str])
+
+
+def bindings(func: T.Any) -> T.Iterator[Binding] =
+    """
+    bindings :: ShowFunction a => a -> [Binding]
+    -- the arguments and results of a function, as they're shown, or Nothing
+    --  for a result that's an error
+    """
+    flattenT(_bindtiers(func))
+
+
+case def _bindtiers:
+    type(x: T.Any) -> Tiered[T.Any]
+    case(func if callable(func) and not func `isinstance` type) = concatMapT(
+        (args => _bound([show(x) for x in args], safe_call(func, *args))),
+        products(map(tiers, _arguments_of(func))),
+    )
+    case(x) = cons0(([], _maybe(() => show(x))))
+
+
+case def _bound:
+    type(args: T.List[str], got: T.Any) -> Tiered[T.Any]
+    case(args, got if got.error is not None) = cons0((args, nothing))
+    case(args, got) = mapT(
+        (def ((more, shown)) => (args + more, shown)), _bindtiers(got.result)
+    )
+
+
+def showFunction(n: int, func: T.Any) -> str =
+    """
+    showFunction :: ShowFunction a => Int -> a -> String
+    -- a function as a case expression in Haskell, with up to n cases
+    """
+    _shown(False, n, func)
+
+
+def showFunctionLine(n: int, func: T.Any) -> str =
+    """
+    showFunctionLine :: ShowFunction a => Int -> a -> String
+    -- showFunction on one line
+    """
+    _shown(True, n, func)
+
+
+def _shown(one_line: bool, n: int, func: T.Any) -> str =
+    _shown_bindings(one_line, n, n * n + 1, [*bindings(func)$[: n * n + 1]])
+
+
+case def _shown_bindings:
+    type(one_line: bool, n: int, limit: int, found: T.List[Binding]) -> str
+    case(_, _, _, [([], r)]) = _result(r)
+    case(_, _, _, found if found and all(r == found[0][1] for _, r in found)) =
+        "\\" + " ".join("_" for _ in found[0][0]) + " -> " + _result(found[0][1])
+    case(one_line, n, limit, found) = intro + (
+        "undefined" if all(r == nothing for _, r in found)
+        else f"case {_tuple(name for name in names if name != '_')} of"
+        + (" " + "; ".join(cases) if one_line else "\n" + "".join(
+            " " * len(intro) + case_ + "\n" for case_ in cases
+        ))
+    ) where:
+        names, used = _clarified(_described(n, found))
+        intro = "\\" + " ".join(names) + " -> "
+        shown = [f"{_tuple(args)} -> {r.x}" for args, r in used if r `isinstance` Just]
+        cases = shown[:n] + (["..."] if len(used) >= limit or len(shown) > n else [])
+
+
+def _result(r: Maybe[str]) -> str = r.x if r `isinstance` Just else "undefined"
+
+
+def _tuple(args: str$[]) -> str = (
+    shown[0] if len(shown) == 1
+    else "_" if all(arg == "_" for arg in shown)
+    else f"({','.join(shown)})"
+) where:
+    shown = tuple(args)
+
+
+def _clarified(found: T.List[Binding]) -> (T.List[str]; T.List[Binding]) =
+    """Names for the arguments that matter, and the bindings of only those."""
+    (
+        [name if used else "_" for name, used in zip(_names(), matter)],
+        [([arg for arg, used in zip(args, matter) if used], r) for args, r in found],
+    ) where:
+        matter = [any(arg != "_" for arg in column) for column in zip(*map(.[0], found))]
+
+
+def _names() -> T.Iterator[str] =
+    """x, y, z, w, x', y', …"""
+    (name + "'" * primes for primes in count() for name in "xyzw")
+
+
+def _described(n: int, found: T.List[Binding]) -> T.List[Binding] =
+    """
+    Fewer bindings that say the same, with _ for arguments that don't matter, if there are at
+    most n that way.
+    """
+    (fewest if len(fewest) <= n else found) where:
+        by_result = {r: [b for b in found if b[1] == r] for _, r in found}
+        fewest = min(
+            found,
+            _explained(found),
+            _explained([*flatten(sorted(by_result.values(), key=len))]),
+            key=len,
+        )
+
+
+def explainedBindings(n: int, func: T.Any) -> T.List[Binding] =
+    """
+    explainedBindings :: ShowFunction a => Int -> a -> [Binding]
+    -- the first n bindings as patterns, with _ for arguments that don't
+    --  matter, of which the first that matches counts
+    """
+    _explained([*bindings(func)$[:n]])
+
+
+def _explained(found: T.List[Binding]) -> T.List[Binding] =
+    _explain((), tuple(found))
+
+
+case def _explain:
+    """Patterns for bindings that are left, after the patterns that are done."""
+    type(done: Binding[], left: T.Tuple[Binding, ...]) -> T.List[Binding]
+    case(done, ()) = [*done]
+    case(done, ((args, r),) + rest) = _explain(
+        (*done, *general),
+        tuple(b for b in rest if not any(_covers(g, b) for g in general)),
+    ) where:
+        fitting = [
+            (pattern, r)
+            for pattern in _generalizations(args)
+            if all(r2 == r for args2, r2 in rest if _matches(pattern, args2))
+        ]
+        general = tuple(reversed(_without_covered(fitting)))
+
+
+def _generalizations(args: T.List[str]) -> T.List[T.List[str]] =
+    """The patterns that match these arguments, most general first."""
+    [
+        [*pattern]
+        for pattern in cartesian_product(*(("_", arg) for arg in args))
+    ]
+
+
+def _matches(pattern: T.List[str], args: T.List[str]) -> bool =
+    all(p == "_" or p == arg for p, arg in zip(pattern, args))
+
+
+def _covers(general: Binding, b: Binding) -> bool =
+    general[1] == b[1] and _matches(general[0], b[0])
+
+
+def _without_covered(found: T.List[Binding]) -> T.List[Binding] =
+    """Without the patterns that an earlier one covers."""
+    [b for i, b in enumerate(found) if not any(_covers(g, b) for g in found[:i])]
+
+
+__all__ = [
+    "areEqualFor",
+    "Binding",
+    "bindings",
+    "compareFor",
+    "exceptionPairs",
+    "explainedBindings",
+    "finite",
+    "Fn",
+    "functions",
+    "funToList",
+    "funToListMaybe",
+    "showFunction",
+    "showFunctionLine",
+    (-->>).__name__,
+]

@@ -1,0 +1,416 @@
+"""
+Test.Extrapolate.Core: what expressions say about a counterexample: which
+parts of it don't matter, and what has to be true of those that do.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Left, Maybe, not_, Ordering, Right
+from prelude.Data.Express import (
+    App,
+    canonicalize,
+    canonicalizationWith,
+    exprKey,
+    Expr,
+    expr,
+    fastCanonicalVariations,
+    fold,
+    hasVar,
+    holeAsTypeOf,
+    isHole,
+    isInstanceOf,
+    lookupNames,
+    reifyEq,
+    reifyEqOrd,
+    reifyName,
+    substituteValues,
+    typ,
+    undefinedVar,
+    val,
+    Value,
+    value,
+    \vars,
+)
+from prelude.Data.Express.Instances import Instances
+from prelude.Data.Express.Utils import asTypeRep, boolTy, isFunTy, typeFromRep, typesIn
+from prelude.Data.Typeable import mkFunTy, TypeRep
+from prelude.Test.LeanCheck.Core import _arguments_of, _tested, flattenT, tiers
+from prelude.Test.Speculate.Engine import (
+    classesFromSchemasAndVariables,
+    theoryAndRepresentativesFromAtoms,
+)
+from prelude.Test.Speculate.Reason import Thy
+from prelude.Test.Speculate.Testing import isAssignment, Testing
+from prelude.util import _union_variants, field_types
+
+
+# What's known about types:
+
+
+def background(tp: T.Any) -> Expr[] =
+    """
+    background :: Generalizable a => a -> [Expr]
+    -- the functions about a type that conditions can be made of: ==, /=, <=,
+    --  and <, with length and elem for lists, and the like. A type of its own
+    --  says more in a static method, __background__, which gets its arguments
+    """
+    _background(asTypeRep(tp))
+
+
+case def _background:
+    type(t: TypeRep) -> Expr[]
+    case(t if t.tycon `defines` "__background__") =
+        method(t.tycon, "__background__")(*\map(typeFromRep, t.args))
+    case(TypeRep(==bool, _) as t) =
+        [*reifyEq(typeFromRep(t)), value("not", not_, type bool -> bool)]
+    case(TypeRep(==list, (elem,)) as t) = [
+        *_compared(t),
+        Value("length", mkFunTy(t, asTypeRep(int)), len),
+        *(
+            [Value("elem", mkFunTy(elem, mkFunTy(t, boolTy)), (x, xs) => x in xs, 2)]
+            if _has("==", elem) else []
+        ),
+    ]
+    case(TypeRep(==tuple, args) as t) = _compared(t) if 2 <= len(args) <= 4 else []
+    case(TypeRep(==Maybe, (x,)) as t) = [
+        *_compared(t),
+        Value("Just", mkFunTy(x, t), Just),
+    ]
+    case(TypeRep(==Either, (x, y)) as t) = [
+        *_compared(t),
+        Value("Left", mkFunTy(x, t), Left),
+        Value("Right", mkFunTy(y, t), Right),
+    ]
+    case(t if isFunTy(t)) = []
+    case(t) = _compared(t)
+
+
+def _compared(t: TypeRep) -> Expr[] =
+    """How a type's values are compared, if those in them can be."""
+    [
+        e for e in reifyEqOrd(typeFromRep(t))
+        if t.tycon not in (list, tuple, Maybe, Either)
+        or all(_has("==" if e.head.name == "/=" else e.head.name, x) for x in t.args)
+    ]
+
+
+def _has(op: str, t: TypeRep) -> bool =
+    any(e.head.name == op for e in _background(t))
+
+
+case def _types_inside:
+    """The types of what a type's constructors hold."""
+    type(t: TypeRep) -> TypeRep[]
+    case(TypeRep(==int, _) | TypeRep(==str, _) | TypeRep(==Ordering, _)) = []
+    case(TypeRep(tycon, args)) = (
+        args if tycon in (list, tuple, Maybe, Either)
+        else [*\map(asTypeRep, types)]
+    ) where:
+        types = [
+            tp
+            for cls in _union_variants(tycon) or (
+                [tycon] if tycon `hasattr` "_fields" else []
+            )
+            for tp in field_types(cls, tuple(\map(typeFromRep, args)), tycon).values()
+        ]
+
+
+def instancesOf(t: TypeRep, known: Instances = ()) -> Instances =
+    """
+    instances :: Generalizable a => a -> Instances -> Instances
+    -- a type's values, background, and name, and those of the types in it, before
+    --  those that are known already
+    """
+    known if any(e.head.name == "tiers" and e.tp == t for e in known) else reduce(
+        (so_far, t2) => instancesOf(t2, so_far),
+        reversed(_types_inside(t)),
+        [
+            Value("tiers", t, tiers(typeFromRep(t))),
+            Value("background", t, _background(t)),
+            *reifyName(typeFromRep(t)),
+            *known,
+        ],
+    )
+
+
+# Properties:
+
+
+data Option(
+    maxTests: int = 500,
+    maxConditionSize: int = 4,
+    instances: Instances = (),
+    background: Expr[] = (),
+):
+    """
+    data Option = MaxTests Int | ExtraInstances Instances | MaxConditionSize Int
+    -- how many tests there are, how large conditions can be, and what else
+    --  to compare values by, call them, and make conditions of
+    """
+
+
+case def _types_of:
+    """The types of a property's arguments, and of those of a property that it gives."""
+    type(prop: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any[]
+    case(_, ==()) = []
+    case(prop, args) = [
+        *own,
+        *(
+            _types_of(prop(*args[: len(own)]), args[len(own) :])
+            if len(own) < len(args) else []
+        ),
+    ] where:
+        own = _arguments_of(prop)
+
+
+class Tested:
+    """
+    A property with its options: what it gives for some values (resultiers), and what
+    there is to say about them (tinstances).
+    """
+
+    def __init__(self, prop: T.Any, options: Option) -> None:
+        self.options = options
+        self.results: (T.Tuple[T.Any, ...]; () -> T.Any)[] = list(
+            flattenT(_tested(prop))$[: options.maxTests]
+        )
+        first = self.results[0][0] if self.results else ()
+        self.types: TypeRep[] = [*\map(asTypeRep, _types_of(prop, first))]
+        self.prop: Expr = (
+            val(prop) if not self.types
+            else Value(
+                "prop",
+                reduce((result, t) => mkFunTy(t, result), reversed(self.types), boolTy),
+                _all_at_once$(prop),
+                len(self.types),
+            )
+        )
+        self.instances: Expr[] = [
+            *reduce(
+                (known, t) => instancesOf(t, known),
+                reversed(self.types),
+                instancesOf(boolTy, instancesOf(asTypeRep(int))),
+            ),
+            *options.instances,
+            *(
+                [Value("background", boolTy, options.background)]
+                if options.background
+                else []
+            ),
+        ]
+        backgrounds = [
+            e for known in self.instances if known.head.name == "background"
+            for e in known.head.value
+        ]
+        self.tests = Testing(
+            [*self.instances, *(e for e in backgrounds if e.head.name in ("==", "/="))],
+            options.maxTests,
+        )
+        self.atoms: Expr[][] = _atoms(
+            options.maxConditionSize, self.tests, self.instances, backgrounds
+        )
+
+    def expression(self, args: T.Tuple[T.Any, ...]) -> Expr =
+        """The property applied to these values."""
+        reduce(App, [_as_expr(x, t) for x, t in zip(args, self.types)], self.prop)
+
+    def names(self, e: Expr) -> str$[] = lookupNames(self.instances, e)
+
+
+def _all_at_once(prop: T.Any, *args: T.Any) -> T.Any =
+    """A property's result for all of its arguments, even if it takes them one after another."""
+    result if len(own) >= len(args) else _all_at_once(result, *args[len(own) :]) where:
+        own = _arguments_of(prop)
+        result = prop(*args[: len(own)])
+
+
+def _as_expr(x: T.Any, t: TypeRep) -> Expr = (
+    Value("_", t, x) if isFunTy(t) else expr(x, t)
+)
+
+
+def _atoms(
+    maxSize: int,
+    tests: Testing,
+    instances: Instances,
+    functions: Expr[],
+) -> Expr[][] =
+    """
+    testableAtoms :: Testable a => a -> [[Expr]]
+    -- what conditions up to this size can be made of: variables, functions,
+    --  and values, with the smallest first
+    """
+    [
+        [
+            *(holes if n == 0 else []),
+            *(
+                _as_expr(x, typ(e))
+                for e in instances if e.head.name == "tiers"
+                for x in e.head.value.at(n) ?? []
+            ),
+            *(functions if n == 0 else []),
+        ]
+        for n in range(maxSize)
+    ] where:
+        holes = sorted(
+            (
+                Value("_", t, undefinedVar)
+                for t in typesIn(\map(typ, functions))
+                if tests.tiersFor(t) is not None
+                and any(e.head.name == "tiers" and e.tp == t for e in instances)
+            ),
+            key=exprKey,
+        )
+
+
+# Generalizations:
+
+
+def candidateHoleGeneralizations(should: Expr -> bool, e: Expr) -> Expr[] =
+    """
+    candidateHoleGeneralizations :: (Expr -> Bool) -> Expr -> [Expr]
+    -- an expression with holes in place of some of its parts
+    """
+    (
+        [
+            *hole,
+            *(App(f, x) for f in funcs for x in args),
+            *(App(f, e.arg) for f in funcs),
+            *(App(e.func, x) for x in args),
+        ] if e `isinstance` App
+        else [] if T.cast(Value, e).isVar
+        else hole
+    ) where:
+        hole = [holeAsTypeOf(e)] if should(e) else []
+        funcs, args = (
+            (
+                candidateHoleGeneralizations(should, e.func),
+                candidateHoleGeneralizations(should, e.arg),
+            ) if e `isinstance` App
+            else ([], [])
+        )
+
+
+def fastCandidateGeneralizations(should: Expr -> bool, e: Expr) -> T.Iterator[Expr] =
+    """
+    fastCandidateGeneralizations :: (Expr -> Bool) -> Expr -> [Expr]
+    -- and then with every choice of variables for the holes
+    """
+    (
+        new
+        for schema in candidateHoleGeneralizations(should, e)
+        for new in fastCanonicalVariations(schema)
+    )
+
+
+def candidateGeneralizations(should: Expr -> bool, e: Expr) -> Expr[] =
+    """
+    candidateGeneralizations :: (Expr -> Bool) -> Expr -> [Expr]
+    """
+    [*\map(canonicalize, fastCandidateGeneralizations(should, e))]
+
+
+def counterExampleGeneralizations(tests: Testing, e: Expr) -> Expr[] =
+    """
+    counterExampleGeneralizations :: (Expr -> [Expr]) -> Expr -> [Expr]
+    -- those that are False for any values of their variables, without those
+    --  that are instances of others
+    """
+    reduce(
+        (found, new) => found if any(
+            new `isInstanceOf` other for other in found
+        ) or not tests.isFalse(new)
+        else [*found, new],
+        fastCandidateGeneralizations(tests.isListable, e),
+        [],
+    ) |> \map$(canonicalize) |> list
+
+
+def conditionalCounterExampleGeneralizations(
+    tests: Testing,
+    maxConditionSize: int,
+    atoms: Expr[][],
+    e: Expr,
+) -> T.Iterator[Expr] =
+    """
+    conditionalCounterExampleGeneralizations :: Int -> [[Expr]] -> (Expr -> [Expr]) -> (Expr -> Expr -> Expr) -> Expr -> [Expr]
+    -- those that are False whenever a condition is True, as prop x && condition
+    """
+    (
+        canonicalize(_and(new, condition))
+        for new in fastCandidateGeneralizations(tests.isListable, e)
+        for condition in [weakestCondition(tests, thy, conditions, new)]
+        if condition not in (val(True), val(False))
+    ) where:
+        thy, tiers_ = theoryAndRepresentativesFromAtoms(tests, maxConditionSize, atoms)
+        conditions = [c for tier in tiers_ for c in tier if typ(c) == boolTy]
+
+
+_and: Expr = value("&&", (and), type (bool, bool) -> bool)
+
+
+def candidateConditions(
+    tests: Testing,
+    thy: Thy,
+    conditions: Expr[],
+    e: Expr,
+) -> Expr[] =
+    """
+    candidateConditions :: (Expr -> [Expr]) -> (Thy,[Expr]) -> Expr -> [Expr]
+    -- the conditions about an expression's variables
+    """
+    [
+        val(True),
+        *(
+            c for c, _ in classesFromSchemasAndVariables(thy, e.nubVars, conditions)
+            if hasVar(c) and not isAssignment(c) and not _once(tests.results(c))
+        ),
+    ]
+
+
+def _once(results: T.Any[]) -> bool =
+    """Whether a condition is only True once, which says what its variables are."""
+    len(results) > 1 and sum(r is True for r in results) == 1
+
+
+def validConditions(tests: Testing, thy: Thy, conditions: Expr[], e: Expr) -> Expr[] =
+    """
+    validConditions :: (Thy,[Expr]) -> (Expr -> [Expr]) -> Expr -> [Expr]
+    -- those for which the expression is never True
+    """
+    [
+        *(
+            c for c in candidateConditions(tests, thy, conditions, e)
+            if not any(
+                r is True and holds is True
+                for r, holds in zip(tests.results(e), tests.results(c, e.nubVars))
+            )
+        ),
+        val(False),
+    ]
+
+
+def weakestCondition(tests: Testing, thy: Thy, conditions: Expr[], e: Expr) -> Expr =
+    """
+    weakestCondition :: (Thy,[Expr]) -> (Expr -> [Expr]) -> Expr -> Expr
+    -- the one that's True most often
+    """
+    max(
+        validConditions(tests, thy, conditions, e),
+        key=(c => sum(r is True for r in tests.results(c, e.nubVars))),
+    )
+
+
+def canonicalizeUsingHolesWith(names: Expr -> str$[], e: Expr) -> Expr =
+    """
+    canonicalizeUsingHolesWith :: (Expr -> [String]) -> Expr -> Expr
+    -- with the usual names for variables, and _ for those that appear once
+    """
+    substituteValues(
+        shown,
+        canonicalizationWith(names, fold([v for v in vars(shown) if not isHole(v)])),
+    ) where:
+        shown = substituteValues(
+            e, {v: holeAsTypeOf(v) for v in e.nubVars if vars(e).count(v) == 1}
+        )

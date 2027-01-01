@@ -1,0 +1,378 @@
+"""
+Test.Speculate.Args: what Speculate looks into, and how far.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Either, error, Left, Right
+from prelude.Data.Express.Utils import boolTy, finalResultTy, isFunTy, typesIn
+from prelude.Data.Typeable import TypeRep
+from prelude.System.Console.CmdArgs.Explicit import (
+    Flag,
+    flagArg,
+    flagNone,
+    flagReq,
+    Mode,
+    mode,
+    processArgs,
+)
+import prelude.Test.Speculate.Testing as _Testing
+from prelude.Test.Speculate.Testing import *  # NOQA (re-exported)
+from prelude.Test.Speculate.CondReason import CondEquation
+from prelude.Test.Speculate.Reason import Equation
+from prelude.System.IO import IO
+
+
+data Args(
+    constants: Expr[] = (),
+    maxSize: int = 5,
+    maxTests: int = 500,
+    instances: Expr[][] = (),
+    maxSemiSize: int = -1,
+    maxCondSize: int = -1,
+    maxVars: int = 2,
+    showConstants: bool = True,
+    showEquations: bool = True,
+    showSemiequations: bool = True,
+    showConditions: bool = True,
+    showConstantLaws: bool = False,
+    autoConstants: bool = False,
+    minTests: int -> int = n => n // 20,
+    maxConstants: int? = None,
+    maxDepth: int? = None,
+    showCounts: bool = False,
+    showTheory: bool = False,
+    showArgs: bool = True,
+    showHelp: bool = False,
+    force: bool = False,
+    extra: str[] = (),
+    exclude: str[] = (),
+    onlyTypes: str[] = (),
+    showClassesFor: int[] = (),
+    showDot: bool = False,
+    quietDot: bool = False,
+):
+    """
+    data Args = Args { maxSize :: Int, … }
+    -- constants are what to find laws about, and maxSize is how large the
+    --  sides of an equation can be; maxSemiSize is that for inequalities, and
+    --  maxCondSize for conditions (if they're not positive, they're added to
+    --  maxSize). maxTests is how many tests a law takes, and minTests, a
+    --  function of that, how many of them a condition has to be true in.
+    --  maxVars is the number of variables of each type in inequalities and
+    --  conditional equations. instances say how the values of types are
+    --  compared and made, when it isn't as usual. The rest say what to show,
+    --  and leave out some expressions. (Haskell's evalTimeout isn't here.)
+    """
+
+
+#: args :: Args
+args: Args = Args()
+
+
+def constant(name: str, x: T.Any, tp: T.Any = None) -> Expr =
+    """
+    constant :: Typeable a => String -> a -> Expr
+    -- something to find laws about, such as
+    --  constant("+", (+), type (int, int) -> int)
+    """
+    _concrete(value(name, x, tp))
+
+
+def showConstant(x: T.Any, tp: T.Any = None) -> Expr =
+    """
+    showConstant :: (Typeable a, Show a) => a -> Expr
+    -- a value that's called what it's shown as
+    """
+    _concrete(val(x, tp))
+
+
+def _concrete(e: Expr) -> Expr = (
+    e if all(t.tycon is not T.Any for t in typesIn([typ(e)]))
+    else error(f"Speculate needs to know the type of a constant: {e}")
+)
+
+
+#: constants after this are what laws are about, as those before background are
+foreground: Expr = value("foreground", args)
+
+#: laws aren't shown if they're only about constants after this
+background: Expr = value("background", args)
+
+
+def _allConstants(args: Args) -> Expr[] = [
+    e for e in args.constants
+    if e not in (foreground, background) and e.head.name not in args.exclude
+]
+
+
+def foregroundConstants(args: Args) -> Expr[] =
+    """
+    foregroundConstants :: Args -> [Expr]
+    """
+    [
+        e for n, e in enumerate(args.constants)
+        if e not in (foreground, background) and next(
+            (
+                mark == foreground
+                for mark in reversed(args.constants[:n])
+                if mark in (foreground, background)
+            ),
+            # (if foreground is the first mark, so is what's before it)
+            True,
+        )
+    ]
+
+
+def computeMaxSemiSize(args: Args) -> int =
+    """
+    computeMaxSemiSize :: Args -> Int
+    """
+    args.maxSemiSize if args.maxSemiSize > 0 else args.maxSize + args.maxSemiSize
+
+
+def computeMaxCondSize(args: Args) -> int =
+    """
+    computeMaxCondSize :: Args -> Int
+    """
+    args.maxCondSize if args.maxCondSize > 0 else args.maxSize + args.maxCondSize
+
+
+def computeInstances(args: Args) -> Expr[] =
+    """
+    computeInstances :: Args -> Instances
+    """
+    [e for es in args.instances for e in es]
+
+
+def types(args: Args) -> TypeRep[] =
+    """
+    types :: Args -> [TypeRep]
+    -- all types in those of the constants
+    """
+    typesIn(typ(e) for e in _allConstants(args))
+
+
+def reallyShowConditions(args: Args) -> bool =
+    """
+    reallyShowConditions :: Args -> Bool
+    -- whether there are any conditions to show
+    """
+    args.showConditions and any(
+        finalResultTy(typ(e)) == boolTy for e in _allConstants(args)
+    )
+
+
+def atoms(args: Args, tests: Testing) -> Expr[][] =
+    """
+    atoms :: Args -> [[Expr]]
+    -- the smallest expressions: a hole for each type, and the constants
+    """
+    (
+        [smallest] if not args.autoConstants
+        else [
+            T.cast(T.Any, [*dict.fromkeys([*(smallest if n == 0 else []), *tier])])
+            for n, tier in enumerate(_shown_tiers(args, tests))
+        ]
+    ) where:
+        conditions = reallyShowConditions(args)
+        smallest: Expr[] = [
+            *dict.fromkeys(
+                [
+                    *(Value("_", t, undefinedVar) for t in _testable(args, tests)),
+                    *_allConstants(args),
+                    *([val(True), val(False)] if conditions or args.showDot else []),
+                    *(
+                        e for t in types(args)
+                        if conditions and (e := tests.comparison("==", t)) is not None
+                    ),
+                ]
+            )
+        ]
+
+
+def _testable(args: Args, tests: Testing) -> TypeRep[] =
+    [t for t in types(args) if tests.tiersFor(t) is not None]
+
+
+def _shown_tiers(args: Args, tests: Testing) -> Expr[][] =
+    """The values of each type, as constants."""
+    [
+        [
+            Value(show(x), t, x)
+            for t in _testable(args, tests) if not isFunTy(t)
+            for x in tests.tiersFor(t)?.at(n) ?? []
+        ]
+        for n in range(args.maxSize)
+    ]
+
+
+def keepExpr(args: Args, e: Expr) -> bool =
+    """
+    keepExpr :: Args -> Expr -> Bool
+    """
+    (args.maxConstants is None or len(nubConsts(e)) <= args.maxConstants) and (
+        args.maxDepth is None or depth(e) <= args.maxDepth
+    )
+
+
+def about(e: Expr, es: Expr[]) -> bool =
+    """
+    about :: Expr -> [Expr] -> Bool
+    -- whether any of these is in an expression
+    """
+    any(c in es for c in consts(e))
+
+
+def allAbout(e: Expr, es: Expr[]) -> bool =
+    """
+    allAbout :: Expr -> [Expr] -> Bool
+    """
+    all(c in es for c in consts(e))
+
+
+def shouldShowEquation(args: Args, equation: Equation) -> bool =
+    """
+    shouldShowEquation :: Args -> (Expr,Expr) -> Bool
+    """
+    (args.showConstantLaws or any(map(hasVar, equation))) and any(
+        e `about` foregroundConstants(args) for e in equation
+    )
+
+
+def shouldShowConditionalEquation(
+    args: Args,
+    tests: Testing,
+    equation: CondEquation,
+) -> bool =
+    """
+    shouldShowConditionalEquation :: Args -> (Expr,Expr,Expr) -> Bool
+    """
+    (
+        (args.showConstantLaws or any(map(hasVar, equation)))
+        and tests.condEqualM(args.minTests(args.maxTests), *equation)
+        and any(e `about` foregroundConstants(args) for e in equation)
+    )
+
+
+# The command line:
+
+
+def _setting(names: str[], field: str, read: (str, Args) -> T.Any) -> Flag[Args] =
+    flagReq(names, (s, a) => _updated(field, () => read(s, a), a), "X", "")
+
+
+def _updated(field: str, new: () -> T.Any, a: Args) -> Either[str, Args] = (
+    Right(a._replace(**{field: result.result})) if result.error is None
+    else Left(f"expected a number for {field}")
+) where:
+    result = safe_call(new)
+
+
+def _switch(names: str[], **fields: T.Any) -> Flag[Args] =
+    flagNone(names, a => a._replace(**fields), "")
+
+
+def _min_tests(s: str) -> (int -> int) =
+    """A number of tests, or a percentage of them."""
+    (n => part * n // 100) if s.endswith("%") else const(int(s)) where:
+        part = int(s.removesuffix("%"))
+
+
+def prepareArgs(args: Args) -> Mode[Args] =
+    """
+    prepareArgs :: Args -> Mode Args
+    -- the command line's options, which change these settings
+    """
+    mode(
+        "speculate",
+        args,
+        "",
+        flagArg((s, a) => Right(a._replace(extra=[s, *a.extra])), ""),
+        [
+            _setting(["s", "size"], "maxSize", (s, _) => int(s)),
+            _setting(["t", "tests"], "maxTests", (s, _) => int(s)),
+            _setting(["m", "min-tests"], "minTests", (s, _) => _min_tests(s)),
+            _setting(["z", "semisize"], "maxSemiSize", (s, _) => int(s)),
+            _setting(["x", "condsize"], "maxCondSize", (s, _) => int(s)),
+            _switch(["A", "constants"], showConstants=False),
+            _switch(["U", "auto-constants"], autoConstants=True),
+            _switch(["O", "hide-args"], showArgs=False),
+            _switch(["T", "theory"], showTheory=True),
+            _switch(["E", "no-equations"], showEquations=False),
+            _switch(["S", "no-semiequations"], showSemiequations=False),
+            _switch(["C", "no-sideconditions"], showConditions=False),
+            _switch(["0", "no-constant-laws"], showConstantLaws=True),
+            _setting(
+                ["r", "class-reps-for"],
+                "showClassesFor",
+                (s, a) => sorted([int(s), *a.showClassesFor]),
+            ),
+            _setting(["v", "vars"], "maxVars", (s, _) => int(s)),
+            _setting(["c", "max-constants"], "maxConstants", (s, _) => int(s)),
+            _setting(["d", "depth"], "maxDepth", (s, _) => int(s)),
+            _switch(["counts"], showCounts=True),
+            _switch(["g", "semi-digraph"], showDot=True, quietDot=False, **_ONLY_DOT),
+            _switch(["D", "quiet-dot"], showDot=True, quietDot=True, **_ONLY_DOT),
+            _setting(
+                ["only-types"],
+                "onlyTypes",
+                (s, a) => [*a.onlyTypes, *s.replace(",", " ").split()],
+            ),
+            _switch(["f", "force"], force=True),
+            _switch(["h", "help"], showHelp=True),
+            _setting(
+                ["exclude"],
+                "exclude",
+                (s, a) => [*a.exclude, *s.replace(",", " ").split()],
+            ),
+            flagNone(
+                ["a", "all-foreground"],
+                a => a._replace(constants=[e for e in a.constants if e != background]),
+                "",
+            ),
+        ],
+    )
+
+
+_ONLY_DOT: T.Mapping[str, bool] = {
+    "showConstants": False,
+    "showEquations": False,
+    "showSemiequations": False,
+    "showConditions": False,
+    "showArgs": False,
+}
+
+
+def getArgs(args: Args) -> IO[Args] =
+    """
+    getArgs :: Args -> IO Args
+    -- with the changes that the command line makes
+    """
+    processArgs(prepareArgs(args))
+
+
+__all__ = [
+    *_Testing.__all__,
+    "about",
+    "allAbout",
+    "Args",
+    "args",
+    "atoms",
+    "background",
+    "computeInstances",
+    "computeMaxCondSize",
+    "computeMaxSemiSize",
+    "constant",
+    "foreground",
+    "foregroundConstants",
+    "getArgs",
+    "keepExpr",
+    "prepareArgs",
+    "reallyShowConditions",
+    "shouldShowConditionalEquation",
+    "shouldShowEquation",
+    "showConstant",
+    "types",
+]

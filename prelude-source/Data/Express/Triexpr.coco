@@ -1,0 +1,130 @@
+"""
+Data.Express.Triexpr: many patterns, with something for each, among which
+those that match an expression are found at once.
+
+Import it qualified: import prelude.Data.Express.Triexpr as Triexpr.
+"""
+
+import typing as T
+
+from prelude.Data.Express.Core import App, Expr
+from prelude.Data.Express.Match import Bindings, matching
+
+
+data Triexpr[A](
+    \values: T.Mapping[Expr, T.Any] = fd{},
+    apps: Triexpr[T.Any]? = None,
+):
+    """
+    Triexpr :: * -> *
+    -- what's at each constant and variable, and for an application, a
+    --  Triexpr of its function, with Triexprs of its argument
+    """
+
+
+empty: Triexpr[T.Any] = Triexpr()
+
+
+def _insert(e: Expr, update: T.Any -> T.Any, t: Triexpr[T.Any]) -> Triexpr[T.Any] = (
+    T.cast(T.Any, t)._replace(
+        apps=_insert(
+            e.func, inner => _insert(e.arg, update, inner ?? empty), t.apps ?? empty
+        )
+    ) if e `isinstance` App
+    else T.cast(T.Any, t)._replace(
+        values=fd{**t.\values, e: update(t.\values.get(e))}
+    )
+)
+
+
+def insert[A](e: Expr, x: A, t: Triexpr[A]) -> Triexpr[A] =
+    """
+    insert :: Expr -> a -> Triexpr a -> Triexpr a
+    """
+    _insert(e, found => [*(found ?? []), (e, x)], t)
+
+
+def unit[A](e: Expr, x: A) -> Triexpr[A] =
+    """
+    unit :: Expr -> a -> Triexpr a
+    """
+    insert(e, x, empty)
+
+
+def fromList[A](pairs: (Expr; A)$[]) -> Triexpr[A] =
+    """
+    fromList :: [(Expr, a)] -> Triexpr a
+    """
+    reduce((t, pair) => insert(*pair, t), pairs, empty)
+
+
+def _leaves(t: Triexpr[T.Any]) -> T.Any[] =
+    """What's kept for each expression."""
+    [
+        *t.\values.values(),
+        *(x for inner in _leaves(t.apps) for x in _leaves(inner)),
+    ] if t.apps is not None else [*t.\values.values()]
+
+
+def toList[A](t: Triexpr[A]) -> (Expr; A)[] =
+    """
+    toList :: Triexpr a -> [(Expr, a)]
+    """
+    [pair for found in _leaves(t) for pair in found]
+
+
+def merge[A, B](s: Triexpr[A], t: Triexpr[B]) -> Triexpr[A | B] =
+    """
+    merge :: Triexpr a -> Triexpr a -> Triexpr a
+    """
+    reduce((so_far, pair) => insert(*pair, so_far), toList(t), T.cast(T.Any, s))
+
+
+def \map[A, B](func: A -> B, t: Triexpr[A]) -> Triexpr[B] =
+    """
+    map :: (a -> b) -> Triexpr a -> Triexpr b
+    """
+    fromList((e, func(x)) for e, x in toList(t))
+
+
+def lookup[A](e: Expr, t: Triexpr[A]) -> (Expr; Bindings; A)[] =
+    """
+    lookup :: Expr -> Triexpr a -> [(Expr, [(Expr,Expr)], a)]
+    -- the patterns that an expression matches, what their variables stand for
+    --  then, and what's kept for them
+    """
+    [
+        (pattern, known, x)
+        for known, found in _look(e, t, {})
+        for pattern, x in found
+    ]
+
+
+def _look(e: Expr, t: Triexpr[T.Any], known: Bindings) -> (Bindings; T.Any)[] = [
+    *(
+        (found, x)
+        for pattern, x in t.\values.items()
+        if (found := matching(e, pattern, known)) is not None
+    ),
+    *(
+        result
+        for so_far, inner in (
+            _look(e.func, t.apps, known) if e `isinstance` App and t.apps is not None
+            else []
+        )
+        for result in _look(e.arg, inner, so_far)
+    ),
+]
+
+
+__all__ = [
+    "empty",
+    "fromList",
+    "insert",
+    "lookup",
+    "map",
+    "merge",
+    "toList",
+    "Triexpr",
+    "unit",
+]

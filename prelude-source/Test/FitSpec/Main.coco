@@ -1,0 +1,107 @@
+"""
+Test.FitSpec.Main: programs that report on properties, as their command line says.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.base.do_notation import do
+from prelude.System.Console.CmdArgs.Explicit import (
+    Flag,
+    flagArg,
+    flagNone,
+    flagReq,
+    Mode,
+    mode,
+    processArgs,
+)
+from prelude.System.IO import IO
+from prelude.Test.FitSpec.Engine import Properties
+import prelude.Test.FitSpec.Report as _Report
+from prelude.Test.FitSpec.Report import *  # NOQA (re-exported)
+
+
+def _number(names: str[], field: str, more: str) -> Flag[Args] =
+    flagReq(names, (s, a) => _with_number(field, s, a), "NUM", more)
+
+
+def _with_number(field: str, s: str, a: Args) -> Either[str, Args] = (
+    Right(a._replace(**{field: n.result})) if n.error is None
+    else Left(f"expected a number, not {s}")
+) where:
+    n = safe_call(int, s)
+
+
+_WAYS: T.Mapping[str, ShowMutantAs] = {
+    "tuple": Tuple(),
+    "nestedtuple": NestedTuple(),
+    "definition": Definition(),
+    "bindings": Bindings(),
+}
+
+
+def _options(args: Args) -> Mode[Args] = mode(
+    "fitspec",
+    args,
+    "Refine property-sets for functional testing",
+    flagArg((s, a) => Right(a._replace(extra=[*a.extra, s])), "extra arguments"),
+    [
+        _number(
+            ["m", "nmutants"], "nMutants", "(starting) number of function mutations"
+        ),
+        _number(
+            ["n", "ntests"], "nTests", "(starting) number of test values (each prop.)"
+        ),
+        _number(["t", "s", "timeout"], "timeout", "timeout in seconds, 0 for just T*M"),
+        _number(["r", "rows"], "rows", "how many rows of results to show"),
+        flagNone(["v", "verbose"], ._replace(verbose=True), "activate verbose output"),
+        flagReq(
+            ["a", "showmutantas"],
+            (s, a) => Right(a._replace(showMutantAs=_WAYS[s.lower()])) if s.lower() in _WAYS
+            else Left(f"expected one of {', '.join(_WAYS)}, not {s}"),
+            "type",
+            "how to show mutants (tuple / nestedtuple / definition / bindings)",
+        ),
+    ],
+)
+
+
+def getArgsWith(args: Args) -> IO[Args] =
+    """
+    getArgsWith :: Args -> IO Args
+    -- with the changes that the command line makes
+    """
+    processArgs(_options(args))
+
+
+#: getArgs :: IO Args
+getArgs: IO[Args] = getArgsWith(args)
+
+
+@do
+async def mainWith(
+    args: Args,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any = None,
+) -> IO[Unit]:
+    """
+    mainWith :: (Mutable a, ShowMutable a) => Args -> a -> (a -> [Property]) -> IO ()
+    """
+    return reportWith(await getArgsWith(args), f, properties, tp)
+
+
+def defaultMain(f: T.Any, properties: Properties, tp: T.Any = None) -> IO[Unit] =
+    """
+    defaultMain :: (Mutable a, ShowMutable a) => a -> (a -> [Property]) -> IO ()
+    """
+    mainWith(args, f, properties, tp)
+
+
+__all__ = [
+    *_Report.__all__,
+    "defaultMain",
+    "getArgs",
+    "getArgsWith",
+    "mainWith",
+]

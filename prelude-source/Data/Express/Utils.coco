@@ -1,0 +1,273 @@
+"""
+Data.Express.Utils: the types of expressions, in Haskell's order, and how
+operators and the names of variables are written.
+"""
+
+import typing as T
+from collections.abc import (
+    Callable as _abc_Callable,
+    Mapping as _Mapping,
+    Sequence as _Sequence,
+    Set as _Set,
+)
+
+from prelude.Data.Typeable import (
+    _Callable,
+    _matches,
+    TypeRep,
+    mkFunTy,
+    typeRep,
+    typeRepTyCon,
+)
+
+
+# Types:
+
+
+def asTypeRep(tp: T.Any) -> TypeRep = tp if tp `isinstance` TypeRep else typeRep(tp)
+
+
+def isFunTy(t: TypeRep) -> bool =
+    """
+    isFunTy :: TypeRep -> Bool
+    """
+    t.tycon is _Callable
+
+
+def argumentTy(t: TypeRep) -> TypeRep = t.args[0]
+
+
+def resultTy(t: TypeRep) -> TypeRep = t.args[1]
+
+
+def finalResultTy(t: TypeRep) -> TypeRep =
+    """
+    finalResultTy :: TypeRep -> TypeRep
+    -- what a function gives once it has all of its arguments
+    """
+    finalResultTy(resultTy(t)) if isFunTy(t) else t
+
+
+def isListTy(t: TypeRep) -> bool = t.tycon is list
+
+
+def countListTy(t: TypeRep) -> int = 1 + countListTy(t.args[0]) if isListTy(t) else 0
+
+
+boolTy: TypeRep = typeRep(bool)
+
+
+def tyArity(t: TypeRep) -> int =
+    """
+    tyArity :: TypeRep -> Int
+    -- how many arguments a type's values take
+    """
+    1 + tyArity(resultTy(t)) if isFunTy(t) else 0
+
+
+def mkComparisonTy(t: TypeRep) -> TypeRep =
+    """
+    mkComparisonTy :: TypeRep -> TypeRep
+    -- a -> a -> Bool
+    """
+    t `mkFunTy` (t `mkFunTy` boolTy)
+
+
+@memoize(2**10)
+def typeKey(t: TypeRep) -> T.Tuple[T.Any, ...] =
+    """
+    What sorts types as Haskell's compareTy does: functions of more arguments
+    after those of fewer, and then by their names. Equal types have equal keys.
+    """
+    (
+        tyArity(t),
+        len(t.args),
+        typeRepTyCon(t).tyConName,
+        tuple(map(typeKey, t.args)),
+        id(t.tycon),
+    )
+
+
+def typesIn(types: TypeRep$[]) -> TypeRep[] =
+    """
+    typesInList :: [TypeRep] -> [TypeRep]
+    -- these types and those in them, each once, in order
+    """
+    (
+        types
+        |> \map$(_parts)
+        |> flatten
+        |> dict.fromkeys
+        |> sorted$(key=typeKey)
+    )
+
+
+def _parts(t: TypeRep) -> TypeRep[] = [t, *(t.args |> \map$(_parts) |> flatten)]
+
+
+def appliedTy(fun: TypeRep, arg: TypeRep) -> TypeRep? =
+    """The type of a function's result, or None if it doesn't take this type."""
+    resultTy(fun) if isFunTy(fun) and arg `_matches` argumentTy(fun) else None
+
+
+case def typeFromRep:
+    """
+    The type that a TypeRep stands for, as an annotation: typeFromRep(typeRep(tp))
+    is the same type as tp.
+    """
+    type(t: TypeRep) -> T.Any
+    case(TypeRep(tycon, (arg, res)) if tycon is _Callable) =
+        _abc_Callable[[typeFromRep(arg)], typeFromRep(res)]
+    case(TypeRep(tycon, (arg,)) if tycon is list) = _Sequence[typeFromRep(arg)]
+    case(TypeRep(tycon, ()) if tycon is tuple) = type (;)
+    case(TypeRep(tycon, (k, v)) if tycon is dict) =
+        _Mapping[typeFromRep(k), typeFromRep(v)]
+    case(TypeRep(tycon, (arg,)) if tycon is frozenset) = _Set[typeFromRep(arg)]
+    case(TypeRep(tycon, ())) = tycon
+    case(TypeRep(tycon, args)) = tycon[tuple(map(typeFromRep, args))]
+
+
+# Operators:
+
+
+#: the precedence of Haskell's operators
+_PRECEDENCES: T.Mapping[str, int] = {
+    " ": 10,
+    **dict.fromkeys(["!!", "."], 9),
+    **dict.fromkeys(["^", "^^", "**"], 8),
+    **dict.fromkeys(["*", "/", "%"], 7),
+    **dict.fromkeys(["+", "-"], 6),
+    **dict.fromkeys([":", "++", "\\"], 5),
+    **dict.fromkeys([">", "<", ">=", "<=", "==", "/=", "`elem`"], 4),
+    "&&": 3,
+    "||": 2,
+    **dict.fromkeys([">>=", ">>", ">=>", "<=<"], 1),
+    **dict.fromkeys(["$", "`seq`", "==>", "<==>"], 0),
+}
+
+
+def prec(op: str) -> int =
+    """
+    prec :: String -> Int
+    -- an operator's precedence: 10 for a space, which applies functions, and
+    --  9 for any that isn't known
+    """
+    _PRECEDENCES.get(op, 9)
+
+
+def isInfix(s: str) -> bool =
+    """
+    isInfix :: String -> Bool
+    -- whether a name is an operator's, such as + or `div`
+    """
+    s != "" and s[0] not in "()'\"[_" and not s[0].isalnum()
+
+
+def isPrefix(s: str) -> bool = not isInfix(s)
+
+
+def atomic(s: str) -> bool =
+    """
+    atomic :: String -> Bool
+    -- whether what stands for a value never needs parentheses
+    """
+    not any(c.isspace() for c in s) or s[0] + s[-1] in ("''", '""', "[]", "()")
+
+
+def isNegativeLiteral(s: str) -> bool =
+    """
+    isNegativeLiteral :: String -> Bool
+    """
+    len(s) > 1 and s[0] == "-" and s[1:].isdigit()
+
+
+def isInfixedPrefix(s: str) -> bool =
+    """
+    isInfixedPrefix :: String -> Bool
+    -- whether a function is written as an operator: `div`
+    """
+    atomic(s) and s.startswith("`") and s.endswith("`")
+
+
+def toPrefix(s: str) -> str =
+    """
+    toPrefix :: String -> String
+    -- toPrefix("+") == "(+)", and toPrefix("`div`") == "div"
+    """
+    s[1:-1] if s.startswith("`") else "(" + s + ")"
+
+
+def outernmostPrec(s: str) -> int? =
+    """
+    outernmostPrec :: String -> Maybe Int
+    -- the precedence of a shown value such as 1 % 2, if it's an operator's
+    """
+    prec(parts[1]) if len(parts) == 3 and isInfix(parts[1]) else None where:
+        parts = s.split()
+
+
+# Names of variables:
+
+
+def variableNamesFromTemplate(name: str) -> str$[] =
+    """
+    variableNamesFromTemplate :: String -> [String]
+    -- names that go with one, without an end: x, y, z, x', y', … for x, and
+    --  xs, ys, zs, xs', … for xs
+    """
+    count() |> \map$(n => [s + "'" * n for s in start]) |> flatten if start else (
+        count(int(name[-1])) |> \map$(n => name[:-1] + str(n)) if name[-1].isdigit()
+        else [name] :: (count(1) |> \map$(n => name + str(n)))
+    ) where:
+        start = _first_names(name)
+
+
+case def _first_names:
+    """The names before the first with a prime, or () if numbers tell them apart instead."""
+    type(name: str) -> str[]
+    case("") = _first_names("x")
+    case("xy") = ["xy", "zw"]
+    case("xyz") = ["xyz", "uvw"]
+    case(name if name[-1].isdigit() or name in ("y", "z")) = ()
+    case(name if len(name) == 1 and "a" <= name <= "x") = [
+        chr(ord(name) + n) for n in range(3)
+    ]
+    case(name if name.endswith("s") and len(name) > 1) = (
+        [s + "s" for s in _first_names(name[:-1]) or _numbered(name[:-1])]
+    )
+    case(name if len(name) == 2 and ord(name[1]) - ord(name[0]) == 1) = [
+        name, chr(ord(name[0]) + 2) + chr(ord(name[1]) + 2)
+    ]
+    case(name) = [name]
+
+
+def _numbered(name: str) -> str[] = (
+    [*variableNamesFromTemplate(name)$[:10]]
+)
+
+
+__all__ = [
+    "appliedTy",
+    "argumentTy",
+    "asTypeRep",
+    "atomic",
+    "boolTy",
+    "countListTy",
+    "finalResultTy",
+    "isFunTy",
+    "isInfix",
+    "isInfixedPrefix",
+    "isListTy",
+    "isNegativeLiteral",
+    "isPrefix",
+    "mkComparisonTy",
+    "outernmostPrec",
+    "prec",
+    "resultTy",
+    "toPrefix",
+    "tyArity",
+    "typeFromRep",
+    "typeKey",
+    "typesIn",
+    "variableNamesFromTemplate",
+]

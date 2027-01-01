@@ -1,0 +1,576 @@
+"""
+Tests of Test.Speculate, whose examples are from the speculate package, as are the theories.
+"""
+
+import typing as T
+
+from prelude import Just, nothing, show
+from prelude.base.io import unIO
+from prelude.Data.Express import Expr, exprKey, val, value, \var
+from prelude.Test.Speculate import (
+    Args,
+    background,
+    constant,
+    foreground,
+    mkEq,
+    mkListable,
+    mkOrdLessEqual,
+    reifyInstances,
+    report,
+    showConstant,
+    speculate,
+)
+from prelude.Test.Speculate.Args import foregroundConstants, prepareArgs
+from prelude.Test.Speculate.CondReason import narrow
+from prelude.Test.Speculate.Engine import (
+    psortBy,
+    representativesFromAtoms,
+    theoryFromAtoms,
+)
+from prelude.Test.Speculate.Reason import (
+    commutativeOperators,
+    complete,
+    criticalPairs,
+    deduce,
+    emptyThy,
+    Equation,
+    equivalent,
+    groundJoinable,
+    initialize,
+    insert,
+    normalize,
+    okThy,
+    orient,
+    simplify,
+    theorize,
+    theorizeBy,
+    Thy,
+)
+from prelude.Test.Speculate.Reason.Order import (
+    dwo,
+    dwoBy,
+    gtExcept,
+    kbo,
+    kboBy,
+    sizeOrder,
+    weight,
+    weightExcept,
+)
+from prelude.Test.Speculate.Testing import (
+    isAssignment,
+    isEquation,
+    Testing,
+    unification,
+    unify,
+)
+from prelude.System.Console.CmdArgs.Explicit import processValue
+from prelude.tests.helpers import raised
+
+
+type Int2 = (int, int) -> int
+type Ints2 = (int[], int[]) -> int[]
+type Compare = (int, int) -> bool
+
+x: Expr = \var("x", int)
+y: Expr = \var("y", int)
+z: Expr = \var("z", int)
+zero: Expr = val(0)
+one: Expr = val(1)
+plus: Expr = value("+", (+), Int2)
+times: Expr = value("*", (*), Int2)
+minus: Expr = value("negate", (-), type int -> int)
+succ_: Expr = value("succ", (.+1), type int -> int)
+
+
+def add(a: Expr, b: Expr) -> Expr = plus(a)(b)
+
+
+def mul(a: Expr, b: Expr) -> Expr = times(a)(b)
+
+
+# Reasoning:
+
+
+def ac_thy() -> Thy = theorize(
+    [
+        (add(x, zero), x),
+        (mul(x, one), x),
+        (mul(x, zero), zero),
+        (add(zero, x), x),
+        (mul(one, x), x),
+        (mul(zero, x), zero),
+        (add(x, y), add(y, x)),
+        (mul(x, y), mul(y, x)),
+        (add(add(x, y), z), add(x, add(y, z))),
+        (mul(mul(x, y), z), mul(x, mul(y, z))),
+        (mul(x, add(y, y)), add(mul(x, y), mul(x, y))),
+    ]
+)
+
+
+GROUP: Equation[] = [
+    (add(zero, x), x),
+    (add(minus(x), x), zero),
+    (add(add(x, y), z), add(x, add(y, z))),
+]
+
+
+def test_completing_a_group() -> None:
+    thy = theorizeBy(dwo, GROUP)
+    assert fs{*thy.rules} == fs{
+        *GROUP,
+        (add(minus(x), add(x, y)), y),
+        (add(x, zero), x),
+        (add(x, add(minus(x), y)), y),
+        (minus(minus(x)), x),
+        (minus(zero), zero),
+        (add(x, minus(x)), zero),
+    }
+    assert thy.equations == []
+    assert okThy(thy)
+    assert normalize(thy, add(minus(minus(x)), add(minus(x), y))) == y
+    assert equivalent(thy, add(x, minus(x)), add(minus(y), y))
+    assert not equivalent(thy, add(x, y), add(y, x))
+
+
+def test_completing_a_group_with_kbo() -> None:
+    order = kboBy$(
+        weightExcept$(minus), gtExcept$((a, b) => exprKey(a) > exprKey(b), minus)
+    )
+    thy = theorizeBy(order, GROUP)
+    assert fs{*thy.rules} == fs{
+        *GROUP,
+        (add(minus(x), add(x, y)), y),
+        (add(minus(zero), x), x),
+        (add(x, zero), x),
+        (add(x, add(minus(x), y)), y),
+        (minus(minus(x)), x),
+        (add(x, minus(x)), zero),
+    }
+    assert thy.equations == [(minus(zero), zero)]
+
+
+def test_completing() -> None:
+    assert fs{*theorize([(mul(mul(x, y), mul(y, z)), y)]).rules} == fs{
+        (mul(mul(x, y), mul(y, z)), y),
+        (mul(x, mul(mul(x, y), z)), mul(x, y)),
+        (mul(mul(x, mul(y, z)), z), mul(y, z)),
+    }
+    peano = [(add(x, zero), x), (add(x, succ_(y)), succ_(add(x, y)))]
+    assert fs{*theorize(peano).rules} == fs{*peano}
+    by_size = theorizeBy(sizeOrder, peano)
+    assert by_size.rules == peano[:1] and by_size.equations == [
+        (peano[1][0], peano[1][1])
+    ]
+    distributive = theorize(
+        [
+            (mul(x, add(y, z)), add(mul(x, y), mul(x, z))),
+            (mul(add(x, y), z), add(mul(x, z), mul(y, z))),
+        ]
+    )
+    assert okThy(distributive)
+    assert equivalent(distributive, mul(add(x, x), y), mul(x, add(y, y)))
+
+
+def test_critical_pairs() -> None:
+    two = emptyThy.updated(
+        rules=[(add(add(x, y), z), add(x, add(y, z))), (add(minus(x), x), zero)]
+    )
+    assert len(criticalPairs(two)) == 2
+    assert all(equivalent(theorize([*two.rules]), a, b) for a, b in criticalPairs(two))
+    twice = emptyThy.updated(rules=[(minus(minus(x)), succ_(x))])
+    assert criticalPairs(twice) == [(minus(succ_(x)), succ_(minus(x)))]
+    assert deduce(twice).equations == [(minus(succ_(x)), succ_(minus(x)))]
+
+
+def test_steps_of_completing() -> None:
+    thy = initialize(3, dwo, GROUP)
+    assert okThy(thy) and not thy.rules and len(thy.equations) == 3
+    oriented = orient(thy)
+    assert oriented.equations == [] and len(oriented.rules) == 3
+    assert orient(oriented) == oriented and simplify(oriented) == oriented
+    done = complete(thy)
+    assert complete(done) == done
+    assert insert((minus(minus(y)), y), done) == done
+
+
+def test_ground_joinable() -> None:
+    thy = ac_thy()
+    joinable = [
+        (x, x),
+        (add(x, y), add(y, x)),
+        (add(x, add(y, one)), add(add(y, one), x)),
+        (mul(add(x, y), zero), mul(zero, add(y, x))),
+        (mul(zero, x), mul(zero, y)),
+    ]
+    assert all(groundJoinable(thy, a, b) for a, b in joinable)
+    assert not groundJoinable(thy, x, y)
+    assert commutativeOperators(thy) == [times, plus]
+    assert show(thy).startswith("rules:\n")
+
+
+def test_orders() -> None:
+    assert not dwo(zero, x) and not dwo(x, zero)
+    assert dwo(minus(x), zero) and dwo(add(minus(x), x), zero)
+    assert [
+        weight(e) for e in [x, zero, add(x, zero), mul(x, add(y, z)), minus(x)]
+    ] == [1, 1, 2, 3, 2]
+    assert weightExcept(minus, minus(minus(x))) == 1
+    assert sizeOrder(add(x, y), x) and not sizeOrder(add(x, x), y)
+    assert kbo(add(x, y), x) and not kbo(x, add(x, y))
+    assert dwoBy((a, b) => a == succ_ and b == plus)(succ_(x), x)
+
+
+# Testing:
+
+
+def test_unifying() -> None:
+    assert unify(add(x, zero), add(one, y)) == Just(add(one, zero))
+    assert unify(add(x, x), add(one, zero)) == nothing
+    assert unify(x, minus(x)) == nothing
+    assert unification(add(x, y), add(y, zero)) == {x: zero, y: zero}
+
+
+def test_testing() -> None:
+    tests = Testing([], 200)
+    assert tests.equal(add(x, y), add(y, x))
+    assert not tests.equal(add(x, y), x)
+    absolute = value("abs", abs, type int -> int)
+    assert tests.lessOrEqual(x, absolute(x)) and not tests.lessOrEqual(absolute(x), x)
+    assert tests.less(x, succ_(x)) and not tests.less(x, absolute(x))
+    le = value("<=", (<=), Compare)
+    assert tests.condEqual(le(zero)(x), absolute(x), x)
+    assert not tests.condEqual(le(x)(y), absolute(x), x)
+    assert not tests.condEqualM(150, le(zero)(x), absolute(x), x)
+    assert tests.trueRatio(le(x)(x)) == 1
+    eq = value("==", (==), Compare)
+    assert isEquation(eq(x)(y)) and not isEquation(le(x)(y))
+    assert isAssignment(eq(x)(y)) and not isAssignment(eq(add(x, y))(add(y, x)))
+
+
+def test_errors_arent_equal_to_anything() -> None:
+    tests = Testing([], 100)
+    inverse = value("recip", (1//.), type int -> int)
+    assert not tests.equal(inverse(x), inverse(x))
+    assert tests.equal(inverse(one), one)
+
+
+def test_narrowing() -> None:
+    graph = {
+        val(n): [val(m) for m in range(2, 13) if m % n == 0 and m != n]
+        for n in range(2, 13)
+    }
+    assert narrow(e => e in [val(n) for n in (2, 4, 6, 12)], graph) == [val(12)]
+    assert narrow(e => e in [val(5), val(7)], graph) == [val(5), val(7)]
+
+
+def test_psort() -> None:
+    divides = (a, b) => a != b and b % a == 0
+    assert psortBy(divides, [1, 2, 3, 4, 6, 12]) == [
+        (1, 2),
+        (1, 3),
+        (2, 4),
+        (2, 6),
+        (3, 6),
+        (4, 12),
+        (6, 12),
+    ]
+
+
+def test_theory_from_atoms() -> None:
+    tests = Testing([], 200)
+    atoms = [[value("_", None, int), zero, plus]]
+    thy = theoryFromAtoms(tests, 5, atoms)
+    assert normalize(thy, add(x, zero)) == x
+    assert equivalent(thy, add(add(x, y), z), add(z, add(y, x)))
+    assert [
+        [str(e) for e in tier] for tier in representativesFromAtoms(tests, 3, atoms)
+    ][2] == ["_ + _ :: Integer"]
+
+
+# Whole reports, which are Haskell's:
+
+
+def laws(args: Args, capsys: T.Any) -> str:
+    """What a report says after its settings and constants."""
+    unIO(report(args))
+    return capsys.readouterr().out.split("\n\n", 2)[2].strip("\n")
+
+
+def test_report_about_subtraction(capsys: T.Any) -> None:
+    args = Args(
+        constants=[
+            showConstant(0),
+            showConstant(1),
+            constant("id", ident, type int -> int),
+            constant("+", (+), Int2),
+            minus,
+            constant("-", (-)$(?, ?), Int2),
+        ]
+    )
+    assert laws(args, capsys) == """\
+             id x == x
+negate (negate x) == x
+            x + 0 == x
+     x + negate x == 0
+            x + y == y + x
+            x - y == x + negate y
+   negate (x + y) == negate x + negate y
+      (x + y) + z == x + (y + z)
+
+    x <= x + 1
+x - 1 <= x"""
+
+
+def is_subsequence(xs: int[], ys: int[]) -> bool = all(n in rest for n in xs) where:
+    rest = iter(ys)
+
+
+LISTS: Expr[] = [
+    showConstant([], type int[]),
+    constant(":", (x, xs) => [x, *xs], type (int, int[]) -> int[]),
+    constant("++", (+), Ints2),
+]
+
+
+def test_report_about_length(capsys: T.Any) -> None:
+    args = Args(
+        instances=[mkOrdLessEqual(is_subsequence, type int[])],
+        constants=[
+            background,
+            *LISTS,
+            constant("unused", ident, type int -> int),
+            showConstant(0),
+            foreground,
+            constant("length", len, type int[] -> int),
+        ],
+        exclude=["unused"],
+    )
+    assert [e.head.name for e in foregroundConstants(args)] == ["length"]
+    assert laws(args, capsys) == """\
+    length (x:xs) == length (y:xs)
+length (xs ++ ys) == length (ys ++ xs)
+
+         0 <= length xs
+ length xs <= length (x:xs)
+ length xs <= length (xs ++ ys)
+length [x] <= length (x:xs)"""
+
+
+type Pair = (int; int)
+type Triple = (int; int; int)
+
+
+def test_report_about_tuples(capsys: T.Any) -> None:
+    args = Args(
+        maxSemiSize=0,
+        maxVars=3,
+        instances=[reifyInstances(Triple)],
+        constants=[
+            showConstant(()),
+            constant("id", ident, type (;) -> (;)),
+            constant("id", ident, type int -> int),
+            constant("id", ident, type Pair -> Pair),
+            constant("id", ident, type Triple -> Triple),
+            constant(",", (a, b) => (a, b), type (int, int) -> Pair),
+            constant(",,", (a, b, c) => (a, b, c), type (int, int, int) -> Triple),
+            constant("fst", .[0], type Pair -> int),
+            constant("snd", .[1], type Pair -> int),
+            constant("swap", .[::-1], type Pair -> Pair),
+            constant("right", (def ((a, b, c)) => (c, a, b)), type Triple -> Triple),
+            constant("left", (def ((a, b, c)) => (b, c, a)), type Triple -> Triple),
+        ],
+    )
+    assert laws(args, capsys) == """\
+                     id x == x
+                fst (x,y) == x
+                snd (x,y) == y
+                    id xy == xy
+          (fst xy,snd xy) == xy
+                  swap xy == (snd xy,fst xy)
+                   id xyz == xyz
+right (right (right xyz)) == xyz
+                 left xyz == right (right xyz)
+            right (x,y,z) == (z,x,y)"""
+
+
+def small(**settings: T.Any) -> Args =
+    """A few constants, with at most three of them in an expression."""
+    Args(
+        maxSize=4,
+        maxTests=100,
+        constants=[
+            constant("abs", abs, type int -> int),
+            constant("+", (+), Int2),
+            background,
+            showConstant(0),
+            constant("<=", (<=), Compare),
+        ],
+    )._replace(**settings)
+
+
+def test_settings_and_conditions(capsys: T.Any) -> None:
+    unIO(report(small(maxCondSize=3, showCounts=True)))
+    assert capsys.readouterr().out == """\
+max expr size  =    4
+  |- on ineqs  =    3
+  |- on conds  =    3
+max  #-tests   =  100
+min  #-tests   =    5  (to consider p ==> q true)
+max  #-vars    =    2  (for inequational and conditional laws)
+
+_ :: Bool
+_ :: Integer
+abs :: Integer -> Integer
+(+) :: Integer -> Integer -> Integer
+0 :: Integer
+(<=) :: Integer -> Integer -> Bool
+True :: Bool
+False :: Bool
+(==) :: Bool -> Bool -> Bool
+(==) :: Integer -> Integer -> Bool
+
+(x <= abs x) == True
+(0 <= abs x) == True
+(abs x <= x) == (0 <= x)
+(x == abs x) == (0 <= x)
+    (x == 0) == (abs x <= 0)
+       x + 0 == x
+ abs (abs x) == abs x
+       x + y == y + x
+
+x <= abs x
+0 <= abs x
+
+x <= 0 ==> x + abs x == 0
+
+#-equations      = 8
+#-semi-equations = 2
+#-cond-equations = 1
+
+"""
+
+
+def test_command_line(capsys: T.Any, monkeypatch: T.Any) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        ["laws", "-s3", "-AOSC", "--tests=50", "--min-tests=10%", "--exclude", "0"],
+    )
+    unIO(speculate(small()))
+    assert capsys.readouterr().out == """\
+abs (abs x) == abs x
+      x + y == y + x
+
+"""
+    changed = processValue(
+        prepareArgs(small()), ["-s3", "-m10%", "-r1", "-r0", "-v", "1", "-a"]
+    )
+    assert changed.maxSize == 3 and changed.minTests(50) == 5
+    assert changed.showClassesFor == [0, 1] and changed.maxVars == 1
+    assert background not in changed.constants
+    monkeypatch.setattr("sys.argv", ["laws", "--help"])
+    unIO(speculate(small()))
+    assert "--max-constants" in capsys.readouterr().out
+
+
+def test_graph(capsys: T.Any) -> None:
+    unIO(
+        report(
+            small(
+                maxSize=3,
+                constants=[constant("&&", (and), type (bool, bool) -> bool)],
+                showDot=True,
+                showArgs=False,
+                showConstants=False,
+                showEquations=False,
+                showSemiequations=False,
+                showConditions=False,
+            )
+        )
+    )
+    assert capsys.readouterr().out == """\
+digraph G {
+  rankdir = BT
+  "p\\n1/2\\n50%" -> "True\\n1/1\\n100%"
+  "q\\n1/2\\n50%" -> "True\\n1/1\\n100%"
+  "False\\n0/1\\n0%" -> "p && q\\n1/4\\n25%"
+  "p && q\\n1/4\\n25%" -> "p\\n1/2\\n50%"
+  "p && q\\n1/4\\n25%" -> "q\\n1/2\\n50%"
+
+"p\\n1/2\\n50%" [style=filled, fillcolor = "#efdfdf"]
+"q\\n1/2\\n50%" [style=filled, fillcolor = "#efdfdf"]
+"True\\n1/1\\n100%" [style=filled, fillcolor = "#ffffff"]
+"False\\n0/1\\n0%" [style=filled, fillcolor = "#ffdfbf"]
+"p && q\\n1/4\\n25%" [style=filled, fillcolor = "#dfc7cf"]
+
+
+}
+"""
+
+
+def test_classes(capsys: T.Any) -> None:
+    only = dict(
+        showArgs=False,
+        showConstants=False,
+        showEquations=False,
+        showSemiequations=False,
+        showConditions=False,
+    )
+    unIO(report(small(maxSize=3, showClassesFor=[0, 1], **only)))
+    assert capsys.readouterr().out == """\
+_ :: Bool
+_ :: Integer
+0 :: Integer
+abs _ :: Integer
+_ + _ :: Integer
+_ <= _ :: Bool
+_ <= 0 :: Bool
+0 <= _ :: Bool
+0 <= 0 :: Bool
+
+p :: Bool
+x <= x :: Bool
+x <= 0 :: Bool
+0 <= x :: Bool
+x :: Integer
+0 :: Integer
+abs x :: Integer
+x + x :: Integer
+
+Number of Eq schema classes: 9
+Number of Eq 1-var classes: 8
+"""
+
+
+def test_wrong_instances(capsys: T.Any) -> None:
+    args = small(instances=[mkOrdLessEqual((a, b) => a + 1 <= b, int)], showArgs=False)
+    assert raised(() => unIO(report(args))) `isinstance` Exception
+    out = capsys.readouterr().out
+    assert (
+        "Error: (<=) :: Integer -> Integer -> Bool  is not an ordering (not reflexive"
+        in out
+    )
+    assert "refusing to run" in out
+
+
+def test_other_values_and_comparisons(capsys: T.Any) -> None:
+    close = [
+        *mkEq((a, b) => a % 5 == b % 5, int),
+        *mkOrdLessEqual((a, b) => a % 5 <= b % 5, int),
+    ]
+    args = Args(
+        maxSize=3,
+        maxTests=60,
+        instances=[close, mkListable([[n] for n in range(20)], int)],
+        constants=[constant("+", (+), Int2), showConstant(5), showConstant(0)],
+        showSemiequations=False,
+        showConstantLaws=True,
+    )
+    assert laws(args, capsys) == """\
+    0 == 5
+x + 5 == x
+x + y == y + x"""
+
+
+def test_types_of_constants() -> None:
+    assert raised(() => constant("f", x => x)) `isinstance` Exception

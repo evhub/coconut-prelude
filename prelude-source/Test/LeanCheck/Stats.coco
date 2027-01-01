@@ -1,0 +1,183 @@
+"""
+Test.LeanCheck.Stats: what the values that properties are tested with are like.
+
+    classStats(100, (def (xs: T.List[int]) => len(xs)))
+
+prints how many of the first 100 lists have each length.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStrLn
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Test.LeanCheck.Core import _arguments_of, flattenT, tiers
+
+
+def _tiers_for(func: T.Any) -> T.Any = tiers(_arguments_of(func)[0])
+
+
+def _label(x: T.Any) -> str = x if x `isinstance` str else show(x)
+
+
+def classStats(n: int, func: (...) -> T.Any) -> IO[Unit] =
+    """
+    classStats :: (Listable a, Show b) => Int -> (a -> b) -> IO ()
+    -- how many of the first n values the function gives each result for
+    """
+    putStrLn(table(" ", [
+        [f"{label}:", f"{found}/{len(xs)}", f"{100 * found // len(xs)}%"]
+        for label, found in countsOn(x => _label(func(x)), xs)
+    ])) where:
+        xs = [*flattenT(_tiers_for(func))$[:n]]
+
+
+def classStatsT(n: int, func: (...) -> T.Any) -> IO[Unit] =
+    """
+    classStatsT :: (Listable a, Show b) => Int -> (a -> b) -> IO ()
+    -- how many of the values in each of the first n tiers the function gives
+    --  each result for
+    """
+    putStrLn(table("  ", [
+        ["", "tot ", *map(str, range(n))],
+        [" "],
+        _row("tot", [len(tier) for tier in labels]),
+        *(
+            _row(label, [tier.count(label) for tier in labels])
+            for label, _ in counts(flatten(labels))
+        ),
+    ])) where:
+        labels = [
+            [_label(func(x)) for x in tier] for tier in iter(_tiers_for(func))$[:n]
+        ]
+
+
+def _row(label: str, found: T.List[int]) -> T.List[str] =
+    [f"{label}:", f"{sum(found)} ", *map(str, found)]
+
+
+def conditionStats(
+    n: int,
+    conditions: (str; (...) -> bool)$[],
+    tp: T.Any = None,
+) -> IO[Unit] =
+    """
+    conditionStats :: Listable a => Int -> [(String,a->Bool)] -> IO ()
+    -- how many of the first n values each condition is True for (whose type
+    --  is the conditions' argument's, if it isn't given)
+    """
+    putStrLn(table(" ", [
+        [f"{name}:", f"{found}/{len(xs)}", f"{100 * found // len(xs)}%"]
+        for name, holds in all_conditions
+        for found in [sum(1 for x in xs if holds(x))]
+    ])) where:
+        all_conditions = [*conditions]
+        xs = [*flattenT(_tiers_of(tp, all_conditions))$[:n]]
+
+
+def conditionStatsT(
+    n: int,
+    conditions: (str; (...) -> bool)$[],
+    tp: T.Any = None,
+) -> IO[Unit] =
+    """
+    conditionStatsT :: Listable a => Int -> [(String,a->Bool)] -> IO ()
+    -- how many of the values in each of the first n tiers each condition is
+    --  True for
+    """
+    putStrLn(table(" ", [
+        [f"{name}:", *(str(sum(1 for x in tier if holds(x))) for tier in found)]
+        for name, holds in [("total", const(True)), *all_conditions]
+    ])) where:
+        all_conditions = [*conditions]
+        found = [*iter(_tiers_of(tp, all_conditions))$[:n]]
+
+
+def _tiers_of(tp: T.Any, conditions: T.List[T.Any]) -> T.Any =
+    _tiers_for(conditions[0][1]) if tp is None else tiers(tp)
+
+
+def classify[A](xs: A$[]) -> T.List[T.List[A]] =
+    """
+    classify :: Eq a => [a] -> [[a]]
+    -- groups of equal values, wherever they are
+    """
+    classifyBy((==), xs)
+
+
+def classifyBy[A](eq: (A, A) -> bool, xs: A$[]) -> T.List[T.List[A]] =
+    """
+    classifyBy :: (a -> a -> Bool) -> [a] -> [[a]]
+    """
+    _classified(eq, (), tuple(xs))
+
+
+case def _classified:
+    type(eq: T.Any, done: T.Tuple[T.Any, ...], left: T.Tuple[T.Any, ...]) -> T.Any
+    case(_, done, ()) = [*done]
+    case(eq, done, (x,) + rest) = _classified(
+        eq,
+        (*done, [x, *(y for y in rest if eq(y, x))]),
+        tuple(y for y in rest if not eq(y, x)),
+    )
+
+
+def classifyOn[A](func: A -> T.Any, xs: A$[]) -> T.List[T.List[A]] =
+    """
+    classifyOn :: Eq b => (a -> b) -> [a] -> [[a]]
+    """
+    [[x for x, _ in group] for group in classifyBy(
+        ((p, q) => p[1] == q[1]), [(x, func(x)) for x in xs]
+    )]
+
+
+def \counts[A](xs: A$[]) -> T.List[(A; int)] =
+    """
+    counts :: Eq a => [a] -> [(a,Int)]
+    """
+    countsBy((==), xs)
+
+
+def countsBy[A](eq: (A, A) -> bool, xs: A$[]) -> T.List[(A; int)] =
+    """
+    countsBy :: (a -> a -> Bool) -> [a] -> [(a,Int)]
+    """
+    [(group[0], len(group)) for group in classifyBy(eq, xs)]
+
+
+def countsOn[A, B](func: A -> B, xs: A$[]) -> T.List[(B; int)] =
+    """
+    countsOn :: Eq b => (a -> b) -> [a] -> [(b,Int)]
+    """
+    counts(map(func, xs))
+
+
+def table(separator: str, rows: T.List[T.List[str]]) -> str =
+    """
+    table :: String -> [[String]] -> String
+    -- rows of cells, aligned to the right
+    """
+    "".join(
+        separator.join(cell.rjust(width) for cell, width in zip(row, widths)).rstrip(
+            " "
+        ) + "\n"
+        for row in full
+    ).removesuffix("\n") where:
+        columns = max(map(len, rows), default=0)
+        full = [["" for _ in range(columns - len(row))] + row for row in rows]
+        widths = [max(map(len, column)) for column in zip(*full)]
+
+
+__all__ = [
+    "classify",
+    "classifyBy",
+    "classifyOn",
+    "classStats",
+    "classStatsT",
+    "conditionStats",
+    "conditionStatsT",
+    "counts",
+    "countsBy",
+    "countsOn",
+    "table",
+]

@@ -1,0 +1,65 @@
+"""
+Test.Hspec.LeanCheck: LeanCheck's properties as examples for Hspec (the
+hspec-leancheck package).
+
+    def reversesTwice(xs: T.List[int]) -> bool = xs[::-1][::-1] == xs
+
+    describe("reverse",
+        prop("is its own inverse", reversesTwice),
+        it("is its own inverse for longer lists", propertyFor(5000, reversesTwice)),
+    )
+
+A property can also give an expectation, such as x `shouldBe` y. The rest of
+Test.LeanCheck is exported from here too.
+"""
+
+import typing as T
+
+import prelude.Test.LeanCheck as _LC
+from prelude.base.io import IO
+from prelude.Test.Hspec.Core.Spec import Spec, it
+from prelude.Test.LeanCheck import *  # type: ignore  # NOQA (re-exported)
+from prelude.Test.LeanCheck.IO import assertHolds
+
+
+data Property(tests: int, prop: T.Any):
+    """
+    data Property = Ok | Failed String
+    -- here, a property and how many choices of its arguments to try, which
+    --  are only tried when its example runs
+    """
+
+    def __evaluateExample__(self, _: T.Any) -> IO[T.Any] =
+        """What Hspec does with one."""
+        IO(() => assertHolds(self.tests, self.prop))
+
+
+def propertyFor(n: int, prop: T.Any) -> Property =
+    """
+    propertyFor :: Testable a => Int -> a -> Property
+    """
+    Property(n, prop)
+
+
+def \property(prop: T.Any) -> Property =
+    """
+    property :: Testable a => a -> Property
+    -- tested for 200 choices of its arguments
+    """
+    propertyFor(200, prop)
+
+
+def prop(name: str, func: T.Any) -> Spec =
+    """
+    prop :: Testable a => String -> a -> Spec
+    """
+    it(name, \property(func))
+
+
+__all__ = [
+    "Property",
+    "prop",
+    "property",
+    "propertyFor",
+]
+__all__.extend(_LC.__all__)  # NOQA (re-exported; pyright reads this form)

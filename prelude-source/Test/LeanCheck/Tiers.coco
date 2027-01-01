@@ -1,0 +1,348 @@
+"""
+Test.LeanCheck.Tiers: more ways to make tiers, for a type's __tiers__.
+
+    data Bag[A](items: A[]):
+        @staticmethod
+        def __tiers__(tp: T.Any = int) -> Tiered[Bag] = bagCons(Bag, tp)
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStrLn
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Test.LeanCheck.Core import (
+    Tiered,
+    asTiers,
+    bagChoicesWith,
+    bagsOf,
+    choicesWith,
+    concatT,
+    cons0,
+    delay,
+    filterT,
+    listsOf,
+    mapT,
+    maps,
+    noDupListsOf,
+    normalizeT,
+    productWith,
+    products,
+    setChoicesWith,
+    setsOf,
+    tiers,
+    tiersFrom,
+)
+from prelude.Test.LeanCheck.Function import finite
+
+
+def listCons(func: T.Any -> T.Any, tp: T.Any) -> Tiered[T.Any] =
+    """
+    listCons :: Listable a => ([a] -> b) -> [[b]]
+    """
+    mapT(func, listsOf(tiers(tp)))
+
+
+def bagCons(func: T.Any -> T.Any, tp: T.Any) -> Tiered[T.Any] =
+    """
+    bagCons :: Listable a => ([a] -> b) -> [[b]]
+    -- for a constructor that takes a list whose order doesn't matter
+    """
+    mapT(func, bagsOf(tiers(tp)))
+
+
+def setCons(func: T.Any -> T.Any, tp: T.Any) -> Tiered[T.Any] =
+    """
+    setCons :: Listable a => ([a] -> b) -> [[b]]
+    -- for a constructor that takes a list that's a set
+    """
+    mapT(func, setsOf(tiers(tp)))
+
+
+def noDupListCons(func: T.Any -> T.Any, tp: T.Any) -> Tiered[T.Any] =
+    """
+    noDupListCons :: Listable a => ([a] -> b) -> [[b]]
+    -- for a constructor that takes a list without repetitions
+    """
+    mapT(func, noDupListsOf(tiers(tp)))
+
+
+def mapCons(func: T.Any -> T.Any, key: T.Any, value: T.Any) -> Tiered[T.Any] =
+    """
+    mapCons :: (Listable a, Listable b) => ([(a,b)] -> c) -> [[c]]
+    -- for a constructor that takes a list of pairs whose keys are different
+    """
+    mapT(func, maps(tiers(key), tiers(value)))
+
+
+case def maybeCons0[A]:
+    """
+    maybeCons0 :: Maybe b -> [[b]]
+    """
+    type(mx: Maybe[A]) -> Tiered[A]
+    case(Just(x)) = cons0(x)
+    case(_) = Tiered.__empty__()
+
+
+def maybeCons1(func: T.Any -> Maybe[T.Any], tp: T.Any) -> Tiered[T.Any] =
+    """
+    maybeCons1 :: Listable a => (a -> Maybe b) -> [[b]]
+    -- cons1, without the values for which func gives Nothing
+    """
+    delay(mapMaybeT(func, tiers(tp)))
+
+
+def maybeCons2(
+    func: (T.Any, T.Any) -> Maybe[T.Any],
+    tp: T.Any,
+    tp2: T.Any,
+) -> Tiered[T.Any] =
+    """
+    maybeCons2 :: (Listable a, Listable b) => (a -> b -> Maybe c) -> [[c]]
+    """
+    delay(productMaybeWith(func, tiers(tp), tiers(tp2)))
+
+
+def product3[A, B, C](xss: A$[]$[], yss: B$[]$[], zss: C$[]$[]) -> Tiered[(A; B; C)] =
+    """
+    product3 :: [[a]] -> [[b]]-> [[c]] -> [[(a,b,c)]]
+    """
+    product3With(((x, y, z) => (x, y, z)), xss, yss, zss)
+
+
+def product3With[A, B, C, D](
+    func: (A, B, C) -> D,
+    xss: A$[]$[],
+    yss: B$[]$[],
+    zss: C$[]$[],
+) -> Tiered[D] =
+    """
+    product3With :: (a->b->c->d) -> [[a]] -> [[b]] -> [[c]] -> [[d]]
+    """
+    productWith((def ((x, y), z) => func(x, y, z)), productWith((,), xss, yss), zss)
+
+
+def productMaybeWith[A, B, C](
+    func: (A, B) -> Maybe[C],
+    xss: A$[]$[],
+    yss: B$[]$[],
+) -> Tiered[C] =
+    """
+    productMaybeWith :: (a->b->Maybe c) -> [[a]] -> [[b]] -> [[c]]
+    """
+    catMaybesT(productWith(func, xss, yss))
+
+
+def distinctPairsWith[A, B](func: (A, A) -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    distinctPairsWith :: (a -> a -> b) -> [[a]] -> [[b]]
+    """
+    concatT(choicesWith((x, rest) => mapT((y => func(x, y)), rest), xss))
+
+
+def distinctPairs[A](xss: A$[]$[]) -> Tiered[(A; A)] =
+    """
+    distinctPairs :: [[a]] -> [[(a,a)]]
+    -- pairs of two different values
+    """
+    distinctPairsWith((,), xss)
+
+
+def unorderedPairsWith[A, B](func: (A, A) -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    unorderedPairsWith :: (a -> a -> b) -> [[a]] -> [[b]]
+    """
+    concatT(bagChoicesWith((x, rest) => mapT((y => func(x, y)), rest), xss))
+
+
+def unorderedPairs[A](xss: A$[]$[]) -> Tiered[(A; A)] =
+    """
+    unorderedPairs :: [[a]] -> [[(a,a)]]
+    -- each pair in only one order
+    """
+    unorderedPairsWith((,), xss)
+
+
+def unorderedDistinctPairsWith[A, B](func: (A, A) -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    unorderedDistinctPairsWith :: (a -> a -> b) -> [[a]] -> [[b]]
+    """
+    concatT(setChoicesWith((x, rest) => mapT((y => func(x, y)), rest), xss))
+
+
+def unorderedDistinctPairs[A](xss: A$[]$[]) -> Tiered[(A; A)] =
+    """
+    unorderedDistinctPairs :: [[a]] -> [[(a,a)]]
+    -- pairs of two different values, each in only one order
+    """
+    unorderedDistinctPairsWith((,), xss)
+
+
+def listsOfLength[A](n: int, xss: A$[]$[]) -> Tiered[A[]] =
+    """
+    listsOfLength :: Int -> [[a]] -> [[[a]]]
+    """
+    products(xss for _ in range(n))
+
+
+def deleteT[A](x: A, xss: A$[]$[]) -> Tiered[A] =
+    """
+    deleteT :: Eq a => a -> [[a]] -> [[a]]
+    -- without the first value that's x
+    """
+    normalizeT(tiersFrom(n => (
+        found.at(n) |?> _without$(x, first()[1]) if n == first()[0] else found.at(n)
+    ))) where:
+        found = asTiers(xss)
+        first = memoize(
+            () => next(
+                (
+                    (n, i)
+                    for n, tier in enumerate(found)
+                    for i, y in enumerate(tier)
+                    if y == x
+                ),
+                (-1, -1),
+            )
+        )
+
+
+def _without(x: T.Any, i: int, tier: T.Any[]) -> T.Any[] = [*tier[:i], *tier[i + 1 :]]
+
+
+def discardT[A](pred: A -> bool, xss: A$[]$[]) -> Tiered[A] =
+    """
+    discardT :: (a -> Bool) -> [[a]] -> [[a]]
+    """
+    filterT((x => not pred(x)), xss)
+
+
+def discardLaterT[A](pred: (A, A) -> bool, xss: A$[]$[]) -> Tiered[A] =
+    """
+    discardLaterT :: (a -> a -> Bool) -> [[a]] -> [[a]]
+    -- without any value y for which pred(y, x) is True for a value x that's
+    --  kept before it
+    """
+    tiersFrom(n => kept(n) |?> .[1] |?> list) where:
+        found = asTiers(xss)
+        kept: int -> T.Any = memoize(n => found.at(n) |?> _keeping$(
+            pred, () if n == 0 else kept(n - 1) |> (earlier => earlier[0] + earlier[1])
+        ))
+
+
+def _keeping(pred: T.Any, before: T.Tuple[T.Any, ...], tier: T.Any[]) -> T.Any =
+    """What was kept before a tier, and what's kept of it."""
+    (before, reduce(
+        (kept, y) => kept if any(pred(y, x) for x in (*before, *kept)) else (*kept, y),
+        tier,
+        (),
+    ))
+
+
+def nubT[A](xss: A$[]$[]) -> Tiered[A] =
+    """
+    nubT :: Ord a => [[a]] -> [[a]]
+    -- without repetitions
+    """
+    discardLaterT((==), xss)
+
+
+def catMaybesT[A](xss: Tiered[Maybe[A]]) -> Tiered[A] =
+    """
+    catMaybesT :: [[Maybe a]] -> [[a]]
+    """
+    mapT(.x, filterT((mx => mx `isinstance` Just), T.cast(T.Any, xss)))
+
+
+def mapMaybeT[A, B](func: A -> Maybe[B], xss: A$[]$[]) -> Tiered[B] =
+    """
+    mapMaybeT :: (a -> Maybe b) -> [[a]] -> [[b]]
+    """
+    catMaybesT(mapT(func, xss))
+
+
+def choices[A](xss: A$[]$[]) -> Tiered[(A; Tiered[A])] =
+    """
+    choices :: [[a]] -> [[(a,[[a]])]]
+    -- each value, with the tiers without it
+    """
+    choicesWith((,), xss)
+
+
+def bagChoices[A](xss: A$[]$[]) -> Tiered[(A; Tiered[A])] =
+    """
+    bagChoices :: [[a]] -> [[(a,[[a]])]]
+    -- each value, with the tiers from it on
+    """
+    bagChoicesWith((,), xss)
+
+
+def setChoices[A](xss: A$[]$[]) -> Tiered[(A; Tiered[A])] =
+    """
+    setChoices :: [[a]] -> [[(a,[[a]])]]
+    -- each value, with the tiers after it
+    """
+    setChoicesWith((,), xss)
+
+
+def showTiers(n: int, xss: T.Any$[]$[]) -> str =
+    """
+    showTiers :: Show a => Int -> [[a]] -> String
+    -- the first n tiers, each on a line, or on one for each value if any of
+    --  those is longer than a line
+    """
+    _lines(shown[:n] + (["..."] if len(shown) > n else [])) where:
+        shown = [
+            _lines([show(x) for x in tier]) for tier in iter(asTiers(xss))$[: n + 1]
+        ]
+
+
+case def _lines:
+    type(shown: T.List[str]) -> str
+    case([]) = "[]"
+    case([one] if "\n" not in one) = f"[{one}]"
+    case(shown) = "".join(
+        start + text.replace("\n", "\n  ") + "\n"
+        for start, text in zip(["[ "] :: cycle([", "]), shown)
+    ) + "]"
+
+
+def printTiers(n: int, xss: T.Any$[]$[]) -> IO[Unit] =
+    """
+    printTiers :: Show a => Int -> [[a]] -> IO ()
+    """
+    putStrLn(showTiers(n, xss))
+
+
+__all__ = [
+    "bagChoices",
+    "bagCons",
+    "catMaybesT",
+    "choices",
+    "deleteT",
+    "discardLaterT",
+    "discardT",
+    "distinctPairs",
+    "distinctPairsWith",
+    "finite",
+    "listCons",
+    "listsOfLength",
+    "mapCons",
+    "mapMaybeT",
+    "maybeCons0",
+    "maybeCons1",
+    "maybeCons2",
+    "noDupListCons",
+    "nubT",
+    "printTiers",
+    "product3",
+    "product3With",
+    "productMaybeWith",
+    "setChoices",
+    "setCons",
+    "showTiers",
+    "unorderedDistinctPairs",
+    "unorderedDistinctPairsWith",
+    "unorderedPairs",
+    "unorderedPairsWith",
+]

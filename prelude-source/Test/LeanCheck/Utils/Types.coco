@@ -1,0 +1,402 @@
+"""
+Test.LeanCheck.Utils.Types: types to test properties with.
+
+Int1 to Word4 have few values, so a property can be checked for all of them,
+and A to F stand for a function's type variables. The rest say which values of
+another type are wanted: NoDup[int] lists without repetitions, X[Int] ints
+that include the largest, and Lower lowercase letters. (In Haskell these wrap
+the values; here the values are ordinary lists, ints, and strs.)
+
+    def prop_head(xs: NoDup[int]) -> bool = nub(xs) == xs
+"""
+
+import typing as T
+
+from prelude.Data.Int import FixedInt, Int, _IntBase
+from prelude.Test.LeanCheck.Core import (
+    Tiered,
+    _range,
+    listBounded,
+    listsOf,
+    mapT,
+    tiers,
+    tiersFrom,
+    toTiers, operator +|,
+)
+from prelude.Test.LeanCheck.Tiers import bagCons, mapCons, noDupListCons, setCons
+from prelude.typevars import Ta, Tb
+
+
+# Small types of numbers:
+
+
+class Int1(FixedInt):
+    """Ints of one bit: -1 and 0."""
+    _bits = 1
+
+
+class Int2(FixedInt):
+    """Ints from -2 to 1, whose arithmetic wraps around."""
+    _bits = 2
+
+
+class Int3(FixedInt):
+    """Ints from -4 to 3, whose arithmetic wraps around."""
+    _bits = 3
+
+
+class Int4(FixedInt):
+    """Ints from -8 to 7, whose arithmetic wraps around."""
+    _bits = 4
+
+
+class Word1(FixedInt):
+    """Ints of one bit: 0 and 1."""
+    _bits = 1
+    _signed = False
+
+
+class Word2(FixedInt):
+    """Ints from 0 to 3, whose arithmetic wraps around."""
+    _bits = 2
+    _signed = False
+
+
+class Word3(FixedInt):
+    """Ints from 0 to 7, whose arithmetic wraps around."""
+    _bits = 3
+    _signed = False
+
+
+class Word4(FixedInt):
+    """Ints from 0 to 15, whose arithmetic wraps around."""
+    _bits = 4
+    _signed = False
+
+
+class Nat(_IntBase):
+    """Natural numbers: 0, 1, 2, … A difference that would be negative is 0."""
+
+    def __new__(cls, x: T.SupportsInt = 0) -> T.Self = int.__new__(cls, max(0, int(x)))
+
+    @staticmethod
+    def __tiers__() -> Tiered[Nat] = tiersFrom(n => [Nat(n)])
+
+
+class _Modular(_IntBase):
+    """The natural numbers below _count, whose arithmetic wraps around."""
+    _count: T.ClassVar[int] = 1
+
+    def __new__(cls, x: T.SupportsInt = 0) -> T.Self =
+        int.__new__(cls, int(x) % cls._count)
+
+    @classmethod
+    def __minBound__(cls) -> T.Self = cls(0)
+
+    @classmethod
+    def __maxBound__(cls) -> T.Self = cls(cls._count - 1)
+
+    @classmethod
+    def __toEnum__(cls, n: int) -> T.Self = cls(n)
+
+    @classmethod
+    def __tiers__(cls) -> Tiered[T.Self] = toTiers(listBounded(cls))
+
+
+class Nat1(_Modular):
+    """Natural numbers modulo 1: 0."""
+
+
+class Nat2(_Modular):
+    """Natural numbers modulo 2: 0 and 1."""
+    _count = 2
+
+
+class Nat3(_Modular):
+    """Natural numbers modulo 3: 0, 1, and 2."""
+    _count = 3
+
+
+class Nat4(_Modular):
+    """Natural numbers modulo 4: 0 to 3."""
+    _count = 4
+
+
+class Nat5(_Modular):
+    """Natural numbers modulo 5: 0 to 4."""
+    _count = 5
+
+
+class Nat6(_Modular):
+    """Natural numbers modulo 6: 0 to 5."""
+    _count = 6
+
+
+class Nat7(_Modular):
+    """Natural numbers modulo 7: 0 to 6."""
+    _count = 7
+
+
+class A(Nat6):
+    """
+    A type to use for a function's type variable: to test map, say that its
+    function is an A -> B.
+    """
+
+
+class B(Nat6):
+    """A type for a second type variable."""
+
+
+class C(Nat6):
+    """A type for a third type variable."""
+
+
+class D(Nat6):
+    """A type for a fourth type variable."""
+
+
+class E(Nat6):
+    """A type for a fifth type variable."""
+
+
+class F(Nat6):
+    """A type for a sixth type variable."""
+
+
+# Lists:
+
+
+class NoDup(T.List[Ta]):
+    """
+    newtype NoDup a
+    -- lists without repetitions
+    """
+
+    @staticmethod
+    def __tiers__(tp: T.Any = int) -> Tiered[T.List[T.Any]] = noDupListCons(list, tp)
+
+
+class Bag(T.List[Ta]):
+    """
+    newtype Bag a
+    -- lists whose order doesn't matter: each bag is found once
+    """
+
+    @staticmethod
+    def __tiers__(tp: T.Any = int) -> Tiered[T.List[T.Any]] = bagCons(list, tp)
+
+
+class Set(T.List[Ta]):
+    """
+    newtype Set a
+    -- lists without repetitions whose order doesn't matter: each set is found
+    --  once
+    """
+
+    @staticmethod
+    def __tiers__(tp: T.Any = int) -> Tiered[T.List[T.Any]] = setCons(list, tp)
+
+
+class Map(T.List[T.Tuple[Ta, Tb]]):
+    """
+    newtype Map a b
+    -- lists of pairs with different keys, whose order doesn't matter
+    """
+
+    @staticmethod
+    def __tiers__(key: T.Any = int, value: T.Any = int) -> Tiered[T.List[T.Any]] =
+        mapCons(list, key, value)
+
+
+# Extreme numbers:
+
+
+class X(int, T.Generic[Ta]):
+    """
+    newtype X a
+    -- the numbers of a type with bounds, where the largest and smallest come
+    --  early: 0, 1, -1, maxBound, minBound, 2, -2, maxBound - 1, …
+    """
+
+    @staticmethod
+    def __tiers__(tp: T.Any = Int) -> Tiered[T.Any] = toTiers(_extreme(tp))
+
+
+class Xs(T.List[Ta]):
+    """
+    newtype Xs a
+    -- lists of extreme numbers
+    """
+
+    @staticmethod
+    def __tiers__(tp: T.Any = Int) -> Tiered[T.List[T.Any]] = mapT(
+        list, listsOf(tiers(T.cast(T.Any, X)[tp]))
+    )
+
+
+def _extreme(tp: T.Any) -> T.Iterator[T.Any] = (
+    listBounded(tp) if high - low < 4
+    else iter([tp(0)] :: map(tp, _extremes(1, high) +| _extremes(-1, low))) if low < 0
+    else iter(
+        [tp(0)]
+        :: map(
+            tp, _two_to_one(iter(range(1, middle + 1)), iter(range(high, middle, -1)))
+        )
+    )
+) where:
+    low, high = int(tp.__minBound__()), int(tp.__maxBound__())
+    middle = high // 3 * 2
+
+
+def _extremes(near: int, far: int) -> T.Iterator[int] = iter(
+    range(near, middle + step, step) +| range(far, middle, -step)
+) where:
+    middle = near // 2 + far // 2 + (1 if near % 2 and far % 2 else 0)
+    step = 1 if far > near else -1
+
+
+def _two_to_one(xs: T.Iterator[int], ys: T.Iterator[int]) -> T.Iterator[int] =
+    """Two of the first for each of the second."""
+    flatten(
+        [*pair, *ys$[:1]] for pair in groupsof(2, xs)
+    ) :: ys |> iter
+
+
+# Letters:
+
+
+class _Letters(str):
+    """Some of the letters, each of which is an ordinary str."""
+    _letters: T.ClassVar[str] = ""
+
+    @classmethod
+    def __tiers__(cls) -> Tiered[str] = toTiers(cls._letters)
+
+
+class _Strings(str):
+    """Strs of some of the letters."""
+    _letter: T.ClassVar[T.Any] = _Letters
+
+    @classmethod
+    def __tiers__(cls) -> Tiered[str] = mapT("".join, listsOf(tiers(cls._letter)))
+
+
+_LOWER: str = "".join(_range("a", "z"))
+_UPPER: str = "".join(_range("A", "Z"))
+_DIGITS: str = "".join(_range("0", "9"))
+
+
+class Space(_Letters):
+    """Spaces of any kind."""
+    _letters = " \t\n\r\f\v"
+
+
+class Lower(_Letters):
+    """Lowercase letters."""
+    _letters = _LOWER
+
+
+class Upper(_Letters):
+    """Uppercase letters."""
+    _letters = _UPPER
+
+
+class Alpha(_Letters):
+    """Letters: aAbBcC…"""
+    _letters = "".join(_LOWER +| _UPPER)
+
+
+class Letter(Alpha):
+    """Letters, as Alpha."""
+
+
+class Digit(_Letters):
+    """Digits."""
+    _letters = _DIGITS
+
+
+class AlphaNum(_Letters):
+    """Digits and letters: 0a1A2b3B…"""
+    _letters = "".join(_DIGITS +| (_LOWER +| _UPPER))
+
+
+class Spaces(_Strings):
+    """Strs of spaces."""
+    _letter = Space
+
+
+class Lowers(_Strings):
+    """Strs of lowercase letters."""
+    _letter = Lower
+
+
+class Uppers(_Strings):
+    """Strs of uppercase letters."""
+    _letter = Upper
+
+
+class Alphas(_Strings):
+    """Strs of letters."""
+    _letter = Alpha
+
+
+class Letters(_Strings):
+    """Strs of letters, as Alphas."""
+    _letter = Letter
+
+
+class Digits(_Strings):
+    """Strs of digits."""
+    _letter = Digit
+
+
+class AlphaNums(_Strings):
+    """Strs of digits and letters."""
+    _letter = AlphaNum
+
+
+__all__ = [
+    "A",
+    "Alpha",
+    "AlphaNum",
+    "AlphaNums",
+    "Alphas",
+    "B",
+    "Bag",
+    "C",
+    "D",
+    "Digit",
+    "Digits",
+    "E",
+    "F",
+    "Int1",
+    "Int2",
+    "Int3",
+    "Int4",
+    "Letter",
+    "Letters",
+    "Lower",
+    "Lowers",
+    "Map",
+    "Nat",
+    "Nat1",
+    "Nat2",
+    "Nat3",
+    "Nat4",
+    "Nat5",
+    "Nat6",
+    "Nat7",
+    "NoDup",
+    "Set",
+    "Space",
+    "Spaces",
+    "Upper",
+    "Uppers",
+    "Word1",
+    "Word2",
+    "Word3",
+    "Word4",
+    "X",
+    "Xs",
+]

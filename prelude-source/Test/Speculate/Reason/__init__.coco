@@ -1,0 +1,911 @@
+"""
+Test.Speculate.Reason: reasoning with equations, by rewriting expressions.
+
+A Thy (a theory) has rules, which rewrite an expression to a lesser one, and
+equations such as x + y == y + x, whose sides aren't either. complete finds
+more of them, as Knuth and Bendix did, until expressions that are equal by the
+equations are rewritten to the same one, in most cases:
+
+    thy = theorize([(plus(x, zero), x), (plus(x, y), plus(y, x))])
+    equivalent(thy, plus(plus(zero, y), x), plus(x, y)) is True
+"""
+
+import typing as T
+
+from prelude.Data.Express.Canon import canonicalize, canonicalizeWith
+from prelude.Data.Express.Core import (
+    App,
+    Expr,
+    exprKey,
+    isConst,
+    nubSubexprs,
+    showExpr,
+    typ,
+    unfoldApp,
+    Value,
+)
+from prelude.Data.Express.Fold import foldPair, unfoldPair
+from prelude.Data.Express.Instances import Instances, lookupNames
+from prelude.Data.Express.Map import renameVarsBy, substituteValues
+from prelude.Data.Express.Match import hasInstanceOf, isInstanceOf, matching
+from prelude.Data.Express.Utils import typeKey
+from prelude.Test.Speculate.Testing import hasCanonInstanceOf, unification
+import prelude.Test.Speculate.Reason.Order as _Order
+from prelude.Test.Speculate.Reason.Order import *  # NOQA (re-exported)
+
+
+type Equation = (Expr; Expr)
+
+
+def _flip(equation: Equation) -> Equation = (equation[1], equation[0])
+
+
+def _nub_sorted(equations: Equation$[]) -> Equation[] =
+    sorted(frozenset(equations), key=(pair => (exprKey(pair[0]), exprKey(pair[1]))))
+
+
+class Thy:
+    """
+    data Thy = Thy { rules :: [Rule], equations :: [Equation], … }
+    -- a theory: canReduceTo is the order that rules go down by, sortKey what
+    --  sorts equations, closureLimit how many steps equivalent takes with
+    --  equations, and keepE says which expressions are small enough to have
+    --  rules of their own
+    """
+
+    def __init__(
+        self,
+        rules: Equation[] = (),
+        equations: Equation[] = (),
+        canReduceTo: (Expr, Expr) -> bool = dwo,
+        sortKey: Expr -> T.Any = exprKey,
+        closureLimit: int = 0,
+        keepE: Expr -> bool = const(True),
+        invalid: Equation[] = (),
+    ) -> None:
+        self.rules = rules
+        self.equations = equations
+        self.canReduceTo = canReduceTo
+        self.sortKey = sortKey
+        self.closureLimit = closureLimit
+        self.keepE = keepE
+        self.invalid = invalid
+        # what expressions are rewritten to, and the rules for each form of them
+        self._normal: Expr -> Expr = memoize(2**16)(self._normalize)
+        self._normal_e: Expr -> Expr = memoize(2**16)(self._normalize_e)
+        self._rules_for: (Expr, int) -> Equation[] = memoize(
+            _with_head$(rules)
+        )
+        self._equations_for: (Expr, int) -> Equation[] = memoize(
+            _with_head$([*equations, *\map(_flip, equations)])
+        )
+
+    def updated(self, **fields: T.Any) -> Thy =
+        """This theory with other fields."""
+        Thy(
+            **{
+                "rules": self.rules,
+                "equations": self.equations,
+                "canReduceTo": self.canReduceTo,
+                "sortKey": self.sortKey,
+                "closureLimit": self.closureLimit,
+                "keepE": self.keepE,
+                "invalid": self.invalid,
+                **fields,
+            }
+        )
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Thy and _same(self, other)
+
+    def __hash__(self) -> int = hash(tuple(self.rules))
+
+    def __show__(self) -> str = showThy(self)
+
+    def __repr__(self) -> str =
+        f"<Thy of {len(self.rules)} rules and {len(self.equations)} equations>"
+
+    def _normalize(self, e: Expr) -> Expr =
+        """An expression with the rules used wherever they can be, from the inside out."""
+        (
+            inside if new is None
+            else self._normal(new)
+        ) where:
+            inside = _inside(self._normal, e)
+            new = next(_reduced(inside, self._rules_for), None)
+
+    def _normalize_e(self, e: Expr) -> Expr =
+        """As _normalize, but equations are used too, if that gives a lesser expression."""
+        (
+            inside if new is None
+            else self._normal_e(new)
+        ) where:
+            inside = _inside(self._normal_e, e)
+            new = next(_reduced(inside, self._rules_for), None) ?? next(
+                (
+                    other for other in _reduced(inside, self._equations_for)
+                    if self.canReduceTo(inside, other)
+                ),
+                None,
+            )
+
+
+def _inside(func: Expr -> Expr, e: Expr) -> Expr = (
+    e if not e `isinstance` App or new_func is e.func and new_arg is e.arg
+    else App(new_func, new_arg)
+) where:
+    new_func, new_arg = (
+        (func(e.func), func(e.arg)) if e `isinstance` App else (e, e)
+    )
+
+
+def _with_head(rules: Equation[], head: Expr, nargs: int) -> Equation[] =
+    """The rules that could rewrite an expression with this head, and so many arguments."""
+    [
+        rule for rule in rules
+        if rule[0].nargs == nargs and rule[0].head == head
+        or rule[0].head.isVar and rule[0].nargs <= nargs
+    ]
+
+
+def _reduced(e: Expr, rules_for: (Expr, int) -> Equation[]) -> T.Iterator[Expr] =
+    """What each of the rules makes of a whole expression."""
+    (
+        substituteValues(after, found)
+        for before, after in rules_for(e.head, e.nargs)
+        if before.size <= e.size and (found := matching(e, before)) is not None
+    )
+
+
+def _same(thy: Thy, other: Thy) -> bool = (
+    [*thy.rules] == [*other.rules]
+    and [*thy.equations] == [*other.equations]
+    and thy.closureLimit == other.closureLimit
+)
+
+
+emptyThy: Thy = Thy()
+
+
+def _eqn_key(thy: Thy, equation: Equation) -> T.Any =
+    """
+    compareEqn :: Thy -> Equation -> Equation -> Ordering
+    """
+    (thy.sortKey(equation[0]), thy.sortKey(equation[1]))
+
+
+def okThy(thy: Thy) -> bool =
+    """
+    okThy :: Thy -> Bool
+    -- whether everything that should be true of a theory is
+    """
+    (
+        all(thy.canReduceTo(x, y) for x, y in thy.rules)
+        and all(thy.sortKey(x) >= thy.sortKey(y) for x, y in thy.equations)
+        and all(typ(x) == typ(y) for x, y in both)
+        and all(canonicalizeEqn(thy, e) == e for e in thy.equations)
+        and all(canonicalizeRule(rule) == rule for rule in thy.rules)
+        and all(_keeps(thy, e) for e in both)
+    ) where:
+        both = [*thy.rules, *thy.equations]
+
+
+def _keeps(thy: Thy, equation: Equation) -> bool =
+    thy.keepE(equation[0]) and thy.keepE(equation[1])
+
+
+def keepUpToLength(limit: int) -> (Expr -> bool) =
+    """
+    keepUpToLength :: Int -> Expr -> Bool
+    """
+    e => e.size <= limit
+
+
+def keepMaxOf(equations: Equation[]) -> (Expr -> bool) =
+    """
+    keepMaxOf :: [Equation] -> Expr -> Bool
+    -- keeps those a little larger than any of these
+    """
+    keepUpToLength(1 + max((e.size for pair in equations for e in pair), default=0))
+
+
+# Rewriting:
+
+
+def normalize(thy: Thy, e: Expr) -> Expr =
+    """
+    normalize :: Thy -> Expr -> Expr
+    -- rewrites an expression with the rules
+    """
+    thy._normal(e)
+
+
+def normalizeE(thy: Thy, e: Expr) -> Expr =
+    """
+    normalizeE :: Thy -> Expr -> Expr
+    -- and with the equations, where that gives something lesser
+    """
+    thy._normal_e(e)
+
+
+def isNormal(thy: Thy, e: Expr) -> bool = normalizeE(thy, e) == e
+
+
+def isRootNormal(thy: Thy, e: Expr) -> bool =
+    """
+    isRootNormal :: Thy -> Expr -> Bool
+    -- whether no rule rewrites the whole expression
+    """
+    not any(e `isInstanceOf` before for before, _ in thy.rules)
+
+
+def isRootNormalE(thy: Thy, e: Expr) -> bool =
+    """
+    isRootNormalE :: Thy -> Expr -> Bool
+    """
+    isRootNormal(thy, e) and not any(
+        thy.canReduceTo(e, other)
+        for other in _reduced(e, thy._equations_for)
+    )
+
+
+case def reductions1:
+    """
+    reductions1 :: Rule -> Expr -> [Expr]
+    -- what a rule makes of an expression when it's used in one place
+    """
+    type(rule: Equation, e: Expr) -> Expr[]
+    case((before, _), e if before.size > e.size) = []
+    case(rule, class App(func, arg) as e) = [
+        *_at_root(rule, e),
+        *(new(arg) for new in reductions1(rule, func)),
+        *(func(new) for new in reductions1(rule, arg)),
+    ]
+    case(rule, e) = _at_root(rule, e)
+
+
+def _at_root(rule: Equation, e: Expr) -> Expr[] =
+    [] if found is None else [substituteValues(rule[1], found)] where:
+        found = matching(e, rule[0])
+
+
+def _closure(thy: Thy, e: Expr) -> Expr[] =
+    """What an expression is equal to in as many steps as closureLimit."""
+    _closed(
+        [*thy.equations, *\map(_flip, thy.equations)],
+        thy.closureLimit,
+        frozenset(),
+        frozenset([normalizeE(thy, e)]),
+    )
+
+
+case def _closed:
+    type(
+        rules: Equation[],
+        steps: int,
+        old: T.AbstractSet[Expr],
+        new: T.AbstractSet[Expr],
+    ) -> Expr[]
+    case(_, steps, old, new if steps == 0 or not new) = [*new, *old]
+    case(rules, steps, old, new) = _closed(rules, steps - 1, known, more - known) where:
+        known = old | new
+        more = frozenset(
+            other for e in new for rule in rules for other in reductions1(rule, e)
+        )
+
+
+def equivalent(thy: Thy, x: Expr, y: Expr) -> bool =
+    """
+    equivalent :: Thy -> Expr -> Expr -> Bool
+    -- whether two expressions are equal by a theory, as far as it can tell
+    """
+    normalizeE(thy, x) == normalizeE(thy, y) or thy.closureLimit > 0 and not (
+        frozenset(normalizeE(thy, e) for e in _closure(thy, normalizeE(thy, x)))
+        `isdisjoint` [normalizeE(thy, e) for e in _closure(thy, normalizeE(thy, y))]
+    )
+
+
+def isdisjoint(xs: T.AbstractSet[Expr], ys: Expr[]) -> bool = xs.isdisjoint(ys)
+
+
+def equivalentInstance(thy: Thy, x: Expr, y: Expr) -> bool =
+    """
+    equivalentInstance :: Thy -> Expr -> Expr -> Bool
+    -- whether the first is equal to something of the other's form
+    """
+    normalizeE(thy, x) == normalizeE(thy, y) or any(
+        e `isInstanceOf` pattern for e in xs for pattern in ys
+    ) where:
+        xs, ys = (
+            frozenset(normalizeE(thy, e) for e in _closure(thy, normalizeE(thy, side)))
+            for side in (x, y)
+        )
+
+
+# Names and order:
+
+
+def canonicalizeRule(rule: Equation) -> Equation =
+    """
+    canonicalizeRule :: Rule -> Rule
+    -- with variables called x, y, z, … in the order that they appear
+    """
+    canonicalizeRuleWith([], rule)
+
+
+def canonicalizeRuleWith(instances: Instances, rule: Equation) -> Equation =
+    """
+    canonicalizeRuleWith :: Instances -> Rule -> Rule
+    """
+    unfoldPair(canonicalizeWith(lookupNames$(instances), foldPair(rule)))
+
+
+def canonicalizeEqn(thy: Thy, equation: Equation) -> Equation =
+    """
+    canonicalizeEqn :: Thy -> Equation -> Equation
+    -- as canonicalizeRule, with the greater side first
+    """
+    canonicalizeEqnWith(thy, [], equation)
+
+
+def canonicalizeEqnWith(
+    thy: Thy,
+    instances: Instances,
+    equation: Equation,
+) -> Equation =
+    """
+    canonicalizeEqnWith :: Thy -> Instances -> Equation -> Equation
+    """
+    _flip(
+        canonicalizeRuleWith(
+            instances,
+            equation if thy.sortKey(equation[0]) < thy.sortKey(equation[1])
+            else _flip(equation),
+        )
+    )
+
+
+def canonicalizeThyWith(instances: Instances, thy: Thy) -> Thy =
+    """
+    canonicalizeThyWith :: Instances -> Thy -> Thy
+    """
+    thy.updated(
+        rules=[canonicalizeRuleWith(instances, rule) for rule in thy.rules],
+        equations=[canonicalizeEqnWith(thy, instances, e) for e in thy.equations],
+    )
+
+
+# Completing:
+
+
+def _ground_joinable(
+    thy: Thy,
+    rules_for: (Expr, int) -> Equation[],
+    x: Expr,
+    y: Expr,
+) -> bool =
+    """
+    groundJoinable :: Thy -> Expr -> Expr -> Bool
+    -- whether two expressions are equal by a theory whatever values their
+    --  variables have, in one of a few ways; rules_for gives all that it has,
+    --  either way around, by what it's about
+    """
+    (
+        x == y
+        or any(_matches_both(rule, x, y) for rule in rules_for(x.head, x.nargs))
+        or len(xs) == len(ys) and xs[0] == ys[0] and all(
+            _ground_joinable(thy, rules_for, a, b) for a, b in zip(xs[1:], ys[1:])
+        )
+        or all(
+            normalize(thy, substituteValues(x, order)) == normalize(
+                thy, substituteValues(y, order)
+            )
+            for order in _constifications(tuple(_vars_together(x, y)))
+        )
+    ) where:
+        xs = unfoldApp(x)
+        ys = unfoldApp(y)
+
+
+def groundJoinable(thy: Thy, x: Expr, y: Expr) -> bool = _ground_joinable(
+    thy, _all_rules(thy), x, y
+)
+
+
+def _all_rules(thy: Thy) -> ((Expr, int) -> Equation[]) = memoize(
+    _with_head$([
+        rule
+        for e in [*thy.rules, *thy.equations]
+        for rule in (e, _flip(e))
+    ])
+)
+
+
+def _vars_together(x: Expr, y: Expr) -> Expr[] =
+    sorted(frozenset([*x.nubVars, *y.nubVars]), key=.key)
+
+
+def _matches_both(rule: Equation, x: Expr, y: Expr) -> bool =
+    """Whether a rule's variables stand for the same things in both."""
+    left is not None and (right := matching(y, rule[1])) is not None and (
+        {(v, e) for v, e in left.items()} == {(v, e) for v, e in right.items()}
+    ) where:
+        left = matching(x, rule[0])
+
+
+@memoize(2**10)
+def _constifications(vs: Expr[]) -> T.Mapping[Expr, Expr][] =
+    """
+    constifications :: Expr -> [Expr]
+    -- variables replaced with constants of the same names, in every order
+    """
+    reduce(
+        (so_far, ways) => [{**known, **way} for known in so_far for way in ways],
+        (_orders(same) for same in collectby(.tp, vs).values()),
+        [{}],
+    )
+
+
+def _orders(vs: Expr[]) -> T.Mapping[Expr, Expr][] =
+    [dict(zip(vs, order)) for order in _permutations(constants)] where:
+        constants = [Value(v.head.name[1:], typ(v), None) for v in vs]
+
+
+def _permutations(es: Expr[]) -> Expr[][] =
+    [
+        [e, *rest]
+        for n, e in enumerate(es)
+        for rest in _permutations([*es[:n], *es[n + 1 :]])
+    ] if es else [[]]
+
+
+def _overlaps(x: Expr, y: Expr) -> Expr[] =
+    """What both sides of two rules could rewrite, in the same place or one inside the other."""
+    [
+        *dict.fromkeys(
+            canonicalize(substituteValues(y_, found))
+            for sub in nubSubexprs(y_)
+            if not sub.isVar and (found := unification(x_, sub)) is not None
+        )
+    ] where:
+        x_ = renameVarsBy((.+"1"), x)
+        y_ = renameVarsBy((.+"2"), y)
+
+
+@memoize(2**16)
+def _critical(r: Equation, s: Equation) -> Equation[] =
+    """What two rules make of the same expression, if it isn't the same."""
+    [
+        *dict.fromkeys(
+            (a, b) if a.key >= b.key else (b, a)
+            for e in _overlaps(r[0], s[0])
+            for a in reductions1(r, e)
+            for b in reductions1(s, e)
+            if a != b
+        )
+    ]
+
+
+def criticalPairs(thy: Thy) -> Equation[] =
+    """
+    criticalPairs :: Thy -> [(Expr,Expr)]
+    """
+    [
+        *dict.fromkeys(
+            pair for r in thy.rules for s in thy.rules for pair in _critical(r, s)
+        )
+    ]
+
+
+def normalizedCriticalPairs(thy: Thy) -> Equation[] =
+    """
+    normalizedCriticalPairs :: Thy -> [(Expr,Expr)]
+    """
+    sorted(
+        frozenset(
+            canonicalizeEqn(thy, pair)
+            for pair in frozenset(
+                (normalize(thy, x), normalize(thy, y)) for x, y in criticalPairs(thy)
+            )
+            if pair[0] != pair[1] and not _ground_joinable(thy, rules, *pair)
+        ),
+        key=_eqn_key$(thy),
+    ) where:
+        rules = _all_rules(thy)
+
+
+def insert(equation: Equation, thy: Thy) -> Thy =
+    """
+    insert :: Equation -> Thy -> Thy
+    -- adds an equation, if it doesn't follow from the others, and completes
+    --  the theory
+    """
+    thy if normalize(thy, equation[0]) == normalize(thy, equation[1]) else complete(
+        thy.updated(
+            equations=_nub_sorted([canonicalizeEqn(thy, equation), *thy.equations])
+        )
+    )
+
+
+def append(thy: Thy, equations: Equation[]) -> Thy =
+    """
+    append :: Thy -> [Equation] -> Thy
+    -- adds equations, without completing the theory
+    """
+    thy.updated(
+        equations=_nub_sorted(
+            [
+                *thy.equations,
+                *(
+                    canonicalizeEqn(thy, (left, right))
+                    for left, right in (
+                        (normalize(thy, x), normalize(thy, y)) for x, y in equations
+                    )
+                    if left != right
+                ),
+            ]
+        )
+    ) if equations else thy
+
+
+def complete(thy: Thy) -> Thy =
+    """
+    complete :: Thy -> Thy
+    -- finds rules and equations that follow from those of a theory, until it
+    --  knows them all, and leaves out those that others make unneeded
+    """
+    thy if new == thy else complete(new) where:
+        new = (
+            thy
+            |> simplify
+            |> \delete
+            |> _delete_ground_joinable
+            |> orient
+            |> compose
+            |> collapse
+            |> deduce
+        )
+
+
+def deduce(thy: Thy) -> Thy =
+    """
+    deduce :: Thy -> Thy
+    -- adds the critical pairs
+    """
+    thy.updated(
+        equations=_nub_sorted(
+            [*thy.equations, *filter(_keeps$(thy), normalizedCriticalPairs(thy))]
+        )
+    )
+
+
+def orient(thy: Thy) -> Thy =
+    """
+    orient :: Thy -> Thy
+    -- turns equations into rules, if one side is less than the other
+    """
+    thy.updated(
+        equations=[e for e, rule in oriented if rule is None],
+        rules=_nub_sorted(
+            [
+                *thy.rules,
+                *(canonicalizeRule(rule) for _, rule in oriented if rule is not None),
+            ]
+        ),
+    ) where:
+        oriented = [(e, _as_rule(thy, e)) for e in thy.equations if _keeps(thy, e)]
+
+
+def _as_rule(thy: Thy, e: Equation) -> Equation? = (
+    e if thy.canReduceTo(*e)
+    else _flip(e) if thy.canReduceTo(*_flip(e))
+    else None
+)
+
+
+def \delete(thy: Thy) -> Thy =
+    """
+    delete :: Thy -> Thy
+    -- leaves out equations with the same expression on both sides
+    """
+    thy.updated(equations=[e for e in thy.equations if e[0] != e[1]])
+
+
+def _delete_ground_joinable(thy: Thy) -> Thy =
+    thy.updated(
+        equations=[
+            e for e in thy.equations
+            if not _ground_joinable(
+                thy,
+                (head, nargs) => [
+                    rule for rule in rules(head, nargs) if rule != e and rule != _flip(e)
+                ],
+                *e,
+            )
+        ]
+    ) where:
+        rules = _all_rules(thy)
+
+
+def simplify(thy: Thy) -> Thy =
+    """
+    simplify :: Thy -> Thy
+    -- rewrites the sides of equations
+    """
+    thy.updated(
+        equations=_nub_sorted(
+            canonicalizeEqn(thy, (normalize(thy, x), normalize(thy, y)))
+            for x, y in thy.equations
+        )
+    )
+
+
+def compose(thy: Thy) -> Thy =
+    """
+    compose :: Thy -> Thy
+    -- rewrites what rules give
+    """
+    thy.updated(
+        rules=_nub_sorted(
+            canonicalizeRule((x, normalize(thy, y))) for x, y in thy.rules
+        )
+    )
+
+
+def collapse(thy: Thy) -> Thy =
+    """
+    collapse :: Thy -> Thy
+    -- turns rules for what others rewrite back into equations
+    """
+    thy.updated(
+        equations=_nub_sorted(
+            [*thy.equations, *(e for _, collapsed in found for e in collapsed)]
+        ),
+        rules=[rule for rule, collapsed in found if not collapsed],
+    ) where:
+        found = [(rule, _collapsed(thy, rule)) for rule in thy.rules]
+
+
+def _collapsed(thy: Thy, rule: Equation) -> Equation[] = [
+    canonicalizeEqn(thy, (e, rule[1]))
+    for other in thy.rules
+    if other[0].size <= rule[0].size
+    and other != rule
+    and rule[0] `hasInstanceOf` other[0]
+    and not other[0] `hasInstanceOf` rule[0]
+    for e in reductions1(other, rule[0])
+]
+
+
+# Theories from equations:
+
+
+def theorize(equations: Equation[]) -> Thy =
+    """
+    theorize :: [Equation] -> Thy
+    """
+    theorizeBy(emptyThy.canReduceTo, equations)
+
+
+def theorizeBy(canReduceTo: (Expr, Expr) -> bool, equations: Equation[]) -> Thy =
+    """
+    theorizeBy :: (Expr -> Expr -> Bool) -> [Equation] -> Thy
+    -- what follows from some equations
+    """
+    (
+        initialize(3, canReduceTo, equations)
+        |> complete
+        |> canonicalizeThyWith$([])
+        |> finalize
+    )
+
+
+def initialize(
+    closureLimit: int,
+    canReduceTo: (Expr, Expr) -> bool,
+    equations: Equation[],
+) -> Thy =
+    """
+    initialize :: Int -> (Expr -> Expr -> Bool) -> [Equation] -> Thy
+    -- a theory that isn't complete yet
+    """
+    emptyThy.updated(
+        equations=_nub_sorted(canonicalizeEqn(emptyThy, e) for e in equations),
+        keepE=keepMaxOf(equations),
+        canReduceTo=canReduceTo,
+        closureLimit=closureLimit,
+    )
+
+
+def defaultKeep(thy: Thy) -> Thy =
+    """
+    defaultKeep :: Thy -> Thy
+    """
+    thy.updated(keepE=keepMaxOf([*thy.equations, *thy.rules]))
+
+
+def finalize(thy: Thy) -> Thy =
+    """
+    finalize :: Thy -> Thy
+    -- without the equations that follow from the rest
+    """
+    discardRedundantEquations(thy)
+
+
+def discardRedundantEquations(thy: Thy) -> Thy =
+    """
+    discardRedundantEquations :: Thy -> Thy
+    """
+    thy.updated(
+        equations=_needed(
+            kept => thy.updated(equations=kept),
+            False,
+            [],
+            _discard_later(
+                _is_instance_of_eqn,
+                [
+                    *reversed(
+                        sorted(thy.equations, key=(pair => pair[0].size + pair[1].size))
+                    )
+                ],
+            ),
+        )
+    )
+
+
+def _discard_later(
+    redundant: (Equation, Equation) -> bool,
+    equations: Equation[],
+) -> Equation[] =
+    """Without those that an earlier one makes redundant."""
+    reduce(
+        (kept, e) => kept if any(redundant(e, k) for k in kept) else [*kept, e],
+        equations,
+        [],
+    )
+
+
+def _is_instance_of_eqn(e: Equation, pattern: Equation) -> bool = (
+    e[0] `hasCanonInstanceOf` pattern[0] and e[1] `hasCanonInstanceOf` pattern[1]
+    or e[0] `hasCanonInstanceOf` pattern[1] and e[1] `hasCanonInstanceOf` pattern[0]
+)
+
+
+case def _needed:
+    """Those that don't follow from the rest (with those already kept too, or not)."""
+    type(
+        thy_with: Equation[] -> Thy,
+        with_kept: bool,
+        kept: Equation[],
+        left: Equation[],
+    ) -> Equation[]
+    case(_, _, kept, []) = kept
+    case(thy_with, with_kept, kept, [e, *rest]) =
+        _needed(
+            thy_with,
+            with_kept,
+            (
+                kept if equivalent(thy_with([*kept, *rest] if with_kept else rest), *e)
+                else [e, *kept]
+            ),
+            rest,
+        )
+
+
+def discardRedundantRulesByEquations(thy: Thy) -> Thy =
+    """
+    discardRedundantRulesByEquations :: Thy -> Thy
+    """
+    thy.updated(
+        rules=_needed(
+            kept => thy.updated(rules=kept), True, [], [*reversed(thy.rules)]
+        )
+    )
+
+
+def finalEquations(
+    shouldShow: Equation -> bool,
+    instances: Instances,
+    thy: Thy,
+) -> Equation[] =
+    """
+    finalEquations :: (Equation -> Bool) -> Instances -> Thy -> [Equation]
+    -- the equations of a theory, without those that follow from others, and
+    --  sorted by their types and how complex they are
+    """
+    sorted(
+        filter(shouldShow, [*final.rules, *\map(_flip, final.equations)]),
+        key=(pair => (typeKey(typ(pair[0])), thy.sortKey(foldPair(pair)))),
+    ) where:
+        final = canonicalizeThyWith(
+            instances, discardRedundantRulesByEquations(finalize(thy))
+        )
+
+
+def doubleCheck(equal: (Expr, Expr) -> bool, thy: Thy) -> Thy =
+    """
+    doubleCheck :: (Expr -> Expr -> Bool) -> Thy -> Thy
+    -- leaves out what a test says isn't true, which goes into invalid
+    """
+    thy.updated(
+        rules=[e for e in thy.rules if equal(*e)],
+        equations=[e for e in thy.equations if equal(*e)],
+        invalid=[e for e in [*thy.rules, *thy.equations] if not equal(*e)],
+    )
+
+
+def commutativeOperators(thy: Thy) -> Expr[] =
+    """
+    commutativeOperators :: Thy -> [Expr]
+    """
+    [x.head for x, y in thy.equations if _is_commutative(unfoldApp(x), unfoldApp(y))]
+
+
+case def _is_commutative:
+    type(left: Expr[], right: Expr[]) -> bool
+    case([f, x, y], [g, z, w]) =
+        isConst(f) and f == g and x.isVar and y.isVar and x != y and (x, y) == (w, z)
+    case(_, _) = False
+
+
+def showThy(thy: Thy) -> str =
+    """
+    showThy :: Thy -> String
+    """
+    (
+        ("rules:\n" + _shown(canonical.rules) if canonical.rules else "no rules.\n")
+        + ("equations:\n" + _shown(canonical.equations) if canonical.equations else "")
+    ) where:
+        canonical = canonicalizeThyWith([], thy)
+
+
+def _shown(equations: Equation[]) -> str =
+    "".join(f"{showExpr(x)} == {showExpr(y)}\n" for x, y in equations)
+
+
+__all__ = [
+    *_Order.__all__,
+    "append",
+    "canonicalizeEqn",
+    "canonicalizeEqnWith",
+    "canonicalizeRule",
+    "canonicalizeRuleWith",
+    "canonicalizeThyWith",
+    "collapse",
+    "commutativeOperators",
+    "complete",
+    "compose",
+    "criticalPairs",
+    "deduce",
+    "defaultKeep",
+    "delete",
+    "discardRedundantEquations",
+    "discardRedundantRulesByEquations",
+    "doubleCheck",
+    "emptyThy",
+    "Equation",
+    "equivalent",
+    "equivalentInstance",
+    "finalEquations",
+    "finalize",
+    "groundJoinable",
+    "initialize",
+    "insert",
+    "isdisjoint",
+    "isNormal",
+    "isRootNormal",
+    "isRootNormalE",
+    "keepMaxOf",
+    "keepUpToLength",
+    "normalize",
+    "normalizedCriticalPairs",
+    "normalizeE",
+    "okThy",
+    "orient",
+    "reductions1",
+    "showThy",
+    "simplify",
+    "theorize",
+    "theorizeBy",
+    "Thy",
+]

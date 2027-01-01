@@ -1,0 +1,418 @@
+"""
+Tests for Text.Alex, most of which are the tests of Haskell's alex.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.do_notation import do
+from prelude.base.types import Left, Right
+from prelude.Text.Alex import (
+    Alex,
+    AlexEOF,
+    AlexError,
+    AlexPosn,
+    AlexSkip,
+    AlexToken,
+    alexError,
+    alexGScan,
+    alexGetInput,
+    alexGetStartCode,
+    alexGetUserState,
+    alexMonadScan,
+    alexMove,
+    alexScan,
+    alexScanPosnTokens,
+    alexScanTokens,
+    alexScanUser,
+    alexSetUserState,
+    alexStart,
+    alexStartPos,
+    andBegin,
+    begin,
+    lexer,
+    runAlex,
+    skip,
+    state,
+    token,
+)
+from prelude.Text.Alex.CharSet import (
+    CharSet,
+    charSet,
+    charSetComplement,
+    charSetMinus,
+    charSetRange,
+    charSetSingleton,
+    charSetUnion,
+    emptyCharSet,
+)
+from prelude.Text.Alex.Syntax import nullable, predefined, readMacros, readPattern, shown
+from prelude.tests.helpers import raised
+
+
+data Let(pos)
+data In(pos)
+data Sym(pos, c)
+data Var(pos, name)
+data Int(pos, n)
+
+
+_MACROS = r"""
+    $digit = 0-9            -- digits
+    $alpha = [a-zA-Z]       -- alphabetic characters
+"""
+
+
+def _rules(tok) = [
+    (r"$white+", None),
+    (r'"--".*', None),
+    (r"let", tok((p, _) => Let(p))),
+    (r"in", tok((p, _) => In(p))),
+    (r"$digit+", tok((p, s) => Int(p, int(s)))),
+    (r"[\=\+\-\*\/\(\)]", tok(Sym)),
+    (r"$alpha [$alpha $digit \_ \']*", tok(Var)),
+]
+
+
+_TEXT = "  let in 012334\n=+*foo bar__'"
+
+_TOKENS = [
+    Let(AlexPosn(2, 1, 3)),
+    In(AlexPosn(6, 1, 7)),
+    Int(AlexPosn(9, 1, 10), 12334),
+    Sym(AlexPosn(16, 2, 1), "="),
+    Sym(AlexPosn(17, 2, 2), "+"),
+    Sym(AlexPosn(18, 2, 3), "*"),
+    Var(AlexPosn(19, 2, 4), "foo"),
+    Var(AlexPosn(23, 2, 8), "bar__'"),
+]
+
+
+@do
+async def _all_tokens(done=()) -> Alex:
+    """The tokens until the end, which is None."""
+    t = await alexMonadScan
+    return Alex.__pure__(list(done)) if t is None else _all_tokens((*done, t))
+
+
+def test_posn_wrapper():
+    lex = lexer(_MACROS, _rules(ident))
+    assert alexScanPosnTokens(lex, _TEXT) == _TOKENS
+    assert (
+        str(raised(() => alexScanPosnTokens(lex, "x\n  ?")))
+        == "lexical error at line 2, column 3"
+    )
+
+
+def test_basic_wrapper():
+    lex = lexer(_MACROS, [
+        *_rules(const(len))[:2],
+        (r"let | in", str.upper),
+        (r"$digit+", int),
+        (r"$alpha+", ident),
+    ])
+    assert alexScanTokens(lex, "let letter in 12 -- in\n 3") == [
+        "LET",
+        "letter",
+        "IN",
+        12,
+        3,
+    ]
+    assert alexScanTokens(lex, "") == []
+    assert str(raised(() => alexScanTokens(lex, "a +"))) == "lexical error"
+
+
+def test_bytes():
+    lex = lexer("", [(r"[α-ω]+", ident), (r"$white", None), (r"[\xdc80-\xdcff]", ident)])
+    assert alexScanTokens(lex, "αβγ δ".encode("utf-8")) == [
+        "αβγ".encode("utf-8"),
+        "δ".encode("utf-8"),
+    ]
+    assert alexScanTokens(lex, b"\xff\xce\xb1") == [b"\xff", b"\xce\xb1"]
+
+
+def test_gscan_wrapper():
+    def tok(f) = (p, _, text, n, go_on, at) => [
+        f(p, text[:n]),
+        *go_on((at[0], at[1] + 1)),
+    ]
+
+    lex = lexer(_MACROS, _rules(tok))
+    assert alexGScan(lex, (_, c, rest, at) => [(c, rest, at)], 0, _TEXT) == [
+        *_TOKENS, ("'", "", ("0", 8)),
+    ]
+    assert alexGScan(lex, (p, _, rest, at) => [(p, rest)], 0, "x ?!") == [
+        Var(AlexPosn(0, 1, 1), "x"), (AlexPosn(2, 1, 3), "?!"),
+    ]
+
+
+def _given_pos(action) = token((before, n) => action(before.pos, before.take(n)))
+
+
+def test_monad_wrapper():
+    lex = lexer(_MACROS, [
+        (text, None if action is None else _given_pos(action))
+        for text, action in _rules(ident)
+    ])
+    assert runAlex(lex, _TEXT, _all_tokens()) == Right(_TOKENS)
+    assert runAlex(lex, "in\n\t ?", _all_tokens()) == Left(
+        "lexical error at line 2, column 10"
+    )
+
+
+def _text(before, n) = Alex.__pure__(before.take(n))
+
+
+def _marked(mark) = token((before, n) => mark + before.take(n))
+
+
+_simple = lexer(r"@word = [A-Za-z]+", [
+    (r"$white+", None),
+    *state("0", [
+        (r'"magic"', token((_, _n) => "PING!")),
+        (r"^ @word $", _marked("BOTH:")),
+        (r"@word $", _marked("EOL:")),
+        (r"^ @word", _marked("BOL:")),
+        (r"@word", _text),
+        (r"\(", begin("parens")),
+    ]),
+    *state("parens", [
+        (r"[A-Za-z]+", token((before, n) => before.take(n).upper())),
+        (r"\)", begin("0")),
+    ]),
+])
+
+
+def test_contexts_and_start_codes():
+    text = "a b c (d e f) magic (magic) eol\nbol \nboth\n"
+    assert runAlex(_simple, text, _all_tokens()) == Right([
+        "BOL:a",
+        "b",
+        "c",
+        "D",
+        "E",
+        "F",
+        "PING!",
+        "MAGIC",
+        "EOL:eol",
+        "BOL:bol",
+        "BOTH:both",
+    ])
+    assert runAlex(_simple, ".", _all_tokens()) == Left(
+        "lexical error at line 1, column 1"
+    )
+
+
+def test_start_codes_by_hand():
+    @do
+    async def codes() -> Alex:
+        first = await alexGetStartCode
+        await alexMonadScan
+        second = await alexGetStartCode
+        where_ = await alexGetInput
+        return Alex.__pure__((first, second, where_.pos.column))
+
+    assert runAlex(_simple, "(a)", codes()) == Right(("0", "parens", 3))
+    lex = lexer("", [
+        (r"a", _text `andBegin` "b"),
+        (r"<b> b", _text `andBegin` "0"),
+        (r"<b> a", _marked("again ")),
+    ])
+    assert runAlex(lex, "aba", _all_tokens()) == Right(["a", "b", "a"])
+    assert runAlex(lex, "aab", _all_tokens()) == Right(["a", "a", "b"])
+    assert "state called c" in str(raised(() => alexScan(lex, alexStart("a"), "c")))
+
+
+def test_null_characters():
+    lex = lexer(r'''
+        @null = \0
+        $escchars = [abfnrtv\\\"\'&]
+        @escape = \\ ($escchars | \0)
+        @gap = \\ $white+ \\
+        @string = $printable # [\"] | " " | @escape | @gap
+        @inComment = ([^\*] | $white)+ | ([\*]+ ([\x00-\xff] # [\/]))
+    ''', [
+        (r"$white+", None),
+        (r"<0> @null", token((_, _n) => "\0")),
+        (r"<0> [A-Za-z]+", _text),
+        (r'<0> \" @string \"', token((before, n) => before.take(n)[1:-1])),
+        (r'<0> "--" @inComment \n', _text),
+    ])
+    assert runAlex(lex, 'a\0bb\0ccc\0\0"\\\0"', _all_tokens()) == Right([
+        "a", "\0", "bb", "\0", "ccc", "\0", "\0", "\\\0",
+    ])
+
+
+@pytest.mark.parametrize("text, found", [
+    ("A.", Right(["PING!", "."])),
+    ("\n", Left("lexical error at line 1, column 1")),
+    ("αω --", Right(["string!", " ", "-", "-"])),
+    ("βΓ", Right(["β", "PING!"])),
+])
+def test_unicode(text, found):
+    lex = lexer("", state("0", [
+        (r'"αω"', token((_, _n) => "string!")),
+        (r"[AΓ]", token((_, _n) => "PING!")),
+        (r".", _text),
+    ]))
+    assert runAlex(lex, text, _all_tokens()) == found
+
+
+def test_every_context():
+    tests: T.Any = {"yes": (def (*_) => True)}
+    def id_(n) = token((before, k) => (n, before.take(k)))
+    lex = lexer("", [
+        (r"[a-b]+$", id_(0)),
+        (r'[c-d]+/"."', id_(1)),
+        (r"[e-f]+/{yes}", id_(2)),
+        (r"^[g-h]+$", id_(3)),
+        (r'^[i-j]+/"."', id_(4)),
+        (r"^[k-l]+/{yes}", id_(5)),
+        (r"[m-n]+$", id_(6)),
+        (r'[o-p]+/"."', id_(7)),
+        (r"[q-r]+/{yes}", id_(8)),
+        (r"[0-1]^[s-t]+$", id_(9)),
+        (r'[2-3]^[u-v]+/"."', id_(10)),
+        (r"[4-5]^[w-x]+/{yes}", id_(11)),
+        (r"[y-z]+", id_(12)),
+        (r"\.", skip),
+        (r"[ \n\t\r]+", None),
+        (r"[0-9]", None),
+    ], **T.cast(T.Any, tests))
+    text = "abab\ndddc.fff\ngh\nijji.\nllmnm\noop.rq0tsst\n3uuvu.5xxw"
+    assert runAlex(lex, text, _all_tokens()) == Right([
+        (0, "abab"),
+        (1, "dddc"),
+        (2, "fff"),
+        (3, "gh"),
+        (4, "ijji"),
+        (5, "ll"),
+        (6, "mnm"),
+        (7, "oop"), (8, "rq"), (9, "tsst"), (10, "uuvu"), (11, "xxw"),
+    ])
+
+
+def test_scanning_by_hand():
+    lex = lexer("$digit = 0-9", [
+        (r"5 / {magic}", "five"),
+        (r"$digit", "digit"),
+        (r"[a-z]+", "word"),
+        (r"\ ", None),
+    ], magic=(user, before, n, after) => user == "magic" and before.take(n) == "5" and after.previous == "5")
+
+    def run(user, before) =
+        match alexScanUser(lex, user, before):
+            case AlexEOF() = []
+            case AlexError(_) = ["error"]
+            case AlexSkip(after, 1) = run(user, after)
+            case AlexToken(after, n, kind) = [(kind, before.take(n)), *run(user, after)]
+            case other = [other]
+
+    assert run("magic", alexStart("5 xy!")) == [("five", "5"), ("word", "xy"), "error"]
+    assert run("", alexStart("5 xy")) == [("digit", "5"), ("word", "xy")]
+
+
+@do
+async def _nested(change, _before, _n) -> Alex:
+    depth = await alexGetUserState
+    await alexSetUserState(depth + change)
+    return Alex.__pure__(depth) if depth + change >= 0 else alexError("too many )")
+
+
+def test_user_state():
+    lex = lexer("", [(r"\(", _nested$(1)), (r"\)", _nested$(-1))])
+    assert runAlex(lex, "(())", _all_tokens(), user=0) == Right([0, 1, 2, 1])
+    assert runAlex(lex, "())", _all_tokens(), user=0) == Left("too many )")
+    assert runAlex(lex, "", alexMonadScan, eof=alexError("the end")) == Left("the end")
+
+
+def test_the_longest_match():
+    lex: T.Any = lexer(
+        "",
+        [
+            (r"a", const(1)),
+            (r"a b c d", const(2)),
+            (r"a b", const(3)),
+            (r"[bcd]", ident),
+        ],
+    )
+    assert alexScanTokens(lex, "abcabcdab") == [3, "c", 2, 3]
+
+
+@pytest.mark.parametrize("pattern, yes, no", [
+    (r"a{14,14}", ["a" * 14], ["a" * 13, "a" * 15]),
+    (r"a{2}", ["aa"], ["a", "aaa"]),
+    (r"a{2,}", ["aa", "aaaaa"], ["a"]),
+    (r"a{1,3} b", ["ab", "aab", "aaab"], ["b", "aaaab"]),
+    (r"(a|b c)* d?", ["", "a", "abcad", "d"], ["abd", "b", "dd"]),
+    (r'"a b"+', ["a b", "a ba b"], ["ab"]),
+    (r"~a", ["b", "é"], ["a", "\n"]),
+    (r"[^a-z\n]", ["A"], ["b", "\n"]),
+    (r"$printable # [a-z]", ["A", "\u4e00"], ["b"]),
+    (r"[a-z] # [aeiou] # x", ["b"], ["a", "x"]),
+    (r"\x41 \66 \o103 \n \.", ["ABC\n."], ["ABC"]),
+    (r"() | x", ["", "x"], ["y"]),
+    (r". -- anything", ["x"], ["\n"]),
+])
+def test_patterns(pattern, yes, no):
+    lex = lexer("", [(pattern, ident)])
+
+    def whole(s) =
+        match alexScan(lex, alexStart(s)):
+            case AlexToken(_, n, _) = n == len(s)
+            case _ = False
+
+    assert [whole(s) for s in yes] == [True] * len(yes)
+    assert [whole(s) for s in no] == [False] * len(no)
+
+
+def test_the_fewest_states():
+    assert len(lexer("", [(r"(a|b)* a b b", ident)]).dfa.states) == 4
+    assert len(lexer("", [(r"a c | b c", ident)]).dfa.states) == 3
+
+
+def test_mistakes():
+    assert "unknown set macro: nope" in str(raised(() => lexer("", [("$nope", ident)])))
+    assert "unknown regex macro: nope" in str(
+        raised(() => lexer("", [("@nope", ident)]))
+    )
+    assert "1:3" in str(raised(() => lexer("", [("a )", ident)])))
+    assert "a function for no" in str(raised(() => lexer("", [("a / {no}", ident)])))
+    lex = lexer("", [(r"a*", ident), (r"()", ident)])
+    assert lex.warnings == ["Regular expression [..]* matches the empty string."]
+    assert "matches nothing at all at line 1, column 2" in str(
+        raised(() => alexScanTokens(lex, "ab"))
+    )
+    assert repr(lex).startswith("<Lexer with 2 rules")
+
+
+def test_positions():
+    assert alexStartPos == AlexPosn(0, 1, 1)
+    assert alexMove(alexStartPos, "ab\tc") == AlexPosn(4, 1, 10)
+    assert alexMove(alexStartPos, "ab\tc", tab=4) == AlexPosn(4, 1, 6)
+    assert alexMove(AlexPosn(5, 2, 3), "ab\n\n c") == AlexPosn(11, 4, 3)
+    assert alexStartPos < alexMove(alexStartPos, "a")
+
+
+def test_sets():
+    letters = charSetRange("a", "z")
+    assert charSet("cab") == charSetRange("a", "c") == CharSet(((97, 99),))
+    assert charSetMinus(letters, charSet("bz")) == charSetUnion(
+        charSetSingleton("a"), charSetRange("c", "y")
+    )
+    assert charSetComplement(charSetComplement(letters)) == letters
+    assert charSetComplement(emptyCharSet) - letters == charSetComplement(letters)
+    assert charSetRange("b", "a") == emptyCharSet
+    assert "q" in letters and "Q" not in letters
+    assert "Q" in letters | charSetSingleton("Q")
+
+
+def test_syntax():
+    macros = readMacros(r"$a = [x y] @b = $a+ | z $c = $a # x")
+    assert macros.sets["c"] == charSetSingleton("y")
+    p = readPattern(macros, r"<one, two> @b (q r)?")
+    assert p.startCodes == ["one", "two"]
+    assert shown(p.pattern) == "[..]+|[..][..][..]?"
+    assert not nullable(p.pattern)
+    assert nullable(readPattern(predefined, "a* b?").pattern)

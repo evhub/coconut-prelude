@@ -1,0 +1,176 @@
+"""
+Data.Express.Canon: the same names for variables in the order that they appear.
+"""
+
+import typing as T
+
+from prelude.Data.Express.Core import Expr, nubVars, \vars
+from prelude.Data.Express.Hole import fill, holes, isHole, varAsTypeOf
+from prelude.Data.Express.Instances import lookupNames
+from prelude.Data.Express.Map import substituteValues
+from prelude.Data.Express.Utils import variableNamesFromTemplate
+
+
+def canonicalizeWith(namesFor: Expr -> str$[], e: Expr) -> Expr =
+    """
+    canonicalizeWith :: (Expr -> [String]) -> Expr -> Expr
+    """
+    substituteValues(e, canonicalizationWith(namesFor, e))
+
+
+def canonicalizationWith(
+    namesFor: Expr -> str$[],
+    e: Expr,
+) -> T.Mapping[Expr, Expr] =
+    """
+    canonicalizationWith :: (Expr -> [String]) -> Expr -> [(Expr,Expr)]
+    -- each variable, and what it's called then
+    """
+    reduce(_name_next$(namesFor), dict.fromkeys(vars(e)), {})
+
+
+def _name_next(
+    namesFor: Expr -> str$[],
+    known: T.Mapping[Expr, Expr],
+    v: Expr,
+) -> T.Mapping[Expr, Expr] =
+    {**known, v: new `varAsTypeOf` v} where:
+        taken = {e.head.name[1:] for e in known.values()}
+        new = next(n for n in namesFor(v) if n not in taken)
+
+
+_names: Expr -> str$[] = lookupNames$([])
+
+
+def canonicalize(e: Expr) -> Expr =
+    """
+    canonicalize :: Expr -> Expr
+    -- with the names that its variables' types have: x + y for b + a
+    """
+    canonicalizeWith(_names, e)
+
+
+def canonicalization(e: Expr) -> T.Mapping[Expr, Expr] =
+    """
+    canonicalization :: Expr -> [(Expr,Expr)]
+    """
+    canonicalizationWith(_names, e)
+
+
+def isCanonicalWith(namesFor: Expr -> str$[], e: Expr) -> bool =
+    """
+    isCanonicalWith :: (Expr -> [String]) -> Expr -> Bool
+    """
+    canonicalizeWith(namesFor, e) == e
+
+
+def isCanonical(e: Expr) -> bool =
+    """
+    isCanonical :: Expr -> Bool
+    """
+    canonicalize(e) == e
+
+
+def canonicalVariations(e: Expr) -> Expr[] =
+    """
+    canonicalVariations :: Expr -> [Expr]
+    -- every way to fill the holes with variables, the same ones or others:
+    --  x + y and x + x for _ + _
+    """
+    [
+        _canonicalize_keeping(_named_vars(e), variation)
+        for variation in fastCanonicalVariations(e)
+    ]
+
+
+def mostGeneralCanonicalVariation(e: Expr) -> Expr =
+    """
+    mostGeneralCanonicalVariation :: Expr -> Expr
+    -- with a variable of its own in each hole
+    """
+    _canonicalize_keeping(_named_vars(e), fastMostGeneralVariation(e))
+
+
+def mostSpecificCanonicalVariation(e: Expr) -> Expr =
+    """
+    mostSpecificCanonicalVariation :: Expr -> Expr
+    -- with the same variable in all holes of a type
+    """
+    _canonicalize_keeping(_named_vars(e), fastMostSpecificVariation(e))
+
+
+def _new_names(e: Expr) -> str$[] =
+    """Names for variables that an expression doesn't have."""
+    (n for n in variableNamesFromTemplate("x") if n not in taken) where:
+        taken = {v.head.name[1:] for v in nubVars(e)}
+
+
+def fastCanonicalVariations(e: Expr) -> Expr[] =
+    """
+    fastCanonicalVariations :: Expr -> [Expr]
+    -- as canonicalVariations, but the variables are called x, y, and z
+    --  whatever their types
+    """
+    [e] if not hs else [
+        variation
+        for filling in _fillings(
+            tuple(_new_names(e)$[: len(same)]), same[0], 0, len(same)
+        )
+        for variation in fastCanonicalVariations(fill(e, filling))
+    ] where:
+        hs = holes(e)
+        same = [h for h in hs if h.tp == hs[0].tp]
+
+
+def _fillings(names: str[], h: Expr, used: int, left: int) -> Expr[][] =
+    """Ways to fill this many holes of a type, where some variables are used already."""
+    [[]] if left == 0 else [
+        [names[n] `varAsTypeOf` h, *rest]
+        for n in [used, *range(used)]
+        for rest in _fillings(names, h, max(used, n + 1), left - 1)
+    ]
+
+
+def fastMostGeneralVariation(e: Expr) -> Expr =
+    """
+    fastMostGeneralVariation :: Expr -> Expr
+    """
+    fill(e, [n `varAsTypeOf` h for n, h in zip(_new_names(e), holes(e))])
+
+
+def fastMostSpecificVariation(e: Expr) -> Expr =
+    """
+    fastMostSpecificVariation :: Expr -> Expr
+    """
+    fill(e, [name `varAsTypeOf` h for h in holes(e)]) where:
+        name = next(iter(_new_names(e)))
+
+
+def _named_vars(e: Expr) -> Expr[] = [v for v in nubVars(e) if not isHole(v)]
+
+
+def _canonicalize_keeping(kept: Expr[], e: Expr) -> Expr =
+    """As canonicalize, but these variables keep their names."""
+    canonicalizeWith(
+        v => [v.head.name[1:]] if v in kept else (
+            n for n in _names(v) if n not in taken
+        ),
+        e,
+    ) where:
+        taken = {v.head.name[1:] for v in kept}
+
+
+__all__ = [
+    "canonicalization",
+    "canonicalizationWith",
+    "canonicalize",
+    "canonicalizeWith",
+    "canonicalVariations",
+    "fastCanonicalVariations",
+    "fastMostGeneralVariation",
+    "fastMostSpecificVariation",
+    "isCanonical",
+    "isCanonicalWith",
+    "mostGeneralCanonicalVariation",
+    "mostSpecificCanonicalVariation",
+]

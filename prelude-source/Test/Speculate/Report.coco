@@ -1,0 +1,363 @@
+"""
+Test.Speculate.Report: finds the laws, and prints them.
+"""
+
+from colorsys import hsv_to_rgb
+from fractions import Fraction as _Fraction
+
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.base.classes import fail, pure
+from prelude.Control.Monad import mapM_, when
+from prelude.Data.Express.Utils import boolTy, isFunTy
+from prelude.Data.Typeable import TypeRep
+from prelude.Test.Speculate.Args import *  # NOQA (most of it)
+from prelude.Test.Speculate.CondReason import CondEquation, finalCondEquations
+from prelude.Test.Speculate.Engine import (
+    conditionalTheoryFromThyAndReps,
+    distinctFromSchemas,
+    psortBy,
+    semiTheoryFromThyAndReps,
+    theoryAndRepresentativesFromAtoms,
+)
+from prelude.Test.Speculate.Reason import (
+    Equation,
+    equivalentInstance,
+    finalEquations,
+    showThy,
+    Thy,
+)
+from prelude.Test.Speculate.SemiReason import finalSemiEquations
+from prelude.System.IO import IO, putStr, putStrLn
+
+
+@do
+async def report(args: Args) -> IO[Unit]:
+    """
+    report :: Args -> IO ()
+    -- finds laws about the constants, and prints them
+    """
+    tests = Testing(computeInstances(args), args.maxTests)
+    first = atoms(args, tests)
+    await _put_args(args)
+    await when(args.showConstants, _put_lines([str(e) for e in first[0]]))
+    await _put_lines(_missing_instances(args, tests))
+    wrong = instanceErrors(tests, types(args))
+    await _put_lines([("Warning: " if args.force else "Error: ") + s for s in wrong])
+    if wrong and not args.force:
+        await putStrLn("There were instance errors, refusing to run.")
+        await putStrLn("Use `--force` or `Args(force=True)` to ignore instance errors.")
+        await fail("Test.Speculate: exiting")
+    thy, tiers = theoryAndRepresentativesFromAtoms(
+        tests, args.maxSize, first, keepExpr$(args)
+    )
+    es = [e for tier in tiers for e in tier]
+    await when(args.showTheory, putStrLn(showThy(thy)))
+    counted = await _put_laws(args, tests, thy, es)
+    await when(args.showCounts, _put_lines(counted))
+    await _put_classes(args, tests, thy, es)
+    # (not `when`, as the graph takes long, and would be made for nothing)
+    return _put_dot(args, tests, thy, es) if args.showDot else pure(())
+
+
+@do
+async def _put_laws(args: Args, tests: Testing, thy: Thy, es: Expr[]) -> IO[str[]]:
+    """Prints the laws of each kind, and gives how many there are."""
+    equations = finalEquations(
+        shouldShowEquation$(args), tests.instances, thy
+    ) if args.showEquations else []
+    await when(args.showEquations, putStrLn(prettyEquations(equations)))
+    inequalities = finalSemiEquations(
+        shouldShowEquation$(args),
+        tests.instances,
+        equivalentInstance$(thy),
+        semiTheoryFromThyAndReps(
+            tests,
+            args.maxVars,
+            thy,
+            [e for e in es if e.size <= computeMaxSemiSize(args)],
+        ),
+    ) if args.showSemiequations else []
+    await when(args.showSemiequations, putStrLn(prettySemiEquations(inequalities)))
+    conditional = finalCondEquations(
+        shouldShowConditionalEquation$(args, tests),
+        conditionalTheoryFromThyAndReps(
+            tests, args.maxVars, computeMaxCondSize(args), thy, es
+        ),
+    ) if reallyShowConditions(args) else []
+    await when(reallyShowConditions(args), putStrLn(prettyCondEquations(conditional)))
+    return pure(
+        [
+            f"#-{name} = {len(laws)}"
+            for name, laws, shown in [
+                ("equations     ", equations, args.showEquations),
+                ("semi-equations", inequalities, args.showSemiequations),
+                ("cond-equations", conditional, reallyShowConditions(args)),
+            ]
+            if shown
+        ]
+    )
+
+
+def _put_lines(lines: str[]) -> IO[Unit] =
+    """Lines and an empty one, if there are any."""
+    when(len(lines) > 0, putStr("".join(line + "\n" for line in [*lines, ""])))
+
+
+def _put_args(args: Args) -> IO[Unit] = when(
+    args.showArgs,
+    _put_lines(
+        [
+            f"{name:<14} = {n:>4}{note}"
+            for name, n, note, shown in [
+                ("max expr size", args.maxSize, "", True),
+                ("  |- on ineqs", semi, "", semi != args.maxSize),
+                ("  |- on conds", cond, "", cond != args.maxSize),
+                ("max expr depth", args.maxDepth ?? 0, "", args.maxDepth is not None),
+                ("max  #-tests", args.maxTests, "", True),
+                (
+                    "min  #-tests",
+                    args.minTests(args.maxTests),
+                    "  (to consider p ==> q true)",
+                    args.showConditions,
+                ),
+                (
+                    "max  #-vars",
+                    args.maxVars,
+                    "  (for inequational and conditional laws)",
+                    True,
+                ),
+            ]
+            if shown
+        ]
+    ),
+) where:
+    semi = computeMaxSemiSize(args)
+    cond = computeMaxCondSize(args)
+
+
+# Checking the instances:
+
+
+def _missing_instances(args: Args, tests: Testing) -> str[] = [
+    f"Warning: no {name} instance for {t}, {what} of this type will not be considered"
+    for name, what, missing in [
+        ("Listable", "variables", t => tests.tiersFor(t) is None),
+        ("Eq", "equations", t => tests.comparison("==", t) is None),
+        ("Ord", "inequations", t => tests.comparison("<=", t) is None),
+    ]
+    for t in types(args)
+    if not isFunTy(t) and missing(t)
+]
+
+
+def instanceErrors(tests: Testing, ts: TypeRep[]) -> str[] =
+    """
+    instanceErrors :: Instances -> Int -> [TypeRep] -> [String]
+    -- what's wrong with how the values of these types are compared
+    """
+    [s for t in ts if tests.tiersFor(t) is not None for s in _errors_of(tests, t)]
+
+
+def _errors_of(tests: Testing, t: TypeRep) -> str[] = (
+    [
+        *(
+            [f"(==) :: {ty}  is not an equivalence ({', '.join(wrong_eq)})"]
+            if wrong_eq else []
+        ),
+        *(
+            [f"(<=) :: {ty}  is not an ordering ({', '.join(wrong_ord)})"]
+            if wrong_ord else []
+        ),
+        *(
+            [
+                f"(==) and (<=) :: {ty} are inconsistent: "
+                + "(x == y) /= (x <= y && y <= x)"
+            ] if eq is not None and le is not None and not tests.isTrue(
+                _same(_eq(x, y), _and(_le(x, y), _le(y, x)))
+            )
+            else []
+        ),
+    ]
+) where:
+    eq = tests.comparison("==", t)
+    le = tests.comparison("<=", t)
+    ty = f"{t} -> {t} -> Bool"
+    x, y, z = (Value("_" + name, t, undefinedVar) for name in "xyz")
+    _eq = eq ?? val(False)
+    _le = le ?? val(False)
+    wrong_eq = [] if eq is None else [
+        what for what, law in [
+            ("not reflexive", _eq(x, x)),
+            ("not symmetric", _same(_eq(x, y), _eq(y, x))),
+            ("not transitive", _implies(_and(_eq(x, y), _eq(y, z)), _eq(x, z))),
+        ]
+        if not tests.isTrue(law)
+    ]
+    wrong_ord = [] if le is None else [
+        what for what, law in [
+            ("not reflexive", _le(x, x)),
+            (
+                "not antisymmetric",
+                _implies(_and(_le(x, y), _le(y, x)), _eq(x, y)),
+            ),
+            ("not transitive", _implies(_and(_le(x, y), _le(y, z)), _le(x, z))),
+        ]
+        if not tests.isTrue(law) and (eq is not None or what != "not antisymmetric")
+    ]
+
+
+_same: Expr = value("==", (==), type (bool, bool) -> bool)
+_and: Expr = value("&&", (and), type (bool, bool) -> bool)
+_implies: Expr = value("==>", (p, q) => not p or q, type (bool, bool) -> bool)
+
+
+# Tables of laws:
+
+
+def _table(alignments: str, rows: str[][]) -> str =
+    """A table whose columns are on the left (l) or right (r) sides of their widths."""
+    "".join(
+        " ".join(
+            cell.rjust(width) if side == "r" else cell.ljust(width)
+            for cell, side, width in zip(row, alignments, widths)
+        ).rstrip(" ") + "\n"
+        for row in rows
+    ) where:
+        widths = [max(map(len, column)) for column in zip(*rows)]
+
+
+def prettyEquations(equations: Equation[]) -> str =
+    """
+    prettyEquations :: [Equation] -> String
+    """
+    _table(
+        "rll", [[showOpExpr("==", x), "==", showOpExpr("==", y)] for x, y in equations]
+    )
+
+
+def prettySemiEquations(inequalities: Equation[]) -> str =
+    """
+    prettySemiEquations :: [Equation] -> String
+    -- with ==> rather than <= between bools
+    """
+    _table(
+        "rll",
+        [
+            [showOpExpr(op, x), op, showOpExpr(op, y)]
+            for x, y, op in (
+                (x, y, "==>" if x.tp == boolTy else "<=") for x, y in inequalities
+            )
+        ],
+    )
+
+
+def prettyCondEquations(equations: CondEquation[]) -> str =
+    """
+    prettyCondEquations :: [CondEquation] -> String
+    """
+    _table(
+        "rrrll",
+        [
+            [showOpExpr("==>", c), "==>", showOpExpr("==", x), "==", showOpExpr("==", y)]
+            for c, x, y in equations
+        ],
+    )
+
+
+# Classes, and a graph of them:
+
+
+@do
+async def _put_classes(args: Args, tests: Testing, thy: Thy, es: Expr[]) -> IO[Unit]:
+    """How many expressions aren't equal to each other, and which."""
+    schemas = [e for e in es if tests.isEq(e)]
+    found = [
+        (n, schemas if n == 0 else distinctFromSchemas(tests, n, thy, schemas))
+        for n in args.showClassesFor
+    ]
+    await mapM_(_put_lines, [[str(e) for e in same] for _, same in found])
+    return mapM_(
+        putStrLn,
+        [
+            f"Number of Eq {'schema' if n == 0 else f'{n}-var'} classes: {len(same)}"
+            for n, same in found
+        ],
+    )
+
+
+def _put_dot(args: Args, tests: Testing, thy: Thy, es: Expr[]) -> IO[Unit] =
+    """A graph for Graphviz, from each expression to those that are right above it."""
+    putStr(
+        "\n".join(
+            [
+                "digraph G {",
+                "  rankdir = BT",
+                *(
+                    f"  {node(x)} -> {node(y)}"
+                    for x, y in psortBy(
+                        (x, y) => x != y and tests.lessOrEqual(x, y), distinct
+                    )
+                ),
+                "",
+                *(
+                    [] if args.quietDot else [
+                        *(
+                            f'{node(e)} [style=filled, fillcolor = "{color(e)}"]'
+                            for e in bools
+                        ),
+                        "",
+                    ]
+                ),
+                *(f"  {node(e)} [shape=box]" for e in bools if isEquation(e)),
+                "",
+                "}",
+                "",
+            ]
+        )
+    ) where:
+        distinct = [
+            e for e in distinctFromSchemas(
+                tests,
+                args.maxVars,
+                thy,
+                [
+                    e for e in es
+                    if tests.isEq(e) and tests.isOrd(e) and (
+                        not args.onlyTypes
+                        or str(typ(e)).lower() in [s.lower() for s in args.onlyTypes]
+                    )
+                ],
+            )
+        ]
+        bools = [e for e in distinct if e.tp == boolTy]
+        node = e => (
+            f'"{showExpr(e)}"' if e.tp != boolTy or args.quietDot
+            else f'"{showExpr(e)}\\n{_shown_ratio(tests.trueRatio(e))}"'
+        )
+        color = e => _node_color(
+            len(e.nubVars) / (2 * args.maxVars), float(tests.trueRatio(e))
+        )
+
+
+def _shown_ratio(ratio: _Fraction) -> str =
+    f"{ratio.numerator}/{ratio.denominator}\\n{100 * ratio.numerator // ratio.denominator}%"
+
+
+def _node_color(variables: float, truth: float) -> str =
+    """Bluer with more variables, and more orange if it's seldom true."""
+    "#" + "".join(
+        f"{int(255 * ((blue + orange) / 2 + 1) / 2 + 1e-9):02x}"
+        for blue, orange in zip(
+            hsv_to_rgb(2 / 3, min(variables, 1), 1), hsv_to_rgb(1 / 12, 1 - truth, 1)
+        )
+    )
+
+
+__all__ = [
+    "instanceErrors",
+    "prettyCondEquations",
+    "prettyEquations",
+    "prettySemiEquations",
+    "report",
+]

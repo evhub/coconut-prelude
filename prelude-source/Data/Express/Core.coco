@@ -1,0 +1,635 @@
+"""
+Data.Express.Core: expressions, as values that can be looked into, compared,
+shown, and evaluated.
+
+An Expr is a Value, with a name and a type, or an App of one to another
+(Haskell's :$). Calling an Expr applies it:
+
+    plus = value("+", (+), type (int, int) -> int)
+    show(plus(val(1), var("x", int))) == "1 + x :: Integer"
+
+Types are found in values, and a function's in its annotations; otherwise give
+one, as value does here. A variable is a Value whose name starts with _, and a
+hole is one named only that.
+
+Expressions are compared by their names and types, not their values (which
+might be functions): the smaller first, and then those with more variables.
+"""
+
+import typing as T
+
+from prelude.base.show import show, showParen, ShowS, showString
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Data.Express.Utils import (
+    appliedTy,
+    asTypeRep,
+    atomic,
+    isFunTy,
+    isInfix,
+    isInfixedPrefix,
+    isNegativeLiteral,
+    outernmostPrec,
+    prec,
+    toPrefix,
+    tyArity,
+    typeKey,
+)
+from prelude.Data.Typeable import _matches, TypeRep, typeOf
+from prelude.typevars import TypeForm
+from prelude.util import of, type_parts
+
+
+class Expr:
+    """
+    data Expr = Value String Dynamic | Expr :$ Expr
+    """
+
+    #: how many values it's made of
+    size: int
+    #: its type, or None if it applies something to what it doesn't take
+    tp: TypeRep?
+    #: what comes first, when an expression applies a function to arguments
+    head: Value
+    #: how many arguments its head gets
+    nargs: int
+    #: what equal expressions have in common, which also sorts those of a size
+    key: T.Tuple[T.Any, ...]
+
+    def _set(self, **fields: T.Any) -> None =
+        self.__dict__.update(fields)  # NOQA (setting the fields)
+
+    def __call__(self, *args: Expr) -> Expr = reduce(App, args, self)
+
+    def __hash__(self) -> int = self._hash
+
+    def __eq__(self, other: T.Any) -> bool = (
+        self is other
+        or other `isinstance` Expr
+        and self._hash == other._hash
+        and self.key == other.key
+    )
+
+    def __lt__(self, other: Expr) -> bool = exprKey(self) < exprKey(other)
+
+    def __le__(self, other: Expr) -> bool = exprKey(self) <= exprKey(other)
+
+    def __gt__(self, other: Expr) -> bool = exprKey(self) > exprKey(other)
+
+    def __ge__(self, other: Expr) -> bool = exprKey(self) >= exprKey(other)
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 10, showString(str(self)))
+
+    def __str__(self) -> str = f"{showExpr(self)} :: {_show_type(self)}"
+
+    def __repr__(self) -> str = f"<{self}>"
+
+    # (found when they're asked for, and then kept)
+    def __getattr__(self, name: str) -> T.Any:
+        if name not in _FOUND:
+            raise AttributeError(name)
+        found = _FOUND[name](self)
+        self._set(**{name: found})
+        return found
+
+
+class Value(Expr):
+    """
+    Value :: String -> Dynamic -> Expr
+    -- a constant or a variable; called with arguments, run takes as many at
+    --  once as the function does in Python
+    """
+    __match_args__ = ("name", "tp", "value")
+
+    def __init__(self, name: str, tp: TypeRep, x: T.Any, arity: int = 1) -> None:
+        self._set(
+            name=name,
+            tp=tp,
+            value=x,
+            arity=arity,
+            size=1,
+            head=self,
+            nargs=0,
+            isVar=name.startswith("_"),
+            key=(0, not name.startswith("_"), typeKey(tp), *_name_key(name)),
+        )
+
+    #: whether it's a variable, or a hole
+    isVar: bool
+    name: str
+    tp: T.Any
+    value: T.Any
+    arity: int
+
+
+class App(Expr):
+    """
+    (:$) :: Expr -> Expr -> Expr
+    -- applies a function, whether or not it takes such an argument
+    """
+    __match_args__ = ("func", "arg")
+
+    isVar = False
+    func: Expr
+    arg: Expr
+
+    def __init__(self, func: Expr, arg: Expr) -> None:
+        self._set(
+            func=func,
+            arg=arg,
+            tp=(
+                None if func.tp is None or arg.tp is None
+                else appliedTy(func.tp, arg.tp)
+            ),
+            size=func.size + arg.size,
+            head=func.head,
+            nargs=func.nargs + 1,
+            key=(1, func.key, arg.key),
+        )
+
+
+def _name_key(name: str) -> (int; str) =
+    """Shorter names first, but False before True."""
+    (4 if name == "False" else len(name), name)
+
+
+case def _vars_of:
+    """An expression's different variables, sorted."""
+    type(e: Expr) -> Expr[]
+    case(class App(func, arg)) = (
+        func.nubVars if not arg.nubVars or func.nubVars == arg.nubVars
+        else arg.nubVars if not func.nubVars
+        else tuple(sorted({*func.nubVars, *arg.nubVars}, key=.key))
+    )
+    case(e) = (e,) if e.isVar else ()
+
+
+#: what's found about an expression when it's first asked for
+_FOUND: T.Mapping[str, Expr -> T.Any] = {
+    "_hash": e => hash(e.key),
+    "nubVars": _vars_of,
+    "sortKey": e => (
+        e.size,
+        -len(e.nubVars),
+        -len(vars(e)),
+        len(nubConsts(e)),
+        e.key,
+    ),
+}
+
+
+def exprKey(e: Expr) -> T.Any =
+    """What compare goes by: how complex an expression is, and then its names."""
+    e.sortKey
+
+
+def complexityKey(e: Expr) -> T.Tuple[int, ...] =
+    """What compareComplexity goes by."""
+    exprKey(e)[:-1]
+
+
+# Making them:
+
+
+def value(name: str, x: T.Any, tp: T.Any = None) -> Expr =
+    """
+    value :: Typeable a => String -> a -> Expr
+    -- a name for a value, and its type if it can't be found in it: a function
+    --  of type (int, int) -> int takes two arguments at once, as usual in
+    --  Python, and expressions can apply it to one at a time all the same
+    """
+    Value(name, typeOf(x) if tp is None else asTypeRep(tp), x, _python_arity(tp, x))
+
+
+def _python_arity(tp: T.Any, x: T.Any) -> int = (
+    len(args[0]) if args and args[0] `isinstance` list
+    else max(tyArity(typeOf(x)), 1) if tp is None and callable(x)
+    else 1
+) where:
+    _, args = ((), ()) if tp is None or tp `isinstance` TypeRep else type_parts(tp)
+
+
+def val(x: T.Any, tp: T.Any = None) -> Expr =
+    """
+    val :: (Typeable a, Show a) => a -> Expr
+    -- a value that's named as it's shown
+    """
+    value(show(x), x, tp)
+
+
+def \var(name: str, tp: T.Any) -> Expr =
+    """
+    var :: Typeable a => String -> a -> Expr
+    -- a variable of a type
+    """
+    Value("_" + name, asTypeRep(tp), undefinedVar)
+
+
+class _Undefined:
+    """What a variable's value is."""
+
+    def __repr__(self) -> str = "undefined"
+
+
+undefinedVar: T.Any = _Undefined()
+
+
+def applied(func: Expr, arg: Expr) -> Maybe[Expr] =
+    """
+    ($$) :: Expr -> Expr -> Maybe Expr
+    -- applies a function, if it takes such an argument
+    """
+    nothing if e.tp is None else Just(e) where:
+        e = App(func, arg)
+
+
+# Evaluating:
+
+
+def evaluate[A](e: Expr, tp: TypeForm[A]) -> Maybe[A] =
+    """
+    evaluate :: Typeable a => Expr -> Maybe a
+    -- what an expression gives, if that's of this type
+    """
+    (
+        nothing if e.tp is None or not e.tp `_matches` asTypeRep(tp)
+        else T.cast(Maybe[A], Just(evl(e)))
+    )
+
+
+def \eval[A](otherwise: A, e: Expr) -> A =
+    """
+    eval :: Typeable a => a -> Expr -> a
+    -- what an expression gives, or this if it doesn't have the same type
+    """
+    (
+        evl(e) if e.tp is not None and e.tp `_matches` typeOf(otherwise)
+        else otherwise
+    )
+
+
+def evl(e: Expr) -> T.Any =
+    """
+    evl :: Typeable a => Expr -> a
+    -- what an expression gives (an error for one with variables)
+    """
+    applyAll(_value_of(e.head), e.head.arity, [evl(x) for x in unfoldApp(e)[1:]])
+
+
+case def _value_of:
+    type(e: Value) -> T.Any
+    case(e if e.isVar) = error(
+        f"Data.Express: cannot evaluate the variable {showExpr(e)}"
+    )
+    case(e) = e.value
+
+
+case def applyAll:
+    """
+    Applies a function that takes this many arguments at once to a list of
+    them, which can be shorter, or longer if it gives another function.
+    """
+    type(func: T.Any, arity: int, args: T.Any[]) -> T.Any
+    case(func, _, args if not args) = func
+    case(func, arity, args if len(args) == arity) = func(*args)
+    case(func, arity, args if len(args) < arity) =
+        (*more) => applyAll(func, arity, [*args, *more])
+    case(func, arity, args) = of(func(*args[:arity]), *args[arity:])
+
+
+# Questions:
+
+
+def typ(e: Expr) -> TypeRep =
+    """
+    typ :: Expr -> TypeRep
+    -- (an error if it's ill-typed)
+    """
+    e.tp if e.tp is not None else error(
+        f"Data.Express.typ: type mismatch, {_show_type(e)}"
+    )
+
+
+def mtyp(e: Expr) -> Maybe[TypeRep] =
+    """
+    mtyp :: Expr -> Maybe TypeRep
+    """
+    nothing if e.tp is None else Just(e.tp)
+
+
+def isIllTyped(e: Expr) -> bool = e.tp is None
+
+
+def isWellTyped(e: Expr) -> bool = e.tp is not None
+
+
+def isFun(e: Expr) -> bool = isFunTy(typ(e))
+
+
+def isVar(e: Expr) -> bool =
+    """
+    isVar :: Expr -> Bool
+    """
+    e.isVar
+
+
+def isConst(e: Expr) -> bool =
+    """
+    isConst :: Expr -> Bool
+    """
+    e `isinstance` Value and not e.isVar
+
+
+def isValue(e: Expr) -> bool =
+    """
+    isValue :: Expr -> Bool
+    -- whether it's a constant or a variable
+    """
+    e `isinstance` Value
+
+
+def isApp(e: Expr) -> bool = e `isinstance` App
+
+
+def hasVar(e: Expr) -> bool =
+    """
+    hasVar :: Expr -> Bool
+    """
+    bool(e.nubVars)
+
+
+def isGround(e: Expr) -> bool = not e.nubVars
+
+
+def arity(e: Expr) -> int =
+    """
+    arity :: Expr -> Int
+    -- how many more arguments it takes
+    """
+    tyArity(typ(e))
+
+
+def size(e: Expr) -> int =
+    """
+    size :: Expr -> Int
+    -- how many values are in it
+    """
+    e.size
+
+
+def depth(e: Expr) -> int =
+    """
+    depth :: Expr -> Int
+    -- how deeply it's nested, where a function's arguments are next to each other
+    """
+    1 + max(map(depth, unfoldApp(e))) if e `isinstance` App else 1
+
+
+case def height:
+    """
+    height :: Expr -> Int
+    -- how deeply it's nested, one argument at a time
+    """
+    type(e: Expr) -> int
+    case(class App(func, arg)) = 1 + max(height(func), height(arg))
+    case(_) = 1
+
+
+# Parts:
+
+
+case def unfoldApp:
+    """
+    unfoldApp :: Expr -> [Expr]
+    -- a function and its arguments
+    """
+    type(e: Expr) -> Expr[]
+    case(class App(func, arg)) = [*unfoldApp(func), arg]
+    case(e) = [e]
+
+
+case def subexprs:
+    """
+    subexprs :: Expr -> [Expr]
+    -- an expression and everything in it
+    """
+    type(e: Expr) -> Expr[]
+    case(class App(func, arg) as e) = [e, *subexprs(func), *subexprs(arg)]
+    case(e) = [e]
+
+
+case def values:
+    """
+    values :: Expr -> [Expr]
+    -- its constants and variables, in order
+    """
+    type(e: Expr) -> Value[]
+    case(class App(func, arg)) = [*values(func), *values(arg)]
+    case(e) = [T.cast(Value, e)]
+
+
+def consts(e: Expr) -> Value[] = [v for v in values(e) if not v.isVar]
+
+
+def \vars(e: Expr) -> Value[] = [v for v in values(e) if v.isVar]
+
+
+def _nub(es: Expr$[]) -> Expr[] = sorted(frozenset(es), key=exprKey)
+
+
+def nubSubexprs(e: Expr) -> Expr[] =
+    """
+    nubSubexprs :: Expr -> [Expr]
+    -- as subexprs, sorted and without repetitions, which the rest are too
+    """
+    _nub(subexprs(e))
+
+
+def nubValues(e: Expr) -> Expr[] = _nub(values(e))
+
+
+def nubConsts(e: Expr) -> Expr[] = sorted(frozenset(consts(e)), key=.key)
+
+
+def nubVars(e: Expr) -> Expr[] = e.nubVars
+
+
+# Showing:
+
+
+def _show_type(e: Expr) -> str = (
+    str(e.tp) if e.tp is not None
+    else "ill-typed # " + _ill_typed(e) + " #"
+)
+
+
+case def _ill_typed:
+    """Where an expression applies something to what it doesn't take."""
+    type(e: Expr) -> str
+    case(class App(func, _) if func.tp is None) = _ill_typed(func)
+    case(class App(_, arg) if arg.tp is None) = _ill_typed(arg)
+    case(class App(func, arg)) = f"{func.tp} $ {arg.tp}"
+    case(_) = ""
+
+
+def showExpr(e: Expr) -> str =
+    """
+    showExpr :: Expr -> String
+    -- without its type
+    """
+    showPrecExpr(-1, e)
+
+
+def showOpExpr(op: str, e: Expr) -> str =
+    """
+    showOpExpr :: String -> Expr -> String
+    -- as an operand of this operator
+    """
+    showPrecExpr(prec(op) + 1, e)
+
+
+def _paren(needed: bool, s: str) -> str = f"({s})" if needed else s
+
+
+def showPrecExpr(d: int, e: Expr) -> str =
+    """
+    showPrecExpr :: Int -> Expr -> String
+    -- in parentheses if it's an operator with a lower precedence than this
+    """
+    _shown(d, e.head.name, unfoldApp(e)[1:], e)
+
+
+case def _shown:
+    """An expression with this precedence, from its first name and the arguments."""
+    type(d: int, name: str, args: Expr[], e: Expr) -> str
+    case(_, "_", [], _) = "_"
+    case(_, "_" + name, [], _) = (
+        toPrefix(name) if isInfixedPrefix(name) else _paren(isInfix(name), name)
+    )
+    case(d, name, [], _) = (
+        toPrefix(name) if isInfixedPrefix(name)
+        else _paren(d > 0, name) if isNegativeLiteral(name)
+        else _paren(isInfix(name), name) if atomic(name)
+        else _paren(p is None or d > p, name)
+    ) where:
+        p = outernmostPrec(name)
+    case(d, ":", [_, _], e) = _shown_list(d, *_unfold_end(e))
+    case(
+        _,
+        name,
+        args,
+        _,
+        if len(args) > 1 and name == "," * (len(args) - 1)
+    ) = "(" + ",".join(showPrecExpr(0, arg) for arg in args) + ")"
+    case(d, "if", [p, x, y], _) = _paren(
+        d >= 0,
+        f"if {showPrecExpr(0, p)} then {showPrecExpr(0, x)} else {showPrecExpr(0, y)}",
+    )
+    case(_, ",..", [x, y, z], _) =
+        f"[{_shown_at(x)}{comma}{_shown_at(y)}{dots}{_shown_at(z)}]" where:
+            comma, dots = (",", "..") if all(map(_dotted, [x, y, z])) else (", ", " .. ")
+    case(_, ",..", [x, y], _) = f"[{_shown_at(x)}{comma}{_shown_at(y)}{dots}]" where:
+        comma, dots = (",", "..") if all(map(_dotted, [x, y])) else (", ", " ..")
+    case(_, "..", [x, y], _) = f"[{_shown_at(x)}{dots}{_shown_at(y)}]" where:
+        dots = ".." if _dotted(x) and _dotted(y) else " .. "
+    case(_, "..", [x], _) = f"[{_shown_at(x)}{'..' if _dotted(x) else ' ..'}]"
+    case(d, name, args, e) = (
+        _paren(
+            d > prec(op),
+            f"{showOpExpr(op, args[0])} {op} {showOpExpr(op, args[1])}",
+        ) if len(args) == 2 and isInfix(op)
+        else f"({showOpExpr(op, args[0])} {op})" if len(args) == 1 and isInfix(op)
+        else _paren(
+            d > 10,
+            f"{showPrecExpr(10, _without_last(e))} {showPrecExpr(11, args[-1])}",
+        )
+    ) where:
+        op = name.removeprefix("_") or "_"
+
+
+def _shown_at(e: Expr) -> str = showPrecExpr(0, e)
+
+
+case def _without_last:
+    """A function with all of its arguments but the last."""
+    type(e: Expr) -> Expr
+    case(class App(func, _)) = func
+    case(e) = e
+
+
+def _dotted(e: Expr) -> bool =
+    """Whether .. can be next to an expression, which it can't next to a constructor."""
+    e.head is e and (
+        e.head.name[0].isnumeric() or e.head.name[0].islower() or e.head.name[0] in "_'"
+    )
+
+
+case def _unfold_end:
+    """What's joined with :, and what follows it."""
+    type(e: Expr) -> (Expr[]; Expr)
+    case(class App(class App(class Value(":"), x), rest)) = ([x, *xs], end) where:
+        xs, end = _unfold_end(rest)
+    case(e) = ([], e)
+
+
+case def _shown_list:
+    """A list of these, and then this, which may be a string."""
+    type(d: int, xs: Expr[], end: Expr) -> str
+    case(_, xs, class Value("[]")) = "[" + ",".join(map(_shown_at, xs)) + "]"
+    case(d, xs, class Value('""') if isConst(xs[-1])) = (
+        _paren(
+            others != [] and d > prec(":"),
+            "".join(showOpExpr(":", x) + ":" for x in others) + f'"{text}"',
+        )
+    ) where:
+        chars = [*takewhile(isConst, reversed(xs))][::-1]
+        others = [*xs[: len(xs) - len(chars)]]
+        text = "".join(c.head.name[1:-1] for c in chars)
+    case(d, xs, end) = _paren(
+        d > prec(":"), ":".join(showOpExpr(":", x) for x in [*xs, end])
+    )
+
+
+__all__ = [
+    "App",
+    "applied",
+    "applyAll",
+    "arity",
+    "complexityKey",
+    "consts",
+    "depth",
+    "eval",
+    "evaluate",
+    "evl",
+    "Expr",
+    "exprKey",
+    "hasVar",
+    "height",
+    "isApp",
+    "isConst",
+    "isFun",
+    "isGround",
+    "isIllTyped",
+    "isValue",
+    "isVar",
+    "isWellTyped",
+    "mtyp",
+    "nubConsts",
+    "nubSubexprs",
+    "nubValues",
+    "nubVars",
+    "showExpr",
+    "showOpExpr",
+    "showPrecExpr",
+    "size",
+    "subexprs",
+    "typ",
+    "undefinedVar",
+    "unfoldApp",
+    "val",
+    "Value",
+    "value",
+    "values",
+    "var",
+    "vars",
+]

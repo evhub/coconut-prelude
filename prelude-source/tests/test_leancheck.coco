@@ -1,0 +1,651 @@
+"""Tests for Test.LeanCheck."""
+
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Ordering,
+    Right,
+    error,
+    nothing,
+    show,
+    unIO,
+)
+from prelude.base.types import EQ, GT, LT
+from prelude.base.classes import \fmap, bind
+from prelude.Data.Int import Int
+from prelude.Data.Word import Word8
+from prelude.Data.List import nub, union
+from prelude.Numeric.Natural import Natural
+from prelude.Test.LeanCheck import *  # NOQA (all of it is tested)
+from prelude.Test.LeanCheck import operator ><, operator ==>, operator +|
+from prelude.Test.LeanCheck import Error
+from prelude.Test.LeanCheck.Error import operator ?==?, operator !==!
+from prelude.Test.LeanCheck.Function import (
+    areEqualFor,
+    bindings,
+    compareFor,
+    explainedBindings,
+    finite,
+    funToList,
+    funToListMaybe,
+    showFunction,
+    showFunctionLine,
+)
+from prelude.Test.LeanCheck.IO import Exception_, Falsified, OK, resultOf, showResult
+from prelude.Test.LeanCheck.Stats import (
+    classify,
+    classifyOn,
+    classStats,
+    classStatsT,
+    conditionStats,
+    conditionStatsT,
+    countsOn,
+)
+from prelude.Test.LeanCheck.Tiers import (
+    bagChoices,
+    choices,
+    discardLaterT,
+    discardT,
+    distinctPairs,
+    mapMaybeT,
+    maybeCons0,
+    maybeCons2,
+    nubT,
+    setChoices,
+    showTiers,
+    unorderedDistinctPairs,
+    unorderedPairs,
+)
+from prelude.Test.LeanCheck.Utils import *  # NOQA (all of it is tested)
+from prelude.Test.LeanCheck.Utils import (
+    operator ===,
+    operator ====,
+    operator &&&,
+    operator |||,
+)
+from prelude.Test.SmallCheck.Series import Char
+from prelude.tests.helpers import raised
+
+
+def first(n: int, tp: T.Any) -> T.List[T.Any] = [*list_(tp)$[:n]]
+
+
+def tier_list(n: int, xss: T.Any) -> T.List[T.Any] = [*iter(asTiers(xss))$[:n]]
+
+
+#: [[0], [1], [2], …]
+nats = toTiers(count())
+
+
+# Values:
+
+
+def test_numbers():
+    assert first(9, int) == [0, 1, -1, 2, -2, 3, -3, 4, -4]
+    assert first(10, float) == [
+        0,
+        1,
+        -1,
+        0.5,
+        -0.5,
+        2,
+        float("inf"),
+        -float("inf"),
+        -2,
+        1 / 3,
+    ]
+    assert first(8, Fraction) == [
+        0, 1, -1, Fraction(1, 2), Fraction(-1, 2), 2, -2, Fraction(1, 3)
+    ]
+    assert first(4, Natural) == [0, 1, 2, 3]
+    assert first(4, complex) == [0, 1j, 1, -1j]
+    assert len(first(1000, Word8)) == 256
+    assert sorted(list_(Int3)) == [-4, -3, -2, -1, 0, 1, 2, 3]
+    assert len({*first(500, Fraction)}) == 500
+
+
+def test_simple_types():
+    assert first(3, bool) == [False, True]
+    assert first(2, type(None)) == [None]
+    assert first(6, type int?) == [None, 0, 1, -1, 2, -2]
+    assert first(5, :type (int | bool)) == [0, False, True, 1, -1]
+    assert first(9, T.Literal["a", "b"]) == ["a", "b"]
+    assert first(5, Char) == ["a", " ", "b", "A", "c"]
+    assert len(first(200, Char)) == 97
+    assert first(6, str) == ["", "a", "aa", " ", "aaa", "a "]
+    assert first(3, Ordering) == [LT(), EQ(), GT()]
+    assert first(4, bytes) == [b"", b"\0", b"\0\0", b"\1"]
+
+
+def test_containers():
+    assert first(6, type T.List[int]) == [[], [0], [0, 0], [1], [0, 0, 0], [0, 1]]
+    assert first(4, type (int; bool)) == [(0, False), (0, True), (1, False), (1, True)]
+    assert first(3, T.Tuple[int, ...]) == [(), (0,), (0, 0)]
+    assert first(5, T.FrozenSet[int]) == [fs{}, fs{0}, fs{1}, fs{0, 1}, fs{-1}]
+    assert first(4, T.Dict[int, bool]) == [{}, {0: False}, {0: True}, {1: False}]
+    assert first(4, Maybe[int]) == [nothing, Just(0), Just(1), Just(-1)]
+    assert first(5, Either[int, bool]) == [
+        Left(0),
+        Right(False),
+        Right(True),
+        Left(1),
+        Left(-1),
+    ]
+    assert first(4, type (int; (int; int))) == [
+        (0, (0, 0)),
+        (0, (0, 1)),
+        (0, (1, 0)),
+        (1, (0, 0)),
+    ]
+
+
+union Tree[A]:
+    data Leaf()
+    data Node(left: Tree[A], x: A, right: Tree[A])
+
+
+union Arithmetic:
+    data Val(n: int)
+    data Add(x: Arithmetic, y: Arithmetic)
+
+
+data Point(x: int, y: int)
+
+
+data Even(n: int):
+    @staticmethod
+    def __tiers__() -> Tiered[Even] = mapT(n => Even(2 * n), tiers(int))
+
+
+def test_data_types():
+    assert first(4, Tree[bool]) == [
+        Leaf(),
+        Node(Leaf(), False, Leaf()),
+        Node(Leaf(), True, Leaf()),
+        Node(Leaf(), False, Node(Leaf(), False, Leaf())),
+    ]
+    # the numbers of binary trees with each number of nodes, of which each is one of two
+    assert tiers(Tree[bool]) |> iter |> .$[:6] |> fmap$(len) |> tuple == (
+        1,
+        2,
+        8,
+        40,
+        224,
+        1344,
+    )
+    # without a constructor that has no fields, those that aren't recursive come first
+    assert first(4, Arithmetic) == [Val(0), Val(1), Add(Val(0), Val(0)), Val(-1)]
+    assert first(3, Point) == [Point(0, 0), Point(0, 1), Point(1, 0)]
+    assert first(3, Even) == [Even(0), Even(2), Even(-2)]
+    assert first(2, type Even[]) == [[], [Even(0)]]
+
+
+def test_unknown_types():
+    with pytest.raises(TypeError, match="Listable"):
+        first(1, object)
+
+
+# Tiers:
+
+
+def test_tiers_of_tiers():
+    assert tier_list(3, nats >< nats) == [
+        [(0, 0)],
+        [(0, 1), (1, 0)],
+        [(0, 2), (1, 1), (2, 0)],
+    ]
+    assert tier_list(9, [[1], [2]] >< [["a"], [], ["b"]]) == [
+        [(1, "a")], [(2, "a")], [(1, "b")], [(2, "b")]
+    ]
+    assert tier_list(9, asTiers([]) >< nats) == [] == tier_list(9, nats >< asTiers([]))
+    assert tier_list(9, asTiers([[1], [2]]) | [[3], [4], [5]]) == [[1, 3], [2, 4], [5]]
+    assert tier_list(9, alternate([[1, 2, 3]], [[4, 5], [6]])) == [[1, 4, 2, 5, 3], [6]]
+    assert tier_list(9, delay([[1]])) == [[], [1]]
+    assert tier_list(9, reset([[], [], [1], [], [2]])) == [[1], [], [2]]
+    assert tier_list(9, ofWeight([[], [1], [2]], 2)) == [[], [], [1], [2]]
+    assert tier_list(9, normalizeT([[1], [], [2], [], []])) == [[1], [], [2]]
+    assert tier_list(4, suchThat(tiers(int), (n => n % 2 == 1))) == [[], [1], [-1], []]
+    assert tier_list(3, productWith((+), nats, nats)) == [[0], [1, 1], [2, 2, 2]]
+
+
+def test_tiered_is_a_monad():
+    found = tiers(int) |> bind$(?, (n => cons0(n) | delay(cons0(-n))))
+    assert tier_list(3, found) == [[0], [0, 1], [-1, -1]]
+    assert tier_list(2, tiers(int) |> fmap$(.+1)) == [[1], [2]]
+    assert tiers(int)[3] == [2]
+    assert raised(() => tiers(bool)[1]) `isinstance` IndexError
+    assert repr(tiers(bool)) == "<Tiered [[False, True]]>"
+
+
+def test_lists_of():
+    assert tier_list(4, listsOf([["x"], ["y"]])) == [
+        [[]], [["x"]], [["x", "x"], ["y"]], [["x", "x", "x"], ["x", "y"], ["y", "x"]]
+    ]
+    assert tier_list(5, noDupListsOf(nats)) == [
+        [[]], [[0]], [[1]], [[0, 1], [1, 0], [2]], [[0, 2], [2, 0], [3]]
+    ]
+    assert tier_list(5, bagsOf(nats)) == [
+        [[]], [[0]], [[0, 0], [1]], [[0, 0, 0], [0, 1], [2]],
+        [[0, 0, 0, 0], [0, 0, 1], [0, 2], [1, 1], [3]],
+    ]
+    assert tier_list(7, setsOf(nats)) == [
+        [[]], [[0]], [[1]], [[0, 1], [2]], [[0, 2], [3]], [[0, 3], [1, 2], [4]],
+        [[0, 1, 2], [0, 4], [1, 3], [5]],
+    ]
+    assert tier_list(9, setsOf([[False, True]])) == [
+        [[]],
+        [[False], [True]],
+        [[False, True]],
+    ]
+    assert tier_list(2, listsOfLength(3, nats)) == [
+        [[0, 0, 0]], [[0, 0, 1], [0, 1, 0], [1, 0, 0]]
+    ]
+
+
+def test_choices():
+    shown = (
+        xss => [[(x, tier_list(5, rest)) for x, rest in tier] for tier in asTiers(xss)]
+    )
+    assert shown(choices([[False, True]])) == [[(False, [[True]]), (True, [[False]])]]
+    assert shown(choices([[1], [2], [3]])) == [
+        [(1, [[], [2], [3]])], [(2, [[1], [], [3]])], [(3, [[1], [2]])]
+    ]
+    assert shown(bagChoices([[False, True]])) == [
+        [(False, [[False, True]]), (True, [[True]])]
+    ]
+    assert shown(setChoices([[1], [2], [3]])) == [
+        [(1, [[], [2], [3]])], [(2, [[], [], [3]])], [(3, [])]
+    ]
+
+
+def test_pairs():
+    assert tier_list(3, distinctPairs(nats)) == [[], [(0, 1), (1, 0)], [(0, 2), (2, 0)]]
+    assert tier_list(3, unorderedPairs(nats)) == [[(0, 0)], [(0, 1)], [(0, 2), (1, 1)]]
+    assert tier_list(4, unorderedDistinctPairs(nats)) == [
+        [], [(0, 1)], [(0, 2)], [(0, 3), (1, 2)]
+    ]
+
+
+def test_deleting():
+    assert tier_list(9, deleteT(2, [[1, 2], [2, 3]])) == [[1], [2, 3]]
+    assert tier_list(9, deleteT(7, [[1, 2], [2, 3]])) == [[1, 2], [2, 3]]
+    assert tier_list(9, discardT((n => n % 2 == 1), [[1], [2, 3], [4]])) == [
+        [],
+        [2],
+        [4],
+    ]
+    assert tier_list(5, discardLaterT((>), tiers(int))) == [[0], [], [-1], [], [-2]]
+    assert tier_list(3, nubT([[0], [-1, 0, 1], [-2, -1, 0, 1, 2]])) == [
+        [0],
+        [-1, 1],
+        [-2, 2],
+    ]
+    assert tier_list(3, mapMaybeT((n => Just(-n) if n else nothing), nats)) == [
+        [],
+        [-1],
+        [-2],
+    ]
+
+
+def test_constructors():
+    fraction = ((n, d) => Just((n, d)) if d else nothing)
+    assert tier_list(3, maybeCons2(fraction, int, int)) == [[], [], [(0, 1)]]
+    assert tier_list(2, maybeCons0(Just(1))) == [[1]]
+    assert tier_list(2, maybeCons0(nothing)) == []
+    assert tier_list(3, setCons(tuple, bool)) == [
+        [()],
+        [(False,), (True,)],
+        [(False, True)],
+    ]
+    assert tier_list(3, bagCons(tuple, bool))[2] == [
+        (False, False),
+        (False, True),
+        (True, True),
+    ]
+    assert tier_list(3, mapCons(dict, bool, type(None)))[2] == [
+        {False: None, True: None}
+    ]
+    assert tier_list(2, noDupListCons(len, int)) == [[0], [1]]
+    assert tier_list(9, product3With(((x, y, z) => x + y + z), [[1]], [[2]], [[3]])) == [
+        [6]
+    ]
+    assert (
+        tier_list(
+            9,
+            productMaybeWith(
+                ((x, y) => Just(x) if x == y else nothing), nats, [[0]]
+            ) |> iter |> .$[:2],
+        )
+        == [[0], []]
+    )
+
+
+def test_show_tiers():
+    assert showTiers(3, tiers(int)) == "[ [0]\n, [1]\n, [-1]\n, ...\n]"
+    assert showTiers(3, tiers(bool)) == "[ [ False\n  , True\n  ]\n]"
+    assert showTiers(3, asTiers([])) == "[]"
+
+
+def test_printing_tiers(capsys: T.Any):
+    unIO(printTiers(1, tiers(int)))
+    assert capsys.readouterr().out == "[ [0]\n, ...\n]\n"
+
+
+def test_interleaving():
+    assert [*([1, 2, 3] +| [0, 0])] == [1, 0, 2, 0, 3]
+    assert [*([None] +| [1, None])] == [None, 1, None]
+
+
+# Properties:
+
+
+def test_holds():
+    assert holds(1000, def (xs: T.List[int]) => len(sorted(xs)) == len(xs))
+    assert fails(1000, def (x: int) => x == x + 1)
+    assert exists(1000, def (x: int) => x > 10)
+    assert not exists(10, def (x: int) => x > 10)
+    assert holds(1, True) and fails(1, False)
+    assert holds(100, def (x: int) => def (y: bool) => (x, y) == (x, y))
+
+
+def test_counterexamples():
+    unique = def (xs: T.List[int]) => list(nub(xs)) == xs
+    assert counterExamples(12, unique) == [
+        ["[0,0]"], ["[0,0,0]"], ["[0,0,0,0]"], ["[0,0,1]"], ["[0,1,0]"]
+    ]
+    assert counterExample(100, unique) == Just(["[0,0]"])
+    assert counterExample(2, unique) == nothing
+    divides = (x => 1 < x < 77 and 77 % x == 0)
+    assert witnesses(1000, divides) == [["7"], ["11"]]
+    assert witness(1000, divides) == Just(["7"])
+    assert witness(5, divides) == nothing
+    assert [*results(def (x: int, y: int) => x < y)$[:6]] == [
+        (["0", "0"], False), (["0", "1"], True), (["1", "0"], False),
+        (["0", "(-1)"], False), (["1", "1"], False), (["(-1)", "0"], True),
+    ]
+
+
+def test_curried_properties():
+    prop = def (x: int) => def (y: int) => x < y
+    assert [*results(prop)$[:20]] == [*results(def (x: int, y: int) => x < y)$[:20]]
+
+
+def test_implication():
+    assert holds(200, def (n: int) => (n != 0) ==> (() => 10 // n * n + 10 % n == 10))
+    assert not (True ==> False) and (False ==> False) and (True ==> True)
+
+
+def test_typed():
+    assert holds(200, isCommutative((+)))
+    assert counterExample(200, typed(isCommutative((+)), str)) == Just(['"a"', '" "'])
+    assert holds(200, typed(isAssociative((+)), str))
+    # the last type is for the rest
+    assert counterExample(200, typed(((n, x, y) => x == y), int, bool)) == Just(
+        ["0", "False", "True"]
+    )
+
+
+def output(action: T.Any, capsys: T.Any) -> str:
+    unIO(action)
+    return capsys.readouterr().out
+
+
+def test_check(capsys: T.Any):
+    assert output(check(
+        def (xs: T.List[int], ys: T.List[int]) => union(xs, ys) == union(ys, xs)
+    ), capsys) == "*** Failed! Falsifiable (after 4 tests):\n[] [0,0]\n"
+    assert output(check(def (x: int) => x == x), capsys) == "+++ OK, passed 200 tests.\n"
+    assert output(check(def (c: Lower) => c.islower()), capsys) == (
+        "+++ OK, passed 26 tests (exhausted).\n"
+    )
+    assert (
+        output(checkFor(3, def (x: int) => x < 2), capsys) == "+++ OK, passed 3 tests.\n"
+    )
+    assert output(check(def (x: int) => x != 0 or int("z") == 1), capsys) == (
+        "*** Failed! Exception 'ValueError: invalid literal for int() with base 10: 'z'' "
+        + "(after 1 tests):\n0\n"
+    )
+    assert unIO(checkResult(True)) is True
+    assert unIO(checkResultFor(5, False)) is False
+
+
+def test_results():
+    assert resultOf(9, True) == OK(1)
+    assert resultOf(9, def (x: int) => x < 2) == Falsified(4, ["2"])
+    assert showResult(1, resultOf(1, True)) == "+++ OK, passed 1 tests."
+    assert resultOf(9, def (x: int) => error("no")) `isinstance` Exception_
+    # a test that isn't reached isn't run
+    assert resultOf(3, def (x: int) => x != 2 or error("unreachable")) == OK(3)
+    assertHolds(100, isCommutative((*)))
+    with pytest.raises(AssertionError, match="after 2 tests"):
+        assertHolds(100, isCommutative((-)))
+
+
+# Functions:
+
+
+def test_functions_are_listed():
+    assert [showFunctionLine(3, f) for f in first(9, type bool -> bool)] == [
+        "\\_ -> False",
+        "\\x -> case x of False -> False; True -> True",
+        "\\x -> case x of False -> True; True -> False",
+        "\\_ -> True",
+    ]
+    assert (
+        [f(True, False) for f in first(99, type (bool, bool) -> bool)].count(True) == 8
+    )
+    assert len(first(99, type (bool, bool) -> bool)) == 16
+    assert (
+        show(first(3, type int -> bool)[2])
+        == "\\x -> case x of\n      0 -> True\n      _ -> False\n"
+    )
+    assert finite(tiers(bool)) and not finite(tiers(int))
+
+
+def test_functions_are_different():
+    shown = [showFunctionLine(8, f) for f in first(300, type int -> int)]
+    assert len({*shown}) == 300
+
+
+def test_functions_as_arguments(capsys: T.Any):
+    assert output(check(
+        def (f: int -> int, p: int -> bool, xs: T.List[int]) =>
+        [x for x in map(f, xs) if p(x)] == [f(x) for x in xs if p(x)]
+    ), capsys) == (
+        "*** Failed! Falsifiable (after 36 tests):\n"
+        + "\\_ -> 0\n\\x -> case x of\n      0 -> True\n      _ -> False\n[1]\n\n"
+    )
+    assert counterExample(200, (
+        def (f: (int, int) -> int, z: int, xs: T.List[int]) =>
+        reduce(f, xs, z) == reduce((acc, x) => f(x, acc), reversed(xs), z)
+    )) == Just(["\\x _ -> case x of\n        0 -> 1\n        _ -> 0\n", "0", "[0,0]"])
+
+
+def test_showing_functions():
+    conjunction = def (x: bool, y: bool) => x and y
+    same = def (x: int) => x
+    assert showFunction(3, same) == (
+        "\\x -> case x of\n      0 -> 0\n      1 -> 1\n      -1 -> -1\n      ...\n"
+    )
+    assert showFunction(4, conjunction) == (
+        "\\x y -> case (x,y) of\n        (True,True) -> True\n        _ -> False\n"
+    )
+    assert showFunctionLine(3, same) == "\\x -> case x of 0 -> 0; 1 -> 1; -1 -> -1; ..."
+    assert (
+        showFunctionLine(3, conjunction)
+        == "\\x y -> case (x,y) of (True,True) -> True; _ -> False"
+    )
+    assert showFunctionLine(3, def (x: int) => error("no")) == "\\_ -> undefined"
+    assert (
+        showFunctionLine(3, def (x: bool) => 1 if x else error("no"))
+        == "\\x -> case x of True -> 1"
+    )
+    assert showFunctionLine(3, True) == "True"
+    assert showFunctionLine(4, def (x: bool) => def (y: bool) => x or y) == (
+        "\\x y -> case (x,y) of (False,False) -> False; _ -> True"
+    )
+
+
+def test_bindings():
+    conjunction = def (x: bool, y: bool) => x and y
+    assert [*bindings(conjunction)] == [
+        (["False", "False"], Just("False")),
+        (["False", "True"], Just("False")),
+        (["True", "False"], Just("False")),
+        (["True", "True"], Just("True")),
+    ]
+    assert explainedBindings(4, conjunction) == [
+        (["False", "_"], Just("False")),
+        (["_", "False"], Just("False")),
+        (["_", "_"], Just("True")),
+    ]
+
+
+def test_comparing_functions():
+    half = def (x: int) => 2 // x
+    assert [*funToList(def (x: bool) => not x)] == [True, False]
+    assert [*funToListMaybe(half)$[:3]] == [nothing, Just(2), Just(-2)]
+    assert areEqualFor(9, half, half)
+    assert not areEqualFor(9, half, def (x: int) => x)
+    assert areEqualFor(1, (def (x: int) => x), (def (x: int) => 2 * x))
+    assert compareFor(9, (def (x: int) => 0), (def (x: int) => x)) == LT()
+
+
+# Errors:
+
+
+def test_errors():
+    broken = def (x: int) => 1 // x < 2
+    assert raised(() => holds(9, broken)) `isinstance` ZeroDivisionError
+    assert not Error.holds(9, broken) and Error.fails(9, broken)
+    assert (
+        Error.counterExample(9, broken) == Just(["0"])
+        and Error.counterExamples(3, broken) == [["0"]]
+    )
+    assert Error.exists(9, broken) and Error.witness(9, broken) == Just(["1"])
+    assert Error.witnesses(3, broken) == [["1"], ["(-1)"]]
+    assert Error.errorToNothing(() => [][0]) == nothing
+    assert Error.errorToNothing(() => 1) == Just(1)
+    assert Error.errorToLeft(() => 1 // 0) `isinstance` Left
+    assert Error.errorToFalse(() => error("no")) is False
+    assert Error.errorToTrue(() => error("no")) is True
+    assert Error.fromError(5, () => 1 // 0) == 5
+    nope = () => error("no")
+    never = () => error("never")
+    assert (nope ?==? never) and not (nope !==! never) and (nope !==! nope)
+    assert ((() => 1) !==! (() => 1)) and not ((() => 1) ?==? nope)
+
+
+# Statistics:
+
+
+def test_statistics(capsys: T.Any):
+    length = def (xs: T.List[int]) => len(xs)
+    assert output(classStats(100, length), capsys) == (
+        "0:  1/100  1%\n1:  6/100  6%\n2: 16/100 16%\n3: 25/100 25%\n"
+        + "4: 26/100 26%\n5: 18/100 18%\n6:  7/100  7%\n7:  1/100  1%\n"
+    )
+    assert output(classStatsT(3, length), capsys) == (
+        "      tot   0  1  2\n\ntot:    4   1  1  2\n  0:    1   1  0  0\n"
+        + "  1:    2   0  1  1\n  2:    1   0  0  1\n"
+    )
+    ordered = [("ordered", def (xs: T.List[int]) => sorted(xs) == xs)]
+    assert output(conditionStats(1000, ordered), capsys) == "ordered: 131/1000 13%\n"
+    assert output(conditionStatsT(10, ordered), capsys) == (
+        "  total: 1 1 2 4 8 16 32 64 128 256\nordered: 1 1 2 3 5  7 11 15  22  30\n"
+    )
+    assert (
+        output(conditionStats(10, [("odd", x => x % 2 == 1)], int), capsys)
+        == "odd: 5/10 50%\n"
+    )
+
+
+def test_classify():
+    assert classify([1, 2, 3, 1, 2, 1]) == [[1, 1, 1], [2, 2], [3]]
+    assert classifyOn((.%3), range(7)) == [[0, 3, 6], [1, 4], [2, 5]]
+    assert countsOn(len, ["a", "bc", "d"]) == [(1, 2), (2, 1)]
+
+
+# Utils:
+
+
+@pytest.mark.parametrize(
+    "tp", [Int1, Int2, Int3, Int4, Word1, Word2, Word3, Word4, Nat1, Nat5, Nat7, A]
+)
+def test_modular_numbers_are_rings(tp: T.Any):
+    assertHolds(600, typed(okNum, tp))
+    assertHolds(600, typed(okEqOrd, tp))
+
+
+def test_operators():
+    assert holds(200, isDistributiveOver((*), (+)))
+    assert fails(200, isDistributiveOver((+), (*)))
+    assert holds(200, isRightDistributiveOver((*), (+)))
+    assert holds(200, isFlipped((<), (>)))
+    assert holds(200, isTotalOrder((<=))) and fails(200, isTotalOrder((<)))
+    assert holds(200, isStrictTotalOrder((<))) and fails(200, isStrictTotalOrder((<=)))
+    assert holds(200, isPartialOrder((<=))) and holds(200, isStrictPartialOrder((<)))
+    assert holds(200, isEquivalence((x, y) => x % 3 == y % 3)) and fails(
+        200, isEquivalence((<=))
+    )
+    assert holds(200, isSymmetric((==))) and holds(200, isAsymmetric((<)))
+    compare = (x, y) => LT() if x < y else EQ() if x == y else GT()
+    assert holds(200, isComparison(compare)) and fails(200, isComparison((x, y) => LT()))
+    assert holds(200, isIdempotent(abs)) and fails(200, isIdentity(abs))
+    assert holds(200, isNeverIdentity((.+1)))
+    assert holds(200, typed(okEqOrd, type (bool; int)))
+    assert holds(200, typed(okNumNonNegative, Nat))
+    assert holds(200, (abs === abs) &&& ((.+0) === ident))
+    assert holds(200, (x => x < 1) ||| (x => x > 0))
+    assert holds(200, (+) ==== ((x, y) => y + x))
+
+
+def test_types():
+    assert first(4, Nat) == [0, 1, 2, 3] and Nat(2) - Nat(3) == 0
+    assert first(9, Nat3) == [0, 1, 2] and Nat3(2) + Nat3(2) == 1
+    assert first(5, NoDup[Nat]) == [[], [0], [1], [0, 1], [1, 0]]
+    assert first(6, Bag[Nat]) == [[], [0], [0, 0], [1], [0, 0, 0], [0, 1]]
+    assert first(6, Set[Nat]) == [[], [0], [1], [0, 1], [2], [0, 2]]
+    assert first(6, Map[Nat, Nat]) == [
+        [],
+        [(0, 0)],
+        [(0, 1)],
+        [(1, 0)],
+        [(0, 2)],
+        [(1, 1)],
+    ]
+    assert first(99, Space) == [*" \t\n\r\f\v"]
+    assert first(6, AlphaNum) == [*"0a1A2b"] and first(4, Alpha) == [*"aAbB"]
+    assert first(4, Digits) == ["", "0", "00", "1"]
+    assert [first(99, tp) |> len for tp in (Lower, Upper, Letter, Digit, AlphaNum)] == [
+        26,
+        26,
+        52,
+        10,
+        62,
+    ]
+
+
+def test_extreme_numbers():
+    top, bottom = 2**63 - 1, -(2**63)
+    assert first(9, X[Int]) == [0, 1, -1, top, bottom, 2, -2, top - 1, bottom + 1]
+    assert sorted(list_(X[Int4])) == [*range(-8, 8)]
+    assert sorted(list_(X[Word4])) == [*range(16)] and first(4, X[Word4]) == [
+        0,
+        1,
+        2,
+        15,
+    ]
+    assert first(9, X[Int2]) == first(9, Int2)
+    grows = def (x: Int) => x + 1 > x
+    assert holds(200, grows) and counterExample(200, typed(grows, X[Int])) == Just(
+        [str(top)]
+    )
+    assert first(4, Xs[Int]) == [[], [0], [0, 0], [1]]

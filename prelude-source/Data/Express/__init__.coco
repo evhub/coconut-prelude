@@ -1,0 +1,156 @@
+"""
+Data.Express: Haskell expressions that are values (the express package), which
+can be looked into, matched, and evaluated.
+
+An expression is a constant with a name, a variable, or a function applied to
+an argument. They all have types, which are checked when they're put together,
+and are shown as in Haskell:
+
+    plus = value("+", (+), type (int, int) -> int)
+    x = var("x", int)
+    show(plus(val(1), x)) == "1 + x :: Integer"
+    evaluate(plus(val(1), val(2)), int) == Just(3)
+
+Calling an expression applies it (Haskell's :$). Where Haskell writes e //-
+bindings and e // bindings, these are substituteValues and substituteSubexprs,
+and bindings are a dict. Lists of letters, such as "ab", are strs.
+
+    - Core has Expr, Hole variables and holes, and Fold what puts several
+      expressions in one
+    - Map and Match change expressions, and find what has the form of others
+    - Canon gives variables the same names in the order that they appear
+    - Instances says how values are compared and variables named, and Name
+      what each type's variables are called
+    - Express has expr, which finds the expression for a value
+    - Triexpr finds the patterns that an expression matches, among many
+"""
+
+from prelude.Data.Express.Core import *  # NOQA (re-exported)
+from prelude.Data.Express.Map import *  # NOQA (re-exported)
+from prelude.Data.Express.Fold import *  # NOQA (re-exported)
+from prelude.Data.Express.Hole import *  # NOQA (re-exported)
+from prelude.Data.Express.Match import *  # NOQA (re-exported)
+from prelude.Data.Express.Name import *  # NOQA (re-exported)
+from prelude.Data.Express.Instances import *  # NOQA (re-exported)
+from prelude.Data.Express.Canon import *  # NOQA (re-exported)
+from prelude.Data.Express.Express import *  # NOQA (re-exported)
+
+
+__all__ = [
+    "App",
+    "applied",
+    "applyAll",
+    "arity",
+    "Bindings",
+    "canonicalization",
+    "canonicalizationWith",
+    "canonicalize",
+    "canonicalizeWith",
+    "canonicalVariations",
+    "complexityKey",
+    "consts",
+    "depth",
+    "encompasses",
+    "eval",
+    "evaluate",
+    "evl",
+    "Expr",
+    "expr",
+    "exprKey",
+    "fastCanonicalVariations",
+    "fastMostGeneralVariation",
+    "fastMostSpecificVariation",
+    "fill",
+    "findValidApp",
+    "fold",
+    "foldApp",
+    "Folded",
+    "foldPair",
+    "foldTrio",
+    "hasHole",
+    "hasInstanceOf",
+    "hasVar",
+    "height",
+    "hole",
+    "holeAsTypeOf",
+    "holes",
+    "Instances",
+    "isApp",
+    "isCanonical",
+    "isCanonicalWith",
+    "isComplete",
+    "isConst",
+    "isEq",
+    "isEqOrd",
+    "isEqOrdT",
+    "isEqT",
+    "isFun",
+    "isGround",
+    "isHole",
+    "isIllTyped",
+    "isInstanceOf",
+    "isOrd",
+    "isOrdT",
+    "isSubexprOf",
+    "isValue",
+    "isVar",
+    "isWellTyped",
+    "listVars",
+    "listVarsAsTypeOf",
+    "listVarsWith",
+    "lookupComparison",
+    "lookupName",
+    "lookupNames",
+    "mapConsts",
+    "mapSubexprs",
+    "mapValues",
+    "mapVars",
+    "match_",
+    "matching",
+    "matchWith",
+    "mkComparison",
+    "mkComparisonLE",
+    "mkComparisonLT",
+    "mkEq",
+    "mkEquation",
+    "mkNameWith",
+    "mkOrd",
+    "mkOrdLessEqual",
+    "mostGeneralCanonicalVariation",
+    "mostSpecificCanonicalVariation",
+    "mtyp",
+    "name",
+    "names",
+    "nubConsts",
+    "nubHoles",
+    "nubSubexprs",
+    "nubValues",
+    "nubVars",
+    "reifyEq",
+    "reifyEqOrd",
+    "reifyName",
+    "reifyOrd",
+    "renameVarsBy",
+    "showExpr",
+    "showOpExpr",
+    "showPrecExpr",
+    "size",
+    "subexprs",
+    "substituteSubexprs",
+    "substituteValues",
+    "typ",
+    "undefinedVar",
+    "unfold",
+    "unfoldApp",
+    "unfoldPair",
+    "unfoldTrio",
+    "val",
+    "validApps",
+    "Value",
+    "value",
+    "values",
+    "var",
+    "varAsTypeOf",
+    "variableNamesFromTemplate",
+    "vars",
+]

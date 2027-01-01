@@ -1,0 +1,222 @@
+"""
+Tests of Test.Extrapolate, whose examples, and what they print, are from the extrapolate package.
+"""
+
+import typing as T
+
+from prelude import Just, Maybe, Nothing, nothing
+from prelude.base.io import unIO
+from prelude.Data.Express import unfoldApp, val
+from prelude.Data.List import nub, sort, union
+from prelude.Data.Maybe import isJust
+from prelude.Test.Extrapolate import (
+    check,
+    checkFor,
+    checkResult,
+    checkResultFor,
+    constant,
+    counterExampleWithGeneralizations,
+    Expr,
+)
+import pytest
+
+
+def _checked(capsys: T.Any, prop: T.Any, **options: T.Any) -> str[]:
+    """What check prints, as paragraphs."""
+    unIO(check(prop, **options))
+    return capsys.readouterr().out.strip().split("\n\n")
+
+
+def _failed(after: int, example: str, *more: str) -> str[] =
+    [f"*** Failed! Falsifiable (after {after} tests):\n{example}", *more]
+
+
+def _general(shown: str) -> str = f"Generalization:\n{shown}"
+
+
+def _conditional(shown: str) -> str = f"Conditional Generalization:\n{shown}"
+
+
+def _is_prefix(xs: T.Any, ys: T.Any) -> bool = ys[: len(xs)] == xs
+
+
+@pytest.mark.parametrize(
+    "prop",
+    [
+        (def (x: int, y: int) => x + y == y + x),
+        (def (x: int, y: int, z: int) => x * (y * z) == (x * y) * z),
+        (def (xs: int[]) => sort(sort(xs)) == sort(xs)),
+        (def (xs: int[], ys: int[]) => _is_prefix(xs, [*xs, *ys])),
+    ],
+)
+def test_properties_that_hold(capsys: T.Any, prop: T.Any) -> None:
+    assert _checked(capsys, prop) == ["+++ OK, passed 500 tests."]
+
+
+def test_exhausted(capsys: T.Any) -> None:
+    assert _checked(capsys, def (p: bool, q: bool) => (p and q) == (q and p)) == [
+        "+++ OK, passed 4 tests (exhausted)."
+    ]
+
+
+@pytest.mark.parametrize(
+    "prop, example, generalizations",
+    [
+        ((def (x: int) => x + 1 == x), "0", ["_"]),
+        ((def (x: int, y: int) => x != y), "0 0", ["x x"]),
+        (
+            (def (x: int, y: int, z: int) => x != y and y != z),
+            "0 0 0",
+            ["_ x x", "x x _"],
+        ),
+        ((def (p: (int; int)) => p[0] != p[1]), "(0,0)", ["(x,x)"]),
+        (
+            (def (p: (int; int; int)) => p[0] != p[1] and p[1] != p[2]),
+            "(0,0,0)",
+            ["(_,x,x)", "(x,x,_)"],
+        ),
+    ],
+)
+def test_ints(capsys: T.Any, prop: T.Any, example: str, generalizations: str[]) -> None:
+    assert _checked(capsys, prop) == _failed(
+        1, example, *\map(_general, generalizations)
+    )
+
+
+@pytest.mark.parametrize(
+    "prop, tests, shown",
+    [
+        (
+            (def (xs: int[], ys: int[]) => list(union(xs, ys)) == list(union(ys, xs))),
+            4,
+            [
+                "[] [0,0]",
+                _general("xs (x:x:xs)"),
+                _general("[] (x:x:_)"),
+                _conditional("xs (_:xs)  when  xs /= []"),
+            ],
+        ),
+        (
+            (def (xs: int[]) => xs[::-1] == xs),
+            6,
+            ["[0,1]", _conditional("[x,y]  when  x /= y")],
+        ),
+        (
+            (def (xs: int[]) => nub(xs) == xs),
+            3,
+            ["[0,0]", _general("x:x:_"), _conditional("x:xs  when  elem x xs")],
+        ),
+        (
+            (def (xs: int[]) => not xs),
+            2,
+            ["[0]", _general("_:_"), _conditional("xs  when  xs /= []")],
+        ),
+        (
+            (def (xs: int[], ys: int[]) => _is_prefix([*xs, *ys], xs)),
+            2,
+            ["[] [0]", _general("_ (_:_)"), _conditional("_ xs  when  xs /= []")],
+        ),
+    ],
+)
+def test_lists(capsys: T.Any, prop: T.Any, tests: int, shown: str[]) -> None:
+    assert _checked(capsys, prop) == _failed(tests, *shown)
+
+
+def _sorted_once(xs: T.Any) -> T.Any =
+    """A faulty sort, which loses what's repeated."""
+    [
+        *_sorted_once([x for x in xs if x < xs[0]]),
+        xs[0],
+        *_sorted_once([x for x in xs if x > xs[0]]),
+    ] if xs else []
+
+
+def _count(x: T.Any, xs: T.Any) -> int = list(xs).count(x)
+
+
+def test_sorting(capsys: T.Any) -> None:
+    prop = (def (x: int, xs: int[]) => _count(x, _sorted_once(xs)) == _count(x, xs))
+    assert _checked(capsys, prop) == _failed(
+        4, "0 [0,0]", _general("x (x:x:_)"), _conditional("x (x:xs)  when  elem x xs")
+    )
+    bools = (def (p: bool, ps: bool[]) => _sorted_once(ps).count(p) == ps.count(p))
+    assert _checked(capsys, bools, maxTests=99) == _failed(
+        7,
+        "False [False,False]",
+        _general("p (p:p:_)"),
+        _conditional("p (p:ps)  when  elem p ps"),
+    )
+
+
+def test_background(capsys: T.Any) -> None:
+    has_dups = constant("hasDups", (xs => nub(xs) != xs), type int[] -> bool)
+    assert _checked(
+        capsys, (def (xs: int[]) => nub(xs) == xs), background=[has_dups]
+    ) == _failed(3, "[0,0]", _general("x:x:_"), _conditional("xs  when  hasDups xs"))
+
+
+union Exp:
+    data C(n: int)
+    data Add(x: Exp, y: Exp)
+    data Div(x: Exp, y: Exp)
+    with:
+        @staticmethod
+        def __background__() -> Expr[] =
+            [constant("noDiv0", _no_division_by_0, type Exp -> bool)]
+
+        @staticmethod
+        def __variableName__() -> str = "e1"
+
+
+case def _evaluated:
+    type(e: Exp) -> Maybe[int]
+    case(C(n)) = Just(n)
+    case(Add(x, y)) = _evaluated(x).__bind__(m => _evaluated(y).__fmap__((.+m)))
+    case(Div(x, y)) = (
+        nothing if divisor == Just(0)
+        else _evaluated(x).__bind__(m => divisor.__fmap__(m//.))
+    ) where:
+        divisor = _evaluated(y)
+
+
+case def _no_division_by_0:
+    type(e: Exp) -> bool
+    case(C(_)) = True
+    case(Div(_, C(==0))) = False
+    case(Add(x, y) | Div(x, y)) = _no_division_by_0(x) and _no_division_by_0(y)
+
+
+def test_calculator(capsys: T.Any) -> None:
+    prop = (def (e: Exp) => not _no_division_by_0(e) or _evaluated(e) != nothing)
+    assert _checked(capsys, prop)[1:] == [
+        _general("Div (C _) (Add (C 0) (C 0))"),
+        _conditional("Div e1 (Add (C 0) (C 0))  when  noDiv0 e1"),
+    ]
+    assert _checked(capsys, def (e: Exp) => isJust(_evaluated(e)))[1:] == [
+        _general("Div _ (C 0)"), _conditional("e1  when  not (noDiv0 e1)")
+    ]
+
+
+def test_errors(capsys: T.Any) -> None:
+    shown = _checked(capsys, def (xs: int[]) => xs[0] == xs[0])
+    assert shown[0].startswith("*** Failed! Exception 'IndexError: ")
+    assert shown[0].endswith("' (after 1 tests):\n[]")
+
+
+def test_curried_properties(capsys: T.Any) -> None:
+    prop = (def (x: int) => def (y: int) => x != y)
+    assert _checked(capsys, prop) == _failed(1, "0 0", _general("x x"))
+
+
+def test_results(capsys: T.Any) -> None:
+    prop = (def (x: int) => x < 30)
+    assert unIO(checkResult(prop)) is False
+    assert unIO(checkResultFor(9, prop)) is True
+    unIO(checkFor(9, prop))
+    assert capsys.readouterr().out.endswith("+++ OK, passed 9 tests.\n\n")
+    match counterExampleWithGeneralizations(def (x: int, y: int) => x != y):
+        case Just((found, others)):
+            assert unfoldApp(found)[1:] == [val(0), val(0)]
+            assert len(others) == 1
+        case Nothing():
+            assert False

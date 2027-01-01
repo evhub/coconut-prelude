@@ -28,7 +28,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.classes import _is_plain_tuple
 from prelude.typevars import TypeForm
-from prelude.util import _union_of, same_type, unalias
+from prelude.util import _union_of, same_type, type_parts, unalias
 
 
 data TyCon(tyConName: str, tyConModule: str):
@@ -87,6 +87,9 @@ case def _show_rep:
     case(d, TypeRep(tycon, (arg, res)) if tycon is _Callable) = _paren(
         d > 8, _show_rep(9, arg) + " -> " + _show_rep(8, res)
     )
+    case(d, TypeRep(tycon, args) if tycon is T.Union) = _paren(
+        d > 0, " | ".join(_show_rep(9, a) for a in args)
+    )
     case(_, TypeRep(tycon, ())) = _con_name(tycon)
     case(d, TypeRep(tycon, args)) = _paren(
         d > 10, " ".join([_con_name(tycon)] + [_show_rep(11, a) for a in args])
@@ -114,7 +117,7 @@ def typeRep(tp: T.Any) -> TypeRep =
     -- the TypeRep of a type, given as a class or a typing annotation:
     --  typeRep(T.List[int]) is [Integer], and typeRep(Just) is Maybe
     """
-    unalias(tp) |> u => _type_rep(T.get_origin(u), T.get_args(u), u)
+    unalias(tp) |> u => _type_rep(T.get_origin(u), type_parts(u)[1], u)
 
 
 case def _type_rep:
@@ -132,6 +135,12 @@ case def _type_rep:
         _,
         if origin is tuple and rest is Ellipsis
     ) = TypeRep(list, (typeRep(elem),))
+    case(
+        origin,
+        args,
+        _,
+        if origin is T.Union or getattr(origin, "__name__", "") == "UnionType"
+    ) = TypeRep(T.Union, tuple(map(typeRep, args)))
     case(origin, args, _ if origin is not None) = TypeRep(
         _canonical(origin), tuple(map(typeRep, args))
     )
@@ -217,6 +226,8 @@ case def _matches:
         TypeRep(want_con, _),
         if want_con is T.Any or want_con `isinstance` T.TypeVar
     ) = True
+    case(have, TypeRep(want_con, want_args) if want_con is T.Union) =
+        any(have `_matches` arg for arg in want_args)
     case(TypeRep(have_con, have_args), TypeRep(want_con, want_args)) =
         have_con == want_con and (
             not want_args

@@ -1,0 +1,174 @@
+"""
+Test.Speculate.Reason.Order: orders in which a term can be rewritten to a
+lesser one again and again, but not forever.
+"""
+
+from prelude.Data.Express import (
+    arity,
+    Expr,
+    exprKey,
+    isConst,
+    unfoldApp,
+    values,
+    \vars,
+)
+from prelude.Data.Express.Utils import isFunTy
+
+
+def _has_all_vars(x: Expr, y: Expr) -> bool =
+    """Whether each variable is in the first as often as in the second, or more."""
+    all(vars(x).count(v) >= vars(y).count(v) for v in y.nubVars)
+
+
+def sizeOrder(x: Expr, y: Expr) -> bool =
+    """
+    (|>|) :: Expr -> Expr -> Bool
+    -- greater in size, and with the same variables or more
+    """
+    x.size > y.size and _has_all_vars(x, y)
+
+
+def kboBy(
+    weigh: Expr -> int,
+    greater: (Expr, Expr) -> bool,
+    x: Expr,
+    y: Expr,
+) -> bool =
+    """
+    kboBy :: (Expr -> Int) -> (Expr -> Expr -> Bool) -> Expr -> Expr -> Bool
+    -- the Knuth-Bendix order, from the weight of expressions and an order of
+    --  constants
+    """
+    _has_all_vars(x, y) and (
+        weigh(x) > weigh(y)
+        or weigh(x) == weigh(y) and (
+            _repeats(x, y)
+            or len(xs) > 0 and len(ys) > 0 and isConst(f) and isConst(g) and greater(
+                f, g
+            )
+            or f == g and len(xs) == len(ys) and _first_has_vars(xs, ys)
+        )
+    ) where:
+        f, *xs = unfoldApp(x)
+        g, *ys = unfoldApp(y)
+
+
+def _first_has_vars(xs: Expr[], ys: Expr[]) -> bool =
+    """Whether the first of these that differs has the other's variables."""
+    next(
+        (_has_all_vars(x, y) for x, y in zip(xs, ys) if x != y),
+        False,
+    )
+
+
+def _repeats(x: Expr, y: Expr) -> bool =
+    """Whether it's a function applied again and again to a variable: f (f x) > x."""
+    (
+        y.isVar
+        and x.nargs == 1
+        and x.func.size == 1
+        and (
+            x.arg == y
+            or x.arg.nargs == 1
+            and x.arg.func == x.func
+            and _repeats(x.arg, y)
+        )
+    )
+
+
+def kbo(x: Expr, y: Expr) -> bool =
+    """
+    (>|) :: Expr -> Expr -> Bool
+    """
+    kboBy(weight, (e1, e2) => exprKey(e1) > exprKey(e2), x, y)
+
+
+def weight(e: Expr) -> int =
+    """
+    weight :: Expr -> Int
+    -- 1 for each variable, and each constant that takes fewer than two
+    --  arguments
+    """
+    sum(1 if v.isVar or arity(v) < 2 else 0 for v in values(e))
+
+
+def weightExcept(zero: Expr, e: Expr) -> int =
+    """
+    weightExcept :: Expr -> Expr -> Int
+    -- as weight, but this function of one argument has none
+    """
+    sum(
+        1 if v.isVar or arity(v) == 0 or arity(v) == 1 and v != zero else 0
+        for v in values(e)
+    )
+
+
+def gtExcept(
+    greater: (Expr, Expr) -> bool,
+    greatest: Expr,
+    x: Expr,
+    y: Expr,
+) -> bool =
+    """
+    gtExcept :: (Expr -> Expr -> Bool) -> Expr -> Expr -> Expr -> Bool
+    -- an order where this expression is greater than any other
+    """
+    y != greatest and (x == greatest or greater(x, y))
+
+
+def dwoBy(greater: (Expr, Expr) -> bool) -> ((Expr, Expr) -> bool) =
+    """
+    dwoBy :: (Expr -> Expr -> Bool) -> Expr -> Expr -> Bool
+    -- Dershowitz's order, from an order of constants
+    """
+    gt where:
+        gt: (Expr, Expr) -> bool = memoize(2**16)((x, y) => _dwo(greater, gt, x, y))
+
+
+def _dwo(
+    greater: (Expr, Expr) -> bool,
+    gt: (Expr, Expr) -> bool,
+    x: Expr,
+    y: Expr,
+) -> bool =
+    """Whether x is greater than y, where gt says it of smaller ones."""
+    (
+        y.isVar and x != y and y in x.nubVars
+        or any(arg == y or gt(arg, y) for arg in xs)
+        or not f.isVar and not g.isVar and (f == g or greater(f, g)) and all(
+            gt(x, arg) for arg in ys
+        ) and (
+            f != g or next((gt(a, b) for a, b in zip(xs, ys) if a != b), False)
+        )
+    ) where:
+        f, *xs = unfoldApp(x)
+        g, *ys = unfoldApp(y)
+
+
+#: (|>) :: Expr -> Expr -> Bool
+dwo: (Expr, Expr) -> bool = dwoBy((x, y) => exprKey(x) > exprKey(y))
+
+
+def funny(e: Expr) -> bool =
+    """
+    funny :: Expr -> Bool
+    -- whether it's a function, or has a variable that is
+    """
+    any(v.tp is not None and isFunTy(v.tp) for v in [e, *e.nubVars])
+
+
+def serious(e: Expr) -> bool = not funny(e)
+
+
+__all__ = [
+    "dwo",
+    "dwoBy",
+    "funny",
+    "gtExcept",
+    "kbo",
+    "kboBy",
+    "serious",
+    "sizeOrder",
+    "weight",
+    "weightExcept",
+]

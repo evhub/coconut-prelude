@@ -254,10 +254,14 @@ def lookupSub(name: T.Any, subs: SubMap) -> Maybe[T.List[Subdiagram]]:
     return Just(found) if found else nothing
 
 
+# (a type of its own, so that pyright needn't look inside of SubMap to find QDiagram's)
+_NO_NAMES: Deletable[T.Any] = Deletable(0, SubMap(), 0)
+
+
 data UpAnnots(
     envelope: Deletable[Envelope] = Deletable(0, emptyEnvelope, 0),
     trace: Deletable[Trace] = Deletable(0, emptyTrace, 0),
-    names: Deletable[T.Any] = Deletable(0, SubMap(), 0),
+    names: Deletable[T.Any] = _NO_NAMES,
     query: Query[T.Any] = Query.__mempty__(),
 ):
     """

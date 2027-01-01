@@ -1,0 +1,168 @@
+"""
+Test.LeanCheck.Error: properties that might raise errors, which count as
+False here: holds, fails, exists, counterExample, and so on are as
+Test.LeanCheck's, but don't raise them. (check never does.)
+
+An expression is worked out before it's an argument, so functions of one that
+might raise an error take a function without parameters:
+
+    errorToNothing(() => xs[0])
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Test.LeanCheck.Core import tests
+
+
+def errorToLeft[A](thunk: () -> A) -> Either[str, A] =
+    """
+    errorToLeft :: a -> Either String a
+    -- an expression's value, or the first line of its error
+    """
+    (
+        Left(_first_line(got.error))
+        if got.error is not None
+        else Right(T.cast(A, got.result))
+    ) where:
+        got = safe_call(thunk)
+
+
+def _first_line(err: BaseException) -> str = str(err).split("\n")[0]
+
+
+def errorToNothing[A](thunk: () -> A) -> Maybe[A] =
+    """
+    errorToNothing :: a -> Maybe a
+    """
+    (nothing if got.error is not None else Just(T.cast(A, got.result))) where:
+        got = safe_call(thunk)
+
+
+#: anyErrorToLeft :: a -> Either String a
+anyErrorToLeft = errorToLeft
+#: anyErrorToNothing :: a -> Maybe a
+anyErrorToNothing = errorToNothing
+
+
+def fromError[A](default: A, thunk: () -> A) -> A =
+    """
+    fromError :: a -> a -> a
+    -- an expression's value, or the default if it raises an error
+    """
+    (default if got.error is not None else T.cast(A, got.result)) where:
+        got = safe_call(thunk)
+
+
+def errorToFalse(thunk: () -> bool) -> bool =
+    """
+    errorToFalse :: Bool -> Bool
+    """
+    fromError(False, thunk)
+
+
+def errorToTrue(thunk: () -> bool) -> bool =
+    """
+    errorToTrue :: Bool -> Bool
+    """
+    fromError(True, thunk)
+
+
+operator ?==?
+operator !==!
+
+
+def (f: () -> T.Any) ?==? (g: () -> T.Any) -> bool =
+    """
+    (?==?) :: Eq a => a -> a -> Bool
+    -- whether two expressions are equal, or both errors
+    """
+    errorToNothing(f) == errorToNothing(g)
+
+
+def (f: () -> T.Any) !==! (g: () -> T.Any) -> bool =
+    """
+    (!==!) :: Eq a => a -> a -> Bool
+    -- whether two expressions are equal, or errors with the same message
+    """
+    errorToLeft(f) == errorToLeft(g)
+
+
+def results(prop: T.Any) -> T.Iterator[(T.List[str]; bool)] =
+    """
+    results :: Testable a => a -> [([String],Bool)]
+    """
+    ((args, errorToFalse(run)) for args, run in tests(prop))
+
+
+def holds(n: int, prop: T.Any) -> bool =
+    """
+    holds :: Testable a => Int -> a -> Bool
+    """
+    all(ok for _, ok in results(prop)$[:n])
+
+
+def fails(n: int, prop: T.Any) -> bool =
+    """
+    fails :: Testable a => Int -> a -> Bool
+    """
+    not holds(n, prop)
+
+
+def exists(n: int, prop: T.Any) -> bool =
+    """
+    exists :: Testable a => Int -> a -> Bool
+    """
+    any(ok for _, ok in results(prop)$[:n])
+
+
+def counterExamples(n: int, prop: T.Any) -> T.List[T.List[str]] =
+    """
+    counterExamples :: Testable a => Int -> a -> [[String]]
+    """
+    [args for args, ok in results(prop)$[:n] if not ok]
+
+
+def counterExample(n: int, prop: T.Any) -> Maybe[T.List[str]] =
+    """
+    counterExample :: Testable a => Int -> a -> Maybe [String]
+    """
+    _first(args for args, ok in results(prop)$[:n] if not ok)
+
+
+def witnesses(n: int, prop: T.Any) -> T.List[T.List[str]] =
+    """
+    witnesses :: Testable a => Int -> a -> [[String]]
+    """
+    [args for args, ok in results(prop)$[:n] if ok]
+
+
+def witness(n: int, prop: T.Any) -> Maybe[T.List[str]] =
+    """
+    witness :: Testable a => Int -> a -> Maybe [String]
+    """
+    _first(args for args, ok in results(prop)$[:n] if ok)
+
+
+def _first[A](xs: A$[]) -> Maybe[A] = next(map(Just, xs), nothing)
+
+
+__all__ = [
+    "anyErrorToLeft",
+    "anyErrorToNothing",
+    "counterExample",
+    "counterExamples",
+    "errorToFalse",
+    "errorToLeft",
+    "errorToNothing",
+    "errorToTrue",
+    "exists",
+    "fails",
+    "fromError",
+    "holds",
+    "results",
+    "witness",
+    "witnesses",
+    (?==?).__name__,
+    (!==!).__name__,
+]

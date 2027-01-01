@@ -1,0 +1,258 @@
+"""
+Test.Speculate.CondReason: reasoning with conditional equations,
+c ==> x == y.
+"""
+
+import typing as T
+
+from prelude.Data.Express import (
+    App,
+    canonicalizeWith,
+    Expr,
+    lookupNames,
+    matching,
+    size,
+    substituteValues,
+    typ,
+    val,
+)
+from prelude.Data.Express.Fold import foldPair, foldTrio, unfoldTrio
+from prelude.Data.Express.Instances import Instances
+from prelude.Data.Express.Match import Bindings
+from prelude.Data.Express.Utils import typeKey
+from prelude.Test.Speculate.Reason import (
+    _discard_later,
+    equivalent,
+    normalize,
+    Thy,
+)
+
+
+type Class = (Expr; Expr[])
+type CondEquation = (Expr; Expr; Expr)
+#: what each expression leads to
+type Digraph = T.Mapping[Expr, Expr[]]
+
+
+def narrow(good: Expr -> bool, graph: Digraph) -> Expr[] =
+    """
+    narrow :: Eq a => (a -> Bool) -> Digraph a -> [a]
+    -- the nodes for which something is true that aren't before others that it's true for,
+    --  if it's also true for whatever comes before those
+    """
+    [] if not graph else (
+        narrow(good, _without(graph, [node, *after])) if not good(node)
+        else further if (
+            further := narrow(good, _only(graph, [n for n in after if n != node]))
+        )
+        else [
+            node,
+            *narrow(
+                good,
+                _without(
+                    graph,
+                    [node, *after, *(n for n, ns in graph.items() if node in ns)],
+                ),
+            ),
+        ]
+    ) where:
+        node, after = next(iter(graph.items()), (val(()), []))
+
+
+def _without(graph: Digraph, nodes: Expr[]) -> Digraph =
+    {n: ns for n, ns in graph.items() if n not in nodes}
+
+
+def _only(graph: Digraph, nodes: Expr[]) -> Digraph =
+    {n: ns for n, ns in graph.items() if n in nodes}
+
+
+data Chy(
+    cequations: CondEquation[],
+    cimplications: Digraph,
+    cclasses: Class[],
+    unThy: Thy,
+):
+    """
+    data Chy = Chy { cequations :: [(Expr,Expr,Expr)], … }
+    -- conditional equations, which conditions imply which others, conditions
+    --  that are equal to each other, and the theory that they're about
+    """
+
+
+def _implied_by(chy: Chy, condition: Expr) -> Expr[] =
+    """A condition, and all that it implies, each with what's equal to it."""
+    [
+        condition,
+        *_equal_to(chy, condition),
+        *implied,
+        *(e for c in implied for e in _equal_to(chy, c)),
+    ] where:
+        implied = chy.cimplications.get(condition, [])
+
+
+def _equal_to(chy: Chy, condition: Expr) -> Expr[] =
+    next((es for e, es in chy.cclasses if e == condition), [])
+
+
+def cnormalize(chy: Chy, condition: Expr, e: Expr) -> Expr =
+    """
+    cnormalize :: Chy -> Expr -> Expr -> Expr
+    -- rewrites an expression as far as it goes when a condition is true
+    """
+    _normalized(chy, _implied_by(chy, condition), e)
+
+
+def _normalized(chy: Chy, conditions: Expr[], e: Expr) -> Expr = (
+    e if new is None else _normalized(chy, conditions, normalize(chy.unThy, new))
+) where:
+    new = next(
+        (
+            other
+            for condition in conditions
+            for c, before, after in chy.cequations
+            if (known := matching(condition, c)) is not None
+            for other in _reductions(known, before, after, e)
+            if chy.unThy.canReduceTo(e, other)
+        ),
+        None,
+    )
+
+
+def _reductions(known: Bindings, before: Expr, after: Expr, e: Expr) -> Expr[] =
+    """What e is when this is used in one place, where some variables are known."""
+    [] if before.size > e.size else [
+        *([] if found is None else [substituteValues(after, found)]),
+        *(
+            [
+                *(App(new, e.arg) for new in _reductions(known, before, after, e.func)),
+                *(App(e.func, new) for new in _reductions(known, before, after, e.arg)),
+            ] if e `isinstance` App
+            else []
+        ),
+    ] where:
+        found = matching(e, before, known)
+
+
+def cequivalent(chy: Chy, condition: Expr, x: Expr, y: Expr) -> bool =
+    """
+    cequivalent :: Chy -> Expr -> Expr -> Expr -> Bool
+    -- whether two expressions are equal when a condition is true
+    """
+    equivalent(
+        chy.unThy, cnormalize(chy, condition, x), cnormalize(chy, condition, y)
+    )
+
+
+def cinsert(equation: CondEquation, chy: Chy) -> Chy =
+    """
+    cinsert :: (Expr,Expr,Expr) -> Chy -> Chy
+    -- adds an equation, unless it follows from the others
+    """
+    chy if cequivalent(chy, *equation) else _discard_redundant(
+        chy._replace(cequations=[*chy.cequations, equation])
+    )
+
+
+def _discard_redundant(chy: Chy) -> Chy =
+    chy._replace(
+        cequations=_discard_later(
+            T.cast(T.Any, _is_instance$(chy)),
+            T.cast(T.Any, _needed(chy, [], chy.cequations)),
+        )
+    )
+
+
+case def _needed:
+    """Those that don't follow from the rest."""
+    type(chy: Chy, kept: CondEquation[], left: CondEquation[]) -> CondEquation[]
+    case(_, kept, []) = kept
+    case(chy, kept, [e, *rest]) =
+        _needed(
+            chy,
+            kept if cequivalent(chy._replace(cequations=[*kept, *rest]), *e) else [
+                *kept,
+                e,
+            ],
+            rest,
+        )
+
+
+def _is_instance(chy: Chy, e: CondEquation, pattern: CondEquation) -> bool =
+    """Whether it has another's form, and a condition that's equal to that one's."""
+    found is not None and equivalent(
+        chy.unThy, substituteValues(pattern[0], found), e[0]
+    ) where:
+        found = matching(foldPair(e[1:]), foldPair(pattern[1:]))
+
+
+def cfinalize(chy: Chy) -> Chy =
+    """
+    cfinalize :: Chy -> Chy
+    -- adds the equations for smaller conditions that imply those of others,
+    --  if they say more
+    """
+    chy._replace(
+        cequations=[
+            new for equation in chy.cequations
+            for new in [equation, *_smaller_conditions(chy, equation)]
+        ]
+    )
+
+
+def _smaller_conditions(chy: Chy, equation: CondEquation) -> CondEquation[] =
+    [
+        (c, cnormalize(others, c, x), cnormalize(others, c, y))
+        for c, implied in chy.cimplications.items()
+        if condition in implied
+        and size(c) < size(condition)
+        and c != val(False)
+        and not cequivalent(others, c, x, y)
+    ] where:
+        condition, x, y = equation
+        others = chy._replace(cequations=[e for e in chy.cequations if e != equation])
+
+
+def canonicalizeCEqnWith(
+    thy: Thy,
+    instances: Instances,
+    equation: CondEquation,
+) -> CondEquation =
+    """
+    canonicalizeCEqnWith :: (Expr -> Expr -> Ordering) -> Instances -> (Expr,Expr,Expr) -> (Expr,Expr,Expr)
+    -- with the greater side first, and the usual names for its variables
+    """
+    unfoldTrio(
+        canonicalizeWith(
+            lookupNames$(instances), foldTrio((lesser, greater, equation[0]))
+        )
+    ) |> (def ((y, x, condition)) => (condition, x, y)) where:
+        greater, lesser = (
+            equation[1:][::-1] if thy.sortKey(equation[1]) < thy.sortKey(equation[2])
+            else equation[1:]
+        )
+
+
+def finalCondEquations(shouldShow: CondEquation -> bool, chy: Chy) -> CondEquation[] =
+    """
+    finalCondEquations :: ((Expr,Expr,Expr) -> Bool) -> Chy -> [(Expr,Expr,Expr)]
+    """
+    sorted(
+        filter(shouldShow, cfinalize(chy).cequations),
+        key=(equation => typeKey(typ(equation[1]))),
+    )
+
+
+__all__ = [
+    "canonicalizeCEqnWith",
+    "cequivalent",
+    "cfinalize",
+    "Chy",
+    "cinsert",
+    "Class",
+    "cnormalize",
+    "CondEquation",
+    "Digraph",
+    "finalCondEquations",
+    "narrow",
+]

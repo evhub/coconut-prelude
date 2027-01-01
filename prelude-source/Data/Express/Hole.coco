@@ -1,0 +1,112 @@
+"""
+Data.Express.Hole: variables like other expressions, and holes: variables
+without a name, to be filled in.
+"""
+
+import typing as T
+
+from prelude.Data.Express.Core import (
+    App,
+    Expr,
+    nubValues,
+    typ,
+    undefinedVar,
+    Value,
+    values,
+    \var,
+)
+from prelude.Data.Express.Utils import variableNamesFromTemplate
+
+
+def varAsTypeOf(name: str, e: Expr) -> Expr =
+    """
+    varAsTypeOf :: String -> Expr -> Expr
+    -- a variable of an expression's type
+    """
+    Value("_" + name, typ(e), undefinedVar)
+
+
+def holeAsTypeOf(e: Expr) -> Expr =
+    """
+    holeAsTypeOf :: Expr -> Expr
+    """
+    "" `varAsTypeOf` e
+
+
+def hole(tp: T.Any) -> Expr =
+    """
+    hole :: Typeable a => a -> Expr
+    """
+    var("", tp)
+
+
+def isHole(e: Expr) -> bool =
+    """
+    isHole :: Expr -> Bool
+    """
+    e.isVar and e.head.name == "_"
+
+
+def holes(e: Expr) -> Expr[] =
+    """
+    holes :: Expr -> [Expr]
+    """
+    [v for v in values(e) if isHole(v)]
+
+
+def nubHoles(e: Expr) -> Expr[] = [v for v in nubValues(e) if isHole(v)]
+
+
+def hasHole(e: Expr) -> bool = any(map(isHole, e.nubVars))
+
+
+def isComplete(e: Expr) -> bool = not hasHole(e)
+
+
+def listVars(name: str, tp: T.Any) -> Expr$[] =
+    """
+    listVars :: Typeable a => String -> a -> [Expr]
+    -- x, y, z, x', … for x: as many variables as are asked for
+    """
+    variableNamesFromTemplate(name) |> \map$(var$(?, tp))
+
+
+def listVarsAsTypeOf(name: str, e: Expr) -> Expr$[] =
+    """
+    listVarsAsTypeOf :: String -> Expr -> [Expr]
+    """
+    variableNamesFromTemplate(name) |> \map$(varAsTypeOf$(?, e))
+
+
+def fill(e: Expr, es: Expr$[]) -> Expr =
+    """
+    fill :: Expr -> [Expr] -> Expr
+    -- fills in the holes, from the left, until an expression has another type
+    --  than the next hole's
+    """
+    _fill(e, tuple(es))[0]
+
+
+case def _fill:
+    """An expression with its holes filled, and what's left."""
+    type(e: Expr, es: Expr[]) -> (Expr; Expr[])
+    case(e, es if not es) = (e, es)
+    case(class App(func, arg), es) = (App(new_func, new_arg), rest) where:
+        new_func, others = _fill(func, es)
+        new_arg, rest = _fill(arg, others)
+    case(e, es) = (es[0], es[1:]) if isHole(e) and e.tp == es[0].tp else (e, es)
+
+
+__all__ = [
+    "fill",
+    "hasHole",
+    "hole",
+    "holeAsTypeOf",
+    "holes",
+    "isComplete",
+    "isHole",
+    "listVars",
+    "listVarsAsTypeOf",
+    "nubHoles",
+    "varAsTypeOf",
+]

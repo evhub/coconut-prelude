@@ -1,0 +1,12 @@
+"""
+Test.LeanCheck.Utils: properties that operators often have, and types to test
+them with.
+"""
+
+from prelude.Test.LeanCheck.Utils.Operators import *  # NOQA (re-exported)
+from prelude.Test.LeanCheck.Utils.Operators import __all__ as _operators
+from prelude.Test.LeanCheck.Utils.Types import *  # NOQA (re-exported)
+from prelude.Test.LeanCheck.Utils.Types import __all__ as _types
+
+
+__all__ = [*_operators, *_types]

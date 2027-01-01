@@ -3,6 +3,7 @@ Yesod.Core (the yesod-core package): web sites whose routes are types. A site is
 a union of its routes, a data type that holds what its handlers share, and a
 function for each route and method:
 
+    from prelude import unIO, operator <>
     from prelude.Yesod.Core import *
 
     @mkYesodData('''

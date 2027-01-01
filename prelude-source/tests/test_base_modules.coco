@@ -166,6 +166,8 @@ def test_typeable() -> None:
     assert show(typeOf(Just([1, 2]))) == "Maybe [Integer]"
     assert show(typeOf((1, "a"))) == "(Integer,[Char])"
     assert typeOf(1) == typeRep(int)
+    assert show(typeRep(type int?)) == "Integer | ()"
+    assert show(typeRep(:type (int | str)[])) == "[Integer | [Char]]"
     assert tyConName(typeRepTyCon(typeOf(Just(1)))) == "Maybe"
     assert typeRepArgs(typeOf(Just(1))) == [typeRep(int)]
     assert splitTyConApp(typeOf(Just(1)))[1] == [typeRep(int)]

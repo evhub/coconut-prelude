@@ -1,0 +1,84 @@
+"""
+Data.Express.Match: whether an expression has the form of another, where that
+one's variables can stand for anything of their types.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Express.Core import Expr, subexprs
+
+
+type Bindings = T.Mapping[Expr, Expr]
+
+
+def matching(e: Expr, pattern: Expr, known: Bindings = fd{}) -> Bindings? =
+    """What match finds, as a Mapping, or None."""
+    (
+        (known if e == pattern else None) if not pattern.nubVars
+        else _matching_var(e, pattern, known) if pattern.isVar
+        # (an expression that isn't a variable, but has some, is an App)
+        else None if e.nargs == 0
+        else None if (found := matching(e.func, pattern.func, known)) is None
+        else matching(e.arg, pattern.arg, found)
+    )
+
+
+def _matching_var(e: Expr, v: Expr, known: Bindings) -> Bindings? = (
+    (known if known[v] == e else None) if v in known
+    else {**known, v: e} if e.tp == v.tp
+    else None
+)
+
+
+def match_(e: Expr, pattern: Expr) -> Maybe[Bindings] =
+    """
+    match :: Expr -> Expr -> Maybe [(Expr,Expr)]
+    -- what the pattern's variables stand for, if the expression has its form
+    """
+    matchWith({}, e, pattern)
+
+
+def matchWith(known: Bindings, e: Expr, pattern: Expr) -> Maybe[Bindings] =
+    """
+    matchWith :: [(Expr,Expr)] -> Expr -> Expr -> Maybe [(Expr,Expr)]
+    -- when some variables already stand for something
+    """
+    nothing if (found := matching(e, pattern, known)) is None else Just(found)
+
+
+def isInstanceOf(e: Expr, pattern: Expr) -> bool =
+    """
+    isInstanceOf :: Expr -> Expr -> Bool
+    """
+    matching(e, pattern) is not None
+
+
+def encompasses(pattern: Expr, e: Expr) -> bool = e `isInstanceOf` pattern
+
+
+def hasInstanceOf(e: Expr, pattern: Expr) -> bool =
+    """
+    hasInstanceOf :: Expr -> Expr -> Bool
+    -- whether anything in an expression has the form of this one
+    """
+    any(matching(sub, pattern) is not None for sub in subexprs(e))
+
+
+def isSubexprOf(part: Expr, e: Expr) -> bool =
+    """
+    isSubexprOf :: Expr -> Expr -> Bool
+    """
+    part.size <= e.size and part in subexprs(e)
+
+
+__all__ = [
+    "Bindings",
+    "encompasses",
+    "hasInstanceOf",
+    "isInstanceOf",
+    "isSubexprOf",
+    "match_",
+    "matching",
+    "matchWith",
+]

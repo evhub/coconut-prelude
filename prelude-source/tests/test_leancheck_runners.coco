@@ -1,0 +1,67 @@
+"""Tests for Test.Tasty.LeanCheck and Test.Hspec.LeanCheck."""
+
+import typing as T
+
+import pytest
+
+from prelude import error, unIO
+from prelude.System.Environment import withArgs
+from prelude.Test.Hspec import describe, it, shouldBe
+import prelude.Test.Hspec.LeanCheck as H
+from prelude.Test.LeanCheck import holds
+from prelude.Test.LeanCheck.IO import Exception_, resultOf
+import prelude.Test.Tasty.LeanCheck as L
+from prelude.Test.Hspec.Runner import hspecResult
+from prelude.tests.test_tasty import run_main
+
+
+def reversing(xs: T.List[int]) -> bool = xs[::-1][::-1] == xs
+
+
+def is_short(xs: T.List[int]) -> bool = len(xs) < 3
+
+
+def inverse(n: int) -> T.Any = (-n) `shouldBe` n
+
+
+def test_tasty(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out = run_main(capsys, L.testProperty("reverse", reversing))
+    assert (code, "+++ OK, passed 200 tests." in out) == (0, True)
+    code2, out2 = run_main(capsys, L.testProperty("short", is_short))
+    assert (code2, "*** Failed! Falsifiable (after " in out2, "[0,0,0]" in out2) == (
+        1, True, True
+    )
+    code3, out3 = run_main(
+        capsys, L.testProperty("short", is_short), "--leancheck-tests", "4"
+    )
+    assert (code3, "+++ OK, passed 4 tests." in out3) == (0, True)
+    code4, out4 = run_main(
+        capsys, L.testProperty("not", def (x: bool) => (not not x) == x)
+    )
+    assert (code4, "+++ OK, passed 2 tests (exhausted)." in out4) == (0, True)
+    code5, out5 = run_main(
+        capsys, L.testProperty("fails", def (x: bool) => error("no") if x else True)
+    )
+    assert (code5, "*** Failed! Exception '" in out5, "(after 2 tests)" in out5) == (
+        1, True, True
+    )
+
+
+def test_hspec(capsys: pytest.CaptureFixture[str]) -> None:
+    unIO(withArgs([], hspecResult(describe(
+        "lists",
+        H.prop("reverse", reversing),
+        H.prop("short", is_short),
+        it("short enough", H.propertyFor(4, is_short)),
+        H.prop("inverse", inverse),
+    ))))
+    shown = capsys.readouterr().out
+    assert "4 examples, 2 failures" in shown
+    assert "*** Failed! Falsifiable (after " in shown and "[0,0,0]" in shown
+    assert "expected: 1" in shown and "but got: -1" in shown
+
+
+def test_actions_as_properties() -> None:
+    assert holds(50, def (n: int) => n `shouldBe` n)
+    result = resultOf(50, inverse)
+    assert result `isinstance` Exception_ and (result.tests, result.args) == (2, ["1"])

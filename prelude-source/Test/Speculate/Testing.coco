@@ -1,0 +1,466 @@
+"""
+Test.Speculate.Testing: what Speculate does with expressions: it evaluates them
+for many values of their variables, and unifies them.
+
+Haskell passes the instances and the number of tests to every function that
+tests something; here a Testing has them, and remembers what expressions gave.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.masking import _masked
+from prelude.base.types import Just, Maybe, nothing
+import prelude.Data.Express as _Express
+from prelude.Data.Express import *  # NOQA (most of it is for the modules below too)
+from prelude.Data.Express.Utils import (
+    asTypeRep,
+    isFunTy,
+    typeFromRep,
+)
+from prelude.Data.Express.Instances import _COMPARISONS
+from prelude.Data.Typeable import TypeRep
+from prelude.Test.LeanCheck.Core import asTiers, flattenT, products, Tiered, tiers
+from prelude.Test.LeanCheck.Function import areEqualFor, compareFor
+from prelude.typevars import TypeForm
+
+
+# Instances:
+
+
+def mkListable[A](xss: A$[]$[], tp: TypeForm[A]) -> Expr[] =
+    """
+    mkListable :: (Typeable a, Show a) => [[a]] -> [Expr]
+    -- the values of a type to test with, in tiers
+    """
+    [Value("tiers", asTypeRep(tp), asTiers(xss))]
+
+
+def reifyListable(tp: T.Any) -> Expr[] =
+    """
+    reifyListable :: (Typeable a, Show a, Listable a) => a -> [Expr]
+    -- LeanCheck's tiers, which are used for any type without others, except
+    --  that there are no variables of a function's type without this
+    """
+    mkListable(tiers(tp), tp)
+
+
+def reifyInstances(tp: T.Any) -> Expr[] =
+    """
+    reifyInstances :: (Typeable a, Listable a, Show a, Eq a, Ord a, Name a) => a -> [Expr]
+    -- everything about a type, which only functions' types need: those are
+    --  compared by what they give for the first 60 arguments
+    """
+    [
+        *reifyListable(tp),
+        *(
+            [
+                *mkEq((f, g) => areEqualFor(60, typed_(f), typed_(g)), tp),
+                *mkOrd((f, g) => compareFor(60, typed_(f), typed_(g)), tp),
+            ] if isFunTy(t)
+            else reifyEqOrd(tp)
+        ),
+        *reifyName(tp),
+    ] where:
+        t = asTypeRep(tp)
+        typed_ = f => _Typed(f, t)
+
+
+data _Typed(func: T.Any, tp: TypeRep):
+    """A function that says what type its arguments have."""
+
+    def __call__(self, x: T.Any) -> T.Any = (
+        _Typed(result, self.tp.args[1]) if isFunTy(self.tp.args[1]) else result
+    ) where:
+        result = self.func(x)
+
+    def __argumentTypes__(self) -> T.Any[] = [typeFromRep(self.tp.args[0])]
+
+
+def lookupTiers(instances: Instances, t: TypeRep) -> Tiered[T.Any]? =
+    """
+    lookupTiers :: Instances -> Expr -> [[Expr]]
+    -- a type's values, or None if they aren't known
+    """
+    next(
+        (
+            i.head.value for i in instances
+            if i.head.name == "tiers" and i.tp == t
+        ),
+        None,
+    ) ?? _tiers_of(t)
+
+
+def _tiers_of(t: TypeRep) -> Tiered[T.Any]? = (
+    None if isFunTy(t) or t.tycon is T.Any or found.error is not None
+    else found.result
+) where:
+    found = safe_call(() => ident(tiers(typeFromRep(t)), side_effect=.at(0)))
+
+
+# Testing:
+
+
+#: the rows that are tried first, since most expressions aren't equal
+_FEW = 30
+
+
+class _Raised:
+    """What a function that raised an error gave, which isn't equal to anything."""
+
+
+_raised: T.Any = _Raised()
+
+
+type _Column = (T.List[T.Any]; bool)
+
+
+class Testing:
+    """
+    The instances that say how values are compared and which to test with, and how many
+    tests it takes to believe something. What expressions give is kept in columns, with a
+    row for each choice of the values of some variables.
+    """
+
+    #: pytest shouldn't run this
+    __test__ = False
+
+    def __init__(self, instances: Instances, maxTests: int) -> None:
+        self.instances: Expr[] = [*instances]
+        self.maxTests: int = maxTests
+        self.tiersFor: TypeRep -> Tiered[T.Any]? = memoize(
+            lookupTiers$(self.instances)
+        )
+        self.comparison: (str, TypeRep) -> Expr? = memoize(
+            (op, t) => _or_none(lookupComparison(op, t, self.instances))
+        )
+        self.values: Expr[] -> T.Mapping[Expr, T.List[T.Any]] = memoize(
+            self._values
+        )
+        self.few: (Expr, Expr[]) -> _Column = memoize(2**17)(
+            (e, vs) => self._column(self.few, slice(_FEW), e, vs)
+        )
+        self.more: (Expr, Expr[]) -> _Column = memoize(2**14)(
+            (e, vs) => self._column(self.more, slice(_FEW, None), e, vs)
+        )
+
+    def _values(self, vs: Expr[]) -> T.Mapping[Expr, T.List[T.Any]] =
+        """Values for these variables, in as many rows as there are tests."""
+        {v: [row[n] for row in rows] for n, v in enumerate(vs)} where:
+            rows = (
+                products(self.tiersFor(typ(v)) ?? asTiers([]) for v in vs)
+                |> flattenT
+                |> .$[: self.maxTests]
+                |> list
+            )
+
+    def _column(
+        self,
+        columns: (Expr, Expr[]) -> _Column,
+        rows: slice,
+        e: Expr,
+        vs: Expr[],
+    ) -> _Column =
+        (
+            (self.values(vs)[e][rows], False) if e.isVar
+            else ([e.head.value] * self._count(vs, rows), False) if e.nargs == 0
+            else _applied(
+                e,
+                [columns(arg, vs) for arg in unfoldApp(e)[1:]],
+                (
+                    columns(e.head, vs)[0] if e.head.isVar or e.nargs != e.head.arity
+                    else None
+                ),
+            )
+        )
+
+    def _count(self, vs: Expr[], rows: slice) -> int =
+        """How many rows there are, which is one without variables."""
+        len(range(len(self.values(vs)[vs[0]]) if vs else 1)[rows])
+
+    def _holds(
+        self,
+        test: ((Expr, Expr[]) -> _Column) -> bool,
+    ) -> bool =
+        test(self.few) and (self.maxTests <= _FEW or test(self.more))
+
+    def compares(self, op: str, x: Expr, y: Expr) -> bool =
+        """Whether a comparison is true in every test."""
+        compare is not None and x.tp == y.tp and self._holds(
+            columns => _all_true(compare, columns(x, vs), columns(y, vs))
+        ) where:
+            compare = self.comparison(op, typ(x))
+            vs = _vars_together(x, y)
+
+    def equal(self, x: Expr, y: Expr) -> bool =
+        """
+        equal :: Instances -> Int -> Expr -> Expr -> Bool
+        -- whether two expressions give the same in every test. One that
+        --  raises an error isn't equal to anything, not even itself.
+        """
+        self.compares("==", x, y)
+
+    def lessOrEqual(self, x: Expr, y: Expr) -> bool =
+        """
+        lessOrEqual :: Instances -> Int -> Expr -> Expr -> Bool
+        """
+        self.compares("<=", x, y)
+
+    def less(self, x: Expr, y: Expr) -> bool =
+        """
+        less :: Instances -> Int -> Expr -> Expr -> Bool
+        """
+        self.compares("<", x, y)
+
+    def condEqual(self, condition: Expr, x: Expr, y: Expr) -> bool =
+        """
+        condEqual :: Instances -> Int -> Expr -> Expr -> Expr -> Bool
+        -- whether two expressions give the same whenever another is true
+        """
+        compare is not None and self._holds(
+            columns => _implied(
+                compare, columns(condition, vs), columns(x, vs), columns(y, vs)
+            )
+        ) where:
+            compare = self.comparison("==", typ(x))
+            vs = _vars_together(condition, x, y)
+
+    def condEqualM(self, minTests: int, condition: Expr, x: Expr, y: Expr) -> bool =
+        """
+        condEqualM :: Instances -> Int -> Int -> Expr -> Expr -> Expr -> Bool
+        -- as condEqual, if the condition is true in enough of the tests
+        """
+        self.condEqual(condition, x, y) and sum(
+            result is True
+            for columns in (self.few, self.more)
+            for result in columns(condition, _vars_together(condition, x, y))[0]
+        ) >= minTests
+
+    def trueRatio(self, e: Expr) -> _Fraction =
+        """
+        trueRatio :: Instances -> Int -> Expr -> Ratio Int
+        -- how often a bool is True
+        """
+        _Fraction(sum(result is True for result in results), len(results) or 1) where:
+            results = self.results(e)
+
+    def results(self, e: Expr, vs: Expr[]? = None) -> T.Any[] =
+        """What an expression gives in every test, with variables such as its own."""
+        [*self.few(e, vs ?? e.nubVars)[0], *self.more(e, vs ?? e.nubVars)[0]]
+
+    def isFalse(self, e: Expr) -> bool =
+        """Whether a bool isn't True in any test: it's False, or raises an error."""
+        self._holds(columns => not any(r is True for r in columns(e, e.nubVars)[0]))
+
+    def isTrue(self, e: Expr) -> bool =
+        """
+        isTrue :: (Expr -> [Expr]) -> Expr -> Bool
+        -- whether a bool is True in every test
+        """
+        self._holds(columns => all(r is True for r in columns(e, e.nubVars)[0]))
+
+    def isListable(self, e: Expr) -> bool = self.tiersFor(typ(e)) is not None
+
+    def isEq(self, e: Expr) -> bool = self.comparison("==", typ(e)) is not None
+
+    def isOrd(self, e: Expr) -> bool = self.comparison("<=", typ(e)) is not None
+
+    def names(self, e: Expr) -> str$[] = lookupNames(self.instances, e)
+
+
+def _or_none[A](found: Maybe[A]) -> A? = found.x if found `isinstance` Just else None
+
+
+def _vars_together(*es: Expr) -> Expr[] =
+    """The variables of several expressions, sorted."""
+    (
+        es[0].nubVars if all(e.nubVars == es[0].nubVars for e in es)
+        else tuple(sorted(frozenset(v for e in es for v in e.nubVars), key=.key))
+    )
+
+
+def _applied(e: Expr, args: _Column[], funcs: T.Any[]?) -> _Column:
+    """
+    What an expression gives in each row, from what its arguments do, and the functions in
+    each row, if it isn't always the same one or takes another number of arguments.
+    """
+    given = [column for column, _ in args]
+    if funcs is None and not any(bad for _, bad in args):
+        at_once = _attempt(() => _as_lists(e, [*\map(e.head.value, *given)]))
+        if at_once is not _raised:
+            return (at_once, False)
+    results = [
+        _raised if func is _raised or any(x is _raised for x in row)
+        else _attempt(() => _as_lists(e, [applyAll(func, e.head.arity, row)])[0])
+        for func, *row in zip(funcs ?? [e.head.value] * len(given[0]), *given)
+    ]
+    return (results, any(r is _raised for r in results))
+
+
+def _attempt(func: () -> T.Any) -> T.Any = _masked(() => _caught(func))
+
+
+def _caught(func: () -> T.Any) -> T.Any:
+    try:
+        return func()
+    except Exception:
+        return _raised
+
+
+def _as_lists(e: Expr, results: T.List[T.Any]) -> T.List[T.Any] =
+    """Results that can be compared: a list for what's typed as one, such as a map or a tuple."""
+    (
+        [r if type(r) is list else [*r] for r in results]
+        if e.tp is not None and e.tp.tycon is list
+        else results
+    )
+
+
+def _all_true(compare: Expr, xs: _Column, ys: _Column) -> bool =
+    """Whether a comparison is true in each row."""
+    not xs[1] and not ys[1] and _attempt(
+        () => (
+            xs[0] == ys[0] if compare.head.value is _equals
+            else all(\map(compare.head.value, xs[0], ys[0]))
+        )
+    ) is True
+
+
+#: what compares values that no instance does, which lists do themselves
+_equals: T.Any = _COMPARISONS["=="]
+
+
+def _implied(compare: Expr, conditions: _Column, xs: _Column, ys: _Column) -> bool =
+    """Whether two columns have the same in each row whose condition is true."""
+    not conditions[1] and _attempt(
+        () => all(
+            x is not _raised and y is not _raised and compare.head.value(x, y)
+            for condition, x, y in zip(conditions[0], xs[0], ys[0])
+            if condition
+        )
+    ) is True
+
+
+# Comparing and unifying:
+
+
+def indexKey(atoms: Expr[]) -> (Expr -> T.Any) =
+    """
+    compareComplexityThenIndex :: [Expr] -> Expr -> Expr -> Ordering
+    -- what sorts expressions by how complex they are, and then by where
+    --  their constants are in a list
+    """
+    places = {e: n for n, e in reversed([*enumerate(atoms)])}
+    names_key = e => (
+        (1, names_key(e.func), names_key(e.arg)) if e `isinstance` App
+        else e.key if e.isVar
+        else (0, True, arity(e) != 0, places.get(e, len(atoms)), e.key)
+    )
+    memoize(2**16)(e => (*complexityKey(e), names_key(e)))
+
+
+def unrepeatedVars(e: Expr) -> bool =
+    """
+    unrepeatedVars :: Expr -> Bool
+    """
+    len(vars(e)) == len(e.nubVars)
+
+
+case def unEquation:
+    """
+    unEquation :: Expr -> (Expr,Expr)
+    -- the sides of an equation, or None
+    """
+    type(e: Expr) -> (Expr; Expr)?
+    case(class App(class App(class Value("=="), x), y)) = (x, y)
+    case(_) = None
+
+
+def isEquation(e: Expr) -> bool = unEquation(e) is not None
+
+
+def isAssignment(e: Expr) -> bool =
+    """
+    isAssignment :: Expr -> Bool
+    -- whether it says what a variable equals
+    """
+    any(side.isVar for side in unEquation(e) ?? [])
+
+
+def unification(x: Expr, y: Expr) -> Bindings? =
+    """
+    unification :: Expr -> Expr -> Maybe [(Expr,Expr)]
+    -- what the variables in two expressions have to stand for so that
+    --  they're the same, or None
+    """
+    _unified([(x, y)], {})
+
+
+case def _unified:
+    type(pairs: (Expr; Expr)[], known: Bindings) -> Bindings?
+    case([], known) = known
+    case([(x, y), *rest], known if x == y) = _unified(rest, known)
+    case([(x, y), *_], _ if x.tp != y.tp) = None
+    case([(x, y), *rest], known if x.isVar) = _bound(x, y, rest, known)
+    case([(x, y), *rest], known if y.isVar) = _bound(y, x, rest, known)
+    case([(class App(f, x), class App(g, y)), *rest], known) =
+        _unified([(f, g), (x, y), *rest], known)
+    case(_, _) = None
+
+
+def _bound(v: Expr, e: Expr, rest: (Expr; Expr)[], known: Bindings) -> Bindings? = (
+    None if v in e.nubVars
+    else _unified(
+        [(substituteValues(x, new), substituteValues(y, new)) for x, y in rest],
+        {
+            **{other: substituteValues(found, new) for other, found in known.items()},
+            **new,
+        },
+    )
+) where:
+    new = {v: e}
+
+
+def unify(x: Expr, y: Expr) -> Maybe[Expr] =
+    """
+    unify :: Expr -> Expr -> Maybe Expr
+    """
+    nothing if (found := unification(x, y)) is None else Just(substituteValues(x, found))
+
+
+def hasCanonInstanceOf(e: Expr, pattern: Expr) -> bool =
+    """
+    hasCanonInstanceOf :: Expr -> Expr -> Bool
+    -- whether something in an expression has the form of a pattern, and its
+    --  variables are in the same order
+    """
+    any(_is_canon_instance(sub, pattern) for sub in subexprs(e))
+
+
+def _is_canon_instance(e: Expr, pattern: Expr) -> bool = (
+    found is not None and all(
+        exprKey(x) < exprKey(y) for x, y in zip(stand_for, stand_for[1:])
+    )
+) where:
+    found = matching(e, pattern)
+    stand_for = [
+        x for _, x in sorted((found ?? {}).items(), key=(pair => exprKey(pair[0])))
+    ]
+
+
+__all__ = [
+    *_Express.__all__,
+    "hasCanonInstanceOf",
+    "indexKey",
+    "isAssignment",
+    "isEquation",
+    "lookupTiers",
+    "mkListable",
+    "reifyInstances",
+    "reifyListable",
+    "Testing",
+    "unEquation",
+    "unification",
+    "unify",
+    "unrepeatedVars",
+]

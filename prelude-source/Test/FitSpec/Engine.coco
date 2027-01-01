@@ -1,0 +1,474 @@
+"""
+Test.FitSpec.Engine: tests sets of properties with mutants, and finds which
+of them are needed.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.show import showsPrec
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Test.FitSpec.Mutable import mutants
+from prelude.Test.LeanCheck.Core import _arguments_of, _tested, flattenT, products, tiers
+
+
+class Property:
+    """
+    type Property = [([String],Bool)]
+    """
+
+    def __init__(self, prop: T.Any) -> None:
+        self.prop = prop
+
+    def __repr__(self) -> str = f"<Property {self.prop}>"
+
+
+def \property(prop: T.Any) -> Property =
+    """
+    property :: Testable a => a -> Property
+    -- a function that's True for any arguments, whose parameters have types
+    """
+    Property(prop)
+
+
+#: the properties of a function, or a tuple of them
+type Properties = T.Any -> Property[]
+
+
+def _prop_of(p: T.Any) -> T.Any = p.prop if p `isinstance` Property else p
+
+
+class _Source:
+    """The arguments that a property is tested with, whichever mutant it's about."""
+
+    def __init__(self, prop: T.Any) -> None:
+        self.prop = prop
+        # (a property that gives another one needs to be asked for each mutant)
+        types = _arguments_of(prop) if callable(prop) else []
+        first = next(flattenT(products(\map(tiers, types))), ())
+        got = safe_call(prop, *first) if callable(prop) else None
+        self.flat: bool = got is not None and not callable(got.result)
+        self.args: T.Any$[] = reiterable(
+            flattenT(products(\map(tiers, types)))
+            if self.flat
+            else flattenT(_tested(prop))
+        )
+
+    def count(self, n: int) -> int = sum(1 for _ in self.args$[:n])
+
+    def holds(self, prop: T.Any, start: int, stop: int) -> bool =
+        """Whether a property of a mutant passes these tests, without errors."""
+        ok.error is None and ok.result is True where:
+            ok = safe_call(
+                () => all(prop(*args) for args in self.args$[start:stop]) if self.flat
+                else all(run() for _, run in flattenT(_tested(prop))$[start:stop])
+            )
+
+
+def propertiesNTests(n: int, properties: Property[]) -> int[] =
+    """
+    propertiesNTests :: Int -> [Property] -> [Int]
+    -- how many tests each of them has, up to n
+    """
+    [_Source(_prop_of(p)).count(n) for p in properties]
+
+
+def propertiesTestsExhausted(n: int, properties: Property[]) -> bool[] =
+    """
+    propertiesTestsExhausted :: Int -> [Property] -> [Bool]
+    """
+    [tests <= n for tests in propertiesNTests(n + 1, properties)]
+
+
+def propertyHolds(n: int, p: Property) -> bool =
+    """
+    propertyHolds :: Int -> Property -> Bool
+    """
+    propertyCE(n, p) == nothing
+
+
+def propertiesHold(n: int, properties: Property[]) -> bool =
+    """
+    propertiesHold :: Int -> [Property] -> Bool
+    """
+    all(propertyHolds(n, p) for p in properties)
+
+
+def propertyCE(n: int, p: Property) -> Maybe[str] =
+    """
+    propertyCE :: Int -> Property -> Maybe String
+    -- arguments that a property is False for
+    """
+    next(
+        (
+            Just(" ".join(showsPrec(11, x)("") for x in args))
+            for args, run in flattenT(_tested(_prop_of(p)))$[:n]
+            if safe_call(run).result is not True
+        ),
+        nothing,
+    )
+
+
+def propertiesCE(n: int, properties: Property[]) -> Maybe[str] =
+    """
+    propertiesCE :: Int -> [Property] -> Maybe String
+    -- the same for some of them, after the property's number
+    """
+    next(
+        (
+            found.__fmap__(f"{number}:  ".__add__)
+            for number, p in enumerate(properties, 1)
+            for found in [propertyCE(n, p)]
+            if found != nothing
+        ),
+        nothing,
+    )
+
+
+data Result[A](
+    sets: int[][],
+    implied: int[],
+    survivors: A[],
+    smallestSurvivor: Maybe[A],
+    nSurvivors: int,
+    nKilled: int,
+    totalMutants: int,
+    score: int,
+    maxTests: int,
+    mutantsExhausted: bool,
+):
+    """
+    data Result a = Result { sets :: [[Int]], … }
+    -- what some sets of properties, which the same mutants survive, are worth:
+    --  sets are the smallest of them, and implied the other properties in
+    --  them. The score is the percentage of mutants that they kill.
+    """
+
+
+data _Progress(rows: bool[][], extra: bool[][], tests: int):
+    """Which properties hold for each mutant, after so many tests."""
+
+
+class _Mutants:
+    """Mutants of a function, and what's known about them, for any number of them."""
+
+    def __init__(
+        self,
+        extra: T.Any[],
+        f: T.Any,
+        properties: Properties,
+        tp: T.Any,
+    ) -> None:
+        self.extra = extra
+        self.properties = properties
+        # (the first is f itself)
+        self.mutants: T.Any$[] = reiterable(mutants(f, tp)$[1:])
+        self.sources: _Source[] = [_Source(_prop_of(p)) for p in properties(f)]
+
+    def go_on(
+        self,
+        known: _Progress,
+        nMutants: int,
+        nTests: int,
+        deadline: float = float("inf"),
+    ) -> _Progress? =
+        """More tests of more mutants, unless there's no time for them."""
+        (
+            None if len(rows) < len(todo)
+            else _Progress(rows[: len(generated)], rows[len(generated) :], nTests)
+        ) where:
+            generated = list(self.mutants$[:nMutants])
+            nothing_yet = [True for _ in self.sources]
+            todo = [
+                *(
+                    (mutant, known.rows[n], known.tests) if n < len(known.rows)
+                    else (mutant, nothing_yet, 0)
+                    for n, mutant in enumerate(generated)
+                ),
+                *(
+                    (mutant, row, known.tests)
+                    for mutant, row in zip(
+                        self.extra, known.extra or [nothing_yet for _ in self.extra]
+                    )
+                ),
+            ]
+            rows = [
+                self.tested(mutant, row, start, nTests)
+                for mutant, row, start in takewhile(
+                    (_ => _time.monotonic() < deadline), todo
+                )
+            ]
+
+    def tested(self, mutant: T.Any, row: bool[], start: int, stop: int) -> bool[] =
+        """Which properties hold for a mutant, of those that did so far."""
+        [
+            so_far and source.holds(_prop_of(p), start, stop)
+            for so_far, source, p in zip(row, self.sources, self.properties(mutant))
+        ]
+
+    def results(self, found: _Progress) -> Result[T.Any][] =
+        """
+        What each set of properties is worth, from those that the fewest mutants
+        survive on.
+        """
+        [
+            _result(
+                sets,
+                [m for m, lives in zip(tested, bits) if lives],
+                len(tested),
+                found.tests,
+                exhausted,
+            )
+            for bits, sets in sorted(
+                sorted(collectby(row_of, _subsets(range(len(self.sources)))).items()),
+                key=(def ((bits, _)) => sum(bits)),
+            )
+        ] where:
+            rows = [*found.rows, *found.extra]
+            tested = [*self.mutants$[: len(found.rows)], *self.extra]
+            exhausted = not [*self.mutants$[len(found.rows) : len(found.rows) + 1]]
+            row_of = chosen => tuple(all(row[n] for n in chosen) for row in rows)
+
+
+def _subsets(xs: int[]) -> int[][] =
+    """
+    subsets :: [a] -> [[a]]
+    """
+    [*([xs[0], *ys] for ys in rest), *rest] if xs else [[]] where:
+        rest = _subsets(xs[1:]) if xs else []
+
+
+def contains(xs: T.Any[], ys: T.Any[]) -> bool =
+    """
+    contains :: Eq a => [a] -> [a] -> Bool
+    """
+    all(y in xs for y in ys)
+
+
+def _filterU[A](keep: (A, A) -> bool, xs: A[]) -> A[] =
+    """
+    filterU :: (a -> a -> Bool) -> [a] -> [a]
+    -- without what any value before says not to keep
+    """
+    reduce(
+        (kept, x) => [*kept, x] if all(keep(y, x) for y in kept) else kept, xs, []
+    )
+
+
+def _result(
+    sets: int[][],
+    survivors: T.Any[],
+    total: int,
+    nTests: int,
+    exhausted: bool,
+) -> Result[T.Any] =
+    """
+    processRawResult :: Bool -> Int -> [[Int]] -> [(a,Bool)] -> Result a
+    """
+    Result(
+        [[n + 1 for n in chosen] for chosen in smallest],
+        [
+            n + 1 for n in dict.fromkeys(flatten(sets))
+            if n not in frozenset(flatten(smallest))
+        ],
+        survivors,
+        Just(survivors[0]) if survivors else nothing,
+        len(survivors),
+        total - len(survivors),
+        total,
+        (total - len(survivors)) * 100 // max(total, 1),
+        nTests,
+        exhausted,
+    ) where:
+        smallest = _filterU((xs, ys) => not ys `contains` xs, sorted(sets, key=len))
+
+
+def getResults(
+    f: T.Any,
+    properties: Properties,
+    nMutants: int,
+    nTests: int,
+    tp: T.Any = None,
+) -> Result[T.Any][] =
+    """
+    getResults :: Mutable a => a -> (a -> [Property]) -> Int -> Int -> Results a
+    -- tests mutants of f, with so many tests of each property
+    """
+    getResultsExtra([], f, properties, nMutants, nTests, tp)
+
+
+def getResultsExtra(
+    extra: T.Any[],
+    f: T.Any,
+    properties: Properties,
+    nMutants: int,
+    nTests: int,
+    tp: T.Any = None,
+) -> Result[T.Any][] =
+    """
+    getResultsExtra :: Mutable a => [a] -> a -> (a -> [Property]) -> Int -> Int -> Results a
+    -- with these mutants too
+    """
+    getResultsExtraTimeout(0, extra, f, properties, nMutants, nTests, tp)
+
+
+def getResultsExtraTimeout(
+    timeout: float,
+    extra: T.Any[],
+    f: T.Any,
+    properties: Properties,
+    nMutants: int,
+    nTests: int,
+    tp: T.Any = None,
+) -> Result[T.Any][] =
+    """
+    getResultsExtraTimeout :: Mutable a => Int -> [a] -> a -> (a -> [Property]) -> Int -> Int -> IO (Results a)
+    -- with more and more mutants and tests, for so many seconds, if it isn't 0.
+    --  (Haskell's is in IO; this is only for the time that it takes.)
+    """
+    tried.results(
+        first if not timeout
+        else _until(tried, first, nMutants, nTests, started + timeout)
+    ) where:
+        started = _time.monotonic()
+        tried = _Mutants(extra, f, properties, tp)
+        first = T.cast(_Progress, tried.go_on(_Progress([], [], 0), nMutants, nTests))
+
+
+def _until(
+    tried: _Mutants,
+    known: _Progress,
+    nMutants: int,
+    nTests: int,
+    deadline: float,
+) -> _Progress =
+    """Goes on for as long as there's time, and something new to test."""
+    (
+        known if more is None or exhausted
+        else _until(tried, more, mutants_, tests, deadline)
+    ) where:
+        mutants_ = nMutants + nMutants // 2
+        tests = nTests + nTests // 2
+        more = tried.go_on(known, mutants_, tests, deadline)
+        exhausted = (
+            more is not None
+            and len(more.rows) == len(known.rows)
+            and all(source.count(nTests + 1) <= nTests for source in tried.sources)
+        )
+
+
+def minimal(results: Result[T.Any][]) -> bool =
+    """
+    minimal :: Results a -> Bool
+    -- whether all of the properties are needed
+    """
+    not results[0].implied and len(results[0].sets) == 1
+
+
+def complete(results: Result[T.Any][]) -> bool =
+    """
+    complete :: Results a -> Bool
+    -- whether no mutant survives
+    """
+    results[0].nSurvivors == 0
+
+
+def filterNonCanon[A](results: Result[A][]) -> Result[A][] =
+    """
+    filterNonCanon :: [Result a] -> [Result a]
+    -- without the sets that have one in them that's equal to a smaller one
+    """
+    reduce(_without_known, results, [])
+
+
+def _without_known(kept: Result[T.Any][], result: Result[T.Any]) -> Result[T.Any][] = (
+    [*kept, result._replace(sets=sets)] if sets else kept
+) where:
+    sets = [
+        chosen for chosen in result.sets
+        if not any(
+            chosen `contains` other for before in kept for other in before.sets[1:]
+        )
+    ]
+
+
+def reduceImplications[A](results: Result[A][]) -> Result[A][] =
+    """
+    reduceImplications :: [Result a] -> [Result a]
+    -- without what's implied by part of a set already
+    """
+    [
+        result._replace(implied=[
+            n for n in result.implied
+            if not any(
+                n in before.implied
+                and any(ys `contains` xs for xs in before.sets for ys in result.sets)
+                for before in results[:place]
+            )
+        ])
+        for place, result in enumerate(results)
+    ]
+
+
+data Conjecture(
+    isEq: bool,
+    isIm: bool,
+    cleft: int[],
+    cright: int[],
+    cscore: int,
+    cnKilled: int,
+    cnSurvivors: int,
+):
+    """
+    data Conjecture = Conjecture { isEq :: Bool, … }
+    -- that two sets of properties are equivalent, or that one implies another
+    """
+
+
+def conjectures(results: Result[T.Any][]) -> Conjecture[] =
+    """
+    conjectures :: [Result a] -> [Conjecture]
+    -- the likeliest first, which are those that kill about half of the mutants
+    """
+    [
+        conjecture
+        for result in sorted(
+            reduceImplications(filterNonCanon(results[::-1])),
+            key=(r => abs(50 - r.score)),
+        )
+        for conjecture in _conjectures_of(result)
+    ]
+
+
+def _conjectures_of(r: Result[T.Any]) -> Conjecture[] =
+    [
+        Conjecture(equal, not equal, r.sets[0], right, r.score, r.nKilled, r.nSurvivors)
+        for equal, right in [
+            *((True, chosen) for chosen in r.sets[1:]),
+            *([(False, r.implied)] if r.implied else []),
+        ]
+    ]
+
+
+__all__ = [
+    "complete",
+    "Conjecture",
+    "conjectures",
+    "contains",
+    "filterNonCanon",
+    "getResults",
+    "getResultsExtra",
+    "getResultsExtraTimeout",
+    "minimal",
+    "Properties",
+    "propertiesCE",
+    "propertiesHold",
+    "propertiesNTests",
+    "propertiesTestsExhausted",
+    "Property",
+    "property",
+    "propertyCE",
+    "propertyHolds",
+    "reduceImplications",
+    "Result",
+]

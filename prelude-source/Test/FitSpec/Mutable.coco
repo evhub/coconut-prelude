@@ -1,0 +1,179 @@
+"""
+Test.FitSpec.Mutable: values near another one, and functions that differ
+from another one for a few arguments.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.Data.Express.Utils import (
+    argumentTy,
+    asTypeRep,
+    isFunTy,
+    resultTy,
+    typeFromRep,
+)
+from prelude.Data.Typeable import typeOf, TypeRep
+from prelude.Test.LeanCheck.Core import (
+    concatMapT,
+    flattenT,
+    mapT,
+    products,
+    setsOf,
+    Tiered,
+    tiers,
+    tiersFrom,
+)
+from prelude.Test.LeanCheck.Tiers import deleteT
+from prelude.util import of
+
+
+#: what a mutant gives for the arguments that it's different for
+type Changes = (T.Tuple[T.Any, ...]; T.Any)[]
+
+
+class Mutant:
+    """
+    A function that gives something else than another one for a few arguments.
+    """
+
+    __match_args__ = ("original", "arity", "changes")
+
+    def __init__(self, original: T.Any, arity: int, changes: Changes) -> None:
+        self.original = original
+        self.arity = arity
+        self.changes = changes
+
+    def __call__(self, *args: T.Any) -> T.Any = (
+        self$(*args) if len(args) < self.arity
+        else of(self(*args[: self.arity]), *args[self.arity :]) if len(
+            args
+        ) > self.arity
+        else next(
+            (y for xs, y in self.changes if xs == args),
+            self,
+        ) |> y => applied(self.original, args) if y is self else y
+    )
+
+    def __repr__(self) -> str = f"<Mutant of {self.original} with {[*self.changes]}>"
+
+
+def applied(func: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
+    """A function's result for all of its arguments, if it takes them at once or not."""
+    of(func, *args) if len(args) > 1 else func(*args)
+
+
+def argumentTypes(t: TypeRep) -> TypeRep[] =
+    """The types of all of a function's arguments."""
+    [argumentTy(t), *argumentTypes(resultTy(t))] if isFunTy(t) else []
+
+
+def finalType(t: TypeRep) -> TypeRep = finalType(resultTy(t)) if isFunTy(t) else t
+
+
+def typeOfValue(x: T.Any, tp: T.Any) -> TypeRep = (
+    typeOf(x) if tp is None else asTypeRep(tp)
+)
+
+
+def mutiers[A](x: A, tp: T.Any = None) -> Tiered[A] =
+    """
+    mutiers :: Mutable a => a -> [[a]]
+    -- x itself, and then other values of its type, or functions that differ
+    --  from it for more and more arguments. Its type is needed if it can't
+    --  be told from x, or from a function's annotations. A type of its own
+    --  can define __mutiers__
+    """
+    T.cast(T.Any, _mutiers(x, typeOfValue(x, tp)))
+
+
+def mutants[A](x: A, tp: T.Any = None) -> T.Iterator[A] =
+    """
+    mutants :: Mutable a => a -> [a]
+    """
+    flattenT(mutiers(x, tp))
+
+
+def mutiersEq[A](x: A, tp: T.Any = None) -> Tiered[A] =
+    """
+    mutiersEq :: (Listable a, Eq a) => a -> [[a]]
+    -- x, and then every other value of its type
+    """
+    _after([x], deleteT(x, tiers(typeFromRep(typeOfValue(x, tp)))))
+
+
+def _after(first: T.Any[], rest: Tiered[T.Any]) -> Tiered[T.Any] =
+    """A tier before others."""
+    tiersFrom(n => first if n == 0 else rest.at(n - 1))
+
+
+case def _mutiers:
+    type(x: T.Any, t: TypeRep) -> Tiered[T.Any]
+    case(x, _ if x `defines` "__mutiers__") = method(x, "__mutiers__")()
+    case(func, t if isFunTy(t)) =
+        mapT(
+            (changes => Mutant(func, len(arguments), changes) if changes else func),
+            _changes(xs => applied(func, xs), (), arguments, finalType(t)),
+        ) where:
+            arguments = argumentTypes(t)
+    case(xs, TypeRep(==tuple, types) if types) =
+        mapT(tuple, products([_mutiers(x, t) for x, t in zip(xs, types)]))
+    case(x, t) = mutiersEq(x, t)
+
+
+def _changes(
+    func: T.Tuple[T.Any, ...] -> T.Any,
+    before: T.Tuple[T.Any, ...],
+    arguments: TypeRep[],
+    result: TypeRep,
+) -> Tiered[Changes] =
+    """
+    tiersMutantsOn :: (Eq a, Mutable b) => (a->b) -> [a] -> [[a->b]]
+    -- what can be changed about a function for the arguments that begin with
+    --  these, from nothing on
+    """
+    concatMapT(
+        xs => mapT(
+            flatten ..> list,
+            products([
+                _changes_for(func, (*before, x), arguments[1:], result) for x in xs
+            ]),
+        ),
+        setsOf(tiers(typeFromRep(arguments[0]))),
+    )
+
+
+case def _changes_for:
+    """
+    mutationsFor :: Mutable b => (a->b) -> a -> [[(a,b)]]
+    -- what can be changed for some arguments, other than nothing
+    """
+    type(
+        func: T.Tuple[T.Any, ...] -> T.Any,
+        args: T.Tuple[T.Any, ...],
+        arguments: TypeRep[],
+        result: TypeRep,
+    ) -> Tiered[Changes]
+    case(func, args, [], result) = (
+        # (where the function fails, so do its mutants)
+        Tiered(_ => None) if got.error is not None
+        else mapT(y => [(args, y)], _tail(_mutiers(got.result, result)))
+    ) where:
+        got = safe_call(func, args)
+    case(func, args, arguments, result) = _tail(_changes(func, args, arguments, result))
+
+
+def _tail(xss: Tiered[T.Any]) -> Tiered[T.Any] = tiersFrom(n => xss.at(n + 1))
+
+
+__all__ = [
+    "applied",
+    "argumentTypes",
+    "Changes",
+    "finalType",
+    "Mutant",
+    "mutants",
+    "mutiers",
+    "mutiersEq",
+    "typeOfValue",
+]

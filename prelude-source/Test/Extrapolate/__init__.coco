@@ -1,0 +1,228 @@
+"""
+Test.Extrapolate: finds counterexamples to properties, and what they have in
+common (the extrapolate package).
+
+    check(def (xs: T.List[int]) => nub(xs) == xs)
+
+prints
+
+    *** Failed! Falsifiable (after 3 tests):
+    [0,0]
+
+    Generalization:
+    x:x:_
+
+    Conditional Generalization:
+    x:xs  when  elem x xs
+
+which says that the property is False for every list that begins with two
+equal elements, and for every one whose first is in the rest (or rather, for
+every one of them among 500 tests).
+
+A property is a function whose parameters have types, as in Test.LeanCheck,
+which also gives the values. A type's conditions are made of ==, <=, and
+functions that it says itself, in a static method:
+
+    data Exp:
+        ...
+        @staticmethod
+        def __background__() -> Expr[] = [constant("size", size, type Exp -> int)]
+
+or those that check gets for one property, as in
+check(prop, background=[constant("count", count, type (int, int[]) -> int)]).
+Where Haskell writes check `for` 1000 `withConditionSize` 6, check takes the
+arguments maxTests=1000 and maxConditionSize=6.
+"""
+
+import typing as T
+
+import prelude.Test.LeanCheck as _LeanCheck
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Monad import \void
+from prelude.Data.Express import App, Expr, showPrecExpr, size, unfoldApp, Value, value
+from prelude.Test.Extrapolate.Core import (
+    background,
+    candidateGeneralizations,
+    canonicalizeUsingHolesWith,
+    conditionalCounterExampleGeneralizations,
+    counterExampleGeneralizations,
+    instancesOf,
+    Option,
+    Tested,
+)
+from prelude.Test.LeanCheck import *  # type: ignore  # NOQA (re-exported)
+from prelude.Test.Speculate import (
+    constant,
+    mkEq,
+    mkListable,
+    mkNameWith,
+    mkOrd,
+    mkOrdLessEqual,
+    reifyInstances,
+)
+from prelude.System.IO import IO, putStr
+
+
+__all__ = [
+    *_LeanCheck.__all__,
+    "check",
+    "checkFor",
+    "checkResult",
+    "checkResultFor",
+    "counterExampleWithGeneralizations",
+    "background",
+    "candidateGeneralizations",
+    "instancesOf",
+    "counterExampleGeneralizations",
+    "conditionalCounterExampleGeneralizations",
+    "Option",
+    "constant",
+    "mkEq",
+    "mkListable",
+    "mkNameWith",
+    "mkOrd",
+    "mkOrdLessEqual",
+    "reifyInstances",
+    "Expr",
+    "value",
+]
+
+
+def check(prop: T.Any, **options: T.Any) -> IO[Unit] =
+    """
+    check :: Testable a => a -> IO ()
+    -- prints a counterexample, if there is one, and its generalizations
+    """
+    void(checkResult(prop, **options))
+
+
+def checkFor(n: int, prop: T.Any, **options: T.Any) -> IO[Unit] =
+    """
+    for :: Testable a => (WithOption a -> b) -> Int -> a -> b
+    """
+    check(prop, maxTests=n, **options)
+
+
+@do
+async def checkResult(prop: T.Any, **options: T.Any) -> IO[bool]:
+    """
+    checkResult :: Testable a => a -> IO Bool
+    -- as check, and gives whether all tests passed
+    """
+    tested = Tested(prop, Option(**options))
+    failed = _first_failure(tested)
+    await putStr(_shown(tested, failed))
+    return pure(failed is None)
+
+
+def checkResultFor(n: int, prop: T.Any, **options: T.Any) -> IO[bool] =
+    """
+    checkResultFor :: Testable a => Int -> a -> IO Bool
+    """
+    checkResult(prop, maxTests=n, **options)
+
+
+#: the number of a failed test, its arguments, and its error
+type _Failure = (int; Expr; BaseException?)
+
+
+def _first_failure(tested: Tested) -> _Failure? = next(
+    (
+        (n, tested.expression(args), ran.error)
+        for n, (args, run) in enumerate(tested.results, 1)
+        for ran in [safe_call(run)]
+        if ran.error is not None or ran.result is not True
+    ),
+    None,
+)
+
+
+def counterExampleWithGeneralizations(
+    prop: T.Any,
+    **options: T.Any,
+) -> Maybe[(Expr; Expr[])] =
+    """
+    counterExampleWithGeneralizations :: Testable a => a -> Maybe (Expr,[Expr])
+    """
+    nothing if failed is None else Just(
+        (
+            failed[1],
+            [*_generalized(tested, failed[1]), *_with_condition(tested, failed[1])],
+        )
+    ) where:
+        tested = Tested(prop, Option(**options))
+        failed = _first_failure(tested)
+
+
+def _generalized(tested: Tested, e: Expr) -> Expr[] =
+    """What a counterexample can be made to without any condition."""
+    [
+        canonicalizeUsingHolesWith(tested.names, new)
+        for new in counterExampleGeneralizations(tested.tests, e)
+    ]
+
+
+def _with_condition(tested: Tested, e: Expr) -> Expr[] =
+    """The first generalization that needs a condition, if there is one."""
+    [
+        canonicalizeUsingHolesWith(tested.names, new)
+        for new in conditionalCounterExampleGeneralizations(
+            tested.tests, tested.options.maxConditionSize, tested.atoms, e
+        )$[:1]
+    ]
+
+
+case def _shown:
+    """
+    showResult :: Testable a => a -> [Expr] -> Result -> String
+    """
+    type(tested: Tested, failed: _Failure?) -> str
+    case(tested, None) = (
+        f"+++ OK, passed {n} tests{'' if n == tested.options.maxTests else ' (exhausted)'}.\n\n"
+    ) where:
+        n = len(tested.results)
+    case(tested, (n, e, err)) = "".join(
+        [
+            (
+                "*** Failed! Falsifiable" if err is None
+                else f"*** Failed! Exception '{type(err).__name__}: {err}'"
+            ) + f" (after {n} tests):\n{_arguments(e)}\n\n",
+            *(
+                f"Generalization:\n{_arguments(new)}\n\n"
+                for new in _generalized(tested, e)
+            ),
+            *(
+                f"Conditional Generalization:\n{_arguments(new)}  when  "
+                + f"{showPrecExpr(0, _turned(condition))}\n\n"
+                for _, new, condition in \map(unfoldApp, _with_condition(tested, e))
+            ),
+        ]
+    )
+
+
+def _arguments(e: Expr) -> str =
+    """A property's arguments."""
+    (
+        showPrecExpr(0, args[0]) if len(args) == 1
+        else " ".join(showPrecExpr(11, arg) for arg in args)
+    ) where:
+        args = unfoldApp(e)[1:]
+
+
+case def _turned:
+    """
+    prettify :: Expr -> Expr
+    -- with the larger side of an inequality first
+    """
+    type(e: Expr) -> Expr
+    case(
+        class App(class App(class Value(name), x), y),
+        if name in _OPPOSITES and size(x) < size(y)
+    ) = Value(_OPPOSITES[name], y.tp, None)(y, x)
+    case(class App(func, arg)) = App(_turned(func), _turned(arg))
+    case(e) = e
+
+
+_OPPOSITES: T.Mapping[str, str] = {"<=": ">=", "<": ">"}

@@ -1,0 +1,296 @@
+"""
+Data.Express.Instances: how the values of a type are compared, and what its
+variables are called.
+
+Instances are constants named ==, <=, <, and name. Python can compare most
+values, so a type needs them only to do it in another way, as with
+mkOrdLessEqual: whatever isn't in a list of instances is found from the type.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, LT, GT, Maybe, nothing, Ordering
+from prelude.Data.Express.Core import Expr, typ, val, Value
+from prelude.Data.Express.Hole import varAsTypeOf
+from prelude.Data.Express.Name import name
+from prelude.Data.Express.Utils import (
+    asTypeRep,
+    isFunTy,
+    mkComparisonTy,
+    mkFunTy,
+    typeRep,
+    variableNamesFromTemplate,
+)
+from prelude.Data.Typeable import TypeRep
+from prelude.typevars import TypeForm
+
+
+type Instances = Expr$[]
+
+
+# Making them:
+
+
+def _comparison[A](op: str, func: (A, A) -> bool, tp: TypeForm[A]) -> Expr =
+    Value(op, mkComparisonTy(asTypeRep(tp)), func, 2)
+
+
+def mkEq[A](eq: (A, A) -> bool, tp: TypeForm[A]) -> Expr[] =
+    """
+    mkEq :: Typeable a => (a -> a -> Bool) -> [Expr]
+    """
+    [
+        _comparison("==", eq, tp),
+        _comparison("/=", (x, y) => not eq(x, y), tp),
+    ]
+
+
+def mkOrd[A](compare: (A, A) -> Ordering, tp: TypeForm[A]) -> Expr[] =
+    """
+    mkOrd :: Typeable a => (a -> a -> Ordering) -> [Expr]
+    """
+    [
+        _comparison("<=", (x, y) => compare(x, y) != GT(), tp),
+        _comparison("<", (x, y) => compare(x, y) == LT(), tp),
+    ]
+
+
+def mkOrdLessEqual[A](le: (A, A) -> bool, tp: TypeForm[A]) -> Expr[] =
+    """
+    mkOrdLessEqual :: Typeable a => (a -> a -> Bool) -> [Expr]
+    -- an order, which may be partial, from <=
+    """
+    [_comparison("<=", le, tp), _comparison("<", (x, y) => not le(y, x), tp)]
+
+
+def mkNameWith(name_: str, tp: T.Any) -> Expr[] =
+    """
+    mkNameWith :: Typeable a => String -> a -> [Expr]
+    -- what variables of a type are called
+    """
+    [Value("name", asTypeRep(tp) `mkFunTy` typeRep(str), const(name_))]
+
+
+def reifyEq[A](tp: TypeForm[A]) -> Expr[] =
+    """
+    reifyEq :: (Typeable a, Eq a) => a -> [Expr]
+    """
+    mkEq((==), tp)
+
+
+def reifyOrd[A](tp: TypeForm[A]) -> Expr[] =
+    """
+    reifyOrd :: (Typeable a, Ord a) => a -> [Expr]
+    """
+    [
+        _comparison("<=", T.cast(T.Any, (<=)), tp),
+        _comparison("<", T.cast(T.Any, (<)), tp),
+    ]
+
+
+def reifyEqOrd[A](tp: TypeForm[A]) -> Expr[] =
+    """
+    reifyEqOrd :: (Typeable a, Ord a) => a -> [Expr]
+    """
+    [*reifyEq(tp), *reifyOrd(tp)]
+
+
+def reifyName(tp: T.Any) -> Expr[] =
+    """
+    reifyName :: (Typeable a, Name a) => a -> [Expr]
+    """
+    mkNameWith(name(tp), tp)
+
+
+# Finding them:
+
+
+def lookupComparison(op: str, t: TypeRep, instances: Instances) -> Maybe[Expr] =
+    """
+    lookupComparison :: String -> TypeRep -> [Expr] -> Maybe Expr
+    -- == or <= or < for a type, if it has it
+    """
+    (
+        Just(next(iter(found))) if found
+        else nothing if not (
+            _can_equal(t) if op in ("==", "/=") else _can_order(t)
+        )
+        else Just(
+            Value(op, mkComparisonTy(t), _COMPARISONS[op], 2)
+        )
+    ) where:
+        found = [
+            e for e in instances
+            if e.head.name == op and e.tp == mkComparisonTy(t)
+        ]
+
+
+_COMPARISONS: T.Mapping[str, (T.Any, T.Any) -> bool] = {
+    "==": (==),
+    "/=": (!=),
+    "<=": (<=),
+    "<": (<),
+}
+
+
+def _can_equal(t: TypeRep) -> bool = (
+    not isFunTy(t) and t.tycon is not T.Any and all(map(_can_equal, t.args))
+)
+
+
+def _can_order(t: TypeRep) -> bool =
+    """Whether <= works for a type's values, each with any other."""
+    (
+        t.tycon `isinstance` type
+        and not isFunTy(t)
+        # (these have __lt__ only to say that they can't)
+        and not t.tycon `issubclass` (complex, dict)
+        and _defines_order(t.tycon)
+        and all(map(_can_order, t.args))
+    )
+
+
+def _defines_order(tp: type) -> bool =
+    """Whether a class says how it's ordered, which a data type only does if it's asked to."""
+    any(
+        "__lt__" in vars(cls)
+        for cls in tp.__mro__
+        if cls is not object and (cls is not tuple or tp is tuple)
+    )
+
+
+def isEqT(instances: Instances, t: TypeRep) -> bool =
+    """
+    isEqT :: [Expr] -> TypeRep -> Bool
+    """
+    lookupComparison("==", t, instances) `isinstance` Just
+
+
+def isOrdT(instances: Instances, t: TypeRep) -> bool =
+    """
+    isOrdT :: [Expr] -> TypeRep -> Bool
+    """
+    lookupComparison("<=", t, instances) `isinstance` Just
+
+
+def isEqOrdT(instances: Instances, t: TypeRep) -> bool = (
+    isEqT(instances, t) and isOrdT(instances, t)
+)
+
+
+def isEq(instances: Instances, e: Expr) -> bool = isEqT(instances, typ(e))
+
+
+def isOrd(instances: Instances, e: Expr) -> bool = isOrdT(instances, typ(e))
+
+
+def isEqOrd(instances: Instances, e: Expr) -> bool = isEqOrdT(instances, typ(e))
+
+
+def mkComparison(op: str, instances: Instances, x: Expr, y: Expr) -> Expr =
+    """
+    mkComparison :: String -> [Expr] -> Expr -> Expr -> Expr
+    -- compares two expressions, or is False if they can't be
+    """
+    _compared(lookupComparison(op, typ(x), instances), x, y)
+
+
+case def _compared:
+    type(found: Maybe[Expr], x: Expr, y: Expr) -> Expr
+    case(Just(compare), x, y if x.tp == y.tp) = compare(x, y)
+    case(_, _, _) = val(False)
+
+
+def mkEquation(instances: Instances, x: Expr, y: Expr) -> Expr =
+    """
+    mkEquation :: [Expr] -> Expr -> Expr -> Expr
+    """
+    mkComparison("==", instances, x, y)
+
+
+def mkComparisonLE(instances: Instances, x: Expr, y: Expr) -> Expr =
+    """
+    mkComparisonLE :: [Expr] -> Expr -> Expr -> Expr
+    """
+    mkComparison("<=", instances, x, y)
+
+
+def mkComparisonLT(instances: Instances, x: Expr, y: Expr) -> Expr =
+    """
+    mkComparisonLT :: [Expr] -> Expr -> Expr -> Expr
+    """
+    mkComparison("<", instances, x, y)
+
+
+def lookupName(instances: Instances, e: Expr) -> str =
+    """
+    lookupName :: [Expr] -> Expr -> String
+    -- what a variable of an expression's type is called first
+    """
+    next(
+        (
+            i.head.value(None)
+            for i in instances
+            if i.head.name == "name" and i.tp is not None and i.tp.args[0] == e.tp
+        ),
+        None,
+    ) ?? name(typ(e))
+
+
+def lookupNames(instances: Instances, e: Expr) -> str$[] =
+    """
+    lookupNames :: [Expr] -> Expr -> [String]
+    """
+    variableNamesFromTemplate(lookupName(instances, e))
+
+
+def listVarsWith(instances: Instances, e: Expr) -> Expr$[] =
+    """
+    listVarsWith :: [Expr] -> Expr -> [Expr]
+    """
+    lookupNames(instances, e) |> \map$(varAsTypeOf$(?, e))
+
+
+def validApps(functions: Expr$[], e: Expr) -> Expr[] =
+    """
+    validApps :: [Expr] -> Expr -> [Expr]
+    -- the functions that take such an argument, applied to it
+    """
+    [app for app in (func(e) for func in functions) if app.tp is not None]
+
+
+def findValidApp(functions: Expr$[], e: Expr) -> Maybe[Expr] =
+    """
+    findValidApp :: [Expr] -> Expr -> Maybe Expr
+    """
+    Just(apps[0]) if apps else nothing where:
+        apps = validApps(functions, e)
+
+
+__all__ = [
+    "findValidApp",
+    "Instances",
+    "isEq",
+    "isEqOrd",
+    "isEqOrdT",
+    "isEqT",
+    "isOrd",
+    "isOrdT",
+    "listVarsWith",
+    "lookupComparison",
+    "lookupName",
+    "lookupNames",
+    "mkComparison",
+    "mkComparisonLE",
+    "mkComparisonLT",
+    "mkEq",
+    "mkEquation",
+    "mkNameWith",
+    "mkOrd",
+    "mkOrdLessEqual",
+    "reifyEq",
+    "reifyEqOrd",
+    "reifyName",
+    "reifyOrd",
+    "validApps",
+]

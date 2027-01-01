@@ -145,7 +145,8 @@ def examples(doc: str) -> str[] =
             r"^\s*(\.\.\.|--|\*\*/|\$\$).*", "", dedent(block), flags=re.MULTILINE
         ).strip("\n")
         for block in re.findall(r"(?:^(?: {4}.*)?\n)+", doc + "\n", re.MULTILINE)
-        if block.strip()
+        # (what starts like that is what check prints, in Test.LeanCheck)
+        if block.strip() and not block.strip().startswith("*** ")
     ]
 
 
@@ -153,6 +154,7 @@ def test_finding_examples() -> None:
     assert examples("Some\n\n    x = 1\n\n    f(\n        x\n    )\n\ntext") == [
         "x = 1\n\nf(\n    x\n)"
     ]
+    assert examples("It prints\n\n    *** Failed!\n    [0]\n\n") == []
 
 
 @pytest.mark.parametrize("part", range(8))

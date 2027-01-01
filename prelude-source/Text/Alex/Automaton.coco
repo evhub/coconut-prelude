@@ -1,0 +1,318 @@
+"""
+Text.Alex.Automaton: turns the patterns of some rules into one machine with as
+few states as possible, which reads a character at a time. A state is at first
+the set of the places that the patterns could have come to, each of which is a
+set of characters in one of them, or its end.
+"""
+
+from bisect import bisect_right
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+from prelude.Text.Alex.CharSet import CharSet
+from prelude.Text.Alex.Syntax import (
+    Alt,
+    Ch,
+    Eps,
+    Pattern,
+    Plus,
+    Ques,
+    RExp,
+    RightContextCode,
+    RightContextRExp,
+    Seq,
+    Star,
+)
+
+
+data Accept(
+    rule: int,
+    before: Maybe[CharSet],
+    ahead: int? = None,
+    test: str? = None,
+):
+    """
+    data Accept a = Acc {accPrio :: Int, accAction :: Maybe a, accLeftCtx :: Maybe CharSet, accRightCtx :: RightContext SNum}
+    -- that a rule's pattern has been matched, if what's before it is one of
+    --  some characters, and if what comes next gets from the state ahead to
+    --  one that accepts, or passes a test
+    """
+
+    def conditional(self) -> bool =
+        """Does it depend on what's around it?"""
+        self.before != nothing or self.ahead is not None or self.test is not None
+
+
+data State(accepts: Accept[], steps: T.Mapping[int, int]):
+    """
+    data State s a = State {state_acc :: [Accept a], state_out :: IntMap s}
+    -- the rules that could end here, the first one first, and the next state
+    --  for each class of characters
+    """
+
+
+data DFA(
+    starts: T.Mapping[str, int],
+    states: State[],
+    bounds: int[],
+    classes: int[],
+):
+    """
+    data DFA s a = DFA {dfa_start_states :: [s], dfa_states :: Map s (State s a)}
+    -- with a start for each start code. Characters that every pattern treats
+    --  in the same way are a class: that of those from bounds[i] is classes[i]
+    """
+
+    def classOf(self, c: str) -> int =
+        """The class that a character is in."""
+        self.classes[bisect_right(self.bounds, ord(c)) - 1]
+
+
+# Places:
+
+
+data _Places(
+    count: int,
+    empty: bool,
+    first: frozenset[int],
+    last: frozenset[int],
+    chars: T.Mapping[int, CharSet],
+    after: ((frozenset[int]; frozenset[int]))[],
+):
+    """
+    What part of a pattern is made of: the number that the next place gets, if
+    it can be of no characters, where it can begin and end, the characters of
+    each place, and which places can come after which.
+    """
+
+
+_none: frozenset[int] = fs{}
+
+
+case def _places:
+    type(pattern: RExp, n: int) -> _Places
+    case(Eps(), n) = _Places(n, True, _none, _none, {}, [])
+    case(Ch(chars), n) =
+        _Places(n + 1, False, frozenset([n]), frozenset([n]), {n: chars}, [])
+    case(Seq(one, other), n) = _Places(
+        b.\count,
+        a.empty and b.empty,
+        a.first | b.first if a.empty else a.first,
+        a.last | b.last if b.empty else b.last,
+        {**a.chars, **b.chars},
+        [*a.after, *b.after, (a.last, b.first)],
+    ) where:
+        a = _places(one, n)
+        b = _places(other, a.\count)
+    case(Alt(one, other), n) = _Places(
+        b.\count,
+        a.empty or b.empty,
+        a.first | b.first,
+        a.last | b.last,
+        {**a.chars, **b.chars},
+        [*a.after, *b.after],
+    ) where:
+        a = _places(one, n)
+        b = _places(other, a.\count)
+    case(Star(p), n) = _again(_places(p, n))._replace(empty=True)
+    case(Plus(p), n) = _again(_places(p, n))
+    case(Ques(p), n) = _places(p, n)._replace(empty=True)
+
+
+def _again(a: _Places) -> _Places = a._replace(after=[*a.after, (a.last, a.first)])
+
+
+data _Rule(places: _Places, start: frozenset[int], end: int):
+    """A pattern's places, and one more, for its end."""
+
+
+def _numbered(before: _Rule?, pattern: RExp) -> _Rule =
+    """The places of a pattern, whose numbers go on from those of the one before it."""
+    _Rule(
+        places._replace(
+            \count=end + 1, after=[*places.after, (places.last, frozenset([end]))]
+        ),
+        places.first | {end} if places.empty else places.first,
+        end,
+    ) where:
+        places = _places(pattern, 0 if before is None else before.places.\count)
+        end = places.\count
+
+
+def _rules_of(patterns: RExp$[]) -> _Rule[] =
+    [r for r in scan(_numbered, patterns, None) if r is not None]
+
+
+# Characters:
+
+
+def _classes(chars: T.Mapping[int, CharSet]) -> (int[]; int[]; frozenset[int][]) =
+    """
+    The characters where something changes, the class of those from each of
+    them, and the places that each class can go on from.
+    """
+    bounds, [numbers[s] for s in found], list(numbers) where:
+        bounds = sorted({0, *(
+            n for s in chars.values() for a, b in s.ranges for n in (a, b + 1)
+        )})
+        changes = collectby(.[0], [
+            (n, (place, enters))
+            for place, s in chars.items()
+            for a, b in s.ranges
+            for n, enters in ((a, True), (b + 1, False))
+        ], value_func=.[1])
+        found = [*scan(
+            (here, n) => (
+                here.difference(p for p, enters in changes.get(n, ()) if not enters)
+                | {p for p, enters in changes.get(n, ()) if enters}
+            ),
+            bounds,
+            _none,
+        )][1:]
+        numbers = {s: i for i, s in enumerate(dict.fromkeys(found))}
+
+
+# States:
+
+
+def _explored(
+    found: T.Mapping[frozenset[int], T.Mapping[int, frozenset[int]]],
+    new: frozenset[int]$[],
+    steps: frozenset[int] -> T.Mapping[int, frozenset[int]],
+) -> T.Mapping[frozenset[int], T.Mapping[int, frozenset[int]]] =
+    """All of the states that there's a way to, with the next ones for each class."""
+    found if not here else _explored(
+        {**found, **here}, [s for to in here.values() for s in to.values()], steps
+    ) where:
+        here = {s: steps(s) for s in new if s not in found}
+
+
+def _until_first(accepts: Accept[]) -> Accept[] =
+    """The ones that come after one that's always right are never used."""
+    accepts[: next(
+        (i + 1 for i, a in enumerate(accepts) if not a.conditional()), len(accepts)
+    )]
+
+
+def toDFA(rules: Pattern[], codes: str[]) -> DFA =
+    """
+    scanner2dfa :: Encoding -> Scanner -> [StartCode] -> DFA SNum Code
+    """
+    _minimized(DFA(
+        {code: numbers[s] for code, s in starts.items()},
+        [
+            State(
+                _until_first([accepts[p] for p in sorted(s) if p in accepts]),
+                {c: numbers[to] for c, to in steps.items()},
+            )
+            for s, steps in states.items()
+        ],
+        bounds,
+        classes,
+    )) where:
+        ahead = [
+            (i, r.after.pattern) for i, r in enumerate(rules)
+            if r.after `isinstance` RightContextRExp
+        ]
+        made = _rules_of([*map(.pattern, rules), *(p for _, p in ahead)])
+        aheads = {i: r.start for (i, _), r in zip(ahead, made[len(rules) :])}
+        bounds, classes, members = _classes({
+            n: s for r in made for n, s in r.places.chars.items()
+        })
+        next_places = collectby(
+            .[0],
+            [(p, to) for r in made for last, to in r.places.after for p in last],
+            value_func=.[1],
+            reduce_func=(|),
+        )
+
+        def steps_of(s: frozenset[int]) -> T.Mapping[int, frozenset[int]] = {
+            c: frozenset(to for p in here for to in next_places.get(p, ()))
+            for c, ps in enumerate(members)
+            for here in [s & ps]
+            if here
+        }
+
+        starts = {
+            code: frozenset(
+                p for r, one in zip(rules, made)
+                if not r.startCodes or code in r.startCodes
+                for p in one.start
+            )
+            for code in codes
+        }
+        states = _explored({}, [*starts.values(), *aheads.values()], steps_of)
+        numbers = {s: i for i, s in enumerate(states)}
+        accepts = {
+            **{
+                r.end: _accept(i, rules[i], numbers, aheads)
+                for i, r in enumerate(made[: len(rules)])
+            },
+            **{r.end: Accept(-1, nothing) for r in made[len(rules) :]},
+        }
+
+
+def _accept(
+    i: int,
+    rule: Pattern,
+    numbers: T.Mapping[frozenset[int], int],
+    aheads: T.Mapping[int, frozenset[int]],
+) -> Accept = Accept(
+    i,
+    rule.before,
+    numbers[aheads[i]] if i in aheads else None,
+    rule.after.name if rule.after `isinstance` RightContextCode else None,
+)
+
+
+# As few as possible:
+
+
+def _minimized(dfa: DFA) -> DFA =
+    """
+    minimizeDFA :: Ord a => DFA OldSNum a -> DFA NewSNum a
+    -- joins the states that can't be told apart by what comes after them
+    """
+    dfa._replace(
+        starts={code: groups[s] for code, s in dfa.starts.items()},
+        states=[
+            State(
+                [
+                    a._replace(ahead=None if a.ahead is None else groups[a.ahead])
+                    for a in s.accepts
+                ],
+                {c: groups[to] for c, to in s.steps.items()},
+            )
+            for s in firsts
+        ],
+    ) where:
+        groups = _refined(dfa.states, _grouped([tuple(s.accepts) for s in dfa.states]))
+        one_of = dict(zip(groups, dfa.states))
+        firsts = [one_of[g] for g in range(len(one_of))]
+
+
+def _grouped(keys: T.Any[]) -> int[] =
+    """The same number for the same key, counting from 0."""
+    [numbers[k] for k in keys] where:
+        numbers = {k: i for i, k in enumerate(dict.fromkeys(keys))}
+
+
+def _refined(states: State[], groups: int[]) -> int[] =
+    """Splits groups whose states go to different ones until there aren't any."""
+    (
+        groups
+        if max(after, default=0) == max(groups, default=0)
+        else _refined(states, after)
+    ) where:
+        after = _grouped([
+            (g, frozenset((c, groups[to]) for c, to in s.steps.items()))
+            for s, g in zip(states, groups)
+        ])
+
+
+__all__ = [
+    "Accept",
+    "DFA",
+    "State",
+    "toDFA",
+]

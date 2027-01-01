@@ -1,0 +1,160 @@
+"""
+Test.LeanCheck: properties, checked for every value from the smallest up (the
+leancheck package).
+
+    check(def (xs: T.List[int], ys: T.List[int]) => union(xs, ys) == union(ys, xs))
+
+prints
+
+    *** Failed! Falsifiable (after 4 tests):
+    [] [0,0]
+
+A property is a bool, or a function whose parameters' types are annotated (one
+without annotations is tested with ints, and typed gives it types), and whose
+result is a bool or another property. Since it's checked for the same values
+every time, in order of size, the first counterexample is among the smallest
+ones, without any shrinking.
+
+- check and checkFor print what they find; holds, fails, counterExample,
+  witness, and exists return it, for the first n choices of the arguments.
+  assertHolds(n, prop) is for tests with pytest.
+- tiers(tp) has the values of a type, and list_(tp) gives them one at a time.
+  Data types and unions with annotated fields need nothing more, and a class
+  can list its values itself in a static method __tiers__:
+
+      data Even(n: int):
+          @staticmethod
+          def __tiers__() -> Tiered[Even] = mapT(n => Even(2 * n), tiers(int))
+
+- Functions are listed too, and shown as tables of their results
+  (Test.LeanCheck.Function).
+- Test.LeanCheck.Utils has properties like isCommutative, and types with few
+  values; Test.LeanCheck.Error properties that can raise errors; and
+  Test.LeanCheck.Stats counts what the values are like.
+"""
+
+from prelude.Test.LeanCheck.Core import (
+    Tiered,
+    addWeight,
+    alternate,
+    asTiers,
+    bagsOf,
+    concatMapT,
+    concatT,
+    cons,
+    cons0,
+    cons1,
+    cons2,
+    cons3,
+    cons4,
+    cons5,
+    counterExample,
+    counterExamples,
+    delay,
+    exists,
+    fails,
+    filterT,
+    flattenT,
+    holds,
+    list_,
+    listsOf,
+    mapT,
+    noDupListsOf,
+    normalizeT,
+    ofWeight,
+    products,
+    productWith,
+    reset,
+    results,
+    setsOf,
+    suchThat,
+    tiers,
+    tiersFloating,
+    tiersFractional,
+    tiersFrom,
+    toTiers,
+    typed,
+    witness,
+    witnesses, operator ==>, operator ><, operator +|,
+)
+from prelude.Test.LeanCheck.IO import (
+    assertHolds,
+    check,
+    checkFor,
+    checkResult,
+    checkResultFor,
+)
+from prelude.Test.LeanCheck.Tiers import (
+    bagCons,
+    deleteT,
+    listsOfLength,
+    mapCons,
+    noDupListCons,
+    printTiers,
+    product3With,
+    productMaybeWith,
+    setCons,
+)
+
+
+__all__ = [
+    "addWeight",
+    "alternate",
+    "assertHolds",
+    "asTiers",
+    "bagCons",
+    "bagsOf",
+    "check",
+    "checkFor",
+    "checkResult",
+    "checkResultFor",
+    "concatMapT",
+    "concatT",
+    "cons",
+    "cons0",
+    "cons1",
+    "cons2",
+    "cons3",
+    "cons4",
+    "cons5",
+    "counterExample",
+    "counterExamples",
+    "delay",
+    "deleteT",
+    "exists",
+    "fails",
+    "filterT",
+    "flattenT",
+    "holds",
+    "list_",
+    "listsOf",
+    "listsOfLength",
+    "mapCons",
+    "mapT",
+    "noDupListCons",
+    "noDupListsOf",
+    "normalizeT",
+    "ofWeight",
+    "printTiers",
+    "product3With",
+    "productMaybeWith",
+    "products",
+    "productWith",
+    "reset",
+    "results",
+    "setCons",
+    "setsOf",
+    "suchThat",
+    "Tiered",
+    "tiers",
+    "tiersFloating",
+    "tiersFractional",
+    "tiersFrom",
+    "toTiers",
+    "typed",
+    "witness",
+    "witnesses",
+    (==>).__name__,
+    (><).__name__,
+    (+|).__name__,
+]

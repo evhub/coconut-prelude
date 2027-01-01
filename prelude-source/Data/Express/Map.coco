@@ -1,0 +1,89 @@
+"""
+Data.Express.Map: changing what's in an expression.
+"""
+
+import typing as T
+
+from prelude.Data.Express.Core import App, Expr, Value, isConst
+
+
+case def mapValues:
+    """
+    mapValues :: (Expr -> Expr) -> Expr -> Expr
+    -- changes the constants and variables
+    """
+    type(func: Value -> Expr, e: Expr) -> Expr
+    case(func, class App(f, x) as e) = e if f_ is f and x_ is x else App(f_, x_) where:
+        f_ = mapValues(func, f)
+        x_ = mapValues(func, x)
+    case(func, e) = func(T.cast(Value, e))
+
+
+def mapVars(func: Value -> Expr, e: Expr) -> Expr =
+    """
+    mapVars :: (Expr -> Expr) -> Expr -> Expr
+    """
+    mapValues(v => func(v) if v.isVar else v, e)
+
+
+def mapConsts(func: Value -> Expr, e: Expr) -> Expr =
+    """
+    mapConsts :: (Expr -> Expr) -> Expr -> Expr
+    """
+    mapValues(v => func(v) if isConst(v) else v, e)
+
+
+def mapSubexprs(func: Expr -> Expr?, e: Expr) -> Expr =
+    """
+    mapSubexprs :: (Expr -> Maybe Expr) -> Expr -> Expr
+    -- replaces what func gives something for, from the outside in
+    """
+    (
+        found if (found := func(e)) is not None
+        else App(
+            mapSubexprs(func, e.func), mapSubexprs(func, e.arg)
+        ) if e `isinstance` App
+        else e
+    )
+
+
+case def substituteValues:
+    """
+    (//-) :: Expr -> [(Expr,Expr)] -> Expr
+    -- replaces constants and variables
+    """
+    type(e: Expr, bindings: T.Mapping[Expr, Expr]) -> Expr
+    case(e, bindings if not bindings) = e
+    case(class App(func, arg) as e, bindings) = (
+        e if new_func is func and new_arg is arg
+        else App(new_func, new_arg)
+    ) where:
+        new_func = substituteValues(func, bindings)
+        new_arg = substituteValues(arg, bindings)
+    case(e, bindings) = bindings.get(e, e)
+
+
+def substituteSubexprs(e: Expr, bindings: T.Mapping[Expr, Expr]) -> Expr =
+    """
+    (//) :: Expr -> [(Expr,Expr)] -> Expr
+    -- replaces expressions anywhere in another
+    """
+    mapSubexprs(bindings.get, e)
+
+
+def renameVarsBy(func: str -> str, e: Expr) -> Expr =
+    """
+    renameVarsBy :: (String -> String) -> Expr -> Expr
+    """
+    mapVars(v => Value("_" + func(v.name[1:]), v.tp, v.value), e)
+
+
+__all__ = [
+    "mapConsts",
+    "mapSubexprs",
+    "mapValues",
+    "mapVars",
+    "renameVarsBy",
+    "substituteSubexprs",
+    "substituteValues",
+]

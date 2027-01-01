@@ -1,0 +1,932 @@
+"""
+Test.LeanCheck.Core: every value of a type, in tiers, and properties checked
+for the first of them.
+
+A tier holds the values of one size. Haskell's tiers are a list of lists,
+[[a]]; here they're a Tiered[A], whose tiers are found when they're asked for
+and then kept, since those of a recursive type are made from each other. It
+iterates over its tiers, each of which is a list, and wherever one is expected
+a list of lists will do:
+
+    asTiers([[False, True]]) >< tiers(int)
+
+Haskell's \\\\/, which joins tiers, is |, and its \\\\\\\\//, which takes turns
+with the values in them, is alternate. A Tiered is also a Monad, whose bind is
+concatMapT.
+"""
+
+import typing as T
+import builtins as _builtins
+import collections.abc as _abc
+import math as _math
+import weakref as _weakref
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap, Monadic
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, unIO
+from prelude.base.show import showsPrec
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing, seq
+from prelude.Data.Int import FixedInt
+from prelude.Numeric.Natural import Natural
+from prelude.Test.QuickCheck import _param_types
+from prelude.Test.SmallCheck.Series import Char, _signature
+from prelude.typevars import Ta, Tb, TypeForm
+from prelude.util import _union_variants, field_types, type_parts
+
+
+operator +|
+operator ><
+operator ==>
+
+
+# Tiers:
+
+
+class Tiered[A](Monadic[A]):
+    """
+    A list of tiers, [[a]] in Haskell: at(n) is the nth, or None if there
+    aren't as many.
+    """
+
+    def __init__(self, at: int -> A[]?) -> None:
+        self.at = at  # NOQA (setting a field)
+
+    def __iter__(self) -> T.Iterator[A[]] = (
+        T.cast(
+            T.Any,
+            count() |> \map$(self.at) |> takewhile$(tier => tier is not None) |> iter,
+        )
+    )
+
+    def __getitem__(self, n: int) -> A[]:
+        tier = self.at(n)
+        if tier is None:
+            raise IndexError(f"there is no tier {n}")
+        return tier
+
+    def __toList__(self) -> A[][] = _builtins.list(self)
+
+    def __show__(self) -> str = repr(self)
+
+    def __repr__(self) -> str = (
+        f"<Tiered {[*tiers] if len(tiers) < 4 else [*tiers[:3], ...]}>"
+    ) where:
+        tiers = _builtins.list(iter(self)$[:4])
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Tiered = cons0(x)
+
+    @staticmethod
+    def __empty__() -> Tiered = _nothing
+
+    @staticmethod
+    def __mempty__() -> Tiered = _nothing
+
+    @staticmethod
+    def __fail__(msg: str) -> Tiered = _nothing
+
+    def __fmap__[B](self, func: A -> B) -> Tiered[B] = mapT(func, self)
+
+    def __bind__[B](self, func: A -> Tiered[B]) -> Tiered[B] = concatMapT(func, self)
+
+    def __or__[B](self, other: B$[]$[]) -> Tiered[A | B] =
+        tiersFrom(n => _joined(self.at(n), rest.at(n))) where:
+            rest = asTiers(other)
+
+    def __ror__[B](self, other: T.Any) -> Tiered[A | B] = asTiers(other) | self
+
+    def __alt__[B](self, other: B$[]$[]) -> Tiered[A | B] = self | other
+
+    def __mappend__[B](self, other: B$[]$[]) -> Tiered[A | B] = self | other
+
+
+case def _joined:
+    """Two tiers in one, either of which might be past the end."""
+    type(xs: T.Any, ys: T.Any) -> T.Any
+    case(None, ys) = ys
+    case(xs, None) = xs
+    case(xs, ys) = [*xs, *ys]
+
+
+def tiersFrom[A](at: int -> A[]?) -> Tiered[A] =
+    """
+    tiersFrom(at) has the tiers at(0), at(1), …, up to the first that's None.
+    They're kept, so at can use earlier tiers of what it's in.
+    """
+    Tiered(memoize(at))
+
+
+_nothing: Tiered[T.Any] = Tiered(_ => None)
+
+
+def asTiers[A](xss: A$[]$[] | A$[]$[]) -> Tiered[A] =
+    """
+    asTiers(xss) is the tiers in a list of lists, which can go on forever.
+    """
+    (
+        T.cast(T.Any, xss)
+        if xss `isinstance` Tiered
+        else _nth_of(T.cast(T.Any, xss) |> fmap$(_builtins.list))
+    )
+
+
+def _nth_of(xs: T.Any$[]) -> Tiered[T.Any] = tiersFrom(
+    n => kept$[n : n + 1] |> tuple |> (found => found[0] if found else None)
+) where:
+    kept = reiterable(xs)
+
+
+def toTiers[A](xs: A$[]) -> Tiered[A] =
+    """
+    toTiers :: [a] -> [[a]]
+    -- a tier for each value, of a list that can go on forever
+    """
+    _nth_of([x] for x in xs)
+
+
+def flattenT[A](xss: A$[]$[]) -> T.Iterator[A] =
+    """
+    flattenT :: [[a]] -> [a]
+    -- concat: every value, from the first tier on
+    """
+    (
+        asTiers(xss)
+        |> flatten
+        |> iter
+    )
+
+
+def mapT[A, B](func: A -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    mapT :: (a -> b) -> [[a]] -> [[b]]
+    """
+    _each_tier((tier => [func(x) for x in tier]), xss)
+
+
+def filterT[A](pred: A -> bool, xss: A$[]$[]) -> Tiered[A] =
+    """
+    filterT :: (a -> Bool) -> [[a]] -> [[a]]
+    """
+    _each_tier((tier => [x for x in tier if pred(x)]), xss)
+
+
+def suchThat[A](xss: A$[]$[], pred: A -> bool) -> Tiered[A] =
+    """
+    suchThat :: [[a]] -> (a->Bool) -> [[a]]
+    """
+    filterT(pred, xss)
+
+
+def _each_tier[A, B](func: A[] -> B[], xss: A$[]$[]) -> Tiered[B] =
+    tiersFrom(n => found.at(n) |?> func) where:
+        found = asTiers(xss)
+
+
+def concatT(xsss: T.Any) -> Tiered[T.Any] =
+    """
+    concatT :: [[ [[a]] ]] -> [[a]]
+    -- tiers of tiers as one, where weights add up
+    """
+    tiersFrom(n => _gathered(
+        inner.at(n - i)
+        for i in range(n + 1)
+        for inner in map(asTiers, outer.at(i) or ())
+    ) ?? ([] if outer.at(n) is not None else None)) where:
+        outer = asTiers(xsss)
+
+
+def _gathered[A](found: (A[]?)$[]) -> A[]? =
+    """What's in all of the tiers that there are, or None if there aren't any."""
+    (_builtins.list(flatten(there)) if there else None) where:
+        there = [tier for tier in found if tier is not None]
+
+
+def concatMapT[A, B](func: A -> Tiered[B], xss: A$[]$[]) -> Tiered[B] =
+    """
+    concatMapT :: (a -> [[b]]) -> [[a]] -> [[b]]
+    """
+    concatT(mapT(func, xss))
+
+
+def delay[A](xss: A$[]$[]) -> Tiered[A] =
+    """
+    delay :: [[a]] -> [[a]]
+    -- everything one tier later
+    """
+    addWeight(xss, 1)
+
+
+def addWeight[A](xss: A$[]$[], weight: int) -> Tiered[A] =
+    """
+    addWeight :: [[a]] -> Int -> [[a]]
+    -- everything that many tiers later
+    """
+    tiersFrom(n => later.at(n - weight) if n >= weight else []) where:
+        later = asTiers(xss)
+
+
+def reset[A](xss: A$[]$[]) -> Tiered[A] =
+    """
+    reset :: [[a]] -> [[a]]
+    -- without the empty tiers at the start
+    """
+    tiersFrom(n => found.at(n + first())) where:
+        found = asTiers(xss)
+        first = memoize(() => next(n for n in count() if found.at(n) != []))
+
+
+def ofWeight[A](xss: A$[]$[], weight: int) -> Tiered[A] =
+    """
+    ofWeight :: [[a]] -> Int -> [[a]]
+    -- starting at that tier, wherever it started before:
+    --  tiers that say cons1(Ctor, tp) `ofWeight` 3 make Ctor rarer
+    """
+    addWeight(reset(xss), weight)
+
+
+def alternate[A, B](xss: A$[]$[], yss: B$[]$[]) -> Tiered[A | B] =
+    """
+    (\\\\//) :: [[a]] -> [[a]] -> [[a]]
+    -- as |, but taking turns with the values in each tier
+    """
+    tiersFrom(n => _taking_turns(first.at(n), second.at(n))) where:
+        first, second = asTiers(xss), asTiers(yss)
+
+
+case def _taking_turns:
+    type(xs: T.Any, ys: T.Any) -> T.Any
+    case(None, ys) = ys
+    case(xs, None) = xs
+    case(xs, ys) = _builtins.list(xs +| ys)
+
+
+def (xs: Ta$[]) +| (ys: Tb$[]) -> (Ta | Tb)$[] =
+    """
+    (+|) :: [a] -> [a] -> [a]
+    -- taking turns, until one runs out: [1, 2, 3] +| [0, 0] is 1, 0, 2, 0, 3
+    """
+    (
+        zip_longest(xs, ys, fillvalue=_gone)
+        |> flatten
+        |> filter$(x => x is not _gone)
+    )
+
+
+_gone: T.Any = object()
+
+
+def productWith[A, B, C](func: (A, B) -> C, xss: A$[]$[], yss: B$[]$[]) -> Tiered[C] =
+    """
+    productWith :: (a->b->c) -> [[a]] -> [[b]] -> [[c]]
+    -- func of every pair, whose weight is the sum of its two values'
+    """
+    tiersFrom(n => _gathered(
+        _pairs_with(func, lefts ?? [], rights.at(n - i))
+        for i, lefts in takewhile(
+            (def ((_, tier)) => tier is not None),
+            (
+                (i, firsts.at(i))
+                for i in range(n - after() + 1 if rights.at(n) is None else 0, n + 1)
+            ),
+        )
+    )) where:
+        firsts, rights = asTiers(xss), asTiers(yss)
+        # (the first tier that there isn't, for which there's nothing to do after rights' end)
+        after = memoize(() => next(n for n in count() if rights.at(n) is None))
+
+
+case def _pairs_with:
+    type(func: T.Any, xs: T.Any[], ys: T.Any[]?) -> T.Any[]?
+    case(_, _, None) = None
+    case(func, xs, ys) = [func(x, y) for x in xs for y in ys]
+
+
+def (xss: Ta$[]$[]) >< (yss: Tb$[]$[]) -> Tiered[(Ta; Tb)] =
+    """
+    (><) :: [[a]] -> [[b]] -> [[(a,b)]]
+    -- every pair, whose weight is the sum of its two values'
+    """
+    productWith((,), xss, yss)
+
+
+def products[A](xsss: A$[]$[]$[]) -> Tiered[A[]] =
+    """
+    products :: [ [[a]] ] -> [[ [a] ]]
+    -- a value from each of them, in a list
+    """
+    reduce(
+        (rest, xss) => productWith((x, xs) => [x, *xs], xss, rest),
+        xsss |> tuple |> reversed,
+        cons0([]),
+    )
+
+
+def listsOf[A](xss: A$[]$[]) -> Tiered[A[]] =
+    """
+    listsOf :: [[a]] -> [[[a]]]
+    -- all lists of the values: n of them weigh n more than they do
+    """
+    found where:
+        found: Tiered[T.Any] = tiersFrom(
+            n => [[]] if n == 0 else longer.at(n - 1)
+        )
+        longer = productWith((x, xs) => [x, *xs], xss, found)
+
+
+# Listable:
+
+
+type _Args = (T.Any; T.Tuple[T.Any, ...])
+
+#: the tiers of each type that are in use, which those of recursive types find themselves in
+_known: T.MutableMapping[T.Any, T.Any] = _weakref.WeakValueDictionary()
+
+
+def tiers[A](tp: TypeForm[A] = int) -> Tiered[A]:
+    """
+    tiers :: Listable a => [[a]]
+    -- the values of a type: int, float, bool, str, Char, None, list[a],
+    --  tuple[a, b], tuple[a, ...], dict[k, v], frozenset[a], A -> B,
+    --  Optional and union types, a data type or union with annotated fields,
+    --  a class with __minBound__ and __maxBound__, or any with __tiers__
+    --  (T.Any gives ints)
+    """
+    origin, args = type_parts(tp)
+    key = safe_call(_known.get, (origin, args))
+    if key.error is not None:
+        # (something in the type can't be hashed)
+        return _tiers_as(origin, args, tp)
+    if key.result is not None:
+        return Tiered(key.result)
+    at = memoize(n => found().at(n))
+    found = memoize(() => asTiers(_tiers_as(origin, args, tp)))
+    _known[origin, args] = at  # NOQA (remembering it while it's used)
+    return Tiered(at)
+
+
+def list_[A](tp: TypeForm[A] = int) -> T.Iterator[A] =
+    """
+    list :: Listable a => [a]
+    -- the values of a type, smallest first
+    """
+    flattenT(tiers(tp))
+
+
+def _without_end(func: int -> T.Any) -> Tiered[T.Any] = Tiered(n => [func(n)])
+
+
+#: 0, 1, -1, 2, -2, …
+_ints = _without_end(n => (n + 1) // 2 if n % 2 else -(n // 2))
+
+
+def _fusc(n: int) -> int =
+    """Stern's diatomic sequence, in which neighbors make each fraction once."""
+    _fusc_from(1, 0, n)
+
+
+case def _fusc_from:
+    type(a: int, b: int, n: int) -> int
+    case(_, b, 0) = b
+    case(a, b, n if n % 2 == 0) = _fusc_from(a + b, b, n // 2)
+    case(a, b, n) = _fusc_from(a, a + b, n // 2)
+
+
+def _ratio(n: int) -> _Fraction = (
+    _Fraction(0) if n == 0
+    else _Fraction(_fusc(k), _fusc(k + 1)) * (1 if n % 2 else -1)
+) where:
+    k = (n + 1) // 2
+
+
+#: 0, 1, -1, 1/2, -1/2, 2, -2, 1/3, …
+tiersFractional: Tiered[_Fraction] = _without_end(_ratio)
+
+
+case def _float:
+    """The fractions, with the infinities after the first 2."""
+    type(n: int) -> float
+    case(6) = _math.inf
+    case(7) = -_math.inf
+    case(n if n < 6) = float(_ratio(n))
+    case(n) = float(_ratio(n - 2))
+
+
+tiersFloating: Tiered[float] = _without_end(_float)
+
+
+def _range(first: str, last: str) -> T.Iterator[str] =
+    """['a'..'z']"""
+    iter(map(chr, range(ord(first), ord(last) + 1)))
+
+
+#: the letters, then the rest, a few kinds at a time
+_CHARS: str = "".join(reduce(
+    (rest, letters) => letters +| rest,
+    [
+        *(_range(first, last) for first, last in ("{~", "[`", ":@")),
+        iter("\t"),
+        *(_range(first, last) for first, last in ("!/", "09", "AZ")),
+        iter(" \n"),
+        _range("a", "z"),
+    ],
+))
+
+
+def listBounded(tp: T.Any) -> T.Iterator[T.Any] =
+    """
+    listIntegral :: (Ord a, Num a) => [a]
+    -- the ints of a type with bounds: 0, 1, -1, 2, -2, … while there are any
+    """
+    (
+        [tp(0)] :: (
+            (tp(n) for n in range(1, int(tp.__maxBound__()) + 1))
+            +| (tp(n) for n in range(-1, int(tp.__minBound__()) - 1, -1))
+        )
+    ) |> iter
+
+
+def _mentions(tp: T.Any, owner: T.Any, seen: T.FrozenSet[T.Any] = fs{}) -> bool =
+    """Whether a value of tp can have an owner somewhere in it."""
+    (
+        origin is owner
+        or any(
+            _mentions(arg, owner, seen)
+            for arg in args
+            if arg is not Ellipsis and not arg `isinstance` _builtins.list
+        )
+        or origin not in seen and any(
+            _mentions(field, owner, seen | {origin}) for field in inside
+        )
+    ) where:
+        origin, args = type_parts(tp)
+        variants = (
+            _union_variants(origin) or ([origin] if origin `hasattr` "_fields" else [])
+            if origin `isinstance` type else []
+        )
+        inside = [
+            field
+            for cls in variants
+            for field in field_types(cls, args, origin).values()
+        ]
+
+
+def _constructors(
+    variants: T.Any$[],
+    args: T.Tuple[T.Any, ...],
+    owner: T.Any,
+) -> Tiered =
+    """
+    The values of each constructor, as deriveListable has them: if all of them have fields,
+    those that don't lead back to the type start in the first tier.
+    """
+    reduce((|), made, _nothing) where:
+        fields = [
+            (cls, field_types(cls, args, owner).values() |> _builtins.list)
+            for cls in variants
+        ]
+        plain = any(not types for _, types in fields)
+        made = [
+            cons(cls, *types)
+            if plain or any(_mentions(tp, owner) for tp in types)
+            else reset(cons(cls, *types))
+            for cls, types in fields
+        ]
+
+
+case def _tiers_as:
+    """tiers, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> T.Any
+    case(
+        origin,
+        args,
+        _,
+        if origin `defines` "__tiers__"
+    ) = method(origin, "__tiers__")(*args)
+    case(origin, _, _ if origin is T.Any or origin is int) = _ints
+    case(==bool, _, _) = cons0(False) | cons0(True)
+    case(==float, _, _) = tiersFloating
+    case(==_Fraction, _, _) = tiersFractional
+    case(==complex, _, _) = cons(complex, float, float)
+    case(==Char, _, _) = toTiers(_CHARS)
+    case(==str, _, _) = mapT("".join, tiers(type Char[]))
+    case(==bytes, _, _) = mapT(bytes, listsOf(toTiers(range(256))))
+    case(==Natural, _, _) = _without_end(Natural)
+    case(origin, _, tp if origin is type(None) or tp is None) = cons0(None)
+    case(==T.Union, args, _) = _some_of(
+        [tiers(arg) for arg in args if arg is not type(None)], type(None) in args
+    )
+    case(==Either, args, _) = alternate(
+        *(mapT(ctor, tiers(tp)) for ctor, tp in zip((Left, Right), args or (int, int)))
+    )
+    case(==T.Literal, args, _) = reduce((|), map(cons0, args), _nothing)
+    case(==tuple, (elem_tp, ==Ellipsis), _) = mapT(tuple, listsOf(tiers(elem_tp)))  # type: ignore
+    case(==tuple, args, _) = mapT(tuple, products(tiers(arg) for arg in args))
+    case(origin, args, _ if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)) =
+        listsOf(tiers(args[0] if args else int))  # type: ignore
+    case(origin, args, _ if origin in (frozenset, set, _abc.Set)) =
+        mapT(
+            T.cast(T.Any, origin if origin in (frozenset, set) else frozenset),
+            setsOf(tiers(args[0] if args else int)),  # type: ignore
+        )
+    case(origin, args, _ if origin in (dict, _abc.Mapping)) =
+        mapT(dict, maps(tiers(key), tiers(value))) where:
+            key, value = args if args else (int, int)
+    case(==_abc.Callable, args, _):
+        from prelude.Test.LeanCheck.Function import functions
+        return functions(*_signature(args))
+    case(origin, args, _ if origin `isinstance` type and _union_variants(origin)) =
+        _constructors(_union_variants(origin), args, origin)
+    case(origin, _, _ if origin `isinstance` type and issubclass(origin, FixedInt)) =
+        toTiers(listBounded(origin))
+    case(
+        origin,
+        args,
+        _,
+        if origin `hasattr` "_fields"
+    ) = _constructors([origin], args, origin)
+    case(
+        origin,
+        _,
+        _,
+        if origin `defines` "__minBound__" and origin `defines` "__maxBound__"
+    ):
+        from prelude.base.enum import enumFrom, minBound
+        return toTiers(enumFrom(minBound(origin)))
+    case(_, _, tp):
+        raise TypeError("no Listable instance for " + repr(tp))
+
+
+def _some_of(found: Tiered[], optional: bool) -> Tiered = (
+    _nothing if not found and not optional
+    else cons0(None) | delay(reduce(alternate, found)) if optional
+    else reduce(alternate, found)
+)
+
+
+# Constructors:
+
+
+def cons(func: (...) -> T.Any, *types: T.Any) -> Tiered[T.Any] =
+    """
+    cons(func, *types) is what func makes from values of the types, one tier
+    later than they are, or in the first tier if there are no types. It's Haskell's cons1, cons2, …, which are the same
+    function here, and need to be told the types.
+    """
+    (
+        delay(mapT((xs => func(*xs)), products(tiers(tp) for tp in types)))
+        if types
+        else cons0(func())
+    )
+
+
+def cons0[A](x: A) -> Tiered[A] =
+    """
+    cons0 :: a -> [[a]]
+    -- one value, in the first tier
+    """
+    Tiered(n => [x] if n == 0 else None)
+
+
+#: cons1 :: Listable a => (a -> b) -> [[b]]
+cons1 = cons
+#: cons2 :: (Listable a, Listable b) => (a -> b -> c) -> [[c]]
+cons2 = cons
+#: cons3 :: (Listable a, …) => (a -> b -> c -> d) -> [[d]]
+cons3 = cons
+#: cons4 :: (Listable a, …) => (a -> b -> c -> d -> e) -> [[e]]
+cons4 = cons
+#: cons5 :: (Listable a, …) => (a -> b -> c -> d -> e -> f) -> [[f]]
+cons5 = cons
+
+
+# Choosing:
+
+
+def normalizeT[A](xss: A$[]$[]) -> Tiered[A] =
+    """
+    normalizeT :: [[a]] -> [[a]]
+    -- without empty tiers at the end, if there are at most 12
+    """
+    tiersFrom(n => None if _ends(found, n) else found.at(n)) where:
+        found = asTiers(xss)
+
+
+def _ends(xss: Tiered, n: int) -> bool =
+    """Whether there are at most 12 tiers from n on, all empty."""
+    (
+        range(n, n + 13)
+        |> map$(xss.at)
+        |> dropwhile$(. == [])
+        |> (rest => next(iter(rest), ()) is None)
+    )
+
+
+def _from(xss: Tiered, tier: int, i: int) -> Tiered =
+    """What's left of some tiers from the ith value of one on."""
+    tiersFrom(n => (
+        [] if n < tier and xss.at(n) is not None
+        else xss[n][i:] if n == tier
+        else xss.at(n)
+    ))
+
+
+def _but(xss: Tiered, tier: int, i: int) -> Tiered =
+    """Some tiers without the ith value of one."""
+    tiersFrom(n => [*xss[n][:i], *xss[n][i + 1 :]] if n == tier else xss.at(n))
+
+
+def _choosing(func: T.Any, rest: (Tiered, int, int) -> Tiered, xss: T.Any) -> Tiered =
+    """func of each value and what's left, which depends on where the value is."""
+    tiersFrom(n => found.at(n) |?> (tier => [
+        func(x, rest(found, n, i)) for i, x in enumerate(tier)
+    ])) where:
+        found = asTiers(xss)
+
+
+def choicesWith[A, B](func: (A, Tiered[A]) -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    choicesWith :: (a -> [[a]] -> b) -> [[a]] -> [[b]]
+    -- func of each value and the tiers without it
+    """
+    _choosing(func, ((found, n, i) => normalizeT(_but(found, n, i))), xss)
+
+
+def bagChoicesWith[A, B](func: (A, Tiered[A]) -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    bagChoicesWith :: (a -> [[a]] -> b) -> [[a]] -> [[b]]
+    -- func of each value and the tiers from it on
+    """
+    _choosing(func, _from, xss)
+
+
+def setChoicesWith[A, B](func: (A, Tiered[A]) -> B, xss: A$[]$[]) -> Tiered[B] =
+    """
+    setChoicesWith :: (a -> [[a]] -> b) -> [[a]] -> [[b]]
+    -- func of each value and the tiers after it
+    """
+    _choosing(func, ((found, n, i) => normalizeT(_from(found, n, i + 1))), xss)
+
+
+def _chosen_lists(choosing: T.Any, xss: T.Any) -> Tiered[T.Any] =
+    """Lists whose next value is always from what's left after the one before."""
+    cons0([]) | delay(concatT(choosing(
+        (x, rest) => mapT((xs => [x, *xs]), _chosen_lists(choosing, rest)), xss
+    )))
+
+
+def noDupListsOf[A](xss: A$[]$[]) -> Tiered[A[]] =
+    """
+    noDupListsOf :: [[a]] -> [[[a]]]
+    -- lists without repetitions
+    """
+    _chosen_lists(choicesWith, xss)
+
+
+def bagsOf[A](xss: A$[]$[]) -> Tiered[A[]] =
+    """
+    bagsOf :: [[a]] -> [[[a]]]
+    -- lists in the values' order, so that each bag is found once
+    """
+    _chosen_lists(bagChoicesWith, xss)
+
+
+def setsOf[A](xss: A$[]$[]) -> Tiered[A[]] =
+    """
+    setsOf :: [[a]] -> [[[a]]]
+    -- lists in the values' order without repetitions, so that each set is
+    --  found once
+    """
+    _chosen_lists(setChoicesWith, xss)
+
+
+def maps[A, B](xss: A$[]$[], yss: B$[]$[]) -> Tiered[(A; B)[]] =
+    """
+    maps :: [[a]] -> [[b]] -> [[[(a,b)]]]
+    -- lists of pairs, whose first parts are setsOf(xss)
+    """
+    concatMapT(
+        keys => mapT((values => [*zip(keys, values)]), products(yss for _ in keys)),
+        setsOf(xss),
+    )
+
+
+# Testable:
+
+
+data Typed(prop: T.Any, types: T.Any[]):
+    """A property and the types of its arguments."""
+
+    def __call__(self, *args: T.Any) -> T.Any = self.prop(*args)
+
+    def __argumentTypes__(self) -> T.Any[] = [
+        *self.types,
+        *[self.types[-1]] * (len(_arguments_of(self.prop)) - len(self.types)),
+    ]
+
+
+def typed(prop: T.Any, *types: T.Any) -> T.Any =
+    """
+    typed(prop, *types) is a property whose arguments have these types, for a
+    function without annotations, such as what Utils' isCommutative makes:
+    check(typed(isAssociative((+)), str)). The last one is used for any
+    arguments that are left. (In Haskell, Utils.TypeBinding has operators for
+    it.)
+    """
+    Typed(prop, types)
+
+
+def _arguments_of(func: T.Any) -> T.Any[] =
+    """The types of a function's arguments, which those that we make say themselves."""
+    (
+        func.__argumentTypes__()
+        if func `defines` "__argumentTypes__"
+        else _param_types(func)
+    )
+
+
+def _tested(prop: T.Any) -> Tiered[(T.Tuple[T.Any, ...]; () -> T.Any)] =
+    """
+    The arguments that a property gets, and what runs it: later, since it might raise an error,
+    which is a result of that test.
+    """
+    (
+        cons0(((), () => prop)) if prop `isinstance` bool or not callable(prop)
+        else concatMapT(_more_arguments, called) if another
+        else called
+    ) where:
+        called: T.Any = () if prop `isinstance` bool or not callable(prop) else mapT(
+            (args => (tuple(args), () => prop(*args))),
+            products(tiers(tp) for tp in _arguments_of(prop)),
+        )
+        another = not prop `isinstance` bool and _gives_function(called)
+
+
+def _gives_function(called: T.Any) -> bool =
+    """Whether a property gives another one, which takes more arguments."""
+    (
+        first is not None
+        and first.error is None
+        and not first.result `isinstance` bool
+        and callable(first.result)
+    ) where:
+        first = next((safe_call(run) for _, run in flattenT(called)), None)
+
+
+case def _more_arguments:
+    type(test: T.Any) -> Tiered[T.Any]
+    case((args, run)) = mapT(
+        (def ((more, rerun)) => ((*args, *more), rerun)), _tested(run())
+    )
+
+
+case def _came_true:
+    """Whether a test succeeded. An action does if it doesn't raise an error."""
+    type(result: T.Any) -> bool
+    case(io `isinstance` IO) = unIO(io) `seq` True
+    case(x) = bool(x)
+
+
+def tests(prop: T.Any) -> T.Iterator[(T.List[str]; () -> bool)] =
+    """
+    tests(prop) is a property's tests, smallest first: the arguments, as
+    they're shown, and a function that runs it with them.
+    """
+    flattenT(_tested(prop)) |> \map$(
+        def ((args, run)) => (
+            [showsPrec(11, arg)("") for arg in args],
+            run ..> _came_true,
+        )
+    ) |> iter
+
+
+def results(prop: T.Any) -> T.Iterator[(T.List[str]; bool)] =
+    """
+    results :: Testable a => a -> [([String],Bool)]
+    -- every test's arguments and result
+    """
+    ((args, run()) for args, run in tests(prop))
+
+
+def counterExamples(n: int, prop: T.Any) -> T.List[T.List[str]] =
+    """
+    counterExamples :: Testable a => Int -> a -> [[String]]
+    -- the arguments for which a property is False, among the first n
+    """
+    [args for args, ok in results(prop)$[:n] if not ok]
+
+
+def counterExample(n: int, prop: T.Any) -> Maybe[T.List[str]] =
+    """
+    counterExample :: Testable a => Int -> a -> Maybe [String]
+    -- the smallest arguments for which a property is False, if there are any
+    --  among the first n
+    """
+    _first(args for args, ok in results(prop)$[:n] if not ok)
+
+
+def witnesses(n: int, prop: T.Any) -> T.List[T.List[str]] =
+    """
+    witnesses :: Testable a => Int -> a -> [[String]]
+    -- the arguments for which a property is True, among the first n
+    """
+    [args for args, ok in results(prop)$[:n] if ok]
+
+
+def witness(n: int, prop: T.Any) -> Maybe[T.List[str]] =
+    """
+    witness :: Testable a => Int -> a -> Maybe [String]
+    """
+    _first(args for args, ok in results(prop)$[:n] if ok)
+
+
+def _first[A](xs: A$[]) -> Maybe[A] = next(map(Just, xs), nothing)
+
+
+def holds(n: int, prop: T.Any) -> bool =
+    """
+    holds :: Testable a => Int -> a -> Bool
+    -- whether a property is True for the first n choices of its arguments
+    """
+    all(ok for _, ok in results(prop)$[:n])
+
+
+def fails(n: int, prop: T.Any) -> bool =
+    """
+    fails :: Testable a => Int -> a -> Bool
+    """
+    not holds(n, prop)
+
+
+def exists(n: int, prop: T.Any) -> bool =
+    """
+    exists :: Testable a => Int -> a -> Bool
+    -- whether a property is True for any of the first n choices of its
+    --  arguments
+    """
+    any(ok for _, ok in results(prop)$[:n])
+
+
+def (cond: bool) ==> (then: T.Any) -> bool =
+    """
+    (==>) :: Bool -> Bool -> Bool
+    -- implication; what follows can be a function without parameters, if it
+    --  can only be worked out when the condition is True
+    """
+    not cond or bool(then() if callable(then) else then)
+
+
+__all__ = [
+    "addWeight",
+    "alternate",
+    "asTiers",
+    "bagChoicesWith",
+    "bagsOf",
+    "choicesWith",
+    "concatMapT",
+    "concatT",
+    "cons",
+    "cons0",
+    "cons1",
+    "cons2",
+    "cons3",
+    "cons4",
+    "cons5",
+    "counterExample",
+    "counterExamples",
+    "delay",
+    "exists",
+    "fails",
+    "filterT",
+    "flattenT",
+    "holds",
+    "list_",
+    "listBounded",
+    "listsOf",
+    "maps",
+    "mapT",
+    "noDupListsOf",
+    "normalizeT",
+    "ofWeight",
+    "products",
+    "productWith",
+    "reset",
+    "results",
+    "setChoicesWith",
+    "setsOf",
+    "suchThat",
+    "tests",
+    "Tiered",
+    "tiers",
+    "tiersFloating",
+    "tiersFractional",
+    "tiersFrom",
+    "toTiers",
+    "Typed",
+    "typed",
+    "witness",
+    "witnesses",
+    (+|).__name__,
+    (><).__name__,
+    (==>).__name__,
+]

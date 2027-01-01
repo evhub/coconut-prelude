@@ -1,0 +1,471 @@
+"""
+Tests for Text.Happy, many of which are the tests and examples of Haskell's
+happy.
+"""
+
+import pytest
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Left, Right
+from prelude.Control.Monad.State import State, get, put, runState
+from prelude.Control.Monad.Writer import runWriter, tell
+from prelude.Text.Alex import (
+    alexError,
+    alexMonadScan,
+    alexScanTokens,
+    lexer,
+    runAlex,
+    token,
+)
+from prelude.Text.Happy import (
+    happy, left, monadic, monadicAgain, monadicToken, nonassoc, right,
+)
+from prelude.Text.Happy.GLR import Node, ParseEOF, ParseError, ParseOK, glr
+from prelude.Text.Happy.Tables import unused
+from prelude.tests.helpers import raised
+
+
+data Let(name, value, body)
+data Greater(a, b)
+data Less(a, b)
+data Plus(a, b)
+data Minus(a, b)
+data Times(a, b)
+data Div(a, b)
+data Uminus(a)
+data Brack(a)
+data Int(n)
+data Var(name)
+
+data TInt(n)
+data TVar(name)
+
+
+_lex = lexer("", [
+    (r"$white+", None),
+    (r"let | in | [\=\>\<\+\-\*\/\(\)\^\,\;]", ident),
+    (r"[0-9]+", int ..> TInt),
+    (r"[a-z]+", TVar),
+])
+
+_TOKENS = {"int": TInt, "var": TVar}
+
+
+def _tokens(s) = alexScanTokens(_lex, s)
+
+
+_exp = [
+    ("'let' var '=' Exp 'in' Exp", Let),
+    ("Exp '>' Exp", Greater),
+    ("Exp '<' Exp", Less),
+    ("Exp '+' Exp", Plus),
+    ("Exp '-' Exp", Minus),
+    ("Exp '*' Exp", Times),
+    ("Exp '/' Exp", Div),
+    ("'-' Exp %prec UMINUS", Uminus),
+    ("'(' Exp ')'", Brack),
+    ("int", Int),
+    ("var", Var),
+]
+
+_levels = [
+    nonassoc("in"),
+    nonassoc(">", "<"),
+    left("+", "-"),
+    left("*", "/"),
+    left("UMINUS"),
+]
+
+_calc = happy(_TOKENS, {"Exp": _exp}, precedence=_levels)
+
+
+@pytest.mark.parametrize("text, tree", [
+    (
+        "let x = 1 in let y = 2 in x * y + x / y",
+        Let("x", Int(1), Let("y", Int(2), Plus(
+            Times(Var("x"), Var("y")), Div(Var("x"), Var("y"))
+        ))),
+    ),
+    ("- 1 * - 2 + 3", Plus(Times(Uminus(Int(1)), Uminus(Int(2))), Int(3))),
+    (
+        "- - - 1 + 2 * 3 - 4",
+        Minus(Plus(Uminus(Uminus(Uminus(Int(1)))), Times(Int(2), Int(3))), Int(4)),
+    ),
+    ("(1 - 2) - 3 - 4", Minus(Minus(Brack(Minus(Int(1), Int(2))), Int(3)), Int(4))),
+])
+def test_precedence(text, tree):
+    assert _calc(_tokens(text)) == tree
+
+
+def test_without_precedence():
+    parse = happy(_TOKENS, {
+        "Exp": [("'let' var '=' Exp 'in' Exp", Let), ("Exp1", ident)],
+        "Exp1": [("Exp1 '+' Term", Plus), ("Exp1 '-' Term", Minus), ("Term", ident)],
+        "Term": [
+            ("Term '*' Factor", Times),
+            ("Term '/' Factor", Div),
+            ("Factor", ident),
+        ],
+        "Factor": [("int", Int), ("var", Var), ("'(' Exp ')'", Brack)],
+    })
+    assert parse(_tokens("let x = 1 in (2 + x) * 3 - 4")) == Let("x", Int(1), Minus(
+        Times(Brack(Plus(Int(2), Var("x"))), Int(3)), Int(4)
+    ))
+
+
+def test_right_and_nonassoc():
+    parse = happy(_TOKENS, {"E": [("E '^' E", (**)), ("E '<' E", (<)), ("int", ident)]},
+        precedence=[nonassoc("<"), right("^")])
+    assert parse(_tokens("2 ^ 3 ^ 2")) == 2**9
+    assert parse(_tokens("2 ^ 3 < 9")) is True
+    assert "at '<', instead of ^" in str(raised(() => parse(_tokens("1 < 2 < 3"))))
+
+
+def test_long_inputs():
+    parse = happy(_TOKENS, {
+        "L": [("", () => 0), ("L int", (+))], "R": [("", () => 0), ("int R", (+))],
+    }, start=["L", "R"])
+    numbers = [TInt(1)] * 20000
+    assert parse(numbers) == 20000
+    assert parse.starting("R")(iter(numbers)) == 20000
+
+
+@pytest.mark.parametrize("text, message", [
+    ("1 +", "parse error at the end, instead of int or var or let or - or ("),
+    ("1 + )", "parse error at ')', instead of int or var or let or - or ("),
+    ("(1", "parse error at the end, instead of > or < or + or - or * or / or )"),
+    ("let 1", "parse error at TInt(n=1), instead of var"),
+])
+def test_error_messages(text, message):
+    assert str(raised(() => _calc(_tokens(text)))) == message
+
+
+def test_error_handlers():
+    parse = happy({"S": "s", "Z": "z", "T": "t"}, {
+        "Exp": [("'Z'", () => 0), ("'T' 'Z' Exp", (.+1)), ("'S' Exp", (.+1))],
+    }, onError=(rest, expected) => Left((rest, expected)))
+    assert parse("stzz") == 2
+    assert parse("zz") == Left((["z"], []))
+    assert parse(["t", "s"]) == Left((["s"], ["Z"]))
+    assert parse(["t"]) == Left(([], ["Z"]))
+
+
+def test_conflicts():
+    message = str(raised(() => happy({}, {"E": [("E '+' E", (+)), ("'1'", () => 1)]})))
+    assert message.startswith(
+        "happy: the grammar has 1 shift/reduce and 0 reduce/reduce conflicts"
+    )
+    assert "before '+': E -> E . '+' E or E -> E '+' E" in message
+    parse = happy({}, {"E": [("E '-' E", (-)), ("'1'", () => 1)]}, expect=1)
+    assert parse("1-1-1") == 1
+    assert "instead of 2 and 0" in str(raised(
+        () => happy({}, {"E": [("E '-' E", (-)), ("'1'", () => 1)]}, expect=2)
+    ))
+    assert "0 shift/reduce and 1 reduce/reduce" in str(raised(
+        () => happy(
+            {},
+            {
+                "E": [("A", ident), ("B", ident)],
+                "A": [("'1'", ident)],
+                "B": [("'1'", ident)],
+            },
+        )
+    ))
+
+
+def test_shift():
+    parse = happy({}, {
+        "exp": [
+            ("exp 'A' %shift", (.+",A")),
+            ("exp 'A' 'A'", (.+",2A")),
+            ("", () => "S"),
+        ],
+    })
+    assert parse("AAA") == "S,2A,A"
+    dangling = happy({}, {"S": [
+        ("'if' S %shift", s => ("if", s)),
+        ("'if' S 'else' S", (a, b) => ("if", a, b)),
+        ("'x'", () => "x"),
+    ]})
+    assert dangling("if if x else x".split()) == ("if", ("if", "x", "x"))
+
+
+def test_lalr_but_not_slr():
+    parse = happy({}, {
+        "S": [("L '=' R", (,)), ("R", ident)],
+        "L": [("'*' R", r => ("*", r)), ("'x'", () => "x")],
+        "R": [("L", ident)],
+    })
+    assert parse("*x=x") == (("*", "x"), "x")
+    assert parse("**x") == ("*", ("*", "x"))
+
+
+def test_rules_with_parameters():
+    parse = happy(_TOKENS, {
+        "Lists": [("'(' sepBy(Item, ',') ')' many(pair(int, ';'))", (,))],
+        "Item": [("int", ident), ("'(' sepBy(var, ';') ')'", ident)],
+        "sepBy(p, sep)": [("", () => []), ("sepBy1(p, sep)", ident)],
+        "sepBy1(p, sep)": [
+            ("p", x => [x]),
+            ("sepBy1(p, sep) sep p", (xs, _, x) => [*xs, x]),
+        ],
+        "many(p)": [("", () => []), ("many(p) p", (xs, x) => [*xs, x])],
+        "pair(a, b)": [("a b", (,))],
+    })
+    assert parse(_tokens("(1, (x; y), 2) 3; 4;")) == (
+        [1, ["x", "y"], 2],
+        [(3, ";"), (4, ";")],
+    )
+    assert parse(_tokens("()")) == ([], [])
+
+
+def test_mistakes_in_rules():
+    def message(rules) = str(raised(() => happy(_TOKENS, rules)))
+    assert message({"A": [("B", ident)]}) == "happy: B isn't a token or a rule, in A"
+    assert message({"A": [("B(int)", ident)]}) == "happy: there isn't a rule B"
+    assert (
+        message({"A": [("B(int)", ident)], "B(x, y)": [("x", ident)]})
+        == "happy: B needs 2 arguments, not 1"
+    )
+    assert "can't read the rule 'int ?'" in message({"A": [("int ?", ident)]})
+    assert "can't read" in message({"A": [("A(int", ident)]})
+    assert (
+        message({"A": [("int %prec X", ident)]}) == "happy: X doesn't have a precedence"
+    )
+
+
+def test_rules_and_tokens_with_the_same_name():
+    parse = happy({}, {"let": [("'let' \"'\" let", (.+1)), ("'a b'", () => 0)]})
+    assert parse(["let", "'", "let", "'", "a b"]) == 2
+
+
+def test_partial():
+    parse = happy(_TOKENS, {"B": [("", () => 0), ("B int", (+))]}, partial=True)
+    assert parse([TInt(1), TInt(2), "x", TInt(3)]) == 3
+    assert parse([TInt(1)]) == 1
+    assert parse(["x"]) == 0
+
+
+def test_error_token():
+    """As with Haskell's layout rule, where a } can be left out if nothing else fits."""
+    parse = happy(_TOKENS, {
+        "Top": [("Block ';' int", (,))],
+        "Block": [("'(' Items Close", (xs, _) => xs)],
+        "Close": [("')'", () => None), ("error", () => None)],
+        "Items": [("int", x => [x]), ("Items ',' int", (xs, x) => [*xs, x])],
+    }, onError=(rest, _) => ("error", list(rest)))
+    assert parse(_tokens("(1, 2); 3")) == ([1, 2], 3)
+    assert parse(_tokens("(1, 2; 3")) == ([1, 2], 3)
+    assert parse(_tokens("(1, ; 3")) == ("error", [";", TInt(3)])
+
+
+_catching = happy({}, {"Exp": [
+    ("'1'", () => "1"),
+    ("catch", () => "catch"),
+    ("Exp '+' Exp %shift", (x, y) => f"{x} + {y}"),
+    ("'(' Exp ')'", x => f"({x})"),
+]}, onError=(_, _e) => "abort", report=(def (rest, _, go_on) => ("".join(rest), go_on())))
+
+
+@pytest.mark.parametrize("text, found", [
+    ("1+1", "1 + 1"),
+    ("11+1", ("1+1", "catch + 1")),
+    ("(1+;)+1", (";)+1", "(1 + catch) + 1")),
+    (")", (")", "catch")),
+    ("(;)+;", (";)+;", (";", "(catch) + catch"))),
+])
+def test_catch(text, found):
+    assert _catching(text) == found
+
+
+def test_cannot_resume():
+    parse = happy({}, {"E": [("'1' '2'", () => "12"), ("'(' catch ')'", () => "()")]},
+        onError=(_, _e) => "abort", report=(def (rest, _, go_on) => ("".join(rest), go_on())))
+    assert parse("11") == ("1", "abort")
+    assert parse("(1)") == ("1)", "()")
+    assert parse("(1") == ("1", "abort")
+
+
+# With monads:
+
+
+def test_monadic_actions():
+    parse = happy(_TOKENS, {
+        "input": [("", () => ()), ("input line", (_, x) => x)],
+        "line": [("exp ';'", monadic(x => tell([x])))],
+        "exp": [
+            ("int", ident),
+            ("exp '+' exp", (+)),
+            ("exp '*' exp", (*)),
+            ("'-' exp %prec NEG", (-)),
+        ],
+    }, precedence=[left("+"), left("*"), left("NEG")])
+    assert runWriter(parse(_tokens("1 + 2 * 3; - 4 + 1;")))[1] == [7, -3]
+
+
+_alex = lexer("", [
+    (r"$white+", None),
+    (r"[\+\;\(\)]", token((before, _) => before.take(1))),
+    (r"[0-9]+", token((before, n) => TInt(int(before.take(n))))),
+    (r"[a-z]+", token((before, n) => TVar(before.take(n)))),
+])
+
+
+def test_with_a_lexer():
+    parse = happy(_TOKENS, {
+        "Exp": [("Exp '+' int", (+)), ("int", ident), ("'(' Exp ')'", ident)],
+    }, lexer=(alexMonadScan, None), onError=(rest, expected) => alexError(f"{rest}, not {expected}"))
+    def run(text) = runAlex(_alex, text, parse.action())
+    assert run("(1 + 2) + 3") == Right(6)
+    assert run("1 + +") == Left("['+'], not ['int']")
+    assert run("1 +") == Left("[], not ['int']")
+    assert run("1 + ?") == Left("lexical error at line 1, column 5")
+
+
+@do
+async def _pop() -> State:
+    """A lexer whose state is the tokens that are left."""
+    rest = await get
+    await put(rest[1:])
+    return pure(rest[0] if rest else None)
+
+
+def test_looking_at_the_next_token():
+    parse = happy(_TOKENS, {"E": [("int N", (,))], "N": [("", monadicToken(t => pure(("before", t))))]},
+        lexer=(_pop(), None))
+    assert runState(parse.action(), [TInt(1)]) == ((1, ("before", None)), [])
+
+
+def test_reading_the_next_token_again():
+    """Where what was a name becomes a number, once a rule has said so."""
+    def as_number(t) = get `bind` (rest => put([TInt(len(t.name)), *rest]))
+    parse = happy(_TOKENS, {
+        "E": [("'(' Switch int ')'", (_, n) => n)],
+        "Switch": [("", monadicAgain(as_number))],
+    }, lexer=(_pop(), None))
+    assert runState(parse.action(), ["(", TVar("abc"), ")"]) == (3, [])
+
+
+def test_catch_with_a_lexer():
+    @do
+    async def report(rest, _, go_on) -> State:
+        result = await go_on()
+        return pure(("wrong", rest, result))
+
+    parse = happy({}, {
+        "Es": [("E", x => [x]), ("Es ';' E", (xs, x) => [*xs, x])],
+        "E": [("'1'", () => 1), ("catch", () => None)],
+    }, lexer=(_pop(), None), report=report, onError=(_, _e) => pure("abort"))
+    assert runState(parse.action(), [*"1;21;1"]) == (("wrong", ["2"], [1, None, 1]), [])
+    assert runState(parse.action(), [*"1;1"]) == ([1, 1], [])
+
+
+# What the parsers are:
+
+
+def test_info():
+    parse = happy(
+        _TOKENS,
+        {"E": [("E '+' E", (+)), ("int", ident)], "F": [("var", ident)]},
+        expect=1,
+    )
+    text = parse.info()
+    assert "state 4 contains 1 shift/reduce conflicts." in text
+    assert "rule 3 is unused\nterminal var is unused" in text
+    assert "\tE -> E '+' E                                       (1)" in text
+    assert (
+        "\t'+'            shift, and enter state 3\n\t\t\t(reduce using rule 1)" in text
+    )
+    assert text.endswith("Number of states: 5\n")
+    assert unused(parse.tables) == ([3], ["var"])
+    assert repr(parse) == "<Parser with 4 rules and 5 states>"
+
+
+# With more than one answer:
+
+
+def _all(result) =
+    match result:
+        case ParseOK(root, forest) = sorted(forest.values(root))
+        case ParseError(rest, _) = ("error", rest)
+        case ParseEOF(_) = "eof"
+
+
+_sums = glr({"int": int}, {"E": [("E '+' E", (+)), ("E '*' E", (*)), ("int", ident)]})
+
+
+def test_ambiguous_sums():
+    assert _all(_sums([1, "+", 2, "*", 3])) == [7, 9]
+    assert _all(_sums([1, "*", 2, "+", 3, "*", 4])) == [14, 14, 20, 20, 20]
+    assert _all(_sums([1, "+", "*", 3])) == ("error", [["*"], [3]])
+    assert _all(_sums([1, "+"])) == "eof"
+    assert _all(_sums([])) == "eof"
+
+
+def test_how_many_ways():
+    def ways(n) =
+        match _sums([1] + ["+", 1] * n):
+            case ParseOK(root, forest) = forest.ways(root)
+            case _ = 0
+
+    assert [ways(n) for n in range(7)] == [1, 1, 2, 5, 14, 42, 132]
+    assert ways(25) == 4861946401452
+
+
+def test_precedence_decides():
+    parse = glr({"int": int}, {"E": [("E '-' E", (-)), ("E '*' E", (*)), ("int", ident)]},
+        precedence=[left("-"), left("*")])
+    assert _all(parse([9, "-", 2, "*", 3, "-", 1])) == [2]
+
+
+def test_hidden_left_recursion():
+    """One of the examples of Haskell's happy."""
+    parse = glr({"i": int}, {
+        "R": [("Q", ident)],
+        "Q": [("B Q i", (_, q, i) => f"({q}{i})"), ("S", ident)],
+        "S": [
+            ("A S i", (_, s, i) => f"[{s}{i}]"),
+            ("'+'", () => "+"),
+            ("Q i", (q, i) => f"<{q}{i}>"),
+        ],
+        "A": [("", () => None)],
+        "B": [("", () => None)],
+    })
+    assert _all(parse(["+", 1])) == ["(+1)", "<+1>", "[+1]"]
+    found = _all(parse(["+", 1, 2]))
+    assert len(found) == len(set(found)) == 8
+
+
+def test_cycles():
+    parse = glr(
+        {},
+        {
+            "A": [("B", x => f"A{x}"), ("'x'", () => "x")],
+            "B": [("A", x => f"B{x}"), ("'x'", () => "y")],
+        },
+    )
+    assert _all(parse("x")) == ["Ay", "x"]
+
+
+def test_ambiguous_tokens():
+    parse = glr({"noun": str, "verb": bytes}, {
+        "S": [
+            ("noun verb", (a, b) => f"{a} {b.decode()}s"),
+            ("verb noun", (a, b) => f"{a.decode()} the {b}!"),
+        ],
+    })
+    assert _all(parse.ambiguous([["run", b"run"], ["run", b"run"]])) == [
+        "run runs",
+        "run the run!",
+    ]
+    match parse.ambiguous([["run", b"run"], [b"run"]]):
+        case ParseOK(root, _):
+            assert root == Node(0, 2, "S")
+        case _:
+            assert False
+
+
+def test_long_forests():
+    parse = glr({"int": int}, {"L": [("L int", (+)), ("", () => 0)]})
+    assert _all(parse([1] * 1500)) == [1500]

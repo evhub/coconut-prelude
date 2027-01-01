@@ -1,0 +1,83 @@
+"""
+Test.Speculate.SemiReason: reasoning with inequalities, x <= y.
+"""
+
+from prelude.Data.Express import canonicalizeWith, Expr, isInstanceOf, lookupNames, typ
+from prelude.Data.Express.Fold import foldPair, unfoldPair
+from prelude.Data.Express.Instances import Instances
+from prelude.Data.Express.Utils import typeKey
+from prelude.Test.Speculate.Reason import _discard_later, Equation, Thy
+
+
+data Shy(sequations: Equation[], sthy: Thy):
+    """
+    data Shy = Shy { sequations :: [Equation], sthy :: Thy }
+    -- inequalities, and the theory that they're about
+    """
+
+
+def stheorize(thy: Thy, inequalities: Equation[]) -> Shy =
+    """
+    stheorize :: Thy -> [Equation] -> Shy
+    """
+    Shy(sorted(inequalities, key=(pair => thy.sortKey(foldPair(pair)))), thy)
+
+
+def _has_form(e: Equation, pattern: Equation) -> bool =
+    foldPair(e) `isInstanceOf` foldPair(pattern)
+
+
+def transConsequence(shy: Shy, e: Equation) -> bool =
+    """
+    transConsequence :: Shy -> Equation -> Bool
+    -- whether x <= z follows from x <= y and y <= z, which are simpler
+    """
+    not greater.isdisjoint(lesser) where:
+        place = (
+            shy.sequations.index(e) if e in shy.sequations else len(shy.sequations)
+        )
+        before = shy.sequations[:place]
+        # (those after it count if they are instances of simpler ones)
+        simpler = [
+            other for n, other in enumerate(shy.sequations)
+            if n != place and (other[0] == e[0]) != (other[1] == e[1]) and (
+                n < place or any(_has_form(other, pattern) for pattern in before)
+            )
+        ]
+        greater = {y for x, y in simpler if x == e[0]}
+        lesser = {x for x, y in simpler if y == e[1]}
+
+
+def finalSemiEquations(
+    shouldShow: Equation -> bool,
+    instances: Instances,
+    equivalentInstanceOf: (Expr, Expr) -> bool,
+    shy: Shy,
+) -> Equation[] =
+    """
+    finalSemiEquations :: (Equation -> Bool) -> Instances -> (Expr -> Expr -> Bool) -> Shy -> [Equation]
+    -- the inequalities that don't follow from others, sorted by their types
+    """
+    (
+        named
+        |> _discard_later$(_has_form)
+        |> filter$(e => not transConsequence(shy, e))
+        |> list
+        |> _discard_later$(
+            (e, pattern) => foldPair(e) `equivalentInstanceOf` foldPair(pattern)
+        )
+        |> filter$(shouldShow)
+        |> sorted$(key=(pair => typeKey(typ(pair[0]))))
+    ) where:
+        named = [
+            unfoldPair(canonicalizeWith(lookupNames$(instances), foldPair(pair)))
+            for pair in shy.sequations
+        ]
+
+
+__all__ = [
+    "finalSemiEquations",
+    "Shy",
+    "stheorize",
+    "transConsequence",
+]

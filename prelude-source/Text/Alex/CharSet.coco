@@ -1,0 +1,104 @@
+"""
+Text.Alex.CharSet: sets of characters, as the ranges of their code points.
+"""
+
+import typing as T
+
+
+_LAST = 0x10FFFF
+
+
+data CharSet(ranges: T.Tuple[(int; int), ...]):
+    """
+    type CharSet = RSet Char
+    -- the first and last code points of each run, in order
+    """
+
+    def __contains__(self, c: str) -> bool = any(
+        a <= ord(c) <= b for a, b in self.ranges
+    )
+
+    def __or__(self, other: CharSet) -> CharSet = charSetUnion(self, other)
+
+    def __sub__(self, other: CharSet) -> CharSet = charSetMinus(self, other)
+
+
+#: emptyCharSet :: CharSet
+emptyCharSet = CharSet(())
+
+
+def charSetSingleton(c: str) -> CharSet =
+    """
+    charSetSingleton :: Char -> CharSet
+    """
+    charSetRange(c, c)
+
+
+def charSetRange(a: str, b: str) -> CharSet =
+    """
+    charSetRange :: Char -> Char -> CharSet
+    """
+    CharSet(((ord(a), ord(b)),)) if a <= b else emptyCharSet
+
+
+def charSet(cs: str$[]) -> CharSet =
+    """
+    charSet :: [Char] -> CharSet
+    """
+    setUnions(map(charSetSingleton, cs))
+
+
+def setUnions(sets: CharSet$[]) -> CharSet =
+    """
+    setUnions :: [CharSet] -> CharSet
+    """
+    CharSet(tuple(reduce(_joined, sorted(r for s in sets for r in s.ranges), ())))
+
+
+def _joined(
+    before: T.Tuple[(int; int), ...],
+    new: (int; int),
+) -> T.Tuple[(int; int), ...] = (
+    (*before[:-1], (before[-1][0], max(before[-1][1], new[1])))
+    if before and new[0] <= before[-1][1] + 1 else (*before, new)
+)
+
+
+def charSetUnion(a: CharSet, b: CharSet) -> CharSet =
+    """
+    charSetUnion :: CharSet -> CharSet -> CharSet
+    """
+    setUnions([a, b])
+
+
+def charSetComplement(s: CharSet) -> CharSet =
+    """
+    charSetComplement :: CharSet -> CharSet
+    """
+    CharSet(tuple(
+        (a + 1, b - 1)
+        for a, b in zip(
+            [-1, *(b for _, b in s.ranges)], [*(a for a, _ in s.ranges), _LAST + 1]
+        )
+        if a + 1 <= b - 1
+    ))
+
+
+def charSetMinus(a: CharSet, b: CharSet) -> CharSet =
+    """
+    charSetMinus :: CharSet -> CharSet -> CharSet
+    """
+    charSetComplement(charSetUnion(charSetComplement(a), b))
+
+
+__all__ = [
+    "CharSet",
+    "emptyCharSet",
+    "charSet",
+    "charSetSingleton",
+    "charSetRange",
+    "charSetUnion",
+    "charSetMinus",
+    "charSetComplement",
+    "setUnions",
+]

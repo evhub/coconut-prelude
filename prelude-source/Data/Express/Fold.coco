@@ -1,0 +1,101 @@
+"""
+Data.Express.Fold: several expressions in one, whatever their types.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.Express.Core import App, Expr, showExpr, unfoldApp, Value
+from prelude.Data.Express.Utils import mkFunTy, TypeRep, typeRep
+
+
+data Folded():
+    """What fold, foldPair, and foldTrio make, which isn't for evaluating."""
+
+
+_FOLDED: TypeRep = typeRep(Folded)
+_ANY: TypeRep = typeRep(T.Any)
+
+
+def _folding(name: str, arity: int) -> Expr =
+    Value(name, reduce((t, _n) => _ANY `mkFunTy` t, range(arity), _FOLDED), Folded())
+
+
+_PAIR: Expr = _folding(",", 2)
+_TRIO: Expr = _folding(",,", 3)
+_NIL: Expr = _folding("[]", 0)
+_CONS: Expr = _folding(":", 2)
+
+
+def foldApp(es: Expr$[]) -> Expr =
+    """
+    foldApp :: [Expr] -> Expr
+    -- applies the first to the rest
+    """
+    reduce(App, es)
+
+
+def foldPair(pair: (Expr; Expr)) -> Expr =
+    """
+    foldPair :: (Expr,Expr) -> Expr
+    """
+    _PAIR(*pair)
+
+
+def unfoldPair(e: Expr) -> (Expr; Expr) =
+    """
+    unfoldPair :: Expr -> (Expr,Expr)
+    """
+    _unfolded(",", e) |> (def ((_, x, y)) => (x, y))
+
+
+def foldTrio(trio: (Expr; Expr; Expr)) -> Expr =
+    """
+    foldTrio :: (Expr,Expr,Expr) -> Expr
+    """
+    _TRIO(*trio)
+
+
+def unfoldTrio(e: Expr) -> (Expr; Expr; Expr) =
+    """
+    unfoldTrio :: Expr -> (Expr,Expr,Expr)
+    """
+    _unfolded(",,", e) |> (def ((_, x, y, z)) => (x, y, z))
+
+
+def _unfolded(name: str, e: Expr) -> Expr[] = (
+    unfoldApp(e) if e.head.name == name and e.nargs == len(name) + 1
+    else error(f"Data.Express: not several expressions in one: {showExpr(e)}")
+)
+
+
+def \fold(es: Expr[]) -> Expr =
+    """
+    fold :: [Expr] -> Expr
+    """
+    reduce((rest, e) => _CONS(e, rest), reversed(es), _NIL)
+
+
+case def \unfold:
+    """
+    unfold :: Expr -> [Expr]
+    -- the expressions that fold joined, or that are joined in a list
+    """
+    type(e: Expr) -> Expr[]
+    case(class App(class App(class Value(":"), x), rest)) = [x, *unfold(rest)]
+    case(class Value(name) if name in ("[]", '""')) = []
+    case(e) = error(
+        f"Data.Express.unfold: cannot unfold expression: {showExpr(e)}"
+    )
+
+
+__all__ = [
+    "fold",
+    "foldApp",
+    "Folded",
+    "foldPair",
+    "foldTrio",
+    "unfold",
+    "unfoldPair",
+    "unfoldTrio",
+]

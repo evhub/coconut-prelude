@@ -1,0 +1,307 @@
+"""
+Test.FitSpec.Report: what FitSpec has to say about a set of properties.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Nothing, Unit
+from prelude.Data.Maybe import maybe
+from prelude.System.IO import IO, putStr
+from prelude.Test.FitSpec.Engine import (
+    complete,
+    Conjecture,
+    conjectures,
+    getResultsExtraTimeout,
+    minimal,
+    Properties,
+    propertiesCE,
+    propertiesNTests,
+    Result,
+)
+from prelude.Test.FitSpec.PrettyPrint import (
+    beside,
+    headToUpper,
+    showEach,
+    showQuantity,
+    table,
+)
+from prelude.Test.FitSpec.ShowMutable import (
+    showMutantAsTuple,
+    showMutantBindings,
+    showMutantDefinition,
+    showMutantNested,
+)
+
+
+union ShowMutantAs:
+    """
+    data ShowMutantAs = Tuple | NestedTuple | Definition | Bindings
+    """
+    data Tuple()
+    data NestedTuple()
+    data Definition()
+    data Bindings()
+
+
+data Args(
+    nMutants: int = 500,
+    nTests: int = 1000,
+    timeout: float = 5,
+    names: str[] = (),
+    verbose: bool = False,
+    showMutantAs: ShowMutantAs = Tuple(),
+    rows: int? = None,
+    extra: str[] = (),
+):
+    """
+    data Args = Args { nMutants :: Int, … }
+    -- how many mutants and tests to start with, and how many seconds to go on
+    --  with more (0 is not at all); names are what functions are called, such
+    --  as "sort xs" or "x + y"; rows is how many mutants to show
+    """
+
+
+#: args :: Args
+args: Args = Args()
+
+
+def fixargs(nMutants: int, nTests: int) -> Args =
+    """
+    fixargs :: Int -> Int -> Args
+    -- exactly this many mutants and tests
+    """
+    args._replace(nMutants=nMutants, nTests=nTests, timeout=0)
+
+
+def report(f: T.Any, properties: Properties, tp: T.Any = None) -> IO[Unit] =
+    """
+    report :: (Mutable a, ShowMutable a) => a -> (a -> [Property]) -> IO ()
+    -- says which properties are missing or too many. f is a function, or a
+    --  tuple of them, whose type is needed if its parameters have none
+    """
+    reportWith(args, f, properties, tp)
+
+
+def reportWith(
+    args: Args,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any = None,
+) -> IO[Unit] =
+    """
+    reportWith :: (Mutable a, ShowMutable a) => Args -> a -> (a -> [Property]) -> IO ()
+    """
+    reportWithExtra([], args, f, properties, tp)
+
+
+@do
+async def reportWithExtra(
+    extra: T.Any[],
+    args: Args,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any = None,
+) -> IO[Unit]:
+    """
+    reportWithExtra :: (Mutable a, ShowMutable a) => [a] -> Args -> a -> (a -> [Property]) -> IO ()
+    -- with these mutants too
+    """
+    match propertiesCE(args.nTests, properties(f)):
+        case Just(found):
+            await putStr(
+                "ERROR: The original function-set does not follow property set for "
+                + f"{args.nTests} tests\nCounter-example to property {found}\nAborting.\n"
+            )
+        case Nothing():
+            await putStr(_reported(extra, args, f, properties, tp))
+    return pure(())
+
+
+def _reported(
+    extra: T.Any[],
+    args: Args,
+    f: T.Any,
+    properties: Properties,
+    tp: T.Any,
+) -> str =
+    (
+        headToUpper(f"{apparent}{qualifyCM(results)} specification based on\n")
+        + showNumberOfTestsAndMutants(
+            tests_end, mutants_end, counts, results[0].totalMutants
+        )
+        + "\n"
+        + (_detailed if args.verbose else _summary)(args.rows, shown, results)
+        + "\n"
+    ) where:
+        results = getResultsExtraTimeout(
+            args.timeout, extra, f, properties, args.nMutants, args.nTests, tp
+        )
+        most = results[0].maxTests
+        counts = propertiesNTests(most, properties(f))
+        tests_end = propertiesNTests(most + 1, properties(f)) == counts
+        mutants_end = results[0].mutantsExhausted
+        apparent = "" if tests_end and mutants_end else "apparent "
+        shown = new => _SHOWN[type(args.showMutantAs)](args.names, f, new, tp)
+
+
+_SHOWN: T.Mapping[T.Any, (...) -> str] = {
+    Tuple: showMutantAsTuple,
+    NestedTuple: showMutantNested,
+    Definition: showMutantDefinition,
+    Bindings: showMutantBindings,
+}
+
+
+def _summary(rows: int?, shown: T.Any -> str, results: Result[T.Any][]) -> str =
+    """
+    showResults :: Maybe Int -> (a -> String) -> [Result a] -> String
+    """
+    (
+        f"{results[0].nSurvivors} survivors ({results[0].score}% killed)"
+        + _some_mutants([*map(shown, results[0].survivors[: rows ?? 1])])
+        + "\napparent minimal property subsets:  "
+        + " ".join(map(showPropertySet, results[0].sets)) + "\n"
+        + ("conjectures:  " `beside` found if found else "No conjectures.\n")
+    ) where:
+        found = showConjectures(False, results)
+
+
+case def _some_mutants:
+    type(shown: str[]) -> str
+    case([]) = ".\n"
+    case([shown]) = ", smallest:\n" + ("  " `beside` shown)
+    case(shown) = f", {len(shown)} smallest:\n" + ("  " `beside` "\n".join(shown))
+
+
+def _detailed(rows: int?, shown: T.Any -> str, results: Result[T.Any][]) -> str =
+    """
+    showDetailedResults :: Maybe Int -> (a -> String) -> [Result a] -> String
+    """
+    (
+        table("   ", lines) + "\n"
+        + (f"Conjectures:\n{found}" if found else "No conjectures.\n")
+    ) where:
+        found = showConjectures(True, results)
+        lines = [
+            [
+                "Property\n sets",
+                "#Survivors\n (%Killed)",
+                "Smallest or simplest\n surviving mutant",
+            ],
+            *(
+                row
+                for r in results$[:rows]
+                for row in (
+                    ["\n"],
+                    [
+                        " ".join(map(showPropertySet, r.sets)),
+                        f"{r.nSurvivors} ({r.score}%)",
+                        maybe("", shown, r.smallestSurvivor),
+                    ],
+                )
+            ),
+        ]
+
+
+def showNumberOfTestsAndMutants(
+    testsExhausted: bool,
+    mutantsExhausted: bool,
+    counts: int[],
+    nMutants: int,
+) -> str =
+    """
+    showNumberOfTestsAndMutants :: Bool -> Bool -> [Int] -> Int -> Bool -> String
+    """
+    (
+        "".join(
+            f"{showQuantity(n, 'test case')} for {showEach('property', numbers)}\n"
+            for n, numbers in sorted(
+                collectby(
+                    .[0], zip(counts, range(1, len(counts) + 1)), value_func=.[1]
+                ).items()
+            )
+        )
+        + ("(test cases exhausted)\n" if testsExhausted else "")
+        + f"for each of {showQuantity(nMutants, 'mutant variation')}"
+        + (" (exhausted).\n" if mutantsExhausted else ".\n")
+    )
+
+
+def showPropertySet(numbers: int[]) -> str =
+    """
+    showPropertySet :: Show i => [i] -> String
+    """
+    "{" + ",".join(map(str, numbers)) + "}"
+
+
+def showConjectures(veryWeak: bool, results: Result[T.Any][]) -> str =
+    """
+    showConjectures :: Bool -> [Result a] -> String
+    """
+    table(
+        " ",
+        [
+            showConjecture(c) for c in conjectures(results)
+            if veryWeak or c.cnKilled != 0 and c.cnSurvivors != 0
+        ],
+    )
+
+
+def showConjecture(c: Conjecture) -> str[] =
+    """
+    showConjecture :: Conjecture -> [String]
+    """
+    [
+        showPropertySet(c.cleft),
+        " = " if c.isEq else "==>",
+        showPropertySet(c.cright),
+        "   ",
+        f"{c.cscore}% killed",
+        _meaning(min(c.cscore, 100 - c.cscore)),
+    ]
+
+
+case def _meaning:
+    """How likely a conjecture is, by how far it is from 0% or 100%."""
+    type(distance: int) -> str
+    case(n if n < 1) = "(very weak)"
+    case(n if n < 11) = "(weak)"
+    case(n if n < 33) = "(mild)"
+    case(_) = "(strong)"
+
+
+case def _qualified:
+    type(isComplete: bool, isMinimal: bool) -> str
+    case(True, True) = "complete and minimal"
+    case(True, False) = "complete but non-minimal"
+    case(False, True) = "minimal but incomplete"
+    case(_, _) = "incomplete and non-minimal"
+
+
+def qualifyCM(results: Result[T.Any][]) -> str =
+    """
+    qualifyCM :: Results a -> String
+    """
+    _qualified(complete(results), minimal(results))
+
+
+__all__ = [
+    "args",
+    "Args",
+    "Bindings",
+    "Definition",
+    "fixargs",
+    "NestedTuple",
+    "qualifyCM",
+    "report",
+    "reportWith",
+    "reportWithExtra",
+    "showConjecture",
+    "showConjectures",
+    "ShowMutantAs",
+    "showNumberOfTestsAndMutants",
+    "showPropertySet",
+    "Tuple",
+]

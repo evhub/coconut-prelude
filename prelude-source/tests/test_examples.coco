@@ -43,6 +43,7 @@ from prelude.examples import (
     language,
     library,
     links,
+    logo,
     pendulum,
     recipes,
     site,
@@ -834,3 +835,30 @@ def test_recipes() -> None:
     assert "nav a.chosen,p a.chosen{font-weight:bold}" in style
     assert "nav a,p a{padding:0 0.5em;border:1px solid #000;border-radius:4px}" in style
     assert 'classList.toggle("done")' in seen("/script.js")
+
+
+def test_logo(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    squares = logo.draw(
+        "repeat 4 [forward 10 right 90]  penup forward 5 pendown color red back 2"
+    )
+    assert squares `isinstance` Right and len(squares.x) == 5
+    assert [line.color for line in squares.x] == ["black"] * 4 + ["red"]
+    last = squares.x[-1]
+    assert (*last.start, *last.end) == pytest.approx((5, 0, 3, 0))
+    assert [
+        logo.draw(text).x
+        for text in ("hop", "forward :x", "right 1 / 0", "to f :x end f")
+    ] == [
+        "there's no procedure hop",
+        "there's no :x here",
+        "division by zero",
+        "f takes 1 arguments, not 0",
+    ]
+    source, target = tmp_path / "tree.logo", tmp_path / "tree.svg"
+    source.write_text(
+        (logo.__doc__ ?? "").split("for example,")[1].split("There are")[0],
+        encoding="utf-8",
+    )
+    unIO(logo.convert(str(source), str(target)))
+    assert capsys.readouterr().out == f"{target}: 2046 lines\n"
+    assert target.read_text(encoding="utf-8").count('stroke="green"') == 2046
