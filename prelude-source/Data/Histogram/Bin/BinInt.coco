@@ -1,0 +1,110 @@
+"""
+Data.Histogram.Bin.BinInt: bins of as many ints each.
+"""
+
+from prelude.base.classes import liftA3
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.Histogram.Bin.BinI import BinI
+from prelude.Data.Histogram.Bin.Classes import (
+    _merged,
+    _no_conversion,
+    Bin,
+    Bin1D,
+    CutDirection,
+    MergeableBin,
+    SliceableBin,
+    UniformBin,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, value
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+data BinInt(
+    base: int,
+    step: int,
+    size: int,
+) from Bin1D[int], UniformBin[int], SliceableBin, MergeableBin:
+    """
+    data BinInt = BinInt Int Int Int
+    -- the least int that's in a bin, how many are in each, and how many
+    --  bins there are
+    """
+
+    def __toIndex__(self, x: int) -> int = (x - self.base) // self.step
+
+    # (the first int in the bin, as in Haskell)
+    def __fromIndex__(self, i: int) -> int = i * self.step + self.base
+
+    def __nBins__(self) -> int = self.size
+
+    def __binInterval__(self, i: int) -> (int; int) = (lo, lo + self.step - 1) where:
+        lo = self.base + i * self.step
+
+    def __lowerLimit__(self) -> int = self.base
+
+    def __upperLimit__(self) -> int = self.base + self.step * self.size - 1
+
+    def __sliceBin__(self, i: int, j: int) -> BinInt =
+        BinInt(self.base + i * self.step, self.step, j - i + 1)
+
+    def __mergeBins__(self, cut: CutDirection, k: int) -> BinInt =
+        BinInt(self.base + off * self.step, self.step * k, n) where:
+            off, n = _merged(cut, k, self.size)
+
+    def __binSizeN__(self, i: int) -> int = self.step
+
+    def __show__(self) -> str =
+        f"# BinInt\n# Base = {show(self.base)}\n# Step = {show(self.step)}\n# Bins = {show(self.size)}\n"
+
+    @staticmethod
+    def __readBin__() -> ReadPrec[BinInt] = keyword("BinInt").__bind__(
+        _ => liftA3(BinInt, value("Base", int), value("Step", int), value("Bins", int))
+    )
+
+    @staticmethod
+    def __convertBin__(b: Bin[int]) -> BinInt = (
+        b if b `isinstance` BinInt
+        else BinInt(b.lo, 1, b.hi - b.lo + 1) if b `isinstance` BinI
+        else _no_conversion(BinInt, b)
+    )
+
+
+case def binInt:
+    """
+    binInt :: Int -> Int -> Int -> BinInt
+    -- from the least int, how many are in each bin, and an int that's above
+    --  all of them: binInt(0, 5, 20) is 4 bins
+    """
+    type(lo: int, step: int, hi: int) -> BinInt
+    case(_, step, _ if step <= 0) = error("binInt: nonpositive bin size")
+    case(lo, step, hi if hi < lo) = binInt(hi, step, lo)
+    case(lo, step, hi) = BinInt(lo, step, (hi - lo) // step)
+
+
+case def binIntN:
+    """
+    binIntN :: Int -> Int -> Int -> BinInt
+    -- from the least int, how many bins there should be, and the greatest
+    --  int. Those above the last one are in no bin if they're too few for
+    --  another; and if there are more bins than ints, each int has one.
+    """
+    type(lo: int, n: int, hi: int) -> BinInt
+    case(_, n, _ if n <= 0) = error("binIntN: nonpositive number of bins")
+    case(lo, n, hi if hi < lo) = binIntN(hi, n, lo)
+    case(lo, n, hi) = BinInt(lo, (hi - lo + 1) // size, size) where:
+        size = min(n, hi - lo + 1)
+
+
+case def binIntStep:
+    """
+    binIntStep :: Int -> Int -> Int -> BinInt
+    -- from the least int, how many are in each bin, and how many bins there are
+    """
+    type(lo: int, step: int, n: int) -> BinInt
+    case(_, step, _ if step <= 0) = error("binIntStep: nonpositive bin size")
+    case(_, _, n if n < 0) = error("binIntStep: negative number of bins")
+    case(lo, step, n) = BinInt(lo, step, n)
+
+
+__all__ = ["BinInt", "binInt", "binIntN", "binIntStep"]

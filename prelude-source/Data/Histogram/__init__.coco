@@ -1,0 +1,21 @@
+"""
+Data.Histogram (the histogram-fill package): histograms with any kind of bins, in
+one dimension or two, and ways to fill several of them at once.
+
+    from prelude.Data.Histogram import asList, binD
+    from prelude.Data.Histogram.Fill import fillBuilder, mkSimple
+
+    counts = fillBuilder(mkSimple(binD(0, 4, 2)), [0.1, 0.6, 0.7, 1.9, 5])
+    asList(counts)     # [(0.25, 1), (0.75, 2), (1.25, 0), (1.75, 1)]
+    counts.outside     # Just (0,1): how many were below and above
+
+A module of bins (in Bin) has the functions that make them: binI(1, 6) has one
+for each int, binEnumFull(bool) one for each value of a type, logBinD(1, 3, 1000)
+some that grow, and binI(1, 6) >< binD(0, 4, 2) is for pairs. Import this module
+qualified for map, zip, sum, and others.
+"""
+
+import prelude.Data.Histogram.Generic as _Generic
+from prelude.Data.Histogram.Generic import *  # NOQA (re-exported)
+
+__all__ = [*_Generic.__all__]

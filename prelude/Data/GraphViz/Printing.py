@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32eb4ea1
+# __coconut_hash__ = 0x9c6e31f7
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/GraphViz/Printing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -407,7 +407,7 @@ def commaList(codes: _coconut.typing.Iterable[DotCode]) -> DotCode:  #186 (line 
     if TYPE_CHECKING:  #193 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #193 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #193 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #193 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #193 (line in Coconut source)
         _coconut_case_match_check_0 = True  #193 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #193 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ()\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #193 (line in Coconut source)
@@ -419,7 +419,7 @@ def commaList(codes: _coconut.typing.Iterable[DotCode]) -> DotCode:  #186 (line 
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #195 (line in Coconut source)
             _coconut_match_set_name_code = _coconut_sentinel  #195 (line in Coconut source)
             code = _coconut_sentinel  #195 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #195 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #195 (line in Coconut source)
             _coconut_match_set_name_code = _coconut_case_match_to_0[0]  #195 (line in Coconut source)
             _coconut_case_match_check_0 = True  #195 (line in Coconut source)
         if _coconut_case_match_check_0:  #195 (line in Coconut source)
@@ -760,7 +760,7 @@ def unqtListToDot(xs: _coconut.typing.Iterable[T.Any]) -> DotCode:  #292 (line i
     if TYPE_CHECKING:  #299 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #299 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #299 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 0):  #299 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 0):  #299 (line in Coconut source)
         _coconut_case_match_check_1 = True  #299 (line in Coconut source)
     if _coconut_case_match_check_1 and _coconut_match_iterators_0 and not TYPE_CHECKING:  #299 (line in Coconut source)
         _coconut_match_iterators_0.clear()  #299 (line in Coconut source)
@@ -774,7 +774,7 @@ def unqtListToDot(xs: _coconut.typing.Iterable[T.Any]) -> DotCode:  #292 (line i
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #301 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #301 (line in Coconut source)
             x = _coconut_sentinel  #301 (line in Coconut source)
-        if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable)):  #301 (line in Coconut source)
+        if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)):  #301 (line in Coconut source)
             _coconut_match_temp_10 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_case_match_to_1), _coconut_case_match_to_1))  #301 (line in Coconut source)
             if _coconut.len(_coconut_match_temp_10) >= 1:  #301 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_10[0]  #301 (line in Coconut source)
@@ -796,7 +796,7 @@ def unqtListToDot(xs: _coconut.typing.Iterable[T.Any]) -> DotCode:  #292 (line i
         if TYPE_CHECKING:  #303 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #303 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #303 (line in Coconut source)
-        if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable)):  #303 (line in Coconut source)
+        if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)):  #303 (line in Coconut source)
             _coconut_match_temp_11 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_case_match_to_1), _coconut_case_match_to_1))  #303 (line in Coconut source)
             if (_coconut.len(_coconut_match_temp_11) >= 1) and ((_coconut.isinstance)(_coconut_match_temp_11[0], float)):  #303 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #303 (line in Coconut source)
@@ -830,7 +830,7 @@ def listToDot(xs: _coconut.typing.Iterable[T.Any]) -> DotCode:  #309 (line in Co
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #315 (line in Coconut source)
         _coconut_match_set_name_x = _coconut_sentinel  #315 (line in Coconut source)
         x = _coconut_sentinel  #315 (line in Coconut source)
-    if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_2) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Iterable)):  #315 (line in Coconut source)
+    if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_2) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0)):  #315 (line in Coconut source)
         _coconut_match_temp_12 = _coconut.list(_coconut_case_match_to_2)  #315 (line in Coconut source)
         if _coconut.len(_coconut_match_temp_12) >= 1:  #315 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_12[0]  #315 (line in Coconut source)
@@ -852,7 +852,7 @@ def listToDot(xs: _coconut.typing.Iterable[T.Any]) -> DotCode:  #309 (line in Co
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #317 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #317 (line in Coconut source)
             x = _coconut_sentinel  #317 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 1) and ((_coconut.isinstance)(_coconut_case_match_to_2[0], float)):  #317 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 1) and ((_coconut.isinstance)(_coconut_case_match_to_2[0], float)):  #317 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_case_match_to_2[0]  #317 (line in Coconut source)
             _coconut_case_match_check_2 = True  #317 (line in Coconut source)
         if _coconut_case_match_check_2:  #317 (line in Coconut source)

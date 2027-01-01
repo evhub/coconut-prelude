@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c68f7af
+# __coconut_hash__ = 0xb7c173fb
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Database/Persist/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -311,7 +311,7 @@ def getMany(keys: _coconut.typing.Sequence[Key[_coconut_typevar_R_5]]) -> SqlPer
     if TYPE_CHECKING:  #177 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #177 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #177 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #177 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #177 (line in Coconut source)
         _coconut_case_match_check_0 = True  #177 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #177 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case []\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #177 (line in Coconut source)
@@ -323,7 +323,7 @@ def getMany(keys: _coconut.typing.Sequence[Key[_coconut_typevar_R_5]]) -> SqlPer
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #178 (line in Coconut source)
             _coconut_match_set_name_key = _coconut_sentinel  #178 (line in Coconut source)
             key = _coconut_sentinel  #178 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #178 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #178 (line in Coconut source)
             _coconut_match_set_name_key = _coconut_case_match_to_0[0]  #178 (line in Coconut source)
             _coconut_case_match_check_0 = True  #178 (line in Coconut source)
         if _coconut_case_match_check_0:  #178 (line in Coconut source)
@@ -898,7 +898,7 @@ def insertMany_(records: _coconut.typing.Sequence[T.Any]) -> SqlPersistT[Unit]: 
             if not (_coconut_match_args_len == 1):  #475 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #475 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_args[0]  #475 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #475 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #475 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #475 (line in Coconut source)
             _coconut_match_set_name_entity = _coconut_match_temp_5[0]  #475 (line in Coconut source)
             _coconut_match_set_name_group = _coconut_match_temp_5[1]  #475 (line in Coconut source)
@@ -950,7 +950,7 @@ def insertEntityMany(rows: _coconut.typing.Sequence[Entity[T.Any]]) -> SqlPersis
             if not (_coconut_match_args_len == 1):  #487 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #487 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_args[0]  #487 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #487 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #487 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #487 (line in Coconut source)
             _coconut_match_set_name_entity = _coconut_match_temp_6[0]  #487 (line in Coconut source)
             _coconut_match_set_name_group = _coconut_match_temp_6[1]  #487 (line in Coconut source)
@@ -1418,7 +1418,7 @@ def _repsert_all(rows: T.List[Entity[T.Any]]) -> SqlPersistT[Unit]:  #757 (line 
             if not (_coconut_match_args_len == 1):  #758 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #758 (line in Coconut source)
             _coconut_match_temp_9 = _coconut_match_args[0]  #758 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #758 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #758 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #758 (line in Coconut source)
             _coconut_match_set_name_entity = _coconut_match_temp_9[0]  #758 (line in Coconut source)
             _coconut_match_set_name_group = _coconut_match_temp_9[1]  #758 (line in Coconut source)
@@ -1615,7 +1615,7 @@ def putMany(records: _coconut.typing.Sequence[_coconut_typevar_R_45]) -> SqlPers
                 if not (_coconut_match_args_len == 1):  #853 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #853 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_args[0]  #853 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #853 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_12, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #853 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #853 (line in Coconut source)
                 _coconut_match_set_name_entity = _coconut_match_temp_12[0]  #853 (line in Coconut source)
                 _coconut_match_set_name_group = _coconut_match_temp_12[1]  #853 (line in Coconut source)

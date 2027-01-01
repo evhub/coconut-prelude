@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5720c8f
+# __coconut_hash__ = 0x692fb833
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Avro/HasAvroSchema.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -388,7 +388,7 @@ def _schema_of_first(xs: _coconut.typing.Iterable[T.Any]) -> Schema:  #143 (line
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #145 (line in Coconut source)
         _coconut_match_set_name_x = _coconut_sentinel  #145 (line in Coconut source)
         x = _coconut_sentinel  #145 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #145 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #145 (line in Coconut source)
         _coconut_match_set_name_x = _coconut_case_match_to_0[0]  #145 (line in Coconut source)
         _coconut_case_match_check_0 = True  #145 (line in Coconut source)
     if _coconut_case_match_check_0:  #145 (line in Coconut source)
@@ -619,7 +619,7 @@ else:  #192 (line in Coconut source)
             if _coconut_match_args_len == 2:  #206 (line in Coconut source)
                 if _coconut_match_args[0] == tuple:  #206 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1]  #206 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 0):  #206 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_6) == 0):  #206 (line in Coconut source)
                         if not _coconut_match_kwargs:  #206 (line in Coconut source)
                             _coconut_match_check_1 = True  #206 (line in Coconut source)
             if _coconut_match_check_1:  #206 (line in Coconut source)

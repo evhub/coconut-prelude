@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1ef03772
+# __coconut_hash__ = 0x13aa3f26
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Data/IntegerInterval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -318,7 +318,7 @@ class IntegerInterval(_coconut_data_fields_IntegerInterval, AnyInterval[int]):  
                         _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, IntegerInterval, 'IntegerInterval', 2)  # type: _coconut_matched_fields  #136 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #136 (line in Coconut source)
                             _coconut_match_temp_3 = _coconut_match_temp_2[0]  #136 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #136 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 2):  #136 (line in Coconut source)
                                 _coconut_match_temp_4 = _coconut_match_temp_3[0]  #136 (line in Coconut source)
                                 if _coconut.isinstance(_coconut_match_temp_4, Finite if TYPE_CHECKING or _coconut_type(Finite) is _coconut_type else _coconut_checkable(Finite)):  #136 (line in Coconut source)
                                     _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Finite, 'Finite', 1)  # type: _coconut_matched_fields  #136 (line in Coconut source)
@@ -347,7 +347,7 @@ class IntegerInterval(_coconut_data_fields_IntegerInterval, AnyInterval[int]):  
                         _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, IntegerInterval, 'IntegerInterval', 2)  # type: _coconut_matched_fields  #137 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #137 (line in Coconut source)
                             _coconut_match_temp_8 = _coconut_match_temp_7[1]  #137 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2):  #137 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_8) == 2):  #137 (line in Coconut source)
                                 _coconut_match_temp_9 = _coconut_match_temp_8[0]  #137 (line in Coconut source)
                                 if _coconut.isinstance(_coconut_match_temp_9, Finite if TYPE_CHECKING or _coconut_type(Finite) is _coconut_type else _coconut_checkable(Finite)):  #137 (line in Coconut source)
                                     _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_9, Finite, 'Finite', 1)  # type: _coconut_matched_fields  #137 (line in Coconut source)
@@ -569,7 +569,7 @@ else:  #237 (line in Coconut source)
                     if _coconut_match_temp_13 is not None:  #244 (line in Coconut source)
                         _coconut_match_temp_14 = _coconut_match_temp_13[0]  #244 (line in Coconut source)
                         _coconut_match_temp_15 = _coconut_match_temp_13[1]  #244 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 2) and ((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_15) == 2):  #244 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_14, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_14) == 2) and ((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_15, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_15) == 2):  #244 (line in Coconut source)
                             _coconut_match_temp_16 = _coconut_match_temp_14[0]  #244 (line in Coconut source)
                             _coconut_match_temp_17 = _coconut_match_temp_15[0]  #244 (line in Coconut source)
                             if (_coconut.isinstance(_coconut_match_temp_16, Finite if TYPE_CHECKING or _coconut_type(Finite) is _coconut_type else _coconut_checkable(Finite))) and (_coconut.isinstance(_coconut_match_temp_17, Finite if TYPE_CHECKING or _coconut_type(Finite) is _coconut_type else _coconut_checkable(Finite))):  #244 (line in Coconut source)
@@ -672,7 +672,7 @@ else:  #248 (line in Coconut source)
                     _coconut_match_temp_22 = _coconut_match_data_fields(_coconut_match_temp_21, IntegerInterval, 'IntegerInterval', 2)  #255 (line in Coconut source)
                     if _coconut_match_temp_22 is not None:  #255 (line in Coconut source)
                         _coconut_match_temp_23 = _coconut_match_temp_22[0]  #255 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_23) == 2):  #255 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_23, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_23) == 2):  #255 (line in Coconut source)
                             _coconut_match_temp_24 = _coconut_match_temp_23[0]  #255 (line in Coconut source)
                             if _coconut.isinstance(_coconut_match_temp_24, Finite if TYPE_CHECKING or _coconut_type(Finite) is _coconut_type else _coconut_checkable(Finite)):  #255 (line in Coconut source)
                                 _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, Finite, 'Finite', 1)  # type: _coconut_matched_fields  #255 (line in Coconut source)
@@ -701,7 +701,7 @@ else:  #248 (line in Coconut source)
                     _coconut_match_temp_27 = _coconut_match_data_fields(_coconut_match_temp_26, IntegerInterval, 'IntegerInterval', 2)  #256 (line in Coconut source)
                     if _coconut_match_temp_27 is not None:  #256 (line in Coconut source)
                         _coconut_match_temp_28 = _coconut_match_temp_27[1]  #256 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_28) == 2):  #256 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_28, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_28) == 2):  #256 (line in Coconut source)
                             _coconut_match_temp_29 = _coconut_match_temp_28[0]  #256 (line in Coconut source)
                             if _coconut.isinstance(_coconut_match_temp_29, Finite if TYPE_CHECKING or _coconut_type(Finite) is _coconut_type else _coconut_checkable(Finite)):  #256 (line in Coconut source)
                                 _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Finite, 'Finite', 1)  # type: _coconut_matched_fields  #256 (line in Coconut source)

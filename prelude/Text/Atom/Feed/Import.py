@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3065856e
+# __coconut_hash__ = 0x8acb4736
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Text/Atom/Feed/Import.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -347,7 +347,7 @@ def _text_content(element: Element) -> Maybe[TextContent]:  #203 (line in Coconu
     if TYPE_CHECKING:  #205 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #205 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #205 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == "text"):  #205 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == "text"):  #205 (line in Coconut source)
         _coconut_case_match_check_0 = True  #205 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #205 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ("text", _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #205 (line in Coconut source)
@@ -355,12 +355,12 @@ def _text_content(element: Element) -> Maybe[TextContent]:  #203 (line in Coconu
         return _coconut_tail_call_of(Just)(TextString(strContent(element)))  #205 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #206 (line in Coconut source)
         if not TYPE_CHECKING:  #206 (line in Coconut source)
-            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence)) else -1  #206 (line in Coconut source)
+            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)) else -1  #206 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #206 (line in Coconut source)
             if TYPE_CHECKING:  #206 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #206 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #206 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == "html"):  #206 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == "html"):  #206 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #206 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #206 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ("html", _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #206 (line in Coconut source)
@@ -373,9 +373,9 @@ def _text_content(element: Element) -> Maybe[TextContent]:  #203 (line in Coconu
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #207 (line in Coconut source)
                 _coconut_match_set_name_child = _coconut_sentinel  #207 (line in Coconut source)
                 child = _coconut_sentinel  #207 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == "xhtml"):  #207 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == "xhtml"):  #207 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_case_match_to_0[1]  #207 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 1):  #207 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 1):  #207 (line in Coconut source)
                     _coconut_match_set_name_child = _coconut_match_temp_0[0]  #207 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #207 (line in Coconut source)
             if _coconut_case_match_check_0:  #207 (line in Coconut source)
@@ -533,7 +533,7 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #333 (line in Coconut source)
         _coconut_match_set_name_uri = _coconut_sentinel  #333 (line in Coconut source)
         uri = _coconut_sentinel  #333 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #333 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #333 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_case_match_to_1[0]  #333 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #333 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #333 (line in Coconut source)
@@ -548,14 +548,14 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
         return _coconut_tail_call_of(Just)(ExternalContent(pAttr("type", element), uri))  #333 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #334 (line in Coconut source)
         if not TYPE_CHECKING:  #334 (line in Coconut source)
-            _coconut_case_fact_1 = _coconut.len(_coconut_case_match_to_1) if (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence)) else -1  #334 (line in Coconut source)
+            _coconut_case_fact_1 = _coconut.len(_coconut_case_match_to_1) if (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)) else -1  #334 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_1 == 3:  #334 (line in Coconut source)
             if TYPE_CHECKING:  #334 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #334 (line in Coconut source)
                 assert not _coconut.isinstance(_coconut_case_match_to_1[0], _coconut.unhandled_data_type(Just, 1)[0] or Just)  #334 (line in Coconut source)
                 _coconut_case_match_to_1 = (_coconut_case_match_to_1[0], _coconut_case_match_to_1[1], _coconut_case_match_to_1[2])  #334 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #334 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "text"):  #334 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "text"):  #334 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #334 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #334 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, "text", _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #334 (line in Coconut source)
@@ -568,7 +568,7 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
                 assert not _coconut.isinstance(_coconut_case_match_to_1[0], _coconut.unhandled_data_type(Just, 1)[0] or Just)  #335 (line in Coconut source)
                 _coconut_case_match_to_1 = (_coconut_case_match_to_1[0], _coconut_case_match_to_1[1], _coconut_case_match_to_1[2])  #335 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #335 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "html"):  #335 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "html"):  #335 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #335 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #335 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, "html", _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #335 (line in Coconut source)
@@ -581,9 +581,9 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
                 assert not _coconut.isinstance(_coconut_case_match_to_1[0], _coconut.unhandled_data_type(Just, 1)[0] or Just)  #336 (line in Coconut source)
                 _coconut_case_match_to_1 = (_coconut_case_match_to_1[0], _coconut_case_match_to_1[1], _coconut_case_match_to_1[2])  #336 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #336 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "xhtml"):  #336 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "xhtml"):  #336 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_case_match_to_1[2]  #336 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 0):  #336 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 0):  #336 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #336 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #336 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, "xhtml", [])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #336 (line in Coconut source)
@@ -598,9 +598,9 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #337 (line in Coconut source)
                 _coconut_match_set_name_child = _coconut_sentinel  #337 (line in Coconut source)
                 child = _coconut_sentinel  #337 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "xhtml"):  #337 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "xhtml"):  #337 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_case_match_to_1[2]  #337 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 1):  #337 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_4) == 1):  #337 (line in Coconut source)
                     _coconut_match_set_name_child = _coconut_match_temp_4[0]  #337 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #337 (line in Coconut source)
             if _coconut_case_match_check_1:  #337 (line in Coconut source)
@@ -616,7 +616,7 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
                 assert not _coconut.isinstance(_coconut_case_match_to_1[0], _coconut.unhandled_data_type(Just, 1)[0] or Just)  #338 (line in Coconut source)
                 _coconut_case_match_to_1 = (_coconut_case_match_to_1[0], _coconut_case_match_to_1[1], _coconut_case_match_to_1[2])  #338 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #338 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "xhtml"):  #338 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3) and (_coconut_case_match_to_1[1] == "xhtml"):  #338 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #338 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #338 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, "xhtml", _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #338 (line in Coconut source)
@@ -633,7 +633,7 @@ def pContent(element: Element) -> Maybe[EntryContent]:  #328 (line in Coconut so
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #339 (line in Coconut source)
                 _coconut_match_set_name_media_type = _coconut_sentinel  #339 (line in Coconut source)
                 media_type = _coconut_sentinel  #339 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #339 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #339 (line in Coconut source)
                 _coconut_match_set_name_media_type = _coconut_case_match_to_1[1]  #339 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #339 (line in Coconut source)
             if _coconut_case_match_check_1:  #339 (line in Coconut source)

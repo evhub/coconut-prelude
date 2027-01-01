@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1ede09cf
+# __coconut_hash__ = 0xfe24e08
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Foldable/WithIndex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -240,7 +240,7 @@ def ifoldr(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], init: T
                 raise _coconut_FunctionMatchError('def (acc, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
             _coconut_match_set_name_acc = _coconut_match_args[0]  #48 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_args[1]  #48 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #48 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #48 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def (acc, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_3[0]  #48 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_3[1]  #48 (line in Coconut source)
@@ -283,7 +283,7 @@ def ifoldl(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], init: T
                 raise _coconut_FunctionMatchError('def (acc, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #55 (line in Coconut source)
             _coconut_match_set_name_acc = _coconut_match_args[0]  #55 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_args[1]  #55 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #55 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #55 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def (acc, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #55 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_4[0]  #55 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_4[1]  #55 (line in Coconut source)
@@ -328,7 +328,7 @@ def itraverse_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], t: T.Any) 
             if not (_coconut_match_args_len == 1):  #66 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, x))', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_args[0]  #66 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #66 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #66 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, x))', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_5[0]  #66 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_5[1]  #66 (line in Coconut source)
@@ -446,7 +446,7 @@ def ifoldrM(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], init: 
                 raise _coconut_FunctionMatchError('def ((i, x), acc)', _coconut_match_args, _coconut_match_kwargs)  #132 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_args[0]  #132 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("acc")  #132 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #132 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #132 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, x), acc)', _coconut_match_args, _coconut_match_kwargs)  #132 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_6[0]  #132 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_6[1]  #132 (line in Coconut source)
@@ -491,7 +491,7 @@ def ifoldlM(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], init: 
                 raise _coconut_FunctionMatchError('def (acc, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
             _coconut_match_set_name_acc = _coconut_match_args[0]  #139 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_match_args[1]  #139 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #139 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #139 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def (acc, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_8[0]  #139 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_8[1]  #139 (line in Coconut source)

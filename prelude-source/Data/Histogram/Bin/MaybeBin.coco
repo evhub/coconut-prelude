@@ -1,0 +1,66 @@
+"""
+Data.Histogram.Bin.MaybeBin: bins with one more, before all of them, for Nothing.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Histogram.Bin.Classes import (
+    Bin,
+    binEq,
+    fromIndex,
+    nBins,
+    toIndex,
+    VariableBin,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, readBin
+from prelude.Data.Histogram.Generic import Histogram
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+data MaybeBin[B](bin: B) from Bin[Maybe[T.Any]], VariableBin[Maybe[T.Any]]:
+    """
+    newtype MaybeBin bin = MaybeBin bin
+    """
+
+    def __toIndex__(self, x: Maybe[T.Any]) -> int = _index(_inside(self), x)
+
+    def __fromIndex__(self, i: int) -> Maybe[T.Any] =
+        nothing if i == 0 else Just(fromIndex(_inside(self), i - 1))
+
+    def __nBins__(self) -> int = 1 + nBins(_inside(self))
+
+    def __binSizeN__(self, i: int) -> Maybe[T.Any] =
+        nothing if i == 0 else Just(T.cast(T.Any, self.bin).__binSizeN__(i - 1))
+
+    def __binEq__(self, other: T.Any) -> bool = binEq(_inside(self), other.bin)
+
+    def __show__(self) -> str = "# MaybeBin\n" + show(self.bin)
+
+    @staticmethod
+    def __readBin__(tp: T.Any) -> ReadPrec[MaybeBin[T.Any]] =
+        keyword("MaybeBin").__bind__(_ => readBin(tp).__fmap__(MaybeBin))
+
+
+def _inside(b: MaybeBin[T.Any]) -> Bin[T.Any] = b.bin
+
+
+case def _index:
+    type(b: Bin[T.Any], x: Maybe[T.Any]) -> int
+    case(_, Nothing()) = 0
+    case(b, Just(x)) = i + 1 if i >= 0 else i where:
+        # (Haskell's counts a value that's below every bin as Nothing)
+        i = toIndex(b, x)
+
+
+def fromMaybeBin[B, A](h: Histogram[MaybeBin[B], A]) -> Histogram[B, A] =
+    """
+    fromMaybeBin :: (Bin b, Vector v a) => Histogram v (MaybeBin b) a -> Histogram v b a
+    -- without the Nothings, and with the values that were in no bin (which
+    --  Haskell's loses)
+    """
+    Histogram(h.bins.bin, h.outside, h.histData[1:])
+
+
+__all__ = ["MaybeBin", "fromMaybeBin"]

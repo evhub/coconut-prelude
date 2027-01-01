@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87df1c8
+# __coconut_hash__ = 0xa9f74346
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/System/Console/CmdArgs/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -422,7 +422,7 @@ def _wrapped_line(width: int, line: str) -> _coconut.typing.Sequence[str]:  #90 
                 _coconut_match_set_name_space = _coconut_sentinel  #104 (line in Coconut source)
                 text = _coconut_sentinel  #104 (line in Coconut source)
                 space = _coconut_sentinel  #104 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2):  #104 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2):  #104 (line in Coconut source)
                 _coconut_match_set_name_text = _coconut_case_match_to_1[0]  #104 (line in Coconut source)
                 _coconut_match_set_name_space = _coconut_case_match_to_1[1]  #104 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #104 (line in Coconut source)
@@ -508,7 +508,7 @@ def _show_html(text: _coconut.typing.Sequence[Text]) -> str:  #112 (line in Coco
                     _coconut_match_temp_8 = _coconut_match_args[0]  #119 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_8, Cols):  #119 (line in Coconut source)
                         _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Cols and _coconut.len(_coconut_match_temp_8) == 1 else _coconut_match_data_fields(_coconut_match_temp_8, Cols, 'Cols', 1)  #119 (line in Coconut source)
-                        if (_coconut_match_temp_9 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_9[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.abc.Iterable))):  #119 (line in Coconut source)
+                        if (_coconut_match_temp_9 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_9[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_9[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9[0], "ndim", 1) != 0))):  #119 (line in Coconut source)
                             _coconut_match_temp_10 = _coconut.list(_coconut_match_temp_9[0])  #119 (line in Coconut source)
                             if _coconut.len(_coconut_match_temp_10) >= 1:  #119 (line in Coconut source)
                                 _coconut_match_set_name_last = _coconut_match_temp_10[-1]  #119 (line in Coconut source)

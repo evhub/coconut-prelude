@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd603f662
+# __coconut_hash__ = 0xfcfc025d
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Formatters.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1198,7 +1198,7 @@ def _write_side(label: str, lines: T.List[FormatM[T.Any]]) -> FormatM[T.Any]:  #
             if not (_coconut_match_args_len == 1):  #476 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, line))', _coconut_match_args, _coconut_match_kwargs)  #476 (line in Coconut source)
             _coconut_match_temp_27 = _coconut_match_args[0]  #476 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_27, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_27, _coconut.list) or _coconut.isinstance(_coconut_match_temp_27, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_27) == 2)):  #476 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_27, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_27, _coconut.list) or _coconut.isinstance(_coconut_match_temp_27, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_27, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_27) == 2)):  #476 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, line))', _coconut_match_args, _coconut_match_kwargs)  #476 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_27[0]  #476 (line in Coconut source)
             _coconut_match_set_name_line = _coconut_match_temp_27[1]  #476 (line in Coconut source)
@@ -1413,7 +1413,7 @@ async def _failed_formatter() -> FormatM[T.Any]:  #534 (line in Coconut source)
             if not (_coconut_match_args_len == 1):  #538 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((n, record))', _coconut_match_args, _coconut_match_kwargs)  #538 (line in Coconut source)
             _coconut_match_temp_36 = _coconut_match_args[0]  #538 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list) or _coconut.isinstance(_coconut_match_temp_36, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_36) == 2)):  #538 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list) or _coconut.isinstance(_coconut_match_temp_36, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_36, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_36) == 2)):  #538 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((n, record))', _coconut_match_args, _coconut_match_kwargs)  #538 (line in Coconut source)
             _coconut_match_set_name_n = _coconut_match_temp_36[0]  #538 (line in Coconut source)
             _coconut_match_set_name_record = _coconut_match_temp_36[1]  #538 (line in Coconut source)

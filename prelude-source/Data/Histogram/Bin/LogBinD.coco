@@ -1,0 +1,107 @@
+"""
+Data.Histogram.Bin.LogBinD: bins each of which is so many times as large as the
+one before.
+"""
+
+import math as _math
+
+from prelude.base.classes import liftA3
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.Histogram.Bin.Classes import (
+    _close,
+    _floored,
+    _merged,
+    Bin1D,
+    CutDirection,
+    MergeableBin,
+    SliceableBin,
+    VariableBin,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, value
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+data LogBinD(
+    base: float,
+    ratio: float,
+    size: int,
+) from Bin1D[float], VariableBin[float], SliceableBin, MergeableBin:
+    """
+    data LogBinD  -- the lower bound, the ratio of bins' sizes, and how many there are
+    """
+
+    def __toIndex__(self, x: float) -> int = (
+        _floored(_math.log(times) / _math.log(self.ratio))
+        if times > 0 and self.size
+        else -1
+    ) where:
+        times = x / self.base
+
+    def __fromIndex__(self, i: int) -> float = self.base * self.ratio ** (i + 0.5)
+
+    def __nBins__(self) -> int = self.size
+
+    def __binInterval__(self, i: int) -> (float; float) = (lo, lo * self.ratio) where:
+        lo = self.base * self.ratio**i
+
+    def __lowerLimit__(self) -> float = self.base
+
+    def __upperLimit__(self) -> float = self.base * self.ratio**self.size
+
+    def __sliceBin__(self, i: int, j: int) -> LogBinD =
+        LogBinD(self.base * self.ratio**i, self.ratio, j - i + 1)
+
+    def __mergeBins__(self, cut: CutDirection, k: int) -> LogBinD =
+        LogBinD(self.base * self.ratio**off, self.ratio**k, n) where:
+            off, n = _merged(cut, k, self.size)
+
+    def __binSizeN__(self, i: int) -> float = hi - lo where:
+        lo, hi = self.__binInterval__(i)
+
+    def __binEq__(self, other: LogBinD) -> bool = (
+        self.size == other.size
+        and _close(self.base, other.base, self.base)
+        and _close(self.ratio, other.ratio, self.ratio)
+    )
+
+    def __show__(self) -> str =
+        f"# LogBinD\n# Lo   = {show(self.base)}\n# N    = {show(self.size)}\n# Hi   = {show(self.__upperLimit__())}\n"
+
+    @staticmethod
+    def __readBin__() -> ReadPrec[LogBinD] = keyword("LogBinD").__bind__(
+        _ => liftA3(logBinD, value("Lo", float), value("N", int), value("Hi", float))
+    )
+
+
+def logBinDIncrement(b: LogBinD) -> float =
+    """
+    logBinDIncrement :: LogBinD -> Double
+    """
+    b.ratio
+
+
+case def logBinD:
+    """
+    logBinD :: Double -> Int -> Double -> LogBinD
+    -- from a lower bound, how many bins there are, and an upper bound
+    """
+    type(lo: float, n: int, hi: float) -> LogBinD
+    case(lo, _, hi if lo * hi <= 0) = error("logBinD: interval must not include zero")
+    case(_, n, _ if n < 0) = error("logBinD: negative number of bins")
+    case(lo, n, hi) = LogBinD(float(lo), (hi / lo) ** (1 / max(n, 1)), n)
+
+
+case def logBinDN:
+    """
+    logBinDN :: Double -> Double -> Int -> LogBinD
+    -- from a lower bound, a ratio that's greater than 1, and how many bins there are
+    """
+    type(lo: float, ratio: float, n: int) -> LogBinD
+    case(lo, _, _ if lo == 0) = error("logBinDN: zero lower bound")
+    case(_, ratio, _ if ratio <= 1) = error("logBinDN: increment isn't greater than 1")
+    case(_, _, n if n < 0) = error("logBinDN: negative number of bins")
+    case(lo, ratio, n) = LogBinD(float(lo), float(ratio), n)
+
+
+__all__ = ["LogBinD", "logBinDIncrement", "logBinD", "logBinDN"]

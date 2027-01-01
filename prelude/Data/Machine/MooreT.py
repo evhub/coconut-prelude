@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c3bdde6
+# __coconut_hash__ = 0xf7ff2031
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Machine/MooreT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -204,9 +204,9 @@ class MooreT(_coconut_data_fields_MooreT[_coconut_typevar_A_0, _coconut_typevar_
                     raise _coconut_FunctionMatchError('def ((x, step), (y, other_step))', _coconut_match_args, _coconut_match_kwargs)  #31 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0]  #31 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[1]  #31 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #31 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #31 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, step), (y, other_step))', _coconut_match_args, _coconut_match_kwargs)  #31 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #31 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #31 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, step), (y, other_step))', _coconut_match_args, _coconut_match_kwargs)  #31 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_0[0]  #31 (line in Coconut source)
                 _coconut_match_set_name_step = _coconut_match_temp_0[1]  #31 (line in Coconut source)
@@ -247,7 +247,7 @@ class MooreT(_coconut_data_fields_MooreT[_coconut_typevar_A_0, _coconut_typevar_
                 if not (_coconut_match_args_len == 1):  #45 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #45 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0]  #45 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2)):  #45 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_2) == 2)):  #45 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #45 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_2[0]  #45 (line in Coconut source)
                 _coconut_match_set_name_step = _coconut_match_temp_2[1]  #45 (line in Coconut source)
@@ -299,7 +299,7 @@ class MooreT(_coconut_data_fields_MooreT[_coconut_typevar_A_0, _coconut_typevar_
                 if not (_coconut_match_args_len == 1):  #60 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #60 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[0]  #60 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #60 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #60 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #60 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_3[0]  #60 (line in Coconut source)
                 _coconut_match_set_name_step = _coconut_match_temp_3[1]  #60 (line in Coconut source)
@@ -346,7 +346,7 @@ def unfoldMooreT(func: _coconut.typing.Callable[[T.Any], T.Any], state: T.Any) -
             if not (_coconut_match_args_len == 1):  #76 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #76 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_args[0]  #76 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #76 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #76 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #76 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_4[0]  #76 (line in Coconut source)
             _coconut_match_set_name_step = _coconut_match_temp_4[1]  #76 (line in Coconut source)
@@ -406,7 +406,7 @@ def firstM(func: _coconut.typing.Callable[[T.Any], T.Any], m: MooreT[T.Any, T.An
             if not (_coconut_match_args_len == 1):  #91 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_args[0]  #91 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #91 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #91 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_5[0]  #91 (line in Coconut source)
             _coconut_match_set_name_step = _coconut_match_temp_5[1]  #91 (line in Coconut source)
@@ -442,7 +442,7 @@ def secondM(func: _coconut.typing.Callable[[T.Any], T.Any], m: MooreT[T.Any, T.A
         if not (_coconut_match_args_len == 1):  #102 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #102 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_match_args[0]  #102 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #102 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #102 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #102 (line in Coconut source)
         _coconut_match_set_name_x = _coconut_match_temp_6[0]  #102 (line in Coconut source)
         _coconut_match_set_name_step = _coconut_match_temp_6[1]  #102 (line in Coconut source)
@@ -485,7 +485,7 @@ def hoist(nat: _coconut.typing.Callable[[T.Any], T.Any], m: MooreT[_coconut_type
             if not (_coconut_match_args_len == 1):  #112 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_match_args[0]  #112 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2)):  #112 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_7) == 2)):  #112 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, step))', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_7[0]  #112 (line in Coconut source)
             _coconut_match_set_name_step = _coconut_match_temp_7[1]  #112 (line in Coconut source)
@@ -527,7 +527,7 @@ def couple(x: MooreT[_coconut_typevar_A_3, _coconut_typevar_B_3], y: MealyT[_coc
         if not (_coconut_match_args_len == 1):  #121 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((b, step))', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
         _coconut_match_temp_8 = _coconut_match_args[0]  #121 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #121 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #121 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((b, step))', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
         _coconut_match_set_name_b = _coconut_match_temp_8[0]  #121 (line in Coconut source)
         _coconut_match_set_name_step = _coconut_match_temp_8[1]  #121 (line in Coconut source)
@@ -551,7 +551,7 @@ def couple(x: MooreT[_coconut_typevar_A_3, _coconut_typevar_B_3], y: MealyT[_coc
             if not (_coconut_match_args_len == 1):  #121 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((a, rest))', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
             _coconut_match_temp_9 = _coconut_match_args[0]  #121 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #121 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #121 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((a, rest))', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
             _coconut_match_set_name_a = _coconut_match_temp_9[0]  #121 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_9[1]  #121 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc848cc2c
+# __coconut_hash__ = 0x2f7f6ff6
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1843,7 +1843,7 @@ async def _piece(options: Options) -> Parsec[Pattern]:  #277 (line in Coconut so
                 raise _coconut_FunctionMatchError('def (q, (lo, hi))', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
             _coconut_match_set_name_q = _coconut_match_args[0]  #280 (line in Coconut source)
             _coconut_match_temp_98 = _coconut_match_args[1]  #280 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_98, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_98, _coconut.list) or _coconut.isinstance(_coconut_match_temp_98, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_98) == 2)):  #280 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_98, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_98, _coconut.list) or _coconut.isinstance(_coconut_match_temp_98, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_98, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_98) == 2)):  #280 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def (q, (lo, hi))', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
             _coconut_match_set_name_lo = _coconut_match_temp_98[0]  #280 (line in Coconut source)
             _coconut_match_set_name_hi = _coconut_match_temp_98[1]  #280 (line in Coconut source)
@@ -2475,7 +2475,7 @@ def _farthest(run: _Run, p: Pattern, i: int) -> int:  #477 (line in Coconut sour
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #480 (line in Coconut source)
             _coconut_match_set_name_k = _coconut_sentinel  #480 (line in Coconut source)
             k = _coconut_sentinel  #480 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 1):  #480 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 1):  #480 (line in Coconut source)
             _coconut_match_set_name_k = _coconut_case_match_to_2[0]  #480 (line in Coconut source)
             _coconut_case_match_check_2 = True  #480 (line in Coconut source)
         if _coconut_case_match_check_2:  #480 (line in Coconut source)

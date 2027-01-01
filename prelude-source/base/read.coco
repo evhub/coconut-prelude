@@ -671,6 +671,9 @@ case def _reads_as:
         s,
         if typ is not None and unalias(typ) `defines` "__readsPrec__"
     ) = method(unalias(typ), "__readsPrec__")(0, s)
+    case(typ, s, if type_parts(typ)[0] `defines` "__readsAs__") =
+        method(cls, "__readsAs__")(*args)(s) where:
+            cls, args = type_parts(typ)
     # (a value of a union of such types is any that one of them can read)
     case(
         typ,
@@ -688,7 +691,8 @@ case def read[A]:
     --  checks that the result is a T, converting the numbers and containers
     --  in it if necessary (e.g. read("1", float) == 1.0, and read("Just [1]",
     --  Maybe[T.List[float]]) == Just([1.0])). A type can read itself, with a static
-    --  method __readsPrec__(d, s) that's a ReadS.
+    --  method __readsPrec__(d, s) that's a ReadS, or with __readsAs__(*args),
+    --  which gets the type's arguments, and gives a ReadS.
     """
     type(s: str) -> T.Any
     type(s: str, typ: TypeForm[A]) -> A

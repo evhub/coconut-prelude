@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f5557bd
+# __coconut_hash__ = 0x4e246684
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Test/DejaFu/Conc/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1452,7 +1452,7 @@ else:  #487 (line in Coconut source)
                 _coconut_match_temp_43 = _coconut_match_args[0]  #495 (line in Coconut source)
                 _coconut_match_set_name_ctx = _coconut_match_args[1]  #495 (line in Coconut source)
                 _coconut_match_temp_44 = _coconut_match_args[3]  #495 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_43, SequentialConsistency if TYPE_CHECKING or _coconut_type(SequentialConsistency) is _coconut_type else _coconut_checkable(SequentialConsistency))) and ((_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list) or _coconut.isinstance(_coconut_match_temp_44, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_44) == 3):  #495 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_43, SequentialConsistency if TYPE_CHECKING or _coconut_type(SequentialConsistency) is _coconut_type else _coconut_checkable(SequentialConsistency))) and ((_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list) or _coconut.isinstance(_coconut_match_temp_44, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_44, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_44) == 3):  #495 (line in Coconut source)
                     _coconut_match_temp_45 = _coconut_match_fields(_coconut_match_temp_43, SequentialConsistency, 'SequentialConsistency', 0)  # type: _coconut_matched_fields  #495 (line in Coconut source)
                     _coconut_match_set_name_ref = _coconut_match_temp_44[1]  #495 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_44[2]  #495 (line in Coconut source)

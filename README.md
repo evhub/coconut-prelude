@@ -461,6 +461,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.TDigest` (`.Vector`, `.NonEmpty`, `.Postprocess`) | Quantiles of more numbers than there's room for (the tdigest package): `tdigest(100, times) \|> quantile$(0.99)` |
 | `prelude.Data.KdMap` and `.KdTree` (`.Static`, `.Dynamic`) | Points in any number of dimensions, and finding the nearest ones (the kdt package): `nearest(build(tuple, points), (2, 2))`, `inRadius(points, 3, (2, 2))` |
 | `prelude.Data.RTree` (+ `.MBB`, `.Strict`) | A map whose keys are rectangles (the data-r-tree package): `intersect(mbb(3, 0, 7, 1), city)` finds the values of those that touch one, without looking at all of them |
+| `prelude.Data.Histogram` (+ `.Fill`, `.ST`, and `.Bin` with `.BinVar`, `.MaybeBin`, and `.Extra`) | Histograms with any kind of bins, in one dimension or two, several of which can be filled in one pass (the histogram-fill package): `fillBuilder(mkSimple(binD(0, 4, 2)), xs)`, `mkSimple(binI(1, 6) >< binI(1, 6))`, `joinHBuilder([ages, ages <<? adult])` |
 | `prelude.Data.Poly` (`.Sparse`, `.Multi`, `.Laurent`, `.Multi.Laurent`, `.Orthogonal`, …) | Polynomials (the poly package), in one variable or many, whose coefficients can be from any semiring: `(X + Y) ** 2`, `eval`, `subst`, `deriv`, `integral`, `gcd`, `quotRem`, negative powers, and Legendre's, Chebyshev's, Hermite's, … |
 | `prelude.Data.Mod` | Integers by a modulus (the mod package): `Mod(3, 10) ** -1` |
 | `prelude.Math.NumberTheory` (`.Primes`, `.ArithmeticFunctions`, `.Moduli`, `.Quadratic.GaussianIntegers`, `.Recurrences`, `.Zeta`, `.DirichletCharacters`, `.Roots`, …) | Number theory (arithmoi, integer-roots): `factorise(2 ** 64 + 1)`, `primes$[10 ** 6]`, primality with a proof, counting primes, totients and divisors (also by a sieve, or backwards), square roots, equations, and discrete logarithms by a modulus, Gaussian and Eisenstein integers, and sequences such as `partition`, `bernoulli`, and `stirling2` |
@@ -608,6 +609,8 @@ make watch    # recompile on changes
 ## Changes in 0.74.0
 
 - New: `Data.RTree` (**data-r-tree**): a map from rectangles, which quickly finds those that touch another, are inside of it, or are around it. `fromList` packs them all at once, which is faster than inserting each. Haskell's loses entries if two of its nodes have the same box, can have a key twice after `insert`, and prefers the wrong side in some `union`s; this doesn't.
+- New: `Data.Histogram` (**histogram-fill**): bins of ints, floats, enumerations, and pairs, or as large as you say; builders, which choose, change, and join what's counted; and slices, projections, and text that can be read again. In Haskell's, `binIntN` and the conversion of `BinI` to `BinInt` give bins of the wrong size, a `MaybeBin` counts values below its bins as `Nothing`, `rebin` fails for more bins than there are, and `BinPermute` for a value that's in no bin; these don't.
+- A type whose text depends on its arguments can define `__readsAs__(*args)`, and `read(s, Histogram[BinD, int])` uses it.
 
 ## Changes in 0.73.0
 

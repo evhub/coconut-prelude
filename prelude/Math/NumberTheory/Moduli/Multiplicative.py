@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeee2f5a3
+# __coconut_hash__ = 0xa22309eb
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Math/NumberTheory/Moduli/Multiplicative.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -636,7 +636,7 @@ def discrete_logarithm(p: int, k: int, a: int, b: int) -> int:  #115 (line in Co
         _coconut_match_temp_33 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #125 (line in Coconut source)
         if _coconut_match_temp_33 is not None:  #125 (line in Coconut source)
             _coconut_match_temp_34 = _coconut_match_temp_33[0]  #125 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) == 2):  #125 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_34, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_34) == 2):  #125 (line in Coconut source)
                 _coconut_match_set_name_n = _coconut_match_temp_34[0]  #125 (line in Coconut source)
                 _coconut_match_set_name_order = _coconut_match_temp_34[1]  #125 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #125 (line in Coconut source)
@@ -744,7 +744,7 @@ def _pollard(p: int, a: int, b: int) -> int:  #157 (line in Coconut source)
                 if not (_coconut_match_args_len == 1):  #177 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((t, h))', _coconut_match_args, _coconut_match_kwargs)  #177 (line in Coconut source)
                 _coconut_match_temp_35 = _coconut_match_args[0]  #177 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_35) == 2)):  #177 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_35, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_35) == 2)):  #177 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((t, h))', _coconut_match_args, _coconut_match_kwargs)  #177 (line in Coconut source)
                 _coconut_match_set_name_t = _coconut_match_temp_35[0]  #177 (line in Coconut source)
                 _coconut_match_set_name_h = _coconut_match_temp_35[1]  #177 (line in Coconut source)

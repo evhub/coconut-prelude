@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x34c10cc
+# __coconut_hash__ = 0xa73534db
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Database/Redis/Commands/Cluster.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -659,7 +659,7 @@ class ClusterSlotsResponseEntry(_coconut.NamedTuple("ClusterSlotsResponseEntry",
                 _coconut_match_temp_4 = _coconut_match_temp_3[0]  #245 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_4, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #245 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #245 (line in Coconut source)
-                    if (_coconut_match_temp_5 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_5[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_5[0], _coconut.abc.Iterable))):  #245 (line in Coconut source)
+                    if (_coconut_match_temp_5 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_5[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_5[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5[0], "ndim", 1) != 0))):  #245 (line in Coconut source)
                         _coconut_match_temp_6 = _coconut.list(_coconut_match_temp_5[0])  #245 (line in Coconut source)
                         if _coconut.len(_coconut_match_temp_6) >= 3:  #245 (line in Coconut source)
                             _coconut_match_temp_7 = _coconut_match_temp_6[0]  #245 (line in Coconut source)
@@ -1147,7 +1147,7 @@ class ClusterSlotStatsResponseEntry(_coconut.NamedTuple("ClusterSlotStatsRespons
                     _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  # type: _coconut_matched_fields  #349 (line in Coconut source)
                     if _coconut_match_temp_24 is not None:  #349 (line in Coconut source)
                         _coconut_match_temp_25 = _coconut_match_temp_24[0]  #349 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_25, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_25, _coconut.list) or _coconut.isinstance(_coconut_match_temp_25, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_25) == 2):  #349 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_25, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_25, _coconut.list) or _coconut.isinstance(_coconut_match_temp_25, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_25, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_25) == 2):  #349 (line in Coconut source)
                             _coconut_match_set_name_slot = _coconut_match_temp_25[0]  #349 (line in Coconut source)
                             _coconut_match_temp_26 = _coconut_match_temp_25[0]  #349 (line in Coconut source)
                             _coconut_match_set_name_metrics = _coconut_match_temp_25[1]  #349 (line in Coconut source)
@@ -1393,7 +1393,7 @@ class ClusterMigrationTask(_coconut.NamedTuple("ClusterMigrationTask", [("cluste
                     _coconut_match_temp_34 = _coconut_match_fields(_coconut_match_temp_33, Just, 'Just', 1)  # type: _coconut_matched_fields  #453 (line in Coconut source)
                     if _coconut_match_temp_34 is not None:  #453 (line in Coconut source)
                         _coconut_match_temp_35 = _coconut_match_temp_34[0]  #453 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_35) == 1):  #453 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_35, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_35) == 1):  #453 (line in Coconut source)
                             _coconut_match_set_name_nested = _coconut_match_temp_35[0]  #453 (line in Coconut source)
                             _coconut_match_temp_36 = _coconut_match_temp_35[0]  #453 (line in Coconut source)
                             if _coconut.isinstance(_coconut_match_temp_36, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #453 (line in Coconut source)

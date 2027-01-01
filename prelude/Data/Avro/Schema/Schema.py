@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcac7c4f0
+# __coconut_hash__ = 0x9877f973
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Data/Avro/Schema/Schema.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -4531,7 +4531,7 @@ def _logical_problems(schema: Schema) -> T.List[str]:  #1005 (line in Coconut so
         _coconut_match_set_name_scale = _coconut_sentinel  #1008 (line in Coconut source)
         precision = _coconut_sentinel  #1008 (line in Coconut source)
         scale = _coconut_sentinel  #1008 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_7, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_7) == 2):  #1008 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_7, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_7) == 2):  #1008 (line in Coconut source)
         _coconut_match_temp_173 = _coconut_case_match_to_7[0]  #1008 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_173, Decimal):  #1008 (line in Coconut source)
             _coconut_match_temp_174 = _coconut_match_data_fields(_coconut_match_temp_173, Decimal, 'Decimal', 2)  #1008 (line in Coconut source)
@@ -4561,7 +4561,7 @@ def _logical_problems(schema: Schema) -> T.List[str]:  #1005 (line in Coconut so
             precision = _coconut_sentinel  #1012 (line in Coconut source)
             name = _coconut_sentinel  #1012 (line in Coconut source)
             size = _coconut_sentinel  #1012 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_7, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_7) == 2):  #1012 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_7, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_7) == 2):  #1012 (line in Coconut source)
             _coconut_match_temp_175 = _coconut_case_match_to_7[0]  #1012 (line in Coconut source)
             _coconut_match_temp_176 = _coconut_case_match_to_7[1]  #1012 (line in Coconut source)
             if (_coconut.isinstance(_coconut_match_temp_175, Decimal)) and (_coconut.isinstance(_coconut_match_temp_176, Fixed)):  #1012 (line in Coconut source)
@@ -4593,7 +4593,7 @@ def _logical_problems(schema: Schema) -> T.List[str]:  #1005 (line in Coconut so
             _coconut_match_set_name_size = _coconut_sentinel  #1015 (line in Coconut source)
             name = _coconut_sentinel  #1015 (line in Coconut source)
             size = _coconut_sentinel  #1015 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_7, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_7) == 2):  #1015 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_7, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_7) == 2):  #1015 (line in Coconut source)
             _coconut_match_temp_179 = _coconut_case_match_to_7[0]  #1015 (line in Coconut source)
             _coconut_match_temp_180 = _coconut_case_match_to_7[1]  #1015 (line in Coconut source)
             if (_coconut.isinstance(_coconut_match_temp_179, Duration)) and (_coconut.isinstance(_coconut_match_temp_180, Fixed)):  #1015 (line in Coconut source)

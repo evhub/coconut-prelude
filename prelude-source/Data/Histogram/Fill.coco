@@ -1,0 +1,457 @@
+"""
+Data.Histogram.Fill: what histograms are made with. A builder takes values, and
+gives something in the end, which can be many histograms at once:
+
+    from prelude.Data.Histogram.Fill import *
+    from prelude.Data.Histogram.Fill import operator <<-, operator <<?
+
+    ages = mkSimple(binI(0, 99)) <<- .age              # what to count
+    adults = ages <<? (.age ..> (. >= 18))             # which ones
+    both = joinHBuilder([ages, adults])                # everything in one pass
+    fillBuilder(both, people)
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, mappend, mempty, pure
+from prelude.base.foldable import _replaced, mapM_, sequenceA, toList, traverse
+from prelude.base.instances import method
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad import when
+import prelude.Data.Histogram.Bin as _Bin
+from prelude.Data.Histogram.Bin import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin import Bin
+from prelude.Data.Histogram.Generic import Histogram
+from prelude.Data.Histogram.ST import MHistogram
+
+
+# Builders:
+
+
+data HBuilderM[M, A, B](hbInput: A -> T.Any, hbOutput: T.Any):
+    """
+    data HBuilderM m a b = HBuilderM {hbInput :: a -> m (), hbOutput :: m b}
+    -- a builder in a monad, that has been started. Functor, Applicative,
+    --  Semigroup, and Monoid, by what they give in the end.
+    """
+
+    def __fmap__[C](self, f: B -> C) -> HBuilderM[M, A, C] =
+        HBuilderM(self.hbInput, \fmap(f, self.hbOutput))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> HBuilderM[T.Any, T.Any, T.Any] =
+        HBuilderM((_ => pure(())), pure(x))
+
+    def __ap__(self, other: HBuilderM[T.Any, T.Any, T.Any]) -> HBuilderM[M, A, T.Any] =
+        HBuilderM(
+            (x => mapM_(f => T.cast(T.Any, f)(x), (self.hbInput, other.hbInput))),
+            liftA2((f, x) => T.cast(T.Any, f)(x), self.hbOutput, other.hbOutput),
+        )
+
+    def __mappend__(
+        self,
+        other: HBuilderM[T.Any, T.Any, T.Any],
+    ) -> HBuilderM[M, A, T.Any] =
+        liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> HBuilderM[T.Any, T.Any, T.Any] = HBuilderM.__pure__(mempty)
+
+    def __modifyIn__[C](self, f: C -> A) -> HBuilderM[M, C, B] =
+        HBuilderM(f ..> self.hbInput, self.hbOutput)
+
+    def __addCut__(self, p: A -> bool) -> HBuilderM[M, A, B] =
+        HBuilderM((x => when(p(x), self.hbInput(x))), self.hbOutput)
+
+    def __fromContainer__(self, items: T.Any -> A$[]) -> HBuilderM[M, T.Any, B] =
+        HBuilderM((xs => mapM_(self.hbInput, items(xs))), self.hbOutput)
+
+
+#: a builder that has been started: where values go, and what gives the result
+type _Started[A, B] = (A -> T.Any; () -> B)
+
+
+data HBuilder[A, B](start: () -> _Started[A, B]):
+    """
+    newtype HBuilder a b = HBuilder (forall m. PrimMonad m => m (HBuilderM m a b))
+    -- a builder that can be used any number of times. (Here it's a function
+    --  that gives another one, to put a value in, and one that gives the
+    --  result: they can change what's theirs, so that filling is fast.)
+    """
+
+    def __fmap__[C](self, f: B -> C) -> HBuilder[A, C] =
+        _changed(self, (put, get) => (put, get ..> f))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> HBuilder[T.Any, T.Any] =
+        HBuilder(() => (const(None), () => x))
+
+    def __ap__(self, other: HBuilder[T.Any, T.Any]) -> HBuilder[A, T.Any] =
+        joinHBuilder([T.cast(T.Any, self), other]).__fmap__(_apply_first)
+
+    def __mappend__(self, other: HBuilder[T.Any, T.Any]) -> HBuilder[A, T.Any] =
+        liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> HBuilder[T.Any, T.Any] = HBuilder.__pure__(mempty)
+
+    def __modifyIn__[C](self, f: C -> A) -> HBuilder[C, B] =
+        _changed(self, (put, get) => (x => put(f(x)), get))
+
+    def __addCut__(self, p: A -> bool) -> HBuilder[A, B] =
+        _changed(self, (put, get) => (x => put(x) if p(x) else None, get))
+
+    def __fromContainer__(self, items: T.Any -> A$[]) -> HBuilder[T.Any, B] =
+        _changed(self, (put, get) => (xs => consume(map(put, items(xs))), get))
+
+
+def _apply_first(both: T.Any) -> T.Any = both[0](both[1])
+
+
+def _changed(
+    h: HBuilder[T.Any, T.Any],
+    f: (T.Any, T.Any) -> T.Any,
+) -> HBuilder[T.Any, T.Any] =
+    HBuilder(() => f(*h.start()))
+
+
+def _started_all(hs: HBuilder[T.Any, T.Any][]) -> (T.List[T.Any]; T.List[T.Any]) =
+    """Where values go, and what gives the results, for several builders."""
+    ([put for put, _ in found], [get for _, get in found]) where:
+        found = [h.start() for h in hs]
+
+
+def modifyOut[C](f: T.Any -> C, h: T.Any) -> T.Any =
+    """
+    class HistBuilder h where
+        modifyOut     :: (b -> b') -> h a b -> h a b'
+        modifyIn      :: (a' -> a) -> h a b -> h a' b
+        fromContainer :: (forall m. Monad m => (a -> m ()) -> f a -> m ()) -> h a b -> h (f a) b
+        addCut        :: (a -> Bool) -> h a b -> h a b
+    -- for HBuilder and HBuilderM
+    """
+    \fmap(f, h)
+
+
+def modifyIn(f: T.Any -> T.Any, h: T.Any) -> T.Any =
+    """
+    modifyIn :: HistBuilder h => (a' -> a) -> h a b -> h a' b
+    """
+    method(h, "__modifyIn__")(f)
+
+
+def fromContainer(items: T.Any -> T.Any$[], h: T.Any) -> T.Any =
+    """
+    fromContainer :: HistBuilder h => (forall m. Monad m => (a -> m ()) -> f a -> m ()) -> h a b -> h (f a) b
+    -- puts in everything that's in a value, which the function gives (where
+    --  Haskell's is one like mapM_)
+    """
+    method(h, "__fromContainer__")(items)
+
+
+def addCut(p: T.Any -> bool, h: T.Any) -> T.Any =
+    """
+    addCut :: HistBuilder h => (a -> Bool) -> h a b -> h a b
+    -- leaves out the values that p is False for
+    """
+    method(h, "__addCut__")(p)
+
+
+# infixl 5 <<-, <<-|, <<?, <<-$
+# infixr 4 -<<
+operator <<-
+operator <<-|
+operator <<?
+operator <<-$
+operator -<<
+
+
+def (h: T.Any) <<- (f: T.Any -> T.Any) -> T.Any =
+    """
+    (<<-) :: HistBuilder h => h a b -> (a' -> a) -> h a' b
+    -- modifyIn, with the builder first
+    """
+    modifyIn(f, h)
+
+
+def (h: T.Any) <<-| (f: T.Any -> T.Any) -> T.Any =
+    """
+    (<<-|) :: (HistBuilder h, Foldable f) => h a b -> (a' -> f a) -> h a' b
+    -- puts in every value of those that f gives
+    """
+    fromContainer(f ..> toList, h)
+
+
+def (h: T.Any) <<? (p: T.Any -> bool) -> T.Any =
+    """
+    (<<?) :: HistBuilder h => h a b -> (a -> Bool) -> h a b
+    -- addCut, with the builder first
+    """
+    addCut(p, h)
+
+
+def (h: T.Any) <<-$ (f: T.Any -> T.Any) -> T.Any =
+    """
+    (<<-$) :: h a b -> (h a b -> h a' b) -> h a' b
+    """
+    f(h)
+
+
+def (f: T.Any -> T.Any) -<< (h: T.Any) -> T.Any =
+    """
+    (-<<) :: HistBuilder h => (b -> b') -> h a b -> h a b'
+    -- modifyOut. (Coconut's operators go from left to right, but that makes no
+    --  difference in f -<< h <<- g.)
+    """
+    modifyOut(f, h)
+
+
+# Using them in a monad:
+
+
+def feedOne[A](h: HBuilderM[T.Any, A, T.Any], x: A) -> T.Any =
+    """
+    feedOne :: HBuilderM m a b -> a -> m ()
+    """
+    h.hbInput(x)
+
+
+def freezeHBuilderM(h: HBuilderM[T.Any, T.Any, T.Any]) -> T.Any =
+    """
+    freezeHBuilderM :: HBuilderM m a b -> m b
+    -- the result so far. More can be put in after it.
+    """
+    h.hbOutput
+
+
+def toHBuilderIO[A, B](h: HBuilder[A, B]) -> IO[HBuilderM[IO, A, B]] =
+    """
+    toHBuilderIO :: HBuilder a b -> IO (HBuilderM IO a b)
+    """
+    IO(() => _in_io(*h.start()))
+
+
+def _in_io(put: T.Any -> T.Any, get: () -> T.Any) -> HBuilderM[IO, T.Any, T.Any] =
+    HBuilderM((x => IO(() => _done(put(x)))), IO(get))
+
+
+def _done(_: T.Any) -> Unit = ()
+
+
+#: toHBuilderST :: HBuilder a b -> ST s (HBuilderM (ST s) a b)
+toHBuilderST = toHBuilderIO
+#: toHBuilderM :: PrimMonad m => HBuilder a b -> m (HBuilderM m a b)  -- (in IO, which is ST too)
+toHBuilderM = toHBuilderIO
+
+
+# Histograms:
+
+
+def mkSimple[B <: Bin](binning: B) -> HBuilder[T.Any, Histogram[B, int]]:
+    """
+    mkSimple :: (Bin bin, Unbox val, Num val) => bin -> HBuilder (BinValue bin) (Histogram bin val)
+    -- counts how many values are in each bin
+    """
+
+    def start():
+        h = MHistogram(0, binning)
+        return (x => h.put(x, (+), 1)), h.frozen
+
+    return HBuilder(start)
+
+
+def mkWeighted[B <: Bin](binning: B) -> HBuilder[(T.Any; T.Any), Histogram[B, T.Any]] =
+    """
+    mkWeighted :: (Bin bin, Unbox val, Num val) => bin -> HBuilder (BinValue bin, val) (Histogram bin val)
+    -- adds up the weights of the values in each bin, from pairs of both
+    """
+    mkFoldBuilder(binning, 0, (+))
+
+
+def mkMonoidal[B <: Bin](
+    binning: B,
+    zero: T.Any = mempty,
+) -> HBuilder[(T.Any; T.Any), Histogram[B, T.Any]] =
+    """
+    mkMonoidal :: (Bin bin, Unbox val, Monoid val) => bin -> HBuilder (BinValue bin, val) (Histogram bin val)
+    -- joins what comes with the values in each bin. Those that nothing comes
+    --  to hold mempty, unless zero is given.
+    """
+    mkFoldBuilder(binning, zero, mappend)
+
+
+def mkFoldBuilder[B <: Bin, V, W](
+    binning: B,
+    zero: V,
+    f: (V, W) -> V,
+) -> HBuilder[(T.Any; W), Histogram[B, V]]:
+    """
+    mkFoldBuilder :: (Bin bin, Unbox val) => bin -> val -> (val -> a -> val) -> HBuilder (BinValue bin, a) (Histogram bin val)
+    -- folds what comes with the values in each bin
+    """
+
+    def start():
+        h = MHistogram(zero, binning)
+        return (def ((x, y)) => h.put(x, f, y)), h.frozen
+
+    return HBuilder(start)
+
+
+# (these are for any type of vectors in Haskell, and there's only one here)
+mkSimpleG = mkSimple
+mkWeightedG = mkWeighted
+mkMonoidalG = mkMonoidal
+mkFoldBuilderG = mkFoldBuilder
+
+
+def mkFolder[A, B](init: B, f: (A, B) -> B) -> HBuilder[A, B]:
+    """
+    mkFolder :: b -> (a -> b -> b) -> HBuilder a b
+    -- a fold, which isn't a histogram at all
+    """
+
+    def start():
+        acc = [init]
+
+        def put(x):
+            acc[0] = f(x, acc[0])  # NOQA (only this builder sees it)
+
+        return put, () => acc[0]
+
+    return HBuilder(start)
+
+
+def mkStatefulBuilder(
+    put: T.Any -> T.Any,
+    get: T.Any,
+) -> HBuilderM[T.Any, T.Any, T.Any] =
+    """
+    mkStatefulBuilder :: (a -> m ()) -> m b -> HBuilderM m a b
+    """
+    HBuilderM(put, get)
+
+
+# Filling:
+
+
+def fillBuilder[A, B](h: HBuilder[A, B], xs: T.Any) -> B:
+    """
+    fillBuilder :: Foldable f => HBuilder a b -> f a -> b
+    """
+    put, get = h.start()
+    (
+        xs
+        |> toList
+        |> map$(put)
+        |> consume
+    )
+    return get()
+
+
+#: fillBuilderVec :: Vector v a => HBuilder a b -> v a -> b
+fillBuilderVec = fillBuilder
+
+
+def forceInt[B](h: Histogram[B, int]) -> Histogram[B, int] =
+    """
+    forceInt :: Histogram v bin Int -> Histogram v bin Int
+    """
+    h
+
+
+def forceDouble[B](h: Histogram[B, float]) -> Histogram[B, float] =
+    """
+    forceDouble :: Histogram v bin Double -> Histogram v bin Double
+    """
+    h
+
+
+def forceFloat[B](h: Histogram[B, float]) -> Histogram[B, float] =
+    """
+    forceFloat :: Histogram v bin Float -> Histogram v bin Float
+    """
+    h
+
+
+# Several at once:
+
+
+def joinHBuilder(hs: T.Any) -> HBuilder[T.Any, T.Any]:
+    """
+    joinHBuilder :: Traversable f => f (HBuilder a b) -> HBuilder a (f b)
+    -- puts each value into all of them
+    """
+
+    def start():
+        puts, gets = _started_all(list(toList(hs)))
+        return (x => consume(put(x) for put in puts)), () => _replaced(
+            hs, [get() for get in gets]
+        )
+
+    return HBuilder(start)
+
+
+def joinHBuilderM(hs: T.Any) -> HBuilderM[T.Any, T.Any, T.Any] =
+    """
+    joinHBuilderM :: (Traversable f, Monad m) => f (HBuilderM m a b) -> HBuilderM m a (f b)
+    """
+    sequenceA(hs)
+
+
+def treeHBuilder(fs: T.Any, h: HBuilder[T.Any, T.Any]) -> HBuilder[T.Any, T.Any] =
+    """
+    treeHBuilder :: Traversable f => f (HBuilder a b -> HBuilder a' b') -> HBuilder a b -> HBuilder a' (f b')
+    -- what each function makes of a builder, joined
+    """
+    joinHBuilder(\fmap(f => f(h), fs))
+
+
+def treeHBuilderM(
+    fs: T.Any,
+    h: HBuilderM[T.Any, T.Any, T.Any],
+) -> HBuilderM[T.Any, T.Any, T.Any] =
+    """
+    treeHBuilderM :: (Monad m, Traversable f) => f (HBuilderM m a b -> HBuilderM m a' b') -> HBuilderM m a b -> HBuilderM m a' (f b')
+    """
+    traverse(f => f(h), fs)
+
+
+__all__ = [
+    *_Bin.__all__,
+    "modifyOut",
+    "modifyIn",
+    "fromContainer",
+    "addCut",
+    (<<-).__name__,
+    (<<-|).__name__,
+    (<<?).__name__,
+    (<<-$).__name__,
+    (-<<).__name__,
+    "HBuilderM",
+    "feedOne",
+    "freezeHBuilderM",
+    "HBuilder",
+    "toHBuilderST",
+    "toHBuilderIO",
+    "toHBuilderM",
+    "mkSimple",
+    "mkWeighted",
+    "mkMonoidal",
+    "mkFoldBuilder",
+    "mkSimpleG",
+    "mkWeightedG",
+    "mkMonoidalG",
+    "mkFoldBuilderG",
+    "mkFolder",
+    "mkStatefulBuilder",
+    "fillBuilder",
+    "fillBuilderVec",
+    "forceInt",
+    "forceDouble",
+    "forceFloat",
+    "joinHBuilder",
+    "joinHBuilderM",
+    "treeHBuilderM",
+    "treeHBuilder",
+]

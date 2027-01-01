@@ -49,6 +49,8 @@ from prelude.Test.QuickCheck import (
 )
 import prelude.Data.Bimap as _Bimap
 import prelude.Data.Heap as _Heap
+from prelude.Data.Histogram.Bin.BinVar import binVar as _binVar, BinVar as _BinVar
+import prelude.Data.Histogram.Generic as _Histogram
 import prelude.Data.IntegerInterval as _IntegerInterval
 import prelude.Data.Interval as _I
 import prelude.Data.IntervalMap.Lazy as _IntervalMap
@@ -264,6 +266,65 @@ _via(
     (a=int) => T.List[T.Tuple[_RTree.MBB, a]],
     _RTree.fromList,
     _RTree.toList,
+)
+
+
+# Histograms, and their bins:
+
+
+_via(
+    _Histogram.BinI,
+    () => type (int; int),
+    (def ((x, y)) => _Histogram.binI(min(x, y), max(x, y))),
+    tuple,
+)
+_via(
+    _Histogram.BinInt,
+    () => type (int; int; int),
+    (def ((lo, step, n)) => _Histogram.binIntStep(lo, abs(step) + 1, abs(n))),
+    (def ((lo, step, n)) => (lo, step - 1, n)),
+)
+_via(
+    _Histogram.BinD,
+    () => type (float; float; int),
+    (def ((lo, step, n)) => _Histogram.binDstep(lo, abs(step) + 1, abs(n) + 1)),
+    (def ((lo, step, n)) => (lo, step - 1, n - 1)),
+)
+_via(
+    _Histogram.BinF,
+    (f=float) => type (f; f; int),
+    (def ((lo, step, n)) => _Histogram.binFstep(lo, abs(step) + 1, abs(n) + 1)),
+    (def ((lo, step, n)) => (lo, step - 1, n - 1)),
+)
+_via(
+    _Histogram.LogBinD,
+    () => type (float; float; int),
+    (def ((lo, ratio, n)) => _Histogram.logBinDN(abs(lo) + 1, abs(ratio) + 1.5, abs(n))),
+    (def ((lo, ratio, n)) => (lo - 1, ratio - 1.5, n)),
+)
+_via(
+    _BinVar,
+    (a=float) => type (a; a; T.List[a]),
+    (def ((x, y, zs)) => _binVar(sorted({x, *zs, y if y != x else x + 1}))),
+    (def (b) => (b.cuts[0], b.cuts[-1], list(b.cuts[1:-1]))),
+)
+_via(
+    _Histogram.Histogram,
+    (b=_Histogram.BinI, a=int) => type (b; Maybe[(a; a)]; a; T.List[a]),
+    (def ((bins, outside, x, xs)) => _Histogram.histogramUO(
+        bins,
+        outside,
+        (xs :: cycle([x]))$[: _Histogram.nBins(bins)],
+    )),
+    # (the values are made smaller, but there are always as many)
+    (
+        def (h) => (
+            h.bins,
+            h.outside,
+            h.histData[0] if h.histData else 0,
+            list(h.histData),
+        )
+    ),
 )
 
 

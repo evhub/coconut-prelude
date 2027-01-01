@@ -1,0 +1,119 @@
+"""
+Data.Histogram.Bin.BinVar: bins of any sizes, which are between the cuts in a
+list. (Haskell's BinVarG and BinVar are the same here.)
+"""
+
+import bisect as _bisect
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.Histogram.Bin.Classes import (
+    _close,
+    Bin,
+    Bin1D,
+    binsList,
+    SliceableBin,
+    VariableBin,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, value
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+data BinVar[A](cuts: T.Tuple[A, ...]) from Bin1D[A], VariableBin[A], SliceableBin:
+    """
+    newtype BinVarG v a = BinVarG (v a)
+    """
+
+    def __toIndex__(self, x: A) -> int = (
+        _bisect.bisect_right(T.cast(T.Any, self.cuts), x) - 1
+    )
+
+    def __fromIndex__(self, i: int) -> A = (T.cast(T.Any, lo) + hi) / 2 where:
+        lo, hi = self.__binInterval__(i)
+
+    def __nBins__(self) -> int = max(0, len(self.cuts) - 1)
+
+    def __binInterval__(self, i: int) -> (A; A) = (
+        (self.cuts[i], self.cuts[i + 1]) if 0 <= i < self.__nBins__()
+        else error(f"BinVar: there's no bin {i}")
+    )
+
+    def __lowerLimit__(self) -> A = self.cuts[0]
+
+    def __upperLimit__(self) -> A = self.cuts[-1]
+
+    def __sliceBin__(self, i: int, j: int) -> BinVar[A] = BinVar(self.cuts[i : j + 2])
+
+    def __binSizeN__(self, i: int) -> A = T.cast(T.Any, hi) - lo where:
+        lo, hi = self.__binInterval__(i)
+
+    def __binEq__(self, other: T.Any) -> bool =
+        len(self.cuts) == len(other.cuts) and all(
+            _close(x, y, max(abs(T.cast(T.Any, x)), abs(y)))
+            for x, y in zip(self.cuts, other.cuts)
+        )
+
+    def __show__(self) -> str = f"# BinVar\n# cuts = {show(list(self.cuts))}\n"
+
+    @staticmethod
+    def __readBin__(tp: T.Any = float) -> ReadPrec[BinVar[T.Any]] =
+        keyword("BinVar").__bind__(_ => value("cuts", T.List[tp]).__fmap__(binVar))
+
+    @staticmethod
+    def __convertBin__(b: Bin[T.Any], *_: T.Any) -> BinVar[T.Any] =
+        """The same bins as any that are intervals, each of which ends where the next one begins."""
+        b if b `isinstance` BinVar else binVar([
+            T.cast(T.Any, b).__lowerLimit__(),
+            *(hi for _, hi in binsList(T.cast(T.Any, b))),
+        ])
+
+
+def unsafeBinVar[A](cuts: A$[]) -> BinVar[A] =
+    """
+    unsafeBinVar :: v a -> BinVarG v a
+    """
+    BinVar(tuple(cuts))
+
+
+def binVar[A](cuts: A$[]) -> BinVar[A] =
+    """
+    binVar :: (Vector v a, Vector v Bool, Ord a) => v a -> BinVarG v a
+    -- the bins between cuts, of which there must be two at least, in
+    --  ascending order
+    """
+    (
+        error("binVar: nonpositive number of bins") if len(found) < 2
+        else error("binVar: cuts not in ascending order")
+        if any(x >= y for x, y in windowsof(2, T.cast(T.Any, found)))
+        else BinVar(found)
+    ) where:
+        found = tuple(cuts)
+
+
+def cuts[A](b: BinVar[A]) -> T.Tuple[A, ...] =
+    """
+    cuts :: BinVarG v a -> v a
+    """
+    b.cuts
+
+
+def deleteCut[A](b: BinVar[A], i: int) -> BinVar[A] =
+    """
+    deleteCut :: (Vector v a, Ord a, Fractional a) => BinVarG v a -> Int -> BinVarG v a
+    """
+    (
+        BinVar(b.cuts[: max(i, 0)] + b.cuts[max(i + 1, 0) :]) if len(b.cuts) > 2
+        else error("deleteCut: deleting cut but 2 or less cuts")
+    )
+
+
+def addCut[A](b: BinVar[A], x: A) -> BinVar[A] =
+    """
+    addCut :: (Vector v a, Ord a) => BinVarG v a -> a -> BinVarG v a
+    """
+    binVar([*b.cuts[:i], x, *b.cuts[i:]]) where:
+        i = b.__toIndex__(x) + 1
+
+
+__all__ = ["BinVar", "unsafeBinVar", "binVar", "cuts", "deleteCut", "addCut"]

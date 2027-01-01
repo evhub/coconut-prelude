@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7b5204b
+# __coconut_hash__ = 0xf6559561
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/tests/test_operational.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -306,7 +306,7 @@ else:  #46 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #50 (line in Coconut source)
                     _coconut_match_temp_8 = _coconut_match_args[0]  #50 (line in Coconut source)
                     _coconut_match_temp_9 = _coconut_match_args[1]  #50 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_temp_8, Then if TYPE_CHECKING or _coconut_type(Then) is _coconut_type else _coconut_checkable(Then))) and ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) >= 1):  #50 (line in Coconut source)
+                    if (_coconut.isinstance(_coconut_match_temp_8, Then if TYPE_CHECKING or _coconut_type(Then) is _coconut_type else _coconut_checkable(Then))) and ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_9) >= 1):  #50 (line in Coconut source)
                         _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Then, 'Then', 2)  # type: _coconut_matched_fields  #50 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_9[0]  #50 (line in Coconut source)
                         if _coconut_match_temp_10 is not None:  #50 (line in Coconut source)

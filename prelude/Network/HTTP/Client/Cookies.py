@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9df76461
+# __coconut_hash__ = 0xb2910247
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/Cookies.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -487,7 +487,7 @@ def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> Co
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #274 (line in Coconut source)
         _coconut_match_set_name_old = _coconut_sentinel  #274 (line in Coconut source)
         old = _coconut_sentinel  #274 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #274 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #274 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_case_match_to_0[0]  #274 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #274 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #274 (line in Coconut source)
@@ -512,7 +512,7 @@ def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> Co
             _coconut_match_set_name_rest = _coconut_sentinel  #275 (line in Coconut source)
             old = _coconut_sentinel  #275 (line in Coconut source)
             rest = _coconut_sentinel  #275 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #275 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #275 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_case_match_to_0[0]  #275 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #275 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_3, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #275 (line in Coconut source)
@@ -534,7 +534,7 @@ def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> Co
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #278 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_sentinel  #278 (line in Coconut source)
             rest = _coconut_sentinel  #278 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #278 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #278 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_case_match_to_0[0]  #278 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #278 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_5, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing)):  #278 (line in Coconut source)
@@ -842,7 +842,7 @@ def generateCookie(  #305 (line in Coconut source)
         if not (_coconut_match_args_len == 1):  #321 (line in Coconut source)
             raise _coconut_FunctionMatchError('def make((cookie_domain, host_only))', _coconut_match_args, _coconut_match_kwargs)  #321 (line in Coconut source)
         _coconut_match_temp_26 = _coconut_match_args[0]  #321 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list) or _coconut.isinstance(_coconut_match_temp_26, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_26) == 2)):  #321 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list) or _coconut.isinstance(_coconut_match_temp_26, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_26, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_26) == 2)):  #321 (line in Coconut source)
             raise _coconut_FunctionMatchError('def make((cookie_domain, host_only))', _coconut_match_args, _coconut_match_kwargs)  #321 (line in Coconut source)
         _coconut_match_set_name_cookie_domain = _coconut_match_temp_26[0]  #321 (line in Coconut source)
         _coconut_match_set_name_host_only = _coconut_match_temp_26[1]  #321 (line in Coconut source)

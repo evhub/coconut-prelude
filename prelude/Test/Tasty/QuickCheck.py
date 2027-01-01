@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x594101e6
+# __coconut_hash__ = 0x88e10bd2
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Test/Tasty/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -244,7 +244,7 @@ class _coconut_union_QuickCheckReplay(_coconut.union_base, IsOption):  #74 (line
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #97 (line in Coconut source)
             _coconut_match_set_name_seed = _coconut_sentinel  #97 (line in Coconut source)
             seed = _coconut_sentinel  #97 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #97 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #97 (line in Coconut source)
             _coconut_match_set_name_seed = _coconut_case_match_to_0[0]  #97 (line in Coconut source)
             _coconut_case_match_check_0 = True  #97 (line in Coconut source)
         if _coconut_case_match_check_0:  #97 (line in Coconut source)
@@ -261,7 +261,7 @@ class _coconut_union_QuickCheckReplay(_coconut.union_base, IsOption):  #74 (line
                 _coconut_match_set_name_size = _coconut_sentinel  #98 (line in Coconut source)
                 seed = _coconut_sentinel  #98 (line in Coconut source)
                 size = _coconut_sentinel  #98 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #98 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #98 (line in Coconut source)
                 _coconut_match_set_name_seed = _coconut_case_match_to_0[0]  #98 (line in Coconut source)
                 _coconut_match_set_name_size = _coconut_case_match_to_0[1]  #98 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #98 (line in Coconut source)

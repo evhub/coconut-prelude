@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8f37393
+# __coconut_hash__ = 0x1612bb0a
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Text/Feed/Constructor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -2199,7 +2199,7 @@ else:  #434 (line in Coconut source)
             if _coconut_match_args_len == 2:  #439 (line in Coconut source)
                 _coconut_match_temp_112 = _coconut_match_args[0]  #439 (line in Coconut source)
                 _coconut_match_temp_113 = _coconut_match_args[1]  #439 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_112, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_112, _coconut.list) or _coconut.isinstance(_coconut_match_temp_112, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_112) == 2) and (_coconut.isinstance(_coconut_match_temp_113, AtomFeed if TYPE_CHECKING or _coconut_type(AtomFeed) is _coconut_type else _coconut_checkable(AtomFeed))):  #439 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_112, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_112, _coconut.list) or _coconut.isinstance(_coconut_match_temp_112, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_112, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_112) == 2) and (_coconut.isinstance(_coconut_match_temp_113, AtomFeed if TYPE_CHECKING or _coconut_type(AtomFeed) is _coconut_type else _coconut_checkable(AtomFeed))):  #439 (line in Coconut source)
                     _coconut_match_set_name_name = _coconut_match_temp_112[0]  #439 (line in Coconut source)
                     _coconut_match_set_name_uri = _coconut_match_temp_112[1]  #439 (line in Coconut source)
                     _coconut_match_temp_114 = _coconut_match_fields(_coconut_match_temp_113, AtomFeed, 'AtomFeed', 1)  # type: _coconut_matched_fields  #439 (line in Coconut source)
@@ -2222,12 +2222,12 @@ else:  #434 (line in Coconut source)
 
         if not _coconut_match_check_13:  #442 (line in Coconut source)
             if not TYPE_CHECKING:  #442 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) else -1) if _coconut_match_args_len == 2 else -1  #442 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 2 else -1  #442 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #442 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #442 (line in Coconut source)
                     _coconut_match_temp_115 = _coconut_match_args[0]  #442 (line in Coconut source)
                     _coconut_match_temp_116 = _coconut_match_args[1]  #442 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_115, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_115, _coconut.list) or _coconut.isinstance(_coconut_match_temp_115, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_115) == 2) and (_coconut.isinstance(_coconut_match_temp_116, RSSFeed if TYPE_CHECKING or _coconut_type(RSSFeed) is _coconut_type else _coconut_checkable(RSSFeed))):  #442 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_115, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_115, _coconut.list) or _coconut.isinstance(_coconut_match_temp_115, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_115, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_115) == 2) and (_coconut.isinstance(_coconut_match_temp_116, RSSFeed if TYPE_CHECKING or _coconut_type(RSSFeed) is _coconut_type else _coconut_checkable(RSSFeed))):  #442 (line in Coconut source)
                         _coconut_match_set_name_name = _coconut_match_temp_115[0]  #442 (line in Coconut source)
                         _coconut_match_temp_117 = _coconut_match_fields(_coconut_match_temp_116, RSSFeed, 'RSSFeed', 1)  # type: _coconut_matched_fields  #442 (line in Coconut source)
                         if _coconut_match_temp_117 is not None:  #442 (line in Coconut source)
@@ -2250,7 +2250,7 @@ else:  #434 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #443 (line in Coconut source)
                     _coconut_match_temp_118 = _coconut_match_args[0]  #443 (line in Coconut source)
                     _coconut_match_temp_119 = _coconut_match_args[1]  #443 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_118, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_118, _coconut.list) or _coconut.isinstance(_coconut_match_temp_118, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_118) == 2) and (_coconut.isinstance(_coconut_match_temp_119, RSS1Feed if TYPE_CHECKING or _coconut_type(RSS1Feed) is _coconut_type else _coconut_checkable(RSS1Feed))):  #443 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_118, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_118, _coconut.list) or _coconut.isinstance(_coconut_match_temp_118, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_118, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_118) == 2) and (_coconut.isinstance(_coconut_match_temp_119, RSS1Feed if TYPE_CHECKING or _coconut_type(RSS1Feed) is _coconut_type else _coconut_checkable(RSS1Feed))):  #443 (line in Coconut source)
                         _coconut_match_set_name_name = _coconut_match_temp_118[0]  #443 (line in Coconut source)
                         _coconut_match_temp_120 = _coconut_match_fields(_coconut_match_temp_119, RSS1Feed, 'RSS1Feed', 1)  # type: _coconut_matched_fields  #443 (line in Coconut source)
                         if _coconut_match_temp_120 is not None:  #443 (line in Coconut source)
@@ -2273,7 +2273,7 @@ else:  #434 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #444 (line in Coconut source)
                     _coconut_match_temp_121 = _coconut_match_args[0]  #444 (line in Coconut source)
                     _coconut_match_temp_122 = _coconut_match_args[1]  #444 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_121, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_121, _coconut.list) or _coconut.isinstance(_coconut_match_temp_121, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_121) == 2) and (_coconut.isinstance(_coconut_match_temp_122, XMLFeed if TYPE_CHECKING or _coconut_type(XMLFeed) is _coconut_type else _coconut_checkable(XMLFeed))):  #444 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_121, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_121, _coconut.list) or _coconut.isinstance(_coconut_match_temp_121, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_121, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_121) == 2) and (_coconut.isinstance(_coconut_match_temp_122, XMLFeed if TYPE_CHECKING or _coconut_type(XMLFeed) is _coconut_type else _coconut_checkable(XMLFeed))):  #444 (line in Coconut source)
                         _coconut_match_set_name_name = _coconut_match_temp_121[0]  #444 (line in Coconut source)
                         _coconut_match_temp_123 = _coconut_match_fields(_coconut_match_temp_122, XMLFeed, 'XMLFeed', 1)  # type: _coconut_matched_fields  #444 (line in Coconut source)
                         if _coconut_match_temp_123 is not None:  #444 (line in Coconut source)

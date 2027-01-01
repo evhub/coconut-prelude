@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x337e42dc
+# __coconut_hash__ = 0x1e73f657
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -584,7 +584,7 @@ def test_failing_patterns() -> None:  #295 (line in Coconut source)
         if TYPE_CHECKING:  #298 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #298 (line in Coconut source)
             x = _coconut_sentinel  #298 (line in Coconut source)
-        if (not TYPE_CHECKING and _coconut_type(_coconut_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Iterable)):  #298 (line in Coconut source)
+        if (not TYPE_CHECKING and _coconut_type(_coconut_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_0, "ndim", 1) != 0)):  #298 (line in Coconut source)
             _coconut_match_temp_0 = _coconut.tuple(_coconut.itertools.islice(_coconut_match_to_0, 1))  #298 (line in Coconut source)
             if _coconut.len(_coconut_match_temp_0) >= 1:  #298 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_0[0]  #298 (line in Coconut source)
@@ -615,7 +615,7 @@ def test_failing_patterns() -> None:  #295 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_match_to_1,)))  #312 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #312 (line in Coconut source)
             x = _coconut_sentinel  #312 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 2) and (_coconut_match_to_1[0] == 1):  #312 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_1) == 2) and (_coconut_match_to_1[0] == 1):  #312 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_to_1[1]  #312 (line in Coconut source)
             _coconut_match_check_1 = True  #312 (line in Coconut source)
         if _coconut_match_check_1:  #312 (line in Coconut source)

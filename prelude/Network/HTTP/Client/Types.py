@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x754b3952
+# __coconut_hash__ = 0x58a83f0
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -184,7 +184,7 @@ class _coconut_union_RequestBody(_coconut.union_base):  #40 (line in Coconut sou
             _coconut_match_set_name_ys = _coconut_sentinel  #61 (line in Coconut source)
             xs = _coconut_sentinel  #61 (line in Coconut source)
             ys = _coconut_sentinel  #61 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #61 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #61 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #61 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_case_match_to_0[1]  #61 (line in Coconut source)
             if (_coconut.isinstance(_coconut_match_temp_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left))) and (_coconut.isinstance(_coconut_match_temp_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left))):  #61 (line in Coconut source)
@@ -209,7 +209,7 @@ class _coconut_union_RequestBody(_coconut.union_base):  #40 (line in Coconut sou
                 _coconut_match_set_name_ys = _coconut_sentinel  #62 (line in Coconut source)
                 xs = _coconut_sentinel  #62 (line in Coconut source)
                 ys = _coconut_sentinel  #62 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #62 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #62 (line in Coconut source)
                 _coconut_match_set_name_xs = _coconut_case_match_to_0[0]  #62 (line in Coconut source)
                 _coconut_match_set_name_ys = _coconut_case_match_to_0[1]  #62 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #62 (line in Coconut source)
@@ -685,7 +685,7 @@ else:  #109 (line in Coconut source)
             if _coconut_match_args_len == 2:  #112 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_match_args[0]  #112 (line in Coconut source)
                 _coconut_match_temp_21 = _coconut_match_args[1]  #112 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_20) == 2) and ((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 2):  #112 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_20, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_20) == 2) and ((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_21, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_21) == 2):  #112 (line in Coconut source)
                     _coconut_match_temp_22 = _coconut_match_temp_20[0]  #112 (line in Coconut source)
                     _coconut_match_set_name_xs = _coconut_match_temp_20[1]  #112 (line in Coconut source)
                     _coconut_match_temp_23 = _coconut_match_temp_21[0]  #112 (line in Coconut source)
@@ -715,7 +715,7 @@ else:  #109 (line in Coconut source)
             if _coconut_match_args_len == 2:  #113 (line in Coconut source)
                 _coconut_match_temp_26 = _coconut_match_args[0]  #113 (line in Coconut source)
                 _coconut_match_temp_27 = _coconut_match_args[1]  #113 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list) or _coconut.isinstance(_coconut_match_temp_26, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_26) == 2) and ((_coconut.isinstance(_coconut_match_temp_27, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_27, _coconut.list) or _coconut.isinstance(_coconut_match_temp_27, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_27) == 2):  #113 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list) or _coconut.isinstance(_coconut_match_temp_26, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_26, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_26) == 2) and ((_coconut.isinstance(_coconut_match_temp_27, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_27, _coconut.list) or _coconut.isinstance(_coconut_match_temp_27, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_27, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_27) == 2):  #113 (line in Coconut source)
                     _coconut_match_set_name_xs = _coconut_match_temp_26[1]  #113 (line in Coconut source)
                     _coconut_match_set_name_ys = _coconut_match_temp_27[1]  #113 (line in Coconut source)
                     if not _coconut_match_kwargs:  #113 (line in Coconut source)

@@ -1,0 +1,319 @@
+"""
+Data.Histogram.Bin.Classes: what a histogram's bins are, which is a function
+from values to the indices of bins, and back to the middle of one.
+
+A type of bins is a subclass of Bin, or of as many of the other classes here
+as fit, which defines their dunder methods: __toIndex__, __fromIndex__, and
+__nBins__ for any Bin. To be read, and made from other bins by convertBin, it
+can have the static methods __readBin__(*args) and __convertBin__(b, *args),
+which get its type's arguments.
+"""
+
+import math as _math
+import sys as _sys
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import error
+from prelude.util import type_parts
+
+#: the index of values that are above every bin
+_ABOVE: int = _sys.maxsize
+
+
+def _floored(x: T.Any) -> int =
+    """The index that a position is in, also if it's infinite or not a number, which are in no bin."""
+    _math.floor(x) if -_ABOVE < x < _ABOVE else _ABOVE if x > 0 else -1
+
+
+# Classes:
+
+
+class Bin[A]:
+    """
+    class Bin b where
+        type BinValue b                   -- A here
+        toIndex   :: b -> BinValue b -> Int
+        fromIndex :: b -> Int -> BinValue b
+        nBins     :: b -> Int
+        inRange   :: b -> BinValue b -> Bool
+    -- toIndex b (fromIndex b i) is i, and a value that's in no bin has an
+    --  index that's negative, or not less than nBins b
+    """
+
+    def __toIndex__(self, x: A) -> int:
+        raise NotImplementedError("toIndex")
+
+    def __fromIndex__(self, i: int) -> A:
+        raise NotImplementedError("fromIndex")
+
+    def __nBins__(self) -> int:
+        raise NotImplementedError("nBins")
+
+    def __inRange__(self, x: A) -> bool = 0 <= self.__toIndex__(x) < self.__nBins__()
+
+    def __binEq__(self, other: T.Any) -> bool = self == other
+
+    @classmethod
+    def __readsAs__(cls, *args: T.Any) -> T.Any:
+        from prelude.Text.ParserCombinators.ReadPrec import readPrec_to_S
+        return s => readPrec_to_S(T.cast(T.Any, cls).__readBin__(*args), 0)(s)
+
+
+class IntervalBin[A](Bin[A]):
+    """
+    class (Bin b, Ord (BinValue b)) => IntervalBin b where
+        binInterval :: b -> Int -> (BinValue b, BinValue b)
+        binsList    :: b -> Vector (BinValue b, BinValue b)
+    -- bins that are intervals
+    """
+
+    def __binInterval__(self, i: int) -> (A; A):
+        raise NotImplementedError("binInterval")
+
+
+class Bin1D[A](IntervalBin[A]):
+    """
+    class IntervalBin b => Bin1D b where
+        lowerLimit :: b -> BinValue b
+        upperLimit :: b -> BinValue b
+    -- bins that are one interval together
+    """
+
+    def __lowerLimit__(self) -> A = self.__binInterval__(0)[0]
+
+    def __upperLimit__(self) -> A = self.__binInterval__(self.__nBins__() - 1)[1]
+
+
+class SliceableBin:
+    """
+    class Bin b => SliceableBin b where
+        unsafeSliceBin :: Int -> Int -> b -> b
+    """
+
+    def __sliceBin__(self, i: int, j: int) -> T.Any:
+        raise NotImplementedError("unsafeSliceBin")
+
+
+class MergeableBin:
+    """
+    class Bin b => MergeableBin b where
+        unsafeMergeBins :: CutDirection -> Int -> b -> b
+    """
+
+    def __mergeBins__(self, cut: CutDirection, k: int) -> T.Any:
+        raise NotImplementedError("unsafeMergeBins")
+
+
+class VariableBin[A]:
+    """
+    class Bin b => VariableBin b where
+        binSizeN :: b -> Int -> BinValue b
+    """
+
+    def __binSizeN__(self, i: int) -> A:
+        raise NotImplementedError("binSizeN")
+
+
+class UniformBin[A](VariableBin[A]):
+    """
+    class VariableBin b => UniformBin b where
+        binSize :: b -> BinValue b
+    """
+
+    def __binSize__(self) -> A = self.__binSizeN__(0)
+
+
+union CutDirection:
+    """
+    data CutDirection = CutLower | CutHigher
+    -- where to drop the bins that are left over
+    """
+    data CutLower()
+    data CutHigher()
+
+
+# Their functions:
+
+
+def toIndex[A](b: Bin[A], x: A) -> int =
+    """
+    toIndex :: Bin b => b -> BinValue b -> Int
+    """
+    method(b, "__toIndex__")(x)
+
+
+def fromIndex[A](b: Bin[A], i: int) -> A =
+    """
+    fromIndex :: Bin b => b -> Int -> BinValue b
+    -- the middle of a bin
+    """
+    method(b, "__fromIndex__")(i)
+
+
+def nBins(b: Bin[T.Any]) -> int =
+    """
+    nBins :: Bin b => b -> Int
+    """
+    method(b, "__nBins__")()
+
+
+def inRange[A](b: Bin[A], x: A) -> bool =
+    """
+    inRange :: Bin b => b -> BinValue b -> Bool
+    """
+    method(b, "__inRange__")(x)
+
+
+def binsCenters[A](b: Bin[A]) -> T.Tuple[A, ...] =
+    """
+    binsCenters :: (Bin b, Vector v (BinValue b)) => b -> v (BinValue b)
+    """
+    tuple(fromIndex(b, i) for i in range(nBins(b)))
+
+
+def binEq(b: Bin[T.Any], c: Bin[T.Any]) -> bool =
+    """
+    binEq :: BinEq b => b -> b -> Bool
+    -- whether bins are the same, or as good as, if they hold floats
+    """
+    type(b) is type(c) and method(b, "__binEq__")(c)
+
+
+def _close(x: T.Any, y: T.Any, size: T.Any) -> bool =
+    """Whether the difference between two numbers is nothing, for numbers of that size."""
+    x == y or abs(x - y) < 3e-11 * abs(size)
+
+
+def binInterval[A](b: IntervalBin[A], i: int) -> (A; A) =
+    """
+    binInterval :: IntervalBin b => b -> Int -> (BinValue b, BinValue b)
+    """
+    method(b, "__binInterval__")(i)
+
+
+def binsList[A](b: IntervalBin[A]) -> T.Tuple[(A; A), ...] =
+    """
+    binsList :: (IntervalBin b, Vector v (BinValue b, BinValue b)) => b -> v (BinValue b, BinValue b)
+    """
+    tuple(binInterval(b, i) for i in range(nBins(b)))
+
+
+def lowerLimit[A](b: Bin1D[A]) -> A =
+    """
+    lowerLimit :: Bin1D b => b -> BinValue b
+    """
+    method(b, "__lowerLimit__")()
+
+
+def upperLimit[A](b: Bin1D[A]) -> A =
+    """
+    upperLimit :: Bin1D b => b -> BinValue b
+    """
+    method(b, "__upperLimit__")()
+
+
+def unsafeSliceBin[B <: SliceableBin](i: int, j: int, b: B) -> B =
+    """
+    unsafeSliceBin :: SliceableBin b => Int -> Int -> b -> b
+    """
+    method(b, "__sliceBin__")(i, j)
+
+
+def sliceBin[B <: SliceableBin](i: int, j: int, b: B) -> B =
+    """
+    sliceBin :: SliceableBin b => Int -> Int -> b -> b
+    -- the bins from the first index to the second one, with both
+    """
+    (
+        unsafeSliceBin(i, j, b)
+        if 0 <= i <= j < nBins(T.cast(T.Any, b))
+        else error("sliceBin: bad slice")
+    )
+
+
+def unsafeMergeBins[B <: MergeableBin](cut: CutDirection, k: int, b: B) -> B =
+    """
+    unsafeMergeBins :: MergeableBin b => CutDirection -> Int -> b -> b
+    """
+    method(b, "__mergeBins__")(cut, k)
+
+
+case def mergeBins[B <: MergeableBin]:
+    """
+    mergeBins :: MergeableBin b => CutDirection -> Int -> b -> b
+    -- makes one bin of every k, and drops what's left over on one side. If
+    --  there are fewer than k, they're all one bin.
+    """
+    type(cut: CutDirection, k: int, b: B) -> B
+    case(_, _, b if nBins(T.cast(T.Any, b)) == 0) = b
+    case(_, k, _ if k <= 0) = error("mergeBins: non-positive number of bins")
+    case(cut, k, b) = unsafeMergeBins(cut, min(k, nBins(T.cast(T.Any, b))), b)
+
+
+def _merged(cut: CutDirection, k: int, n: int) -> (int; int) =
+    """How many of n bins are dropped before the first of k together, and how many those are then."""
+    (n % k if cut `isinstance` CutLower else 0, n // k)
+
+
+def binSizeN[A](b: VariableBin[A], i: int) -> A =
+    """
+    binSizeN :: VariableBin b => b -> Int -> BinValue b
+    """
+    method(b, "__binSizeN__")(i)
+
+
+def binSize[A](b: UniformBin[A]) -> A =
+    """
+    binSize :: UniformBin b => b -> BinValue b
+    """
+    method(b, "__binSize__")()
+
+
+def convertBin(tp: T.Any, b: Bin[T.Any]) -> T.Any =
+    """
+    convertBin :: ConvertBin b b' => b -> b'
+    -- convertBin(BinD, binI(0, 5)) gives the same bins as another type, as
+    --  many of them (or an error, if there's no way to)
+    """
+    (
+        method(cls, "__convertBin__")(b, *args)
+        if cls `defines` "__convertBin__"
+        else _no_conversion(cls, b)
+    ) where:
+        cls, args = type_parts(tp)
+
+
+def _no_conversion(cls: T.Any, b: T.Any) -> T.Any:
+    raise TypeError(f"can't convert a {type(b).__name__} to a {cls.__name__}")
+
+
+__all__ = [
+    "Bin",
+    "toIndex",
+    "fromIndex",
+    "nBins",
+    "inRange",
+    "binsCenters",
+    "binEq",
+    "IntervalBin",
+    "binInterval",
+    "binsList",
+    "Bin1D",
+    "lowerLimit",
+    "upperLimit",
+    "SliceableBin",
+    "unsafeSliceBin",
+    "sliceBin",
+    "MergeableBin",
+    "unsafeMergeBins",
+    "CutDirection",
+    "CutLower",
+    "CutHigher",
+    "mergeBins",
+    "VariableBin",
+    "binSizeN",
+    "UniformBin",
+    "binSize",
+    "convertBin",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6592516c
+# __coconut_hash__ = 0x9d22576f
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Data/ExactPi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1442,7 +1442,7 @@ def _limit(same: T.Any, xs: T.Any) -> float:  #337 (line in Coconut source)
         x = _coconut_sentinel  #339 (line in Coconut source)
         y = _coconut_sentinel  #339 (line in Coconut source)
         rest = _coconut_sentinel  #339 (line in Coconut source)
-    if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #339 (line in Coconut source)
+    if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)):  #339 (line in Coconut source)
         _coconut_match_temp_64 = _coconut.iter(_coconut_case_match_to_0)  #339 (line in Coconut source)
         _coconut_match_temp_65 = _coconut_match_taken_0 = _coconut_match_take(_coconut_match_temp_64, _coconut_case_match_to_0, 2, _coconut_match_taken_0)  #339 (line in Coconut source)
         if _coconut.len(_coconut_match_temp_65) >= 2:  #339 (line in Coconut source)
@@ -1465,7 +1465,7 @@ def _limit(same: T.Any, xs: T.Any) -> float:  #337 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #341 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #341 (line in Coconut source)
             x = _coconut_sentinel  #341 (line in Coconut source)
-        if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #341 (line in Coconut source)
+        if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)):  #341 (line in Coconut source)
             _coconut_match_temp_66 = _coconut_match_taken_0 = _coconut_match_take(_coconut.iter(_coconut_case_match_to_0), _coconut_case_match_to_0, 1, _coconut_match_taken_0)  #341 (line in Coconut source)
             if _coconut.len(_coconut_match_temp_66) >= 1:  #341 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_66[0]  #341 (line in Coconut source)

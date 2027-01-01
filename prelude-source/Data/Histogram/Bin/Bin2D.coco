@@ -1,0 +1,134 @@
+"""
+Data.Histogram.Bin.Bin2D: bins in two dimensions, for pairs of values.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.Histogram.Bin.Classes import (
+    _ABOVE,
+    Bin,
+    binEq,
+    convertBin,
+    fromIndex,
+    inRange,
+    nBins,
+    toIndex,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, readBin
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+from prelude.typevars import Ta, Tb
+
+
+data Bin2D[X, Y](binX: X, binY: Y) from Bin[type (T.Any; T.Any)]:
+    """
+    data Bin2D binX binY = Bin2D {binX :: binX, binY :: binY}
+    """
+
+    def __toIndex__(self, x: (T.Any; T.Any)) -> int = (
+        _ABOVE if not 0 <= ix < nx
+        else -1 if iy < 0
+        else _ABOVE if iy >= ny
+        else ix + iy * nx
+    ) where:
+        bx, by = _axes(self)
+        nx, ny = nBins2D(self)
+        ix, iy = toIndex(bx, x[0]), toIndex(by, x[1])
+
+    def __fromIndex__(self, i: int) -> (T.Any; T.Any) =
+        (fromIndex(bx, ix), fromIndex(by, iy)) where:
+            bx, by = _axes(self)
+            ix, iy = toIndex2D(self, i)
+
+    def __nBins__(self) -> int = nx * ny where:
+        nx, ny = nBins2D(self)
+
+    def __inRange__(self, x: (T.Any; T.Any)) -> bool =
+        inRange(bx, x[0]) and inRange(by, x[1]) where:
+            bx, by = _axes(self)
+
+    def __binEq__(self, other: T.Any) -> bool =
+        binEq(bx, other.binX) and binEq(by, other.binY) where:
+            bx, by = _axes(self)
+
+    def __show__(self) -> str =
+        f"# Bin2D\n# X\n{show(self.binX)}# Y\n{show(self.binY)}"
+
+    @staticmethod
+    def __readBin__(x: T.Any, y: T.Any) -> ReadPrec[T.Any] = (
+        keyword("Bin2D")
+        .__bind__(_ => keyword("X"))
+        .__bind__(_ => liftA2(
+            Bin2D, readBin(x), keyword("Y").__bind__(_ => readBin(y))
+        ))
+    )
+
+    @staticmethod
+    def __convertBin__(b: T.Any, x: T.Any, y: T.Any) -> Bin2D[T.Any, T.Any] =
+        """Either of the axes, or both, as another type of bins."""
+        Bin2D(
+            b.binX if type(b.binX) is x else convertBin(x, b.binX),
+            b.binY if type(b.binY) is y else convertBin(y, b.binY),
+        )
+
+
+def _axes(b: Bin2D[T.Any, T.Any]) -> (Bin[T.Any]; Bin[T.Any]) = (b.binX, b.binY)
+
+
+# infixr 5 ><
+operator ><
+
+
+def (bx: Ta) >< (by: Tb) -> Bin2D[Ta, Tb] =
+    """
+    (><) :: binX -> binY -> Bin2D binX binY
+    """
+    Bin2D(bx, by)
+
+
+def toIndex2D(b: Bin2D[T.Any, T.Any], i: int) -> (int; int) =
+    """
+    toIndex2D :: Bin binX => Bin2D binX binY -> Int -> (Int, Int)
+    -- a bin's index on both axes
+    """
+    (ix, iy) where:
+        iy, ix = divmod(i, nBins(b.binX))
+
+
+def nBins2D(b: Bin2D[T.Any, T.Any]) -> (int; int) =
+    """
+    nBins2D :: (Bin bx, Bin by) => Bin2D bx by -> (Int, Int)
+    """
+    (nBins(b.binX), nBins(b.binY))
+
+
+def _as_many[Z](name: str, old: T.Any, new: Z) -> Z = (
+    new if nBins(T.cast(T.Any, new)) == nBins(old)
+    else error(f"{name}: the new bins are of a different number")
+)
+
+
+def fmapBinX[X, Y, Z](f: X -> Z, b: Bin2D[X, Y]) -> Bin2D[Z, Y] =
+    """
+    fmapBinX :: (Bin bx, Bin bx') => (bx -> bx') -> Bin2D bx by -> Bin2D bx' by
+    """
+    Bin2D(_as_many("fmapBinX", b.binX, f(b.binX)), b.binY)
+
+
+def fmapBinY[X, Y, Z](f: Y -> Z, b: Bin2D[X, Y]) -> Bin2D[X, Z] =
+    """
+    fmapBinY :: (Bin by, Bin by') => (by -> by') -> Bin2D bx by -> Bin2D bx by'
+    """
+    Bin2D(b.binX, _as_many("fmapBinY", b.binY, f(b.binY)))
+
+
+__all__ = [
+    "Bin2D",
+    (><).__name__,
+    "nBins2D",
+    "toIndex2D",
+    "fmapBinX",
+    "fmapBinY",
+]

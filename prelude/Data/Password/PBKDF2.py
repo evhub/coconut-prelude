@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5182c48d
+# __coconut_hash__ = 0x18c71e37
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Password/PBKDF2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -383,7 +383,7 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #145 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_sentinel  #145 (line in Coconut source)
             rest = _coconut_sentinel  #145 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) >= 1) and (_coconut_case_match_to_0[0] == "pbkdf2"):  #145 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) >= 1) and (_coconut_case_match_to_0[0] == "pbkdf2"):  #145 (line in Coconut source)
             _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0)[1:]  #145 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0  #145 (line in Coconut source)
             _coconut_case_match_check_0 = True  #145 (line in Coconut source)
@@ -418,7 +418,7 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
                 iterations = _coconut_sentinel  #147 (line in Coconut source)
                 salt = _coconut_sentinel  #147 (line in Coconut source)
                 key = _coconut_sentinel  #147 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 4):  #147 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 4):  #147 (line in Coconut source)
                 _coconut_match_set_name_alg = _coconut_case_match_to_0[0]  #147 (line in Coconut source)
                 _coconut_match_set_name_iterations = _coconut_case_match_to_0[1]  #147 (line in Coconut source)
                 _coconut_match_set_name_salt = _coconut_case_match_to_0[2]  #147 (line in Coconut source)
@@ -446,7 +446,7 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
                     n = _coconut_sentinel  #149 (line in Coconut source)
                     s = _coconut_sentinel  #149 (line in Coconut source)
                     k = _coconut_sentinel  #149 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #149 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #149 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_case_match_to_1[0]  #149 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_case_match_to_1[1]  #149 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_case_match_to_1[2]  #149 (line in Coconut source)

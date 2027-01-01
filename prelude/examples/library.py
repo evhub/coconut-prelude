@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe99b778a
+# __coconut_hash__ = 0x58389283
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/examples/library.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -325,7 +325,7 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:  #109 (line in Coconut source
         if not (_coconut_match_args_len == 1):  #111 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_args[0]  #111 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #111 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #111 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
         _coconut_match_set_name_loan = _coconut_match_temp_3[0]  #111 (line in Coconut source)
         _coconut_match_set_name_book = _coconut_match_temp_3[1]  #111 (line in Coconut source)
@@ -351,7 +351,7 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:  #109 (line in Coconut source
         if not (_coconut_match_args_len == 1):  #111 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_args[0]  #111 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 3)):  #111 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_4) == 3)):  #111 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
         _coconut_match_set_name_loan = _coconut_match_temp_4[0]  #111 (line in Coconut source)
         _coconut_match_set_name_member = _coconut_match_temp_4[2]  #111 (line in Coconut source)
@@ -404,7 +404,7 @@ async def books() -> SqlQuery[T.Any]:  #133 (line in Coconut source)
         if not (_coconut_match_args_len == 1):  #135 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((book, loan))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_match_args[0]  #135 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #135 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #135 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((book, loan))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
         _coconut_match_set_name_book = _coconut_match_temp_5[0]  #135 (line in Coconut source)
         _coconut_match_set_name_loan = _coconut_match_temp_5[1]  #135 (line in Coconut source)
@@ -447,7 +447,7 @@ async def late(today: Day) -> SqlQuery[T.Any]:  #153 (line in Coconut source)
         if not (_coconut_match_args_len == 1):  #155 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_match_args[0]  #155 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #155 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #155 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
         _coconut_match_set_name_loan = _coconut_match_temp_6[0]  #155 (line in Coconut source)
         _coconut_match_set_name_book = _coconut_match_temp_6[1]  #155 (line in Coconut source)
@@ -473,7 +473,7 @@ async def late(today: Day) -> SqlQuery[T.Any]:  #153 (line in Coconut source)
         if not (_coconut_match_args_len == 1):  #155 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
         _coconut_match_temp_7 = _coconut_match_args[0]  #155 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 3)):  #155 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_7) == 3)):  #155 (line in Coconut source)
             raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
         _coconut_match_set_name_loan = _coconut_match_temp_7[0]  #155 (line in Coconut source)
         _coconut_match_set_name_member = _coconut_match_temp_7[2]  #155 (line in Coconut source)

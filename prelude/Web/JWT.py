@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8baa497e
+# __coconut_hash__ = 0x6266cc6
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Web/JWT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -422,7 +422,7 @@ def readRsaSecret(pem: bytes) -> Maybe[PrivateKey]:  #106 (line in Coconut sourc
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #112 (line in Coconut source)
         _coconut_match_set_name_key = _coconut_sentinel  #112 (line in Coconut source)
         key = _coconut_sentinel  #112 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #112 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #112 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_case_match_to_0[0]  #112 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_4, PrivKeyRSA if TYPE_CHECKING or _coconut_type(PrivKeyRSA) is _coconut_type else _coconut_checkable(PrivKeyRSA)):  #112 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, PrivKeyRSA, 'PrivKeyRSA', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
@@ -454,7 +454,7 @@ def readRsaPublicKey(pem: bytes) -> Maybe[PublicKey]:  #118 (line in Coconut sou
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #124 (line in Coconut source)
         _coconut_match_set_name_key = _coconut_sentinel  #124 (line in Coconut source)
         key = _coconut_sentinel  #124 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 1):  #124 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 1):  #124 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_case_match_to_1[0]  #124 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_6, PubKeyRSA if TYPE_CHECKING or _coconut_type(PubKeyRSA) is _coconut_type else _coconut_checkable(PubKeyRSA)):  #124 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, PubKeyRSA, 'PubKeyRSA', 1)  # type: _coconut_matched_fields  #124 (line in Coconut source)
@@ -1896,7 +1896,7 @@ def decode(token: str) -> Maybe[Unverified]:  #496 (line in Coconut source)
         head = _coconut_sentinel  #503 (line in Coconut source)
         body = _coconut_sentinel  #503 (line in Coconut source)
         sig = _coconut_sentinel  #503 (line in Coconut source)
-    if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_4) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Iterable)):  #503 (line in Coconut source)
+    if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_4) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_4, "ndim", 1) != 0)):  #503 (line in Coconut source)
         _coconut_match_temp_50 = _coconut.list(_coconut_case_match_to_4)  #503 (line in Coconut source)
         if _coconut.len(_coconut_match_temp_50) >= 3:  #503 (line in Coconut source)
             _coconut_match_set_name_head = _coconut_match_temp_50[0]  #503 (line in Coconut source)

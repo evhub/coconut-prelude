@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5dec1d67
+# __coconut_hash__ = 0x411276b0
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/tests/test_rsa.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -349,7 +349,7 @@ def test_pem():  #232 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_match_to_0,)))  #233 (line in Coconut source)
         _coconut_match_set_name_key = _coconut_sentinel  #233 (line in Coconut source)
         key = _coconut_sentinel  #233 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) == 1):  #233 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_0) == 1):  #233 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_to_0[0]  #233 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_0, PrivKeyRSA if TYPE_CHECKING or _coconut_type(PrivKeyRSA) is _coconut_type else _coconut_checkable(PrivKeyRSA)):  #233 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, PrivKeyRSA, 'PrivKeyRSA', 1)  # type: _coconut_matched_fields  #233 (line in Coconut source)
@@ -385,7 +385,7 @@ def test_other_pem():  #244 (line in Coconut source)
         _coconut_match_set_name_point = _coconut_sentinel  #245 (line in Coconut source)
         name = _coconut_sentinel  #245 (line in Coconut source)
         point = _coconut_sentinel  #245 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 1):  #245 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_1) == 1):  #245 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_to_1[0]  #245 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_2, PubKeyEC if TYPE_CHECKING or _coconut_type(PubKeyEC) is _coconut_type else _coconut_checkable(PubKeyEC)):  #245 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, PubKeyEC, 'PubKeyEC', 2)  # type: _coconut_matched_fields  #245 (line in Coconut source)
@@ -412,7 +412,7 @@ def test_other_pem():  #244 (line in Coconut source)
         _coconut_match_set_name_d = _coconut_sentinel  #246 (line in Coconut source)
         other = _coconut_sentinel  #246 (line in Coconut source)
         d = _coconut_sentinel  #246 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_2) == 1):  #246 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_2) == 1):  #246 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_to_2[0]  #246 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_4, PrivKeyEC if TYPE_CHECKING or _coconut_type(PrivKeyEC) is _coconut_type else _coconut_checkable(PrivKeyEC)):  #246 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, PrivKeyEC, 'PrivKeyEC', 2)  # type: _coconut_matched_fields  #246 (line in Coconut source)
@@ -487,7 +487,7 @@ def test_pkcs15_openssl():  #297 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_match_to_3,)))  #298 (line in Coconut source)
         _coconut_match_set_name_key = _coconut_sentinel  #298 (line in Coconut source)
         key = _coconut_sentinel  #298 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_match_to_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_3) == 1):  #298 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_3) == 1):  #298 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_match_to_3[0]  #298 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_6, PrivKeyRSA if TYPE_CHECKING or _coconut_type(PrivKeyRSA) is _coconut_type else _coconut_checkable(PrivKeyRSA)):  #298 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, PrivKeyRSA, 'PrivKeyRSA', 1)  # type: _coconut_matched_fields  #298 (line in Coconut source)
@@ -557,7 +557,7 @@ def test_pkcs15_errors():  #351 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_match_to_4,)))  #352 (line in Coconut source)
         _coconut_match_set_name_small = _coconut_sentinel  #352 (line in Coconut source)
         small = _coconut_sentinel  #352 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_match_to_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_4) == 1):  #352 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_match_to_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_4) == 1):  #352 (line in Coconut source)
         _coconut_match_temp_8 = _coconut_match_to_4[0]  #352 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_8, PrivKeyRSA if TYPE_CHECKING or _coconut_type(PrivKeyRSA) is _coconut_type else _coconut_checkable(PrivKeyRSA)):  #352 (line in Coconut source)
             _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, PrivKeyRSA, 'PrivKeyRSA', 1)  # type: _coconut_matched_fields  #352 (line in Coconut source)
@@ -630,7 +630,7 @@ def test_pss(bits):  #396 (line in Coconut source)
         _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #398 (line in Coconut source)
         if _coconut_match_temp_10 is not None:  #398 (line in Coconut source)
             _coconut_match_temp_11 = _coconut_match_temp_10[0]  #398 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) == 2):  #398 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_11, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_11) == 2):  #398 (line in Coconut source)
                 _coconut_match_set_name_public = _coconut_match_temp_11[0]  #398 (line in Coconut source)
                 _coconut_match_set_name_private = _coconut_match_temp_11[1]  #398 (line in Coconut source)
                 _coconut_match_check_5 = True  #398 (line in Coconut source)
@@ -705,7 +705,7 @@ def test_pss_too_small():  #433 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_match_to_6,)))  #434 (line in Coconut source)
         _coconut_match_set_name_small = _coconut_sentinel  #434 (line in Coconut source)
         small = _coconut_sentinel  #434 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_6, _coconut.list) or _coconut.isinstance(_coconut_match_to_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_6) == 1):  #434 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_6, _coconut.list) or _coconut.isinstance(_coconut_match_to_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_to_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_to_6) == 1):  #434 (line in Coconut source)
         _coconut_match_temp_12 = _coconut_match_to_6[0]  #434 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_12, PrivKeyRSA if TYPE_CHECKING or _coconut_type(PrivKeyRSA) is _coconut_type else _coconut_checkable(PrivKeyRSA)):  #434 (line in Coconut source)
             _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, PrivKeyRSA, 'PrivKeyRSA', 1)  # type: _coconut_matched_fields  #434 (line in Coconut source)

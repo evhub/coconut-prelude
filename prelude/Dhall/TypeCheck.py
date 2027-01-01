@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc14b07c5
+# __coconut_hash__ = 0xd5d197c1
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Dhall/TypeCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1189,7 +1189,7 @@ def _list(ctx: Context, e: Expr, annotation: _coconut.typing.Optional[Expr], ite
             _coconut_match_temp_41 = _coconut_match_fields(_coconut_case_match_to_7, VBuiltin, 'VBuiltin', 2)  # type: _coconut_matched_fields  #401 (line in Coconut source)
             if (_coconut_match_temp_41 is not None) and (_coconut_match_temp_41[0] == "List"):  #401 (line in Coconut source)
                 _coconut_match_temp_42 = _coconut_match_temp_41[1]  #401 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_42, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_42, _coconut.list) or _coconut.isinstance(_coconut_match_temp_42, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_42) == 1):  #401 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_42, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_42, _coconut.list) or _coconut.isinstance(_coconut_match_temp_42, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_42, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_42) == 1):  #401 (line in Coconut source)
                     _coconut_case_match_check_7 = True  #401 (line in Coconut source)
         if _coconut_case_match_check_7:  #401 (line in Coconut source)
             list_type = _coconut_match_set_name_list_type  #401 (line in Coconut source)
@@ -1526,7 +1526,7 @@ def _list_type(ctx: Context, x: Expr) -> Val:  #499 (line in Coconut source)
         _coconut_match_temp_59 = _coconut_match_fields(_coconut_case_match_to_9, VBuiltin, 'VBuiltin', 2)  # type: _coconut_matched_fields  #501 (line in Coconut source)
         if (_coconut_match_temp_59 is not None) and (_coconut_match_temp_59[0] == "List"):  #501 (line in Coconut source)
             _coconut_match_temp_60 = _coconut_match_temp_59[1]  #501 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_60, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_60, _coconut.list) or _coconut.isinstance(_coconut_match_temp_60, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_60) == 1):  #501 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_60, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_60, _coconut.list) or _coconut.isinstance(_coconut_match_temp_60, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_60, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_60) == 1):  #501 (line in Coconut source)
                 _coconut_case_match_check_9 = True  #501 (line in Coconut source)
     if _coconut_case_match_check_9:  #501 (line in Coconut source)
         tp = _coconut_match_set_name_tp  #501 (line in Coconut source)
@@ -1644,7 +1644,7 @@ def _alternatives_of(ctx: Context, x: Expr) -> T.Mapping[str, _coconut.typing.Op
             _coconut_match_temp_62 = _coconut_match_fields(_coconut_case_match_to_10, VBuiltin, 'VBuiltin', 2)  # type: _coconut_matched_fields  #583 (line in Coconut source)
             if (_coconut_match_temp_62 is not None) and (_coconut_match_temp_62[0] == "Optional"):  #583 (line in Coconut source)
                 _coconut_match_temp_63 = _coconut_match_temp_62[1]  #583 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_63, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_63, _coconut.list) or _coconut.isinstance(_coconut_match_temp_63, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_63) == 1):  #583 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_63, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_63, _coconut.list) or _coconut.isinstance(_coconut_match_temp_63, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_63, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_63) == 1):  #583 (line in Coconut source)
                     _coconut_match_set_name_inner = _coconut_match_temp_63[0]  #583 (line in Coconut source)
                     _coconut_case_match_check_10 = True  #583 (line in Coconut source)
         if _coconut_case_match_check_10:  #583 (line in Coconut source)
@@ -1781,7 +1781,7 @@ def _to_map(ctx: Context, e: Expr, x: Expr, annotation: _coconut.typing.Optional
             _coconut_match_temp_67 = _coconut_match_fields(_coconut_case_match_to_11, VBuiltin, 'VBuiltin', 2)  # type: _coconut_matched_fields  #642 (line in Coconut source)
             if (_coconut_match_temp_67 is not None) and (_coconut_match_temp_67[0] == "List"):  #642 (line in Coconut source)
                 _coconut_match_temp_68 = _coconut_match_temp_67[1]  #642 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_68, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_68, _coconut.list) or _coconut.isinstance(_coconut_match_temp_68, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_68) == 1):  #642 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_68, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_68, _coconut.list) or _coconut.isinstance(_coconut_match_temp_68, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_68, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_68) == 1):  #642 (line in Coconut source)
                     _coconut_match_temp_69 = _coconut_match_temp_68[0]  #642 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_69, Record if TYPE_CHECKING or _coconut_type(Record) is _coconut_type else _coconut_checkable(Record)):  #642 (line in Coconut source)
                         _coconut_match_temp_70 = _coconut_match_fields(_coconut_match_temp_69, Record, 'Record', 1)  # type: _coconut_matched_fields  #642 (line in Coconut source)
@@ -1859,7 +1859,7 @@ def _with(ctx: Context, e: Expr, tp: Val, path: T.Tuple[_coconut.typing.Optional
             _coconut_match_temp_74 = _coconut_match_fields(_coconut_case_match_to_12, VBuiltin, 'VBuiltin', 2)  # type: _coconut_matched_fields  #674 (line in Coconut source)
             if (_coconut_match_temp_74 is not None) and (_coconut_match_temp_74[0] == "Optional"):  #674 (line in Coconut source)
                 _coconut_match_temp_75 = _coconut_match_temp_74[1]  #674 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_75, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_75, _coconut.list) or _coconut.isinstance(_coconut_match_temp_75, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_75) == 1):  #674 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_75, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_75, _coconut.list) or _coconut.isinstance(_coconut_match_temp_75, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_75, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_75) == 1):  #674 (line in Coconut source)
                     _coconut_match_set_name_inner = _coconut_match_temp_75[0]  #674 (line in Coconut source)
                     _coconut_case_match_check_12 = True  #674 (line in Coconut source)
         if _coconut_case_match_check_12:  #674 (line in Coconut source)

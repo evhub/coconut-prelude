@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3dd8a7c4
+# __coconut_hash__ = 0x987a7cc2
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Crypto/JOSE/JWS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -698,7 +698,7 @@ else:  #337 (line in Coconut source)
         if not _coconut_match_check_0:  #339 (line in Coconut source)
             if _coconut_match_args_len == 1:  #339 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0]  #339 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 3):  #339 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_2) == 3):  #339 (line in Coconut source)
                     _coconut_match_set_name_header = _coconut_match_temp_2[0]  #339 (line in Coconut source)
                     _coconut_match_set_name_payload = _coconut_match_temp_2[1]  #339 (line in Coconut source)
                     _coconut_match_set_name_signature = _coconut_match_temp_2[2]  #339 (line in Coconut source)
@@ -818,7 +818,7 @@ else:  #367 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Identity, 'Identity', 1)  # type: _coconut_matched_fields  #376 (line in Coconut source)
                     if _coconut_match_temp_5 is not None:  #376 (line in Coconut source)
                         _coconut_match_temp_6 = _coconut_match_temp_5[0]  #376 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2):  #376 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_6, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_6) == 2):  #376 (line in Coconut source)
                             _coconut_match_set_name_header = _coconut_match_temp_6[0]  #376 (line in Coconut source)
                             _coconut_match_set_name_key = _coconut_match_temp_6[1]  #376 (line in Coconut source)
                             if not _coconut_match_kwargs:  #376 (line in Coconut source)
@@ -1027,7 +1027,7 @@ async def verifyJWSWithPayload(  #446 (line in Coconut source)
     if TYPE_CHECKING:  #463 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #463 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #463 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #463 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #463 (line in Coconut source)
         _coconut_match_temp_9 = _coconut_case_match_to_2[0]  #463 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_9, AnyValidated if TYPE_CHECKING or _coconut_type(AnyValidated) is _coconut_type else _coconut_checkable(AnyValidated)):  #463 (line in Coconut source)
             _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is AnyValidated and _coconut.len(_coconut_match_temp_9) == 0 else _coconut_match_data_fields(_coconut_match_temp_9, AnyValidated, 'AnyValidated', 0)  #463 (line in Coconut source)
@@ -1045,7 +1045,7 @@ async def verifyJWSWithPayload(  #446 (line in Coconut source)
         if TYPE_CHECKING:  #465 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #465 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #465 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #465 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #465 (line in Coconut source)
             _coconut_match_temp_11 = _coconut_case_match_to_2[0]  #465 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_11, AllValidated if TYPE_CHECKING or _coconut_type(AllValidated) is _coconut_type else _coconut_checkable(AllValidated)):  #465 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is AllValidated and _coconut.len(_coconut_match_temp_11) == 0 else _coconut_match_data_fields(_coconut_match_temp_11, AllValidated, 'AllValidated', 0)  #465 (line in Coconut source)
@@ -1063,7 +1063,7 @@ async def verifyJWSWithPayload(  #446 (line in Coconut source)
         if TYPE_CHECKING:  #467 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #467 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #467 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #467 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #467 (line in Coconut source)
             _coconut_match_temp_13 = _coconut_case_match_to_2[0]  #467 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_13, AllValidated if TYPE_CHECKING or _coconut_type(AllValidated) is _coconut_type else _coconut_checkable(AllValidated)):  #467 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is AllValidated and _coconut.len(_coconut_match_temp_13) == 0 else _coconut_match_data_fields(_coconut_match_temp_13, AllValidated, 'AllValidated', 0)  #467 (line in Coconut source)

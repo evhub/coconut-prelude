@@ -1,0 +1,56 @@
+"""
+Data.Histogram.Bin.BinEnum: a bin for each value of an enumeration.
+"""
+
+import typing as T
+
+from prelude.base.enum import fromEnum, maxBound, minBound, toEnum
+from prelude.base.show import show
+from prelude.Data.Histogram.Bin.BinI import binI, BinI
+from prelude.Data.Histogram.Bin.Classes import Bin1D, SliceableBin
+from prelude.Data.Histogram.Bin.Read import keyword, readBin
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+data BinEnum[A](ints: BinI, of: T.Any) from Bin1D[A], SliceableBin:
+    """
+    newtype BinEnum a = BinEnum BinI  -- (with the type whose values they are)
+    """
+
+    def __toIndex__(self, x: A) -> int = self.ints.__toIndex__(fromEnum(x))
+
+    def __fromIndex__(self, i: int) -> A = toEnum(self.ints.__fromIndex__(i), self.of)
+
+    def __nBins__(self) -> int = self.ints.__nBins__()
+
+    def __binInterval__(self, i: int) -> (A; A) = (x, x) where:
+        x = self.__fromIndex__(i)
+
+    def __sliceBin__(self, i: int, j: int) -> BinEnum[A] =
+        BinEnum(self.ints.__sliceBin__(i, j), self.of)
+
+    def __show__(self) -> str = "# BinEnum\n" + show(self.ints)
+
+    @staticmethod
+    def __readBin__(tp: T.Any) -> ReadPrec[BinEnum[T.Any]] =
+        keyword("BinEnum").__bind__(_ => readBin(BinI).__fmap__(BinEnum$(?, tp)))
+
+
+def binEnum[A](x: A, y: A, tp: T.Any = None) -> BinEnum[A] =
+    """
+    binEnum :: Enum a => a -> a -> BinEnum a
+    -- a bin for each value from one to another, with both. (Their type is
+    --  that of the first one, unless it's given.)
+    """
+    BinEnum(binI(fromEnum(x), fromEnum(y)), tp ?? type(x))
+
+
+def binEnumFull(tp: T.Any) -> BinEnum[T.Any] =
+    """
+    binEnumFull :: (Enum a, Bounded a) => BinEnum a
+    -- a bin for each value of a type
+    """
+    binEnum(minBound(tp), maxBound(tp), tp)
+
+
+__all__ = ["BinEnum", "binEnum", "binEnumFull"]

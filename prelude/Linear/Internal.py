@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc93a43
+# __coconut_hash__ = 0x27d99dc6
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Linear/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -497,7 +497,7 @@ def components(like: T.Any, names: str) -> T.Any:  #213 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
                 _coconut_match_set_name_acc = _coconut_match_args[0]  #219 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[1]  #219 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #219 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #219 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
                 _coconut_match_set_name_name = _coconut_match_temp_0[0]  #219 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_0[1]  #219 (line in Coconut source)

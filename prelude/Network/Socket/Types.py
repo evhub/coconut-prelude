@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61bfbf12
+# __coconut_hash__ = 0xe754c3c9
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Network/Socket/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -917,7 +917,7 @@ else:  #318 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #323 (line in Coconut source)
             if _coconut_match_args_len == 1:  #323 (line in Coconut source)
                 _coconut_match_temp_16 = _coconut_match_args[0]  #323 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) == 2):  #323 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_16, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_16) == 2):  #323 (line in Coconut source)
                     _coconut_match_set_name_host = _coconut_match_temp_16[0]  #323 (line in Coconut source)
                     _coconut_match_temp_17 = _coconut_match_temp_16[0]  #323 (line in Coconut source)
                     _coconut_match_set_name_port = _coconut_match_temp_16[1]  #323 (line in Coconut source)
@@ -937,7 +937,7 @@ else:  #318 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #326 (line in Coconut source)
             if _coconut_match_args_len == 1:  #326 (line in Coconut source)
                 _coconut_match_temp_18 = _coconut_match_args[0]  #326 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 4):  #326 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_18, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_18) == 4):  #326 (line in Coconut source)
                     _coconut_match_set_name_host = _coconut_match_temp_18[0]  #326 (line in Coconut source)
                     _coconut_match_temp_19 = _coconut_match_temp_18[0]  #326 (line in Coconut source)
                     _coconut_match_set_name_port = _coconut_match_temp_18[1]  #326 (line in Coconut source)

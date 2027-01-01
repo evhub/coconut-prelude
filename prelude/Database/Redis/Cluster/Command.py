@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2067c7e6
+# __coconut_hash__ = 0xa34ac473
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Database/Redis/Cluster/Command.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -644,7 +644,7 @@ class CommandInfo(_coconut.NamedTuple("CommandInfo", [("name", 'bytes'), ("arity
                 _coconut_match_temp_1 = _coconut_match_temp_0[0]  #94 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #94 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
-                    if (_coconut_match_temp_2 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_2[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_2[0], _coconut.abc.Iterable))):  #94 (line in Coconut source)
+                    if (_coconut_match_temp_2 is not None) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_temp_2[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_2[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_2[0], "ndim", 1) != 0))):  #94 (line in Coconut source)
                         _coconut_match_temp_3 = _coconut.list(_coconut_match_temp_2[0])  #94 (line in Coconut source)
                         if _coconut.len(_coconut_match_temp_3) >= 6:  #94 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_3[0]  #94 (line in Coconut source)
@@ -924,7 +924,7 @@ else:  #180 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #180 (line in Coconut source)
         if not _coconut_match_check_1:  #182 (line in Coconut source)
             if _coconut_match_args_len == 1:  #182 (line in Coconut source)
-                if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable)):  #182 (line in Coconut source)
+                if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)):  #182 (line in Coconut source)
                     _coconut_match_temp_21 = _coconut.list(_coconut_match_args[0])  #182 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_21) >= 1:  #182 (line in Coconut source)
                         _coconut_match_set_name_number = _coconut_match_temp_21[0]  #182 (line in Coconut source)

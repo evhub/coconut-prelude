@@ -1,0 +1,63 @@
+"""
+Data.Histogram.ST: histograms that can be filled, in ST or IO (which are the same
+here).
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Data.Histogram.Bin.Classes import Bin, nBins
+from prelude.Data.Histogram.Generic import Histogram, histogramUO
+
+
+class MHistogram[B, A]:
+    """
+    data MHistogram s v bin a
+    """
+
+    def __init__(self, zero: A, binning: B) -> None:
+        self.binning = binning  # NOQA (mutable by design)
+        self.size = nBins(T.cast(T.Any, binning))  # NOQA (mutable by design)
+        # (what's in each bin, and then below and above them)
+        self.found = [zero] * (self.size + 2)  # NOQA (mutable by design)
+
+    def put(self, x: T.Any, f: (T.Any, T.Any) -> T.Any, y: T.Any) -> None:
+        i = T.cast(T.Any, self.binning).__toIndex__(x)
+        k = i if 0 <= i < self.size else self.size if i < 0 else self.size + 1
+        self.found[k] = f(self.found[k], y)  # NOQA (mutable by design)
+
+    def frozen(self) -> Histogram[B, A] = histogramUO(
+        T.cast(T.Any, self.binning),
+        Just((self.found[-2], self.found[-1])),
+        self.found[: self.size],
+    )
+
+
+def newMHistogram[B <: Bin, A](zero: A, binning: B) -> IO[MHistogram[B, A]] =
+    """
+    newMHistogram :: (PrimMonad m, Bin bin, MVector v a) => a -> bin -> m (MHistogram (PrimState m) v bin a)
+    -- with that in each bin
+    """
+    IO(() => MHistogram(zero, binning))
+
+
+def fill[A, C](h: MHistogram[T.Any, A], x: T.Any, f: (A, C) -> A, y: C) -> IO[Unit] =
+    """
+    fill :: (PrimMonad m, MVector v a, Bin bin) => MHistogram (PrimState m) v bin a -> BinValue bin -> (a -> b -> a) -> b -> m ()
+    -- puts f(what's there, y) into the bin that x belongs in
+    """
+    IO(() => h.put(x, f, y) ?? ())
+
+
+def freezeHist[B, A](h: MHistogram[B, A]) -> IO[Histogram[B, A]] =
+    """
+    freezeHist :: (PrimMonad m, Vector v a, Bin bin) => MHistogram (PrimState m) (Mutable v) bin a -> m (Histogram v bin a)
+    """
+    IO(h.frozen)
+
+
+#: unsafeFreezeHist is freezeHist, which always copies here
+unsafeFreezeHist = freezeHist
+
+__all__ = ["MHistogram", "newMHistogram", "fill", "unsafeFreezeHist", "freezeHist"]

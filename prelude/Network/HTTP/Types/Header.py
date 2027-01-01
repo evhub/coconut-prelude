@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1bf56a56
+# __coconut_hash__ = 0x12455138
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Header.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -521,7 +521,7 @@ if TYPE_CHECKING:  #153 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #160 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #160 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_temp_6[0]  #160 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2):  #160 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_7) == 2):  #160 (line in Coconut source)
                     _coconut_match_set_name_end = _coconut_match_temp_7[0]  #160 (line in Coconut source)
                     _coconut_match_set_name_after = _coconut_match_temp_7[1]  #160 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #160 (line in Coconut source)
@@ -611,7 +611,7 @@ else:  #153 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #160 (line in Coconut source)
                     if _coconut_match_temp_6 is not None:  #160 (line in Coconut source)
                         _coconut_match_temp_7 = _coconut_match_temp_6[0]  #160 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2):  #160 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_7, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_7) == 2):  #160 (line in Coconut source)
                             _coconut_match_set_name_end = _coconut_match_temp_7[0]  #160 (line in Coconut source)
                             _coconut_match_set_name_after = _coconut_match_temp_7[1]  #160 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #160 (line in Coconut source)
@@ -649,7 +649,7 @@ def _ranges(s: bytes, done: _coconut.typing.Sequence[ByteRange]) -> Maybe[ByteRa
         _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #168 (line in Coconut source)
         if _coconut_match_temp_14 is not None:  #168 (line in Coconut source)
             _coconut_match_temp_15 = _coconut_match_temp_14[0]  #168 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_15) == 2) and (_coconut_match_temp_15[1] == b""):  #168 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_15, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_15) == 2) and (_coconut_match_temp_15[1] == b""):  #168 (line in Coconut source)
                 _coconut_match_set_name_byte_range = _coconut_match_temp_15[0]  #168 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #168 (line in Coconut source)
     if _coconut_case_match_check_1:  #168 (line in Coconut source)
@@ -669,7 +669,7 @@ def _ranges(s: bytes, done: _coconut.typing.Sequence[ByteRange]) -> Maybe[ByteRa
             _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
             if _coconut_match_temp_16 is not None:  #169 (line in Coconut source)
                 _coconut_match_temp_17 = _coconut_match_temp_16[0]  #169 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2):  #169 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_17, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_17) == 2):  #169 (line in Coconut source)
                     _coconut_match_set_name_byte_range = _coconut_match_temp_17[0]  #169 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_match_temp_17[1]  #169 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #169 (line in Coconut source)

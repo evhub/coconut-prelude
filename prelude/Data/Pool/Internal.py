@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc6b82cbf
+# __coconut_hash__ = 0x6efa75da
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Pool/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -929,7 +929,7 @@ else:  #311 (line in Coconut source)
                         _coconut_match_set_name_available = _coconut_match_temp_7[0]  #314 (line in Coconut source)
                         _coconut_match_set_name_cache = _coconut_match_temp_7[1]  #314 (line in Coconut source)
                         _coconut_match_temp_8 = _coconut_match_temp_7[2]  #314 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) >= 1):  #314 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_8) >= 1):  #314 (line in Coconut source)
                             _coconut_match_set_name_waiting = _coconut_match_temp_8[0]  #314 (line in Coconut source)
                             _coconut_match_temp_9 = _coconut.tuple(_coconut_match_temp_8)[1:]  #314 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_9  #314 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x882d66b
+# __coconut_hash__ = 0xf88f632c
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Database/Persist/Sql/Filter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -354,7 +354,7 @@ else:  #104 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, FilterAnd, 'FilterAnd', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
                     if _coconut_match_temp_7 is not None:  #106 (line in Coconut source)
                         _coconut_match_temp_8 = _coconut_match_temp_7[0]  #106 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 0):  #106 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_8) == 0):  #106 (line in Coconut source)
                             if not _coconut_match_kwargs:  #106 (line in Coconut source)
                                 _coconut_match_check_0 = True  #106 (line in Coconut source)
                     elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #106 (line in Coconut source)
@@ -395,7 +395,7 @@ else:  #104 (line in Coconut source)
                     _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, FilterOr, 'FilterOr', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
                     if _coconut_match_temp_12 is not None:  #110 (line in Coconut source)
                         _coconut_match_temp_13 = _coconut_match_temp_12[0]  #110 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 0):  #110 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_13, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_13) == 0):  #110 (line in Coconut source)
                             if not _coconut_match_kwargs:  #110 (line in Coconut source)
                                 _coconut_match_check_0 = True  #110 (line in Coconut source)
                     elif not TYPE_CHECKING and _coconut_match_temp_12 is None:  #110 (line in Coconut source)
@@ -494,7 +494,7 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
     if TYPE_CHECKING:  #143 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #143 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #143 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #143 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #143 (line in Coconut source)
         _coconut_match_temp_18 = _coconut_case_match_to_1[0]  #143 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_18, Eq if TYPE_CHECKING or _coconut_type(Eq) is _coconut_type else _coconut_checkable(Eq)):  #143 (line in Coconut source)
             _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_18, Eq, 'Eq', 0)  # type: _coconut_matched_fields  #143 (line in Coconut source)
@@ -506,12 +506,12 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
         return (f"{name} IS NULL", [])  #143 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #144 (line in Coconut source)
         if not TYPE_CHECKING:  #144 (line in Coconut source)
-            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_1) if (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence)) else -1  #144 (line in Coconut source)
+            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_1) if (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)) else -1  #144 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #144 (line in Coconut source)
             if TYPE_CHECKING:  #144 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #144 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #144 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #144 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #144 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_case_match_to_1[0]  #144 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_20, Ne if TYPE_CHECKING or _coconut_type(Ne) is _coconut_type else _coconut_checkable(Ne)):  #144 (line in Coconut source)
                     _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, Ne, 'Ne', 0)  # type: _coconut_matched_fields  #144 (line in Coconut source)
@@ -526,7 +526,7 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
             if TYPE_CHECKING:  #145 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #145 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #145 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is False):  #145 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is False):  #145 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_case_match_to_1[0]  #145 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_22, Ne if TYPE_CHECKING or _coconut_type(Ne) is _coconut_type else _coconut_checkable(Ne)):  #145 (line in Coconut source)
                     _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Ne, 'Ne', 0)  # type: _coconut_matched_fields  #145 (line in Coconut source)
@@ -541,7 +541,7 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
             if TYPE_CHECKING:  #146 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #146 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #146 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is False):  #146 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is False):  #146 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_case_match_to_1[0]  #146 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_24, In if TYPE_CHECKING or _coconut_type(In) is _coconut_type else _coconut_checkable(In)):  #146 (line in Coconut source)
                     _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_24, In, 'In', 0)  # type: _coconut_matched_fields  #146 (line in Coconut source)
@@ -556,7 +556,7 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
             if TYPE_CHECKING:  #149 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #149 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #149 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #149 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #149 (line in Coconut source)
                 _coconut_match_temp_26 = _coconut_case_match_to_1[0]  #149 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_26, In if TYPE_CHECKING or _coconut_type(In) is _coconut_type else _coconut_checkable(In)):  #149 (line in Coconut source)
                     _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, In, 'In', 0)  # type: _coconut_matched_fields  #149 (line in Coconut source)
@@ -572,7 +572,7 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
             if TYPE_CHECKING:  #153 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #153 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #153 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is False):  #153 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is False):  #153 (line in Coconut source)
                 _coconut_match_temp_28 = _coconut_case_match_to_1[0]  #153 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_28, NotIn if TYPE_CHECKING or _coconut_type(NotIn) is _coconut_type else _coconut_checkable(NotIn)):  #153 (line in Coconut source)
                     _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_28, NotIn, 'NotIn', 0)  # type: _coconut_matched_fields  #153 (line in Coconut source)
@@ -589,7 +589,7 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
             if TYPE_CHECKING:  #158 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #158 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #158 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #158 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and (_coconut_case_match_to_1[1] is True):  #158 (line in Coconut source)
                 _coconut_match_temp_30 = _coconut_case_match_to_1[0]  #158 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_30, NotIn if TYPE_CHECKING or _coconut_type(NotIn) is _coconut_type else _coconut_checkable(NotIn)):  #158 (line in Coconut source)
                     _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, NotIn, 'NotIn', 0)  # type: _coconut_matched_fields  #158 (line in Coconut source)

@@ -1,0 +1,29 @@
+"""
+Data.Histogram.Bin: every kind of bins that's in a module here, except for those
+in Extra, BinVar, and MaybeBin.
+"""
+
+import prelude.Data.Histogram.Bin.Bin2D as _Bin2D
+import prelude.Data.Histogram.Bin.BinEnum as _BinEnum
+import prelude.Data.Histogram.Bin.BinF as _BinF
+import prelude.Data.Histogram.Bin.BinI as _BinI
+import prelude.Data.Histogram.Bin.BinInt as _BinInt
+import prelude.Data.Histogram.Bin.Classes as _Classes
+import prelude.Data.Histogram.Bin.LogBinD as _LogBinD
+from prelude.Data.Histogram.Bin.Bin2D import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin.BinEnum import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin.BinF import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin.BinI import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin.BinInt import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin.Classes import *  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin.LogBinD import *  # NOQA (re-exported)
+
+__all__ = [
+    *_Classes.__all__,
+    *_BinI.__all__,
+    *_BinInt.__all__,
+    *_BinEnum.__all__,
+    *_BinF.__all__,
+    *_LogBinD.__all__,
+    *_Bin2D.__all__,
+]

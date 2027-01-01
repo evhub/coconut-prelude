@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5ec69165
+# __coconut_hash__ = 0x3523845e
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Resource/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -643,7 +643,7 @@ def _allocate_type(resource: Acquire[T.Any]) -> T.Any:  #247 (line in Coconut so
                 if not (_coconut_match_args_len == 1):  #249 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, free))', _coconut_match_args, _coconut_match_kwargs)  #249 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[0]  #249 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #249 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #249 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((x, free))', _coconut_match_args, _coconut_match_kwargs)  #249 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_5[0]  #249 (line in Coconut source)
                 _coconut_match_set_name_free = _coconut_match_temp_5[1]  #249 (line in Coconut source)
@@ -1192,7 +1192,7 @@ else:  #400 (line in Coconut source)
         if not _coconut_match_check_6:  #402 (line in Coconut source)
             if _coconut_match_args_len == 2:  #402 (line in Coconut source)
                 _coconut_match_temp_28 = _coconut_match_args[1]  #402 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_28) == 0):  #402 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_28, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_28) == 0):  #402 (line in Coconut source)
                     if not _coconut_match_kwargs:  #402 (line in Coconut source)
                         _coconut_match_check_6 = True  #402 (line in Coconut source)
             if _coconut_match_check_6:  #402 (line in Coconut source)
@@ -1205,7 +1205,7 @@ else:  #400 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("original" not in _coconut_match_kwargs):  #403 (line in Coconut source)
                 _coconut_match_set_name_original = _coconut_match_args[0]  #403 (line in Coconut source)
                 _coconut_match_temp_29 = _coconut_match_args[1]  #403 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_29) >= 1):  #403 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_29, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_29) >= 1):  #403 (line in Coconut source)
                     _coconut_match_set_name_e = _coconut_match_temp_29[0]  #403 (line in Coconut source)
                     _coconut_match_temp_30 = _coconut.list(_coconut_match_temp_29)[1:]  #403 (line in Coconut source)
                     _coconut_match_set_name_es = _coconut_match_temp_30  #403 (line in Coconut source)

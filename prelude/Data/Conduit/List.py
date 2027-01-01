@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3313169
+# __coconut_hash__ = 0xeb6bac2b
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Conduit/List.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -258,7 +258,7 @@ else:  #105 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #110 (line in Coconut source)
                         _coconut_match_temp_2 = _coconut_match_temp_1[0]  #110 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #110 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_2) == 2):  #110 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_2[0]  #110 (line in Coconut source)
                             _coconut_match_set_name_state = _coconut_match_temp_2[1]  #110 (line in Coconut source)
                             if not _coconut_match_kwargs:  #110 (line in Coconut source)
@@ -322,7 +322,7 @@ def unfoldM(func: _coconut.typing.Callable[[T.Any], T.Any], state: T.Any) -> Sou
             if not (_coconut_match_args_len == 1):  #118 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, new_state))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_args[0]  #118 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #118 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_5, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #118 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, new_state))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_5[0]  #118 (line in Coconut source)
             _coconut_match_set_name_new_state = _coconut_match_temp_5[1]  #118 (line in Coconut source)
@@ -415,7 +415,7 @@ def unconsEither(  #138 (line in Coconut source)
             if not (_coconut_match_args_len == 1):  #145 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, rest))', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_match_args[0]  #145 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #145 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_8, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #145 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, rest))', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_8[0]  #145 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_8[1]  #145 (line in Coconut source)
@@ -509,7 +509,7 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
                     if not (_coconut_match_args_len == 1):  #187 (line in Coconut source)
                         raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #187 (line in Coconut source)
                     _coconut_match_temp_9 = _coconut_match_args[0]  #187 (line in Coconut source)
-                    if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #187 (line in Coconut source)
+                    if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #187 (line in Coconut source)
                         raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #187 (line in Coconut source)
                     _coconut_match_set_name_new_state = _coconut_match_temp_9[0]  #187 (line in Coconut source)
                     _coconut_match_set_name_y = _coconut_match_temp_9[1]  #187 (line in Coconut source)
@@ -563,7 +563,7 @@ def mapAccum(func: _coconut.typing.Callable[[_coconut_typevar_A_1, _coconut_type
                         if not (_coconut_match_args_len == 1):  #187 (line in Coconut source)
                             raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #187 (line in Coconut source)
                         _coconut_match_temp_9 = _coconut_match_args[0]  #187 (line in Coconut source)
-                        if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #187 (line in Coconut source)
+                        if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_9, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #187 (line in Coconut source)
                             raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #187 (line in Coconut source)
                         _coconut_match_set_name_new_state = _coconut_match_temp_9[0]  #187 (line in Coconut source)
                         _coconut_match_set_name_y = _coconut_match_temp_9[1]  #187 (line in Coconut source)
@@ -632,7 +632,7 @@ def mapAccumM(  #193 (line in Coconut source)
                         if not (_coconut_match_args_len == 1):  #204 (line in Coconut source)
                             raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
                         _coconut_match_temp_12 = _coconut_match_args[0]  #204 (line in Coconut source)
-                        if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #204 (line in Coconut source)
+                        if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_12, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #204 (line in Coconut source)
                             raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
                         _coconut_match_set_name_new_state = _coconut_match_temp_12[0]  #204 (line in Coconut source)
                         _coconut_match_set_name_y = _coconut_match_temp_12[1]  #204 (line in Coconut source)
@@ -696,7 +696,7 @@ def mapAccumM(  #193 (line in Coconut source)
                             if not (_coconut_match_args_len == 1):  #204 (line in Coconut source)
                                 raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
                             _coconut_match_temp_12 = _coconut_match_args[0]  #204 (line in Coconut source)
-                            if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #204 (line in Coconut source)
+                            if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_12, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #204 (line in Coconut source)
                                 raise _coconut_FunctionMatchError('def ((new_state, y))', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
                             _coconut_match_set_name_new_state = _coconut_match_temp_12[0]  #204 (line in Coconut source)
                             _coconut_match_set_name_y = _coconut_match_temp_12[1]  #204 (line in Coconut source)
@@ -921,7 +921,7 @@ def groupBy(same: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> Conduit[T.A
             if not (_coconut_match_args_len == 1):  #277 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, xs))', _coconut_match_args, _coconut_match_kwargs)  #277 (line in Coconut source)
             _coconut_match_temp_19 = _coconut_match_args[0]  #277 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2)):  #277 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_19, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_19) == 2)):  #277 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, xs))', _coconut_match_args, _coconut_match_kwargs)  #277 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_19[0]  #277 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_match_temp_19[1]  #277 (line in Coconut source)
@@ -973,7 +973,7 @@ def groupOn(key: _coconut.typing.Callable[[T.Any], T.Any]) -> Conduit[T.Any, Non
             if not (_coconut_match_args_len == 1):  #292 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, xs))', _coconut_match_args, _coconut_match_kwargs)  #292 (line in Coconut source)
             _coconut_match_temp_20 = _coconut_match_args[0]  #292 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_20) == 2)):  #292 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_20, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_20) == 2)):  #292 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((x, xs))', _coconut_match_args, _coconut_match_kwargs)  #292 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_20[0]  #292 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_match_temp_20[1]  #292 (line in Coconut source)

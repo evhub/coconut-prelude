@@ -1,0 +1,704 @@
+"""
+Data.Histogram.Generic: histograms, which are bins and a value for each. The
+values are always in a tuple here, so this is the same as Data.Histogram.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, readFile as _read_file
+from prelude.base.read import read
+from prelude.base.show import show
+from prelude.base.types import compare, error, Just, Maybe, Nothing, nothing, Ordering
+import prelude.Data.Histogram.Bin as _Bin
+from prelude.Data.Histogram.Bin import *  # type: ignore  # NOQA (re-exported)
+from prelude.Data.Histogram.Bin import (
+    Bin,
+    Bin2D,
+    binEq,
+    convertBin,
+    CutDirection,
+    fromIndex,
+    mergeBins,
+    nBins,
+    nBins2D,
+    sliceBin,
+    toIndex,
+)
+from prelude.Data.Histogram.Bin.Classes import _merged
+from prelude.Data.Histogram.Bin.Read import keyword, maybeValue, readBin
+from prelude.Data.Vector import maxIndexBy as _max_index, minIndexBy as _min_index
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec, readPrec_to_S
+
+
+data Histogram[B, A](
+    bins: B,
+    outside: Maybe[(A; A)],
+    histData: T.Tuple[A, ...],
+):
+    """
+    data Histogram v bin a
+    -- bins, what's in those, and maybe what was below and above all of them. A
+    --  Functor, a Foldable over what's in bins, and shown (and read) as text:
+    --  a line for the middle of each bin.
+    """
+
+    def __fmap__[C](self, f: A -> C) -> Histogram[B, C] = Histogram(
+        self.bins,
+        self.outside.__fmap__(def ((u, o)) => (f(u), f(o))),
+        tuple(_builtins.map(f, self.histData)),
+    )
+
+    def __toList__(self) -> A[] = self.histData
+
+    def __show__(self) -> str = "".join([
+        "# Histogram\n",
+        f"# Underflows = {maybe_shown(underflows(self))}\n",
+        f"# Overflows  = {maybe_shown(overflows(self))}\n",
+        show(self.bins),
+        *(f"{show(x)}\t{show(y)}\n" for x, y in asList(T.cast(T.Any, self))),
+    ]) where:
+        maybe_shown = def (x) => show(x.x) if x `isinstance` Just else ""
+
+    @staticmethod
+    def __readsAs__(binning: T.Any, tp: T.Any) -> T.Any =
+        s => [(readHistogram(binning, tp, s), "")] if _header(binning, tp, s) else []
+
+
+def _header(binning: T.Any, tp: T.Any, s: str) -> ((T.Any; T.Any; T.Any); str)[] =
+    """What's below and above the bins, and the bins, and the lines after those."""
+    readPrec_to_S(_histHeader(binning, tp), 0)(s)
+
+
+@do
+async def _histHeader(binning: T.Any, tp: T.Any) -> ReadPrec[(T.Any; T.Any; T.Any)]:
+    await keyword("Histogram")
+    under = await maybeValue("Underflows", tp)
+    over = await maybeValue("Overflows", tp)
+    bins_ = await readBin(binning)
+    return pure((under, over, bins_))
+
+
+# Making and reading them:
+
+
+def histogram[B <: Bin, A](b: B, xs: A$[]) -> Histogram[B, A] =
+    """
+    histogram :: (Vector v a, Bin bin) => bin -> v a -> Histogram v bin a
+    """
+    histogramUO(b, nothing, xs)
+
+
+def histogramUO[B <: Bin, A](b: B, outside: Maybe[(A; A)], xs: A$[]) -> Histogram[B, A] =
+    """
+    histogramUO :: (Vector v a, Bin bin) => bin -> Maybe (a, a) -> v a -> Histogram v bin a
+    -- with what's below and above the bins
+    """
+    (
+        Histogram(b, outside, found) if len(found) == nBins(b)
+        else error("histogramUO: number of bins and vector size doesn't match")
+    ) where:
+        found = tuple(xs)
+
+
+def asList[V, A](h: Histogram[Bin[V], A]) -> T.List[(V; A)] =
+    """
+    asList :: (Vector v a, Bin bin) => Histogram v bin a -> [(BinValue bin, a)]
+    -- the middle of each bin, and what's in it
+    """
+    [(fromIndex(h.bins, i), x) for i, x in enumerate(h.histData)]
+
+
+def asVector[V, A](h: Histogram[Bin[V], A]) -> T.Tuple[(V; A), ...] =
+    """
+    asVector :: (Bin bin, Vector v a, Vector v (BinValue bin, a)) => Histogram v bin a -> v (BinValue bin, a)
+    """
+    tuple(asList(h))
+
+
+def readHistogram(binning: T.Any, tp: T.Any, s: str) -> Histogram[T.Any, T.Any] =
+    """
+    readHistogram :: (Read bin, Read a, Bin bin, Vector v a) => String -> Histogram v bin a
+    -- from what show gave, with the types of the bins and of what's in them:
+    --  readHistogram(BinD, int, s). (Haskell's fails if the middle of a bin is
+    --  shown with a space in it, as in a MaybeBin.)
+    """
+    match _header(binning, tp, s):
+        case [((under, over, bins_), rest)] = histogramUO(
+            bins_,
+            liftA2((,), under, over),
+            [read(_second(line), tp) for line in rest.splitlines() if line.strip()],
+        )
+        case _ = error("Cannot parse histogram header")
+
+
+case def _second:
+    """The second column of a line, which is after a tab, or else after a word."""
+    type(line: str) -> str
+    case(line if "\t" in line.strip()) = line.strip().partition("\t")[2]
+    case(line) = line.split(None, 1)[1]
+
+
+def readFileHistogram(
+    binning: T.Any,
+    tp: T.Any,
+    path: str,
+) -> IO[Histogram[T.Any, T.Any]] =
+    """
+    readFileHistogram :: (Read bin, Read a, Bin bin, Vector v a) => FilePath -> IO (Histogram v bin a)
+    """
+    _read_file(path).__fmap__(readHistogram$(binning, tp))
+
+
+# Their parts:
+
+
+def bins[B](h: Histogram[B, T.Any]) -> B =
+    """
+    bins :: Histogram v bin a -> bin
+    """
+    h.bins
+
+
+def histData[A](h: Histogram[T.Any, A]) -> T.Tuple[A, ...] =
+    """
+    histData :: Histogram v bin a -> v a
+    """
+    h.histData
+
+
+def outOfRange[A](h: Histogram[T.Any, A]) -> Maybe[(A; A)] =
+    """
+    outOfRange :: Histogram v bin a -> Maybe (a, a)
+    """
+    h.outside
+
+
+def underflows[A](h: Histogram[T.Any, A]) -> Maybe[A] =
+    """
+    underflows :: Histogram v bin a -> Maybe a
+    """
+    h.outside.__fmap__(.[0])
+
+
+def overflows[A](h: Histogram[T.Any, A]) -> Maybe[A] =
+    """
+    overflows :: Histogram v bin a -> Maybe a
+    """
+    h.outside.__fmap__(.[1])
+
+
+union HistIndex[V]:
+    """
+    data HistIndex b = Index Int | Value (BinValue b) | First | Last
+    -- which bin is meant: by its index, by a value in it, or at either end
+    """
+    data Index(i: int)
+    data Value(x: V)
+    data First()
+    data Last()
+
+
+case def histIndex[V]:
+    """
+    histIndex :: Bin b => b -> HistIndex b -> Int
+    """
+    type(b: Bin[V], at: HistIndex[V]) -> int
+    case(_, Index(i)) = i
+    case(b, Value(x)) = toIndex(b, x)
+    case(_, First()) = 0
+    case(b, Last()) = nBins(b) - 1
+
+
+def at[V, A](h: Histogram[Bin[V], A], i: HistIndex[V]) -> A =
+    """
+    at :: (Bin bin, Vector v a) => Histogram v bin a -> HistIndex bin -> a
+    """
+    (
+        h.histData[k] if 0 <= k < len(h.histData)
+        else error(f"at: index out of bounds {(k, len(h.histData))}")
+    ) where:
+        k = histIndex(h.bins, i)
+
+
+def atV[V, A](h: Histogram[Bin[V], A], x: V) -> A =
+    """
+    atV :: (Bin bin, Vector v a) => Histogram v bin a -> BinValue bin -> a
+    """
+    at(h, Value(x))
+
+
+def atI[A](h: Histogram[T.Any, A], i: int) -> A =
+    """
+    atI :: (Bin bin, Vector v a) => Histogram v bin a -> Int -> a
+    """
+    at(h, Index(i))
+
+
+# Changing what's in them:
+
+
+def \map[B, A, C](f: A -> C, h: Histogram[B, A]) -> Histogram[B, C] =
+    """
+    map :: (Vector v a, Vector v b) => (a -> b) -> Histogram v bin a -> Histogram v bin b
+    """
+    h.__fmap__(f)
+
+
+def bmap[V, A, C](f: (V, A) -> C, h: Histogram[Bin[V], A]) -> Histogram[T.Any, C] =
+    """
+    bmap :: (Vector v a, Vector v b, Bin bin) => (BinValue bin -> a -> b) -> Histogram v bin a -> Histogram v bin b
+    -- with the middle of each bin. There's nothing outside of the result's
+    --  bins, since that has no middle.
+    """
+    Histogram(h.bins, nothing, tuple(f(x, y) for x, y in asList(h)))
+
+
+def mapData[B, A, C](f: T.Tuple[A, ...] -> C$[], h: Histogram[B, A]) -> Histogram[B, C] =
+    """
+    mapData :: (Vector v a, Vector u b, Bin bin) => (v a -> u b) -> Histogram v bin a -> Histogram u bin b
+    """
+    (
+        Histogram(h.bins, nothing, found) if len(found) == len(h.histData)
+        else error("mapData: vector length changed")
+    ) where:
+        found = tuple(f(h.histData))
+
+
+def \zip[B, A, C, D](
+    f: (A, C) -> D,
+    h: Histogram[B, A],
+    k: Histogram[B, C],
+) -> Histogram[B, D] =
+    """
+    zip :: (BinEq bin, Vector v a, Vector v b, Vector v c) => (a -> b -> c) -> Histogram v bin a -> Histogram v bin b -> Histogram v bin c
+    -- an error if their bins aren't the same
+    """
+    match zipSafe(f, h, k):
+        case Just(found) = found
+        case Nothing() = error("zip: bins are different")
+
+
+def zipSafe[B, A, C, D](
+    f: (A, C) -> D,
+    h: Histogram[B, A],
+    k: Histogram[B, C],
+) -> Maybe[Histogram[B, D]] =
+    """
+    zipSafe :: (BinEq bin, Vector v a, Vector v b, Vector v c) => (a -> b -> c) -> Histogram v bin a -> Histogram v bin b -> Maybe (Histogram v bin c)
+    """
+    (
+        Just(Histogram(
+            h.bins,
+            T.cast(T.Any, liftA2(
+                (def ((u, o), (v, p)) => (f(u, v), f(o, p))), h.outside, k.outside
+            )),
+            tuple(_builtins.map(f, h.histData, k.histData)),
+        ))
+        if binEq(T.cast(T.Any, h.bins), T.cast(T.Any, k.bins))
+        else nothing
+    )
+
+
+def convert[B, A](h: Histogram[B, A]) -> Histogram[B, A] =
+    """
+    convert :: (Vector v a, Vector w a) => Histogram v bin a -> Histogram w bin a
+    -- (nothing changes, since there's only one type of vectors)
+    """
+    h
+
+
+def convertBinning[A](tp: T.Any, h: Histogram[T.Any, A]) -> Histogram[T.Any, A] =
+    """
+    convertBinning :: (ConvertBin bin bin', Vector v a) => Histogram v bin a -> Histogram v bin' a
+    -- with the type that the bins should have: convertBinning(BinD, h)
+    """
+    (
+        Histogram(found, h.outside, h.histData) if nBins(found) == nBins(h.bins)
+        else error("convertBinning: invalid ConvertBin instance")
+    ) where:
+        found = convertBin(tp, h.bins)
+
+
+# Folding them:
+
+
+def \foldl[A, C](f: (C, A) -> C, x0: C, h: Histogram[T.Any, A]) -> C =
+    """
+    foldl :: Vector v a => (b -> a -> b) -> b -> Histogram v bin a -> b
+    """
+    reduce(f, h.histData, x0)
+
+
+def bfoldl[V, A, C](f: (C, V, A) -> C, x0: C, h: Histogram[Bin[V], A]) -> C =
+    """
+    bfoldl :: (Bin bin, Vector v a) => (b -> BinValue bin -> a -> b) -> b -> Histogram v bin a -> b
+    """
+    reduce((def (acc, (x, y)) => f(acc, x, y)), asList(h), x0)
+
+
+def \sum[A](h: Histogram[T.Any, A]) -> A =
+    """
+    sum :: (Vector v a, Num a) => Histogram v bin a -> a
+    -- without what's outside of the bins
+    """
+    T.cast(T.Any, _builtins.sum(T.cast(T.Any, h.histData)))
+
+
+def minIndexBy[A](cmp: (A, A) -> Ordering, h: Histogram[T.Any, A]) -> int =
+    """
+    minIndexBy :: Vector v a => (a -> a -> Ordering) -> Histogram v bin a -> Int
+    """
+    _min_index(cmp, h.histData)
+
+
+def maxIndexBy[A](cmp: (A, A) -> Ordering, h: Histogram[T.Any, A]) -> int =
+    """
+    maxIndexBy :: Vector v a => (a -> a -> Ordering) -> Histogram v bin a -> Int
+    """
+    _max_index(cmp, h.histData)
+
+
+def minIndex(h: Histogram[T.Any, T.Any]) -> int =
+    """
+    minIndex :: (Ord a, Vector v a) => Histogram v bin a -> Int
+    -- the first index of the least
+    """
+    minIndexBy(compare, h)
+
+
+def maxIndex(h: Histogram[T.Any, T.Any]) -> int =
+    """
+    maxIndex :: (Ord a, Vector v a) => Histogram v bin a -> Int
+    """
+    maxIndexBy(compare, h)
+
+
+def minimumBy[A](cmp: (A, A) -> Ordering, h: Histogram[T.Any, A]) -> A =
+    """
+    minimumBy :: Vector v a => (a -> a -> Ordering) -> Histogram v bin a -> a
+    """
+    h.histData[minIndexBy(cmp, h)]
+
+
+def maximumBy[A](cmp: (A, A) -> Ordering, h: Histogram[T.Any, A]) -> A =
+    """
+    maximumBy :: Vector v a => (a -> a -> Ordering) -> Histogram v bin a -> a
+    """
+    h.histData[maxIndexBy(cmp, h)]
+
+
+def minimum[A](h: Histogram[T.Any, A]) -> A =
+    """
+    minimum :: (Vector v a, Ord a) => Histogram v bin a -> a
+    """
+    h.histData[minIndex(h)]
+
+
+def maximum[A](h: Histogram[T.Any, A]) -> A =
+    """
+    maximum :: (Vector v a, Ord a) => Histogram v bin a -> a
+    """
+    h.histData[maxIndex(h)]
+
+
+def minBinBy[V, A](cmp: (A, A) -> Ordering, h: Histogram[Bin[V], A]) -> V =
+    """
+    minBinBy :: (Bin bin, Vector v a) => (a -> a -> Ordering) -> Histogram v bin a -> BinValue bin
+    """
+    fromIndex(h.bins, minIndexBy(cmp, h))
+
+
+def maxBinBy[V, A](cmp: (A, A) -> Ordering, h: Histogram[Bin[V], A]) -> V =
+    """
+    maxBinBy :: (Bin bin, Vector v a) => (a -> a -> Ordering) -> Histogram v bin a -> BinValue bin
+    """
+    fromIndex(h.bins, maxIndexBy(cmp, h))
+
+
+def minBin[V](h: Histogram[Bin[V], T.Any]) -> V =
+    """
+    minBin :: (Bin bin, Ord a, Vector v a) => Histogram v bin a -> BinValue bin
+    -- the middle of the bin with the least in it
+    """
+    fromIndex(h.bins, minIndex(h))
+
+
+def maxBin[V](h: Histogram[Bin[V], T.Any]) -> V =
+    """
+    maxBin :: (Bin bin, Ord a, Vector v a) => Histogram v bin a -> BinValue bin
+    """
+    fromIndex(h.bins, maxIndex(h))
+
+
+# Parts of them, and fewer bins:
+
+
+def \slice[B <: Bin, A](
+    start: HistIndex[T.Any],
+    end: HistIndex[T.Any],
+    h: Histogram[B, A],
+) -> Histogram[B, A] =
+    """
+    slice :: (SliceableBin bin, Vector v a) => HistIndex bin -> HistIndex bin -> Histogram v bin a -> Histogram v bin a
+    -- from one bin to another, with both
+    """
+    Histogram(
+        T.cast(T.Any, sliceBin(i, j, T.cast(T.Any, h.bins))),
+        nothing,
+        h.histData[i : j + 1],
+    ) where:
+        i = max(0, histIndex(h.bins, start))
+        j = min(nBins(h.bins) - 1, histIndex(h.bins, end))
+
+
+def rebin[B, A](
+    cut: CutDirection,
+    k: int,
+    f: (A, A) -> A,
+    h: Histogram[B, A],
+) -> Histogram[B, A] =
+    """
+    rebin :: (MergeableBin bin, Vector v a) => CutDirection -> Int -> (a -> a -> a) -> Histogram v bin a -> Histogram v bin a
+    -- makes one bin of every k. Those that are left over are dropped on one
+    --  side; but if there are fewer than k at all, they're one bin (which
+    --  fails in Haskell).
+    """
+    _rebinned(cut, k, reduce$(f), h)
+
+
+def rebinFold[B, A, C](
+    cut: CutDirection,
+    k: int,
+    f: (C, A) -> C,
+    x0: C,
+    h: Histogram[B, A],
+) -> Histogram[B, C] =
+    """
+    rebinFold :: (MergeableBin bin, Vector v a, Vector v b) => CutDirection -> Int -> (b -> a -> b) -> b -> Histogram v bin a -> Histogram v bin b
+    """
+    _rebinned(cut, k, (reduce$(f, ?, x0)), h)
+
+
+def _rebinned(
+    cut: CutDirection,
+    k: int,
+    f: T.Any -> T.Any,
+    h: Histogram[T.Any, T.Any],
+) -> Histogram[T.Any, T.Any] =
+    Histogram(
+        found,
+        nothing,
+        tuple(f(xs[off + i * size : off + (i + 1) * size]) for i in range(n)),
+    ) where:
+        xs = h.histData
+        found = mergeBins(cut, k, h.bins)
+        size = max(1, min(k, len(xs)))
+        off, n = _merged(cut, size, len(xs))
+
+
+# In two dimensions:
+
+
+def _in_range(i: int, n: int) -> int =
+    i if 0 <= i < n else error("sliceAlong: bad index")
+
+
+def sliceAlongX[X, Y, A](
+    h: Histogram[Bin2D[X, Y], A],
+    y: HistIndex[T.Any],
+) -> Histogram[X, A] =
+    """
+    sliceAlongX :: (Vector v a, Bin bX, Bin bY) => Histogram v (Bin2D bX bY) a -> HistIndex bY -> Histogram v bX a
+    -- what's at one place on the other axis
+    """
+    Histogram(h.bins.binX, nothing, h.histData[nx * iy : nx * (iy + 1)]) where:
+        nx, ny = nBins2D(h.bins)
+        iy = _in_range(histIndex(T.cast(T.Any, h.bins.binY), y), ny)
+
+
+def sliceAlongY[X, Y, A](
+    h: Histogram[Bin2D[X, Y], A],
+    x: HistIndex[T.Any],
+) -> Histogram[Y, A] =
+    """
+    sliceAlongY :: (Vector v a, Bin bX, Bin bY) => Histogram v (Bin2D bX bY) a -> HistIndex bX -> Histogram v bY a
+    """
+    Histogram(h.bins.binY, nothing, h.histData[ix::nx]) where:
+        nx = nBins2D(h.bins)[0]
+        ix = _in_range(histIndex(T.cast(T.Any, h.bins.binX), x), nx)
+
+
+def listSlicesAlongX[X, Y, A](
+    h: Histogram[Bin2D[X, Y], A],
+) -> T.List[(T.Any; Histogram[X, A])] =
+    """
+    listSlicesAlongX :: (Vector v a, Bin bX, Bin bY) => Histogram v (Bin2D bX bY) a -> [(BinValue bY, Histogram v bX a)]
+    """
+    [
+        (fromIndex(T.cast(T.Any, h.bins.binY), i), sliceAlongX(h, Index(i)))
+        for i in range(nBins2D(h.bins)[1])
+    ]
+
+
+def listSlicesAlongY[X, Y, A](
+    h: Histogram[Bin2D[X, Y], A],
+) -> T.List[(T.Any; Histogram[Y, A])] =
+    """
+    listSlicesAlongY :: (Vector v a, Bin bX, Bin bY) => Histogram v (Bin2D bX bY) a -> [(BinValue bX, Histogram v bY a)]
+    """
+    [
+        (fromIndex(T.cast(T.Any, h.bins.binX), i), sliceAlongY(h, Index(i)))
+        for i in range(nBins2D(h.bins)[0])
+    ]
+
+
+def breduceX[X, Y, A, C](
+    f: (T.Any, Histogram[X, A]) -> C,
+    h: Histogram[Bin2D[X, Y], A],
+) -> Histogram[Y, C] =
+    """
+    breduceX :: (Vector v a, Vector v b, Bin bX, Bin bY) => (BinValue bY -> Histogram v bX a -> b) -> Histogram v (Bin2D bX bY) a -> Histogram v bY b
+    """
+    Histogram(h.bins.binY, nothing, tuple(f(y, k) for y, k in listSlicesAlongX(h)))
+
+
+def breduceY[X, Y, A, C](
+    f: (T.Any, Histogram[Y, A]) -> C,
+    h: Histogram[Bin2D[X, Y], A],
+) -> Histogram[X, C] =
+    """
+    breduceY :: (Vector v a, Vector v b, Bin bX, Bin bY) => (BinValue bX -> Histogram v bY a -> b) -> Histogram v (Bin2D bX bY) a -> Histogram v bX b
+    """
+    Histogram(h.bins.binX, nothing, tuple(f(x, k) for x, k in listSlicesAlongY(h)))
+
+
+def reduceX[X, Y, A, C](
+    f: Histogram[X, A] -> C,
+    h: Histogram[Bin2D[X, Y], A],
+) -> Histogram[Y, C] =
+    """
+    reduceX :: (Vector v a, Vector v b, Bin bX, Bin bY) => (Histogram v bX a -> b) -> Histogram v (Bin2D bX bY) a -> Histogram v bY b
+    -- a value for each slice along the x axis
+    """
+    breduceX((_, k) => f(k), h)
+
+
+def reduceY[X, Y, A, C](
+    f: Histogram[Y, A] -> C,
+    h: Histogram[Bin2D[X, Y], A],
+) -> Histogram[X, C] =
+    """
+    reduceY :: (Vector v a, Vector v b, Bin bX, Bin bY) => (Histogram v bY a -> b) -> Histogram v (Bin2D bX bY) a -> Histogram v bX b
+    """
+    breduceY((_, k) => f(k), h)
+
+
+def _all_changed(
+    name: str,
+    f: T.Any -> Histogram[T.Any, T.Any],
+    slices: (T.Any; T.Any)$[],
+) -> Histogram[T.Any, T.Any][] =
+    """What the slices become, which must have the same bins."""
+    (
+        error(f"{name}: there are no slices") if not found
+        else error(f"{name}: slices with different bins")
+        if any(not binEq(k.bins, found[0].bins) for k in found)
+        else found
+    ) where:
+        found = [f(k) for _, k in slices]
+
+
+def liftX[X, Y, Z, A, C](
+    f: Histogram[X, A] -> Histogram[Z, C],
+    h: Histogram[Bin2D[X, Y], A],
+) -> Histogram[Bin2D[Z, Y], C] =
+    """
+    liftX :: (Bin bX, Bin bY, Bin bX', BinEq bX', Vector v a, Vector v b) => (Histogram v bX a -> Histogram v bX' b) -> Histogram v (Bin2D bX bY) a -> Histogram v (Bin2D bX' bY) b
+    -- changes each slice along the x axis
+    """
+    Histogram(
+        Bin2D(found[0].bins, h.bins.binY),
+        nothing,
+        tuple(x for k in found for x in k.histData),
+    ) where:
+        found = _all_changed("liftX", f, listSlicesAlongX(h))
+
+
+def liftY[X, Y, Z, A, C](
+    f: Histogram[Y, A] -> Histogram[Z, C],
+    h: Histogram[Bin2D[X, Y], A],
+) -> Histogram[Bin2D[X, Z], C] =
+    """
+    liftY :: (Bin bX, Bin bY, Bin bY', BinEq bY', Vector v a, Vector v b) => (Histogram v bY a -> Histogram v bY' b) -> Histogram v (Bin2D bX bY) a -> Histogram v (Bin2D bX bY') b
+    """
+    Histogram(
+        Bin2D(h.bins.binX, found[0].bins),
+        nothing,
+        tuple(x for row in _builtins.zip(*(k.histData for k in found)) for x in row),
+    ) where:
+        found = _all_changed("liftY", f, listSlicesAlongY(h))
+
+
+__all__ = [
+    # (Data.Histogram can't have the class Bin, since it has a module of that name)
+    *(name for name in _Bin.__all__ if name != "Bin"),
+    "Histogram",
+    "histogram",
+    "histogramUO",
+    "asList",
+    "asVector",
+    "readHistogram",
+    "readFileHistogram",
+    "bins",
+    "histData",
+    "underflows",
+    "overflows",
+    "outOfRange",
+    "HistIndex",
+    "Index",
+    "Value",
+    "First",
+    "Last",
+    "histIndex",
+    "at",
+    "atV",
+    "atI",
+    "map",
+    "bmap",
+    "mapData",
+    "zip",
+    "zipSafe",
+    "convert",
+    "convertBinning",
+    "foldl",
+    "bfoldl",
+    "sum",
+    "minimum",
+    "minimumBy",
+    "maximum",
+    "maximumBy",
+    "minIndex",
+    "minIndexBy",
+    "maxIndex",
+    "maxIndexBy",
+    "minBin",
+    "minBinBy",
+    "maxBin",
+    "maxBinBy",
+    "slice",
+    "rebin",
+    "rebinFold",
+    "sliceAlongX",
+    "sliceAlongY",
+    "listSlicesAlongX",
+    "listSlicesAlongY",
+    "reduceX",
+    "breduceX",
+    "reduceY",
+    "breduceY",
+    "liftX",
+    "liftY",
+]

@@ -1,0 +1,85 @@
+"""
+Data.Histogram.Bin.Read: parsers of the lines that bins and histograms are
+shown as, such as "# BinD" and "# Base = 0.0".
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.instances import method
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Text.ParserCombinators.ReadP import char, munch, ReadP, string
+from prelude.Text.ParserCombinators.ReadPrec import \lift, pfail, ReadPrec
+from prelude.Text.Read import readMaybe
+from prelude.util import type_parts
+
+#: ws :: ReadP String
+ws: ReadP[str] = munch((in)$(?, " \t"))
+
+#: eol :: ReadP Char
+eol: ReadP[str] = char("\n")
+
+
+@do
+async def _key(name: str) -> ReadP[str]:
+    await char("#")
+    await ws
+    return pure(await string(name))
+
+
+@do
+async def _line(name: str) -> ReadPrec[str]:
+    """What's after the = on the line of something."""
+    await \lift(_key(name))
+    await \lift(ws)
+    await \lift(char("="))
+    found = await \lift(munch((!=)$(?, "\n")))
+    await \lift(eol)
+    return pure(found.strip())
+
+
+def _read_as(tp: T.Any, s: str) -> ReadPrec[T.Any] =
+    pure(found.x) if found `isinstance` Just else pfail where:
+        found = readMaybe(s, tp)
+
+
+def value(name: str, tp: T.Any) -> ReadPrec[T.Any] =
+    """
+    value :: Read a => String -> ReadPrec a
+    -- the value of a type on a line like "# name = value"
+    """
+    _line(name).__bind__(_read_as$(tp))
+
+
+def maybeValue(name: str, tp: T.Any) -> ReadPrec[Maybe[T.Any]] =
+    """
+    maybeValue :: Read a => String -> ReadPrec (Maybe a)
+    -- the same, or Nothing if there's nothing after the =
+    """
+    _line(name).__bind__(
+        s => _read_as(tp, s).__fmap__(Just) if s else pure(nothing)
+    )
+
+
+@do
+async def keyword(name: str) -> ReadPrec[Unit]:
+    """
+    keyword :: String -> ReadPrec ()
+    -- a line like "# name"
+    """
+    await \lift(_key(name))
+    await \lift(ws)
+    await \lift(eol)
+    return pure(())
+
+
+def readBin(tp: T.Any) -> ReadPrec[T.Any] =
+    """
+    readBin(tp) is readPrec for a type of bins, such as Bin2D[BinI, BinD]
+    """
+    method(cls, "__readBin__")(*args) where:
+        cls, args = type_parts(tp)
+
+
+__all__ = ["ws", "eol", "value", "maybeValue", "keyword", "readBin"]

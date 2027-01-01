@@ -1,0 +1,207 @@
+"""
+Data.Histogram.Bin.BinF: bins of the same size. BinD's are of floats, and
+BinF's of any type of numbers that can be divided, such as Fractions.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA3
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.Histogram.Bin.BinI import BinI
+from prelude.Data.Histogram.Bin.BinInt import BinInt
+from prelude.Data.Histogram.Bin.Classes import (
+    _close,
+    _floored,
+    _merged,
+    _no_conversion,
+    Bin,
+    Bin1D,
+    CutDirection,
+    MergeableBin,
+    SliceableBin,
+    UniformBin,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, value
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+class _Even[F](Bin1D[F], UniformBin[F], SliceableBin, MergeableBin):
+    """What BinF and BinD have in common: they're a base, a step, and a size."""
+
+    def __toIndex__(self: T.Any, x: F) -> int = _floored((x - self.base) / self.step)
+
+    def __fromIndex__(self: T.Any, i: int) -> F =
+        self.step / 2 + i * self.step + self.base
+
+    def __nBins__(self: T.Any) -> int = self.size
+
+    def __binInterval__(self: T.Any, i: int) -> (F; F) = (lo, lo + self.step) where:
+        lo = self.base + self.step * i
+
+    def __lowerLimit__(self: T.Any) -> F = self.base
+
+    def __upperLimit__(self: T.Any) -> F = self.base + self.step * self.size
+
+    def __sliceBin__(self: T.Any, i: int, j: int) -> T.Any =
+        self._replace(base=self.base + self.step * i, size=j - i + 1)
+
+    def __mergeBins__(self: T.Any, cut: CutDirection, k: int) -> T.Any =
+        type(self)(self.base + self.step * off, self.step * k, n) where:
+            off, n = _merged(cut, k, self.size)
+
+    def __binSizeN__(self: T.Any, i: int) -> F = self.step
+
+    def __binEq__(self: T.Any, other: T.Any) -> bool = (
+        self.size == other.size
+        and _close(self.step, other.step, self.step)
+        and _close(self.base, other.base, self.step * self.size)
+    )
+
+    def __show__(self: T.Any) -> str =
+        f"# {type(self).__name__}\n# Base = {show(self.base)}\n# Step = {show(self.step)}\n# N    = {show(self.size)}\n"
+
+
+def _read(make: (T.Any, T.Any, int) -> T.Any, tp: T.Any) -> ReadPrec[T.Any] =
+    keyword(make.__name__).__bind__(
+        _ => liftA3(make, value("Base", tp), value("Step", tp), value("N", int))
+    )
+
+
+def _from_ints(make: T.Any, number: T.Any, b: Bin[T.Any]) -> T.Any = (
+    b if b `isinstance` make
+    else make(number(b.lo) - half, number(1), b.hi - b.lo + 1) if b `isinstance` BinI
+    else make(number(b.base) - half, number(b.step), b.size) if b `isinstance` BinInt
+    else _no_conversion(make, b)
+) where:
+    half = number(1) / 2
+
+
+data BinF[F](base: F, step: F, size: int) from _Even[F]:
+    """
+    data BinF f = BinF f f Int
+    -- the lower bound, the size of each bin, and how many there are. A bin
+    --  has its lower end, but not its upper one.
+    """
+
+    @staticmethod
+    def __readBin__(tp: T.Any = float) -> ReadPrec[BinF[T.Any]] = _read(BinF, tp)
+
+    @staticmethod
+    def __convertBin__(b: Bin[T.Any], tp: T.Any = float) -> BinF[T.Any] =
+        _from_ints(BinF, tp, b)
+
+
+data BinD(base: float, step: float, size: int) from _Even[float]:
+    """
+    data BinD = BinD Double Double Int
+    """
+
+    @staticmethod
+    def __readBin__() -> ReadPrec[BinD] = _read(BinD, float)
+
+    @staticmethod
+    def __convertBin__(b: Bin[T.Any]) -> BinD = _from_ints(BinD, float, b)
+
+
+case def _by_number:
+    """Bins from a range and how many there are."""
+    type(make: T.Any, lo: T.Any, n: int, hi: T.Any) -> T.Any
+    case(make, _, n, _ if n <= 0) =
+        error(f"b{make.__name__[1:]}: nonpositive number of bins")
+    case(make, lo, _, hi if lo == hi) = error(f"b{make.__name__[1:]}: empty range")
+    case(make, lo, n, hi) = make(lo, (hi - lo) / n, n)
+
+
+case def _by_step:
+    """Bins from where they start, their size, and how many there are."""
+    type(make: T.Any, lo: T.Any, step: T.Any, n: int, name: str) -> T.Any
+    case(_, _, _, n, name if n <= 0) = error(f"{name}: nonpositive number of bins")
+    case(_, _, step, _, name if step == 0) = error(f"{name}: bins without a size")
+    case(make, lo, step, n, _ if step < 0) = make(lo + step * n, -step, n)
+    case(make, lo, step, n, _) = make(lo, step, n)
+
+
+def _scaled(a: T.Any, b: T.Any, bins: T.Any, name: str) -> T.Any = (
+    type(bins)(a + b * bins.base, b * bins.step, bins.size) if b > 0
+    else error(f"{name}: b must be positive (b = {show(b)})")
+)
+
+
+def binF[F](lo: F, n: int, hi: F) -> BinF[F] =
+    """
+    binF :: RealFrac f => f -> Int -> f -> BinF f
+    -- from a lower bound, how many bins there are, and an upper bound
+    """
+    _by_number(BinF, lo, n, hi)
+
+
+def binFn[F](lo: F, step: F, hi: F) -> BinF[F] =
+    """
+    binFn :: RealFrac f => f -> f -> f -> BinF f
+    -- from a lower bound, the size of bins, and about where they end
+    """
+    BinF(lo, step, n) if n > 0 else error("binFn: nonpositive number of bins") where:
+        n: int = round((T.cast(T.Any, hi) - lo) / step)
+
+
+def binFstep[F](lo: F, step: F, n: int) -> BinF[F] =
+    """
+    binFstep :: RealFrac f => f -> f -> Int -> BinF f
+    -- from where bins begin, their size, and how many there are
+    """
+    _by_step(BinF, lo, step, n, "binFstep")
+
+
+def scaleBinF[F](a: F, b: F, bins: BinF[F]) -> BinF[F] =
+    """
+    scaleBinF :: (Show f, RealFrac f) => f -> f -> BinF f -> BinF f
+    -- the bins that each x is in as a + b * x
+    """
+    _scaled(a, b, bins, "scaleBinF")
+
+
+def binD(lo: float, n: int, hi: float) -> BinD =
+    """
+    binD :: Double -> Int -> Double -> BinD
+    """
+    _by_number(BinD, float(lo), n, float(hi))
+
+
+def binDn(lo: float, step: float, hi: float) -> BinD =
+    """
+    binDn :: Double -> Double -> Double -> BinD
+    """
+    (
+        BinD(float(lo), float(step), n) if n > 0
+        else error("binDn: nonpositive number of bins")
+    ) where:
+        n = round((hi - lo) / step)
+
+
+def binDstep(lo: float, step: float, n: int) -> BinD =
+    """
+    binDstep :: Double -> Double -> Int -> BinD
+    """
+    _by_step(BinD, float(lo), float(step), n, "binDstep")
+
+
+def scaleBinD(a: float, b: float, bins: BinD) -> BinD =
+    """
+    scaleBinD :: Double -> Double -> BinD -> BinD
+    """
+    _scaled(float(a), float(b), bins, "scaleBinD")
+
+
+__all__ = [
+    "BinF",
+    "binF",
+    "binFn",
+    "binFstep",
+    "scaleBinF",
+    "BinD",
+    "binD",
+    "binDn",
+    "binDstep",
+    "scaleBinD",
+]

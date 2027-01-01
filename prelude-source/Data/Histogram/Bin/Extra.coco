@@ -1,0 +1,160 @@
+"""
+Data.Histogram.Bin.Extra: bins for pairs of enumerations, and bins in another
+order.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.enum import fromEnum, toEnum
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.base.types import \flip, Just, Maybe, nothing
+from prelude.Data.Histogram.Bin.Bin2D import Bin2D
+from prelude.Data.Histogram.Bin.BinI import binI, BinI
+from prelude.Data.Histogram.Bin.Classes import (
+    Bin,
+    fromIndex,
+    IntervalBin,
+    nBins,
+    toIndex,
+    UniformBin,
+)
+from prelude.Data.Histogram.Bin.Read import keyword, readBin, value
+from prelude.Text.ParserCombinators.ReadPrec import pfail, ReadPrec
+from prelude.util import type_parts
+
+
+case def fromEnum2D:
+    """
+    class Enum2D a where
+        fromEnum2D :: a -> (Int, Int)
+        toEnum2D   :: (Int, Int) -> a
+    -- pairs of enumerations, and any type that defines __fromEnum2D__, and a
+    --  static __toEnum2D__
+    """
+    type(x: T.Any) -> (int; int)
+    case(x if x `defines` "__fromEnum2D__") = method(x, "__fromEnum2D__")()
+    case((x, y)) = (fromEnum(x), fromEnum(y))
+
+
+case def toEnum2D:
+    """
+    toEnum2D :: Enum2D a => (Int, Int) -> a
+    """
+    type(ij: (int; int), tp: T.Any) -> T.Any
+    case(ij, tp if tp `defines` "__toEnum2D__") = method(tp, "__toEnum2D__")(ij)
+    case((i, j), tp) = (toEnum(i, x), toEnum(j, y)) where:
+        x, y = type_parts(tp)[1]
+
+
+data BinEnum2D[A](both: Bin2D[BinI, BinI], of: T.Any) from Bin[A]:
+    """
+    newtype BinEnum2D i = BinEnum2D (Bin2D BinI BinI)  -- (with the type whose values they are)
+    """
+
+    def __toIndex__(self, x: A) -> int = self.both.__toIndex__(fromEnum2D(x))
+
+    def __fromIndex__(self, i: int) -> A = toEnum2D(self.both.__fromIndex__(i), self.of)
+
+    def __nBins__(self) -> int = self.both.__nBins__()
+
+    def __show__(self) -> str =
+        f"# BinEnum2D\n# Low  = {lo}\n# High = {hi}\n" where:
+            lo = show(self.__fromIndex__(0))
+            hi = show(self.__fromIndex__(self.__nBins__() - 1))
+
+    @staticmethod
+    def __readBin__(tp: T.Any) -> ReadPrec[BinEnum2D[T.Any]] =
+        keyword("BinEnum2D").__bind__(
+            _ => liftA2(binEnum2D$(?, ?, tp), value("Low", tp), value("High", tp))
+        )
+
+
+def binEnum2D[A](lo: A, hi: A, tp: T.Any = None) -> BinEnum2D[A] =
+    """
+    binEnum2D :: Enum2D i => i -> i -> BinEnum2D i
+    -- (the type is that of the first value, unless it's given)
+    """
+    BinEnum2D(
+        Bin2D(binI(ix, jx), binI(iy, jy)),
+        tp ?? (T.Tuple[type(lo[0]), type(lo[1])] if type(lo) is tuple else type(lo)),
+    ) where:
+        ix, iy = fromEnum2D(lo)
+        jx, jy = fromEnum2D(hi)
+
+
+data BinPermute[B](
+    permutedBin: B,
+    permuteTo: T.Tuple[int, ...],
+    permuteFrom: T.Tuple[int, ...],
+) from IntervalBin[T.Any], UniformBin[T.Any]:
+    """
+    data BinPermute b = BinPermute
+        { permutedBin :: b           -- the bins whose order is changed
+        , permuteTo   :: Vector Int  -- the new index of each
+        , permuteFrom :: Vector Int  -- the old index of each
+        }
+    """
+
+    def __toIndex__(self, x: T.Any) -> int =
+        # (Haskell's fails for a value that's in no bin)
+        self.permuteTo[i] if 0 <= i < len(self.permuteTo) else i where:
+            i = toIndex(T.cast(T.Any, self.permutedBin), x)
+
+    def __fromIndex__(self, i: int) -> T.Any =
+        fromIndex(T.cast(T.Any, self.permutedBin), self.permuteFrom[i])
+
+    def __nBins__(self) -> int = nBins(T.cast(T.Any, self.permutedBin))
+
+    def __binInterval__(self, i: int) -> (T.Any; T.Any) =
+        T.cast(T.Any, self.permutedBin).__binInterval__(self.permuteFrom[i])
+
+    def __binSizeN__(self, i: int) -> T.Any =
+        T.cast(T.Any, self.permutedBin).__binSizeN__(self.permuteFrom[i])
+
+    def __binSize__(self) -> T.Any = T.cast(T.Any, self.permutedBin).__binSize__()
+
+    def __show__(self) -> str =
+        f"# BinPermute\n# Permutation = {show(list(self.permuteTo))}\n{show(self.permutedBin)}"
+
+    @staticmethod
+    def __readBin__(tp: T.Any) -> ReadPrec[BinPermute[T.Any]] = (
+        keyword("BinPermute")
+        .__bind__(_ => liftA2(
+            flip(permuteByTable), value("Permutation", T.List[int]), readBin(tp)
+        ))
+        .__bind__(found => pure(found.x) if found `isinstance` Just else pfail)
+    )
+
+
+def permuteByTable[B](b: B, table: int$[]) -> Maybe[BinPermute[B]] =
+    """
+    permuteByTable :: Bin b => b -> Vector Int -> Maybe (BinPermute b)
+    -- with the new index of each bin, or Nothing if they aren't a permutation
+    """
+    (
+        Just(BinPermute(b, to, tuple(sorted(range(len(to)), key=to.__getitem__))))
+        if sorted(to) == list(range(nBins(T.cast(T.Any, b))))
+        else nothing
+    ) where:
+        to = tuple(table)
+
+
+def permuteBin[B](b: B, f: int -> int) -> Maybe[BinPermute[B]] =
+    """
+    permuteBin :: Bin b => b -> (Int -> Int) -> Maybe (BinPermute b)
+    -- with a function from the old index of each bin to the new one
+    """
+    permuteByTable(b, map(f, range(nBins(T.cast(T.Any, b)))))
+
+
+__all__ = [
+    "fromEnum2D",
+    "toEnum2D",
+    "BinEnum2D",
+    "binEnum2D",
+    "BinPermute",
+    "permuteByTable",
+    "permuteBin",
+]

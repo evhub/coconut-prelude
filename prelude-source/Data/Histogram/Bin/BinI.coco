@@ -1,0 +1,59 @@
+"""
+Data.Histogram.Bin.BinI: a bin for each int.
+"""
+
+from prelude.base.classes import liftA2
+from prelude.base.show import show
+from prelude.base.types import error
+from prelude.Data.Histogram.Bin.Classes import Bin1D, SliceableBin, UniformBin
+from prelude.Data.Histogram.Bin.Read import keyword, value
+from prelude.Text.ParserCombinators.ReadPrec import ReadPrec
+
+
+data BinI(lo: int, hi: int) from Bin1D[int], UniformBin[int], SliceableBin:
+    """
+    data BinI  -- a bin for each int from one to another, with both
+    """
+
+    def __toIndex__(self, x: int) -> int = x - self.lo
+
+    def __fromIndex__(self, i: int) -> int = i + self.lo
+
+    def __nBins__(self) -> int = self.hi - self.lo + 1
+
+    def __binInterval__(self, i: int) -> (int; int) = (i + self.lo, i + self.lo)
+
+    def __lowerLimit__(self) -> int = self.lo
+
+    def __upperLimit__(self) -> int = self.hi
+
+    def __sliceBin__(self, i: int, j: int) -> BinI = BinI(self.lo + i, self.lo + j)
+
+    def __binSizeN__(self, i: int) -> int = 1
+
+    def __show__(self) -> str =
+        f"# BinI\n# Low  = {show(self.lo)}\n# High = {show(self.hi)}\n"
+
+    @staticmethod
+    def __readBin__() -> ReadPrec[BinI] =
+        keyword("BinI").__bind__(
+            _ => liftA2(BinI, value("Low", int), value("High", int))
+        )
+
+
+def binI(lo: int, hi: int) -> BinI =
+    """
+    binI :: Int -> Int -> BinI
+    """
+    BinI(lo, hi) if lo <= hi else error("binI: invalid parameters")
+
+
+def binI0(n: int) -> BinI =
+    """
+    binI0 :: Int -> BinI
+    -- a bin for each of the first n ints from 0
+    """
+    binI(0, n - 1)
+
+
+__all__ = ["BinI", "binI", "binI0"]

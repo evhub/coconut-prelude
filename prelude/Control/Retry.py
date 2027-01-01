@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96b98761
+# __coconut_hash__ = 0xe75e511
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -412,7 +412,7 @@ def fibonacciBackoff(base: int) -> RetryPolicyM:  #157 (line in Coconut source)
                 if not (_coconut_match_args_len == 1):  #162 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((a, b))', _coconut_match_args, _coconut_match_kwargs)  #162 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[0]  #162 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #162 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #162 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((a, b))', _coconut_match_args, _coconut_match_kwargs)  #162 (line in Coconut source)
                 _coconut_match_set_name_a = _coconut_match_temp_4[0]  #162 (line in Coconut source)
                 _coconut_match_set_name_b = _coconut_match_temp_4[1]  #162 (line in Coconut source)
@@ -1115,7 +1115,7 @@ def retryOnError(  #476 (line in Coconut source)
                 if not (_coconut_match_args_len == 1):  #487 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((failure, retry_it))', _coconut_match_args, _coconut_match_kwargs)  #487 (line in Coconut source)
                 _coconut_match_temp_15 = _coconut_match_args[0]  #487 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_15) == 2)):  #487 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_15, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_15) == 2)):  #487 (line in Coconut source)
                     raise _coconut_FunctionMatchError('def ((failure, retry_it))', _coconut_match_args, _coconut_match_kwargs)  #487 (line in Coconut source)
                 _coconut_match_set_name_failure = _coconut_match_temp_15[0]  #487 (line in Coconut source)
                 _coconut_match_set_name_retry_it = _coconut_match_temp_15[1]  #487 (line in Coconut source)
@@ -1206,7 +1206,7 @@ def simulatePolicy(n: int, policy: RetryPolicyM) -> T.Any:  #525 (line in Coconu
             if not (_coconut_match_args_len == 1):  #530 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((_, delays))', _coconut_match_args, _coconut_match_kwargs)  #530 (line in Coconut source)
             _coconut_match_temp_16 = _coconut_match_args[0]  #530 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) == 2)):  #530 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_16, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_16) == 2)):  #530 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((_, delays))', _coconut_match_args, _coconut_match_kwargs)  #530 (line in Coconut source)
             _coconut_match_set_name_delays = _coconut_match_temp_16[1]  #530 (line in Coconut source)
             if _coconut_match_kwargs:  #530 (line in Coconut source)
@@ -1273,7 +1273,7 @@ def _report(delays: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, Maybe[i
             if not (_coconut_match_args_len == 1):  #558 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, delay))', _coconut_match_args, _coconut_match_kwargs)  #558 (line in Coconut source)
             _coconut_match_temp_17 = _coconut_match_args[0]  #558 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2)):  #558 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_17, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_17) == 2)):  #558 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((i, delay))', _coconut_match_args, _coconut_match_kwargs)  #558 (line in Coconut source)
             _coconut_match_set_name_i = _coconut_match_temp_17[0]  #558 (line in Coconut source)
             _coconut_match_set_name_delay = _coconut_match_temp_17[1]  #558 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1480984
+# __coconut_hash__ = 0xb36345b2
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Binary/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -867,7 +867,7 @@ def _step(step: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
         _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
         if _coconut_match_temp_9 is not None:  #188 (line in Coconut source)
             _coconut_match_temp_10 = _coconut_match_temp_9[0]  #188 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #188 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_10, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_10) == 2):  #188 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_10[0]  #188 (line in Coconut source)
                 _coconut_match_set_name_new_start = _coconut_match_temp_10[1]  #188 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #188 (line in Coconut source)
@@ -927,7 +927,7 @@ def _goes_back(frames: T.Any) -> bool:  #205 (line in Coconut source)
             _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #207 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #207 (line in Coconut source)
             _coconut_match_temp_12 = _coconut_sentinel  #207 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #207 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #207 (line in Coconut source)
             _coconut_match_temp_12 = _coconut_case_match_to_2[0]  #207 (line in Coconut source)
             _coconut_case_match_check_2 = True  #207 (line in Coconut source)
         if _coconut_case_match_check_2:  #207 (line in Coconut source)
@@ -955,7 +955,7 @@ def _goes_back(frames: T.Any) -> bool:  #205 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #209 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_sentinel  #209 (line in Coconut source)
                 rest = _coconut_sentinel  #209 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #209 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #209 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_case_match_to_2[1]  #209 (line in Coconut source)
                 _coconut_case_match_check_2 = True  #209 (line in Coconut source)
             if _coconut_case_match_check_2:  #209 (line in Coconut source)
@@ -1085,7 +1085,7 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
             start = _coconut_sentinel  #232 (line in Coconut source)
             keep = _coconut_sentinel  #232 (line in Coconut source)
             rest = _coconut_sentinel  #232 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #232 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #232 (line in Coconut source)
             _coconut_match_temp_20 = _coconut_case_match_to_3[0]  #232 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_case_match_to_3[1]  #232 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_20, _Back):  #232 (line in Coconut source)
@@ -1117,7 +1117,7 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_3,)))  #234 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_sentinel  #234 (line in Coconut source)
                 rest = _coconut_sentinel  #234 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #234 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #234 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_case_match_to_3[0]  #234 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_case_match_to_3[1]  #234 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_22, _EndIsolate):  #234 (line in Coconut source)
@@ -1143,7 +1143,7 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
                 _coconut_match_set_name_rest = _coconut_sentinel  #238 (line in Coconut source)
                 outside = _coconut_sentinel  #238 (line in Coconut source)
                 rest = _coconut_sentinel  #238 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #238 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #238 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_case_match_to_3[0]  #238 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_case_match_to_3[1]  #238 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_24, _EndIsolate):  #238 (line in Coconut source)
@@ -1169,7 +1169,7 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
 
         if _coconut_case_match_check_3 is False:  #240 (line in Coconut source)
             if not TYPE_CHECKING:  #240 (line in Coconut source)
-                _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_3) if (_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence)) else -1  #240 (line in Coconut source)
+                _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_3) if (_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0)) else -1  #240 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #240 (line in Coconut source)
                 if TYPE_CHECKING:  #240 (line in Coconut source)
                     _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #240 (line in Coconut source)
@@ -1177,7 +1177,7 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
                     _coconut_match_set_name_rest = _coconut_sentinel  #240 (line in Coconut source)
                     _coconut_match_temp_26 = _coconut_sentinel  #240 (line in Coconut source)
                     rest = _coconut_sentinel  #240 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #240 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #240 (line in Coconut source)
                     _coconut_match_temp_26 = _coconut_case_match_to_3[0]  #240 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_case_match_to_3[1]  #240 (line in Coconut source)
                     _coconut_case_match_check_3 = True  #240 (line in Coconut source)
@@ -1220,7 +1220,7 @@ def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> D
                     _coconut_match_set_name_rest = _coconut_sentinel  #242 (line in Coconut source)
                     func = _coconut_sentinel  #242 (line in Coconut source)
                     rest = _coconut_sentinel  #242 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #242 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_3) == 2):  #242 (line in Coconut source)
                     _coconut_match_set_name_func = _coconut_case_match_to_3[0]  #242 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_case_match_to_3[1]  #242 (line in Coconut source)
                     _coconut_case_match_check_3 = True  #242 (line in Coconut source)
@@ -1263,7 +1263,7 @@ def _give_up(msg: str, inp: _Input, pos: int, frames: T.Any) -> Decoder:  #252 (
             start = _coconut_sentinel  #254 (line in Coconut source)
             window = _coconut_sentinel  #254 (line in Coconut source)
             rest = _coconut_sentinel  #254 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_4) == 2):  #254 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_4) == 2):  #254 (line in Coconut source)
             _coconut_match_temp_30 = _coconut_case_match_to_4[0]  #254 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_case_match_to_4[1]  #254 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_30, _Or):  #254 (line in Coconut source)
@@ -1284,7 +1284,7 @@ def _give_up(msg: str, inp: _Input, pos: int, frames: T.Any) -> Decoder:  #252 (
             return _coconut_tail_call_of(_run)(asGet(second), inp, start, window, rest)  #255 (line in Coconut source)
         if _coconut_case_match_check_4 is False:  #256 (line in Coconut source)
             if not TYPE_CHECKING:  #256 (line in Coconut source)
-                _coconut_case_fact_1 = _coconut.len(_coconut_case_match_to_4) if (_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence)) else -1  #256 (line in Coconut source)
+                _coconut_case_fact_1 = _coconut.len(_coconut_case_match_to_4) if (_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_4, "ndim", 1) != 0)) else -1  #256 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_1 == 2:  #256 (line in Coconut source)
                 if TYPE_CHECKING:  #256 (line in Coconut source)
                     _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #256 (line in Coconut source)
@@ -1293,7 +1293,7 @@ def _give_up(msg: str, inp: _Input, pos: int, frames: T.Any) -> Decoder:  #252 (
                     _coconut_match_set_name_rest = _coconut_sentinel  #256 (line in Coconut source)
                     name = _coconut_sentinel  #256 (line in Coconut source)
                     rest = _coconut_sentinel  #256 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_4) == 2):  #256 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_4) == 2):  #256 (line in Coconut source)
                     _coconut_match_temp_32 = _coconut_case_match_to_4[0]  #256 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_case_match_to_4[1]  #256 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_32, _Named):  #256 (line in Coconut source)
@@ -1324,7 +1324,7 @@ def _give_up(msg: str, inp: _Input, pos: int, frames: T.Any) -> Decoder:  #252 (
                     _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_4,)))  #258 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_sentinel  #258 (line in Coconut source)
                     rest = _coconut_sentinel  #258 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_4) == 2):  #258 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_4) == 2):  #258 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_case_match_to_4[1]  #258 (line in Coconut source)
                     _coconut_case_match_check_4 = True  #258 (line in Coconut source)
                 if _coconut_case_match_check_4:  #258 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3399c64
+# __coconut_hash__ = 0x5180d54b
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/Brick/AttrMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -306,7 +306,7 @@ def _combine_styles(  #67 (line in Coconut source)
         _coconut_match_set_name_b = _coconut_sentinel  #72 (line in Coconut source)
         a = _coconut_sentinel  #72 (line in Coconut source)
         b = _coconut_sentinel  #72 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #72 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #72 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #72 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_case_match_to_0[1]  #72 (line in Coconut source)
         if (_coconut.isinstance(_coconut_match_temp_0, SetTo if TYPE_CHECKING or _coconut_type(SetTo) is _coconut_type else _coconut_checkable(SetTo))) and (_coconut.isinstance(_coconut_match_temp_1, SetTo if TYPE_CHECKING or _coconut_type(SetTo) is _coconut_type else _coconut_checkable(SetTo))):  #72 (line in Coconut source)
@@ -325,12 +325,12 @@ def _combine_styles(  #67 (line in Coconut source)
         return _coconut_tail_call_of(SetTo)(a | b)  #72 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #73 (line in Coconut source)
         if not TYPE_CHECKING:  #73 (line in Coconut source)
-            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence)) else -1  #73 (line in Coconut source)
+            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)) else -1  #73 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #73 (line in Coconut source)
             if TYPE_CHECKING:  #73 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #73 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #73 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #73 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #73 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_case_match_to_0[1]  #73 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_4, SetTo if TYPE_CHECKING or _coconut_type(SetTo) is _coconut_type else _coconut_checkable(SetTo)):  #73 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, SetTo, 'SetTo', 1)  # type: _coconut_matched_fields  #73 (line in Coconut source)
@@ -349,7 +349,7 @@ def _combine_styles(  #67 (line in Coconut source)
                 assert not _coconut.isinstance(_coconut_case_match_to_0[1], _coconut.unhandled_data_type(SetTo, 1)[0] or SetTo)  #74 (line in Coconut source)
                 _coconut_case_match_to_0 = (_coconut_case_match_to_0[0], _coconut_case_match_to_0[1])  #74 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #74 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #74 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #74 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_case_match_to_0[0]  #74 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_6, SetTo if TYPE_CHECKING or _coconut_type(SetTo) is _coconut_type else _coconut_checkable(SetTo)):  #74 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, SetTo, 'SetTo', 1)  # type: _coconut_matched_fields  #74 (line in Coconut source)

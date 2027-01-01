@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x398159e0
+# __coconut_hash__ = 0x8a7e27d4
 
-# Compiled with Coconut version 3.4.0-post_dev138
+# Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Completion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -222,7 +222,7 @@ def fallbackCompletion(first: CompletionFunc, second: CompletionFunc) -> Complet
             if not (_coconut_match_args_len == 1):  #63 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((rest, found))', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_args[0]  #63 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #63 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #63 (line in Coconut source)
                 raise _coconut_FunctionMatchError('def ((rest, found))', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0[0]  #63 (line in Coconut source)
             _coconut_match_set_name_found = _coconut_match_temp_0[1]  #63 (line in Coconut source)
@@ -662,7 +662,7 @@ def _is_unquoted(esc: Maybe[str], quotes: str, line: str) -> bool:  #169 (line i
         _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #171 (line in Coconut source)
         if _coconut_match_temp_27 is not None:  #171 (line in Coconut source)
             _coconut_match_temp_28 = _coconut_match_temp_27[0]  #171 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_28) == 2):  #171 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_28, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_28) == 2):  #171 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_28[1]  #171 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #171 (line in Coconut source)
     if _coconut_case_match_check_0:  #171 (line in Coconut source)
@@ -732,7 +732,7 @@ def completeQuotedWord(  #181 (line in Coconut source)
                         _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Just, 'Just', 1)  # type: _coconut_matched_fields  #195 (line in Coconut source)
                         if _coconut_match_temp_30 is not None:  #195 (line in Coconut source)
                             _coconut_match_temp_31 = _coconut_match_temp_30[0]  #195 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list) or _coconut.isinstance(_coconut_match_temp_31, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_31) == 2):  #195 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list) or _coconut.isinstance(_coconut_match_temp_31, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_31, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_31) == 2):  #195 (line in Coconut source)
                                 _coconut_match_set_name_word = _coconut_match_temp_31[0]  #195 (line in Coconut source)
                                 _coconut_match_set_name_rest = _coconut_match_temp_31[1]  #195 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #195 (line in Coconut source)

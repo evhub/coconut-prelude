@@ -1,0 +1,471 @@
+"""Tests of Data.Histogram, which hold bins to what their classes promise."""
+
+import math
+import random
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude import (
+    \fmap,
+    Just,
+    mapM_,
+    mempty,
+    nothing,
+    operator <>,
+    pure,
+    read,
+    seqM,
+    show,
+    unIO,
+)
+from prelude.base.deriving import Bounded, deriving, Enum
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Data.Histogram.Bin.Bin2D import operator ><
+from prelude.Data.Histogram.Bin.BinVar import (
+    addCut as addedCut,
+    BinVar,
+    binVar,
+    cuts,
+    deleteCut,
+)
+from prelude.Data.Histogram.Bin.Extra import (
+    BinEnum2D,
+    binEnum2D,
+    BinPermute,
+    permuteBin,
+    permuteByTable,
+)
+from prelude.Data.Histogram.Bin.MaybeBin import fromMaybeBin, MaybeBin
+from prelude.Data.Histogram.Fill import *  # NOQA (all of it is tested)
+from prelude.Data.Histogram.Fill import (
+    operator <<-,
+    operator <<-|,
+    operator <<?,
+    operator <<-$,
+    operator -<<,
+)
+from prelude.Data.Histogram.ST import fill, freezeHist, newMHistogram
+from prelude.Test.QuickCheck import isSuccess, quickCheckWithResult, stdArgs
+from prelude.tests.helpers import raised
+import prelude.Data.Histogram as H
+import prelude.Control.Monad.State as State
+
+
+@deriving(Enum, Bounded)
+union Suit:
+    data Clubs()
+    data Diamonds()
+    data Hearts()
+    data Spades()
+
+
+PERMUTED = T.cast(T.Any, permuteBin(binI(0, 4), i => (i * 2) % 5)).x
+VAR = binVar([0.0, 1.5, 2.0, 7.0])
+
+# types of bins, and bins of them
+ONE_BY_ONE: T.List[(T.Any; T.Any)] = [
+    (BinI, binI(-3, 4)),
+    (BinInt, binInt(-5, 3, 20)),
+    (BinD, binD(-1, 8, 3)),
+    (BinF[float], binF(0.0, 5, 2.5)),
+    (BinF[Fraction], binF(Fraction(1, 3), 5, Fraction(5))),
+    (LogBinD, logBinD(1, 4, 10000)),
+    (LogBinD, logBinD(-2, 3, -16)),
+    (BinVar[float], VAR),
+    (BinEnum[bool], binEnumFull(bool)),
+    (BinEnum[Suit], binEnumFull(Suit)),
+]
+BINS: T.List[(T.Any; T.Any)] = [
+    *ONE_BY_ONE,
+    (Bin2D[BinI, BinD], binI(0, 2) >< binD(0, 2, 1)),
+    (Bin2D[Bin2D[BinI, BinI], BinI], (binI(0, 2) >< binI(5, 6)) >< binI(1, 3)),
+    (MaybeBin[BinI], MaybeBin(binI(2, 5))),
+    (BinPermute[BinI], PERMUTED),
+    (BinEnum2D[T.Tuple[int, bool]], binEnum2D((1, False), (3, True))),
+]
+NAMES = [f"{type(b).__name__}{i}" for i, (_, b) in enumerate(BINS)]
+
+
+@pytest.mark.parametrize("tp, b", BINS, ids=NAMES)
+def test_bins(tp, b) -> None:
+    n = nBins(b)
+    assert [toIndex(b, x) for x in binsCenters(b)] == list(range(n))
+    assert all(inRange(b, x) for x in binsCenters(b))
+    assert binEq(b, b) and not binEq(b, binI(100, 200))
+    found = read(show(b), tp)
+    assert binEq(found, b) and show(found) == show(b)
+    h = H.histogramUO(b, Just((7, 8)), range(n))
+    assert show(H.readHistogram(tp, int, show(h))) == show(h)
+    assert H.readHistogram(tp, int, show(H.histogram(b, range(n)))).outside == nothing
+
+
+@pytest.mark.parametrize("b", [b for _, b in ONE_BY_ONE], ids=NAMES[:10])
+def test_intervals(b) -> None:
+    n, intervals = nBins(b), binsList(b)
+    assert len(intervals) == n and all(
+        toIndex(b, lo) == i or isinstance(lo, float) and abs(toIndex(b, lo) - i) <= 1
+        for i, (lo, _) in enumerate(intervals)
+    )
+    assert (lowerLimit(b), upperLimit(b)) == (
+        pytest.approx(intervals[0][0]) if isinstance(
+            intervals[0][0], float
+        ) else intervals[0][0],
+        pytest.approx(intervals[-1][1]) if isinstance(
+            intervals[-1][1], float
+        ) else intervals[-1][1],
+    )
+    parts = [(i, j) for j in range(n) for i in range(j + 1)]
+    assert all(
+        binsCenters(sliceBin(i, j, b)) == pytest.approx(binsCenters(b)[i : j + 1])
+        if isinstance(intervals[0][0], float)
+        else binsCenters(sliceBin(i, j, b)) == binsCenters(b)[i : j + 1]
+        for i, j in parts
+    )
+    assert str(raised(() => sliceBin(0, n, b))) == "sliceBin: bad slice"
+
+
+MERGEABLE = [b for _, b in ONE_BY_ONE if isinstance(b, MergeableBin)]
+
+
+@pytest.mark.parametrize("b", MERGEABLE)
+@pytest.mark.parametrize("k", [1, 2, 3, 5, 100])
+def test_merging(b, k: int) -> None:
+    n = nBins(b)
+    size = min(n, k)
+    old = binsList(b)
+    low, high = mergeBins(CutLower(), k, b), mergeBins(CutHigher(), k, b)
+    assert nBins(low) == nBins(high) == n // size
+    joined = def (off) => [
+        x
+        for i in range(n // size)
+        for x in (old[off + i * size][0], old[off + (i + 1) * size - 1][1])
+    ]
+    flat = def (c) => [float(x) for ends in binsList(c) for x in ends]
+    assert flat(low) == pytest.approx([float(x) for x in joined(n % size)])
+    assert flat(high) == pytest.approx([float(x) for x in joined(0)])
+    # (and values stay where they were)
+    h = H.histogram(b, [10**i for i in range(n)])
+    for_low = H.rebin(CutLower(), k, (+), h)
+    for_high = H.rebinFold(CutHigher(), k, ((s, x) => s + str(x)[0]), "", h)
+    assert (for_low.bins, H.sum(for_low)) == (
+        low,
+        sum(10**i for i in range(n % size, n)),
+    )
+    assert for_high.histData == ("1" * size,) * (n // size)
+
+
+def test_making_bins() -> None:
+    assert binI0(3) == binI(0, 2) and binInt(20, 5, 0) == BinInt(0, 5, 4)
+    assert [binsList(binIntN(0, n, 9)) for n in (1, 2, 3)] == [
+        ((0, 9),), ((0, 4), (5, 9)), ((0, 2), (3, 5), (6, 8))
+    ]
+    assert binIntN(3, 50, 5) == BinInt(3, 1, 3) == convertBin(BinInt, binI(3, 5))
+    assert binDn(0, 0.5, 2.1) == binD(0, 4, 2) == binDstep(2, -0.5, 4)
+    assert binFn(Fraction(0), Fraction(1, 2), Fraction(2)) == binFstep(
+        Fraction(0), Fraction(1, 2), 4
+    )
+    assert scaleBinD(1, 2, binD(0, 4, 2)) == binD(1, 4, 5) == BinD(1.0, 1.0, 4)
+    assert (
+        scaleBinF(Fraction(1), Fraction(2), binF(Fraction(0), 2, Fraction(1))).base == 1
+    )
+    assert logBinDIncrement(logBinDN(1, 2, 3)) == binSizeN(logBinDN(1, 2, 3), 0) + 1 == 2
+    assert (binSize(binD(0, 4, 2)), binSize(binI(0, 4)), binSizeN(VAR, 1)) == (
+        0.5,
+        1,
+        0.5,
+    )
+    assert [
+        str(raised(f))
+        for f in (
+            () => binI(1, 0),
+            () => binInt(0, 0, 3),
+            () => binD(0, 0, 1),
+            () => binF(1, 3, 1),
+            () => logBinD(-1, 3, 1),
+            () => binVar([1, 1]),
+            () => mergeBins(CutLower(), 0, binD(0, 1, 1)),
+        )
+    ] == [
+        "binI: invalid parameters",
+        "binInt: nonpositive bin size",
+        "binD: nonpositive number of bins",
+        "binF: empty range",
+        "logBinD: interval must not include zero",
+        "binVar: cuts not in ascending order",
+        "mergeBins: non-positive number of bins",
+    ]
+
+
+def test_values_in_no_bin() -> None:
+    outside = [-math.inf, -1e300, math.nan, math.inf, 1e300]
+    signs = def (b) => [
+        -1 if toIndex(b, x) < 0 else 1 for x in outside if not inRange(b, x)
+    ]
+    assert signs(binD(0, 4, 2)) == signs(logBinD(1, 4, 2)) == [-1, -1, -1, 1, 1]
+    assert signs(binVar([0.0, 1.0])) == [-1, -1, 1, 1, 1]
+    assert [toIndex(logBinD(1, 4, 2), x) for x in (0, -3)] == [-1, -1]
+    # the end of the last bin isn't in it
+    assert not inRange(binD(0, 4, 2), 2.0) and not inRange(VAR, 7.0)
+    two = binI(0, 2) >< binI(0, 1)
+    assert [inRange(two, xy) for xy in ((2, 1), (3, 0), (-1, 1), (0, 2), (0, -1))] == [
+        True, False, False, False, False
+    ]
+    assert [toIndex(two, xy) < 0 for xy in ((3, 0), (-1, 1), (0, 2), (0, -1))] == [
+        False, False, False, True
+    ]
+    # (these are where Haskell's are wrong)
+    assert (
+        toIndex(MaybeBin(binI(2, 5)), Just(1))
+        < 0
+        == toIndex(MaybeBin(binI(2, 5)), nothing)
+    )
+    assert not inRange(PERMUTED, 5) and not inRange(PERMUTED, -1)
+
+
+def test_conversions() -> None:
+    tens = binInt(0, 10, 30)
+    assert binsList(convertBin(BinD, tens)) == ((-0.5, 9.5), (9.5, 19.5), (19.5, 29.5))
+    assert convertBin(BinF[Fraction], binI(1, 2)) == BinF(Fraction(1, 2), Fraction(1), 2)
+    assert binsList(convertBin(BinVar, binD(0, 4, 2))) == binsList(binD(0, 4, 2))
+    assert convertBin(Bin2D[BinD, BinI], binI(0, 1) >< binI(0, 1)) == (
+        binD(-0.5, 2, 1.5) >< binI(0, 1)
+    )
+    assert isinstance(raised(() => convertBin(BinI, tens)), TypeError)
+    h = H.histogramUO(tens, Just((1, 2)), "abc")
+    assert H.convertBinning(BinD, h) == H.Histogram(
+        convertBin(BinD, tens), Just((1, 2)), ("a", "b", "c")
+    )
+    assert fmapBinX(convertBin$(BinD), binI(0, 1) >< tens).binX == binD(-0.5, 2, 1.5)
+    assert "different number" in str(
+        raised(() => fmapBinY(_ => tens, tens >< binI(0, 1)))
+    )
+
+
+def test_cuts() -> None:
+    assert cuts(addedCut(VAR, 3.0)) == (0.0, 1.5, 2.0, 3.0, 7.0)
+    assert cuts(addedCut(VAR, -1.0))[0] == -1.0 and cuts(addedCut(VAR, 9.0))[-1] == 9.0
+    assert cuts(deleteCut(VAR, 1)) == (0.0, 2.0, 7.0)
+    assert "2 or less" in str(raised(() => deleteCut(binVar([1, 2]), 0)))
+
+
+def test_permutations() -> None:
+    assert [fromIndex(PERMUTED, i) for i in range(5)] == [0, 3, 1, 4, 2]
+    assert permuteByTable(binI(0, 2), [0, 0, 1]) == nothing
+    assert (
+        permuteByTable(binI(0, 2), [0, 1]) == nothing == permuteBin(binI(0, 2), (+)$(1))
+    )
+
+
+XS = [1, 2, 3, 5, 1, -10, 2, 3, 50, 1, 6, 7, 4, 6, 34, 45, 20, 120, -80]
+
+
+def test_the_tutorial() -> None:
+    h = fillBuilder(mkSimple(binD(min(XS), 4, max(XS))), XS)
+    assert show(h) == (
+        "# Histogram\n# Underflows = 0\n# Overflows  = 1\n"
+        + "# BinD\n# Base = -80.0\n# Step = 50.0\n# N    = 4\n"
+        + "-55.0\t1\n-5.0\t13\n45.0\t4\n95.0\t0\n"
+    )
+    assert H.asList(h) == [(-55.0, 1), (-5.0, 13), (45.0, 4), (95.0, 0)]
+    assert read(show(h), H.Histogram[BinD, int]) == h
+    assert "parse" in str(raised(() => H.readHistogram(BinI, int, show(h))))
+
+
+def test_reading_a_file(tmp_path) -> None:
+    # (with spaces rather than tabs, and a comment's worth of blank lines)
+    path = tmp_path / "h.txt"
+    path.write_text(
+        "# Histogram\n# Underflows = \n# Overflows  = \n# BinI\n# Low = 1\n# High = 2\n\n1 0.5\n2   1.5\n",
+        encoding="utf-8",
+    )
+    assert unIO(H.readFileHistogram(BinI, float, str(path))) == H.histogram(
+        binI(1, 2), [0.5, 1.5]
+    )
+
+
+DICE = binI(1, 6)
+
+
+def test_filling() -> None:
+    gen = random.Random(1)
+    rolls = [(gen.randint(0, 7), gen.randint(1, 6)) for _ in range(500)]
+    found = T.cast(T.Any, fillBuilder(
+        joinHBuilder({
+            "first": mkSimple(DICE) <<- .[0],
+            "both": mkSimple(DICE >< DICE),
+            "high": mkSimple(DICE) <<? (.>3) <<- .[1],
+            "sums": mkWeighted(DICE),
+            "lists": mkFoldBuilder(DICE, T.cast(T.Any, ()), (ys, y) => (*ys, y)),
+            "strs": mkMonoidal(DICE, "") <<- (def ((x, y)) => (x, str(y))),
+            "each": mkSimple(DICE) <<-| list,
+            "count": mkFolder(0, (_, n) => n + 1),
+            "total": H.sum -<< mkSimple(DICE) <<- .[1],
+            "twice": mkSimple(DICE) <<-$ modifyIn$(.[0]),
+        }),
+        rolls,
+    ))
+    by = [[y for x, y in rolls if x == k] for k in range(8)]
+    assert found["first"] == found["twice"] == H.Histogram(
+        DICE, Just((len(by[0]), len(by[7]))), tuple(map(len, by[1:7]))
+    )
+    assert all(
+        H.atV(found["both"], (x, y)) == rolls.count((x, y))
+        for x in range(1, 7)
+        for y in range(1, 7)
+    )
+    seconds = [y for _, y in rolls]
+    assert found["high"].histData == (0, 0, 0, *(seconds.count(y) for y in (4, 5, 6)))
+    assert found["sums"].histData == tuple(map(sum, by[1:7]))
+    assert found["lists"].histData == tuple(map(tuple, by[1:7]))
+    assert found["strs"].histData == tuple("".join(map(str, ys)) for ys in by[1:7])
+    assert H.sum(found["each"]) == sum(1 <= z <= 6 for xy in rolls for z in xy)
+    assert found["count"] == found["total"] == 500
+
+
+def test_builders_are_applicative() -> None:
+    evens, size = mkSimple(DICE) <<? (x => x % 2 == 0), mkFolder(0, (_, n) => n + 1)
+    both = (h => n => (H.sum(h), n)) -<< evens
+    assert fillBuilder(both.__ap__(size), range(1, 7)) == (3, 6)
+    lists = mkFolder([], (x, xs) => [*xs, x])
+    assert fillBuilder(lists <> lists, [1, 2]) == [1, 2, 1, 2]
+    assert fillBuilder(mempty <> lists, [1, 2]) == [1, 2]
+    assert fillBuilder(HBuilder.__pure__(3), [1, 2]) == 3
+    # a builder can be used again, and begins again
+    assert [fillBuilder(size, xs) for xs in ("ab", "", Just(1))] == [2, 0, 1]
+    assert fillBuilder(joinHBuilder([size] * 5000), "ab") == [2] * 5000
+    assert fillBuilder(
+        treeHBuilder([ident, addCut$(.>1), modifyOut$(str)], size), [1, 2, 3]
+    ) == [3, 2, "3"]
+
+
+def test_builders_in_io() -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        h = await toHBuilderIO(joinHBuilder([mkSimple(DICE), mkSimple(DICE) <<? (.>2)]))
+        twice = h <<- (.//2)
+        await mapM_(feedOne$(h), [1, 2, 3])
+        before = await freezeHBuilderM(h)
+        await mapM_(feedOne$(twice), [12, 13, 2])
+        await feedOne(h <<-| ident$(?), [5, 5])
+        await feedOne(h <<? (.<0), 1)
+        return pure((before, await freezeHBuilderM(h)))
+
+    before, after = unIO(program())
+    assert [h.histData for h in before] == [(1, 1, 1, 0, 0, 0), (0, 0, 1, 0, 0, 0)]
+    assert [h.histData for h in after] == [(2, 1, 1, 0, 2, 2), (0, 0, 1, 0, 2, 2)]
+
+
+def test_builders_in_any_monad() -> None:
+    add = mkStatefulBuilder(x => State.modify((+)$(x)), State.get)
+    both = joinHBuilderM([add, str -<< add])
+    fed = mapM_(feedOne$(both), [1, 2, 3]) `seqM` freezeHBuilderM(both)
+    assert State.runState(fed, 0) == ([12, "12"], 12)
+    tree = treeHBuilderM([ident, modifyIn$((*)$(10))], add)
+    assert State.execState(feedOne(tree, 1), 0) == 11
+    assert State.evalState(freezeHBuilderM(add <> mempty), (1,)) == (1,)
+
+
+def test_filling_by_hand() -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        h = await newMHistogram(0, binI(0, 2))
+        await mapM_(x => fill(h, x, (+), x + 10), [0, 1, 1, 5, -1])
+        found = await freezeHist(h)
+        await fill(h, 0, max, 99)
+        return pure((found, await freezeHist(h)))
+
+    found, later = unIO(program())
+    assert found == H.Histogram(binI(0, 2), Just((9, 15)), (10, 22, 0))
+    assert later.histData == (99, 22, 0)
+
+
+def test_changing_histograms() -> None:
+    h = H.histogramUO(binD(0, 4, 4), Just((8, 9)), [3, 1, 4, 1])
+    assert (H.underflows(h), H.overflows(h)) == (Just(8), Just(9))
+    assert H.map(str, h) == \fmap(str, h) == H.Histogram(
+        h.bins, Just(("8", "9")), ("3", "1", "4", "1")
+    )
+    assert H.bmap((+), h) == H.histogram(h.bins, [3.5, 2.5, 6.5, 4.5])
+    assert H.mapData(reversed, h).histData == (1, 4, 1, 3)
+    assert H.zip((,), h, h).outside == Just(((8, 8), (9, 9)))
+    near = H.histogram(binD(1e-14, 4, 4), [1, 1, 1, 1])
+    assert H.zip((+), h, near) == H.histogram(h.bins, [4, 2, 5, 2])
+    other = H.histogram(binD(0, 4, 5), [1, 1, 1, 1])
+    assert H.zipSafe((+), h, other) == nothing
+    assert "bins are different" in str(raised(() => H.zip((+), h, other)))
+    assert H.foldl((-), 0, h) == -9 == -H.sum(h)
+    assert H.bfoldl((s, x, y) => s + x * y, 0, h) == 1.5 + 1.5 + 10 + 3.5
+    assert (H.minimum(h), H.minIndex(h), H.minBin(h)) == (1, 1, 1.5)
+    assert (H.maximum(h), H.maxIndex(h), H.maxBin(h)) == (4, 2, 2.5)
+    assert [H.at(h, i) for i in (H.First(), H.Last(), H.Value(2.2), H.Index(1))] == [
+        3,
+        1,
+        4,
+        1,
+    ]
+    assert "out of bounds (4, 4)" in str(raised(() => H.atV(h, 4.0)))
+    assert H.slice(H.Value(1.2), H.Last(), h) == H.histogram(binD(1, 3, 4), [1, 4, 1])
+    assert H.slice(H.Index(-5), H.Index(0), h) == H.histogram(binD(0, 1, 1), [3])
+    assert "doesn't match" in str(raised(() => H.histogram(h.bins, [1])))
+
+
+def test_two_dimensions() -> None:
+    b = binI(0, 2) >< binInt(0, 10, 20)
+    h = H.histogram(b, ["00", "10", "20", "01", "11", "21"])
+    assert (nBins2D(b), toIndex2D(b, 4)) == ((3, 2), (1, 1))
+    assert H.atV(h, (2, 15)) == "21"
+    assert H.sliceAlongX(h, H.Value(13)) == H.histogram(b.binX, ["01", "11", "21"])
+    assert H.sliceAlongY(h, H.Last()) == H.histogram(b.binY, ["20", "21"])
+    assert "bad index" in str(raised(() => H.sliceAlongY(h, H.Value(3))))
+    assert [(y, k.histData[0]) for y, k in H.listSlicesAlongX(h)] == [
+        (0, "00"),
+        (10, "01"),
+    ]
+    assert [x for x, _ in H.listSlicesAlongY(h)] == [0, 1, 2]
+    joined = def (k) => "".join(k.histData)
+    assert H.reduceX(joined, h) == H.histogram(b.binY, ["001020", "011121"])
+    assert H.reduceY(joined, h) == H.histogram(b.binX, ["0001", "1011", "2021"])
+    assert H.breduceY((x, k) => x + len(k.histData), h).histData == (2, 3, 4)
+    less = H.slice$(H.Index(1), H.Last())
+    assert H.liftX(less, h) == H.histogram(
+        binI(1, 2) >< b.binY, ["10", "20", "11", "21"]
+    )
+    assert H.liftY(less, h) == H.histogram(
+        b.binX >< binInt(10, 10, 20), ["01", "11", "21"]
+    )
+    assert H.liftX(ident, h) == h == H.liftY(ident, h)
+    uneven = def (k) => H.slice(H.First(), H.Index(int(k.histData[0][1])), k)
+    assert "different bins" in str(raised(() => H.liftX(uneven, h)))
+
+
+def test_maybe_bins() -> None:
+    b = MaybeBin(binI(1, 3))
+    h = fillBuilder(mkSimple(b), [nothing, Just(1), Just(3), Just(0), nothing, Just(9)])
+    assert h == H.Histogram(b, Just((1, 1)), (2, 1, 0, 1))
+    assert binsCenters(b) == (nothing, Just(1), Just(2), Just(3))
+    assert fromMaybeBin(h) == H.Histogram(binI(1, 3), Just((1, 1)), (1, 0, 1))
+    assert H.readHistogram(MaybeBin[BinI], int, show(h)) == h
+
+
+@pytest.mark.parametrize("name", ["bins", "logs", "histograms"])
+def test_laws(name: str) -> None:
+    def bins(i: BinI, j: BinInt, d: BinD, v: BinVar[float]) -> bool = all(
+        [toIndex(b, x) for x in binsCenters(b)] == [*range(nBins(b))]
+        for b in T.cast(T.Any, (i, j, d))
+    ) and len(binsList(v)) == nBins(v)
+
+    def logs(b: LogBinD) -> bool = all(
+        abs(toIndex(b, x) - i) <= 1 for i, x in enumerate(binsCenters(b))
+    )
+
+    def histograms(h: H.Histogram[BinI, int]) -> bool = (
+        read(show(h), H.Histogram[BinI, int]) == h and \fmap(ident, h) == h
+    )
+
+    law = {"bins": bins, "logs": logs, "histograms": histograms}[name]
+    assert isSuccess(
+        unIO(quickCheckWithResult(stdArgs._replace(chatty=False), law))
+    )
