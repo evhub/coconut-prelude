@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x875992ce
+# __coconut_hash__ = 0x6e6c5e12
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Progress.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -170,10 +170,10 @@ def _with_last(start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any]:  
         @_coconut_match_params('1 _coconut_match_arg_0, new')  #42 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
             if TYPE_CHECKING:  #42 (line in Coconut source)
-                _coconut_match_set_name_last = _coconut_sentinel  #42 (line in Coconut source)
-                _coconut_match_set_name_new = _coconut_sentinel  #42 (line in Coconut source)
-                last = _coconut_sentinel  #42 (line in Coconut source)
-                new = _coconut_sentinel  #42 (line in Coconut source)
+                _coconut_match_set_name_last = _coconut.unmatched  #42 (line in Coconut source)
+                _coconut_match_set_name_new = _coconut.unmatched  #42 (line in Coconut source)
+                last = _coconut.unmatched  #42 (line in Coconut source)
+                new = _coconut.unmatched  #42 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #42 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
@@ -350,8 +350,8 @@ else:  #73 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #73 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
         if TYPE_CHECKING:  #73 (line in Coconut source)
-            _coconut_match_set_name_progress = _coconut_sentinel  #73 (line in Coconut source)
-            progress = _coconut_sentinel  #73 (line in Coconut source)
+            _coconut_match_set_name_progress = _coconut.unmatched  #73 (line in Coconut source)
+            progress = _coconut.unmatched  #73 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #73 (line in Coconut source)
@@ -379,14 +379,14 @@ else:  #77 (line in Coconut source)
     @_coconut_match_params('2 old, _coconut_match_arg_1')  #77 (line in Coconut source)
     def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #77 (line in Coconut source)
         if TYPE_CHECKING:  #77 (line in Coconut source)
-            _coconut_match_set_name_old = _coconut_sentinel  #77 (line in Coconut source)
-            _coconut_match_set_name_before = _coconut_sentinel  #77 (line in Coconut source)
-            _coconut_match_set_name_now = _coconut_sentinel  #77 (line in Coconut source)
-            _coconut_match_set_name_new = _coconut_sentinel  #77 (line in Coconut source)
-            old = _coconut_sentinel  #77 (line in Coconut source)
-            before = _coconut_sentinel  #77 (line in Coconut source)
-            now = _coconut_sentinel  #77 (line in Coconut source)
-            new = _coconut_sentinel  #77 (line in Coconut source)
+            _coconut_match_set_name_old = _coconut.unmatched  #77 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut.unmatched  #77 (line in Coconut source)
+            _coconut_match_set_name_now = _coconut.unmatched  #77 (line in Coconut source)
+            _coconut_match_set_name_new = _coconut.unmatched  #77 (line in Coconut source)
+            old = _coconut.unmatched  #79 (line in Coconut source)
+            before = _coconut.unmatched  #79 (line in Coconut source)
+            now = _coconut.unmatched  #79 (line in Coconut source)
+            new = _coconut.unmatched  #79 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #77 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #77 (line in Coconut source)
@@ -445,8 +445,8 @@ else:  #98 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #98 (line in Coconut source)
     def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
         if TYPE_CHECKING:  #98 (line in Coconut source)
-            _coconut_match_set_name_progress = _coconut_sentinel  #98 (line in Coconut source)
-            progress = _coconut_sentinel  #98 (line in Coconut source)
+            _coconut_match_set_name_progress = _coconut.unmatched  #98 (line in Coconut source)
+            progress = _coconut.unmatched  #101 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #101 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)

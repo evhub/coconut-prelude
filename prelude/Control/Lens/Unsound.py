@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55475390
+# __coconut_hash__ = 0xb8883ba6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Control/Lens/Unsound.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -122,12 +122,12 @@ def lensProduct(l1: Lens, l2: Lens) -> Lens:  #19 (line in Coconut source)
         @_coconut_match_params('2 s, _coconut_match_arg_1')  #24 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
             if TYPE_CHECKING:  #24 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_sentinel  #24 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #24 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_sentinel  #24 (line in Coconut source)
-                s = _coconut_sentinel  #24 (line in Coconut source)
-                a = _coconut_sentinel  #24 (line in Coconut source)
-                b = _coconut_sentinel  #24 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut.unmatched  #24 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut.unmatched  #24 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut.unmatched  #24 (line in Coconut source)
+                s = _coconut.unmatched  #25 (line in Coconut source)
+                a = _coconut.unmatched  #25 (line in Coconut source)
+                b = _coconut.unmatched  #25 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #24 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #24 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbfb9871d
+# __coconut_hash__ = 0xd609130f
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Proto3/Suite/DotProto/Generate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -47,7 +47,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -973,8 +973,8 @@ def _fields_of(part: DotProtoMessagePart) -> T.Tuple[DotProtoField, ...]:  #356 
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #358 (line in Coconut source)
     if TYPE_CHECKING:  #358 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #358 (line in Coconut source)
-        _coconut_match_set_name_field = _coconut_sentinel  #358 (line in Coconut source)
-        field = _coconut_sentinel  #358 (line in Coconut source)
+        _coconut_match_set_name_field = _coconut.unmatched  #358 (line in Coconut source)
+        field = _coconut.unmatched  #358 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, DotProtoMessageField if TYPE_CHECKING or _coconut_type(DotProtoMessageField) is _coconut_type else _coconut_checkable(DotProtoMessageField)):  #358 (line in Coconut source)
         _coconut_match_temp_23 = _coconut_match_fields(_coconut_case_match_to_0, DotProtoMessageField, 'DotProtoMessageField', 1)  # type: _coconut_matched_fields  #358 (line in Coconut source)
         if _coconut_match_temp_23 is not None:  #358 (line in Coconut source)
@@ -987,8 +987,8 @@ def _fields_of(part: DotProtoMessagePart) -> T.Tuple[DotProtoField, ...]:  #356 
     if _coconut_case_match_check_0 is False:  #359 (line in Coconut source)
         if TYPE_CHECKING:  #359 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #359 (line in Coconut source)
-            _coconut_match_set_name_fields = _coconut_sentinel  #359 (line in Coconut source)
-            fields = _coconut_sentinel  #359 (line in Coconut source)
+            _coconut_match_set_name_fields = _coconut.unmatched  #359 (line in Coconut source)
+            fields = _coconut.unmatched  #359 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, DotProtoMessageOneOf if TYPE_CHECKING or _coconut_type(DotProtoMessageOneOf) is _coconut_type else _coconut_checkable(DotProtoMessageOneOf)):  #359 (line in Coconut source)
             _coconut_match_temp_24 = _coconut_match_fields(_coconut_case_match_to_0, DotProtoMessageOneOf, 'DotProtoMessageOneOf', 2)  # type: _coconut_matched_fields  #359 (line in Coconut source)
             if _coconut_match_temp_24 is not None:  #359 (line in Coconut source)
@@ -1338,8 +1338,8 @@ def _read(args: CompileArgs, path: str) -> DotProto:  #534 (line in Coconut sour
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #541 (line in Coconut source)
     if TYPE_CHECKING:  #541 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #541 (line in Coconut source)
-        _coconut_match_set_name_proto = _coconut_sentinel  #541 (line in Coconut source)
-        proto = _coconut_sentinel  #541 (line in Coconut source)
+        _coconut_match_set_name_proto = _coconut.unmatched  #541 (line in Coconut source)
+        proto = _coconut.unmatched  #541 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #541 (line in Coconut source)
         _coconut_match_temp_34 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #541 (line in Coconut source)
         if _coconut_match_temp_34 is not None:  #541 (line in Coconut source)
@@ -1352,8 +1352,8 @@ def _read(args: CompileArgs, path: str) -> DotProto:  #534 (line in Coconut sour
     if _coconut_case_match_check_1 is False:  #543 (line in Coconut source)
         if TYPE_CHECKING:  #543 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #543 (line in Coconut source)
-            _coconut_match_set_name_problem = _coconut_sentinel  #543 (line in Coconut source)
-            problem = _coconut_sentinel  #543 (line in Coconut source)
+            _coconut_match_set_name_problem = _coconut.unmatched  #543 (line in Coconut source)
+            problem = _coconut.unmatched  #543 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #543 (line in Coconut source)
             _coconut_match_temp_35 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #543 (line in Coconut source)
             if _coconut_match_temp_35 is not None:  #543 (line in Coconut source)

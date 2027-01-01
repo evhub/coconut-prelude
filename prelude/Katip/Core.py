@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5fd26fa
+# __coconut_hash__ = 0x51905a54
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Katip/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1048,6 +1048,7 @@ class Item(_coconut_data_fields_Item[_coconut_typevar_A_0], _coconut.typing.Gene
         _asdict = _coconut.data_fields_asdict  #329 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #329 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #329 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #329 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (itemApp, itemEnv, itemSeverity, itemThread, itemHost, itemProcess, itemPayload, itemMessage, itemTime, itemNamespace, itemLoc,) = _coconut.data_field_getters(11)  #329 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #329 (line in Coconut source)
     def __new__(cls,  #329 (line in Coconut source)
@@ -1079,8 +1080,8 @@ class Item(_coconut_data_fields_Item[_coconut_typevar_A_0], _coconut.typing.Gene
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #352 (line in Coconut source)
         if TYPE_CHECKING:  #352 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #352 (line in Coconut source)
-            _coconut_match_set_name_items = _coconut_sentinel  #352 (line in Coconut source)
-            items = _coconut_sentinel  #352 (line in Coconut source)
+            _coconut_match_set_name_items = _coconut.unmatched  #352 (line in Coconut source)
+            items = _coconut.unmatched  #352 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Object if TYPE_CHECKING or _coconut_type(Object) is _coconut_type else _coconut_checkable(Object)):  #352 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Object, 'Object', 1)  # type: _coconut_matched_fields  #352 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #352 (line in Coconut source)
@@ -1170,8 +1171,8 @@ def _with_pid(items: T.Mapping[str, Value]) -> Either[str, Value]:  #376 (line i
     _coconut_case_match_to_1 = _pid_of(items.get("pid"))  #377 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #378 (line in Coconut source)
     if TYPE_CHECKING:  #378 (line in Coconut source)
-        _coconut_match_set_name_pid = _coconut_sentinel  #378 (line in Coconut source)
-        pid = _coconut_sentinel  #378 (line in Coconut source)
+        _coconut_match_set_name_pid = _coconut.unmatched  #378 (line in Coconut source)
+        pid = _coconut.unmatched  #378 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #378 (line in Coconut source)
         _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #378 (line in Coconut source)
         if _coconut_match_temp_8 is not None:  #378 (line in Coconut source)
@@ -1663,8 +1664,8 @@ def payloadObject(verb: Verbosity, x: T.Any) -> T.Mapping[str, Value]:  #485 (li
     _coconut_case_match_to_2 = mconcat([payloadKeys(v, x) for v in enumFromTo(V0(), verb)])  #490 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #491 (line in Coconut source)
     if TYPE_CHECKING:  #491 (line in Coconut source)
-        _coconut_match_set_name_keys = _coconut_sentinel  #491 (line in Coconut source)
-        keys = _coconut_sentinel  #491 (line in Coconut source)
+        _coconut_match_set_name_keys = _coconut.unmatched  #491 (line in Coconut source)
+        keys = _coconut.unmatched  #491 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, SomeKeys):  #491 (line in Coconut source)
         _coconut_match_temp_27 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is SomeKeys and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, SomeKeys, 'SomeKeys', 1)  #491 (line in Coconut source)
         if _coconut_match_temp_27 is not None:  #491 (line in Coconut source)
@@ -2201,8 +2202,6 @@ else:  #720 (line in Coconut source)
     @_coconut_match_params('0 cls_name, name, func, m', {"cls_name": 'str', "name": 'str', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "m": 'T.Any', "return": 'T.Any'})  #720 (line in Coconut source)
     def _locally(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #720 (line in Coconut source)
         """What a class's method with this name does to an action."""  #720 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #720 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #720 (line in Coconut source)
         while True:  #720 (line in Coconut source)
 
             _coconut_match_check_8 = False  # type: _coconut.bool  #720 (line in Coconut source)
@@ -2317,8 +2316,8 @@ else:  #720 (line in Coconut source)
                     except _coconut.NameError:  #731 (line in Coconut source)
                         _coconut_tre_check_0 = False  #731 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #731 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #731 (line in Coconut source)
-                            cls_name, name, func, m.generalize())  #732 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #731 (line in Coconut source)
+                            cls_name, name, func, m.generalize(),), {}  #732 (line in Coconut source)
                         continue  #731 (line in Coconut source)
                     else:  #731 (line in Coconut source)
                         return _coconut_tail_call_of(_locally)(  #731 (line in Coconut source)
@@ -2414,6 +2413,7 @@ class KatipT(_coconut_data_fields_KatipT[_coconut_typevar_M_0, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #756 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #756 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #756 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #756 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unKatipT,) = _coconut.data_field_getters(1)  #756 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #756 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #756 (line in Coconut source)

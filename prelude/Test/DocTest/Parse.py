@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb19e7fc5
+# __coconut_hash__ = 0xa09a6d5e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Test/DocTest/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -185,6 +185,7 @@ class Located(_coconut_data_fields_Located[_coconut_typevar_A_0], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (location, unLoc,) = _coconut.data_field_getters(2)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
@@ -461,6 +462,7 @@ class Module(_coconut_data_fields_Module[_coconut_typevar_A_1], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #78 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #78 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #78 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #78 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (moduleName, moduleSetup, moduleContent,) = _coconut.data_field_getters(3)  #78 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #78 (line in Coconut source)
 

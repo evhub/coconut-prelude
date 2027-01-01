@@ -1,0 +1,4 @@
+"""
+Data.Morpheus.Server: what makes schemas and resolvers from types (the
+morpheus-graphql-server package), which Data.Morpheus re-exports.
+"""

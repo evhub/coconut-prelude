@@ -1,0 +1,237 @@
+"""
+Data.Morpheus.App: GraphQL APIs from a schema and the resolvers of its fields
+(the morpheus-graphql-app package), for when the schema comes first. To have
+the schema made from your types instead, see Data.Morpheus.
+
+    app = mkApp(schema, queryFields({
+        "deity": getArgument("name").__bind__(findDeity),
+    }))
+    runApp(app, '{ deity(name: "Morpheus") { power } }')
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.types import Either, Left, Right, either, nothing
+from prelude.Data.Aeson import eitherDecode, \encode
+from prelude.Data.Morpheus.App.Internal.Resolver import ResolverContext
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    ObjectTypeResolver, OperationResolvers, RootResolverValue,
+)
+from prelude.Data.Morpheus.App.Internal.Resolving import runRootResolverValue
+from prelude.Data.Morpheus.App.Internal.Stitching import stitchResolvers, stitchSchemas
+from prelude.Data.Morpheus.Core import internalSchema, parseRequest, validateSchema
+from prelude.Data.Morpheus.Internal.AST import (
+    Field, Operation, Schema, SelectionSet, mergeSchema, render,
+)
+from prelude.Data.Morpheus.Internal.Error import GQLError
+from prelude.Data.Morpheus.Internal.Input import Config, defaultConfig
+from prelude.Data.Morpheus.Internal.IO import GQLRequest, renderResponse
+from prelude.Data.Morpheus.Internal.Query import validateRequest
+from prelude.Data.Morpheus.Internal.Result import (
+    Failure, GQLResult, Result, Success, failed, failedAll, each, resultOr,
+)
+
+
+#: type APIConstraint = Schema VALID -> Operation VALID -> Either String ()
+type APIConstraint = (Schema, Operation) -> Either[str, T.Any]
+
+
+data AppData(
+    appResolvers: RootResolverValue,
+    appSchema: Schema,
+    appFullSchema: Schema,
+    appConfig: Config = defaultConfig,
+    constraints: APIConstraint[] = (),
+):
+    """
+    data AppData event m s = AppData
+      { appConfig :: Config, constraints :: [APIConstraint],
+        appResolvers :: RootResolverValue event m, appSchema :: Schema s }
+    -- and the schema with what's in every schema, which requests go by
+    """
+
+
+union App[E, M]:
+    """
+    data App event m = App {app :: AppData event m VALID} | FailApp {appErrors :: GQLErrors}
+    -- a Semigroup: `<>` joins the schemas and the resolvers of both
+    """
+    data RunnableApp(app: AppData)
+    data FailApp(appErrors: GQLError[])
+
+    with:
+        case def __mappend__:
+            type(self, other: App[T.Any, T.Any]) -> App[E, M]
+            case(FailApp(xs), FailApp(ys)) = FailApp([*xs, *ys])
+            case(class FailApp() as x, _) = x
+            case(_, class FailApp() as y) = y
+            case(RunnableApp(x), RunnableApp(y)) = (
+                each(ident, parts)
+                .__bind__((def ((resolvers, schema)) => _app_data(schema, resolvers)))
+                .__fmap__(._replace(
+                    appConfig=y.appConfig, constraints=[*x.constraints, *y.constraints]
+                ))
+                |> resultOr$(FailApp, RunnableApp)
+            ) where:
+                parts: T.Any[] = [
+                    stitchResolvers(x.appResolvers, y.appResolvers),
+                    stitchSchemas(x.appSchema, y.appSchema),
+                ]
+
+        case def __renderGQL__:
+            type(self) -> str
+            case(RunnableApp(app)) = render(app.appSchema)
+            case(FailApp(errors)) = \encode(list(errors)).decode("utf-8")
+
+
+def _app_data(schema: Schema, resolvers: RootResolverValue) -> GQLResult[AppData] =
+    mergeSchema(internalSchema(), schema).__fmap__(AppData$(resolvers, schema))
+
+
+def mkApp(schema: Schema, resolvers: RootResolverValue) -> App =
+    """
+    mkApp :: ValidateSchema s => Schema s -> RootResolverValue e m -> App e m
+    -- which only ever answers with the schema's errors, if it has any
+    """
+    (
+        validateSchema(True, defaultConfig, schema)
+        .__bind__(_app_data$(?, resolvers))
+        |> resultOr$(FailApp, RunnableApp)
+    )
+
+
+def queryFields(fields: ObjectTypeResolver) -> RootResolverValue =
+    """The resolvers of an API that only has queries."""
+    OperationResolvers(fields)
+
+
+def _validated(app: AppData, request: GQLRequest) -> GQLResult[ResolverContext] = (
+    parseRequest(request)
+    .__bind__(validateRequest$(app.appConfig, app.appFullSchema))
+    .__bind__(operation => (
+        each(constraint => either(
+            message => failed("API Constraint: " + message),
+            Success,
+            constraint(app.appFullSchema, operation),
+        ), app.constraints).__fmap__(const(ResolverContext(
+            Field(
+                operation.operationPosition, nothing, "Root", frozendict(), frozendict(),
+                SelectionSet(operation.operationSelection),
+            ),
+            app.appFullSchema,
+            operation,
+            app.appConfig,
+            app.appFullSchema.roots()[operation.operationType],
+        )))
+    ))
+)
+
+
+def runAppStream(app: App, request: GQLRequest) -> T.Any =
+    """
+    runAppStream :: Monad m => App event m -> GQLRequest -> ResponseStream event m (Value VALID)
+    -- an action that gives a Result, with a list of events and the answer
+    """
+    match app:
+        case FailApp(errors) = pure(failedAll(errors))
+        case RunnableApp(x) = resultOr(
+            Failure ..> pure,
+            runRootResolverValue$(x.appResolvers),
+            _validated(x, request),
+        )
+
+
+def stateless(stream: T.Any) -> T.Any =
+    """
+    stateless :: Functor m => ResponseStream event m (Value VALID) -> m GQLResponse
+    """
+    fmap(
+        (def (found: Result[T.Any, T.Any]) => renderResponse(found.__fmap__(.[1]))),
+        stream,
+    )
+
+
+def runApp(app: App, request: T.Any) -> T.Any =
+    """
+    runApp :: (MapAPI a b, Monad m) => App e m -> a -> m b
+    -- answers a GQLRequest with a GQLResponse, or JSON, as bytes or a str,
+    --  with the same
+    """
+    mapAPI(runAppStream$(app) ..> stateless, request)
+
+
+case def mapAPI:
+    """
+    mapAPI :: (MapAPI a b, Applicative m) => (GQLRequest -> m GQLResponse) -> a -> m b
+    """
+    type(api: GQLRequest -> T.Any, request: GQLRequest | str | bytes) -> T.Any
+    case(api, request if request `isinstance` GQLRequest) = api(request)
+    case(api, request if request `isinstance` bytes) = either(
+        err => pure(
+            ("Bad Request. Could not decode Request body: " + err).encode("utf-8")
+        ),
+        api ..> fmap$(\encode),
+        eitherDecode(GQLRequest, request),
+    )
+    case(api, request) = fmap(
+        .decode("utf-8"), mapAPI(api, request.encode("utf-8"))
+    )
+
+
+case def mapApp:
+    type(func: AppData -> AppData, app: App) -> App
+    case(func, RunnableApp(app)) = RunnableApp(func(app))
+    case(_, app) = app
+
+
+def withDebugger(app: App) -> App =
+    """
+    withDebugger :: App e m -> App e m
+    -- errors say everything about where they are
+    """
+    mapApp(x => x._replace(appConfig=x.appConfig._replace(debug=True)), app)
+
+
+def disableIntrospection(app: App) -> App =
+    """
+    disableIntrospection :: App e m -> App e m
+    """
+    mapApp(x => x._replace(appConfig=x.appConfig._replace(introspection=False)), app)
+
+
+def withConstraint(constraint: APIConstraint, app: App) -> App =
+    """
+    withConstraint :: APIConstraint -> App e m -> App e m
+    -- operations for which it's a Left are refused
+    """
+    mapApp(x => x._replace(constraints=[constraint, *x.constraints]), app)
+
+
+case def eitherSchema:
+    """
+    eitherSchema :: App event m -> Either [GQLError] ByteString
+    """
+    type(app: App) -> Either[GQLError[], str]
+    case(RunnableApp(app)) = Right(render(app.appSchema))
+    case(FailApp(errors)) = Left(errors)
+
+
+__all__ = [
+    "APIConstraint",
+    "App",
+    "AppData",
+    "disableIntrospection",
+    "eitherSchema",
+    "FailApp",
+    "mapAPI",
+    "mapApp",
+    "mkApp",
+    "queryFields",
+    "runApp",
+    "runAppStream",
+    "RunnableApp",
+    "stateless",
+    "withConstraint",
+    "withDebugger",
+]

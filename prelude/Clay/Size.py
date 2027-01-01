@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12e36eed
+# __coconut_hash__ = 0xbe7dfa60
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Clay/Size.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -123,7 +123,8 @@ class Combination():  #24 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #28 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_Size: 'Size[_coconut.typing.Any]'  #28 (line in Coconut source)
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    class _coconut_type_first_Size(_coconut.type_first['Size']): pass  # pyright: ignore[reportMissingTypeArgument]  #28 (line in Coconut source)
 class _coconut_union_Size(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #28 (line in Coconut source)
     """
     data Size a
@@ -141,8 +142,8 @@ class _coconut_union_Size(_coconut.union_base, _coconut.typing.Generic[_coconut_
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #40 (line in Coconut source)
         if TYPE_CHECKING:  #40 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #40 (line in Coconut source)
-            _coconut_match_set_name_text = _coconut_sentinel  #40 (line in Coconut source)
-            text = _coconut_sentinel  #40 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut.unmatched  #40 (line in Coconut source)
+            text = _coconut.unmatched  #40 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, SimpleSize):  #40 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is SimpleSize and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, SimpleSize, 'SimpleSize', 1)  #40 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #40 (line in Coconut source)
@@ -190,7 +191,9 @@ class _coconut_union_Size(_coconut.union_base, _coconut.typing.Generic[_coconut_
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #28 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_Size = _coconut.class_named(_coconut_py_str('Size'))(_coconut_union_Size)  #28 (line in Coconut source)
 if TYPE_CHECKING:  #32 (line in Coconut source)
-    class _coconut_data_fields_SimpleSize(_coconut.typing.Tuple['str'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
+    class _coconut_data_tuple_SimpleSize(_coconut.typing.Tuple['str'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
+        pass  #32 (line in Coconut source)
+    class _coconut_data_fields_SimpleSize(_coconut_type_first_Size, _coconut_data_tuple_SimpleSize[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
         __match_args__ = ('text',)  #32 (line in Coconut source)
         def __new__(cls, text: 'str') -> 'SimpleSize[_coconut.typing.Any]':  #32 (line in Coconut source)
             raise _coconut.NotImplementedError()  #32 (line in Coconut source)
@@ -216,11 +219,14 @@ class SimpleSize(_coconut_union_Size[_coconut_typevar_A_0], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #32 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #32 (line in Coconut source)
 if TYPE_CHECKING:  #33 (line in Coconut source)
-    class _coconut_data_fields_SumSize(_coconut.typing.Tuple['Size[T.Any]', 'Size[T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
+    class _coconut_data_tuple_SumSize(_coconut.typing.Tuple[_coconut.typing.Union['Size[T.Any]', '_coconut_never_type_Size'], 'Size[T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
+        pass  #33 (line in Coconut source)
+    class _coconut_data_fields_SumSize(_coconut_type_first_Size, _coconut_data_tuple_SumSize[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
         __match_args__ = ('left', 'right')  #33 (line in Coconut source)
         def __new__(cls, left: 'Size[T.Any]', right: 'Size[T.Any]') -> 'SumSize[_coconut.typing.Any]':  #33 (line in Coconut source)
             raise _coconut.NotImplementedError()  #33 (line in Coconut source)
@@ -250,11 +256,14 @@ class SumSize(_coconut_union_Size[_coconut_typevar_A_0], _coconut_data_fields_Su
         _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #33 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #33 (line in Coconut source)
 if TYPE_CHECKING:  #34 (line in Coconut source)
-    class _coconut_data_fields_DiffSize(_coconut.typing.Tuple['Size[T.Any]', 'Size[T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
+    class _coconut_data_tuple_DiffSize(_coconut.typing.Tuple[_coconut.typing.Union['Size[T.Any]', '_coconut_never_type_Size'], 'Size[T.Any]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
+        pass  #34 (line in Coconut source)
+    class _coconut_data_fields_DiffSize(_coconut_type_first_Size, _coconut_data_tuple_DiffSize[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
         __match_args__ = ('left', 'right')  #34 (line in Coconut source)
         def __new__(cls, left: 'Size[T.Any]', right: 'Size[T.Any]') -> 'DiffSize[_coconut.typing.Any]':  #34 (line in Coconut source)
             raise _coconut.NotImplementedError()  #34 (line in Coconut source)
@@ -284,11 +293,14 @@ class DiffSize(_coconut_union_Size[_coconut_typevar_A_0], _coconut_data_fields_D
         _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #34 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #34 (line in Coconut source)
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    class _coconut_data_fields_MultSize(_coconut.typing.Tuple['Number', 'Size[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #35 (line in Coconut source)
+    class _coconut_data_tuple_MultSize(_coconut.typing.Tuple['Number', 'Size[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #35 (line in Coconut source)
+        pass  #35 (line in Coconut source)
+    class _coconut_data_fields_MultSize(_coconut_type_first_Size, _coconut_data_tuple_MultSize[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #35 (line in Coconut source)
         __match_args__ = ('times', 'size')  #35 (line in Coconut source)
         def __new__(cls, times: 'Number', size: 'Size[_coconut_typevar_A_0]'):  #35 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #35 (line in Coconut source)
@@ -318,11 +330,14 @@ class MultSize(_coconut_union_Size[_coconut_typevar_A_0], _coconut_data_fields_M
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (times, size,) = _coconut.data_field_getters(2)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('times', 'size'))  #35 (line in Coconut source)
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    class _coconut_data_fields_DivSize(_coconut.typing.Tuple['Number', 'Size[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
+    class _coconut_data_tuple_DivSize(_coconut.typing.Tuple['Number', 'Size[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
+        pass  #36 (line in Coconut source)
+    class _coconut_data_fields_DivSize(_coconut_type_first_Size, _coconut_data_tuple_DivSize[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
         __match_args__ = ('by', 'size')  #36 (line in Coconut source)
         def __new__(cls, by: 'Number', size: 'Size[_coconut_typevar_A_0]'):  #36 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #36 (line in Coconut source)
@@ -352,12 +367,14 @@ class DivSize(_coconut_union_Size[_coconut_typevar_A_0], _coconut_data_fields_Di
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (by, size,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('by', 'size'))  #36 (line in Coconut source)
 
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    Size: _coconut.typing.TypeAlias = _coconut.typing.Union[SimpleSize[_coconut_typevar_A_0], SumSize[_coconut_typevar_A_0], DiffSize[_coconut_typevar_A_0], MultSize[_coconut_typevar_A_0], DivSize[_coconut_typevar_A_0]]  #28 (line in Coconut source)
+    _coconut_never_type_Size: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_SimpleSize[_coconut.typing.Any], _coconut_data_tuple_SumSize[_coconut.typing.Any], _coconut_data_tuple_DiffSize[_coconut.typing.Any], _coconut_data_tuple_MultSize[_coconut.typing.Any], _coconut_data_tuple_DivSize[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #28 (line in Coconut source)
+    Size: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Size, SimpleSize[_coconut_typevar_A_0], SumSize[_coconut_typevar_A_0], DiffSize[_coconut_typevar_A_0], MultSize[_coconut_typevar_A_0], DivSize[_coconut_typevar_A_0]]  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     _coconut_union_Size.__union_variants__ = (SimpleSize, SumSize, DiffSize, MultSize, DivSize)  #28 (line in Coconut source)
     _coconut_union_Size.__union__ = _coconut_union_Size  #28 (line in Coconut source)
@@ -418,8 +435,6 @@ else:  #65 (line in Coconut source)
         """
     sizeToText :: Size a -> Text
     """  #65 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #65 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #65 (line in Coconut source)
         while True:  #65 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #65 (line in Coconut source)
@@ -533,7 +548,7 @@ else:  #65 (line in Coconut source)
                     except _coconut.NameError:  #76 (line in Coconut source)
                         _coconut_tre_check_0 = False  #76 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #76 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(px(n))  #76 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (px(n),), {}  #76 (line in Coconut source)
                         continue  #76 (line in Coconut source)
                     else:  #76 (line in Coconut source)
                         return _coconut_tail_call_of(sizeToText)(px(n))  #76 (line in Coconut source)

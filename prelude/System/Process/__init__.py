@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8254b77e
+# __coconut_hash__ = 0x8129e153
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/System/Process/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -758,10 +758,10 @@ else:  #255 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #255 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #255 (line in Coconut source)
         if TYPE_CHECKING:  #255 (line in Coconut source)
-            _coconut_match_set_name_r = _coconut_sentinel  #255 (line in Coconut source)
-            _coconut_match_set_name_w = _coconut_sentinel  #255 (line in Coconut source)
-            r = _coconut_sentinel  #255 (line in Coconut source)
-            w = _coconut_sentinel  #255 (line in Coconut source)
+            _coconut_match_set_name_r = _coconut.unmatched  #255 (line in Coconut source)
+            _coconut_match_set_name_w = _coconut.unmatched  #255 (line in Coconut source)
+            r = _coconut.unmatched  #256 (line in Coconut source)
+            w = _coconut.unmatched  #256 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #256 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #255 (line in Coconut source)
@@ -983,8 +983,8 @@ def _describe(cp: CreateProcess) -> str:  #400 (line in Coconut source)
     _coconut_case_match_to_0 = cp.cmdspec  #400 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #401 (line in Coconut source)
     if TYPE_CHECKING:  #401 (line in Coconut source)
-        _coconut_match_set_name_command = _coconut_sentinel  #401 (line in Coconut source)
-        command = _coconut_sentinel  #401 (line in Coconut source)
+        _coconut_match_set_name_command = _coconut.unmatched  #401 (line in Coconut source)
+        command = _coconut.unmatched  #401 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, ShellCommand):  #401 (line in Coconut source)
         _coconut_match_temp_13 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is ShellCommand and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, ShellCommand, 'ShellCommand', 1)  #401 (line in Coconut source)
         if _coconut_match_temp_13 is not None:  #401 (line in Coconut source)
@@ -1017,8 +1017,8 @@ def _check(name: str, cp: CreateProcess, code: ExitCode) -> (_coconut.typing.Tup
     _coconut_match_to_0 = code  #414 (line in Coconut source)
     _coconut_match_check_2 = False  #414 (line in Coconut source)
     if TYPE_CHECKING:  #414 (line in Coconut source)
-        _coconut_match_set_name_n = _coconut_sentinel  #414 (line in Coconut source)
-        n = _coconut_sentinel  #414 (line in Coconut source)
+        _coconut_match_set_name_n = _coconut.unmatched  #414 (line in Coconut source)
+        n = _coconut.unmatched  #414 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, ExitFailure if TYPE_CHECKING or _coconut_type(ExitFailure) is _coconut_type else _coconut_checkable(ExitFailure)):  #414 (line in Coconut source)
         _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, ExitFailure, 'ExitFailure', 1)  # type: _coconut_matched_fields  #414 (line in Coconut source)
         if _coconut_match_temp_14 is not None:  #414 (line in Coconut source)

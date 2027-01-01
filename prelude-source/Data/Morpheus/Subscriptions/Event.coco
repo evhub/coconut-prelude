@@ -1,0 +1,28 @@
+"""
+Data.Morpheus.Subscriptions.Event: what happens, and to which channels it's
+news.
+"""
+
+import typing as T
+
+from prelude.base.foldable import mapM_
+
+
+data Event[C, A](channels: C[], content: A):
+    """
+    data Event ch con = Event {channels :: [ch], content :: con}
+    -- a channel is anything that can be hashed
+    """
+
+
+def runEvents[E](funcs: (E -> T.Any)$[], event: E) -> T.Any =
+    """
+    runEvents :: (Foldable t, Applicative f) => t (event -> f b) -> event -> f ()
+    """
+    mapM_(f => f(event), funcs)
+
+
+__all__ = [
+    "Event",
+    "runEvents",
+]

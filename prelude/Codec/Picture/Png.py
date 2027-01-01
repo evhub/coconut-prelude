@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38fe6bff
+# __coconut_hash__ = 0xc23ea92e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Codec/Picture/Png.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -535,12 +535,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scanned)  #247 (line in Coconu
 @_coconut_match_params('2 left, _coconut_match_arg_1')  #253 (line in Coconut source)
 def _average(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #253 (line in Coconut source)
     if TYPE_CHECKING:  #253 (line in Coconut source)
-        _coconut_match_set_name_left = _coconut_sentinel  #253 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #253 (line in Coconut source)
-        _coconut_match_set_name_up = _coconut_sentinel  #253 (line in Coconut source)
-        left = _coconut_sentinel  #253 (line in Coconut source)
-        x = _coconut_sentinel  #253 (line in Coconut source)
-        up = _coconut_sentinel  #253 (line in Coconut source)
+        _coconut_match_set_name_left = _coconut.unmatched  #253 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #253 (line in Coconut source)
+        _coconut_match_set_name_up = _coconut.unmatched  #253 (line in Coconut source)
+        left = _coconut.unmatched  #253 (line in Coconut source)
+        x = _coconut.unmatched  #253 (line in Coconut source)
+        up = _coconut.unmatched  #253 (line in Coconut source)
     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #253 (line in Coconut source)
 
     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #253 (line in Coconut source)
@@ -572,14 +572,14 @@ if TYPE_CHECKING:  #253 (line in Coconut source)
 def _paeth(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #256 (line in Coconut source)
     """x plus whichever neighbor is nearest to left + up - corner."""  #257 (line in Coconut source)
     if TYPE_CHECKING:  #256 (line in Coconut source)
-        _coconut_match_set_name_left = _coconut_sentinel  #256 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #256 (line in Coconut source)
-        _coconut_match_set_name_up = _coconut_sentinel  #256 (line in Coconut source)
-        _coconut_match_set_name_corner = _coconut_sentinel  #256 (line in Coconut source)
-        left = _coconut_sentinel  #256 (line in Coconut source)
-        x = _coconut_sentinel  #256 (line in Coconut source)
-        up = _coconut_sentinel  #256 (line in Coconut source)
-        corner = _coconut_sentinel  #256 (line in Coconut source)
+        _coconut_match_set_name_left = _coconut.unmatched  #256 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #256 (line in Coconut source)
+        _coconut_match_set_name_up = _coconut.unmatched  #256 (line in Coconut source)
+        _coconut_match_set_name_corner = _coconut.unmatched  #256 (line in Coconut source)
+        left = _coconut.unmatched  #256 (line in Coconut source)
+        x = _coconut.unmatched  #256 (line in Coconut source)
+        up = _coconut.unmatched  #256 (line in Coconut source)
+        corner = _coconut.unmatched  #256 (line in Coconut source)
     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #256 (line in Coconut source)
 
     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #256 (line in Coconut source)
@@ -640,16 +640,16 @@ def _interlaced(  #273 (line in Coconut source)
     @_coconut_match_params('2 at, _coconut_match_arg_1')  #284 (line in Coconut source)
     def passed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #284 (line in Coconut source)
         if TYPE_CHECKING:  #284 (line in Coconut source)
-            _coconut_match_set_name_at = _coconut_sentinel  #284 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #284 (line in Coconut source)
-            _coconut_match_set_name_top = _coconut_sentinel  #284 (line in Coconut source)
-            _coconut_match_set_name_across = _coconut_sentinel  #284 (line in Coconut source)
-            _coconut_match_set_name_down = _coconut_sentinel  #284 (line in Coconut source)
-            at = _coconut_sentinel  #284 (line in Coconut source)
-            left = _coconut_sentinel  #284 (line in Coconut source)
-            top = _coconut_sentinel  #284 (line in Coconut source)
-            across = _coconut_sentinel  #284 (line in Coconut source)
-            down = _coconut_sentinel  #284 (line in Coconut source)
+            _coconut_match_set_name_at = _coconut.unmatched  #284 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut.unmatched  #284 (line in Coconut source)
+            _coconut_match_set_name_top = _coconut.unmatched  #284 (line in Coconut source)
+            _coconut_match_set_name_across = _coconut.unmatched  #284 (line in Coconut source)
+            _coconut_match_set_name_down = _coconut.unmatched  #284 (line in Coconut source)
+            at = _coconut.unmatched  #284 (line in Coconut source)
+            left = _coconut.unmatched  #284 (line in Coconut source)
+            top = _coconut.unmatched  #284 (line in Coconut source)
+            across = _coconut.unmatched  #284 (line in Coconut source)
+            down = _coconut.unmatched  #284 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #284 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #284 (line in Coconut source)

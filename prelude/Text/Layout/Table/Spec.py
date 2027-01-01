@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa73f9db
+# __coconut_hash__ = 0xf9ab8be9
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/Layout/Table/Spec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -848,7 +848,8 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #240 (
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #243 (line in Coconut source)
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #243 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #254 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_HeaderSpec: 'HeaderSpec[_coconut.typing.Any, _coconut.typing.Any]'  #243 (line in Coconut source)
+if TYPE_CHECKING:  #243 (line in Coconut source)
+    class _coconut_type_first_HeaderSpec(_coconut.type_first['HeaderSpec']): pass  # pyright: ignore[reportMissingTypeArgument]  #243 (line in Coconut source)
 class _coconut_union_HeaderSpec(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #243 (line in Coconut source)
     """
     data HeaderSpec sep a
@@ -1063,7 +1064,9 @@ class _coconut_union_HeaderSpec(_coconut.union_base, _coconut.typing.Generic[_co
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #243 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_HeaderSpec = _coconut.class_named(_coconut_py_str('HeaderSpec'))(_coconut_union_HeaderSpec)  #243 (line in Coconut source)
 if TYPE_CHECKING:  #249 (line in Coconut source)
-    class _coconut_data_fields_GroupHS(_coconut.typing.Tuple['_coconut_typevar_S_0', 'T.List[HeaderSpec[_coconut_typevar_S_0, _coconut_typevar_A_2]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #249 (line in Coconut source)
+    class _coconut_data_tuple_GroupHS(_coconut.typing.Tuple['_coconut_typevar_S_0', 'T.List[HeaderSpec[_coconut_typevar_S_0, _coconut_typevar_A_2]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #249 (line in Coconut source)
+        pass  #249 (line in Coconut source)
+    class _coconut_data_fields_GroupHS(_coconut_type_first_HeaderSpec, _coconut_data_tuple_GroupHS[_coconut_typevar_S_0, _coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #249 (line in Coconut source)
         __match_args__ = ('sep', 'headers')  #249 (line in Coconut source)
         def __new__(cls, sep: '_coconut_typevar_S_0', headers: 'T.List[HeaderSpec[_coconut_typevar_S_0, _coconut_typevar_A_2]]'):  #249 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #249 (line in Coconut source)
@@ -1096,11 +1099,14 @@ class GroupHS(_coconut_union_HeaderSpec[_coconut_typevar_S_0, _coconut_typevar_A
         _asdict = _coconut.data_fields_asdict  #249 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #249 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #249 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #249 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (sep, headers,) = _coconut.data_field_getters(2)  #249 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #249 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sep', 'headers'))  #249 (line in Coconut source)
 if TYPE_CHECKING:  #250 (line in Coconut source)
-    class _coconut_data_fields_HeaderHS(_coconut.typing.Tuple['HeaderColSpec', '_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #250 (line in Coconut source)
+    class _coconut_data_tuple_HeaderHS(_coconut.typing.Tuple['HeaderColSpec', '_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #250 (line in Coconut source)
+        pass  #250 (line in Coconut source)
+    class _coconut_data_fields_HeaderHS(_coconut_type_first_HeaderSpec, _coconut_data_tuple_HeaderHS[_coconut_typevar_S_0, _coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #250 (line in Coconut source)
         __match_args__ = ('spec', 'title')  #250 (line in Coconut source)
         def __new__(cls, spec: 'HeaderColSpec', title: '_coconut_typevar_A_2') -> 'HeaderHS[_coconut.typing.Any, _coconut_typevar_A_2]':  #250 (line in Coconut source)
             raise _coconut.NotImplementedError()  #250 (line in Coconut source)
@@ -1133,11 +1139,14 @@ class HeaderHS(_coconut_union_HeaderSpec[_coconut_typevar_S_0, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #250 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #250 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #250 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #250 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (spec, title,) = _coconut.data_field_getters(2)  #250 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #250 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('spec', 'title'))  #250 (line in Coconut source)
 if TYPE_CHECKING:  #251 (line in Coconut source)
-    class _coconut_data_fields_NoneHS(_coconut.typing.Tuple['_coconut_typevar_S_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #251 (line in Coconut source)
+    class _coconut_data_tuple_NoneHS(_coconut.typing.Tuple['_coconut_typevar_S_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #251 (line in Coconut source)
+        pass  #251 (line in Coconut source)
+    class _coconut_data_fields_NoneHS(_coconut_type_first_HeaderSpec, _coconut_data_tuple_NoneHS[_coconut_typevar_S_0, _coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_S_0, _coconut_typevar_A_2]):  #251 (line in Coconut source)
         __match_args__ = ('sep',)  #251 (line in Coconut source)
         def __new__(cls, sep: '_coconut_typevar_S_0') -> 'NoneHS[_coconut_typevar_S_0, _coconut.typing.Any]':  #251 (line in Coconut source)
             raise _coconut.NotImplementedError()  #251 (line in Coconut source)
@@ -1166,12 +1175,14 @@ class NoneHS(_coconut_union_HeaderSpec[_coconut_typevar_S_0, _coconut_typevar_A_
         _asdict = _coconut.data_fields_asdict  #251 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #251 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #251 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #251 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (sep,) = _coconut.data_field_getters(1)  #251 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #251 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sep',))  #251 (line in Coconut source)
 
 if TYPE_CHECKING:  #243 (line in Coconut source)
-    HeaderSpec: _coconut.typing.TypeAlias = _coconut.typing.Union[GroupHS[_coconut_typevar_S_0, _coconut_typevar_A_2], HeaderHS[_coconut_typevar_S_0, _coconut_typevar_A_2], NoneHS[_coconut_typevar_S_0, _coconut_typevar_A_2]]  #243 (line in Coconut source)
+    _coconut_never_type_HeaderSpec: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_GroupHS[_coconut.typing.Any, _coconut.typing.Any], _coconut_data_tuple_HeaderHS[_coconut.typing.Any, _coconut.typing.Any], _coconut_data_tuple_NoneHS[_coconut.typing.Any, _coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #243 (line in Coconut source)
+    HeaderSpec: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_HeaderSpec, GroupHS[_coconut_typevar_S_0, _coconut_typevar_A_2], HeaderHS[_coconut_typevar_S_0, _coconut_typevar_A_2], NoneHS[_coconut_typevar_S_0, _coconut_typevar_A_2]]  #243 (line in Coconut source)
 else:  #243 (line in Coconut source)
     _coconut_union_HeaderSpec.__union_variants__ = (GroupHS, HeaderHS, NoneHS)  #243 (line in Coconut source)
     _coconut_union_HeaderSpec.__union__ = _coconut_union_HeaderSpec  #243 (line in Coconut source)
@@ -1504,6 +1515,7 @@ class RowGroup(_coconut_data_fields_RowGroup[_coconut_typevar_A_11], _coconut.ty
         _asdict = _coconut.data_fields_asdict  #361 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #361 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #361 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #361 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (rows,) = _coconut.data_field_getters(1)  #361 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #361 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rows',))  #361 (line in Coconut source)
@@ -1593,6 +1605,7 @@ class TableSpec(_coconut_data_fields_TableSpec[_coconut_typevar_R_0, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #382 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #382 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #382 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #382 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (colSpecs, tableStyle, rowHeader, colHeader, rowGroups,) = _coconut.data_field_getters(5)  #382 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #382 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('colSpecs', 'tableStyle', 'rowHeader', 'colHeader', 'rowGroups'))  #382 (line in Coconut source)

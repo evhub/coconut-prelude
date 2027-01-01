@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe5bf9752
+# __coconut_hash__ = 0x8b654976
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/SafeCopy/SafeCopy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1699,8 +1699,8 @@ def _versions(tp: T.Any, kind: Kind, forward: bool=True) -> T.List[int]:  #488 (
         if _coconut_case_match_check_0 is False:  #495 (line in Coconut source)
             if TYPE_CHECKING:  #495 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #495 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_sentinel  #495 (line in Coconut source)
-                source = _coconut_sentinel  #495 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut.unmatched  #495 (line in Coconut source)
+                source = _coconut.unmatched  #495 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Extends):  #495 (line in Coconut source)
                 _coconut_match_temp_19 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Extends and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, _Extends, '_Extends', 2)  #495 (line in Coconut source)
                 if _coconut_match_temp_19 is not None:  #495 (line in Coconut source)
@@ -1716,10 +1716,10 @@ def _versions(tp: T.Any, kind: Kind, forward: bool=True) -> T.List[int]:  #488 (
         if _coconut_case_match_check_0 is False:  #501 (line in Coconut source)
             if TYPE_CHECKING:  #501 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #501 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_sentinel  #501 (line in Coconut source)
-                _coconut_match_set_name_newer = _coconut_sentinel  #501 (line in Coconut source)
-                inner = _coconut_sentinel  #501 (line in Coconut source)
-                newer = _coconut_sentinel  #501 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut.unmatched  #501 (line in Coconut source)
+                _coconut_match_set_name_newer = _coconut.unmatched  #501 (line in Coconut source)
+                inner = _coconut.unmatched  #501 (line in Coconut source)
+                newer = _coconut.unmatched  #501 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Extended):  #501 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Extended and _coconut.len(_coconut_case_match_to_0) == 3 else _coconut_match_data_fields(_coconut_case_match_to_0, _Extended, '_Extended', 3)  #501 (line in Coconut source)
                 if _coconut_match_temp_20 is not None:  #501 (line in Coconut source)
@@ -1731,6 +1731,7 @@ def _versions(tp: T.Any, kind: Kind, forward: bool=True) -> T.List[int]:  #488 (
                 newer = _coconut_match_set_name_newer  #501 (line in Coconut source)
             if _coconut_case_match_check_0 and not (forward):  #501 (line in Coconut source)
                 _coconut_case_match_check_0 = False  #501 (line in Coconut source)
+
             if _coconut_case_match_check_0 is True:  #501 (line in Coconut source)
                 if TYPE_CHECKING:  #501 (line in Coconut source)
                     assert forward  #501 (line in Coconut source)
@@ -1741,8 +1742,8 @@ def _versions(tp: T.Any, kind: Kind, forward: bool=True) -> T.List[int]:  #488 (
         if _coconut_case_match_check_0 is False:  #507 (line in Coconut source)
             if TYPE_CHECKING:  #507 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #507 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_sentinel  #507 (line in Coconut source)
-                inner = _coconut_sentinel  #507 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut.unmatched  #507 (line in Coconut source)
+                inner = _coconut.unmatched  #507 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Extended):  #507 (line in Coconut source)
                 _coconut_match_temp_21 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Extended and _coconut.len(_coconut_case_match_to_0) == 3 else _coconut_match_data_fields(_coconut_case_match_to_0, _Extended, '_Extended', 3)  #507 (line in Coconut source)
                 if _coconut_match_temp_21 is not None:  #507 (line in Coconut source)
@@ -1765,6 +1766,7 @@ def _versions(tp: T.Any, kind: Kind, forward: bool=True) -> T.List[int]:  #488 (
 
         if _coconut_case_match_check_0 is False:  #490 (line in Coconut source)
             if TYPE_CHECKING:  #490 (line in Coconut source)
+                inner = _coconut_sentinel  #490 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #490 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_0, _Primitive) or _coconut.isinstance(_coconut_case_match_to_0, _Base) or _coconut.isinstance(_coconut_case_match_to_0, _Extends) or _coconut.isinstance(_coconut_case_match_to_0, _Extended):  #490 (line in Coconut source)
                     _coconut.match_already_handled()  #490 (line in Coconut source)
@@ -1805,8 +1807,8 @@ def _extends_primitive(tp: T.Any, kind: Kind) -> bool:  #511 (line in Coconut so
         if _coconut_case_match_check_1 is False:  #515 (line in Coconut source)
             if TYPE_CHECKING:  #515 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #515 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_sentinel  #515 (line in Coconut source)
-                source = _coconut_sentinel  #515 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut.unmatched  #515 (line in Coconut source)
+                source = _coconut.unmatched  #515 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, _Extends):  #515 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is _Extends and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, _Extends, '_Extends', 2)  #515 (line in Coconut source)
                 if _coconut_match_temp_24 is not None:  #515 (line in Coconut source)
@@ -1836,8 +1838,8 @@ def _extends_primitive(tp: T.Any, kind: Kind) -> bool:  #511 (line in Coconut so
         if _coconut_case_match_check_1 is False:  #521 (line in Coconut source)
             if TYPE_CHECKING:  #521 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #521 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_sentinel  #521 (line in Coconut source)
-                inner = _coconut_sentinel  #521 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut.unmatched  #521 (line in Coconut source)
+                inner = _coconut.unmatched  #521 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, _Extended):  #521 (line in Coconut source)
                 _coconut_match_temp_25 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is _Extended and _coconut.len(_coconut_case_match_to_1) == 3 else _coconut_match_data_fields(_coconut_case_match_to_1, _Extended, '_Extended', 3)  #521 (line in Coconut source)
                 if _coconut_match_temp_25 is not None:  #521 (line in Coconut source)
@@ -1932,10 +1934,10 @@ def _reader(  #539 (line in Coconut source)
         if _coconut_case_match_check_2 is False:  #559 (line in Coconut source)
             if TYPE_CHECKING:  #559 (line in Coconut source)
                 _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #559 (line in Coconut source)
-                _coconut_match_set_name_source = _coconut_sentinel  #559 (line in Coconut source)
-                _coconut_match_set_name_migrate = _coconut_sentinel  #559 (line in Coconut source)
-                source = _coconut_sentinel  #559 (line in Coconut source)
-                migrate = _coconut_sentinel  #559 (line in Coconut source)
+                _coconut_match_set_name_source = _coconut.unmatched  #559 (line in Coconut source)
+                _coconut_match_set_name_migrate = _coconut.unmatched  #559 (line in Coconut source)
+                source = _coconut.unmatched  #559 (line in Coconut source)
+                migrate = _coconut.unmatched  #559 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_2, _Extends):  #559 (line in Coconut source)
                 _coconut_match_temp_28 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is _Extends and _coconut.len(_coconut_case_match_to_2) == 2 else _coconut_match_data_fields(_coconut_case_match_to_2, _Extends, '_Extends', 2)  #559 (line in Coconut source)
                 if _coconut_match_temp_28 is not None:  #559 (line in Coconut source)
@@ -1952,12 +1954,12 @@ def _reader(  #539 (line in Coconut source)
         if _coconut_case_match_check_2 is False:  #564 (line in Coconut source)
             if TYPE_CHECKING:  #564 (line in Coconut source)
                 _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #564 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_sentinel  #564 (line in Coconut source)
-                _coconut_match_set_name_newer = _coconut_sentinel  #564 (line in Coconut source)
-                _coconut_match_set_name_migrate = _coconut_sentinel  #564 (line in Coconut source)
-                inner = _coconut_sentinel  #564 (line in Coconut source)
-                newer = _coconut_sentinel  #564 (line in Coconut source)
-                migrate = _coconut_sentinel  #564 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut.unmatched  #564 (line in Coconut source)
+                _coconut_match_set_name_newer = _coconut.unmatched  #564 (line in Coconut source)
+                _coconut_match_set_name_migrate = _coconut.unmatched  #564 (line in Coconut source)
+                inner = _coconut.unmatched  #564 (line in Coconut source)
+                newer = _coconut.unmatched  #564 (line in Coconut source)
+                migrate = _coconut.unmatched  #564 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_2, _Extended):  #564 (line in Coconut source)
                 _coconut_match_temp_29 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is _Extended and _coconut.len(_coconut_case_match_to_2) == 3 else _coconut_match_data_fields(_coconut_case_match_to_2, _Extended, '_Extended', 3)  #564 (line in Coconut source)
                 if _coconut_match_temp_29 is not None:  #564 (line in Coconut source)

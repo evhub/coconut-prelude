@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7938b77
+# __coconut_hash__ = 0xabebff71
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Test/Falsify/Internal/Driver.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -182,8 +182,8 @@ class ReplaySeed(_coconut.NamedTuple("ReplaySeed", [("replaySeed", 'int'), ("rep
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #50 (line in Coconut source)
         if TYPE_CHECKING:  #50 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #50 (line in Coconut source)
-            _coconut_match_set_name_seed = _coconut_sentinel  #50 (line in Coconut source)
-            seed = _coconut_sentinel  #50 (line in Coconut source)
+            _coconut_match_set_name_seed = _coconut.unmatched  #50 (line in Coconut source)
+            seed = _coconut.unmatched  #50 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #50 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #50 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #50 (line in Coconut source)
@@ -196,8 +196,8 @@ class ReplaySeed(_coconut.NamedTuple("ReplaySeed", [("replaySeed", 'int'), ("rep
         if _coconut_case_match_check_0 is False:  #52 (line in Coconut source)
             if TYPE_CHECKING:  #52 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #52 (line in Coconut source)
-                _coconut_match_set_name_err = _coconut_sentinel  #52 (line in Coconut source)
-                err = _coconut_sentinel  #52 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut.unmatched  #52 (line in Coconut source)
+                err = _coconut.unmatched  #52 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #52 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #52 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #52 (line in Coconut source)
@@ -350,6 +350,7 @@ class Success(_coconut_data_fields_Success[_coconut_typevar_A_0], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #94 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #94 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #94 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #94 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (successIteration, successResult, successSeed, successRun,) = _coconut.data_field_getters(4)  #94 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #94 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('successIteration', 'successResult', 'successSeed', 'successRun'))  #94 (line in Coconut source)
@@ -438,6 +439,7 @@ class TestOutcome(_coconut_data_fields_TestOutcome[_coconut_typevar_A_1], _cocon
         _asdict = _coconut.data_fields_asdict  #114 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #114 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #114 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #114 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (testReplaySeed, testSuccesses, testDiscarded, testFailure,) = _coconut.data_field_getters(4)  #114 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #114 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('testReplaySeed', 'testSuccesses', 'testDiscarded', 'testFailure'))  #114 (line in Coconut source)
@@ -492,10 +494,10 @@ def falsify(opts: Options, prop: Property[_coconut_typevar_A_2]) -> IO[TestOutco
     @_coconut_match_params('1 _coconut_match_arg_0')  #142 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #142 (line in Coconut source)
         if TYPE_CHECKING:  #142 (line in Coconut source)
-            _coconut_match_set_name_seed = _coconut_sentinel  #142 (line in Coconut source)
-            _coconut_match_set_name_gamma = _coconut_sentinel  #142 (line in Coconut source)
-            seed = _coconut_sentinel  #142 (line in Coconut source)
-            gamma = _coconut_sentinel  #142 (line in Coconut source)
+            _coconut_match_set_name_seed = _coconut.unmatched  #142 (line in Coconut source)
+            _coconut_match_set_name_gamma = _coconut.unmatched  #142 (line in Coconut source)
+            seed = _coconut.unmatched  #144 (line in Coconut source)
+            gamma = _coconut.unmatched  #144 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #144 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #142 (line in Coconut source)
@@ -548,8 +550,8 @@ def _run(  #153 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #169 (line in Coconut source)
         if TYPE_CHECKING:  #169 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #169 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #169 (line in Coconut source)
-            x = _coconut_sentinel  #169 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  #169 (line in Coconut source)
+            x = _coconut.unmatched  #169 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, TestPassed if TYPE_CHECKING or _coconut_type(TestPassed) is _coconut_type else _coconut_checkable(TestPassed)):  #169 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, TestPassed, 'TestPassed', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #169 (line in Coconut source)
@@ -576,8 +578,8 @@ def _run(  #153 (line in Coconut source)
         if _coconut_case_match_check_1 is False:  #176 (line in Coconut source)
             if TYPE_CHECKING:  #176 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #176 (line in Coconut source)
-                _coconut_match_set_name_e = _coconut_sentinel  #176 (line in Coconut source)
-                e = _coconut_sentinel  #176 (line in Coconut source)
+                _coconut_match_set_name_e = _coconut.unmatched  #176 (line in Coconut source)
+                e = _coconut.unmatched  #176 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, TestFailed if TYPE_CHECKING or _coconut_type(TestFailed) is _coconut_type else _coconut_checkable(TestFailed)):  #176 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, TestFailed, 'TestFailed', 1)  # type: _coconut_matched_fields  #176 (line in Coconut source)
                 if _coconut_match_temp_5 is not None:  #176 (line in Coconut source)
@@ -687,8 +689,8 @@ def renderTestOutcome(  #205 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #218 (line in Coconut source)
     if TYPE_CHECKING:  #218 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #218 (line in Coconut source)
-        _coconut_match_set_name_failure = _coconut_sentinel  #218 (line in Coconut source)
-        failure = _coconut_sentinel  #218 (line in Coconut source)
+        _coconut_match_set_name_failure = _coconut.unmatched  #218 (line in Coconut source)
+        failure = _coconut.unmatched  #218 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #218 (line in Coconut source)
         _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #218 (line in Coconut source)
         if _coconut_match_temp_7 is not None:  #218 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e2c7600
+# __coconut_hash__ = 0x70c123b6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/NodeMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -181,6 +181,7 @@ class NodeMap(_coconut_data_fields_NodeMap[_coconut_typevar_A_0], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #29 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (map, key,) = _coconut.data_field_getters(2)  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('map', 'key'))  #29 (line in Coconut source)
@@ -356,8 +357,8 @@ def _edges(  #134 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #140 (line in Coconut source)
     if TYPE_CHECKING:  #140 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #140 (line in Coconut source)
-        _coconut_match_set_name_edges = _coconut_sentinel  #140 (line in Coconut source)
-        edges = _coconut_sentinel  #140 (line in Coconut source)
+        _coconut_match_set_name_edges = _coconut.unmatched  #140 (line in Coconut source)
+        edges = _coconut.unmatched  #140 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #140 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #140 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #140 (line in Coconut source)

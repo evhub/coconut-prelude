@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x261affab
+# __coconut_hash__ = 0xd2e94c17
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Text/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -90,30 +90,53 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.System.IO import putStr  #6 (line in Coconut source)
-from prelude.System.IO import putStrLn  #6 (line in Coconut source)
-from prelude.System.IO import getLine  #6 (line in Coconut source)
-from prelude.System.IO import getContents  #6 (line in Coconut source)
-from prelude.System.IO import interact  #6 (line in Coconut source)
-from prelude.System.IO import readFile  #6 (line in Coconut source)
-from prelude.System.IO import writeFile  #6 (line in Coconut source)
-from prelude.System.IO import appendFile  #6 (line in Coconut source)
-from prelude.System.IO import hGetLine  #6 (line in Coconut source)
-from prelude.System.IO import hGetContents  #6 (line in Coconut source)
-from prelude.System.IO import hPutStr  #6 (line in Coconut source)
-from prelude.System.IO import hPutStrLn  #6 (line in Coconut source)
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
+
+from prelude.base.io import IO  #8 (line in Coconut source)
+from prelude.System.IO import putStr  #9 (line in Coconut source)
+from prelude.System.IO import putStrLn  #9 (line in Coconut source)
+from prelude.System.IO import getLine  #9 (line in Coconut source)
+from prelude.System.IO import getContents  #9 (line in Coconut source)
+from prelude.System.IO import interact  #9 (line in Coconut source)
+from prelude.System.IO import readFile  #9 (line in Coconut source)
+from prelude.System.IO import writeFile  #9 (line in Coconut source)
+from prelude.System.IO import appendFile  #9 (line in Coconut source)
+from prelude.System.IO import hGetLine  #9 (line in Coconut source)
+from prelude.System.IO import hGetContents  #9 (line in Coconut source)
+from prelude.System.IO import hPutStr  #9 (line in Coconut source)
+from prelude.System.IO import hPutStrLn  #9 (line in Coconut source)
 
 
-__all__ = [  #22 (line in Coconut source)
-    "putStr",  #23 (line in Coconut source)
-    "putStrLn",  #24 (line in Coconut source)
-    "getLine",  #25 (line in Coconut source)
-    "getContents",  #26 (line in Coconut source)
-    "interact",  #27 (line in Coconut source)
-    "readFile",  #28 (line in Coconut source)
-    "writeFile",  #29 (line in Coconut source)
-    "appendFile",  #30 (line in Coconut source)
-    "hGetLine",  #31 (line in Coconut source)
-    "hGetContents",  #32 (line in Coconut source)
-    "hPutStr",  #33 (line in Coconut source)
-    "hPutStrLn"]  #34 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def hGetChunk(handle: T.Any) -> IO[str]:  #25 (line in Coconut source)
+    """
+    hGetChunk :: Handle -> IO Text
+    -- some of what's left, without waiting for more than a line from a handle
+    --  that isn't a file. At the end, it's empty
+    """  #30 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: handle.read(8192) if handle.seekable() else handle.readline(8192))  #31 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetChunk)  #25 (line in Coconut source)
+
+
+__all__ = [  #34 (line in Coconut source)
+    "putStr",  #35 (line in Coconut source)
+    "putStrLn",  #36 (line in Coconut source)
+    "getLine",  #37 (line in Coconut source)
+    "getContents",  #38 (line in Coconut source)
+    "interact",  #39 (line in Coconut source)
+    "readFile",  #40 (line in Coconut source)
+    "writeFile",  #41 (line in Coconut source)
+    "appendFile",  #42 (line in Coconut source)
+    "hGetChunk",  #43 (line in Coconut source)
+    "hGetLine",  #44 (line in Coconut source)
+    "hGetContents",  #45 (line in Coconut source)
+    "hPutStr",  #46 (line in Coconut source)
+    "hPutStrLn"]  #47 (line in Coconut source)

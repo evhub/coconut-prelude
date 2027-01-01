@@ -1,0 +1,220 @@
+"""
+Data.MonadicStreamFunction.Util: MSFs with a memory, and for looking at what
+goes by. (See Data.MonadicStreamFunction.)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mappend, mempty, pure, seqM, \fmap
+from prelude.base.io import IO, getLine, putStrLn
+from prelude.base.show import \show as _show
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.MonadicStreamFunction.Core import arrM
+from prelude.Data.MonadicStreamFunction.InternalCore import (
+    MSF, AnyMSF, asMSF, feedback,
+)
+
+
+#: type MStream m a = MSF m () a
+type MStream[M, A] = MSF[M, Unit, A]
+
+#: type MSink m a = MSF m a ()
+type MSink[M, A] = MSF[M, A, Unit]
+
+
+def mapMaybeS[M, A, B](msf: AnyMSF[M, A, B]) -> MSF[M, Maybe[A], Maybe[B]] =
+    """
+    mapMaybeS :: Monad m => MSF m a b -> MSF m (Maybe a) (Maybe b)
+    -- only steps when there's an input
+    """
+    MSF(found => (
+        fmap(
+            (def ((y, after)) => (Just(y), mapMaybeS(after))), asMSF(msf).unMSF(found.x)
+        )
+        if found `isinstance` Just else pure((nothing, mapMaybeS(msf)))
+    ))
+
+
+# Side effects:
+
+
+def withSideEffect[A](method: A -> T.Any) -> MSF[T.Any, A, A] =
+    """
+    withSideEffect :: Monad m => (a -> m b) -> MSF m a a
+    """
+    arrM(x => method(x) `bind` (_ => pure(x)))
+
+
+def withSideEffect_(method: T.Any) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    withSideEffect_ :: Monad m => m b -> MSF m a a
+    """
+    withSideEffect(const(method))
+
+
+# Delays:
+
+
+def iPre[A](start: A) -> MSF[T.Any, A, A] =
+    """
+    iPre :: Monad m => a -> MSF m a a
+    -- each input comes out one step later, after start
+    """
+    feedback(start, def ((x, before)) => (before, x))
+
+
+def iPost[M, A, B](start: B, msf: AnyMSF[M, A, B]) -> MSF[M, A, B] =
+    """
+    iPost :: Monad m => b -> MSF m a b -> MSF m a b
+    -- with another first output
+    """
+    asMSF(msf).__andThen__(feedback(Just(start), def ((y, first)) => (
+        (first.x if first `isinstance` Just else y), nothing
+    )))
+
+
+def \next[M, A, B](start: B, msf: AnyMSF[M, A, B]) -> MSF[M, A, B] =
+    """
+    next :: Monad m => b -> MSF m a b -> MSF m a b
+    -- its outputs come one step later, after start
+    """
+    asMSF(msf).__andThen__(iPre(start))
+
+
+#: fifo :: Monad m => MSF m [a] (Maybe a)
+#: -- gives out what it's given one by one
+fifo: MSF[T.Any, T.Any[], Maybe[T.Any]] = feedback((), def ((xs, held)) => (
+    (nothing, ()) if not (*held, *xs)
+    else (Just((*held, *xs)[0]), (*held, *xs)[1:])
+))
+
+
+# Folding:
+
+
+def accumulateWith[A, S](func: (A, S) -> S, start: S) -> MSF[T.Any, A, S] =
+    """
+    accumulateWith :: Monad m => (a -> s -> s) -> s -> MSF m a s
+    """
+    mealy((x, s) => func(x, s) |> (after => (after, after)), start)
+
+
+def mealy[A, S, B](func: (A, S) -> (B; S), start: S) -> MSF[T.Any, A, B] =
+    """
+    mealy :: Monad m => (a -> s -> (b, s)) -> s -> MSF m a b
+    -- a Mealy machine, from its transitions and its first state
+    """
+    feedback(start, def ((x, s)) => func(x, s))
+
+
+#: count :: (Num n, Monad m) => MSF m a n
+#: -- how many inputs there have been
+\count: MSF[T.Any, T.Any, int] = accumulateWith((_, n) => n + 1, 0)
+
+
+def sumFrom[A](start: A) -> MSF[T.Any, A, A] =
+    """
+    sumFrom :: (VectorSpace v s, Monad m) => v -> MSF m v v
+    -- for anything with +
+    """
+    accumulateWith((x, total) => T.cast(T.Any, total) + x, start)
+
+
+#: sumS :: (VectorSpace v s, Monad m) => MSF m v v
+sumS: MSF[T.Any, T.Any, T.Any] = sumFrom(0)
+
+
+def mappendFrom[A](start: A) -> MSF[T.Any, A, A] =
+    """
+    mappendFrom :: (Monoid n, Monad m) => n -> MSF m n n
+    -- as in Haskell, the newest is on the left
+    """
+    accumulateWith(mappend, start)
+
+
+#: mappendS :: (Monoid n, Monad m) => MSF m n n
+mappendS: MSF[T.Any, T.Any, T.Any] = mappendFrom(mempty)
+
+
+# Generating:
+
+
+def \unfold[S, B](func: S -> (B; S), start: S) -> MSF[T.Any, T.Any, B] =
+    """
+    unfold :: Monad m => (a -> (b, a)) -> a -> MSF m () b
+    """
+    feedback(start, def ((_, s)) => func(s))
+
+
+def repeatedly[A](func: A -> A, start: A) -> MSF[T.Any, T.Any, A] =
+    """
+    repeatedly :: Monad m => (a -> a) -> a -> MSF m () a
+    -- func of start, func of that, and so on
+    """
+    unfold(func ..> (x => (x, x)), start)
+
+
+# Debugging:
+
+
+def trace(msg: str) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    trace :: Show a => String -> MSF IO a a
+    -- prints each input, after msg
+    """
+    traceWith(putStrLn, msg)
+
+
+def traceWith(method: str -> T.Any, msg: str) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    traceWith :: (Monad m, Show a) => (String -> m ()) -> String -> MSF m a a
+    """
+    withSideEffect(x => method(msg + _show(x)))
+
+
+def traceWhen(
+    cond: T.Any -> T.Any,
+    method: str -> T.Any,
+    msg: str,
+) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    traceWhen :: (Monad m, Show a) => (a -> Bool) -> (String -> m ()) -> String -> MSF m a a
+    """
+    withSideEffect(x => method(msg + _show(x)) if cond(x) else pure(()))
+
+
+def pauseOn(cond: T.Any -> T.Any, msg: str) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    pauseOn :: Show a => (a -> Bool) -> String -> MSF IO a a
+    -- waits for the Enter key
+    """
+    traceWhen(cond, _paused, msg)
+
+
+def _paused(text: str) -> IO[str] = putStrLn(_show(text)) `seqM` getLine
+
+
+__all__ = [
+    "MStream",
+    "MSink",
+    "mapMaybeS",
+    "withSideEffect",
+    "withSideEffect_",
+    "iPre",
+    "iPost",
+    "next",
+    "fifo",
+    "count",
+    "sumS",
+    "sumFrom",
+    "mappendS",
+    "mappendFrom",
+    "accumulateWith",
+    "mealy",
+    "unfold",
+    "repeatedly",
+    "trace",
+    "traceWith",
+    "traceWhen",
+    "pauseOn",
+]

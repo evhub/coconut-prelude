@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5b3259aa
+# __coconut_hash__ = 0x46b2c139
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Acid/Local.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -216,6 +216,7 @@ class Checkpoint(_coconut_data_fields_Checkpoint[_coconut_typevar_S_0], _coconut
         _asdict = _coconut.data_fields_asdict  #71 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #71 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #71 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #71 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (eventCutOff, content,) = _coconut.data_field_getters(2)  #71 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #71 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('eventCutOff', 'content'))  #71 (line in Coconut source)
@@ -297,10 +298,10 @@ def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
         @_coconut_match_params('1 _coconut_match_arg_0')  #114 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #114 (line in Coconut source)
             if TYPE_CHECKING:  #114 (line in Coconut source)
-                _coconut_match_set_name_tag = _coconut_sentinel  #114 (line in Coconut source)
-                _coconut_match_set_name_content = _coconut_sentinel  #114 (line in Coconut source)
-                tag = _coconut_sentinel  #114 (line in Coconut source)
-                content = _coconut_sentinel  #114 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut.unmatched  #114 (line in Coconut source)
+                _coconut_match_set_name_content = _coconut.unmatched  #114 (line in Coconut source)
+                tag = _coconut.unmatched  #117 (line in Coconut source)
+                content = _coconut.unmatched  #117 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #117 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #114 (line in Coconut source)
@@ -422,6 +423,7 @@ class LocalState(_coconut_data_fields_LocalState[_coconut_typevar_S_1], _coconut
         _replace = _coconut.data_fields_replace  #147 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #147 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #147 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #147 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (localCore, localCopy, localEvents, localCheckpoints, localLock, localLastCheckpoint,) = _coconut.data_field_getters(6)  #147 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #147 (line in Coconut source)
 
@@ -515,10 +517,10 @@ def _schedule_cold(  #209 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #214 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #214 (line in Coconut source)
             if TYPE_CHECKING:  #214 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_sentinel  #214 (line in Coconut source)
-                _coconut_match_set_name_encode = _coconut_sentinel  #214 (line in Coconut source)
-                step = _coconut_sentinel  #214 (line in Coconut source)
-                encode = _coconut_sentinel  #214 (line in Coconut source)
+                _coconut_match_set_name_step = _coconut.unmatched  #214 (line in Coconut source)
+                _coconut_match_set_name_encode = _coconut.unmatched  #214 (line in Coconut source)
+                step = _coconut.unmatched  #214 (line in Coconut source)
+                encode = _coconut.unmatched  #214 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #215 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #214 (line in Coconut source)
@@ -747,10 +749,10 @@ def openLocalStateWithSerialiser(  #358 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #366 (line in Coconut source)
             def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #366 (line in Coconut source)
                 if TYPE_CHECKING:  #366 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_sentinel  #366 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_sentinel  #366 (line in Coconut source)
-                    n = _coconut_sentinel  #366 (line in Coconut source)
-                    s = _coconut_sentinel  #366 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut.unmatched  #366 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut.unmatched  #366 (line in Coconut source)
+                    n = _coconut.unmatched  #368 (line in Coconut source)
+                    s = _coconut.unmatched  #368 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #368 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #366 (line in Coconut source)
@@ -832,10 +834,10 @@ def prepareLocalStateWithSerialiser(  #391 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #399 (line in Coconut source)
         def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #399 (line in Coconut source)
             if TYPE_CHECKING:  #399 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_sentinel  #399 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_sentinel  #399 (line in Coconut source)
-                n = _coconut_sentinel  #399 (line in Coconut source)
-                s = _coconut_sentinel  #399 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut.unmatched  #399 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut.unmatched  #399 (line in Coconut source)
+                n = _coconut.unmatched  #399 (line in Coconut source)
+                s = _coconut.unmatched  #399 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #400 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #399 (line in Coconut source)

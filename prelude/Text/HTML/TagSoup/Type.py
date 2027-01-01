@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x71a8ef90
+# __coconut_hash__ = 0x8324ac61
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -341,6 +341,7 @@ class TagOpen(_coconut_union_Tag[_coconut_typevar_S_1], _coconut_data_fields_Tag
         _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #27 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, attributes,) = _coconut.data_field_getters(2)  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
     def __new__(cls, name: _coconut_typevar_S_1, attributes: _coconut.typing.Sequence[Attribute[_coconut_typevar_S_1]]=()):  #27 (line in Coconut source)
@@ -379,6 +380,7 @@ class TagClose(_coconut_union_Tag[_coconut_typevar_S_1], _coconut_data_fields_Ta
         _asdict = _coconut.data_fields_asdict  #28 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #28 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #28 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #28 (line in Coconut source)
@@ -412,6 +414,7 @@ class TagText(_coconut_union_Tag[_coconut_typevar_S_1], _coconut_data_fields_Tag
         _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #29 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #29 (line in Coconut source)
@@ -445,6 +448,7 @@ class TagComment(_coconut_union_Tag[_coconut_typevar_S_1], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #30 (line in Coconut source)
@@ -478,6 +482,7 @@ class TagWarning(_coconut_union_Tag[_coconut_typevar_S_1], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #31 (line in Coconut source)
@@ -515,6 +520,7 @@ class TagPosition(_coconut_union_Tag[_coconut_typevar_S_1], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #32 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (row, column,) = _coconut.data_field_getters(2)  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('row', 'column'))  #32 (line in Coconut source)
@@ -944,8 +950,8 @@ if TYPE_CHECKING:  #167 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  # type: ignore  #173 (line in Coconut source)
             def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # type: ignore  #173 (line in Coconut source)
                 if TYPE_CHECKING:  # type: ignore  #173 (line in Coconut source)
-                    _coconut_match_set_name_key = _coconut_sentinel  # type: ignore  #173 (line in Coconut source)
-                    key = _coconut_sentinel  # type: ignore  #173 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut.unmatched  # type: ignore  #173 (line in Coconut source)
+                    key = _coconut.unmatched  # type: ignore  #173 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  # type: ignore  #173 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  # type: ignore  #173 (line in Coconut source)
@@ -996,8 +1002,8 @@ else:  #167 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  # type: ignore  #173 (line in Coconut source)
                 def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # type: ignore  #173 (line in Coconut source)
                     if TYPE_CHECKING:  # type: ignore  #173 (line in Coconut source)
-                        _coconut_match_set_name_key = _coconut_sentinel  # type: ignore  #173 (line in Coconut source)
-                        key = _coconut_sentinel  # type: ignore  #173 (line in Coconut source)
+                        _coconut_match_set_name_key = _coconut.unmatched  # type: ignore  #173 (line in Coconut source)
+                        key = _coconut.unmatched  # type: ignore  #173 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  # type: ignore  #173 (line in Coconut source)
 
                     _coconut_match_args_len = _coconut.len(_coconut_match_args)  # type: ignore  #173 (line in Coconut source)

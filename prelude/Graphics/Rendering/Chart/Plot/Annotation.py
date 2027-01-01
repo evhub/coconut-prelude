@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51a1db60
+# __coconut_hash__ = 0x1e8cf97b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/Annotation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -193,6 +193,7 @@ class PlotAnnotation(_coconut_data_fields_PlotAnnotation[_coconut_typevar_X_0, _
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (values, hanchor, vanchor, angle, style, background, offset,) = _coconut.data_field_getters(7)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
     def __new__(cls,  #30 (line in Coconut source)
@@ -252,10 +253,10 @@ def _render(a: PlotAnnotation, texts: _coconut.typing.Sequence[(_coconut.typing.
         @_coconut_match_params('1 _coconut_match_arg_0')  #72 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
             if TYPE_CHECKING:  #72 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #72 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_sentinel  #72 (line in Coconut source)
-                p = _coconut_sentinel  #72 (line in Coconut source)
-                s = _coconut_sentinel  #72 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut.unmatched  #72 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut.unmatched  #72 (line in Coconut source)
+                p = _coconut.unmatched  #72 (line in Coconut source)
+                s = _coconut.unmatched  #72 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #72 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #72 (line in Coconut source)
@@ -281,10 +282,10 @@ def _render(a: PlotAnnotation, texts: _coconut.typing.Sequence[(_coconut.typing.
         @_coconut_match_params('1 _coconut_match_arg_0')  #72 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
             if TYPE_CHECKING:  #72 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #72 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_sentinel  #72 (line in Coconut source)
-                p = _coconut_sentinel  #72 (line in Coconut source)
-                s = _coconut_sentinel  #72 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut.unmatched  #72 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut.unmatched  #72 (line in Coconut source)
+                p = _coconut.unmatched  #72 (line in Coconut source)
+                s = _coconut.unmatched  #72 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #72 (line in Coconut source)

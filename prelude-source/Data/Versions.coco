@@ -1,0 +1,944 @@
+"""
+Data.Versions (the versions package): reading, comparing, and changing the
+version numbers of software, of any of the kinds that are in use.
+
+    versioning("1.2.3")                          # Right (Ideal …): semantic versioning
+    versioning("1:0.10.16-3")                    # Right (General …)
+    versioning("20.26.1_0-2")                    # Right (Complex …)
+    versioningQ("1.2.3") < versioningQ("1.10.0")
+    over(patch, (. + 1), "1.2.3-rc1") == "1.2.4-rc1"
+
+An Ideal version follows semver.org, a General one is made of numbers and
+letters with points between them, as most are, and a Complex one is anything
+else that can still be compared. Versions of different kinds can be compared
+too. What's between the points, and a Release, are tuples of Chunks.
+
+The functions with an underscore after their names are Megaparsec parsers, for
+versions inside of other text, and allow spaces at the end.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.types import (
+    Either, Just, Maybe, Ordering, Right, compare, eq, error, gt, lt, maybe, nothing,
+)
+from prelude.Control.Lens.Lens import Lens, \lens
+from prelude.Control.Lens.Prism import Prism, prism_
+from prelude.Control.Lens.Traversal import Traversal, traversal
+from prelude.base.classes import \fmap, pure
+from prelude.Data.Char import isAlpha, isAlphaNum
+from prelude.Data.Maybe import fromMaybe, listToMaybe
+from prelude.Text.Megaparsec import (
+    ParseErrorBundle,
+    Parsec,
+    choice,
+    eof,
+    errorBundlePretty,
+    lookAhead,
+    match_,
+    \lazy,
+    optional,
+    parse,
+    sepBy1,
+    single,
+    some,
+    takeWhile1P,
+    try_,
+)
+from prelude.Text.Megaparsec.Char import digitChar, letterChar, space, string
+import prelude.Text.Megaparsec.Char.Lexer as _Lexer
+from prelude.base.do_notation import do
+
+
+#: type ParsingError = ParseErrorBundle Text Void
+type ParsingError = ParseErrorBundle
+
+
+# Comparing:
+
+
+def _ordered_by[C](order: (T.Any, T.Any) -> Ordering) -> (C -> C) =
+    """A decorator that gives a type Python's operators, from Haskell's compare."""
+    def (tp) => ident(tp, side_effect=(def (tp) -> None => _set_operators(tp, order)))
+
+
+def _set_operators(tp: T.Any, order: (T.Any, T.Any) -> Ordering) -> None:
+    consume(
+        setattr(tp, name, _operator(tp, order, wanted))
+        for name, wanted in (
+            ("__lt__", (lt,)),
+            ("__le__", (lt, eq)),
+            ("__gt__", (gt,)),
+            ("__ge__", (gt, eq)),
+        )
+    )
+
+
+def _operator(
+    tp: T.Any,
+    order: (T.Any, T.Any) -> Ordering,
+    wanted: Ordering[],
+) -> T.Any =
+    def (self, other) => (
+        order(self, other) in wanted if other `isinstance` tp else NotImplemented
+    )
+
+
+def _in_turn(order: (T.Any, T.Any) -> Ordering, xs: T.Any[], ys: T.Any[]) -> Ordering =
+    """By the first two that differ, and if one is the start of the other, the longer one is greater."""
+    next(filter(bool, map(order, xs, ys)), eq) or compare(len(xs), len(ys))
+
+
+# The types:
+
+
+@deriving(Read)
+union Chunk:
+    """
+    data Chunk = Numeric Word | Alphanum Text
+    -- what's between two points
+    """
+    data Numeric(number: int)
+    data Alphanum(text: str)
+
+
+case def singleDigitLenient:
+    """
+    singleDigitLenient :: Chunk -> Maybe Word
+    -- the number that a chunk starts with
+    """
+    type(chunk: Chunk) -> Maybe[int]
+    case(Numeric(n)) = Just(n)
+    case(Alphanum(s)) = _result(_unsigned, s)
+
+
+def _result[A](parser: Parsec[A], s: str) -> Maybe[A] =
+    _right(parse(parser, "", s))
+
+
+def _right[A](found: Either[T.Any, A]) -> Maybe[A] =
+    Just(found.x) if found `isinstance` Right else nothing
+
+
+case def _semantic_order:
+    """As in a SemVer's release, where numbers come before text."""
+    type(one: Chunk, other: Chunk) -> Ordering
+    case(Numeric(a), Numeric(b)) = compare(a, b)
+    case(Alphanum(a), Alphanum(b)) = compare(a, b)
+    case(Numeric(_), Alphanum(_)) = lt
+    case(Alphanum(_), Numeric(_)) = gt
+
+
+case def _lenient_order:
+    """By the numbers that they start with, where a chunk with nothing but a number is greater."""
+    type(one: Chunk, other: Chunk) -> Ordering
+    case(Numeric(a), Numeric(b)) = compare(a, b)
+    case(Alphanum(a) as one, Alphanum(b) as other) = (
+        compare(m.x, n.x)
+        if m `isinstance` Just and n `isinstance` Just
+        else compare(a, b)
+    ) where:
+        m = singleDigitLenient(one)
+        n = singleDigitLenient(other)
+    case(Numeric(a), Alphanum(_) as other) = (
+        maybe(gt, (b => compare(a, b) or gt), singleDigitLenient(other))
+    )
+    case(Alphanum(_) as one, Numeric(b)) = (
+        maybe(lt, (a => compare(a, b) or lt), singleDigitLenient(one))
+    )
+
+
+@_ordered_by((a, b) => _in_turn(_semantic_order, a.chunks, b.chunks))
+@deriving(Read)
+data Release(chunks: T.Tuple[Chunk, ...]):
+    """
+    newtype Release = Release (NonEmpty Chunk)
+    -- what's after the hyphen in 1.2.3-alpha.1
+    """
+
+
+@_ordered_by((a, b) => _in_turn(_lenient_order, a.chunks, b.chunks))
+@deriving(Read)
+data Chunks(chunks: T.Tuple[Chunk, ...]):
+    """
+    newtype Chunks = Chunks (NonEmpty Chunk)
+    """
+
+
+def _semver_key(v: SemVer) -> T.Any = (v.major, v.minor, v.patch)
+
+
+case def _release_order:
+    """1.0.0-alpha comes before 1.0.0."""
+    type(one: Maybe[Release], other: Maybe[Release]) -> Ordering
+    case(Just(a), Just(b)) = compare(a, b)
+    case(one, other) = compare(one == nothing, other == nothing)
+
+
+@_ordered_by((a, b) => (
+    compare(_semver_key(a), _semver_key(b)) or _release_order(a.release, b.release)
+))
+@deriving(Read)
+data SemVer(
+    major: int,
+    minor: int,
+    patch: int,
+    release: Maybe[Release] = nothing,
+    meta: Maybe[str] = nothing,
+):
+    """
+    data SemVer = SemVer {_svMajor, _svMinor, _svPatch :: Word, _svPreRel :: Maybe Release, _svMeta :: Maybe Text}
+    -- an ideal version, as semver.org describes them. What's after a plus sign
+    --  (meta) doesn't count when they're compared
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` SemVer and self[:4] == other[:4]
+
+    def __hash__(self) -> int = hash(self[:4])
+
+    def __semanticPart__(self, part: str) -> T.Any =
+        Just((self, ident)) if part == "semantic" else (
+            Just((getattr(self, part), new => self._replace(**{part: new})))
+        )
+
+
+@deriving(Read)
+data PVP(components: T.Tuple[int, ...]):
+    """
+    newtype PVP = PVP {_pComponents :: NonEmpty Word}
+    -- a version of a Haskell package, which can have any number of parts
+    """
+    def __lt__(self, other: T.Any) -> bool = self.components < other.components
+    def __le__(self, other: T.Any) -> bool = self.components <= other.components
+    def __gt__(self, other: T.Any) -> bool = self.components > other.components
+    def __ge__(self, other: T.Any) -> bool = self.components >= other.components
+
+    case def __semanticPart__:
+        type(self, part: str) -> T.Any
+        case(self, "semantic") = Just((
+            SemVer(*self._first_three()),
+            (v => PVP((v.major, v.minor, v.patch))),
+        ))
+        case(self, "release" | "meta") = Just((nothing, const(self)))
+        case(self, part) = (
+            Just((
+                self._first_three()[i],
+                (new => PVP((
+                    *self._first_three()[:i], new, *self.components[i + 1 :]
+                ))),
+            ))
+        ) where:
+            i = _PARTS.index(part)
+
+    def _first_three(self) -> T.Any = (*self.components, 0, 0)[:3]
+
+
+_PARTS = ("major", "minor", "patch")
+
+
+@_ordered_by((a, b) => (
+    compare(fromMaybe(0, a.epoch), fromMaybe(0, b.epoch))
+    or compare(a.chunks, b.chunks)
+    or compare(a.release, b.release)
+))
+@deriving(Read)
+data Version(
+    epoch: Maybe[int],
+    chunks: Chunks,
+    release: Maybe[Release] = nothing,
+    meta: Maybe[str] = nothing,
+):
+    """
+    data Version = Version {_vEpoch :: Maybe Word, _vChunks :: Chunks, _vRel :: Maybe Release, _vMeta :: Maybe Text}
+    -- a version with any number of parts, which can have letters, and perhaps
+    --  a number before a colon, which counts for more than any of them
+    """
+
+    case def __semanticPart__:
+        type(self, part: str) -> T.Any
+        case(self, "release") = (
+            Just((self.release, (new => self._replace(release=new))))
+        )
+        case(self, "meta") = nothing
+        case(self, "semantic") = (
+            Just(
+                (
+                    T.cast(T.Any, SemVer)(*numbers, self.release, self.meta),
+                    semverToVersion,
+                )
+            )
+            if len(numbers) == 3 else nothing
+        ) where:
+            numbers = [
+                c.number for c in self.chunks.chunks[:3] if c `isinstance` Numeric
+            ]
+        case(self, part) = _number_at(
+            self.chunks.chunks,
+            _PARTS.index(part),
+            Numeric,
+            (chunks => self._replace(chunks=Chunks(chunks))),
+        )
+
+
+def _number_at(
+    chunks: T.Any[],
+    i: int,
+    kind: T.Any,
+    rebuilt: T.Any -> T.Any,
+) -> T.Any =
+    """The number at a place, and what puts another there, if it has one there."""
+    Just((
+        chunks[i][0],
+        (new => rebuilt((*chunks[:i], _numbered(kind, new), *chunks[i + 1 :]))),
+    )) if len(chunks) > i and chunks[i] `isinstance` kind else nothing
+
+
+def _numbered(kind: T.Any, n: int) -> T.Any =
+    Numeric(n) if kind is Numeric else MDigit(n, str(n))
+
+
+@_ordered_by((a, b) => _mchunk_order(a, b))
+@deriving(Read)
+union MChunk:
+    """
+    data MChunk = MDigit Word Text | MRev Word Text | MPlain Text
+    -- what's between two points in a Mess: a number, with how it was written,
+    --  a revision (r12), or something else
+    """
+    data MDigit(number: int, text: str)
+    data MRev(number: int, text: str)
+    data MPlain(text: str)
+
+
+case def _mchunk_order:
+    type(one: MChunk, other: MChunk) -> Ordering
+    case(MDigit(a, _), MDigit(b, _)) = compare(a, b)
+    case(MRev(a, _), MRev(b, _)) = compare(a, b)
+    case(one, other) = compare(one.text, other.text)
+
+
+@deriving(Read)
+union VSep:
+    """
+    data VSep = VColon | VHyphen | VPlus | VUnder | VTilde
+    -- what's between the parts of a Mess
+    """
+    data VColon()
+    data VHyphen()
+    data VPlus()
+    data VUnder()
+    data VTilde()
+
+
+_SEPARATORS: T.Mapping[str, VSep] = {
+    ":": VColon(), "-": VHyphen(), "+": VPlus(), "_": VUnder(), "~": VTilde(),
+}
+
+
+@_ordered_by((a, b) => _mess_order(a, b))
+@deriving(Read)
+data Mess(chunks: T.Tuple[MChunk, ...], rest: Maybe[(VSep; Mess)] = nothing):
+    """
+    data Mess = Mess (NonEmpty MChunk) (Maybe (VSep, Mess))
+    -- anything else
+    """
+
+    case def __semanticPart__:
+        type(self, part: str) -> T.Any
+        case(_, "release" | "meta") = nothing
+        case(self, "semantic") = (
+            Just((T.cast(T.Any, SemVer)(*numbers), semverToVersion ..> versionToMess))
+            if len(numbers) == 3 else nothing
+        ) where:
+            numbers = [c.number for c in self.chunks[:3] if c `isinstance` MDigit]
+        case(self, part) = _number_at(
+            self.chunks,
+            _PARTS.index(part),
+            MDigit,
+            (chunks => self._replace(chunks=chunks)),
+        )
+
+
+def _mess_order(a: Mess, b: Mess) -> Ordering =
+    _in_turn(compare, a.chunks, b.chunks) or _rest_order(a.rest, b.rest)
+
+
+case def _rest_order:
+    type(one: Maybe[T.Any], other: Maybe[T.Any]) -> Ordering
+    case(Just((_, a)), Just((_, b))) = compare(a, b)
+    case(one, other) = compare(one != nothing, other != nothing)
+
+
+@_ordered_by((a, b) => _versioning_order(a, b))
+@deriving(Read)
+union Versioning:
+    """
+    data Versioning = Ideal SemVer | General Version | Complex Mess
+    -- a version of any kind, which can be compared with any other
+    """
+    data Ideal(version: SemVer)
+    data General(version: Version)
+    data Complex(version: Mess)
+
+    with:
+        def __semanticPart__(self, part: str) -> T.Any =
+            fmap(
+                (def ((x, put)) => (x, put ..> type(self))),
+                T.cast(T.Any, self).version.__semanticPart__(part),
+            )
+
+        # (for Pyright: _ordered_by replaces them)
+        def __lt__(self, other: Versioning) -> bool = compare(self, other) is lt
+        def __le__(self, other: Versioning) -> bool = compare(self, other) is not gt
+        def __gt__(self, other: Versioning) -> bool = compare(self, other) is gt
+        def __ge__(self, other: Versioning) -> bool = compare(self, other) is not lt
+
+
+case def _versioning_order:
+    type(one: Versioning, other: Versioning) -> Ordering
+    case(Ideal(a), Ideal(b)) = compare(a, b)
+    case(General(a), General(b)) = compare(a, b)
+    case(Complex(a), Complex(b)) = compare(a, b)
+    case(Ideal(a), General(b)) = _semver_and_version(a, b)
+    case(Ideal(a), Complex(b)) = _semver_and_mess(a, b)
+    case(General(a), Complex(b)) = compare(versionToMess(a), b)
+    case(one, other) = _opposite(_versioning_order(other, one))
+
+
+case def _opposite:
+    type(ordering: Ordering) -> Ordering
+    case(==lt) = gt
+    case(==gt) = lt
+    case(_) = eq
+
+
+def _semver_and_version(v: SemVer, other: Version) -> Ordering =
+    lt if fromMaybe(0, other.epoch) > 0 else (
+        next(filter(bool, map(_or_greater, _semver_key(v), numbers)), eq)
+        or (gt if len(chunks) < 3 else eq)
+        or (compare(v.release, other.release) if len(chunks) == 3 else (
+            gt if chunks[3] `isinstance` Alphanum else lt
+        ))
+    ) where:
+        chunks: T.Any = other.chunks.chunks
+        numbers = chunks[:3] |> map$(singleDigitLenient)
+
+
+def _or_greater(n: int, other: Maybe[int]) -> Ordering = maybe(gt, compare$(n), other)
+
+
+def _semver_and_mess(v: SemVer, other: Mess) -> Ordering =
+    _by_numbers(
+        list(zip(_semver_key(v), (f(other) for f in (messMajor, messMinor, messPatch))))
+    ) where:
+        whole = compare(versionToMess(semverToVersion(v)), other)
+
+        def _by_numbers(pairs: T.Any) -> Ordering = (
+            whole if not pairs
+            else _last_number() if pairs[0][1] == nothing and len(pairs) == 1
+            else whole if pairs[0][1] == nothing
+            else compare(pairs[0][0], pairs[0][1].x) or _by_numbers(pairs[1:])
+        )
+
+        def _last_number() -> Ordering = maybe(
+            whole,
+            (n => compare(v.patch, n) or gt),
+            messPatchChunk(other) |> maybe$(nothing, singleDigitLenient),
+        )
+
+
+def isIdeal(v: Versioning) -> bool =
+    """
+    isIdeal :: Versioning -> Bool
+    """
+    v `isinstance` Ideal
+
+
+def isGeneral(v: Versioning) -> bool =
+    """
+    isGeneral :: Versioning -> Bool
+    """
+    v `isinstance` General
+
+
+def isComplex(v: Versioning) -> bool =
+    """
+    isComplex :: Versioning -> Bool
+    """
+    v `isinstance` Complex
+
+
+# A Mess's numbers:
+
+
+def _digit_at(i: int, m: Mess) -> Maybe[int] =
+    listToMaybe([c.number for c in m.chunks[i : i + 1] if c `isinstance` MDigit])
+
+
+def messMajor(m: Mess) -> Maybe[int] =
+    """
+    messMajor :: Mess -> Maybe Word
+    """
+    _digit_at(0, m)
+
+
+def messMinor(m: Mess) -> Maybe[int] =
+    """
+    messMinor :: Mess -> Maybe Word
+    """
+    _digit_at(1, m)
+
+
+def messPatch(m: Mess) -> Maybe[int] =
+    """
+    messPatch :: Mess -> Maybe Word
+    """
+    _digit_at(2, m)
+
+
+def messPatchChunk(m: Mess) -> Maybe[Chunk] =
+    """
+    messPatchChunk :: Mess -> Maybe Chunk
+    -- where the patch number would be, if it isn't just a number, such as rc2
+    """
+    (
+        _result(_chunk, third[0].text)
+        if third and third[0] `isinstance` MPlain
+        else nothing
+    ) where:
+        third = m.chunks[2:3]
+
+
+# From one kind to another:
+
+
+def semverToVersion(v: SemVer) -> Version =
+    """
+    semverToVersion :: SemVer -> Version
+    """
+    Version(nothing, Chunks(tuple(map(Numeric, _semver_key(v)))), v.release, v.meta)
+
+
+def versionToMess(v: Version) -> Mess =
+    """
+    versionToMess :: Version -> Mess
+    """
+    maybe(
+        without,
+        (n => Mess((MDigit(n, str(n)),), Just((VColon(), without)))),
+        v.epoch,
+    ) where:
+        without = Mess(
+            _to_mchunks(v.chunks.chunks),
+            fmap((r => (VHyphen(), Mess(_to_mchunks(r.chunks)))), v.release),
+        )
+
+
+def _to_mchunks(chunks: Chunk[]) -> T.Tuple[MChunk, ...] = tuple(map(_to_mchunk, chunks))
+
+
+case def _to_mchunk:
+    type(chunk: Chunk) -> MChunk
+    case(Numeric(n)) = MDigit(n, str(n))
+    case(Alphanum(s)) = MPlain(s)
+
+
+def versionToPvp(v: Version) -> Maybe[PVP] =
+    """
+    versionToPvp :: Version -> Maybe PVP
+    -- Nothing if it has letters, or an epoch
+    """
+    Just(PVP(tuple(numbers))) if (
+        v.epoch == nothing and len(numbers) == len(v.chunks.chunks)
+    ) else nothing where:
+        numbers = [c.number for c in v.chunks.chunks if c `isinstance` Numeric]
+
+
+# Parsing:
+
+
+#: A number, without zeros before it (which would be left for what comes next).
+_unsigned: Parsec[int] = choice([string("0").__fmap__(const(0)), _Lexer.decimal])
+
+
+def _word(allowed: str -> bool, needed: str -> bool) -> Parsec[Chunk] = try_(
+    takeWhile1P(Just("letters and digits"), allowed).__bind__(s => (
+        pure(Alphanum(s)) if _builtins.any(map(needed, s))
+        else T.cast(T.Any, Parsec).__fail__("Only numeric!")
+    ))
+)
+
+
+def _is_hyphenated(c: str) -> bool = isAlphaNum(c) or c == "-"
+
+
+_number: Parsec[Chunk] = _unsigned.__fmap__(Numeric)
+
+_chunk: Parsec[Chunk] = choice([
+    _word(_is_hyphenated, (c => isAlpha(c) or c == "-")), _number
+])
+
+_chunk_without_hyphens: Parsec[Chunk] = choice([_word(isAlphaNum, isAlpha), _number])
+
+_dot: Parsec[T.Any] = single(".")
+
+_release: Parsec[Release] = single("-").__bind__(
+    _ => sepBy1(_chunk, _dot).__fmap__(tuple ..> Release)
+)
+
+_meta: Parsec[str] = single("+").__bind__(
+    _ => sepBy1(takeWhile1P(Just("Metadata char"), _is_hyphenated), _dot).__fmap__(
+        ".".join
+    )
+)
+
+
+@lazy
+@do
+async def _semver() -> Parsec[SemVer]:
+    major_ = await _unsigned
+    await _dot
+    minor_ = await _unsigned
+    await _dot
+    patch_ = await _unsigned
+    release_ = await optional(_release)
+    meta_ = await optional(_meta)
+    return pure(SemVer(major_, minor_, patch_, release_, meta_))
+
+
+@lazy
+@do
+async def _version() -> Parsec[Version]:
+    epoch_ = await optional(
+        try_(_unsigned.__bind__(n => single(":").__fmap__(const(n))))
+    )
+    chunks = await sepBy1(_chunk_without_hyphens, _dot)
+    release_ = await optional(_release)
+    meta_ = await optional(_meta)
+    return pure(Version(epoch_, Chunks(tuple(chunks)), release_, meta_))
+
+
+_separator: Parsec[VSep] = choice([
+    single(c).__fmap__(const(sep)) for c, sep in _SEPARATORS.items()
+])
+
+_chunk_end: Parsec[T.Any] = lookAhead(choice([_dot, _separator, eof]))
+
+
+def _with_text(p: Parsec[int], make: (int, str) -> MChunk) -> Parsec[MChunk] = try_(
+    match_(p.__bind__(n => _chunk_end.__fmap__(const(n)))).__fmap__(
+        def ((text, n)) => make(n, text)
+    )
+)
+
+
+_mchunk: Parsec[MChunk] = choice([
+    _with_text(_Lexer.decimal, MDigit),
+    _with_text(single("r").__bind__(_ => _Lexer.decimal), MRev),
+    some(choice([letterChar, digitChar])).__fmap__("".join ..> MPlain),
+])
+
+
+@lazy
+@do
+async def _mess() -> Parsec[Mess]:
+    chunks = await sepBy1(_mchunk, _dot)
+    sep = await optional(_separator)
+    rest = await (pure(nothing) if sep == nothing else mess_.__fmap__(Just))
+    return pure(Mess(tuple(chunks), fmap(s => (s, rest.x), sep)))
+
+
+#: semver' :: Parsec Void Text SemVer
+semver_: Parsec[SemVer] = _Lexer.lexeme(space, _semver)
+
+#: version' :: Parsec Void Text Version
+version_: Parsec[Version] = _Lexer.lexeme(space, _version)
+
+#: pvp' :: Parsec Void Text PVP
+pvp_: Parsec[PVP] = _Lexer.lexeme(space, sepBy1(_unsigned, _dot).__fmap__(tuple ..> PVP))
+
+#: mess' :: Parsec Void Text Mess
+mess_: Parsec[Mess] = _Lexer.lexeme(space, _mess)
+
+
+def _whole[A](p: Parsec[A]) -> Parsec[A] = p.__bind__(x => eof.__fmap__(const(x)))
+
+
+#: versioning' :: Parsec Void Text Versioning
+versioning_: Parsec[Versioning] = choice([
+    try_(_whole(_semver.__fmap__(Ideal))),
+    try_(_whole(_version.__fmap__(General))),
+    _whole(_mess.__fmap__(Complex)),
+])
+
+
+def versioning(s: str) -> Either[ParsingError, Versioning] =
+    """
+    versioning :: Text -> Either ParsingError Versioning
+    -- as the first kind that fits
+    """
+    parse(versioning_, "versioning", s)
+
+
+def semver(s: str) -> Either[ParsingError, SemVer] =
+    """
+    semver :: Text -> Either ParsingError SemVer
+    """
+    parse(_whole(_semver), "Semantic Version", s)
+
+
+def pvp(s: str) -> Either[ParsingError, PVP] =
+    """
+    pvp :: Text -> Either ParsingError PVP
+    """
+    parse(_whole(pvp_), "PVP", s)
+
+
+def version(s: str) -> Either[ParsingError, Version] =
+    """
+    version :: Text -> Either ParsingError Version
+    """
+    parse(_whole(_version), "Version", s)
+
+
+def mess(s: str) -> Either[ParsingError, Mess] =
+    """
+    mess :: Text -> Either ParsingError Mess
+    """
+    parse(_whole(_mess), "Mess", s)
+
+
+def _or_error[A](found: Either[ParsingError, A]) -> A =
+    found.x if found `isinstance` Right else error(errorBundlePretty(found.x))
+
+
+def versioningQ(s: str) -> Versioning =
+    """
+    versioningQ :: Text -> Q Exp
+    -- a version that's written in a program, which is an error if it isn't one
+    """
+    _or_error(versioning(s))
+
+
+def semverQ(s: str) -> SemVer =
+    """
+    semverQ :: Text -> Q Exp
+    """
+    _or_error(semver(s))
+
+
+def versionQ(s: str) -> Version =
+    """
+    versionQ :: Text -> Q Exp
+    """
+    _or_error(version(s))
+
+
+def messQ(s: str) -> Mess =
+    """
+    messQ :: Text -> Q Exp
+    """
+    _or_error(mess(s))
+
+
+def pvpQ(s: str) -> PVP =
+    """
+    pvpQ :: Text -> Q Exp
+    """
+    _or_error(pvp(s))
+
+
+# Printing:
+
+
+case def prettyV:
+    """
+    prettyV :: Versioning -> Text
+    """
+    type(v: Versioning) -> str
+    case(Ideal(v)) = prettySemVer(v)
+    case(General(v)) = prettyVer(v)
+    case(Complex(v)) = prettyMess(v)
+
+
+def prettySemVer(v: SemVer) -> str =
+    """
+    prettySemVer :: SemVer -> Text
+    """
+    ".".join(map(str, _semver_key(v))) + _pretty_rest(v)
+
+
+def prettyPVP(v: PVP) -> str =
+    """
+    prettyPVP :: PVP -> Text
+    """
+    ".".join(map(str, v.components))
+
+
+def prettyVer(v: Version) -> str =
+    """
+    prettyVer :: Version -> Text
+    """
+    maybe("", (n => f"{n}:"), v.epoch) + _pretty_chunks(v.chunks) + _pretty_rest(v)
+
+
+def prettyMess(m: Mess) -> str =
+    """
+    prettyMess :: Mess -> Text
+    """
+    ".".join(c.text for c in m.chunks) + maybe(
+        "", (def ((sep, rest)) => _SIGNS[sep] + prettyMess(rest)), m.rest
+    )
+
+
+_SIGNS: T.Mapping[VSep, str] = {sep: c for c, sep in _SEPARATORS.items()}
+
+
+def _pretty_rest(v: SemVer | Version) -> str =
+    maybe("", (r => "-" + _pretty_chunks(r)), v.release) + maybe("", ("+"+.), v.meta)
+
+
+def _pretty_chunks(chunks: Chunks | Release) -> str =
+    ".".join(map((.[0]) ..> str, chunks.chunks))
+
+
+# Lenses:
+
+
+def _part(name: str) -> Traversal = traversal((f, v) => _through(name, f, v))
+
+
+case def _through:
+    """A version's part, for anything that has a __semanticPart__ method, or for text."""
+    type(name: str, func: T.Any -> T.Any, v: T.Any) -> T.Any
+    case(name, func, str() as s) = maybe(
+        pure(s), (v => fmap(prettyV, _through(name, func, v))), _right(versioning(s))
+    )
+    case(name, func, v) = maybe(
+        pure(v), (def ((x, put)) => fmap(put, func(x))), v.__semanticPart__(name)
+    )
+
+
+#: major :: Semantic v => Traversal' v Word
+#: -- nothing, if a version doesn't have a number there
+major: Traversal = _part("major")
+
+#: minor :: Semantic v => Traversal' v Word
+minor: Traversal = _part("minor")
+
+#: patch :: Semantic v => Traversal' v Word
+patch: Traversal = _part("patch")
+
+#: release :: Semantic v => Traversal' v (Maybe Release)
+release: Traversal = _part("release")
+
+#: meta :: Semantic v => Traversal' v (Maybe Text)
+meta: Traversal = _part("meta")
+
+#: semantic :: Semantic v => Traversal' v SemVer
+semantic: Traversal = _part("semantic")
+
+#: epoch :: Lens' Version (Maybe Word)
+epoch: Lens = lens(.epoch, (v, new) => v._replace(epoch=new))
+
+#: _Versioning :: Prism' Text Versioning
+_Versioning: Prism = prism_(prettyV, versioning ..> _right)
+
+#: _SemVer :: Prism' Text SemVer
+_SemVer: Prism = prism_(prettySemVer, semver ..> _right)
+
+#: _Version :: Prism' Text Version
+_Version: Prism = prism_(prettyVer, version ..> _right)
+
+#: _Mess :: Prism' Text Mess
+_Mess: Prism = prism_(prettyMess, mess ..> _right)
+
+
+def _kind(tp: T.Any) -> Prism =
+    prism_(tp, v => Just(v.version) if v `isinstance` tp else nothing)
+
+
+#: _Ideal :: Prism' Versioning SemVer
+_Ideal: Prism = _kind(Ideal)
+
+#: _General :: Prism' Versioning Version
+_General: Prism = _kind(General)
+
+#: _Complex :: Prism' Versioning Mess
+_Complex: Prism = _kind(Complex)
+
+
+__all__ = [
+    "ParsingError",
+    "errorBundlePretty",
+    "Chunk",
+    "Numeric",
+    "Alphanum",
+    "Release",
+    "Chunks",
+    "SemVer",
+    "PVP",
+    "Version",
+    "MChunk",
+    "MDigit",
+    "MRev",
+    "MPlain",
+    "VSep",
+    "VColon",
+    "VHyphen",
+    "VPlus",
+    "VUnder",
+    "VTilde",
+    "Mess",
+    "messMajor",
+    "messMinor",
+    "messPatch",
+    "messPatchChunk",
+    "Versioning",
+    "Ideal",
+    "General",
+    "Complex",
+    "isIdeal",
+    "isGeneral",
+    "isComplex",
+    "semverToVersion",
+    "versionToMess",
+    "versionToPvp",
+    "versioning",
+    "semver",
+    "pvp",
+    "version",
+    "mess",
+    "versioning_",
+    "semver_",
+    "pvp_",
+    "version_",
+    "mess_",
+    "versioningQ",
+    "semverQ",
+    "pvpQ",
+    "versionQ",
+    "messQ",
+    "prettyV",
+    "prettySemVer",
+    "prettyPVP",
+    "prettyVer",
+    "prettyMess",
+    "major",
+    "minor",
+    "patch",
+    "release",
+    "meta",
+    "semantic",
+    "epoch",
+    "_Versioning",
+    "_SemVer",
+    "_Version",
+    "_Mess",
+    "_Ideal",
+    "_General",
+    "_Complex",
+]

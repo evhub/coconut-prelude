@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89ffdb0
+# __coconut_hash__ = 0xe3b591e6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Web/Scotty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -813,8 +813,8 @@ def _parse_json(tp: T.Any, contents: bytes) -> T.Any:  #429 (line in Coconut sou
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #438 (line in Coconut source)
     if TYPE_CHECKING:  #438 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #438 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #438 (line in Coconut source)
-        x = _coconut_sentinel  #438 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #438 (line in Coconut source)
+        x = _coconut.unmatched  #438 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Success if TYPE_CHECKING or _coconut_type(Success) is _coconut_type else _coconut_checkable(Success)):  #438 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Success, 'Success', 1)  # type: _coconut_matched_fields  #438 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #438 (line in Coconut source)
@@ -827,8 +827,8 @@ def _parse_json(tp: T.Any, contents: bytes) -> T.Any:  #429 (line in Coconut sou
     if _coconut_case_match_check_0 is False:  #440 (line in Coconut source)
         if TYPE_CHECKING:  #440 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #440 (line in Coconut source)
-            _coconut_match_set_name_reason = _coconut_sentinel  #440 (line in Coconut source)
-            reason = _coconut_sentinel  #440 (line in Coconut source)
+            _coconut_match_set_name_reason = _coconut.unmatched  #440 (line in Coconut source)
+            reason = _coconut.unmatched  #440 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Error if TYPE_CHECKING or _coconut_type(Error) is _coconut_type else _coconut_checkable(Error)):  #440 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Error, 'Error', 1)  # type: _coconut_matched_fields  #440 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #440 (line in Coconut source)
@@ -902,8 +902,6 @@ else:  #447 (line in Coconut source)
     -- given the type. It's defined for your own types by a static method,
     --  __parseParam__, or else is what read does.
     """  #447 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #447 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #447 (line in Coconut source)
         while True:  #447 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #447 (line in Coconut source)
@@ -930,7 +928,7 @@ else:  #447 (line in Coconut source)
                         except _coconut.NameError:  #454 (line in Coconut source)
                             _coconut_tre_check_0 = False  #454 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #454 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(unalias(tp), s)  #454 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (unalias(tp), s,), {}  #454 (line in Coconut source)
                             continue  #454 (line in Coconut source)
                         else:  #454 (line in Coconut source)
                             return _coconut_tail_call_of(parseParam)(unalias(tp), s)  #454 (line in Coconut source)
@@ -1791,10 +1789,10 @@ def filesOpts(  #668 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #676 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #676 (line in Coconut source)
             if TYPE_CHECKING:  #676 (line in Coconut source)
-                _coconut_match_set_name_fields = _coconut_sentinel  #676 (line in Coconut source)
-                _coconut_match_set_name_sent = _coconut_sentinel  #676 (line in Coconut source)
-                fields = _coconut_sentinel  #676 (line in Coconut source)
-                sent = _coconut_sentinel  #676 (line in Coconut source)
+                _coconut_match_set_name_fields = _coconut.unmatched  #676 (line in Coconut source)
+                _coconut_match_set_name_sent = _coconut.unmatched  #676 (line in Coconut source)
+                fields = _coconut.unmatched  #678 (line in Coconut source)
+                sent = _coconut.unmatched  #678 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #678 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #676 (line in Coconut source)
@@ -2021,8 +2019,8 @@ def _make_response(res: _ScottyResponse) -> Response:  #805 (line in Coconut sou
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #807 (line in Coconut source)
     if TYPE_CHECKING:  #807 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #807 (line in Coconut source)
-        _coconut_match_set_name_builder = _coconut_sentinel  #807 (line in Coconut source)
-        builder = _coconut_sentinel  #807 (line in Coconut source)
+        _coconut_match_set_name_builder = _coconut.unmatched  #807 (line in Coconut source)
+        builder = _coconut.unmatched  #807 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, ContentBuilder):  #807 (line in Coconut source)
         _coconut_match_temp_33 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is ContentBuilder and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, ContentBuilder, 'ContentBuilder', 1)  #807 (line in Coconut source)
         if _coconut_match_temp_33 is not None:  #807 (line in Coconut source)
@@ -2036,8 +2034,8 @@ def _make_response(res: _ScottyResponse) -> Response:  #805 (line in Coconut sou
     if _coconut_case_match_check_1 is False:  #810 (line in Coconut source)
         if TYPE_CHECKING:  #810 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #810 (line in Coconut source)
-            _coconut_match_set_name_path = _coconut_sentinel  #810 (line in Coconut source)
-            path = _coconut_sentinel  #810 (line in Coconut source)
+            _coconut_match_set_name_path = _coconut.unmatched  #810 (line in Coconut source)
+            path = _coconut.unmatched  #810 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, ContentFile):  #810 (line in Coconut source)
             _coconut_match_temp_34 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is ContentFile and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, ContentFile, 'ContentFile', 1)  #810 (line in Coconut source)
             if _coconut_match_temp_34 is not None:  #810 (line in Coconut source)
@@ -2050,8 +2048,8 @@ def _make_response(res: _ScottyResponse) -> Response:  #805 (line in Coconut sou
     if _coconut_case_match_check_1 is False:  #811 (line in Coconut source)
         if TYPE_CHECKING:  #811 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #811 (line in Coconut source)
-            _coconut_match_set_name_contents = _coconut_sentinel  #811 (line in Coconut source)
-            contents = _coconut_sentinel  #811 (line in Coconut source)
+            _coconut_match_set_name_contents = _coconut.unmatched  #811 (line in Coconut source)
+            contents = _coconut.unmatched  #811 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, ContentStream):  #811 (line in Coconut source)
             _coconut_match_temp_35 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is ContentStream and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, ContentStream, 'ContentStream', 1)  #811 (line in Coconut source)
             if _coconut_match_temp_35 is not None:  #811 (line in Coconut source)
@@ -2065,8 +2063,8 @@ def _make_response(res: _ScottyResponse) -> Response:  #805 (line in Coconut sou
     if _coconut_case_match_check_1 is False:  #814 (line in Coconut source)
         if TYPE_CHECKING:  #814 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #814 (line in Coconut source)
-            _coconut_match_set_name_other = _coconut_sentinel  #814 (line in Coconut source)
-            other = _coconut_sentinel  #814 (line in Coconut source)
+            _coconut_match_set_name_other = _coconut.unmatched  #814 (line in Coconut source)
+            other = _coconut.unmatched  #814 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, ContentResponse):  #814 (line in Coconut source)
             _coconut_match_temp_36 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is ContentResponse and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, ContentResponse, 'ContentResponse', 1)  #814 (line in Coconut source)
             if _coconut_match_temp_36 is not None:  #814 (line in Coconut source)
@@ -2845,8 +2843,8 @@ def _try_route(verbose: int, req: Request, body_: _Body, route: _Route) -> _coco
     if _coconut_case_match_check_2 is False:  #1091 (line in Coconut source)
         if TYPE_CHECKING:  #1091 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #1091 (line in Coconut source)
-            _coconut_match_set_name_params = _coconut_sentinel  #1091 (line in Coconut source)
-            params = _coconut_sentinel  #1091 (line in Coconut source)
+            _coconut_match_set_name_params = _coconut.unmatched  #1091 (line in Coconut source)
+            params = _coconut.unmatched  #1091 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #1091 (line in Coconut source)
             _coconut_match_temp_63 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #1091 (line in Coconut source)
             if _coconut_match_temp_63 is not None:  #1091 (line in Coconut source)

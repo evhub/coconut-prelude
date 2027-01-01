@@ -1,0 +1,168 @@
+"""
+Data.Morpheus.Internal.Source: what modules in Coconut are made of, which
+Data.Morpheus.Client.Generate and Data.Morpheus.Document write.
+"""
+
+import json as _json
+import re as _re
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Data.List import nub
+from prelude.Data.Morpheus.Internal.AST import BaseType, TypeList, TypeWrapper
+from prelude.Data.Morpheus.Internal.Error import renderGQLErrors
+from prelude.Data.Morpheus.Internal.Result import Failure, GQLResult, Success, failed
+
+
+#: the names that it defines, and how
+type Definition = (str[]; str)
+
+#: modules, and names in them that could be needed
+type Modules = (str; str[])[]
+
+
+def moduleOf(
+    about: str,
+    modules: Modules,
+    scalars: T.Mapping[str, str],
+    found: Definition$[],
+) -> GQLResult[str] =
+    """A module with some definitions (once each), which imports what they use."""
+    (
+        failed(f"there are a few types or constructors with the name {again[0]}") if again
+        else Success("\n\n\n".join([
+            "\n".join(
+                [f'"""{about}"""', "", *_imports([*modules, *_places(scalars)], body)]
+            ),
+            *body,
+        ]) + "\n")
+    ) where:
+        definitions = list(nub(found))
+        body = [text for _, text in definitions]
+        again = [
+            name
+            for name, n in collectby(
+                ident,
+                (name for names, _ in definitions for name in names),
+                value_func=const(1),
+                reduce_func=(+),
+            ).items()
+            if n > 1
+        ]
+
+
+def shownScalars(scalars: T.Mapping[str, str]) -> T.Mapping[str, str] =
+    """What's written for types that are from other modules, such as "data.time.Day"."""
+    {
+        name: "ID" if name == "ID" and tp == "ID" else tp.rsplit(".", 1)[
+            -1
+        ] if _is_place(tp) else tp
+        for name, tp in scalars.items()
+    }
+
+
+def _is_place(tp: str) -> bool = bool(_re.fullmatch(r"\w+(\.\w+)+", tp))
+
+
+def _places(scalars: T.Mapping[str, str]) -> Modules =
+    collectby(
+        .[0],
+        (tp.rsplit(".", 1) for tp in scalars.values() if _is_place(tp)),
+        value_func=(.[1]),
+    ).items() |> sorted
+
+
+def _imports(modules: Modules, body: str[]) -> str[] =
+    [
+        "import typing as T\n" if module == "typing"
+        else f"from {module} import {', '.join(used)}" if sum(map(len, used)) < 50
+        else f"from {module} import (\n" + "".join(
+            f"    {name},\n" for name in used
+        ) + ")"
+        for module, names in modules
+        for used in [[
+            name
+            for name in names
+            if any(_re.search(rf'(?<![\w."]){name}(?![\w"=])', text) for text in body)
+        ]]
+        if used
+    ]
+
+
+case def annotated:
+    """A type with its wrappers, from what's written for the type in them."""
+    type(wrapper: TypeWrapper, shown: str) -> str
+    case(TypeList(elem, required), shown) = (
+        (f"({inside})" if inside.endswith("?") else inside)
+        + "[]"
+        + ("" if required else "?")
+    ) where:
+        inside = annotated(elem, shown)
+    case(BaseType(required), shown) = shown + ("" if required else "?")
+
+
+def capital(name: str) -> str = name[:1].upper() + name[1:]
+
+
+def tupled(items: str$[]) -> str =
+    """The source of a tuple, of its items' source."""
+    (f"({', '.join(shown)}{',' if len(shown) == 1 else ''})") where:
+        shown = list(items)
+
+
+def quotedText(text: str) -> str = _json.dumps(text, ensure_ascii=False)
+
+
+def longText(text: str) -> str =
+    """The source of a text, over lines if it has any."""
+    (
+        quotedText(text) if "\n" not in text
+        else '"""' + (
+            escaped.replace('"', '\\"')
+            if '"""' in text or text.endswith('"')
+            else escaped
+        ) + '"""'
+    ) where:
+        escaped = text.replace("\\", "\\\\")
+
+
+def listed(fields: str[]) -> str =
+    """What's in parentheses after a data type's name, or after a decorator's."""
+    (
+        "" if not fields
+        else f"({', '.join(fields)})" if sum(map(len, fields)) < 60
+        else "(\n" + "".join(f"    {x},\n" for x in fields) + ")"
+    )
+
+
+def writeModule(to: str, found: GQLResult[str]) -> Unit:
+    """Writes a module that was made, and shows any warnings; or raises the errors."""
+    match found:
+        case Success(text, warnings):
+            consume(map(.message ..> print, warnings))
+            with open(to, "w", encoding="utf-8") as file:
+                file.write(text)
+        case Failure(errors):
+            raise ValueError(renderGQLErrors(errors))
+    return ()
+
+
+def sourceOf(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+__all__ = [
+    "annotated",
+    "capital",
+    "Definition",
+    "listed",
+    "longText",
+    "moduleOf",
+    "Modules",
+    "quotedText",
+    "shownScalars",
+    "sourceOf",
+    "tupled",
+    "writeModule",
+]

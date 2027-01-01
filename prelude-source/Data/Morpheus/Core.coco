@@ -1,0 +1,108 @@
+"""
+Data.Morpheus.Core (the morpheus-graphql-core package): reading and checking
+GraphQL's requests and schemas.
+
+    schema = parseSchema(b"type Query { hero(name: String!): Hero } type Hero { age: Int }")
+    request = GQLRequest("{ hero(name: \"Ada\") { age } }")
+    schema.__bind__(parseRequestWith$(defaultConfig, ?, request))  # an Operation, or errors
+
+What's given is a Result: a Success, with any warnings, or a Failure, with all
+of the errors that were found, which are GQLErrors. render gives back the text
+of a schema or an operation.
+"""
+
+from prelude.Data.Morpheus.Internal.AST import (
+    ExecutableDocument, Operation, Schema, mergeSchema, render,
+)
+from prelude.Data.Morpheus.Internal.Document import parseSchema, validateSchema
+from prelude.Data.Morpheus.Internal.Error import GQLError, Position, renderGQLErrors
+from prelude.Data.Morpheus.Internal.Input import (
+    Config,
+    FULL_VALIDATION,
+    LIMITED_VALIDATION,
+    VALIDATION_MODE,
+    WITHOUT_VARIABLES,
+    debugConfig,
+    defaultConfig,
+)
+from prelude.Data.Morpheus.Internal.IO import (
+    Data, Errors, GQLRequest, GQLResponse, renderResponse,
+)
+from prelude.Data.Morpheus.Internal.Parser import parseDefinitions, parseTypeDefinitions
+import prelude.Data.Morpheus.Internal.Parser as _Parser
+from prelude.Data.Morpheus.Internal.Query import validateRequest
+from prelude.Data.Morpheus.Internal.Result import (
+    Failure, GQLResult, Result, Success, resultOr, sortErrors, toEither,
+)
+from prelude.Data.Morpheus.Internal.System import internalSchema
+
+
+def parseRequest(request: GQLRequest) -> GQLResult[ExecutableDocument] =
+    """
+    parseRequest :: GQLRequest -> GQLResult ExecutableDocument
+    -- what it says, whether or not it can be answered
+    """
+    _Parser.parseRequest(request.query, request.variables)
+
+
+def parseRequestWith(
+    config: Config,
+    schema: Schema,
+    request: GQLRequest,
+) -> GQLResult[Operation] =
+    """
+    parseRequestWith :: Config -> Schema VALID -> GQLRequest -> GQLResult (Operation VALID)
+    """
+    parseRequest(request).__bind__(
+        document => mergeSchema(internalSchema(), schema).__bind__(
+            whole => validateRequest(config, whole, document)
+        )
+    )
+
+
+def parseFullSchema(text: bytes) -> GQLResult[Schema] =
+    """
+    parseFullSchema :: ByteString -> GQLResult (Schema VALID)
+    -- with what's in every schema
+    """
+    parseSchema(text).__bind__(mergeSchema$(internalSchema()))
+
+
+__all__ = [
+    "Config",
+    "Data",
+    "debugConfig",
+    "defaultConfig",
+    "Errors",
+    "ExecutableDocument",
+    "Failure",
+    "FULL_VALIDATION",
+    "GQLError",
+    "GQLRequest",
+    "GQLResponse",
+    "GQLResult",
+    "internalSchema",
+    "LIMITED_VALIDATION",
+    "mergeSchema",
+    "Operation",
+    "parseDefinitions",
+    "parseFullSchema",
+    "parseRequest",
+    "parseRequestWith",
+    "parseSchema",
+    "parseTypeDefinitions",
+    "Position",
+    "render",
+    "renderGQLErrors",
+    "renderResponse",
+    "Result",
+    "resultOr",
+    "Schema",
+    "sortErrors",
+    "Success",
+    "toEither",
+    "validateRequest",
+    "validateSchema",
+    "VALIDATION_MODE",
+    "WITHOUT_VARIABLES",
+]

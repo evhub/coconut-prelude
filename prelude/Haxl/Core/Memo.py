@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x88cfd59f
+# __coconut_hash__ = 0x7d752453
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Haxl/Core/Memo.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -312,6 +312,7 @@ class MemoVar(_coconut_data_fields_MemoVar[_coconut_typevar_A_0], _coconut.typin
         _replace = _coconut.data_fields_replace  #91 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #91 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #91 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #91 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (ref,) = _coconut.data_field_getters(1)  #91 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #91 (line in Coconut source)
 
@@ -372,10 +373,10 @@ def _runningMemo(e: Env, memoVar: MemoVar[T.Any]) -> T.Any:  #130 (line in Cocon
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #132 (line in Coconut source)
     if TYPE_CHECKING:  #132 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #132 (line in Coconut source)
-        _coconut_match_set_name_action = _coconut_sentinel  #132 (line in Coconut source)
-        _coconut_match_set_name_callId = _coconut_sentinel  #132 (line in Coconut source)
-        action = _coconut_sentinel  #132 (line in Coconut source)
-        callId = _coconut_sentinel  #132 (line in Coconut source)
+        _coconut_match_set_name_action = _coconut.unmatched  #132 (line in Coconut source)
+        _coconut_match_set_name_callId = _coconut.unmatched  #132 (line in Coconut source)
+        action = _coconut.unmatched  #132 (line in Coconut source)
+        callId = _coconut.unmatched  #132 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, _MemoReady):  #132 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _MemoReady and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, _MemoReady, '_MemoReady', 2)  #132 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #132 (line in Coconut source)
@@ -392,10 +393,10 @@ def _runningMemo(e: Env, memoVar: MemoVar[T.Any]) -> T.Any:  #130 (line in Cocon
     if _coconut_case_match_check_0 is False:  #136 (line in Coconut source)
         if TYPE_CHECKING:  #136 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #136 (line in Coconut source)
-            _coconut_match_set_name_known = _coconut_sentinel  #136 (line in Coconut source)
-            _coconut_match_set_name_usedId = _coconut_sentinel  #136 (line in Coconut source)
-            known = _coconut_sentinel  #136 (line in Coconut source)
-            usedId = _coconut_sentinel  #136 (line in Coconut source)
+            _coconut_match_set_name_known = _coconut.unmatched  #136 (line in Coconut source)
+            _coconut_match_set_name_usedId = _coconut.unmatched  #136 (line in Coconut source)
+            known = _coconut.unmatched  #136 (line in Coconut source)
+            usedId = _coconut.unmatched  #136 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, _MemoRun):  #136 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _MemoRun and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, _MemoRun, '_MemoRun', 2)  #136 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #136 (line in Coconut source)
@@ -435,8 +436,8 @@ def _memoized(e: Env, inner: Env, ivar: IVar[T.Any], result: Result) -> Result: 
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #155 (line in Coconut source)
     if TYPE_CHECKING:  #155 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #155 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #155 (line in Coconut source)
-        x = _coconut_sentinel  #155 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #155 (line in Coconut source)
+        x = _coconut.unmatched  #155 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Done if TYPE_CHECKING or _coconut_type(Done) is _coconut_type else _coconut_checkable(Done)):  #155 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Done, 'Done', 1)  # type: _coconut_matched_fields  #155 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #155 (line in Coconut source)
@@ -454,8 +455,8 @@ def _memoized(e: Env, inner: Env, ivar: IVar[T.Any], result: Result) -> Result: 
         if TYPE_CHECKING:  #159 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #159 (line in Coconut source)
             assert not _coconut.isinstance(result, _coconut.unhandled_data_type(Done, 1)[0] or Done)  #159 (line in Coconut source)
-            _coconut_match_set_name_exc = _coconut_sentinel  #159 (line in Coconut source)
-            exc = _coconut_sentinel  #159 (line in Coconut source)
+            _coconut_match_set_name_exc = _coconut.unmatched  #159 (line in Coconut source)
+            exc = _coconut.unmatched  #159 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Throw if TYPE_CHECKING or _coconut_type(Throw) is _coconut_type else _coconut_checkable(Throw)):  #159 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Throw, 'Throw', 1)  # type: _coconut_matched_fields  #159 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #159 (line in Coconut source)
@@ -473,8 +474,8 @@ def _memoized(e: Env, inner: Env, ivar: IVar[T.Any], result: Result) -> Result: 
         if TYPE_CHECKING:  #163 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #163 (line in Coconut source)
             assert not _coconut.isinstance(result, _coconut.unhandled_data_type(Throw, 1)[0] or Throw)  #163 (line in Coconut source)
-            _coconut_match_set_name_exc = _coconut_sentinel  #163 (line in Coconut source)
-            exc = _coconut_sentinel  #163 (line in Coconut source)
+            _coconut_match_set_name_exc = _coconut.unmatched  #163 (line in Coconut source)
+            exc = _coconut.unmatched  #163 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Raised if TYPE_CHECKING or _coconut_type(Raised) is _coconut_type else _coconut_checkable(Raised)):  #163 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Raised, 'Raised', 1)  # type: _coconut_matched_fields  #163 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #163 (line in Coconut source)
@@ -490,10 +491,10 @@ def _memoized(e: Env, inner: Env, ivar: IVar[T.Any], result: Result) -> Result: 
     if _coconut_case_match_check_1 is False:  #166 (line in Coconut source)
         if TYPE_CHECKING:  #166 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #166 (line in Coconut source)
-            _coconut_match_set_name_waitingFor = _coconut_sentinel  #166 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #166 (line in Coconut source)
-            waitingFor = _coconut_sentinel  #166 (line in Coconut source)
-            cont = _coconut_sentinel  #166 (line in Coconut source)
+            _coconut_match_set_name_waitingFor = _coconut.unmatched  #166 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #166 (line in Coconut source)
+            waitingFor = _coconut.unmatched  #166 (line in Coconut source)
+            cont = _coconut.unmatched  #166 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Blocked if TYPE_CHECKING or _coconut_type(Blocked) is _coconut_type else _coconut_checkable(Blocked)):  #166 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Blocked, 'Blocked', 2)  # type: _coconut_matched_fields  #166 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #166 (line in Coconut source)

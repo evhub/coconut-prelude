@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x73f4d10
+# __coconut_hash__ = 0x2537d99
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_barbies.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -201,6 +201,7 @@ class Person(_coconut_data_fields_Person[_coconut_typevar_F_0], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #38 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, age,) = _coconut.data_field_getters(2)  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #38 (line in Coconut source)
@@ -241,6 +242,7 @@ class Address(_coconut_data_fields_Address[_coconut_typevar_F_1], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #41 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (street, number,) = _coconut.data_field_getters(2)  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('street', 'number'))  #41 (line in Coconut source)
@@ -298,6 +300,7 @@ class Company(_coconut_data_fields_Company[_coconut_typevar_F_2], _coconut.typin
         _asdict = _coconut.data_fields_asdict  # every kind of field  #44 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  # every kind of field  #44 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  # every kind of field  #44 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  # every kind of field  #44 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (title, seat, others, owner, tags,) = _coconut.data_field_getters(5)  # every kind of field  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  # every kind of field  #44 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('title', 'seat', 'others', 'owner', 'tags'))  # every kind of field  #44 (line in Coconut source)
@@ -342,6 +345,7 @@ class ByPhone(_coconut_union_Contact[_coconut_typevar_F_3], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #54 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #54 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #54 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #54 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (number,) = _coconut.data_field_getters(1)  #54 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #54 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('number',))  #54 (line in Coconut source)
@@ -375,6 +379,7 @@ class ByMail(_coconut_union_Contact[_coconut_typevar_F_3], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #55 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #55 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (address,) = _coconut.data_field_getters(1)  #55 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('address',))  #55 (line in Coconut source)
@@ -396,6 +401,7 @@ class Neither(_coconut_union_Contact[_coconut_typevar_F_3], _coconut.collections
         _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
 
 
@@ -443,6 +449,7 @@ class Named(_coconut_data_fields_Named[_coconut_typevar_A_0, _coconut_typevar_F_
         _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #59 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (what, inside,) = _coconut.data_field_getters(2)  #59 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('what', 'inside'))  #59 (line in Coconut source)
@@ -484,6 +491,7 @@ class Tagged(_coconut_data_fields_Tagged[_coconut_typevar_A_1, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #62 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (tag, extra,) = _coconut.data_field_getters(2)  #62 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tag', 'extra'))  #62 (line in Coconut source)
@@ -537,6 +545,7 @@ class Offer(_coconut_data_fields_Offer[_coconut_typevar_F_6, _coconut_typevar_G_
         _asdict = _coconut.data_fields_asdict  #65 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #65 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #65 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #65 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (price, notes, seller, tags,) = _coconut.data_field_getters(4)  #65 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #65 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('price', 'notes', 'seller', 'tags'))  #65 (line in Coconut source)
@@ -582,6 +591,7 @@ class Terms(_coconut_data_fields_Terms[_coconut_typevar_F_7, _coconut_typevar_G_
         _asdict = _coconut.data_fields_asdict  #73 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #73 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #73 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #73 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (cost, words, tags,) = _coconut.data_field_getters(3)  #73 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #73 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cost', 'words', 'tags'))  #73 (line in Coconut source)
@@ -619,6 +629,7 @@ class Family(_coconut_data_fields_Family[_coconut_typevar_F1_0, _coconut_typevar
         _asdict = _coconut.data_fields_asdict  #76 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #76 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #76 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #76 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (children,) = _coconut.data_field_getters(1)  #76 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #76 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('children',))  #76 (line in Coconut source)
@@ -923,6 +934,7 @@ def test_types_without_a_functor() -> None:  #302 (line in Coconut source)
             _asdict = _coconut.data_fields_asdict  #304 (line in Coconut source)
             __repr__ = _coconut.data_fields_repr  #304 (line in Coconut source)
             __replace__ = _coconut.data_copy_replace  #304 (line in Coconut source)
+            __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #304 (line in Coconut source)
             if _coconut.namedtuple_fields_use_overrides: (pair,) = _coconut.data_field_getters(1)  #304 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #304 (line in Coconut source)
         if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"_coconut": lambda: _coconut, "Person": lambda: Person, "_coconut_typevar_F_9": lambda: _coconut_typevar_F_9}, data_fields=('pair',))  #304 (line in Coconut source)
@@ -968,6 +980,7 @@ def test_own_methods() -> None:  #311 (line in Coconut source)
             _asdict = _coconut.data_fields_asdict  #312 (line in Coconut source)
             __repr__ = _coconut.data_fields_repr  #312 (line in Coconut source)
             __replace__ = _coconut.data_copy_replace  #312 (line in Coconut source)
+            __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #312 (line in Coconut source)
             if _coconut.namedtuple_fields_use_overrides: (pair,) = _coconut.data_field_getters(1)  #312 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #312 (line in Coconut source)
 
@@ -1014,6 +1027,7 @@ def test_own_methods() -> None:  #311 (line in Coconut source)
             _asdict = _coconut.data_fields_asdict  #316 (line in Coconut source)
             __repr__ = _coconut.data_fields_repr  #316 (line in Coconut source)
             __replace__ = _coconut.data_copy_replace  #316 (line in Coconut source)
+            __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #316 (line in Coconut source)
             if _coconut.namedtuple_fields_use_overrides: (two, n,) = _coconut.data_field_getters(2)  #316 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #316 (line in Coconut source)
         if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"Two": lambda: Two, "_coconut_typevar_F_11": lambda: _coconut_typevar_F_11, "Wear": lambda: Wear, "int": lambda: int}, data_fields=('two', 'n'))  #316 (line in Coconut source)

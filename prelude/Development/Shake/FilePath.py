@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42a4111c
+# __coconut_hash__ = 0x429d97d2
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Development/Shake/FilePath.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -170,8 +170,8 @@ def _past_first(path: str) -> int:  #53 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #55 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #55 (line in Coconut source)
             if TYPE_CHECKING:  #55 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_sentinel  #55 (line in Coconut source)
-                c = _coconut_sentinel  #55 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut.unmatched  #55 (line in Coconut source)
+                c = _coconut.unmatched  #58 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #58 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #55 (line in Coconut source)
@@ -283,7 +283,7 @@ else:  #103 (line in Coconut source)
         if not _coconut_match_check_0:  #105 (line in Coconut source)
             if _coconut_match_args_len == 2:  #105 (line in Coconut source)
                 if ((not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0))) and (_coconut_match_args[1] == ".."):  #105 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[0]), _coconut_match_args[0]))  #105 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[0]), _coconut_match_args[0])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[0]) is not _coconut.list else _coconut_match_args[0]  #105 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_1) >= 1:  #105 (line in Coconut source)
                         _coconut_match_set_name_last = _coconut_match_temp_1[-1]  #105 (line in Coconut source)
                         _coconut_match_temp_2 = _coconut_match_temp_1[:-1]  #105 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc88e4fc1
+# __coconut_hash__ = 0xfb0bf3da
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Brick/Widgets/MenuBar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -183,6 +183,7 @@ class MenuBar(_coconut_data_fields_MenuBar[_coconut_typevar_S_0, _coconut_typeva
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (menuBarOrientation, menuBarMenus,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('menuBarOrientation', 'menuBarMenus'))  #36 (line in Coconut source)
@@ -371,9 +372,9 @@ async def handleMenuBarEvent(  #139 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #149 (line in Coconut source)
     if TYPE_CHECKING:  #149 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #149 (line in Coconut source)
-        _coconut_match_set_name_key = _coconut_sentinel  #149 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_sentinel  #149 (line in Coconut source)
-        key = _coconut_sentinel  #149 (line in Coconut source)
+        _coconut_match_set_name_key = _coconut.unmatched  #149 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut.unmatched  #149 (line in Coconut source)
+        key = _coconut.unmatched  #149 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, VtyEvent if TYPE_CHECKING or _coconut_type(VtyEvent) is _coconut_type else _coconut_checkable(VtyEvent)):  #149 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, VtyEvent, 'VtyEvent', 1)  # type: _coconut_matched_fields  #149 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #149 (line in Coconut source)
@@ -408,6 +409,7 @@ async def handleMenuBarEvent(  #139 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #149 (line in Coconut source)
         if TYPE_CHECKING:  #149 (line in Coconut source)
             assert _coconut.isinstance(event, VtyEvent)  #149 (line in Coconut source)
+            assert _coconut.isinstance(key, (KLeft, KRight))  #149 (line in Coconut source)
         handled = await _in_open_menu(which, bar, event)  #150 (line in Coconut source)
         if not handled:  #151 (line in Coconut source)
             await modifying(which, _coconut_partial(_step, -1 if key == KLeft() else 1))  #152 (line in Coconut source)
@@ -415,8 +417,8 @@ async def handleMenuBarEvent(  #139 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
         if TYPE_CHECKING:  #154 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #154 (line in Coconut source)
-            _coconut_match_set_name_name = _coconut_sentinel  #154 (line in Coconut source)
-            name = _coconut_sentinel  #154 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut.unmatched  #154 (line in Coconut source)
+            name = _coconut.unmatched  #154 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, MouseDown if TYPE_CHECKING or _coconut_type(MouseDown) is _coconut_type else _coconut_checkable(MouseDown)):  #154 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, MouseDown, 'MouseDown', 4)  # type: _coconut_matched_fields  #154 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #154 (line in Coconut source)
@@ -451,8 +453,8 @@ def _in_open_menu(  #167 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #173 (line in Coconut source)
     if TYPE_CHECKING:  #173 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #173 (line in Coconut source)
-        _coconut_match_set_name_i = _coconut_sentinel  #173 (line in Coconut source)
-        i = _coconut_sentinel  #173 (line in Coconut source)
+        _coconut_match_set_name_i = _coconut.unmatched  #173 (line in Coconut source)
+        i = _coconut.unmatched  #173 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #173 (line in Coconut source)
         _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #173 (line in Coconut source)
         if _coconut_match_temp_9 is not None:  #173 (line in Coconut source)
@@ -493,8 +495,8 @@ def _step(by: int, bar: MenuBar[T.Any, T.Any, T.Any]) -> MenuBar[T.Any, T.Any, T
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #179 (line in Coconut source)
     if TYPE_CHECKING:  #179 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #179 (line in Coconut source)
-        _coconut_match_set_name_i = _coconut_sentinel  #179 (line in Coconut source)
-        i = _coconut_sentinel  #179 (line in Coconut source)
+        _coconut_match_set_name_i = _coconut.unmatched  #179 (line in Coconut source)
+        i = _coconut.unmatched  #179 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #179 (line in Coconut source)
         _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
         if _coconut_match_temp_11 is not None:  #179 (line in Coconut source)

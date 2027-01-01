@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfca62828
+# __coconut_hash__ = 0x4e8249da
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_containers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -267,7 +267,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_NonEmpty)  #136 (line in C
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #184 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_Tree: 'Tree[_coconut.typing.Any]'  #184 (line in Coconut source)
+if TYPE_CHECKING:  #184 (line in Coconut source)
+    class _coconut_type_first_Tree(_coconut.type_first['Tree']): pass  # pyright: ignore[reportMissingTypeArgument]  #184 (line in Coconut source)
 @deriving(Ord, Read)  #183 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('Tree'))  #184 (line in Coconut source)
 class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #184 (line in Coconut source)
@@ -431,10 +432,13 @@ class Leaf(_coconut_union_Tree[_coconut_typevar_A_0], _coconut.collections.named
         _asdict = _coconut.data_fields_asdict  #185 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #185 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #185 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #185 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #185 (line in Coconut source)
 
 if TYPE_CHECKING:  #186 (line in Coconut source)
-    class _coconut_data_fields_Node(_coconut.typing.Tuple['Tree[_coconut_typevar_A_0]', '_coconut_typevar_A_0', 'Tree[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #186 (line in Coconut source)
+    class _coconut_data_tuple_Node(_coconut.typing.Tuple['Tree[_coconut_typevar_A_0]', '_coconut_typevar_A_0', 'Tree[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #186 (line in Coconut source)
+        pass  #186 (line in Coconut source)
+    class _coconut_data_fields_Node(_coconut_type_first_Tree, _coconut_data_tuple_Node[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #186 (line in Coconut source)
         __match_args__ = ('left', 'value', 'right')  #186 (line in Coconut source)
         def __new__(cls, left: 'Tree[_coconut_typevar_A_0]', value: '_coconut_typevar_A_0', right: 'Tree[_coconut_typevar_A_0]'):  #186 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #186 (line in Coconut source)
@@ -471,12 +475,14 @@ class Node(_coconut_union_Tree[_coconut_typevar_A_0], _coconut_data_fields_Node[
         _asdict = _coconut.data_fields_asdict  #186 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #186 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #186 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #186 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, value, right,) = _coconut.data_field_getters(3)  #186 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #186 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'value', 'right'))  #186 (line in Coconut source)
 
 if TYPE_CHECKING:  #184 (line in Coconut source)
-    Tree: _coconut.typing.TypeAlias = _coconut.typing.Union[Leaf[_coconut_typevar_A_0], Node[_coconut_typevar_A_0]]  #184 (line in Coconut source)
+    _coconut_never_type_Tree: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_Node[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #184 (line in Coconut source)
+    Tree: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Tree, Leaf[_coconut_typevar_A_0], Node[_coconut_typevar_A_0]]  #184 (line in Coconut source)
 else:  #184 (line in Coconut source)
     _coconut_union_Tree.__union_variants__ = (Leaf, Node)  #184 (line in Coconut source)
     _coconut_union_Tree.__union__ = _coconut_union_Tree  #184 (line in Coconut source)

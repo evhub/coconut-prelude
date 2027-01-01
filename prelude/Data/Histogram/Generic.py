@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x202b82b0
+# __coconut_hash__ = 0xed290972
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Histogram/Generic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -192,6 +192,7 @@ class Histogram(_coconut_data_fields_Histogram[_coconut_typevar_B_0, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (bins, outside, histData,) = _coconut.data_field_getters(3)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
@@ -202,10 +203,10 @@ class Histogram(_coconut_data_fields_Histogram[_coconut_typevar_B_0, _coconut_ty
             @_coconut_match_params('1 _coconut_match_arg_0')  #48 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
                 if TYPE_CHECKING:  #48 (line in Coconut source)
-                    _coconut_match_set_name_u = _coconut_sentinel  #48 (line in Coconut source)
-                    _coconut_match_set_name_o = _coconut_sentinel  #48 (line in Coconut source)
-                    u = _coconut_sentinel  #48 (line in Coconut source)
-                    o = _coconut_sentinel  #48 (line in Coconut source)
+                    _coconut_match_set_name_u = _coconut.unmatched  #48 (line in Coconut source)
+                    _coconut_match_set_name_o = _coconut.unmatched  #48 (line in Coconut source)
+                    u = _coconut.unmatched  #50 (line in Coconut source)
+                    o = _coconut.unmatched  #50 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #48 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #48 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #48 (line in Coconut source)
@@ -356,14 +357,14 @@ def readHistogram(binning: T.Any, tp: T.Any, s: str) -> Histogram[T.Any, T.Any]:
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #129 (line in Coconut source)
     if TYPE_CHECKING:  #129 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #129 (line in Coconut source)
-        _coconut_match_set_name_under = _coconut_sentinel  #129 (line in Coconut source)
-        _coconut_match_set_name_over = _coconut_sentinel  #129 (line in Coconut source)
-        _coconut_match_set_name_bins_ = _coconut_sentinel  #129 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #129 (line in Coconut source)
-        under = _coconut_sentinel  #129 (line in Coconut source)
-        over = _coconut_sentinel  #129 (line in Coconut source)
-        bins_ = _coconut_sentinel  #129 (line in Coconut source)
-        rest = _coconut_sentinel  #129 (line in Coconut source)
+        _coconut_match_set_name_under = _coconut.unmatched  #129 (line in Coconut source)
+        _coconut_match_set_name_over = _coconut.unmatched  #129 (line in Coconut source)
+        _coconut_match_set_name_bins_ = _coconut.unmatched  #129 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #129 (line in Coconut source)
+        under = _coconut.unmatched  #129 (line in Coconut source)
+        over = _coconut.unmatched  #129 (line in Coconut source)
+        bins_ = _coconut.unmatched  #129 (line in Coconut source)
+        rest = _coconut.unmatched  #129 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #129 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_case_match_to_0[0]  #129 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_1) == 2):  #129 (line in Coconut source)
@@ -569,6 +570,7 @@ class Index(_coconut_union_HistIndex[_coconut_typevar_V_2], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #198 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #198 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #198 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #198 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (i,) = _coconut.data_field_getters(1)  #198 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #198 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('i',))  #198 (line in Coconut source)
@@ -602,6 +604,7 @@ class Value(_coconut_union_HistIndex[_coconut_typevar_V_2], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #199 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #199 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #199 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #199 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #199 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #199 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #199 (line in Coconut source)
@@ -623,6 +626,7 @@ class First(_coconut_union_HistIndex[_coconut_typevar_V_2], _coconut.collections
         _asdict = _coconut.data_fields_asdict  #200 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #200 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #200 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #200 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #200 (line in Coconut source)
 
 class Last(_coconut_union_HistIndex[_coconut_typevar_V_2], _coconut.collections.namedtuple("Last", ()), _coconut.union_variant):  #201 (line in Coconut source)
@@ -643,6 +647,7 @@ class Last(_coconut_union_HistIndex[_coconut_typevar_V_2], _coconut.collections.
         _asdict = _coconut.data_fields_asdict  #201 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #201 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #201 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #201 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #201 (line in Coconut source)
 
 
@@ -873,8 +878,8 @@ def zip(  #270 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #280 (line in Coconut source)
     if TYPE_CHECKING:  #280 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #280 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #280 (line in Coconut source)
-        found = _coconut_sentinel  #280 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut.unmatched  #280 (line in Coconut source)
+        found = _coconut.unmatched  #280 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #280 (line in Coconut source)
         _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #280 (line in Coconut source)
         if _coconut_match_temp_13 is not None:  #280 (line in Coconut source)
@@ -929,14 +934,14 @@ def zipSafe(  #284 (line in Coconut source)
         @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #292 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #292 (line in Coconut source)
             if TYPE_CHECKING:  #292 (line in Coconut source)
-                _coconut_match_set_name_u = _coconut_sentinel  #292 (line in Coconut source)
-                _coconut_match_set_name_o = _coconut_sentinel  #292 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #292 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #292 (line in Coconut source)
-                u = _coconut_sentinel  #292 (line in Coconut source)
-                o = _coconut_sentinel  #292 (line in Coconut source)
-                v = _coconut_sentinel  #292 (line in Coconut source)
-                p = _coconut_sentinel  #292 (line in Coconut source)
+                _coconut_match_set_name_u = _coconut.unmatched  #292 (line in Coconut source)
+                _coconut_match_set_name_o = _coconut.unmatched  #292 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut.unmatched  #292 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut.unmatched  #292 (line in Coconut source)
+                u = _coconut.unmatched  #296 (line in Coconut source)
+                o = _coconut.unmatched  #296 (line in Coconut source)
+                v = _coconut.unmatched  #296 (line in Coconut source)
+                p = _coconut.unmatched  #296 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #292 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #292 (line in Coconut source)
@@ -1039,12 +1044,12 @@ def bfoldl(f: _coconut.typing.Callable[[_coconut_typevar_C_7, _coconut_typevar_V
         @_coconut_match_params('2 acc, _coconut_match_arg_1')  #339 (line in Coconut source)
         def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #339 (line in Coconut source)
             if TYPE_CHECKING:  #339 (line in Coconut source)
-                _coconut_match_set_name_acc = _coconut_sentinel  #339 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #339 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #339 (line in Coconut source)
-                acc = _coconut_sentinel  #339 (line in Coconut source)
-                x = _coconut_sentinel  #339 (line in Coconut source)
-                y = _coconut_sentinel  #339 (line in Coconut source)
+                _coconut_match_set_name_acc = _coconut.unmatched  #339 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #339 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut.unmatched  #339 (line in Coconut source)
+                acc = _coconut.unmatched  #339 (line in Coconut source)
+                x = _coconut.unmatched  #339 (line in Coconut source)
+                y = _coconut.unmatched  #339 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #339 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #339 (line in Coconut source)

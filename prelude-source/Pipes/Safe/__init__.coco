@@ -1,0 +1,303 @@
+"""
+Pipes.Safe (the pipes-safe package): pipes with resources, which are let go of
+however it all ends: because of an exception, or since something else in the
+pipeline was done first.
+
+    import prelude.Pipes.Safe.Prelude as Safe
+
+    lines = Safe.readFile("notes.txt")  # is only opened once it's needed
+
+    runSafeT(runEffect(lines >-> P.take(2) >-> P.stdoutLn))  # closes the file
+
+The end of a bracket is run as soon as what's inside of it is done. If that
+never gets to go on, since nobody awaits any more, it's run by runSafeT (or by
+runSafeP, for a part of a pipeline).
+
+catchP and tryP are only for what a proxy does itself, and not for what it's
+connected to. Everything in Control.Monad.Catch works in a proxy too.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    ByType, asActionOf, bind, liftIO, noInstance, pure, seqM,
+)
+from prelude.base.foldable import mapM
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, error
+import prelude.Control.Monad.Catch as _Catch
+from prelude.Control.Monad.Catch import (
+    ExitCase,
+    Handler,
+    SomeException,
+    catch,
+    catchAll,
+    catchIOError,
+    catchIf,
+    catchJust,
+    catches,
+    displayException,
+    fromException,
+    handle,
+    handleAll,
+    handleIOError,
+    handleIf,
+    handleJust,
+    mask,
+    mask_,
+    throwM,
+    toException,
+    tryJust,
+    uninterruptibleMask,
+    uninterruptibleMask_,
+)
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+from prelude.Pipes import Effect, Proxy, _Action, asProxy, runEffect
+
+
+data _Finalizers(next_key: int, actions: T.Mapping[int, T.Any]):
+    """What's still to be done at the end, by keys that go up."""
+
+
+#: newtype Env m
+type Env = IORef[Maybe[_Finalizers]]
+
+
+data ReleaseKey(unlock: int):
+    """
+    newtype ReleaseKey
+    -- what release forgets
+    """
+
+
+data SafeT[M, A](reader: ReaderT[Env, M, A]) from TransNewtype[A]:
+    """
+    newtype SafeT m r
+    -- a MonadSafe, MonadTrans, MonadIO, MonadMask, and whatever else m is
+    """
+
+
+_nullSafeT: SafeT[T.Any, T.Any] = SafeT.__pure__(None)
+
+
+def asSafeT(m: T.Any) -> SafeT[T.Any, T.Any] =
+    """
+    asSafeT :: SafeT m a -> SafeT m a
+    -- resolves placeholders like pure(x), lift(m), and register(m) to SafeT
+    """
+    m `asActionOf` _nullSafeT
+
+
+def runSafeT(m: T.Any) -> T.Any =
+    """
+    runSafeT :: (MonadMask m, MonadIO m) => SafeT m r -> m r
+    -- runs m, and then everything that's still registered, newest first
+    --  (also if some of it fails, unlike Haskell's, whose exception is raised
+    --  after that)
+    """
+    _Catch.bracket(
+        liftIO(newIORef(Just(_Finalizers(0, frozendict())))),
+        env => liftIO(atomicModifyIORef(env, _closed)) `bind` _run_all,
+        runReaderT$(asSafeT(m).reader),
+    )
+
+
+case def _closed:
+    type(finalizers: Maybe[_Finalizers]) -> (Maybe[_Finalizers]; T.Any[])
+    case(Just(_Finalizers(_, actions))) =
+        (Nothing(), [actions[key] for key in sorted(actions, reverse=True)])
+    case(_) = error("runSafeT's resources were freed by another")
+
+
+def _run_all(actions: T.Any[]) -> T.Any =
+    mapM(_Catch.try_$(?, BaseException), actions) `bind` (results => (
+        next((throwM(r.x) for r in results if r `isinstance` Left), pure(()))
+    ))
+
+
+def runSafeP(effect: Effect[T.Any]) -> Effect[T.Any] =
+    """
+    runSafeP :: (MonadMask m, MonadIO m) => Effect (SafeT m) r -> Effect' m r
+    """
+    _Action(runSafeT(runEffect(effect)))
+
+
+# Everything that a MonadSafe can do is an action of a SafeT:
+
+
+case def _liftSafeT_at:
+    type(m: SafeT[T.Any, T.Any], example: T.Any) -> T.Any
+    case(m, _ `isinstance` SafeT) = m
+    case(m, example if example `defines` "__lift__") =
+        method(example, "__lift__")(liftSafeT(m))
+    case(_, example) = noInstance("MonadSafe", example)
+
+
+def liftSafeT(m: SafeT[T.Any, T.Any]) -> T.Any =
+    """
+    liftSafeT -- (not in Haskell: an action of a SafeT, in any MonadSafe,
+    --  which are SafeT and the transformers over it, such as Proxy)
+    """
+    ByType("liftSafeT", _liftSafeT_at$(m))
+
+
+def liftBase(m: T.Any) -> T.Any =
+    """
+    liftBase :: MonadSafe m => Base m r -> m r
+    -- an action of the monad that the SafeT is over
+    """
+    liftSafeT(SafeT.__lift__(m))
+
+
+def _with_finalizers(
+    name: str,
+    func: _Finalizers -> (_Finalizers; T.Any),
+) -> T.Any =
+    liftSafeT(SafeT(ReaderT(env => liftIO(atomicModifyIORef(env, changed))))) where:
+        case def changed:
+            type(finalizers: Maybe[_Finalizers]) -> (Maybe[_Finalizers]; T.Any)
+            case(Just(now)) = (Just(after), result) where:
+                after, result = func(now)
+            case(_) = error(f"{name}: SafeT block is closed")
+
+
+def register(action: T.Any) -> T.Any =
+    """
+    register :: MonadSafe m => Base m () -> m ReleaseKey
+    -- something to do at the end of the SafeT
+    """
+    _with_finalizers("register", def (_Finalizers(key, actions)) => (
+        _Finalizers(key + 1, {**actions, key: action}), ReleaseKey(key)
+    ))
+
+
+def release(key: ReleaseKey) -> T.Any =
+    """
+    release :: MonadSafe m => ReleaseKey -> m ()
+    -- forgets about something that was registered, without doing it
+    """
+    _with_finalizers("release", def (_Finalizers(next_key, actions)) => (
+        _Finalizers(
+            next_key, frozendict({k: m for k, m in actions.items() if k != key.unlock})
+        ),
+        (),
+    ))
+
+
+# Brackets:
+
+
+def onException(m: T.Any, action: T.Any) -> T.Any =
+    """
+    onException :: (MonadSafe m) => m a -> Base m b -> m a
+    -- does action if m throws something, or never gets to its end
+    """
+    register(action) `bind` (key => m `bind` (r => release(key) `seqM` pure(r)))
+
+
+def finally_(m: T.Any, after: T.Any) -> T.Any =
+    """
+    finally :: (MonadSafe m) => m a -> Base m b -> m a
+    """
+    bracket_(pure(()), after, m)
+
+
+def bracket(before: T.Any, after: T.Any -> T.Any, action: T.Any -> T.Any) -> T.Any =
+    """
+    bracket :: (MonadSafe m) => Base m a -> (a -> Base m b) -> (a -> m c) -> m c
+    """
+    mask(restore => liftBase(before) `bind` (x => (
+        onException(restore(pure(x) `bind` action), after(x)) `bind` (
+            r => liftBase(after(x)) `seqM` pure(r)
+        )
+    )))
+
+
+def bracket_(before: T.Any, after: T.Any, action: T.Any) -> T.Any =
+    """
+    bracket_ :: (MonadSafe m) => Base m a -> Base m b -> m c -> m c
+    """
+    bracket(before, _ => after, _ => action)
+
+
+def bracketOnError(
+    before: T.Any,
+    after: T.Any -> T.Any,
+    action: T.Any -> T.Any,
+) -> T.Any =
+    """
+    bracketOnError :: (MonadSafe m) => Base m a -> (a -> Base m b) -> (a -> m c) -> m c
+    """
+    mask(restore => liftBase(before) `bind` (
+        x => onException(restore(pure(x) `bind` action), after(x))
+    ))
+
+
+# Exceptions in a proxy:
+
+
+def tryP[A, B, R](
+    p: Proxy[A, B, R],
+    exc_type: T.Any = Exception,
+) -> Proxy[A, B, Either[T.Any, R]] =
+    """
+    tryP :: (MonadSafe m, Exception e) => Proxy a' a b' b m r -> Proxy a' a b' b m (Either e r)
+    """
+    _Catch.try_(asProxy(p), exc_type)
+
+
+def catchP[A, B, R](
+    p: Proxy[A, B, R],
+    handler: T.Any -> Proxy[A, B, R],
+) -> Proxy[A, B, R] =
+    """
+    catchP :: (MonadSafe m, Exception e) => Proxy a' a b' b m r -> (e -> Proxy a' a b' b m r) -> Proxy a' a b' b m r
+    -- catches the type of exceptions that handler's parameter is annotated with
+    """
+    catch(asProxy(p), handler)
+
+
+__all__ = [
+    "SafeT",
+    "asSafeT",
+    "runSafeT",
+    "runSafeP",
+    "ReleaseKey",
+    "liftSafeT",
+    "liftBase",
+    "register",
+    "release",
+    "onException",
+    "tryP",
+    "catchP",
+    "finally_",
+    "bracket",
+    "bracket_",
+    "bracketOnError",
+    "Env",
+    "ExitCase",
+    "Handler",
+    "SomeException",
+    "catch",
+    "catchAll",
+    "catchIOError",
+    "catchIf",
+    "catchJust",
+    "catches",
+    "displayException",
+    "fromException",
+    "handle",
+    "handleAll",
+    "handleIOError",
+    "handleIf",
+    "handleJust",
+    "mask",
+    "mask_",
+    "throwM",
+    "toException",
+    "tryJust",
+    "uninterruptibleMask",
+    "uninterruptibleMask_",
+]

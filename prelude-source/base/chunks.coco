@@ -1,0 +1,660 @@
+"""
+What Pipes.ByteString and Pipes.Text share: producers of chunks, strs or bytes,
+as if they were producers of what's in them (characters, or ints). Where the
+chunks end doesn't matter, and empty ones are left out.
+"""
+
+import typing as T
+import builtins as _builtins
+
+from prelude.base.classes import bind, liftIO, pure, seqM, \fmap
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Exception import catchJust
+from prelude.Control.Lens import view
+from prelude.Control.Lens.Lens import Lens, lens
+from prelude.Control.Monad.Trans.Free import Free, FreeT, Pure, runFreeT
+from prelude.Control.Monad.Trans.State import StateT, modify
+from prelude.Data.Char import \isSpace as _is_space_char
+from prelude.Pipes import (
+    Consumer, Pipe, Producer, await_, each, for_, \next, yield_, _Action, _Return, _next,
+)
+from prelude.Pipes.Group import (
+    concats,
+    folds,
+    intercalates,
+    maps,
+    chunksOf as _chunks_of,
+    _drained,
+)
+from prelude.Pipes.Parse import Parser, splitting
+import prelude.Pipes.Prelude as _P
+from prelude.System.IO.Error import isResourceVanishedError
+
+
+#: Coconut's own (this module has another)
+_scan_list = scan
+
+#: a chunk, and what's in it
+type Chunk = str | bytes
+type Elem = T.Any
+
+
+# Chunks:
+
+
+def singleton(x: Elem) -> T.Any =
+    """A chunk with just x."""
+    bytes([x]) if x `isinstance` int else x
+
+
+def _like(chunk: T.Any, xs: Elem$[]) -> T.Any =
+    """A chunk of the same kind as chunk."""
+    "".join(xs) if chunk `isinstance` str else bytes(xs)
+
+
+def _length_of(pred: Elem -> T.Any, xs: T.Any) -> int =
+    """How many of the first elements pred is true of."""
+    _builtins.next((i for i, x in enumerate(xs) if not pred(x)), len(xs))
+
+
+def _some(xs: T.Any) -> Producer[T.Any, Unit] = yield_(xs) if xs else _Return(())
+
+
+def is_space(x: Elem) -> bool =
+    _is_space_char(chr(x)) if x `isinstance` int else _is_space_char(x)
+
+
+def _next_some(p: Producer[T.Any, T.Any]) -> T.Any =
+    """The next chunk that isn't empty, and the rest, or the result."""
+    next(p) `bind` (found => (
+        _next_some(found.x[1]) if found `isinstance` Right and not found.x[0]
+        else pure(found)
+    ))
+
+
+# Pipes:
+
+
+def \map(func: Elem -> Elem) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    map :: Monad m => (Char -> Char) -> Pipe Text Text m r
+    """
+    _P.map(xs => _like(xs, _builtins.map(func, xs)))
+
+
+def concatMap(func: Elem -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    concatMap :: Monad m => (Char -> Text) -> Pipe Text Text m r
+    """
+    _P.map(xs => xs[:0].join(_builtins.map(func, xs)))
+
+
+def \filter(pred: Elem -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    filter :: Monad m => (Char -> Bool) -> Pipe Text Text m r
+    """
+    _P.map(xs => _like(xs, _builtins.filter(pred, xs)))
+
+
+def take(n: int) -> Pipe[T.Any, T.Any, Unit] =
+    """
+    take :: (Monad m, Integral a) => a -> Pipe Text Text m ()
+    """
+    _Return(()) if n <= 0 else await_ `bind` (
+        xs => yield_(xs[:n]) `bind` (_ => take(n - len(xs)))
+    )
+
+
+def takeWhile(pred: Elem -> T.Any) -> Pipe[T.Any, T.Any, Unit] =
+    """
+    takeWhile :: Monad m => (Char -> Bool) -> Pipe Text Text m ()
+    """
+    await_ `bind` _take_while$(pred)
+
+
+def _take_while(pred: Elem -> T.Any, xs: T.Any) -> Pipe[T.Any, T.Any, Unit] =
+    yield_(xs[:n]) `bind` (_ => takeWhile(pred) if n == len(xs) else _Return(())) where:
+        n = _length_of(pred, xs)
+
+
+def \scan(func: (Elem, Elem) -> Elem, begin: Elem) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    scan :: Monad m => (Char -> Char -> Char) -> Char -> Pipe Text Text m r
+    -- what func makes of everything so far, starting with begin
+    """
+    yield_(singleton(begin)) `bind` (_ => _scan(func, begin))
+
+
+def _scan(func: (Elem, Elem) -> Elem, last_one: Elem) -> Pipe[T.Any, T.Any, T.Never] =
+    await_ `bind` _scan_chunk$(func, last_one)
+
+
+def _scan_chunk(
+    func: (Elem, Elem) -> Elem,
+    last_one: Elem,
+    xs: T.Any,
+) -> Pipe[T.Any, T.Any, T.Never] =
+    yield_(_like(xs, scanned[1:])) `bind` (_ => _scan(func, scanned[-1])) where:
+        scanned = list(_scan_list(func, xs, last_one))
+
+
+# Folds:
+
+
+def fold_elems(
+    func: (T.Any, Elem) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    p: Producer[T.Any, T.Any],
+) -> T.Any =
+    """
+    foldChars :: Monad m => (x -> Char -> x) -> x -> (x -> r) -> Producer Text m () -> m r
+    """
+    _P.fold((acc, xs) => reduce(func, xs, acc), begin, done, p)
+
+
+def head(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    head :: Monad m => Producer Text m () -> m (Maybe Char)
+    """
+    fmap(
+        found => Just(found.x[0][0]) if found `isinstance` Right else nothing,
+        _next_some(p),
+    )
+
+
+def last(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    last :: Monad m => Producer Text m () -> m (Maybe Char)
+    """
+    _P.fold((found, xs) => Just(xs[-1]) if xs else found, nothing, ident, p)
+
+
+def null(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    null :: Monad m => Producer Text m () -> m Bool
+    """
+    fmap((. `isinstance` Left), _next_some(p))
+
+
+def length(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    length :: (Monad m, Num n) => Producer Text m () -> m n
+    """
+    _P.fold((n, xs) => n + len(xs), 0, ident, p)
+
+
+def \any(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    any :: Monad m => (Char -> Bool) -> Producer Text m () -> m Bool
+    """
+    _P.any(xs => _builtins.any(_builtins.map(pred, xs)), p)
+
+
+def \all(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    all :: Monad m => (Char -> Bool) -> Producer Text m () -> m Bool
+    """
+    _P.all(xs => _builtins.all(_builtins.map(pred, xs)), p)
+
+
+def _of_all(
+    choose: T.Any$[] -> T.Any,
+    p: Producer[T.Any, T.Any],
+) -> T.Any =
+    _P.fold(
+        (found, xs) => Just(choose([*found, *xs])) if xs else found, nothing, ident, p
+    )
+
+
+def maximum(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    maximum :: Monad m => Producer Text m () -> m (Maybe Char)
+    """
+    _of_all(max, p)
+
+
+def minimum(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    minimum :: Monad m => Producer Text m () -> m (Maybe Char)
+    """
+    _of_all(min, p)
+
+
+def elem(x: Elem, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    elem :: Monad m => Word8 -> Producer ByteString m () -> m Bool
+    """
+    _P.any((x in .), p)
+
+
+def notElem(x: Elem, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    notElem :: Monad m => Word8 -> Producer ByteString m () -> m Bool
+    """
+    fmap((not), elem(x, p))
+
+
+def find(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    find :: Monad m => (Char -> Bool) -> Producer Text m () -> m (Maybe Char)
+    """
+    head(dropWhile(x => not pred(x), p))
+
+
+def index(n: int, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    index :: (Monad m, Integral a) => a -> Producer Text m () -> m (Maybe Char)
+    """
+    head(drop(n, p))
+
+
+def \count(x: Elem, p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    count :: (Monad m, Num n) => Word8 -> Producer ByteString m () -> m n
+    """
+    _P.fold((n, xs) => n + xs.count(x), 0, ident, p)
+
+
+# Parsing:
+
+
+def next_elem(p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    nextChar :: Monad m => Producer Text m r -> m (Either r (Char, Producer Text m r))
+    """
+    fmap(_split_first, _next_some(p))
+
+
+case def _split_first:
+    type(found: Either[T.Any, (T.Any; T.Any)]) -> Either[T.Any, (T.Any; T.Any)]
+    case(Right((xs, rest))) = Right((xs[0], _some(xs[1:]) `seqM` rest))
+    case(ended) = ended
+
+
+case def _drawn:
+    type(found: Either[T.Any, (T.Any; T.Any)]) -> (Maybe[T.Any]; T.Any)
+    case(Left(r)) = (nothing, _Return(r))
+    case(Right((x, rest))) = (Just(x), rest)
+
+
+#: drawChar :: Monad m => Parser Text m (Maybe Char)
+draw_elem: Parser[T.Any, Maybe[T.Any]] = StateT(next_elem ..> fmap$(_drawn))
+
+
+def undraw_elem(x: Elem) -> Parser[T.Any, Unit] =
+    """
+    unDrawChar :: Monad m => Char -> Parser Text m ()
+    """
+    modify(rest => yield_(singleton(x)) `seqM` rest)
+
+
+case def _put_back:
+    type(found: Maybe[T.Any]) -> Parser[T.Any, Maybe[T.Any]]
+    case(Just(x)) = undraw_elem(x).__fmap__(const(Just(x)))
+    case(_) = StateT.__pure__(nothing)
+
+
+#: peekChar :: Monad m => Parser Text m (Maybe Char)
+peek_elem: Parser[T.Any, Maybe[T.Any]] = draw_elem.__bind__(_put_back)
+
+#: isEndOfChars :: Monad m => Parser Text m Bool
+is_end_of_elems: Parser[T.Any, bool] = peek_elem.__fmap__((.==nothing))
+
+
+# Lenses to the beginning:
+
+
+def _cut(
+    length_of: T.Any -> int,
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]] =
+    """The first part of p, given how much of a chunk is in it."""
+    _next(p) `bind` (found => (
+        _cut_chunk(length_of, *found.x) if found `isinstance` Right
+        else _Return(_Return(found.x))
+    ))
+
+
+def _cut_chunk(
+    length_of: T.Any -> int,
+    xs: T.Any,
+    rest: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]] =
+    _some(xs[:n]) `bind` (_ => (
+        _cut(length_of, rest) if n == len(xs) else _Return(yield_(xs[n:]) `seqM` rest)
+    )) where:
+        n = length_of(xs)
+
+
+def _split_at(
+    n: int,
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]] =
+    _Return(p) if n <= 0 else _next(p) `bind` (found => (
+        _split_chunk(n, *found.x) if found `isinstance` Right
+        else _Return(_Return(found.x))
+    ))
+
+
+def _split_chunk(
+    n: int,
+    xs: T.Any,
+    rest: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]] =
+    _some(xs[:n]) `bind` (_ => (
+        _split_at(n - len(xs), rest) if n >= len(xs)
+        else _Return(yield_(xs[n:]) `seqM` rest)
+    ))
+
+
+def splitAt(n: int) -> Lens =
+    """
+    splitAt :: (Monad m, Integral n) => n -> Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+    """
+    splitting(_split_at$(n))
+
+
+def _span(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    _cut(_length_of$(pred), p)
+
+
+def span(pred: Elem -> T.Any) -> Lens =
+    """
+    span :: Monad m => (Char -> Bool) -> Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+    """
+    splitting(_span$(pred))
+
+
+def _break(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    _span(x => not pred(x), p)
+
+
+def break_(pred: Elem -> T.Any) -> Lens =
+    """
+    break :: Monad m => (Char -> Bool) -> Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+    """
+    splitting(_break$(pred))
+
+
+def _break_on(
+    needle: T.Any,
+    held: T.Any,
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]]:
+    """held is the end of what came before p, which needle could start in."""
+    found = held.find(needle)
+    if found >= 0:
+        return _some(held[:found]) `bind` (_ => _Return(yield_(held[found:]) `seqM` p))
+    done = max(0, len(held) - len(needle) + 1)
+    return _some(held[:done]) `bind` (_ => _next(p)) `bind` (more => (
+        _break_on(needle, held[done:] + more.x[0], more.x[1])
+        if more `isinstance` Right
+        else _some(held[done:]) `bind` (_ => _Return(_Return(more.x)))
+    ))
+
+
+def breakOn(needle: T.Any) -> Lens =
+    """
+    breakOn :: Monad m => ByteString -> Lens' (Producer ByteString m x) (Producer ByteString m (Producer ByteString m x))
+    -- until needle, which the rest starts with
+    """
+    splitting(_break_on$(needle, needle[:0]))
+
+
+def _first_group(
+    equals: (Elem, Elem) -> T.Any,
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]] =
+    _Action(_next_some(p)) `bind` (found => (
+        _span(equals$(found.x[0][0]), yield_(found.x[0]) `seqM` found.x[1])
+        if found `isinstance` Right else _Return(_Return(found.x))
+    ))
+
+
+def groupBy(equals: (Elem, Elem) -> T.Any) -> Lens =
+    """
+    groupBy :: Monad m => (Char -> Char -> Bool) -> Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+    """
+    splitting(_first_group$(equals))
+
+
+#: group :: Monad m => Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+group: Lens = groupBy((==))
+
+#: word :: Monad m => Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+#: -- a word, and the spaces before it
+word: Lens = splitting(p => _span(is_space, p) `bind` _break$(is_space))
+
+
+def _line_length(xs: T.Any) -> int =
+    found if found >= 0 else len(xs) where:
+        found = xs.find("\n" if xs `isinstance` str else b"\n")
+
+
+#: line :: Monad m => Lens' (Producer Text m r) (Producer Text m (Producer Text m r))
+line: Lens = splitting(_cut$(_line_length))
+
+
+# Transformations:
+
+
+def _without(
+    split: Producer[T.Any, T.Any] -> Producer[T.Any, Producer[T.Any, T.Any]],
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, T.Any] =
+    """What's left of p, once it gets to that."""
+    _Return(()) `bind` (_ => _Action(_drained(split(p)))) `bind` ident
+
+
+def drop(n: int, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    """
+    drop :: (Monad m, Integral n) => n -> Producer Text m r -> Producer Text m r
+    """
+    _without(_split_at$(n), p)
+
+
+def dropWhile(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    """
+    dropWhile :: Monad m => (Char -> Bool) -> Producer Text m r -> Producer Text m r
+    """
+    _without(_span$(pred), p)
+
+
+def intersperse(x: Elem, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    """
+    intersperse :: Monad m => Char -> Producer Text m r -> Producer Text m r
+    """
+    _interspersed(sep[:0], sep, p) where:
+        sep = singleton(x)
+
+
+def _interspersed(
+    before: T.Any,
+    sep: T.Any,
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, T.Any] =
+    _Action(_next_some(p)) `bind` (found => (
+        yield_(before + sep.join(_builtins.map(singleton, found.x[0]))) `bind` (
+            _ => _interspersed(sep, sep, found.x[1])
+        )
+        if found `isinstance` Right else _Return(found.x)
+    ))
+
+
+#: how many elements pack puts in a chunk
+_CHUNK_SIZE = 16_384
+
+
+def _pack(p: Producer[Elem, T.Any]) -> Producer[T.Any, T.Any] =
+    folds(
+        (acc, x) => (x, acc),
+        T.cast(T.Any, None),
+        _P._reversed ..> (def (xs) => _like("" if xs[0] `isinstance` str else b"", xs)),
+        view(_chunks_of(_CHUNK_SIZE), p),
+    )
+
+
+def _unpack(p: Producer[T.Any, T.Any]) -> Producer[Elem, T.Any] = for_(p, each)
+
+
+#: pack :: Monad m => Lens' (Producer Char m r) (Producer Text m r)
+pack: Lens = lens(_pack, (_, p) => _unpack(p))
+
+#: unpack :: Monad m => Lens' (Producer Text m r) (Producer Char m r)
+unpack: Lens = lens(_unpack, (_, p) => _pack(p))
+
+
+# Groups:
+
+
+def _freed(go_on: T.Any -> T.Any, found: Either[T.Any, T.Any]) -> T.Any =
+    """A group that go_on makes of what was found, or the end."""
+    Free(go_on(*found.x)) if found `isinstance` Right else Pure(found.x)
+
+
+def _grouped(
+    first: Producer[T.Any, T.Any] -> Producer[T.Any, Producer[T.Any, T.Any]],
+    p: Producer[T.Any, T.Any],
+) -> FreeT =
+    """Groups, each of which first finds, for as long as there's anything left."""
+    FreeT(fmap(
+        _freed$((xs, rest) => (
+            first(yield_(xs) `seqM` rest).__fmap__(_grouped$(first))
+        )),
+        _next_some(p),
+    ))
+
+
+def chunksOf(n: int) -> Lens =
+    """
+    chunksOf :: (Monad m, Integral n) => n -> Lens' (Producer Text m r) (FreeT (Producer Text m) m r)
+    """
+    lens(_grouped$(_split_at$(n)), (_, groups) => concats(groups))
+
+
+def chunksOf_(n: int, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    """
+    chunksOf' :: (Monad m, Integral n) => n -> Producer ByteString m r -> Producer ByteString m r
+    -- the same, in chunks of n
+    """
+    folds(
+        (acc, xs) => (xs, acc),
+        T.cast(T.Any, None),
+        _P._reversed ..> (xs => xs[0][:0].join(xs)),
+        _grouped(_split_at$(n), p),
+    )
+
+
+def groupsBy(equals: (Elem, Elem) -> T.Any) -> Lens =
+    """
+    groupsBy :: Monad m => (Char -> Char -> Bool) -> Lens' (Producer Text m x) (FreeT (Producer Text m) m x)
+    """
+    lens(_grouped$(_first_group$(equals)), (_, groups) => concats(groups))
+
+
+#: groups :: Monad m => Lens' (Producer Text m x) (FreeT (Producer Text m) m x)
+groups: Lens = groupsBy((==))
+
+
+def splitsWith(pred: Elem -> T.Any, p: Producer[T.Any, T.Any]) -> FreeT =
+    """
+    splitsWith :: Monad m => (Char -> Bool) -> Producer Text m r -> FreeT (Producer Text m) m r
+    -- what's between those that pred is true of
+    """
+    FreeT(fmap(
+        _freed$((xs, rest) => part(yield_(xs) `seqM` rest)), _next_some(p)
+    )) where:
+        def part(q: Producer[T.Any, T.Any]) -> Producer[T.Any, FreeT] =
+            _break(pred, q).__fmap__(rest => FreeT(fmap(
+                _freed$((_sep, after) => part(after)), next_elem(rest)
+            )))
+
+
+def splits(x: Elem) -> Lens =
+    """
+    splits :: Monad m => Char -> Lens' (Producer Text m r) (FreeT (Producer Text m) m r)
+    -- what's between x and x
+    """
+    lens(
+        splitsWith$((.==x)), (_, groups) => intercalates(yield_(singleton(x)), groups)
+    )
+
+
+def splitOn(needle: T.Any) -> Lens =
+    """
+    splitOn :: Monad m => ByteString -> Lens' (Producer ByteString m x) (FreeT (Producer ByteString m) m x)
+    """
+    lens(
+        _grouped$(p => (
+            _break_on(needle, needle[:0], p).__fmap__(drop$(len(needle)))
+        )),
+        (_, groups) => intercalates(yield_(needle), groups),
+    )
+
+
+def _lines(p: Producer[T.Any, T.Any]) -> FreeT = FreeT(fmap(
+    _freed$((xs, rest) => (
+        _cut(_line_length, yield_(xs) `seqM` rest).__fmap__(_lines_after)
+    )),
+    _next_some(p),
+))
+
+
+def _lines_after(p: Producer[T.Any, T.Any]) -> FreeT =
+    """The lines after the newline that p starts with."""
+    FreeT(next_elem(p) `bind` (found => (
+        runFreeT(_lines(found.x[1])) if found `isinstance` Right else pure(Pure(found.x))
+    )))
+
+
+def lines_and_unlines(newline: T.Any) -> (Lens; Lens) =
+    """
+    lines :: Monad m => Lens' (Producer Text m r) (FreeT (Producer Text m) m r)
+    unlines :: Monad m => Lens' (FreeT (Producer Text m) m r) (Producer Text m r)
+    """
+    (
+        lens(_lines, (_, groups) => joined(groups)),
+        lens(joined, (_, p) => _lines(p)),
+    ) where:
+        def joined(groups: FreeT) -> Producer[T.Any, T.Any] =
+            concats(maps(
+                group => group `bind` (r => yield_(newline).__fmap__(const(r))), groups
+            ))
+
+
+def words(p: Producer[T.Any, T.Any]) -> FreeT =
+    """
+    words :: Monad m => Producer ByteString m x -> FreeT (Producer ByteString m) m x
+    """
+    FreeT(fmap(
+        _freed$((xs, rest) => (
+            _break(is_space, yield_(xs) `seqM` rest).__fmap__(words)
+        )),
+        _next_some(dropWhile(is_space, p)),
+    ))
+
+
+# Input and output:
+
+
+def until_empty(read: T.Any) -> Producer[T.Any, Unit] =
+    """What the IO action read gives, until that's empty."""
+    _Action(liftIO(read)) `bind` (
+        xs => yield_(xs) `bind` (_ => until_empty(read)) if xs else _Return(())
+    )
+
+
+def while_read(write: T.Any -> T.Any) -> Consumer[T.Any, Unit] =
+    """Writes what it gets, for as long as anything reads that."""
+    await_ `bind` (xs => _Action(liftIO(_still_read(write(xs))))) `bind` (
+        go_on => while_read(write) if go_on else _Return(())
+    )
+
+
+def _still_read(action: T.Any) -> T.Any =
+    catchJust(
+        err => Just(err) if isResourceVanishedError(err) else nothing,
+        action.__fmap__(const(True)),
+        _ => pure(False),
+    )

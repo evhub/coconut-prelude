@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fc9b3cc
+# __coconut_hash__ = 0xd2f23077
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Test/DejaFu/Conc/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -184,6 +184,7 @@ class WithSetup(_coconut_data_fields_WithSetup[_coconut_typevar_X_0, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (setup, program,) = _coconut.data_field_getters(2)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('setup', 'program'))  #45 (line in Coconut source)
@@ -238,6 +239,7 @@ class WithSetupAndTeardown(_coconut_data_fields_WithSetupAndTeardown[_coconut_ty
         _asdict = _coconut.data_fields_asdict  #52 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #52 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #52 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (setup, program, teardown,) = _coconut.data_field_getters(3)  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('setup', 'program', 'teardown'))  #52 (line in Coconut source)
@@ -595,10 +597,10 @@ def _execute(  #184 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #190 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #190 (line in Coconut source)
             if TYPE_CHECKING:  #190 (line in Coconut source)
-                _coconut_match_set_name_ctx = _coconut_sentinel  #190 (line in Coconut source)
-                _coconut_match_set_name_finish = _coconut_sentinel  #190 (line in Coconut source)
-                ctx = _coconut_sentinel  #190 (line in Coconut source)
-                finish = _coconut_sentinel  #190 (line in Coconut source)
+                _coconut_match_set_name_ctx = _coconut.unmatched  #190 (line in Coconut source)
+                _coconut_match_set_name_finish = _coconut.unmatched  #190 (line in Coconut source)
+                ctx = _coconut.unmatched  #192 (line in Coconut source)
+                finish = _coconut.unmatched  #192 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #192 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #190 (line in Coconut source)
@@ -676,8 +678,8 @@ def showCondition(condition: Condition) -> str:  #214 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #221 (line in Coconut source)
         if TYPE_CHECKING:  #221 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #221 (line in Coconut source)
-            _coconut_match_set_name_exc = _coconut_sentinel  #221 (line in Coconut source)
-            exc = _coconut_sentinel  #221 (line in Coconut source)
+            _coconut_match_set_name_exc = _coconut.unmatched  #221 (line in Coconut source)
+            exc = _coconut.unmatched  #221 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, UncaughtException if TYPE_CHECKING or _coconut_type(UncaughtException) is _coconut_type else _coconut_checkable(UncaughtException)):  #221 (line in Coconut source)
             _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_0, UncaughtException, 'UncaughtException', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
             if _coconut_match_temp_18 is not None:  #221 (line in Coconut source)

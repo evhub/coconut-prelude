@@ -1,0 +1,61 @@
+"""
+Data.Morpheus.Subscriptions: GraphQL's subscriptions (the
+morpheus-graphql-subscriptions package). A root's subscriptions say which
+channel they're for, and how to answer with an event of it; mutations publish
+events; and webSocketsApp sends the answers to whoever has subscribed.
+
+    app = deriveApp(root)
+
+    @do
+    async def main() -> IO[Unit]:
+        sockets, publishEvent = await webSocketsApp(app)
+        return run(3000, websocketsOr(
+            defaultConnectionOptions, sockets, server(publishEvent)
+        ))
+
+where the server answers a request's body with
+httpPubApp([publishEvent], app, body).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, liftIO
+from prelude.Data.Morpheus.App import App, mapAPI, runApp
+from prelude.Data.Morpheus.Subscriptions.Event import Event, runEvents
+from prelude.Data.Morpheus.Subscriptions.Internal import (
+    Store, connectionThread, initDefaultStore, publishEventWith,
+)
+from prelude.Data.Morpheus.Subscriptions.Stream import runStreamHTTP
+from prelude.Data.Morpheus.Subscriptions.WebSockets import webSocketsWrapper
+
+
+case def httpPubApp:
+    """
+    httpPubApp ::
+      (MonadIO m, MapAPI a b) => [Event ch con -> m ()] -> App (Event ch con) m -> a -> m b
+    -- answers a request, and tells each function about the events of it
+    """
+    type(callbacks: (Event -> T.Any)[], app: App, request: T.Any) -> T.Any
+    case([], app, request) = runApp(app, request)
+    case(callbacks, app, request) =
+        mapAPI(runStreamHTTP$(runEvents$(callbacks), app), request)
+
+
+def webSocketsApp(app: App) -> T.Any =
+    """
+    webSocketsApp ::
+      MonadUnliftIO m => App (Event ch con) m -> m (ServerApp, Event ch con -> m ())
+    -- something to serve, and a function to publish events with
+    """
+    liftIO(initDefaultStore()) `bind` (
+        def (store: Store) => fmap(
+            serve => (serve, publishEventWith$(store)),
+            webSocketsWrapper(store, connectionThread$(app)),
+        )
+    )
+
+
+__all__ = [
+    "httpPubApp",
+    "webSocketsApp",
+]

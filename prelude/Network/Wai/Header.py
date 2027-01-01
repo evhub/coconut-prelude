@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x873b6721
+# __coconut_hash__ = 0xab4a7d7
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/Wai/Header.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,8 +112,8 @@ def contentLength(headers: _coconut.typing.Sequence[Header]) -> Maybe[int]:  #10
     _coconut_case_match_to_0 = lookup(hContentLength, headers)  #14 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #15 (line in Coconut source)
     if TYPE_CHECKING:  #15 (line in Coconut source)
-        _coconut_match_set_name_size = _coconut_sentinel  #15 (line in Coconut source)
-        size = _coconut_sentinel  #15 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut.unmatched  #15 (line in Coconut source)
+        size = _coconut.unmatched  #15 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #15 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #15 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #15 (line in Coconut source)
@@ -123,6 +123,7 @@ def contentLength(headers: _coconut.typing.Sequence[Header]) -> Maybe[int]:  #10
         size = _coconut_match_set_name_size  #15 (line in Coconut source)
     if _coconut_case_match_check_0 and not (size.strip().isdigit()):  #15 (line in Coconut source)
         _coconut_case_match_check_0 = False  #15 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #15 (line in Coconut source)
         if TYPE_CHECKING:  #15 (line in Coconut source)
             assert size.strip().isdigit()  #15 (line in Coconut source)

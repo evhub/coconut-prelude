@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3f4bc76
+# __coconut_hash__ = 0x3bbbcbd8
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Avro/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -236,8 +236,8 @@ def encodeContainer(codec: Codec, blocks: _coconut.typing.Iterable[_coconut.typi
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #98 (line in Coconut source)
     if TYPE_CHECKING:  #98 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #98 (line in Coconut source)
-        _coconut_match_set_name_first = _coconut_sentinel  #98 (line in Coconut source)
-        first = _coconut_sentinel  #98 (line in Coconut source)
+        _coconut_match_set_name_first = _coconut.unmatched  #98 (line in Coconut source)
+        first = _coconut.unmatched  #98 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #98 (line in Coconut source)
         _coconut_match_set_name_first = _coconut_case_match_to_0[0]  #98 (line in Coconut source)
         _coconut_case_match_check_0 = True  #98 (line in Coconut source)
@@ -359,8 +359,8 @@ def _decoded(  #165 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #173 (line in Coconut source)
     if TYPE_CHECKING:  #173 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #173 (line in Coconut source)
-        _coconut_match_set_name_values = _coconut_sentinel  #173 (line in Coconut source)
-        values = _coconut_sentinel  #173 (line in Coconut source)
+        _coconut_match_set_name_values = _coconut.unmatched  #173 (line in Coconut source)
+        values = _coconut.unmatched  #173 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #173 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #173 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #173 (line in Coconut source)
@@ -377,8 +377,8 @@ def _decoded(  #165 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #175 (line in Coconut source)
         if TYPE_CHECKING:  #175 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #175 (line in Coconut source)
-            _coconut_match_set_name_problem = _coconut_sentinel  #175 (line in Coconut source)
-            problem = _coconut_sentinel  #175 (line in Coconut source)
+            _coconut_match_set_name_problem = _coconut.unmatched  #175 (line in Coconut source)
+            problem = _coconut.unmatched  #175 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #175 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #175 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #175 (line in Coconut source)

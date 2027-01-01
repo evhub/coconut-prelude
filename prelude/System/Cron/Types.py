@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0a15b46
+# __coconut_hash__ = 0x6296d9b7
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/System/Cron/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -655,8 +655,6 @@ else:  #130 (line in Coconut source)
     @_coconut_match_params('3 least, most, field', {"least": 'int', "most": 'int', "field": '_coconut.typing.Union[BaseField, CronField]', "return": 'bool'})  #130 (line in Coconut source)
     def _within(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #130 (line in Coconut source)
         """Whether all of a field's numbers are between least and most."""  #130 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #130 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #130 (line in Coconut source)
         while True:  #130 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #130 (line in Coconut source)
@@ -734,7 +732,7 @@ else:  #130 (line in Coconut source)
                     except _coconut.NameError:  #138 (line in Coconut source)
                         _coconut_tre_check_0 = False  #138 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #138 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(least, most, f)  #138 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (least, most, f,), {}  #138 (line in Coconut source)
                         continue  #138 (line in Coconut source)
                     else:  #138 (line in Coconut source)
                         return _coconut_tail_call_of(_within)(least, most, f)  #138 (line in Coconut source)
@@ -1120,8 +1118,6 @@ else:  #265 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'T.Any', "return": 'str'})  #265 (line in Coconut source)
     def _written(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #265 (line in Coconut source)
         """How a part of a crontab is written."""  #265 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #265 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #265 (line in Coconut source)
         while True:  #265 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #265 (line in Coconut source)
@@ -1187,7 +1183,7 @@ else:  #265 (line in Coconut source)
                     except _coconut.NameError:  #271 (line in Coconut source)
                         _coconut_tre_check_0 = False  #271 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #271 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(f)  #271 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (f,), {}  #271 (line in Coconut source)
                         continue  #271 (line in Coconut source)
                     else:  #271 (line in Coconut source)
                         return _coconut_tail_call_of(_written)(f)  #271 (line in Coconut source)
@@ -1311,7 +1307,7 @@ else:  #265 (line in Coconut source)
                     except _coconut.NameError:  #279 (line in Coconut source)
                         _coconut_tre_check_0 = False  #279 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #279 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(spec[0])  #279 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (spec[0],), {}  #279 (line in Coconut source)
                         continue  #279 (line in Coconut source)
                     else:  #279 (line in Coconut source)
                         return _coconut_tail_call_of(_written)(spec[0])  #279 (line in Coconut source)

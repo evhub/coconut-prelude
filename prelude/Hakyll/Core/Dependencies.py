@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62540215
+# __coconut_hash__ = 0x897ef835
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Hakyll/Core/Dependencies.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -377,44 +377,50 @@ else:  #60 (line in Coconut source)
                 return "AlwaysOutOfDate"  #63 (line in Coconut source)
 
         if not _coconut_match_check_0:  #64 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #64 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #64 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, DependsOn):  #64 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is DependsOn and _coconut.len(_coconut_match_temp_2) == 2 else _coconut_match_data_fields(_coconut_match_temp_2, DependsOn, 'DependsOn', 2)  #64 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #64 (line in Coconut source)
-                        _coconut_match_set_name_kind = _coconut_match_temp_3[0]  #64 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_temp_3[1]  #64 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_4, IdentifierDependency):  #64 (line in Coconut source)
-                            _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is IdentifierDependency and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, IdentifierDependency, 'IdentifierDependency', 1)  #64 (line in Coconut source)
-                            if _coconut_match_temp_5 is not None:  #64 (line in Coconut source)
-                                _coconut_match_set_name_identifier = _coconut_match_temp_5[0]  #64 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #64 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #64 (line in Coconut source)
-            if _coconut_match_check_0:  #64 (line in Coconut source)
-                kind = _coconut_match_set_name_kind  #64 (line in Coconut source)
-                identifier = _coconut_match_set_name_identifier  #64 (line in Coconut source)
+            if not TYPE_CHECKING:  #64 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0],  #64 (line in Coconut source)
+                    DependsOn)) if _coconut_match_args_len == 1 else False  #65 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #64 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #64 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #64 (line in Coconut source)
+                    if (not TYPE_CHECKING or  #64 (line in Coconut source)
+                        _coconut.isinstance(_coconut_match_temp_2, DependsOn)):  #65 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is DependsOn and _coconut.len(_coconut_match_temp_2) == 2 else _coconut_match_data_fields(_coconut_match_temp_2, DependsOn, 'DependsOn', 2)  #64 (line in Coconut source)
+                        if _coconut_match_temp_3 is not None:  #64 (line in Coconut source)
+                            _coconut_match_set_name_kind = _coconut_match_temp_3[0]  #64 (line in Coconut source)
+                            _coconut_match_temp_4 = _coconut_match_temp_3[1]  #64 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_4, IdentifierDependency):  #64 (line in Coconut source)
+                                _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is IdentifierDependency and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, IdentifierDependency, 'IdentifierDependency', 1)  #64 (line in Coconut source)
+                                if _coconut_match_temp_5 is not None:  #64 (line in Coconut source)
+                                    _coconut_match_set_name_identifier = _coconut_match_temp_5[0]  #64 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #64 (line in Coconut source)
+                                        _coconut_match_check_0 = True  #64 (line in Coconut source)
+                if _coconut_match_check_0:  #64 (line in Coconut source)
+                    kind = _coconut_match_set_name_kind  #64 (line in Coconut source)
+                    identifier = _coconut_match_set_name_identifier  #64 (line in Coconut source)
 
-                return f"{show(kind)} {show(identifier)}"  #66 (line in Coconut source)
+                    return f"{show(kind)} {show(identifier)}"  #66 (line in Coconut source)
 
         if not _coconut_match_check_0:  #67 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #67 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #67 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, DependsOn):  #67 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is DependsOn and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, DependsOn, 'DependsOn', 2)  #67 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #67 (line in Coconut source)
-                        _coconut_match_set_name_kind = _coconut_match_temp_7[0]  #67 (line in Coconut source)
-                        _coconut_match_temp_8 = _coconut_match_temp_7[1]  #67 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_8, PatternDependency):  #67 (line in Coconut source)
-                            _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is PatternDependency and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, PatternDependency, 'PatternDependency', 2)  #67 (line in Coconut source)
-                            if _coconut_match_temp_9 is not None:  #67 (line in Coconut source)
-                                _coconut_match_set_name_matching = _coconut_match_temp_9[1]  #67 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #67 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #67 (line in Coconut source)
-            if _coconut_match_check_0:  #67 (line in Coconut source)
-                kind = _coconut_match_set_name_kind  #67 (line in Coconut source)
-                matching = _coconut_match_set_name_matching  #67 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #67 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #67 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[0]  #67 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_6, DependsOn)):  #67 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is DependsOn and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, DependsOn, 'DependsOn', 2)  #67 (line in Coconut source)
+                        if _coconut_match_temp_7 is not None:  #67 (line in Coconut source)
+                            _coconut_match_set_name_kind = _coconut_match_temp_7[0]  #67 (line in Coconut source)
+                            _coconut_match_temp_8 = _coconut_match_temp_7[1]  #67 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_8, PatternDependency):  #67 (line in Coconut source)
+                                _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is PatternDependency and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, PatternDependency, 'PatternDependency', 2)  #67 (line in Coconut source)
+                                if _coconut_match_temp_9 is not None:  #67 (line in Coconut source)
+                                    _coconut_match_set_name_matching = _coconut_match_temp_9[1]  #67 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #67 (line in Coconut source)
+                                        _coconut_match_check_0 = True  #67 (line in Coconut source)
+                if _coconut_match_check_0:  #67 (line in Coconut source)
+                    kind = _coconut_match_set_name_kind  #67 (line in Coconut source)
+                    matching = _coconut_match_set_name_matching  #67 (line in Coconut source)
 
-                return (f"{show(kind)} of a pattern that matches {len(matching)}")  #68 (line in Coconut source)
+                    return (f"{show(kind)} of a pattern that matches {len(matching)}")  #68 (line in Coconut source)
 
 
 

@@ -1,0 +1,296 @@
+"""Tests of Data.MonadicStreamFunction and Control.Monad.Trans.MSF (dunai)."""
+
+import typing as T
+
+from prelude.base.classes import alt, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.num import exp, sin
+from prelude.base.types import Just, Left, Right, Unit, nothing
+from prelude.Control.Arrow import (
+    left, loop, second, operator &&&, operator ***, operator |||,
+)
+from prelude.Control.Arrow.Util import constantly, elementwise, elementwise2
+from prelude.Control.Category import andThen
+from prelude.Control.Monad.Trans.MSF import *  # NOQA (all of it is tested)
+from prelude.Control.Monad.Trans.MSF.List import mapMSF, sequenceS, widthFirst
+from prelude.Control.Monad.Trans.MSF.RWS import runRWSS, rwsS
+from prelude.Control.Monad.Trans.RWS import RWST
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+import prelude.Data.MonadicStreamFunction as M
+from prelude.Data.MonadicStreamFunction import MSF, arrM, constM, embed, operator ^>>>
+from prelude.Data.MonadicStreamFunction.Async import concatS
+from prelude.Data.MonadicStreamFunction.ReactHandle import react, reactInit
+from prelude.ListT import toList
+from prelude.System.Random import mkStdGen
+
+
+def _outputs(msf: T.Any, xs: T.Any) -> T.Any = list(runIdentity(embed(msf, xs)))
+
+
+@MSF.proc
+async def _average(x: float) -> float:
+    total = await M.sumS(x)
+    n = await M.count(())
+    return total / n
+
+
+# MSFs:
+
+
+def test_memory() -> None:
+    assert _outputs(_average, [1, 2, 6]) == [1, 1.5, 3]
+    assert _outputs((.*2), [1, 2]) == [2, 4]
+    assert _outputs(M.iPre(0), [1, 2, 3]) == [0, 1, 2]
+    assert _outputs(M.next(0, M.count), "abc") == [0, 1, 2]
+    assert _outputs(M.iPost(9, M.count), "abc") == [9, 2, 3]
+    assert _outputs(M.fifo, [[1, 2, 3], [], [4], [], []]) == [
+        Just(1), Just(2), Just(3), Just(4), nothing
+    ]
+    assert _outputs(M.mappendS, ["a", "b", "c"]) == ["a", "ba", "cba"]
+    assert _outputs(M.sumFrom(10), [1, 2]) == [11, 13]
+    assert _outputs(M.repeatedly((.*2), 1), [()] * 4) == [2, 4, 8, 16]
+    assert _outputs(M.unfold(n => (str(n), n + 1), 5), [()] * 2) == ["5", "6"]
+    assert _outputs(M.mealy((x, s) => (x * s, x), 1), [2, 3, 4]) == [2, 6, 12]
+    assert _outputs(M.mapMaybeS(M.count), [Just("a"), nothing, Just("b")]) == [
+        Just(1), nothing, Just(2)
+    ]
+    streams = concatS(M.unfold(n => ([n] * n, n + 1), 0))
+    assert _outputs(streams, [()] * 5) == [1, 2, 2, 3, 3]
+
+
+def test_running_again() -> None:
+    """Nothing is changed in place."""
+    after = runIdentity(_average.unMSF(4))[1]
+    assert _outputs(after, [8]) == _outputs(after, [8]) == [6]
+    assert _outputs(_average, [1]) == [1]
+
+
+def test_arrows() -> None:
+    assert _outputs(M.count &&& (.+1), [5, 6]) == [(1, 6), (2, 7)]
+    assert _outputs(M.sumS *** M.count, [(5, 0), (6, 0)]) == [(5, 1), (11, 2)]
+    assert _outputs(second(M.sumS), [("a", 1), ("b", 2)]) == [("a", 1), ("b", 3)]
+    assert _outputs(left(M.sumS), [Left(1), Right("x"), Left(2)]) == [
+        Left(1), Right("x"), Left(3)
+    ]
+    assert _outputs(M.sumS ||| M.count, [Left(5), Right("x"), Left(2)]) == [5, 1, 7]
+    assert _outputs(M.sumS `andThen` M.sumS, [1, 1, 1]) == [1, 3, 6]
+    assert _outputs(elementwise(str, M.count), "ab") == ["1", "2"]
+    assert _outputs(elementwise2((+), M.count, M.sumS), [5, 5]) == [6, 12]
+    assert _outputs(M.asMSF(constantly(3)), "ab") == [3, 3]
+
+
+def test_loop() -> None:
+    def body(pair: T.Any) -> T.Any = (pair[0] + 1, pair[0] * 2)
+    assert _outputs(loop(M.asMSF(body)), [1, 2]) == [2, 3]
+
+
+def test_numbers() -> None:
+    n = T.cast(T.Any, M.count)
+    assert _outputs(n * 2 + 1, "abc") == [3, 5, 7]
+    assert _outputs(1 - n, "ab") == [0, -1]
+    assert _outputs(abs(-n) / 2, "ab") == [0.5, 1]
+    assert _outputs(2**n, "abc") == [2, 4, 8]
+    assert _outputs(sin(n - n), "ab") == [0, 0]
+    assert _outputs(exp(0 * n), "ab") == [1, 1]
+
+
+def test_proc() -> None:
+    @MSF.proc
+    async def evens(x: int) -> T.Any:
+        """Only counts the even ones, and has an MSF in a loop."""
+        n = (await M.count(())) if x % 2 == 0 else None
+        sums = [await M.sumS(x + i) for i in range(2)]
+        return (n, sums)
+
+    assert _outputs(evens, [2, 3, 4]) == [
+        (1, [2, 3]), (None, [5, 7]), (2, [9, 12])
+    ]
+
+
+def test_effects(capsys: T.Any) -> None:
+    @do
+    async def go() -> IO[T.Any]:
+        ref = await newIORef([])
+        note = x => modifyIORef(ref, xs => [*xs, x])
+        await embed(M.withSideEffect(note) `andThen` M.sumS `andThen` arrM(note), [1, 2])
+        await embed(M.withSideEffect_(note("!")), [1])
+        return readIORef(ref)
+
+    assert unIO(go()) == [1, 1, 2, 3, "!"]
+    unIO(embed(M.trace("x = ") `andThen` M.traceWhen((.>1), putStrLn_, "big: "), [1, 2]))
+    assert capsys.readouterr().out == "x = 1\nx = 2\nbig: 2\n"
+
+
+def putStrLn_(s: str) -> IO[Unit] = IO(() => print(s) or ())
+
+
+def test_react_handles() -> None:
+    @do
+    async def go() -> IO[int[]]:
+        ref: IORef[T.Any] = await newIORef([])
+        handle = await reactInit(
+            M.count `andThen` arrM(n => modifyIORef(ref, xs => [*xs, n]))
+        )
+        await react(handle)
+        await react(handle)
+        return readIORef(ref)
+
+    assert unIO(go()) == [1, 2]
+
+
+def test_nondeterminism() -> None:
+    """In a proc, a monad can go on from the same place more than once."""
+
+    @MSF.proc
+    async def pairs(x: int) -> T.Any:
+        a = await arrM((def (n: int) => [n, n + 1]))(x)
+        b = await M.sumS(a)
+        return (a, b)
+
+    assert embed(pairs, [1, 5]) == [
+        [(1, 1), (5, 6)], [(1, 1), (6, 7)], [(2, 2), (5, 7)], [(2, 2), (6, 8)]
+    ]
+    assert embed(arrM(x => [x]) `alt` arrM((def (x: int) => [x * 10])), [1]) == [
+        [1],
+        [10],
+    ]
+
+
+def test_long_runs() -> None:
+    n = 20_000
+    assert _outputs(M.count, range(n))[-1] == n
+    unIO(reactimateB(M.count `andThen` (.>=n)))
+
+
+# The transformers:
+
+
+def test_reader_writer_state() -> None:
+    scaled = M.sumS `andThen` arrM(x => ReaderT(k => pure(k * x)))
+    assert _outputs(runReaderS_(scaled, 10), [1, 2]) == [10, 30]
+    assert _outputs(runReaderS(scaled), [(1, 1), (2, 2)]) == [1, 6]
+    assert _outputs(runReaderS(readerS(M.asMSF(ident))), [(1, "a")]) == [(1, "a")]
+
+    logged = arrM((def (x: int) => WriterT(pure((x + 1, [x])))))
+    assert _outputs(runWriterS(logged `andThen` logged), [1, 5]) == [
+        ([1, 2], 3),
+        ([5, 6], 7),
+    ]
+    assert _outputs(runWriterS(writerS(M.asMSF((def (x: int) => ([x], -x))))), [1]) == [
+        ([1], -1)
+    ]
+
+    ticking = arrM(x => StateT(s => pure((x * s, s + 1))))
+    assert _outputs(runStateS_(ticking, 1), [5, 5, 5]) == [(2, 5), (3, 10), (4, 15)]
+    assert _outputs(runStateS__(ticking, 1), [5, 5, 5]) == [5, 10, 15]
+    assert _outputs(runStateS(ticking), [(3, 2)]) == [(4, 6)]
+    assert _outputs(runStateS__(stateS(M.asMSF(def ((s, x)) => (s + x, s))), 0), [1, 2, 3]) == [
+        0, 1, 3
+    ]
+
+    both = arrM(x => RWST((r, s) => pure((r + x, s + 1, [s]))))
+    assert _outputs(runRWSS(both), [(1, 2, 3)]) == [([2], 3, 4)]
+    again = rwsS(M.asMSF(def ((r, s, x)) => ([x], s * 2, r)))
+    assert _outputs(runRWSS(again), [(1, 2, 3)]) == [([3], 4, 1)]
+
+
+def test_random() -> None:
+    dice = evalRandS(getRandomRS((1, 6)), mkStdGen(1))
+    rolls = _outputs(dice, [()] * 50)
+    assert set(rolls) == {1, 2, 3, 4, 5, 6} and rolls == _outputs(dice, [()] * 50)
+    given = evalRandS(getRandomRS_, mkStdGen(1))
+    assert _outputs(given, [(1, 1), (5, 5)]) == [1, 5]
+
+
+def test_lists() -> None:
+    both = sequenceS([M.sumS, M.count])
+    assert _outputs(widthFirst(both), [5, 5]) == [[5, 1], [10, 2]]
+    ends = runIdentity(toList(embed(both, [5, 5])))
+    assert [list(x) for x in ends] == [[5, 10], [1, 2]]
+    assert _outputs(mapMSF(M.sumS), [[1, 2], [], [3]]) == [[1, 3], [], [6]]
+
+
+# Ending:
+
+
+def test_except() -> None:
+    until_big = throwOnCond((.>2), "big") `andThen` M.sumS
+    assert runIdentity(runExceptT(embed(until_big, [1, 2, 3]))) == Left("big")
+    assert runIdentity(runExceptT(embed(until_big, [1, 2]))) == Right([1, 3])
+    assert _outputs(catchS(until_big, e => M.constM(pure(e))), [1, 2, 3, 1]) == [
+        1, 3, "big", "big"
+    ]
+    assert _outputs(exceptS(until_big), [1, 3, 1]) == [Right(1), Left("big"), Right(2)]
+    assert _outputs(
+        catchS(tagged(until_big), e => M.asMSF(const(e))), [(1, "a"), (3, "b"), (1, "c")]
+    ) == [1, "b", "b"]
+    ending = untilE(M.count, M.asMSF(n => Just(n) if n == 3 else nothing))
+    assert _outputs(exceptS(ending), "abc") == [Right(1), Right(2), Left(3)]
+    assert _outputs(exceptS(throwOnCondM((def (x: int) => Identity(x > 1)), "x")), [1, 2]) == [
+        Right(1), Left("x")
+    ]
+    assert _outputs(exceptS(throwOn("t")), [False, True]) == [Right(()), Left("t")]
+    assert _outputs(exceptS(throwOn_), [(False, 1), (True, 2)]) == [Right(()), Left(2)]
+    assert _outputs(exceptS(pass_), [1]) == [Right(1)]
+
+
+def test_msf_except() -> None:
+    @do
+    async def phases() -> MSFExcept[T.Any, int, T.Any, T.Any]:
+        last_one = await try_(M.count `andThen` throwOnCond((.==3), "three"))
+        x = await currentInput
+        await listToMSFExcept(["p", "q"])
+        y = await step((def (z: int) => pure((("step", z), z * 2))))
+        once_y = await once((def (z: int) => pure(z + 1)))
+        return safe(constM(pure((last_one, x, y, once_y))))
+
+    assert _outputs(safely(phases()), range(1, 9)) == [
+        1, 2, "p", "q", ("step", 5), *[("three", 3, 10, 7)] * 3
+    ]
+    assert _outputs(
+        performOnFirstSample(pure(M.sumS)), [1, 2]
+    ) == [1, 3]
+    assert unIO(reactimateExcept(try_(M.count `andThen` arrM(
+        n => throwE(n) if n == 5 else pure(())
+    )))) == 5
+
+
+def test_switches() -> None:
+    at_two = M.count `andThen` (n => (n, Just(n * 100) if n == 2 else nothing))
+    after = x => M.count.__fmap__((.+x))
+    assert _outputs(switch(at_two, after), "abcd") == [1, 201, 202, 203]
+    assert _outputs(dSwitch(at_two, after), "abcd") == [1, 2, 201, 202]
+
+
+def test_maybe() -> None:
+    assert _outputs(runMaybeS(listToMaybeS([1, 2])), "abc") == [
+        Just(1),
+        Just(2),
+        nothing,
+    ]
+    assert _outputs(runMaybeS(exitWhen((.>1))), [1, 2]) == [Just(1), nothing]
+    assert _outputs(runMaybeS(exit), [1]) == [nothing]
+    assert _outputs(runMaybeS(maybeExit), [Just(1), nothing]) == [Just(1), nothing]
+    assert _outputs(
+        catchMaybe(untilMaybe(M.count, M.asMSF((.>2))), M.asMSF(ident)), "abcd"
+    ) == [1, 2, "c", "d"]
+    assert _outputs(runMaybeS(exceptToMaybeS(throwS)), [1]) == [nothing]
+
+    @do
+    async def go() -> IO[T.Any]:
+        ref: IORef[T.Any] = await newIORef([])
+        await embed_(arrM(x => modifyIORef(ref, xs => [*xs, x])), [1, 2, 3])
+        await reactimateMaybe(exit)
+        return readIORef(ref)
+
+    assert unIO(go()) == [1, 2, 3]
+
+
+def test_other_monads() -> None:
+    lifted = M.liftTransS(M.sumS) `andThen` arrM(x => ReaderT(k => pure(k + x)))
+    assert _outputs(runReaderS_(lifted, 1), [1, 2]) == [2, 4]
+    from_io = arrM(x => IO(() => x + 1)) ^>>> arrM(x => ReaderT(k => pure(k * x)))
+    assert unIO(embed(runReaderS_(from_io, 10), [1, 2])) == [20, 30]
+    assert unIO(embed(runReaderS_(M.liftBaseM(x => IO(() => x * 3)), 10), [1])) == [3]

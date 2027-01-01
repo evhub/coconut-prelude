@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a5fd086
+# __coconut_hash__ = 0xf2b2ac96
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/base/types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -644,36 +644,40 @@ class _coconut_union_Maybe(_coconut.union_base, Monadic[_coconut_typevar_A_3], _
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #142 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #142 (line in Coconut source)
             if not _coconut_match_check_4:  #144 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #144 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_args[0]  #144 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_args[1]  #144 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_temp_21, Just)) and (_coconut.isinstance(_coconut_match_temp_22, Just)):  #144 (line in Coconut source)
-                        _coconut_match_temp_23 = _coconut_match_data_fields(_coconut_match_temp_21, Just, 'Just', 1)  #144 (line in Coconut source)
-                        _coconut_match_temp_24 = _coconut_match_data_fields(_coconut_match_temp_22, Just, 'Just', 1)  #144 (line in Coconut source)
-                        if (_coconut_match_temp_23 is not None) and (_coconut_match_temp_24 is not None):  #144 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_match_temp_23[0]  #144 (line in Coconut source)
-                            _coconut_match_set_name_y = _coconut_match_temp_24[0]  #144 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #144 (line in Coconut source)
-                                _coconut_match_check_4 = True  #144 (line in Coconut source)
-                if _coconut_match_check_4:  #144 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #144 (line in Coconut source)
-                    y = _coconut_match_set_name_y  #144 (line in Coconut source)
+                if not TYPE_CHECKING:  #144 (line in Coconut source)
+                    _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], Just)) if _coconut_match_args_len == 2 else False  #144 (line in Coconut source)
+                if TYPE_CHECKING or _coconut_case_fact_0:  #144 (line in Coconut source)
+                    if _coconut_match_args_len == 2:  #144 (line in Coconut source)
+                        _coconut_match_temp_21 = _coconut_match_args[0]  #144 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_args[1]  #144 (line in Coconut source)
+                        if ((not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_21, Just))) and (_coconut.isinstance(_coconut_match_temp_22, Just)):  #144 (line in Coconut source)
+                            _coconut_match_temp_23 = _coconut_match_data_fields(_coconut_match_temp_21, Just, 'Just', 1)  #144 (line in Coconut source)
+                            _coconut_match_temp_24 = _coconut_match_data_fields(_coconut_match_temp_22, Just, 'Just', 1)  #144 (line in Coconut source)
+                            if (_coconut_match_temp_23 is not None) and (_coconut_match_temp_24 is not None):  #144 (line in Coconut source)
+                                _coconut_match_set_name_x = _coconut_match_temp_23[0]  #144 (line in Coconut source)
+                                _coconut_match_set_name_y = _coconut_match_temp_24[0]  #144 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #144 (line in Coconut source)
+                                    _coconut_match_check_4 = True  #144 (line in Coconut source)
+                    if _coconut_match_check_4:  #144 (line in Coconut source)
+                        x = _coconut_match_set_name_x  #144 (line in Coconut source)
+                        y = _coconut_match_set_name_y  #144 (line in Coconut source)
 
-                    return Just(mappend(x, y))  #144 (line in Coconut source)
+                        return Just(mappend(x, y))  #144 (line in Coconut source)
 
             if not _coconut_match_check_4:  #145 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("m" not in _coconut_match_kwargs):  #145 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_match_args[0]  #145 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_args[0]  #145 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_25, Just):  #145 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut_match_data_fields(_coconut_match_temp_25, Just, 'Just', 1)  #145 (line in Coconut source)
-                        if _coconut_match_temp_26 is not None:  #145 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #145 (line in Coconut source)
-                                _coconut_match_check_4 = True  #145 (line in Coconut source)
-                if _coconut_match_check_4:  #145 (line in Coconut source)
-                    m = _coconut_match_set_name_m  #145 (line in Coconut source)
+                if TYPE_CHECKING or _coconut_case_fact_0:  #145 (line in Coconut source)
+                    if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("m" not in _coconut_match_kwargs):  #145 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_args[0]  #145 (line in Coconut source)
+                        _coconut_match_temp_25 = _coconut_match_args[0]  #145 (line in Coconut source)
+                        if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_25, Just)):  #145 (line in Coconut source)
+                            _coconut_match_temp_26 = _coconut_match_data_fields(_coconut_match_temp_25, Just, 'Just', 1)  #145 (line in Coconut source)
+                            if _coconut_match_temp_26 is not None:  #145 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #145 (line in Coconut source)
+                                    _coconut_match_check_4 = True  #145 (line in Coconut source)
+                    if _coconut_match_check_4:  #145 (line in Coconut source)
+                        m = _coconut_match_set_name_m  #145 (line in Coconut source)
 
-                    return m  #145 (line in Coconut source)
+                        return m  #145 (line in Coconut source)
 
             if not _coconut_match_check_4:  #146 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("other" in _coconut_match_kwargs)):  #146 (line in Coconut source)
@@ -903,6 +907,7 @@ class Nothing(_coconut_union_Maybe[_coconut_typevar_A_3], _coconut.collections.n
         _asdict = _coconut.data_fields_asdict  #116 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #116 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #116 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #116 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #116 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #116 (line in Coconut source)
         __reversed__ = _coconut.data_reversed  #116 (line in Coconut source)
@@ -938,6 +943,7 @@ class Just(_coconut_union_Maybe[_coconut_typevar_A_3], _coconut_data_fields_Just
         _asdict = _coconut.data_fields_asdict  #117 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #117 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #117 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #117 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #117 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #117 (line in Coconut source)
@@ -988,8 +994,6 @@ else:  #167 (line in Coconut source)
         """
     maybe :: b -> (a -> b) -> Maybe a -> b
     """  #167 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #167 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #167 (line in Coconut source)
         while True:  #167 (line in Coconut source)
 
             _coconut_match_check_8 = False  # type: _coconut.bool  #167 (line in Coconut source)
@@ -1047,8 +1051,8 @@ else:  #167 (line in Coconut source)
                     except _coconut.NameError:  #174 (line in Coconut source)
                         _coconut_tre_check_0 = False  #174 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #174 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(default, func,  #174 (line in Coconut source)
-                            (asTypeOf)(m, nothing))  #175 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (default, func,  #174 (line in Coconut source)
+                            (asTypeOf)(m, nothing),), {}  #175 (line in Coconut source)
                         continue  #174 (line in Coconut source)
                     else:  #174 (line in Coconut source)
                         return _coconut_tail_call_of(maybe)(default, func,  #174 (line in Coconut source)
@@ -1406,6 +1410,7 @@ class Left(_coconut_union_Either[_coconut_typevar_L_0, _coconut_typevar_R_0], _c
         _asdict = _coconut.data_fields_asdict  #189 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #189 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #189 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #189 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #189 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #189 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #189 (line in Coconut source)
@@ -1452,6 +1457,7 @@ class Right(_coconut_union_Either[_coconut_typevar_L_0, _coconut_typevar_R_0], _
         _asdict = _coconut.data_fields_asdict  #194 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #194 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #194 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #194 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #194 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #194 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #194 (line in Coconut source)
@@ -1499,8 +1505,6 @@ else:  #229 (line in Coconut source)
         """
     either :: (a -> c) -> (b -> c) -> Either a b -> c
     """  #229 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #229 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #229 (line in Coconut source)
         while True:  #229 (line in Coconut source)
 
             _coconut_match_check_13 = False  # type: _coconut.bool  #229 (line in Coconut source)
@@ -1560,8 +1564,8 @@ else:  #229 (line in Coconut source)
                     except _coconut.NameError:  #236 (line in Coconut source)
                         _coconut_tre_check_0 = False  #236 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #236 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(left_func, right_func,  #236 (line in Coconut source)
-                            (asTypeOf)(e, Right(())))  #237 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (left_func, right_func,  #236 (line in Coconut source)
+                            (asTypeOf)(e, Right(())),), {}  #237 (line in Coconut source)
                         continue  #236 (line in Coconut source)
                     else:  #236 (line in Coconut source)
                         return _coconut_tail_call_of(either)(left_func, right_func,  #236 (line in Coconut source)

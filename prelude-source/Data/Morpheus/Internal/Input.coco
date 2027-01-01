@@ -1,0 +1,699 @@
+"""
+Data.Morpheus.Internal.Input: whether values, arguments, and directives are
+what a schema says that they have to be, with what's needed for saying what's
+wrong if they aren't.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.Internal.AST import (
+    Argument,
+    Arguments,
+    ArgumentsDefinition,
+    BaseType,
+    DataEnum,
+    DataInputObject,
+    DataInputUnion,
+    DataObject,
+    DataScalar,
+    DefaultInputValue,
+    Directive,
+    DirectiveDefinition,
+    DirectiveLocation,
+    Directives,
+    Enum,
+    FieldDefinition,
+    FieldsDefinition,
+    Fragments,
+    List,
+    Null,
+    Object,
+    ResolvedVariable,
+    Scalar,
+    ScalarDefinition,
+    ScalarValue,
+    Schema,
+    TypeContent,
+    TypeDefinition,
+    TypeList,
+    TypeRef,
+    TypeWrapper,
+    UnionMember,
+    UnionTypeDefinition,
+    Value,
+    Variable,
+    VariableDefinitions,
+    VariableValue,
+    getOperationName,
+    isInputType,
+    isOutputType,
+    kindOf,
+    mkBaseType,
+    mkMaybeType,
+    render,
+    unitFieldName,
+    unitTypeName,
+)
+from prelude.Data.Morpheus.Internal.Error import (
+    GQLError,
+    Position,
+    Ref,
+    asError,
+    at,
+    atPositions,
+    internal,
+    isInternal,
+    quoted,
+    withPath,
+)
+from prelude.Data.Morpheus.Internal.Result import (
+    GQLResult, Success, each, eachValue, failed, failedAll,
+)
+
+
+#: data VALIDATION_MODE = WITHOUT_VARIABLES | LIMITED_VALIDATION | FULL_VALIDATION
+#: -- a str here
+type VALIDATION_MODE = str
+
+WITHOUT_VARIABLES: VALIDATION_MODE = "WITHOUT_VARIABLES"
+LIMITED_VALIDATION: VALIDATION_MODE = "LIMITED_VALIDATION"
+FULL_VALIDATION: VALIDATION_MODE = "FULL_VALIDATION"
+
+
+data Config(
+    debug: bool = False,
+    validationMode: VALIDATION_MODE = FULL_VALIDATION,
+    introspection: bool = True,
+):
+    """
+    data Config = Config {debug :: Bool, validationMode :: VALIDATION_MODE, introspection :: Bool}
+    """
+
+
+#: defaultConfig :: Config
+defaultConfig: Config = Config()
+
+#: debugConfig :: Config
+debugConfig: Config = Config(debug=True)
+
+
+data Scope(
+    position: Maybe[Position],
+    currentTypeName: str = "Root",
+    currentTypeKind: str = "OBJECT",
+    currentTypeWrappers: TypeWrapper = mkBaseType,
+    fieldName: str = "Root",
+    kind: str = "SELECTION",
+    path: str[] = (),
+):
+    """
+    data Scope = Scope
+      { position :: Maybe Position, currentTypeName :: TypeName, currentTypeKind :: TypeKind,
+        currentTypeWrappers :: TypeWrapper, fieldName :: FieldName, kind :: ScopeKind,
+        path :: [PropName] }
+    -- where something is, for errors; a kind is DIRECTIVE, SELECTION, or TYPE
+    """
+
+
+data OperationContext(
+    fragments: Fragments,
+    variables: VariableDefinitions,
+    operationName: Maybe[str],
+):
+    """
+    data OperationContext s1 s2 = OperationContext
+      {fragments :: Fragments s2, variables :: VariableDefinitions s1, operationName :: Maybe FieldName}
+    """
+
+
+union InputSource:
+    """
+    data InputSource
+      = SourceArgument FieldName
+      | SourceVariable {sourceVariable :: Variable RAW, isDefaultValue :: Bool}
+      | SourceInputField
+          {sourceTypeName :: TypeName, sourceFieldName :: FieldName, sourceArgumentName :: Maybe FieldName}
+    """
+    data SourceArgument(sourceArgument: str)
+    data SourceVariable(sourceVariable: Variable, isDefaultValue: bool)
+
+    data SourceInputField(
+        sourceTypeName: str,
+        sourceFieldName: str,
+        sourceArgumentName: Maybe[str],
+    )
+
+    with:
+        case def prefix:
+            """How an error about the value starts."""
+            type(self) -> str
+            case(SourceArgument(name)) = f"Argument {quoted(name)} got invalid value. "
+            case(SourceVariable(var, _)) =
+                f"Variable {quoted("$" + var.variableName)} got invalid value. "
+            case(SourceInputField(tp, name, arg)) =
+                f"Field {renderField(tp, name, arg)} got invalid default value. "
+
+
+def renderField(tp: str, name: str, arg: Maybe[str]) -> str =
+    """
+    renderField :: TypeName -> FieldName -> Maybe FieldName -> GQLError
+    """
+    f"{tp}.{name}" + maybe("", x => f"({x}:)", arg)
+
+
+data Context(
+    schema: Schema,
+    config: Config,
+    scope: Scope,
+    local: T.Any = None,
+    source: InputSource? = None,
+    inputPath: str[] = (),
+    checked: bool = True,
+):
+    """
+    data ValidatorContext s ctx = ValidatorContext
+      {scope :: Scope, schema :: Schema s, localContext :: ctx, config :: Config}
+    -- what validators need to know: they're functions of one here, which
+    --  return a Result. checked is whether the schema has been validated.
+    """
+
+    def inScope(self, **changes: T.Any) -> Context =
+        self._replace(scope=self.scope._replace(**changes))
+
+    def onType(self, tp: TypeDefinition) -> Context =
+        self.inScope(currentTypeName=tp.typeName, currentTypeKind=kindOf(tp.typeContent))
+
+    def fail(self, err: GQLError | str) -> GQLResult[T.Any] = failed(self.described(err))
+
+    def failAll(self, errors: GQLError[]) -> GQLResult[T.Any] = (
+        errors
+        |> map$(self.described)
+        |> list
+        |> failedAll
+    )
+
+    def described(self, err: GQLError | str) -> GQLError =
+        """With everything that's known, if it's to debug with."""
+        (
+            withPath(
+                atPositions(
+                    asError(err).__mappend__(
+                        _section("Scope", (
+                            f"referenced by type {self.scope.currentTypeName} of kind"
+                            + f" {self.scope.currentTypeKind} in field {self.scope.fieldName}"
+                        )) + _section("SchemaDefinition", render(self.schema))
+                    ),
+                    self.positions(),
+                ),
+                self.scope.path,
+            )
+            if isInternal(asError(err)) or self.config.debug
+            else asError(err)
+        )
+
+    def positions(self) -> Position[] = maybe([], p => [p], self.scope.position)
+
+    def here(self, err: GQLError | str) -> GQLError =
+        """Where the scope is."""
+        withPath(atPositions(err, self.positions()), self.scope.path)
+
+    def prefix(self) -> str =
+        """What comes before the description of what's wrong with an input."""
+        (
+            ("" if self.source is None else self.source.prefix())
+            + (
+                f"in field {quoted(".".join(self.inputPath))}: "
+                if self.inputPath
+                else ""
+            )
+        )
+
+    def askType(self, name: str) -> GQLResult[TypeDefinition] =
+        """A type that has to be there."""
+        match self.schema.lookupType(name):
+            case Just(tp) = Success(tp)
+            case Nothing() = self.fail(
+                internal(f'Type "{quoted(name)}" can\'t found in Schema.')
+            )
+
+    def askInput(self, name: str) -> GQLResult[TypeDefinition] =
+        self.askType(name).__bind__(tp => (
+            Success(tp)
+            if isInputType(tp.typeContent)
+            else self.mustBe("input type", name)
+        ))
+
+    def askOutput(self, name: str) -> GQLResult[TypeDefinition] =
+        self.askType(name).__bind__(tp => (
+            Success(tp)
+            if isOutputType(tp.typeContent)
+            else self.mustBe("output type", name)
+        ))
+
+    def askMember(self, name: str) -> GQLResult[TypeDefinition] =
+        """An object that's in a union."""
+        self.askOutput(name).__bind__(tp => (
+            Success(tp)
+            if tp.typeContent `isinstance` DataObject
+            else self.mustBe("object", name)
+        ))
+
+    def mustBe(self, kind: str, name: str) -> GQLResult[T.Any] =
+        self.fail(internal(f'Type "{quoted(name)}" must be an{kind}.'))
+
+
+def _section(label: str, content: str) -> str =
+    f"\n\n{label}:\n{"-" * 50}\n\n{content}\n\n"
+
+
+# Values:
+
+
+def _violation(ctx: Context, value: Value, message: str = "") -> GQLResult[T.Any] =
+    ctx.fail(atPositions(
+        ctx.prefix()
+        + _type_violation(
+            TypeRef(ctx.scope.currentTypeName, ctx.scope.currentTypeWrappers), value
+        )
+        + (" " + message if message else ""),
+        ctx.positions(),
+    ))
+
+
+def _type_violation(expected: TypeRef, found: Value) -> str =
+    f"Expected type {quoted(render(expected))} found {render(found)}."
+
+
+def validateByRef(ctx: Context, tp: TypeRef, value: Value) -> GQLResult[Value] =
+    """
+    validateInputByTypeRef :: Typed IN s TypeRef -> Value s' -> Validator s (InputContext c) (Value VALID)
+    """
+    ctx.askInput(tp.typeConName).__bind__(
+        found => validateByType(ctx, tp.typeWrappers, found, value)
+    )
+
+
+def _validate_field(
+    ctx: Context,
+    field: FieldDefinition,
+    value: Value,
+) -> GQLResult[Value] =
+    """An object's field."""
+    validateByRef(
+        ctx._replace(inputPath=[*ctx.inputPath, field.fieldName]), field.fieldType, value
+    )
+
+
+def validateByType(
+    ctx: Context,
+    wrappers: TypeWrapper,
+    tp: TypeDefinition,
+    value: Value,
+) -> GQLResult[Value] =
+    """
+    validateInputByType :: TypeWrapper -> TypeDefinition IN s -> Value s' -> InputValidator s ctx ValidValue
+    """
+    _validate_wrapped(
+        ctx.onType(tp).inScope(currentTypeWrappers=wrappers), wrappers, tp, value
+    )
+
+
+case def _validate_wrapped:
+    type(
+        ctx: Context,
+        wrappers: TypeWrapper,
+        tp: TypeDefinition,
+        value: Value,
+    ) -> GQLResult[Value]
+    case(ctx, wrappers, tp, ResolvedVariable(ref, var)) =
+        _compatible(ctx, TypeRef(tp.typeName, wrappers), ref, var)
+    case(ctx, wrappers, _, Null()) =
+        Success(Null()) if wrappers.isNullable() else _violation(ctx, Null())
+    case(ctx, TypeList(inner, _), tp, List(items)) =
+        each(x => validateByType(ctx, inner, tp, x), items).__fmap__(List)
+    case(ctx, TypeList(inner, _), tp, item) =
+        validateByType(ctx, inner, tp, item).__fmap__(x => List([x]))
+    case(ctx, BaseType(_), tp, value) = _validate_content(ctx, tp.typeContent, value)
+
+
+def _compatible(
+    ctx: Context,
+    expected: TypeRef,
+    ref: Ref,
+    var: Variable,
+) -> GQLResult[Value] = (
+    Success(fromMaybe(Null(), var.variableValue))
+    if var.variableType.isSubtype(expected)
+    else ctx.fail(at(
+        f"Variable {quoted("$" + ref.refName)} of type {quoted(render(var.variableType))}"
+        + f" used in position expecting type {quoted(render(expected))}.",
+        ref.refPosition,
+    ))
+)
+
+
+case def _validate_content:
+    """A value that isn't null, or a list."""
+    type(ctx: Context, content: TypeContent, value: Value) -> GQLResult[Value]
+    case(ctx, DataInputObject(fields), Object(found)) =
+        _validate_object(ctx, fields, found).__fmap__(Object)
+    case(ctx, DataInputUnion(members), Object(found)) =
+        match _which_member(members, found):
+            case Left(message) = _violation(ctx, Object(found), message)
+            case Right((member, value)) = _validate_member(ctx, member, value)
+    case(ctx, DataEnum(tags), value) = _validate_enum(
+        ctx, [tag.enumName for tag in tags], value
+    )
+    case(ctx, DataScalar(definition), value) = _validate_scalar(ctx, definition, value)
+    case(ctx, _, value) = _violation(ctx, value)
+
+
+def _which_member(
+    members: UnionTypeDefinition,
+    fields: T.Mapping[str, Value],
+) -> Either[str, (UnionMember; Value)] =
+    """
+    constraintInputUnion :: UnionTypeDefinition IN s -> Object s' -> Either GQLError (UnionMember IN s, Value s')
+    """
+    match list(fields.items()):
+        case [] = Left(
+            "Exclusive input objects must provide a value for at least one field."
+        )
+        case [(name, value)] = (
+            Right((members[name], value))
+            if name in members
+            else Left(f"{quoted(name)} is not possible union type")
+        )
+        case _ = Left(
+            "Exclusive input objects are not allowed to provide values for multiple fields."
+        )
+
+
+def _validate_member(
+    ctx: Context,
+    member: UnionMember,
+    value: Value,
+) -> GQLResult[Value] =
+    found.__bind__(tp => validateByType(ctx, mkMaybeType, tp, value)).__fmap__(
+        x => Object(frozendict({
+            member.memberName: (
+                Object(frozendict({unitFieldName: x})) if member.nullary else x
+            )
+        }))
+    ) where:
+        found = ctx.askInput(unitTypeName if member.nullary else member.memberName).__bind__(
+            tp => (
+                Success(tp)
+                if member.nullary or tp.typeContent `isinstance` DataInputObject
+                else ctx.mustBe("input object", member.memberName)
+            )
+        )
+
+
+def _validate_object(
+    ctx: Context,
+    fields: FieldsDefinition,
+    values: T.Mapping[str, Value],
+) -> GQLResult[T.Mapping[str, Value]] =
+    each(
+        name => (
+            Success(())
+            if name in fields
+            else ctx.fail(ctx.here(f"{ctx.prefix()}Unknown Field {quoted(name)}."))
+        ),
+        values,
+    ).__fmap__(const(ident)).__ap__(
+        eachValue(
+            field => _with_default(
+                ctx,
+                field,
+                values.get(field.fieldName),
+                _validate_field$(ctx, field),
+                () => ctx.here(
+                    f"{ctx.prefix()}Undefined Field {quoted(field.fieldName)}."
+                ),
+            ),
+            fields,
+        )
+    )
+
+
+def _with_default(
+    ctx: Context,
+    field: FieldDefinition,
+    given: Value?,
+    validate: Value -> GQLResult[Value],
+    missing: () -> GQLError,
+) -> GQLResult[Value] =
+    """
+    selectWithDefaultValue :: … -> FieldDefinition IN s -> c a -> Validator s ctx validValue
+    """
+    match field.fieldContent:
+        case _ if given is not None = validate(given)
+        case Just(DefaultInputValue(value)) = (
+            Success(value) if ctx.checked else validate(value)
+        )
+        case _ if field.fieldType.isNullable() = (
+            Success(Null()) if ctx.checked else validate(Null())
+        )
+        case _ = ctx.fail(missing())
+
+
+def _validate_scalar(
+    ctx: Context,
+    definition: ScalarDefinition,
+    value: Value,
+) -> GQLResult[Value]:
+    if not (
+        value `isinstance` Scalar and _is_scalar(ctx.scope.currentTypeName, value.value)
+    ):
+        return _violation(ctx, value)
+    match definition.validateValue(value):
+        case Left(message):
+            return _violation(ctx, value, message)
+        case _:
+            return Success(value)
+
+
+case def _is_scalar:
+    """Whether a value can be one of GraphQL's own scalars; any other can have any value."""
+    type(name: str, x: ScalarValue) -> bool
+    case("Boolean", x) = x `isinstance` bool
+    case("String", x) = x `isinstance` str
+    case("Float", x) = x `isinstance` (int, float) and not x `isinstance` bool
+    case("Int", x) = x `isinstance` int and not x `isinstance` bool
+    case("ID", x) = x `isinstance` (int, float, str) and not x `isinstance` bool
+    case(_, _) = True
+
+
+case def _validate_enum:
+    type(ctx: Context, tags: str[], value: Value) -> GQLResult[Value]
+    case(_, tags, Enum(name) as value if name in tags) = Success(value)
+    case(
+        ctx,
+        tags,
+        Scalar(name),
+        if name in tags
+        and ctx.source `isinstance` SourceVariable
+        and not ctx.source.isDefaultValue
+    ) = Success(Enum(T.cast(str, name)))
+    case(ctx, _, value) = _violation(ctx, value)
+
+
+# Arguments:
+
+
+def validateArguments(
+    ctx: Context,
+    definitions: ArgumentsDefinition,
+    given: Arguments,
+) -> GQLResult[Arguments] =
+    """
+    validateArguments :: … -> ArgumentsDefinition s -> Arguments s' -> Validator s ctx (Arguments VALID)
+    """
+    eachValue(_resolve_argument$(ctx), given).__bind__(
+        args => each(_known_argument$(ctx, definitions), args.values())
+        .__fmap__(const(ident))
+        .__ap__(eachValue(_validate_argument$(ctx, args), definitions))
+    )
+
+
+def _known_argument(
+    ctx: Context,
+    definitions: ArgumentsDefinition,
+    arg: Argument,
+) -> GQLResult[T.Any] = (
+    Success(())
+    if arg.argumentName in definitions
+    else ctx.fail(withPath(
+        at(
+            f"Unknown Argument {quoted(arg.argumentName)} on {_scope_kind(ctx)}"
+            + f" {quoted(ctx.scope.fieldName)}.",
+            arg.argumentPosition,
+        ),
+        ctx.scope.path,
+    ))
+)
+
+
+def _scope_kind(ctx: Context) -> str = (
+    "Directive" if ctx.scope.kind == "DIRECTIVE" else "Field"
+)
+
+
+def missingArgument(ctx: Context, name: str) -> GQLError =
+    ctx.here(
+        f"{_scope_kind(ctx)} {quoted(ctx.scope.fieldName)} argument {quoted(name)}"
+        + " is required but not provided."
+    )
+
+
+def _validate_argument(
+    ctx: Context,
+    args: Arguments,
+    field: FieldDefinition,
+) -> GQLResult[Argument] =
+    _with_default(
+        ctx,
+        field,
+        args[field.fieldName].argumentValue if field.fieldName in args else None,
+        value => validateByRef(
+            ctx.inScope(position=Just(place))._replace(
+                source=SourceArgument(field.fieldName), inputPath=()
+            ),
+            field.fieldType,
+            value,
+        ),
+        () => missingArgument(ctx, field.fieldName),
+    ).__fmap__(Argument$(place, field.fieldName)) where:
+        place = (
+            args[field.fieldName].argumentPosition
+            if field.fieldName in args
+            else fromMaybe(Position(0, 0), ctx.scope.position)
+        )
+
+
+def _resolve_argument(ctx: Context, arg: Argument) -> GQLResult[Argument] =
+    """With its variables' values."""
+    _resolve(ctx, arg.argumentValue).__fmap__(value => arg._replace(argumentValue=value))
+
+
+case def _resolve:
+    type(ctx: Context, value: Value) -> GQLResult[Value]
+    case(ctx, List(items)) = each(_resolve$(ctx), items).__fmap__(List)
+    case(ctx, Object(fields)) = eachValue(_resolve$(ctx), fields).__fmap__(Object)
+    case(ctx, VariableValue(ref), if ref.refName in ctx.local.variables) =
+        Success(ResolvedVariable(ref, ctx.local.variables[ref.refName]))
+    case(ctx, VariableValue(ref)) = ctx.fail(withPath(
+        at(
+            f"Variable {quoted(ref.refName)} is not defined by operation"
+            + f" {quoted(getOperationName(ctx.local.operationName))}.",
+            ref.refPosition,
+        ),
+        ctx.scope.path,
+    ))
+    case(_, value) = Success(value)
+
+
+# Directives:
+
+
+def validateDirectives(
+    ctx: Context,
+    location: DirectiveLocation,
+    directives: Directives,
+) -> GQLResult[Directives] =
+    """
+    validateDirectives :: DirectiveLocation -> Directives s -> Validator s' ctx (Directives VALID)
+    """
+    (
+        eachValue(_validate_directive$(ctx, location), directives)
+        if directives
+        else Success(directives)
+    )
+
+
+def _validate_directive(
+    outer: Context,
+    location: DirectiveLocation,
+    directive: Directive,
+) -> GQLResult[Directive]:
+    place = directive.directivePosition
+    ctx = outer.inScope(
+        fieldName=directive.directiveName, position=Just(place), kind="DIRECTIVE"
+    )
+    definition: DirectiveDefinition? = ctx.schema.directiveDefinitions.get(
+        directive.directiveName
+    )
+    if definition is None:
+        return ctx.fail(withPath(
+            at(f"Unknown Directive {quoted(directive.directiveName)}.", place),
+            ctx.scope.path,
+        ))
+    allowed: GQLResult[T.Any] = (
+        Success(ident)
+        if location in definition.directiveDefinitionLocations
+        else ctx.fail(at(
+            f"Directive {quoted(directive.directiveName)} may not to be used on {location}",
+            place,
+        ))
+    )
+    return allowed.__ap__(
+        validateArguments(
+            ctx, definition.directiveDefinitionArgs, directive.directiveArgs
+        )
+    ).__fmap__(args => directive._replace(directiveArgs=args))
+
+
+def _fulfilled(
+    ctx: Context,
+    wanted: bool,
+    name: str,
+    directives: Directives,
+) -> GQLResult[bool]:
+    if name not in directives:
+        return Success(True)
+    match directives[name].directiveArgs.get("if"):
+        case None:
+            return ctx.fail(missingArgument(ctx, "if"))
+        case Argument(_, _, Scalar(x `isinstance` bool)):
+            return Success(x == wanted)
+        case arg:
+            place, _, value = arg
+            return ctx.fail(at(f"Expected type Boolean!, found {render(value)}.", place))
+
+
+def shouldInclude(ctx: Context, directives: Directives) -> GQLResult[bool] =
+    """
+    shouldIncludeSelection :: Directives VALID -> Validator s ctx Bool
+    """
+    _fulfilled(ctx, False, "skip", directives).__bind__(
+        x => _fulfilled(ctx, True, "include", directives).__fmap__(x and .)
+    ) if directives else Success(True)
+
+
+__all__ = [
+    "Config",
+    "Context",
+    "debugConfig",
+    "defaultConfig",
+    "FULL_VALIDATION",
+    "InputSource",
+    "LIMITED_VALIDATION",
+    "missingArgument",
+    "OperationContext",
+    "renderField",
+    "Scope",
+    "shouldInclude",
+    "SourceArgument",
+    "SourceInputField",
+    "SourceVariable",
+    "validateArguments",
+    "validateByRef",
+    "validateByType",
+    "validateDirectives",
+    "VALIDATION_MODE",
+    "WITHOUT_VARIABLES",
+]

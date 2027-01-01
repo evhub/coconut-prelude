@@ -1,0 +1,315 @@
+"""
+Pipes.ByteString (the pipes-bytestring package): bytes that come in pieces, as
+producers of bytes. It's as Pipes.Text, but for ints, and with input and output:
+
+    import prelude.Pipes.ByteString as PB
+
+    runEffect(PB.stdin >-> PB.take(1000) >-> PB.stdout)
+
+    PB.length(PB.fromHandle(handle))
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, seqM, \fmap
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import Lens
+from prelude.Control.Monad.Trans.Free import FreeT
+import prelude.Data.ByteString as _B
+from prelude.Pipes import (
+    Consumer, Pipe, Producer, Proxy, connect, respond, yield_, _Action, _Return,
+)
+from prelude.Pipes.Group import concats, intercalates
+from prelude.Pipes.Parse import Parser
+import prelude.Pipes.Prelude as P
+import prelude.System.IO as IO
+from prelude.base.chunks import (
+    break_,
+    breakOn,
+    chunksOf,
+    chunksOf_,
+    concatMap,
+    drop,
+    dropWhile,
+    elem,
+    find,
+    group,
+    groupBy,
+    groups,
+    groupsBy,
+    head,
+    index,
+    intersperse,
+    last,
+    length,
+    line,
+    maximum,
+    minimum,
+    notElem,
+    null,
+    pack,
+    span,
+    splitAt,
+    splitOn,
+    splits,
+    splitsWith,
+    take,
+    takeWhile,
+    unpack,
+    word,
+    words,
+    \map,
+    \filter,
+    \any,
+    \all,
+    \scan,
+    \count,
+    lines_and_unlines,
+    until_empty,
+    while_read,
+    fold_elems as foldBytes,
+    next_elem as nextByte,
+    draw_elem as drawByte,
+    undraw_elem as unDrawByte,
+    peek_elem as peekByte,
+    is_end_of_elems as isEndOfBytes,
+)
+
+
+# Producers:
+
+
+def fromLazy(bs: bytes) -> Producer[bytes, Unit] =
+    """
+    fromLazy :: Monad m => BL.ByteString -> Producer' ByteString m ()
+    """
+    yield_(bs)
+
+
+def hGetSome(size: int, handle: IO.Handle) -> Producer[bytes, Unit] =
+    """
+    hGetSome :: MonadIO m => Int -> Handle -> Producer' ByteString m ()
+    -- pieces of up to size bytes, as soon as there are any
+    """
+    until_empty(_B.hGetSome(handle, size))
+
+
+def hGetNonBlocking(size: int, handle: IO.Handle) -> Producer[bytes, Unit] =
+    """
+    hGetNonBlocking :: MonadIO m => Int -> Handle -> Producer' ByteString m ()
+    -- pieces of up to size bytes, without waiting for any. They can be empty
+    """
+    _Action(liftIO(IO.hIsEOF(handle))) `bind` (ended => (
+        _Return(()) if ended
+        else _Action(liftIO(_B.hGetNonBlocking(handle, size))) `bind` (
+            bs => yield_(bs) `bind` (_ => hGetNonBlocking(size, handle))
+        )
+    ))
+
+
+def hGet(size: int, handle: IO.Handle) -> Producer[bytes, Unit] =
+    """
+    hGet :: MonadIO m => Int -> Handle -> Producer' ByteString m ()
+    -- pieces of size bytes, except perhaps for the last
+    """
+    until_empty(_B.hGet(handle, size))
+
+
+def hGetRange(offset: int, size: int, handle: IO.Handle) -> Producer[bytes, Unit] =
+    """
+    hGetRange :: MonadIO m => Int -> Int -> Handle -> Producer' ByteString m ()
+    -- hGet, from an offset on
+    """
+    _Action(liftIO(IO.hSeek(handle, IO.AbsoluteSeek(), offset))) `seqM` hGet(
+        size, handle
+    )
+
+
+def _serve(read: int -> T.Any, size: int) -> Proxy[T.Any, bytes, Unit] =
+    _Action(liftIO(read(size))) `bind` (
+        bs => respond(bs) `bind` _serve$(read) if bs else _Return(())
+    )
+
+
+def hGetSomeN(handle: IO.Handle, size: int) -> Proxy[T.Any, bytes, Unit] =
+    """
+    hGetSomeN :: MonadIO m => Handle -> Int -> Server' Int ByteString m ()
+    -- hGetSome, where each request says how many bytes to read
+    """
+    _serve(_B.hGetSome$(handle), size)
+
+
+def hGetN(handle: IO.Handle, size: int) -> Proxy[T.Any, bytes, Unit] =
+    """
+    hGetN :: MonadIO m => Handle -> Int -> Server' Int ByteString m ()
+    """
+    _serve(_B.hGet$(handle), size)
+
+
+#: fromHandle :: MonadIO m => Handle -> Producer' ByteString m ()
+fromHandle: IO.Handle -> Producer[bytes, Unit] = hGetSome$(32_752)
+
+#: stdin :: MonadIO m => Producer' ByteString m ()
+stdin: Producer[bytes, Unit] = _Return(()) `bind` (_ => fromHandle(IO.stdin))
+
+
+# Consumers:
+
+
+#: stdout :: MonadIO m => Consumer' ByteString m ()
+#: -- until nothing reads what's written any more
+stdout: Consumer[bytes, Unit] = while_read(_B.putStr)
+
+
+def toHandle(handle: IO.Handle) -> Consumer[bytes, T.Never] =
+    """
+    toHandle :: MonadIO m => Handle -> Consumer' ByteString m r
+    """
+    P.mapM_(bs => liftIO(_B.hPut(handle, bs)))
+
+
+# Pipes:
+
+
+def elemIndices(x: int) -> Pipe[bytes, int, T.Never] =
+    """
+    elemIndices :: (Monad m, Num n) => Word8 -> Pipe ByteString n m r
+    """
+    findIndices((.==x))
+
+
+def findIndices(pred: int -> T.Any) -> Pipe[bytes, int, T.Never] =
+    """
+    findIndices :: (Monad m, Num n) => (Word8 -> Bool) -> Pipe ByteString n m r
+    """
+    connect(P.mapFoldable(ident), P.findIndices(pred))
+
+
+# Folds:
+
+
+def toLazy(p: Producer[bytes, T.Any]) -> bytes =
+    """
+    toLazy :: Producer ByteString Identity () -> BL.ByteString
+    """
+    b"".join(P.toList(p))
+
+
+def toLazyM(p: Producer[bytes, T.Any]) -> T.Any =
+    """
+    toLazyM :: Monad m => Producer ByteString m () -> m BL.ByteString
+    """
+    fmap(b"".join, P.toListM(p))
+
+
+def toLazyM_(p: Producer[bytes, T.Any]) -> T.Any =
+    """
+    toLazyM' :: Monad m => Producer ByteString m a -> m (BL.ByteString, a)
+    """
+    fmap((def ((pieces, r)) => (b"".join(pieces), r)), P.toListM_(p))
+
+
+def elemIndex(x: int, p: Producer[bytes, T.Any]) -> T.Any =
+    """
+    elemIndex :: (Monad m, Num n) => Word8 -> Producer ByteString m () -> m (Maybe n)
+    """
+    findIndex((.==x), p)
+
+
+def findIndex(pred: int -> T.Any, p: Producer[bytes, T.Any]) -> T.Any =
+    """
+    findIndex :: (Monad m, Num n) => (Word8 -> Bool) -> Producer ByteString m () -> m (Maybe n)
+    """
+    P.head(connect(p, findIndices(pred)))
+
+
+# Lines and words:
+
+
+#: lines :: Monad m => Lens' (Producer ByteString m x) (FreeT (Producer ByteString m) m x)
+lines: Lens
+#: unlines :: Monad m => Lens' (FreeT (Producer ByteString m) m x) (Producer ByteString m x)
+unlines: Lens
+lines, unlines = lines_and_unlines(b"\n")
+
+
+def unwords(found: FreeT) -> Producer[bytes, T.Any] =
+    """
+    unwords :: Monad m => FreeT (Producer ByteString m) m x -> Producer ByteString m x
+    """
+    intercalates(yield_(b" "), found)
+
+
+__all__ = [
+    "take",
+    "takeWhile",
+    "head",
+    "last",
+    "null",
+    "length",
+    "maximum",
+    "minimum",
+    "find",
+    "index",
+    "splitAt",
+    "span",
+    "break_",
+    "breakOn",
+    "groupBy",
+    "group",
+    "word",
+    "line",
+    "drop",
+    "dropWhile",
+    "intersperse",
+    "pack",
+    "unpack",
+    "chunksOf",
+    "chunksOf_",
+    "splitsWith",
+    "splits",
+    "splitOn",
+    "groupsBy",
+    "groups",
+    "concatMap",
+    "elem",
+    "notElem",
+    "words",
+    "map",
+    "filter",
+    "any",
+    "all",
+    "scan",
+    "count",
+    "fromLazy",
+    "stdin",
+    "fromHandle",
+    "hGetSome",
+    "hGetNonBlocking",
+    "hGet",
+    "hGetRange",
+    "hGetSomeN",
+    "hGetN",
+    "stdout",
+    "toHandle",
+    "elemIndices",
+    "findIndices",
+    "toLazy",
+    "toLazyM",
+    "toLazyM_",
+    "foldBytes",
+    "elemIndex",
+    "findIndex",
+    "nextByte",
+    "drawByte",
+    "unDrawByte",
+    "peekByte",
+    "isEndOfBytes",
+    "lines",
+    "unlines",
+    "unwords",
+    "intercalates",
+    "concats",
+    "FreeT",
+    "Parser",
+]

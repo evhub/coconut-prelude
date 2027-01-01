@@ -1,0 +1,33 @@
+"""
+Control.Monad.Trans.MSF.Reader: MSFs in a ReaderT, whose environment can change
+from one input to the next.
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.MonadicStreamFunction.InternalCore import MSF, AnyMSF, asMSF, morphGS
+
+
+def readerS[R, A, B](msf: AnyMSF[T.Any, (R; A), B]) -> MSF[T.Any, A, B] =
+    """
+    readerS :: Monad m => MSF m (r, a) b -> MSF (ReaderT r m) a b
+    """
+    morphGS((f, x) => ReaderT(env => f((env, x))), msf)
+
+
+def runReaderS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, (T.Any; A), B] =
+    """
+    runReaderS :: Monad m => MSF (ReaderT r m) a b -> MSF m (r, a) b
+    """
+    morphGS((f, pair) => runReaderT(f(pair[1]), pair[0]), msf)
+
+
+def runReaderS_[A, B](msf: AnyMSF[T.Any, A, B], env: T.Any) -> MSF[T.Any, A, B] =
+    """
+    runReaderS_ :: Monad m => MSF (ReaderT s m) a b -> s -> MSF m a b
+    """
+    asMSF((,)$(env)).__andThen__(runReaderS(msf))
+
+
+__all__ = ["ReaderT", "runReaderT", "readerS", "runReaderS", "runReaderS_"]

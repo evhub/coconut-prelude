@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86d8596d
+# __coconut_hash__ = 0xbaf7783
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/Index.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -582,8 +582,8 @@ def build(entries: Entries[_coconut_typevar_E_0]) -> Either[_coconut_typevar_E_0
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #212 (line in Coconut source)
     if TYPE_CHECKING:  #212 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #212 (line in Coconut source)
-        _coconut_match_set_name_error = _coconut_sentinel  #212 (line in Coconut source)
-        error = _coconut_sentinel  #212 (line in Coconut source)
+        _coconut_match_set_name_error = _coconut.unmatched  #212 (line in Coconut source)
+        error = _coconut.unmatched  #212 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #212 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #212 (line in Coconut source)
         if _coconut_match_temp_6 is not None:  #212 (line in Coconut source)
@@ -600,8 +600,8 @@ def build(entries: Entries[_coconut_typevar_E_0]) -> Either[_coconut_typevar_E_0
     if _coconut_case_match_check_0 is False:  #213 (line in Coconut source)
         if TYPE_CHECKING:  #213 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #213 (line in Coconut source)
-            _coconut_match_set_name_builder = _coconut_sentinel  #213 (line in Coconut source)
-            builder = _coconut_sentinel  #213 (line in Coconut source)
+            _coconut_match_set_name_builder = _coconut.unmatched  #213 (line in Coconut source)
+            builder = _coconut.unmatched  #213 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #213 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #213 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #213 (line in Coconut source)
@@ -831,8 +831,8 @@ async def hReadEntryHeaderOrEof(handle: T.Any, offset: int) -> IO[Maybe[(_coconu
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #380 (line in Coconut source)
     if TYPE_CHECKING:  #380 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #380 (line in Coconut source)
-        _coconut_match_set_name_entry = _coconut_sentinel  #380 (line in Coconut source)
-        entry = _coconut_sentinel  #380 (line in Coconut source)
+        _coconut_match_set_name_entry = _coconut.unmatched  #380 (line in Coconut source)
+        entry = _coconut.unmatched  #380 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Next if TYPE_CHECKING or _coconut_type(Next) is _coconut_type else _coconut_checkable(Next)):  #380 (line in Coconut source)
         _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Next, 'Next', 2)  # type: _coconut_matched_fields  #380 (line in Coconut source)
         if _coconut_match_temp_9 is not None:  #380 (line in Coconut source)
@@ -854,8 +854,8 @@ async def hReadEntryHeaderOrEof(handle: T.Any, offset: int) -> IO[Maybe[(_coconu
     if _coconut_case_match_check_1 is False:  #384 (line in Coconut source)
         if TYPE_CHECKING:  #384 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #384 (line in Coconut source)
-            _coconut_match_set_name_error = _coconut_sentinel  #384 (line in Coconut source)
-            error = _coconut_sentinel  #384 (line in Coconut source)
+            _coconut_match_set_name_error = _coconut.unmatched  #384 (line in Coconut source)
+            error = _coconut.unmatched  #384 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Fail if TYPE_CHECKING or _coconut_type(Fail) is _coconut_type else _coconut_checkable(Fail)):  #384 (line in Coconut source)
             _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_1, Fail, 'Fail', 1)  # type: _coconut_matched_fields  #384 (line in Coconut source)
             if _coconut_match_temp_11 is not None:  #384 (line in Coconut source)
@@ -889,8 +889,8 @@ async def hReadEntryHeader(handle: T.Any, offset: int) -> IO[Entry]:  #389 (line
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #396 (line in Coconut source)
     if TYPE_CHECKING:  #396 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #396 (line in Coconut source)
-        _coconut_match_set_name_entry = _coconut_sentinel  #396 (line in Coconut source)
-        entry = _coconut_sentinel  #396 (line in Coconut source)
+        _coconut_match_set_name_entry = _coconut.unmatched  #396 (line in Coconut source)
+        entry = _coconut.unmatched  #396 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Next if TYPE_CHECKING or _coconut_type(Next) is _coconut_type else _coconut_checkable(Next)):  #396 (line in Coconut source)
         _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_2, Next, 'Next', 2)  # type: _coconut_matched_fields  #396 (line in Coconut source)
         if _coconut_match_temp_12 is not None:  #396 (line in Coconut source)
@@ -903,8 +903,8 @@ async def hReadEntryHeader(handle: T.Any, offset: int) -> IO[Entry]:  #389 (line
     if _coconut_case_match_check_2 is False:  #398 (line in Coconut source)
         if TYPE_CHECKING:  #398 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #398 (line in Coconut source)
-            _coconut_match_set_name_error = _coconut_sentinel  #398 (line in Coconut source)
-            error = _coconut_sentinel  #398 (line in Coconut source)
+            _coconut_match_set_name_error = _coconut.unmatched  #398 (line in Coconut source)
+            error = _coconut.unmatched  #398 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Fail if TYPE_CHECKING or _coconut_type(Fail) is _coconut_type else _coconut_checkable(Fail)):  #398 (line in Coconut source)
             _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_2, Fail, 'Fail', 1)  # type: _coconut_matched_fields  #398 (line in Coconut source)
             if _coconut_match_temp_13 is not None:  #398 (line in Coconut source)
@@ -946,8 +946,8 @@ async def hReadEntry(handle: T.Any, offset: int) -> IO[Entry]:  #405 (line in Co
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #411 (line in Coconut source)
     if TYPE_CHECKING:  #411 (line in Coconut source)
         _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #411 (line in Coconut source)
-        _coconut_match_set_name_size = _coconut_sentinel  #411 (line in Coconut source)
-        size = _coconut_sentinel  #411 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut.unmatched  #411 (line in Coconut source)
+        size = _coconut.unmatched  #411 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, NormalFile if TYPE_CHECKING or _coconut_type(NormalFile) is _coconut_type else _coconut_checkable(NormalFile)):  #411 (line in Coconut source)
         _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_3, NormalFile, 'NormalFile', 2)  # type: _coconut_matched_fields  #411 (line in Coconut source)
         if _coconut_match_temp_15 is not None:  #411 (line in Coconut source)
@@ -961,10 +961,10 @@ async def hReadEntry(handle: T.Any, offset: int) -> IO[Entry]:  #405 (line in Co
     if _coconut_case_match_check_3 is False:  #415 (line in Coconut source)
         if TYPE_CHECKING:  #415 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #415 (line in Coconut source)
-            _coconut_match_set_name_code = _coconut_sentinel  #415 (line in Coconut source)
-            _coconut_match_set_name_size = _coconut_sentinel  #415 (line in Coconut source)
-            code = _coconut_sentinel  #415 (line in Coconut source)
-            size = _coconut_sentinel  #415 (line in Coconut source)
+            _coconut_match_set_name_code = _coconut.unmatched  #415 (line in Coconut source)
+            _coconut_match_set_name_size = _coconut.unmatched  #415 (line in Coconut source)
+            code = _coconut.unmatched  #415 (line in Coconut source)
+            size = _coconut.unmatched  #415 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_3, OtherEntryType if TYPE_CHECKING or _coconut_type(OtherEntryType) is _coconut_type else _coconut_checkable(OtherEntryType)):  #415 (line in Coconut source)
             _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_3, OtherEntryType, 'OtherEntryType', 3)  # type: _coconut_matched_fields  #415 (line in Coconut source)
             if _coconut_match_temp_16 is not None:  #415 (line in Coconut source)
@@ -989,8 +989,8 @@ async def _end_from(handle: T.Any, offset: int) -> IO[int]:  #424 (line in Cocon
     _coconut_case_match_check_4 = False  # type: _coconut.bool  #426 (line in Coconut source)
     if TYPE_CHECKING:  #426 (line in Coconut source)
         _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #426 (line in Coconut source)
-        _coconut_match_set_name_after = _coconut_sentinel  #426 (line in Coconut source)
-        after = _coconut_sentinel  #426 (line in Coconut source)
+        _coconut_match_set_name_after = _coconut.unmatched  #426 (line in Coconut source)
+        after = _coconut.unmatched  #426 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_4, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #426 (line in Coconut source)
         _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #426 (line in Coconut source)
         if _coconut_match_temp_17 is not None:  #426 (line in Coconut source)
@@ -1045,8 +1045,8 @@ def hSeekEndEntryOffset(handle: T.Any, index: Maybe[TarIndex]) -> IO[int]:  #433
     _coconut_case_match_check_5 = False  # type: _coconut.bool  #440 (line in Coconut source)
     if TYPE_CHECKING:  #440 (line in Coconut source)
         _coconut_case_match_to_5_orig = _coconut_case_match_to_5  #440 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #440 (line in Coconut source)
-        found = _coconut_sentinel  #440 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut.unmatched  #440 (line in Coconut source)
+        found = _coconut.unmatched  #440 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_5, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #440 (line in Coconut source)
         _coconut_match_temp_20 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #440 (line in Coconut source)
         if _coconut_match_temp_20 is not None:  #440 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb42fe253
+# __coconut_hash__ = 0xc41aa328
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Types/Canonical.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -191,6 +191,7 @@ class DotGraph(_coconut_data_fields_DotGraph[_coconut_typevar_N_0],  #49 (line i
         _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #49 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (strictGraph, directedGraph, graphID, graphStatements,) = _coconut.data_field_getters(4)  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #49 (line in Coconut source)
@@ -314,6 +315,7 @@ class DotStmts(_coconut_data_fields_DotStmts[_coconut_typevar_N_1], _coconut.typ
         _asdict = _coconut.data_fields_asdict  #104 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #104 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #104 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #104 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (attrStmts, subGraphs, nodeStmts, edgeStmts,) = _coconut.data_field_getters(4)  #104 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #104 (line in Coconut source)
     def __new__(cls,  #104 (line in Coconut source)
@@ -425,6 +427,7 @@ class DotSG(_coconut_data_fields_DotSG[_coconut_typevar_N_2], _coconut.typing.Ge
         _asdict = _coconut.data_fields_asdict  #156 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #156 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #156 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #156 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (isCluster, subGraphID, subGraphStmts,) = _coconut.data_field_getters(3)  #156 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #156 (line in Coconut source)
     __record_syntax__ = True  #165 (line in Coconut source)

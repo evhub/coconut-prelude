@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9833520
+# __coconut_hash__ = 0x4227e081
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Codec/Xlsx/Types/Drawing/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -437,6 +437,7 @@ class BlipFillProperties(_coconut_data_fields_BlipFillProperties[_coconut_typeva
         _asdict = _coconut.data_fields_asdict  #128 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #128 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #128 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (imageInfo, fillMode,) = _coconut.data_field_getters(2)  #128 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
     def __new__(cls, imageInfo: _coconut.typing.Optional[_coconut_typevar_A_0]=None, fillMode: _coconut.typing.Optional[FillMode]=None):  #128 (line in Coconut source)
@@ -501,6 +502,7 @@ class Picture(_coconut_data_fields_Picture[_coconut_typevar_P_0], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #134 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #134 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #134 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #134 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (nonVisual, blipFill, shapeProperties, macro, published,) = _coconut.data_field_getters(5)  #134 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #134 (line in Coconut source)
     def __new__(cls,  #134 (line in Coconut source)
@@ -561,6 +563,7 @@ class Graphic(_coconut_data_fields_Graphic[_coconut_typevar_G_0], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #144 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #144 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #144 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #144 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (nonVisual, chartSpace, transform,) = _coconut.data_field_getters(3)  #144 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #144 (line in Coconut source)
     def __new__(cls,  #144 (line in Coconut source)
@@ -666,6 +669,7 @@ class Anchor(_coconut_data_fields_Anchor[_coconut_typevar_P_2, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #163 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #163 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #163 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #163 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (anchoring, object, clientData,) = _coconut.data_field_getters(3)  #163 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #163 (line in Coconut source)
     def __new__(cls,  #163 (line in Coconut source)
@@ -716,6 +720,7 @@ class Drawing(_coconut_data_fields_Drawing[_coconut_typevar_P_3, _coconut_typeva
         _asdict = _coconut.data_fields_asdict  #171 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #171 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #171 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #171 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (anchors,) = _coconut.data_field_getters(1)  #171 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('anchors',))  #171 (line in Coconut source)

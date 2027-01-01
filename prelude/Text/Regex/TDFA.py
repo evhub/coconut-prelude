@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x54d73282
+# __coconut_hash__ = 0xeb01d851
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Regex/TDFA.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -287,8 +287,8 @@ def compile_(  #86 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #98 (line in Coconut source)
     if TYPE_CHECKING:  #98 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #98 (line in Coconut source)
-        _coconut_match_set_name_message = _coconut_sentinel  #98 (line in Coconut source)
-        message = _coconut_sentinel  #98 (line in Coconut source)
+        _coconut_match_set_name_message = _coconut.unmatched  #98 (line in Coconut source)
+        message = _coconut.unmatched  #98 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #98 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #98 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #98 (line in Coconut source)
@@ -301,8 +301,8 @@ def compile_(  #86 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #99 (line in Coconut source)
         if TYPE_CHECKING:  #99 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #99 (line in Coconut source)
-            _coconut_match_set_name_program = _coconut_sentinel  #99 (line in Coconut source)
-            program = _coconut_sentinel  #99 (line in Coconut source)
+            _coconut_match_set_name_program = _coconut.unmatched  #99 (line in Coconut source)
+            program = _coconut.unmatched  #99 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #99 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #99 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #99 (line in Coconut source)
@@ -349,8 +349,8 @@ def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.U
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #115 (line in Coconut source)
     if TYPE_CHECKING:  #115 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #115 (line in Coconut source)
-        _coconut_match_set_name_message = _coconut_sentinel  #115 (line in Coconut source)
-        message = _coconut_sentinel  #115 (line in Coconut source)
+        _coconut_match_set_name_message = _coconut.unmatched  #115 (line in Coconut source)
+        message = _coconut.unmatched  #115 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #115 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #115 (line in Coconut source)
@@ -364,8 +364,8 @@ def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.U
     if _coconut_case_match_check_1 is False:  #118 (line in Coconut source)
         if TYPE_CHECKING:  #118 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #118 (line in Coconut source)
-            _coconut_match_set_name_regex = _coconut_sentinel  #118 (line in Coconut source)
-            regex = _coconut_sentinel  #118 (line in Coconut source)
+            _coconut_match_set_name_regex = _coconut.unmatched  #118 (line in Coconut source)
+            regex = _coconut.unmatched  #118 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #118 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #118 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #118 (line in Coconut source)
@@ -412,8 +412,8 @@ def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #134 (line in Coconut source)
     if TYPE_CHECKING:  #134 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #134 (line in Coconut source)
-        _coconut_match_set_name_message = _coconut_sentinel  #134 (line in Coconut source)
-        message = _coconut_sentinel  #134 (line in Coconut source)
+        _coconut_match_set_name_message = _coconut.unmatched  #134 (line in Coconut source)
+        message = _coconut.unmatched  #134 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #134 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #134 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #134 (line in Coconut source)
@@ -426,8 +426,8 @@ def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.
     if _coconut_case_match_check_2 is False:  #135 (line in Coconut source)
         if TYPE_CHECKING:  #135 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #135 (line in Coconut source)
-            _coconut_match_set_name_regex = _coconut_sentinel  #135 (line in Coconut source)
-            regex = _coconut_sentinel  #135 (line in Coconut source)
+            _coconut_match_set_name_regex = _coconut.unmatched  #135 (line in Coconut source)
+            regex = _coconut.unmatched  #135 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #135 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #135 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #135 (line in Coconut source)

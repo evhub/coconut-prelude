@@ -1,0 +1,30 @@
+"""
+Control.Monad.Trans.MSF.Writer: MSFs in a WriterT, whose log can be an output.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT
+from prelude.Data.MonadicStreamFunction.InternalCore import MSF, AnyMSF, morphGS
+
+
+def writerS[A, B, W](msf: AnyMSF[T.Any, A, (W; B)]) -> MSF[T.Any, A, B] =
+    """
+    writerS :: (Monad m, Monoid w) => MSF m a (w, b) -> MSF (WriterT w m) a b
+    """
+    morphGS(
+        (f, x) => WriterT(fmap((def (((w, y), after)) => ((y, after), w)), f(x))), msf
+    )
+
+
+def runWriterS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, A, (T.Any; B)] =
+    """
+    runWriterS :: Monad m => MSF (WriterT s m) a b -> MSF m a (s, b)
+    """
+    morphGS(
+        (f, x) => fmap((def (((y, after), w)) => ((w, y), after)), runWriterT(f(x))), msf
+    )
+
+
+__all__ = ["WriterT", "runWriterT", "writerS", "runWriterS"]

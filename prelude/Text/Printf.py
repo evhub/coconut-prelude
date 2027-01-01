@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x39934cbc
+# __coconut_hash__ = 0x2b2d92e7
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Text/Printf.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -586,8 +586,6 @@ else:  #181 (line in Coconut source)
     @_coconut_match_params('0 flags, width, prec, conv, arg', {"flags": 'str', "width": '_coconut.typing.Optional[int]', "prec": '_coconut.typing.Optional[int]', "conv": 'str', "arg": 'T.Any', "return": 'str'})  #181 (line in Coconut source)
     def _format_one(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #181 (line in Coconut source)
 
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #181 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #181 (line in Coconut source)
         while True:  #181 (line in Coconut source)
             _coconut_match_check_1 = False  # type: _coconut.bool  #181 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #181 (line in Coconut source)
@@ -644,8 +642,8 @@ else:  #181 (line in Coconut source)
                     except _coconut.NameError:  #187 (line in Coconut source)
                         _coconut_tre_check_0 = False  #187 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #187 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #187 (line in Coconut source)
-                            flags, width, prec, _default_conv(arg), arg)  #188 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #187 (line in Coconut source)
+                            flags, width, prec, _default_conv(arg), arg,), {}  #188 (line in Coconut source)
                         continue  #187 (line in Coconut source)
                     else:  #187 (line in Coconut source)
                         return _coconut_tail_call_of(_format_one)(  #187 (line in Coconut source)

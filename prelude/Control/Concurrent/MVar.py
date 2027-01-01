@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa831d552
+# __coconut_hash__ = 0xad3e8020
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Control/Concurrent/MVar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -188,10 +188,10 @@ class MVar(_coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut
                 @_coconut_match_params('1 _coconut_match_arg_0')  #84 (line in Coconut source)
                 def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
                     if TYPE_CHECKING:  #84 (line in Coconut source)
-                        _coconut_match_set_name_cond = _coconut_sentinel  #84 (line in Coconut source)
-                        _coconut_match_set_name_cell = _coconut_sentinel  #84 (line in Coconut source)
-                        cond = _coconut_sentinel  #84 (line in Coconut source)
-                        cell = _coconut_sentinel  #84 (line in Coconut source)
+                        _coconut_match_set_name_cond = _coconut.unmatched  #84 (line in Coconut source)
+                        _coconut_match_set_name_cell = _coconut.unmatched  #84 (line in Coconut source)
+                        cond = _coconut.unmatched  #86 (line in Coconut source)
+                        cell = _coconut.unmatched  #86 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #84 (line in Coconut source)
                     if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #84 (line in Coconut source)
                         _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #84 (line in Coconut source)
@@ -504,10 +504,10 @@ def modifyMVar(mvar: MVar[_coconut_typevar_A_11], func: _coconut.typing.Callable
         @_coconut_match_params('1 _coconut_match_arg_0')  #236 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #236 (line in Coconut source)
             if TYPE_CHECKING:  #236 (line in Coconut source)
-                _coconut_match_set_name_new_value = _coconut_sentinel  #236 (line in Coconut source)
-                _coconut_match_set_name_result = _coconut_sentinel  #236 (line in Coconut source)
-                new_value = _coconut_sentinel  #236 (line in Coconut source)
-                result = _coconut_sentinel  #236 (line in Coconut source)
+                _coconut_match_set_name_new_value = _coconut.unmatched  #236 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut.unmatched  #236 (line in Coconut source)
+                new_value = _coconut.unmatched  #240 (line in Coconut source)
+                result = _coconut.unmatched  #240 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #240 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #236 (line in Coconut source)
@@ -572,10 +572,10 @@ def modifyMVarMasked(mvar: MVar[_coconut_typevar_A_13], func: _coconut.typing.Ca
         @_coconut_match_params('1 _coconut_match_arg_0')  #263 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #263 (line in Coconut source)
             if TYPE_CHECKING:  #263 (line in Coconut source)
-                _coconut_match_set_name_new_value = _coconut_sentinel  #263 (line in Coconut source)
-                _coconut_match_set_name_result = _coconut_sentinel  #263 (line in Coconut source)
-                new_value = _coconut_sentinel  #263 (line in Coconut source)
-                result = _coconut_sentinel  #263 (line in Coconut source)
+                _coconut_match_set_name_new_value = _coconut.unmatched  #263 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut.unmatched  #263 (line in Coconut source)
+                new_value = _coconut.unmatched  #267 (line in Coconut source)
+                result = _coconut.unmatched  #267 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #267 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #263 (line in Coconut source)

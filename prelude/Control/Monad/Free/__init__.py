@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x35727420
+# __coconut_hash__ = 0xf46e45b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Monad/Free/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -226,6 +226,7 @@ class Pure(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #35 (line in Coconut source)
@@ -257,6 +258,7 @@ class Free(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fx,) = _coconut.data_field_getters(1)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #36 (line in Coconut source)
@@ -292,6 +294,7 @@ class FreeBind(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fie
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #37 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (m, cont,) = _coconut.data_field_getters(2)  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #37 (line in Coconut source)
@@ -363,10 +366,10 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #98 (li
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #100 (line in Coconut source)
         if TYPE_CHECKING:  #100 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #100 (line in Coconut source)
-            _coconut_match_set_name_inner = _coconut_sentinel  #100 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #100 (line in Coconut source)
-            inner = _coconut_sentinel  #100 (line in Coconut source)
-            cont = _coconut_sentinel  #100 (line in Coconut source)
+            _coconut_match_set_name_inner = _coconut.unmatched  #100 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #100 (line in Coconut source)
+            inner = _coconut.unmatched  #100 (line in Coconut source)
+            cont = _coconut.unmatched  #100 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, FreeBind):  #100 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_data_fields(_coconut_case_match_to_0, FreeBind, 'FreeBind', 2)  #100 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #100 (line in Coconut source)
@@ -391,8 +394,8 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #98 (li
             if TYPE_CHECKING:  #102 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #102 (line in Coconut source)
                 assert not _coconut.isinstance(m, FreeBind)  #102 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #102 (line in Coconut source)
-                x = _coconut_sentinel  #102 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #102 (line in Coconut source)
+                x = _coconut.unmatched  #102 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Pure):  #102 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_case_match_to_0, Pure, 'Pure', 1)  #102 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #102 (line in Coconut source)
@@ -409,8 +412,8 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #98 (li
                 _coconut_match_to_0 = next_cont  #106 (line in Coconut source)
                 _coconut_match_check_0 = False  #106 (line in Coconut source)
                 if TYPE_CHECKING:  #106 (line in Coconut source)
-                    _coconut_match_set_name_inner_conts = _coconut_sentinel  #106 (line in Coconut source)
-                    inner_conts = _coconut_sentinel  #106 (line in Coconut source)
+                    _coconut_match_set_name_inner_conts = _coconut.unmatched  #106 (line in Coconut source)
+                    inner_conts = _coconut.unmatched  #106 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_to_0, _Conts):  #106 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_to_0 if _coconut_type(_coconut_match_to_0) is _Conts and _coconut.len(_coconut_match_to_0) == 1 else _coconut_match_data_fields(_coconut_match_to_0, _Conts, '_Conts', 1)  #106 (line in Coconut source)
                     if _coconut_match_temp_2 is not None:  #106 (line in Coconut source)
@@ -450,8 +453,8 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #98 (li
         if _coconut_case_match_check_0 is False:  #114 (line in Coconut source)
             if TYPE_CHECKING:  #114 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #114 (line in Coconut source)
-                _coconut_match_set_name_fx = _coconut_sentinel  #114 (line in Coconut source)
-                fx = _coconut_sentinel  #114 (line in Coconut source)
+                _coconut_match_set_name_fx = _coconut.unmatched  #114 (line in Coconut source)
+                fx = _coconut.unmatched  #114 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Free):  #114 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_case_match_to_0, Free, 'Free', 1)  #114 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #114 (line in Coconut source)

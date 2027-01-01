@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b17c787
+# __coconut_hash__ = 0x18469ee0
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/HTTP/Conduit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -171,8 +171,8 @@ def http(req: Request, manager: Manager) -> T.Any:  #54 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #59 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #59 (line in Coconut source)
             if TYPE_CHECKING:  #59 (line in Coconut source)
-                _coconut_match_set_name_res = _coconut_sentinel  #59 (line in Coconut source)
-                res = _coconut_sentinel  #59 (line in Coconut source)
+                _coconut_match_set_name_res = _coconut.unmatched  #59 (line in Coconut source)
+                res = _coconut.unmatched  #60 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #60 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #59 (line in Coconut source)

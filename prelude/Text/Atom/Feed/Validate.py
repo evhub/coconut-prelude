@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c4866d7
+# __coconut_hash__ = 0xe4f7c26a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/Atom/Feed/Validate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -113,6 +113,8 @@ from prelude.Text.Atom.Feed.Import import pNodes  #14 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    class _coconut_type_first_VTree(_coconut.type_first['VTree']): pass  # pyright: ignore[reportMissingTypeArgument]  #17 (line in Coconut source)
 class _coconut_union_VTree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #17 (line in Coconut source)
     """
     data VTree a = VNode [a] [VTree a] | VLeaf [a]
@@ -125,7 +127,9 @@ class _coconut_union_VTree(_coconut.union_base, _coconut.typing.Generic[_coconut
         _coconut_union_variants = ('VNode', 'VLeaf')  #17 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_VTree = _coconut.class_named(_coconut_py_str('VTree'))(_coconut_union_VTree)  #17 (line in Coconut source)
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    class _coconut_data_fields_VNode(_coconut.typing.Tuple['_coconut.typing.Sequence[_coconut_typevar_A_0]', '_coconut.typing.Sequence[VTree[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #21 (line in Coconut source)
+    class _coconut_data_tuple_VNode(_coconut.typing.Tuple['_coconut.typing.Sequence[_coconut_typevar_A_0]', '_coconut.typing.Sequence[VTree[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #21 (line in Coconut source)
+        pass  #21 (line in Coconut source)
+    class _coconut_data_fields_VNode(_coconut_type_first_VTree, _coconut_data_tuple_VNode[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #21 (line in Coconut source)
         __match_args__ = ('values', 'subtrees')  #21 (line in Coconut source)
         def __new__(cls, values: '_coconut.typing.Sequence[_coconut_typevar_A_0]', subtrees: '_coconut.typing.Sequence[VTree[_coconut_typevar_A_0]]'):  #21 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #21 (line in Coconut source)
@@ -158,11 +162,14 @@ class VNode(_coconut_union_VTree[_coconut_typevar_A_0], _coconut_data_fields_VNo
         _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #21 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (values, subtrees,) = _coconut.data_field_getters(2)  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('values', 'subtrees'))  #21 (line in Coconut source)
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    class _coconut_data_fields_VLeaf(_coconut.typing.Tuple['_coconut.typing.Sequence[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
+    class _coconut_data_tuple_VLeaf(_coconut.typing.Tuple['_coconut.typing.Sequence[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
+        pass  #22 (line in Coconut source)
+    class _coconut_data_fields_VLeaf(_coconut_type_first_VTree, _coconut_data_tuple_VLeaf[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coconut source)
         __match_args__ = ('values',)  #22 (line in Coconut source)
         def __new__(cls, values: '_coconut.typing.Sequence[_coconut_typevar_A_0]'):  #22 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #22 (line in Coconut source)
@@ -191,6 +198,7 @@ class VLeaf(_coconut_union_VTree[_coconut_typevar_A_0], _coconut_data_fields_VLe
         _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #22 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (values,) = _coconut.data_field_getters(1)  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('values',))  #22 (line in Coconut source)
@@ -198,7 +206,8 @@ class VLeaf(_coconut_union_VTree[_coconut_typevar_A_0], _coconut_data_fields_VLe
 
 #: type ValidatorResult = VTree (Bool, String)
 if TYPE_CHECKING:  #17 (line in Coconut source)
-    VTree: _coconut.typing.TypeAlias = _coconut.typing.Union[VNode[_coconut_typevar_A_0], VLeaf[_coconut_typevar_A_0]]  #17 (line in Coconut source)
+    _coconut_never_type_VTree: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_VNode[_coconut.typing.Any], _coconut_data_tuple_VLeaf[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #17 (line in Coconut source)
+    VTree: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_VTree, VNode[_coconut_typevar_A_0], VLeaf[_coconut_typevar_A_0]]  #17 (line in Coconut source)
 else:  #17 (line in Coconut source)
     _coconut_union_VTree.__union_variants__ = (VNode, VLeaf)  #17 (line in Coconut source)
     _coconut_union_VTree.__union__ = _coconut_union_VTree  #17 (line in Coconut source)
@@ -420,8 +429,8 @@ def checkEntryAuthor(element: Element) -> ValidatorResult:  #110 (line in Coconu
     if _coconut_case_match_check_1 is False:  #123 (line in Coconut source)
         if TYPE_CHECKING:  #123 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #123 (line in Coconut source)
-            _coconut_match_set_name_source = _coconut_sentinel  #123 (line in Coconut source)
-            source = _coconut_sentinel  #123 (line in Coconut source)
+            _coconut_match_set_name_source = _coconut.unmatched  #123 (line in Coconut source)
+            source = _coconut.unmatched  #123 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #123 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #123 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #123 (line in Coconut source)

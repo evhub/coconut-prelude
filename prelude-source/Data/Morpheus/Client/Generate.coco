@@ -1,0 +1,381 @@
+"""
+Data.Morpheus.Client.Generate: writes the types of some queries' variables and
+responses, from a server's schema. Haskell declares them as it's compiled
+(declareGlobalTypes, declareLocalTypes); here they're a module in Coconut, so
+that they can be read, and pyright knows them:
+
+    printTypes(GQL(b"type Query { hero: Hero! } type Hero { name: String! }"), [
+        "query GetHero { hero { name } }",
+    ])
+
+gives a Success with
+
+    data GetHeroHero(name: str) from ClientObject
+
+    @requestType("query GetHero { hero { name } }")
+    data GetHero(hero: GetHeroHero) from ClientObject
+
+after a docstring and imports. A name such as GetHeroHero is the path to what
+has the type. Where there could be values of a few types, there's a type for
+each that the query asks about, and one for the rest; and what a named
+fragment asks for has a type that's named after it, wherever it's used.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.source import safe_name
+from prelude.base.types import Nothing, Unit, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.Client.Schema import SchemaSource, parseSchema, schemaSource
+from prelude.Data.Morpheus.Core import parseRequest, validateRequest
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.AST import (
+    Field, Operation, Schema, SelectionField, SelectionSet, Selections, TypeDefinition,
+    SelectionContent, TypeRef, UnionSelection,
+)
+from prelude.Data.Morpheus.Internal.Error import asError
+from prelude.Data.Morpheus.Internal.Input import WITHOUT_VARIABLES, defaultConfig
+from prelude.Data.Morpheus.Internal.IO import GQLRequest
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, each, failed
+from prelude.Data.Morpheus.Internal.Source import (
+    Definition,
+    Modules,
+    annotated,
+    capital,
+    listed,
+    longText,
+    moduleOf,
+    quotedText,
+    shownScalars,
+    sourceOf,
+    tupled,
+    writeModule,
+)
+
+
+data _Scope(schema: Schema, scalars: T.Mapping[str, str])
+
+
+_scalars: T.Mapping[str, str] = {
+    "Int": "int", "Float": "float", "String": "str", "Boolean": "bool", "ID": "ID",
+}
+
+
+def printTypes(
+    source: SchemaSource,
+    queries: str[],
+    scalars: T.Mapping[str, str] = fd{},
+) -> GQLResult[str] =
+    """
+    printTypes :: SchemaSource -> [ExecutableSource] -> HashMap TypeName Type -> GQLResult Text
+    -- scalars says which types a schema's own scalars have: {"Date": "str"}.
+    --  Any others are JSON Values.
+    """
+    parseSchema(source).__bind__(
+        schema => each(
+            _of_query$(_Scope(schema, {**_scalars, **shownScalars(scalars)})), queries
+        )
+    ).__bind__(
+        found => moduleOf(
+            "Types of GraphQL requests.", _MODULES, scalars, flatten(found)
+        )
+    )
+
+
+_MODULES: Modules = (
+    ("prelude.Data.Aeson", ["Value"]),
+    (
+        "prelude.Data.Morpheus.Client",
+        ["ClientEnum", "ClientObject", "ID", "requestType"],
+    ),
+)
+
+
+def _of_query(scope: _Scope, query: str) -> GQLResult[Definition[]] =
+    parseRequest(GQLRequest(query)).__bind__(
+        document => validateRequest(
+            defaultConfig._replace(validationMode=WITHOUT_VARIABLES),
+            scope.schema,
+            document,
+        ).__bind__(_of_operation$(scope, query, document.operation))
+    )
+
+
+def _of_operation(
+    scope: _Scope,
+    query: str,
+    raw: Operation,
+    operation: Operation,
+) -> GQLResult[Definition[]] =
+    (
+        failed("a query needs a name, for its type to have") if name == ""
+        else Success(
+            [
+                *arguments,
+                *_object(scope, name, root, operation.operationSelection, decorator),
+            ],
+            [
+                asError(
+                    f'missing "__typename" for selection {tag}. this can lead to undesired'
+                    + " behavior at runtime!"
+                )
+                for tag in _without_typename(operation.operationSelection)
+            ],
+        )
+    ) where:
+        name = capital(fromMaybe("", operation.operationName))
+        root = scope.schema.roots()[operation.operationType]
+        variables = raw.operationArguments.values()
+        arguments = [
+            *(
+                x
+                for variable in variables
+                for x in _named(scope, variable.variableType.typeConName, fs{})
+            ),
+            *([
+                _inputs(
+                    scope,
+                    name + "Args",
+                    [(x.variableName, x.variableType) for x in variables],
+                )
+            ] if variables else []),
+        ]
+        decorator = (
+            f"@requestType({longText(query)}{f', {name}Args' if variables else ''})\n"
+        )
+
+
+def _without_typename(selections: Selections) -> T.Iterator[str]:
+    """The types that are asked about without also asking which of them a value has."""
+    yield from flatten(
+        _tags_without(x.selectionContent) for x in selections if x `isinstance` Field
+    )
+
+
+case def _tags_without:
+    type(content: SelectionContent) -> str$[]
+    case(SelectionSet(selections)) = _without_typename(selections)
+    case(UnionSelection(default, tags)) = [
+        *(
+            tag.unionTagName
+            for tag in tags.values()
+            if not _has_typename([*tag.unionTagSelection, *fromMaybe([], default)])
+        ),
+        *flatten(
+            _without_typename(xs)
+            for xs in (fromMaybe([], default), *map(.unionTagSelection, tags.values()))
+        ),
+    ]
+    case(_) = []
+
+
+def _has_typename(selections: Selections) -> bool =
+    any(x `isinstance` Field and x.selectionName == "__typename" for x in selections)
+
+
+# What's answered:
+
+
+def _object(
+    scope: _Scope,
+    name: str,
+    tp: TypeDefinition,
+    selections: Selections,
+    decorator: str = "",
+    attributes: str[] = (),
+) -> Definition[] =
+    """An object's type, after those of its fields."""
+    [
+        *(x for _, _, more in fields for x in more),
+        (
+            [name],
+            decorator + _data(
+                name, [(key, shown, False) for key, shown, _ in fields], attributes
+            ),
+        ),
+    ] where:
+        fields = [
+            _field(scope, name, tp, x) for x in selections if x `isinstance` Field
+        ]
+
+
+def _field(
+    scope: _Scope,
+    owner: str,
+    tp: TypeDefinition,
+    selection: Field,
+) -> (str; str; Definition[]) =
+    (key, annotated(ref.typeWrappers, shown), definitions) where:
+        key = selection.key()
+        ref = (
+            TypeRef("String") if selection.selectionName == "__typename"
+            else _fields_of(tp)[selection.selectionName].fieldType
+        )
+        (shown, definitions) = _selected(
+            scope, owner + capital(key), ref.typeConName, selection.selectionContent
+        )
+
+
+def _fields_of(tp: TypeDefinition) -> _AST.FieldsDefinition =
+    match tp.typeContent:
+        case _AST.DataObject(_, fields) = fields
+        case _AST.DataInterface(fields) = fields
+        case _ = {}
+
+
+case def _selected:
+    """What a field has, and the types that are only for it."""
+    type(
+        scope: _Scope,
+        path: str,
+        name: str,
+        content: SelectionContent,
+    ) -> (str; Definition[])
+    case(scope, _, name, SelectionField()) = (
+        _shown(scope, name),
+        _named(scope, name, fs{}),
+    )
+    case(scope, path, name, SelectionSet(selections)) =
+        _maybe_fragment(scope, path, _type_of(scope, name), selections, ())
+    case(scope, path, name, UnionSelection(default, tags)) =
+        (path, [
+            *(x for _, more in variants for x in more),
+            ([path], f"type {path} = " + " | ".join(map(.[0], variants))),
+        ]) where:
+            variants = [
+                *(
+                    _maybe_fragment(
+                        scope,
+                        path + capital(tag.unionTagName),
+                        _type_of(scope, tag.unionTagName),
+                        tag.unionTagSelection,
+                        [f"__only__ = {_names(_possible(scope, tag.unionTagName))}"],
+                    )
+                    for tag in tags.values()
+                ),
+                _maybe_fragment(
+                    scope,
+                    path + ("Other" if default `isinstance` Nothing else capital(name)),
+                    _type_of(scope, name),
+                    fromMaybe([], default),
+                    [f"__except__ = {_names(sorted(frozenset(flatten(
+                        _possible(scope, tag) for tag in tags
+                    ))))}"],
+                ),
+            ]
+
+
+def _names(names: str[]) -> str = tupled(map(quotedText, names))
+
+
+def _possible(scope: _Scope, name: str) -> str[] =
+    """The objects that are of a type, if they implement it or are it."""
+    [tp.typeName for tp in scope.schema.possibleInterfaceTypes(name)]
+
+
+def _maybe_fragment(
+    scope: _Scope,
+    path: str,
+    tp: TypeDefinition,
+    selections: Selections,
+    attributes: str[],
+) -> (str; Definition[]) =
+    """What's all asked for by the same fragment has the fragment's name."""
+    (name, _object(scope, name, tp, selections, "", attributes)) where:
+        origins = {x.selectionOrigin for x in selections if x `isinstance` Field}
+        fragment = next(iter(origins)) if len(origins) == 1 else nothing
+        name = maybe(path, capital ..> ("Fragment"+.), fragment)
+
+
+def _type_of(scope: _Scope, name: str) -> TypeDefinition =
+    fromMaybe(_AST.mkScalar(name), scope.schema.lookupType(name))
+
+
+# What's both asked and answered:
+
+
+def _named(scope: _Scope, name: str, seen: T.FrozenSet[str]) -> Definition[] =
+    """An enum, or an input's type with the types of its fields."""
+    match _type_of(scope, name).typeContent:
+        case _ if name in seen = []
+        case _AST.DataEnum(members) = [([own, *(own + x.enumName for x in members)], "\n".join([
+            f"union {own} from ClientEnum:",
+            *(f"    data {own}{x.enumName}" for x in members),
+        ]))]
+        case _AST.DataInputObject(fields) = _input_type(fields)
+        case _AST.DataInputUnion(members) = _input_type(_AST.mkInputUnionFields(members))
+        case _ = []
+    where:
+        own = capital(name)
+
+        def _input_type(fields: _AST.FieldsDefinition) -> Definition[] = [
+            _inputs(scope, own, [(x.fieldName, x.fieldType) for x in fields.values()]),
+            *(
+                x
+                for field in fields.values()
+                for x in _named(scope, field.fieldType.typeConName, seen | {name})
+            ),
+        ]
+
+
+def _inputs(scope: _Scope, name: str, fields: (str; TypeRef)[]) -> Definition =
+    """A type whose fields that can be left out are its last ones."""
+    ([name], _data(name, [
+        (
+            key,
+            annotated(ref.typeWrappers, _shown(scope, ref.typeConName)),
+            ref.isNullable(),
+        )
+        for key, ref in sorted(fields, key=x => x[1].isNullable())
+    ]))
+
+
+def _shown(scope: _Scope, name: str) -> str =
+    match _type_of(scope, name).typeContent:
+        case _AST.DataScalar(_) = scope.scalars.get(name, "Value")
+        case _ = capital(name)
+
+
+def _data(name: str, fields: (str; str; bool)[], attributes: str[] = ()) -> str =
+    """A data type with some fields, each with whether it can be left out."""
+    "\n    ".join([
+        f"data {name}{listed(shown)} from ClientObject" + (":" if body else ""), *body,
+    ]) where:
+        names = [(key, safe_name(key)) for key, _, _ in fields]
+        shown = [
+            f"{safe_name(key)}: {tp}" + (" = None" if optional else "")
+            for key, tp, optional in fields
+        ]
+        renamed = [f'"{own}": "{key}"' for key, own in names if own != key]
+        body = [
+            *attributes,
+            *([f"__names__ = {{{', '.join(renamed)}}}"] if renamed else []),
+        ]
+
+
+# Files:
+
+
+def generateTypes(
+    schema: str,
+    queries: str[],
+    to: str,
+    scalars: T.Mapping[str, str] = fd{},
+) -> IO[Unit] =
+    """
+    generateTypes :: FilePath -> [FilePath] -> FilePath -> HashMap TypeName Type -> IO ()
+    -- from a schema's file, which is JSON if its name ends with .json, and
+    --  files with a query each, to a module. It shows any warnings.
+    """
+    IO(() => writeModule(to, printTypes(
+        schemaSource(schema, sourceOf(schema)),
+        [sourceOf(x).decode("utf-8") for x in queries],
+        scalars,
+    )))
+
+
+__all__ = [
+    "generateTypes",
+    "printTypes",
+]

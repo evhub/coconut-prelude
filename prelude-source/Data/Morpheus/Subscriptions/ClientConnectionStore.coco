@@ -1,0 +1,227 @@
+"""
+Data.Morpheus.Subscriptions.ClientConnectionStore: who's connected, and what
+they've subscribed to. It's immutable, and Updates are functions of it.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.foldable import mapM_
+from prelude.base.types import Just
+from prelude.Data.Map import alter
+from prelude.Data.Morpheus.Internal.IO import GQLResponse
+from prelude.Data.Morpheus.Subscriptions.Apollo import GqlData, toApolloResponse
+from prelude.Data.Morpheus.Subscriptions.Event import Event
+from prelude.Data.UUID import UUID
+
+
+data SessionID(cid: UUID, sid: str):
+    """
+    data SessionID = SessionID {cid :: UUID, sid :: Text}
+    """
+
+
+data ClientConnection(
+    connectionId: UUID,
+    connectionCallback: bytes -> T.Any,
+    connectionSessionIds: str[] = (),
+):
+    """
+    data ClientConnection m = ClientConnection
+      { connectionId :: UUID, connectionCallback :: ByteString -> m ()
+      , connectionSessionIds :: [Text] }
+    -- with an id for each thing that it's subscribed to
+    """
+
+    def __show__(self) -> str =
+        f"ClientConnection {{ id = {self.connectionId}, sessions = {self.connectionSessionIds} }}"
+
+
+data ClientSession(sessionChannel: T.Any, sessionCallback: Event -> T.Any):
+    """
+    data ClientSession e m = ClientSession
+      {sessionChannel :: Channel e, sessionCallback :: e -> m ByteString}
+    """
+    def __show__(self) -> str = "ClientSession"
+
+
+data ClientConnectionStore(
+    clientConnections: T.Mapping[UUID, ClientConnection] = frozendict(),
+    clientSessions: T.Mapping[SessionID, ClientSession] = frozendict(),
+    activeChannels: T.Mapping[T.Any, SessionID[]] = frozendict(),
+):
+    """
+    data ClientConnectionStore e m = ClientConnectionStore
+      { clientConnections :: HashMap UUID (ClientConnection m)
+      , clientSessions :: HashMap SessionID (ClientSession e m)
+      , activeChannels :: HashMap channel [SessionID] }
+    """
+
+
+#: empty :: ClientConnectionStore e m
+\empty: ClientConnectionStore = ClientConnectionStore()
+
+
+type Updates = ClientConnectionStore -> ClientConnectionStore
+
+
+def toList(store: ClientConnectionStore) -> (UUID; ClientConnection)[] =
+    """
+    toList :: ClientConnectionStore e m -> [(UUID, ClientConnection m)]
+    """
+    list(store.clientConnections.items())
+
+
+def storedSessions(store: ClientConnectionStore) -> (SessionID; ClientSession)[] =
+    """
+    storedSessions :: ClientConnectionStore e m -> [(SessionID, ClientSession e m)]
+    """
+    list(store.clientSessions.items())
+
+
+def storedChannels(store: ClientConnectionStore) -> (T.Any; SessionID[])[] =
+    """
+    storedChannels :: ClientConnectionStore e m -> [(channel, [SessionID])]
+    """
+    list(store.activeChannels.items())
+
+
+def publish(event: Event, store: ClientConnectionStore) -> T.Any =
+    """
+    publish :: Monad m => Event channel content -> ClientConnectionStore e m -> m ()
+    -- tells everybody who has subscribed to one of its channels
+    """
+    mapM_(_send$(event, store), [
+        session
+        for channel in event.channels
+        for session in store.activeChannels.get(channel, [])
+        if session in store.clientSessions and session.cid in store.clientConnections
+    ])
+
+
+def _send(event: Event, store: ClientConnectionStore, session: SessionID) -> T.Any =
+    bind(
+        T.cast(T.Any, store.clientSessions[session].sessionCallback(event)),
+        store.clientConnections[session.cid].connectionCallback,
+    )
+
+
+def _with_sessions(
+    func: str[] -> str[],
+    cid: UUID,
+    connections: T.Mapping[UUID, ClientConnection],
+) -> T.Mapping[UUID, ClientConnection] =
+    alter(
+        fmap$(x => x._replace(connectionSessionIds=func(x.connectionSessionIds))),
+        cid,
+        connections,
+    )
+
+
+def startSession(
+    channel: T.Any,
+    resolver: Event -> T.Any,
+    session: SessionID,
+    store: ClientConnectionStore,
+) -> ClientConnectionStore =
+    """
+    startSession :: Channel e -> (e -> m GQLResponse) -> SessionID -> Updates e m
+    """
+    ClientConnectionStore(
+        _with_sessions(ids => [*ids, session.sid], session.cid, store.clientConnections),
+        frozendict({**store.clientSessions, session: ClientSession(channel, answer)}),
+        frozendict({
+            **store.activeChannels,
+            channel: [*store.activeChannels.get(channel, []), session],
+        }),
+    ) where:
+        def answer(event: Event) -> T.Any = fmap(
+            (
+                def (x: GQLResponse) => (
+                    toApolloResponse(GqlData(), Just(session.sid), Just(x))
+                )
+            ),
+            resolver(event),
+        )
+
+
+def endSession(
+    session: SessionID,
+    store: ClientConnectionStore,
+) -> ClientConnectionStore =
+    """
+    endSession :: SessionID -> Updates e m
+    """
+    ClientConnectionStore(
+        _with_sessions(
+            ids => [i for i in ids if i != session.sid],
+            session.cid,
+            store.clientConnections,
+        ),
+        _without([session], store.clientSessions),
+        _without_sessions([session], store.activeChannels),
+    )
+
+
+def _without[K, V](keys: K$[], xs: T.Mapping[K, V]) -> T.Mapping[K, V] =
+    frozendict({k: v for k, v in xs.items() if k not in keys})
+
+
+def _without_sessions(
+    gone: T.Container[SessionID],
+    channels: T.Mapping[T.Any, SessionID[]],
+) -> T.Mapping[T.Any, SessionID[]] =
+    frozendict({
+        channel: left
+        for channel, sessions in channels.items()
+        for left in [[s for s in sessions if s not in gone]]
+        if left
+    })
+
+
+def insertConnection(
+    cid: UUID,
+    callback: bytes -> T.Any,
+    store: ClientConnectionStore,
+) -> ClientConnectionStore =
+    """
+    insertConnection :: UUID -> (ByteString -> m ()) -> Updates e m
+    -- which changes nothing if it's there already
+    """
+    (
+        store if cid in store.clientConnections
+        else store._replace(clientConnections=frozendict({
+            **store.clientConnections, cid: ClientConnection(cid, callback)
+        }))
+    )
+
+
+def delete(cid: UUID, store: ClientConnectionStore) -> ClientConnectionStore =
+    """
+    delete :: UUID -> Updates e m
+    -- with everything that it had subscribed to
+    """
+    ClientConnectionStore(
+        _without([cid], store.clientConnections),
+        _without(sessions, store.clientSessions),
+        _without_sessions(sessions, store.activeChannels),
+    ) where:
+        sessions = [s for s in store.clientSessions if s.cid == cid]
+
+
+__all__ = [
+    "ClientConnection",
+    "ClientConnectionStore",
+    "ClientSession",
+    "delete",
+    "empty",
+    "endSession",
+    "insertConnection",
+    "publish",
+    "SessionID",
+    "startSession",
+    "storedChannels",
+    "storedSessions",
+    "toList",
+    "Updates",
+]

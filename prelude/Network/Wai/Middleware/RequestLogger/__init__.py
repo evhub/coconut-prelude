@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca29aae
+# __coconut_hash__ = 0x642e14cf
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -1319,8 +1319,8 @@ def _is_short(req: Request) -> bool:  #396 (line in Coconut source)
     _coconut_case_match_to_0 = req.requestBodyLength  #397 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #398 (line in Coconut source)
     if TYPE_CHECKING:  #398 (line in Coconut source)
-        _coconut_match_set_name_size = _coconut_sentinel  #398 (line in Coconut source)
-        size = _coconut_sentinel  #398 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut.unmatched  #398 (line in Coconut source)
+        size = _coconut.unmatched  #398 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, KnownLength if TYPE_CHECKING or _coconut_type(KnownLength) is _coconut_type else _coconut_checkable(KnownLength)):  #398 (line in Coconut source)
         _coconut_match_temp_40 = _coconut_match_fields(_coconut_case_match_to_0, KnownLength, 'KnownLength', 1)  # type: _coconut_matched_fields  #398 (line in Coconut source)
         if _coconut_match_temp_40 is not None:  #398 (line in Coconut source)
@@ -1351,8 +1351,8 @@ def _form_fields(req: Request, body: bytes) -> IO[_coconut.typing.Sequence[Param
     if _coconut_case_match_check_1 is False:  #405 (line in Coconut source)
         if TYPE_CHECKING:  #405 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #405 (line in Coconut source)
-            _coconut_match_set_name_body_type = _coconut_sentinel  #405 (line in Coconut source)
-            body_type = _coconut_sentinel  #405 (line in Coconut source)
+            _coconut_match_set_name_body_type = _coconut.unmatched  #405 (line in Coconut source)
+            body_type = _coconut.unmatched  #405 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #405 (line in Coconut source)
             _coconut_match_temp_42 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #405 (line in Coconut source)
             if _coconut_match_temp_42 is not None:  #405 (line in Coconut source)
@@ -1365,10 +1365,10 @@ def _form_fields(req: Request, body: bytes) -> IO[_coconut.typing.Sequence[Param
             @_coconut_match_params('1 _coconut_match_arg_0')  #405 (line in Coconut source)
             def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #405 (line in Coconut source)
                 if TYPE_CHECKING:  #405 (line in Coconut source)
-                    _coconut_match_set_name_fields = _coconut_sentinel  #405 (line in Coconut source)
-                    _coconut_match_set_name_files = _coconut_sentinel  #405 (line in Coconut source)
-                    fields = _coconut_sentinel  #405 (line in Coconut source)
-                    files = _coconut_sentinel  #405 (line in Coconut source)
+                    _coconut_match_set_name_fields = _coconut.unmatched  #405 (line in Coconut source)
+                    _coconut_match_set_name_files = _coconut.unmatched  #405 (line in Coconut source)
+                    fields = _coconut.unmatched  #405 (line in Coconut source)
+                    files = _coconut.unmatched  #405 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #413 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #405 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x163bf565
+# __coconut_hash__ = 0x49df3fd1
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Histogram/Bin/BinInt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -230,8 +230,6 @@ else:  #73 (line in Coconut source)
     -- from the least int, how many are in each bin, and an int that's above
     --  all of them: binInt(0, 5, 20) is 4 bins
     """  #73 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #73 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #73 (line in Coconut source)
         while True:  #73 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #73 (line in Coconut source)
@@ -274,7 +272,7 @@ else:  #73 (line in Coconut source)
                         except _coconut.NameError:  #81 (line in Coconut source)
                             _coconut_tre_check_0 = False  #81 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #81 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(hi, step, lo)  #81 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (hi, step, lo,), {}  #81 (line in Coconut source)
                             continue  #81 (line in Coconut source)
                         else:  #81 (line in Coconut source)
                             return _coconut_tail_call_of(binInt)(hi, step, lo)  #81 (line in Coconut source)
@@ -339,8 +337,6 @@ else:  #85 (line in Coconut source)
     --  int. Those above the last one are in no bin if they're too few for
     --  another; and if there are more bins than ints, each int has one.
     """  #85 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #85 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #85 (line in Coconut source)
         while True:  #85 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #85 (line in Coconut source)
@@ -383,7 +379,7 @@ else:  #85 (line in Coconut source)
                         except _coconut.NameError:  #94 (line in Coconut source)
                             _coconut_tre_check_0 = False  #94 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #94 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(hi, n, lo)  #94 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (hi, n, lo,), {}  #94 (line in Coconut source)
                             continue  #94 (line in Coconut source)
                         else:  #94 (line in Coconut source)
                             return _coconut_tail_call_of(binIntN)(hi, n, lo)  #94 (line in Coconut source)

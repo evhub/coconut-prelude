@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3eac12a
+# __coconut_hash__ = 0x7a40935a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -313,6 +313,7 @@ class Measure(_coconut_data_fields_Measure[_coconut_typevar_A_0], Monadic[_cocon
         _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #36 (line in Coconut source)
@@ -345,10 +346,10 @@ class Measure(_coconut_data_fields_Measure[_coconut_typevar_A_0], Monadic[_cocon
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
         if TYPE_CHECKING:  #62 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #62 (line in Coconut source)
-            _coconut_match_set_name_m = _coconut_sentinel  #62 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #62 (line in Coconut source)
-            m = _coconut_sentinel  #62 (line in Coconut source)
-            cont = _coconut_sentinel  #62 (line in Coconut source)
+            _coconut_match_set_name_m = _coconut.unmatched  #62 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #62 (line in Coconut source)
+            m = _coconut.unmatched  #62 (line in Coconut source)
+            cont = _coconut.unmatched  #62 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Bind if TYPE_CHECKING or _coconut_type(Bind) is _coconut_type else _coconut_checkable(Bind)):  #62 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Bind, 'Bind', 2)  # type: _coconut_matched_fields  #62 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #62 (line in Coconut source)
@@ -363,8 +364,8 @@ class Measure(_coconut_data_fields_Measure[_coconut_typevar_A_0], Monadic[_cocon
         if _coconut_case_match_check_0 is False:  #64 (line in Coconut source)
             if TYPE_CHECKING:  #64 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #64 (line in Coconut source)
-                _coconut_match_set_name_pure_ = _coconut_sentinel  #64 (line in Coconut source)
-                pure_ = _coconut_sentinel  #64 (line in Coconut source)
+                _coconut_match_set_name_pure_ = _coconut.unmatched  #64 (line in Coconut source)
+                pure_ = _coconut.unmatched  #64 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Pure if TYPE_CHECKING or _coconut_type(Pure) is _coconut_type else _coconut_checkable(Pure)):  #64 (line in Coconut source)
                 _coconut_match_set_name_pure_ = _coconut_case_match_to_0  #64 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #64 (line in Coconut source)
@@ -531,10 +532,10 @@ def _advance(action: T.Any, conts: Conts) -> Step:  #105 (line in Coconut source
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #107 (line in Coconut source)
         if TYPE_CHECKING:  #107 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #107 (line in Coconut source)
-            _coconut_match_set_name_m = _coconut_sentinel  #107 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #107 (line in Coconut source)
-            m = _coconut_sentinel  #107 (line in Coconut source)
-            cont = _coconut_sentinel  #107 (line in Coconut source)
+            _coconut_match_set_name_m = _coconut.unmatched  #107 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #107 (line in Coconut source)
+            m = _coconut.unmatched  #107 (line in Coconut source)
+            cont = _coconut.unmatched  #107 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Bind if TYPE_CHECKING or _coconut_type(Bind) is _coconut_type else _coconut_checkable(Bind)):  #107 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Bind, 'Bind', 2)  # type: _coconut_matched_fields  #107 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #107 (line in Coconut source)
@@ -559,8 +560,8 @@ def _advance(action: T.Any, conts: Conts) -> Step:  #105 (line in Coconut source
             if TYPE_CHECKING:  #109 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #109 (line in Coconut source)
                 assert not _coconut.isinstance(action, _coconut.unhandled_data_type(Bind, 2)[0] or Bind)  #109 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #109 (line in Coconut source)
-                x = _coconut_sentinel  #109 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #109 (line in Coconut source)
+                x = _coconut.unmatched  #109 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Pure if TYPE_CHECKING or _coconut_type(Pure) is _coconut_type else _coconut_checkable(Pure)):  #109 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #109 (line in Coconut source)
@@ -624,8 +625,8 @@ def remaining(step: Step) -> Measure[T.Any]:  #128 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #131 (line in Coconut source)
     if TYPE_CHECKING:  #131 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #131 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #131 (line in Coconut source)
-        x = _coconut_sentinel  #131 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #131 (line in Coconut source)
+        x = _coconut.unmatched  #131 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Done):  #131 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Done and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, Done, 'Done', 1)  #131 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #131 (line in Coconut source)
@@ -638,10 +639,10 @@ def remaining(step: Step) -> Measure[T.Any]:  #128 (line in Coconut source)
     if _coconut_case_match_check_2 is False:  #133 (line in Coconut source)
         if TYPE_CHECKING:  #133 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #133 (line in Coconut source)
-            _coconut_match_set_name_instruction = _coconut_sentinel  #133 (line in Coconut source)
-            _coconut_match_set_name_conts = _coconut_sentinel  #133 (line in Coconut source)
-            instruction = _coconut_sentinel  #133 (line in Coconut source)
-            conts = _coconut_sentinel  #133 (line in Coconut source)
+            _coconut_match_set_name_instruction = _coconut.unmatched  #133 (line in Coconut source)
+            _coconut_match_set_name_conts = _coconut.unmatched  #133 (line in Coconut source)
+            instruction = _coconut.unmatched  #133 (line in Coconut source)
+            conts = _coconut.unmatched  #133 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, At):  #133 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is At and _coconut.len(_coconut_case_match_to_2) == 2 else _coconut_match_data_fields(_coconut_case_match_to_2, At, 'At', 2)  #133 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #133 (line in Coconut source)

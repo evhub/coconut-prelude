@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29f08f5
+# __coconut_hash__ = 0x6f25a0f2
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -194,6 +194,7 @@ class Gen(_coconut_data_fields_Gen[_coconut_typevar_A_0], Monadic[_coconut_typev
         _replace = _coconut.data_fields_replace  #51 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #51 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #51 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #51 (line in Coconut source)
@@ -679,7 +680,7 @@ else:  #288 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("origin" not in _coconut_match_kwargs):  #295 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[1]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)):  #295 (line in Coconut source)
                     _coconut_match_set_name_origin = _coconut_match_args[0]  #295 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1]))  #295 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[1]) is not _coconut.list else _coconut_match_args[1]  #295 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_5) >= 1:  #295 (line in Coconut source)
                         _coconut_match_set_name_elem_tp = _coconut_match_temp_5[0]  #295 (line in Coconut source)
                         if not _coconut_match_kwargs:  #295 (line in Coconut source)
@@ -1706,6 +1707,7 @@ class Positive(_coconut_data_fields_Positive[_coconut_typevar_A_20], _coconut.ty
         _asdict = _coconut.data_fields_asdict  #542 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #542 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #542 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #542 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getPositive,) = _coconut.data_field_getters(1)  #542 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #542 (line in Coconut source)
 
@@ -1757,6 +1759,7 @@ class NonNegative(_coconut_data_fields_NonNegative[_coconut_typevar_A_21], _coco
         _asdict = _coconut.data_fields_asdict  #556 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #556 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #556 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #556 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getNonNegative,) = _coconut.data_field_getters(1)  #556 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #556 (line in Coconut source)
 
@@ -1810,6 +1813,7 @@ class NonZero(_coconut_data_fields_NonZero[_coconut_typevar_A_22], _coconut.typi
         _asdict = _coconut.data_fields_asdict  #572 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #572 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #572 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #572 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getNonZero,) = _coconut.data_field_getters(1)  #572 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #572 (line in Coconut source)
 
@@ -1862,6 +1866,7 @@ class NonEmptyList(_coconut_data_fields_NonEmptyList[_coconut_typevar_A_23], _co
         _asdict = _coconut.data_fields_asdict  #585 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #585 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #585 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #585 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getNonEmpty,) = _coconut.data_field_getters(1)  #585 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #585 (line in Coconut source)
 
@@ -2108,6 +2113,7 @@ def property(prop: T.Any) -> Property:  #672 (line in Coconut source)
         _coconut_case_match_check_0 = True  #687 (line in Coconut source)
         if _coconut_case_match_check_0 and not (type(prop) is tuple and not prop):  #687 (line in Coconut source)
             _coconut_case_match_check_0 = False  #687 (line in Coconut source)
+
         if _coconut_case_match_check_0 is True:  #687 (line in Coconut source)
             if TYPE_CHECKING:  #687 (line in Coconut source)
                 assert type(prop) is tuple and not prop  #687 (line in Coconut source)
@@ -2118,6 +2124,7 @@ def property(prop: T.Any) -> Property:  #672 (line in Coconut source)
         _coconut_case_match_check_0 = True  #689 (line in Coconut source)
         if _coconut_case_match_check_0 and not (callable(prop)):  #689 (line in Coconut source)
             _coconut_case_match_check_0 = False  #689 (line in Coconut source)
+
         if _coconut_case_match_check_0 is True:  #689 (line in Coconut source)
             if TYPE_CHECKING:  #689 (line in Coconut source)
                 assert callable(prop)  #689 (line in Coconut source)
@@ -3218,6 +3225,7 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:  #1178 (l
         _coconut_case_match_check_1 = True  #1200 (line in Coconut source)
         if _coconut_case_match_check_1 and not (not run.options.get("expect", True)):  #1200 (line in Coconut source)
             _coconut_case_match_check_1 = False  #1200 (line in Coconut source)
+
         if _coconut_case_match_check_1 is True:  #1200 (line in Coconut source)
             if TYPE_CHECKING:  #1200 (line in Coconut source)
                 assert not run.options.get("expect", True)  #1200 (line in Coconut source)
@@ -3792,6 +3800,7 @@ class Negative(_coconut_data_fields_Negative[_coconut_typevar_A_36], _coconut.ty
         _asdict = _coconut.data_fields_asdict  #1579 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1579 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1579 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1579 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getNegative,) = _coconut.data_field_getters(1)  #1579 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1579 (line in Coconut source)
 
@@ -3843,6 +3852,7 @@ class NonPositive(_coconut_data_fields_NonPositive[_coconut_typevar_A_37], _coco
         _asdict = _coconut.data_fields_asdict  #1592 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1592 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1592 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1592 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getNonPositive,) = _coconut.data_field_getters(1)  #1592 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1592 (line in Coconut source)
 
@@ -3897,6 +3907,7 @@ class Blind(_coconut_data_fields_Blind[_coconut_typevar_A_38], _coconut.typing.G
         _asdict = _coconut.data_fields_asdict  #1608 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1608 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1608 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1608 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getBlind,) = _coconut.data_field_getters(1)  #1608 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1608 (line in Coconut source)
 
@@ -3953,6 +3964,7 @@ class Fixed(_coconut_data_fields_Fixed[_coconut_typevar_A_39], _coconut.typing.G
         _asdict = _coconut.data_fields_asdict  #1622 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1622 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1622 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1622 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getFixed,) = _coconut.data_field_getters(1)  #1622 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1622 (line in Coconut source)
 
@@ -4004,6 +4016,7 @@ class OrderedList(_coconut_data_fields_OrderedList[_coconut_typevar_A_40], _coco
         _asdict = _coconut.data_fields_asdict  #1634 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1634 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1634 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1634 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getOrdered,) = _coconut.data_field_getters(1)  #1634 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1634 (line in Coconut source)
 
@@ -4063,6 +4076,7 @@ class Large(_coconut_data_fields_Large[_coconut_typevar_A_41], _coconut.typing.G
         _asdict = _coconut.data_fields_asdict  #1654 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1654 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1654 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1654 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getLarge,) = _coconut.data_field_getters(1)  #1654 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1654 (line in Coconut source)
 
@@ -4118,6 +4132,7 @@ class Small(_coconut_data_fields_Small[_coconut_typevar_A_42], _coconut.typing.G
         _asdict = _coconut.data_fields_asdict  #1670 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1670 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1670 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1670 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getSmall,) = _coconut.data_field_getters(1)  #1670 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1670 (line in Coconut source)
 
@@ -4171,6 +4186,7 @@ class Shrink2(_coconut_data_fields_Shrink2[_coconut_typevar_A_43], _coconut.typi
         _asdict = _coconut.data_fields_asdict  #1684 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1684 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1684 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1684 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getShrink2,) = _coconut.data_field_getters(1)  #1684 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1684 (line in Coconut source)
 
@@ -4227,6 +4243,7 @@ class InfiniteList(_coconut_data_fields_InfiniteList[_coconut_typevar_A_44], _co
         _asdict = _coconut.data_fields_asdict  #1697 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #1697 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #1697 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #1697 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getInfiniteList, shown,) = _coconut.data_field_getters(2)  #1697 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1697 (line in Coconut source)
     def __new__(cls, getInfiniteList: _coconut.typing.Iterable[_coconut_typevar_A_44], shown: int=10):  #1697 (line in Coconut source)

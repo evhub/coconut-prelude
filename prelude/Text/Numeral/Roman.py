@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10b05a20
+# __coconut_hash__ = 0x451a96aa
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Numeral/Roman.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -146,6 +146,7 @@ class NumeralConfig(_coconut_data_fields_NumeralConfig[_coconut_typevar_S_0], _c
         _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #15 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #15 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (ncZero, ncTable,) = _coconut.data_field_getters(2)  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ncZero', 'ncTable'))  #15 (line in Coconut source)
@@ -180,14 +181,14 @@ def convertTo(config: NumeralConfig[_coconut_typevar_S_2], n: T.Any) -> _coconut
         @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #32 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)
             if TYPE_CHECKING:  #32 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_sentinel  #32 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_sentinel  #32 (line in Coconut source)
-                _coconut_match_set_name_symbol = _coconut_sentinel  #32 (line in Coconut source)
-                _coconut_match_set_name_value = _coconut_sentinel  #32 (line in Coconut source)
-                text = _coconut_sentinel  #32 (line in Coconut source)
-                left = _coconut_sentinel  #32 (line in Coconut source)
-                symbol = _coconut_sentinel  #32 (line in Coconut source)
-                value = _coconut_sentinel  #32 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut.unmatched  #32 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut.unmatched  #32 (line in Coconut source)
+                _coconut_match_set_name_symbol = _coconut.unmatched  #32 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut.unmatched  #32 (line in Coconut source)
+                text = _coconut.unmatched  #32 (line in Coconut source)
+                left = _coconut.unmatched  #32 (line in Coconut source)
+                symbol = _coconut.unmatched  #32 (line in Coconut source)
+                value = _coconut.unmatched  #32 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #32 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #32 (line in Coconut source)
@@ -352,8 +353,6 @@ else:  #69 (line in Coconut source)
     @_coconut_match_params('2 n, table, text', {"n": 'T.Any', "table": 'T.Any', "text": 'T.Any', "return": 'T.Any'})  #69 (line in Coconut source)
     def _total(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
         """The sum of the symbols that text is made of, or None if there's anything else."""  #69 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #69 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #69 (line in Coconut source)
         while True:  #69 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #69 (line in Coconut source)
@@ -422,7 +421,7 @@ else:  #69 (line in Coconut source)
                         except _coconut.NameError:  #75 (line in Coconut source)
                             _coconut_tre_check_0 = False  #75 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #75 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(n, rest, text)  #74 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (n, rest, text,), {}  #74 (line in Coconut source)
                             continue  #74 (line in Coconut source)
                         else:  #75 (line in Coconut source)
                             return _coconut_tail_call_of(_total)(n, rest, text)  #75 (line in Coconut source)
@@ -431,7 +430,8 @@ else:  #69 (line in Coconut source)
                     except _coconut.NameError:  #76 (line in Coconut source)
                         _coconut_tre_check_0 = False  #76 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #76 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(n + value, ((symbol, value), *rest), text[len(symbol):])  #74 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #74 (line in Coconut source)
+                            n + value, ((symbol, value), *rest), text[len(symbol):],), {}  #76 (line in Coconut source)
                         continue  #74 (line in Coconut source)
                     else:  #76 (line in Coconut source)
                         return _coconut_tail_call_of(_total)(n + value, ((symbol, value), *rest), text[len(symbol):])  #76 (line in Coconut source)

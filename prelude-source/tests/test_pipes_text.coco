@@ -1,0 +1,415 @@
+"""Tests of Pipes.Text, Pipes.ByteString, Pipes.Attoparsec, and Pipes.Extras."""
+
+import io
+import typing as T
+from pathlib import Path
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Control.Foldl import \sum as sum_of
+from prelude.Control.Lens import over, view
+import prelude.Data.Attoparsec.Text as A
+import prelude.Data.ByteString as B
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+import prelude.Pipes.Attoparsec as PA
+import prelude.Pipes.ByteString as PB
+import prelude.Pipes.Extras as X
+import prelude.Pipes.Group as G
+import prelude.Pipes.Parse as PP
+import prelude.Pipes.Prelude as P
+import prelude.Pipes.Prelude.Text as PT
+import prelude.Pipes.Text as Text
+import prelude.Pipes.Text.Encoding as E
+import prelude.Pipes.Text.IO as TIO
+from prelude.Pipes import Producer, each, runEffect, yield_, operator >->
+from prelude.Pipes.Core import operator +>>, request
+from prelude.Pipes.Safe import runSafeT
+from prelude.tests.helpers import raised
+
+import pytest
+
+
+def _listed(p: Producer[T.Any, T.Any]) -> T.Any = runIdentity(P.toListM_(p))
+
+
+def _pieces(s: T.Any) -> T.Any[] =
+    """s in pieces of several sizes, and with empty ones."""
+    [
+        each([s]),
+        *(each(cut(s, n)) for n in (1, 2, 3, 5)),
+        each([s[:0], s[:1], s[:0], s[1:], s[:0]]),
+    ] where:
+        def cut(xs: T.Any, n: int) -> T.Any[] = [
+            xs[i : i + n] for i in range(0, len(xs), n)
+        ]
+
+
+def _same(func: T.Any -> T.Any, s: T.Any) -> T.Any:
+    """What func gives, which has to be the same however s is cut up."""
+    results = [func(p) for p in _pieces(s)]
+    assert results == [results[0]] * len(results)
+    return results[0]
+
+
+def _text(p: Producer[T.Any, T.Any]) -> str = Text.toLazy(p)
+
+
+def _bytes(p: Producer[T.Any, T.Any]) -> bytes = PB.toLazy(p)
+
+
+def _split(l: T.Any, s: T.Any) -> (T.Any; T.Any):
+    """What a lens to the beginning splits s into."""
+    join = _text if s `isinstance` str else _bytes
+
+    def both(p: Producer[T.Any, T.Any]) -> (T.Any; T.Any) =
+        (join(each(first)), join(rest)) where:
+            first, rest = _listed(view(l, p))
+
+    return _same(both, s)
+
+
+def _groups(split: T.Any -> T.Any, s: T.Any) -> T.Any =
+    """The groups that split makes of s."""
+    _same(p => list(P.toList(
+        G.folds((acc, x) => acc + x, s[:0], ident, split(p))
+    )), s)
+
+
+# Pipes:
+
+
+def test_pipes() -> None:
+    def piped(pipe: T.Any, s: T.Any) -> T.Any =
+        _same(p => (_text if s `isinstance` str else _bytes)(p >-> pipe), s)
+
+    assert piped(Text.map(.upper()), "abc") == "ABC"
+    assert piped(PB.map((.+1)), b"abc") == b"bcd"
+    assert piped(Text.concatMap((.*2)), "abc") == "aabbcc"
+    assert piped(PB.concatMap(x => bytes([x, 0])), b"ab") == b"a\0b\0"
+    assert piped(Text.filter((.!="b")), "abcb") == "ac"
+    assert piped(PB.filter((.!=98)), b"abcb") == b"ac"
+    assert piped(Text.takeWhile((.!="c")), "abcab") == "ab"
+    assert piped(PB.takeWhile((.!=120)), b"abc") == b"abc"
+    assert piped(PB.scan((x, y) => (x + y) % 256, 0), bytes([1, 2, 3])) == (
+        bytes([0, 1, 3, 6])
+    )
+    assert piped(Text.scan(max, "a"), "abac") == "aabbc"
+    assert piped(Text.toUpper, "abc") == "ABC"
+    assert piped(Text.toLower, "AbC") == "abc"
+    assert piped(Text.stripStart, "   ab c ") == "ab c "
+    # (take ends the pipeline, so nothing else is awaited)
+    assert _text(each(["ab", "cd", "ef"]) >-> Text.take(3)) == "abc"
+    assert _bytes(each([b"ab", b"cd"]) >-> PB.take(0)) == b""
+    assert _same(p => list(P.toList(p >-> PB.elemIndices(97))), b"abcaba") == [0, 3, 5]
+
+
+def test_folds() -> None:
+    def fold(func: T.Any -> T.Any, s: T.Any) -> T.Any =
+        _same(p => runIdentity(func(p)), s)
+
+    assert fold(Text.length, "abc") == 3
+    assert (fold(Text.head, "abc"), fold(Text.head, "")) == (Just("a"), nothing)
+    assert (fold(Text.last, "abc"), fold(PB.last, b"ab")) == (Just("c"), Just(98))
+    assert (fold(Text.null, "a"), fold(Text.null, "")) == (False, True)
+    assert fold(Text.maximum, "abcb") == Just("c")
+    assert fold(PB.minimum, b"cab") == Just(97)
+    assert fold(PB.minimum, b"") == nothing
+    assert (fold(Text.any$(.isdigit()), "ab1"), fold(Text.all$(.isdigit()), "ab1")) == (
+        True, False
+    )
+    assert (fold(PB.elem$(97), b"cab"), fold(PB.notElem$(97), b"cab")) == (True, False)
+    assert (fold(Text.find$((.>"a")), "abc"), fold(Text.index$(2), "abc")) == (
+        Just("b"), Just("c")
+    )
+    assert fold(Text.index$(3), "abc") == nothing
+    assert (fold(PB.count$(97), b"abca"), fold(PB.elemIndex$(99), b"abca")) == (
+        2,
+        Just(2),
+    )
+    assert fold(PB.findIndex$((.>99)), b"abca") == nothing
+    assert fold(Text.foldChars$((n, c) => n + int(c), 0, str), "123") == "6"
+    assert runIdentity(PB.toLazyM_(each([b"a", b"b"]) `seqM` pure(3))) == (b"ab", 3)
+
+
+# Lenses:
+
+
+def test_beginnings() -> None:
+    assert _split(Text.splitAt(3), "abcde") == ("abc", "de")
+    assert _split(Text.splitAt(0), "abcde") == ("", "abcde")
+    assert _split(Text.splitAt(9), "abcde") == ("abcde", "")
+    assert _split(Text.span(.isalpha()), "ab12") == ("ab", "12")
+    assert _split(Text.break_((.=="1")), "ab12") == ("ab", "12")
+    assert _split(PB.break_((.==120)), b"ab12") == (b"ab12", b"")
+    assert _split(Text.line, "ab\ncd\n") == ("ab", "\ncd\n")
+    assert _split(PB.line, b"ab\ncd\n") == (b"ab", b"\ncd\n")
+    assert _split(Text.word, "  ab cd") == ("  ab", " cd")
+    assert _split(PB.word, b"ab\tcd") == (b"ab", b"\tcd")
+    assert _split(Text.group, "aabaa") == ("aa", "baa")
+    assert _split(Text.group, "") == ("", "")
+    assert _split(PB.groupBy((<=)), b"baba") == (b"b", b"aba")
+    assert _split(PB.breakOn(b"xxy"), b"abxxxyz") == (b"abx", b"xxyz")
+    assert _split(Text.breakOn("xy"), "axbx") == ("axbx", "")
+    assert _text(over(Text.splitAt(2), p => p >-> Text.map(.upper()), each(["a", "bc"]))) == (
+        "ABc"
+    )
+
+
+def test_text_changes() -> None:
+    def changed(func: T.Any -> T.Any, s: T.Any) -> T.Any =
+        _same(func ..> (_text if s `isinstance` str else _bytes), s)
+
+    assert changed(Text.drop$(2), "abc") == "c"
+    assert changed(Text.drop$(5), "abc") == ""
+    assert changed(Text.dropWhile$(.isspace()), "  ab ") == "ab "
+    assert changed(Text.intersperse$(","), "abc") == "a,b,c"
+    assert changed(PB.intersperse$(44), b"abc") == b"a,b,c"
+    assert changed(over$(Text.unpack, p => p >-> P.map(.upper())), "abc") == "ABC"
+    assert [*P.toList(view(PB.pack, each([97, 98, 99])))] == [b"abc"]
+    assert [*P.toList(view(Text.unpack, each(["ab", "c"])))] == ["a", "b", "c"]
+    assert [*P.toList(PB.chunksOf_(2, each([b"abc", b"de"])))] == [b"ab", b"cd", b"e"]
+
+
+def test_groups() -> None:
+    assert _groups(view$(Text.chunksOf(2)), "abcde") == ["ab", "cd", "e"]
+    assert _groups(view$(Text.groups), "aabcc") == ["aa", "b", "cc"]
+    assert _groups(Text.splitsWith$(.isdigit()), "a1bc23") == ["a", "bc", "", ""]
+    assert _groups(Text.splitsWith$(.isdigit()), "") == []
+    assert _groups(view$(PB.splits(44)), b",a,") == [b"", b"a", b""]
+    assert _groups(view$(PB.splitOn(b"--")), b"a--b---c") == [b"a", b"b", b"-c"]
+
+
+@pytest.mark.parametrize(
+    "s", ["", "\n", "a", "a\n", "a\nb", "\na\n\nbc\n", "ab cd\n e "]
+)
+def test_lines_and_words(s: str) -> None:
+    """They're as str's own."""
+    assert _groups(view$(Text.lines), s) == (
+        s.removesuffix("\n").split("\n") if s else []
+    )
+    assert _groups(view$(Text.words), s) == s.split()
+    bs = s.encode()
+    assert _groups(view$(PB.lines), bs) == [
+        *map(.encode(), _groups(view$(Text.lines), s))
+    ]
+    assert _groups(PB.words, bs) == bs.split()
+    ended = s if not s or s.endswith("\n") else s + "\n"
+    assert _same(over$(Text.lines, ident) ..> _text, s) == ended
+    assert _same(view$(Text.words) ..> view$(Text.unwords) ..> _text, s) == " ".join(
+        s.split()
+    )
+    assert _same(PB.words ..> PB.unwords ..> _bytes, bs) == b" ".join(bs.split())
+
+
+def test_taking_lines() -> None:
+    first_two = over$(Text.lines, G.takes_$(2))
+    assert _same(first_two ..> _text, "one\ntwo\nthree\nfour") == "one\ntwo\n"
+    assert _same(
+        view$(Text.lines) ..> Text.intercalate$(yield_(", ")) ..> _text, "one\ntwo\n"
+    ) == "one, two"
+
+
+def test_drawing() -> None:
+    def drawn(p: Producer[T.Any, T.Any]) -> T.Any =
+        (x, _text(rest)) where:
+            x, rest = runIdentity(PP.runStateT(parser, p))
+
+    parser = Text.drawChar `bind` (x => Text.peekChar `bind` (y => (
+        Text.unDrawChar("z") `bind` (_ => Text.isEndOfChars.__fmap__(end => (x, y, end)))
+    )))
+    assert _same(drawn, "abc") == ((Just("a"), Just("b"), False), "zbc")
+    assert _same(drawn, "") == ((nothing, nothing, False), "z")
+
+
+# Encodings:
+
+
+@pytest.mark.parametrize("codec, name", [
+    (E.utf8, "utf-8"),
+    (E.utf16LE, "utf-16-le"),
+    (E.utf16BE, "utf-16-be"),
+    (E.utf32LE, "utf-32-le"),
+    (E.utf32BE, "utf-32-be"),
+])
+def test_codecs(codec: T.Any, name: str) -> None:
+    s = "añ€😀b"
+
+    def decoded(p: Producer[T.Any, T.Any]) -> T.Any =
+        ("".join(text), _bytes(rest)) where:
+            text, rest = _listed(E.decode(codec, p))
+
+    assert _same(decoded, s.encode(name)) == (s, b"")
+    assert _same(
+        over$(codec, p => p >-> Text.toUpper) ..> _bytes, s.encode(name)
+    ) == s.upper().encode(name)
+
+
+def test_invalid_bytes() -> None:
+    def decoded(p: Producer[T.Any, T.Any]) -> T.Any =
+        ("".join(text), _bytes(rest)) where:
+            text, rest = _listed(E.decodeUtf8(p))
+
+    assert _same(decoded, b"a\xc3\xb1\xffbc") == ("añ", b"\xffbc")
+    # (the start of a character at the end)
+    assert _same(decoded, b"ab\xe2\x82") == ("ab", b"\xe2\x82")
+
+    def ended(p: Producer[T.Any, T.Any]) -> T.Any =
+        _bytes(end.x) if end `isinstance` Left else end where:
+            _, end = _listed(view(E.eof, view(E.utf8, p)))
+
+    assert _same(ended, b"ab\xff") == b"\xff"
+    assert _same(ended, b"ab") == Right(())
+
+
+def test_ascii() -> None:
+    def both(convert: T.Any -> T.Any, join: T.Any, p: T.Any) -> T.Any =
+        (join(each(out)), (_text if join is _bytes else _bytes)(rest)) where:
+            out, rest = _listed(convert(p))
+
+    assert _same(both$(E.encodeAscii, _bytes), "abñc") == (b"ab", "ñc")
+    assert _same(both$(E.decodeAscii, _text), b"ab\xffc") == ("ab", b"\xffc")
+    assert _same(both$(E.encodeIso8859_1, _bytes), "abñ€c") == (b"ab\xf1", "€c")
+    assert _same(both$(E.decodeIso8859_1, _text), b"ab\xf1") == ("abñ", b"")
+
+
+# Input and output:
+
+
+def test_handles() -> None:
+    data = bytes(range(256)) * 300
+    source, sink = io.BytesIO(data), io.BytesIO()
+    unIO(runEffect(PB.fromHandle(source) >-> PB.toHandle(sink)))
+    assert sink.getvalue() == data
+    sizes = P.toListM(PB.hGet(50_000, io.BytesIO(data)) >-> P.map(len))
+    assert unIO(sizes) == [50_000, 26_800]
+    part = PB.hGetRange(70_000, 10, io.BytesIO(data)) >-> PB.take(20)
+    assert unIO(PB.toLazyM(part)) == data[70_000:70_020]
+    assert unIO(runEffect(PB.hGetN$(io.BytesIO(data)) +>> (
+        request(2) `bind` (x => request(3).__fmap__((,)$(x)))
+    ))) == (data[:2], data[2:5])
+
+
+def test_files(tmp_path: Path) -> None:
+    path, copy = str(tmp_path / "a"), str(tmp_path / "b")
+    words = ["one", "two\n", "", "three\nfour"]
+    unIO(runSafeT(runEffect(each(words) >-> TIO.writeFile(path))))
+    assert unIO(runSafeT(Text.toLazyM(TIO.readFile(path)))) == "".join(words)
+    unIO(runSafeT(runEffect(
+        PT.readFileLn(path) >-> P.map(.upper()) >-> PT.writeFileLn(copy)
+    )))
+    assert unIO(B.readFile(copy)).split() == [b"ONETWO", b"THREE", b"FOUR"]
+
+
+def test_stdout_closed() -> None:
+    """Writing ends when nothing reads it any more, and not because of other errors."""
+    from prelude.base.chunks import while_read
+
+    def failing(err: Exception) -> T.Any = while_read(_ => IO(() => raise_(err)))
+
+    def raise_(err: Exception) -> T.Any:
+        raise err
+
+    assert unIO(runEffect(each("abc") >-> failing(BrokenPipeError()))) == ()
+    assert raised(
+        () => unIO(runEffect(each("abc") >-> failing(FileNotFoundError())))
+    ) `isinstance` FileNotFoundError
+
+
+# Pipes.Attoparsec:
+
+
+_four: A.Parser[str] = A.anyChar.__bind__(
+    c => A.string(c * 3).__fmap__(const(c))
+)
+
+
+@pytest.mark.parametrize("ok, pieces, found, rest", [
+    (True, [], "", []),
+    (True, [""], "", []),
+    (True, ["aaaaaaaa"], "aa", []),
+    (True, ["aaaa", "", "bbbb"], "ab", []),
+    (False, ["aaaab"], "a", ["b"]),
+    (False, ["aaxbb"], "", ["aaxbb"]),
+    (False, ["aaaavz"], "a", ["vz"]),
+    (True, ["", "aaaa"], "a", []),
+    (True, ["a", "aaa"], "a", []),
+    (False, ["abcd", "efgh"], "", ["abcd", "efgh"]),
+    (False, ["a", "axbb"], "", ["a", "axbb"]),
+    (False, ["aaaab", "bxz"], "a", ["b", "bxz"]),
+    (True, ["a", "a", "aa"], "a", []),
+    (False, ["a", "a", "axbb"], "", ["a", "a", "axbb"]),
+])
+def test_parsed(ok: bool, pieces: T.Any, found: str, rest: T.Any) -> None:
+    """These are pipes-attoparsec's own tests."""
+    xs, end = _listed(PA.parsed(_four, each(pieces)))
+    assert ("".join(xs), end `isinstance` Right) == (found, ok)
+    assert rest == ([] if ok else list(P.toList(end.x[1])))
+
+
+def test_parse_lengths() -> None:
+    number = A.decimal.__bind__(n => A.skipSpace.__fmap__(const(n)))
+    xs, _ = _listed(PA.parsedL(number, each(["1", "2 3", "45 ", "6"])))
+    assert list(xs) == [(3, 12), (4, 345), (1, 6)]
+    parser = PA.parse(number) `bind` (x => PA.isEndOfParserInput.__fmap__((,)$(x)))
+    assert runIdentity(PP.evalStateT(parser, each(["1", "2 3"]))) == (
+        Just(Right(12)),
+        False,
+    )
+    assert runIdentity(PP.evalStateT(parser, each(["12"]))) == (Just(Right(12)), True)
+    assert runIdentity(PP.evalStateT(parser, each([""]))) == (nothing, True)
+    failed, _end = runIdentity(PP.evalStateT(parser, each(["x"])))
+    assert failed.x.x `isinstance` PA.ParsingError
+
+
+# Pipes.Extras:
+
+
+def test_sides() -> None:
+    mixed = each([Left(1), Right("a"), Left(2), Right("b")])
+    assert [*P.toList(mixed >-> X.left(P.map((.*10))))] == [
+        Left(10), Right("a"), Left(20), Right("b")
+    ]
+    assert [*P.toList(mixed >-> X.splitPipes(P.drop(1), P.map(.upper())))] == [
+        Right("A"), Left(2), Right("B")
+    ]
+
+
+def test_scans_of_folds() -> None:
+    numbers = each([1, 2, 3])
+    assert runIdentity(X.fold(sum_of, numbers)) == 6
+    assert [*P.toList(numbers >-> X.scan(sum_of))] == [0, 1, 3, 6]
+    assert [*P.toList(numbers >-> X.scan1i((+)))] == [1, 3, 6]
+    assert [*P.toList(numbers >-> X.scan1iM((x, y) => pure(x * y)))] == [1, 2, 6]
+    assert [*P.toList(numbers >-> over(X.input, (.+1), P.map((.*2))))] == [4, 6, 8]
+    assert [*P.toList(over(X.output, str, numbers))] == ["1", "2", "3"]
+
+
+def test_from_proxy() -> None:
+    def steps() -> T.Any =
+        X.fromProxy(
+            X.toProxy(
+                (ask, tell) => ask(
+                    "a", x => tell(x + 1, y => pure(x * y))
+                )
+            ),
+            (q, go_on) => note(q) `bind` (_ => go_on(5)),
+            (x, go_on) => note(x) `bind` (_ => go_on(7)),
+        )
+
+    log = unIO(newIORef([]))
+    note = x => modifyIORef(log, xs => [*xs, x])
+    assert unIO(steps()) == 35
+    assert unIO(readIORef(log)) == ["a", 6]
+
+
+def test_progress(capsys: T.Any) -> None:
+    unIO(runEffect(each("ab") >-> X.progress >-> P.drain))
+    assert capsys.readouterr().out == "| 0\b\b\b/ 1\b\b\b- 2"
+
+
+def test_long_text() -> None:
+    n = 20_000
+    total = Text.length(over(Text.lines, ident, each(["a\n"] * n)))
+    assert runIdentity(total) == 2 * n

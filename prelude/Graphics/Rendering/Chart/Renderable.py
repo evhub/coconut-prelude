@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x30058ca7
+# __coconut_hash__ = 0xce4eb216
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Renderable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -200,6 +200,7 @@ class Renderable(_coconut_data_fields_Renderable[_coconut_typevar_A_1], _coconut
         _asdict = _coconut.data_fields_asdict  #67 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #67 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #67 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #67 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (minsize, render,) = _coconut.data_field_getters(2)  #67 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #67 (line in Coconut source)
 
@@ -324,10 +325,10 @@ def addMargins(  #132 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #149 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #149 (line in Coconut source)
             if TYPE_CHECKING:  #149 (line in Coconut source)
-                _coconut_match_set_name_width = _coconut_sentinel  #149 (line in Coconut source)
-                _coconut_match_set_name_height = _coconut_sentinel  #149 (line in Coconut source)
-                width = _coconut_sentinel  #149 (line in Coconut source)
-                height = _coconut_sentinel  #149 (line in Coconut source)
+                _coconut_match_set_name_width = _coconut.unmatched  #149 (line in Coconut source)
+                _coconut_match_set_name_height = _coconut.unmatched  #149 (line in Coconut source)
+                width = _coconut.unmatched  #151 (line in Coconut source)
+                height = _coconut.unmatched  #151 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #151 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #149 (line in Coconut source)
@@ -844,8 +845,8 @@ async def drawRectangle(p: Point, r: Rectangle) -> BackendProgram[PickFn[T.Any]]
     _coconut_case_match_to_0 = r.fill_style  #298 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #299 (line in Coconut source)
     if TYPE_CHECKING:  #299 (line in Coconut source)
-        _coconut_match_set_name_style = _coconut_sentinel  #299 (line in Coconut source)
-        style = _coconut_sentinel  #299 (line in Coconut source)
+        _coconut_match_set_name_style = _coconut.unmatched  #299 (line in Coconut source)
+        style = _coconut.unmatched  #299 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #299 (line in Coconut source)
         _coconut_match_temp_21 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #299 (line in Coconut source)
         if _coconut_match_temp_21 is not None:  #299 (line in Coconut source)
@@ -860,8 +861,8 @@ async def drawRectangle(p: Point, r: Rectangle) -> BackendProgram[PickFn[T.Any]]
     _coconut_case_match_to_1 = r.line_style  #303 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #304 (line in Coconut source)
     if TYPE_CHECKING:  #304 (line in Coconut source)
-        _coconut_match_set_name_style_ = _coconut_sentinel  #304 (line in Coconut source)
-        style_ = _coconut_sentinel  #304 (line in Coconut source)
+        _coconut_match_set_name_style_ = _coconut.unmatched  #304 (line in Coconut source)
+        style_ = _coconut.unmatched  #304 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #304 (line in Coconut source)
         _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #304 (line in Coconut source)
         if _coconut_match_temp_22 is not None:  #304 (line in Coconut source)

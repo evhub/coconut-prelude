@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75f70bf3
+# __coconut_hash__ = 0x110441f6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Yesod/Core/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1158,6 +1158,7 @@ class ApprootRelative(_coconut_union_Approot[_coconut_typevar_Site_0], _coconut.
         _asdict = _coconut.data_fields_asdict  #267 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #267 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #267 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #267 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #267 (line in Coconut source)
 
 if TYPE_CHECKING:  #268 (line in Coconut source)
@@ -1190,6 +1191,7 @@ class ApprootStatic(_coconut_union_Approot[_coconut_typevar_Site_0], _coconut_da
         _asdict = _coconut.data_fields_asdict  #268 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #268 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #268 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #268 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (root,) = _coconut.data_field_getters(1)  #268 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #268 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('root',))  #268 (line in Coconut source)
@@ -1223,6 +1225,7 @@ class ApprootMaster(_coconut_union_Approot[_coconut_typevar_Site_0], _coconut_da
         _asdict = _coconut.data_fields_asdict  #269 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #269 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #269 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #269 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #269 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #269 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #269 (line in Coconut source)
@@ -1256,6 +1259,7 @@ class ApprootRequest(_coconut_union_Approot[_coconut_typevar_Site_0], _coconut_d
         _asdict = _coconut.data_fields_asdict  #270 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #270 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #270 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #270 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #270 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #270 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #270 (line in Coconut source)
@@ -1746,6 +1750,7 @@ class HandlerFor(_coconut_data_fields_HandlerFor[_coconut_typevar_Site_1, _cocon
         _asdict = _coconut.data_fields_asdict  #418 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #418 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #418 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #418 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unHandlerFor,) = _coconut.data_field_getters(1)  #418 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #418 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #418 (line in Coconut source)
@@ -1868,6 +1873,7 @@ class SubHandlerFor(_coconut_data_fields_SubHandlerFor[_coconut_typevar_Sub_0, _
         _asdict = _coconut.data_fields_asdict  #476 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #476 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #476 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #476 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unSubHandlerFor,) = _coconut.data_field_getters(1)  #476 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #476 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #476 (line in Coconut source)
@@ -2001,6 +2007,7 @@ class Local(_coconut_union_Location[_coconut_typevar_U_0], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #548 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #548 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #548 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #548 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (route,) = _coconut.data_field_getters(1)  #548 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #548 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('route',))  #548 (line in Coconut source)
@@ -2034,6 +2041,7 @@ class Remote(_coconut_union_Location[_coconut_typevar_U_0], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #549 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #549 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #549 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #549 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (url,) = _coconut.data_field_getters(1)  #549 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #549 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('url',))  #549 (line in Coconut source)
@@ -2086,6 +2094,7 @@ class Script(_coconut_data_fields_Script[_coconut_typevar_U_1], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #552 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #552 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #552 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #552 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (scriptLocation, scriptAttributes,) = _coconut.data_field_getters(2)  #552 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #552 (line in Coconut source)
     def __new__(cls, scriptLocation: Location[_coconut_typevar_U_1], scriptAttributes: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])]=()):  #552 (line in Coconut source)
@@ -2135,6 +2144,7 @@ class Stylesheet(_coconut_data_fields_Stylesheet[_coconut_typevar_U_2], _coconut
         _asdict = _coconut.data_fields_asdict  #558 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #558 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #558 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #558 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (styleLocation, styleAttributes,) = _coconut.data_field_getters(2)  #558 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #558 (line in Coconut source)
     def __new__(cls, styleLocation: Location[_coconut_typevar_U_2], styleAttributes: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])]=()):  #558 (line in Coconut source)
@@ -2300,6 +2310,7 @@ class PageContent(_coconut_data_fields_PageContent[_coconut_typevar_U_3], _cocon
         _asdict = _coconut.data_fields_asdict  #604 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #604 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #604 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #604 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (pageTitle, pageDescription, pageHead, pageBody,) = _coconut.data_field_getters(4)  #604 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #604 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pageTitle', 'pageDescription', 'pageHead', 'pageBody'))  #604 (line in Coconut source)
@@ -2376,6 +2387,7 @@ class WidgetFor(_coconut_data_fields_WidgetFor[_coconut_typevar_Site_3, _coconut
         _asdict = _coconut.data_fields_asdict  #630 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #630 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #630 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #630 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unWidgetFor,) = _coconut.data_field_getters(1)  #630 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #630 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #630 (line in Coconut source)

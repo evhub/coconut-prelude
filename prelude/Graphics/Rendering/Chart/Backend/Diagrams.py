@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43086fd4
+# __coconut_hash__ = 0xfe2009ca
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Backend/Diagrams.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -250,8 +250,8 @@ def _run(env: _Env, program: T.Any, drawn: _Drawn=None) -> (_coconut.typing.Tupl
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #118 (line in Coconut source)
     if TYPE_CHECKING:  #118 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #118 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #118 (line in Coconut source)
-        x = _coconut_sentinel  #118 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #118 (line in Coconut source)
+        x = _coconut.unmatched  #118 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Return if TYPE_CHECKING or _coconut_type(Return) is _coconut_type else _coconut_checkable(Return)):  #118 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Return, 'Return', 1)  # type: _coconut_matched_fields  #118 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #118 (line in Coconut source)
@@ -268,10 +268,10 @@ def _run(env: _Env, program: T.Any, drawn: _Drawn=None) -> (_coconut.typing.Tupl
     if _coconut_case_match_check_0 is False:  #126 (line in Coconut source)
         if TYPE_CHECKING:  #126 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #126 (line in Coconut source)
-            _coconut_match_set_name_instr = _coconut_sentinel  #126 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #126 (line in Coconut source)
-            instr = _coconut_sentinel  #126 (line in Coconut source)
-            cont = _coconut_sentinel  #126 (line in Coconut source)
+            _coconut_match_set_name_instr = _coconut.unmatched  #126 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #126 (line in Coconut source)
+            instr = _coconut.unmatched  #126 (line in Coconut source)
+            cont = _coconut.unmatched  #126 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Then if TYPE_CHECKING or _coconut_type(Then) is _coconut_type else _coconut_checkable(Then)):  #126 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Then, 'Then', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #126 (line in Coconut source)
@@ -710,30 +710,31 @@ else:  #184 (line in Coconut source)
                 return (p, p)  #187 (line in Coconut source)
 
         if not _coconut_match_check_1:  #188 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #188 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[0]  #188 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[1]  #188 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list) or _coconut.isinstance(_coconut_match_temp_24, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_24, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_24) == 2) and (_coconut.isinstance(_coconut_match_temp_25, LineTo if TYPE_CHECKING or _coconut_type(LineTo) is _coconut_type else _coconut_checkable(LineTo))):  #188 (line in Coconut source)
-                    _coconut_match_set_name_start = _coconut_match_temp_24[0]  #188 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, LineTo, 'LineTo', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #188 (line in Coconut source)
-                        _coconut_match_set_name_p = _coconut_match_temp_26[0]  #188 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #188 (line in Coconut source)
-                            _coconut_match_check_1 = True  #188 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_26 is None:  #188 (line in Coconut source)
-                        _coconut_match_check_1 = None  #188 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_25, LineTo, 'LineTo', 1, ())  #188 (line in Coconut source)
-            if _coconut_match_check_1:  #188 (line in Coconut source)
-                start = _coconut_match_set_name_start  #188 (line in Coconut source)
-                p = _coconut_match_set_name_p  #188 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_24, _coconut.str_like_types)):  #188 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((start, _), LineTo(p))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #188 (line in Coconut source)
+            if not TYPE_CHECKING:  #188 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 2 else -1  #188 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #188 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #188 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_args[0]  #188 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_args[1]  #188 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list) or _coconut.isinstance(_coconut_match_temp_24, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_24, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_24) == 2) and (_coconut.isinstance(_coconut_match_temp_25, LineTo if TYPE_CHECKING or _coconut_type(LineTo) is _coconut_type else _coconut_checkable(LineTo))):  #188 (line in Coconut source)
+                        _coconut_match_set_name_start = _coconut_match_temp_24[0]  #188 (line in Coconut source)
+                        _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, LineTo, 'LineTo', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
+                        if _coconut_match_temp_26 is not None:  #188 (line in Coconut source)
+                            _coconut_match_set_name_p = _coconut_match_temp_26[0]  #188 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #188 (line in Coconut source)
+                                _coconut_match_check_1 = True  #188 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_26 is None:  #188 (line in Coconut source)
+                            _coconut_match_check_1 = None  #188 (line in Coconut source)
+                            _coconut_match_left_out_1 = (_coconut_match_temp_25, LineTo, 'LineTo', 1, ())  #188 (line in Coconut source)
+                if _coconut_match_check_1:  #188 (line in Coconut source)
+                    start = _coconut_match_set_name_start  #188 (line in Coconut source)
+                    p = _coconut_match_set_name_p  #188 (line in Coconut source)
+                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_24, _coconut.str_like_types)):  #188 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((start, _), LineTo(p))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #188 (line in Coconut source)
 
-                return (start, p)  #188 (line in Coconut source)
+                    return (start, p)  #188 (line in Coconut source)
 
         if not _coconut_match_check_1:  #189 (line in Coconut source)
-            if not TYPE_CHECKING:  #189 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 2 else -1  #189 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #189 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #189 (line in Coconut source)
                     _coconut_match_temp_27 = _coconut_match_args[0]  #189 (line in Coconut source)
@@ -1097,8 +1098,8 @@ def _font_info(name: str, slant: FontSlant, weight: FontWeight) -> _FontInfo:  #
     _coconut_case_match_to_1 = descriptorOf(found)  #261 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #262 (line in Coconut source)
     if TYPE_CHECKING:  #262 (line in Coconut source)
-        _coconut_match_set_name_descriptor = _coconut_sentinel  #262 (line in Coconut source)
-        descriptor = _coconut_sentinel  #262 (line in Coconut source)
+        _coconut_match_set_name_descriptor = _coconut.unmatched  #262 (line in Coconut source)
+        descriptor = _coconut.unmatched  #262 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #262 (line in Coconut source)
         _coconut_match_temp_48 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #262 (line in Coconut source)
         if _coconut_match_temp_48 is not None:  #262 (line in Coconut source)

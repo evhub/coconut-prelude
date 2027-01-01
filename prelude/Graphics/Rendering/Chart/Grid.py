@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9e1f8bc5
+# __coconut_hash__ = 0x23b7b93
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Grid.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -131,7 +131,8 @@ else:  #30 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #51 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_Grid: 'Grid[_coconut.typing.Any]'  #33 (line in Coconut source)
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    class _coconut_type_first_Grid(_coconut.type_first['Grid']): pass  # pyright: ignore[reportMissingTypeArgument]  #33 (line in Coconut source)
 class _coconut_union_Grid(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
     """
     data Grid a
@@ -360,7 +361,9 @@ class _coconut_union_Grid(_coconut.union_base, _coconut.typing.Generic[_coconut_
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #33 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_Grid = _coconut.class_named(_coconut_py_str('Grid'))(_coconut_union_Grid)  #33 (line in Coconut source)
 if TYPE_CHECKING:  #43 (line in Coconut source)
-    class _coconut_data_fields_Value(_coconut.typing.Tuple['_coconut_typevar_A_0', 'Span', 'SpaceWeight'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #43 (line in Coconut source)
+    class _coconut_data_tuple_Value(_coconut.typing.Tuple['_coconut_typevar_A_0', 'Span', 'SpaceWeight'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #43 (line in Coconut source)
+        pass  #43 (line in Coconut source)
+    class _coconut_data_fields_Value(_coconut_type_first_Grid, _coconut_data_tuple_Value[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #43 (line in Coconut source)
         __match_args__ = ('value', 'span', 'weight')  #43 (line in Coconut source)
         def __new__(cls, value: '_coconut_typevar_A_0', span: 'Span', weight: 'SpaceWeight'):  #43 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #43 (line in Coconut source)
@@ -397,11 +400,14 @@ class Value(_coconut_union_Grid[_coconut_typevar_A_0], _coconut_data_fields_Valu
         _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #43 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value, span, weight,) = _coconut.data_field_getters(3)  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'span', 'weight'))  #43 (line in Coconut source)
 if TYPE_CHECKING:  #44 (line in Coconut source)
-    class _coconut_data_fields_Above(_coconut.typing.Tuple['Grid[_coconut_typevar_A_0]', 'Grid[_coconut_typevar_A_0]', '(_coconut.typing.Tuple[int, int])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #44 (line in Coconut source)
+    class _coconut_data_tuple_Above(_coconut.typing.Tuple['Grid[_coconut_typevar_A_0]', 'Grid[_coconut_typevar_A_0]', '(_coconut.typing.Tuple[int, int])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #44 (line in Coconut source)
+        pass  #44 (line in Coconut source)
+    class _coconut_data_fields_Above(_coconut_type_first_Grid, _coconut_data_tuple_Above[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #44 (line in Coconut source)
         __match_args__ = ('top', 'bottom', 'size')  #44 (line in Coconut source)
         def __new__(cls, top: 'Grid[_coconut_typevar_A_0]', bottom: 'Grid[_coconut_typevar_A_0]', size: '(_coconut.typing.Tuple[int, int])'):  #44 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #44 (line in Coconut source)
@@ -438,11 +444,14 @@ class Above(_coconut_union_Grid[_coconut_typevar_A_0], _coconut_data_fields_Abov
         _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #44 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (top, bottom, size,) = _coconut.data_field_getters(3)  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('top', 'bottom', 'size'))  #44 (line in Coconut source)
 if TYPE_CHECKING:  #45 (line in Coconut source)
-    class _coconut_data_fields_Beside(_coconut.typing.Tuple['Grid[_coconut_typevar_A_0]', 'Grid[_coconut_typevar_A_0]', '(_coconut.typing.Tuple[int, int])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #45 (line in Coconut source)
+    class _coconut_data_tuple_Beside(_coconut.typing.Tuple['Grid[_coconut_typevar_A_0]', 'Grid[_coconut_typevar_A_0]', '(_coconut.typing.Tuple[int, int])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #45 (line in Coconut source)
+        pass  #45 (line in Coconut source)
+    class _coconut_data_fields_Beside(_coconut_type_first_Grid, _coconut_data_tuple_Beside[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #45 (line in Coconut source)
         __match_args__ = ('left', 'right', 'size')  #45 (line in Coconut source)
         def __new__(cls, left: 'Grid[_coconut_typevar_A_0]', right: 'Grid[_coconut_typevar_A_0]', size: '(_coconut.typing.Tuple[int, int])'):  #45 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #45 (line in Coconut source)
@@ -479,11 +488,14 @@ class Beside(_coconut_union_Grid[_coconut_typevar_A_0], _coconut_data_fields_Bes
         _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, right, size,) = _coconut.data_field_getters(3)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right', 'size'))  #45 (line in Coconut source)
 if TYPE_CHECKING:  #46 (line in Coconut source)
-    class _coconut_data_fields_Overlay(_coconut.typing.Tuple['Grid[_coconut_typevar_A_0]', 'Grid[_coconut_typevar_A_0]', '(_coconut.typing.Tuple[int, int])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #46 (line in Coconut source)
+    class _coconut_data_tuple_Overlay(_coconut.typing.Tuple['Grid[_coconut_typevar_A_0]', 'Grid[_coconut_typevar_A_0]', '(_coconut.typing.Tuple[int, int])'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #46 (line in Coconut source)
+        pass  #46 (line in Coconut source)
+    class _coconut_data_fields_Overlay(_coconut_type_first_Grid, _coconut_data_tuple_Overlay[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #46 (line in Coconut source)
         __match_args__ = ('over', 'under', 'size')  #46 (line in Coconut source)
         def __new__(cls, over: 'Grid[_coconut_typevar_A_0]', under: 'Grid[_coconut_typevar_A_0]', size: '(_coconut.typing.Tuple[int, int])'):  #46 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #46 (line in Coconut source)
@@ -520,6 +532,7 @@ class Overlay(_coconut_union_Grid[_coconut_typevar_A_0], _coconut_data_fields_Ov
         _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #46 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (over, under, size,) = _coconut.data_field_getters(3)  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('over', 'under', 'size'))  #46 (line in Coconut source)
@@ -541,6 +554,7 @@ class Empty(_coconut_union_Grid[_coconut_typevar_A_0], _coconut.collections.name
         _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
 class Null(_coconut_union_Grid[_coconut_typevar_A_0], _coconut.collections.namedtuple("Null", ()), _coconut.union_variant):  #48 (line in Coconut source)
@@ -561,11 +575,13 @@ class Null(_coconut_union_Grid[_coconut_typevar_A_0], _coconut.collections.named
         _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #33 (line in Coconut source)
-    Grid: _coconut.typing.TypeAlias = _coconut.typing.Union[Value[_coconut_typevar_A_0], Above[_coconut_typevar_A_0], Beside[_coconut_typevar_A_0], Overlay[_coconut_typevar_A_0], Empty[_coconut_typevar_A_0], Null[_coconut_typevar_A_0]]  #33 (line in Coconut source)
+    _coconut_never_type_Grid: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_Value[_coconut.typing.Any], _coconut_data_tuple_Above[_coconut.typing.Any], _coconut_data_tuple_Beside[_coconut.typing.Any], _coconut_data_tuple_Overlay[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #33 (line in Coconut source)
+    Grid: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Grid, Value[_coconut_typevar_A_0], Above[_coconut_typevar_A_0], Beside[_coconut_typevar_A_0], Overlay[_coconut_typevar_A_0], Empty[_coconut_typevar_A_0], Null[_coconut_typevar_A_0]]  #33 (line in Coconut source)
 else:  #33 (line in Coconut source)
     _coconut_union_Grid.__union_variants__ = (Value, Above, Beside, Overlay, Empty, Null)  #33 (line in Coconut source)
     _coconut_union_Grid.__union__ = _coconut_union_Grid  #33 (line in Coconut source)
@@ -1446,8 +1462,8 @@ async def _sizes(grid: Grid[Renderable]) -> BackendProgram[(_coconut.typing.Tupl
         @_coconut_match_params('1 _coconut_match_arg_0')  #276 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #276 (line in Coconut source)
             if TYPE_CHECKING:  #276 (line in Coconut source)
-                _coconut_match_set_name_cell = _coconut_sentinel  #276 (line in Coconut source)
-                cell = _coconut_sentinel  #276 (line in Coconut source)
+                _coconut_match_set_name_cell = _coconut.unmatched  #276 (line in Coconut source)
+                cell = _coconut.unmatched  #276 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #276 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #276 (line in Coconut source)
@@ -1490,10 +1506,10 @@ def gridToRenderable(grid: Grid[Renderable[_coconut_typevar_A_15]]) -> Renderabl
         @_coconut_match_params('1 _coconut_match_arg_0')  #296 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #296 (line in Coconut source)
             if TYPE_CHECKING:  #296 (line in Coconut source)
-                _coconut_match_set_name_columns = _coconut_sentinel  #296 (line in Coconut source)
-                _coconut_match_set_name_rows = _coconut_sentinel  #296 (line in Coconut source)
-                columns = _coconut_sentinel  #296 (line in Coconut source)
-                rows = _coconut_sentinel  #296 (line in Coconut source)
+                _coconut_match_set_name_columns = _coconut.unmatched  #296 (line in Coconut source)
+                _coconut_match_set_name_rows = _coconut.unmatched  #296 (line in Coconut source)
+                columns = _coconut.unmatched  #296 (line in Coconut source)
+                rows = _coconut.unmatched  #296 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #298 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #296 (line in Coconut source)
@@ -1526,10 +1542,10 @@ def gridToRenderable(grid: Grid[Renderable[_coconut_typevar_A_15]]) -> Renderabl
             @_coconut_match_params('1 _coconut_match_arg_0')  #296 (line in Coconut source)
             def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #296 (line in Coconut source)
                 if TYPE_CHECKING:  #296 (line in Coconut source)
-                    _coconut_match_set_name_columns = _coconut_sentinel  #296 (line in Coconut source)
-                    _coconut_match_set_name_rows = _coconut_sentinel  #296 (line in Coconut source)
-                    columns = _coconut_sentinel  #296 (line in Coconut source)
-                    rows = _coconut_sentinel  #296 (line in Coconut source)
+                    _coconut_match_set_name_columns = _coconut.unmatched  #296 (line in Coconut source)
+                    _coconut_match_set_name_rows = _coconut.unmatched  #296 (line in Coconut source)
+                    columns = _coconut.unmatched  #296 (line in Coconut source)
+                    rows = _coconut.unmatched  #296 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #302 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #296 (line in Coconut source)

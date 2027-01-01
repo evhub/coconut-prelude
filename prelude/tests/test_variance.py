@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9dd582a
+# __coconut_hash__ = 0x4800902c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_variance.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -90,167 +90,196 @@ if not TYPE_CHECKING:
 
 
 
-from prelude import Either  #6 (line in Coconut source)
-from prelude import IO  #6 (line in Coconut source)
-from prelude import Just  #6 (line in Coconut source)
-from prelude import Left  #6 (line in Coconut source)
-from prelude import Maybe  #6 (line in Coconut source)
-from prelude import Right  #6 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #7 (line in Coconut source)
-from prelude.Data.DList import DList  #8 (line in Coconut source)
-from prelude.Data.DList import fromList as toDList  #8 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  #9 (line in Coconut source)
-from prelude.Data.Graph import AcyclicSCC  #10 (line in Coconut source)
-from prelude.Data.Graph import SCC  #10 (line in Coconut source)
-from prelude.Data.Heap import fromList as toHeap  #11 (line in Coconut source)
-from prelude.Data.Heap import Heap  #11 (line in Coconut source)
-from prelude.Data.List.NonEmpty import NonEmpty  #12 (line in Coconut source)
-from prelude.Data.Monoid import Sum  #13 (line in Coconut source)
-from prelude.Data.Sequence import fromList as toSeq  #14 (line in Coconut source)
-from prelude.Data.Sequence import Seq  #14 (line in Coconut source)
-from prelude.Data.Tree import Node  #15 (line in Coconut source)
-from prelude.Validation import Success  #16 (line in Coconut source)
-from prelude.Validation import Validation  #16 (line in Coconut source)
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
+from prelude import Either  #8 (line in Coconut source)
+from prelude import IO  #8 (line in Coconut source)
+from prelude import Just  #8 (line in Coconut source)
+from prelude import Left  #8 (line in Coconut source)
+from prelude import Maybe  #8 (line in Coconut source)
+from prelude import Right  #8 (line in Coconut source)
+from prelude.Control.Monad.Logic import Logic  #9 (line in Coconut source)
+from prelude.Control.Monad.Logic import observeAll  #9 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #10 (line in Coconut source)
+from prelude.Data.DList import DList  #11 (line in Coconut source)
+from prelude.Data.DList import fromList as toDList  #11 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #12 (line in Coconut source)
+from prelude.Data.Graph import AcyclicSCC  #13 (line in Coconut source)
+from prelude.Data.Graph import SCC  #13 (line in Coconut source)
+from prelude.Data.Heap import fromList as toHeap  #14 (line in Coconut source)
+from prelude.Data.Heap import Heap  #14 (line in Coconut source)
+from prelude.Data.List.NonEmpty import NonEmpty  #15 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #16 (line in Coconut source)
+from prelude.Data.Sequence import fromList as toSeq  #17 (line in Coconut source)
+from prelude.Data.Sequence import Seq  #17 (line in Coconut source)
+from prelude.Data.Tree import Node  #18 (line in Coconut source)
+from prelude.Text.Parsec import Parsec  #19 (line in Coconut source)
+from prelude.Text.Parsec import digit  #19 (line in Coconut source)
+from prelude.Text.Parsec import parse  #19 (line in Coconut source)
+from prelude.Validation import Success  #20 (line in Coconut source)
+from prelude.Validation import Validation  #20 (line in Coconut source)
 
-def maybe_(x: Maybe[int]) -> Maybe[_coconut.Union[int, str]]:  #19 (line in Coconut source)
-    return x  #19 (line in Coconut source)
 
+def maybe_(x: Maybe[int]) -> Maybe[_coconut.Union[int, str]]:  #23 (line in Coconut source)
+    return x  #23 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybe_)  #19 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybe_)  #23 (line in Coconut source)
 
-def either_(x: Either[int, bool]) -> Either[_coconut.Union[int, str], int]:  #22 (line in Coconut source)
-    return x  #22 (line in Coconut source)
 
+def either_(x: Either[int, bool]) -> Either[_coconut.Union[int, str], int]:  #26 (line in Coconut source)
+    return x  #26 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(either_)  #22 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(either_)  #26 (line in Coconut source)
 
-def validation(x: Validation[int, bool]) -> Validation[_coconut.Union[int, str], int]:  #25 (line in Coconut source)
-    return x  #25 (line in Coconut source)
 
+def validation(x: Validation[int, bool]) -> Validation[_coconut.Union[int, str], int]:  #29 (line in Coconut source)
+    return x  #29 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(validation)  #25 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(validation)  #29 (line in Coconut source)
 
-def nonEmpty(x: NonEmpty[int]) -> NonEmpty[_coconut.Union[int, str]]:  #28 (line in Coconut source)
-    return x  #28 (line in Coconut source)
 
+def nonEmpty(x: NonEmpty[int]) -> NonEmpty[_coconut.Union[int, str]]:  #32 (line in Coconut source)
+    return x  #32 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmpty)  #28 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmpty)  #32 (line in Coconut source)
 
-def tree(x: Node[int]) -> Node[_coconut.Union[int, str]]:  #31 (line in Coconut source)
-    return x  #31 (line in Coconut source)
 
+def tree(x: Node[int]) -> Node[_coconut.Union[int, str]]:  #35 (line in Coconut source)
+    return x  #35 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tree)  #31 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tree)  #35 (line in Coconut source)
 
-def scc(x: SCC[int]) -> SCC[_coconut.Union[int, str]]:  #34 (line in Coconut source)
-    return x  #34 (line in Coconut source)
 
+def scc(x: SCC[int]) -> SCC[_coconut.Union[int, str]]:  #38 (line in Coconut source)
+    return x  #38 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #34 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #38 (line in Coconut source)
 
-def seq(x: Seq[int]) -> Seq[_coconut.Union[int, str]]:  #37 (line in Coconut source)
-    return x  #37 (line in Coconut source)
 
+def seq(x: Seq[int]) -> Seq[_coconut.Union[int, str]]:  #41 (line in Coconut source)
+    return x  #41 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(seq)  #37 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(seq)  #41 (line in Coconut source)
 
-def dlist(x: DList[int]) -> DList[_coconut.Union[int, str]]:  #40 (line in Coconut source)
-    return x  #40 (line in Coconut source)
 
+def dlist(x: DList[int]) -> DList[_coconut.Union[int, str]]:  #44 (line in Coconut source)
+    return x  #44 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dlist)  #40 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dlist)  #44 (line in Coconut source)
 
-def heap(x: Heap[bool]) -> Heap[int]:  #43 (line in Coconut source)
-    return x  #43 (line in Coconut source)
 
+def heap(x: Heap[bool]) -> Heap[int]:  #47 (line in Coconut source)
+    return x  #47 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(heap)  #43 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(heap)  #47 (line in Coconut source)
 
-def identity(x: Identity[int]) -> Identity[_coconut.Union[int, str]]:  #46 (line in Coconut source)
-    return x  #46 (line in Coconut source)
 
+def identity(x: Identity[int]) -> Identity[_coconut.Union[int, str]]:  #50 (line in Coconut source)
+    return x  #50 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(identity)  #46 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(identity)  #50 (line in Coconut source)
 
-def sum_(x: Sum[bool]) -> Sum[int]:  #49 (line in Coconut source)
-    return x  #49 (line in Coconut source)
 
+def sum_(x: Sum[bool]) -> Sum[int]:  #53 (line in Coconut source)
+    return x  #53 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum_)  #49 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum_)  #53 (line in Coconut source)
 
-def io(x: IO[int]) -> IO[_coconut.Union[int, str]]:  #52 (line in Coconut source)
-    return x  #52 (line in Coconut source)
 
+def io(x: IO[int]) -> IO[_coconut.Union[int, str]]:  #56 (line in Coconut source)
+    return x  #56 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(io)  #52 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(io)  #56 (line in Coconut source)
 
-def stm(x: STM[Just[int]]) -> STM[Maybe[_coconut.Union[int, str]]]:  #55 (line in Coconut source)
-    return x  #55 (line in Coconut source)
 
+def stm(x: STM[Just[int]]) -> STM[Maybe[_coconut.Union[int, str]]]:  #59 (line in Coconut source)
+    return x  #59 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stm)  #55 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stm)  #59 (line in Coconut source)
 
-def test_covariant_types() -> None:  #58 (line in Coconut source)
-    action = IO(lambda: 1)  #59 (line in Coconut source)
-    transaction = STM.__pure__(Just(1))  #60 (line in Coconut source)
-    assert maybe_(Just(1)) == Just(1)  #61 (line in Coconut source)
-    assert either_(Right(True)) == Right(True)  #62 (line in Coconut source)
-    assert validation(Success(True)) == Success(True)  #63 (line in Coconut source)
-    assert nonEmpty(NonEmpty(1, [2,])) == NonEmpty(1, [2,])  #64 (line in Coconut source)
-    assert tree(Node(1, [Node(2),])) == Node(1, [Node(2),])  #65 (line in Coconut source)
-    assert scc(AcyclicSCC(1)) == AcyclicSCC(1)  #66 (line in Coconut source)
-    assert seq(toSeq([1, 2])) == toSeq([1, 2])  #67 (line in Coconut source)
-    assert dlist(toDList([1,])) == toDList([1,])  #68 (line in Coconut source)
-    assert heap(toHeap([True,])) == toHeap([True,])  #69 (line in Coconut source)
-    assert identity(Identity(1)) == Identity(1)  #70 (line in Coconut source)
-    assert sum_(Sum(True)) == Sum(True)  #71 (line in Coconut source)
-    assert io(action) is action  #72 (line in Coconut source)
-    assert stm(transaction) is transaction  #73 (line in Coconut source)
 
+def parsec(x: Parsec[bool]) -> Parsec[int]:  #62 (line in Coconut source)
+    return x  #62 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_covariant_types)  #58 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parsec)  #62 (line in Coconut source)
 
-def test_errors_of_several_types() -> None:  #76 (line in Coconut source)
-    @_coconut_tco  #77 (line in Coconut source)
-    def half(n: int) -> Either[str, int]:  #77 (line in Coconut source)
-        if n % 2:  #77 (line in Coconut source)
-            return _coconut_tail_call_of(Left)("odd")  #77 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(n // 2)  #77 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(half, None, lambda: {"int": lambda: int, "Either": lambda: Either, "str": lambda: str})  #77 (line in Coconut source)
+def logic(x: Logic[bool]) -> Logic[int]:  #65 (line in Coconut source)
+    return x  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #79 (line in Coconut source)
-    def small(n: int) -> Either[int, int]:  #79 (line in Coconut source)
-        if n < 5:  #79 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(n)  #79 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(n)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logic)  #65 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(small, None, lambda: {"int": lambda: int, "Either": lambda: Either})  #79 (line in Coconut source)
 
+def test_covariant_types() -> None:  #68 (line in Coconut source)
+    action = IO(lambda: 1)  #69 (line in Coconut source)
+    transaction = STM.__pure__(Just(1))  #70 (line in Coconut source)
+    assert maybe_(Just(1)) == Just(1)  #71 (line in Coconut source)
+    assert either_(Right(True)) == Right(True)  #72 (line in Coconut source)
+    assert validation(Success(True)) == Success(True)  #73 (line in Coconut source)
+    assert nonEmpty(NonEmpty(1, [2,])) == NonEmpty(1, [2,])  #74 (line in Coconut source)
+    assert tree(Node(1, [Node(2),])) == Node(1, [Node(2),])  #75 (line in Coconut source)
+    assert scc(AcyclicSCC(1)) == AcyclicSCC(1)  #76 (line in Coconut source)
+    assert seq(toSeq([1, 2])) == toSeq([1, 2])  #77 (line in Coconut source)
+    assert dlist(toDList([1,])) == toDList([1,])  #78 (line in Coconut source)
+    assert heap(toHeap([True,])) == toHeap([True,])  #79 (line in Coconut source)
+    assert identity(Identity(1)) == Identity(1)  #80 (line in Coconut source)
+    assert sum_(Sum(True)) == Sum(True)  #81 (line in Coconut source)
+    assert io(action) is action  #82 (line in Coconut source)
+    assert stm(transaction) is transaction  #83 (line in Coconut source)
+    assert parse(parsec(digit.__fmap__((_coconut_complex_partial(_coconut.operator.eq, {1: "1"}, 2, ())))), "", "1") == Right(True)  #84 (line in Coconut source)
+    assert observeAll(logic(T.cast(T.Any, Logic).__pure__(True))) == [True,]  #85 (line in Coconut source)
 
-    @_coconut_tco  #81 (line in Coconut source)
-    def checked(n: int) -> Either[_coconut.Union[str, int], int]:  #81 (line in Coconut source)
-        return _coconut_tail_call_of(half(n).__bind__)(small)  #81 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, lambda: {"int": lambda: int, "Either": lambda: Either, "_coconut": lambda: _coconut, "str": lambda: str})  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_covariant_types)  #68 (line in Coconut source)
 
 
-    assert [checked(n) for n in (3, 4, 20)] == [Left("odd"), Right(2), Left(10)]  #83 (line in Coconut source)
+def test_errors_of_several_types() -> None:  #88 (line in Coconut source)
+    @_coconut_tco  #89 (line in Coconut source)
+    def half(n: int) -> Either[str, int]:  #89 (line in Coconut source)
+        if n % 2:  #89 (line in Coconut source)
+            return _coconut_tail_call_of(Left)("odd")  #89 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(n // 2)  #89 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors_of_several_types)  #76 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(half, None, lambda: {"int": lambda: int, "Either": lambda: Either, "str": lambda: str})  #89 (line in Coconut source)
+
+
+    @_coconut_tco  #91 (line in Coconut source)
+    def small(n: int) -> Either[int, int]:  #91 (line in Coconut source)
+        if n < 5:  #91 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(n)  #91 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(n)  #91 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(small, None, lambda: {"int": lambda: int, "Either": lambda: Either})  #91 (line in Coconut source)
+
+
+    @_coconut_tco  #93 (line in Coconut source)
+    def checked(n: int) -> Either[_coconut.Union[str, int], int]:  #93 (line in Coconut source)
+        return _coconut_tail_call_of(half(n).__bind__)(small)  #93 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, lambda: {"int": lambda: int, "Either": lambda: Either, "_coconut": lambda: _coconut, "str": lambda: str})  #93 (line in Coconut source)
+
+
+    assert [checked(n) for n in (3, 4, 20)] == [Left("odd"), Right(2), Left(10)]  #95 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors_of_several_types)  #88 (line in Coconut source)

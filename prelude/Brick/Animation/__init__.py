@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55ec645e
+# __coconut_hash__ = 0xd369f73e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Brick/Animation/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -173,6 +173,7 @@ class Clip(_coconut_data_fields_Clip[_coconut_typevar_S_0, _coconut_typevar_N_0]
         _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #34 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (frames,) = _coconut.data_field_getters(1)  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
@@ -345,6 +346,7 @@ class Animation(_coconut_data_fields_Animation[_coconut_typevar_S_4, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #78 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #78 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #78 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #78 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (animationFrameIndex, id, clip,) = _coconut.data_field_getters(3)  #78 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #78 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('animationFrameIndex', 'id', 'clip'))  #78 (line in Coconut source)
@@ -365,10 +367,10 @@ def renderAnimation(  #82 (line in Coconut source)
     _coconut_case_match_to_0 = animation  #91 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
     if TYPE_CHECKING:  #92 (line in Coconut source)
-        _coconut_match_set_name_index = _coconut_sentinel  #92 (line in Coconut source)
-        _coconut_match_set_name_frames = _coconut_sentinel  #92 (line in Coconut source)
-        index = _coconut_sentinel  #92 (line in Coconut source)
-        frames = _coconut_sentinel  #92 (line in Coconut source)
+        _coconut_match_set_name_index = _coconut.unmatched  #92 (line in Coconut source)
+        _coconut_match_set_name_frames = _coconut.unmatched  #92 (line in Coconut source)
+        index = _coconut.unmatched  #92 (line in Coconut source)
+        frames = _coconut.unmatched  #92 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #92 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #92 (line in Coconut source)
@@ -388,6 +390,7 @@ def renderAnimation(  #82 (line in Coconut source)
         frames = _coconut_match_set_name_frames  #92 (line in Coconut source)
     if _coconut_case_match_check_0 and not (index < len(frames)):  #92 (line in Coconut source)
         _coconut_case_match_check_0 = False  #92 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #92 (line in Coconut source)
         if TYPE_CHECKING:  #92 (line in Coconut source)
             assert index < len(frames)  #92 (line in Coconut source)
@@ -580,6 +583,7 @@ class AnimationManager(_coconut_data_fields_AnimationManager[_coconut_typevar_S_
         _replace = _coconut.data_fields_replace  #127 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #127 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #127 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #127 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (requests, ticker,) = _coconut.data_field_getters(2)  #127 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #127 (line in Coconut source)
 
@@ -650,14 +654,14 @@ async def _manage(  #172 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #179 (line in Coconut source)
     if TYPE_CHECKING:  #179 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #179 (line in Coconut source)
-        _coconut_match_set_name_clip = _coconut_sentinel  #179 (line in Coconut source)
-        _coconut_match_set_name_milliseconds = _coconut_sentinel  #179 (line in Coconut source)
-        _coconut_match_set_name_mode = _coconut_sentinel  #179 (line in Coconut source)
-        _coconut_match_set_name_part = _coconut_sentinel  #179 (line in Coconut source)
-        clip = _coconut_sentinel  #179 (line in Coconut source)
-        milliseconds = _coconut_sentinel  #179 (line in Coconut source)
-        mode = _coconut_sentinel  #179 (line in Coconut source)
-        part = _coconut_sentinel  #179 (line in Coconut source)
+        _coconut_match_set_name_clip = _coconut.unmatched  #179 (line in Coconut source)
+        _coconut_match_set_name_milliseconds = _coconut.unmatched  #179 (line in Coconut source)
+        _coconut_match_set_name_mode = _coconut.unmatched  #179 (line in Coconut source)
+        _coconut_match_set_name_part = _coconut.unmatched  #179 (line in Coconut source)
+        clip = _coconut.unmatched  #179 (line in Coconut source)
+        milliseconds = _coconut.unmatched  #179 (line in Coconut source)
+        mode = _coconut.unmatched  #179 (line in Coconut source)
+        part = _coconut.unmatched  #179 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, _Start):  #179 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is _Start and _coconut.len(_coconut_case_match_to_1) == 4 else _coconut_match_data_fields(_coconut_case_match_to_1, _Start, '_Start', 4)  #179 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #179 (line in Coconut source)
@@ -685,8 +689,8 @@ async def _manage(  #172 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #191 (line in Coconut source)
         if TYPE_CHECKING:  #191 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #191 (line in Coconut source)
-            _coconut_match_set_name_number = _coconut_sentinel  #191 (line in Coconut source)
-            number = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_number = _coconut.unmatched  #191 (line in Coconut source)
+            number = _coconut.unmatched  #191 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, _Stop):  #191 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is _Stop and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, _Stop, '_Stop', 1)  #191 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #191 (line in Coconut source)
@@ -710,8 +714,8 @@ async def _manage(  #172 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #198 (line in Coconut source)
         if TYPE_CHECKING:  #198 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #198 (line in Coconut source)
-            _coconut_match_set_name_now = _coconut_sentinel  #198 (line in Coconut source)
-            now = _coconut_sentinel  #198 (line in Coconut source)
+            _coconut_match_set_name_now = _coconut.unmatched  #198 (line in Coconut source)
+            now = _coconut.unmatched  #198 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, _Tick):  #198 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is _Tick and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, _Tick, '_Tick', 1)  #198 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #198 (line in Coconut source)

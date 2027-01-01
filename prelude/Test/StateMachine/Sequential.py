@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44ecb782
+# __coconut_hash__ = 0x4fb432f6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Test/StateMachine/Sequential.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -432,6 +432,7 @@ class ValidateEnv(_coconut_data_fields_ValidateEnv[_coconut_typevar_Model_0], _c
         _asdict = _coconut.data_fields_asdict  #204 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #204 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #204 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #204 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (veModel, veScope, veCounter,) = _coconut.data_field_getters(3)  #204 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #204 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('veModel', 'veScope', 'veCounter'))  #204 (line in Coconut source)
@@ -590,10 +591,10 @@ def runCommands_(  #319 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #328 (line in Coconut source)
             def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #328 (line in Coconut source)
                 if TYPE_CHECKING:  #328 (line in Coconut source)
-                    _coconut_match_set_name_reason = _coconut_sentinel  #328 (line in Coconut source)
-                    _coconut_match_set_name_state = _coconut_sentinel  #328 (line in Coconut source)
-                    reason = _coconut_sentinel  #328 (line in Coconut source)
-                    state = _coconut_sentinel  #328 (line in Coconut source)
+                    _coconut_match_set_name_reason = _coconut.unmatched  #328 (line in Coconut source)
+                    _coconut_match_set_name_state = _coconut.unmatched  #328 (line in Coconut source)
+                    reason = _coconut.unmatched  #330 (line in Coconut source)
+                    state = _coconut.unmatched  #330 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #330 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #328 (line in Coconut source)
@@ -619,12 +620,12 @@ def runCommands_(  #319 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #328 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #328 (line in Coconut source)
             if TYPE_CHECKING:  #328 (line in Coconut source)
-                _coconut_match_set_name_hist = _coconut_sentinel  #328 (line in Coconut source)
-                _coconut_match_set_name_model = _coconut_sentinel  #328 (line in Coconut source)
-                _coconut_match_set_name_reason = _coconut_sentinel  #328 (line in Coconut source)
-                hist = _coconut_sentinel  #328 (line in Coconut source)
-                model = _coconut_sentinel  #328 (line in Coconut source)
-                reason = _coconut_sentinel  #328 (line in Coconut source)
+                _coconut_match_set_name_hist = _coconut.unmatched  #328 (line in Coconut source)
+                _coconut_match_set_name_model = _coconut.unmatched  #328 (line in Coconut source)
+                _coconut_match_set_name_reason = _coconut.unmatched  #328 (line in Coconut source)
+                hist = _coconut.unmatched  #331 (line in Coconut source)
+                model = _coconut.unmatched  #331 (line in Coconut source)
+                reason = _coconut.unmatched  #331 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #328 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #328 (line in Coconut source)
@@ -970,8 +971,8 @@ def _reason(  #468 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #472 (line in Coconut source)
     if TYPE_CHECKING:  #472 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #472 (line in Coconut source)
-        _coconut_match_set_name_ce = _coconut_sentinel  #472 (line in Coconut source)
-        ce = _coconut_sentinel  #472 (line in Coconut source)
+        _coconut_match_set_name_ce = _coconut.unmatched  #472 (line in Coconut source)
+        ce = _coconut.unmatched  #472 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, VFalse if TYPE_CHECKING or _coconut_type(VFalse) is _coconut_type else _coconut_checkable(VFalse)):  #472 (line in Coconut source)
         _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_0, VFalse, 'VFalse', 1)  # type: _coconut_matched_fields  #472 (line in Coconut source)
         if _coconut_match_temp_7 is not None:  #472 (line in Coconut source)

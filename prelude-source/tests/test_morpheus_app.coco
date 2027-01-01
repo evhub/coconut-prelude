@@ -1,0 +1,229 @@
+"""Data.Morpheus.App: APIs whose schema comes first, which find values by name."""
+
+import json
+
+import pytest
+import typing as T
+
+from prelude.base.classes import \lift, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Left, Right, error
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Trans.State import modify, runStateT
+from prelude.Data.Aeson import \encode
+from prelude.Data.Morpheus.App import (
+    App,
+    disableIntrospection,
+    mkApp,
+    runApp,
+    withConstraint,
+)
+from prelude.Data.Morpheus.App.Internal.Resolver import getArgument, resolveAll
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    OperationResolvers, jsonResolvers, mkObject,
+)
+from prelude.Data.Morpheus.App.NamedResolvers import (
+    enum, nullRes, object_, queryResolvers, ref, refs, variant,
+)
+from prelude.Data.Morpheus.Core import GQLRequest, parseSchema, render
+from prelude.Data.Morpheus.Internal.Result import Success
+
+
+DEITIES = """
+enum Power { Shapeshifting Thunderbolt }
+type Deity { name: String! power: [String!] }
+type Query { deities: [Deity!]! deity(id: ID): Deity }
+"""
+
+REALMS = """
+type Realm { name: String! owner: Deity! }
+type Deity { realm: Realm! }
+type Query { realms: [Realm!]! realm(id: ID): Realm }
+"""
+
+ENTITIES = """
+union Entity = Deity | Realm
+type Query { entity(id: ID): Entity entities: [Entity!]! }
+"""
+
+
+def api(schema: str, resolvers: T.Any) -> App =
+    match parseSchema(schema.encode("utf-8")):
+        case Success(found, _) = mkApp(found, resolvers)
+        case _ = error("the schema isn't valid")
+
+
+def ask(app: App, query: str) -> T.Any =
+    json.loads(\encode(runApp(app, GQLRequest(query)).val))
+
+
+def nameOf(x: T.Any) -> T.Any = x.value
+
+
+def eachOf(func: T.Any -> T.Any) -> (T.Any -> T.Any) =
+    """What finds the values of several arguments, one at a time."""
+    args => resolveAll(map(func, args))
+
+
+NAMES = {"zeus": "Zeus", "morpheus": "Morpheus"}
+POWERS = {"zeus": "Thunderbolt", "morpheus": "Shapeshifting"}
+HOMES = {"zeus": "olympus", "morpheus": "dreams"}
+PLACES = {"olympus": "Mount Olympus", "dreams": "World of dreams"}
+
+
+def deity(x: T.Any) -> T.Any = (
+    object_([("name", NAMES[x.value]), ("power", [enum(POWERS[x.value])])])
+    if x.value in NAMES else nullRes
+)
+
+
+def query(one: str, many: str, tp: str, names: str[]) -> T.Any =
+    ("Query", eachOf(_ => object_([
+        (one, getArgument("id").__fmap__(ref$(tp))), (many, refs(tp, names)),
+    ])))
+
+
+deities = api(DEITIES, queryResolvers([
+    query("deity", "deities", "Deity", list(NAMES)), ("Deity", eachOf(deity)),
+]))
+realms = api(REALMS, queryResolvers([
+    query("realm", "realms", "Realm", list(PLACES)),
+    ("Deity", eachOf(x => (
+        object_([("realm", ref("Realm", HOMES[x.value]))])
+        if x.value in HOMES
+        else nullRes
+    ))),
+    ("Realm", eachOf(x => object_([
+        ("name", PLACES[x.value]),
+        ("owner", ref("Deity", next(k for k, v in HOMES.items() if v == x.value))),
+    ]))),
+]))
+entities = api(ENTITIES, queryResolvers([
+    query("entity", "entities", "Entity", [*NAMES, *PLACES]),
+    ("Entity", eachOf(x => variant("Deity" if x.value in NAMES else "Realm", x))),
+]))
+
+
+def test_joined() -> None:
+    joined = deities.__mappend__(realms).__mappend__(entities)
+    # each part knows some of a Deity
+    assert ask(joined, '{ deity(id: "zeus") { name power realm { name owner { name } } } }') == {
+        "data": {"deity": {
+            "name": "Zeus",
+            "power": ["Thunderbolt"],
+            "realm": {"name": "Mount Olympus", "owner": {"name": "Zeus"}},
+        }}
+    }
+    assert ask(
+        joined,
+        "{ entities { __typename ... on Deity { realm { name } } ... on Realm { owner { name } } } }",
+    ) == {"data": {"entities": [
+        {"__typename": "Deity", "realm": {"name": "Mount Olympus"}},
+        {"__typename": "Deity", "realm": {"name": "World of dreams"}},
+        {"__typename": "Realm", "owner": {"name": "Zeus"}},
+        {"__typename": "Realm", "owner": {"name": "Morpheus"}},
+    ]}}
+    assert ask(joined, '{ deity(id: "pan") { name } }') == {"data": {"deity": None}}
+    assert ask(deities, "{ realms { name } }")["errors"][0]["message"] == (
+        'Cannot query field "realms" on type "Query".'
+    )
+    shown = joined.__renderGQL__()
+    assert (
+        "type Deity {\n  name: String!\n  power: [String!]\n  realm: Realm!\n}" in shown
+    )
+    assert shown.count("type Query") == 1
+
+
+def test_batches() -> None:
+    # all of a type's values with the same fields are asked for together, and each only once
+    def together(wanted: str$[], func: T.Any -> T.Any) -> (T.Any -> T.Any) =
+        args => (
+            eachOf(func)(args) if {render(x) for x in args} == frozenset(wanted)
+            else throwError("they weren't together")
+        )
+
+    app = api(DEITIES, queryResolvers([
+        query("deity", "deities", "Deity", list(NAMES)),
+        ("Deity", together(['"zeus"', '"morpheus"', '"pan"'], deity)),
+    ]))
+    assert ask(app, """{
+      deities { name }
+      again: deities { name }
+      pan: deity(id: "pan") { name }
+      zeus: deity(id: "zeus") { name }
+    }""") == {"data": {
+        "deities": [{"name": "Zeus"}, {"name": "Morpheus"}],
+        "again": [{"name": "Zeus"}, {"name": "Morpheus"}],
+        "pan": None,
+        "zeus": {"name": "Zeus"},
+    }}
+
+
+def test_actions_run_once() -> None:
+    @do
+    async def counted(name: T.Any) -> T.Any:
+        await \lift(modify((.+1)))
+        return pure(mkObject("Deity", [("name", NAMES[name])]))
+
+    app = api(DEITIES, OperationResolvers({
+        "deity": getArgument("id").__bind__(nameOf ..> counted),
+        "deities": resolveAll(map(counted, NAMES)),
+    }))
+
+    def run(text: str) -> T.Any =
+        (json.loads(\encode(answer)), ran) where:
+            (answer, ran) = runStateT(runApp(app, GQLRequest(text)), 0).val
+
+    zeus, morpheus = ({"name": x} for x in NAMES.values())
+    assert run('{ deity(id: "zeus") { name } }') == ({"data": {"deity": zeus}}, 1)
+    assert run("{ deities { name } }") == ({"data": {"deities": [zeus, morpheus]}}, 2)
+
+
+CONSTRAINED = (
+    "type Query { success: String forbidden: String limited(num: Int): String }"
+)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("{ success }", {"data": {"success": "yes"}}),
+    ("{ limited(num: 4) }", {"data": {"limited": "little"}}),
+    ("{ limited(num: 7) }", {"errors": [{"message": "API Constraint: 7 is too many"}]}),
+    ("{ forbidden }", {"errors": [{"message": "API Constraint: that's forbidden"}]}),
+])
+def test_constraints(text, expected) -> None:
+    def allowed(_schema: T.Any, operation: T.Any) -> T.Any = (
+        Left("that's forbidden")
+        if any(x.selectionName == "forbidden" for x in operation.operationSelection)
+        else Right(())
+    )
+
+    def few(_schema: T.Any, operation: T.Any) -> T.Any =
+        next((Left(f"{n} is too many") for n in numbers if n > 5), Right(())) where:
+            numbers = [
+                arg.argumentValue.value
+                for x in operation.operationSelection
+                for arg in x.selectionArguments.values()
+            ]
+
+    app = api(CONSTRAINED, queryResolvers([("Query", eachOf(_ => object_([
+        ("success", "yes"), ("forbidden", "no"), ("limited", "little"),
+    ])))]))
+    assert ask(few `withConstraint` (allowed `withConstraint` app), text) == expected
+
+
+def test_json_and_introspection() -> None:
+    match jsonResolvers(
+        {"query": {"deities": [{"name": "Pan", "power": None}], "deity": None}}
+    ):
+        case Success(resolvers, _):
+            app = api(DEITIES, resolvers)
+            assert ask(app, "{ deities { name power } deity { name } }") == {
+                "data": {"deities": [{"name": "Pan", "power": None}], "deity": None}
+            }
+            meta = '{ __type(name: "Deity") { kind fields { name } } }'
+            assert ask(app, meta) == {"data": {"__type": {
+                "kind": "OBJECT", "fields": [{"name": "name"}, {"name": "power"}],
+            }}}
+            assert ask(disableIntrospection(app), meta) == {"data": {"__type": None}}
+        case _:
+            assert False

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad56cf82
+# __coconut_hash__ = 0x26c6db03
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/System/Console/CmdArgs/Explicit/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -207,6 +207,7 @@ class Group(_coconut_data_fields_Group[_coconut_typevar_A_1], _coconut.typing.Ge
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (groupUnnamed, groupHidden, groupNamed,) = _coconut.data_field_getters(3)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
     def __new__(cls,  #30 (line in Coconut source)
@@ -512,6 +513,7 @@ class Flag(_coconut_data_fields_Flag[_coconut_typevar_A_4], _coconut.typing.Gene
         _asdict = _coconut.data_fields_asdict  #106 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #106 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #106 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #106 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (flagNames, flagInfo, flagValue, flagType, flagHelp,) = _coconut.data_field_getters(5)  #106 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #106 (line in Coconut source)
 
@@ -572,6 +574,7 @@ class Arg(_coconut_data_fields_Arg[_coconut_typevar_A_5], _coconut.typing.Generi
         _asdict = _coconut.data_fields_asdict  #127 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #127 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #127 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #127 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (argValue, argType, argRequire,) = _coconut.data_field_getters(3)  #127 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #127 (line in Coconut source)
 
@@ -674,6 +677,7 @@ class Mode(_coconut_data_fields_Mode[_coconut_typevar_A_6], _coconut.typing.Gene
         _asdict = _coconut.data_fields_asdict  #139 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #139 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #139 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #139 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (modeGroupModes, modeNames, modeValue, modeCheck, modeReform, modeExpandAt, modeHelp, modeHelpSuffix, modeArgs, modeGroupFlags,) = _coconut.data_field_getters(10)  #139 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #139 (line in Coconut source)
 
@@ -1033,8 +1037,8 @@ def flagBool(names: _coconut.typing.Sequence[str], func: _coconut.typing.Callabl
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #356 (line in Coconut source)
         if TYPE_CHECKING:  #356 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #356 (line in Coconut source)
-            _coconut_match_set_name_on = _coconut_sentinel  #356 (line in Coconut source)
-            on = _coconut_sentinel  #356 (line in Coconut source)
+            _coconut_match_set_name_on = _coconut.unmatched  #356 (line in Coconut source)
+            on = _coconut.unmatched  #356 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #356 (line in Coconut source)
             _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #356 (line in Coconut source)
             if _coconut_match_temp_10 is not None:  #356 (line in Coconut source)

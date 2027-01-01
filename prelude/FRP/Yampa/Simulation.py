@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5abcfee6
+# __coconut_hash__ = 0xd3844e3b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Simulation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -214,6 +214,7 @@ class ReactHandle(_coconut_data_fields_ReactHandle[_coconut_typevar_A_2, _coconu
         _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #48 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (ref, actuate,) = _coconut.data_field_getters(2)  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ref', 'actuate'))  #48 (line in Coconut source)
@@ -364,10 +365,10 @@ def deltaEncodeBy(eq: _coconut.typing.Callable[[_coconut_typevar_A_8, _coconut_t
     _coconut_case_match_to_0 = inputs  #148 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #149 (line in Coconut source)
     if TYPE_CHECKING:  #149 (line in Coconut source)
-        _coconut_match_set_name_first = _coconut_sentinel  #149 (line in Coconut source)
-        _coconut_match_set_name_later = _coconut_sentinel  #149 (line in Coconut source)
-        first = _coconut_sentinel  #149 (line in Coconut source)
-        later = _coconut_sentinel  #149 (line in Coconut source)
+        _coconut_match_set_name_first = _coconut.unmatched  #149 (line in Coconut source)
+        _coconut_match_set_name_later = _coconut.unmatched  #149 (line in Coconut source)
+        first = _coconut.unmatched  #149 (line in Coconut source)
+        later = _coconut.unmatched  #149 (line in Coconut source)
     if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)):  #149 (line in Coconut source)
         _coconut_match_temp_0 = _coconut.iter(_coconut_case_match_to_0)  #149 (line in Coconut source)
         _coconut_match_temp_1 = _coconut.tuple(_coconut.itertools.islice(_coconut_match_temp_0, 1))  #149 (line in Coconut source)
@@ -431,6 +432,7 @@ class FutureSF(_coconut_data_fields_FutureSF[_coconut_typevar_A_9, _coconut_type
         _asdict = _coconut.data_fields_asdict  #161 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #161 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #161 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #161 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unsafeSF,) = _coconut.data_field_getters(1)  #161 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #161 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unsafeSF',))  #161 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86a302a0
+# __coconut_hash__ = 0x6b14fca1
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Yesod/Routes/TH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -149,6 +149,7 @@ class Static(_coconut_union_Piece[_coconut_typevar_A_0], _coconut_data_fields_St
         _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #17 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (piece,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('piece',))  #17 (line in Coconut source)
@@ -182,6 +183,7 @@ class Dynamic(_coconut_union_Piece[_coconut_typevar_A_0], _coconut_data_fields_D
         _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #18 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (typ,) = _coconut.data_field_getters(1)  #18 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('typ',))  #18 (line in Coconut source)
@@ -245,6 +247,7 @@ class Methods(_coconut_union_Dispatch[_coconut_typevar_A_1], _coconut_data_field
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (methodsMulti, methodsMethods,) = _coconut.data_field_getters(2)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('methodsMulti', 'methodsMethods'))  #30 (line in Coconut source)
@@ -282,6 +285,7 @@ class Subsite(_coconut_union_Dispatch[_coconut_typevar_A_1], _coconut_data_field
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (subsiteType, subsiteFunc,) = _coconut.data_field_getters(2)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('subsiteType', 'subsiteFunc'))  #31 (line in Coconut source)
@@ -357,6 +361,7 @@ class Resource(_coconut_data_fields_Resource[_coconut_typevar_A_2], _coconut.typ
         _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #34 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (resourceName, resourcePieces, resourceDispatch, resourceAttrs, resourceCheck,) = _coconut.data_field_getters(5)  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
     def __new__(cls,  #34 (line in Coconut source)
@@ -372,6 +377,8 @@ class Resource(_coconut_data_fields_Resource[_coconut_typevar_A_2], _coconut.typ
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('resourceName', 'resourcePieces', 'resourceDispatch', 'resourceAttrs', 'resourceCheck'))  #34 (line in Coconut source)
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #52 (line in Coconut source)
+if TYPE_CHECKING:  #52 (line in Coconut source)
+    class _coconut_type_first_ResourceTree(_coconut.type_first['ResourceTree']): pass  # pyright: ignore[reportMissingTypeArgument]  #52 (line in Coconut source)
 class _coconut_union_ResourceTree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_3]):  #52 (line in Coconut source)
     """
     data ResourceTree typ
@@ -387,7 +394,9 @@ class _coconut_union_ResourceTree(_coconut.union_base, _coconut.typing.Generic[_
         _coconut_union_variants = ('ResourceLeaf', 'ResourceParent')  #52 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_ResourceTree = _coconut.class_named(_coconut_py_str('ResourceTree'))(_coconut_union_ResourceTree)  #52 (line in Coconut source)
 if TYPE_CHECKING:  #59 (line in Coconut source)
-    class _coconut_data_fields_ResourceLeaf(_coconut.typing.Tuple['Resource[_coconut_typevar_A_3]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_3]):  #59 (line in Coconut source)
+    class _coconut_data_tuple_ResourceLeaf(_coconut.typing.Tuple['Resource[_coconut_typevar_A_3]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_3]):  #59 (line in Coconut source)
+        pass  #59 (line in Coconut source)
+    class _coconut_data_fields_ResourceLeaf(_coconut_type_first_ResourceTree, _coconut_data_tuple_ResourceLeaf[_coconut_typevar_A_3], _coconut.typing.Generic[_coconut_typevar_A_3]):  #59 (line in Coconut source)
         __match_args__ = ('resource',)  #59 (line in Coconut source)
         def __new__(cls, resource: 'Resource[_coconut_typevar_A_3]'):  #59 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #59 (line in Coconut source)
@@ -416,12 +425,15 @@ class ResourceLeaf(_coconut_union_ResourceTree[_coconut_typevar_A_3], _coconut_d
         _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #59 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (resource,) = _coconut.data_field_getters(1)  #59 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('resource',))  #59 (line in Coconut source)
 
 if TYPE_CHECKING:  #61 (line in Coconut source)
-    class _coconut_data_fields_ResourceParent(_coconut.typing.Tuple['str', 'bool', 'T.AbstractSet[str]', '_coconut.typing.Sequence[Piece[_coconut_typevar_A_3]]', '_coconut.typing.Sequence[ResourceTree[_coconut_typevar_A_3]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_3]):  #61 (line in Coconut source)
+    class _coconut_data_tuple_ResourceParent(_coconut.typing.Tuple['str', 'bool', 'T.AbstractSet[str]', '_coconut.typing.Sequence[Piece[_coconut_typevar_A_3]]', '_coconut.typing.Sequence[ResourceTree[_coconut_typevar_A_3]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_3]):  #61 (line in Coconut source)
+        pass  #61 (line in Coconut source)
+    class _coconut_data_fields_ResourceParent(_coconut_type_first_ResourceTree, _coconut_data_tuple_ResourceParent[_coconut_typevar_A_3], _coconut.typing.Generic[_coconut_typevar_A_3]):  #61 (line in Coconut source)
         __match_args__ = ('parentName', 'parentCheck', 'parentAttrs', 'parentPieces', 'parentChildren')  #61 (line in Coconut source)
         def __new__(cls,  #61 (line in Coconut source)
             parentName: 'str',  #62 (line in Coconut source)
@@ -471,13 +483,15 @@ class ResourceParent(_coconut_union_ResourceTree[_coconut_typevar_A_3], _coconut
         _asdict = _coconut.data_fields_asdict  #61 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #61 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #61 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #61 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (parentName, parentCheck, parentAttrs, parentPieces, parentChildren,) = _coconut.data_field_getters(5)  #61 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #61 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parentName', 'parentCheck', 'parentAttrs', 'parentPieces', 'parentChildren'))  #61 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #52 (line in Coconut source)
-    ResourceTree: _coconut.typing.TypeAlias = _coconut.typing.Union[ResourceLeaf[_coconut_typevar_A_3], ResourceParent[_coconut_typevar_A_3]]  #52 (line in Coconut source)
+    _coconut_never_type_ResourceTree: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_ResourceLeaf[_coconut.typing.Any], _coconut_data_tuple_ResourceParent[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #52 (line in Coconut source)
+    ResourceTree: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_ResourceTree, ResourceLeaf[_coconut_typevar_A_3], ResourceParent[_coconut_typevar_A_3]]  #52 (line in Coconut source)
 else:  #52 (line in Coconut source)
     _coconut_union_ResourceTree.__union_variants__ = (ResourceLeaf, ResourceParent)  #52 (line in Coconut source)
     _coconut_union_ResourceTree.__union__ = _coconut_union_ResourceTree  #52 (line in Coconut source)
@@ -493,8 +507,8 @@ def resourceMulti(r: Resource[_coconut_typevar_A_4]) -> Maybe[_coconut_typevar_A
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #75 (line in Coconut source)
     if TYPE_CHECKING:  #75 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #75 (line in Coconut source)
-        _coconut_match_set_name_multi = _coconut_sentinel  #75 (line in Coconut source)
-        multi = _coconut_sentinel  #75 (line in Coconut source)
+        _coconut_match_set_name_multi = _coconut.unmatched  #75 (line in Coconut source)
+        multi = _coconut.unmatched  #75 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Methods):  #75 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Methods and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, Methods, 'Methods', 2)  #75 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #75 (line in Coconut source)
@@ -709,6 +723,7 @@ class ParentDetails(_coconut_data_fields_ParentDetails[_coconut_typevar_A_7], _c
         _asdict = _coconut.data_fields_asdict  #97 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #97 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #97 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #97 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (pdName, pdPieces, pdAttrs,) = _coconut.data_field_getters(3)  #97 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #97 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pdName', 'pdPieces', 'pdAttrs'))  #97 (line in Coconut source)
@@ -776,6 +791,7 @@ class FlatResource(_coconut_data_fields_FlatResource[_coconut_typevar_A_8], _coc
         _asdict = _coconut.data_fields_asdict  #103 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #103 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (frParentDetails, frName, frPieces, frDispatch, frCheck,) = _coconut.data_field_getters(5)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('frParentDetails', 'frName', 'frPieces', 'frDispatch', 'frCheck'))  #103 (line in Coconut source)

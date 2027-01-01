@@ -1,0 +1,164 @@
+"""Tests of Data.Versions, with the package's own examples."""
+
+import itertools as _itertools
+import typing as T
+
+import pytest
+
+from prelude.base.types import ErrorCall, Just, Left, Right, nothing
+from prelude.Control.Lens import over, \preview, \set, toListOf, view
+from prelude.Control.Lens.Each import each
+from prelude.Data.Versions import *  # NOQA (all of it is tested)
+from prelude.Data.Versions import _Complex, _General, _Ideal, _SemVer, _Versioning
+from prelude.Text.Megaparsec import anySingle, lookAhead, manyTill, parse, single, try_
+from prelude.Text.Megaparsec.Char import digitChar
+from prelude.Text.Read import readMaybe
+from prelude.base.show import show
+from prelude.tests.helpers import raised
+
+
+_VERSIONS = """1 1.2 1.0rc0 1.0rc1 1.1rc1 1.58.0-3 44.0.2403.157-1 0.25-2 8.u51-1 21-2 7.1p1-1
+    20150826-1 1:0.10.16-3 1.11.0.git.20200404-1 1.11.0+20200830-1 1:3.20 9.2.1.b-debug+lol 0:1.2.3""".split()
+_MESSES = """10.2+0.93+1-1 003.03-3 002.000-7 20.26.1_0-2 1.6.0a+2014+m872b87e73dfb-1
+    1.3.00.16851-1 5.2.458699.0906-1 12.0.0-3ubuntu1~20.04.5""".split()
+_SEMVERS = """0.1.0 1.2.3 1.2.3-1 1.2.3-alpha 1.2.3-alpha.2 1.2.3+a1b2c3.1 1.2.3-alpha.2+a1b2c3.1
+    2.2.1-b05 1.0.0-x-y-z.- 1.0.0-alpha+001 1.0.0+21AF26D3---117B344092BD 1.2.2-00a
+    18446744073709551610.0.0""".split()
+
+
+def _is_left(x: T.Any) -> bool = x `isinstance` Left
+
+
+@pytest.mark.parametrize(
+    "read, pretty, good, bad",
+    [
+        (semver, prettySemVer, _SEMVERS, [
+            "1", "1.2", "a.b.c", "1.01.1", "1.2.3+a1b!2c3.1", "", "1.2.3 "
+        ]),
+        (version, prettyVer, _VERSIONS, ["", "1.2 "]),
+        (mess, prettyMess, _MESSES, ["", "1.2 "]),
+        (pvp, prettyPVP, ["0", "0.2", "0.2.0", "0.2.0.0"], ["", "clc237", "abc"]),
+        (versioning, prettyV, _SEMVERS + _VERSIONS + _MESSES, ["", "1.2 "]),
+    ],
+)
+def test_reading(read: T.Any, pretty: T.Any, good: str[], bad: str[]) -> None:
+    assert [pretty(read(s).x) for s in good] == good
+    assert all(map(read ..> _is_left, bad))
+
+
+@pytest.mark.parametrize(
+    "read, in_order",
+    [
+        (semverQ, """1.0.0-alpha 1.0.0-alpha.1 1.0.0-alpha.beta 1.0.0-beta 1.0.0-beta.2
+            1.0.0-beta.11 1.0.0-rc.1 1.0.0"""),
+        (pvpQ, "0 0.2 0.2.0 0.2.0.0"),
+        (versionQ, "0 0.2 0.2.0 0.2.0.0"),
+        (versionQ, "0.9.9.9 1.0.0.0 1.0.0.1 2"),
+        (versionQ, "1.0rc1 1.0 1.1 1.2-5 1.2.3-1 1:1.0 1:1.1"),
+        (messQ, """10.2+0.93+1-1 10.2+0.93+1-2 10.2+0.93+2-1 10.2+0.94+1-1 10.3+0.93+1-1
+            11.2+0.93+1-1 12"""),
+    ],
+)
+def test_order(read: T.Any, in_order: str) -> None:
+    versions = list(map(read, in_order.split()))
+    assert all(
+        a < b and a <= b and b > a and b >= a and not b < a and a != b
+        for a, b in _itertools.combinations(versions, 2)
+    )
+    assert all(v <= v and v >= v and not v < v for v in versions)
+    assert sorted(versions[::-1]) == versions
+
+
+@pytest.mark.parametrize("pair", """1.2.2r1-1 1.2.3-1
+1.2.3-1 1.2.4r1-1
+1.2.3-1 2+0007-1
+1.2.3r1-1 2+0007-1
+1.2-5 1.2.3-1
+1.6.0a+2014+m872b87e73dfb-1 1.6.0-1
+1.11.0.git.20200404-1 1.11.0+20200830-1
+0.17.0+r8+gc41db5f1-1 0.17.0+r157+g584760cf-1
+0.4.8-1 0.4.9-1
+7.42.13-4 7.46.0-2
+1.15.2-1 1.15.3-1
+2.1.16102-2 2.1.17627-1
+8.64.0.81-1 8.65.0.78-1
+1.3.00.16851-1 1.3.00.25560-1
+10.0.4-1 10.1.0-1
+1:3.20-1 1:3.20.1-1
+5.2.458699.0906-1 5.3.472687.1012-1""".splitlines())
+def test_order_of_any_kinds(pair: str) -> None:
+    a, b = map(versioningQ, pair.split())
+    assert a < b and b > a and not a > b and not b <= a
+
+
+def test_kinds() -> None:
+    kinds = {
+        isIdeal: "1.2.3 1.2.3-1 1.2.3-1+1 1.2.3+1-1",
+        isGeneral: "1.2.3r1 0.25-2 1:1.2.3-1 1:3.20.1-1",
+        isComplex: "000.007-1 20.26.1_0-2",
+    }
+    assert all(
+        f(versioningQ(s)) == (f is kind)
+        for kind, examples in kinds.items() for s in examples.split() for f in kinds
+    )
+
+
+def test_parts() -> None:
+    assert semver("2.2.1-b05") == Right(
+        SemVer(2, 2, 1, Just(Release((Alphanum("b05"),))))
+    )
+    with_meta = semverQ("1.2.3-alpha.2+a1b2c3.1")
+    assert with_meta == semverQ("1.2.3-alpha.2") and with_meta.meta == Just("a1b2c3.1")
+    assert hash(with_meta) == hash(semverQ("1.2.3-alpha.2"))
+    m = messQ("1.6.0a+2014+m872b87e73dfb-1")
+    assert (messMajor(m), messMinor(m), messPatch(m)) == (Just(1), Just(6), nothing)
+    assert messPatchChunk(m) == Just(Alphanum("0a"))
+    assert messPatch(messQ("1.6.0+2014+m872b87e73dfb-1")) == Just(0)
+    assert messQ("r12").chunks == (MRev(12, "r12"),)
+    assert versionToPvp(versionQ("1.2.3")) == Just(pvpQ("1.2.3"))
+    assert versionToPvp(versionQ("1.e.3")) == versionToPvp(versionQ("1:1.3")) == nothing
+    assert prettyMess(versionToMess(versionQ("1:2.b-3.c"))) == "1:2.b-3.c"
+
+
+def test_lenses() -> None:
+    assert over(patch, (.+1), versioningQ("1.2.3")) == versioningQ("1.2.4")
+    assert over(patch, (.+1), "1.2.3") == "1.2.4"
+    assert over(major, (.+1), "1:2.3rc1") == "1:3.3rc1"
+    assert over(minor, (.+1), "1.3.00_1") == "1.4.00_1"
+    assert over(minor, (.+1), "1.b") == "1.b" and over(major, (.+1), "?") == "?"
+    assert toListOf(each .. patch, ["1.2.3", "2.3.4", "3.4.5"]) == [3, 4, 5]
+    assert set(release, nothing, "1.2.3-rc1") == "1.2.3"
+    assert set(meta, Just("x"), "1.2.3") == "1.2.3+x"
+    assert preview(semantic, versioningQ("1.2.3.4-5")) == Just(semverQ("1.2.3-5"))
+    assert preview(semantic, messQ("1.2.3_4")) == Just(SemVer(1, 2, 3))
+    assert over(minor, (.+1), pvpQ("1")) == pvpQ("1.1")
+    assert over(patch, (.+1), pvpQ("1.2.3.4")) == pvpQ("1.2.4.4")
+    assert view(epoch, versionQ("3:1")) == Just(3)
+    assert prettyVer(set(epoch, Just(1), versionQ("2"))) == "1:2"
+    assert preview(_Ideal, versioningQ("1.2.3")) == Just(SemVer(1, 2, 3))
+    assert (
+        preview(_General, versioningQ("1.2.3"))
+        == preview(_Complex, versioningQ("1"))
+        == nothing
+    )
+    assert preview(_Versioning, "1.2.3") == Just(Ideal(SemVer(1, 2, 3)))
+    assert over(_SemVer, const(SemVer(9, 9, 9)), "1.2") == "1.2"
+
+
+def test_show_and_read() -> None:
+    examples = list(map(versioningQ, _SEMVERS + _VERSIONS + _MESSES))
+    assert [readMaybe(show(v), Versioning) for v in examples] == list(
+        map(Just, examples)
+    )
+    error = raised(() => versioningQ("!!!"))
+    assert error `isinstance` ErrorCall and "versioning:1:1" in str(error)
+
+
+def test_in_other_text() -> None:
+    package = "linux-firmware-3.2.14-1-x86_64.pkg.tar.xz"
+    name = manyTill(anySingle, try_(single("-").__bind__(_ => lookAhead(digitChar))))
+    assert "".join(T.cast(T.Any, parse(name, "", package)).x) == "linux-firmware"
+    found = parse(name.__bind__(_ => semver_), "", package)
+    assert found == Right(SemVer(3, 2, 14, Just(Release((Alphanum("1-x86"),)))))
+    assert parse(semver_, "", "1.2.3-1 ") == Right(semverQ("1.2.3-1"))
+    assert parse(pvp_, "", "1.2.3arst") == Right(pvpQ("1.2.3"))

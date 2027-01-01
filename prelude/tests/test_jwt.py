@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16efadd4
+# __coconut_hash__ = 0xdd1eae3b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_jwt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -158,8 +158,8 @@ def test_decode():  #62 (line in Coconut source)
     _coconut_match_to_0 = JWT.decode(ruby_token)  #63 (line in Coconut source)
     _coconut_match_check_0 = False  #63 (line in Coconut source)
     if TYPE_CHECKING:  #63 (line in Coconut source)
-        _coconut_match_set_name_jwt = _coconut_sentinel  #63 (line in Coconut source)
-        jwt = _coconut_sentinel  #63 (line in Coconut source)
+        _coconut_match_set_name_jwt = _coconut.unmatched  #63 (line in Coconut source)
+        jwt = _coconut.unmatched  #63 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #63 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #63 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #63 (line in Coconut source)
@@ -187,8 +187,8 @@ def test_verify():  #75 (line in Coconut source)
     _coconut_match_to_1 = JWT.decodeAndVerifySignature(secret, ruby_token)  #76 (line in Coconut source)
     _coconut_match_check_1 = False  #76 (line in Coconut source)
     if TYPE_CHECKING:  #76 (line in Coconut source)
-        _coconut_match_set_name_jwt = _coconut_sentinel  #76 (line in Coconut source)
-        jwt = _coconut_sentinel  #76 (line in Coconut source)
+        _coconut_match_set_name_jwt = _coconut.unmatched  #76 (line in Coconut source)
+        jwt = _coconut.unmatched  #76 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #76 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #76 (line in Coconut source)
@@ -328,8 +328,8 @@ def test_rsa():  #209 (line in Coconut source)
     _coconut_match_to_2 = JWT.decodeAndVerifySignature(JWT.VerifyRSAPublicKey(public), token)  #215 (line in Coconut source)
     _coconut_match_check_2 = False  #215 (line in Coconut source)
     if TYPE_CHECKING:  #215 (line in Coconut source)
-        _coconut_match_set_name_jwt = _coconut_sentinel  #215 (line in Coconut source)
-        jwt = _coconut_sentinel  #215 (line in Coconut source)
+        _coconut_match_set_name_jwt = _coconut.unmatched  #215 (line in Coconut source)
+        jwt = _coconut.unmatched  #215 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #215 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #215 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #215 (line in Coconut source)

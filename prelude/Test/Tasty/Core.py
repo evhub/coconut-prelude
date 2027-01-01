@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d9a45cc
+# __coconut_hash__ = 0x138a989c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Test/Tasty/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1077,8 +1077,8 @@ def after(dependency: DependencyType, pattern: str, tree: TestTree) -> TestTree:
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #320 (line in Coconut source)
     if TYPE_CHECKING:  #320 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #320 (line in Coconut source)
-        _coconut_match_set_name_e = _coconut_sentinel  #320 (line in Coconut source)
-        e = _coconut_sentinel  #320 (line in Coconut source)
+        _coconut_match_set_name_e = _coconut.unmatched  #320 (line in Coconut source)
+        e = _coconut.unmatched  #320 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #320 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #320 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #320 (line in Coconut source)
@@ -1353,8 +1353,6 @@ else:  #395 (line in Coconut source)
     @_coconut_match_params('3 options, path, tree', {"options": 'OptionSet', "path": 'Path', "tree": 'TestTree', "return": '_Located'})  #395 (line in Coconut source)
     def _located(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #395 (line in Coconut source)
 
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #395 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #395 (line in Coconut source)
         while True:  #395 (line in Coconut source)
             _coconut_match_check_0 = False  # type: _coconut.bool  #395 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #395 (line in Coconut source)
@@ -1424,7 +1422,8 @@ else:  #395 (line in Coconut source)
                     except _coconut.NameError:  #405 (line in Coconut source)
                         _coconut_tre_check_0 = False  #405 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #405 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(change(options), path, tree)  #401 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #401 (line in Coconut source)
+                            change(options), path, tree,), {}  #405 (line in Coconut source)
                         continue  #401 (line in Coconut source)
                     else:  #405 (line in Coconut source)
                         return _coconut_tail_call_of(_located)(change(options), path, tree)  #405 (line in Coconut source)

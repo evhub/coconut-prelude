@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e246684
+# __coconut_hash__ = 0xb0da4910
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Test/DejaFu/Conc/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -714,10 +714,10 @@ def _settle(names: _Names, io: T.Any, frames: _Frames) -> (_coconut.typing.Tuple
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #248 (line in Coconut source)
         if TYPE_CHECKING:  #248 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #248 (line in Coconut source)
-            _coconut_match_set_name_inner = _coconut_sentinel  #248 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #248 (line in Coconut source)
-            inner = _coconut_sentinel  #248 (line in Coconut source)
-            cont = _coconut_sentinel  #248 (line in Coconut source)
+            _coconut_match_set_name_inner = _coconut.unmatched  #248 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #248 (line in Coconut source)
+            inner = _coconut.unmatched  #248 (line in Coconut source)
+            cont = _coconut.unmatched  #248 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Bind if TYPE_CHECKING or _coconut_type(Bind) is _coconut_type else _coconut_checkable(Bind)):  #248 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Bind, 'Bind', 2)  # type: _coconut_matched_fields  #248 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #248 (line in Coconut source)
@@ -941,10 +941,10 @@ def _caught(exc: BaseException, frames: _Frames) -> _coconut.typing.Optional[(_c
         _coconut_case_match_to_1 = frame  #342 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #343 (line in Coconut source)
         if TYPE_CHECKING:  #343 (line in Coconut source)
-            _coconut_match_set_name_recover = _coconut_sentinel  #343 (line in Coconut source)
-            _coconut_match_set_name_masking = _coconut_sentinel  #343 (line in Coconut source)
-            recover = _coconut_sentinel  #343 (line in Coconut source)
-            masking = _coconut_sentinel  #343 (line in Coconut source)
+            _coconut_match_set_name_recover = _coconut.unmatched  #343 (line in Coconut source)
+            _coconut_match_set_name_masking = _coconut.unmatched  #343 (line in Coconut source)
+            recover = _coconut.unmatched  #343 (line in Coconut source)
+            masking = _coconut.unmatched  #343 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, _Handler if TYPE_CHECKING or _coconut_type(_Handler) is _coconut_type else _coconut_checkable(_Handler)):  #343 (line in Coconut source)
             _coconut_match_temp_13 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is _Handler and _coconut.len(_coconut_case_match_to_1) == 3 else _coconut_match_data_fields(_coconut_case_match_to_1, _Handler, '_Handler', 3)  #343 (line in Coconut source)
             if _coconut_match_temp_13 is not None:  #343 (line in Coconut source)
@@ -1758,8 +1758,6 @@ else:  #615 (line in Coconut source)
     @_coconut_match_params('0 names, target, exc', {"names": '_Names', "target": 'T.Any', "exc": 'BaseException', "return": '_Op'})  #615 (line in Coconut source)
     def _throws_to(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #615 (line in Coconut source)
         """Throwing an exception to a thread, which has to wait while that masks it."""  #615 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #615 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #615 (line in Coconut source)
         while True:  #615 (line in Coconut source)
 
             _coconut_match_check_7 = False  # type: _coconut.bool  #615 (line in Coconut source)
@@ -1789,7 +1787,7 @@ else:  #615 (line in Coconut source)
                         except _coconut.NameError:  #619 (line in Coconut source)
                             _coconut_tre_check_0 = False  #619 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #619 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(names, target.thread, exc)  #619 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (names, target.thread, exc,), {}  #619 (line in Coconut source)
                             continue  #619 (line in Coconut source)
                         else:  #619 (line in Coconut source)
                             return _coconut_tail_call_of(_throws_to)(names, target.thread, exc)  #619 (line in Coconut source)
@@ -2148,6 +2146,7 @@ class Execution(_coconut_data_fields_Execution[_coconut_typevar_A_0, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #797 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #797 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #797 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #797 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (result, state, trace, context,) = _coconut.data_field_getters(4)  #797 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #797 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result', 'state', 'trace', 'context'))  #797 (line in Coconut source)
@@ -2207,8 +2206,8 @@ def _go(  #833 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #849 (line in Coconut source)
     if TYPE_CHECKING:  #849 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #849 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #849 (line in Coconut source)
-        x = _coconut_sentinel  #849 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #849 (line in Coconut source)
+        x = _coconut.unmatched  #849 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #849 (line in Coconut source)
         _coconut_match_temp_69 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #849 (line in Coconut source)
         if _coconut_match_temp_69 is not None:  #849 (line in Coconut source)

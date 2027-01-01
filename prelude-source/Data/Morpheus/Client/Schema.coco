@@ -1,0 +1,206 @@
+"""
+Data.Morpheus.Client.Schema: a server's schema, as its own text, or as what
+it answers about itself (the JSON of an introspection query).
+"""
+
+from prelude.base.types import Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.Aeson import eitherDecode
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.Client.Types import ClientObject, JSONResponse
+from prelude.Data.Morpheus.Core import parseFullSchema, validateSchema
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.Input import defaultConfig
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, each, failed
+
+
+data NamedType(name: str) from ClientObject
+
+
+data JsonEnum(name: str) from ClientObject
+
+
+data JsonInput(name: str, type_: JsonType) from ClientObject:
+    __names__ = {"type_": "type"}
+
+
+data JsonField(name: str, args: JsonInput[], type_: JsonType) from ClientObject:
+    __names__ = {"type_": "type"}
+
+
+data JsonType(
+    kind: str,
+    name: Maybe[str] = nothing,
+    fields: Maybe[JsonField[]] = nothing,
+    interfaces: Maybe[JsonType[]] = nothing,
+    possibleTypes: Maybe[JsonType[]] = nothing,
+    enumValues: Maybe[JsonEnum[]] = nothing,
+    inputFields: Maybe[JsonInput[]] = nothing,
+    ofType: Maybe[JsonType] = nothing,
+) from ClientObject:
+    """
+    data Type = Type
+      { kind :: TypeKind, name :: Maybe TypeName, fields :: Maybe [Field]
+      , interfaces :: Maybe [Type], possibleTypes :: Maybe [Type]
+      , enumValues :: Maybe [EnumValue], inputFields :: Maybe [InputValue]
+      , ofType :: Maybe Type }
+    """
+
+
+data JsonSchema(
+    types: JsonType[],
+    queryType: NamedType,
+    mutationType: Maybe[NamedType] = nothing,
+    subscriptionType: Maybe[NamedType] = nothing,
+) from ClientObject:
+    """
+    data Schema = Schema
+      { types :: [Type], queryType :: TypeRef, mutationType :: Maybe TypeRef
+      , subscriptionType :: Maybe TypeRef }
+    """
+
+
+data Introspection(schema: JsonSchema) from ClientObject:
+    """
+    newtype Introspection = Introspection {__schema :: Schema}
+    """
+    __names__ = {"schema": "__schema"}
+
+
+def decodeIntrospection(text: bytes) -> GQLResult[_AST.Schema] =
+    """
+    decodeIntrospection :: ByteString -> GQLResult (Schema VALID)
+    """
+    match eitherDecode(JSONResponse[Introspection], text):
+        case Right(JSONResponse(Just(found), _)) = (
+            _schema(found.schema).__bind__(validateSchema$(False, defaultConfig))
+        )
+        case Right(_) = failed("there's no schema in the response")
+        case Left(message) = failed(message)
+
+
+def _schema(schema: JsonSchema) -> GQLResult[_AST.Schema] =
+    each(_type, schema.types).__bind__(
+        types => _AST.buildSchema(
+            Just(_AST.SchemaDefinition({}, roots)),
+            [tp for found in types for tp in found],
+            {},
+        )
+    ) where:
+        roots = {
+            op: _AST.RootOperation(op, name)
+            for op, found in (
+                (_AST.OPERATION_QUERY, Just(schema.queryType)),
+                (_AST.OPERATION_MUTATION, schema.mutationType),
+                (_AST.OPERATION_SUBSCRIPTION, schema.subscriptionType),
+            )
+            for name in maybe([], x => [x.name], found)
+        }
+
+
+def _type(tp: JsonType) -> GQLResult[_AST.TypeDefinition[]] =
+    match tp.name:
+        case Just(name) = _content(tp).__fmap__(
+            maybe$([], content => [_AST.TypeDefinition(name, content)])
+        )
+        case _ = Success([])
+
+
+case def _content:
+    type(tp: JsonType) -> GQLResult[Maybe[_AST.TypeContent]]
+    case(tp if tp.kind == "SCALAR") = Success(Just(_AST.mkScalar("").typeContent))
+    case(tp if tp.kind == "ENUM") = Success(Just(_AST.DataEnum([
+        _AST.EnumValue(x.name) for x in fromMaybe([], tp.enumValues)
+    ])))
+    case(tp if tp.kind == "UNION") = _AST.toUnionMembers(
+        _AST.UnionMember(name) for name in _names(tp.possibleTypes)
+    ).__fmap__(_AST.DataUnion ..> Just)
+    case(tp if tp.kind == "INPUT_OBJECT") =
+        _inputs(fromMaybe([], tp.inputFields)).__fmap__(_AST.DataInputObject ..> Just)
+    case(tp if tp.kind == "INTERFACE") = (
+        _outputs(tp).__fmap__(_AST.DataInterface ..> Just)
+    )
+    case(tp if tp.kind == "OBJECT") =
+        _outputs(tp).__fmap__(_AST.DataObject$(_names(tp.interfaces)) ..> Just)
+    case(_) = Success(nothing)
+
+
+def _names(types: Maybe[JsonType[]]) -> str[] =
+    [name for tp in fromMaybe([], types) for name in maybe([], x => [x], tp.name)]
+
+
+def _outputs(tp: JsonType) -> GQLResult[_AST.FieldsDefinition] =
+    each(_output, fromMaybe([], tp.fields)).__bind__(_AST.toFields)
+
+
+def _output(field: JsonField) -> GQLResult[_AST.FieldDefinition] =
+    each(_input, field.args).__bind__(_AST.toArgumentsDefinition).__bind__(
+        args => _reference(field.type_).__fmap__(
+            tp => _AST.FieldDefinition(
+                field.name, tp, Just(_AST.FieldArgs(args)) if args else nothing
+            )
+        )
+    )
+
+
+def _inputs(fields: JsonInput[]) -> GQLResult[_AST.FieldsDefinition] =
+    each(_input, fields).__bind__(_AST.toFields)
+
+
+def _input(field: JsonInput) -> GQLResult[_AST.FieldDefinition] =
+    _reference(field.type_).__fmap__(_AST.FieldDefinition$(field.name))
+
+
+case def _reference:
+    type(tp: JsonType) -> GQLResult[_AST.TypeRef]
+    case(tp if tp.kind == "NON_NULL" and tp.ofType `isinstance` Just) =
+        _reference(tp.ofType.x).__fmap__(
+            ref => _AST.TypeRef(
+                ref.typeConName, ref.typeWrappers._replace(required=True)
+            )
+        )
+    case(tp if tp.kind == "LIST" and tp.ofType `isinstance` Just) =
+        _reference(tp.ofType.x).__fmap__(
+            ref => _AST.TypeRef(ref.typeConName, _AST.TypeList(ref.typeWrappers, False))
+        )
+    case(tp if tp.name `isinstance` Just) =
+        Success(_AST.TypeRef(tp.name.x, _AST.mkMaybeType))
+    case(tp) = failed(f"Unsupported Field {tp}")
+
+
+union SchemaSource:
+    """
+    data SchemaSource = JSON ByteString | GQL ByteString
+    """
+    data JSON(source: bytes)
+    data GQL(source: bytes)
+
+
+case def parseSchema:
+    """
+    parseSchema :: SchemaSource -> GQLResult (Schema VALID)
+    """
+    type(source: SchemaSource) -> GQLResult[_AST.Schema]
+    case(JSON(text)) = decodeIntrospection(text)
+    case(GQL(text)) = parseFullSchema(text)
+
+
+def schemaSource(path: str, text: bytes) -> SchemaSource =
+    """What a file holds, by its name."""
+    JSON(text) if path.endswith(".json") else GQL(text)
+
+
+__all__ = [
+    "decodeIntrospection",
+    "GQL",
+    "Introspection",
+    "JSON",
+    "JsonEnum",
+    "JsonField",
+    "JsonInput",
+    "JsonSchema",
+    "JsonType",
+    "NamedType",
+    "parseSchema",
+    "SchemaSource",
+    "schemaSource",
+]

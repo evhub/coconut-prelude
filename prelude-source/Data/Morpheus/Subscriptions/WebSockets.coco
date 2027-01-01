@@ -1,0 +1,68 @@
+"""
+Data.Morpheus.Subscriptions.WebSockets: subscriptions over WebSockets.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, nothing
+from prelude.Control.Exception import catchJust
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Data.Morpheus.Subscriptions.Apollo import acceptApolloRequest
+from prelude.Data.Morpheus.Subscriptions.Internal import Store
+from prelude.Data.Morpheus.Subscriptions.Stream import SubContext
+from prelude.Network.WebSockets import (
+    CloseRequest,
+    Connection,
+    ConnectionClosed,
+    PendingConnection,
+    receiveData,
+    sendTextData,
+    withPingThread,
+)
+
+
+def defaultWSScope(store: Store, connection: Connection) -> SubContext =
+    """
+    defaultWSScope :: MonadIO m => Store e m -> Connection -> ApiContext SUB e m
+    """
+    SubContext(
+        liftIO(receiveData(bytes, connection)),
+        text => liftIO(sendTextData(connection, text)),
+        store.writeStore,
+    )
+
+
+def webSocketsWrapper(store: Store, handler: SubContext -> T.Any) -> T.Any =
+    """
+    webSocketsWrapper :: MonadUnliftIO m => Store e m -> (ApiContext SUB e m -> m ()) -> m ServerApp
+    """
+    withRunInIO(run => pure(_serve$(run, store, handler)))
+
+
+@do
+async def _serve(
+    run: T.Any -> IO[T.Any],
+    store: Store,
+    handler: SubContext -> T.Any,
+    pending: PendingConnection,
+) -> IO[T.Any]:
+    connection = await acceptApolloRequest(pending)
+    # a client that leaves isn't an error
+    return catchJust(
+        exc => Just(()) if isinstance(
+            exc, (CloseRequest, ConnectionClosed)
+        ) else nothing,
+        withPingThread(
+            connection, 30, pure(()), run(handler(defaultWSScope(store, connection)))
+        ),
+        const(pure(())),
+    )
+
+
+__all__ = [
+    "defaultWSScope",
+    "webSocketsWrapper",
+]

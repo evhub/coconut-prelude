@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb9ce3d6
+# __coconut_hash__ = 0xaaa29d6a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_diagrams.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -187,8 +187,6 @@ else:  #45 (line in Coconut source)
     @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[float]'})  #45 (line in Coconut source)
     def numbers(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #45 (line in Coconut source)
         """All of the numbers in something, to compare them approximately."""  #45 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #45 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #45 (line in Coconut source)
         while True:  #45 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #45 (line in Coconut source)
@@ -251,7 +249,7 @@ else:  #45 (line in Coconut source)
                     except _coconut.NameError:  #50 (line in Coconut source)
                         _coconut_tre_check_0 = False  #50 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #50 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #50 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x,), {}  #50 (line in Coconut source)
                         continue  #50 (line in Coconut source)
                     else:  #50 (line in Coconut source)
                         return _coconut_tail_call_of(numbers)(x)  #50 (line in Coconut source)
@@ -296,7 +294,7 @@ else:  #45 (line in Coconut source)
                     except _coconut.NameError:  #52 (line in Coconut source)
                         _coconut_tre_check_0 = False  #52 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #52 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(corners)  #52 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (corners,), {}  #52 (line in Coconut source)
                         continue  #52 (line in Coconut source)
                     else:  #52 (line in Coconut source)
                         return _coconut_tail_call_of(numbers)(corners)  #52 (line in Coconut source)

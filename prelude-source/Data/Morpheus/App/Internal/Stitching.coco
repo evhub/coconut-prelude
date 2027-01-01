@@ -1,0 +1,200 @@
+"""
+Data.Morpheus.App.Internal.Stitching: joining the schemas and the resolvers of
+several apps.
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Except import throwError
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    Resolver, ResolverState, asResolver, given, resolveAll, rootFields,
+)
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    NamedNullResolver, NamedObjectResolver, NamedResolver, NamedResolverResult,
+    NamedResolversValue, ObjectTypeResolver,
+    OperationResolvers, ResEnum, ResNull, ResObject, ResScalar, ResLazy, ResolverValue,
+    RootResolverValue, asResolverValue,
+)
+from prelude.Data.Morpheus.Internal.AST import (
+    DataObject, DataScalar, Directives, Schema, TypeContent,
+    TypeDefinition, merged,
+)
+from prelude.Data.Morpheus.Internal.Error import GQLError, internal
+from prelude.Data.Morpheus.Internal.Result import (
+    GQLResult,
+    Success,
+    each,
+    eachValue,
+    failed,
+)
+
+
+def _joined[X](
+    these: T.Mapping[str, X],
+    those: T.Mapping[str, X],
+    join: (X, X) -> GQLResult[X],
+) -> GQLResult[T.Mapping[str, X]] =
+    """Both mappings, with what has a name in both joined."""
+    eachValue(name => (
+        Success(those[name]) if name not in these
+        else Success(these[name]) if name not in those
+        else join(these[name], those[name])
+    ), {name: name for name in {**these, **those}})
+
+
+def _equal_or[X](error: X -> GQLError | str) -> (X, X) -> GQLResult[X] =
+    (x, y) => Success(y) if x == y else failed(error(y))
+
+
+case def _optional[X]:
+    type(join: (X, X) -> GQLResult[X], x: Maybe[X], y: Maybe[X]) -> GQLResult[Maybe[X]]
+    case(join, Just(x), Just(y)) = join(x, y).__fmap__(Just)
+    case(_, Nothing(), y) = Success(y)
+    case(_, x, Nothing()) = Success(x)
+
+
+def stitchSchemas(x: Schema, y: Schema) -> GQLResult[Schema] =
+    """
+    stitch :: Schema s -> Schema s -> m (Schema s)
+    """
+    each(ident, parts).__fmap__(found => Schema(*found)) where:
+        parts: T.Any[] = [
+            _joined(x.types, y.types, _stitch_types),
+            _stitch_operations(x.query, y.query),
+            _optional(_stitch_operations, x.mutation, y.mutation),
+            _optional(_stitch_operations, x.subscription, y.subscription),
+            _joined(
+                x.directiveDefinitions,
+                y.directiveDefinitions,
+                _equal_or(const("only directives with same structure can be merged")),
+            ),
+        ]
+
+
+def _stitch_types(x: TypeDefinition, y: TypeDefinition) -> GQLResult[TypeDefinition] =
+    _stitch_operations(x, y)
+
+
+def _stitch_operations(
+    x: TypeDefinition,
+    y: TypeDefinition,
+) -> GQLResult[TypeDefinition] =
+    each(ident, parts).__fmap__((def ((content, directives)) => TypeDefinition(
+        x.typeName, content, _described(x.typeDescription, y.typeDescription), directives
+    ))) where:
+        parts: T.Any[] = [
+            _stitch_content(x.typeContent, y.typeContent),
+            _merge_directives(x.typeDirectives, y.typeDirectives),
+        ]
+
+
+case def _described:
+    type(x: Maybe[str], y: Maybe[str]) -> Maybe[str]
+    case(Just(x), Just(y)) = Just(x + y)
+    case(Nothing(), y) = y
+    case(x, Nothing()) = x
+
+
+def _merge_directives(x: Directives, y: Directives) -> GQLResult[Directives] =
+    merged(x, y, .directiveName, .nameCollision())
+
+
+case def _stitch_content:
+    type(x: TypeContent, y: TypeContent) -> GQLResult[TypeContent]
+    case(DataScalar(_), class DataScalar() as y) = Success(y)
+    case(DataObject(i1, fields1), DataObject(i2, fields2)) = _joined(
+        fields1, fields2, _equal_or(.nameCollision())
+    ).__fmap__(fields => DataObject([*i1, *i2], fields))
+    case(x, y if x == y) = Success(y)
+    case(_, _) = failed("Schema Stitching works only for objects")
+
+
+# Resolvers:
+
+
+case def stitchResolvers:
+    """
+    stitch :: RootResolverValue e m -> RootResolverValue e m -> m (RootResolverValue e m)
+    """
+    type(x: RootResolverValue, y: RootResolverValue) -> GQLResult[RootResolverValue]
+    case(
+        OperationResolvers(q1, m1, s1, c1),
+        OperationResolvers(q2, m2, s2, c2),
+    ) = _optional(
+        (x, y) => failed("can't merge  subscription applications"), c1, c2
+    ).__fmap__(OperationResolvers$(
+        _merged_roots(q1, q2), _merged_roots(m1, m2), _merged_roots(s1, s2)
+    ))
+    case(NamedResolversValue(x), NamedResolversValue(y)) =
+        _joined(x, y, _stitch_named).__fmap__(NamedResolversValue)
+    case(_, _) = failed("only apps with same resolver model can be merged")
+
+
+def _merged_roots(x: T.Any, y: T.Any) -> ResolverState[ObjectTypeResolver] =
+    resolveAll([rootFields(x), rootFields(y)]).__bind__(
+        (def ((xs, ys)) => given(mergeFields(xs, ys)))
+    )
+
+
+def mergeFields(xs: ObjectTypeResolver, ys: ObjectTypeResolver) -> ObjectTypeResolver =
+    """
+    merge :: ObjectTypeResolver m -> ObjectTypeResolver m -> f (ObjectTypeResolver m)
+    -- those with the same name are both resolved, and joined
+    """
+    frozendict({
+        name: (
+            _merged_values(xs[name], ys[name])
+            if name in xs and name in ys
+            else xs[name] if name in xs else ys[name]
+        )
+        for name in {**xs, **ys}
+    })
+
+
+def _merged_values(x: T.Any, y: T.Any) -> Resolver =
+    resolveAll([_forced(asResolverValue(x)), _forced(asResolverValue(y))]).__bind__(
+        (def ((a, b)) => _merge(a, b))
+    )
+
+
+case def _forced:
+    type(x: ResolverValue) -> Resolver
+    case(ResLazy(m)) = asResolver(m).__bind__(asResolverValue ..> _forced)
+    case(x) = given(x)
+
+
+case def _merge:
+    type(x: ResolverValue, y: ResolverValue) -> Resolver
+    case(ResNull(), ResNull()) = given(ResNull())
+    case(ResScalar(_), class ResScalar() as y) = given(y)
+    case(ResEnum(_), class ResEnum() as y) = given(y)
+    case(ResObject(name, xs), ResObject(_, ys)) =
+        given(ResObject(name, mergeFields(xs, ys)))
+    case(_, _) = throwError(internal("can't merge: incompatible resolvers"))
+
+
+def _stitch_named(x: NamedResolver, y: NamedResolver) -> GQLResult[NamedResolver] =
+    Success(NamedResolver(
+        x.resolverName,
+        args => resolveAll([x.resolverFun(args), y.resolverFun(args)]).__bind__(
+            (def ((xs, ys)) => resolveAll(map(_stitch_results, xs, ys)))
+        ),
+    ))
+
+
+case def _stitch_results:
+    type(x: NamedResolverResult, y: NamedResolverResult) -> Resolver
+    case(NamedObjectResolver(xs), NamedObjectResolver(ys)) =
+        given(NamedObjectResolver(frozendict({**ys, **xs})))
+    case(NamedNullResolver(), y) = given(y)
+    case(x, NamedNullResolver()) = given(x)
+    case(x, y if type(x) is type(y)) = given(y)
+    case(_, _) = throwError("ResolverMap must have same Kind")
+
+
+__all__ = [
+    "mergeFields",
+    "stitchResolvers",
+    "stitchSchemas",
+]

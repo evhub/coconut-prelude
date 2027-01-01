@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x688f727e
+# __coconut_hash__ = 0x22146de6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Stream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -211,8 +211,6 @@ else:  #64 (line in Coconut source)
     showTokens :: VisualStream s => NonEmpty (Token s) -> String
     -- how error messages show some tokens: 'a', "abc", newline, ...
     """  #64 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #64 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #64 (line in Coconut source)
         while True:  #64 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
@@ -271,7 +269,7 @@ else:  #64 (line in Coconut source)
                     except _coconut.NameError:  #78 (line in Coconut source)
                         _coconut_tre_check_0 = False  #78 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #78 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(toks.decode("latin-1"))  #78 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (toks.decode("latin-1"),), {}  #78 (line in Coconut source)
                         continue  #78 (line in Coconut source)
                     else:  #78 (line in Coconut source)
                         return _coconut_tail_call_of(showTokens)(toks.decode("latin-1"))  #78 (line in Coconut source)
@@ -514,8 +512,8 @@ def _move_to(offset: int, src: _Source) -> _Source:  #181 (line in Coconut sourc
     if _coconut_case_match_check_0 is False:  #188 (line in Coconut source)
         if TYPE_CHECKING:  #188 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #188 (line in Coconut source)
-            _coconut_match_set_name_text = _coconut_sentinel  #188 (line in Coconut source)
-            text = _coconut_sentinel  #188 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut.unmatched  #188 (line in Coconut source)
+            text = _coconut.unmatched  #188 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #188 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #188 (line in Coconut source)
@@ -593,8 +591,8 @@ def _line_at(src: _Source) -> Maybe[str]:  #223 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #231 (line in Coconut source)
         if TYPE_CHECKING:  #231 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #231 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #231 (line in Coconut source)
-            rest = _coconut_sentinel  #231 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut.unmatched  #231 (line in Coconut source)
+            rest = _coconut.unmatched  #231 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #231 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #231 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #231 (line in Coconut source)

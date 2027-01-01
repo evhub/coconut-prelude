@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc7f366d0
+# __coconut_hash__ = 0xd5d9ae7a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/Wreq/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -532,8 +532,6 @@ else:  #141 (line in Coconut source)
     -- the value of a form's field: text, bytes, a number, or a Maybe of one,
     --  or () or None for an empty one. Another type can define __renderFormValue__.
     """  #141 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #141 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #141 (line in Coconut source)
         while True:  #141 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #141 (line in Coconut source)
@@ -590,7 +588,7 @@ else:  #141 (line in Coconut source)
                     except _coconut.NameError:  #150 (line in Coconut source)
                         _coconut_tre_check_0 = False  #150 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #150 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #150 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x,), {}  #150 (line in Coconut source)
                         continue  #150 (line in Coconut source)
                     else:  #150 (line in Coconut source)
                         return _coconut_tail_call_of(renderFormValue)(x)  #150 (line in Coconut source)
@@ -819,8 +817,6 @@ else:  #200 (line in Coconut source)
     --  files; bytes; one of Aeson's Values (such as toJSON gives); or a Raw.
     --  Another type can define __putPayload__(self, req).
     """  #200 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #200 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #200 (line in Coconut source)
         while True:  #200 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #200 (line in Coconut source)
@@ -917,7 +913,7 @@ else:  #200 (line in Coconut source)
                     except _coconut.NameError:  #213 (line in Coconut source)
                         _coconut_tre_check_0 = False  #213 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #213 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1([x,], req)  #213 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = ([x,], req,), {}  #213 (line in Coconut source)
                         continue  #213 (line in Coconut source)
                     else:  #213 (line in Coconut source)
                         return _coconut_tail_call_of(putPayload)([x,], req)  #213 (line in Coconut source)
@@ -1159,6 +1155,7 @@ class CacheEntry(_coconut_data_fields_CacheEntry[_coconut_typevar_B_0], _coconut
         _asdict = _coconut.data_fields_asdict  #283 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #283 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #283 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #283 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (entryCreated, entryExpires, entryResponse,) = _coconut.data_field_getters(3)  #283 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #283 (line in Coconut source)
 

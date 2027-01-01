@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5faeda
+# __coconut_hash__ = 0x381391c6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Control/Unification/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -455,6 +455,7 @@ class UVar(_coconut_union_Term[_coconut_typevar_V_0], _coconut_data_fields_UVar[
         _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #25 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (var,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #25 (line in Coconut source)
@@ -491,6 +492,7 @@ class UTerm(_coconut_union_Term[_coconut_typevar_V_0], _coconut_data_fields_UTer
         _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (term,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #26 (line in Coconut source)
@@ -583,6 +585,8 @@ else:  #65 (line in Coconut source)
 
 
 _coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #76 (line in Coconut source)
+if TYPE_CHECKING:  #76 (line in Coconut source)
+    class _coconut_type_first_UFailure(_coconut.type_first['UFailure']): pass  # pyright: ignore[reportMissingTypeArgument]  #76 (line in Coconut source)
 class _coconut_union_UFailure(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_V_1]):  #76 (line in Coconut source)
     """
     data UFailure t v = OccursFailure v (UTerm t v) | MismatchFailure (t (UTerm t v)) (t (UTerm t v))
@@ -598,7 +602,9 @@ class _coconut_union_UFailure(_coconut.union_base, _coconut.typing.Generic[_coco
         _coconut_union_variants = ('OccursFailure', 'MismatchFailure')  #76 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_UFailure = _coconut.class_named(_coconut_py_str('UFailure'))(_coconut_union_UFailure)  #76 (line in Coconut source)
 if TYPE_CHECKING:  #83 (line in Coconut source)
-    class _coconut_data_fields_OccursFailure(_coconut.typing.Tuple['_coconut_typevar_V_1', 'Term[_coconut_typevar_V_1]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_V_1]):  #83 (line in Coconut source)
+    class _coconut_data_tuple_OccursFailure(_coconut.typing.Tuple['_coconut_typevar_V_1', 'Term[_coconut_typevar_V_1]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_V_1]):  #83 (line in Coconut source)
+        pass  #83 (line in Coconut source)
+    class _coconut_data_fields_OccursFailure(_coconut_type_first_UFailure, _coconut_data_tuple_OccursFailure[_coconut_typevar_V_1], _coconut.typing.Generic[_coconut_typevar_V_1]):  #83 (line in Coconut source)
         __match_args__ = ('var', 'term')  #83 (line in Coconut source)
         def __new__(cls, var: '_coconut_typevar_V_1', term: 'Term[_coconut_typevar_V_1]'):  #83 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #83 (line in Coconut source)
@@ -631,11 +637,14 @@ class OccursFailure(_coconut_union_UFailure[_coconut_typevar_V_1], _coconut_data
         _asdict = _coconut.data_fields_asdict  #83 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #83 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #83 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #83 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (var, term,) = _coconut.data_field_getters(2)  #83 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #83 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('var', 'term'))  #83 (line in Coconut source)
 if TYPE_CHECKING:  #84 (line in Coconut source)
-    class _coconut_data_fields_MismatchFailure(_coconut.typing.Tuple['T.Any', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_V_1]):  #84 (line in Coconut source)
+    class _coconut_data_tuple_MismatchFailure(_coconut.typing.Tuple['T.Any', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_V_1]):  #84 (line in Coconut source)
+        pass  #84 (line in Coconut source)
+    class _coconut_data_fields_MismatchFailure(_coconut_type_first_UFailure, _coconut_data_tuple_MismatchFailure[_coconut_typevar_V_1], _coconut.typing.Generic[_coconut_typevar_V_1]):  #84 (line in Coconut source)
         __match_args__ = ('left', 'right')  #84 (line in Coconut source)
         def __new__(cls, left: 'T.Any', right: 'T.Any') -> 'MismatchFailure[_coconut.typing.Any]':  #84 (line in Coconut source)
             raise _coconut.NotImplementedError()  #84 (line in Coconut source)
@@ -668,13 +677,15 @@ class MismatchFailure(_coconut_union_UFailure[_coconut_typevar_V_1], _coconut_da
         _asdict = _coconut.data_fields_asdict  #84 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #84 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #84 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #84 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #84 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #84 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #84 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #76 (line in Coconut source)
-    UFailure: _coconut.typing.TypeAlias = _coconut.typing.Union[OccursFailure[_coconut_typevar_V_1], MismatchFailure[_coconut_typevar_V_1]]  #76 (line in Coconut source)
+    _coconut_never_type_UFailure: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_OccursFailure[_coconut.typing.Any], _coconut_data_tuple_MismatchFailure[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #76 (line in Coconut source)
+    UFailure: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_UFailure, OccursFailure[_coconut_typevar_V_1], MismatchFailure[_coconut_typevar_V_1]]  #76 (line in Coconut source)
 else:  #76 (line in Coconut source)
     _coconut_union_UFailure.__union_variants__ = (OccursFailure, MismatchFailure)  #76 (line in Coconut source)
     _coconut_union_UFailure.__union__ = _coconut_union_UFailure  #76 (line in Coconut source)

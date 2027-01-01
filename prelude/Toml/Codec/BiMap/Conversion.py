@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe0ac78fe
+# __coconut_hash__ = 0x52e8ceae
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Toml/Codec/BiMap/Conversion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -246,32 +246,38 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (
 @_coconut_tco  #119 (line in Coconut source)
 def _decoded(s: bytes) -> Either[TomlBiMapError, str]:  #119 (line in Coconut source)
     _coconut_case_match_to_0 = safe_call(s.decode)  #120 (line in Coconut source)
+    if not TYPE_CHECKING:  #121 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_sentinel  #121 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #121 (line in Coconut source)
-    if TYPE_CHECKING:  #121 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #121 (line in Coconut source)
-        _coconut_match_set_name_text = _coconut_sentinel  #121 (line in Coconut source)
-        text = _coconut_sentinel  #121 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #121 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #121 (line in Coconut source)
-        if (_coconut_match_temp_0 is not None) and (_coconut_match_temp_0[1] is None):  #121 (line in Coconut source)
-            _coconut_match_set_name_text = _coconut_match_temp_0[0]  #121 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #121 (line in Coconut source)
-    if _coconut_case_match_check_0:  #121 (line in Coconut source)
-        text = _coconut_match_set_name_text  #121 (line in Coconut source)
+    if not TYPE_CHECKING:  #121 (line in Coconut source)
+        _coconut_case_fact_0 = _coconut.isinstance(_coconut_case_match_to_0, Expected)  #121 (line in Coconut source)
+    if TYPE_CHECKING or _coconut_case_fact_0:  #121 (line in Coconut source)
+        if TYPE_CHECKING:  #121 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #121 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut.unmatched  #121 (line in Coconut source)
+            text = _coconut.unmatched  #121 (line in Coconut source)
+        if (not TYPE_CHECKING or _coconut.isinstance(_coconut_case_match_to_0, Expected)):  #121 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #121 (line in Coconut source)
+            if (_coconut_match_temp_0 is not None) and (_coconut_match_temp_0[1] is None):  #121 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_match_temp_0[0]  #121 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #121 (line in Coconut source)
+        if _coconut_case_match_check_0:  #121 (line in Coconut source)
+            text = _coconut_match_set_name_text  #121 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #121 (line in Coconut source)
         return _coconut_tail_call_of(Right)(text)  #122 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #123 (line in Coconut source)
-        if TYPE_CHECKING:  #123 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #123 (line in Coconut source)
-            _coconut_match_set_name_e = _coconut_sentinel  #123 (line in Coconut source)
-            e = _coconut_sentinel  #123 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #123 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #123 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #123 (line in Coconut source)
-                _coconut_match_set_name_e = _coconut_match_temp_1[1]  #123 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #123 (line in Coconut source)
-        if _coconut_case_match_check_0:  #123 (line in Coconut source)
-            e = _coconut_match_set_name_e  #123 (line in Coconut source)
+        if TYPE_CHECKING or _coconut_case_fact_0:  #123 (line in Coconut source)
+            if TYPE_CHECKING:  #123 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #123 (line in Coconut source)
+                _coconut_match_set_name_e = _coconut.unmatched  #123 (line in Coconut source)
+                e = _coconut.unmatched  #123 (line in Coconut source)
+            if (not TYPE_CHECKING or _coconut.isinstance(_coconut_case_match_to_0, Expected)):  #123 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 2) if TYPE_CHECKING or _coconut_match_temp_0 is not _coconut_case_match_to_0 else _coconut_case_match_to_0  # type: _coconut_matched_fields  #123 (line in Coconut source)
+                if _coconut_match_temp_1 is not None:  #123 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_match_temp_1[1]  #123 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #123 (line in Coconut source)
+            if _coconut_case_match_check_0:  #123 (line in Coconut source)
+                e = _coconut_match_set_name_e  #123 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #123 (line in Coconut source)
             return _coconut_tail_call_of(_error)(str(e))  #124 (line in Coconut source)
 

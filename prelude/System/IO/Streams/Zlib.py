@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x71fa0458
+# __coconut_hash__ = 0xe19edbc
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/System/IO/Streams/Zlib.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -381,59 +381,65 @@ def _deflated(  #165 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #170 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #170 (line in Coconut source)
+            if not TYPE_CHECKING:  #170 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_sentinel  #170 (line in Coconut source)
             if not _coconut_match_check_0:  #172 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #172 (line in Coconut source)
                     _coconut_match_set_name_state = _coconut_match_args[0]  #172 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1]  #172 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_0, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing)):  #172 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #172 (line in Coconut source)
-                        if _coconut_match_temp_1 is not None:  #172 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1]  #172 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_1, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing)):  #172 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #172 (line in Coconut source)
+                        if _coconut_match_temp_2 is not None:  #172 (line in Coconut source)
                             if not _coconut_match_kwargs:  #172 (line in Coconut source)
                                 _coconut_match_check_0 = True  #172 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #172 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_2 is None:  #172 (line in Coconut source)
                             _coconut_match_check_0 = None  #172 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_0, Nothing, 'Nothing', 0, ())  #172 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_1, Nothing, 'Nothing', 0, ())  #172 (line in Coconut source)
                 if _coconut_match_check_0:  #172 (line in Coconut source)
                     state = _coconut_match_set_name_state  #172 (line in Coconut source)
 
                     return _coconut_tail_call_of(some(lambda: state.flush()).__bind__)(lambda _: write(nothing, stream))  #173 (line in Coconut source)
 
             if not _coconut_match_check_0:  #174 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #174 (line in Coconut source)
-                    _coconut_match_set_name_state = _coconut_match_args[0]  #174 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[1]  #174 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #174 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #174 (line in Coconut source)
-                        if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[0] == b""):  #174 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #174 (line in Coconut source)
-                                _coconut_match_check_0 = True  #174 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #174 (line in Coconut source)
-                            _coconut_match_check_0 = None  #174 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_2, Just, 'Just', 1, ())  #174 (line in Coconut source)
-                if _coconut_match_check_0:  #174 (line in Coconut source)
-                    state = _coconut_match_set_name_state  #174 (line in Coconut source)
+                if not TYPE_CHECKING:  #174 (line in Coconut source)
+                    _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[1], Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just))) if _coconut_match_args_len == 2 else False  #174 (line in Coconut source)
+                if TYPE_CHECKING or _coconut_case_fact_0:  #174 (line in Coconut source)
+                    if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #174 (line in Coconut source)
+                        _coconut_match_set_name_state = _coconut_match_args[0]  #174 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_args[1]  #174 (line in Coconut source)
+                        if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_3, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just))):  #174 (line in Coconut source)
+                            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #174 (line in Coconut source)
+                            if (_coconut_match_temp_0 is not None) and (_coconut_match_temp_0[0] == b""):  #174 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #174 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #174 (line in Coconut source)
+                            elif not TYPE_CHECKING and _coconut_match_temp_0 is None:  #174 (line in Coconut source)
+                                _coconut_match_check_0 = None  #174 (line in Coconut source)
+                                _coconut_match_left_out_0 = (_coconut_match_temp_3, Just, 'Just', 1, ())  #174 (line in Coconut source)
+                    if _coconut_match_check_0:  #174 (line in Coconut source)
+                        state = _coconut_match_set_name_state  #174 (line in Coconut source)
 
-                    return _coconut_tail_call_of(some(lambda: state.flush(_zlib.Z_SYNC_FLUSH)).__bind__)(  #175 (line in Coconut source)
-                        lambda _: write(Just(b""), stream))  #176 (line in Coconut source)
+                        return _coconut_tail_call_of(some(lambda: state.flush(_zlib.Z_SYNC_FLUSH)).__bind__)(  #175 (line in Coconut source)
+                            lambda _: write(Just(b""), stream))  #176 (line in Coconut source)
 
             if not _coconut_match_check_0:  #178 (line in Coconut source)
-                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #178 (line in Coconut source)
-                    _coconut_match_set_name_state = _coconut_match_args[0]  #178 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[1]  #178 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_4, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #178 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #178 (line in Coconut source)
-                        if _coconut_match_temp_5 is not None:  #178 (line in Coconut source)
-                            _coconut_match_set_name_bs = _coconut_match_temp_5[0]  #178 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #178 (line in Coconut source)
-                                _coconut_match_check_0 = True  #178 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #178 (line in Coconut source)
-                            _coconut_match_check_0 = None  #178 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_4, Just, 'Just', 1, ())  #178 (line in Coconut source)
-                if _coconut_match_check_0:  #178 (line in Coconut source)
-                    state = _coconut_match_set_name_state  #178 (line in Coconut source)
-                    bs = _coconut_match_set_name_bs  #178 (line in Coconut source)
+                if TYPE_CHECKING or _coconut_case_fact_0:  #178 (line in Coconut source)
+                    if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #178 (line in Coconut source)
+                        _coconut_match_set_name_state = _coconut_match_args[0]  #178 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_args[1]  #178 (line in Coconut source)
+                        if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_4, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just))):  #178 (line in Coconut source)
+                            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1) if TYPE_CHECKING or _coconut_match_temp_0 is not _coconut_match_temp_4 else _coconut_match_temp_4  # type: _coconut_matched_fields  #178 (line in Coconut source)
+                            if _coconut_match_temp_5 is not None:  #178 (line in Coconut source)
+                                _coconut_match_set_name_bs = _coconut_match_temp_5[0]  #178 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #178 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #178 (line in Coconut source)
+                            elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #178 (line in Coconut source)
+                                _coconut_match_check_0 = None  #178 (line in Coconut source)
+                                _coconut_match_left_out_0 = (_coconut_match_temp_4, Just, 'Just', 1, ())  #178 (line in Coconut source)
+                    if _coconut_match_check_0:  #178 (line in Coconut source)
+                        state = _coconut_match_set_name_state  #178 (line in Coconut source)
+                        bs = _coconut_match_set_name_bs  #178 (line in Coconut source)
 
-                    return _coconut_tail_call_of(some)(lambda: state.compress(bs))  #178 (line in Coconut source)
+                        return _coconut_tail_call_of(some)(lambda: state.compress(bs))  #178 (line in Coconut source)
 
 
             if not _coconut_match_check_0:  #170 (line in Coconut source)

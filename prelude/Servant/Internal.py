@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2f07575f
+# __coconut_hash__ = 0x87bec53a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Servant/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -317,10 +317,10 @@ class Request(_coconut.NamedTuple("Request", [("requestPath", 'bytes'), ("reques
         @_coconut_match_params('1 _coconut_match_arg_0')  #77 (line in Coconut source)
         def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #77 (line in Coconut source)
             if TYPE_CHECKING:  #77 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_sentinel  #77 (line in Coconut source)
-                _coconut_match_set_name_value = _coconut_sentinel  #77 (line in Coconut source)
-                name = _coconut_sentinel  #77 (line in Coconut source)
-                value = _coconut_sentinel  #77 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut.unmatched  #77 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut.unmatched  #77 (line in Coconut source)
+                name = _coconut.unmatched  #77 (line in Coconut source)
+                value = _coconut.unmatched  #77 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #77 (line in Coconut source)
             if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #77 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #77 (line in Coconut source)
@@ -402,6 +402,7 @@ class Response(_coconut_data_fields_Response[_coconut_typevar_A_1], _coconut.typ
         _asdict = _coconut.data_fields_asdict  #86 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #86 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #86 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (responseStatusCode, responseHeaders, responseHttpVersion, responseBody,) = _coconut.data_field_getters(4)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
 

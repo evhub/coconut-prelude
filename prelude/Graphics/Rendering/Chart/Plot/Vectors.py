@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2fa77f0
+# __coconut_hash__ = 0x8d4a7934
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/Vectors.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -241,6 +241,7 @@ class PlotVectors(_coconut_data_fields_PlotVectors[_coconut_typevar_X_0, _coconu
         _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #60 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (title, values, style, scale, grid, mapf,) = _coconut.data_field_getters(6)  #60 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
     def __new__(cls,  #60 (line in Coconut source)
@@ -333,10 +334,10 @@ def _render(p: PlotVectors, place: PointMapFn[T.Any, T.Any]) -> BackendProgram[U
         @_coconut_match_params('1 _coconut_match_arg_0')  #120 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #120 (line in Coconut source)
             if TYPE_CHECKING:  #120 (line in Coconut source)
-                _coconut_match_set_name_start = _coconut_sentinel  #120 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #120 (line in Coconut source)
-                start = _coconut_sentinel  #120 (line in Coconut source)
-                v = _coconut_sentinel  #120 (line in Coconut source)
+                _coconut_match_set_name_start = _coconut.unmatched  #120 (line in Coconut source)
+                _coconut_match_set_name_v = _coconut.unmatched  #120 (line in Coconut source)
+                start = _coconut.unmatched  #121 (line in Coconut source)
+                v = _coconut.unmatched  #121 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #120 (line in Coconut source)
@@ -372,8 +373,8 @@ async def _arrow(style: VectorStyle, start: Point, end: Point) -> BackendProgram
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #131 (line in Coconut source)
     if TYPE_CHECKING:  #131 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #131 (line in Coconut source)
-        _coconut_match_set_name_more = _coconut_sentinel  #131 (line in Coconut source)
-        more = _coconut_sentinel  #131 (line in Coconut source)
+        _coconut_match_set_name_more = _coconut.unmatched  #131 (line in Coconut source)
+        more = _coconut.unmatched  #131 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, PointShapeArrowHead if TYPE_CHECKING or _coconut_type(PointShapeArrowHead) is _coconut_type else _coconut_checkable(PointShapeArrowHead)):  #131 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, PointShapeArrowHead, 'PointShapeArrowHead', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #131 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa34ac473
+# __coconut_hash__ = 0xf1dc9c5d
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/Redis/Cluster/Command.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -626,18 +626,18 @@ class CommandInfo(_coconut.NamedTuple("CommandInfo", [("name", 'bytes'), ("arity
         # (newer servers say more after these)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #94 (line in Coconut source)
         if TYPE_CHECKING:  #94 (line in Coconut source)
-            _coconut_match_set_name_name = _coconut_sentinel  #94 (line in Coconut source)
-            _coconut_match_set_name_arity = _coconut_sentinel  #94 (line in Coconut source)
-            _coconut_match_set_name_flags = _coconut_sentinel  #94 (line in Coconut source)
-            _coconut_match_set_name_first = _coconut_sentinel  #94 (line in Coconut source)
-            _coconut_match_set_name_last = _coconut_sentinel  #94 (line in Coconut source)
-            _coconut_match_set_name_step = _coconut_sentinel  #94 (line in Coconut source)
-            name = _coconut_sentinel  #94 (line in Coconut source)
-            arity = _coconut_sentinel  #94 (line in Coconut source)
-            flags = _coconut_sentinel  #94 (line in Coconut source)
-            first = _coconut_sentinel  #94 (line in Coconut source)
-            last = _coconut_sentinel  #94 (line in Coconut source)
-            step = _coconut_sentinel  #94 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut.unmatched  #94 (line in Coconut source)
+            _coconut_match_set_name_arity = _coconut.unmatched  #94 (line in Coconut source)
+            _coconut_match_set_name_flags = _coconut.unmatched  #94 (line in Coconut source)
+            _coconut_match_set_name_first = _coconut.unmatched  #94 (line in Coconut source)
+            _coconut_match_set_name_last = _coconut.unmatched  #94 (line in Coconut source)
+            _coconut_match_set_name_step = _coconut.unmatched  #94 (line in Coconut source)
+            name = _coconut.unmatched  #95 (line in Coconut source)
+            arity = _coconut.unmatched  #96 (line in Coconut source)
+            flags = _coconut.unmatched  #97 (line in Coconut source)
+            first = _coconut.unmatched  #98 (line in Coconut source)
+            last = _coconut.unmatched  #99 (line in Coconut source)
+            step = _coconut.unmatched  #100 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #94 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #94 (line in Coconut source)
@@ -925,7 +925,7 @@ else:  #180 (line in Coconut source)
         if not _coconut_match_check_1:  #182 (line in Coconut source)
             if _coconut_match_args_len == 1:  #182 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)):  #182 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut.list(_coconut_match_args[0])  #182 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut.list(_coconut_match_args[0]) if TYPE_CHECKING or _coconut_type(_coconut_match_args[0]) is not _coconut.list else _coconut_match_args[0]  #182 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_21) >= 1:  #182 (line in Coconut source)
                         _coconut_match_set_name_number = _coconut_match_temp_21[0]  #182 (line in Coconut source)
                         _coconut_match_temp_22 = _coconut_match_temp_21[1:]  #182 (line in Coconut source)
@@ -977,8 +977,8 @@ def _by_position(info: CommandInfo, request: _coconut.typing.Sequence[bytes]) ->
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #196 (line in Coconut source)
     if TYPE_CHECKING:  #196 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #196 (line in Coconut source)
-        _coconut_match_set_name_position = _coconut_sentinel  #196 (line in Coconut source)
-        _coconut_where_position_0 = _coconut_sentinel  #196 (line in Coconut source)
+        _coconut_match_set_name_position = _coconut.unmatched  #196 (line in Coconut source)
+        _coconut_where_position_0 = _coconut.unmatched  #196 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, LastKeyPosition):  #196 (line in Coconut source)
         _coconut_match_temp_23 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is LastKeyPosition and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, LastKeyPosition, 'LastKeyPosition', 1)  #196 (line in Coconut source)
         if _coconut_match_temp_23 is not None:  #196 (line in Coconut source)
@@ -994,8 +994,8 @@ def _by_position(info: CommandInfo, request: _coconut.typing.Sequence[bytes]) ->
         if TYPE_CHECKING:  #197 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #197 (line in Coconut source)
             assert not _coconut.isinstance(info.lastKeyPosition, LastKeyPosition)  #197 (line in Coconut source)
-            _coconut_match_set_name_after = _coconut_sentinel  #197 (line in Coconut source)
-            _coconut_where_after_0 = _coconut_sentinel  #197 (line in Coconut source)
+            _coconut_match_set_name_after = _coconut.unmatched  #197 (line in Coconut source)
+            _coconut_where_after_0 = _coconut.unmatched  #197 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, UnlimitedKeys):  #197 (line in Coconut source)
             _coconut_match_temp_24 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is UnlimitedKeys and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, UnlimitedKeys, 'UnlimitedKeys', 1)  #197 (line in Coconut source)
             if _coconut_match_temp_24 is not None:  #197 (line in Coconut source)

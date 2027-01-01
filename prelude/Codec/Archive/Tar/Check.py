@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8698bba3
+# __coconut_hash__ = 0xb4ad808b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/Check.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -183,8 +183,8 @@ def raiseProblem(check: _coconut.typing.Callable[[_coconut_typevar_X_0], Maybe[B
     _coconut_case_match_to_0 = check(entry)  #64 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #65 (line in Coconut source)
     if TYPE_CHECKING:  #65 (line in Coconut source)
-        _coconut_match_set_name_problem = _coconut_sentinel  #65 (line in Coconut source)
-        problem = _coconut_sentinel  #65 (line in Coconut source)
+        _coconut_match_set_name_problem = _coconut.unmatched  #65 (line in Coconut source)
+        problem = _coconut.unmatched  #65 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #65 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #65 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #65 (line in Coconut source)
@@ -267,8 +267,8 @@ def _goes_outside(parts: _coconut.typing.Iterable[str], depth: int=0) -> bool:  
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #108 (line in Coconut source)
         if TYPE_CHECKING:  #108 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #108 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #108 (line in Coconut source)
-            rest = _coconut_sentinel  #108 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut.unmatched  #108 (line in Coconut source)
+            rest = _coconut.unmatched  #108 (line in Coconut source)
         if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)):  #108 (line in Coconut source)
             _coconut_match_temp_1 = _coconut.iter(_coconut_case_match_to_1)  #108 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_taken_0 = _coconut_match_take(_coconut_match_temp_1, _coconut_case_match_to_1, 1, _coconut_match_taken_0)  #108 (line in Coconut source)
@@ -299,8 +299,8 @@ def _goes_outside(parts: _coconut.typing.Iterable[str], depth: int=0) -> bool:  
         if _coconut_case_match_check_1 is False:  #110 (line in Coconut source)
             if TYPE_CHECKING:  #110 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #110 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #110 (line in Coconut source)
-                rest = _coconut_sentinel  #110 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut.unmatched  #110 (line in Coconut source)
+                rest = _coconut.unmatched  #110 (line in Coconut source)
             if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)):  #110 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut.iter(_coconut_case_match_to_1)  #110 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_taken_0 = _coconut_match_take(_coconut_match_temp_3, _coconut_case_match_to_1, 1, _coconut_match_taken_0)  #110 (line in Coconut source)
@@ -325,8 +325,8 @@ def _goes_outside(parts: _coconut.typing.Iterable[str], depth: int=0) -> bool:  
         if _coconut_case_match_check_1 is False:  #112 (line in Coconut source)
             if TYPE_CHECKING:  #112 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #112 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #112 (line in Coconut source)
-                rest = _coconut_sentinel  #112 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut.unmatched  #112 (line in Coconut source)
+                rest = _coconut.unmatched  #112 (line in Coconut source)
             if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0)):  #112 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut.iter(_coconut_case_match_to_1)  #112 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_taken_0 = _coconut_match_take(_coconut_match_temp_5, _coconut_case_match_to_1, 1, _coconut_match_taken_0)  #112 (line in Coconut source)
@@ -562,7 +562,7 @@ def checkEntryTarbomb(  #214 (line in Coconut source)
     _coconut_case_match_to_2 = entry.entryContent  #221 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #222 (line in Coconut source)
     if TYPE_CHECKING:  #222 (line in Coconut source)
-        _coconut_match_temp_11 = _coconut_sentinel  #222 (line in Coconut source)
+        _coconut_match_temp_11 = _coconut.unmatched  #222 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, OtherEntryType if TYPE_CHECKING or _coconut_type(OtherEntryType) is _coconut_type else _coconut_checkable(OtherEntryType)):  #222 (line in Coconut source)
         _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_2, OtherEntryType, 'OtherEntryType', 3)  # type: _coconut_matched_fields  #222 (line in Coconut source)
         if _coconut_match_temp_12 is not None:  #222 (line in Coconut source)

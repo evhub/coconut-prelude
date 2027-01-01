@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc294938f
+# __coconut_hash__ = 0x1916ae17
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/System/Console/CmdArgs/Implicit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -204,8 +204,8 @@ async def cmdArgsApply(found: CmdArgs[_coconut_typevar_A_3]) -> IO[_coconut_type
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #88 (line in Coconut source)
     if TYPE_CHECKING:  #88 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #88 (line in Coconut source)
-        _coconut_match_set_name_text = _coconut_sentinel  #88 (line in Coconut source)
-        text = _coconut_sentinel  #88 (line in Coconut source)
+        _coconut_match_set_name_text = _coconut.unmatched  #88 (line in Coconut source)
+        text = _coconut.unmatched  #88 (line in Coconut source)
     _coconut_case_match_check_0 = True  #88 (line in Coconut source)
     _coconut_match_temp_0 = False  #88 (line in Coconut source)
     _coconut_match_temp_1 = False  #88 (line in Coconut source)
@@ -250,8 +250,8 @@ async def cmdArgsApply(found: CmdArgs[_coconut_typevar_A_3]) -> IO[_coconut_type
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #94 (line in Coconut source)
     if TYPE_CHECKING:  #94 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #94 (line in Coconut source)
-        _coconut_match_set_name_level = _coconut_sentinel  #94 (line in Coconut source)
-        level = _coconut_sentinel  #94 (line in Coconut source)
+        _coconut_match_set_name_level = _coconut.unmatched  #94 (line in Coconut source)
+        level = _coconut.unmatched  #94 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #94 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
         if _coconut_match_temp_6 is not None:  #94 (line in Coconut source)

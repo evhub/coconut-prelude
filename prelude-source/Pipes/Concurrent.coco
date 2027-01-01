@@ -1,0 +1,365 @@
+"""
+Pipes.Concurrent (the pipes-concurrency package): pipelines in several threads,
+which hand each other values through mailboxes.
+
+    withBuffer(
+        bounded(10),
+        output => runEffect(lines >-> toOutput(output)),
+        input => runEffect(fromInput(input) >-> P.stdoutLn),
+    )
+
+An Output is what values are sent to, and an Input where they're received from.
+Both can be joined with <>. Each tells when there's no use in going on: send gives
+False, and recv Nothing, once a mailbox is sealed, which also happens by itself
+when nothing has its Output any more, or nothing its Input.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, alt, asTypeOf, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Maybe, Unit, either, maybe, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.Async import concurrently
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TBQueue,
+    TVar,
+    atomically,
+    check,
+    newEmptyTMVarIO,
+    newTBQueueIO,
+    newTQueueIO,
+    newTVarIO,
+    putTMVar,
+    readTBQueue,
+    readTQueue,
+    readTVar,
+    takeTMVar,
+    tryReadTBQueue,
+    tryTakeTMVar,
+    writeTBQueue,
+    writeTQueue,
+    writeTVar,
+)
+from prelude.Control.Concurrent.STM.TVar import mkWeakTVar
+from prelude.Control.Exception import bracket, finally_
+from prelude.Data.Void import absurd
+from prelude.Pipes import Consumer, Producer, await_, yield_, _Return
+from prelude.System.Mem import performGC
+
+
+data Input[A](recv: STM[Maybe[A]]) from Monadic[A]:
+    """
+    newtype Input a = Input {recv :: STM (Maybe a)}
+    -- a Functor, Applicative, Monad, Alternative, and Monoid. recv is Nothing
+    --  once there's nothing left
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Input[B] = Input(STM.__pure__(Just(x)))
+
+    def __fmap__[B](self, func: A -> B) -> Input[B] = Input(
+        self.recv.__fmap__(.__fmap__(func))
+    )
+
+    def __bind__[B](self, func: A -> Input[B]) -> Input[B] = Input(
+        self.recv.__bind__(maybe$(
+            STM.__pure__(nothing), x => (func(x) `asTypeOf` _no_input).recv
+        ))
+    )
+
+    @staticmethod
+    def __empty__() -> Input[T.Any] = Input(STM.__pure__(nothing))
+
+    @staticmethod
+    def __mempty__() -> Input[T.Any] = Input.__empty__()
+
+    def __alt__[B](self, other: Input[B]) -> Input[A | B] = Input(
+        alt(
+            self.recv.__fmap__((,)$(other.recv)), other.recv.__fmap__((,)$(self.recv))
+        ).__bind__(def ((rest, found)) => rest if found == nothing else pure(found))
+    )
+
+    def __mappend__[B](self, other: Input[B]) -> Input[A | B] = self.__alt__(other)
+
+    def __repr__(self) -> str = "<Input>"
+
+
+_no_input: Input[T.Any] = Input.__empty__()
+
+
+def _either_one(one: STM[bool], other: STM[bool]) -> STM[bool] =
+    one.__bind__(x => other.__fmap__(y => x or y))
+
+
+data Output[A](send: A -> STM[bool]):
+    """
+    newtype Output a = Output {send :: a -> STM Bool}
+    -- a Contravariant, Divisible, Decidable, and Monoid, which sends to both.
+    --  send is False once nothing can receive it
+    """
+    @staticmethod
+    def __mempty__() -> Output[T.Any] = Output(_ => STM.__pure__(False))
+
+    def __mappend__(self, other: Output[A]) -> Output[A] = Output(
+        x => _either_one(self.send(x), other.send(x))
+    )
+
+    def __contramap__[B](self, func: B -> A) -> Output[B] = Output(func ..> self.send)
+
+    @staticmethod
+    def __conquer__() -> Output[T.Any] = Output.__mempty__()
+
+    def __divide__(
+        self,
+        func: T.Any -> (A; T.Any),
+        other: Output[T.Any],
+    ) -> Output[T.Any] =
+        Output(x => _both_parts(self, other, func(x)))
+
+    @staticmethod
+    def __lose__(func: T.Any -> T.Never) -> Output[T.Any] = Output(func ..> absurd)
+
+    def __choose__(
+        self,
+        func: T.Any -> Either[A, T.Any],
+        other: Output[T.Any],
+    ) -> Output[T.Any] = Output(func ..> either$(self.send, other.send))
+
+    def __repr__(self) -> str = "<Output>"
+
+
+def _both_parts(
+    one: Output[T.Any],
+    other: Output[T.Any],
+    x: (T.Any; T.Any),
+) -> STM[bool] =
+    _either_one(one.send(x[0]), other.send(x[1]))
+
+
+type Mailbox[A] = (Output[A]; Input[A])
+
+
+def fromMailbox[A](box: Mailbox[A]) -> Producer[A, Unit] =
+    """
+    fromMailbox :: (MonadIO m) => Mailbox a -> Producer' a m ()
+    """
+    fromInput(box[1])
+
+
+def toMailbox[A](box: Mailbox[A]) -> Consumer[A, Unit] =
+    """
+    toMailbox :: (MonadIO m) => Mailbox a -> Consumer' a m ()
+    """
+    toOutput(box[0])
+
+
+def send_[A](box: Mailbox[A], x: A) -> STM[bool] =
+    """
+    send' :: Mailbox a -> a -> STM Bool
+    """
+    box[0].send(x)
+
+
+def recv_[A](box: Mailbox[A]) -> STM[Maybe[A]] =
+    """
+    recv' :: Mailbox a -> STM (Maybe a)
+    """
+    box[1].recv
+
+
+@do
+async def toOutput[A](output: Output[A]) -> Consumer[A, Unit]:
+    """
+    toOutput :: (MonadIO m) => Output a -> Consumer' a m ()
+    -- sends everything, for as long as something can receive it
+    """
+    x = await await_
+    alive = await liftIO(atomically(output.send(x)))
+    return toOutput(output) if alive else _Return(())
+
+
+@do
+async def fromInput[A](source: Input[A]) -> Producer[A, Unit]:
+    """
+    fromInput :: (MonadIO m) => Input a -> Producer' a m ()
+    """
+    match await liftIO(atomically(source.recv)):
+        case Just(x):
+            await yield_(x)
+            return fromInput(source)
+        case _:
+            return _Return(())
+
+
+# Buffers:
+
+
+union Buffer[A]:
+    """
+    data Buffer a = Unbounded | Bounded Int | Single | Latest a | Newest Int | New
+    -- what a mailbox keeps of what hasn't been received yet
+    """
+    data Unbounded()
+    data Bounded(size: int)
+    data Single()
+    data Latest(x: A)
+    data Newest(size: int)
+    data New()
+
+
+#: unbounded :: Buffer a
+#: -- everything
+unbounded: Buffer[T.Any] = Unbounded()
+
+
+def bounded(size: int) -> Buffer[T.Any] =
+    """
+    bounded :: Int -> Buffer a
+    -- so many values, where sending another one waits until there's room
+    """
+    Single() if size == 1 else Bounded(size)
+
+
+def latest[A](x: A) -> Buffer[A] =
+    """
+    latest :: a -> Buffer a
+    -- the last value, which can be received any number of times, or x if there
+    --  isn't one yet. Sending never waits
+    """
+    Latest(x)
+
+
+def newest(size: int) -> Buffer[T.Any] =
+    """
+    newest :: Int -> Buffer a
+    -- the last so many values. Sending never waits
+    """
+    New() if size == 1 else Newest(size)
+
+
+case def _queue:
+    """How to write to a new mailbox with this buffer, and read from it."""
+    type(buffer: Buffer[T.Any]) -> IO[(T.Any -> STM[Unit]; STM[T.Any])]
+    case(Unbounded()) = newTQueueIO.__fmap__(q => (writeTQueue$(q), readTQueue(q)))
+    case(Bounded(size)) = newTBQueueIO(size).__fmap__(
+        q => (writeTBQueue$(q), readTBQueue(q))
+    )
+    case(Single()) = newEmptyTMVarIO.__fmap__(m => (putTMVar$(m), takeTMVar(m)))
+    case(Latest(x)) = newTVarIO(x).__fmap__(t => (writeTVar$(t), readTVar(t)))
+    case(Newest(size)) = newTBQueueIO(size).__fmap__(
+        q => (_write_newest$(q), readTBQueue(q))
+    )
+    case(New()) = newEmptyTMVarIO.__fmap__(
+        m => ((x => tryTakeTMVar(m) `seqM` putTMVar(m, x)), takeTMVar(m))
+    )
+
+
+def _write_newest(q: TBQueue[T.Any], x: T.Any) -> STM[Unit] = alt(
+    writeTBQueue(q, x), tryReadTBQueue(q).__bind__(_ => _write_newest(q, x))
+)
+
+
+# Mailboxes:
+
+
+def spawn[A](buffer: Buffer[A]) -> IO[Mailbox[A]] =
+    """
+    spawn :: Buffer a -> IO (Output a, Input a)
+    """
+    spawn_(buffer).__fmap__(.[:2])
+
+
+def spawn_[A](buffer: Buffer[A]) -> IO[(Output[A]; Input[A]; STM[Unit])] =
+    """
+    spawn' :: Buffer a -> IO (Output a, Input a, STM ())
+    -- also gives an action that seals the mailbox: what's in it can still be
+    --  received, and nothing can be sent any more
+    """
+    _queue(buffer).__bind__(def ((write, read)) => newTVarIO(False).__bind__(
+        sealed => _ends(writeTVar(sealed, True)).__fmap__(def ((sending, receiving)) => (
+            Output(x => _unless(sealed, write(x)).__bind__(
+                sent => readTVar(sending).__fmap__(const(sent))
+            )),
+            Input(alt(
+                read.__fmap__(Just),
+                readTVar(sealed).__bind__(check).__fmap__(const(nothing)),
+            ).__bind__(found => readTVar(receiving).__fmap__(const(found)))),
+            writeTVar(sealed, True),
+        ))
+    ))
+
+
+def _unless(sealed: TVar[bool], action: STM[T.Any]) -> STM[bool] =
+    readTVar(sealed).__bind__(
+        over => STM.__pure__(False) if over else action.__fmap__(const(True))
+    )
+
+
+@do
+async def _ends(seal: STM[Unit]) -> IO[(TVar[Unit]; TVar[Unit])]:
+    """
+    Two things that only the output and only the input refer to, either of which
+    seals the mailbox as it goes away. That can be while this thread is in the
+    middle of another transaction, so another thread does it.
+    """
+    later = forkIO(atomically(seal))
+    sending = await newTVarIO(())
+    await mkWeakTVar(sending, later)
+    receiving = await newTVarIO(())
+    await mkWeakTVar(receiving, later)
+    return pure((sending, receiving))
+
+
+def withSpawn[A, R](buffer: Buffer[A], use: Mailbox[A] -> IO[R]) -> IO[R] =
+    """
+    withSpawn :: Buffer a -> ((Output a, Input a) -> IO r) -> IO r
+    -- the mailbox is sealed at the end
+    """
+    bracket(spawn_(buffer), .[2] ..> atomically, box => use(box[:2]))
+
+
+def withBuffer[A, L, R](
+    buffer: Buffer[A],
+    use_output: Output[A] -> IO[L],
+    use_input: Input[A] -> IO[R],
+) -> IO[(L; R)] =
+    """
+    withBuffer :: Buffer a -> (Output a -> IO l) -> (Input a -> IO r) -> IO (l, r)
+    -- does both at the same time. The mailbox is sealed once one is done
+    """
+    bracket(
+        spawn_(buffer),
+        .[2] ..> atomically,
+        (def ((output, source, seal)) => concurrently(
+            finally_(use_output(output), atomically(seal)),
+            finally_(use_input(source), atomically(seal)),
+        )),
+    )
+
+
+__all__ = [
+    "Input",
+    "Output",
+    "Mailbox",
+    "fromInput",
+    "toOutput",
+    "fromMailbox",
+    "toMailbox",
+    "send_",
+    "recv_",
+    "spawn",
+    "spawn_",
+    "withSpawn",
+    "withBuffer",
+    "Buffer",
+    "unbounded",
+    "bounded",
+    "latest",
+    "newest",
+    "forkIO",
+    "STM",
+    "atomically",
+    "performGC",
+]

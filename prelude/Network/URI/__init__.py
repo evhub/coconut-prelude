@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb2299783
+# __coconut_hash__ = 0xd2f13fa9
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/URI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -310,8 +310,8 @@ def _having(test: _coconut.typing.Callable[[URI], bool], parsed: Maybe[URI]) -> 
     _coconut_case_match_to_0 = parsed  #132 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #133 (line in Coconut source)
     if TYPE_CHECKING:  #133 (line in Coconut source)
-        _coconut_match_set_name_uri = _coconut_sentinel  #133 (line in Coconut source)
-        uri = _coconut_sentinel  #133 (line in Coconut source)
+        _coconut_match_set_name_uri = _coconut.unmatched  #133 (line in Coconut source)
+        uri = _coconut.unmatched  #133 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #133 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #133 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #133 (line in Coconut source)
@@ -321,6 +321,7 @@ def _having(test: _coconut.typing.Callable[[URI], bool], parsed: Maybe[URI]) -> 
         uri = _coconut_match_set_name_uri  #133 (line in Coconut source)
     if _coconut_case_match_check_0 and not (test(uri)):  #133 (line in Coconut source)
         _coconut_case_match_check_0 = False  #133 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #133 (line in Coconut source)
         if TYPE_CHECKING:  #133 (line in Coconut source)
             assert _coconut.isinstance(parsed, Just)  #133 (line in Coconut source)
@@ -1006,14 +1007,14 @@ else:  #455 (line in Coconut source)
 @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #470 (line in Coconut source)
 def _name_from(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #470 (line in Coconut source)
     if TYPE_CHECKING:  #470 (line in Coconut source)
-        _coconut_match_set_name_folder = _coconut_sentinel  #470 (line in Coconut source)
-        _coconut_match_set_name_name = _coconut_sentinel  #470 (line in Coconut source)
-        _coconut_match_set_name_base_folder = _coconut_sentinel  #470 (line in Coconut source)
-        _coconut_match_set_name_base_name = _coconut_sentinel  #470 (line in Coconut source)
-        folder = _coconut_sentinel  #470 (line in Coconut source)
-        name = _coconut_sentinel  #470 (line in Coconut source)
-        base_folder = _coconut_sentinel  #470 (line in Coconut source)
-        base_name = _coconut_sentinel  #470 (line in Coconut source)
+        _coconut_match_set_name_folder = _coconut.unmatched  #470 (line in Coconut source)
+        _coconut_match_set_name_name = _coconut.unmatched  #470 (line in Coconut source)
+        _coconut_match_set_name_base_folder = _coconut.unmatched  #470 (line in Coconut source)
+        _coconut_match_set_name_base_name = _coconut.unmatched  #470 (line in Coconut source)
+        folder = _coconut.unmatched  #474 (line in Coconut source)
+        name = _coconut.unmatched  #474 (line in Coconut source)
+        base_folder = _coconut.unmatched  #474 (line in Coconut source)
+        base_name = _coconut.unmatched  #474 (line in Coconut source)
     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #470 (line in Coconut source)
 
     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #470 (line in Coconut source)
@@ -1045,10 +1046,10 @@ def _name_from(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwarg
         @_coconut_match_params('1 _coconut_match_arg_0')  #480 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #480 (line in Coconut source)
             if TYPE_CHECKING:  #480 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #480 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_sentinel  #480 (line in Coconut source)
-                a = _coconut_sentinel  #480 (line in Coconut source)
-                b = _coconut_sentinel  #480 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut.unmatched  #480 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut.unmatched  #480 (line in Coconut source)
+                a = _coconut.unmatched  #480 (line in Coconut source)
+                b = _coconut.unmatched  #480 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #480 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #480 (line in Coconut source)
@@ -1134,8 +1135,8 @@ def normalizePathSegments(s: str) -> str:  #515 (line in Coconut source)
     _coconut_case_match_to_1 = parseURI(s)  #520 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #521 (line in Coconut source)
     if TYPE_CHECKING:  #521 (line in Coconut source)
-        _coconut_match_set_name_uri = _coconut_sentinel  #521 (line in Coconut source)
-        uri = _coconut_sentinel  #521 (line in Coconut source)
+        _coconut_match_set_name_uri = _coconut.unmatched  #521 (line in Coconut source)
+        uri = _coconut.unmatched  #521 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #521 (line in Coconut source)
         _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #521 (line in Coconut source)
         if _coconut_match_temp_18 is not None:  #521 (line in Coconut source)

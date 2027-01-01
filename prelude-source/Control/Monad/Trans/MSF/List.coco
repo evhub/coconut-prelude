@@ -1,0 +1,59 @@
+"""
+Control.Monad.Trans.MSF.List: MSFs in a ListT, which give several outputs, and go
+on from each of them separately.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \lift
+from prelude.base.foldable import mapM
+from prelude.Control.Monad import foldM
+from prelude.Data.MonadicStreamFunction.InternalCore import MSF, AnyMSF, asMSF
+from prelude.ListT import ListT, fromFoldable, toList
+
+
+def widthFirst[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, A, T.List[B]] =
+    """
+    widthFirst :: Monad m => MSF (ListT m) a b -> MSF m a [b]
+    -- all of them, each step
+    """
+    _all_of([asMSF(msf)])
+
+
+def _all_of(msfs: MSF[T.Any, T.Any, T.Any][]) -> MSF[T.Any, T.Any, T.Any] =
+    MSF(x => fmap(
+        results => (
+            [y for y, _ in flatten(results)],
+            _all_of([after for _, after in flatten(results)]),
+        ),
+        mapM(msf => fmap(list, toList(msf.unMSF(x))), msfs),
+    ))
+
+
+def sequenceS[A, B](msfs: AnyMSF[T.Any, A, B][]) -> MSF[T.Any, A, B] =
+    """
+    sequenceS :: Monad m => [MSF m a b] -> MSF (ListT m) a b
+    """
+    MSF(x => lift(mapM(msf => asMSF(msf).unMSF(x), msfs)) `bind` (results => (
+        fromFoldable([(y, sequenceS([after])) for y, after in results])
+    )))
+
+
+def mapMSF[M, A, B](msf: AnyMSF[M, A, B]) -> MSF[M, A[], B[]] =
+    """
+    mapMSF :: Monad m => MSF m a b -> MSF m [a] [b]
+    -- one step for each of the inputs in a list
+    """
+    MSF(xs => fmap(
+        (def ((after, ys)) => (ys, mapMSF(after))),
+        foldM(
+            (def ((now, ys), x) => fmap(
+                (def ((y, after)) => (after, [*ys, y])), now.unMSF(x)
+            )),
+            (asMSF(msf), []),
+            xs,
+        ),
+    ))
+
+
+__all__ = ["ListT", "widthFirst", "sequenceS", "mapMSF"]

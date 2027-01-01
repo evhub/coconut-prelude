@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x419bd09a
+# __coconut_hash__ = 0xd17dbe6c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Functor/Day/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -168,14 +168,14 @@ class Day(_coconut.NamedTuple("Day", [("left", 'T.Any'), ("right", 'T.Any'), ("f
             @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #32 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)
                 if TYPE_CHECKING:  #32 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_sentinel  #32 (line in Coconut source)
-                    _coconut_match_set_name_c = _coconut_sentinel  #32 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_sentinel  #32 (line in Coconut source)
-                    _coconut_match_set_name_d = _coconut_sentinel  #32 (line in Coconut source)
-                    a = _coconut_sentinel  #32 (line in Coconut source)
-                    c = _coconut_sentinel  #32 (line in Coconut source)
-                    b = _coconut_sentinel  #32 (line in Coconut source)
-                    d = _coconut_sentinel  #32 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut.unmatched  #32 (line in Coconut source)
+                    _coconut_match_set_name_c = _coconut.unmatched  #32 (line in Coconut source)
+                    _coconut_match_set_name_b = _coconut.unmatched  #32 (line in Coconut source)
+                    _coconut_match_set_name_d = _coconut.unmatched  #32 (line in Coconut source)
+                    a = _coconut.unmatched  #35 (line in Coconut source)
+                    c = _coconut.unmatched  #35 (line in Coconut source)
+                    b = _coconut.unmatched  #35 (line in Coconut source)
+                    d = _coconut.unmatched  #35 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #32 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #32 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #32 (line in Coconut source)
@@ -279,12 +279,12 @@ def assoc(d: Day) -> Day:  #71 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0, z')  #75 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #75 (line in Coconut source)
             if TYPE_CHECKING:  #75 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #75 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #75 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_sentinel  #75 (line in Coconut source)
-                x = _coconut_sentinel  #75 (line in Coconut source)
-                y = _coconut_sentinel  #75 (line in Coconut source)
-                z = _coconut_sentinel  #75 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #75 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut.unmatched  #75 (line in Coconut source)
+                _coconut_match_set_name_z = _coconut.unmatched  #75 (line in Coconut source)
+                x = _coconut.unmatched  #78 (line in Coconut source)
+                y = _coconut.unmatched  #78 (line in Coconut source)
+                z = _coconut.unmatched  #78 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #75 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #75 (line in Coconut source)
@@ -328,12 +328,12 @@ def disassoc(d: Day) -> Day:  #83 (line in Coconut source)
         @_coconut_match_params('2 x, _coconut_match_arg_1')  #87 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #87 (line in Coconut source)
             if TYPE_CHECKING:  #87 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #87 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #87 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_sentinel  #87 (line in Coconut source)
-                x = _coconut_sentinel  #87 (line in Coconut source)
-                y = _coconut_sentinel  #87 (line in Coconut source)
-                z = _coconut_sentinel  #87 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #87 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut.unmatched  #87 (line in Coconut source)
+                _coconut_match_set_name_z = _coconut.unmatched  #87 (line in Coconut source)
+                x = _coconut.unmatched  #90 (line in Coconut source)
+                y = _coconut.unmatched  #90 (line in Coconut source)
+                z = _coconut.unmatched  #90 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #87 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #87 (line in Coconut source)

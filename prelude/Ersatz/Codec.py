@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1705d38f
+# __coconut_hash__ = 0xe0a58f06
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Ersatz/Codec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -366,8 +366,8 @@ def _literal_value(solution: Solution, literal: Literal) -> bool:  #50 (line in 
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #52 (line in Coconut source)
     if TYPE_CHECKING:  #52 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #52 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #52 (line in Coconut source)
-        value = _coconut_sentinel  #52 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut.unmatched  #52 (line in Coconut source)
+        value = _coconut.unmatched  #52 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #52 (line in Coconut source)
         _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #52 (line in Coconut source)
         if _coconut_match_temp_17 is not None:  #52 (line in Coconut source)
@@ -431,8 +431,8 @@ def _evaluate(solution: Solution, todo: T.Any, values: T.Any) -> T.Any:  #60 (li
         _coconut_match_to_0 = solution.solutionStableName(x)  #67 (line in Coconut source)
         _coconut_match_check_1 = False  #67 (line in Coconut source)
         if TYPE_CHECKING:  #67 (line in Coconut source)
-            _coconut_match_set_name_known = _coconut_sentinel  #67 (line in Coconut source)
-            known = _coconut_sentinel  #67 (line in Coconut source)
+            _coconut_match_set_name_known = _coconut.unmatched  #67 (line in Coconut source)
+            known = _coconut.unmatched  #67 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #67 (line in Coconut source)
             _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #67 (line in Coconut source)
             if _coconut_match_temp_19 is not None:  #67 (line in Coconut source)

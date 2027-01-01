@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xde292cd4
+# __coconut_hash__ = 0x9d49c5c4
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/Persist/Sql/Raw.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -218,10 +218,10 @@ def _parsed_rows(parser: _coconut.typing.Callable[[Row], Either[str, _coconut_ty
         if TYPE_CHECKING:  #89 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #89 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_sentinel  #89 (line in Coconut source)
-            _coconut_match_set_name_row = _coconut_sentinel  #89 (line in Coconut source)
-            err = _coconut_sentinel  #89 (line in Coconut source)
-            row = _coconut_sentinel  #89 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut.unmatched  #89 (line in Coconut source)
+            _coconut_match_set_name_row = _coconut.unmatched  #89 (line in Coconut source)
+            err = _coconut.unmatched  #89 (line in Coconut source)
+            row = _coconut.unmatched  #89 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #89 (line in Coconut source)
             _coconut_match_set_name_err = _coconut_case_match_to_0[0]  #89 (line in Coconut source)
             _coconut_match_set_name_row = _coconut_case_match_to_0[1]  #89 (line in Coconut source)
@@ -348,10 +348,10 @@ def conduitQuery(  #139 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #154 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #154 (line in Coconut source)
             if TYPE_CHECKING:  #154 (line in Coconut source)
-                _coconut_match_set_name_key = _coconut_sentinel  #154 (line in Coconut source)
-                _coconut_match_set_name_rows = _coconut_sentinel  #154 (line in Coconut source)
-                key = _coconut_sentinel  #154 (line in Coconut source)
-                rows = _coconut_sentinel  #154 (line in Coconut source)
+                _coconut_match_set_name_key = _coconut.unmatched  #154 (line in Coconut source)
+                _coconut_match_set_name_rows = _coconut.unmatched  #154 (line in Coconut source)
+                key = _coconut.unmatched  #156 (line in Coconut source)
+                rows = _coconut.unmatched  #156 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #156 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #154 (line in Coconut source)
@@ -439,6 +439,7 @@ class Single(_coconut_data_fields_Single[_coconut_typevar_A_5], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #174 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #174 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #174 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #174 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unSingle,) = _coconut.data_field_getters(1)  #174 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #174 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unSingle',))  #174 (line in Coconut source)

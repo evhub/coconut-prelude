@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f1758fa
+# __coconut_hash__ = 0x9c8339fe
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Control/Exception/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -391,8 +391,6 @@ else:  #205 (line in Coconut source)
     @_coconut_match_params('0 func', {"func": 'T.Any', "return": 'T.Any'})  #205 (line in Coconut source)
     def _function_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #205 (line in Coconut source)
         """What a partial application, as in f$(x), applies."""  #205 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #205 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #205 (line in Coconut source)
         while True:  #205 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #205 (line in Coconut source)
@@ -416,7 +414,7 @@ else:  #205 (line in Coconut source)
                     except _coconut.NameError:  #208 (line in Coconut source)
                         _coconut_tre_check_0 = False  #208 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #208 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(func.func)  #208 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (func.func,), {}  #208 (line in Coconut source)
                         continue  #208 (line in Coconut source)
                     else:  #208 (line in Coconut source)
                         return _coconut_tail_call_of(_function_of)(func.func)  #208 (line in Coconut source)
@@ -639,6 +637,7 @@ class Handler(_coconut_data_fields_Handler[_coconut_typevar_A_3], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #274 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #274 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #274 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #274 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (handler,) = _coconut.data_field_getters(1)  #274 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #274 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('handler',))  #274 (line in Coconut source)

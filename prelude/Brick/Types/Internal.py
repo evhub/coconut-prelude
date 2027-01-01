@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x568be09b
+# __coconut_hash__ = 0xc8aae8cd
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Brick/Types/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -661,6 +661,7 @@ class Extent(_coconut_data_fields_Extent[_coconut_typevar_N_0], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #82 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #82 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #82 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #82 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (extentName, extentUpperLeft, extentSize,) = _coconut.data_field_getters(3)  #82 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #82 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('extentName', 'extentUpperLeft', 'extentSize'))  #82 (line in Coconut source)
@@ -713,6 +714,7 @@ class LayerExtents(_coconut_data_fields_LayerExtents[_coconut_typevar_N_1], _coc
         _asdict = _coconut.data_fields_asdict  #86 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #86 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #86 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (layerExtentUpperLeft, layerExtentSize, layerAppExtents,) = _coconut.data_field_getters(3)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('layerExtentUpperLeft', 'layerExtentSize', 'layerAppExtents'))  #86 (line in Coconut source)
@@ -765,6 +767,7 @@ class CursorLocation(_coconut_data_fields_CursorLocation[_coconut_typevar_N_2], 
         _asdict = _coconut.data_fields_asdict  #97 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #97 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #97 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #97 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (cursorLocation, cursorLocationName, cursorLocationVisible,) = _coconut.data_field_getters(3)  #97 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #97 (line in Coconut source)
     def __new__(cls,  #97 (line in Coconut source)
@@ -977,6 +980,7 @@ class Result(_coconut_data_fields_Result[_coconut_typevar_N_3], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #128 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #128 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #128 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (image, cursors, visibilityRequests, extents, borders, translationOffset, horizontalClampPolicy, verticalClampPolicy, extraLayers,) = _coconut.data_field_getters(9)  #128 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
     def __new__(cls,  #128 (line in Coconut source)
@@ -1039,6 +1043,7 @@ class InvalidateSingle(_coconut_union_CacheInvalidateRequest[_coconut_typevar_N_
         _asdict = _coconut.data_fields_asdict  #152 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #152 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #152 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #152 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #152 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #152 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #152 (line in Coconut source)
@@ -1060,6 +1065,7 @@ class InvalidateEntire(_coconut_union_CacheInvalidateRequest[_coconut_typevar_N_
         _asdict = _coconut.data_fields_asdict  #153 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #153 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #153 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #153 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #153 (line in Coconut source)
 
 
@@ -1136,6 +1142,7 @@ class RenderState(_coconut_data_fields_RenderState[_coconut_typevar_N_5], _cocon
         _asdict = _coconut.data_fields_asdict  #156 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #156 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #156 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #156 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (viewportMap, rsScrollRequests, observedNames, renderCache, clickableNames, requestedVisibleNames, reportedExtents,) = _coconut.data_field_getters(7)  #156 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #156 (line in Coconut source)
     def __new__(cls,  #156 (line in Coconut source)
@@ -1428,6 +1435,7 @@ class RenderM(_coconut_data_fields_RenderM[_coconut_typevar_N_6, _coconut_typeva
         _replace = _coconut.data_fields_replace  #191 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #191 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #191 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #191 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #191 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #191 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #191 (line in Coconut source)
@@ -1528,6 +1536,7 @@ class Widget(_coconut_data_fields_Widget[_coconut_typevar_N_7], _coconut.typing.
         _replace = _coconut.data_fields_replace  #231 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #231 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #231 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #231 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (hSize, vSize, render,) = _coconut.data_field_getters(3)  #231 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #231 (line in Coconut source)
 
@@ -1596,6 +1605,7 @@ class VScrollbarRenderer(_coconut_data_fields_VScrollbarRenderer[_coconut_typeva
         _asdict = _coconut.data_fields_asdict  #242 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #242 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #242 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #242 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (renderVScrollbar, renderVScrollbarTrough, renderVScrollbarHandleBefore, renderVScrollbarHandleAfter, scrollbarWidthAllocation,) = _coconut.data_field_getters(5)  #242 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #242 (line in Coconut source)
     def __new__(cls,  #242 (line in Coconut source)
@@ -1668,6 +1678,7 @@ class HScrollbarRenderer(_coconut_data_fields_HScrollbarRenderer[_coconut_typeva
         _asdict = _coconut.data_fields_asdict  #255 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #255 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #255 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #255 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (renderHScrollbar, renderHScrollbarTrough, renderHScrollbarHandleBefore, renderHScrollbarHandleAfter, scrollbarHeightAllocation,) = _coconut.data_field_getters(5)  #255 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #255 (line in Coconut source)
     def __new__(cls,  #255 (line in Coconut source)
@@ -1800,6 +1811,7 @@ class Context(_coconut_data_fields_Context[_coconut_typevar_N_10], _coconut.typi
         _asdict = _coconut.data_fields_asdict  #268 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #268 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #268 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #268 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (ctxAttrName, availWidth, availHeight, windowWidth, windowHeight, ctxBorderStyle, ctxAttrMap, ctxOrigAttrMap, ctxDynBorders, ctxVScrollBarOrientation, ctxVScrollBarRenderer, ctxHScrollBarOrientation, ctxHScrollBarRenderer, ctxVScrollBarShowHandles, ctxHScrollBarShowHandles, ctxVScrollBarClickableConstr, ctxHScrollBarClickableConstr,) = _coconut.data_field_getters(17)  #268 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #268 (line in Coconut source)
     def __new__(cls,  #268 (line in Coconut source)
@@ -1921,6 +1933,7 @@ class VtyEvent(_coconut_union_BrickEvent[_coconut_typevar_N_12, _coconut_typevar
         _asdict = _coconut.data_fields_asdict  #332 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #332 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #332 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #332 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (event,) = _coconut.data_field_getters(1)  #332 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #332 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('event',))  #332 (line in Coconut source)
@@ -1954,6 +1967,7 @@ class AppEvent(_coconut_union_BrickEvent[_coconut_typevar_N_12, _coconut_typevar
         _asdict = _coconut.data_fields_asdict  #333 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #333 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #333 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #333 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (event,) = _coconut.data_field_getters(1)  #333 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #333 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('event',))  #333 (line in Coconut source)
@@ -2004,6 +2018,7 @@ class MouseDown(_coconut_union_BrickEvent[_coconut_typevar_N_12, _coconut_typeva
         _asdict = _coconut.data_fields_asdict  #335 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #335 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #335 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #335 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, button, modifiers, location,) = _coconut.data_field_getters(4)  #335 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #335 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'button', 'modifiers', 'location'))  #335 (line in Coconut source)
@@ -2046,6 +2061,7 @@ class MouseUp(_coconut_union_BrickEvent[_coconut_typevar_N_12, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #342 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #342 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #342 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #342 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, buttonReleased, location,) = _coconut.data_field_getters(3)  #342 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #342 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'buttonReleased', 'location'))  #342 (line in Coconut source)
@@ -2223,6 +2239,7 @@ class EventState(_coconut_data_fields_EventState[_coconut_typevar_N_13], _coconu
         _asdict = _coconut.data_fields_asdict  #364 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #364 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #364 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #364 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (vtyContext, esScrollRequests, cacheInvalidateRequests, requestedVisibleNames, nextAction,) = _coconut.data_field_getters(5)  #364 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #364 (line in Coconut source)
     def __new__(cls,  #364 (line in Coconut source)
@@ -2290,6 +2307,7 @@ class EventRO(_coconut_data_fields_EventRO[_coconut_typevar_N_14], _coconut.typi
         _asdict = _coconut.data_fields_asdict  #374 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #374 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #374 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #374 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (eventViewportMap, latestExtents, oldState, eventState,) = _coconut.data_field_getters(4)  #374 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #374 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('eventViewportMap', 'latestExtents', 'oldState', 'eventState'))  #374 (line in Coconut source)

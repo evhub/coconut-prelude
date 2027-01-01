@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff4e7eb1
+# __coconut_hash__ = 0x6df780a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Database/Persist/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -170,6 +170,7 @@ class Key(_coconut_data_fields_Key[_coconut_typevar_R_0], _coconut.typing.Generi
         _replace = _coconut.data_fields_replace  #35 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (entity, unKey,) = _coconut.data_field_getters(2)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
@@ -258,8 +259,8 @@ class Key(_coconut_data_fields_Key[_coconut_typevar_R_0], _coconut.typing.Generi
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
         if TYPE_CHECKING:  #92 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #92 (line in Coconut source)
-            _coconut_match_set_name_tp = _coconut_sentinel  #92 (line in Coconut source)
-            tp = _coconut_sentinel  #92 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut.unmatched  #92 (line in Coconut source)
+            tp = _coconut.unmatched  #92 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #92 (line in Coconut source)
             _coconut_match_set_name_tp = _coconut_case_match_to_0[0]  #92 (line in Coconut source)
             _coconut_case_match_check_0 = True  #92 (line in Coconut source)
@@ -396,6 +397,7 @@ class Entity(_coconut_data_fields_Entity[_coconut_typevar_R_3], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #159 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #159 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #159 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #159 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (entityKey, entityVal,) = _coconut.data_field_getters(2)  #159 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #159 (line in Coconut source)
 
@@ -484,6 +486,7 @@ class EntityField(_coconut_data_fields_EntityField[_coconut_typevar_R_4, _coconu
         _replace = _coconut.data_fields_replace  #195 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #195 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #195 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #195 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (entity, name,) = _coconut.data_field_getters(2)  #195 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #195 (line in Coconut source)
 
@@ -1011,8 +1014,8 @@ def getEntityKeyFields(definition: EntityDef) -> T.Tuple[FieldDef, ...]:  #491 (
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #497 (line in Coconut source)
     if TYPE_CHECKING:  #497 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #497 (line in Coconut source)
-        _coconut_match_set_name_field = _coconut_sentinel  #497 (line in Coconut source)
-        field = _coconut_sentinel  #497 (line in Coconut source)
+        _coconut_match_set_name_field = _coconut.unmatched  #497 (line in Coconut source)
+        field = _coconut.unmatched  #497 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #497 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #497 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #497 (line in Coconut source)
@@ -1056,8 +1059,8 @@ def keyAndEntityFields(definition: EntityDef) -> T.Tuple[FieldDef, ...]:  #501 (
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #507 (line in Coconut source)
     if TYPE_CHECKING:  #507 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #507 (line in Coconut source)
-        _coconut_match_set_name_field = _coconut_sentinel  #507 (line in Coconut source)
-        field = _coconut_sentinel  #507 (line in Coconut source)
+        _coconut_match_set_name_field = _coconut.unmatched  #507 (line in Coconut source)
+        field = _coconut.unmatched  #507 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #507 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #507 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #507 (line in Coconut source)
@@ -1137,10 +1140,10 @@ def fromPersistValues(entity: type[_coconut_typevar_R_8], values: _coconut.typin
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #542 (line in Coconut source)
     if TYPE_CHECKING:  #542 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_3,)))  #542 (line in Coconut source)
-        _coconut_match_set_name_name = _coconut_sentinel  #542 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #542 (line in Coconut source)
-        name = _coconut_sentinel  #542 (line in Coconut source)
-        err = _coconut_sentinel  #542 (line in Coconut source)
+        _coconut_match_set_name_name = _coconut.unmatched  #542 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut.unmatched  #542 (line in Coconut source)
+        name = _coconut.unmatched  #542 (line in Coconut source)
+        err = _coconut.unmatched  #542 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_3) >= 1):  #542 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_case_match_to_3[0]  #542 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_4) == 2):  #542 (line in Coconut source)
@@ -1235,6 +1238,7 @@ class Unique(_coconut_data_fields_Unique[_coconut_typevar_R_10], _coconut.typing
         _replace = _coconut.data_fields_replace  #576 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #576 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #576 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #576 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (entity, constraint, values,) = _coconut.data_field_getters(3)  #576 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #576 (line in Coconut source)
 
@@ -1268,8 +1272,8 @@ def unique(entity: type[_coconut_typevar_R_11], **values: T.Any) -> Unique[_coco
     _coconut_case_match_check_4 = False  # type: _coconut.bool  #603 (line in Coconut source)
     if TYPE_CHECKING:  #603 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_4,)))  #603 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #603 (line in Coconut source)
-        found = _coconut_sentinel  #603 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut.unmatched  #603 (line in Coconut source)
+        found = _coconut.unmatched  #603 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_4, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_4) >= 1):  #603 (line in Coconut source)
         _coconut_match_set_name_found = _coconut_case_match_to_4[0]  #603 (line in Coconut source)
         _coconut_case_match_check_4 = True  #603 (line in Coconut source)
@@ -1600,6 +1604,7 @@ class FieldFilter(_coconut_union_Filter[_coconut_typevar_R_13], _coconut_data_fi
         _asdict = _coconut.data_fields_asdict  #678 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #678 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #678 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #678 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (filterField, filterValue, filterFilter,) = _coconut.data_field_getters(3)  #678 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #678 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('filterField', 'filterValue', 'filterFilter'))  #678 (line in Coconut source)
@@ -1634,6 +1639,7 @@ class FilterAnd(_coconut_union_Filter[_coconut_typevar_R_13], _coconut_data_fiel
         _asdict = _coconut.data_fields_asdict  #684 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #684 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #684 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #684 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (filters,) = _coconut.data_field_getters(1)  #684 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #684 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('filters',))  #684 (line in Coconut source)
@@ -1667,6 +1673,7 @@ class FilterOr(_coconut_union_Filter[_coconut_typevar_R_13], _coconut_data_field
         _asdict = _coconut.data_fields_asdict  #685 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #685 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #685 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #685 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (filters,) = _coconut.data_field_getters(1)  #685 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #685 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('filters',))  #685 (line in Coconut source)
@@ -1848,6 +1855,7 @@ class Update(_coconut_data_fields_Update[_coconut_typevar_R_14], _coconut.typing
         _asdict = _coconut.data_fields_asdict  #699 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #699 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #699 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #699 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (updateField, updateValue, updateUpdate,) = _coconut.data_field_getters(3)  #699 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #699 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('updateField', 'updateValue', 'updateUpdate'))  #699 (line in Coconut source)
@@ -1896,6 +1904,7 @@ class Asc(_coconut_union_SelectOpt[_coconut_typevar_R_15], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #717 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #717 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #717 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #717 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (field,) = _coconut.data_field_getters(1)  #717 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #717 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('field',))  #717 (line in Coconut source)
@@ -1929,6 +1938,7 @@ class Desc(_coconut_union_SelectOpt[_coconut_typevar_R_15], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #718 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #718 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #718 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #718 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (field,) = _coconut.data_field_getters(1)  #718 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #718 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('field',))  #718 (line in Coconut source)
@@ -1962,6 +1972,7 @@ class OffsetBy(_coconut_union_SelectOpt[_coconut_typevar_R_15], _coconut_data_fi
         _asdict = _coconut.data_fields_asdict  #719 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #719 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #719 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #719 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (n,) = _coconut.data_field_getters(1)  #719 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #719 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('n',))  #719 (line in Coconut source)
@@ -1995,6 +2006,7 @@ class LimitTo(_coconut_union_SelectOpt[_coconut_typevar_R_15], _coconut_data_fie
         _asdict = _coconut.data_fields_asdict  #720 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #720 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #720 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #720 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (n,) = _coconut.data_field_getters(1)  #720 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #720 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('n',))  #720 (line in Coconut source)

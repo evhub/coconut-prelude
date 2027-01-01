@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b3a6274
+# __coconut_hash__ = 0xf2c95f6a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/Redis/ManualCommands/FT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -3597,10 +3597,10 @@ if TYPE_CHECKING:  #865 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #875 (line in Coconut source)
                 def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #875 (line in Coconut source)
                     if TYPE_CHECKING:  #875 (line in Coconut source)
-                        _coconut_match_set_name_alpha = _coconut_sentinel  #875 (line in Coconut source)
-                        _coconut_match_set_name_beta = _coconut_sentinel  #875 (line in Coconut source)
-                        alpha = _coconut_sentinel  #875 (line in Coconut source)
-                        beta = _coconut_sentinel  #875 (line in Coconut source)
+                        _coconut_match_set_name_alpha = _coconut.unmatched  #875 (line in Coconut source)
+                        _coconut_match_set_name_beta = _coconut.unmatched  #875 (line in Coconut source)
+                        alpha = _coconut.unmatched  #879 (line in Coconut source)
+                        beta = _coconut.unmatched  #879 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #879 (line in Coconut source)
 
                     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #875 (line in Coconut source)
@@ -3685,10 +3685,10 @@ else:  #865 (line in Coconut source)
                     @_coconut_match_params('1 _coconut_match_arg_0')  #875 (line in Coconut source)
                     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #875 (line in Coconut source)
                         if TYPE_CHECKING:  #875 (line in Coconut source)
-                            _coconut_match_set_name_alpha = _coconut_sentinel  #875 (line in Coconut source)
-                            _coconut_match_set_name_beta = _coconut_sentinel  #875 (line in Coconut source)
-                            alpha = _coconut_sentinel  #875 (line in Coconut source)
-                            beta = _coconut_sentinel  #875 (line in Coconut source)
+                            _coconut_match_set_name_alpha = _coconut.unmatched  #875 (line in Coconut source)
+                            _coconut_match_set_name_beta = _coconut.unmatched  #875 (line in Coconut source)
+                            alpha = _coconut.unmatched  #879 (line in Coconut source)
+                            beta = _coconut.unmatched  #879 (line in Coconut source)
                         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #879 (line in Coconut source)
 
                         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #875 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b44df7b
+# __coconut_hash__ = 0x6fb68a77
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Yesod/Form/Fields.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -754,7 +754,7 @@ else:  #424 (line in Coconut source)
 
                 if not _coconut_match_check_2:  #426 (line in Coconut source)
                     if (not TYPE_CHECKING and _coconut_type(_coconut_match_temp_1) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_1, "ndim", 1) != 0)):  #426 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_temp_1), _coconut_match_temp_1))  #426 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_temp_1), _coconut_match_temp_1)) if TYPE_CHECKING or _coconut_type(_coconut_match_temp_1) is not _coconut.list else _coconut_match_temp_1  #426 (line in Coconut source)
                         if _coconut.len(_coconut_match_temp_4) >= 1:  #426 (line in Coconut source)
                             _coconut_match_temp_5 = _coconut_match_temp_4[0]  #426 (line in Coconut source)
                             _coconut_match_check_2 = True  #426 (line in Coconut source)
@@ -782,7 +782,7 @@ else:  #424 (line in Coconut source)
         if not _coconut_match_check_2:  #427 (line in Coconut source)
             if _coconut_match_args_len == 1:  #427 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)):  #427 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[0]), _coconut_match_args[0]))  #427 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[0]), _coconut_match_args[0])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[0]) is not _coconut.list else _coconut_match_args[0]  #427 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_6) >= 1:  #427 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_6[0]  #427 (line in Coconut source)
                         if not _coconut_match_kwargs:  #427 (line in Coconut source)
@@ -900,6 +900,7 @@ class Option(_coconut_data_fields_Option[_coconut_typevar_A_4], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #473 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #473 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #473 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #473 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (optionDisplay, optionInternalValue, optionExternalValue,) = _coconut.data_field_getters(3)  #473 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #473 (line in Coconut source)
 
@@ -1061,6 +1062,7 @@ class OptionList(_coconut_union_AnyOptionList[_coconut_typevar_A_5], _coconut_da
         _asdict = _coconut.data_fields_asdict  #508 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #508 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #508 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #508 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (olOptions, olReadExternal,) = _coconut.data_field_getters(2)  #508 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #508 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('olOptions', 'olReadExternal'))  #508 (line in Coconut source)
@@ -1101,6 +1103,7 @@ class OptionListGrouped(_coconut_union_AnyOptionList[_coconut_typevar_A_5], _coc
         _asdict = _coconut.data_fields_asdict  #510 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #510 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #510 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #510 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (olOptionsGrouped, olReadExternalGrouped,) = _coconut.data_field_getters(2)  #510 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #510 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('olOptionsGrouped', 'olReadExternalGrouped'))  #510 (line in Coconut source)
@@ -1470,7 +1473,7 @@ else:  #663 (line in Coconut source)
 
                 if not _coconut_match_check_6:  #669 (line in Coconut source)
                     if (not TYPE_CHECKING and _coconut_type(_coconut_match_temp_23) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_23, "ndim", 1) != 0)):  #669 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut.list(_coconut_match_iterators_1.take(_coconut.iter(_coconut_match_temp_23), _coconut_match_temp_23))  #669 (line in Coconut source)
+                        _coconut_match_temp_26 = _coconut.list(_coconut_match_iterators_1.take(_coconut.iter(_coconut_match_temp_23), _coconut_match_temp_23)) if TYPE_CHECKING or _coconut_type(_coconut_match_temp_23) is not _coconut.list else _coconut_match_temp_23  #669 (line in Coconut source)
                         if _coconut.len(_coconut_match_temp_26) >= 1:  #669 (line in Coconut source)
                             _coconut_match_temp_27 = _coconut_match_temp_26[0]  #669 (line in Coconut source)
                             _coconut_match_check_6 = True  #669 (line in Coconut source)
@@ -1499,7 +1502,7 @@ else:  #663 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("options" not in _coconut_match_kwargs):  #670 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[1]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)):  #670 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #670 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut.list(_coconut_match_iterators_1.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1]))  #670 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut.list(_coconut_match_iterators_1.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[1]) is not _coconut.list else _coconut_match_args[1]  #670 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_28) >= 1:  #670 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_28[0]  #670 (line in Coconut source)
                         if not _coconut_match_kwargs:  #670 (line in Coconut source)

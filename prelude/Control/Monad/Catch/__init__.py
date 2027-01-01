@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2eb3db4c
+# __coconut_hash__ = 0x1a0f4
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1184,6 +1184,7 @@ class ExitCaseSuccess(_coconut_union_ExitCase[_coconut_typevar_A_0], _coconut_da
         _asdict = _coconut.data_fields_asdict  #365 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #365 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #365 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #365 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #365 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #365 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #365 (line in Coconut source)
@@ -1217,6 +1218,7 @@ class ExitCaseException(_coconut_union_ExitCase[_coconut_typevar_A_0], _coconut_
         _asdict = _coconut.data_fields_asdict  #366 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #366 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #366 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #366 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (exc,) = _coconut.data_field_getters(1)  #366 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #366 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exc',))  #366 (line in Coconut source)
@@ -1238,6 +1240,7 @@ class ExitCaseAbort(_coconut_union_ExitCase[_coconut_typevar_A_0], _coconut.coll
         _asdict = _coconut.data_fields_asdict  #367 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #367 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #367 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #367 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #367 (line in Coconut source)
 
 
@@ -1291,10 +1294,10 @@ if TYPE_CHECKING:  #370 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #402 (line in Coconut source)
                 def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #402 (line in Coconut source)
                     if TYPE_CHECKING:  #402 (line in Coconut source)
-                        _coconut_match_set_name_used = _coconut_sentinel  #402 (line in Coconut source)
-                        _coconut_match_set_name_released = _coconut_sentinel  #402 (line in Coconut source)
-                        used = _coconut_sentinel  #402 (line in Coconut source)
-                        released = _coconut_sentinel  #402 (line in Coconut source)
+                        _coconut_match_set_name_used = _coconut.unmatched  #402 (line in Coconut source)
+                        _coconut_match_set_name_released = _coconut.unmatched  #402 (line in Coconut source)
+                        used = _coconut.unmatched  #406 (line in Coconut source)
+                        released = _coconut.unmatched  #406 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #406 (line in Coconut source)
 
                     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #402 (line in Coconut source)
@@ -1334,8 +1337,6 @@ else:  #370 (line in Coconut source)
     -- acquires a resource, uses it, and then always releases it; release
     --  also gets how the use ended, and its result is returned too
     """  #370 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #370 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #370 (line in Coconut source)
         while True:  #370 (line in Coconut source)
 
             _coconut_match_check_4 = False  # type: _coconut.bool  #370 (line in Coconut source)
@@ -1399,8 +1400,8 @@ else:  #370 (line in Coconut source)
                     except _coconut.NameError:  #385 (line in Coconut source)
                         _coconut_tre_check_0 = False  #385 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #385 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #385 (line in Coconut source)
-                            acquire.generalize(), release, use)  #386 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #385 (line in Coconut source)
+                            acquire.generalize(), release, use,), {}  #386 (line in Coconut source)
                         continue  #385 (line in Coconut source)
                     else:  #385 (line in Coconut source)
                         return _coconut_tail_call_of(generalBracket)(  #385 (line in Coconut source)
@@ -1480,10 +1481,10 @@ else:  #370 (line in Coconut source)
                             @_coconut_match_params('1 _coconut_match_arg_0')  #402 (line in Coconut source)
                             def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #402 (line in Coconut source)
                                 if TYPE_CHECKING:  #402 (line in Coconut source)
-                                    _coconut_match_set_name_used = _coconut_sentinel  #402 (line in Coconut source)
-                                    _coconut_match_set_name_released = _coconut_sentinel  #402 (line in Coconut source)
-                                    used = _coconut_sentinel  #402 (line in Coconut source)
-                                    released = _coconut_sentinel  #402 (line in Coconut source)
+                                    _coconut_match_set_name_used = _coconut.unmatched  #402 (line in Coconut source)
+                                    _coconut_match_set_name_released = _coconut.unmatched  #402 (line in Coconut source)
+                                    used = _coconut.unmatched  #406 (line in Coconut source)
+                                    released = _coconut.unmatched  #406 (line in Coconut source)
                                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #406 (line in Coconut source)
 
                                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #402 (line in Coconut source)

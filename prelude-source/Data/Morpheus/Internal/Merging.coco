@@ -1,0 +1,175 @@
+"""
+Data.Morpheus.Internal.Merging: what was asked for twice, as one. That's an
+error if the two can't have the same result.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Morpheus.Internal.AST import (
+    Directives,
+    Field,
+    Selection,
+    SelectionContent,
+    SelectionSet,
+    Selections,
+    UnionSelection,
+    UnionTag,
+    merged,
+)
+from prelude.Data.Morpheus.Internal.Error import (
+    GQLError,
+    Ref,
+    asError,
+    atPositions,
+    quoted,
+)
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, each, failed
+
+
+_aliases = "Use different aliases on the fields to fetch both if this was intentional."
+
+
+def emptySelection() -> GQLResult[T.Any] =
+    failed("empty selection sets are not supported.")
+
+
+def mergeSets(sets: Selections[], path: Ref[] = ()) -> GQLResult[Selections]:
+    """
+    mergeConcat :: NonEmpty (SelectionSet VALID) -> HistoryT m (SelectionSet VALID)
+    -- path is which fields they're in
+    """
+    everything = [x for xs in sets for x in xs]
+    if not everything:
+        return emptySelection()
+    if len({x.key() for x in everything}) == len(everything):
+        return Success(everything)
+    return reduce(
+        (found, more) => found.__bind__(
+            xs => _merge_by_name([*xs, *more], .key(), _merge_selection$(?, ?, path))
+        ),
+        sets[1:],
+        Success(sets[0]),
+    )
+
+
+def _merge_by_name[X](
+    xs: X[],
+    name: X -> str,
+    merge: (X, X) -> GQLResult[X],
+) -> GQLResult[X[]] =
+    each(
+        same => reduce(
+            (found, y) => found.__bind__(x => Success(x) if x == y else merge(x, y)),
+            same[1:],
+            Success(same[0]),
+        ),
+        groups.values(),
+    ) where:
+        groups: T.Mapping[str, X[]] = collectby(name, xs)
+
+
+def _conflict(err: GQLError, path: Ref[]) -> GQLResult[T.Any]:
+    if not path:
+        return failed(err)
+    start, *fields = [f"{quoted(ref.refName)} conflict because " for ref in path]
+    return failed(
+        atPositions(
+            "Fields " + start + "".join("subfields " + x for x in reversed(fields)),
+            [ref.refPosition for ref in path],
+        ).__mappend__(err)
+    )
+
+
+case def _merge_selection:
+    type(x: Selection, y: Selection, path: Ref[]) -> GQLResult[Selection]
+    case(
+        class Field() as x,
+        class Field() as y,
+        path,
+        if x.selectionName != y.selectionName
+    ) = _conflict(
+        atPositions(
+            f"{quoted(x.selectionName)} and {quoted(y.selectionName)} are different fields. "
+            + _aliases,
+            [x.selectionPosition, y.selectionPosition],
+        ),
+        path,
+    )
+    case(class Field() as x, class Field() as y, path) =
+        _merge_fields(x, y, [*path, Ref(x.selectionName, x.selectionPosition)])
+    case(_, _, path) = _conflict(asError("INTERNAL: can't merge. " + _aliases), path)
+
+
+@do
+async def _merge_fields(x: T.Any, y: T.Any, path: Ref[]) -> GQLResult[Selection]:
+    """Two selections of the same field."""
+    await (
+        Success(())
+        if x.selectionArguments == y.selectionArguments
+        else _conflict(
+            atPositions(
+                "they have differing arguments. " + _aliases,
+                [x.selectionPosition, y.selectionPosition],
+            ),
+            path,
+        )
+    )
+    content = await _merge_content(x.selectionContent, y.selectionContent, path)
+    directives: Directives = await merged(
+        x.selectionDirectives, y.selectionDirectives, .directiveName, .nameCollision()
+    )
+    return Success(x._replace(
+        selectionAlias=(
+            x.selectionAlias
+            if x.selectionAlias `isinstance` Just and y.selectionAlias `isinstance` Just
+            else nothing
+        ),
+        selectionContent=content,
+        selectionDirectives=directives,
+        selectionOrigin=nothing,
+    ))
+
+
+case def _merge_content:
+    type(
+        x: SelectionContent,
+        y: SelectionContent,
+        path: Ref[],
+    ) -> GQLResult[SelectionContent]
+    case(SelectionSet(xs), SelectionSet(ys), path) =
+        mergeSets([xs, ys], path).__fmap__(SelectionSet)
+    case(UnionSelection(d1, tags1), UnionSelection(d2, tags2), path) =
+        _merge_defaults(d1, d2, path).__bind__(
+            default => mergeTags([*tags1.values(), *tags2.values()], path)
+            .__fmap__(tags => UnionSelection(default, tags))
+        )
+    case(x, y, _ if x == y) = Success(x)
+    case(_, _, path) = failed(atPositions(
+        ".".join(ref.refName for ref in path), [ref.refPosition for ref in path]
+    ))
+
+
+case def _merge_defaults:
+    type(
+        x: Maybe[Selections],
+        y: Maybe[Selections],
+        path: Ref[],
+    ) -> GQLResult[Maybe[Selections]]
+    case(Just(xs), Just(ys), path) = mergeSets([xs, ys], path).__fmap__(Just)
+    case(Nothing(), y, _) = Success(y)
+    case(x, _, _) = Success(x)
+
+
+def mergeTags(
+    tags: UnionTag[],
+    path: Ref[] = (),
+) -> GQLResult[T.Mapping[str, UnionTag]] =
+    """Those for the same type, joined."""
+    _merge_by_name(
+        tags,
+        .unionTagName,
+        (x, y) => mergeSets([x.unionTagSelection, y.unionTagSelection], path)
+        .__fmap__(UnionTag$(x.unionTagName)),
+    ).__fmap__(found => frozendict({tag.unionTagName: tag for tag in found}))

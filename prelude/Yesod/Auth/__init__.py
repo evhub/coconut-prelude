@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e718d61
+# __coconut_hash__ = 0x8c6980c4
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Yesod/Auth/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -378,6 +378,7 @@ class Authenticated(_coconut_union_AuthenticationResult[_coconut_typevar_A_3], _
         _asdict = _coconut.data_fields_asdict  #167 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #167 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #167 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #167 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (authId,) = _coconut.data_field_getters(1)  #167 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #167 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('authId',))  #167 (line in Coconut source)
@@ -411,6 +412,7 @@ class UserError(_coconut_union_AuthenticationResult[_coconut_typevar_A_3], _coco
         _asdict = _coconut.data_fields_asdict  #168 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #168 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #168 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #168 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (message,) = _coconut.data_field_getters(1)  #168 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #168 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('message',))  #168 (line in Coconut source)
@@ -444,6 +446,7 @@ class ServerError(_coconut_union_AuthenticationResult[_coconut_typevar_A_3], _co
         _asdict = _coconut.data_fields_asdict  #169 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #169 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #169 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #169 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (reason,) = _coconut.data_field_getters(1)  #169 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #169 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('reason',))  #169 (line in Coconut source)
@@ -797,8 +800,8 @@ async def _handle_auth_lack() -> HandlerFor[T.Any, T.Any]:  #425 (line in Coconu
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #432 (line in Coconut source)
     if TYPE_CHECKING:  #432 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #432 (line in Coconut source)
-        _coconut_match_set_name_route = _coconut_sentinel  #432 (line in Coconut source)
-        route = _coconut_sentinel  #432 (line in Coconut source)
+        _coconut_match_set_name_route = _coconut.unmatched  #432 (line in Coconut source)
+        route = _coconut.unmatched  #432 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #432 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #432 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #432 (line in Coconut source)
@@ -965,8 +968,8 @@ async def setCredsRedirect(creds: Creds) -> HandlerFor[T.Any, TypedContent]:  #5
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #530 (line in Coconut source)
     if TYPE_CHECKING:  #530 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #530 (line in Coconut source)
-        _coconut_match_set_name_auth_id = _coconut_sentinel  #530 (line in Coconut source)
-        auth_id = _coconut_sentinel  #530 (line in Coconut source)
+        _coconut_match_set_name_auth_id = _coconut.unmatched  #530 (line in Coconut source)
+        auth_id = _coconut.unmatched  #530 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Authenticated if TYPE_CHECKING or _coconut_type(Authenticated) is _coconut_type else _coconut_checkable(Authenticated)):  #530 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_case_match_to_1, Authenticated, 'Authenticated', 1)  #530 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #530 (line in Coconut source)
@@ -984,8 +987,8 @@ async def setCredsRedirect(creds: Creds) -> HandlerFor[T.Any, TypedContent]:  #5
     if _coconut_case_match_check_1 is False:  #538 (line in Coconut source)
         if TYPE_CHECKING:  #538 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #538 (line in Coconut source)
-            _coconut_match_set_name_msg = _coconut_sentinel  #538 (line in Coconut source)
-            msg = _coconut_sentinel  #538 (line in Coconut source)
+            _coconut_match_set_name_msg = _coconut.unmatched  #538 (line in Coconut source)
+            msg = _coconut.unmatched  #538 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, UserError if TYPE_CHECKING or _coconut_type(UserError) is _coconut_type else _coconut_checkable(UserError)):  #538 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_case_match_to_1, UserError, 'UserError', 1)  #538 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #538 (line in Coconut source)
@@ -998,8 +1001,8 @@ async def setCredsRedirect(creds: Creds) -> HandlerFor[T.Any, TypedContent]:  #5
     if _coconut_case_match_check_1 is False:  #540 (line in Coconut source)
         if TYPE_CHECKING:  #540 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #540 (line in Coconut source)
-            _coconut_match_set_name_reason = _coconut_sentinel  #540 (line in Coconut source)
-            reason = _coconut_sentinel  #540 (line in Coconut source)
+            _coconut_match_set_name_reason = _coconut.unmatched  #540 (line in Coconut source)
+            reason = _coconut.unmatched  #540 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, ServerError if TYPE_CHECKING or _coconut_type(ServerError) is _coconut_type else _coconut_checkable(ServerError)):  #540 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_case_match_to_1, ServerError, 'ServerError', 1)  #540 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #540 (line in Coconut source)
@@ -1032,8 +1035,8 @@ def _cannot_log_in(  #545 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #551 (line in Coconut source)
     if TYPE_CHECKING:  #551 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #551 (line in Coconut source)
-        _coconut_match_set_name_route = _coconut_sentinel  #551 (line in Coconut source)
-        route = _coconut_sentinel  #551 (line in Coconut source)
+        _coconut_match_set_name_route = _coconut.unmatched  #551 (line in Coconut source)
+        route = _coconut.unmatched  #551 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #551 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #551 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #551 (line in Coconut source)
@@ -1084,8 +1087,8 @@ async def setCreds(redirects: bool, creds: Creds) -> HandlerFor[T.Any, Unit]:  #
     _coconut_case_match_to_3 = await authenticate(creds)  #569 (line in Coconut source)
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #570 (line in Coconut source)
     if TYPE_CHECKING:  #570 (line in Coconut source)
-        _coconut_match_set_name_auth_id = _coconut_sentinel  #570 (line in Coconut source)
-        auth_id = _coconut_sentinel  #570 (line in Coconut source)
+        _coconut_match_set_name_auth_id = _coconut.unmatched  #570 (line in Coconut source)
+        auth_id = _coconut.unmatched  #570 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, Authenticated if TYPE_CHECKING or _coconut_type(Authenticated) is _coconut_type else _coconut_checkable(Authenticated)):  #570 (line in Coconut source)
         _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_case_match_to_3, Authenticated, 'Authenticated', 1)  #570 (line in Coconut source)
         if _coconut_match_temp_7 is not None:  #570 (line in Coconut source)

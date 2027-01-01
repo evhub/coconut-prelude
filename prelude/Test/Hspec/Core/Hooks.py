@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1cc457c3
+# __coconut_hash__ = 0x3f6bd7c6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Hooks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -517,10 +517,10 @@ def aroundAll_(action: _coconut.typing.Callable[[IO[T.Any]], IO[T.Any]], *specs:
     @_coconut_match_params('1 _coconut_match_arg_0')  #200 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #200 (line in Coconut source)
         if TYPE_CHECKING:  #200 (line in Coconut source)
-            _coconut_match_set_name_acquire = _coconut_sentinel  #200 (line in Coconut source)
-            _coconut_match_set_name_release = _coconut_sentinel  #200 (line in Coconut source)
-            acquire = _coconut_sentinel  #200 (line in Coconut source)
-            release = _coconut_sentinel  #200 (line in Coconut source)
+            _coconut_match_set_name_acquire = _coconut.unmatched  #200 (line in Coconut source)
+            _coconut_match_set_name_release = _coconut.unmatched  #200 (line in Coconut source)
+            acquire = _coconut.unmatched  #201 (line in Coconut source)
+            release = _coconut.unmatched  #201 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #201 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #200 (line in Coconut source)
@@ -554,10 +554,10 @@ def aroundAllWith(action: _coconut.typing.Callable[[ActionWith], ActionWith], *s
     @_coconut_match_params('1 _coconut_match_arg_0')  #209 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #209 (line in Coconut source)
         if TYPE_CHECKING:  #209 (line in Coconut source)
-            _coconut_match_set_name_acquire = _coconut_sentinel  #209 (line in Coconut source)
-            _coconut_match_set_name_release = _coconut_sentinel  #209 (line in Coconut source)
-            acquire = _coconut_sentinel  #209 (line in Coconut source)
-            release = _coconut_sentinel  #209 (line in Coconut source)
+            _coconut_match_set_name_acquire = _coconut.unmatched  #209 (line in Coconut source)
+            _coconut_match_set_name_release = _coconut.unmatched  #209 (line in Coconut source)
+            acquire = _coconut.unmatched  #210 (line in Coconut source)
+            release = _coconut.unmatched  #210 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #210 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #209 (line in Coconut source)

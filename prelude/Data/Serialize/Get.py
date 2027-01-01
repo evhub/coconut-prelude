@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5555add4
+# __coconut_hash__ = 0x3c221501
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Serialize/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -170,7 +170,8 @@ from prelude.Data.Tree import Tree  #68 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #74 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #84 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_Result: 'Result[_coconut.typing.Any]'  #74 (line in Coconut source)
+if TYPE_CHECKING:  #74 (line in Coconut source)
+    class _coconut_type_first_Result(_coconut.type_first['Result']): pass  # pyright: ignore[reportMissingTypeArgument]  #74 (line in Coconut source)
 class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #74 (line in Coconut source)
     """
     data Result r = Fail String ByteString | Partial (ByteString -> Result r) | Done r ByteString
@@ -281,7 +282,9 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #74 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_Result = _coconut.class_named(_coconut_py_str('Result'))(_coconut_union_Result)  #74 (line in Coconut source)
 if TYPE_CHECKING:  #80 (line in Coconut source)
-    class _coconut_data_fields_Fail(_coconut.typing.Tuple['str', 'bytes'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #80 (line in Coconut source)
+    class _coconut_data_tuple_Fail(_coconut.typing.Tuple['str', 'bytes'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #80 (line in Coconut source)
+        pass  #80 (line in Coconut source)
+    class _coconut_data_fields_Fail(_coconut_type_first_Result, _coconut_data_tuple_Fail[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #80 (line in Coconut source)
         __match_args__ = ('msg', 'rest')  #80 (line in Coconut source)
         def __new__(cls, msg: 'str', rest: 'bytes') -> 'Fail[_coconut.typing.Any]':  #80 (line in Coconut source)
             raise _coconut.NotImplementedError()  #80 (line in Coconut source)
@@ -314,11 +317,14 @@ class Fail(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_Fai
         _asdict = _coconut.data_fields_asdict  #80 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #80 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #80 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #80 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (msg, rest,) = _coconut.data_field_getters(2)  #80 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #80 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('msg', 'rest'))  #80 (line in Coconut source)
 if TYPE_CHECKING:  #81 (line in Coconut source)
-    class _coconut_data_fields_Partial(_coconut.typing.Tuple['_coconut.typing.Callable[[bytes], Result[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #81 (line in Coconut source)
+    class _coconut_data_tuple_Partial(_coconut.typing.Tuple['_coconut.typing.Callable[[bytes], Result[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #81 (line in Coconut source)
+        pass  #81 (line in Coconut source)
+    class _coconut_data_fields_Partial(_coconut_type_first_Result, _coconut_data_tuple_Partial[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #81 (line in Coconut source)
         __match_args__ = ('resume',)  #81 (line in Coconut source)
         def __new__(cls, resume: '_coconut.typing.Callable[[bytes], Result[_coconut_typevar_A_0]]'):  #81 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #81 (line in Coconut source)
@@ -347,11 +353,14 @@ class Partial(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #81 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #81 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #81 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #81 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (resume,) = _coconut.data_field_getters(1)  #81 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #81 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('resume',))  #81 (line in Coconut source)
 if TYPE_CHECKING:  #82 (line in Coconut source)
-    class _coconut_data_fields_Done(_coconut.typing.Tuple['_coconut_typevar_A_0', 'bytes'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #82 (line in Coconut source)
+    class _coconut_data_tuple_Done(_coconut.typing.Tuple['_coconut_typevar_A_0', 'bytes'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #82 (line in Coconut source)
+        pass  #82 (line in Coconut source)
+    class _coconut_data_fields_Done(_coconut_type_first_Result, _coconut_data_tuple_Done[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #82 (line in Coconut source)
         __match_args__ = ('value', 'rest')  #82 (line in Coconut source)
         def __new__(cls, value: '_coconut_typevar_A_0', rest: 'bytes'):  #82 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #82 (line in Coconut source)
@@ -384,11 +393,13 @@ class Done(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_Don
         _asdict = _coconut.data_fields_asdict  #82 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #82 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #82 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #82 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value, rest,) = _coconut.data_field_getters(2)  #82 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #82 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'rest'))  #82 (line in Coconut source)
 if TYPE_CHECKING:  #74 (line in Coconut source)
-    Result: _coconut.typing.TypeAlias = _coconut.typing.Union[Fail[_coconut_typevar_A_0], Partial[_coconut_typevar_A_0], Done[_coconut_typevar_A_0]]  #74 (line in Coconut source)
+    _coconut_never_type_Result: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_Fail[_coconut.typing.Any], _coconut_data_tuple_Partial[_coconut.typing.Any], _coconut_data_tuple_Done[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #74 (line in Coconut source)
+    Result: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Result, Fail[_coconut_typevar_A_0], Partial[_coconut_typevar_A_0], Done[_coconut_typevar_A_0]]  #74 (line in Coconut source)
 else:  #74 (line in Coconut source)
     _coconut_union_Result.__union_variants__ = (Fail, Partial, Done)  #74 (line in Coconut source)
     _coconut_union_Result.__union__ = _coconut_union_Result  #74 (line in Coconut source)
@@ -528,10 +539,10 @@ def runGetState(m: Get[_coconut_typevar_A_2], bs: bytes, offset: int) -> Either[
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #121 (line in Coconut source)
     if TYPE_CHECKING:  #121 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #121 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #121 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #121 (line in Coconut source)
-        rest = _coconut_sentinel  #121 (line in Coconut source)
-        x = _coconut_sentinel  #121 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #121 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #121 (line in Coconut source)
+        rest = _coconut.unmatched  #121 (line in Coconut source)
+        x = _coconut.unmatched  #121 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #121 (line in Coconut source)
         _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #121 (line in Coconut source)
         if _coconut_match_temp_14 is not None:  #121 (line in Coconut source)
@@ -550,8 +561,8 @@ def runGetState(m: Get[_coconut_typevar_A_2], bs: bytes, offset: int) -> Either[
     if _coconut_case_match_check_0 is False:  #122 (line in Coconut source)
         if TYPE_CHECKING:  #122 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #122 (line in Coconut source)
-            _coconut_match_set_name_msg = _coconut_sentinel  #122 (line in Coconut source)
-            msg = _coconut_sentinel  #122 (line in Coconut source)
+            _coconut_match_set_name_msg = _coconut.unmatched  #122 (line in Coconut source)
+            msg = _coconut.unmatched  #122 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #122 (line in Coconut source)
             _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #122 (line in Coconut source)
             if _coconut_match_temp_16 is not None:  #122 (line in Coconut source)

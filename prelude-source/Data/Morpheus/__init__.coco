@@ -1,0 +1,111 @@
+"""
+Data.Morpheus: GraphQL APIs from types and the values of their fields (the
+morpheus-graphql package). A data type is an object of GraphQL's, whose fields
+are values, functions of arguments, or actions; one with a few constructors is
+a union, or an enum if none of them have any fields; and a function's
+parameter is a data type with the arguments, whose defaults are its fields'.
+
+    data DeityArgs(name: str)
+
+    data Deity(fullName: str, power: str?)
+
+    data Query(deity: DeityArgs -> Monadic[Deity])
+
+    def deity(args: DeityArgs) -> IO[Deity] =
+        pure(Deity(args.name, "Shapeshifting"))
+
+    api = interpreter(RootResolver(Query(deity)))
+    api('{ deity(name: "Morpheus") { fullName power } }')
+
+What an API is asked is a GQLRequest, or JSON with one. Data.Morpheus.Types has
+what types can say about themselves, Data.Morpheus.Subscriptions what sends
+events to those who've subscribed to them, Data.Morpheus.Client functions that
+ask an API something, Data.Morpheus.Document types that are written from a
+schema, and Data.Morpheus.App APIs whose schema comes first.
+"""
+
+import typing as T
+
+import prelude.Data.Morpheus.NamedResolvers  # NOQA (first, since its name is also a type's)
+from prelude.Data.Morpheus.App import (
+    App,
+    FailApp,
+    disableIntrospection,
+    eitherSchema,
+    mapAPI,
+    mkApp,
+    runApp,
+    withConstraint,
+    withDebugger,
+)
+from prelude.Data.Morpheus.Internal.AST import render
+from prelude.Data.Morpheus.Internal.Error import renderGQLErrors
+from prelude.Data.Morpheus.Internal.Result import resultOr
+from prelude.Data.Morpheus.Server.Playground import httpPlayground
+from prelude.Data.Morpheus.Server.Resolvers import deriveNamedResolvers, deriveResolvers
+from prelude.Data.Morpheus.Server.Schema import deriveSchema
+from prelude.Data.Morpheus.Server.Types import NamedResolvers, RootResolver
+
+
+case def deriveApp:
+    """
+    deriveApp :: DeriveApp f m event qu mu su => f m event qu mu su -> App event m
+    """
+    type(api: RootResolver | NamedResolvers) -> App
+    case(api if api `isinstance` RootResolver) = resultOr(
+        FailApp, mkApp$(?, deriveResolvers(api)), deriveSchema(*map(type, api))
+    )
+    case(api) = resultOr(
+        FailApp,
+        schema => mkApp(schema, deriveNamedResolvers(api)),
+        deriveSchema(*T.cast(NamedResolvers, api)),
+    )
+
+
+def interpreter(root: RootResolver) -> (T.Any -> T.Any) =
+    """
+    interpreter ::
+      (MapAPI a b, RootResolverConstraint m e query mut sub) =>
+      RootResolver m e query mut sub -> a -> m b
+    """
+    runApp$(deriveApp(root))
+
+
+def debugInterpreter(root: RootResolver) -> (T.Any -> T.Any) =
+    """
+    debugInterpreter ::
+      (MapAPI a b, RootResolverConstraint m e query mut sub) =>
+      RootResolver m e query mut sub -> a -> m b
+    -- whose errors say where they're from
+    """
+    runApp$(withDebugger(deriveApp(root)))
+
+
+def printSchema(root: RootResolver) -> str =
+    """
+    printSchema ::
+      RootResolverConstraint m event query mut sub =>
+      proxy (RootResolver m event query mut sub) -> ByteString
+    -- RootResolver(Query) with just the types is enough
+    """
+    resultOr(renderGQLErrors, render, deriveSchema(*(
+        x if x `isinstance` type else type(x) for x in root
+    )))
+
+
+__all__ = [
+    "App",
+    "debugInterpreter",
+    "deriveApp",
+    "disableIntrospection",
+    "eitherSchema",
+    "httpPlayground",
+    "interpreter",
+    "mapAPI",
+    "NamedResolvers",
+    "printSchema",
+    "RootResolver",
+    "runApp",
+    "withConstraint",
+    "withDebugger",
+]

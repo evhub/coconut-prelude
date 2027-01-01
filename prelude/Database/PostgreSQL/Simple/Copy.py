@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5afc75df
+# __coconut_hash__ = 0x7275952b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/Simple/Copy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -294,8 +294,8 @@ async def foldCopyData(  #94 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #106 (line in Coconut source)
     if TYPE_CHECKING:  #106 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #106 (line in Coconut source)
-        _coconut_match_set_name_row = _coconut_sentinel  #106 (line in Coconut source)
-        row = _coconut_sentinel  #106 (line in Coconut source)
+        _coconut_match_set_name_row = _coconut.unmatched  #106 (line in Coconut source)
+        row = _coconut.unmatched  #106 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, CopyOutRow):  #106 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is CopyOutRow and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, CopyOutRow, 'CopyOutRow', 1)  #106 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #106 (line in Coconut source)
@@ -308,8 +308,8 @@ async def foldCopyData(  #94 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #108 (line in Coconut source)
         if TYPE_CHECKING:  #108 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #108 (line in Coconut source)
-            _coconut_match_set_name_rows = _coconut_sentinel  #108 (line in Coconut source)
-            rows = _coconut_sentinel  #108 (line in Coconut source)
+            _coconut_match_set_name_rows = _coconut.unmatched  #108 (line in Coconut source)
+            rows = _coconut.unmatched  #108 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, CopyOutDone):  #108 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is CopyOutDone and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, CopyOutDone, 'CopyOutDone', 1)  #108 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #108 (line in Coconut source)

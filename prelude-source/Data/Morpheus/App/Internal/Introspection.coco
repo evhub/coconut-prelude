@@ -1,0 +1,252 @@
+"""
+Data.Morpheus.App.Internal.Introspection: the fields __schema and __type, with
+which a schema describes itself.
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Except import throwError
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.App.Internal.Resolver import Resolver, asks, getArgument
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    ObjectTypeResolver,
+    ResList,
+    ResolverEntry,
+    ResolverValue,
+    asResolverValue,
+    mkNull,
+    mkObject,
+)
+from prelude.Data.Morpheus.Internal.AST import (
+    ArgumentsDefinition,
+    BaseType,
+    DataEnum,
+    DataInputObject,
+    DataInputUnion,
+    DataInterface,
+    DataObject,
+    DataScalar,
+    DataUnion,
+    DefaultInputValue,
+    DirectiveDefinition,
+    Directives,
+    EnumValue,
+    FieldContent,
+    FieldDefinition,
+    FieldsDefinition,
+    Null,
+    Scalar,
+    Schema,
+    TypeList,
+    TypeDefinition,
+    TypeWrapper,
+    fieldArguments,
+    isNotSystemFieldName,
+    kindOf,
+    lookupDeprecated,
+    lookupDeprecatedReason,
+    mkInputUnionFields,
+    render,
+)
+from prelude.Data.Morpheus.Internal.Error import internal, quoted
+
+
+def _later(make: () -> T.Any) -> Resolver =
+    """What's only made if it was asked for."""
+    asks(def (_) => make())
+
+
+def _error(message: str) -> Resolver = throwError(internal("INTROSPECTION" + message))
+
+
+def _find(schema: Schema, name: str, found: TypeDefinition -> T.Any) -> T.Any =
+    maybe(_error(f'type "{quoted(name)}" not found!'), found, schema.lookupType(name))
+
+
+def _type(
+    kind: str,
+    name: Maybe[str],
+    description: Maybe[str],
+    *more: ResolverEntry,
+) -> ResolverValue = mkObject(
+    "__Type", [("kind", kind), ("name", name), ("description", description), *more]
+)
+
+
+def _wrapped(kind: str, inner: T.Any) -> ResolverValue =
+    mkObject("__Type", [("kind", kind), ("ofType", inner)])
+
+
+def renderType(schema: Schema, tp: TypeDefinition) -> ResolverValue =
+    """A type, as a __Type."""
+    match tp.typeContent:
+        case DataScalar(_) = make()
+        case DataEnum(tags) = make(("enumValues", ResList(list(map(_enum_value, tags)))))
+        case DataInputObject(fields) = make(("inputFields", inputs(fields)))
+        case DataObject(implements, fields) = make(
+            ("fields", outputs(fields)),
+            ("interfaces", _later(
+                () => ResList(
+                    [_find(schema, name, _interface$(schema)) for name in implements]
+                )
+            )),
+        )
+        case DataUnion(members) = make(("possibleTypes", _later(
+            () => ResList([_find(schema, name, renderType$(schema)) for name in members])
+        )))
+        case DataInputUnion(members) = _type(
+            "INPUT_OBJECT",
+            Just(tp.typeName),
+            Just(
+                "Note! This input is an exclusive object,\n"
+                + "i.e., the customer can provide a value for only one field."
+                + fromMaybe("", tp.typeDescription)
+            ),
+            ("inputFields", inputs(mkInputUnionFields(members))),
+        )
+        case DataInterface(fields) = make(
+            ("fields", outputs(fields)),
+            ("possibleTypes", _later(() => ResList([
+                renderType(schema, x) for x in schema.possibleInterfaceTypes(tp.typeName)
+            ]))),
+        )
+    where:
+        make = _type$(kindOf(tp.typeContent), Just(tp.typeName), tp.typeDescription)
+
+        def outputs(fields: FieldsDefinition) -> T.Any = _later(
+            () => ResList([
+                _field(schema, x)
+                for x in fields.values()
+                if isNotSystemFieldName(x.fieldName)
+            ])
+        )
+
+        def inputs(fields: FieldsDefinition) -> T.Any = _later(
+            () => ResList([
+                _input_value(schema, x)
+                for x in fields.values()
+                if isNotSystemFieldName(x.fieldName)
+            ])
+        )
+
+
+def _interface(schema: Schema, tp: TypeDefinition) -> T.Any = (
+    renderType(schema, tp)
+    if tp.typeContent `isinstance` DataInterface
+    else _error(f"Type {quoted(tp.typeName)} must be an Interface!")
+)
+
+
+case def _type_ref:
+    type(schema: Schema, name: str, wrapper: TypeWrapper) -> T.Any
+    case(schema, name, TypeList(elem, True)) =
+        _wrapped("NON_NULL", _type_ref(schema, name, TypeList(elem, False)))
+    case(schema, name, TypeList(elem, _)) =
+        _wrapped("LIST", _later(() => _type_ref(schema, name, elem)))
+    case(schema, name, BaseType(True)) =
+        _wrapped("NON_NULL", _type_ref(schema, name, BaseType(False)))
+    case(schema, name, BaseType(_)) =
+        _find(schema, name, tp => _type(kindOf(tp.typeContent), Just(name), nothing))
+
+
+def _field(
+    schema: Schema,
+    field: FieldDefinition,
+) -> ResolverValue = mkObject("__Field", [
+    ("name", field.fieldName),
+    ("description", field.fieldDescription),
+    ("type", _type_ref(schema, *field.fieldType)),
+    ("args", _arguments(schema, fieldArguments(field))),
+    *_deprecated(field.fieldDirectives),
+])
+
+
+def _arguments(schema: Schema, args: ArgumentsDefinition) -> ResolverValue =
+    ResList([_input_value(schema, arg) for arg in args.values()])
+
+
+def _input_value(
+    schema: Schema,
+    field: FieldDefinition,
+) -> ResolverValue = mkObject("__InputValue", [
+    ("name", field.fieldName),
+    ("description", field.fieldDescription),
+    ("type", _type_ref(schema, *field.fieldType)),
+    ("defaultValue", _default(field.fieldContent)),
+])
+
+
+case def _default:
+    type(content: Maybe[FieldContent]) -> ResolverValue
+    case(Just(DefaultInputValue(Null()))) = mkNull
+    case(Just(DefaultInputValue(x))) = asResolverValue(render(x))
+    case(_) = mkNull
+
+
+def _enum_value(tag: EnumValue) -> ResolverValue = mkObject("__EnumValue", [
+    ("name", tag.enumName),
+    ("description", tag.enumDescription),
+    *_deprecated(tag.enumDirectives),
+])
+
+
+def _deprecated(directives: Directives) -> ResolverEntry[] = [
+    ("isDeprecated", found `isinstance` Just),
+    ("deprecationReason", found.__bind__(lookupDeprecatedReason)),
+] where:
+    found = lookupDeprecated(directives)
+
+
+def _directive(
+    schema: Schema,
+    directive: DirectiveDefinition,
+) -> ResolverValue = mkObject("__Directive", [
+    ("name", directive.directiveDefinitionName),
+    ("description", directive.directiveDefinitionDescription),
+    ("locations", list(directive.directiveDefinitionLocations)),
+    ("args", _arguments(schema, directive.directiveDefinitionArgs)),
+])
+
+
+def renderSchema(schema: Schema) -> ResolverValue =
+    """
+    resolveSchema :: MonadResolver m => Schema VALID -> m (ResolverValue m)
+    """
+    mkObject("__Schema", [
+        ("types", _later(
+            () => ResList([renderType(schema, tp) for tp in schema.allTypes().values()])
+        )),
+        ("queryType", renderType(schema, schema.query)),
+        ("mutationType", schema.mutation.__fmap__(renderType$(schema))),
+        ("subscriptionType", schema.subscription.__fmap__(renderType$(schema))),
+        ("directives", ResList([
+            _directive(schema, x)
+            for x in sorted(
+                schema.directiveDefinitions.values(), key=.directiveDefinitionName
+            )
+        ])),
+    ])
+
+
+def _named(name: T.Any) -> Resolver =
+    match name:
+        case Scalar(text) if text `isinstance` str = asks(
+            ctx => maybe(mkNull, renderType$(ctx.schema), ctx.schema.lookupType(text))
+        )
+        case _ = asks(const(mkNull))
+
+
+#: schemaAPI :: MonadResolver m => ObjectTypeResolver m
+#: -- what every query can have, unless it's turned off by disableIntrospection
+schemaAPI: ObjectTypeResolver = frozendict({
+    "__type": getArgument("name").__bind__(_named),
+    "__schema": asks(.schema ..> renderSchema),
+})
+
+
+__all__ = [
+    "renderSchema",
+    "renderType",
+    "schemaAPI",
+]

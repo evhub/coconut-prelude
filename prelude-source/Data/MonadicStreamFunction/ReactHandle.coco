@@ -1,0 +1,35 @@
+"""
+Data.MonadicStreamFunction.ReactHandle: running an MSF one step at a time, as
+when a program's main loop belongs to something else.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Data.MonadicStreamFunction.InternalCore import AnyMSF, asMSF
+
+
+#: type ReactHandle m = IORef (MSF m () ())
+type ReactHandle = IORef[T.Any]
+
+
+def reactInit(msf: AnyMSF[T.Any, Unit, Unit]) -> T.Any =
+    """
+    reactInit :: MonadIO m => MSF m () () -> m (ReactHandle m)
+    """
+    liftIO(newIORef(asMSF(msf)))
+
+
+def react(handle: ReactHandle) -> T.Any =
+    """
+    react :: MonadIO m => ReactHandle m -> m ()
+    -- runs one step
+    """
+    liftIO(readIORef(handle)) `bind` .unMSF(()) `bind` (
+        def ((_, after)) => liftIO(writeIORef(handle, after))
+    )
+
+
+__all__ = ["ReactHandle", "reactInit", "react"]

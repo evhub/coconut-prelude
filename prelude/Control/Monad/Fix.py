@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed2e3d8
+# __coconut_hash__ = 0x81a74503
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Control/Monad/Fix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -133,14 +133,15 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #32 (line in Coconut source)
     if TYPE_CHECKING:  #32 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #32 (line in Coconut source)
-        _coconut_match_set_name_m = _coconut_sentinel  #32 (line in Coconut source)
-        m = _coconut_sentinel  #32 (line in Coconut source)
+        _coconut_match_set_name_m = _coconut.unmatched  #32 (line in Coconut source)
+        m = _coconut.unmatched  #32 (line in Coconut source)
     _coconut_match_set_name_m = _coconut_case_match_to_0  #32 (line in Coconut source)
     _coconut_case_match_check_0 = True  #32 (line in Coconut source)
     if _coconut_case_match_check_0:  #32 (line in Coconut source)
         m = _coconut_match_set_name_m  #32 (line in Coconut source)
     if _coconut_case_match_check_0 and not ((defines)(m, "__mfix__")):  #32 (line in Coconut source)
         _coconut_case_match_check_0 = False  #32 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #32 (line in Coconut source)
         if TYPE_CHECKING:  #32 (line in Coconut source)
             assert (defines)(m, "__mfix__")  #32 (line in Coconut source)
@@ -148,8 +149,8 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
     if _coconut_case_match_check_0 is False:  #34 (line in Coconut source)
         if TYPE_CHECKING:  #34 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #34 (line in Coconut source)
-            _coconut_match_set_name_xs = _coconut_sentinel  #34 (line in Coconut source)
-            xs = _coconut_sentinel  #34 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut.unmatched  #34 (line in Coconut source)
+            xs = _coconut.unmatched  #34 (line in Coconut source)
         if (_coconut.isinstance)(_coconut_case_match_to_0, (list, tuple, str)):  #34 (line in Coconut source)
             _coconut_match_set_name_xs = _coconut_case_match_to_0  #34 (line in Coconut source)
             _coconut_case_match_check_0 = True  #34 (line in Coconut source)
@@ -175,8 +176,8 @@ def mfix(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T
     if _coconut_case_match_check_0 is False:  #47 (line in Coconut source)
         if TYPE_CHECKING:  #47 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #47 (line in Coconut source)
-            _coconut_match_set_name_reader = _coconut_sentinel  #47 (line in Coconut source)
-            reader = _coconut_sentinel  #47 (line in Coconut source)
+            _coconut_match_set_name_reader = _coconut.unmatched  #47 (line in Coconut source)
+            reader = _coconut.unmatched  #47 (line in Coconut source)
         if (callable)(_coconut_case_match_to_0):  #47 (line in Coconut source)
             _coconut_match_set_name_reader = _coconut_case_match_to_0  #47 (line in Coconut source)
             _coconut_case_match_check_0 = True  #47 (line in Coconut source)

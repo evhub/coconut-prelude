@@ -1,0 +1,417 @@
+"""
+Data.Morpheus.Server.Resolvers: the values of types, as what an App's fields
+are resolved to.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Maybe, Nothing, Unit, error, nothing
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    Resolver,
+    ResolverState,
+    SubscriptionField,
+    asResolver,
+    given,
+    isResolver,
+    liftResult,
+    resolveAll,
+    throwErrors,
+    withArguments,
+)
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    NamedEnumResolver,
+    NamedNullResolver,
+    NamedObjectResolver,
+    NamedResolver,
+    NamedResolverRef,
+    NamedResolverResult,
+    NamedResolversValue,
+    NamedScalarResolver,
+    NamedUnionResolver,
+    OperationResolvers,
+    ResEnum,
+    ResLazy,
+    ResList,
+    ResNull,
+    ResolverEntry,
+    ResolverValue,
+    ResRef,
+    ResScalar,
+    Root,
+    RootResolverValue,
+    asResolverValue,
+    mkArgument,
+    mkObject,
+    requireObject,
+)
+from prelude.Data.Morpheus.Internal.AST import (
+    Arguments,
+    Field,
+    Object,
+    SelectionSet,
+    Value,
+)
+from prelude.Data.Morpheus.Internal.Error import GQLError, asError, internal
+from prelude.Data.Morpheus.Internal.Result import GQLResult, each, resultOr
+from prelude.Data.Morpheus.Server.Internal import (
+    ActionKind,
+    Constructor,
+    FunctionKind,
+    GuardKind,
+    ListKind,
+    MapKind,
+    MaybeKind,
+    ScalarKind,
+    TypeKind,
+    ValueKind,
+    canonical,
+    constructorOf,
+    decodeValue,
+    elementsOf,
+    isMissing,
+    enumName,
+    fieldName,
+    isUnionRef,
+    kindOf,
+    typeName,
+    valuesOf,
+)
+from prelude.Data.Morpheus.Server.Schema import reachable
+from prelude.Data.Morpheus.Server.Types import (
+    NamedResolvers,
+    NamedResolverT,
+    ResolveInterface,
+    ResolveType,
+    RootResolver,
+    Undefined,
+)
+from prelude.util import type_parts
+
+
+def _throw(err: GQLError | str) -> Resolver = throwErrors([asError(err)])
+
+
+def _checked[A](found: GQLResult[A]) -> ResolverState[A] =
+    """A result, or errors that say which field they're from."""
+    resultOr(map$(T.cast(T.Any, Resolver).__throwError__) ..> resolveAll, given, found)
+
+
+def toAction(x: T.Any) -> Resolver =
+    """
+    lift :: m a -> Resolver o e m a
+    -- which an action of the monad inside doesn't need here, if it's a
+    --  field's value, and neither does a value need pure
+    """
+    (
+        asResolver(x)
+        if isResolver(x)
+        else T.cast(T.Any, Resolver).__lift__(x)
+        if x `isinstance` Monadic
+        else given(x)
+    )
+
+
+# Values:
+
+
+def deriveResolver(tp: T.Any, x: T.Any) -> ResolverValue =
+    """
+    deriveResolver :: GQLResolver m resolver => resolver -> m (ResolverValue m)
+    -- a value of type tp
+    """
+    match kindOf(tp):
+        case ScalarKind(_, encode, _) = ResScalar(encode(x))
+        case MaybeKind(_, _, none) if isMissing(x, none) = ResNull()
+        case MaybeKind(elem, _, _) = deriveResolver(
+            elem, x.x if x `isinstance` Just else x
+        )
+        case ListKind(elem, _) = ResList(
+            [deriveResolver(elem, y) for y in elementsOf(x)]
+        )
+        case MapKind(pair) = ResList([deriveResolver(pair, y) for y in x.items()])
+        case ActionKind(elem) = _acting(elem, x)
+        case FunctionKind(params, result) = ResLazy(withArguments(
+            args => _checked(_decoded(params, args)).__fmap__(
+                xs => deriveResolver(result, x(*xs))
+            )
+        ))
+        case GuardKind(interface, possible) =
+            match x:
+                case ResolveInterface(y) = deriveResolver(interface, y)
+                case ResolveType(y) = deriveResolver(possible, y)
+                case y = deriveResolver(possible, y)
+        case ValueKind() = asResolverValue(x)
+        case TypeKind(cons) = _constructed(tp, cons, constructorOf(cons, x), x)
+        case _ = error(f"{typeName(tp, False)} can't be the type of a result")
+
+
+def _decoded(params: T.Any[], args: Arguments) -> GQLResult[T.Any[]] =
+    """
+    useDecodeArguments :: UseDeriving gql val -> Arguments VALID -> ResolverState a
+    """
+    each(
+        decodeValue$(
+            ?, Object(frozendict({name: x.argumentValue for name, x in args.items()}))
+        ),
+        params,
+    )
+
+
+case def _acting:
+    type(elem: T.Any, x: T.Any) -> ResolverValue
+    case(elem, NamedResolverT(dependency)) =
+        ResLazy(toAction(dependency).__fmap__(_reference$(elem)))
+    case(elem, SubscriptionField(_, res)) = (
+        deriveResolver(elem, res)
+        if kindOf(elem) `isinstance` ActionKind
+        else _acting(elem, res)
+    )
+    case(elem, x) = ResLazy(toAction(x).__fmap__(deriveResolver$(elem)))
+
+
+case def _constructed:
+    """
+    fromGRep ::
+      (MonadError GQLError m, GQLType a) => f a -> GRepValue (m (ResolverValue m)) -> ResolverValue m
+    """
+    type(tp: T.Any, cons: Constructor[], con: Constructor, x: T.Any) -> ResolverValue
+    case(tp, _, con, _ if not con.fields) = ResEnum(enumName(tp, con))
+    case(tp, [_], con, x) = mkObject(typeName(tp, False), _entries(tp, con, x))
+    case(tp, _, con, x if isUnionRef(tp, False, con)) =
+        deriveResolver(con.fields[0].type_, valuesOf(con, x)[0])
+    case(tp, _, con, x) = mkObject(con.name(), _entries(tp, con, x))
+
+
+def _entries(tp: T.Any, con: Constructor, x: T.Any) -> ResolverEntry[] = [
+    (name, _when_asked(field.type_, y))
+    for name, field, y in zip(_names(tp)[con.name()], con.fields, valuesOf(con, x))
+]
+
+
+@memoize(4096)
+def _names(tp: T.Any) -> T.Mapping[str, str[]] =
+    """What the fields of a type's constructors are called."""
+    match kindOf(tp):
+        case TypeKind(cons) =
+            {con.name(): [fieldName(tp, field) for field in con.fields] for con in cons}
+        case _ = {}
+
+
+def _when_asked(tp: T.Any, x: T.Any) -> ResolverValue =
+    """A value that's only looked into if it's selected."""
+    (
+        deriveResolver(tp, x)
+        if kindOf(tp) `isinstance` (ScalarKind, ActionKind, FunctionKind)
+        else ResLazy(given(x).__fmap__(deriveResolver$(tp)))
+    )
+
+
+# Subscriptions:
+
+
+def _channel(tp: T.Any, x: T.Any, root: Field) -> ResolverState[T.Any] =
+    """
+    resolverChannels :: subs m -> Selection VALID -> ResolverState (Channel (MonadEvent m))
+    -- the channel of the field that's subscribed to
+    """
+    match root.selectionContent:
+        case SelectionSet([class Field() as sel]) = (
+            _throw(internal("invalid subscription: no channel is selected."))
+            if found is None
+            else _channel_of(found[0], found[1], sel.selectionArguments)
+        ) where:
+            fields = zip(_constructor(tp, x).fields, valuesOf(_constructor(tp, x), x))
+            found = next(
+                (
+                    (field.type_, y)
+                    for field, y in fields
+                    if fieldName(tp, field) == sel.selectionName
+                ),
+                None,
+            )
+        case SelectionSet(_) = _throw(internal(
+            "invalid subscription: there can be only one top level selection"
+        ))
+        case _ = _throw(internal("invalid subscription: expected selectionSet"))
+
+
+def _constructor(tp: T.Any, x: T.Any) -> Constructor =
+    match kindOf(tp):
+        case TypeKind(cons) = constructorOf(cons, x)
+        case _ = error(f"{x!r} isn't an object, so it can't be a subscription's")
+
+
+def _channel_of(tp: T.Any, x: T.Any, args: Arguments) -> ResolverState[T.Any] =
+    """
+    getChannel :: GetChannel val e a => a -> ChannelRes e
+    """
+    match kindOf(tp):
+        case FunctionKind(params, result) = _checked(_decoded(params, args)).__bind__(
+            xs => _channel_of(result, x(*xs), args)
+        )
+        case _ = given(x.channel)
+
+
+# Named resolvers:
+
+
+def _method_of(tp: T.Any) -> Maybe[(str; T.Any)] =
+    """How a type finds its values: the name of its method, and the method."""
+    (
+        nothing
+        if name is None
+        else Just((name, method(origin, name)))
+    ) where:
+        origin = canonical(tp)[0]
+        name = next(
+            (
+                x
+                for x in ("__resolveBatched__", "__resolveNamed__")
+                if origin `defines` x
+            ),
+            None,
+        )
+
+
+def _dependency(func: T.Any) -> T.Any =
+    """
+    type Dep a
+    -- the type of the parameter of a type's method
+    """
+    next((tp for name, tp in T.get_type_hints(func).items() if name != "return"), Unit)
+
+
+def _named_resolver(tp: T.Any, name: str, func: T.Any) -> NamedResolver =
+    """
+    kindedNamedResolver :: p (f k a) -> [NamedResolver m]
+    """
+    NamedResolver(
+        typeName(tp, False),
+        values => found(values).__bind__(xs => resolveAll([_node(tp, x) for x in xs])),
+    ) where:
+        batched = name == "__resolveBatched__"
+        param = _dependency(func)
+        dep = type_parts(param)[1][0] if batched else param
+
+        def found(values: Value[]) -> Resolver =
+            """
+            decodeValues :: Proxy a -> [ValidValue] -> m [Maybe a]
+            """
+            _checked(each(decodeValue$(dep), values)).__bind__(xs => (
+                toAction(func(xs))
+                if batched
+                else resolveAll([toAction(func(x)) for x in xs])
+            ))
+
+
+case def _node:
+    """
+    deriveNamedResolverFun :: UseNamedResolver namedRes res gql val -> [Maybe a] -> m [NamedResolverResult m]
+    """
+    type(tp: T.Any, x: T.Any) -> Resolver[T.Any, T.Any, T.Any, NamedResolverResult]
+    case(_, None) = given(NamedNullResolver())
+    case(_, Nothing()) = given(NamedNullResolver())
+    case(tp, Just(x)) = _node(tp, x)
+    case(tp, x) =
+        match kindOf(tp):
+            case ScalarKind(_, encode, _) = given(NamedScalarResolver(encode(x)))
+            case TypeKind(cons) = _named_node(tp, cons, constructorOf(cons, x), x)
+            case _ = _throw(
+                internal(f"{typeName(tp, False)} can't have a named resolver")
+            )
+
+
+case def _named_node:
+    """
+    convertNamedNode :: f a -> GRepValue (m (ResolverValue m)) -> m (NamedResolverResult m)
+    """
+    type(
+        tp: T.Any,
+        cons: Constructor[],
+        con: Constructor,
+        x: T.Any,
+    ) -> Resolver[T.Any, T.Any, T.Any, NamedResolverResult]
+    case(tp, _, con, _ if not con.fields) = given(NamedEnumResolver(enumName(tp, con)))
+    case(tp, [_], con, x) = given(NamedObjectResolver(frozendict(_entries(tp, con, x))))
+    case(tp, _, con, x if isUnionRef(tp, False, con)) =
+        _single_reference(con.fields[0].type_, valuesOf(con, x)[0])
+    case(_, _, _, _) = _throw("only union references are supported!")
+
+
+case def _single_reference:
+    """
+    getRef :: MonadError GQLError m => ResolverValue m -> m NamedResolverRef
+    """
+    type(tp: T.Any, x: T.Any) -> Resolver[T.Any, T.Any, T.Any, NamedResolverResult]
+    case(tp, NamedResolverT(dependency)) = toAction(dependency).__bind__(x => given(
+        NamedUnionResolver(NamedResolverRef(typeName(tp, False), [mkArgument(x)]))
+    ))
+    case(_, _) = _throw("only resolver references are supported!")
+
+
+def _reference(tp: T.Any, x: T.Any) -> ResolverValue =
+    """
+    packRef :: Applicative m => TypeName -> ValidValue -> ResolverValue m
+    -- what x identifies, or x itself if its type doesn't look things up
+    """
+    match kindOf(tp):
+        case MaybeKind(_, _, none) if isMissing(x, none) = ResNull()
+        case MaybeKind(elem, _, _) = _reference(elem, x.x if x `isinstance` Just else x)
+        case ListKind(elem, _) = ResList([_reference(elem, y) for y in elementsOf(x)])
+        case _ if _method_of(tp) `isinstance` Just =
+            ResRef(given(NamedResolverRef(typeName(tp, False), [mkArgument(x)])))
+        case _ = deriveResolver(tp, x)
+
+
+# Whole APIs:
+
+
+def _root(x: T.Any) -> Root =
+    """An operation's fields."""
+    (
+        frozendict()
+        if x `isinstance` Undefined
+        else liftResult(requireObject(deriveResolver(type(x), x)))
+    )
+
+
+def deriveResolvers(root: RootResolver) -> RootResolverValue =
+    """
+    deriveResolvers ::
+      (Monad m, DERIVE_RESOLVERS (Resolver QUERY e m) query mut sub) =>
+      RootResolver m e query mut sub -> GQLResult (RootResolverValue e m)
+    """
+    OperationResolvers(
+        _root(root.queryResolver),
+        _root(root.mutationResolver),
+        _root(subscription),
+        nothing
+        if subscription `isinstance` Undefined
+        else Just(T.cast(T.Any, _channel)$(type(subscription), subscription)),
+    ) where:
+        subscription = root.subscriptionResolver
+
+
+def deriveNamedResolvers(api: NamedResolvers) -> RootResolverValue =
+    """
+    deriveNamedResolvers ::
+      (Monad m, DERIVE_NAMED_RESOLVERS (Resolver QUERY e m) query) =>
+      NamedResolvers m e query mut sub -> RootResolverValue e m
+    """
+    NamedResolversValue(frozendict({
+        x.resolverName: x
+        for tp in reachable(api.query)
+        for name, func in toList(_method_of(tp))
+        for x in [_named_resolver(tp, name, func)]
+    }))
+
+
+__all__ = [
+    "deriveNamedResolvers",
+    "deriveResolver",
+    "deriveResolvers",
+    "toAction",
+]

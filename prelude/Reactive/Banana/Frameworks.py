@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e9bea81
+# __coconut_hash__ = 0x2feb148c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Reactive/Banana/Frameworks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -222,10 +222,10 @@ def newEvent() -> MomentIO[(_coconut.typing.Tuple[Event[T.Any], Handler[T.Any]])
     @_coconut_match_params('1 _coconut_match_arg_0')  #88 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #88 (line in Coconut source)
         if TYPE_CHECKING:  #88 (line in Coconut source)
-            _coconut_match_set_name_source = _coconut_sentinel  #88 (line in Coconut source)
-            _coconut_match_set_name_fire = _coconut_sentinel  #88 (line in Coconut source)
-            source = _coconut_sentinel  #88 (line in Coconut source)
-            fire = _coconut_sentinel  #88 (line in Coconut source)
+            _coconut_match_set_name_source = _coconut.unmatched  #88 (line in Coconut source)
+            _coconut_match_set_name_fire = _coconut.unmatched  #88 (line in Coconut source)
+            source = _coconut.unmatched  #88 (line in Coconut source)
+            fire = _coconut.unmatched  #88 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #89 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #88 (line in Coconut source)
@@ -262,10 +262,10 @@ def newBehavior(initial: _coconut_typevar_A_3) -> MomentIO[(_coconut.typing.Tupl
     @_coconut_match_params('1 _coconut_match_arg_0')  #98 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
         if TYPE_CHECKING:  #98 (line in Coconut source)
-            _coconut_match_set_name_event = _coconut_sentinel  #98 (line in Coconut source)
-            _coconut_match_set_name_fire = _coconut_sentinel  #98 (line in Coconut source)
-            event = _coconut_sentinel  #98 (line in Coconut source)
-            fire = _coconut_sentinel  #98 (line in Coconut source)
+            _coconut_match_set_name_event = _coconut.unmatched  #98 (line in Coconut source)
+            _coconut_match_set_name_fire = _coconut.unmatched  #98 (line in Coconut source)
+            event = _coconut.unmatched  #99 (line in Coconut source)
+            fire = _coconut.unmatched  #99 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #99 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)
@@ -389,10 +389,10 @@ def mapEventIO(func: _coconut.typing.Callable[[_coconut_typevar_A_7], IO[_coconu
     @_coconut_match_params('1 _coconut_match_arg_0')  #165 (line in Coconut source)
     def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #165 (line in Coconut source)
         if TYPE_CHECKING:  #165 (line in Coconut source)
-            _coconut_match_set_name_results = _coconut_sentinel  #165 (line in Coconut source)
-            _coconut_match_set_name_fire = _coconut_sentinel  #165 (line in Coconut source)
-            results = _coconut_sentinel  #165 (line in Coconut source)
-            fire = _coconut_sentinel  #165 (line in Coconut source)
+            _coconut_match_set_name_results = _coconut.unmatched  #165 (line in Coconut source)
+            _coconut_match_set_name_fire = _coconut.unmatched  #165 (line in Coconut source)
+            results = _coconut.unmatched  #165 (line in Coconut source)
+            fire = _coconut.unmatched  #165 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #167 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #165 (line in Coconut source)

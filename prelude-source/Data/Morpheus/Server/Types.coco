@@ -1,0 +1,444 @@
+"""
+Data.Morpheus.Server.Types: what types need to say, for an API that's made
+from them, and values that stand for what Haskell says with types.
+
+The name of a directive and whatever else belongs to a type is put on it by
+@directives, a decorator.
+"""
+
+import typing as T
+
+from prelude.base.classes import Mempty, Monadic, pure
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+import prelude.Data.Aeson as _A
+from prelude.Data.Morpheus.Internal.AST import DirectiveLocation, ScalarValue, Value
+
+
+# Types for fields:
+
+
+data ID(unpackID: str):
+    """
+    newtype ID = ID {unpackID :: Text}
+    -- what identifies something, which can also be given as a number
+    """
+    __record_syntax__ = True
+
+    def __str__(self) -> str = self.unpackID
+
+    def __encodeScalar__(self) -> ScalarValue = self.unpackID
+
+    @staticmethod
+    case def __decodeScalar__:
+        type(x: ScalarValue) -> Either[str, ID]
+        case(text if text `isinstance` str) = Right(ID(text))
+        case(n if n `isinstance` int and not n `isinstance` bool) = Right(ID(str(n)))
+        case(_) = Left("ID can only be String or number")
+
+    def __toJSON__(self) -> _A.Value = _A.String(self.unpackID)
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value, *_: T.Any) -> Either[str, ID] =
+        match v:
+            case _A.String(text) = Right(ID(text))
+            case _A.Number(n) = Right(ID(str(n)))
+            case _ = Left("input must be scalar value")
+
+
+data Arg[Name, A](argValue: A):
+    """
+    newtype Arg (name :: Symbol) a = Arg {argValue :: a}
+    -- one argument and its name: Arg[T.Literal["id"], ID] -> … is the type
+    --  of a field with an argument id
+    """
+    __record_syntax__ = True
+
+
+union TypeGuard[I, U]:
+    """
+    data TypeGuard interface union = ResolveInterface interface | ResolveType union
+    -- one of the types of a union (or just one type), which all implement
+    --  the interface that the field has
+    """
+    data ResolveInterface(interface: I)
+    data ResolveType(union_: U)
+
+
+data Undefined:
+    """
+    newtype Undefined m = Undefined Bool
+    -- instead of an operation that an API doesn't have
+    """
+
+
+# Directives:
+
+
+class GQLDirective:
+    """
+    class GQLDirective a where
+      type DIRECTIVE_LOCATIONS a :: [DirectiveLocation]
+      excludeFromSchema :: f a -> Bool
+
+    The base class of types of directives, whose __locations__ are where they
+    can be, and whose methods, the VisitType, VisitField, and VisitEnum
+    classes, can change what they're used for. A directive is an argument of
+    @directives, or of typeDirective, fieldDirective, or enumDirective.
+    """
+    __slots__ = ()
+    __locations__: T.ClassVar[DirectiveLocation[]] = ()
+    __excludeFromSchema__: T.ClassVar[bool] = False
+
+    def __visitTypeName__(self, isInput: bool, name: str) -> str = name
+
+    def __visitTypeDescription__(
+        self,
+        description: Maybe[str],
+    ) -> Maybe[str] = description
+
+    def __visitFieldNames__(self, name: str) -> str = name
+
+    def __visitEnumNames__(self, name: str) -> str = name
+
+    def __visitFieldName__(self, name: str) -> str = name
+
+    def __visitFieldDescription__(
+        self,
+        description: Maybe[str],
+    ) -> Maybe[str] = description
+
+    def __visitFieldDefaultValue__(self, value: Maybe[Value]) -> Maybe[Value] = value
+
+    def __visitEnumName__(self, name: str) -> str = name
+
+    def __visitEnumDescription__(
+        self,
+        description: Maybe[str],
+    ) -> Maybe[str] = description
+
+
+#: where a VisitType's methods are used
+TYPE_LOCATIONS: DirectiveLocation[] = (
+    "OBJECT", "ENUM", "INPUT_OBJECT", "UNION", "SCALAR", "INTERFACE",
+)
+
+#: where a VisitField's are
+FIELD_LOCATIONS: DirectiveLocation[] = ("INPUT_FIELD_DEFINITION", "FIELD_DEFINITION")
+
+#: where a VisitEnum's are
+ENUM_LOCATIONS: DirectiveLocation[] = ("ENUM_VALUE",)
+
+
+data Prefixes(addPrefix: str, removePrefix: str) from GQLDirective:
+    """
+    data Prefixes = Prefixes {addPrefix :: Text, removePrefix :: Text}
+    -- changes the name of a type
+    """
+    __locations__ = TYPE_LOCATIONS
+    __excludeFromSchema__ = True
+
+    def __visitTypeName__(self, isInput: bool, name: str) -> str =
+        self.addPrefix + name[len(self.removePrefix) :]
+
+
+data Suffixes(addSuffix: str, removeSuffix: str) from GQLDirective:
+    """
+    data Suffixes = Suffixes {addSuffix :: Text, removeSuffix :: Text}
+    """
+    __locations__ = TYPE_LOCATIONS
+    __excludeFromSchema__ = True
+
+    def __visitTypeName__(self, isInput: bool, name: str) -> str =
+        name[: max(0, len(name) - len(self.removeSuffix))] + self.addSuffix
+
+
+data InputTypeNamespace(inputTypeNamespace: str) from GQLDirective:
+    """
+    newtype InputTypeNamespace = InputTypeNamespace {inputTypeNamespace :: Text}
+    -- what the type's name starts with as an input, for a type that's an
+    --  output too
+    """
+    __locations__ = TYPE_LOCATIONS
+    __excludeFromSchema__ = True
+
+    def __visitTypeName__(self, isInput: bool, name: str) -> str =
+        self.inputTypeNamespace + name if isInput else name
+
+
+data DropNamespace(dropNamespace: str) from GQLDirective:
+    """
+    newtype DropNamespace = DropNamespace {dropNamespace :: Text}
+    -- what the names of the type's fields, or of an enum's values, start
+    --  with, and shouldn't
+    """
+    __locations__ = TYPE_LOCATIONS
+    __excludeFromSchema__ = True
+
+    def __visitFieldNames__(self, name: str) -> str = (
+        short[:1].lower() + short[1:]
+    ) where:
+        short = self.__visitEnumNames__(name)
+
+    def __visitEnumNames__(self, name: str) -> str =
+        name[len(self.dropNamespace) :] if name.startswith(self.dropNamespace) else name
+
+
+data Describe(text: str) from GQLDirective:
+    """
+    newtype Describe = Describe {text :: Text}
+    -- a description, of anything
+    """
+    __locations__ = (
+        "ENUM_VALUE",
+        "FIELD_DEFINITION",
+        "INPUT_FIELD_DEFINITION",
+        "OBJECT",
+        "ENUM",
+        "INPUT_OBJECT",
+        "UNION",
+        "SCALAR",
+        "INTERFACE",
+        "ARGUMENT_DEFINITION",
+    )
+
+    def __visitTypeDescription__(
+        self,
+        description: Maybe[str],
+    ) -> Maybe[str] = Just(self.text)
+
+    def __visitFieldDescription__(
+        self,
+        description: Maybe[str],
+    ) -> Maybe[str] = Just(self.text)
+
+    def __visitEnumDescription__(
+        self,
+        description: Maybe[str],
+    ) -> Maybe[str] = Just(self.text)
+
+
+data Rename(newName: str) from GQLDirective:
+    """
+    newtype Rename = Rename {newName :: Text}
+    -- another name, for anything
+    """
+    __locations__ = (*TYPE_LOCATIONS, *ENUM_LOCATIONS, *FIELD_LOCATIONS)
+    __excludeFromSchema__ = True
+
+    def __visitTypeName__(self, isInput: bool, name: str) -> str = self.newName
+
+    def __visitFieldName__(self, name: str) -> str = self.newName
+
+    def __visitEnumName__(self, name: str) -> str = self.newName
+
+
+data Deprecated(reason: Maybe[str] = nothing) from GQLDirective:
+    """
+    newtype Deprecated = Deprecated {reason :: Maybe Text}
+    -- a field, or an enum's value, that shouldn't be used any more
+    """
+    __locations__ = ("FIELD_DEFINITION", "ENUM_VALUE")
+    __typeName__ = "deprecated"
+
+
+data DefaultValue(defaultValue: Value) from GQLDirective:
+    """
+    newtype DefaultValue = DefaultValue {defaultValue :: Value CONST}
+    -- what a field is if it isn't given. A field's default in Coconut means
+    --  the same.
+    """
+    __locations__ = ("INPUT_FIELD_DEFINITION",)
+    __excludeFromSchema__ = True
+
+    def __visitFieldDefaultValue__(self, value: Maybe[Value]) -> Maybe[Value] =
+        Just(self.defaultValue)
+
+
+type _Usages = T.Mapping[str, GQLDirective[]]
+
+
+def _joined(xs: _Usages, ys: _Usages) -> _Usages =
+    """Later ones are first."""
+    frozendict({
+        name: [*ys.get(name, ()), *xs.get(name, ())] for name in {**xs, **ys}
+    })
+
+
+data DirectiveUsages(
+    typeDirectives: GQLDirective[] = (),
+    fieldDirectives: _Usages = frozendict(),
+    enumValueDirectives: _Usages = frozendict(),
+):
+    """
+    data GDirectiveUsages gql args = GDirectiveUsages
+      { typeDirectives :: [GDirectiveUsage gql args],
+        fieldDirectives :: HashMap FieldName [GDirectiveUsage gql args],
+        enumValueDirectives :: HashMap TypeName [GDirectiveUsage gql args] }
+    -- a Monoid
+    """
+
+    def __mappend__(self, other: DirectiveUsages) -> DirectiveUsages = DirectiveUsages(
+        [*self.typeDirectives, *other.typeDirectives],
+        _joined(self.fieldDirectives, other.fieldDirectives),
+        _joined(self.enumValueDirectives, other.enumValueDirectives),
+    )
+
+    def __mempty__(self) -> DirectiveUsages = DirectiveUsages()
+
+    def all(self) -> GQLDirective[] = [
+        *flatten(self.enumValueDirectives.values()),
+        *flatten(self.fieldDirectives.values()),
+        *self.typeDirectives,
+    ]
+
+
+def typeDirective(x: GQLDirective) -> DirectiveUsages =
+    """
+    typeDirective :: DirectiveConstraint a => a -> DirectiveUsages
+    """
+    DirectiveUsages([x])
+
+
+def fieldDirective(name: str, x: GQLDirective) -> DirectiveUsages =
+    """
+    fieldDirective :: DirectiveConstraint a => FieldName -> a -> DirectiveUsages
+    -- for the type's field that has this name in Coconut
+    """
+    DirectiveUsages((), frozendict({name: [x]}))
+
+
+def enumDirective(name: str, x: GQLDirective) -> DirectiveUsages =
+    """
+    enumDirective :: DirectiveConstraint a => TypeName -> a -> DirectiveUsages
+    -- for the constructor with this name
+    """
+    DirectiveUsages((), frozendict(), frozendict({name: [x]}))
+
+
+case def _usages:
+    type(x: GQLDirective | DirectiveUsages | Mempty) -> DirectiveUsages
+    case(x if x `isinstance` DirectiveUsages) = x
+    case(x if x `isinstance` Mempty) = DirectiveUsages()
+    case(x) = typeDirective(T.cast(GQLDirective, x))
+
+
+def directives(*xs: T.Any) -> (type -> type):
+    """
+    directives :: f a -> DirectiveUsages
+    -- a decorator here, for a data type or a union:
+
+        @directives(Describe("who it is"), fieldDirective("name", Rename("title")))
+        data Deity(name: str)
+    """
+    found = reduce(DirectiveUsages.__mappend__, map(_usages, xs), DirectiveUsages())
+
+    def decorate(tp: T.Any) -> T.Any:
+        setattr(tp, "__directives__", found)  # NOQA (declaring them is the point)
+        return tp
+
+    return decorate
+
+
+@directives(
+    InputTypeNamespace("Input"),
+    fieldDirective("key", Rename("_0")),
+    fieldDirective("value", Rename("_1")),
+)
+data Pair[K, V](key: K, value: V):
+    """
+    data Pair k v = Pair k v
+    -- what a pair, or an entry of a mapping, is for GraphQL
+    """
+
+
+# Whole APIs:
+
+
+data RootResolver[Q, M, S](
+    queryResolver: Q,
+    mutationResolver: M = T.cast(T.Any, Undefined()),
+    subscriptionResolver: S = T.cast(T.Any, Undefined()),
+):
+    """
+    data RootResolver m event query mutation subscription = RootResolver
+      { queryResolver        :: query (Resolver QUERY event m),
+        mutationResolver     :: mutation (Resolver MUTATION event m),
+        subscriptionResolver :: subscription (Resolver SUBSCRIPTION event m) }
+    -- the values of an API's operations, whose types' fields are theirs
+    """
+
+
+data NamedResolvers(
+    query: T.Any,
+    mutation: T.Any = Undefined,
+    subscription: T.Any = Undefined,
+):
+    """
+    data NamedResolvers m event query mutation subscription = NamedResolvers
+    -- the types of an API's operations, which find their values themselves:
+
+    class ResolveNamed m a where
+      type Dep a
+      resolveBatched :: [Dep a] -> m [Maybe a]
+      resolveNamed   :: Dep a -> m a
+
+    A type has one of these as a static method called __resolveBatched__ or
+    __resolveNamed__, and the annotation of its parameter says what
+    identifies its values. The query's is ().
+    """
+
+
+data NamedResolverT[A](dependency: T.Any) from Monadic[A]:
+    """
+    data NamedResolverT m a where
+      NamedResolverT :: ResolveNamed m a => m (NamedRef a) -> NamedResolverT m a
+    """
+
+
+def resolve(dependency: T.Any) -> NamedResolverT[T.Any] =
+    """
+    resolve :: ResolveNamed m (Target a) => m (NamedRef a) -> NamedResolverT m a
+    -- what's identified by an action's result, or all that a list's elements
+    --  identify, which the field's type finds
+    """
+    NamedResolverT(dependency)
+
+
+def constRes(x: T.Any) -> T.Any =
+    """
+    constRes :: MonadResolver m => b -> a -> m b
+    """
+    _ => pure(x)
+
+
+__all__ = [
+    "Arg",
+    "constRes",
+    "DefaultValue",
+    "Deprecated",
+    "Describe",
+    "directives",
+    "DirectiveUsages",
+    "DropNamespace",
+    "ENUM_LOCATIONS",
+    "enumDirective",
+    "FIELD_LOCATIONS",
+    "fieldDirective",
+    "GQLDirective",
+    "ID",
+    "InputTypeNamespace",
+    "NamedResolvers",
+    "NamedResolverT",
+    "Pair",
+    "Prefixes",
+    "Rename",
+    "resolve",
+    "ResolveInterface",
+    "ResolveType",
+    "RootResolver",
+    "Suffixes",
+    "TYPE_LOCATIONS",
+    "typeDirective",
+    "TypeGuard",
+    "Undefined",
+]

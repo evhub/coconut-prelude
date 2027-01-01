@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1a831723
+# __coconut_hash__ = 0x6f8ee853
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/base/io.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -161,6 +161,7 @@ class IO(_coconut_data_fields_IO[_coconut_typevar_A_0], Monadic[_coconut_typevar
         _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #24 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (io_func,) = _coconut.data_field_getters(1)  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #24 (line in Coconut source)
@@ -355,8 +356,6 @@ else:  #140 (line in Coconut source)
     @_coconut_match_params('0 handle, location', {"handle": 'T.Any', "location": 'str', "return": 'T.Any'})  #140 (line in Coconut source)
     def _file(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #140 (line in Coconut source)
         """The file object a handle refers to, which has to be open for location to use it."""  #140 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #140 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #140 (line in Coconut source)
         while True:  #140 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #140 (line in Coconut source)
@@ -383,8 +382,8 @@ else:  #140 (line in Coconut source)
                     except _coconut.NameError:  #143 (line in Coconut source)
                         _coconut_tre_check_0 = False  #143 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #143 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #143 (line in Coconut source)
-                            getattr(_sys, handle._name), location)  #144 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #143 (line in Coconut source)
+                            getattr(_sys, handle._name), location,), {}  #144 (line in Coconut source)
                         continue  #143 (line in Coconut source)
                     else:  #143 (line in Coconut source)
                         return _coconut_tail_call_of(_file)(  #143 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x54d78d36
+# __coconut_hash__ = 0xbea8908f
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Foreign/JavaScript/Marshal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -165,8 +165,6 @@ else:  #33 (line in Coconut source)
     render :: ToJS a => a -> JSCode
     -- code for a value
     """  #33 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #33 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #33 (line in Coconut source)
         while True:  #33 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #33 (line in Coconut source)
@@ -203,7 +201,7 @@ else:  #33 (line in Coconut source)
                     except _coconut.NameError:  #40 (line in Coconut source)
                         _coconut_tre_check_0 = False  #40 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #40 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x.coupon)  #40 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x.coupon,), {}  #40 (line in Coconut source)
                         continue  #40 (line in Coconut source)
                     else:  #40 (line in Coconut source)
                         return _coconut_tail_call_of(render)(x.coupon)  #40 (line in Coconut source)
@@ -657,8 +655,8 @@ def _converted(tp: T.Any, value: T.Any) -> T.Any:  #125 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #127 (line in Coconut source)
     if TYPE_CHECKING:  #127 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #127 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #127 (line in Coconut source)
-        x = _coconut_sentinel  #127 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #127 (line in Coconut source)
+        x = _coconut.unmatched  #127 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Success if TYPE_CHECKING or _coconut_type(Success) is _coconut_type else _coconut_checkable(Success)):  #127 (line in Coconut source)
         _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_0, Success, 'Success', 1)  # type: _coconut_matched_fields  #127 (line in Coconut source)
         if _coconut_match_temp_22 is not None:  #127 (line in Coconut source)
@@ -671,8 +669,8 @@ def _converted(tp: T.Any, value: T.Any) -> T.Any:  #125 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #129 (line in Coconut source)
         if TYPE_CHECKING:  #129 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #129 (line in Coconut source)
-            _coconut_match_set_name_msg = _coconut_sentinel  #129 (line in Coconut source)
-            msg = _coconut_sentinel  #129 (line in Coconut source)
+            _coconut_match_set_name_msg = _coconut.unmatched  #129 (line in Coconut source)
+            msg = _coconut.unmatched  #129 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Error if TYPE_CHECKING or _coconut_type(Error) is _coconut_type else _coconut_checkable(Error)):  #129 (line in Coconut source)
             _coconut_match_temp_23 = _coconut_match_fields(_coconut_case_match_to_0, Error, 'Error', 1)  # type: _coconut_matched_fields  #129 (line in Coconut source)
             if _coconut_match_temp_23 is not None:  #129 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x228a87b0
+# __coconut_hash__ = 0xd0bd925a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/HTTP/Req.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -269,8 +269,8 @@ def isStatusCodeException(exc: HttpException) -> Maybe[L.Response[Unit]]:  #143 
     _coconut_case_match_to_0 = _content(exc)  #148 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #149 (line in Coconut source)
     if TYPE_CHECKING:  #149 (line in Coconut source)
-        _coconut_match_set_name_response = _coconut_sentinel  #149 (line in Coconut source)
-        response = _coconut_sentinel  #149 (line in Coconut source)
+        _coconut_match_set_name_response = _coconut.unmatched  #149 (line in Coconut source)
+        response = _coconut.unmatched  #149 (line in Coconut source)
     if _coconut_isinstance(_coconut_case_match_to_0, L.StatusCodeException):  #149 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, L.StatusCodeException, 'L.StatusCodeException', 2)  # type: _coconut_matched_fields  #149 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #149 (line in Coconut source)
@@ -610,8 +610,8 @@ def urlQ(uri: str) -> (_coconut.typing.Tuple[Url, Option]):  #270 (line in Cocon
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #277 (line in Coconut source)
     if TYPE_CHECKING:  #277 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #277 (line in Coconut source)
-        _coconut_match_set_name_result = _coconut_sentinel  #277 (line in Coconut source)
-        result = _coconut_sentinel  #277 (line in Coconut source)
+        _coconut_match_set_name_result = _coconut.unmatched  #277 (line in Coconut source)
+        result = _coconut.unmatched  #277 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #277 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #277 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #277 (line in Coconut source)
@@ -1510,6 +1510,7 @@ class HttpResponse(_coconut_data_fields_HttpResponse[_coconut_typevar_A_0], _coc
         _asdict = _coconut.data_fields_asdict  #633 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #633 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #633 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #633 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getHttpResponse, acceptHeader,) = _coconut.data_field_getters(2)  #633 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #633 (line in Coconut source)
     def __new__(cls,  #633 (line in Coconut source)
@@ -1567,8 +1568,8 @@ def _decoded(tp: TypeForm[_coconut_typevar_A_3], body: bytes) -> _coconut_typeva
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #678 (line in Coconut source)
     if TYPE_CHECKING:  #678 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #678 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #678 (line in Coconut source)
-        x = _coconut_sentinel  #678 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #678 (line in Coconut source)
+        x = _coconut.unmatched  #678 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #678 (line in Coconut source)
         _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #678 (line in Coconut source)
         if _coconut_match_temp_14 is not None:  #678 (line in Coconut source)
@@ -1581,8 +1582,8 @@ def _decoded(tp: TypeForm[_coconut_typevar_A_3], body: bytes) -> _coconut_typeva
     if _coconut_case_match_check_2 is False:  #680 (line in Coconut source)
         if TYPE_CHECKING:  #680 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #680 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_sentinel  #680 (line in Coconut source)
-            err = _coconut_sentinel  #680 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut.unmatched  #680 (line in Coconut source)
+            err = _coconut.unmatched  #680 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #680 (line in Coconut source)
             _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #680 (line in Coconut source)
             if _coconut_match_temp_15 is not None:  #680 (line in Coconut source)
@@ -2072,6 +2073,7 @@ class Req(_coconut_data_fields_Req[_coconut_typevar_A_5], MonadNewtype[_coconut_
         _asdict = _coconut.data_fields_asdict  #837 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #837 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #837 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #837 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unReq,) = _coconut.data_field_getters(1)  #837 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #837 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #837 (line in Coconut source)

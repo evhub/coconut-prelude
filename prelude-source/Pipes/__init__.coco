@@ -36,12 +36,15 @@ import typing as T
 from copy import copy as _copy
 from itertools import tee as _tee
 
-from prelude.base.types import Unit, Just, Either, Left, Right
-from prelude.base.classes import Monadic, pure, bind, asTypeOf, Pure, \lift, liftIO
+from prelude.base.types import Unit, Just, Either, either, Left, Right
+from prelude.base.classes import (
+    Monadic, pure, bind, asTypeOf, Pure, \lift, liftIO, seqM,
+)
 from prelude.base.foldable import toList
 from prelude.Control.Monad import forever
 from prelude.Control.Monad.Morph import hoist
 from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
 
 
 union Proxy[A, B, R] from Monadic[R]:
@@ -87,6 +90,24 @@ union Proxy[A, B, R] from Monadic[R]:
 
         def __hoist__(self, nat: T.Any -> T.Any) -> Proxy[A, B, R] =
             through(nat, proceed$(ident, p => p.__hoist__(nat)), self)
+
+        def __catch__(self, handler: BaseException -> T.Any) -> Proxy[A, B, R] =
+            """
+            What's thrown by what the proxy does, but not by what it's
+            connected to. (Haskell's MonadCatch, and Pipes.Safe's catchP)
+            """
+            through(
+                _caught,
+                either$(handler ..> asProxy, proceed$(ident, p => p.__catch__(handler))),
+                self,
+            )
+
+        @staticmethod
+        def __mask__(body: T.Any) -> Proxy[T.Any, T.Any, T.Any] = _masked("mask", body)
+
+        @staticmethod
+        def __uninterruptibleMask__(body: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+            _masked("uninterruptibleMask", body)
 
         def __repr__(self) -> str = "<Proxy>"
 
@@ -314,6 +335,44 @@ case def _as_either[B, R]:
     case(Yielded(x, resume)) = Right((x, resume(())))
     case(Awaited(*_)):
         raise TypeError("next: the producer awaits")
+
+
+# Exceptions, as Control.Monad.Catch has them. These only change what the proxy
+#  does from one await or yield to the next, and not what others do meanwhile:
+
+
+def _caught(m: T.Any) -> T.Any =
+    from prelude.Control.Monad.Catch import try_
+    try_(m, BaseException)
+
+
+def _masked(
+    name: str,
+    body: (T.Any -> T.Any) -> T.Any,
+) -> Proxy[T.Any, T.Any, T.Any] =
+    _Action(liftIO(newIORef(None))) `bind` (
+        ref => _in_mask(name, ref, asProxy(body(_unmasked$(ref) .. asProxy)))
+    )
+
+
+def _in_mask(name: str, ref: IORef[T.Any], p: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """p, leaving how to unmask something in ref."""
+    import prelude.Control.Monad.Catch as Catch
+    through(
+        m => getattr(Catch, name)(
+            restore => liftIO(writeIORef(ref, restore)) `seqM` m
+        ),
+        proceed$(ident, _in_mask$(name, ref)),
+        p,
+    )
+
+
+def _unmasked(ref: IORef[T.Any], p: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    through(
+        m => liftIO(readIORef(ref)) `bind` (restore => restore(m)),
+        proceed$(ident, _unmasked$(ref)),
+        p,
+    )
 
 
 # Making proxies:

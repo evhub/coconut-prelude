@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17f70b38
+# __coconut_hash__ = 0x5d6895d3
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_effectful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -493,6 +493,7 @@ class Profile(_coconut_data_fields_Profile[_coconut_typevar_A_2], Profiling[_coc
         _asdict = _coconut.data_fields_asdict  #216 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #216 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #216 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #216 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (label, action,) = _coconut.data_field_getters(2)  #216 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #216 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #216 (line in Coconut source)
@@ -615,10 +616,10 @@ def test_error() -> None:  #309 (line in Coconut source)
     _coconut_case_match_to_0 = ((runPureEff)((runError)(throwError("oops"))))  #322 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #323 (line in Coconut source)
     if TYPE_CHECKING:  #323 (line in Coconut source)
-        _coconut_match_set_name_stack = _coconut_sentinel  #323 (line in Coconut source)
-        _coconut_match_set_name_problem = _coconut_sentinel  #323 (line in Coconut source)
-        stack = _coconut_sentinel  #323 (line in Coconut source)
-        problem = _coconut_sentinel  #323 (line in Coconut source)
+        _coconut_match_set_name_stack = _coconut.unmatched  #323 (line in Coconut source)
+        _coconut_match_set_name_problem = _coconut.unmatched  #323 (line in Coconut source)
+        stack = _coconut.unmatched  #323 (line in Coconut source)
+        problem = _coconut.unmatched  #323 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #323 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #323 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #323 (line in Coconut source)

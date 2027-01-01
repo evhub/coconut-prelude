@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1612bb0a
+# __coconut_hash__ = 0x332915ff
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Feed/Constructor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -2196,33 +2196,34 @@ else:  #434 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #434 (line in Coconut source)
         if not _coconut_match_check_13:  #439 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #439 (line in Coconut source)
-                _coconut_match_temp_112 = _coconut_match_args[0]  #439 (line in Coconut source)
-                _coconut_match_temp_113 = _coconut_match_args[1]  #439 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_112, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_112, _coconut.list) or _coconut.isinstance(_coconut_match_temp_112, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_112, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_112) == 2) and (_coconut.isinstance(_coconut_match_temp_113, AtomFeed if TYPE_CHECKING or _coconut_type(AtomFeed) is _coconut_type else _coconut_checkable(AtomFeed))):  #439 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_match_temp_112[0]  #439 (line in Coconut source)
-                    _coconut_match_set_name_uri = _coconut_match_temp_112[1]  #439 (line in Coconut source)
-                    _coconut_match_temp_114 = _coconut_match_fields(_coconut_match_temp_113, AtomFeed, 'AtomFeed', 1)  # type: _coconut_matched_fields  #439 (line in Coconut source)
-                    if _coconut_match_temp_114 is not None:  #439 (line in Coconut source)
-                        _coconut_match_set_name_f = _coconut_match_temp_114[0]  #439 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #439 (line in Coconut source)
-                            _coconut_match_check_13 = True  #439 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_114 is None:  #439 (line in Coconut source)
-                        _coconut_match_check_13 = None  #439 (line in Coconut source)
-                        _coconut_match_left_out_13 = (_coconut_match_temp_113, AtomFeed, 'AtomFeed', 1, ())  #439 (line in Coconut source)
-            if _coconut_match_check_13:  #439 (line in Coconut source)
-                name = _coconut_match_set_name_name  #439 (line in Coconut source)
-                uri = _coconut_match_set_name_uri  #439 (line in Coconut source)
-                f = _coconut_match_set_name_f  #439 (line in Coconut source)
-                if _coconut_match_check_13 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_112, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_112, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_112, _coconut.str_like_types)):  #439 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((name, uri), AtomFeed(f))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #439 (line in Coconut source)
+            if not TYPE_CHECKING:  #439 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 2 else -1  #439 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #439 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #439 (line in Coconut source)
+                    _coconut_match_temp_112 = _coconut_match_args[0]  #439 (line in Coconut source)
+                    _coconut_match_temp_113 = _coconut_match_args[1]  #439 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_112, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_112, _coconut.list) or _coconut.isinstance(_coconut_match_temp_112, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_112, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_112) == 2) and (_coconut.isinstance(_coconut_match_temp_113, AtomFeed if TYPE_CHECKING or _coconut_type(AtomFeed) is _coconut_type else _coconut_checkable(AtomFeed))):  #439 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_112[0]  #439 (line in Coconut source)
+                        _coconut_match_set_name_uri = _coconut_match_temp_112[1]  #439 (line in Coconut source)
+                        _coconut_match_temp_114 = _coconut_match_fields(_coconut_match_temp_113, AtomFeed, 'AtomFeed', 1)  # type: _coconut_matched_fields  #439 (line in Coconut source)
+                        if _coconut_match_temp_114 is not None:  #439 (line in Coconut source)
+                            _coconut_match_set_name_f = _coconut_match_temp_114[0]  #439 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #439 (line in Coconut source)
+                                _coconut_match_check_13 = True  #439 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_114 is None:  #439 (line in Coconut source)
+                            _coconut_match_check_13 = None  #439 (line in Coconut source)
+                            _coconut_match_left_out_13 = (_coconut_match_temp_113, AtomFeed, 'AtomFeed', 1, ())  #439 (line in Coconut source)
+                if _coconut_match_check_13:  #439 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #439 (line in Coconut source)
+                    uri = _coconut_match_set_name_uri  #439 (line in Coconut source)
+                    f = _coconut_match_set_name_f  #439 (line in Coconut source)
+                    if _coconut_match_check_13 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_112, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_112, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_112, _coconut.str_like_types)):  #439 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((name, uri), AtomFeed(f))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #439 (line in Coconut source)
 
-                return _coconut_tail_call_of(AtomFeed)(  #439 (line in Coconut source)
-                    f._replace(feedGenerator=Just(_Atom.Generator(genURI=uri, genText=name))))  #440 (line in Coconut source)
+                    return _coconut_tail_call_of(AtomFeed)(  #439 (line in Coconut source)
+                        f._replace(feedGenerator=Just(_Atom.Generator(genURI=uri, genText=name))))  #440 (line in Coconut source)
 
         if not _coconut_match_check_13:  #442 (line in Coconut source)
-            if not TYPE_CHECKING:  #442 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 2 else -1  #442 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #442 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #442 (line in Coconut source)
                     _coconut_match_temp_115 = _coconut_match_args[0]  #442 (line in Coconut source)

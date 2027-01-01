@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99bb72de
+# __coconut_hash__ = 0xe5693ea0
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Brick/Keybindings/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -242,6 +242,7 @@ def _parse_key(whole: str, name: str) -> Either[str, Key]:  #127 (line in Coconu
     _coconut_case_match_check_0 = True  #129 (line in Coconut source)
     if _coconut_case_match_check_0 and not (name in _KEYS):  #129 (line in Coconut source)
         _coconut_case_match_check_0 = False  #129 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #129 (line in Coconut source)
         if TYPE_CHECKING:  #129 (line in Coconut source)
             assert name in _KEYS  #129 (line in Coconut source)
@@ -252,6 +253,7 @@ def _parse_key(whole: str, name: str) -> Either[str, Key]:  #127 (line in Coconu
         _coconut_case_match_check_0 = True  #130 (line in Coconut source)
         if _coconut_case_match_check_0 and not (len(name) == 1):  #130 (line in Coconut source)
             _coconut_case_match_check_0 = False  #130 (line in Coconut source)
+
         if _coconut_case_match_check_0 is True:  #130 (line in Coconut source)
             if TYPE_CHECKING:  #130 (line in Coconut source)
                 assert len(name) == 1  #130 (line in Coconut source)
@@ -259,8 +261,8 @@ def _parse_key(whole: str, name: str) -> Either[str, Key]:  #127 (line in Coconu
     if _coconut_case_match_check_0 is False:  #131 (line in Coconut source)
         if TYPE_CHECKING:  #131 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #131 (line in Coconut source)
-            _coconut_match_set_name_number = _coconut_sentinel  #131 (line in Coconut source)
-            number = _coconut_sentinel  #131 (line in Coconut source)
+            _coconut_match_set_name_number = _coconut.unmatched  #131 (line in Coconut source)
+            number = _coconut.unmatched  #131 (line in Coconut source)
         if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.str)) and (_coconut.len(_coconut_case_match_to_0) >= 1) and (_coconut_case_match_to_0.startswith("f")):  #131 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_0[1:]  #131 (line in Coconut source)
             _coconut_match_set_name_number = _coconut_match_temp_0  #131 (line in Coconut source)
@@ -269,6 +271,7 @@ def _parse_key(whole: str, name: str) -> Either[str, Key]:  #127 (line in Coconu
             number = _coconut_match_set_name_number  #131 (line in Coconut source)
         if _coconut_case_match_check_0 and not (number.isdecimal()):  #131 (line in Coconut source)
             _coconut_case_match_check_0 = False  #131 (line in Coconut source)
+
         if _coconut_case_match_check_0 is True:  #131 (line in Coconut source)
             if TYPE_CHECKING:  #131 (line in Coconut source)
                 assert number.isdecimal()  #131 (line in Coconut source)
@@ -296,10 +299,10 @@ def keybindingIniParser(  #135 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #140 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #140 (line in Coconut source)
             if TYPE_CHECKING:  #140 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_sentinel  #140 (line in Coconut source)
-                _coconut_match_set_name_event = _coconut_sentinel  #140 (line in Coconut source)
-                name = _coconut_sentinel  #140 (line in Coconut source)
-                event = _coconut_sentinel  #140 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut.unmatched  #140 (line in Coconut source)
+                _coconut_match_set_name_event = _coconut.unmatched  #140 (line in Coconut source)
+                name = _coconut.unmatched  #141 (line in Coconut source)
+                event = _coconut.unmatched  #141 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #141 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #140 (line in Coconut source)

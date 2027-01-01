@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7d46b69
+# __coconut_hash__ = 0x2e201f00
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Tree/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -166,6 +166,7 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], Monadic[_coconut_typ
         _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #20 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (rootLabel, subForest,) = _coconut.data_field_getters(2)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #20 (line in Coconut source)
@@ -269,6 +270,7 @@ class PostOrder(_coconut_data_fields_PostOrder[_coconut_typevar_A_1], Wrapper, _
         _asdict = _coconut.data_fields_asdict  #65 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #65 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #65 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #65 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unPostOrder,) = _coconut.data_field_getters(1)  #65 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #65 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #65 (line in Coconut source)
@@ -350,10 +352,10 @@ def _walk(tree: Node[_coconut_typevar_A_5], children_order: T.Any) -> T.Iterator
         @_coconut_match_params('1 _coconut_match_arg_0')  #112 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
             if TYPE_CHECKING:  #112 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_sentinel  #112 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #112 (line in Coconut source)
-                t = _coconut_sentinel  #112 (line in Coconut source)
-                rest = _coconut_sentinel  #112 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut.unmatched  #112 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut.unmatched  #112 (line in Coconut source)
+                t = _coconut.unmatched  #114 (line in Coconut source)
+                rest = _coconut.unmatched  #114 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #114 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #112 (line in Coconut source)
@@ -515,10 +517,10 @@ def unfoldTreeM(func: _coconut.typing.Callable[[T.Any], T.Any], seed: T.Any) -> 
     @_coconut_match_params('1 _coconut_match_arg_0')  #203 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #203 (line in Coconut source)
         if TYPE_CHECKING:  #203 (line in Coconut source)
-            _coconut_match_set_name_label = _coconut_sentinel  #203 (line in Coconut source)
-            _coconut_match_set_name_seeds = _coconut_sentinel  #203 (line in Coconut source)
-            label = _coconut_sentinel  #203 (line in Coconut source)
-            seeds = _coconut_sentinel  #203 (line in Coconut source)
+            _coconut_match_set_name_label = _coconut.unmatched  #203 (line in Coconut source)
+            _coconut_match_set_name_seeds = _coconut.unmatched  #203 (line in Coconut source)
+            label = _coconut.unmatched  #204 (line in Coconut source)
+            seeds = _coconut.unmatched  #204 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #204 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #203 (line in Coconut source)
@@ -649,10 +651,10 @@ def pathsToRoot(tree: Node[_coconut_typevar_A_17]) -> Node[NonEmpty[_coconut_typ
         @_coconut_match_params('1 _coconut_match_arg_0')  #267 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #267 (line in Coconut source)
             if TYPE_CHECKING:  #267 (line in Coconut source)
-                _coconut_match_set_name_t = _coconut_sentinel  #267 (line in Coconut source)
-                _coconut_match_set_name_up = _coconut_sentinel  #267 (line in Coconut source)
-                t = _coconut_sentinel  #267 (line in Coconut source)
-                up = _coconut_sentinel  #267 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut.unmatched  #267 (line in Coconut source)
+                _coconut_match_set_name_up = _coconut.unmatched  #267 (line in Coconut source)
+                t = _coconut.unmatched  #267 (line in Coconut source)
+                up = _coconut.unmatched  #267 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #270 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #267 (line in Coconut source)

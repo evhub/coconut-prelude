@@ -1,0 +1,126 @@
+"""
+Data.Morpheus.App.NamedResolvers: an API whose types are each resolved by a
+function of their own, from what identifies their objects. A field that holds
+another object has only a `ref` to it, so an object's fields can come from
+several apps, and all of a type's objects that a query needs are looked up at
+once:
+
+    queryResolvers([
+        ("Query", traverse$(_ => object_([
+            ("deities", refs("Deity", ["zeus", "morpheus"])),
+        ]))),
+        ("Deity", findDeities),
+    ])
+"""
+
+import typing as T
+
+from prelude.Data.Morpheus.App.Internal.Resolver import Resolver, asResolver, given
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    NamedNullResolver,
+    NamedObjectResolver,
+    NamedResolver,
+    NamedResolverRef,
+    NamedResolverResult,
+    NamedResolversValue,
+    NamedUnionResolver,
+    ResEnum,
+    ResList,
+    ResRef,
+    ResolverEntry,
+    ResolverMap,
+    ResolverValue,
+    RootResolverValue,
+    mkArgument,
+)
+from prelude.Data.Morpheus.Internal.AST import Value
+
+
+#: type NamedFunction m = [ValidValue] -> m [ResultBuilder m]
+type NamedFunction = Value[] -> T.Any
+
+#: type NamedResolverFunction o e m = NamedFunction (Resolver o e m)
+type NamedResolverFunction = NamedFunction
+
+
+def enum(name: str) -> ResolverValue =
+    """
+    enum :: TypeName -> ResolverValue m
+    """
+    ResEnum(name)
+
+
+def list_(xs: T.Any$[]) -> ResolverValue =
+    """
+    list :: [ResolverValue m] -> ResolverValue m
+    """
+    ResList(list(xs))
+
+
+def ref(name: str, argument: T.Any) -> ResolverValue =
+    """
+    ref :: Applicative m => TypeName -> ValidValue -> ResolverValue m
+    -- the object of a type that an argument, or a value that could be one,
+    --  identifies
+    """
+    ResRef(given(NamedResolverRef(name, [mkArgument(argument)])))
+
+
+def refs(name: str, arguments: T.Any$[]) -> ResolverValue =
+    """
+    refs :: Applicative m => TypeName -> [ValidValue] -> ResolverValue m
+    """
+    list_(map(ref$(name), arguments))
+
+
+def object_(
+    fields: ResolverEntry$[],
+) -> Resolver[T.Any, T.Any, T.Any, NamedResolverResult] =
+    """
+    object :: MonadResolver m => [(FieldName, m (ResolverValue m))] -> m (ResultBuilder m)
+    """
+    given(NamedObjectResolver(frozendict(fields)))
+
+
+def variant(
+    name: str,
+    argument: T.Any,
+) -> Resolver[T.Any, T.Any, T.Any, NamedResolverResult] =
+    """
+    variant :: MonadResolver m => TypeName -> ValidValue -> m (ResultBuilder m)
+    -- which of a union's types it is
+    """
+    given(NamedUnionResolver(NamedResolverRef(name, [mkArgument(argument)])))
+
+
+#: nullRes :: MonadResolver m => m (ResultBuilder m)
+#: -- there isn't such an object
+nullRes: Resolver[T.Any, T.Any, T.Any, NamedResolverResult] = given(NamedNullResolver())
+
+
+def queryResolvers(resolvers: (str; NamedFunction)$[]) -> RootResolverValue =
+    """
+    queryResolvers :: Monad m => [(TypeName, NamedFunction (Resolver QUERY e m))] -> RootResolverValue e m
+    """
+    NamedResolversValue(mkResolverMap(resolvers))
+
+
+def mkResolverMap(resolvers: (str; NamedFunction)$[]) -> ResolverMap =
+    frozendict(
+        {name: NamedResolver(name, func ..> asResolver) for name, func in resolvers}
+    )
+
+
+__all__ = [
+    "enum",
+    "list_",
+    "mkResolverMap",
+    "NamedFunction",
+    "NamedResolverFunction",
+    "nullRes",
+    "object_",
+    "queryResolvers",
+    "ref",
+    "refs",
+    "variant",
+]

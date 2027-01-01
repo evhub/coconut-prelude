@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcd2a518
+# __coconut_hash__ = 0x41b23888
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Numeric/Probability/Distribution.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -187,6 +187,7 @@ class Dist(_coconut_data_fields_Dist[_coconut_typevar_A_2], Monadic[_coconut_typ
         _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #40 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (decons,) = _coconut.data_field_getters(1)  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #40 (line in Coconut source)
@@ -573,7 +574,7 @@ else:  #249 (line in Coconut source)
         if not _coconut_match_check_0:  #251 (line in Coconut source)
             if _coconut_match_args_len == 2:  #251 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)):  #251 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[0]), _coconut_match_args[0]))  #251 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[0]), _coconut_match_args[0])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[0]) is not _coconut.list else _coconut_match_args[0]  #251 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1]  #251 (line in Coconut source)
                     if (_coconut.len(_coconut_match_temp_0) >= 1) and ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_1) == 2):  #251 (line in Coconut source)
                         _coconut_match_temp_2 = _coconut_match_temp_0[-1]  #251 (line in Coconut source)
@@ -993,6 +994,7 @@ class Case(_coconut_union_Select[_coconut_typevar_A_30], _coconut_data_fields_Ca
         _asdict = _coconut.data_fields_asdict  #449 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #449 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #449 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #449 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #449 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #449 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #449 (line in Coconut source)
@@ -1014,6 +1016,7 @@ class Other(_coconut_union_Select[_coconut_typevar_A_30], _coconut.collections.n
         _asdict = _coconut.data_fields_asdict  #450 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #450 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #450 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #450 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #450 (line in Coconut source)
 
 

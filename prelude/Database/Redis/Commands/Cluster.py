@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa73534db
+# __coconut_hash__ = 0x4a851b8c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/Redis/Commands/Cluster.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -350,8 +350,8 @@ class ClusterNodesResponse(_coconut.NamedTuple("ClusterNodesResponse", [("cluste
         _coconut_case_match_to_0 = r  #139 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #140 (line in Coconut source)
         if TYPE_CHECKING:  #140 (line in Coconut source)
-            _coconut_match_set_name_text = _coconut_sentinel  #140 (line in Coconut source)
-            text = _coconut_sentinel  #140 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut.unmatched  #140 (line in Coconut source)
+            text = _coconut.unmatched  #140 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Bulk if TYPE_CHECKING or _coconut_type(Bulk) is _coconut_type else _coconut_checkable(Bulk)):  #140 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Bulk, 'Bulk', 1)  # type: _coconut_matched_fields  #140 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #140 (line in Coconut source)
@@ -645,14 +645,14 @@ class ClusterSlotsResponseEntry(_coconut.NamedTuple("ClusterSlotsResponseEntry",
         _coconut_case_match_to_1 = r  #244 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #245 (line in Coconut source)
         if TYPE_CHECKING:  #245 (line in Coconut source)
-            _coconut_match_set_name_start = _coconut_sentinel  #245 (line in Coconut source)
-            _coconut_match_set_name_end = _coconut_sentinel  #245 (line in Coconut source)
-            _coconut_match_set_name_master = _coconut_sentinel  #245 (line in Coconut source)
-            _coconut_match_set_name_replicas = _coconut_sentinel  #245 (line in Coconut source)
-            start = _coconut_sentinel  #245 (line in Coconut source)
-            end = _coconut_sentinel  #245 (line in Coconut source)
-            master = _coconut_sentinel  #245 (line in Coconut source)
-            replicas = _coconut_sentinel  #245 (line in Coconut source)
+            _coconut_match_set_name_start = _coconut.unmatched  #245 (line in Coconut source)
+            _coconut_match_set_name_end = _coconut.unmatched  #245 (line in Coconut source)
+            _coconut_match_set_name_master = _coconut.unmatched  #245 (line in Coconut source)
+            _coconut_match_set_name_replicas = _coconut.unmatched  #245 (line in Coconut source)
+            start = _coconut.unmatched  #245 (line in Coconut source)
+            end = _coconut.unmatched  #245 (line in Coconut source)
+            master = _coconut.unmatched  #245 (line in Coconut source)
+            replicas = _coconut.unmatched  #245 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #245 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #245 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #245 (line in Coconut source)
@@ -1135,10 +1135,10 @@ class ClusterSlotStatsResponseEntry(_coconut.NamedTuple("ClusterSlotStatsRespons
         _coconut_case_match_to_2 = r  #348 (line in Coconut source)
         _coconut_case_match_check_2 = False  # type: _coconut.bool  #349 (line in Coconut source)
         if TYPE_CHECKING:  #349 (line in Coconut source)
-            _coconut_match_set_name_slot = _coconut_sentinel  #349 (line in Coconut source)
-            _coconut_match_set_name_metrics = _coconut_sentinel  #349 (line in Coconut source)
-            slot = _coconut_sentinel  #349 (line in Coconut source)
-            metrics = _coconut_sentinel  #349 (line in Coconut source)
+            _coconut_match_set_name_slot = _coconut.unmatched  #349 (line in Coconut source)
+            _coconut_match_set_name_metrics = _coconut.unmatched  #349 (line in Coconut source)
+            slot = _coconut.unmatched  #349 (line in Coconut source)
+            metrics = _coconut.unmatched  #349 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #349 (line in Coconut source)
             _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_2, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #349 (line in Coconut source)
             if _coconut_match_temp_22 is not None:  #349 (line in Coconut source)
@@ -1161,6 +1161,8 @@ class ClusterSlotStatsResponseEntry(_coconut.NamedTuple("ClusterSlotStatsRespons
         if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_25, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_25, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_25, _coconut.str_like_types)):  #349 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case MultiBulk(Just([Integer(_) as slot, metrics]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #349 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #349 (line in Coconut source)
+            if TYPE_CHECKING:  #349 (line in Coconut source)
+                assert _coconut.isinstance(slot, Integer)  #349 (line in Coconut source)
             return _coconut_tail_call_of((bind))(namedReplies(metrics),  #350 (line in Coconut source)
                 (lambda found: record(  #351 (line in Coconut source)
                     ClusterSlotStatsResponseEntry, _METRICS, found | {b"slot": slot})))  #352 (line in Coconut source)
@@ -1383,8 +1385,8 @@ class ClusterMigrationTask(_coconut.NamedTuple("ClusterMigrationTask", [("cluste
         _coconut_case_match_to_3 = r  #452 (line in Coconut source)
         _coconut_case_match_check_3 = False  # type: _coconut.bool  #453 (line in Coconut source)
         if TYPE_CHECKING:  #453 (line in Coconut source)
-            _coconut_match_set_name_nested = _coconut_sentinel  #453 (line in Coconut source)
-            nested = _coconut_sentinel  #453 (line in Coconut source)
+            _coconut_match_set_name_nested = _coconut.unmatched  #453 (line in Coconut source)
+            nested = _coconut.unmatched  #453 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_3, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #453 (line in Coconut source)
             _coconut_match_temp_32 = _coconut_match_fields(_coconut_case_match_to_3, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #453 (line in Coconut source)
             if _coconut_match_temp_32 is not None:  #453 (line in Coconut source)
@@ -1405,6 +1407,8 @@ class ClusterMigrationTask(_coconut.NamedTuple("ClusterMigrationTask", [("cluste
         if _coconut_case_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_35, _coconut.str_like_types)):  #453 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case MultiBulk(Just([MultiBulk(_) as nested]))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #453 (line in Coconut source)
         if _coconut_case_match_check_3 is True:  #453 (line in Coconut source)
+            if TYPE_CHECKING:  #453 (line in Coconut source)
+                assert _coconut.isinstance(nested, MultiBulk)  #453 (line in Coconut source)
             return _coconut_tail_call_of(decode)(ClusterMigrationTask, nested)  #454 (line in Coconut source)
         if _coconut_case_match_check_3 is False:  #455 (line in Coconut source)
             return _coconut_tail_call_of((bind))(namedReplies(r), (lambda found: record(  #456 (line in Coconut source)

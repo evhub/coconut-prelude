@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x72924764
+# __coconut_hash__ = 0xfe0672ad
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/System/Console/CmdArgs/GetOpt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -150,8 +150,8 @@ def getOpt(  #39 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #49 (line in Coconut source)
     if TYPE_CHECKING:  #49 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #49 (line in Coconut source)
-        _coconut_match_set_name_message = _coconut_sentinel  #49 (line in Coconut source)
-        message = _coconut_sentinel  #49 (line in Coconut source)
+        _coconut_match_set_name_message = _coconut.unmatched  #49 (line in Coconut source)
+        message = _coconut.unmatched  #49 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #49 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #49 (line in Coconut source)
@@ -164,10 +164,10 @@ def getOpt(  #39 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #50 (line in Coconut source)
         if TYPE_CHECKING:  #50 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #50 (line in Coconut source)
-            _coconut_match_set_name_flags = _coconut_sentinel  #50 (line in Coconut source)
-            _coconut_match_set_name_others = _coconut_sentinel  #50 (line in Coconut source)
-            flags = _coconut_sentinel  #50 (line in Coconut source)
-            others = _coconut_sentinel  #50 (line in Coconut source)
+            _coconut_match_set_name_flags = _coconut.unmatched  #50 (line in Coconut source)
+            _coconut_match_set_name_others = _coconut.unmatched  #50 (line in Coconut source)
+            flags = _coconut.unmatched  #50 (line in Coconut source)
+            others = _coconut.unmatched  #50 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #50 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #50 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #50 (line in Coconut source)
@@ -267,8 +267,8 @@ def _converted(option: Option[_coconut_typevar_A_5]) -> Flag[_Found[_coconut_typ
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #80 (line in Coconut source)
     if TYPE_CHECKING:  #80 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #80 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #80 (line in Coconut source)
-        _coconut_case_x_0 = _coconut_sentinel  #80 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #80 (line in Coconut source)
+        _coconut_case_x_0 = _coconut.unmatched  #80 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, NoArg if TYPE_CHECKING or _coconut_type(NoArg) is _coconut_type else _coconut_checkable(NoArg)):  #80 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, NoArg, 'NoArg', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #80 (line in Coconut source)
@@ -281,10 +281,10 @@ def _converted(option: Option[_coconut_typevar_A_5]) -> Flag[_Found[_coconut_typ
     if _coconut_case_match_check_1 is False:  #81 (line in Coconut source)
         if TYPE_CHECKING:  #81 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #81 (line in Coconut source)
-            _coconut_match_set_name_func = _coconut_sentinel  #81 (line in Coconut source)
-            _coconut_match_set_name_kind = _coconut_sentinel  #81 (line in Coconut source)
-            func = _coconut_sentinel  #81 (line in Coconut source)
-            kind = _coconut_sentinel  #81 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut.unmatched  #81 (line in Coconut source)
+            _coconut_match_set_name_kind = _coconut.unmatched  #81 (line in Coconut source)
+            func = _coconut.unmatched  #81 (line in Coconut source)
+            kind = _coconut.unmatched  #81 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, ReqArg if TYPE_CHECKING or _coconut_type(ReqArg) is _coconut_type else _coconut_checkable(ReqArg)):  #81 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, ReqArg, 'ReqArg', 2)  # type: _coconut_matched_fields  #81 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #81 (line in Coconut source)
@@ -299,10 +299,10 @@ def _converted(option: Option[_coconut_typevar_A_5]) -> Flag[_Found[_coconut_typ
     if _coconut_case_match_check_1 is False:  #83 (line in Coconut source)
         if TYPE_CHECKING:  #83 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #83 (line in Coconut source)
-            _coconut_match_set_name_func = _coconut_sentinel  #83 (line in Coconut source)
-            _coconut_match_set_name_kind = _coconut_sentinel  #83 (line in Coconut source)
-            func = _coconut_sentinel  #83 (line in Coconut source)
-            kind = _coconut_sentinel  #83 (line in Coconut source)
+            _coconut_match_set_name_func = _coconut.unmatched  #83 (line in Coconut source)
+            _coconut_match_set_name_kind = _coconut.unmatched  #83 (line in Coconut source)
+            func = _coconut.unmatched  #83 (line in Coconut source)
+            kind = _coconut.unmatched  #83 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, OptArg if TYPE_CHECKING or _coconut_type(OptArg) is _coconut_type else _coconut_checkable(OptArg)):  #83 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, OptArg, 'OptArg', 2)  # type: _coconut_matched_fields  #83 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #83 (line in Coconut source)

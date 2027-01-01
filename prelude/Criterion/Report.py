@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4029def
+# __coconut_hash__ = 0xf65af9a6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Criterion/Report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -161,8 +161,8 @@ async def report(reports: _coconut.typing.Sequence[Report]) -> Criterion[Unit]: 
     _coconut_case_match_to_0 = config.reportFile  #57 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #58 (line in Coconut source)
     if TYPE_CHECKING:  #58 (line in Coconut source)
-        _coconut_match_set_name_path = _coconut_sentinel  #58 (line in Coconut source)
-        path = _coconut_sentinel  #58 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut.unmatched  #58 (line in Coconut source)
+        path = _coconut.unmatched  #58 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #58 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #58 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #58 (line in Coconut source)
@@ -205,8 +205,8 @@ async def formatReport(reports: _coconut.typing.Sequence[Report], template: str)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #85 (line in Coconut source)
     if TYPE_CHECKING:  #85 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #85 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #85 (line in Coconut source)
-        err = _coconut_sentinel  #85 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut.unmatched  #85 (line in Coconut source)
+        err = _coconut.unmatched  #85 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #85 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #85 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #85 (line in Coconut source)
@@ -219,8 +219,8 @@ async def formatReport(reports: _coconut.typing.Sequence[Report], template: str)
     if _coconut_case_match_check_1 is False:  #87 (line in Coconut source)
         if TYPE_CHECKING:  #87 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #87 (line in Coconut source)
-            _coconut_match_set_name_compiled = _coconut_sentinel  #87 (line in Coconut source)
-            compiled = _coconut_sentinel  #87 (line in Coconut source)
+            _coconut_match_set_name_compiled = _coconut.unmatched  #87 (line in Coconut source)
+            compiled = _coconut.unmatched  #87 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #87 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #87 (line in Coconut source)

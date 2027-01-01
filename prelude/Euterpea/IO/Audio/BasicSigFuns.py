@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbbdc5ab1
+# __coconut_hash__ = 0x2f9772b2
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/Audio/BasicSigFuns.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -511,10 +511,10 @@ def oscPartials(table: Table, phase: float) -> SigFun[(_coconut.typing.Tuple[flo
         @_coconut_match_params('1 _coconut_match_arg_0')  #273 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #273 (line in Coconut source)
             if TYPE_CHECKING:  #273 (line in Coconut source)
-                _coconut_match_set_name_at = _coconut_sentinel  #273 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_sentinel  #273 (line in Coconut source)
-                at = _coconut_sentinel  #273 (line in Coconut source)
-                n = _coconut_sentinel  #273 (line in Coconut source)
+                _coconut_match_set_name_at = _coconut.unmatched  #273 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut.unmatched  #273 (line in Coconut source)
+                at = _coconut.unmatched  #274 (line in Coconut source)
+                n = _coconut.unmatched  #274 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #274 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #273 (line in Coconut source)
@@ -764,14 +764,14 @@ def _noise_at(  #374 (line in Coconut source)
             @_coconut_match_params('2 freq, _coconut_match_arg_1')  #395 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #395 (line in Coconut source)
                 if TYPE_CHECKING:  #395 (line in Coconut source)
-                    _coconut_match_set_name_freq = _coconut_sentinel  #395 (line in Coconut source)
-                    _coconut_match_set_name_since = _coconut_sentinel  #395 (line in Coconut source)
-                    _coconut_match_set_name_x1 = _coconut_sentinel  #395 (line in Coconut source)
-                    _coconut_match_set_name_x2 = _coconut_sentinel  #395 (line in Coconut source)
-                    freq = _coconut_sentinel  #395 (line in Coconut source)
-                    since = _coconut_sentinel  #395 (line in Coconut source)
-                    x1 = _coconut_sentinel  #395 (line in Coconut source)
-                    x2 = _coconut_sentinel  #395 (line in Coconut source)
+                    _coconut_match_set_name_freq = _coconut.unmatched  #395 (line in Coconut source)
+                    _coconut_match_set_name_since = _coconut.unmatched  #395 (line in Coconut source)
+                    _coconut_match_set_name_x1 = _coconut.unmatched  #395 (line in Coconut source)
+                    _coconut_match_set_name_x2 = _coconut.unmatched  #395 (line in Coconut source)
+                    freq = _coconut.unmatched  #395 (line in Coconut source)
+                    since = _coconut.unmatched  #395 (line in Coconut source)
+                    x1 = _coconut.unmatched  #395 (line in Coconut source)
+                    x2 = _coconut.unmatched  #395 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #395 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #395 (line in Coconut source)
@@ -868,14 +868,14 @@ def balance(freq: int) -> SigFun[(_coconut.typing.Tuple[float, float]), float]: 
         @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #449 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #449 (line in Coconut source)
             if TYPE_CHECKING:  #449 (line in Coconut source)
-                _coconut_match_set_name_sigs = _coconut_sentinel  #449 (line in Coconut source)
-                _coconut_match_set_name_refs = _coconut_sentinel  #449 (line in Coconut source)
-                _coconut_match_set_name_sig = _coconut_sentinel  #449 (line in Coconut source)
-                _coconut_match_set_name_ref = _coconut_sentinel  #449 (line in Coconut source)
-                sigs = _coconut_sentinel  #449 (line in Coconut source)
-                refs = _coconut_sentinel  #449 (line in Coconut source)
-                sig = _coconut_sentinel  #449 (line in Coconut source)
-                ref = _coconut_sentinel  #449 (line in Coconut source)
+                _coconut_match_set_name_sigs = _coconut.unmatched  #449 (line in Coconut source)
+                _coconut_match_set_name_refs = _coconut.unmatched  #449 (line in Coconut source)
+                _coconut_match_set_name_sig = _coconut.unmatched  #449 (line in Coconut source)
+                _coconut_match_set_name_ref = _coconut.unmatched  #449 (line in Coconut source)
+                sigs = _coconut.unmatched  #449 (line in Coconut source)
+                refs = _coconut.unmatched  #449 (line in Coconut source)
+                sig = _coconut.unmatched  #449 (line in Coconut source)
+                ref = _coconut.unmatched  #449 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #449 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #449 (line in Coconut source)
@@ -916,12 +916,12 @@ def balance(freq: int) -> SigFun[(_coconut.typing.Tuple[float, float]), float]: 
         @_coconut_match_params('1 _coconut_match_arg_0')  #458 (line in Coconut source)
         def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #458 (line in Coconut source)
             if TYPE_CHECKING:  #458 (line in Coconut source)
-                _coconut_match_set_name_sigs = _coconut_sentinel  #458 (line in Coconut source)
-                _coconut_match_set_name_refs = _coconut_sentinel  #458 (line in Coconut source)
-                _coconut_match_set_name_sig = _coconut_sentinel  #458 (line in Coconut source)
-                sigs = _coconut_sentinel  #458 (line in Coconut source)
-                refs = _coconut_sentinel  #458 (line in Coconut source)
-                sig = _coconut_sentinel  #458 (line in Coconut source)
+                _coconut_match_set_name_sigs = _coconut.unmatched  #458 (line in Coconut source)
+                _coconut_match_set_name_refs = _coconut.unmatched  #458 (line in Coconut source)
+                _coconut_match_set_name_sig = _coconut.unmatched  #458 (line in Coconut source)
+                sigs = _coconut.unmatched  #460 (line in Coconut source)
+                refs = _coconut.unmatched  #460 (line in Coconut source)
+                sig = _coconut.unmatched  #460 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #458 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #458 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa08b3dfd
+# __coconut_hash__ = 0xbd4846e9
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Cache/LRU/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -158,6 +158,7 @@ class LRU(_coconut_data_fields_LRU[_coconut_typevar_K_0, _coconut_typevar_V_0], 
         _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (maxSize, now, queue,) = _coconut.data_field_getters(3)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
@@ -296,8 +297,8 @@ def lookup(key: _coconut_typevar_K_6, lru: LRU[_coconut_typevar_K_6, _coconut_ty
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #111 (line in Coconut source)
     if TYPE_CHECKING:  #111 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #111 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #111 (line in Coconut source)
-        x = _coconut_sentinel  #111 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #111 (line in Coconut source)
+        x = _coconut.unmatched  #111 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #111 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #111 (line in Coconut source)
@@ -355,10 +356,10 @@ def delete(key: _coconut_typevar_K_7, lru: LRU[_coconut_typevar_K_7, _coconut_ty
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #120 (line in Coconut source)
     if TYPE_CHECKING:  #120 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #120 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #120 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #120 (line in Coconut source)
-        x = _coconut_sentinel  #120 (line in Coconut source)
-        rest = _coconut_sentinel  #120 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #120 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #120 (line in Coconut source)
+        x = _coconut.unmatched  #120 (line in Coconut source)
+        rest = _coconut.unmatched  #120 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #120 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #120 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #120 (line in Coconut source)
@@ -419,12 +420,12 @@ def pop(lru: LRU[_coconut_typevar_K_8, _coconut_typevar_V_8]) -> (_coconut.typin
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #130 (line in Coconut source)
     if TYPE_CHECKING:  #130 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #130 (line in Coconut source)
-        _coconut_match_set_name_k = _coconut_sentinel  #130 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #130 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #130 (line in Coconut source)
-        k = _coconut_sentinel  #130 (line in Coconut source)
-        x = _coconut_sentinel  #130 (line in Coconut source)
-        rest = _coconut_sentinel  #130 (line in Coconut source)
+        _coconut_match_set_name_k = _coconut.unmatched  #130 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #130 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #130 (line in Coconut source)
+        k = _coconut.unmatched  #130 (line in Coconut source)
+        x = _coconut.unmatched  #130 (line in Coconut source)
+        rest = _coconut.unmatched  #130 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #130 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #130 (line in Coconut source)
         if _coconut_match_temp_6 is not None:  #130 (line in Coconut source)

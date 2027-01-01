@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96a002bf
+# __coconut_hash__ = 0x5da05065
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -229,10 +229,10 @@ def test_loop() -> None:  #107 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #108 (line in Coconut source)
     def factorial(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #108 (line in Coconut source)
         if TYPE_CHECKING:  #108 (line in Coconut source)
-            _coconut_match_set_name_n = _coconut_sentinel  #108 (line in Coconut source)
-            _coconut_match_set_name_rec = _coconut_sentinel  #108 (line in Coconut source)
-            n = _coconut_sentinel  #108 (line in Coconut source)
-            rec = _coconut_sentinel  #108 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut.unmatched  #108 (line in Coconut source)
+            _coconut_match_set_name_rec = _coconut.unmatched  #108 (line in Coconut source)
+            n = _coconut.unmatched  #108 (line in Coconut source)
+            rec = _coconut.unmatched  #108 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #108 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #108 (line in Coconut source)
@@ -274,10 +274,10 @@ def test_loop() -> None:  #107 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #114 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #114 (line in Coconut source)
                 if TYPE_CHECKING:  #114 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #114 (line in Coconut source)
-                    _coconut_match_set_name_get = _coconut_sentinel  #114 (line in Coconut source)
-                    x = _coconut_sentinel  #114 (line in Coconut source)
-                    get = _coconut_sentinel  #114 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut.unmatched  #114 (line in Coconut source)
+                    _coconut_match_set_name_get = _coconut.unmatched  #114 (line in Coconut source)
+                    x = _coconut.unmatched  #114 (line in Coconut source)
+                    get = _coconut.unmatched  #114 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #114 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #114 (line in Coconut source)
@@ -337,6 +337,7 @@ class Circuit(_coconut_data_fields_Circuit[_coconut_typevar_A_0, _coconut_typeva
         _asdict = _coconut.data_fields_asdict  #117 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #117 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #117 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #117 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (step,) = _coconut.data_field_getters(1)  #117 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
 
@@ -387,10 +388,10 @@ def run_circuit(circuit: Circuit, xs: _coconut.typing.Iterable[T.Any]) -> T.List
         @_coconut_match_params('1 _coconut_match_arg_0, x')  #145 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
             if TYPE_CHECKING:  #145 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_sentinel  #145 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #145 (line in Coconut source)
-                c = _coconut_sentinel  #145 (line in Coconut source)
-                x = _coconut_sentinel  #145 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut.unmatched  #145 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #145 (line in Coconut source)
+                c = _coconut.unmatched  #147 (line in Coconut source)
+                x = _coconut.unmatched  #147 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #147 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #145 (line in Coconut source)
@@ -424,10 +425,10 @@ def test_user_defined_arrow() -> None:  #154 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #157 (line in Coconut source)
     def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #157 (line in Coconut source)
         if TYPE_CHECKING:  #157 (line in Coconut source)
-            _coconut_match_set_name_t = _coconut_sentinel  #157 (line in Coconut source)
-            _coconut_match_set_name_n = _coconut_sentinel  #157 (line in Coconut source)
-            t = _coconut_sentinel  #157 (line in Coconut source)
-            n = _coconut_sentinel  #157 (line in Coconut source)
+            _coconut_match_set_name_t = _coconut.unmatched  #157 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut.unmatched  #157 (line in Coconut source)
+            t = _coconut.unmatched  #157 (line in Coconut source)
+            n = _coconut.unmatched  #157 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #157 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #157 (line in Coconut source)

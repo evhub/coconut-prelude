@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b50dfb2
+# __coconut_hash__ = 0x23d527fe
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Haxl/Core/Fetch.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -273,8 +273,8 @@ def _fetching(  #125 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #138 (line in Coconut source)
     if TYPE_CHECKING:  #138 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #138 (line in Coconut source)
-        _coconut_match_set_name_result = _coconut_sentinel  #138 (line in Coconut source)
-        result = _coconut_sentinel  #138 (line in Coconut source)
+        _coconut_match_set_name_result = _coconut.unmatched  #138 (line in Coconut source)
+        result = _coconut.unmatched  #138 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, IVarFull if TYPE_CHECKING or _coconut_type(IVarFull) is _coconut_type else _coconut_checkable(IVarFull)):  #138 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, IVarFull, 'IVarFull', 1)  # type: _coconut_matched_fields  #138 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #138 (line in Coconut source)
@@ -324,8 +324,8 @@ def _fetchingNew(e: Env, req: T.Any, entry: CacheEntry) -> Result:  #149 (line i
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #158 (line in Coconut source)
     if TYPE_CHECKING:  #158 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #158 (line in Coconut source)
-        _coconut_match_set_name_result = _coconut_sentinel  #158 (line in Coconut source)
-        result = _coconut_sentinel  #158 (line in Coconut source)
+        _coconut_match_set_name_result = _coconut.unmatched  #158 (line in Coconut source)
+        result = _coconut.unmatched  #158 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #158 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #158 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #158 (line in Coconut source)
@@ -720,8 +720,8 @@ def _cachingResult(  #256 (line in Coconut source)
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #272 (line in Coconut source)
     if TYPE_CHECKING:  #272 (line in Coconut source)
         _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #272 (line in Coconut source)
-        _coconut_match_set_name_known = _coconut_sentinel  #272 (line in Coconut source)
-        known = _coconut_sentinel  #272 (line in Coconut source)
+        _coconut_match_set_name_known = _coconut.unmatched  #272 (line in Coconut source)
+        known = _coconut.unmatched  #272 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, IVarFull if TYPE_CHECKING or _coconut_type(IVarFull) is _coconut_type else _coconut_checkable(IVarFull)):  #272 (line in Coconut source)
         _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_3, IVarFull, 'IVarFull', 1)  # type: _coconut_matched_fields  #272 (line in Coconut source)
         if _coconut_match_temp_18 is not None:  #272 (line in Coconut source)
@@ -950,8 +950,8 @@ def _howToFetch(e: Env, batch: BlockedFetches) -> PerformFetch:  #359 (line in C
     _coconut_case_match_check_4 = False  # type: _coconut.bool  #361 (line in Coconut source)
     if TYPE_CHECKING:  #361 (line in Coconut source)
         _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #361 (line in Coconut source)
-        _coconut_match_set_name_state = _coconut_sentinel  #361 (line in Coconut source)
-        state = _coconut_sentinel  #361 (line in Coconut source)
+        _coconut_match_set_name_state = _coconut.unmatched  #361 (line in Coconut source)
+        state = _coconut.unmatched  #361 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_4, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #361 (line in Coconut source)
         _coconut_match_temp_25 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #361 (line in Coconut source)
         if _coconut_match_temp_25 is not None:  #361 (line in Coconut source)
@@ -1176,8 +1176,8 @@ def _withStats(e: Env, batch: BlockedFetches, perform: PerformFetch) -> PerformF
     _coconut_case_match_check_5 = False  # type: _coconut.bool  #412 (line in Coconut source)
     if TYPE_CHECKING:  #412 (line in Coconut source)
         _coconut_case_match_to_5_orig = _coconut_case_match_to_5  #412 (line in Coconut source)
-        _coconut_match_set_name_run = _coconut_sentinel  #412 (line in Coconut source)
-        run = _coconut_sentinel  #412 (line in Coconut source)
+        _coconut_match_set_name_run = _coconut.unmatched  #412 (line in Coconut source)
+        run = _coconut.unmatched  #412 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_5, SyncFetch if TYPE_CHECKING or _coconut_type(SyncFetch) is _coconut_type else _coconut_checkable(SyncFetch)):  #412 (line in Coconut source)
         _coconut_match_temp_35 = _coconut_match_fields(_coconut_case_match_to_5, SyncFetch, 'SyncFetch', 1)  # type: _coconut_matched_fields  #412 (line in Coconut source)
         if _coconut_match_temp_35 is not None:  #412 (line in Coconut source)
@@ -1197,8 +1197,8 @@ def _withStats(e: Env, batch: BlockedFetches, perform: PerformFetch) -> PerformF
     if _coconut_case_match_check_5 is False:  #422 (line in Coconut source)
         if TYPE_CHECKING:  #422 (line in Coconut source)
             _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #422 (line in Coconut source)
-            _coconut_match_set_name_run = _coconut_sentinel  #422 (line in Coconut source)
-            run = _coconut_sentinel  #422 (line in Coconut source)
+            _coconut_match_set_name_run = _coconut.unmatched  #422 (line in Coconut source)
+            run = _coconut.unmatched  #422 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_5, AsyncFetch if TYPE_CHECKING or _coconut_type(AsyncFetch) is _coconut_type else _coconut_checkable(AsyncFetch)):  #422 (line in Coconut source)
             _coconut_match_temp_36 = _coconut_match_fields(_coconut_case_match_to_5, AsyncFetch, 'AsyncFetch', 1)  # type: _coconut_matched_fields  #422 (line in Coconut source)
             if _coconut_match_temp_36 is not None:  #422 (line in Coconut source)
@@ -1212,8 +1212,8 @@ def _withStats(e: Env, batch: BlockedFetches, perform: PerformFetch) -> PerformF
     if _coconut_case_match_check_5 is False:  #426 (line in Coconut source)
         if TYPE_CHECKING:  #426 (line in Coconut source)
             _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #426 (line in Coconut source)
-            _coconut_match_set_name_run = _coconut_sentinel  #426 (line in Coconut source)
-            run = _coconut_sentinel  #426 (line in Coconut source)
+            _coconut_match_set_name_run = _coconut.unmatched  #426 (line in Coconut source)
+            run = _coconut.unmatched  #426 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_5, BackgroundFetch if TYPE_CHECKING or _coconut_type(BackgroundFetch) is _coconut_type else _coconut_checkable(BackgroundFetch)):  #426 (line in Coconut source)
             _coconut_match_temp_37 = _coconut_match_fields(_coconut_case_match_to_5, BackgroundFetch, 'BackgroundFetch', 1)  # type: _coconut_matched_fields  #426 (line in Coconut source)
             if _coconut_match_temp_37 is not None:  #426 (line in Coconut source)
@@ -1295,10 +1295,10 @@ def _counting(  #466 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #477 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #477 (line in Coconut source)
             if TYPE_CHECKING:  #477 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_sentinel  #477 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #477 (line in Coconut source)
-                s = _coconut_sentinel  #477 (line in Coconut source)
-                i = _coconut_sentinel  #477 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut.unmatched  #477 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut.unmatched  #477 (line in Coconut source)
+                s = _coconut.unmatched  #477 (line in Coconut source)
+                i = _coconut.unmatched  #477 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #477 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #477 (line in Coconut source)

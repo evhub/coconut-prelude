@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1bcfbe9
+# __coconut_hash__ = 0x45f2ef9d
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_cron.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -181,8 +181,8 @@ def parsed(s: str) -> CronSchedule:  #80 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #82 (line in Coconut source)
     if TYPE_CHECKING:  #82 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #82 (line in Coconut source)
-        _coconut_match_set_name_schedule = _coconut_sentinel  #82 (line in Coconut source)
-        schedule = _coconut_sentinel  #82 (line in Coconut source)
+        _coconut_match_set_name_schedule = _coconut.unmatched  #82 (line in Coconut source)
+        schedule = _coconut.unmatched  #82 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #82 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #82 (line in Coconut source)
@@ -195,8 +195,8 @@ def parsed(s: str) -> CronSchedule:  #80 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #84 (line in Coconut source)
         if TYPE_CHECKING:  #84 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #84 (line in Coconut source)
-            _coconut_match_set_name_message = _coconut_sentinel  #84 (line in Coconut source)
-            message = _coconut_sentinel  #84 (line in Coconut source)
+            _coconut_match_set_name_message = _coconut.unmatched  #84 (line in Coconut source)
+            message = _coconut.unmatched  #84 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #84 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #84 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #84 (line in Coconut source)
@@ -414,8 +414,8 @@ def test_next_match(seed: int):  #268 (line in Coconut source)
     _coconut_case_match_to_1 = nextMatch(schedule, now)  #280 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #281 (line in Coconut source)
     if TYPE_CHECKING:  #281 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #281 (line in Coconut source)
-        found = _coconut_sentinel  #281 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut.unmatched  #281 (line in Coconut source)
+        found = _coconut.unmatched  #281 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #281 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #281 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #281 (line in Coconut source)
@@ -496,8 +496,8 @@ def test_schedule(capsys):  #350 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #352 (line in Coconut source)
     if TYPE_CHECKING:  #352 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #352 (line in Coconut source)
-        _coconut_match_set_name_jobs = _coconut_sentinel  #352 (line in Coconut source)
-        jobs = _coconut_sentinel  #352 (line in Coconut source)
+        _coconut_match_set_name_jobs = _coconut.unmatched  #352 (line in Coconut source)
+        jobs = _coconut.unmatched  #352 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #352 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #352 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #352 (line in Coconut source)

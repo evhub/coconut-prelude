@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x88c045c5
+# __coconut_hash__ = 0x1c5aeaf8
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Profile.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -169,8 +169,6 @@ else:  #32 (line in Coconut source)
     @_coconut_match_params('0 results, done, stack', {"results": 'T.Dict[Entry, Result]', "done": 'T.Dict[Entry, None]', "stack": 'T.List[Entry]', "return": 'T.Dict[Entry, None]'})  #32 (line in Coconut source)
     def _put_in_order(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)
 
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #32 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #32 (line in Coconut source)
         while True:  #32 (line in Coconut source)
             _coconut_match_check_0 = False  # type: _coconut.bool  #32 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #32 (line in Coconut source)
@@ -216,7 +214,7 @@ else:  #32 (line in Coconut source)
                     except _coconut.NameError:  #48 (line in Coconut source)
                         _coconut_tre_check_0 = False  #48 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #48 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(results, done, stack)  #48 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (results, done, stack,), {}  #48 (line in Coconut source)
                         continue  #48 (line in Coconut source)
                     else:  #48 (line in Coconut source)
                         return _coconut_tail_call_of(_put_in_order)(results, done, stack)  #48 (line in Coconut source)
@@ -337,10 +335,10 @@ def _trace_events(process: int, traces: T.List[Trace]) -> _coconut.typing.Iterab
         @_coconut_match_params('1 _coconut_match_arg_0, trace')  #125 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #125 (line in Coconut source)
             if TYPE_CHECKING:  #125 (line in Coconut source)
-                _coconut_match_set_name_ends = _coconut_sentinel  #125 (line in Coconut source)
-                _coconut_match_set_name_trace = _coconut_sentinel  #125 (line in Coconut source)
-                ends = _coconut_sentinel  #125 (line in Coconut source)
-                trace = _coconut_sentinel  #125 (line in Coconut source)
+                _coconut_match_set_name_ends = _coconut.unmatched  #125 (line in Coconut source)
+                _coconut_match_set_name_trace = _coconut.unmatched  #125 (line in Coconut source)
+                ends = _coconut.unmatched  #126 (line in Coconut source)
+                trace = _coconut.unmatched  #126 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #126 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #125 (line in Coconut source)
@@ -379,10 +377,10 @@ def _trace_events(process: int, traces: T.List[Trace]) -> _coconut.typing.Iterab
         @_coconut_match_params('2 trace, _coconut_match_arg_1')  #110 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
             if TYPE_CHECKING:  #110 (line in Coconut source)
-                _coconut_match_set_name_trace = _coconut_sentinel  #110 (line in Coconut source)
-                _coconut_match_set_name_line = _coconut_sentinel  #110 (line in Coconut source)
-                trace = _coconut_sentinel  #110 (line in Coconut source)
-                line = _coconut_sentinel  #110 (line in Coconut source)
+                _coconut_match_set_name_trace = _coconut.unmatched  #110 (line in Coconut source)
+                _coconut_match_set_name_line = _coconut.unmatched  #110 (line in Coconut source)
+                trace = _coconut.unmatched  #110 (line in Coconut source)
+                line = _coconut.unmatched  #110 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #112 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #110 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4141f455
+# __coconut_hash__ = 0x146bfafa
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Http.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -401,8 +401,8 @@ def getRequestHeader(head: RequestHead, name: CI[bytes]) -> bytes:  #178 (line i
     _coconut_case_match_to_0 = lookup(name, head.requestHeaders)  #183 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #184 (line in Coconut source)
     if TYPE_CHECKING:  #184 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #184 (line in Coconut source)
-        value = _coconut_sentinel  #184 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut.unmatched  #184 (line in Coconut source)
+        value = _coconut.unmatched  #184 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #184 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #184 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #184 (line in Coconut source)
@@ -428,8 +428,8 @@ def getResponseHeader(head: ResponseHead, name: CI[bytes]) -> bytes:  #192 (line
     _coconut_case_match_to_1 = lookup(name, head.responseHeaders)  #197 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #198 (line in Coconut source)
     if TYPE_CHECKING:  #198 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #198 (line in Coconut source)
-        value = _coconut_sentinel  #198 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut.unmatched  #198 (line in Coconut source)
+        value = _coconut.unmatched  #198 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #198 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #198 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #198 (line in Coconut source)

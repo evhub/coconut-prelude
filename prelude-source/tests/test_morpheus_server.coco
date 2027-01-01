@@ -1,0 +1,400 @@
+"""Data.Morpheus: APIs from types, with the examples of morpheus-graphql-server's tests."""
+
+import json
+
+import pytest
+import typing as T
+
+from prelude.base.classes import Monadic, pure
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.Aeson import \encode
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Morpheus import deriveApp, runApp
+from prelude.Data.Morpheus.Types import *  # NOQA (all of it is tested)
+from prelude.Data.Sequence import Seq
+from prelude.tests.morpheus_examples import SERVER
+from prelude.tests.test_morpheus import request
+
+
+def answers(app: T.Any, examples: (str; str; str; str)$[]) -> T.Any[] =
+    """The names, answers, and expected answers of the examples that differ."""
+    [
+        (name, found, wanted)
+        for name, query, variables, expected in examples
+        for found, wanted in [(
+            json.loads(\encode(runApp(app, request(query, variables)).val)),
+            json.loads(expected),
+        )]
+        if found != wanted
+    ]
+
+
+def q(x: T.Any) -> RootResolver = RootResolver(x)
+
+
+union TwoCon:
+    data LA
+    data LB
+
+
+union ThreeCon:
+    data T1
+    data T2
+    data T3
+
+
+union Level:
+    data L0
+    data L1
+    data L2
+    data L3
+    data L4
+    data L5
+    data L6
+
+
+def enums():
+    data TestArgs[A](level: A)
+
+    data Query(
+        test: TestArgs[Level] -> Monadic[Level],
+        test2: TestArgs[TwoCon] -> Monadic[TwoCon],
+        test3: TestArgs[ThreeCon] -> Monadic[ThreeCon],
+    )
+
+    return q(Query(.level ..> pure, .level ..> pure, .level ..> pure))
+
+
+def scalars():
+    data Arg[A](value: A)
+
+    data Query(
+        testFloat: Arg[float] -> Monadic[float],
+        testInt: Arg[int] -> Monadic[int],
+        testString: Arg[str] -> Monadic[str],
+    )
+
+    return q(Query(.value ..> pure, .value ..> pure, .value ..> pure))
+
+
+data InputObject(field: str, nullableField: Maybe[int], recursive: Maybe[InputObject]):
+    __record_syntax__ = True
+
+
+def objects():
+    data Arg[A](value: A)
+    data Query(input: Arg[InputObject] -> Monadic[str])
+    return q(Query(.value ..> show ..> pure))
+
+
+def pos(*names) = [fieldDirective(n, Rename(f"_{i}")) for i, n in enumerate(names)]
+
+
+type Coll[A] = Arg[T.Literal["value"], A] -> Monadic[A]
+
+
+def collections():
+    @directives(InputTypeNamespace("Input"), *pos("a", "b", "c", "d"))
+    data Product(a: str, b: int, c: bool, d: float?)
+
+    data Query(
+        testSet: Coll[frozenset[int]],
+        testNonEmpty: Coll[NonEmpty[int]],
+        tesSeq: Coll[Seq[int]],
+        testVector: Coll[T.Tuple[int, ...]],
+        testProduct: Coll[Product], testTuple: Coll[(str; int)], testMap: Coll[T.Mapping[str, int]], testAssoc: Coll[(str; int)[]])
+
+    r = .argValue ..> pure
+    return q(Query(r, r, r, r, r, r, r, r))
+
+
+def coll(inp):
+    data Deity(name: str, age: int)
+    D: T.Any = directives(InputTypeNamespace("Input"))(Deity) if inp else Deity
+    data DeityArgs(input: D)
+    data Query(deity: DeityArgs -> Monadic[D])
+    return q(Query(const(pure(Deity("Morpheus", 1000)))))
+
+
+def namecoll():
+    data A(aText: str, aInt: int)
+    A1 = A
+
+    def other():
+        data A(bla: int)
+        return A
+
+    A2: T.Any = other()
+    data Query(a1: A1, a2: A2)
+    return q(Query(A("", 0), A2(0)))
+
+
+data WA(aText: Monadic[str], aInt: int)
+data Wrapped[A, B](fieldA: A, fieldB: B)
+type Wrapped1 = Wrapped[int, int]
+type Wrapped2 = Wrapped[Wrapped[str, int], str]
+
+
+def wrapped():
+    data Query(a1: WA, a2: Wrapped1?, a3: Maybe[Wrapped2])
+    data Mutation(mut1: WA?, mut2: Wrapped1?, mut3: Wrapped2?)
+
+    data Subscription(
+        sub1: SubscriptionField[str, WA?],
+        sub2: SubscriptionField[str, Monadic[Wrapped1?]],
+        sub3: SubscriptionField[str, Wrapped2?],
+    )
+
+    s = subscribe("Channel", pure(constRes(None)))
+    return RootResolver(
+        Query(WA(pure("test1"), 0), None, nothing),
+        Mutation(None, None, None),
+        Subscription(s, s, s),
+    )
+
+
+data Character_(name: str, age: int):
+    __typeName__ = "Character"
+
+
+data DeityG(name: str, age: int, power: str):
+    __typeName__ = "Deity"
+
+
+def guards():
+    union Implements:
+        data ImplementsDeity(x: DeityG)
+        data Creature(name: str, age: int)
+
+    data Query(characters: TypeGuard[Character_, Implements][])
+    return q(
+        Query(
+            [
+                ResolveType(ImplementsDeity(DeityG("Morpheus", 2000, "Shapeshift"))),
+                ResolveType(Creature("Lamia", 205)),
+            ]
+        )
+    )
+
+
+data A(aText: str, aInt: int)
+data B(bText: str, bInt: int)
+data C(cText: str, cInt: int)
+
+
+union Sum:
+    data SumA(x: A)
+    data SumB(x: B)
+
+
+def unions():
+    data Query(union_: Monadic[Sum[]], fc: C)
+    return q(Query(pure([SumA(A("at", 1)), SumB(B("bt", 2))]), C("", 3)))
+
+
+union Power:
+    data Thunderbolts
+    data Shapeshift
+    data Hurricanes
+
+
+data Deity(name: str, power: Power)
+
+
+data Hydra(name: str, age: int):
+    __record_syntax__ = True
+
+
+union Monster:
+    data MonsterHydra(x: Hydra)
+
+    data Cerberus(name: str):
+        __record_syntax__ = True
+
+    data UnidentifiedMonster
+
+
+union Character:
+    data CharacterDeity(x: Deity)
+    data Creature(creatureName: str, creatureAge: int)
+    data BoxedDeity(boxedDeity: Deity)
+    data ScalarRecord(scalarText: str)
+    data CharacterAge(a: int)
+    data SomeDeity(a: Deity)
+    data SomeCompound(a: int, b: str)
+    data Zeus
+    data Cronus
+
+
+directives(*pos("a", "b"))(T.cast(T.Any, Character))
+
+
+def inference():
+    d = Deity("Morpheus", Shapeshift())
+    data MonsterArgs(monster: Monster)
+
+    data Query(
+        deity: Deity,
+        character: Character[],
+        showMonster: MonsterArgs -> Monadic[str],
+        unitType: Monadic[Unit],
+    )
+
+    return q(Query(d, [CharacterDeity(d), Creature("Lamia", 205), BoxedDeity(d), ScalarRecord("Some Text"), SomeDeity(d), CharacterAge(12), SomeCompound(21, "some text"), Zeus(), Cronus()],
+        .monster ..> show ..> pure, pure(())))
+
+
+def tagged():
+    data A(a1: str, a2: int):
+        __record_syntax__ = True
+
+    data B(b1: str):
+        __record_syntax__ = True
+
+    data C(c1: int):
+        __record_syntax__ = True
+
+    data Query(
+        field1: A -> B -> C -> Monadic[str],
+        field2: (A, Arg[T.Literal["b1"], str], Arg[T.Literal["c1"], int]) -> Monadic[
+            str
+        ],
+    )
+
+    return q(
+        Query(a => b => c => pure(show((a, b, c))), (a, b, c) => pure(show((a, b, c))))
+    )
+
+
+def taggedf():
+    data A(a1: str, a2: int)
+    data B(a2: str)
+    data Query(field1: A -> B -> Monadic[str])
+    return q(Query(a => b => pure(show((a, b)))))
+
+
+def objenum():
+    data MyEnum
+    @directives(*pos("a"))
+    data MyObject(a: int)
+    data Query(enum: MyEnum, object_: MyObject)
+    return q(Query(MyEnum(), MyObject(0)))
+
+
+def names():
+    data Input(data_: str)
+    data Query(type_: Arg[T.Literal["in"], Input] -> str)
+    return q(Query(.argValue.data_))
+
+
+# directives
+data PowerD(name: str, isLimited: bool) from GQLDirective:
+    __locations__ = ["OBJECT"]
+    __typeName__ = "Power"
+
+
+@directives(PowerD("Lightning bolts", False), Prefixes("", "Mythology"), Suffixes("", "_"),
+    fieldDirective("deprecatedField", Deprecated()), fieldDirective("deprecatedFieldWithReason", Deprecated(Just("this should be deprecated"))))
+data MythologyDeity_(
+    deityName: str,
+    deprecatedField: str?,
+    deprecatedFieldWithReason: bool,
+)
+
+
+@directives(
+    enumDirective("Sparta", Deprecated()),
+    enumDirective("Delphi", Deprecated(Just("oracle left the place"))),
+    enumDirective("Argos", Deprecated(Just("for some reason"))),
+)
+union City:
+    data Athens
+    data Sparta
+    data Corinth
+    data Delphi
+    data Argos
+
+
+def definition():
+    data Query(deity: MythologyDeity_, city: City)
+    return q(Query(MythologyDeity_("morpheus", None, False), Corinth()))
+
+
+def enumv():
+    @directives(
+        enumDirective("Sparta", Describe("city of warriors")),
+        enumDirective("Delphi", Describe("city of oracle")),
+        enumDirective("ARgos", Describe("city of argonauts")),
+        enumDirective("Sparta", Rename("sparta")), enumDirective("Delphi", Rename("delphi")), enumDirective("Athens", Rename("_athens")), enumDirective("CORINTH__UGLY_ENUM_NAME", Rename("corinth")), enumDirective("ARgos", Rename("argos")))
+    union City:
+        data Athens
+        data Sparta
+        data CORINTH__UGLY_ENUM_NAME
+        data Delphi
+        data ARgos
+
+    data Query(
+        cities: City[],
+        printCities: Arg[T.Literal["cities"], City[]] -> Monadic[str],
+    )
+
+    return q(
+        Query(
+            [Athens(), Sparta(), CORINTH__UGLY_ENUM_NAME(), Delphi(), ARgos()],
+            .argValue ..> show ..> pure,
+        )
+    )
+
+
+def fieldv():
+    @directives(
+        InputTypeNamespace("Input"),
+        fieldDirective("n", Describe("name of the deity")),
+        fieldDirective("p", Describe("extraterrestrial ability")),
+        fieldDirective("n", Rename("name")),
+        fieldDirective("p", Rename("power")),
+    )
+    data Deity(n: str, p: Maybe[str]):
+        __record_syntax__ = True
+
+    data Query(deity: Deity, printDeity: Arg[T.Literal["deity"], Deity] -> Monadic[str])
+    return q(
+        Query(Deity("Morpheus", Just("Shapeshifting")), .argValue ..> show ..> pure)
+    )
+
+
+def typev():
+    @directives(Describe("A supernatural being considered divine and sacred"))
+    data Deity(name: str, power: str?)
+    data Query(deity: Deity)
+    return q(Query(Deity("morpheus", None)))
+
+
+APIS: ((str; () -> RootResolver))[] = [
+    ("Input/enums", () => enums()),
+    ("Input/scalars", () => scalars()),
+    ("Input/objects", () => objects()),
+    ("Input/collections", () => collections()),
+    ("Collision/category-collision-success", () => coll(True)),
+    ("Collision/category-collision-fail", () => coll(False)),
+    ("Collision/name-collision", () => namecoll()),
+    ("Inference/wrapped-type", () => wrapped()),
+    ("Inference/type-guards", () => guards()),
+    ("Inference/union-type", () => unions()),
+    ("Inference/type-inference", () => inference()),
+    ("Inference/tagged-arguments", () => tagged()),
+    ("Inference/tagged-arguments-fail", () => taggedf()),
+    ("Inference/object-and-enum", () => objenum()),
+    ("Inference/names", () => names()),
+    ("Directive/definition", () => definition()),
+    ("Directive/enum-visitor", () => enumv()),
+    ("Directive/field-visitor", () => fieldv()),
+    ("Directive/type-visitor", () => typev()),
+]
+
+
+@pytest.mark.parametrize("name, api", APIS, ids=[name for name, _ in APIS])
+def test_examples(name, api) -> None:
+    examples = [x for x in SERVER if x[0].startswith(name + "/") or x[0] == name]
+    assert examples and answers(deriveApp(api()), examples) == []

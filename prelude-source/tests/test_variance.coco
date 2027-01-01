@@ -3,7 +3,10 @@ Tests that types which only hold or give values are covariant: each function her
 only type-checks if what it's given can be used where it's returned.
 """
 
+import typing as T
+
 from prelude import Either, IO, Just, Left, Maybe, Right
+from prelude.Control.Monad.Logic import Logic, observeAll
 from prelude.Control.Monad.STM import STM
 from prelude.Data.DList import DList, fromList as toDList
 from prelude.Data.Functor.Identity import Identity
@@ -13,6 +16,7 @@ from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Monoid import Sum
 from prelude.Data.Sequence import fromList as toSeq, Seq
 from prelude.Data.Tree import Node
+from prelude.Text.Parsec import Parsec, digit, parse
 from prelude.Validation import Success, Validation
 
 
@@ -55,6 +59,12 @@ def io(x: IO[int]) -> IO[int | str] = x
 def stm(x: STM[Just[int]]) -> STM[Maybe[int | str]] = x
 
 
+def parsec(x: Parsec[bool]) -> Parsec[int] = x
+
+
+def logic(x: Logic[bool]) -> Logic[int] = x
+
+
 def test_covariant_types() -> None:
     action = IO(() => 1)
     transaction = STM.__pure__(Just(1))
@@ -71,6 +81,8 @@ def test_covariant_types() -> None:
     assert sum_(Sum(True)) == Sum(True)
     assert io(action) is action
     assert stm(transaction) is transaction
+    assert parse(parsec(digit.__fmap__((.=="1"))), "", "1") == Right(True)
+    assert observeAll(logic(T.cast(T.Any, Logic).__pure__(True))) == [True]
 
 
 def test_errors_of_several_types() -> None:

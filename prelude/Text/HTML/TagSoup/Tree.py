@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9e4edd6d
+# __coconut_hash__ = 0x70d2cbf3
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -115,7 +115,8 @@ from prelude.base.deriving import Read  #15 (line in Coconut source)
 
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #19 (line in Coconut source)
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #29 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_TagTree: 'TagTree[_coconut.typing.Any]'  #19 (line in Coconut source)
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    class _coconut_type_first_TagTree(_coconut.type_first['TagTree']): pass  # pyright: ignore[reportMissingTypeArgument]  #19 (line in Coconut source)
 @deriving(Ord, Read)  #18 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('TagTree'))  #19 (line in Coconut source)
 class _coconut_union_TagTree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_S_0]):  #19 (line in Coconut source)
@@ -216,7 +217,9 @@ class _coconut_union_TagTree(_coconut.union_base, _coconut.typing.Generic[_cocon
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #19 (line in Coconut source)
 if TYPE_CHECKING:  #25 (line in Coconut source)
-    class _coconut_data_fields_TagBranch(_coconut.typing.Tuple['_coconut_typevar_S_0', '_coconut.typing.Sequence[Attribute[_coconut_typevar_S_0]]', '_coconut.typing.Sequence[TagTree[_coconut_typevar_S_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0]):  #25 (line in Coconut source)
+    class _coconut_data_tuple_TagBranch(_coconut.typing.Tuple['_coconut_typevar_S_0', '_coconut.typing.Sequence[Attribute[_coconut_typevar_S_0]]', '_coconut.typing.Sequence[TagTree[_coconut_typevar_S_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0]):  #25 (line in Coconut source)
+        pass  #25 (line in Coconut source)
+    class _coconut_data_fields_TagBranch(_coconut_type_first_TagTree, _coconut_data_tuple_TagBranch[_coconut_typevar_S_0], _coconut.typing.Generic[_coconut_typevar_S_0]):  #25 (line in Coconut source)
         __match_args__ = ('name', 'attributes', 'inside')  #25 (line in Coconut source)
         def __new__(cls, name: '_coconut_typevar_S_0', attributes: '_coconut.typing.Sequence[Attribute[_coconut_typevar_S_0]]', inside: '_coconut.typing.Sequence[TagTree[_coconut_typevar_S_0]]'):  #25 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #25 (line in Coconut source)
@@ -253,11 +256,14 @@ class TagBranch(_coconut_union_TagTree[_coconut_typevar_S_0], _coconut_data_fiel
         _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #25 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, attributes, inside,) = _coconut.data_field_getters(3)  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'attributes', 'inside'))  #25 (line in Coconut source)
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    class _coconut_data_fields_TagLeaf(_coconut.typing.Tuple['Tag[_coconut_typevar_S_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0]):  #26 (line in Coconut source)
+    class _coconut_data_tuple_TagLeaf(_coconut.typing.Tuple['Tag[_coconut_typevar_S_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_S_0]):  #26 (line in Coconut source)
+        pass  #26 (line in Coconut source)
+    class _coconut_data_fields_TagLeaf(_coconut_type_first_TagTree, _coconut_data_tuple_TagLeaf[_coconut_typevar_S_0], _coconut.typing.Generic[_coconut_typevar_S_0]):  #26 (line in Coconut source)
         __match_args__ = ('tag',)  #26 (line in Coconut source)
         def __new__(cls, tag: 'Tag[_coconut_typevar_S_0]'):  #26 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #26 (line in Coconut source)
@@ -286,12 +292,14 @@ class TagLeaf(_coconut_union_TagTree[_coconut_typevar_S_0], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (tag,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tag',))  #26 (line in Coconut source)
 
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    TagTree: _coconut.typing.TypeAlias = _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]]  #19 (line in Coconut source)
+    _coconut_never_type_TagTree: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_TagBranch[_coconut.typing.Any], _coconut_data_tuple_TagLeaf[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #19 (line in Coconut source)
+    TagTree: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_TagTree, TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]]  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     _coconut_union_TagTree.__union_variants__ = (TagBranch, TagLeaf)  #19 (line in Coconut source)
     _coconut_union_TagTree.__union__ = _coconut_union_TagTree  #19 (line in Coconut source)

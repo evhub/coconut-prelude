@@ -1,0 +1,232 @@
+"""
+Pipes.Text.Encoding: text in pieces, from and to bytes in pieces, which can
+end in the middle of a character.
+
+    text = decodeUtf8(PB.fromHandle(handle))  # returns the rest of the bytes
+
+    zoom(utf8, drawChar)  # a Pipes.Parse parser of bytes
+
+A decoder goes on for as long as it can. What it returns starts with the first
+bytes that are invalid, if there are any; otherwise it's empty. eof says which.
+"""
+
+import codecs as _codecs
+import typing as T
+
+from prelude.base.chunks import _some, _span
+from prelude.base.classes import bind, seqM
+from prelude.base.types import Left, Right, Unit, either
+from prelude.Control.Lens import view
+from prelude.Control.Lens.Lens import Lens, lens
+from prelude.Pipes import Producer, connect, yield_, _Return, _next
+import prelude.Pipes.Prelude as P
+
+
+#: type Codec = forall m r . Monad m => Lens' (Producer ByteString m r) (Producer Text m (Producer ByteString m r))
+type Codec = Lens
+
+
+def decode(codec: Codec, p: Producer[bytes, T.Any]) -> Producer[str, T.Any] =
+    """
+    decode :: ((b -> Constant b b) -> (a -> Constant b a)) -> a -> b
+    """
+    view(codec, p)
+
+
+def _decoded(name: str, bs: bytes) -> (str; int; bool):
+    """What can be decoded, how many bytes that is, and if the rest is invalid."""
+    convert = getattr(_codecs, f"{name}_decode")
+    result = safe_call(convert, bs, "strict", False)
+    match result.error:
+        case UnicodeDecodeError() as err:
+            return (*convert(bs[: err.start], "strict", False), True)
+        case _:
+            return (*result.unwrap(), False)
+
+
+def _decode_stream(
+    name: str,
+    held: bytes,
+    p: Producer[bytes, T.Any],
+) -> Producer[str, Producer[bytes, T.Any]] =
+    """held is the start of a character that came before p."""
+    _next(p) `bind` (found => (
+        _decode_chunk(name, held + found.x[0], found.x[1])
+        if found `isinstance` Right
+        # (what's held gets lost in Haskell)
+        else _Return(_some(held).__fmap__(const(found.x)))
+    ))
+
+
+def _decode_chunk(
+    name: str,
+    bs: bytes,
+    rest: Producer[bytes, T.Any],
+) -> Producer[str, Producer[bytes, T.Any]] =
+    _some(text) `bind` (_ => (
+        _Return(yield_(bs[n:]) `seqM` rest) if invalid
+        else _decode_stream(name, bs[n:], rest)
+    )) where:
+        text, n, invalid = _decoded(name, bs)
+
+
+def _codec(name: str, encoding: str) -> Codec = lens(
+    _decode_stream$(name, b""),
+    (_, p) => connect(p, P.map(.encode(encoding))) `bind` ident,
+)
+
+
+#: decodeUtf8 :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+decodeUtf8: Producer[bytes, T.Any] -> Producer[str, T.Any] = (
+    _decode_stream$("utf_8", b"")
+)
+
+#: decodeUtf8Pure :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+decodeUtf8Pure = decodeUtf8
+
+#: decodeUtf16LE :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+decodeUtf16LE: Producer[bytes, T.Any] -> Producer[str, T.Any] = (
+    _decode_stream$("utf_16_le", b"")
+)
+
+#: decodeUtf16BE :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+decodeUtf16BE: Producer[bytes, T.Any] -> Producer[str, T.Any] = (
+    _decode_stream$("utf_16_be", b"")
+)
+
+#: decodeUtf32LE :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+decodeUtf32LE: Producer[bytes, T.Any] -> Producer[str, T.Any] = (
+    _decode_stream$("utf_32_le", b"")
+)
+
+#: decodeUtf32BE :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+decodeUtf32BE: Producer[bytes, T.Any] -> Producer[str, T.Any] = (
+    _decode_stream$("utf_32_be", b"")
+)
+
+#: utf8 :: Codec
+utf8: Codec = _codec("utf_8", "utf-8")
+
+#: utf8Pure :: Codec
+utf8Pure: Codec = utf8
+
+#: utf16LE :: Codec
+utf16LE: Codec = _codec("utf_16_le", "utf-16-le")
+
+#: utf16BE :: Codec
+utf16BE: Codec = _codec("utf_16_be", "utf-16-be")
+
+#: utf32LE :: Codec
+utf32LE: Codec = _codec("utf_32_le", "utf-32-le")
+
+#: utf32BE :: Codec
+utf32BE: Codec = _codec("utf_32_be", "utf-32-be")
+
+
+def _ended(p: Producer[bytes, T.Any]) -> Producer[T.Any, T.Any] =
+    """A Left of what's left of p, or a Right of its result if nothing is."""
+    _next(p) `bind` (found => (
+        _Return(Right(found.x)) if found `isinstance` Left
+        else _Return(Left(yield_(found.x[0]) `seqM` found.x[1])) if found.x[0]
+        else _ended(found.x[1])
+    ))
+
+
+#: eof :: (Monad m, Monad (t m), MonadTrans t) => Lens' (t m (Producer ByteString m r)) (t m (Either (Producer ByteString m r) r))
+#: -- changes what a decoder returns to a Left of what's left, or a Right of the
+#: --  result if it has decoded everything
+eof: Lens = lens(
+    (. `bind` _ended), (_, decoded) => decoded.__fmap__(either$(ident, _Return))
+)
+
+
+def encodeUtf8(text: str) -> Producer[bytes, Unit] =
+    """
+    encodeUtf8 :: Monad m => Text -> Producer' ByteString m ()
+    """
+    yield_(text.encode("utf-8"))
+
+
+def encodeUtf16LE(text: str) -> Producer[bytes, Unit] =
+    """
+    encodeUtf16LE :: Monad m => Text -> Producer' ByteString m ()
+    """
+    yield_(text.encode("utf-16-le"))
+
+
+def encodeUtf16BE(text: str) -> Producer[bytes, Unit] =
+    """
+    encodeUtf16BE :: Monad m => Text -> Producer' ByteString m ()
+    """
+    yield_(text.encode("utf-16-be"))
+
+
+def encodeUtf32LE(text: str) -> Producer[bytes, Unit] =
+    """
+    encodeUtf32LE :: Monad m => Text -> Producer' ByteString m ()
+    """
+    yield_(text.encode("utf-32-le"))
+
+
+def encodeUtf32BE(text: str) -> Producer[bytes, Unit] =
+    """
+    encodeUtf32BE :: Monad m => Text -> Producer' ByteString m ()
+    """
+    yield_(text.encode("utf-32-be"))
+
+
+def encodeAscii(p: Producer[str, T.Any]) -> Producer[bytes, Producer[str, T.Any]] =
+    """
+    encodeAscii :: Monad m => Producer Text m r -> Producer ByteString m (Producer Text m r)
+    -- until there's something else, which the producer it returns starts with
+    """
+    connect(_span((.<="\x7f"), p), P.map(.encode("ascii")))
+
+
+def decodeAscii(p: Producer[bytes, T.Any]) -> Producer[str, Producer[bytes, T.Any]] =
+    """
+    decodeAscii :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+    """
+    connect(_span((.<=0x7F), p), P.map(.decode("ascii")))
+
+
+def encodeIso8859_1(p: Producer[str, T.Any]) -> Producer[bytes, Producer[str, T.Any]] =
+    """
+    encodeIso8859_1 :: Monad m => Producer Text m r -> Producer ByteString m (Producer Text m r)
+    """
+    connect(_span((.<="\xff"), p), P.map(.encode("latin-1")))
+
+
+def decodeIso8859_1(p: Producer[bytes, T.Any]) -> Producer[str, Producer[bytes, T.Any]] =
+    """
+    decodeIso8859_1 :: Monad m => Producer ByteString m r -> Producer Text m (Producer ByteString m r)
+    """
+    connect(p, P.map(.decode("latin-1"))).__fmap__(_Return)
+
+
+__all__ = [
+    "Codec",
+    "decode",
+    "eof",
+    "utf8",
+    "utf8Pure",
+    "utf16LE",
+    "utf16BE",
+    "utf32LE",
+    "utf32BE",
+    "decodeUtf8",
+    "decodeUtf8Pure",
+    "decodeUtf16LE",
+    "decodeUtf16BE",
+    "decodeUtf32LE",
+    "decodeUtf32BE",
+    "encodeUtf8",
+    "encodeUtf16LE",
+    "encodeUtf16BE",
+    "encodeUtf32LE",
+    "encodeUtf32BE",
+    "encodeAscii",
+    "decodeAscii",
+    "encodeIso8859_1",
+    "decodeIso8859_1",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8a7e27d4
+# __coconut_hash__ = 0xc4cfc276
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Completion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -212,10 +212,10 @@ def fallbackCompletion(first: CompletionFunc, second: CompletionFunc) -> Complet
         @_coconut_match_params('1 _coconut_match_arg_0')  #63 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
             if TYPE_CHECKING:  #63 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #63 (line in Coconut source)
-                _coconut_match_set_name_found = _coconut_sentinel  #63 (line in Coconut source)
-                rest = _coconut_sentinel  #63 (line in Coconut source)
-                found = _coconut_sentinel  #63 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut.unmatched  #63 (line in Coconut source)
+                _coconut_match_set_name_found = _coconut.unmatched  #63 (line in Coconut source)
+                rest = _coconut.unmatched  #64 (line in Coconut source)
+                found = _coconut.unmatched  #64 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #63 (line in Coconut source)
@@ -266,8 +266,6 @@ else:  #71 (line in Coconut source)
     @_coconut_match_params('0 esc, is_space, line, found=""', {"esc": 'Maybe[str]', "is_space": '_coconut.typing.Callable[[str], bool]', "line": 'str', "found": 'str', "return": '(_coconut.typing.Tuple[str, str])'})  #71 (line in Coconut source)
     def _escaped_break(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)
         """The word that the reversed line starts with, still reversed, without its escapes, and the rest of the line."""  #71 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #71 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #71 (line in Coconut source)
         while True:  #71 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #71 (line in Coconut source)
@@ -309,7 +307,7 @@ else:  #71 (line in Coconut source)
                         except _coconut.NameError:  #86 (line in Coconut source)
                             _coconut_tre_check_0 = False  #86 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #86 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(Just(e), is_space, line[2:], found + line[0])  #86 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (Just(e), is_space, line[2:], found + line[0],), {}  #86 (line in Coconut source)
                             continue  #86 (line in Coconut source)
                         else:  #86 (line in Coconut source)
                             return _coconut_tail_call_of(_escaped_break)(Just(e), is_space, line[2:], found + line[0])  #86 (line in Coconut source)
@@ -344,7 +342,7 @@ else:  #71 (line in Coconut source)
                         except _coconut.NameError:  #88 (line in Coconut source)
                             _coconut_tre_check_0 = False  #88 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #88 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(esc, is_space, line[1:], found + line[0])  #88 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (esc, is_space, line[1:], found + line[0],), {}  #88 (line in Coconut source)
                             continue  #88 (line in Coconut source)
                         else:  #88 (line in Coconut source)
                             return _coconut_tail_call_of(_escaped_break)(esc, is_space, line[1:], found + line[0])  #88 (line in Coconut source)
@@ -543,8 +541,6 @@ else:  #156 (line in Coconut source)
     @_coconut_match_params('0 esc, quotes, line, found=""', {"esc": 'Maybe[str]', "quotes": 'str', "line": 'str', "found": 'str', "return": 'Maybe[(_coconut.typing.Tuple[str, str])]'})  #156 (line in Coconut source)
     def _split_at_quote(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #156 (line in Coconut source)
         """What's after the last quote (which the reversed line has first), and what's before it."""  #156 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #156 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #156 (line in Coconut source)
         while True:  #156 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #156 (line in Coconut source)
@@ -585,7 +581,7 @@ else:  #156 (line in Coconut source)
                         except _coconut.NameError:  #160 (line in Coconut source)
                             _coconut_tre_check_0 = False  #160 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #160 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(Just(e), quotes, line[2:], found + line[0])  #160 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (Just(e), quotes, line[2:], found + line[0],), {}  #160 (line in Coconut source)
                             continue  #160 (line in Coconut source)
                         else:  #160 (line in Coconut source)
                             return _coconut_tail_call_of(_split_at_quote)(Just(e), quotes, line[2:], found + line[0])  #160 (line in Coconut source)
@@ -636,7 +632,8 @@ else:  #156 (line in Coconut source)
                     except _coconut.NameError:  #165 (line in Coconut source)
                         _coconut_tre_check_0 = False  #165 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #165 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(esc, quotes, line[1:], found + line[0])  #162 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #162 (line in Coconut source)
+                            esc, quotes, line[1:], found + line[0],), {}  #165 (line in Coconut source)
                         continue  #162 (line in Coconut source)
                     else:  #165 (line in Coconut source)
                         return _coconut_tail_call_of(_split_at_quote)(esc, quotes, line[1:], found + line[0])  #165 (line in Coconut source)
@@ -656,8 +653,8 @@ def _is_unquoted(esc: Maybe[str], quotes: str, line: str) -> bool:  #169 (line i
     _coconut_case_match_to_0 = _split_at_quote(esc, quotes, line)  #170 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #171 (line in Coconut source)
     if TYPE_CHECKING:  #171 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #171 (line in Coconut source)
-        rest = _coconut_sentinel  #171 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #171 (line in Coconut source)
+        rest = _coconut.unmatched  #171 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #171 (line in Coconut source)
         _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #171 (line in Coconut source)
         if _coconut_match_temp_27 is not None:  #171 (line in Coconut source)

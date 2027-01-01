@@ -33,12 +33,14 @@ import traceback as _traceback
 import typing as T
 
 from prelude.base.classes import bind, \fmap
+from prelude.base.do_notation import do
 from prelude.base.io import IO, unIO
 from prelude.base.masking import _masked, _wait_until
 from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
 import prelude.base.http1 as _H
-from prelude.Control.Concurrent import ThreadId, forkIO, killThread, myThreadId
-from prelude.Control.Exception import SomeAsyncException, bracket, throwTo
+from prelude.Control.Concurrent import forkIO, killThread, myThreadId
+from prelude.Control.Concurrent.MVar import newMVar, swapMVar, withMVar
+from prelude.Control.Exception import SomeAsyncException, bracket, finally_, throwTo
 from prelude.Data.ByteString.Builder import Builder, toLazyByteString
 from prelude.Data.List import lookup
 from prelude.Network.HTTP.Types.Header import (
@@ -1030,21 +1032,28 @@ def testWithApplicationSettings[A](
     """
     testWithApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
     """
-    T.cast(
-        IO[A],
-        myThreadId `bind` (
-            caller => withApplicationSettings(
-                _throwing_to(caller, settings), make_app, action
-            )
+    _test_with(settings, make_app, action)
+
+
+@do
+async def _test_with[A](
+    settings: Settings,
+    make_app: IO[Application],
+    action: Port -> IO[A],
+) -> IO[A]:
+    caller = await myThreadId
+    # a connection can go on failing once the action is done, when it's nobody's business any more
+    wanted = await newMVar(True)
+    return withApplicationSettings(
+        setOnException(
+            (_req, exc) => withMVar(wanted, still => (
+                throwTo(caller, exc) if still and defaultShouldDisplayException(exc)
+                else IO.__pure__(())
+            )),
+            settings,
         ),
-    )
-
-
-def _throwing_to(caller: ThreadId, settings: Settings) -> Settings =
-    settings |> setOnException$(
-        (_req, exc) => throwTo(caller, exc) if defaultShouldDisplayException(
-            exc
-        ) else IO.__pure__(())
+        make_app,
+        port => action(port) `finally_` swapMVar(wanted, False),
     )
 
 

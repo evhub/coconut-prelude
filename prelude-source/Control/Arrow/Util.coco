@@ -1,0 +1,31 @@
+"""
+Control.Arrow.Util (in the dunai package): arrows from functions of their outputs.
+"""
+
+import typing as T
+
+from prelude.Control.Arrow import fanout, postArrow
+
+
+def constantly[B](x: B) -> T.Any -> B =
+    """
+    constantly :: Arrow a => b -> a c b
+    """
+    const(x)
+
+
+def elementwise(func: T.Any -> T.Any, arrow: T.Any) -> T.Any =
+    """
+    elementwise :: Arrow a => (c -> d) -> a b c -> a b d
+    """
+    postArrow(arrow, func)
+
+
+def elementwise2(func: (T.Any, T.Any) -> T.Any, one: T.Any, other: T.Any) -> T.Any =
+    """
+    elementwise2 :: Arrow a => (c -> d -> e) -> a b c -> a b d -> a b e
+    """
+    postArrow(fanout(one, other), pair => func(*pair))
+
+
+__all__ = ["constantly", "elementwise", "elementwise2"]

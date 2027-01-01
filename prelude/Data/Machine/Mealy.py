@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x910530f3
+# __coconut_hash__ = 0x7ea330eb
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Machine/Mealy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -163,6 +163,7 @@ class Mealy(_coconut_data_fields_Mealy[_coconut_typevar_A_0, _coconut_typevar_B_
         _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #18 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runMealy,) = _coconut.data_field_getters(1)  #18 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #18 (line in Coconut source)
@@ -226,10 +227,10 @@ class Mealy(_coconut_data_fields_Mealy[_coconut_typevar_A_0, _coconut_typevar_B_
         @_coconut_match_params('1 _coconut_match_arg_0')  #60 (line in Coconut source)
         def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
             if TYPE_CHECKING:  #60 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #60 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_sentinel  #60 (line in Coconut source)
-                x = _coconut_sentinel  #60 (line in Coconut source)
-                z = _coconut_sentinel  #60 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #60 (line in Coconut source)
+                _coconut_match_set_name_z = _coconut.unmatched  #60 (line in Coconut source)
+                x = _coconut.unmatched  #60 (line in Coconut source)
+                z = _coconut.unmatched  #60 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #60 (line in Coconut source)
             if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #60 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #60 (line in Coconut source)
@@ -359,10 +360,10 @@ def _apply(before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any]:  #124 (line in C
         @_coconut_match_params('1 _coconut_match_arg_0')  #125 (line in Coconut source)
         def _coconut_lambda_7(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #125 (line in Coconut source)
             if TYPE_CHECKING:  #125 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_sentinel  #125 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #125 (line in Coconut source)
-                m = _coconut_sentinel  #125 (line in Coconut source)
-                x = _coconut_sentinel  #125 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut.unmatched  #125 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #125 (line in Coconut source)
+                m = _coconut.unmatched  #125 (line in Coconut source)
+                x = _coconut.unmatched  #125 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #125 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #125 (line in Coconut source)

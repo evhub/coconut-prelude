@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x945b88ce
+# __coconut_hash__ = 0xbf3164b3
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Graphics/Vty/DisplayAttributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -990,19 +990,21 @@ else:  #134 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #134 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #134 (line in Coconut source)
+        if not TYPE_CHECKING:  #134 (line in Coconut source)
+            _coconut_match_temp_16 = _coconut_sentinel  #134 (line in Coconut source)
         if not _coconut_match_check_3:  #136 (line in Coconut source)
             if _coconut_match_args_len == 2:  #136 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0]  #136 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[1]  #136 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_16, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))) and (_coconut.isinstance(_coconut_match_temp_17, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))):  #136 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_16, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #136 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0]  #136 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1]  #136 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_17, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))) and (_coconut.isinstance(_coconut_match_temp_18, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))):  #136 (line in Coconut source)
                     _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #136 (line in Coconut source)
-                    if (_coconut_match_temp_18 is not None) and (_coconut_match_temp_19 is not None):  #136 (line in Coconut source)
+                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_18, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #136 (line in Coconut source)
+                    if (_coconut_match_temp_19 is not None) and (_coconut_match_temp_16 is not None):  #136 (line in Coconut source)
                         if not _coconut_match_kwargs:  #136 (line in Coconut source)
                             _coconut_match_check_3 = True  #136 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_18 is None:  #136 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_19 is None:  #136 (line in Coconut source)
                         _coconut_match_check_3 = None  #136 (line in Coconut source)
-                        _coconut_match_left_out_3 = (_coconut_match_temp_16, Nothing, 'Nothing', 0, ())  #136 (line in Coconut source)
+                        _coconut_match_left_out_3 = (_coconut_match_temp_17, Nothing, 'Nothing', 0, ())  #136 (line in Coconut source)
             if _coconut_match_check_3:  #136 (line in Coconut source)
 
                 return NoLinkChange()  #136 (line in Coconut source)
@@ -1027,8 +1029,8 @@ else:  #134 (line in Coconut source)
         if not _coconut_match_check_3:  #138 (line in Coconut source)
             if _coconut_match_args_len == 2:  #138 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_match_args[1]  #138 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_22, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing)):  #138 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #138 (line in Coconut source)
+                if (not TYPE_CHECKING and _coconut_match_temp_16 is _coconut_match_temp_22 or _coconut.isinstance(_coconut_match_temp_22, Nothing if TYPE_CHECKING or _coconut_type(Nothing) is _coconut_type else _coconut_checkable(Nothing))):  #138 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, Nothing, 'Nothing', 0) if TYPE_CHECKING or _coconut_match_temp_16 is not _coconut_match_temp_22 else _coconut_match_temp_22  # type: _coconut_matched_fields  #138 (line in Coconut source)
                     if _coconut_match_temp_23 is not None:  #138 (line in Coconut source)
                         if not _coconut_match_kwargs:  #138 (line in Coconut source)
                             _coconut_match_check_3 = True  #138 (line in Coconut source)

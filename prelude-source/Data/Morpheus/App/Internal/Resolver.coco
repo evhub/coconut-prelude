@@ -1,0 +1,542 @@
+"""
+Data.Morpheus.App.Internal.Resolver: Resolver, the monad that fields' values
+are found in. It knows which part of the request it's answering, reports all of
+the errors of fields that don't depend on each other, and runs actions of
+another monad with lift.
+
+A Resolver is a program of instructions, which `_run` goes through with a stack
+of frames, each with what to do with the result of the instruction before it.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    \fmap, Monadic, Polymorphic, Pure, asTypeOf, bind, liftIO, mappend, pure,
+)
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Data.Bifunctor import second
+from prelude.Data.Morpheus.Internal.AST import (
+    DataInterface, DataObject, Arguments, Field, Null, Operation, Schema,
+    TypeDefinition, Value, render,
+)
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.Error import (
+    GQLError,
+    asError,
+    at,
+    internal,
+    isInternal,
+    quoted,
+)
+from prelude.Data.Morpheus.Internal.Input import Config
+from prelude.Data.Morpheus.Internal.IO import GQLResponse, renderResponse
+from prelude.Data.Morpheus.Internal.Result import (
+    Failure,
+    GQLResult,
+    Result,
+    Success,
+    resultOr,
+)
+
+
+#: type O = the type of operation, which is one of these, for the types:
+
+
+class QUERY:
+    """What only looks things up."""
+
+
+class MUTATION:
+    """What changes things, and can `publish` events that say so."""
+
+
+class SUBSCRIPTION:
+    """What's sent again for each event."""
+
+
+data ResolverContext(
+    currentSelection: Field,
+    schema: Schema,
+    operation: Operation,
+    config: Config,
+    currentType: TypeDefinition,
+    event: T.Any = None,
+    namedResolvers: T.Mapping[str, T.Any] = frozendict(),
+):
+    """
+    data ResolverContext = ResolverContext
+      { currentSelection :: Selection VALID, schema :: Schema VALID,
+        operation :: Operation VALID, config :: Config,
+        currentType :: TypeDefinition ANY VALID }
+    -- and the event that a subscription is being answered for, and the
+    --  resolvers that refs go to
+    """
+
+
+data _Log(
+    events: T.Any[] = (),
+    warnings: GQLError[] = (),
+    cache: T.Mapping[T.Any, T.Any] = frozendict(),
+)
+
+
+union Resolver[O, E, M, A] from Monadic[A]:
+    """
+    data Resolver (o :: OperationType) event m value
+    -- a Monad, MonadTrans, MonadIO, MonadFail, MonadError GQLError, and
+    --  MonadReader ResolverContext. Write one as an async function with @do,
+    --  with the values that fields need from getArgument and lift.
+    """
+    data _Return(x: T.Any)
+    data _Throw(errors: GQLError[])
+    data _Ask(func: ResolverContext -> T.Any)
+    data _Bind(m: T.Any, func: T.Any -> T.Any)
+    data _All(ms: T.Any[])
+    data _Catch(m: T.Any, handler: GQLError -> T.Any)
+    data _Local(func: ResolverContext -> ResolverContext, m: T.Any)
+    data _Lift(action: T.Any)
+    data _Note(func: _Log -> (T.Any; _Log))
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Resolver = _Return(x)
+
+        def __fmap__[B](self, func: A -> B) -> Resolver[O, E, M, B] = _Bind(
+            self, func ..> _Return
+        )
+
+        def __ap__(self, other: T.Any) -> Resolver[O, E, M, T.Any] =
+            _Bind(_All([self, other]), (def ((f, x)) => _Return(f(x))))
+
+        def __bind__[B](self, func: A -> Resolver[O, E, M, B]) -> Resolver[O, E, M, B] =
+            _Bind(self, func)
+
+        @staticmethod
+        def __fail__(msg: str) -> Resolver = _throw(msg)
+
+        @staticmethod
+        def __lift__(m: T.Any) -> Resolver = _Lift(m)
+
+        @staticmethod
+        def __liftIO__(io: T.Any) -> Resolver = _Lift(liftIO(io))
+
+        @staticmethod
+        def __throwError__(err: GQLError | str) -> Resolver = _throw(err)
+
+        def __catchError__(
+            self,
+            handler: GQLError -> T.Any,
+        ) -> Resolver = _Catch(self, handler)
+
+        @staticmethod
+        def __reader__(func: ResolverContext -> T.Any) -> Resolver = _Ask(func)
+
+        def __local__(
+            self,
+            func: ResolverContext -> ResolverContext,
+        ) -> Resolver[O, E, M, A] =
+            _Local(func, self)
+
+        def __mappend__(self, other: T.Any) -> Resolver[O, E, M, A] =
+            _Bind(_All([self, other]), (def ((x, y)) => _Return(mappend(x, y))))
+
+        def __repr__(self) -> str = "<Resolver>"
+
+
+#: type ResolverState = ResolverStateT () Identity
+#: -- a Resolver that doesn't run any other monad's actions
+type ResolverState[A] = Resolver[T.Any, T.Any, T.Any, A]
+
+
+_null: Resolver = _Return(None)
+
+
+def asResolver(m: T.Any) -> T.Any:
+    """Resolves placeholders, such as pure(x) and lift(m), to a Resolver."""
+    found = m `asTypeOf` _null
+    if found `isinstance` Resolver:
+        return found
+    raise TypeError(
+        f"expected a Resolver, but got {found!r} (an action of the monad inside it needs lift or "
+        + "liftIO, and a plain value needs pure)"
+    )
+
+
+def isResolver(x: T.Any) -> bool = x `isinstance` (Resolver, Polymorphic)
+
+
+# Running them:
+
+
+data _Then(func: T.Any -> T.Any, ctx: ResolverContext)
+
+
+data _Next(
+    left: T.Any[],
+    index: int,
+    done: T.Any,
+    errors: GQLError[],
+    ctx: ResolverContext,
+)
+
+
+data _Handle(handler: GQLError -> T.Any, ctx: ResolverContext, log: _Log)
+
+
+type _Frames = T.Tuple[T.Any, ...]
+
+
+def _unlinked(xs: T.Any) -> T.Any[] =
+    """What was added to a linked list, oldest first."""
+    list(unfold(link => (link[0], link[1]) if link else None, xs))[::-1]
+
+
+def _run(m: Resolver, ctx: ResolverContext, frames: _Frames, log: _Log) -> T.Any:
+    """Runs it, to an action of the other monad that gives a Result, and the log."""
+    match m:
+        case _Return(x):
+            return _succeed(x, frames, log)
+        case _Bind(inner, func):
+            return _run(asResolver(inner), ctx, (_Then(func, ctx), frames), log)
+        case _Ask(func):
+            return _succeed(func(ctx), frames, log)
+        case _All(ms):
+            return _next(_Next(ms, 0, (), (), ctx), frames, log)
+        case _Lift(action):
+            return _lifted(action, frames, log)
+        case _Local(change, inner):
+            return _run(asResolver(inner), change(ctx), frames, log)
+        case _Note(change):
+            value, changed = change(log)
+            return _succeed(value, frames, changed)
+        case _Throw(errors):
+            return _fail(errors, frames, log)
+        case _Catch(inner, handler):
+            return _run(
+                asResolver(inner), ctx, (_Handle(handler, ctx, log), frames), log
+            )
+
+
+case def _lifted:
+    type(action: T.Any, frames: _Frames, log: _Log) -> T.Any
+    case(Pure(x), frames, log) = _succeed(x, frames, log)
+    case(action, frames, log) = action `bind` (x => _succeed(x, frames, log))
+
+
+def _next(frame: _Next, frames: _Frames, log: _Log) -> T.Any:
+    """The next one of several, or all of their results."""
+    if frame.index < len(frame.left):
+        return _run(asResolver(frame.left[frame.index]), frame.ctx, (frame, frames), log)
+    if frame.errors:
+        return _fail(frame.errors, frames, log)
+    return _succeed(_unlinked(frame.done), frames, log)
+
+
+def _succeed(x: T.Any, frames: _Frames, log: _Log) -> T.Any:
+    if not frames:
+        return pure((Success(x, log.warnings), log))
+    frame, rest = frames
+    match frame:
+        case _Then(func, ctx):
+            return _run(asResolver(func(x)), ctx, rest, log)
+        case _Next(_, index, done, _, _):
+            return _next(frame._replace(index=index + 1, done=(x, done)), rest, log)
+        case _:
+            return _succeed(x, rest, log)
+
+
+def _fail(errors: GQLError[], frames: _Frames, log: _Log) -> T.Any:
+    if not frames:
+        return pure((Failure([*errors, *log.warnings]), log))
+    frame, rest = frames
+    match frame:
+        case _Next(_, index, _, others, _):
+            return _next(
+                frame._replace(index=index + 1, errors=[*others, *errors]), rest, log
+            )
+        case _Handle(handler, ctx, before):
+            return _run(asResolver(handler(errors[0])), ctx, rest, before)
+        case _:
+            return _fail(errors, rest, log)
+
+
+def runResolverT(m: T.Any, ctx: ResolverContext) -> T.Any =
+    """
+    runResolverStateM :: ResolverStateT e m a -> ResolverContext -> m (Result GQLError ([e], a))
+    """
+    fmap(
+        (def ((found, log)) => found.__fmap__(x => (log.events, x))),
+        _run(asResolver(m), ctx, (), _Log()),
+    )
+
+
+def runResolverState[A](m: ResolverState[A], ctx: ResolverContext) -> GQLResult[A]:
+    """
+    runResolverState :: ResolverState a -> ResolverContext -> GQLResult a
+    -- for one that doesn't need another monad
+    """
+    match _run(asResolver(m), ctx, (), _Log()):
+        case Pure((found, _)):
+            return found
+        case _:
+            raise TypeError(
+                "this has to be found without running another monad's actions"
+            )
+
+
+# What they can do:
+
+
+def _throw(err: GQLError | str) -> Resolver =
+    _Bind(_Ask(_failure$(?, asError(err))), _Throw)
+
+
+def _failure(ctx: ResolverContext, err: GQLError) -> GQLError[] = [
+    internal(at(err.__mappend__(". " + _described(ctx)), place))
+    if isInternal(err)
+    else at(
+        asError(f"Failure on Resolving Field {quoted(name)}: ")
+        .__mappend__(err)
+        .__mappend__(_described(ctx) if ctx.config.debug else ""),
+        place,
+    )
+] where:
+    place = ctx.currentSelection.selectionPosition
+    name = ctx.currentSelection.selectionName
+
+
+def _described(ctx: ResolverContext) -> str =
+    """Everything about where it is."""
+    "".join(
+        f"\n\n{label}:\n{'-' * 50}\n\n{text}\n\n" for label, text in [
+            ("Current Type", ctx.currentType.typeName),
+            ("Current Selection", render(ctx.currentSelection)),
+            ("OperationDefinition", render(ctx.operation)),
+            ("SchemaDefinition", render(ctx.schema)),
+        ]
+    )
+
+
+def given[A](x: A) -> ResolverState[A] =
+    """
+    pure :: a -> Resolver o e m a
+    """
+    _Return(x)
+
+
+def throwErrors(errors: GQLError$[]) -> Resolver =
+    """Several errors, as they are."""
+    _Throw(list(errors))
+
+
+def liftResult[A](found: Result[GQLError, A]) -> ResolverState[A] =
+    """
+    liftResult :: MonadResolver m => GQLResult a -> m a
+    """
+    resultOr(_Throw, _Return, found)
+
+
+def resolveAll(ms: T.Any$[]) -> Resolver =
+    """
+    sequenceA :: [Resolver o e m a] -> Resolver o e m [a]
+    -- each one's result, one after the other, or all of their errors
+    """
+    _All(list(ms))
+
+
+def rootFields(root: T.Any) -> Resolver =
+    """An operation's fields, or what finds them."""
+    asResolver(root) if isResolver(root) else _Return(root)
+
+
+def asks[A](func: ResolverContext -> A) -> ResolverState[A] =
+    """
+    asks :: MonadReader ResolverContext m => (ResolverContext -> a) -> m a
+    """
+    _Ask(func)
+
+
+def getArguments() -> ResolverState[Arguments] =
+    """
+    getArguments :: MonadResolver m => m (Arguments VALID)
+    -- those of the field that's being resolved
+    """
+    _Ask(.currentSelection.selectionArguments)
+
+
+def withArguments(func: Arguments -> T.Any) -> Resolver =
+    """
+    withArguments :: MonadResolver m => (Arguments VALID -> m a) -> m a
+    """
+    _Bind(getArguments(), func)
+
+
+def getArgument(name: str) -> ResolverState[Value] =
+    """
+    getArgument :: MonadResolver m => FieldName -> m (Value VALID)
+    -- which is Null, if there's none
+    """
+    getArguments().__fmap__(args => args[name].argumentValue if name in args else Null())
+
+
+def publish[E](events: E$[]) -> Resolver[MUTATION, E, T.Any, Unit] =
+    """
+    publish :: MonadOperation m ~ MUTATION => [MonadEvent m] -> m ()
+    -- tells whoever subscribed to them, once the mutation has succeeded
+    """
+    _Note(log => ((), log._replace(events=[*log.events, *events])))
+
+
+data SubscriptionField[C, A](channel: C, unSubscribe: A):
+    """
+    data SubscriptionField a = SubscriptionField {channel :: Channel (MonadEvent m), unSubscribe :: a}
+    -- a field of a subscription: which events it's for, and its value for each
+    """
+
+
+def subscribe[C](channel: C, res: T.Any) -> SubscriptionField[C, T.Any] =
+    """
+    subscribe :: Channel e -> Resolver QUERY e m (e -> Resolver SUBSCRIPTION e m a) -> SubscriptionField (Resolver SUBSCRIPTION e m a)
+    -- the field's value is what res's function gives for each event in the
+    --  channel
+    """
+    SubscriptionField(channel, _Bind(
+        _All([res, _Ask(.event)]),
+        (def ((func, event)) => func(event)),
+    ))
+
+
+# The cache of named resolvers:
+
+
+def useCache(func: T.Any -> (T.Any; T.Any)) -> Resolver =
+    """Changes what's been cached, and gives something from it."""
+    _Note(log => second(cache => log._replace(cache=cache), func(log.cache)))
+
+
+# Where they are:
+
+
+def setCurrentType(name: str, m: T.Any) -> Resolver =
+    """
+    setCurrentType :: TypeName -> m a -> m a
+    """
+    _Bind(
+        _Ask(ctx => ctx.schema.lookupType(name)),
+        found => maybe(
+            _throw(internal(f"Unknown type {quoted(name)}.")),
+            tp => _Local(._replace(currentType=tp), m),
+            found,
+        ),
+    )
+
+
+def updateCurrentType(name: Maybe[str], m: T.Any) -> Resolver =
+    """
+    updateCurrentType :: Maybe TypeName -> m a -> m a
+    """
+    maybe(asResolver(m), setCurrentType$(?, m), name)
+
+
+def _field_type(tp: TypeDefinition, name: str) -> Maybe[str] =
+    match tp.typeContent:
+        case DataObject(_, fields) if name in fields = Just(
+            fields[name].fieldType.typeConName
+        )
+        case DataInterface(fields) if name in fields = Just(
+            fields[name].fieldType.typeConName
+        )
+        case _ = nothing
+
+
+def inSelectionField(selection: Field, m: T.Any) -> Resolver =
+    """
+    inSelectionField :: Selection VALID -> m b -> m b
+    """
+    _Bind(
+        _Ask(ctx => _field_type(ctx.currentType, selection.selectionName)),
+        updateCurrentType$(?, _Local(._replace(currentSelection=selection), m)),
+    )
+
+
+# Answers:
+
+
+union ResponseEvent:
+    """
+    data ResponseEvent event m
+      = Publish event
+      | Subscribe {subChannel :: Channel event, subRes :: event -> m GQLResponse}
+    """
+    data Publish(event: T.Any)
+    data Subscribe(subChannel: T.Any, subRes: T.Any -> T.Any)
+
+
+def runResolver(channels: Maybe[T.Any], m: T.Any, ctx: ResolverContext) -> T.Any =
+    """
+    runResolver ::
+      Maybe (Selection VALID -> ResolverState (Channel e)) ->
+      m ValidValue -> ResolverContext -> ResponseStream e m ValidValue
+    -- as an action that gives a Result with the events, and the value. For a
+    --  subscription, all that it does at first is to subscribe.
+    """
+    (
+        pure(_subscription(channels, m, ctx))
+        if ctx.operation.operationType == _AST.OPERATION_SUBSCRIPTION
+        else fmap(
+            (.__fmap__((def ((events, x)) => (list(map(Publish, events)), x)))),
+            runResolverT(m, ctx),
+        )
+    )
+
+
+case def _subscription:
+    type(channels: Maybe[T.Any], m: T.Any, ctx: ResolverContext) -> GQLResult[T.Any]
+    case(Just(channel), m, ctx) = runResolverState(
+        channel(ctx.currentSelection), ctx
+    ).__fmap__(name => ([Subscribe(name, answer)], Null())) where:
+        def answer(event: T.Any) -> T.Any = fmap(
+            _response, runResolverT(m, ctx._replace(event=event))
+        )
+    case(Nothing(), _, ctx) = Failure(
+        _failure(ctx, asError("channel Resolver is not defined"))
+    )
+
+
+def _response(found: GQLResult[T.Any]) -> GQLResponse = renderResponse(
+    found.__fmap__(.[1])
+)
+
+
+__all__ = [
+    "asks",
+    "asResolver",
+    "getArgument",
+    "getArguments",
+    "given",
+    "inSelectionField",
+    "isResolver",
+    "liftResult",
+    "MUTATION",
+    "Publish",
+    "publish",
+    "QUERY",
+    "resolveAll",
+    "Resolver",
+    "ResolverContext",
+    "ResolverState",
+    "ResponseEvent",
+    "rootFields",
+    "runResolver",
+    "runResolverState",
+    "runResolverT",
+    "setCurrentType",
+    "subscribe",
+    "Subscribe",
+    "SUBSCRIPTION",
+    "SubscriptionField",
+    "throwErrors",
+    "updateCurrentType",
+    "useCache",
+    "withArguments",
+]

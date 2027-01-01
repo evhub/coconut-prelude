@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdeccab09
+# __coconut_hash__ = 0x2f3cda04
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Data/SortedList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -177,6 +177,7 @@ class SortedList(_coconut_data_fields_SortedList[_coconut_typevar_A_0], _coconut
         _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #42 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (elements,) = _coconut.data_field_getters(1)  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
@@ -407,10 +408,10 @@ def unfoldr(step: _coconut.typing.Callable[[_coconut_typevar_S_0], Maybe[(_cocon
         _coconut_case_match_check_0 = False  # type: _coconut.bool  # type: ignore  #184 (line in Coconut source)
         if TYPE_CHECKING:  # type: ignore  #184 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  # type: ignore  #184 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  # type: ignore  #184 (line in Coconut source)
-            _coconut_match_set_name_s2 = _coconut_sentinel  # type: ignore  #184 (line in Coconut source)
-            x = _coconut_sentinel  # type: ignore  #184 (line in Coconut source)
-            s2 = _coconut_sentinel  # type: ignore  #184 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  # type: ignore  #184 (line in Coconut source)
+            _coconut_match_set_name_s2 = _coconut.unmatched  # type: ignore  #184 (line in Coconut source)
+            x = _coconut.unmatched  # type: ignore  #184 (line in Coconut source)
+            s2 = _coconut.unmatched  # type: ignore  #184 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  # type: ignore  #184 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #184 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  # type: ignore  #184 (line in Coconut source)

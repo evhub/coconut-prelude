@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64df380c
+# __coconut_hash__ = 0xd3578726
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -516,8 +516,8 @@ def _reference_at(settings: ParseSettings, text: str, i: int) -> (_coconut.typin
     _coconut_case_match_to_0 = Just(chr(n)) if _is_valid(n) else settings.psDecodeIllegalCharacters(n)  #180 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #181 (line in Coconut source)
     if TYPE_CHECKING:  #181 (line in Coconut source)
-        _coconut_match_set_name_char = _coconut_sentinel  #181 (line in Coconut source)
-        char = _coconut_sentinel  #181 (line in Coconut source)
+        _coconut_match_set_name_char = _coconut.unmatched  #181 (line in Coconut source)
+        char = _coconut.unmatched  #181 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #181 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #181 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #181 (line in Coconut source)
@@ -2597,32 +2597,33 @@ else:  #936 (line in Coconut source)
                     _coconut_match_check_7 = False  #943 (line in Coconut source)
 
         if not _coconut_match_check_7:  #948 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #948 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("event" in _coconut_match_kwargs)):  #948 (line in Coconut source)
-                _coconut_match_temp_85 = _coconut_match_args[0]  #948 (line in Coconut source)
-                _coconut_match_temp_86 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("event")  #948 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_85, _Layout):  #948 (line in Coconut source)
-                    _coconut_match_temp_87 = _coconut_match_temp_85 if _coconut_type(_coconut_match_temp_85) is _Layout and _coconut.len(_coconut_match_temp_85) == 3 else _coconut_match_data_fields(_coconut_match_temp_85, _Layout, '_Layout', 3)  #948 (line in Coconut source)
-                    _coconut_match_set_name_event = _coconut_match_temp_86  #948 (line in Coconut source)
-                    if (_coconut_match_temp_87 is not None) and (_coconut_match_temp_87[1] is None):  #948 (line in Coconut source)
-                        _coconut_match_set_name_level = _coconut_match_temp_87[0]  #948 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #948 (line in Coconut source)
-                            _coconut_match_check_7 = True  #948 (line in Coconut source)
-            if _coconut_match_check_7:  #948 (line in Coconut source)
-                level = _coconut_match_set_name_level  #948 (line in Coconut source)
-                event = _coconut_match_set_name_event  #948 (line in Coconut source)
+            if not TYPE_CHECKING:  #948 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], _Layout)) if 1 <= _coconut_match_args_len <= 2 else False  #948 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #948 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #948 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("event" in _coconut_match_kwargs)):  #948 (line in Coconut source)
+                    _coconut_match_temp_85 = _coconut_match_args[0]  #948 (line in Coconut source)
+                    _coconut_match_temp_86 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("event")  #948 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_85, _Layout)):  #948 (line in Coconut source)
+                        _coconut_match_temp_87 = _coconut_match_temp_85 if _coconut_type(_coconut_match_temp_85) is _Layout and _coconut.len(_coconut_match_temp_85) == 3 else _coconut_match_data_fields(_coconut_match_temp_85, _Layout, '_Layout', 3)  #948 (line in Coconut source)
+                        _coconut_match_set_name_event = _coconut_match_temp_86  #948 (line in Coconut source)
+                        if (_coconut_match_temp_87 is not None) and (_coconut_match_temp_87[1] is None):  #948 (line in Coconut source)
+                            _coconut_match_set_name_level = _coconut_match_temp_87[0]  #948 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #948 (line in Coconut source)
+                                _coconut_match_check_7 = True  #948 (line in Coconut source)
+                if _coconut_match_check_7:  #948 (line in Coconut source)
+                    level = _coconut_match_set_name_level  #948 (line in Coconut source)
+                    event = _coconut_match_set_name_event  #948 (line in Coconut source)
 
-                return _coconut_tail_call_of(_prettify_next)(level, event)  #948 (line in Coconut source)
+                    return _coconut_tail_call_of(_prettify_next)(level, event)  #948 (line in Coconut source)
 
         if not _coconut_match_check_7:  #949 (line in Coconut source)
-            if not TYPE_CHECKING:  #949 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], _Layout)) if 1 <= _coconut_match_args_len <= 2 else False  #949 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0:  #949 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #949 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("event" in _coconut_match_kwargs)):  #949 (line in Coconut source)
                     _coconut_match_temp_88 = _coconut_match_args[0]  #949 (line in Coconut source)
                     _coconut_match_temp_89 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("event")  #949 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_temp_88, _Layout)) and (_coconut.isinstance(_coconut_match_temp_89, EventEndElement if TYPE_CHECKING or _coconut_type(EventEndElement) is _coconut_type else _coconut_checkable(EventEndElement))):  #949 (line in Coconut source)
+                    if ((not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_88, _Layout))) and (_coconut.isinstance(_coconut_match_temp_89, EventEndElement if TYPE_CHECKING or _coconut_type(EventEndElement) is _coconut_type else _coconut_checkable(EventEndElement))):  #949 (line in Coconut source)
                         _coconut_match_temp_90 = _coconut_match_temp_88 if _coconut_type(_coconut_match_temp_88) is _Layout and _coconut.len(_coconut_match_temp_88) == 3 else _coconut_match_data_fields(_coconut_match_temp_88, _Layout, '_Layout', 3)  #949 (line in Coconut source)
                         _coconut_match_set_name_event = _coconut_match_temp_89  #949 (line in Coconut source)
                         _coconut_match_temp_91 = _coconut_match_fields(_coconut_match_temp_89, EventEndElement, 'EventEndElement', 1)  # type: _coconut_matched_fields  #949 (line in Coconut source)
@@ -2647,7 +2648,7 @@ else:  #936 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("event" in _coconut_match_kwargs)):  #951 (line in Coconut source)
                     _coconut_match_temp_92 = _coconut_match_args[0]  #951 (line in Coconut source)
                     _coconut_match_temp_93 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("event")  #951 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_92, _Layout):  #951 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_92, _Layout)):  #951 (line in Coconut source)
                         _coconut_match_temp_94 = _coconut_match_temp_92 if _coconut_type(_coconut_match_temp_92) is _Layout and _coconut.len(_coconut_match_temp_92) == 3 else _coconut_match_data_fields(_coconut_match_temp_92, _Layout, '_Layout', 3)  #951 (line in Coconut source)
                         _coconut_match_set_name_event = _coconut_match_temp_93  #951 (line in Coconut source)
                         if _coconut_match_temp_94 is not None:  #951 (line in Coconut source)

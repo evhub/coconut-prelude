@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27450faf
+# __coconut_hash__ = 0x3a3ed8e6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/Socket/Syscall.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -197,8 +197,8 @@ def _ready_with(s: Socket, writing: bool, giveUp: STM[_coconut_typevar_A_2]) -> 
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #75 (line in Coconut source)
         if TYPE_CHECKING:  #75 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #75 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #75 (line in Coconut source)
-            x = _coconut_sentinel  #75 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  #75 (line in Coconut source)
+            x = _coconut.unmatched  #75 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #75 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #75 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #75 (line in Coconut source)
@@ -259,8 +259,8 @@ def _once_ready_with(  #84 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #91 (line in Coconut source)
         if TYPE_CHECKING:  #91 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #91 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #91 (line in Coconut source)
-            x = _coconut_sentinel  #91 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  #91 (line in Coconut source)
+            x = _coconut.unmatched  #91 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #91 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #91 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #91 (line in Coconut source)
@@ -656,8 +656,8 @@ def _connect_with(s: Socket, address: SockAddr, giveUp: STM[_coconut_typevar_A_9
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #250 (line in Coconut source)
     if TYPE_CHECKING:  #250 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #250 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #250 (line in Coconut source)
-        x = _coconut_sentinel  #250 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #250 (line in Coconut source)
+        x = _coconut.unmatched  #250 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #250 (line in Coconut source)
         _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #250 (line in Coconut source)
         if _coconut_match_temp_13 is not None:  #250 (line in Coconut source)

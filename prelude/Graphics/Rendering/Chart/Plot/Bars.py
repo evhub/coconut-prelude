@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x149bdaf0
+# __coconut_hash__ = 0xed67facd
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/Bars.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -666,6 +666,7 @@ class PlotBars(_coconut_data_fields_PlotBars[_coconut_typevar_X_0, _coconut_type
         _asdict = _coconut.data_fields_asdict  #139 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #139 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #139 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #139 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (titles, values, style, item_styles, spacing, alignment, singleton_width, label_bar_hanchor, label_bar_vanchor, label_text_hanchor, label_text_vanchor, label_angle, label_style, label_offset,) = _coconut.data_field_getters(14)  #139 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #139 (line in Coconut source)
     def __new__(cls,  #139 (line in Coconut source)
@@ -1101,8 +1102,8 @@ async def _render(  #361 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #372 (line in Coconut source)
     if TYPE_CHECKING:  #372 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #372 (line in Coconut source)
-        _coconut_match_set_name_width = _coconut_sentinel  #372 (line in Coconut source)
-        width = _coconut_sentinel  #372 (line in Coconut source)
+        _coconut_match_set_name_width = _coconut.unmatched  #372 (line in Coconut source)
+        width = _coconut.unmatched  #372 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, BarsFixWidth):  #372 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is BarsFixWidth and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, BarsFixWidth, 'BarsFixWidth', 1)  #372 (line in Coconut source)
         if _coconut_match_temp_6 is not None:  #372 (line in Coconut source)
@@ -1118,10 +1119,10 @@ async def _render(  #361 (line in Coconut source)
         if TYPE_CHECKING:  #373 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #374 (line in Coconut source)
             assert not _coconut.isinstance(p.spacing, BarsFixWidth)  #374 (line in Coconut source)
-            _coconut_match_set_name_gap = _coconut_sentinel  #373 (line in Coconut source)
-            _coconut_match_set_name_least = _coconut_sentinel  #373 (line in Coconut source)
-            gap = _coconut_sentinel  #373 (line in Coconut source)
-            least = _coconut_sentinel  #373 (line in Coconut source)
+            _coconut_match_set_name_gap = _coconut.unmatched  #373 (line in Coconut source)
+            _coconut_match_set_name_least = _coconut.unmatched  #373 (line in Coconut source)
+            gap = _coconut.unmatched  #373 (line in Coconut source)
+            least = _coconut.unmatched  #373 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, BarsFixGap):  #373 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is BarsFixGap and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, BarsFixGap, 'BarsFixGap', 2)  #373 (line in Coconut source)
             if _coconut_match_temp_7 is not None:  #373 (line in Coconut source)
@@ -1160,10 +1161,10 @@ async def _render(  #361 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #380 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #380 (line in Coconut source)
             if TYPE_CHECKING:  #380 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_sentinel  #380 (line in Coconut source)
-                _coconut_match_set_name_bar = _coconut_sentinel  #380 (line in Coconut source)
-                r = _coconut_sentinel  #380 (line in Coconut source)
-                bar = _coconut_sentinel  #380 (line in Coconut source)
+                _coconut_match_set_name_r = _coconut.unmatched  #380 (line in Coconut source)
+                _coconut_match_set_name_bar = _coconut.unmatched  #380 (line in Coconut source)
+                r = _coconut.unmatched  #380 (line in Coconut source)
+                bar = _coconut.unmatched  #380 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #382 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #380 (line in Coconut source)
@@ -1195,10 +1196,10 @@ async def _render(  #361 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #388 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #388 (line in Coconut source)
             if TYPE_CHECKING:  #388 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_sentinel  #388 (line in Coconut source)
-                _coconut_match_set_name_bar = _coconut_sentinel  #388 (line in Coconut source)
-                r = _coconut_sentinel  #388 (line in Coconut source)
-                bar = _coconut_sentinel  #388 (line in Coconut source)
+                _coconut_match_set_name_r = _coconut.unmatched  #388 (line in Coconut source)
+                _coconut_match_set_name_bar = _coconut.unmatched  #388 (line in Coconut source)
+                r = _coconut.unmatched  #388 (line in Coconut source)
+                bar = _coconut.unmatched  #388 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #388 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #388 (line in Coconut source)
@@ -1230,10 +1231,10 @@ async def _render(  #361 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #389 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #389 (line in Coconut source)
             if TYPE_CHECKING:  #389 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_sentinel  #389 (line in Coconut source)
-                _coconut_match_set_name_bar = _coconut_sentinel  #389 (line in Coconut source)
-                r = _coconut_sentinel  #389 (line in Coconut source)
-                bar = _coconut_sentinel  #389 (line in Coconut source)
+                _coconut_match_set_name_r = _coconut.unmatched  #389 (line in Coconut source)
+                _coconut_match_set_name_bar = _coconut.unmatched  #389 (line in Coconut source)
+                r = _coconut.unmatched  #389 (line in Coconut source)
+                bar = _coconut.unmatched  #389 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #390 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #389 (line in Coconut source)

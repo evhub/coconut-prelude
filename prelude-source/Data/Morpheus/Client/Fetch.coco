@@ -1,0 +1,257 @@
+"""
+Data.Morpheus.Client.Fetch: asking a server, over HTTP or a WebSocket, or in
+any other way that gets an answer's text for a request's.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, Right, Unit, maybe, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import when
+from prelude.Data.Aeson import eitherDecode, \encode
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.Client.Types import (
+    FetchErrorNoResult, FetchErrorParseFailure, GQLClientResult,
+    JSONResponse, decodeResponse, processResponse, requestOf, toRequest,
+)
+from prelude.Data.Morpheus.Internal.AST import OPERATION_SUBSCRIPTION
+from prelude.Data.Morpheus.Subscriptions.Apollo import (
+    ApolloSubscription,
+    GqlComplete,
+    GqlConnectionAck,
+    GqlConnectionInit,
+    GqlData,
+    GqlError,
+    GqlPing,
+    GqlPong,
+    GqlSubscribe,
+)
+from prelude.Network.HTTP.Client import (
+    RequestBodyBS, httpLbs, newManager, parseRequest,
+)
+from prelude.Network.HTTP.Client.TLS import tlsManagerSettings
+from prelude.Network.URI import URI, parseURI
+from prelude.Network.WebSockets import (
+    Connection, defaultConnectionOptions, receiveData,
+    runClientWith, sendTextData,
+)
+from prelude.Wuss import runSecureClientWith
+
+
+def fetch[A](tp: type[A], send: bytes -> T.Any, args: T.Any) -> T.Any =
+    """
+    fetch ::
+      (Fetch a, Monad m) =>
+      (ByteString -> m ByteString) -> Args a -> m (Either (FetchError a) a)
+    -- asks for a type that has a @requestType, with a function that gets the
+    --  answer to a request
+    """
+    fmap(decodeResponse$(tp), send(\encode(toRequest(tp, args))))
+
+
+data GQLClient(clientURI: str, clientHeaders: T.Mapping[str, str] = frozendict()):
+    """
+    data GQLClient = GQLClient {clientHeaders :: Map Text Text, clientURI :: String}
+    -- with an address that starts with http, https, ws, or wss
+    """
+
+
+def withHeaders(client: GQLClient, headers: (str; str)[]) -> GQLClient =
+    """
+    withHeaders :: GQLClient -> [(Text, Text)] -> GQLClient
+    """
+    GQLClient(client.clientURI, frozendict({**client.clientHeaders, **dict(headers)}))
+
+
+data ResponseStream[A](type_: type[A], args: T.Any, client: GQLClient):
+    """
+    data ResponseStream a = ResponseStream {_req :: Request a, _uri :: URI, _headers :: Headers}
+    """
+
+
+def request[A](tp: type[A], client: GQLClient, args: T.Any) -> ResponseStream[A] =
+    """
+    request :: ClientTypeConstraint a => GQLClient -> Args a -> ResponseStream a
+    -- what can be asked with single or forEach
+    """
+    ResponseStream(tp, args, client)
+
+
+def single[A](stream: ResponseStream[A]) -> IO[GQLClientResult[A]] =
+    """
+    single :: ResponseStream a -> IO (GQLClientResult a)
+    -- the first answer
+    """
+    (
+        _over_socket(stream, _first$(stream)) if _is_subscription(stream)
+        else _over_http(stream)
+    )
+
+
+def forEach[A](
+    func: GQLClientResult[A] -> IO[T.Any],
+    stream: ResponseStream[A],
+) -> IO[Unit] =
+    """
+    forEach :: (GQLClientResult a -> IO ()) -> ResponseStream a -> IO ()
+    -- does something with each answer, until the server says that there won't
+    --  be any more
+    """
+    (
+        _over_socket(stream, _each$(stream, func)) if _is_subscription(stream)
+        else _over_http(stream) `bind` func `seqM` pure(())
+    )
+
+
+def _is_subscription(stream: ResponseStream[T.Any]) -> bool =
+    requestOf(stream.type_).requestType == OPERATION_SUBSCRIPTION
+
+
+# HTTP:
+
+
+@do
+async def _over_http[A](stream: ResponseStream[A]) -> IO[GQLClientResult[A]]:
+    initial = await parseRequest("POST " + stream.client.clientURI)
+    manager = await newManager(tlsManagerSettings)
+    headers = {"Content-Type": "application/json", **stream.client.clientHeaders}
+    response = await httpLbs(
+        initial._replace(
+            requestHeaders=_headers(headers),
+            requestBody=RequestBodyBS(\encode(toRequest(stream.type_, stream.args))),
+        ),
+        manager,
+    )
+    return pure(decodeResponse(stream.type_, response.responseBody))
+
+
+def _headers(headers: T.Mapping[str, str]) -> T.Any[] =
+    [
+        (mk(name.encode("latin-1")), value.encode("latin-1"))
+        for name, value in headers.items()
+    ]
+
+
+# WebSockets:
+
+
+_protocol: str = "graphql-transport-ws"
+
+
+def _over_socket[A](stream: ResponseStream[T.Any], app: Connection -> IO[A]) -> IO[A] =
+    match parseURI(stream.client.clientURI):
+        case Just(URI(scheme, Just(authority), path, query, _)) if scheme in _ports = run(
+            authority.uriRegName,
+            int(authority.uriPort[1:] or _ports[scheme]),
+            (path or "/") + query,
+            defaultConnectionOptions,
+            _headers(
+                {"Sec-WebSocket-Protocol": _protocol, **stream.client.clientHeaders}
+            ),
+            app,
+        ) where:
+            run = runSecureClientWith if scheme in ("wss:", "https:") else runClientWith
+        case _ = throwIO(ValueError(f'Invalid Endpoint: "{stream.client.clientURI}"!'))
+
+
+_ports: T.Mapping[str, int] = {"ws:": 80, "wss:": 443, "http:": 80, "https:": 443}
+
+
+#: what the one subscription of a connection is called
+_session: str = "1"
+
+
+def _send(
+    connection: Connection,
+    tp: T.Any,
+    payload: Maybe[T.Any] = nothing,
+) -> IO[Unit] =
+    sendTextData(
+        connection,
+        \encode(ApolloSubscription(
+            Just(_session) if tp in (GqlSubscribe(), GqlComplete()) else nothing,
+            tp,
+            payload,
+        )),
+    )
+
+
+@do
+async def _subscribe(stream: ResponseStream[T.Any], connection: Connection) -> IO[Unit]:
+    await _send(connection, GqlConnectionInit())
+    await _wait_for_ack(connection)
+    return _send(connection, GqlSubscribe(), Just(toRequest(stream.type_, stream.args)))
+
+
+@do
+async def _wait_for_ack(connection: Connection) -> IO[Unit]:
+    message = await receiveData(bytes, connection)
+    match eitherDecode(ApolloSubscription, message):
+        case Right(ApolloSubscription(_, GqlConnectionAck(), _)):
+            return pure(())
+        case Right(ApolloSubscription(_, GqlPing(), _)):
+            return _send(connection, GqlPong()) `seqM` _wait_for_ack(connection)
+        case _:
+            return throwIO(ConnectionError(
+                f"the server didn't accept the connection: {message.decode('utf-8', 'replace')}"
+            ))
+
+
+@do
+async def _next[A](
+    stream: ResponseStream[A],
+    connection: Connection,
+) -> IO[Maybe[GQLClientResult[A]]]:
+    """The next answer, or Nothing if there aren't any more."""
+    message = await receiveData(bytes, connection)
+    wanted = T.cast(T.Any, ApolloSubscription)[T.cast(T.Any, JSONResponse)[stream.type_]]
+    match eitherDecode(wanted, message):
+        case Right(ApolloSubscription(_, GqlData(), Just(response))):
+            return pure(Just(processResponse(response)))
+        case Right(ApolloSubscription(_, GqlPing(), _)):
+            return _send(connection, GqlPong()) `seqM` _next(stream, connection)
+        case Right(ApolloSubscription(_, GqlComplete(), _)):
+            return pure(nothing)
+        case Right(ApolloSubscription(_, GqlError(), Just(response))):
+            return pure(Just(processResponse(response)))
+        case Right(_):
+            return _next(stream, connection)
+        case Left(problem):
+            return pure(Just(Left(FetchErrorParseFailure(problem))))
+
+
+@do
+async def _first[A](
+    stream: ResponseStream[A],
+    connection: Connection,
+) -> IO[GQLClientResult[A]]:
+    await _subscribe(stream, connection)
+    found = await _next(stream, connection)
+    await when(found `isinstance` Just, _send(connection, GqlComplete()))
+    return pure(fromMaybe(Left(FetchErrorNoResult()), found))
+
+
+def _each[A](
+    stream: ResponseStream[A],
+    func: GQLClientResult[A] -> IO[T.Any],
+    connection: Connection,
+) -> IO[Unit] =
+    _subscribe(stream, connection) `seqM` go() where:
+        def go() -> IO[Unit] = _next(stream, connection) `bind` maybe$(
+            pure(()), x => func(x) `seqM` go()
+        )
+
+
+__all__ = [
+    "fetch",
+    "forEach",
+    "GQLClient",
+    "request",
+    "ResponseStream",
+    "single",
+    "withHeaders",
+]

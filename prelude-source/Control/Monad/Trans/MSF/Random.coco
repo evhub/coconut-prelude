@@ -1,0 +1,75 @@
+"""
+Control.Monad.Trans.MSF.Random: MSFs with random numbers.
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Random import getRandom, getRandomR, getRandomRs, getRandoms
+from prelude.Control.Monad.Trans.MSF.State import runStateS_
+from prelude.Control.Monad.Trans.Random import RandT, runRandT
+from prelude.Control.Monad.Trans.State import StateT
+from prelude.Data.MonadicStreamFunction.Core import MSF, AnyMSF, arrM, constM, morphS
+
+
+def runRandS[A, B](msf: AnyMSF[T.Any, A, B], g: T.Any) -> MSF[T.Any, A, (T.Any; B)] =
+    """
+    runRandS :: (RandomGen g, Monad m) => MSF (RandT g m) a b -> g -> MSF m a (g, b)
+    """
+    runStateS_(morphS(m => StateT(runRandT$(m)), msf), g)
+
+
+def evalRandS[A, B](msf: AnyMSF[T.Any, A, B], g: T.Any) -> MSF[T.Any, A, B] =
+    """
+    evalRandS :: (RandomGen g, Monad m) => MSF (RandT g m) a b -> g -> MSF m a b
+    """
+    runRandS(msf, g).__fmap__(.[1])
+
+
+def getRandomS(tp: T.Any) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    getRandomS :: (MonadRandom m, Random b) => MSF m a b
+    """
+    constM(getRandom(tp))
+
+
+def getRandomsS(tp: T.Any) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    getRandomsS :: (MonadRandom m, Random b) => MSF m a [b]
+    -- infinitely many for each input
+    """
+    constM(getRandoms(tp))
+
+
+def getRandomRS(bounds: (T.Any; T.Any)) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    getRandomRS :: (MonadRandom m, Random b) => (b, b) -> MSF m a b
+    """
+    constM(getRandomR(bounds))
+
+
+#: getRandomRS_ :: (MonadRandom m, Random b) => MSF m (b, b) b
+getRandomRS_: MSF[T.Any, (T.Any; T.Any), T.Any] = arrM(getRandomR)
+
+
+def getRandomsRS(bounds: (T.Any; T.Any)) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    getRandomsRS :: (MonadRandom m, Random b) => (b, b) -> MSF m a [b]
+    """
+    constM(getRandomRs(bounds))
+
+
+#: getRandomsRS_ :: (MonadRandom m, Random b) => MSF m (b, b) [b]
+getRandomsRS_: MSF[T.Any, (T.Any; T.Any), T.Any] = arrM(getRandomRs)
+
+
+__all__ = [
+    "RandT",
+    "runRandS",
+    "evalRandS",
+    "getRandomS",
+    "getRandomsS",
+    "getRandomRS",
+    "getRandomRS_",
+    "getRandomsRS",
+    "getRandomsRS_",
+]

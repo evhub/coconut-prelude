@@ -1,0 +1,88 @@
+"""
+Pipes.Safe.Prelude: files, and other resources, that are let go of at the end
+of a SafeT. (See Pipes.Safe.)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure, \fmap
+from prelude.base.types import Unit
+from prelude.Pipes import Consumer, Producer, asProxy
+from prelude.Pipes.Prelude import fromHandle, toHandle
+from prelude.Pipes.Safe import bracket, liftBase, mask_, register
+import prelude.System.IO as IO
+from prelude.System.IO import Handle, IOMode
+
+
+def withFile(path: str, mode: IOMode, use: Handle -> T.Any) -> T.Any =
+    """
+    withFile :: MonadSafe m => FilePath -> IOMode -> (Handle -> m r) -> m r
+    """
+    bracket(liftIO(IO.openFile(path, mode)), IO.hClose ..> liftIO, use)
+
+
+def withBinaryFile(path: str, mode: IOMode, use: Handle -> T.Any) -> T.Any =
+    """
+    withBinaryFile :: MonadSafe m => FilePath -> IOMode -> (Handle -> m r) -> m r
+    """
+    bracket(liftIO(IO.openBinaryFile(path, mode)), IO.hClose ..> liftIO, use)
+
+
+def openFile(path: str, mode: IOMode) -> T.Any =
+    """
+    openFile :: MonadSafe m => FilePath -> IOMode -> m (ReleaseKey, Handle)
+    -- it's closed at the end of the SafeT
+    """
+    allocate(liftIO(IO.openFile(path, mode)), IO.hClose ..> liftIO)
+
+
+def openBinaryFile(path: str, mode: IOMode) -> T.Any =
+    """
+    openBinaryFile :: MonadSafe m => FilePath -> IOMode -> m (ReleaseKey, Handle)
+    """
+    allocate(liftIO(IO.openBinaryFile(path, mode)), IO.hClose ..> liftIO)
+
+
+def readFile(path: str) -> Producer[str, Unit] =
+    """
+    readFile :: MonadSafe m => FilePath -> Producer' String m ()
+    -- a file's lines
+    """
+    asProxy(withFile(path, IO.ReadMode(), fromHandle))
+
+
+def writeFile(path: str) -> Consumer[str, T.Never] =
+    """
+    writeFile :: MonadSafe m => FilePath -> Consumer' String m r
+    -- writes lines to a file
+    """
+    asProxy(withFile(path, IO.WriteMode(), toHandle))
+
+
+def allocate(acquire: T.Any, free: T.Any -> T.Any) -> T.Any =
+    """
+    allocate :: MonadSafe m => Base m a -> (a -> Base m ()) -> m (ReleaseKey, a)
+    """
+    mask_(
+        liftBase(acquire)
+        `bind` (x => register(free(x)) `bind` (key => pure((key, x))))
+    )
+
+
+def allocate_(acquire: T.Any, free: T.Any) -> T.Any =
+    """
+    allocate_ :: MonadSafe m => Base m a -> (Base m ()) -> m ReleaseKey
+    """
+    fmap(.[0], allocate(acquire, const(free)))
+
+
+__all__ = [
+    "withFile",
+    "withBinaryFile",
+    "openFile",
+    "openBinaryFile",
+    "readFile",
+    "writeFile",
+    "allocate",
+    "allocate_",
+]

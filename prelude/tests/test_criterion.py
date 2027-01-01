@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4103d69e
+# __coconut_hash__ = 0x97480b15
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_criterion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -204,8 +204,8 @@ def example(name: str="a/b", exact: bool=False) -> Report:  #89 (line in Coconut
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #104 (line in Coconut source)
     if TYPE_CHECKING:  #104 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #104 (line in Coconut source)
-        _coconut_match_set_name_report = _coconut_sentinel  #104 (line in Coconut source)
-        report = _coconut_sentinel  #104 (line in Coconut source)
+        _coconut_match_set_name_report = _coconut.unmatched  #104 (line in Coconut source)
+        report = _coconut.unmatched  #104 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #104 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #104 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #104 (line in Coconut source)
@@ -218,8 +218,8 @@ def example(name: str="a/b", exact: bool=False) -> Report:  #89 (line in Coconut
     if _coconut_case_match_check_0 is False:  #106 (line in Coconut source)
         if TYPE_CHECKING:  #106 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #106 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_sentinel  #106 (line in Coconut source)
-            err = _coconut_sentinel  #106 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut.unmatched  #106 (line in Coconut source)
+            err = _coconut.unmatched  #106 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #106 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #106 (line in Coconut source)
@@ -382,8 +382,8 @@ def matching(kind: T.Any, *names: str) -> T.List[str]:  #220 (line in Coconut so
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #222 (line in Coconut source)
     if TYPE_CHECKING:  #222 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #222 (line in Coconut source)
-        _coconut_match_set_name_is_wanted = _coconut_sentinel  #222 (line in Coconut source)
-        is_wanted = _coconut_sentinel  #222 (line in Coconut source)
+        _coconut_match_set_name_is_wanted = _coconut.unmatched  #222 (line in Coconut source)
+        is_wanted = _coconut.unmatched  #222 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #222 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #222 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #222 (line in Coconut source)
@@ -396,8 +396,8 @@ def matching(kind: T.Any, *names: str) -> T.List[str]:  #220 (line in Coconut so
     if _coconut_case_match_check_1 is False:  #224 (line in Coconut source)
         if TYPE_CHECKING:  #224 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #224 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_sentinel  #224 (line in Coconut source)
-            err = _coconut_sentinel  #224 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut.unmatched  #224 (line in Coconut source)
+            err = _coconut.unmatched  #224 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #224 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #224 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #224 (line in Coconut source)
@@ -439,8 +439,8 @@ def parsed(*args: str) -> T.Any:  #237 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #239 (line in Coconut source)
     if TYPE_CHECKING:  #239 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #239 (line in Coconut source)
-        _coconut_match_set_name_failure = _coconut_sentinel  #239 (line in Coconut source)
-        failure = _coconut_sentinel  #239 (line in Coconut source)
+        _coconut_match_set_name_failure = _coconut.unmatched  #239 (line in Coconut source)
+        failure = _coconut.unmatched  #239 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Failure if TYPE_CHECKING or _coconut_type(Failure) is _coconut_type else _coconut_checkable(Failure)):  #239 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Failure, 'Failure', 1)  # type: _coconut_matched_fields  #239 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #239 (line in Coconut source)
@@ -669,10 +669,10 @@ def test_program(tmp_path, capsys) -> None:  #385 (line in Coconut source)
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #437 (line in Coconut source)
     if TYPE_CHECKING:  #437 (line in Coconut source)
         _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #437 (line in Coconut source)
-        _coconut_match_set_name_small = _coconut_sentinel  #437 (line in Coconut source)
-        _coconut_match_set_name_large = _coconut_sentinel  #437 (line in Coconut source)
-        small = _coconut_sentinel  #437 (line in Coconut source)
-        large = _coconut_sentinel  #437 (line in Coconut source)
+        _coconut_match_set_name_small = _coconut.unmatched  #437 (line in Coconut source)
+        _coconut_match_set_name_large = _coconut.unmatched  #437 (line in Coconut source)
+        small = _coconut.unmatched  #437 (line in Coconut source)
+        large = _coconut.unmatched  #437 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #437 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #437 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #437 (line in Coconut source)

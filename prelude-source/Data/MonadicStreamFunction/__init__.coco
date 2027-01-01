@@ -1,0 +1,29 @@
+"""
+Data.MonadicStreamFunction (the dunai package): functions with a memory and with
+effects, which are run once for each input. They're for what goes on over time:
+games, robots, or anything that's described by what it does at each step.
+
+    @MSF.proc
+    async def average(x: float) -> float:
+        total = await sumS(x)
+        n = await count(())
+        return total / n
+
+    embed(average, [1, 2, 6])                  # 1, 1.5, 3, in any monad
+
+    reactimate(constM(getLine) `andThen` arrM(putStrLn))
+
+An MSF of an arrow's outputs is put together with Control.Arrow's functions, as
+andThen, &&&, and first, or with proc. What it does besides is up to its monad;
+Control.Monad.Trans.MSF has what goes with each: with an ExceptT, for example,
+an MSF can end, and others go on. (FRP.Yampa's signal functions are like these,
+with time in place of a monad.)
+"""
+
+import prelude.Data.MonadicStreamFunction.Core as _Core
+from prelude.Data.MonadicStreamFunction.Core import *  # NOQA (re-exported)
+import prelude.Data.MonadicStreamFunction.Util as _Util
+from prelude.Data.MonadicStreamFunction.Util import *  # type: ignore  # NOQA (re-exported)
+
+
+__all__ = [*_Core.__all__, *_Util.__all__]

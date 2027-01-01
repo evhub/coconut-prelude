@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x11ca14ea
+# __coconut_hash__ = 0x6ab83c03
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Internal/Css.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -460,6 +460,7 @@ class TopBlock(_coconut_union_TopLevel[_coconut_typevar_C_0, _coconut_typevar_B_
         _asdict = _coconut.data_fields_asdict  #94 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #94 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #94 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #94 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (block,) = _coconut.data_field_getters(1)  #94 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #94 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('block',))  #94 (line in Coconut source)
@@ -501,6 +502,7 @@ class TopAtBlock(_coconut_union_TopLevel[_coconut_typevar_C_0, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #95 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #95 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #95 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #95 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, selector, blocks,) = _coconut.data_field_getters(3)  #95 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #95 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'selector', 'blocks'))  #95 (line in Coconut source)
@@ -538,6 +540,7 @@ class TopAtDecl(_coconut_union_TopLevel[_coconut_typevar_C_0, _coconut_typevar_B
         _asdict = _coconut.data_fields_asdict  #96 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #96 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #96 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #96 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, text,) = _coconut.data_field_getters(2)  #96 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #96 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'text'))  #96 (line in Coconut source)
@@ -575,6 +578,7 @@ class TopVar(_coconut_union_TopLevel[_coconut_typevar_C_0, _coconut_typevar_B_0]
         _asdict = _coconut.data_fields_asdict  #97 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #97 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #97 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #97 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, text,) = _coconut.data_field_getters(2)  #97 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #97 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'text'))  #97 (line in Coconut source)
@@ -1061,8 +1065,8 @@ if TYPE_CHECKING:  #245 (line in Coconut source)
             _coconut_case_match_check_0 = False  # type: _coconut.bool  #252 (line in Coconut source)
             if TYPE_CHECKING:  #252 (line in Coconut source)
                 _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #252 (line in Coconut source)
-                _coconut_match_set_name_mixin = _coconut_sentinel  #252 (line in Coconut source)
-                mixin = _coconut_sentinel  #252 (line in Coconut source)
+                _coconut_match_set_name_mixin = _coconut.unmatched  #252 (line in Coconut source)
+                mixin = _coconut.unmatched  #252 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Mixin):  #252 (line in Coconut source)
                 _coconut_match_set_name_mixin = _coconut_case_match_to_0  #252 (line in Coconut source)
                 _coconut_match_temp_13 = _coconut_match_data_fields(_coconut_case_match_to_0, Mixin, 'Mixin', 2)  #252 (line in Coconut source)
@@ -1126,8 +1130,8 @@ else:  #245 (line in Coconut source)
                 _coconut_case_match_check_0 = False  # type: _coconut.bool  #252 (line in Coconut source)
                 if TYPE_CHECKING:  #252 (line in Coconut source)
                     _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #252 (line in Coconut source)
-                    _coconut_match_set_name_mixin = _coconut_sentinel  #252 (line in Coconut source)
-                    mixin = _coconut_sentinel  #252 (line in Coconut source)
+                    _coconut_match_set_name_mixin = _coconut.unmatched  #252 (line in Coconut source)
+                    mixin = _coconut.unmatched  #252 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_0, Mixin):  #252 (line in Coconut source)
                     _coconut_match_set_name_mixin = _coconut_case_match_to_0  #252 (line in Coconut source)
                     _coconut_match_temp_13 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Mixin and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, Mixin, 'Mixin', 2)  #252 (line in Coconut source)

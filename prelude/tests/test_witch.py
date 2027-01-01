@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2365993c
+# __coconut_hash__ = 0xcac18377
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_witch.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -451,8 +451,8 @@ def test_errors() -> None:  #248 (line in Coconut source)
         _coconut_case_match_to_0 = result  #249 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #250 (line in Coconut source)
         if TYPE_CHECKING:  #250 (line in Coconut source)
-            _coconut_match_set_name_exc = _coconut_sentinel  #250 (line in Coconut source)
-            exc = _coconut_sentinel  #250 (line in Coconut source)
+            _coconut_match_set_name_exc = _coconut.unmatched  #250 (line in Coconut source)
+            exc = _coconut.unmatched  #250 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #250 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #250 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #250 (line in Coconut source)
@@ -618,6 +618,7 @@ class Round(_coconut_union_Area[_coconut_typevar_A_0], _coconut_data_fields_Roun
         _asdict = _coconut.data_fields_asdict  #309 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #309 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #309 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #309 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (by,) = _coconut.data_field_getters(1)  #309 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #309 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('by',))  #309 (line in Coconut source)
@@ -655,6 +656,7 @@ class Square(_coconut_union_Area[_coconut_typevar_A_0], _coconut_data_fields_Squ
         _asdict = _coconut.data_fields_asdict  #310 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #310 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #310 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #310 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #310 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #310 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x', 'y'))  #310 (line in Coconut source)
@@ -725,6 +727,7 @@ class Pair2(_coconut_data_fields_Pair2[_coconut_typevar_A_1], _coconut.typing.Ge
         _asdict = _coconut.data_fields_asdict  #314 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #314 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #314 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #314 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (first, second,) = _coconut.data_field_getters(2)  #314 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #314 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('first', 'second'))  #314 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c5c4818
+# __coconut_hash__ = 0x430699bb
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Prettyprinter/Render/Terminal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -412,8 +412,8 @@ def _style_after(styles: T.Any, elem: SimpleDoc) -> T.Any:  #109 (line in Coconu
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
     if TYPE_CHECKING:  #112 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #112 (line in Coconut source)
-        _coconut_match_set_name_style = _coconut_sentinel  #112 (line in Coconut source)
-        style = _coconut_sentinel  #112 (line in Coconut source)
+        _coconut_match_set_name_style = _coconut.unmatched  #112 (line in Coconut source)
+        style = _coconut.unmatched  #112 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, SAnnPush if TYPE_CHECKING or _coconut_type(SAnnPush) is _coconut_type else _coconut_checkable(SAnnPush)):  #112 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPush, 'SAnnPush', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #112 (line in Coconut source)
@@ -444,8 +444,8 @@ def _render(elem: SimpleDoc, style: AnsiStyle) -> str:  #117 (line in Coconut so
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #119 (line in Coconut source)
     if TYPE_CHECKING:  #119 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #119 (line in Coconut source)
-        _coconut_match_set_name_text = _coconut_sentinel  #119 (line in Coconut source)
-        text = _coconut_sentinel  #119 (line in Coconut source)
+        _coconut_match_set_name_text = _coconut.unmatched  #119 (line in Coconut source)
+        text = _coconut.unmatched  #119 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, SText if TYPE_CHECKING or _coconut_type(SText) is _coconut_type else _coconut_checkable(SText)):  #119 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, SText, 'SText', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #119 (line in Coconut source)
@@ -458,8 +458,8 @@ def _render(elem: SimpleDoc, style: AnsiStyle) -> str:  #117 (line in Coconut so
     if _coconut_case_match_check_1 is False:  #120 (line in Coconut source)
         if TYPE_CHECKING:  #120 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #120 (line in Coconut source)
-            _coconut_match_set_name_indent = _coconut_sentinel  #120 (line in Coconut source)
-            indent = _coconut_sentinel  #120 (line in Coconut source)
+            _coconut_match_set_name_indent = _coconut.unmatched  #120 (line in Coconut source)
+            indent = _coconut.unmatched  #120 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, SLine if TYPE_CHECKING or _coconut_type(SLine) is _coconut_type else _coconut_checkable(SLine)):  #120 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, SLine, 'SLine', 1)  # type: _coconut_matched_fields  #120 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #120 (line in Coconut source)

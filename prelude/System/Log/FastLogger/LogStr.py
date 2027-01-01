@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe5ea8932
+# __coconut_hash__ = 0xe53c8914
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/LogStr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -188,8 +188,6 @@ else:  #40 (line in Coconut source)
     -- of a str (in UTF-8), bytes, a number, a Data.ByteString.Builder, or
     --  anything with monad-logger's __toLogStr__ method, which returns a str
     """  #40 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #40 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #40 (line in Coconut source)
         while True:  #40 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #40 (line in Coconut source)
@@ -273,7 +271,7 @@ else:  #40 (line in Coconut source)
                         except _coconut.NameError:  #51 (line in Coconut source)
                             _coconut_tre_check_0 = False  #51 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #51 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(method(msg, "__toLogStr__")())  #51 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (method(msg, "__toLogStr__")(),), {}  #51 (line in Coconut source)
                             continue  #51 (line in Coconut source)
                         else:  #51 (line in Coconut source)
                             return _coconut_tail_call_of(toLogStr)(method(msg, "__toLogStr__")())  #51 (line in Coconut source)
@@ -297,7 +295,8 @@ else:  #40 (line in Coconut source)
                         except _coconut.NameError:  #55 (line in Coconut source)
                             _coconut_tre_check_0 = False  #55 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #55 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(show(msg))  #52 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (  #52 (line in Coconut source)
+                                show(msg),), {}  #55 (line in Coconut source)
                             continue  #52 (line in Coconut source)
                         else:  #55 (line in Coconut source)
                             return _coconut_tail_call_of(toLogStr)(show(msg))  #55 (line in Coconut source)

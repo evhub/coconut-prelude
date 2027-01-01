@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x341859f3
+# __coconut_hash__ = 0xd0b95b19
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_req.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -507,10 +507,10 @@ def failure(  #313 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #319 (line in Coconut source)
             def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #319 (line in Coconut source)
                 if TYPE_CHECKING:  #319 (line in Coconut source)
-                    _coconut_match_set_name_url = _coconut_sentinel  #319 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #319 (line in Coconut source)
-                    url = _coconut_sentinel  #319 (line in Coconut source)
-                    options = _coconut_sentinel  #319 (line in Coconut source)
+                    _coconut_match_set_name_url = _coconut.unmatched  #319 (line in Coconut source)
+                    _coconut_match_set_name_options = _coconut.unmatched  #319 (line in Coconut source)
+                    url = _coconut.unmatched  #319 (line in Coconut source)
+                    options = _coconut.unmatched  #319 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #319 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #319 (line in Coconut source)
@@ -583,10 +583,10 @@ def test_big_body():  #354 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #355 (line in Coconut source)
             def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #355 (line in Coconut source)
                 if TYPE_CHECKING:  #355 (line in Coconut source)
-                    _coconut_match_set_name_url = _coconut_sentinel  #355 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #355 (line in Coconut source)
-                    url = _coconut_sentinel  #355 (line in Coconut source)
-                    options = _coconut_sentinel  #355 (line in Coconut source)
+                    _coconut_match_set_name_url = _coconut.unmatched  #355 (line in Coconut source)
+                    _coconut_match_set_name_options = _coconut.unmatched  #355 (line in Coconut source)
+                    url = _coconut.unmatched  #355 (line in Coconut source)
+                    options = _coconut.unmatched  #355 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #355 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #355 (line in Coconut source)
@@ -634,10 +634,10 @@ def test_retries():  #364 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #369 (line in Coconut source)
         def _coconut_lambda_6(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #369 (line in Coconut source)
             if TYPE_CHECKING:  #369 (line in Coconut source)
-                _coconut_match_set_name_url = _coconut_sentinel  #369 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #369 (line in Coconut source)
-                url = _coconut_sentinel  #369 (line in Coconut source)
-                options = _coconut_sentinel  #369 (line in Coconut source)
+                _coconut_match_set_name_url = _coconut.unmatched  #369 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut.unmatched  #369 (line in Coconut source)
+                url = _coconut.unmatched  #369 (line in Coconut source)
+                options = _coconut.unmatched  #369 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #369 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #369 (line in Coconut source)
@@ -678,10 +678,10 @@ def test_streaming():  #380 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #381 (line in Coconut source)
         def _coconut_lambda_7(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #381 (line in Coconut source)
             if TYPE_CHECKING:  #381 (line in Coconut source)
-                _coconut_match_set_name_url = _coconut_sentinel  #381 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #381 (line in Coconut source)
-                url = _coconut_sentinel  #381 (line in Coconut source)
-                options = _coconut_sentinel  #381 (line in Coconut source)
+                _coconut_match_set_name_url = _coconut.unmatched  #381 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut.unmatched  #381 (line in Coconut source)
+                url = _coconut.unmatched  #381 (line in Coconut source)
+                options = _coconut.unmatched  #381 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #381 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #381 (line in Coconut source)
@@ -715,10 +715,10 @@ def test_streaming():  #380 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #385 (line in Coconut source)
         def _coconut_lambda_8(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #385 (line in Coconut source)
             if TYPE_CHECKING:  #385 (line in Coconut source)
-                _coconut_match_set_name_url = _coconut_sentinel  #385 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #385 (line in Coconut source)
-                url = _coconut_sentinel  #385 (line in Coconut source)
-                options = _coconut_sentinel  #385 (line in Coconut source)
+                _coconut_match_set_name_url = _coconut.unmatched  #385 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut.unmatched  #385 (line in Coconut source)
+                url = _coconut.unmatched  #385 (line in Coconut source)
+                options = _coconut.unmatched  #385 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #385 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #385 (line in Coconut source)
@@ -781,6 +781,7 @@ class App(_coconut_data_fields_App[_coconut_typevar_A_0], MonadNewtype[_coconut_
         _asdict = _coconut.data_fields_asdict  #395 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #395 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #395 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #395 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unApp,) = _coconut.data_field_getters(1)  #395 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #395 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #395 (line in Coconut source)

@@ -1,0 +1,71 @@
+"""
+Data.Morpheus.Subscriptions.Internal: a loop over what a client sends, and
+where the state that WebSockets and requests share is kept.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO
+from prelude.Control.Concurrent import modifyMVar_, newMVar, readMVar
+from prelude.Control.Exception import finally_
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.base.io import IO
+from prelude.Data.Morpheus.App import App
+from prelude.Data.Morpheus.Subscriptions.ClientConnectionStore import (
+    Updates, delete, \empty, publish,
+)
+from prelude.Data.Morpheus.Subscriptions.Event import Event
+from prelude.Data.Morpheus.Subscriptions.Stream import SubContext, runStreamWS
+from prelude.Data.UUID import UUID
+from prelude.Data.UUID.V4 import nextRandom
+
+
+data Store(readStore: T.Any, writeStore: Updates -> T.Any):
+    """
+    data Store e m = Store
+      { readStore :: m (ClientConnectionStore e m)
+      , writeStore :: (ClientConnectionStore e m -> ClientConnectionStore e m) -> m () }
+    -- who's connected to this server. One that's shared by a few servers isn't
+    --  possible, since it has functions in it: send the events to each server.
+    """
+
+
+def initDefaultStore() -> IO[Store] =
+    """
+    initDefaultStore :: (MonadIO m, MonadIO m2) => m2 (Store (Event ch con) m)
+    """
+    newMVar(empty).__fmap__(
+        store => Store(
+            liftIO(readMVar(store)),
+            func => liftIO(modifyMVar_(store, func ..> IO.__pure__)),
+        )
+    )
+
+
+def publishEventWith(store: Store, event: Event) -> T.Any =
+    """
+    publishEventWith :: MonadIO m => Store (Event ch con) m -> Event ch con -> m ()
+    """
+    T.cast(T.Any, store.readStore) `bind` publish$(event)
+
+
+def connectionThread(app: App, scope: SubContext) -> T.Any =
+    """
+    connectionThread :: MonadUnliftIO m => App (Event ch con) m -> ApiContext SUB (Event ch con) m -> m ()
+    -- goes on until the client is gone
+    """
+    withRunInIO(run => nextRandom() `bind` (
+        def (client: UUID) => finally_(
+            run(forever(runStreamWS(scope, app, client))),
+            run(scope.updateStore(delete$(client))),
+        )
+    ))
+
+
+__all__ = [
+    "connectionThread",
+    "initDefaultStore",
+    "publishEventWith",
+    "Store",
+]

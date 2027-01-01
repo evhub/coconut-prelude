@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f7aad42
+# __coconut_hash__ = 0x5fe33bed
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Web/FormUrlEncoded.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -332,28 +332,32 @@ def lookupMaybe(key: str, form: Form) -> Either[str, Maybe[str]]:  #147 (line in
     """  #150 (line in Coconut source)
     _coconut_case_match_to_0 = list(lookupAll(key, form))  #151 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #152 (line in Coconut source)
-    if TYPE_CHECKING:  #152 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #152 (line in Coconut source)
-        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #152 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #152 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #152 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #152 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case []\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #152 (line in Coconut source)
+    if not TYPE_CHECKING:  #152 (line in Coconut source)
+        _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)) else -1  #152 (line in Coconut source)
+    if TYPE_CHECKING or _coconut_case_fact_0 == 0:  #152 (line in Coconut source)
+        if TYPE_CHECKING:  #152 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #152 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #152 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #152 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #152 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #152 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case []\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #152 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #152 (line in Coconut source)
         return _coconut_tail_call_of(Right)(nothing)  #152 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #153 (line in Coconut source)
-        if TYPE_CHECKING:  #153 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #153 (line in Coconut source)
-            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #153 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_sentinel  #153 (line in Coconut source)
-            value = _coconut_sentinel  #153 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #153 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_case_match_to_0[0]  #153 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #153 (line in Coconut source)
-        if _coconut_case_match_check_0:  #153 (line in Coconut source)
-            value = _coconut_match_set_name_value  #153 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #153 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [value]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #153 (line in Coconut source)
+        if TYPE_CHECKING or _coconut_case_fact_0 == 1:  #153 (line in Coconut source)
+            if TYPE_CHECKING:  #153 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #153 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #153 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut.unmatched  #153 (line in Coconut source)
+                value = _coconut.unmatched  #153 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #153 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut_case_match_to_0[0]  #153 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #153 (line in Coconut source)
+            if _coconut_case_match_check_0:  #153 (line in Coconut source)
+                value = _coconut_match_set_name_value  #153 (line in Coconut source)
+            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #153 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [value]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #153 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #153 (line in Coconut source)
             return _coconut_tail_call_of(Right)(Just(value))  #153 (line in Coconut source)
     return _coconut_tail_call_of(Left)(f"Duplicate key {show(key)}")  #154 (line in Coconut source)

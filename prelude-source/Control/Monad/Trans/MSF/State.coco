@@ -1,0 +1,53 @@
+"""
+Control.Monad.Trans.MSF.State: MSFs in a StateT, whose state can be an input and
+an output, or go on from one input to the next.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Data.MonadicStreamFunction.InternalCore import (
+    MSF, AnyMSF, feedback, morphGS,
+)
+
+
+def stateS[S, A, B](msf: AnyMSF[T.Any, (S; A), (S; B)]) -> MSF[T.Any, A, B] =
+    """
+    stateS :: Monad m => MSF m (s, a) (s, b) -> MSF (StateT s m) a b
+    """
+    morphGS((f, x) => StateT(s => fmap(
+        (def (((new, y), after)) => ((y, after), new)), f((s, x))
+    )), msf)
+
+
+def runStateS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, (T.Any; A), (T.Any; B)] =
+    """
+    runStateS :: Monad m => MSF (StateT s m) a b -> MSF m (s, a) (s, b)
+    """
+    morphGS((f, pair) => fmap(
+        (def (((y, after), new)) => ((new, y), after)), runStateT(f(pair[1]), pair[0])
+    ), msf)
+
+
+def runStateS_[A, B](
+    msf: AnyMSF[T.Any, A, B],
+    start: T.Any,
+) -> MSF[T.Any, A, (T.Any; B)] =
+    """
+    runStateS_ :: Monad m => MSF (StateT s m) a b -> s -> MSF m a (s, b)
+    """
+    feedback(start, morphGS((f, pair) => fmap(
+        (def (((y, after), new)) => (((new, y), new), after)),
+        runStateT(f(pair[0]), pair[1]),
+    ), msf))
+
+
+def runStateS__[A, B](msf: AnyMSF[T.Any, A, B], start: T.Any) -> MSF[T.Any, A, B] =
+    """
+    runStateS__ :: Monad m => MSF (StateT s m) a b -> s -> MSF m a b
+    """
+    runStateS_(msf, start).__fmap__(.[1])
+
+
+__all__ = ["StateT", "runStateT", "stateS", "runStateS", "runStateS_", "runStateS__"]

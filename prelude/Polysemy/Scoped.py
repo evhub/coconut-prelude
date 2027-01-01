@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5521369f
+# __coconut_hash__ = 0x7b0074e4
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Polysemy/Scoped.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -392,10 +392,10 @@ def runScopedNew(  #100 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #122 (line in Coconut source)
         if TYPE_CHECKING:  #122 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #122 (line in Coconut source)
-            _coconut_match_set_name_run_depth = _coconut_sentinel  #122 (line in Coconut source)
-            _coconut_match_set_name_op = _coconut_sentinel  #122 (line in Coconut source)
-            run_depth = _coconut_sentinel  #122 (line in Coconut source)
-            op = _coconut_sentinel  #122 (line in Coconut source)
+            _coconut_match_set_name_run_depth = _coconut.unmatched  #122 (line in Coconut source)
+            _coconut_match_set_name_op = _coconut.unmatched  #122 (line in Coconut source)
+            run_depth = _coconut.unmatched  #122 (line in Coconut source)
+            op = _coconut.unmatched  #122 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Run):  #122 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_case_match_to_0, Run, 'Run', 3)  #122 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #122 (line in Coconut source)
@@ -412,10 +412,10 @@ def runScopedNew(  #100 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #130 (line in Coconut source)
             if TYPE_CHECKING:  #130 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #130 (line in Coconut source)
-                _coconut_match_set_name_param = _coconut_sentinel  #130 (line in Coconut source)
-                _coconut_match_set_name_main = _coconut_sentinel  #130 (line in Coconut source)
-                param = _coconut_sentinel  #130 (line in Coconut source)
-                main = _coconut_sentinel  #130 (line in Coconut source)
+                _coconut_match_set_name_param = _coconut.unmatched  #130 (line in Coconut source)
+                _coconut_match_set_name_main = _coconut.unmatched  #130 (line in Coconut source)
+                param = _coconut.unmatched  #130 (line in Coconut source)
+                main = _coconut.unmatched  #130 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, InScope):  #130 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_case_match_to_0, InScope, 'InScope', 3)  #130 (line in Coconut source)
                 if _coconut_match_temp_4 is not None:  #130 (line in Coconut source)
@@ -468,8 +468,8 @@ def runScopedNew(  #100 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #155 (line in Coconut source)
         if TYPE_CHECKING:  #155 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #155 (line in Coconut source)
-            _coconut_match_set_name_depth = _coconut_sentinel  #155 (line in Coconut source)
-            depth = _coconut_sentinel  #155 (line in Coconut source)
+            _coconut_match_set_name_depth = _coconut.unmatched  #155 (line in Coconut source)
+            depth = _coconut.unmatched  #155 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Run):  #155 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_case_match_to_1, Run, 'Run', 3)  #155 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #155 (line in Coconut source)
@@ -483,10 +483,10 @@ def runScopedNew(  #100 (line in Coconut source)
         if _coconut_case_match_check_1 is False:  #159 (line in Coconut source)
             if TYPE_CHECKING:  #159 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #159 (line in Coconut source)
-                _coconut_match_set_name_param = _coconut_sentinel  #159 (line in Coconut source)
-                _coconut_match_set_name_main = _coconut_sentinel  #159 (line in Coconut source)
-                param = _coconut_sentinel  #159 (line in Coconut source)
-                main = _coconut_sentinel  #159 (line in Coconut source)
+                _coconut_match_set_name_param = _coconut.unmatched  #159 (line in Coconut source)
+                _coconut_match_set_name_main = _coconut.unmatched  #159 (line in Coconut source)
+                param = _coconut.unmatched  #159 (line in Coconut source)
+                main = _coconut.unmatched  #159 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, InScope):  #159 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_data_fields(_coconut_case_match_to_1, InScope, 'InScope', 3)  #159 (line in Coconut source)
                 if _coconut_match_temp_6 is not None:  #159 (line in Coconut source)

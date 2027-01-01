@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c133a59
+# __coconut_hash__ = 0x4cba07ce
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Envelope.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -316,8 +316,6 @@ else:  #120 (line in Coconut source)
         """
     getEnvelope :: Enveloped a => a -> Envelope (V a) (N a)
     """  #120 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #120 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #120 (line in Coconut source)
         while True:  #120 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #120 (line in Coconut source)
@@ -372,7 +370,7 @@ else:  #120 (line in Coconut source)
                     except _coconut.NameError:  #127 (line in Coconut source)
                         _coconut_tre_check_0 = False  #127 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #127 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #127 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x,), {}  #127 (line in Coconut source)
                         continue  #127 (line in Coconut source)
                     else:  #127 (line in Coconut source)
                         return _coconut_tail_call_of(getEnvelope)(x)  #127 (line in Coconut source)
@@ -394,7 +392,7 @@ else:  #120 (line in Coconut source)
                     except _coconut.NameError:  #128 (line in Coconut source)
                         _coconut_tre_check_0 = False  #128 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #128 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0([*xs.values(),])  #128 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = ([*xs.values(),],), {}  #128 (line in Coconut source)
                         continue  #128 (line in Coconut source)
                     else:  #128 (line in Coconut source)
                         return _coconut_tail_call_of(getEnvelope)([*xs.values(),])  #128 (line in Coconut source)

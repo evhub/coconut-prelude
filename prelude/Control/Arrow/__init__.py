@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x514a993a
+# __coconut_hash__ = 0xafa58495
 
-# Compiled with Coconut version 3.4.0-post_dev140
-# This file was compiled from ../../prelude-source/Control/Arrow.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.4.0-post_dev141
+# This file was compiled from ../../../prelude-source/Control/Arrow/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
@@ -36,9 +36,9 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
     _coconut_other_header = None
     if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -57,7 +57,7 @@ if not TYPE_CHECKING:
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
             # (pickling what the header defines needs the name that other processes can import it by)
-            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
             if not _coconut_module_name:
                 _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
                 if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
@@ -182,6 +182,7 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
         _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #33 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runKleisli,) = _coconut.data_field_getters(1)  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
@@ -253,10 +254,10 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
             @_coconut_match_params('1 _coconut_match_arg_0')  #51 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
                 if TYPE_CHECKING:  #51 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #51 (line in Coconut source)
-                    _coconut_match_set_name_z = _coconut_sentinel  #51 (line in Coconut source)
-                    x = _coconut_sentinel  #51 (line in Coconut source)
-                    z = _coconut_sentinel  #51 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut.unmatched  #51 (line in Coconut source)
+                    _coconut_match_set_name_z = _coconut.unmatched  #51 (line in Coconut source)
+                    x = _coconut.unmatched  #51 (line in Coconut source)
+                    z = _coconut.unmatched  #51 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #51 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #51 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #51 (line in Coconut source)
@@ -308,10 +309,10 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
             @_coconut_match_params('1 _coconut_match_arg_0')  #72 (line in Coconut source)
             def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
                 if TYPE_CHECKING:  #72 (line in Coconut source)
-                    _coconut_match_set_name_f = _coconut_sentinel  #72 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #72 (line in Coconut source)
-                    f = _coconut_sentinel  #72 (line in Coconut source)
-                    x = _coconut_sentinel  #72 (line in Coconut source)
+                    _coconut_match_set_name_f = _coconut.unmatched  #72 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut.unmatched  #72 (line in Coconut source)
+                    f = _coconut.unmatched  #72 (line in Coconut source)
+                    x = _coconut.unmatched  #72 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #72 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #72 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #72 (line in Coconut source)
@@ -453,10 +454,10 @@ else:  #93 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #102 (line in Coconut source)
                 def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #102 (line in Coconut source)
                     if TYPE_CHECKING:  #102 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_sentinel  #102 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_sentinel  #102 (line in Coconut source)
-                        x = _coconut_sentinel  #102 (line in Coconut source)
-                        y = _coconut_sentinel  #102 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut.unmatched  #102 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut.unmatched  #102 (line in Coconut source)
+                        x = _coconut.unmatched  #102 (line in Coconut source)
+                        y = _coconut.unmatched  #102 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #102 (line in Coconut source)
 
                     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #102 (line in Coconut source)
@@ -559,10 +560,10 @@ else:  #105 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #113 (line in Coconut source)
                 def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #113 (line in Coconut source)
                     if TYPE_CHECKING:  #113 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_sentinel  #113 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_sentinel  #113 (line in Coconut source)
-                        x = _coconut_sentinel  #113 (line in Coconut source)
-                        y = _coconut_sentinel  #113 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut.unmatched  #113 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut.unmatched  #113 (line in Coconut source)
+                        x = _coconut.unmatched  #113 (line in Coconut source)
+                        y = _coconut.unmatched  #113 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #113 (line in Coconut source)
 
                     _coconut_match_args_len = _coconut.len(_coconut_match_args)  #113 (line in Coconut source)
@@ -1217,6 +1218,7 @@ class ArrowMonad(_coconut_data_fields_ArrowMonad[_coconut_typevar_B_12], Monadic
         _asdict = _coconut.data_fields_asdict  #214 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #214 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #214 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #214 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runArrowMonad,) = _coconut.data_field_getters(1)  #214 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #214 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #214 (line in Coconut source)

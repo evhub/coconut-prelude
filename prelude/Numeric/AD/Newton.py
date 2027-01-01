@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28df9b23
+# __coconut_hash__ = 0x92c96a83
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Numeric/AD/Newton.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -134,10 +134,10 @@ def _until_same(xs: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable
         @_coconut_match_params('1 _coconut_match_arg_0')  #26 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #26 (line in Coconut source)
             if TYPE_CHECKING:  #26 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #26 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #26 (line in Coconut source)
-                x = _coconut_sentinel  #26 (line in Coconut source)
-                y = _coconut_sentinel  #26 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #26 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut.unmatched  #26 (line in Coconut source)
+                x = _coconut.unmatched  #28 (line in Coconut source)
+                y = _coconut.unmatched  #28 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #28 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #26 (line in Coconut source)
@@ -578,12 +578,12 @@ if TYPE_CHECKING:  #239 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0, constraint=...')  #245 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #245 (line in Coconut source)
                 if TYPE_CHECKING:  #245 (line in Coconut source)
-                    _coconut_match_set_name_slack = _coconut_sentinel  #245 (line in Coconut source)
-                    _coconut_match_set_name_ys = _coconut_sentinel  #245 (line in Coconut source)
-                    _coconut_match_set_name_constraint = _coconut_sentinel  #245 (line in Coconut source)
-                    slack = _coconut_sentinel  #245 (line in Coconut source)
-                    ys = _coconut_sentinel  #245 (line in Coconut source)
-                    constraint = _coconut_sentinel  #245 (line in Coconut source)
+                    _coconut_match_set_name_slack = _coconut.unmatched  #245 (line in Coconut source)
+                    _coconut_match_set_name_ys = _coconut.unmatched  #245 (line in Coconut source)
+                    _coconut_match_set_name_constraint = _coconut.unmatched  #245 (line in Coconut source)
+                    slack = _coconut.unmatched  #246 (line in Coconut source)
+                    ys = _coconut.unmatched  #246 (line in Coconut source)
+                    constraint = _coconut.unmatched  #246 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #245 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #245 (line in Coconut source)
@@ -617,8 +617,8 @@ if TYPE_CHECKING:  #239 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #249 (line in Coconut source)
             def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #249 (line in Coconut source)
                 if TYPE_CHECKING:  #249 (line in Coconut source)
-                    _coconut_match_set_name_slack = _coconut_sentinel  #249 (line in Coconut source)
-                    slack = _coconut_sentinel  #249 (line in Coconut source)
+                    _coconut_match_set_name_slack = _coconut.unmatched  #249 (line in Coconut source)
+                    slack = _coconut.unmatched  #250 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #250 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #249 (line in Coconut source)
@@ -699,12 +699,12 @@ else:  #239 (line in Coconut source)
                     @_coconut_match_params('1 _coconut_match_arg_0, constraint=...')  #245 (line in Coconut source)
                     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #245 (line in Coconut source)
                         if TYPE_CHECKING:  #245 (line in Coconut source)
-                            _coconut_match_set_name_slack = _coconut_sentinel  #245 (line in Coconut source)
-                            _coconut_match_set_name_ys = _coconut_sentinel  #245 (line in Coconut source)
-                            _coconut_match_set_name_constraint = _coconut_sentinel  #245 (line in Coconut source)
-                            slack = _coconut_sentinel  #245 (line in Coconut source)
-                            ys = _coconut_sentinel  #245 (line in Coconut source)
-                            constraint = _coconut_sentinel  #245 (line in Coconut source)
+                            _coconut_match_set_name_slack = _coconut.unmatched  #245 (line in Coconut source)
+                            _coconut_match_set_name_ys = _coconut.unmatched  #245 (line in Coconut source)
+                            _coconut_match_set_name_constraint = _coconut.unmatched  #245 (line in Coconut source)
+                            slack = _coconut.unmatched  #246 (line in Coconut source)
+                            ys = _coconut.unmatched  #246 (line in Coconut source)
+                            constraint = _coconut.unmatched  #246 (line in Coconut source)
                         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #245 (line in Coconut source)
 
                         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #245 (line in Coconut source)
@@ -738,8 +738,8 @@ else:  #239 (line in Coconut source)
                     @_coconut_match_params('1 _coconut_match_arg_0')  #249 (line in Coconut source)
                     def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #249 (line in Coconut source)
                         if TYPE_CHECKING:  #249 (line in Coconut source)
-                            _coconut_match_set_name_slack = _coconut_sentinel  #249 (line in Coconut source)
-                            slack = _coconut_sentinel  #249 (line in Coconut source)
+                            _coconut_match_set_name_slack = _coconut.unmatched  #249 (line in Coconut source)
+                            slack = _coconut.unmatched  #250 (line in Coconut source)
                         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #250 (line in Coconut source)
 
                         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #249 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86978c8f
+# __coconut_hash__ = 0xc583558e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/System/IO/Temp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -175,10 +175,10 @@ def writeTempFile(directory: str, template: str, contents: str) -> IO[str]:  #50
         @_coconut_match_params('1 _coconut_match_arg_0')  #60 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
             if TYPE_CHECKING:  #60 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #60 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_sentinel  #60 (line in Coconut source)
-                path = _coconut_sentinel  #60 (line in Coconut source)
-                handle = _coconut_sentinel  #60 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut.unmatched  #60 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut.unmatched  #60 (line in Coconut source)
+                path = _coconut.unmatched  #61 (line in Coconut source)
+                handle = _coconut.unmatched  #61 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #61 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #60 (line in Coconut source)
@@ -263,10 +263,10 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
         @_coconut_match_params('1 _coconut_match_arg_0')  #97 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
             if TYPE_CHECKING:  #97 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #97 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_sentinel  #97 (line in Coconut source)
-                path = _coconut_sentinel  #97 (line in Coconut source)
-                handle = _coconut_sentinel  #97 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut.unmatched  #97 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut.unmatched  #97 (line in Coconut source)
+                path = _coconut.unmatched  #97 (line in Coconut source)
+                handle = _coconut.unmatched  #97 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #100 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)
@@ -293,10 +293,10 @@ def withTempFile(directory: str, template: str, use: _coconut.typing.Callable[[s
         @_coconut_match_params('1 _coconut_match_arg_0')  #97 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
             if TYPE_CHECKING:  #97 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #97 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_sentinel  #97 (line in Coconut source)
-                path = _coconut_sentinel  #97 (line in Coconut source)
-                handle = _coconut_sentinel  #97 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut.unmatched  #97 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut.unmatched  #97 (line in Coconut source)
+                path = _coconut.unmatched  #97 (line in Coconut source)
+                handle = _coconut.unmatched  #97 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #104 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)

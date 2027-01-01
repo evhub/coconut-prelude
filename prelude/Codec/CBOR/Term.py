@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd53fa8fc
+# __coconut_hash__ = 0x38a898a5
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Codec/CBOR/Term.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -185,8 +185,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #38 (line in Coconut source)
         if TYPE_CHECKING:  #38 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #38 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #38 (line in Coconut source)
-            x = _coconut_sentinel  #38 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  #38 (line in Coconut source)
+            x = _coconut.unmatched  #38 (line in Coconut source)
         if (_coconut.isinstance)(_coconut_case_match_to_0, str):  #38 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_case_match_to_0  #38 (line in Coconut source)
             _coconut_case_match_check_0 = True  #38 (line in Coconut source)
@@ -198,8 +198,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #41 (line in Coconut source)
             if TYPE_CHECKING:  #41 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #41 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #41 (line in Coconut source)
-                x = _coconut_sentinel  #41 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #41 (line in Coconut source)
+                x = _coconut.unmatched  #41 (line in Coconut source)
             if (_coconut.isinstance)(_coconut_case_match_to_0, bool):  #41 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_0  #41 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #41 (line in Coconut source)
@@ -217,8 +217,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #45 (line in Coconut source)
             if TYPE_CHECKING:  #45 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #45 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #45 (line in Coconut source)
-                x = _coconut_sentinel  #45 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #45 (line in Coconut source)
+                x = _coconut.unmatched  #45 (line in Coconut source)
             if (_coconut.isinstance)(_coconut_case_match_to_0, int):  #45 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_0  #45 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #45 (line in Coconut source)
@@ -244,8 +244,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #53 (line in Coconut source)
             if TYPE_CHECKING:  #53 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #53 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #53 (line in Coconut source)
-                x = _coconut_sentinel  #53 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #53 (line in Coconut source)
+                x = _coconut.unmatched  #53 (line in Coconut source)
             if (_coconut.isinstance)(_coconut_case_match_to_0, float):  #53 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_0  #53 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #53 (line in Coconut source)
@@ -256,8 +256,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #55 (line in Coconut source)
             if TYPE_CHECKING:  #55 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #55 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #55 (line in Coconut source)
-                x = _coconut_sentinel  #55 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #55 (line in Coconut source)
+                x = _coconut.unmatched  #55 (line in Coconut source)
             if (_coconut.isinstance)(_coconut_case_match_to_0, bytes):  #55 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_0  #55 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #55 (line in Coconut source)
@@ -268,8 +268,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #57 (line in Coconut source)
             if TYPE_CHECKING:  #57 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #57 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #57 (line in Coconut source)
-                x = _coconut_sentinel  #57 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #57 (line in Coconut source)
+                x = _coconut.unmatched  #57 (line in Coconut source)
             if (_coconut.isinstance)(_coconut_case_match_to_0, dict):  #57 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_0  #57 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #57 (line in Coconut source)
@@ -285,10 +285,10 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #67 (line in Coconut source)
             if TYPE_CHECKING:  #67 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #67 (line in Coconut source)
-                _coconut_match_set_name_tag = _coconut_sentinel  #67 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_sentinel  #67 (line in Coconut source)
-                tag = _coconut_sentinel  #67 (line in Coconut source)
-                inner = _coconut_sentinel  #67 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut.unmatched  #67 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut.unmatched  #67 (line in Coconut source)
+                tag = _coconut.unmatched  #67 (line in Coconut source)
+                inner = _coconut.unmatched  #67 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, TTagged):  #67 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is TTagged and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, TTagged, 'TTagged', 2)  #67 (line in Coconut source)
                 if _coconut_match_temp_0 is not None:  #67 (line in Coconut source)
@@ -303,8 +303,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
         if _coconut_case_match_check_0 is False:  #69 (line in Coconut source)
             if TYPE_CHECKING:  #69 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #69 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_sentinel  #69 (line in Coconut source)
-                n = _coconut_sentinel  #69 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut.unmatched  #69 (line in Coconut source)
+                n = _coconut.unmatched  #69 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, TSimple):  #69 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is TSimple and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, TSimple, 'TSimple', 1)  #69 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #69 (line in Coconut source)
@@ -318,8 +318,8 @@ def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Cocon
             if TYPE_CHECKING:  #71 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #71 (line in Coconut source)
                 assert not _coconut.isinstance(_coconut_case_match_to_0, (TTagged, TSimple)) and _coconut_case_match_to_0 is not None  #71 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #71 (line in Coconut source)
-                x = _coconut_sentinel  #71 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #71 (line in Coconut source)
+                x = _coconut.unmatched  #71 (line in Coconut source)
             if (_coconut.isinstance)(_coconut_case_match_to_0, (list, tuple)):  #71 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_case_match_to_0  #71 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #71 (line in Coconut source)
@@ -530,8 +530,8 @@ def _items(data_: bytes, start: int, n: int) -> (_coconut.typing.Tuple[T.List[Te
         @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #209 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #209 (line in Coconut source)
             if TYPE_CHECKING:  #209 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_sentinel  #209 (line in Coconut source)
-                end = _coconut_sentinel  #209 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut.unmatched  #209 (line in Coconut source)
+                end = _coconut.unmatched  #210 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #210 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #209 (line in Coconut source)

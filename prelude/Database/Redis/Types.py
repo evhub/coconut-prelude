@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98d96617
+# __coconut_hash__ = 0x5c93ffae
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Database/Redis/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1023,26 +1023,28 @@ else:  #173 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #173 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #173 (line in Coconut source)
+        if not TYPE_CHECKING:  #173 (line in Coconut source)
+            _coconut_match_temp_42 = _coconut_match_temp_43 = _coconut_sentinel  #173 (line in Coconut source)
         if not _coconut_match_check_7:  #179 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("inner" not in _coconut_match_kwargs):  #179 (line in Coconut source)
                 _coconut_match_set_name_inner = _coconut_match_args[0]  #179 (line in Coconut source)
-                _coconut_match_temp_42 = _coconut_match_args[2]  #179 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_42, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #179 (line in Coconut source)
-                    _coconut_match_temp_43 = _coconut_match_fields(_coconut_match_temp_42, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
-                    if _coconut_match_temp_43 is not None:  #179 (line in Coconut source)
-                        _coconut_match_temp_44 = _coconut_match_temp_43[0]  #179 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_44, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #179 (line in Coconut source)
-                            _coconut_match_temp_45 = _coconut_match_fields(_coconut_match_temp_44, Just, 'Just', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
-                            if _coconut_match_temp_45 is not None:  #179 (line in Coconut source)
-                                _coconut_match_set_name_rs = _coconut_match_temp_45[0]  #179 (line in Coconut source)
+                _coconut_match_temp_44 = _coconut_match_args[2]  #179 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_44, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)):  #179 (line in Coconut source)
+                    _coconut_match_temp_42 = _coconut_match_fields(_coconut_match_temp_44, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
+                    if _coconut_match_temp_42 is not None:  #179 (line in Coconut source)
+                        _coconut_match_temp_45 = _coconut_match_temp_42[0]  #179 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_45, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #179 (line in Coconut source)
+                            _coconut_match_temp_43 = _coconut_match_fields(_coconut_match_temp_45, Just, 'Just', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
+                            if _coconut_match_temp_43 is not None:  #179 (line in Coconut source)
+                                _coconut_match_set_name_rs = _coconut_match_temp_43[0]  #179 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #179 (line in Coconut source)
                                     _coconut_match_check_7 = True  #179 (line in Coconut source)
-                            elif not TYPE_CHECKING and _coconut_match_temp_45 is None:  #179 (line in Coconut source)
+                            elif not TYPE_CHECKING and _coconut_match_temp_43 is None:  #179 (line in Coconut source)
                                 _coconut_match_check_7 = None  #179 (line in Coconut source)
-                                _coconut_match_left_out_5 = (_coconut_match_temp_44, Just, 'Just', 1, ())  #179 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_43 is None:  #179 (line in Coconut source)
+                                _coconut_match_left_out_5 = (_coconut_match_temp_45, Just, 'Just', 1, ())  #179 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_42 is None:  #179 (line in Coconut source)
                         _coconut_match_check_7 = None  #179 (line in Coconut source)
-                        _coconut_match_left_out_5 = (_coconut_match_temp_42, MultiBulk, 'MultiBulk', 1, ())  #179 (line in Coconut source)
+                        _coconut_match_left_out_5 = (_coconut_match_temp_44, MultiBulk, 'MultiBulk', 1, ())  #179 (line in Coconut source)
             if _coconut_match_check_7:  #179 (line in Coconut source)
                 inner = _coconut_match_set_name_inner  #179 (line in Coconut source)
                 rs = _coconut_match_set_name_rs  #179 (line in Coconut source)
@@ -1056,14 +1058,14 @@ else:  #173 (line in Coconut source)
             if _coconut_match_args_len == 3:  #181 (line in Coconut source)
                 _coconut_match_temp_46 = _coconut_match_args[1]  #181 (line in Coconut source)
                 _coconut_match_temp_47 = _coconut_match_args[2]  #181 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_46, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_46, _coconut.list) or _coconut.isinstance(_coconut_match_temp_46, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_46, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_46) == 2) and (_coconut.isinstance(_coconut_match_temp_47, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk))):  #181 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_46, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_46, _coconut.list) or _coconut.isinstance(_coconut_match_temp_46, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_46, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_46) == 2) and ((not TYPE_CHECKING and _coconut_match_temp_42 is _coconut_match_temp_47 or _coconut.isinstance(_coconut_match_temp_47, MultiBulk if TYPE_CHECKING or _coconut_type(MultiBulk) is _coconut_type else _coconut_checkable(MultiBulk)))):  #181 (line in Coconut source)
                     _coconut_match_set_name_first = _coconut_match_temp_46[0]  #181 (line in Coconut source)
                     _coconut_match_set_name_second = _coconut_match_temp_46[1]  #181 (line in Coconut source)
-                    _coconut_match_temp_48 = _coconut_match_fields(_coconut_match_temp_47, MultiBulk, 'MultiBulk', 1)  # type: _coconut_matched_fields  #181 (line in Coconut source)
+                    _coconut_match_temp_48 = _coconut_match_fields(_coconut_match_temp_47, MultiBulk, 'MultiBulk', 1) if TYPE_CHECKING or _coconut_match_temp_42 is not _coconut_match_temp_47 else _coconut_match_temp_47  # type: _coconut_matched_fields  #181 (line in Coconut source)
                     if _coconut_match_temp_48 is not None:  #181 (line in Coconut source)
                         _coconut_match_temp_49 = _coconut_match_temp_48[0]  #181 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_49, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #181 (line in Coconut source)
-                            _coconut_match_temp_50 = _coconut_match_fields(_coconut_match_temp_49, Just, 'Just', 1)  # type: _coconut_matched_fields  #181 (line in Coconut source)
+                        if (not TYPE_CHECKING and _coconut_match_temp_43 is _coconut_match_temp_49 or _coconut.isinstance(_coconut_match_temp_49, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just))):  #181 (line in Coconut source)
+                            _coconut_match_temp_50 = _coconut_match_fields(_coconut_match_temp_49, Just, 'Just', 1) if TYPE_CHECKING or _coconut_match_temp_43 is not _coconut_match_temp_49 else _coconut_match_temp_49  # type: _coconut_matched_fields  #181 (line in Coconut source)
                             if _coconut_match_temp_50 is not None:  #181 (line in Coconut source)
                                 _coconut_match_set_name_rs = _coconut_match_temp_50[0]  #181 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #181 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf61404a
+# __coconut_hash__ = 0x1feace2e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Dynamic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -365,8 +365,8 @@ def promoteQuantity(  #141 (line in Coconut source)
     _coconut_case_match_to_0 = dynamicDimension(tp)  #150 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #151 (line in Coconut source)
     if TYPE_CHECKING:  #151 (line in Coconut source)
-        _coconut_match_set_name_dim = _coconut_sentinel  #151 (line in Coconut source)
-        dim = _coconut_sentinel  #151 (line in Coconut source)
+        _coconut_match_set_name_dim = _coconut.unmatched  #151 (line in Coconut source)
+        dim = _coconut.unmatched  #151 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, SomeDimension if TYPE_CHECKING or _coconut_type(SomeDimension) is _coconut_type else _coconut_checkable(SomeDimension)):  #151 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SomeDimension, 'SomeDimension', 1)  # type: _coconut_matched_fields  #151 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #151 (line in Coconut source)
@@ -377,6 +377,7 @@ def promoteQuantity(  #141 (line in Coconut source)
     if _coconut_case_match_check_0 and not ((  #151 (line in Coconut source)
         quantity is not None and (isCompatibleWith)(quantity, dim))):  #152 (line in Coconut source)
         _coconut_case_match_check_0 = False  #151 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #151 (line in Coconut source)
         if TYPE_CHECKING:  #151 (line in Coconut source)
             assert (quantity is not None and (isCompatibleWith)(quantity, dim))  #152 (line in Coconut source)

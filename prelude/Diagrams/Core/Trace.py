@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf38660b
+# __coconut_hash__ = 0x48b0ff3b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Trace.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -262,8 +262,6 @@ else:  #83 (line in Coconut source)
         """
     getTrace :: Traced a => a -> Trace (V a) (N a)
     """  #83 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #83 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #83 (line in Coconut source)
         while True:  #83 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #83 (line in Coconut source)
@@ -316,7 +314,7 @@ else:  #83 (line in Coconut source)
                     except _coconut.NameError:  #90 (line in Coconut source)
                         _coconut_tre_check_0 = False  #90 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #90 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #90 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x,), {}  #90 (line in Coconut source)
                         continue  #90 (line in Coconut source)
                     else:  #90 (line in Coconut source)
                         return _coconut_tail_call_of(getTrace)(x)  #90 (line in Coconut source)
@@ -338,7 +336,7 @@ else:  #83 (line in Coconut source)
                     except _coconut.NameError:  #91 (line in Coconut source)
                         _coconut_tre_check_0 = False  #91 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #91 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0([*xs.values(),])  #91 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = ([*xs.values(),],), {}  #91 (line in Coconut source)
                         continue  #91 (line in Coconut source)
                     else:  #91 (line in Coconut source)
                         return _coconut_tail_call_of(getTrace)([*xs.values(),])  #91 (line in Coconut source)

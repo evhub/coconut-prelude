@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f102470
+# __coconut_hash__ = 0x71fb7299
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/System/IO/Streams/Internal/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -163,6 +163,7 @@ class InputStream(_coconut_data_fields_InputStream[_coconut_typevar_A_0], _cocon
         _replace = _coconut.data_fields_replace  #28 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #28 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #28 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #28 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runRead, runUnRead,) = _coconut.data_field_getters(2)  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
@@ -208,6 +209,7 @@ class OutputStream(_coconut_data_fields_OutputStream[_coconut_typevar_A_1], _coc
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #37 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runWrite,) = _coconut.data_field_getters(1)  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
@@ -554,38 +556,42 @@ else:  #241 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #241 (line in Coconut source)
         if not _coconut_match_check_0:  #243 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #243 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #243 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 0):  #243 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #243 (line in Coconut source)
-                        _coconut_match_check_0 = True  #243 (line in Coconut source)
-            if _coconut_match_check_0:  #243 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #243 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #243 (line in Coconut source)
+            if not TYPE_CHECKING:  #243 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[1]) if (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list) or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 2 else -1  #243 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 0:  #243 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #243 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1]  #243 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_0) == 0):  #243 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #243 (line in Coconut source)
+                            _coconut_match_check_0 = True  #243 (line in Coconut source)
+                if _coconut_match_check_0:  #243 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #243 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #243 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO)(lambda: nothing)  #243 (line in Coconut source)
+                    return _coconut_tail_call_of(IO)(lambda: nothing)  #243 (line in Coconut source)
 
         if not _coconut_match_check_0:  #244 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("ref" not in _coconut_match_kwargs):  #244 (line in Coconut source)
-                _coconut_match_set_name_ref = _coconut_match_args[0]  #244 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1]  #244 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_1) >= 1):  #244 (line in Coconut source)
-                    _coconut_match_set_name_stream = _coconut_match_temp_1[0]  #244 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut.tuple(_coconut_match_temp_1)[1:]  #244 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_2  #244 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #244 (line in Coconut source)
-                        _coconut_match_check_0 = True  #244 (line in Coconut source)
-            if _coconut_match_check_0:  #244 (line in Coconut source)
-                ref = _coconut_match_set_name_ref  #244 (line in Coconut source)
-                stream = _coconut_match_set_name_stream  #244 (line in Coconut source)
-                rest = _coconut_match_set_name_rest  #244 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #244 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(ref, (stream,) + rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #244 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 >= 1:  #244 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("ref" not in _coconut_match_kwargs):  #244 (line in Coconut source)
+                    _coconut_match_set_name_ref = _coconut_match_args[0]  #244 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1]  #244 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_1) >= 1):  #244 (line in Coconut source)
+                        _coconut_match_set_name_stream = _coconut_match_temp_1[0]  #244 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut.tuple(_coconut_match_temp_1)[1:]  #244 (line in Coconut source)
+                        _coconut_match_set_name_rest = _coconut_match_temp_2  #244 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #244 (line in Coconut source)
+                            _coconut_match_check_0 = True  #244 (line in Coconut source)
+                if _coconut_match_check_0:  #244 (line in Coconut source)
+                    ref = _coconut_match_set_name_ref  #244 (line in Coconut source)
+                    stream = _coconut_match_set_name_stream  #244 (line in Coconut source)
+                    rest = _coconut_match_set_name_rest  #244 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #244 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(ref, (stream,) + rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #244 (line in Coconut source)
 
-                return _coconut_tail_call_of(_reading)(  #244 (line in Coconut source)
-                    stream,  #245 (line in Coconut source)
-                    writeIORef(ref, rest).__bind__(lambda _: _first_of(ref, rest)),  #246 (line in Coconut source)
-                    _coconut_base_compose(Just, (pure, 0, False)))  #247 (line in Coconut source)
+                    return _coconut_tail_call_of(_reading)(  #244 (line in Coconut source)
+                        stream,  #245 (line in Coconut source)
+                        writeIORef(ref, rest).__bind__(lambda _: _first_of(ref, rest)),  #246 (line in Coconut source)
+                        _coconut_base_compose(Just, (pure, 0, False)))  #247 (line in Coconut source)
 
 
 
@@ -638,6 +644,7 @@ class Generator(_coconut_data_fields_Generator[_coconut_typevar_R_0, _coconut_ty
         _replace = _coconut.data_fields_replace  #254 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #254 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #254 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #254 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runGenerator,) = _coconut.data_field_getters(1)  #254 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #254 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #254 (line in Coconut source)
@@ -667,10 +674,10 @@ class Generator(_coconut_data_fields_Generator[_coconut_typevar_R_0, _coconut_ty
             @_coconut_match_params('1 _coconut_match_arg_0')  #270 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #270 (line in Coconut source)
                 if TYPE_CHECKING:  #270 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #270 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_sentinel  #270 (line in Coconut source)
-                    x = _coconut_sentinel  #270 (line in Coconut source)
-                    rest = _coconut_sentinel  #270 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut.unmatched  #270 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut.unmatched  #270 (line in Coconut source)
+                    x = _coconut.unmatched  #271 (line in Coconut source)
+                    rest = _coconut.unmatched  #271 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #270 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #270 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #270 (line in Coconut source)
@@ -749,10 +756,10 @@ def fromGenerator(generator: Generator[_coconut_typevar_R_2, T.Any]) -> IO[Input
             @_coconut_match_params('1 _coconut_match_arg_0')  #296 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #296 (line in Coconut source)
                 if TYPE_CHECKING:  #296 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #296 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_sentinel  #296 (line in Coconut source)
-                    x = _coconut_sentinel  #296 (line in Coconut source)
-                    rest = _coconut_sentinel  #296 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut.unmatched  #296 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut.unmatched  #296 (line in Coconut source)
+                    x = _coconut.unmatched  #298 (line in Coconut source)
+                    rest = _coconut.unmatched  #298 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #298 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #296 (line in Coconut source)
@@ -827,6 +834,7 @@ class Consumer(_coconut_data_fields_Consumer[_coconut_typevar_C_0, _coconut_type
         _replace = _coconut.data_fields_replace  #307 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #307 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #307 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #307 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runConsumer,) = _coconut.data_field_getters(1)  #307 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #307 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #307 (line in Coconut source)

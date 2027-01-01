@@ -1,0 +1,18 @@
+"""
+Data.Morpheus.NamedResolvers: APIs whose types each know how to find their own
+values, from what identifies them, rather than by way of the values that they
+are in. That's how they can be asked for a few at once, and live apart.
+
+A type has a static method __resolveBatched__, from a list of what identifies
+values to an action with as many of them, or __resolveNamed__, from one to
+one; the annotation of its parameter says what that is, which a field gives to
+resolve. NamedResolvers has the operations' types.
+"""
+
+from prelude.Data.Morpheus.Server.Types import NamedResolvers, NamedResolverT, resolve
+
+__all__ = [
+    "NamedResolvers",
+    "NamedResolverT",
+    "resolve",
+]

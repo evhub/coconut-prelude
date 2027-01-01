@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdde64428
+# __coconut_hash__ = 0xdfd452a6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Char/Lexer.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -480,6 +480,7 @@ class IndentNone(_coconut_union_IndentOpt[_coconut_typevar_A_2, _coconut_typevar
         _asdict = _coconut.data_fields_asdict  #206 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #206 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #206 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #206 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (result,) = _coconut.data_field_getters(1)  #206 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #206 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result',))  #206 (line in Coconut source)
@@ -521,6 +522,7 @@ class IndentMany(_coconut_union_IndentOpt[_coconut_typevar_A_2, _coconut_typevar
         _asdict = _coconut.data_fields_asdict  #207 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #207 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #207 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #207 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (indent, finish, item,) = _coconut.data_field_getters(3)  #207 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #207 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('indent', 'finish', 'item'))  #207 (line in Coconut source)
@@ -562,6 +564,7 @@ class IndentSome(_coconut_union_IndentOpt[_coconut_typevar_A_2, _coconut_typevar
         _asdict = _coconut.data_fields_asdict  #208 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #208 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #208 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #208 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (indent, finish, item,) = _coconut.data_field_getters(3)  #208 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #208 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('indent', 'finish', 'item'))  #208 (line in Coconut source)
@@ -714,8 +717,8 @@ async def _indented_many(  #243 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #253 (line in Coconut source)
     if TYPE_CHECKING:  #253 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #253 (line in Coconut source)
-        _coconut_match_set_name_actual = _coconut_sentinel  #253 (line in Coconut source)
-        actual = _coconut_sentinel  #253 (line in Coconut source)
+        _coconut_match_set_name_actual = _coconut.unmatched  #253 (line in Coconut source)
+        actual = _coconut.unmatched  #253 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #253 (line in Coconut source)
         _coconut_match_temp_10 = _coconut_case_match_to_0[0]  #253 (line in Coconut source)
         _coconut_match_temp_11 = _coconut_case_match_to_0[1]  #253 (line in Coconut source)
@@ -875,10 +878,10 @@ def _char_literal(s: str) -> Parsec[str]:  #316 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #318 (line in Coconut source)
     if TYPE_CHECKING:  #318 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #318 (line in Coconut source)
-        _coconut_match_set_name_c = _coconut_sentinel  #318 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #318 (line in Coconut source)
-        c = _coconut_sentinel  #318 (line in Coconut source)
-        rest = _coconut_sentinel  #318 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut.unmatched  #318 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #318 (line in Coconut source)
+        c = _coconut.unmatched  #318 (line in Coconut source)
+        rest = _coconut.unmatched  #318 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 1):  #318 (line in Coconut source)
         _coconut_match_temp_16 = _coconut_case_match_to_1[0]  #318 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_16, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_16) == 2):  #318 (line in Coconut source)

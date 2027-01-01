@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1886fc68
+# __coconut_hash__ = 0xd61b21b
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/StmContainers/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -203,8 +203,8 @@ def _find(  #39 (line in Coconut source)
         _coconut_case_match_to_0 = node  #47 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
         if TYPE_CHECKING:  #48 (line in Coconut source)
-            _coconut_match_set_name_children = _coconut_sentinel  #48 (line in Coconut source)
-            children = _coconut_sentinel  #48 (line in Coconut source)
+            _coconut_match_set_name_children = _coconut.unmatched  #48 (line in Coconut source)
+            children = _coconut.unmatched  #48 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, _Branch):  #48 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Branch and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, _Branch, '_Branch', 1)  #48 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #48 (line in Coconut source)
@@ -214,6 +214,7 @@ def _find(  #39 (line in Coconut source)
             children = _coconut_match_set_name_children  #48 (line in Coconut source)
         if _coconut_case_match_check_0 and not (_child(hashed, depth) in children):  #48 (line in Coconut source)
             _coconut_case_match_check_0 = False  #48 (line in Coconut source)
+
         if _coconut_case_match_check_0 is True:  #48 (line in Coconut source)
             if TYPE_CHECKING:  #48 (line in Coconut source)
                 assert _child(hashed, depth) in children  #48 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18c71e37
+# __coconut_hash__ = 0x1e761a75
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Password/PBKDF2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -381,8 +381,8 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
         if TYPE_CHECKING:  #145 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #145 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #145 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #145 (line in Coconut source)
-            rest = _coconut_sentinel  #145 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut.unmatched  #145 (line in Coconut source)
+            rest = _coconut.unmatched  #145 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) >= 1) and (_coconut_case_match_to_0[0] == "pbkdf2"):  #145 (line in Coconut source)
             _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0)[1:]  #145 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0  #145 (line in Coconut source)
@@ -391,6 +391,7 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
             rest = _coconut_match_set_name_rest  #145 (line in Coconut source)
         if _coconut_case_match_check_0 and not (rest):  #145 (line in Coconut source)
             _coconut_case_match_check_0 = False  #145 (line in Coconut source)
+
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #145 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ["pbkdf2"] + rest\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #145 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #145 (line in Coconut source)
@@ -410,14 +411,14 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
             if TYPE_CHECKING:  #147 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #147 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #147 (line in Coconut source)
-                _coconut_match_set_name_alg = _coconut_sentinel  #147 (line in Coconut source)
-                _coconut_match_set_name_iterations = _coconut_sentinel  #147 (line in Coconut source)
-                _coconut_match_set_name_salt = _coconut_sentinel  #147 (line in Coconut source)
-                _coconut_match_set_name_key = _coconut_sentinel  #147 (line in Coconut source)
-                alg = _coconut_sentinel  #147 (line in Coconut source)
-                iterations = _coconut_sentinel  #147 (line in Coconut source)
-                salt = _coconut_sentinel  #147 (line in Coconut source)
-                key = _coconut_sentinel  #147 (line in Coconut source)
+                _coconut_match_set_name_alg = _coconut.unmatched  #147 (line in Coconut source)
+                _coconut_match_set_name_iterations = _coconut.unmatched  #147 (line in Coconut source)
+                _coconut_match_set_name_salt = _coconut.unmatched  #147 (line in Coconut source)
+                _coconut_match_set_name_key = _coconut.unmatched  #147 (line in Coconut source)
+                alg = _coconut.unmatched  #147 (line in Coconut source)
+                iterations = _coconut.unmatched  #147 (line in Coconut source)
+                salt = _coconut.unmatched  #147 (line in Coconut source)
+                key = _coconut.unmatched  #147 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 4):  #147 (line in Coconut source)
                 _coconut_match_set_name_alg = _coconut_case_match_to_0[0]  #147 (line in Coconut source)
                 _coconut_match_set_name_iterations = _coconut_case_match_to_0[1]  #147 (line in Coconut source)
@@ -431,6 +432,7 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
                 key = _coconut_match_set_name_key  #147 (line in Coconut source)
             if _coconut_case_match_check_0 and not (alg in _ALGORITHMS):  #147 (line in Coconut source)
                 _coconut_case_match_check_0 = False  #147 (line in Coconut source)
+
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #147 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [alg, iterations, salt, key]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #147 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #147 (line in Coconut source)
@@ -440,12 +442,12 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
                 _coconut_case_match_check_1 = False  # type: _coconut.bool  #149 (line in Coconut source)
                 if TYPE_CHECKING:  #149 (line in Coconut source)
                     _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #149 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_sentinel  #149 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_sentinel  #149 (line in Coconut source)
-                    _coconut_match_set_name_k = _coconut_sentinel  #149 (line in Coconut source)
-                    n = _coconut_sentinel  #149 (line in Coconut source)
-                    s = _coconut_sentinel  #149 (line in Coconut source)
-                    k = _coconut_sentinel  #149 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut.unmatched  #149 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut.unmatched  #149 (line in Coconut source)
+                    _coconut_match_set_name_k = _coconut.unmatched  #149 (line in Coconut source)
+                    n = _coconut.unmatched  #149 (line in Coconut source)
+                    s = _coconut.unmatched  #149 (line in Coconut source)
+                    k = _coconut.unmatched  #149 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #149 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_case_match_to_1[0]  #149 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_case_match_to_1[1]  #149 (line in Coconut source)
@@ -465,6 +467,7 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #142 (line in Cocon
                     k = _coconut_match_set_name_k  #149 (line in Coconut source)
                 if _coconut_case_match_check_1 and not (n > 0 and k):  #149 (line in Coconut source)
                     _coconut_case_match_check_1 = False  #149 (line in Coconut source)
+
                 if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #149 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Just(n), Just(s), Just(k))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #149 (line in Coconut source)
                 if _coconut_case_match_check_1 is True:  #149 (line in Coconut source)

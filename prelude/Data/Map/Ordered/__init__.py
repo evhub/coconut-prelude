@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x674c9a12
+# __coconut_hash__ = 0xdf97bd5e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Map/Ordered/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -186,6 +186,7 @@ class OMap(_coconut_data_fields_OMap[_coconut_typevar_K_0, _coconut_typevar_V_0]
         _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #43 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (entries,) = _coconut.data_field_getters(1)  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
@@ -214,8 +215,8 @@ class OMap(_coconut_data_fields_OMap[_coconut_typevar_K_0, _coconut_typevar_V_0]
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
         if TYPE_CHECKING:  #62 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #62 (line in Coconut source)
-            _coconut_match_set_name_v = _coconut_sentinel  #62 (line in Coconut source)
-            v = _coconut_sentinel  #62 (line in Coconut source)
+            _coconut_match_set_name_v = _coconut.unmatched  #62 (line in Coconut source)
+            v = _coconut.unmatched  #62 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #62 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #62 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #62 (line in Coconut source)
@@ -313,10 +314,10 @@ class OMap(_coconut_data_fields_OMap[_coconut_typevar_K_0, _coconut_typevar_V_0]
             @_coconut_match_params('1 _coconut_match_arg_0')  #100 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #100 (line in Coconut source)
                 if TYPE_CHECKING:  #100 (line in Coconut source)
-                    _coconut_match_set_name_k = _coconut_sentinel  #100 (line in Coconut source)
-                    _coconut_match_set_name_v = _coconut_sentinel  #100 (line in Coconut source)
-                    k = _coconut_sentinel  #100 (line in Coconut source)
-                    v = _coconut_sentinel  #100 (line in Coconut source)
+                    _coconut_match_set_name_k = _coconut.unmatched  #100 (line in Coconut source)
+                    _coconut_match_set_name_v = _coconut.unmatched  #100 (line in Coconut source)
+                    k = _coconut.unmatched  #101 (line in Coconut source)
+                    v = _coconut.unmatched  #101 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #100 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #100 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #100 (line in Coconut source)
@@ -592,8 +593,8 @@ def alter(func: _coconut.typing.Callable[[Maybe[_coconut_typevar_V_13]], Maybe[_
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #252 (line in Coconut source)
     if TYPE_CHECKING:  #252 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #252 (line in Coconut source)
-        _coconut_match_set_name_v = _coconut_sentinel  #252 (line in Coconut source)
-        v = _coconut_sentinel  #252 (line in Coconut source)
+        _coconut_match_set_name_v = _coconut.unmatched  #252 (line in Coconut source)
+        v = _coconut.unmatched  #252 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #252 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #252 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #252 (line in Coconut source)

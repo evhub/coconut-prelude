@@ -1,0 +1,35 @@
+"""
+Control.Monad.Trans.MSF.RWS: MSFs in an RWST.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Monad.Trans.RWS import RWST, runRWST
+from prelude.Data.MonadicStreamFunction.InternalCore import MSF, AnyMSF, morphGS
+
+
+def rwsS[R, W, S, A, B](
+    msf: AnyMSF[T.Any, (R; S; A), (W; S; B)],
+) -> MSF[T.Any, A, B] =
+    """
+    rwsS :: (Monad m, Monoid w) => MSF m (r, s, a) (w, s, b) -> MSF (RWST r w s m) a b
+    """
+    morphGS((f, x) => RWST((env, s) => fmap(
+        (def (((w, new, y), after)) => ((y, after), new, w)), f((env, s, x))
+    )), msf)
+
+
+def runRWSS[A, B](
+    msf: AnyMSF[T.Any, A, B],
+) -> MSF[T.Any, (T.Any; T.Any; A), (T.Any; T.Any; B)] =
+    """
+    runRWSS :: (Monad m, Monoid w) => MSF (RWST r w s m) a b -> MSF m (r, s, a) (w, s, b)
+    """
+    morphGS((f, inputs) => fmap(
+        (def (((y, after), new, w)) => ((w, new, y), after)),
+        runRWST(f(inputs[2]), inputs[0], inputs[1]),
+    ), msf)
+
+
+__all__ = ["RWST", "runRWST", "rwsS", "runRWSS"]

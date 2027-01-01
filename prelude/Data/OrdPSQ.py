@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x108ef7b9
+# __coconut_hash__ = 0xf3ab8fcd
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Data/OrdPSQ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -316,6 +316,7 @@ class OrdPSQ(_coconut_data_fields_OrdPSQ[_coconut_typevar_K_0, _coconut_typevar_
         _replace = _coconut.data_fields_replace  #116 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #116 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #116 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #116 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (tree,) = _coconut.data_field_getters(1)  #116 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #116 (line in Coconut source)
 
@@ -516,33 +517,37 @@ else:  #191 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #191 (line in Coconut source)
         if not _coconut_match_check_1:  #197 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #197 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #197 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, OrdPSQ if TYPE_CHECKING or _coconut_type(OrdPSQ) is _coconut_type else _coconut_checkable(OrdPSQ)):  #197 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_2, OrdPSQ, 'OrdPSQ', 1)  #197 (line in Coconut source)
-                    if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[0] is None):  #197 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #197 (line in Coconut source)
-                            _coconut_match_check_1 = True  #197 (line in Coconut source)
-            if _coconut_match_check_1:  #197 (line in Coconut source)
+            if not TYPE_CHECKING:  #197 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], OrdPSQ if TYPE_CHECKING or _coconut_type(OrdPSQ) is _coconut_type else _coconut_checkable(OrdPSQ))) if _coconut_match_args_len == 1 else False  #197 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #197 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #197 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #197 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_2, OrdPSQ if TYPE_CHECKING or _coconut_type(OrdPSQ) is _coconut_type else _coconut_checkable(OrdPSQ))):  #197 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_2, OrdPSQ, 'OrdPSQ', 1)  #197 (line in Coconut source)
+                        if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[0] is None):  #197 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #197 (line in Coconut source)
+                                _coconut_match_check_1 = True  #197 (line in Coconut source)
+                if _coconut_match_check_1:  #197 (line in Coconut source)
 
-                return nothing  #197 (line in Coconut source)
+                    return nothing  #197 (line in Coconut source)
 
         if not _coconut_match_check_1:  #198 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #198 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #198 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, OrdPSQ if TYPE_CHECKING or _coconut_type(OrdPSQ) is _coconut_type else _coconut_checkable(OrdPSQ)):  #198 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_match_temp_4, OrdPSQ, 'OrdPSQ', 1)  #198 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #198 (line in Coconut source)
-                        _coconut_match_set_name_root = _coconut_match_temp_5[0]  #198 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #198 (line in Coconut source)
-                            _coconut_match_check_1 = True  #198 (line in Coconut source)
-            if _coconut_match_check_1:  #198 (line in Coconut source)
-                root = _coconut_match_set_name_root  #198 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #198 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #198 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0]  #198 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_4, OrdPSQ if TYPE_CHECKING or _coconut_type(OrdPSQ) is _coconut_type else _coconut_checkable(OrdPSQ))):  #198 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_match_temp_4, OrdPSQ, 'OrdPSQ', 1)  #198 (line in Coconut source)
+                        if _coconut_match_temp_5 is not None:  #198 (line in Coconut source)
+                            _coconut_match_set_name_root = _coconut_match_temp_5[0]  #198 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #198 (line in Coconut source)
+                                _coconut_match_check_1 = True  #198 (line in Coconut source)
+                if _coconut_match_check_1:  #198 (line in Coconut source)
+                    root = _coconut_match_set_name_root  #198 (line in Coconut source)
 
-                _coconut_where_node_1: T.Any = _find(root[6][1], root)  #199 (line in Coconut source)
+                    _coconut_where_node_1: T.Any = _find(root[6][1], root)  #199 (line in Coconut source)
 
 
-                return _coconut_tail_call_of(Just)(_coconut_where_node_1[1:4])  #198 (line in Coconut source)
+                    return _coconut_tail_call_of(Just)(_coconut_where_node_1[1:4])  #198 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #191 (line in Coconut source)

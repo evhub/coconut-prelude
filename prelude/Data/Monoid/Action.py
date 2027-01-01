@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x39a5532d
+# __coconut_hash__ = 0x310d3d0d
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Monoid/Action.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -201,8 +201,6 @@ else:  #30 (line in Coconut source)
         """
     act :: Action m s => m -> s -> s
     """  #30 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #30 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #30 (line in Coconut source)
         while True:  #30 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #30 (line in Coconut source)
@@ -323,7 +321,7 @@ else:  #30 (line in Coconut source)
                     except _coconut.NameError:  #38 (line in Coconut source)
                         _coconut_tre_check_0 = False  #38 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #38 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(m, s)  #38 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (m, s,), {}  #38 (line in Coconut source)
                         continue  #38 (line in Coconut source)
                     else:  #38 (line in Coconut source)
                         return _coconut_tail_call_of(act)(m, s)  #38 (line in Coconut source)
@@ -517,6 +515,7 @@ class Regular(_coconut_data_fields_Regular[_coconut_typevar_M_0], Wrapper, _coco
         _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #49 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getRegular,) = _coconut.data_field_getters(1)  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #49 (line in Coconut source)
@@ -572,6 +571,7 @@ class Conjugate(_coconut_data_fields_Conjugate[_coconut_typevar_M_1], Wrapper, _
         _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #62 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getConjugate,) = _coconut.data_field_getters(1)  #62 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #62 (line in Coconut source)

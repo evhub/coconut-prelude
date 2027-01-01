@@ -819,9 +819,14 @@ def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either =
     next((r for r in results if r `isinstance` Right), None) ?? Left(max(
         (r.x for r in results if r.x.startswith((".", "["))),
         key=msg => len(_split_path(msg)[0]),
-        default=f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}",
+        default=(
+            # (of an A?, A's error says more)
+            _parse(others[0], v).x if len(others) == 1
+            else f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}"
+        ),
     )) where:
         results = reiterable(_parse(a, v) for a in args)
+        others = [a for a in args if a is not type(None)]
 
 
 def _parse_either(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either = (

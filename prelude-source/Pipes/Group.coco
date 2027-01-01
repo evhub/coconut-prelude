@@ -1,0 +1,272 @@
+"""
+Pipes.Group (the pipes-group package): groups of a producer's values, which
+can be as long as they like, since they aren't ever in memory as a whole.
+
+    over(groups, takes_$(3), each("aaabccdd"))  # yields a, a, a, b, c, c
+
+    folds((+), 0, ident, view(chunksOf(2), each(range(5))))  # yields 1, 5, 4
+
+They're a FreeT over the producer's monad: a list whose elements are producers,
+each of which returns the rest of the list. groups, groupsBy, and chunksOf are
+lenses to one (view and over are from Control.Lens); concats and folds turn it
+into a producer again.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM, \fmap
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Lens.Lens import Lens, lens
+from prelude.Control.Lens.Setter import Setter, sets
+from prelude.Control.Monad.Trans.Free import (
+    Free, FreeF, FreeT, Pure, runFreeT, transFreeT,
+)
+import prelude.Pipes as _Pipes
+from prelude.Pipes import *  # NOQA (re-exported)
+from prelude.Pipes import Producer, \next, yield_, _Action, _Return, _next
+from prelude.Pipes.Parse import _span, _split_at
+from prelude.Pipes.Prelude import foldM_, fold_
+
+
+#: FreeT (Producer a m) m x
+type Groups[A, X] = FreeT[T.Any, T.Any, X]
+
+
+# Putting groups together:
+
+
+def concats[X](groups: Groups[T.Any, X]) -> Producer[T.Any, X] =
+    """
+    concats :: Monad m => FreeT (Producer a m) m x -> Producer a m x
+    -- all of the groups, one after the other
+    """
+    _with_each(ident, concats, groups)
+
+
+def _with_each(
+    change: Producer[T.Any, T.Any] -> Producer[T.Any, T.Any],
+    go_on: FreeT -> Producer[T.Any, T.Any],
+    groups: FreeT,
+) -> Producer[T.Any, T.Any] =
+    """The first group, changed, and then what go_on makes of the others."""
+    _Action(runFreeT(groups)) `bind` (found => (
+        change(found.fx) `bind` go_on if found `isinstance` Free else _Return(found.x)
+    ))
+
+
+# Lenses:
+
+
+def grouping(
+    split: T.Any -> T.Any,
+    join: FreeT -> Producer[T.Any, T.Any],
+) -> Lens =
+    """
+    grouping -- (not in Haskell: the lens of a function that splits a producer
+    --  into groups, and one that puts them together again)
+    """
+    lens(split, (_, groups) => join(groups))
+
+
+def _groups(
+    first: (T.Any, Producer[T.Any, T.Any]) -> Producer[T.Any, Producer[T.Any, T.Any]],
+    p: Producer[T.Any, T.Any],
+) -> FreeT =
+    """
+    The groups of p, where first(x, rest) is the one that starts with x, and
+    returns what comes after it.
+    """
+    FreeT(fmap(_group$(first), next(p)))
+
+
+case def _group:
+    type(
+        first: (T.Any, Producer[T.Any, T.Any]) -> Producer[
+            T.Any, Producer[T.Any, T.Any]
+        ],
+        found: Either[T.Any, (T.Any; T.Any)],
+    ) -> FreeF
+    case(_, Left(r)) = Pure(r)
+    case(first, Right((x, rest))) = Free(first(x, rest).__fmap__(_groups$(first)))
+
+
+def groupsBy(equals: (T.Any, T.Any) -> T.Any) -> Lens =
+    """
+    groupsBy :: Monad m => (a -> a -> Bool) -> Lens' (Producer a m x) (FreeT (Producer a m) m x)
+    -- each group is of those that are equal to its first
+    """
+    grouping(
+        _groups$((x, rest) => yield_(x) `bind` (_ => _span(equals$(x), rest))), concats
+    )
+
+
+def _while_next_to(
+    equals: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    rest: Producer[T.Any, T.Any],
+) -> Producer[T.Any, Producer[T.Any, T.Any]] =
+    """x, and what's after it, for as long as each is equal to the one before it."""
+    yield_(x) `bind` (_ => _next(rest)) `bind` (found => (
+        _Return(_Return(found.x)) if found `isinstance` Left
+        else _while_next_to(equals, *found.x) if equals(x, found.x[0])
+        else _Return(yield_(found.x[0]) `seqM` found.x[1])
+    ))
+
+
+def groupsBy_(equals: (T.Any, T.Any) -> T.Any) -> Lens =
+    """
+    groupsBy' :: Monad m => (a -> a -> Bool) -> Lens' (Producer a m x) (FreeT (Producer a m) m x)
+    -- in each group, each is equal to the one before it
+    """
+    grouping(_groups$(_while_next_to$(equals)), concats)
+
+
+#: groups :: (Monad m, Eq a) => Lens' (Producer a m x) (FreeT (Producer a m) m x)
+groups: Lens = groupsBy((==))
+
+
+def chunksOf(n: int) -> Lens =
+    """
+    chunksOf :: Monad m => Int -> Lens' (Producer a m x) (FreeT (Producer a m) m x)
+    -- groups of n values, and what's left
+    """
+    grouping(_groups$((x, rest) => _split_at(n, yield_(x) `seqM` rest)), concats)
+
+
+# Transformations:
+
+
+def intercalates[A, X](
+    sep: Producer[A, T.Any],
+    groups: Groups[A, X],
+) -> Producer[A, X] =
+    """
+    intercalates :: Monad m => Producer a m () -> FreeT (Producer a m) m x -> Producer a m x
+    -- concats, with sep between two groups
+    """
+    _with_each(ident, others, groups) where:
+        def others(rest: FreeT) -> Producer[T.Any, T.Any] =
+            _with_each(group => sep `bind` (_ => group), others, rest)
+
+
+def _step(
+    groups: FreeT,
+    func: T.Any -> T.Any,
+) -> FreeT =
+    """groups, where func makes an action of a FreeF from the first one."""
+    FreeT(runFreeT(groups) `bind` (
+        found => func(found.fx) if found `isinstance` Free else pure(found)
+    ))
+
+
+def takes(n: int, m: FreeT) -> FreeT =
+    """
+    takes :: (Functor f, Monad m) => Int -> FreeT f m () -> FreeT f m ()
+    -- the first n groups. What comes after them isn't even run
+    """
+    FreeT.__pure__(()) if n <= 0 else _step(
+        m, fx => pure(Free(fmap(takes$(n - 1), fx)))
+    )
+
+
+def takes_[A, X](n: int, groups: Groups[A, X]) -> Groups[A, X] =
+    """
+    takes' :: Monad m => Int -> FreeT (Producer a m) m x -> FreeT (Producer a m) m x
+    -- the first n groups. Those after them are run, to get to the result
+    """
+    _step(groups, group => (
+        pure(Free(group.__fmap__(takes_$(n - 1)))) if n > 0
+        else _drained(group) `bind` (rest => runFreeT(takes_(0, rest)))
+    ))
+
+
+def _drained(group: Producer[T.Any, T.Any]) -> T.Any =
+    """What the group returns, without its values."""
+    fmap(.[1], fold_((acc, _) => acc, (), ident, group))
+
+
+def drops[A, X](n: int, groups: Groups[A, X]) -> Groups[A, X] =
+    """
+    drops :: Monad m => Int -> FreeT (Producer a m) m x -> FreeT (Producer a m) m x
+    -- without the first n groups
+    """
+    groups if n <= 0 else _step(
+        groups, group => _drained(group) `bind` (rest => runFreeT(drops(n - 1, rest)))
+    )
+
+
+def maps(func: T.Any -> T.Any, groups: FreeT) -> FreeT =
+    """
+    maps :: (Monad m, Functor g) => (forall r . f r -> g r) -> FreeT f m x -> FreeT g m x
+    -- what func makes of each group, which has to return the same
+    """
+    transFreeT(func, groups)
+
+
+#: individually :: (Monad m, Functor g) => Setter (FreeT f m x) (FreeT g m x) (f (FreeT f m x)) (g (FreeT f m x))
+#: -- each of the groups: over(individually, func, groups) is maps(func, groups)
+individually: Setter = sets(maps)
+
+
+# Folds:
+
+
+def folds[A, S, B, X](
+    func: (S, A) -> S,
+    begin: S,
+    done: S -> B,
+    groups: Groups[A, X],
+) -> Producer[B, X] =
+    """
+    folds :: Monad m => (x -> a -> x) -> x -> (x -> b) -> FreeT (Producer a m) m r -> Producer b m r
+    -- a fold of each group
+    """
+    _folds(fold_$(func, begin, done), groups)
+
+
+def foldsM[X](
+    func: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+    groups: Groups[T.Any, X],
+) -> Producer[T.Any, X] =
+    """
+    foldsM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> FreeT (Producer a m) m r -> Producer b m r
+    """
+    _folds(foldM_$(func, begin, done), groups)
+
+
+def _folds(fold: T.Any -> T.Any, groups: FreeT) -> Producer[T.Any, T.Any] =
+    _with_each(
+        group => _Action(fold(group)) `bind` (def ((x, rest)) => (
+            yield_(x).__fmap__(const(rest))
+        )),
+        _folds$(fold),
+        groups,
+    )
+
+
+__all__ = [
+    *_Pipes.__all__,
+    "Groups",
+    "groups",
+    "groupsBy",
+    "groupsBy_",
+    "grouping",
+    "chunksOf",
+    "takes",
+    "takes_",
+    "drops",
+    "maps",
+    "individually",
+    "concats",
+    "intercalates",
+    "folds",
+    "foldsM",
+    "Free",
+    "FreeF",
+    "FreeT",
+    "Pure",
+    "runFreeT",
+    "transFreeT",
+]

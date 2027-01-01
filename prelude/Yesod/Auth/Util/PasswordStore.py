@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70ecedc
+# __coconut_hash__ = 0xa2f84ba8
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Yesod/Auth/Util/PasswordStore.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -264,12 +264,12 @@ def _read(hashed: bytes) -> Maybe[_Hash]:  #103 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #105 (line in Coconut source)
     if TYPE_CHECKING:  #105 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #105 (line in Coconut source)
-        _coconut_match_set_name_strength = _coconut_sentinel  #105 (line in Coconut source)
-        _coconut_match_set_name_salt = _coconut_sentinel  #105 (line in Coconut source)
-        _coconut_match_set_name_contents = _coconut_sentinel  #105 (line in Coconut source)
-        strength = _coconut_sentinel  #105 (line in Coconut source)
-        salt = _coconut_sentinel  #105 (line in Coconut source)
-        contents = _coconut_sentinel  #105 (line in Coconut source)
+        _coconut_match_set_name_strength = _coconut.unmatched  #105 (line in Coconut source)
+        _coconut_match_set_name_salt = _coconut.unmatched  #105 (line in Coconut source)
+        _coconut_match_set_name_contents = _coconut.unmatched  #105 (line in Coconut source)
+        strength = _coconut.unmatched  #105 (line in Coconut source)
+        salt = _coconut.unmatched  #105 (line in Coconut source)
+        contents = _coconut.unmatched  #105 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 4) and (_coconut_case_match_to_0[0] == b"sha256"):  #105 (line in Coconut source)
         _coconut_match_set_name_strength = _coconut_case_match_to_0[1]  #105 (line in Coconut source)
         _coconut_match_set_name_salt = _coconut_case_match_to_0[2]  #105 (line in Coconut source)
@@ -282,6 +282,7 @@ def _read(hashed: bytes) -> Maybe[_Hash]:  #103 (line in Coconut source)
     if _coconut_case_match_check_0 and not ((  #105 (line in Coconut source)
         _re.fullmatch(br"\d+", strength) and len(contents) == 44)):  #106 (line in Coconut source)
         _coconut_case_match_check_0 = False  #105 (line in Coconut source)
+
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #105 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [b"sha256", strength, salt, contents]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #105 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #105 (line in Coconut source)
@@ -388,12 +389,12 @@ def verifyPasswordWith(  #168 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #180 (line in Coconut source)
     if TYPE_CHECKING:  #180 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #180 (line in Coconut source)
-        _coconut_match_set_name_strength = _coconut_sentinel  #180 (line in Coconut source)
-        _coconut_match_set_name_salt = _coconut_sentinel  #180 (line in Coconut source)
-        _coconut_match_set_name_contents = _coconut_sentinel  #180 (line in Coconut source)
-        strength = _coconut_sentinel  #180 (line in Coconut source)
-        salt = _coconut_sentinel  #180 (line in Coconut source)
-        contents = _coconut_sentinel  #180 (line in Coconut source)
+        _coconut_match_set_name_strength = _coconut.unmatched  #180 (line in Coconut source)
+        _coconut_match_set_name_salt = _coconut.unmatched  #180 (line in Coconut source)
+        _coconut_match_set_name_contents = _coconut.unmatched  #180 (line in Coconut source)
+        strength = _coconut.unmatched  #180 (line in Coconut source)
+        salt = _coconut.unmatched  #180 (line in Coconut source)
+        contents = _coconut.unmatched  #180 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #180 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #180 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #180 (line in Coconut source)
@@ -455,12 +456,12 @@ def strengthenPassword(hashed: bytes, strength: int) -> bytes:  #186 (line in Co
     _coconut_case_match_to_2 = _read(hashed)  #192 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #193 (line in Coconut source)
     if TYPE_CHECKING:  #193 (line in Coconut source)
-        _coconut_match_set_name_before = _coconut_sentinel  #193 (line in Coconut source)
-        _coconut_match_set_name_salt = _coconut_sentinel  #193 (line in Coconut source)
-        _coconut_match_set_name_contents = _coconut_sentinel  #193 (line in Coconut source)
-        before = _coconut_sentinel  #193 (line in Coconut source)
-        salt = _coconut_sentinel  #193 (line in Coconut source)
-        contents = _coconut_sentinel  #193 (line in Coconut source)
+        _coconut_match_set_name_before = _coconut.unmatched  #193 (line in Coconut source)
+        _coconut_match_set_name_salt = _coconut.unmatched  #193 (line in Coconut source)
+        _coconut_match_set_name_contents = _coconut.unmatched  #193 (line in Coconut source)
+        before = _coconut.unmatched  #193 (line in Coconut source)
+        salt = _coconut.unmatched  #193 (line in Coconut source)
+        contents = _coconut.unmatched  #193 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #193 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #193 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #193 (line in Coconut source)
@@ -476,6 +477,7 @@ def strengthenPassword(hashed: bytes, strength: int) -> bytes:  #186 (line in Co
         contents = _coconut_match_set_name_contents  #193 (line in Coconut source)
     if _coconut_case_match_check_2 and not (before < strength):  #193 (line in Coconut source)
         _coconut_case_match_check_2 = False  #193 (line in Coconut source)
+
     if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #193 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((before, salt, contents))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #193 (line in Coconut source)
     if _coconut_case_match_check_2 is True:  #193 (line in Coconut source)
@@ -501,8 +503,8 @@ def passwordStrength(hashed: bytes) -> int:  #203 (line in Coconut source)
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #209 (line in Coconut source)
     if TYPE_CHECKING:  #209 (line in Coconut source)
         _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #209 (line in Coconut source)
-        _coconut_match_set_name_strength = _coconut_sentinel  #209 (line in Coconut source)
-        strength = _coconut_sentinel  #209 (line in Coconut source)
+        _coconut_match_set_name_strength = _coconut.unmatched  #209 (line in Coconut source)
+        strength = _coconut.unmatched  #209 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #209 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #209 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #209 (line in Coconut source)

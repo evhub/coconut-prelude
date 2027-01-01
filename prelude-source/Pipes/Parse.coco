@@ -1,0 +1,291 @@
+"""
+Pipes.Parse (the pipes-parse package): reading only a part of a producer, and
+putting back what wasn't needed.
+
+    @do
+    async def two_sums() -> Parser[int, (int; int)]:
+        first = await zoom(splitAt(3), foldAll((+), 0, ident))
+        rest = await foldAll((+), 0, ident)
+        return pure((first, rest))
+
+    evalStateT(two_sums(), each(range(10)))  # (3, 42), in the producer's monad
+
+A parser is a StateT whose state is the producer, without what's been read:
+draw takes the next value, unDraw puts one back, and runStateT also gives
+what's left. span, splitAt, and groupBy are lenses to the beginning of a
+producer, for zoom (from Control.Lens) and view. What they give is a producer
+that returns the rest.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, seqM, \fmap, \lift
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, maybe, nothing
+from prelude.Control.Lens.Lens import Lens, lens
+from prelude.Control.Lens.Zoom import zoom
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.Morph import hoist
+from prelude.Control.Monad.Trans.State import (
+    StateT, evalStateT, execStateT, modify, runStateT,
+)
+from prelude.Pipes import *  # NOQA (re-exported)
+import prelude.Pipes as _Pipes
+from prelude.Pipes import (
+    Consumer,
+    Pipe,
+    Producer,
+    await_,
+    connect,
+    feed,
+    \next,
+    runEffect,
+    yield_,
+    _Action,
+    _Return,
+    _next,
+)
+from prelude.Pipes.Prelude import foldM_, fold_, _cons, _reversed
+
+
+#: type Parser a m r = forall x . StateT (Producer a m x) m r
+type Parser[A, R] = StateT[Producer[A, T.Any], T.Any, R]
+
+
+# Parsing:
+
+
+case def _drawn:
+    """What was drawn, and the rest."""
+    type(found: Either[T.Any, (T.Any; T.Any)]) -> (Maybe[T.Any]; T.Any)
+    case(Left(r)) = (nothing, _Return(r))
+    case(Right((x, rest))) = (Just(x), rest)
+
+
+#: draw :: Monad m => Parser a m (Maybe a)
+#: -- the next value, or Nothing at the end
+draw: Parser[T.Any, Maybe[T.Any]] = StateT(next ..> fmap$(_drawn))
+
+#: skip :: Monad m => Parser a m Bool
+#: -- leaves out the next value, if there is one
+skip: Parser[T.Any, bool] = draw.__fmap__((. `isinstance` Just))
+
+
+def foldAll[A, X, B](
+    func: (X, A) -> X,
+    begin: X,
+    done: X -> B,
+) -> Parser[A, B] =
+    """
+    foldAll :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Parser a m b
+    -- of everything that's left
+    """
+    StateT(p => fmap(_at_end, fold_(func, begin, done, p)))
+
+
+def foldAllM(
+    func: (T.Any, T.Any) -> T.Any,
+    begin: T.Any,
+    done: T.Any -> T.Any,
+) -> Parser[T.Any, T.Any] =
+    """
+    foldAllM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Parser a m b
+    """
+    StateT(p => fmap(_at_end, foldM_(func, begin, done, p)))
+
+
+def _at_end(found: (T.Any; T.Any)) -> (T.Any; T.Any) = (found[0], _Return(found[1]))
+
+
+#: drawAll :: Monad m => Parser a m [a]
+#: -- everything that's left, which all has to fit in memory
+drawAll: Parser[T.Any, T.Any[]] = foldAll(_cons, None, _reversed)
+
+#: skipAll :: Monad m => Parser a m ()
+skipAll: Parser[T.Any, Unit] = foldAll((acc, _) => acc, (), ident)
+
+
+def unDraw[A](x: A) -> Parser[A, Unit] =
+    """
+    unDraw :: Monad m => a -> Parser a m ()
+    -- puts a value back, to be drawn next
+    """
+    modify(rest => yield_(x) `seqM` rest)
+
+
+case def _put_back:
+    type(found: Maybe[T.Any]) -> Parser[T.Any, Maybe[T.Any]]
+    case(Just(x)) = unDraw(x).__fmap__(const(Just(x)))
+    case(_) = StateT.__pure__(nothing)
+
+
+#: peek :: Monad m => Parser a m (Maybe a)
+#: -- the next value, which can still be drawn
+peek: Parser[T.Any, Maybe[T.Any]] = draw.__bind__(_put_back)
+
+#: isEndOfInput :: Monad m => Parser a m Bool
+isEndOfInput: Parser[T.Any, bool] = peek.__fmap__((.==nothing))
+
+
+# Lenses:
+
+
+def splitting(split: Producer[T.Any, T.Any] -> Producer[T.Any, T.Any]) -> Lens =
+    """
+    splitting -- (not in Haskell: the lens of a function that gives the
+    --  beginning of a producer, as a producer that returns the rest)
+    """
+    lens(split, (_, p) => p `bind` ident)
+
+
+def _each_next(
+    p: Producer[T.Any, T.Any],
+    go_on: (T.Any, Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any],
+) -> Producer[T.Any, T.Any] =
+    """Goes on with the next value and the rest, or is done, with nothing left."""
+    _next(p) `bind` (found => (
+        go_on(*found.x) if found `isinstance` Right else _Return(_Return(found.x))
+    ))
+
+
+def _span(pred: T.Any -> T.Any, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] =
+    _each_next(p, (x, rest) => (
+        yield_(x) `bind` (_ => _span(pred, rest)) if pred(x)
+        else _Return(yield_(x) `seqM` rest)
+    ))
+
+
+def span(pred: T.Any -> T.Any) -> Lens =
+    """
+    span :: Monad m => (a -> Bool) -> Lens' (Producer a m x) (Producer a m (Producer a m x))
+    -- the values until there's one that pred isn't true of
+    """
+    splitting(_span$(pred))
+
+
+def _split_at(n: int, p: Producer[T.Any, T.Any]) -> Producer[T.Any, T.Any] = (
+    _Return(p) if n <= 0
+    else _each_next(p, (x, rest) => yield_(x) `bind` (_ => _split_at(n - 1, rest)))
+)
+
+
+def splitAt(n: int) -> Lens =
+    """
+    splitAt :: Monad m => Int -> Lens' (Producer a m x) (Producer a m (Producer a m x))
+    -- the first n values
+    """
+    splitting(_split_at$(n))
+
+
+def groupBy(equals: (T.Any, T.Any) -> T.Any) -> Lens =
+    """
+    groupBy :: Monad m => (a -> a -> Bool) -> Lens' (Producer a m x) (Producer a m (Producer a m x))
+    -- the first value, and those after it that are equal to it
+    """
+    splitting(p => _each_next(
+        p, (x, rest) => _span(equals$(x), yield_(x) `seqM` rest)
+    ))
+
+
+#: group :: (Monad m, Eq a) => Lens' (Producer a m x) (Producer a m (Producer a m x))
+group: Lens = groupBy((==))
+
+
+# To and from pipes:
+
+
+def toParser(consumer: Consumer[Maybe[T.Any], T.Any]) -> Parser[T.Any, T.Any] =
+    """
+    toParser :: Monad m => Consumer (Maybe a) m r -> Parser a m r
+    -- a consumer that gets Nothing at the end
+    """
+    runEffect(feed(_Action(draw), hoist(\lift, consumer)))
+
+
+def toParser_(consumer: Consumer[T.Any, T.Never]) -> Parser[T.Any, Unit] =
+    """
+    toParser_ :: Monad m => Consumer a m X -> Parser a m ()
+    -- a consumer that takes everything
+    """
+    StateT(p => fmap(r => ((), _Return(r)), runEffect(connect(p, consumer))))
+
+
+def parsed[A, B](
+    parser: Parser[A, Either[T.Any, B]],
+    p: Producer[A, T.Any],
+) -> Producer[B, (T.Any; Producer[A, T.Any])] =
+    """
+    parsed :: Monad m => Parser a m (Either e b) -> Producer a m r -> Producer b m (e, Producer a m r)
+    -- what parser makes, over and over, until it's a Left; that and what's
+    --  left are the result
+    """
+    T.cast(T.Any, _Action(runStateT(parser, p))).__bind__(def ((found, rest)) => (
+        yield_(found.x) `bind` (_ => parsed(parser, rest))
+        if found `isinstance` Right else _Return((found.x, rest))
+    ))
+
+
+def _as_either(found: Maybe[T.Any]) -> Either[Unit, T.Any] = maybe(
+    Left(()), Right, found
+)
+
+
+def parsed_[A, B](
+    parser: Parser[A, Maybe[B]],
+    p: Producer[A, T.Any],
+) -> Producer[B, Producer[A, T.Any]] =
+    """
+    parsed_ :: Monad m => Parser a m (Maybe b) -> Producer a m r -> Producer b m (Producer a m r)
+    -- until it's Nothing
+    """
+    parsed(parser.__fmap__(_as_either), p).__fmap__(.[1])
+
+
+def parseForever[A, B](parser: Parser[A, Either[T.Any, B]]) -> Pipe[A, B, T.Any] =
+    """
+    parseForever :: Monad m => (forall n. Monad n => Parser a n (Either r b)) -> Pipe a b m r
+    -- what parser makes of what the pipe awaits, until it's a Left
+    """
+    go(forever(_Action(await_) `bind` yield_)) where:
+        def go(p: Producer[T.Any, T.Any]) -> Pipe[T.Any, T.Any, T.Any] =
+            runStateT(parser, p) `bind` (def ((found, rest)) => (
+                yield_(found.x) `bind` (_ => go(rest))
+                if found `isinstance` Right else _Return(found.x)
+            ))
+
+
+def parseForever_[A, B](parser: Parser[A, Maybe[B]]) -> Pipe[A, B, Unit] =
+    """
+    parseForever_ :: Monad m => (forall n. Monad n => Parser a n (Maybe b)) -> Pipe a b m ()
+    """
+    parseForever(parser.__fmap__(_as_either))
+
+
+__all__ = [
+    *_Pipes.__all__,
+    "Parser",
+    "draw",
+    "skip",
+    "drawAll",
+    "skipAll",
+    "unDraw",
+    "peek",
+    "isEndOfInput",
+    "foldAll",
+    "foldAllM",
+    "splitting",
+    "span",
+    "splitAt",
+    "groupBy",
+    "group",
+    "toParser",
+    "toParser_",
+    "parsed",
+    "parsed_",
+    "parseForever",
+    "parseForever_",
+    "zoom",
+    "StateT",
+    "runStateT",
+    "evalStateT",
+    "execStateT",
+]

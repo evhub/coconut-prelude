@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9fedb3d0
+# __coconut_hash__ = 0x193d5564
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Conduit/Attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -515,8 +515,8 @@ def _parsed(pos: Position, chunk: T.Any, result: IResult) -> _C:  #167 (line in 
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #169 (line in Coconut source)
     if TYPE_CHECKING:  #169 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #169 (line in Coconut source)
-        _coconut_match_set_name_resume = _coconut_sentinel  #169 (line in Coconut source)
-        resume = _coconut_sentinel  #169 (line in Coconut source)
+        _coconut_match_set_name_resume = _coconut.unmatched  #169 (line in Coconut source)
+        resume = _coconut.unmatched  #169 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Partial if TYPE_CHECKING or _coconut_type(Partial) is _coconut_type else _coconut_checkable(Partial)):  #169 (line in Coconut source)
         _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_0, Partial, 'Partial', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
         if _coconut_match_temp_8 is not None:  #169 (line in Coconut source)
@@ -529,10 +529,10 @@ def _parsed(pos: Position, chunk: T.Any, result: IResult) -> _C:  #167 (line in 
     if _coconut_case_match_check_0 is False:  #171 (line in Coconut source)
         if TYPE_CHECKING:  #171 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #171 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #171 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #171 (line in Coconut source)
-            rest = _coconut_sentinel  #171 (line in Coconut source)
-            x = _coconut_sentinel  #171 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut.unmatched  #171 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  #171 (line in Coconut source)
+            rest = _coconut.unmatched  #171 (line in Coconut source)
+            x = _coconut.unmatched  #171 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Done if TYPE_CHECKING or _coconut_type(Done) is _coconut_type else _coconut_checkable(Done)):  #171 (line in Coconut source)
             _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_0, Done, 'Done', 2)  # type: _coconut_matched_fields  #171 (line in Coconut source)
             if _coconut_match_temp_9 is not None:  #171 (line in Coconut source)
@@ -549,12 +549,12 @@ def _parsed(pos: Position, chunk: T.Any, result: IResult) -> _C:  #167 (line in 
     if _coconut_case_match_check_0 is False:  #176 (line in Coconut source)
         if TYPE_CHECKING:  #176 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #176 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #176 (line in Coconut source)
-            _coconut_match_set_name_contexts = _coconut_sentinel  #176 (line in Coconut source)
-            _coconut_match_set_name_msg = _coconut_sentinel  #176 (line in Coconut source)
-            rest = _coconut_sentinel  #176 (line in Coconut source)
-            contexts = _coconut_sentinel  #176 (line in Coconut source)
-            msg = _coconut_sentinel  #176 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut.unmatched  #176 (line in Coconut source)
+            _coconut_match_set_name_contexts = _coconut.unmatched  #176 (line in Coconut source)
+            _coconut_match_set_name_msg = _coconut.unmatched  #176 (line in Coconut source)
+            rest = _coconut.unmatched  #176 (line in Coconut source)
+            contexts = _coconut.unmatched  #176 (line in Coconut source)
+            msg = _coconut.unmatched  #176 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Fail if TYPE_CHECKING or _coconut_type(Fail) is _coconut_type else _coconut_checkable(Fail)):  #176 (line in Coconut source)
             _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_0, Fail, 'Fail', 3)  # type: _coconut_matched_fields  #176 (line in Coconut source)
             if _coconut_match_temp_10 is not None:  #176 (line in Coconut source)
@@ -609,8 +609,8 @@ def _ended(pos: Position, empty: _coconut.typing.Union[str, bytes], result: IRes
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #190 (line in Coconut source)
         if TYPE_CHECKING:  #190 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #190 (line in Coconut source)
-            _coconut_match_set_name_resume = _coconut_sentinel  #190 (line in Coconut source)
-            resume = _coconut_sentinel  #190 (line in Coconut source)
+            _coconut_match_set_name_resume = _coconut.unmatched  #190 (line in Coconut source)
+            resume = _coconut.unmatched  #190 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Partial if TYPE_CHECKING or _coconut_type(Partial) is _coconut_type else _coconut_checkable(Partial)):  #190 (line in Coconut source)
             _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_1, Partial, 'Partial', 1)  # type: _coconut_matched_fields  #190 (line in Coconut source)
             if _coconut_match_temp_11 is not None:  #190 (line in Coconut source)
@@ -632,10 +632,10 @@ def _ended(pos: Position, empty: _coconut.typing.Union[str, bytes], result: IRes
         if _coconut_case_match_check_1 is False:  #192 (line in Coconut source)
             if TYPE_CHECKING:  #192 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #192 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_sentinel  #192 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #192 (line in Coconut source)
-                rest = _coconut_sentinel  #192 (line in Coconut source)
-                x = _coconut_sentinel  #192 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut.unmatched  #192 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #192 (line in Coconut source)
+                rest = _coconut.unmatched  #192 (line in Coconut source)
+                x = _coconut.unmatched  #192 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Done if TYPE_CHECKING or _coconut_type(Done) is _coconut_type else _coconut_checkable(Done)):  #192 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Done, 'Done', 2)  # type: _coconut_matched_fields  #192 (line in Coconut source)
                 if _coconut_match_temp_12 is not None:  #192 (line in Coconut source)
@@ -650,10 +650,10 @@ def _ended(pos: Position, empty: _coconut.typing.Union[str, bytes], result: IRes
         if _coconut_case_match_check_1 is False:  #194 (line in Coconut source)
             if TYPE_CHECKING:  #194 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #194 (line in Coconut source)
-                _coconut_match_set_name_contexts = _coconut_sentinel  #194 (line in Coconut source)
-                _coconut_match_set_name_msg = _coconut_sentinel  #194 (line in Coconut source)
-                contexts = _coconut_sentinel  #194 (line in Coconut source)
-                msg = _coconut_sentinel  #194 (line in Coconut source)
+                _coconut_match_set_name_contexts = _coconut.unmatched  #194 (line in Coconut source)
+                _coconut_match_set_name_msg = _coconut.unmatched  #194 (line in Coconut source)
+                contexts = _coconut.unmatched  #194 (line in Coconut source)
+                msg = _coconut.unmatched  #194 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Fail if TYPE_CHECKING or _coconut_type(Fail) is _coconut_type else _coconut_checkable(Fail)):  #194 (line in Coconut source)
                 _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_1, Fail, 'Fail', 3)  # type: _coconut_matched_fields  #194 (line in Coconut source)
                 if _coconut_match_temp_13 is not None:  #194 (line in Coconut source)

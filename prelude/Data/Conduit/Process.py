@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4af0794
+# __coconut_hash__ = 0xc7054245
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Conduit/Process.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -170,14 +170,14 @@ def sourceProcessWithConsumer(  #48 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #56 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #56 (line in Coconut source)
         if TYPE_CHECKING:  #56 (line in Coconut source)
-            _coconut_match_set_name__in = _coconut_sentinel  #56 (line in Coconut source)
-            _coconut_match_set_name_stdout = _coconut_sentinel  #56 (line in Coconut source)
-            _coconut_match_set_name__err = _coconut_sentinel  #56 (line in Coconut source)
-            _coconut_match_set_name_ph = _coconut_sentinel  #56 (line in Coconut source)
-            _in = _coconut_sentinel  #56 (line in Coconut source)
-            stdout = _coconut_sentinel  #56 (line in Coconut source)
-            _err = _coconut_sentinel  #56 (line in Coconut source)
-            ph = _coconut_sentinel  #56 (line in Coconut source)
+            _coconut_match_set_name__in = _coconut.unmatched  #56 (line in Coconut source)
+            _coconut_match_set_name_stdout = _coconut.unmatched  #56 (line in Coconut source)
+            _coconut_match_set_name__err = _coconut.unmatched  #56 (line in Coconut source)
+            _coconut_match_set_name_ph = _coconut.unmatched  #56 (line in Coconut source)
+            _in = _coconut.unmatched  #56 (line in Coconut source)
+            stdout = _coconut.unmatched  #56 (line in Coconut source)
+            _err = _coconut.unmatched  #56 (line in Coconut source)
+            ph = _coconut.unmatched  #56 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #56 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #56 (line in Coconut source)
@@ -255,14 +255,14 @@ def _piped(cp: CreateProcess, use: _coconut.typing.Callable[..., IO[T.Any]]) -> 
     @_coconut_match_params('1 _coconut_match_arg_0')  #84 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
         if TYPE_CHECKING:  #84 (line in Coconut source)
-            _coconut_match_set_name_stdin = _coconut_sentinel  #84 (line in Coconut source)
-            _coconut_match_set_name_stdout = _coconut_sentinel  #84 (line in Coconut source)
-            _coconut_match_set_name_stderr = _coconut_sentinel  #84 (line in Coconut source)
-            _coconut_match_set_name_ph = _coconut_sentinel  #84 (line in Coconut source)
-            stdin = _coconut_sentinel  #84 (line in Coconut source)
-            stdout = _coconut_sentinel  #84 (line in Coconut source)
-            stderr = _coconut_sentinel  #84 (line in Coconut source)
-            ph = _coconut_sentinel  #84 (line in Coconut source)
+            _coconut_match_set_name_stdin = _coconut.unmatched  #84 (line in Coconut source)
+            _coconut_match_set_name_stdout = _coconut.unmatched  #84 (line in Coconut source)
+            _coconut_match_set_name_stderr = _coconut.unmatched  #84 (line in Coconut source)
+            _coconut_match_set_name_ph = _coconut.unmatched  #84 (line in Coconut source)
+            stdin = _coconut.unmatched  #84 (line in Coconut source)
+            stdout = _coconut.unmatched  #84 (line in Coconut source)
+            stderr = _coconut.unmatched  #84 (line in Coconut source)
+            ph = _coconut.unmatched  #84 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #84 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
@@ -297,14 +297,14 @@ def _piped(cp: CreateProcess, use: _coconut.typing.Callable[..., IO[T.Any]]) -> 
     @_coconut_match_params('1 _coconut_match_arg_0')  #84 (line in Coconut source)
     def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
         if TYPE_CHECKING:  #84 (line in Coconut source)
-            _coconut_match_set_name_stdin = _coconut_sentinel  #84 (line in Coconut source)
-            _coconut_match_set_name_stdout = _coconut_sentinel  #84 (line in Coconut source)
-            _coconut_match_set_name_stderr = _coconut_sentinel  #84 (line in Coconut source)
-            _coconut_match_set_name_ph = _coconut_sentinel  #84 (line in Coconut source)
-            stdin = _coconut_sentinel  #84 (line in Coconut source)
-            stdout = _coconut_sentinel  #84 (line in Coconut source)
-            stderr = _coconut_sentinel  #84 (line in Coconut source)
-            ph = _coconut_sentinel  #84 (line in Coconut source)
+            _coconut_match_set_name_stdin = _coconut.unmatched  #84 (line in Coconut source)
+            _coconut_match_set_name_stdout = _coconut.unmatched  #84 (line in Coconut source)
+            _coconut_match_set_name_stderr = _coconut.unmatched  #84 (line in Coconut source)
+            _coconut_match_set_name_ph = _coconut.unmatched  #84 (line in Coconut source)
+            stdin = _coconut.unmatched  #84 (line in Coconut source)
+            stdout = _coconut.unmatched  #84 (line in Coconut source)
+            stderr = _coconut.unmatched  #84 (line in Coconut source)
+            ph = _coconut.unmatched  #84 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #84 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
@@ -397,10 +397,10 @@ def sourceProcessWithStreams(  #107 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #131 (line in Coconut source)
         def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #131 (line in Coconut source)
             if TYPE_CHECKING:  #131 (line in Coconut source)
-                _coconut_match_set_name_out = _coconut_sentinel  #131 (line in Coconut source)
-                _coconut_match_set_name_err = _coconut_sentinel  #131 (line in Coconut source)
-                out = _coconut_sentinel  #131 (line in Coconut source)
-                err = _coconut_sentinel  #131 (line in Coconut source)
+                _coconut_match_set_name_out = _coconut.unmatched  #131 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut.unmatched  #131 (line in Coconut source)
+                out = _coconut.unmatched  #131 (line in Coconut source)
+                err = _coconut.unmatched  #131 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #131 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #131 (line in Coconut source)

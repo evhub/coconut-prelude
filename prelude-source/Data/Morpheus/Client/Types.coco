@@ -1,0 +1,251 @@
+"""
+Data.Morpheus.Client.Types: the base classes of the types that a client sends
+and gets, as Data.Morpheus.Client.Generate writes them.
+"""
+
+import typing as T
+
+from prelude.base.deriving import constructors_of
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, Right, error, nothing
+from prelude.Data.Aeson import Null, Object, String, Value, parseJSON, toJSON, withObject
+import prelude.Data.Aeson as _A
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.Core import parseRequest
+from prelude.Data.Morpheus.Internal.AST import OperationType, getOperationName
+from prelude.Data.Morpheus.Internal.Error import GQLError
+from prelude.Data.Morpheus.Internal.IO import GQLRequest
+from prelude.Data.Morpheus.Internal.Result import resultOr
+from prelude.util import field_types
+
+
+class ClientObject:
+    """
+    An object of a response, or of a request's input. Its fields' names are
+    the schema's, except for those in __names__: {"type_": "type"}. If it's
+    one of a few types that something can have, __only__ has the names of the
+    schema's types that it's for, or __except__ those that it isn't for.
+    """
+    __names__: T.Mapping[str, str] = {}
+    __only__: str[]? = None
+    __except__: str[] = ()
+
+    def __toJSON__(self) -> Value =
+        Object({
+            self.__names__.get(name, name): value
+            for name, x in zip(T.cast(T.Any, self)._fields, T.cast(T.Any, self))
+            for value in [toJSON(x)]
+            if value != Null()
+        })
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *args: T.Any) -> Either[str, T.Any] =
+        withObject(cls.__name__, _object_of$(cls, args), v)
+
+
+def _object_of(
+    cls: type[ClientObject],
+    args: T.Tuple[T.Any, ...],
+    obj: T.Mapping[str, Value],
+) -> Either[str, T.Any] =
+    (
+        Left(f"expected {cls.__name__}, but it's of another type")
+        if not _is_for(cls, obj.get("__typename"))
+        else reduce(
+            (done, x) => done.__bind__(
+                xs => x.__fmap__(y => [*xs, y])
+            ),
+            fields,
+            Right([]),
+        ).__fmap__(xs => T.cast(T.Any, cls)(*xs))
+    ) where:
+        types = field_types(cls, args)
+        fields = [
+            (
+                parseJSON(types[name], Null())
+                if key not in obj and _is_nullable(types[name])
+                else _A.explicitParseField(parseJSON$(types[name]), obj, key)
+            )
+            for name in T.cast(T.Any, cls)._fields
+            for key in [cls.__names__.get(name, name)]
+        ]
+
+
+def _is_nullable(tp: T.Any) -> bool = parseJSON(tp, Null()) `isinstance` Right
+
+
+case def _is_for:
+    type(cls: type[ClientObject], name: Value?) -> bool
+    case(cls, String(name)) = (
+        name not in cls.__except__ if cls.__only__ is None else name in cls.__only__
+    )
+    case(cls, _) = cls.__only__ is None
+
+
+class ClientEnum:
+    """
+    An enum, as a union whose constructors' names all start with its own:
+    City has CityAthens, for Athens.
+    """
+    def __toJSON__(self) -> Value = String(_enum_name(type(self)))
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *_args: T.Any) -> Either[str, T.Any] =
+        match v:
+            case String(name) = (
+                Right(found[name]()) if name in found
+                else Left(f"{name} is Not Valid Union Constructor")
+            ) where:
+                found = {_enum_name(con): con for con in constructors_of(cls)}
+            case _ = Left(f"{cls.__name__} should be a string")
+
+
+def _enum_name(con: type) -> str =
+    con.__name__[len(base) :] where:
+        base = next(
+            cls.__name__
+            for cls in con.__mro__[1:]
+            if con.__name__.startswith(cls.__name__)
+        )
+
+
+# What's asked:
+
+
+data RequestType(
+    requestName: str,
+    requestType: OperationType,
+    requestQuery: str,
+    requestArgs: T.Any,
+):
+    """
+    class RequestType a where
+      type RequestArgs a :: Type
+      __name  :: f a -> FieldName
+      __query :: f a -> String
+      __type  :: f a -> OperationType
+    """
+
+
+def requestType[A](query: str, args: T.Any = None) -> (A -> A) =
+    """
+    Says what a type is the response to: the text of an operation, whose
+    variables are the fields of args.
+
+        @requestType("query GetHero($name: String!) { hero(name: $name) { age } }", GetHeroArgs)
+        data GetHero(hero: GetHeroHero?) from ClientObject
+    """
+    _with_request$(found) where:
+        operation = resultOr(
+            errors => error(f"can't read the query: {', '.join(map(.message, errors))}"),
+            .operation,
+            parseRequest(GQLRequest(query)),
+        )
+        found = RequestType(
+            getOperationName(operation.operationName),
+            operation.operationType,
+            query,
+            args,
+        )
+
+
+def _with_request[A](request: RequestType, tp: A) -> A:
+    T.cast(T.Any, tp).__request__ = request  # NOQA (as a decorator does)
+    return tp
+
+
+def requestOf(tp: T.Any) -> RequestType =
+    """What a type is the response to."""
+    (
+        tp.__request__ if hasattr(tp, "__request__")
+        else error(f"{tp.__name__} isn't a @requestType")
+    )
+
+
+def toRequest(tp: T.Any, args: T.Any) -> GQLRequest =
+    """
+    toRequest :: (RequestType a, ToJSON (RequestArgs a)) => Request a -> GQLRequest
+    """
+    GQLRequest(
+        request.requestQuery,
+        Just(request.requestName),
+        nothing if args == () else Just(toJSON(args)),
+    ) where:
+        request = requestOf(tp)
+
+
+# What's answered:
+
+
+union FetchError[A]:
+    """
+    data FetchError a
+      = FetchErrorParseFailure String
+      | FetchErrorProducedErrors GQLErrors (Maybe a)
+      | FetchErrorNoResult
+    """
+    data FetchErrorParseFailure(message: str)
+    data FetchErrorProducedErrors(errors: GQLError[], result: Maybe[A])
+    data FetchErrorNoResult
+
+
+type GQLClientResult[A] = Either[FetchError[A], A]
+
+
+data JSONResponse[A](responseData: Maybe[A], responseErrors: GQLError[] = ()):
+    """
+    data JSONResponse a = JSONResponse {responseData :: Maybe a, responseErrors :: [GQLError]}
+    """
+
+    @staticmethod
+    def __parseJSON__(v: Value, tp: T.Any = Value) -> Either[str, JSONResponse[T.Any]] =
+        withObject("JSONResponse", _response$(tp), v)
+
+
+@do
+async def _response(
+    tp: T.Any,
+    obj: T.Mapping[str, Value],
+) -> Either[str, JSONResponse[T.Any]]:
+    found = await _A.fieldMaybe(obj, "data", tp)
+    errors = await _A.fieldMaybe(obj, "errors", type GQLError[])
+    return Right(JSONResponse(found, fromMaybe([], errors)))
+
+
+case def processResponse[A]:
+    """
+    processResponse :: JSONResponse a -> Either (FetchError a) a
+    """
+    type(response: JSONResponse[A]) -> GQLClientResult[A]
+    case(JSONResponse(found, [_, *_] as errors)) = Left(
+        FetchErrorProducedErrors(errors, found)
+    )
+    case(JSONResponse(Just(x), _)) = Right(x)
+    case(_) = Left(FetchErrorNoResult())
+
+
+def decodeResponse[A](tp: type[A], text: bytes) -> GQLClientResult[A] =
+    """
+    decodeResponse :: FromJSON a => ByteString -> Either (FetchError a) a
+    """
+    match _A.eitherDecode(T.cast(T.Any, JSONResponse)[tp], text):
+        case Right(response) = processResponse(response)
+        case Left(message) = Left(FetchErrorParseFailure(message))
+
+
+__all__ = [
+    "ClientEnum",
+    "ClientObject",
+    "decodeResponse",
+    "FetchError",
+    "FetchErrorNoResult",
+    "FetchErrorParseFailure",
+    "FetchErrorProducedErrors",
+    "GQLClientResult",
+    "JSONResponse",
+    "processResponse",
+    "requestOf",
+    "RequestType",
+    "requestType",
+    "toRequest",
+]

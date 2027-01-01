@@ -1,0 +1,1190 @@
+"""
+Data.Morpheus.Internal.AST: GraphQL's documents and schemas, as trees, and the
+text of each. Names are strs. In Haskell, a tree's type says whether it has
+been checked; here, what the parser gives and what's been validated have the
+same types, except that a Selection can only be an InlineFragment or a Spread,
+and a Value a VariableValue, before it is.
+
+Anything with a name that has to be unique is in a frozendict, by that name.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Aeson import toJSON, \encode as _encode
+import prelude.Data.Aeson as _A
+from prelude.Data.Morpheus.Internal.Error import (
+    GQLError,
+    Position,
+    Ref,
+    asError,
+    at,
+    quoted,
+)
+from prelude.Data.Morpheus.Internal.Result import (
+    GQLResult,
+    Success,
+    each,
+    failed,
+    failedAll,
+)
+
+
+# Text, in which everything after a newline can be indented at once:
+
+def _indented(text: str) -> str = text.replace("\n", "\n  ")
+
+
+def _block(items: str$[]) -> str = (
+    " {" + _indented("".join("\n" + x for x in items)) + "\n}"
+)
+
+
+def _arguments(items: str[]) -> str = "(" + ", ".join(items) + ")" if items else ""
+
+
+def render(x: T.Any) -> str =
+    """
+    render :: RenderGQL a => a -> ByteString
+    -- as GraphQL writes it, which any of the types here define as __renderGQL__
+    """
+    x.__renderGQL__()
+
+
+# Values:
+
+#: data ScalarValue = Int Int | Float Double | String Text | Boolean Bool | Value Value
+#: -- which are Python's own here, or JSON for a scalar type of your own
+type ScalarValue = int | float | str | bool | _A.Value
+
+
+union Value:
+    """
+    data Value (stage :: Stage) where
+      ResolvedVariable :: Ref FieldName -> Variable VALID -> Value CONST
+      VariableValue    :: Ref FieldName -> Value RAW
+      Object           :: Object stage -> Value stage
+      List             :: [Value stage] -> Value stage
+      Enum             :: TypeName -> Value stage
+      Scalar           :: ScalarValue -> Value stage
+      Null             :: Value stage
+    """
+    data ResolvedVariable(ref: Ref, variable: Variable)
+    data VariableValue(ref: Ref)
+    data Object(fields: T.Mapping[str, Value])
+    data List(items: Value[])
+    data Enum(name: str)
+    data Scalar(value: ScalarValue)
+    data Null
+
+    with:
+        case def __renderGQL__:
+            type(self) -> str
+            case(ResolvedVariable(Ref(name, _), _)) = "$" + name
+            case(VariableValue(Ref(name, _))) = "$" + name + " "
+            case(Object(fields)) = (
+                "{ " + ", ".join(
+                    f"{k}: {x.__renderGQL__()}" for k, x in fields.items()
+                ) + " }"
+                if fields
+                else "{}"
+            )
+            case(List(items)) = "[" + ", ".join(x.__renderGQL__() for x in items) + "]"
+            case(Enum(name)) = name
+            case(Scalar(x)) = _scalar(x)
+            case(Null()) = "null"
+
+        case def __toJSON__:
+            type(self) -> _A.Value
+            case(ResolvedVariable(_, variable)) = toJSON(
+                fromMaybe(Null(), variable.variableValue)
+            )
+            case(VariableValue(Ref(name, _))) = _A.String(f"($ref:{name})")
+            case(Object(fields)) = _A.Object(
+                {k: x.__toJSON__() for k, x in fields.items()}
+            )
+            case(List(items)) = _A.Array(tuple(x.__toJSON__() for x in items))
+            case(Enum(name)) = _A.String(name)
+            case(Scalar(x)) = toJSON(x)
+            case(Null()) = _A.Null()
+
+
+def _scalar(x: ScalarValue) -> str =
+    """Any kind of Scalar."""
+    match x:
+        case True = "true"
+        case False = "false"
+        case _ `isinstance` _A.Value = _encode(x).decode("utf-8")
+        case _ = show(x)
+
+
+case def replaceValue:
+    """
+    replaceValue :: Value -> Value a
+    -- JSON as a GraphQL value
+    """
+    type(v: _A.Value) -> Value
+    case(_A.Object(fields)) = Object(
+        frozendict({k: replaceValue(x) for k, x in fields.items()})
+    )
+    case(_A.Array(items)) = List([replaceValue(x) for x in items])
+    case(_A.String(text)) = Scalar(text)
+    case(_A.Number(n)) = Scalar(decodeScientific(n))
+    case(_A.Bool(b)) = Scalar(b)
+    case(_A.Null()) = Null()
+
+
+def decodeScientific(n: T.Any) -> ScalarValue =
+    """
+    decodeScientific :: Scientific -> ScalarValue
+    -- an int, if it is one
+    """
+    n if n `isinstance` int else int(n) if n == n // 1 else float(n)
+
+
+# Collections by name:
+
+
+def fromElems[X](
+    xs: X$[],
+    name: X -> str,
+    collision: X -> GQLError,
+) -> GQLResult[T.Mapping[str, X]]:
+    """
+    fromElems :: (MonadError GQLError m, FromList m map k a) => [a] -> m (map k a)
+    -- by their names, or the errors for all those that are there twice
+    """
+    groups: T.Mapping[str, X[]] = collectby(name, xs)
+    errors = [collision(x) for same in groups.values() if len(same) > 1 for x in same]
+    if errors:
+        return failedAll(errors)
+    return Success(frozendict({k: same[0] for k, same in groups.items()}))
+
+
+def merged[X](
+    these: T.Mapping[str, X],
+    those: T.Mapping[str, X],
+    name: X -> str,
+    collision: X -> GQLError,
+) -> GQLResult[T.Mapping[str, X]] =
+    """
+    (<:>) :: (Merge (HistoryT m) a, Monad m) => a -> a -> m a
+    """
+    fromElems([*these.values(), *those.values()], name, collision)
+
+
+# Types of fields:
+
+
+union TypeWrapper:
+    """
+    data TypeWrapper = TypeList TypeWrapper Bool | BaseType Bool
+    -- whether something is a list, and if it has to be there
+    """
+    data TypeList(elem: TypeWrapper, required: bool)
+    data BaseType(required: bool)
+
+    with:
+        def isNullable(self) -> bool = not self.required
+
+        def toNullable(self) -> TypeWrapper = self._replace(required=False)
+
+        def around(self, name: str) -> str =
+            (
+                f"[{self.elem.around(name)}]" if self `isinstance` TypeList else name
+            ) + ("!" if self.required else "")
+
+        def isSubtype(self, other: TypeWrapper) -> bool =
+            """Whether anything of this type is also of the other."""
+            match (self, other):
+                case (TypeList(x, r1), TypeList(y, r2)) = r1 >= r2 and x.isSubtype(y)
+                case (BaseType(r1), BaseType(r2)) = r1 >= r2
+                case _ = False
+
+
+#: mkBaseType :: TypeWrapper
+mkBaseType: TypeWrapper = BaseType(True)
+
+#: mkMaybeType :: TypeWrapper
+mkMaybeType: TypeWrapper = BaseType(False)
+
+
+data TypeRef(typeConName: str, typeWrappers: TypeWrapper = mkBaseType):
+    """
+    data TypeRef = TypeRef {typeConName :: TypeName, typeWrappers :: TypeWrapper}
+    """
+    def __renderGQL__(self) -> str = self.typeWrappers.around(self.typeConName)
+
+    def isNullable(self) -> bool = self.typeWrappers.isNullable()
+
+    def isSubtype(self, other: TypeRef) -> bool = (
+        self.typeConName == other.typeConName
+        and self.typeWrappers.isSubtype(other.typeWrappers)
+    )
+
+
+# Arguments and directives:
+
+
+data Argument(argumentPosition: Position, argumentName: str, argumentValue: Value):
+    """
+    data Argument valid = Argument
+      {argumentPosition :: Position, argumentName :: FieldName, argumentValue :: Value valid}
+    """
+    def __renderGQL__(self) -> str = f"{self.argumentName}: {render(self.argumentValue)}"
+
+    def nameCollision(self) -> GQLError = at(
+        "There can Be only One Argument Named " + quoted(self.argumentName),
+        self.argumentPosition,
+    )
+
+
+type Arguments = T.Mapping[str, Argument]
+
+
+def toArguments(xs: Argument$[]) -> GQLResult[Arguments] =
+    fromElems(xs, .argumentName, .nameCollision())
+
+
+def _argument_values(args: Arguments) -> str =
+    _arguments(
+        [render(x) for x in args.values() if not x.argumentValue `isinstance` Null]
+    )
+
+
+data Directive(
+    directivePosition: Position,
+    directiveName: str,
+    directiveArgs: Arguments,
+):
+    """
+    data Directive s = Directive
+      {directivePosition :: Position, directiveName :: FieldName, directiveArgs :: Arguments s}
+    """
+
+    def __renderGQL__(self) -> str = (
+        "@" + self.directiveName + _argument_values(self.directiveArgs)
+    )
+
+    def nameCollision(self) -> GQLError = asError(
+        f"The directive {quoted("@" + self.directiveName)} can only be used once at his location."
+    )
+
+
+type Directives = T.Mapping[str, Directive]
+
+
+def toDirectives(xs: Directive$[]) -> GQLResult[Directives] =
+    fromElems(xs, .directiveName, .nameCollision())
+
+
+def _directives(xs: Directives) -> str = "".join(" " + render(x) for x in xs.values())
+
+
+def _visible_directives(xs: Directives) -> str =
+    """All but those that have done what they're for when the document has been validated."""
+    "".join(
+        " " + render(x)
+        for x in xs.values()
+        if x.directiveName not in ("include", "skip")
+    )
+
+
+def lookupDeprecated(xs: Directives) -> Maybe[Directive] =
+    """
+    lookupDeprecated :: Directives s -> Maybe (Directive s)
+    """
+    Just(xs["deprecated"]) if "deprecated" in xs else nothing
+
+
+def lookupDeprecatedReason(x: Directive) -> Maybe[str] =
+    """
+    lookupDeprecatedReason :: Directive s -> Maybe Description
+    """
+    match x.directiveArgs.get("reason"):
+        case None = nothing
+        case Argument(_, _, Null()) = nothing
+        case Argument(_, _, Scalar(text)) if text `isinstance` str = Just(str(text))
+        case _ = Just("can't read deprecated Reason Value")
+
+
+#: data DirectiveLocation = LOCATION_QUERY | …
+#: -- a str here, in the order in which the parser tries them
+directiveLocations: str[] = [
+    "FIELD_DEFINITION",
+    "FRAGMENT_DEFINITION",
+    "FRAGMENT_SPREAD",
+    "INLINE_FRAGMENT",
+    "ARGUMENT_DEFINITION",
+    "INTERFACE",
+    "ENUM_VALUE",
+    "INPUT_OBJECT",
+    "INPUT_FIELD_DEFINITION",
+    "SCHEMA",
+    "SCALAR",
+    "OBJECT",
+    "QUERY",
+    "MUTATION",
+    "SUBSCRIPTION",
+    "UNION",
+    "ENUM",
+    "FIELD",
+]
+
+type DirectiveLocation = str
+
+
+data DirectiveDefinition(
+    directiveDefinitionName: str,
+    directiveDefinitionDescription: Maybe[str],
+    directiveDefinitionArgs: ArgumentsDefinition,
+    directiveDefinitionLocations: DirectiveLocation[],
+):
+    """
+    data DirectiveDefinition s = DirectiveDefinition
+      { directiveDefinitionName :: FieldName,
+        directiveDefinitionDescription :: Maybe Description,
+        directiveDefinitionArgs :: ArgumentsDefinition s,
+        directiveDefinitionLocations :: [DirectiveLocation] }
+    """
+
+    def __renderGQL__(self) -> str = (
+        f"directive @{self.directiveDefinitionName}{_definitions(self.directiveDefinitionArgs)} on "
+        + " | ".join(self.directiveDefinitionLocations)
+        + "\n"
+    )
+
+    def nameCollision(self) -> GQLError = asError(
+        f"There can Be only One DirectiveDefinition Named {quoted(self.directiveDefinitionName)}."
+    )
+
+
+type DirectivesDefinition = T.Mapping[str, DirectiveDefinition]
+
+
+def toDirectivesDefinition(
+    xs: DirectiveDefinition$[],
+) -> GQLResult[DirectivesDefinition] =
+    fromElems(xs, .directiveDefinitionName, .nameCollision())
+
+
+# Fields:
+
+
+union FieldContent:
+    """
+    data FieldContent cat s = DefaultInputValue (Value s) | FieldArgs (ArgumentsDefinition s)
+    -- what comes with an input's field, or with an output's
+    """
+    data DefaultInputValue(defaultInputValue: Value)
+    data FieldArgs(fieldArgsDef: ArgumentsDefinition)
+
+
+data FieldDefinition(
+    fieldName: str,
+    fieldType: TypeRef,
+    fieldContent: Maybe[FieldContent] = nothing,
+    fieldDescription: Maybe[str] = nothing,
+    fieldDirectives: Directives = frozendict(),
+):
+    """
+    data FieldDefinition cat s = FieldDefinition
+      { fieldName :: FieldName, fieldType :: TypeRef, fieldContent :: Maybe (FieldContent cat s),
+        fieldDescription :: Maybe Description, fieldDirectives :: Directives s }
+    -- of an object, or an argument
+    """
+
+    def __renderGQL__(self) -> str = (
+        self.fieldName + args + ": " + render(self.fieldType) + default
+        + _directives(self.fieldDirectives)
+    ) where:
+        args = _definitions(fieldArguments(self))
+        default = (
+            " = " + render(self.fieldContent.x.defaultInputValue)
+            if self.fieldContent `isinstance` Just
+            and self.fieldContent.x `isinstance` DefaultInputValue
+            else ""
+        )
+
+    def nameCollision(self) -> GQLError = asError(
+        "There can Be only One field Named " + quoted(self.fieldName)
+    )
+
+    def argumentCollision(self) -> GQLError = asError(
+        "There can Be only One argument Named " + quoted(self.fieldName)
+    )
+
+
+type FieldsDefinition = T.Mapping[str, FieldDefinition]
+
+#: -- each is a FieldDefinition, whose content can be a default
+type ArgumentsDefinition = T.Mapping[str, FieldDefinition]
+
+
+def toFields(xs: FieldDefinition$[]) -> GQLResult[FieldsDefinition] =
+    fromElems(xs, .fieldName, .nameCollision())
+
+
+def toArgumentsDefinition(xs: FieldDefinition$[]) -> GQLResult[ArgumentsDefinition] =
+    fromElems(xs, .fieldName, .argumentCollision())
+
+
+def fieldArguments(field: FieldDefinition) -> ArgumentsDefinition =
+    """
+    fieldArguments :: FieldDefinition c s -> ArgumentsDefinition s
+    """
+    match field.fieldContent:
+        case Just(FieldArgs(args)) = args
+        case _ = {}
+
+
+def _definitions(args: ArgumentsDefinition) -> str = _arguments(
+    [render(x) for x in args.values()]
+)
+
+
+def _fields(fields: FieldsDefinition) -> str =
+    _block(render(x) for x in fields.values() if isNotSystemFieldName(x.fieldName))
+
+
+# Names of GraphQL's own:
+
+
+#: unitTypeName :: TypeName
+unitTypeName = "Unit"
+
+#: unitFieldName :: FieldName
+unitFieldName = "_"
+
+_system_types = {
+    "__Schema", "__Type", "__Directive", "__TypeKind", "__Field", "__DirectiveLocation",
+    "__InputValue", "__EnumValue", "String", "Float", "Int", "Boolean", "ID",
+}
+
+
+def isNotSystemTypeName(name: str) -> bool =
+    """
+    isNotSystemTypeName :: TypeName -> Bool
+    """
+    name not in _system_types
+
+
+def isNotSystemFieldName(name: str) -> bool =
+    """
+    isNotSystemFieldName :: FieldName -> Bool
+    """
+    name not in ("__typename", "__schema", "__type")
+
+
+def isValidName(name: str) -> bool =
+    """
+    isValidName :: Name t -> Bool
+    """
+    (
+        all(c == "_" or c.isalpha() for c in name[:1])
+        and all(c == "_" or c.isalpha() or c.isnumeric() for c in name[1:])
+    )
+
+
+# Operations:
+
+#: data OperationType = OPERATION_QUERY | OPERATION_SUBSCRIPTION | OPERATION_MUTATION
+#: -- "query", "subscription", or "mutation"
+type OperationType = str
+
+OPERATION_QUERY: OperationType = "query"
+OPERATION_MUTATION: OperationType = "mutation"
+OPERATION_SUBSCRIPTION: OperationType = "subscription"
+
+
+data Variable(
+    variablePosition: Position,
+    variableName: str,
+    variableType: TypeRef,
+    variableValue: Maybe[Value],
+):
+    """
+    data Variable stage = Variable
+      { variablePosition :: Position, variableName :: FieldName, variableType :: TypeRef,
+        variableValue :: VariableContent (CONST_OR_VALID stage) }
+    -- with its default, if it has one, until it's been validated, and with its value then
+    """
+
+    def nameCollision(self) -> GQLError = at(
+        "There can Be only One Variable Named " + quoted(self.variableName),
+        self.variablePosition,
+    )
+
+
+type VariableDefinitions = T.Mapping[str, Variable]
+
+
+def toVariables(xs: Variable$[]) -> GQLResult[VariableDefinitions] =
+    fromElems(xs, .variableName, .nameCollision())
+
+
+data Fragment(
+    fragmentName: str,
+    fragmentType: str,
+    fragmentPosition: Position,
+    fragmentSelection: Selections,
+    fragmentDirectives: Directives,
+):
+    """
+    data Fragment stage = Fragment
+      { fragmentName :: FragmentName, fragmentType :: TypeName, fragmentPosition :: Position,
+        fragmentSelection :: SelectionSet stage, fragmentDirectives :: Directives stage }
+    """
+
+    def nameCollision(self) -> GQLError = at(
+        f"There can be only one fragment named {quoted(self.fragmentName)}.",
+        self.fragmentPosition,
+    )
+
+
+type Fragments = T.Mapping[str, Fragment]
+
+
+def toFragments(xs: Fragment$[]) -> GQLResult[Fragments] =
+    fromElems(xs, .fragmentName, .nameCollision())
+
+
+#: -- in the order in which they're asked for, in which a name can be there
+#: --  more than once until they've been validated
+type Selections = Selection[]
+
+
+union SelectionContent:
+    """
+    data SelectionContent s where
+      SelectionField :: SelectionContent s
+      SelectionSet   :: SelectionSet s -> SelectionContent s
+      UnionSelection ::
+        {defaultSelection :: Maybe (SelectionSet VALID), conditionalSelections :: UnionSelection VALID} ->
+        SelectionContent VALID
+    """
+    data SelectionField
+    data SelectionSet(selections: Selections)
+
+    data UnionSelection(
+        defaultSelection: Maybe[Selections],
+        conditionalSelections: T.Mapping[str, UnionTag],
+    )
+
+    with:
+        case def __renderGQL__:
+            type(self) -> str
+            case(SelectionField()) = ""
+            case(SelectionSet(selections)) = _block(map(render, selections))
+            case(UnionSelection(default, tags)) = _block([
+                *map(render, fromMaybe((), default)),
+                *map(render, sorted(tags.values(), key=.unionTagName)),
+            ])
+
+
+data UnionTag(unionTagName: str, unionTagSelection: Selections):
+    """
+    data UnionTag = UnionTag {unionTagName :: TypeName, unionTagSelection :: SelectionSet VALID}
+    """
+
+    def __renderGQL__(self) -> str =
+        "... on " + self.unionTagName + _block(map(render, self.unionTagSelection))
+
+
+union Selection:
+    """
+    data Selection s where
+      Selection ::
+        { selectionPosition :: Position, selectionAlias :: Maybe FieldName,
+          selectionName :: FieldName, selectionArguments :: Arguments s,
+          selectionDirectives :: Directives s, selectionContent :: SelectionContent s,
+          selectionOrigin :: Maybe FragmentName } -> Selection s
+      InlineFragment :: Fragment RAW -> Selection RAW
+      Spread         :: Directives RAW -> Ref FragmentName -> Selection RAW
+    -- Haskell's constructor Selection is a Field here
+    """
+
+    data Field(
+        selectionPosition: Position,
+        selectionAlias: Maybe[str],
+        selectionName: str,
+        selectionArguments: Arguments,
+        selectionDirectives: Directives,
+        selectionContent: SelectionContent,
+        selectionOrigin: Maybe[str] = nothing,
+    )
+
+    data InlineFragment(fragment: Fragment)
+    data Spread(directives: Directives, ref: Ref)
+
+    with:
+        case def key:
+            """The name of its result."""
+            type(self) -> str
+            case(Field(_, alias, name, *_)) = fromMaybe(name, alias)
+            case(_) = ""
+
+        case def __renderGQL__:
+            type(self) -> str
+            case(Field(_, _, _, args, directives, content, _) as self) = (
+                self.key() + _argument_values(args) + _visible_directives(directives)
+                + render(content)
+            )
+            case(Spread(_, Ref(name, _))) = "..." + name
+            case(InlineFragment(fragment)) =
+                render(UnionTag(fragment.fragmentType, fragment.fragmentSelection))
+
+
+data Operation(
+    operationPosition: Position,
+    operationType: OperationType,
+    operationName: Maybe[str],
+    operationArguments: VariableDefinitions,
+    operationDirectives: Directives,
+    operationSelection: Selections,
+):
+    """
+    data Operation s = Operation
+      { operationPosition :: Position, operationType :: OperationType,
+        operationName :: Maybe FieldName, operationArguments :: VariableDefinitions s,
+        operationDirectives :: Directives s, operationSelection :: SelectionSet s }
+    """
+
+    def __renderGQL__(self) -> str = (
+        self.operationType
+        + maybe("", (" "+.), self.operationName)
+        + _visible_directives(self.operationDirectives)
+        + _block(map(render, self.operationSelection))
+        + "\n"
+    )
+
+
+def getOperationName(name: Maybe[str]) -> str =
+    """
+    getOperationName :: Maybe FieldName -> TypeName
+    """
+    fromMaybe("AnonymousOperation", name)
+
+
+data ExecutableDocument(
+    inputVariables: T.Mapping[str, Value],
+    operation: Operation,
+    fragments: Fragments,
+):
+    """
+    data ExecutableDocument = ExecutableDocument
+      {inputVariables :: Variables, operation :: Operation RAW, fragments :: Fragments RAW}
+    """
+
+
+# Types:
+
+
+data ScalarDefinition(validateValue: Value -> T.Any):
+    """
+    newtype ScalarDefinition = ScalarDefinition {validateValue :: ValidValue -> Either Text ValidValue}
+    """
+    def __eq__(self, other: object) -> bool = other `isinstance` ScalarDefinition
+
+    def __hash__(self) -> int = 0
+
+
+data EnumValue(
+    enumName: str,
+    enumDescription: Maybe[str] = nothing,
+    enumDirectives: Directives = frozendict(),
+):
+    """
+    data DataEnumValue s = DataEnumValue
+      {enumDescription :: Maybe Description, enumName :: TypeName, enumDirectives :: Directives s}
+    """
+    def __renderGQL__(self) -> str = self.enumName + _directives(self.enumDirectives)
+
+
+data UnionMember(memberName: str, nullary: bool = False):
+    """
+    data UnionMember cat s = UnionMember {memberName :: TypeName, nullary :: Bool}
+    """
+
+    def nameCollision(self) -> GQLError = asError(
+        "There can Be only one union variant named " + quoted(self.memberName)
+    )
+
+
+type UnionTypeDefinition = T.Mapping[str, UnionMember]
+
+
+def toUnionMembers(xs: UnionMember$[]) -> GQLResult[UnionTypeDefinition] =
+    fromElems(xs, .memberName, .nameCollision())
+
+
+def mkInputUnionFields(members: UnionTypeDefinition) -> FieldsDefinition =
+    """
+    mkInputUnionFields :: Foldable t => t (UnionMember IN s) -> FieldsDefinition IN s
+    -- an input can only be one of an object's fields, all of which can be missing
+    """
+    frozendict({
+        name: FieldDefinition(
+            name, TypeRef(unitTypeName if member.nullary else name, mkMaybeType)
+        )
+        for name, member in members.items()
+    })
+
+
+union TypeContent:
+    """
+    data TypeContent a s
+      = DataScalar {dataScalar :: ScalarDefinition}
+      | DataEnum {enumMembers :: DataEnum s}
+      | DataInputObject {inputObjectFields :: FieldsDefinition IN s}
+      | DataInputUnion {inputUnionMembers :: UnionTypeDefinition IN s}
+      | DataInterface {interfaceFields :: FieldsDefinition OUT s}
+      | DataObject {objectImplements :: [TypeName], objectFields :: FieldsDefinition OUT s}
+      | DataUnion {unionMembers :: UnionTypeDefinition OUT s}
+    """
+    data DataScalar(dataScalar: ScalarDefinition)
+    data DataEnum(enumMembers: EnumValue[])
+    data DataInputObject(inputObjectFields: FieldsDefinition)
+    data DataInputUnion(inputUnionMembers: UnionTypeDefinition)
+    data DataInterface(interfaceFields: FieldsDefinition)
+    data DataObject(objectImplements: str[], objectFields: FieldsDefinition)
+    data DataUnion(unionMembers: UnionTypeDefinition)
+
+    with:
+        case def _order:
+            type(self) -> int
+            case(DataScalar(_)) = 0
+            case(DataEnum(_)) = 1
+            case(DataInputObject(_)) = 2
+            case(DataInputUnion(_)) = 3
+            case(DataInterface(_)) = 4
+            case(DataObject(_, _)) = 5
+            case(DataUnion(_)) = 6
+
+        case def _declaration:
+            """What's written for a type with this name (and directives)."""
+            type(self, name: str) -> str
+            case(DataScalar(_), name) = "scalar " + name
+            case(DataEnum(tags), name) = "enum " + name + _block(map(render, tags))
+            case(DataInputObject(fields), name) = "input " + name + _fields(fields)
+            case(DataInputUnion(members), name) =
+                "input " + name + _fields(mkInputUnionFields(members))
+            case(DataInterface(fields), name) = "interface " + name + _fields(fields)
+            case(DataObject(_, fields), name) = "type " + name + _fields(fields)
+            case(DataUnion(members), name) = (
+                "union " + name + " = " + " | ".join(members)
+            )
+
+
+def isLeaf(content: TypeContent) -> bool =
+    """
+    isLeaf :: TypeContent TRUE a s -> Bool
+    """
+    content `isinstance` (DataScalar, DataEnum)
+
+
+def isInputType(content: TypeContent) -> bool =
+    """Whether it can be the type of an argument."""
+    content `isinstance` (DataScalar, DataEnum, DataInputObject, DataInputUnion)
+
+
+def isOutputType(content: TypeContent) -> bool =
+    """Whether it can be the type of a result."""
+    not content `isinstance` (DataInputObject, DataInputUnion)
+
+
+case def kindOf:
+    """
+    kindOf :: TypeDefinition a s -> TypeKind
+    -- which is a str here
+    """
+    type(content: TypeContent) -> str
+    case(DataScalar(_)) = "SCALAR"
+    case(DataEnum(_)) = "ENUM"
+    case(DataInputObject(_)) = "INPUT_OBJECT"
+    case(DataInputUnion(_)) = "INPUT_OBJECT"
+    case(DataInterface(_)) = "INTERFACE"
+    case(DataObject(_, _)) = "OBJECT"
+    case(DataUnion(_)) = "UNION"
+
+
+data TypeDefinition(
+    typeName: str,
+    typeContent: TypeContent,
+    typeDescription: Maybe[str] = nothing,
+    typeDirectives: Directives = frozendict(),
+):
+    """
+    data TypeDefinition a s = TypeDefinition
+      { typeName :: TypeName, typeContent :: TypeContent TRUE a s,
+        typeDescription :: Maybe Description, typeDirectives :: Directives s }
+    """
+
+    def __renderGQL__(self) -> str = (
+        self.typeContent._declaration(
+            self.typeName + _directives(self.typeDirectives)
+        )
+        + "\n"
+    )
+
+    def nameCollision(self) -> GQLError = asError(
+        f"There can Be only One TypeDefinition Named {quoted(self.typeName)}."
+    )
+
+
+def mkScalar(name: str) -> TypeDefinition =
+    """
+    createScalarType :: TypeName -> TypeDefinition a s
+    -- which anything is a value of
+    """
+    TypeDefinition(name, DataScalar(ScalarDefinition(Just)))
+
+
+type TypeDefinitions = T.Mapping[str, TypeDefinition]
+
+
+def toTypeDefinitions(xs: TypeDefinition$[]) -> GQLResult[TypeDefinitions] =
+    fromElems(xs, .typeName, .nameCollision())
+
+
+# Schemas:
+
+
+data RootOperation(
+    rootOperationType: OperationType,
+    rootOperationTypeDefinitionName: str,
+):
+    """
+    data RootOperationTypeDefinition = RootOperationTypeDefinition
+      {rootOperationType :: OperationType, rootOperationTypeDefinitionName :: TypeName}
+    """
+
+    def __renderGQL__(self) -> str =
+        f"{self.rootOperationType}: {self.rootOperationTypeDefinitionName}"
+
+    def nameCollision(self) -> GQLError = asError(
+        "There can Be only One TypeDefinition for schema."
+        + quoted(self.rootOperationType)
+    )
+
+
+data SchemaDefinition(
+    schemaDirectives: Directives,
+    unSchemaDefinition: T.Mapping[OperationType, RootOperation],
+):
+    """
+    data SchemaDefinition = SchemaDefinition
+      { schemaDirectives :: Directives CONST,
+        unSchemaDefinition :: OrdMap OperationType RootOperationTypeDefinition }
+    """
+
+
+union RawTypeDefinition:
+    """
+    data RawTypeDefinition
+      = RawSchemaDefinition SchemaDefinition
+      | RawTypeDefinition (TypeDefinition ANY CONST)
+      | RawDirectiveDefinition (DirectiveDefinition CONST)
+    -- a part of a document with a schema
+    """
+    data RawSchemaDefinition(schemaDefinition: SchemaDefinition)
+    data RawType(typeDefinition: TypeDefinition)
+    data RawDirectiveDefinition(directiveDefinition: DirectiveDefinition)
+
+
+data Schema(
+    types: TypeDefinitions,
+    query: TypeDefinition,
+    mutation: Maybe[TypeDefinition] = nothing,
+    subscription: Maybe[TypeDefinition] = nothing,
+    directiveDefinitions: DirectivesDefinition = frozendict(),
+):
+    """
+    data Schema s = Schema
+      { types :: TypeDefinitions s, query :: TypeDefinition OBJECT s,
+        mutation :: Maybe (TypeDefinition OBJECT s),
+        subscription :: Maybe (TypeDefinition OBJECT s),
+        directiveDefinitions :: DirectivesDefinition s }
+    """
+
+    def roots(self) -> T.Mapping[OperationType, TypeDefinition] = {
+        OPERATION_QUERY: self.query,
+        **maybe({}, tp => {OPERATION_MUTATION: tp}, self.mutation),
+        **maybe({}, tp => {OPERATION_SUBSCRIPTION: tp}, self.subscription),
+    }
+
+    def allTypes(self) -> TypeDefinitions =
+        """
+        typeDefinitions :: Schema s -> HashMap TypeName (TypeDefinition ANY s)
+        """
+        {**self.types, **{tp.typeName: tp for tp in self.roots().values()}}
+
+    def lookupType(self, name: str) -> Maybe[TypeDefinition] =
+        """
+        lookupDataType :: TypeName -> Schema s -> Maybe (TypeDefinition ANY s)
+        """
+        match (
+            next((tp for tp in self.roots().values() if tp.typeName == name), None)
+            ?? self.types.get(name)
+        ):
+            case None = nothing
+            case tp = Just(tp)
+
+    def possibleInterfaceTypes(self, name: str) -> TypeDefinition[] =
+        """
+        possibleInterfaceTypes :: TypeName -> Schema s -> [TypeDefinition ANY s]
+        -- the objects that implement it
+        """
+        sorted(
+            (
+                tp
+                for tp in self.allTypes().values()
+                if tp.typeContent `isinstance` DataObject
+                and name in (tp.typeName, *tp.typeContent.objectImplements)
+            ),
+            key=.typeName,
+        )
+
+    def possibleTypes(self, tp: TypeDefinition) -> str[] =
+        """
+        possibleTypes :: TypeDefinition a s -> Schema s' -> [TypeName]
+        -- which fragments can be of, where a value has type tp
+        """
+        match tp.typeContent:
+            case DataObject(implements, _) = [tp.typeName, *implements]
+            case DataInterface(_) =
+                [tp.typeName, *map(.typeName, self.possibleInterfaceTypes(tp.typeName))]
+            case _ = [tp.typeName]
+
+    def __renderGQL__(self) -> str =
+        "\n".join([
+            *map(render, self.directiveDefinitions.values()),
+            *map(render, sorted(
+                (tp for tp in self.types.values() if isNotSystemTypeName(tp.typeName)),
+                key=tp => (tp.typeContent._order(), tp.typeName),
+            )),
+            *map(render, self.roots().values()),
+            *(
+                ()
+                if all(roots[op].typeName == _default_names[op] for op in roots)
+                else ["schema" + _block(
+                    f"{op}: {tp.typeName}" for op, tp in roots.items()
+                ) + "\n"]
+            ),
+        ]) where:
+            roots = self.roots()
+
+
+_default_names: T.Mapping[OperationType, str] = {
+    OPERATION_QUERY: "Query",
+    OPERATION_MUTATION: "Mutation",
+    OPERATION_SUBSCRIPTION: "Subscription",
+}
+
+
+def _select_root(
+    types: TypeDefinition[],
+    op: OperationType,
+    name: str,
+) -> GQLResult[Maybe[TypeDefinition]] =
+    match next((tp for tp in types if tp.typeName == name), None):
+        case None = Success(nothing)
+        case TypeDefinition(_, DataObject(_, _), *_) as tp = Success(Just(tp))
+        case _ = failed(
+            f"{op} root type must be Object type if provided, it cannot be {quoted(name)}"
+        )
+
+
+def defineSchemaWith(
+    types: TypeDefinition[],
+    query: Maybe[TypeDefinition],
+    mutation: Maybe[TypeDefinition],
+    subscription: Maybe[TypeDefinition],
+) -> GQLResult[Schema] =
+    """
+    defineSchemaWith :: [TypeDefinition cat s] -> (Maybe …, Maybe …, Maybe …) -> f (Schema s)
+    """
+    match query:
+        case Just(root) = toTypeDefinitions(
+            tp for tp in types if tp.typeName not in names
+        ).__fmap__(others => Schema(others, root, mutation, subscription)) where:
+            names = {
+                tp.x.typeName
+                for tp in (query, mutation, subscription)
+                if tp `isinstance` Just
+            }
+        case Nothing() = failed("Query root type must be provided.")
+
+
+def buildSchema(
+    definition: Maybe[SchemaDefinition],
+    types: TypeDefinition[],
+    directives: DirectivesDefinition,
+) -> GQLResult[Schema] =
+    """
+    buildSchema :: (Maybe SchemaDefinition, [TypeDefinition ANY s], DirectivesDefinition s) -> m (Schema s)
+    """
+    (
+        each(root, _default_names)
+        .__bind__(roots => defineSchemaWith(types, *roots))
+        .__fmap__(._replace(directiveDefinitions=directives))
+    ) where:
+        def root(op: OperationType) -> GQLResult[Maybe[TypeDefinition]] =
+            match definition:
+                case Nothing() = _select_root(types, op, _default_names[op])
+                case Just(SchemaDefinition(_, roots)) if op not in roots = Success(
+                    nothing
+                )
+                case Just(SchemaDefinition(_, roots)) = _select_root(
+                    types, op, roots[op].rootOperationTypeDefinitionName
+                ).__bind__(found => (
+                    Success(found)
+                    if found `isinstance` Just
+                    else failed(
+                        f"Unknown type {quoted(roots[op].rootOperationTypeDefinitionName)}."
+                    )
+                ))
+
+
+def _merged_root(x: TypeDefinition, y: TypeDefinition) -> GQLResult[TypeDefinition] =
+    match (x.typeContent, y.typeContent):
+        case (DataObject(i1, fields1), DataObject(i2, fields2)) = merged(
+            fields1, fields2, .fieldName, .nameCollision()
+        ).__fmap__(fields => y._replace(typeContent=DataObject([*i1, *i2], fields)))
+        case _ = failed(y.nameCollision())
+
+
+case def _merged_optional:
+    type(
+        x: Maybe[TypeDefinition],
+        y: Maybe[TypeDefinition],
+    ) -> GQLResult[Maybe[TypeDefinition]]
+    case(Just(x), Just(y)) = _merged_root(x, y).__fmap__(Just)
+    case(Nothing(), y) = Success(y)
+    case(x, Nothing()) = Success(x)
+
+
+def mergeSchema(xs: Schema, ys: Schema) -> GQLResult[Schema] =
+    """
+    (<:>) :: Schema s -> Schema s -> m (Schema s)
+    -- with the types of both, and the fields of both's operations
+    """
+    each(ident, _parts).__fmap__(parts => Schema(*parts)) where:
+        _parts: T.Any[] = [
+            merged(xs.types, ys.types, .typeName, .nameCollision()),
+            _merged_root(xs.query, ys.query),
+            _merged_optional(xs.mutation, ys.mutation),
+            _merged_optional(xs.subscription, ys.subscription),
+            merged(
+                xs.directiveDefinitions,
+                ys.directiveDefinitions,
+                .directiveDefinitionName,
+                .nameCollision(),
+            ),
+        ]
+
+
+__all__ = [
+    "Argument",
+    "Arguments",
+    "ArgumentsDefinition",
+    "BaseType",
+    "buildSchema",
+    "DataEnum",
+    "DataInputObject",
+    "DataInputUnion",
+    "DataInterface",
+    "DataObject",
+    "DataScalar",
+    "DataUnion",
+    "decodeScientific",
+    "DefaultInputValue",
+    "defineSchemaWith",
+    "Directive",
+    "DirectiveDefinition",
+    "DirectiveLocation",
+    "directiveLocations",
+    "Directives",
+    "DirectivesDefinition",
+    "Enum",
+    "EnumValue",
+    "ExecutableDocument",
+    "Field",
+    "FieldArgs",
+    "fieldArguments",
+    "FieldContent",
+    "FieldDefinition",
+    "FieldsDefinition",
+    "Fragment",
+    "Fragments",
+    "fromElems",
+    "getOperationName",
+    "InlineFragment",
+    "isInputType",
+    "isLeaf",
+    "isNotSystemFieldName",
+    "isNotSystemTypeName",
+    "isOutputType",
+    "isValidName",
+    "kindOf",
+    "List",
+    "lookupDeprecated",
+    "lookupDeprecatedReason",
+    "merged",
+    "mergeSchema",
+    "mkBaseType",
+    "mkInputUnionFields",
+    "mkMaybeType",
+    "mkScalar",
+    "Object",
+    "Operation",
+    "OPERATION_MUTATION",
+    "OPERATION_QUERY",
+    "OPERATION_SUBSCRIPTION",
+    "OperationType",
+    "RawDirectiveDefinition",
+    "RawSchemaDefinition",
+    "RawType",
+    "RawTypeDefinition",
+    "render",
+    "replaceValue",
+    "ResolvedVariable",
+    "RootOperation",
+    "Scalar",
+    "ScalarDefinition",
+    "ScalarValue",
+    "Schema",
+    "SchemaDefinition",
+    "Selection",
+    "SelectionContent",
+    "Selections",
+    "SelectionSet",
+    "Spread",
+    "toArguments",
+    "toArgumentsDefinition",
+    "toDirectives",
+    "toDirectivesDefinition",
+    "toFields",
+    "toFragments",
+    "toTypeDefinitions",
+    "toUnionMembers",
+    "toVariables",
+    "TypeContent",
+    "TypeDefinition",
+    "TypeDefinitions",
+    "TypeList",
+    "TypeRef",
+    "TypeWrapper",
+    "UnionMember",
+    "UnionSelection",
+    "UnionTag",
+    "UnionTypeDefinition",
+    "unitFieldName",
+    "unitTypeName",
+    "Value",
+    "Variable",
+    "VariableDefinitions",
+    "VariableValue",
+]

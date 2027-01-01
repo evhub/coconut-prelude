@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f3aed4d
+# __coconut_hash__ = 0xcc61b6ce
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Codec/Picture/HDR.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -140,10 +140,10 @@ def _decode(contents: bytes) -> (_coconut.typing.Tuple[Image[PixelRGBF], Metadat
     @_coconut_match_params('1 _coconut_match_arg_0')  #41 (line in Coconut source)
     def next_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #41 (line in Coconut source)
         if TYPE_CHECKING:  #41 (line in Coconut source)
-            _coconut_match_set_name_at = _coconut_sentinel  #41 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #41 (line in Coconut source)
-            at = _coconut_sentinel  #41 (line in Coconut source)
-            left = _coconut_sentinel  #41 (line in Coconut source)
+            _coconut_match_set_name_at = _coconut.unmatched  #41 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut.unmatched  #41 (line in Coconut source)
+            at = _coconut.unmatched  #41 (line in Coconut source)
+            left = _coconut.unmatched  #41 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #41 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #41 (line in Coconut source)
@@ -198,10 +198,10 @@ def _line(contents: bytes, at: int, width: int) -> (_coconut.typing.Tuple[bytes,
     def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #68 (line in Coconut source)
         """Some of the row, all of whose first bytes come before all of its second ones, and so on."""  #69 (line in Coconut source)
         if TYPE_CHECKING:  #68 (line in Coconut source)
-            _coconut_match_set_name_place = _coconut_sentinel  #68 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #68 (line in Coconut source)
-            place = _coconut_sentinel  #68 (line in Coconut source)
-            left = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_place = _coconut.unmatched  #68 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut.unmatched  #68 (line in Coconut source)
+            place = _coconut.unmatched  #68 (line in Coconut source)
+            left = _coconut.unmatched  #68 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #68 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #68 (line in Coconut source)
@@ -254,14 +254,14 @@ def _old_line(contents: bytes, at: int, width: int) -> (_coconut.typing.Tuple[by
     @_coconut_match_params('1 _coconut_match_arg_0')  #96 (line in Coconut source)
     def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #96 (line in Coconut source)
         if TYPE_CHECKING:  #96 (line in Coconut source)
-            _coconut_match_set_name_place = _coconut_sentinel  #96 (line in Coconut source)
-            _coconut_match_set_name_before = _coconut_sentinel  #96 (line in Coconut source)
-            _coconut_match_set_name_shift = _coconut_sentinel  #96 (line in Coconut source)
-            _coconut_match_set_name_left = _coconut_sentinel  #96 (line in Coconut source)
-            place = _coconut_sentinel  #96 (line in Coconut source)
-            before = _coconut_sentinel  #96 (line in Coconut source)
-            shift = _coconut_sentinel  #96 (line in Coconut source)
-            left = _coconut_sentinel  #96 (line in Coconut source)
+            _coconut_match_set_name_place = _coconut.unmatched  #96 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut.unmatched  #96 (line in Coconut source)
+            _coconut_match_set_name_shift = _coconut.unmatched  #96 (line in Coconut source)
+            _coconut_match_set_name_left = _coconut.unmatched  #96 (line in Coconut source)
+            place = _coconut.unmatched  #96 (line in Coconut source)
+            before = _coconut.unmatched  #96 (line in Coconut source)
+            shift = _coconut.unmatched  #96 (line in Coconut source)
+            left = _coconut.unmatched  #96 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #96 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #96 (line in Coconut source)

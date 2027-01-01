@@ -1,0 +1,144 @@
+"""
+Data.Morpheus.Internal.Result: results that collect errors and warnings. What's
+done by itself, as by traverse or `<*>`, has all of its errors reported, and
+only what needs another thing's result isn't tried after that one failed.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Morpheus.Internal.Error import GQLError, asError
+
+
+union Result[E, A] from Monadic[A]:
+    """
+    data Result err a
+      = Success {result :: a, warnings :: [err]}
+      | Failure {errors :: NonEmpty err}
+    -- of which there's always at least one
+    """
+    data Success(result: A, warnings: E[] = ())
+    data Failure(errors: E[])
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Result[T.Any, B] = Success(x)
+
+        @staticmethod
+        def __fail__(msg: str) -> Result[GQLError, T.Any] = failed(msg)
+
+        @staticmethod
+        def __throwError__(err: T.Any) -> Result = Failure([err])
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Result[E, B]
+            case(Success(x, warnings), func) = Success(func(x), warnings)
+            case(Failure(errors), _) = Failure(errors)
+
+        case def __ap__:
+            type(self, other: Result[T.Any, T.Any]) -> Result[E, T.Any]
+            case(Success(f, w1), Success(x, w2)) = Success(
+                T.cast(T.Any, f)(x), (*w1, *w2)
+            )
+            case(Failure(e1), Failure(e2)) = Failure([*e1, *e2])
+            case(Failure(errors), Success(_, w)) = Failure([*errors, *w])
+            case(Success(_, w), Failure(errors)) = Failure([*errors, *w])
+
+        case def __bind__[E2, B]:
+            type(self, func: A -> Result[E2, B]) -> Result[E | E2, B]
+            case(Success(x, ()), func) = asResult(func(x))
+            case(Success(x, w1), func) =
+                match asResult(func(x)):
+                    case Success(y, w2) = Success(y, T.cast(T.Any, (*w1, *w2)))
+                    case Failure(errors) = Failure(T.cast(T.Any, [*errors, *w1]))
+            case(Failure(errors), _) = Failure(errors)
+
+        case def __catchError__:
+            type(self, handler: E -> T.Any) -> Result[T.Any, T.Any]
+            case(Failure(errors), handler) = asResult(handler(errors[0]))
+            case(found, _) = found
+
+
+#: type GQLResult = Result GQLError
+type GQLResult[A] = Result[GQLError, A]
+
+
+def asResult(m: T.Any) -> T.Any =
+    """Resolves placeholders, such as pure(x), to a Result."""
+    m `asTypeOf` Success(None)
+
+
+def failed(err: GQLError | str) -> GQLResult[T.Any] =
+    """The one error."""
+    Failure([asError(err)])
+
+
+def failedAll(errors: GQLError[]) -> GQLResult[T.Any] =
+    """
+    throwErrors :: MonadError e m => NonEmpty e -> m b
+    """
+    Failure(errors)
+
+
+def each[A, B](func: A -> Result[T.Any, B], xs: A$[]) -> GQLResult[B[]]:
+    """
+    traverse, but without a do block or a stack: every x's result, or the
+    errors of all of them.
+    """
+    results = [asResult(func(x)) for x in xs]
+    errors = [err for r in results if r `isinstance` Failure for err in r.errors]
+    warnings = [w for r in results if r `isinstance` Success for w in r.warnings]
+    if errors:
+        return failedAll([*errors, *warnings])
+    return Success([r.result for r in results], warnings)
+
+
+def eachValue[K, A, B](
+    func: A -> Result[T.Any, B],
+    xs: T.Mapping[K, A],
+) -> GQLResult[T.Mapping[K, B]] =
+    """Each of a mapping's values."""
+    each(func, xs.values()).__fmap__(ys => frozendict(zip(xs, ys)))
+
+
+case def resultOr[E, A, B]:
+    """
+    resultOr :: (NonEmpty err -> b) -> (a -> b) -> Result err a -> b
+    """
+    type(on_errors: E[] -> B, on_success: A -> B, found: Result[E, A]) -> B
+    case(_, on_success, Success(x, _)) = on_success(x)
+    case(on_errors, _, Failure(errors)) = on_errors(errors)
+
+
+def toEither[E, A](found: Result[E, A]) -> Either[E[], A] =
+    """
+    toEither :: Result err b -> Either (NonEmpty err) b
+    """
+    resultOr(Left, Right, found)
+
+
+case def sortErrors[A]:
+    """
+    sortErrors :: Result GQLError a -> Result GQLError a
+    -- by where they are
+    """
+    type(found: GQLResult[A]) -> GQLResult[A]
+    case(Failure(errors)) = failedAll(sorted(errors, key=.sort_key()))
+    case(found) = found
+
+
+__all__ = [
+    "asResult",
+    "each",
+    "eachValue",
+    "failed",
+    "failedAll",
+    "Failure",
+    "GQLResult",
+    "Result",
+    "resultOr",
+    "sortErrors",
+    "Success",
+    "toEither",
+]

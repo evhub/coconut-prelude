@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x994047eb
+# __coconut_hash__ = 0x97830384
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_yesod_auth.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -344,29 +344,32 @@ else:  #110 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #110 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #110 (line in Coconut source)
+        if not TYPE_CHECKING:  #110 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_sentinel  #110 (line in Coconut source)
         if not _coconut_match_check_0:  #112 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #112 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #112 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds)):  #112 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Creds, 'Creds', 3)  # type: _coconut_matched_fields  #112 (line in Coconut source)
-                    if (_coconut_match_temp_1 is not None) and (_coconut_match_temp_1[1] == "nobody"):  #112 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #112 (line in Coconut source)
-                            _coconut_match_check_0 = True  #112 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #112 (line in Coconut source)
-                        _coconut_match_check_0 = None  #112 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Creds, 'Creds', 3, ())  #112 (line in Coconut source)
-            if _coconut_match_check_0:  #112 (line in Coconut source)
+            if not TYPE_CHECKING:  #112 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds))) if _coconut_match_args_len == 1 else False  #112 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #112 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #112 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0]  #112 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_1, Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds))):  #112 (line in Coconut source)
+                        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_temp_1, Creds, 'Creds', 3)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+                        if (_coconut_match_temp_0 is not None) and (_coconut_match_temp_0[1] == "nobody"):  #112 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #112 (line in Coconut source)
+                                _coconut_match_check_0 = True  #112 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_0 is None:  #112 (line in Coconut source)
+                            _coconut_match_check_0 = None  #112 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_1, Creds, 'Creds', 3, ())  #112 (line in Coconut source)
+                if _coconut_match_check_0:  #112 (line in Coconut source)
 
-                return _coconut_tail_call_of(UserError)(Msg.InvalidLogin())  #112 (line in Coconut source)
+                    return _coconut_tail_call_of(UserError)(Msg.InvalidLogin())  #112 (line in Coconut source)
 
         if not _coconut_match_check_0:  #113 (line in Coconut source)
-            if not TYPE_CHECKING:  #113 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds))) if _coconut_match_args_len == 1 else False  #113 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0:  #113 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #113 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #113 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds)):  #113 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Creds, 'Creds', 3)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_2, Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds))):  #113 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Creds, 'Creds', 3) if TYPE_CHECKING or _coconut_match_temp_0 is not _coconut_match_temp_2 else _coconut_match_temp_2  # type: _coconut_matched_fields  #113 (line in Coconut source)
                         if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[1] == "broken"):  #113 (line in Coconut source)
                             if not _coconut_match_kwargs:  #113 (line in Coconut source)
                                 _coconut_match_check_0 = True  #113 (line in Coconut source)
@@ -381,8 +384,8 @@ else:  #110 (line in Coconut source)
             if TYPE_CHECKING or _coconut_case_fact_0:  #114 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #114 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[0]  #114 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_4, Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds)):  #114 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Creds, 'Creds', 3)  # type: _coconut_matched_fields  #114 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_4, Creds if TYPE_CHECKING or _coconut_type(Creds) is _coconut_type else _coconut_checkable(Creds))):  #114 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Creds, 'Creds', 3) if TYPE_CHECKING or _coconut_match_temp_0 is not _coconut_match_temp_4 else _coconut_match_temp_4  # type: _coconut_matched_fields  #114 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #114 (line in Coconut source)
                             _coconut_match_set_name_plugin = _coconut_match_temp_5[0]  #114 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_5[1]  #114 (line in Coconut source)
@@ -1127,10 +1130,10 @@ else:  #530 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #530 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #530 (line in Coconut source)
         if TYPE_CHECKING:  #530 (line in Coconut source)
-            _coconut_match_set_name_key = _coconut_sentinel  #530 (line in Coconut source)
-            _coconut_match_set_name_user = _coconut_sentinel  #530 (line in Coconut source)
-            key = _coconut_sentinel  #530 (line in Coconut source)
-            user = _coconut_sentinel  #530 (line in Coconut source)
+            _coconut_match_set_name_key = _coconut.unmatched  #530 (line in Coconut source)
+            _coconut_match_set_name_user = _coconut.unmatched  #530 (line in Coconut source)
+            key = _coconut.unmatched  #531 (line in Coconut source)
+            user = _coconut.unmatched  #531 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #531 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #530 (line in Coconut source)

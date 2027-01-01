@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a719b7d
+# __coconut_hash__ = 0xa59902f6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1909,43 +1909,47 @@ else:  #694 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #694 (line in Coconut source)
         if not _coconut_match_check_8:  #697 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #697 (line in Coconut source)
-                _coconut_match_temp_38 = _coconut_match_args[0]  #697 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_38, NewlineMode):  #697 (line in Coconut source)
-                    _coconut_match_temp_39 = _coconut_match_temp_38 if _coconut_type(_coconut_match_temp_38) is NewlineMode and _coconut.len(_coconut_match_temp_38) == 2 else _coconut_match_data_fields(_coconut_match_temp_38, NewlineMode, 'NewlineMode', 2)  #697 (line in Coconut source)
-                    if _coconut_match_temp_39 is not None:  #697 (line in Coconut source)
-                        _coconut_match_temp_40 = _coconut_match_temp_39[0]  #697 (line in Coconut source)
-                        _coconut_match_temp_41 = _coconut_match_temp_39[1]  #697 (line in Coconut source)
-                        if (_coconut.isinstance(_coconut_match_temp_40, LF)) and (_coconut.isinstance(_coconut_match_temp_41, LF)):  #697 (line in Coconut source)
-                            _coconut_match_temp_42 = _coconut_match_temp_40 if _coconut_type(_coconut_match_temp_40) is LF and _coconut.len(_coconut_match_temp_40) == 0 else _coconut_match_data_fields(_coconut_match_temp_40, LF, 'LF', 0)  #697 (line in Coconut source)
-                            _coconut_match_temp_43 = _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is LF and _coconut.len(_coconut_match_temp_41) == 0 else _coconut_match_data_fields(_coconut_match_temp_41, LF, 'LF', 0)  #697 (line in Coconut source)
-                            if (_coconut_match_temp_42 is not None) and (_coconut_match_temp_43 is not None):  #697 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #697 (line in Coconut source)
-                                    _coconut_match_check_8 = True  #697 (line in Coconut source)
-            if _coconut_match_check_8:  #697 (line in Coconut source)
+            if not TYPE_CHECKING:  #697 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], NewlineMode)) if _coconut_match_args_len == 3 else False  #697 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #697 (line in Coconut source)
+                if _coconut_match_args_len == 3:  #697 (line in Coconut source)
+                    _coconut_match_temp_38 = _coconut_match_args[0]  #697 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_38, NewlineMode)):  #697 (line in Coconut source)
+                        _coconut_match_temp_39 = _coconut_match_temp_38 if _coconut_type(_coconut_match_temp_38) is NewlineMode and _coconut.len(_coconut_match_temp_38) == 2 else _coconut_match_data_fields(_coconut_match_temp_38, NewlineMode, 'NewlineMode', 2)  #697 (line in Coconut source)
+                        if _coconut_match_temp_39 is not None:  #697 (line in Coconut source)
+                            _coconut_match_temp_40 = _coconut_match_temp_39[0]  #697 (line in Coconut source)
+                            _coconut_match_temp_41 = _coconut_match_temp_39[1]  #697 (line in Coconut source)
+                            if (_coconut.isinstance(_coconut_match_temp_40, LF)) and (_coconut.isinstance(_coconut_match_temp_41, LF)):  #697 (line in Coconut source)
+                                _coconut_match_temp_42 = _coconut_match_temp_40 if _coconut_type(_coconut_match_temp_40) is LF and _coconut.len(_coconut_match_temp_40) == 0 else _coconut_match_data_fields(_coconut_match_temp_40, LF, 'LF', 0)  #697 (line in Coconut source)
+                                _coconut_match_temp_43 = _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is LF and _coconut.len(_coconut_match_temp_41) == 0 else _coconut_match_data_fields(_coconut_match_temp_41, LF, 'LF', 0)  #697 (line in Coconut source)
+                                if (_coconut_match_temp_42 is not None) and (_coconut_match_temp_43 is not None):  #697 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #697 (line in Coconut source)
+                                        _coconut_match_check_8 = True  #697 (line in Coconut source)
+                if _coconut_match_check_8:  #697 (line in Coconut source)
 
-                return "\n"  #697 (line in Coconut source)
+                    return "\n"  #697 (line in Coconut source)
 
         if not _coconut_match_check_8:  #698 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #698 (line in Coconut source)
-                _coconut_match_temp_44 = _coconut_match_args[0]  #698 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_44, NewlineMode):  #698 (line in Coconut source)
-                    _coconut_match_temp_45 = _coconut_match_temp_44 if _coconut_type(_coconut_match_temp_44) is NewlineMode and _coconut.len(_coconut_match_temp_44) == 2 else _coconut_match_data_fields(_coconut_match_temp_44, NewlineMode, 'NewlineMode', 2)  #698 (line in Coconut source)
-                    if _coconut_match_temp_45 is not None:  #698 (line in Coconut source)
-                        _coconut_match_temp_46 = _coconut_match_temp_45[0]  #698 (line in Coconut source)
-                        _coconut_match_set_name_out = _coconut_match_temp_45[1]  #698 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_46, CRLF):  #698 (line in Coconut source)
-                            _coconut_match_temp_47 = _coconut_match_temp_46 if _coconut_type(_coconut_match_temp_46) is CRLF and _coconut.len(_coconut_match_temp_46) == 0 else _coconut_match_data_fields(_coconut_match_temp_46, CRLF, 'CRLF', 0)  #698 (line in Coconut source)
-                            if _coconut_match_temp_47 is not None:  #698 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #698 (line in Coconut source)
-                                    _coconut_match_check_8 = True  #698 (line in Coconut source)
-            if _coconut_match_check_8:  #698 (line in Coconut source)
-                out = _coconut_match_set_name_out  #698 (line in Coconut source)
-                if out == nativeNewline:  #698 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #698 (line in Coconut source)
+                if _coconut_match_args_len == 3:  #698 (line in Coconut source)
+                    _coconut_match_temp_44 = _coconut_match_args[0]  #698 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_44, NewlineMode)):  #698 (line in Coconut source)
+                        _coconut_match_temp_45 = _coconut_match_temp_44 if _coconut_type(_coconut_match_temp_44) is NewlineMode and _coconut.len(_coconut_match_temp_44) == 2 else _coconut_match_data_fields(_coconut_match_temp_44, NewlineMode, 'NewlineMode', 2)  #698 (line in Coconut source)
+                        if _coconut_match_temp_45 is not None:  #698 (line in Coconut source)
+                            _coconut_match_temp_46 = _coconut_match_temp_45[0]  #698 (line in Coconut source)
+                            _coconut_match_set_name_out = _coconut_match_temp_45[1]  #698 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_46, CRLF):  #698 (line in Coconut source)
+                                _coconut_match_temp_47 = _coconut_match_temp_46 if _coconut_type(_coconut_match_temp_46) is CRLF and _coconut.len(_coconut_match_temp_46) == 0 else _coconut_match_data_fields(_coconut_match_temp_46, CRLF, 'CRLF', 0)  #698 (line in Coconut source)
+                                if _coconut_match_temp_47 is not None:  #698 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #698 (line in Coconut source)
+                                        _coconut_match_check_8 = True  #698 (line in Coconut source)
+                if _coconut_match_check_8:  #698 (line in Coconut source)
+                    out = _coconut_match_set_name_out  #698 (line in Coconut source)
+                    if out == nativeNewline:  #698 (line in Coconut source)
 
-                    return None  #698 (line in Coconut source)
-                else:  #698 (line in Coconut source)
-                    _coconut_match_check_8 = False  #698 (line in Coconut source)
+                        return None  #698 (line in Coconut source)
+                    else:  #698 (line in Coconut source)
+                        _coconut_match_check_8 = False  #698 (line in Coconut source)
 
         if not _coconut_match_check_8:  #699 (line in Coconut source)
             if _coconut_match_args_len == 3:  #699 (line in Coconut source)

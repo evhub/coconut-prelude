@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43445921
+# __coconut_hash__ = 0x91a80733
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_options_generic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -411,6 +411,7 @@ class Build(_coconut_union_Tool[_coconut_typevar_A_0], _coconut_data_fields_Buil
         _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #56 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (common, target,) = _coconut.data_field_getters(2)  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('common', 'target'))  #56 (line in Coconut source)
@@ -444,6 +445,7 @@ class Clean(_coconut_union_Tool[_coconut_typevar_A_0], _coconut_data_fields_Clea
         _asdict = _coconut.data_fields_asdict  #57 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #57 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #57 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (common,) = _coconut.data_field_getters(1)  #57 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('common',))  #57 (line in Coconut source)
@@ -653,8 +655,8 @@ def rendered(tp: T.Any, args: T.List[str]) -> str:  #100 (line in Coconut source
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #105 (line in Coconut source)
     if TYPE_CHECKING:  #105 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #105 (line in Coconut source)
-        _coconut_match_set_name_failure = _coconut_sentinel  #105 (line in Coconut source)
-        failure = _coconut_sentinel  #105 (line in Coconut source)
+        _coconut_match_set_name_failure = _coconut.unmatched  #105 (line in Coconut source)
+        failure = _coconut.unmatched  #105 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Failure if TYPE_CHECKING or _coconut_type(Failure) is _coconut_type else _coconut_checkable(Failure)):  #105 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Failure, 'Failure', 1)  # type: _coconut_matched_fields  #105 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #105 (line in Coconut source)

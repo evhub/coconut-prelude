@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ef46507
+# __coconut_hash__ = 0x9fccf059
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/FuzzySet/Monad.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -158,6 +158,7 @@ class FuzzySearchT(_coconut_data_fields_FuzzySearchT[_coconut_typevar_M_0, _coco
         _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getFuzzySearchT,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #26 (line in Coconut source)

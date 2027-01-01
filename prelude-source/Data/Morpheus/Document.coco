@@ -1,0 +1,555 @@
+"""
+Data.Morpheus.Document: writes a server's types from a schema in GraphQL's own
+language. Haskell declares them as it's compiled (importGQLDocument); here
+they're a module in Coconut, so that they can be read, and pyright knows them:
+
+    printDocument(b"type Query { hero(name: String!): Hero } type Hero { name: String! }")
+
+gives a Success with
+
+    data QueryHeroArgs(name: str)
+
+    data Query(hero: QueryHeroArgs -> Monadic[Hero?])
+
+    data Hero(name: Monadic[str])
+
+after a docstring and imports. A field with arguments is a function of a data
+type with all of them, which has the type's and the field's name. A union has
+a constructor for each of its types, with the name of both (CharacterHero, for
+the Hero of a Character), and a field that has an interface's type is a
+TypeGuard.
+"""
+
+import keyword as _keyword
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.source import declared, safe_name
+from prelude.base.types import Just, Maybe, Nothing, Unit, error, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.AST import (
+    DefaultInputValue, DirectiveDefinition, FieldDefinition, FieldsDefinition,
+    TypeDefinition, TypeList, TypeRef, Value, fieldArguments,
+)
+from prelude.Data.Morpheus.Internal.Parser import parseDefinitions
+from prelude.Data.Morpheus.Internal.Result import GQLResult, failed
+from prelude.Data.Morpheus.Internal.Source import (
+    Definition,
+    Modules,
+    annotated,
+    capital,
+    listed,
+    longText,
+    moduleOf,
+    quotedText,
+    shownScalars,
+    sourceOf,
+    tupled,
+    writeModule,
+)
+
+
+data _Scope(
+    types: T.Mapping[str, TypeDefinition],
+    directives: T.Mapping[str, DirectiveDefinition],
+    subscription: str,
+    scalars: T.Mapping[str, str],
+    namespace: bool,
+)
+
+
+_scalars: T.Mapping[str, str] = {
+    "Int": "int", "Float": "float", "String": "str", "Boolean": "bool", "ID": "ID",
+}
+
+_MODULES: Modules = (
+    ("typing", ["T"]),
+    ("prelude.base.classes", ["Monadic"]),
+    ("prelude.base.types", ["Either", "Just", "Right"]),
+    ("prelude.Data.Morpheus.Types", [
+        "Deprecated",
+        "Describe",
+        "DropNamespace",
+        "GQLDirective",
+        "ID",
+        "Rename",
+        "ScalarValue",
+        "SubscriptionField",
+        "TypeGuard",
+        "directives",
+        "enumDirective",
+        "fieldDirective",
+    ]),
+)
+
+_RESERVED: T.FrozenSet[str] = frozenset(flatten(names for _, names in _MODULES))
+
+
+def printDocument(
+    document: bytes,
+    namespace: bool = False,
+    scalars: T.Mapping[str, str] = fd{},
+) -> GQLResult[str] =
+    """
+    printDocument :: ByteString -> Bool -> HashMap TypeName Type -> GQLResult Text
+    -- With a namespace, an enum's constructors start with its name, for enums
+    --  that have some in common. scalars says which of your own types are some
+    --  of the schema's: {"Date": "calendar.types.Date"}. Any other scalar gets
+    --  a type that holds what's sent.
+    """
+    parseDefinitions(document).__bind__(
+        raw => _printed(_scope_of(raw, namespace, scalars), scalars)
+    )
+
+
+def _printed(scope: _Scope, scalars: T.Mapping[str, str]) -> GQLResult[str] = (
+    failed(f"the type {missing[0]} isn't defined, and not one of the scalars") if missing
+    else moduleOf("Types of a GraphQL API.", _MODULES, scalars, flatten(
+        _ordered(scope, name, fs{})
+        for name in [*map(("@"+.), scope.directives), *scope.types]
+    ))
+) where:
+    missing = [
+        name
+        for name in _mentioned(scope)
+        if name not in scope.types and name not in scope.scalars
+    ]
+
+
+def generateDocument(
+    path: str,
+    to: str,
+    namespace: bool = False,
+    scalars: T.Mapping[str, str] = fd{},
+) -> IO[Unit] =
+    """
+    importGQLDocument :: FilePath -> Q [Dec]
+    importGQLDocumentWithNamespace :: FilePath -> Q [Dec]
+    -- from a schema's file to a module's
+    """
+    IO(() => writeModule(to, printDocument(sourceOf(path), namespace, scalars)))
+
+
+def _scope_of(
+    raw: _AST.RawTypeDefinition[],
+    namespace: bool,
+    scalars: T.Mapping[str, str],
+) -> _Scope =
+    _Scope(
+        {
+            x.typeDefinition.typeName: x.typeDefinition
+            for x in raw
+            if x `isinstance` _AST.RawType and x.typeDefinition.typeName not in scalars
+        },
+        {
+            x.directiveDefinition.directiveDefinitionName: x.directiveDefinition
+            for x in raw
+            if x `isinstance` _AST.RawDirectiveDefinition
+        },
+        operations["subscription"].rootOperationTypeDefinitionName
+        if "subscription" in operations
+        else "Subscription",
+        {**_scalars, **shownScalars(scalars)},
+        namespace,
+    ) where:
+        operations = next(
+            (
+                x.schemaDefinition.unSchemaDefinition
+                for x in raw
+                if x `isinstance` _AST.RawSchemaDefinition
+            ),
+            {},
+        )
+
+
+def _mentioned(scope: _Scope) -> T.Iterator[str]:
+    """The names of all of the types that are used."""
+    yield from (
+        ref.typeConName
+        for tp in scope.types.values()
+        for field in _fields_of(tp).values()
+        for ref in [
+            field.fieldType,
+            *(x.fieldType for x in fieldArguments(field).values()),
+        ]
+    )
+    yield from (
+        x.memberName
+        for tp in scope.types.values()
+        if tp.typeContent `isinstance` _AST.DataUnion
+        for x in tp.typeContent.unionMembers.values()
+    )
+    yield from (
+        x.fieldType.typeConName
+        for directive in scope.directives.values()
+        for x in directive.directiveDefinitionArgs.values()
+    )
+
+
+def _fields_of(tp: TypeDefinition) -> FieldsDefinition =
+    match tp.typeContent:
+        case _AST.DataObject(_, fields) = fields
+        case _AST.DataInterface(fields) = fields
+        case _AST.DataInputObject(fields) = fields
+        case _AST.DataInputUnion(members) = _AST.mkInputUnionFields(members)
+        case _ = {}
+
+
+# The order of definitions, where defaults and directives need what they're
+# made from:
+
+
+def _ordered(scope: _Scope, name: str, seen: T.FrozenSet[str]) -> T.Iterator[Definition]:
+    """What defines a type, or a directive that starts with @, after what it needs."""
+    if name not in seen and (name in scope.types or name[1:] in scope.directives):
+        yield from flatten(
+            _ordered(scope, x, seen | {name}) for x in _needed(scope, name)
+        )
+        yield from (
+            _of_type(scope, scope.types[name]) if name in scope.types
+            else [_of_directive(scope, scope.directives[name[1:]])]
+        )
+
+
+def _needed(scope: _Scope, name: str) -> T.Iterator[str]:
+    if name in scope.types:
+        tp = scope.types[name]
+        fields = [
+            *_fields_of(tp).values(),
+            *(
+                x
+                for field in _fields_of(tp).values()
+                for x in fieldArguments(field).values()
+            ),
+        ]
+        yield from (
+            x.fieldType.typeConName for x in fields if _default_of(x) `isinstance` Just
+        )
+        uses = [
+            *tp.typeDirectives,
+            *flatten(x.fieldDirectives for x in fields),
+            *flatten(x.enumDirectives for x in _members_of(tp)),
+        ]
+        yield from (
+            needed
+            for use in uses
+            if use in scope.directives
+            for needed in [
+                "@" + use,
+                *(
+                    x.fieldType.typeConName
+                    for x in scope.directives[use].directiveDefinitionArgs.values()
+                ),
+            ]
+        )
+
+
+def _members_of(tp: TypeDefinition) -> _AST.EnumValue[] =
+    tp.typeContent.enumMembers if tp.typeContent `isinstance` _AST.DataEnum else []
+
+
+def _default_of(field: FieldDefinition) -> Maybe[Value] =
+    match field.fieldContent:
+        case Just(DefaultInputValue(value)) = Just(value)
+        case _ = nothing
+
+
+# Definitions:
+
+
+def _own(name: str) -> str =
+    """A type's name in Coconut."""
+    name + "_" if name in _RESERVED or _keyword.iskeyword(name) else name
+
+
+def _renamed(own: str, name: str) -> str[] =
+    """What Rename is called with, if the name is different."""
+    [] if own == name else [f"Rename({quotedText(name)})"]
+
+
+def _described(text: Maybe[str]) -> str[] =
+    maybe([], x => [f"Describe({quotedText(x)})"], text)
+
+
+def _decorated(uses: str[], text: str) -> str =
+    f"@directives{listed(uses)}\n{text}" if uses else text
+
+
+def _of_type(scope: _Scope, tp: TypeDefinition) -> Definition[] =
+    match tp.typeContent:
+        case _AST.DataScalar(_) = [([own], _decorated(uses, _scalar_source(own)))]
+        case _AST.DataEnum(members) = [_of_enum(scope, own, uses, members)]
+        case _AST.DataUnion(members) = [
+            _of_union(own, uses, [_own(x.memberName) for x in members.values()])
+        ]
+        case _AST.DataObject(_, fields) = _of_object(scope, tp, uses, fields)
+        case _AST.DataInterface(fields) = [
+            *_of_object(scope, tp, uses, fields),
+            *([
+                _of_union(own + "Types", [], possible)
+            ] if len(possible) > 1 else []),
+        ] where:
+            possible = _possible(scope, tp.typeName)
+        case _ = [_of_input(scope, own, uses, _fields_of(tp).values())]
+    where:
+        own = _own(tp.typeName)
+        uses = [
+            *_renamed(own, tp.typeName),
+            *_described(tp.typeDescription),
+            *_uses(scope, tp.typeDirectives),
+        ]
+
+
+def _scalar_source(own: str) -> str = f"""data {own}(value: ScalarValue):
+    def __encodeScalar__(self) -> ScalarValue = self.value
+
+    @staticmethod
+    def __decodeScalar__(x: ScalarValue) -> Either[str, {own}] = Right({own}(x))"""
+
+
+def _constructor(scope: _Scope, tp: TypeDefinition, name: str) -> str =
+    """What an enum's value is called, where only one that's alone can have the enum's name."""
+    (
+        own + name if scope.namespace
+        else plain if plain != own or len(_members_of(tp)) == 1
+        else plain + "_"
+    ) where:
+        own = _own(tp.typeName)
+        plain = _own(name)
+
+
+def _of_enum(
+    scope: _Scope,
+    own: str,
+    uses: str[],
+    members: _AST.EnumValue[],
+) -> Definition =
+    (
+        ([own], _decorated(everything, f"data {own}")) if names == [own]
+        else ([own, *names], _decorated(everything, "\n".join([
+            f"union {own}:", *(f"    data {name}" for name in names)
+        ])))
+    ) where:
+        tp = scope.types[own] if own in scope.types else scope.types[own[:-1]]
+        names = [_constructor(scope, tp, x.enumName) for x in members]
+        everything = [
+            *uses,
+            *([f"DropNamespace({quotedText(own)})"] if scope.namespace else []),
+            *(
+                f"enumDirective({quotedText(name)}, {use})"
+                for name, x in zip(names, members)
+                for use in [
+                    *([] if scope.namespace else _renamed(name, x.enumName)),
+                    *_described(x.enumDescription),
+                    *_uses(scope, x.enumDirectives),
+                ]
+            ),
+        ]
+
+
+def _of_union(own: str, uses: str[], members: str[]) -> Definition =
+    ([own, *(own + x for x in members)], _decorated(uses, "\n".join([
+        f"union {own}:", *(f"    data {own}{x}(x: {x})" for x in members),
+    ])))
+
+
+def _possible(scope: _Scope, interface: str) -> str[] = [
+    _own(tp.typeName)
+    for tp in scope.types.values()
+    if tp.typeContent `isinstance` _AST.DataObject
+    and interface in tp.typeContent.objectImplements
+]
+
+
+def _of_object(
+    scope: _Scope,
+    tp: TypeDefinition,
+    uses: str[],
+    fields: FieldsDefinition,
+) -> Definition[] =
+    [
+        *(
+            _of_input(scope, _args_of(own, field), [], fieldArguments(field).values())
+            for field in fields.values()
+            if fieldArguments(field)
+        ),
+        ([own], _decorated([*uses, *_field_uses(scope, fields.values())], "data " + declared(own) + listed([
+            f"{safe_name(field.fieldName)}: {_field_type(scope, tp, field)}"
+            for field in fields.values()
+        ]))),
+    ] where:
+        own = _own(tp.typeName)
+
+
+def _args_of(own: str, field: FieldDefinition) -> str = (
+    own + capital(field.fieldName) + "Args"
+)
+
+
+def _field_type(scope: _Scope, tp: TypeDefinition, field: FieldDefinition) -> str = (
+    f"{args}SubscriptionField[T.Any, {answered}]" if tp.typeName == scope.subscription
+    else args + answered
+) where:
+    args = (
+        f"{_args_of(_own(tp.typeName), field)} -> " if fieldArguments(field) else ""
+    )
+    ref = field.fieldType
+    answered = (
+        "Monadic["
+        + annotated(ref.typeWrappers, _answer(scope, ref.typeConName))
+        + "]"
+    )
+
+
+def _answer(scope: _Scope, name: str) -> str =
+    """What's written for the type of a field's value."""
+    (
+        _shown(scope, name)
+        if name not in scope.types
+        or not scope.types[name].typeContent `isinstance` _AST.DataInterface
+        else f"TypeGuard[{own}, {possible[0] if len(possible) == 1 else own + 'Types'}]"
+        if (possible := _possible(scope, name))
+        else own
+    ) where:
+        own = _own(name)
+
+
+def _shown(scope: _Scope, name: str) -> str =
+    _own(name) if name in scope.types else scope.scalars[name]
+
+
+def _field_uses(scope: _Scope, fields: FieldDefinition$[]) -> str[] = [
+    f"fieldDirective({quotedText(own)}, {use})"
+    for x in fields
+    for own in [safe_name(x.fieldName)]
+    for use in [
+        # (a name that ends with an underscore is known to be a keyword's)
+        *([] if own == x.fieldName + "_" else _renamed(own, x.fieldName)),
+        *_described(x.fieldDescription),
+        *_uses(scope, x.fieldDirectives),
+    ]
+]
+
+
+def _of_input(
+    scope: _Scope,
+    own: str,
+    uses: str[],
+    fields: FieldDefinition$[],
+) -> Definition =
+    (
+        [own],
+        _decorated(
+            [*uses, *_field_uses(scope, found)],
+            "data " + declared(own) + listed(_parameters(scope, found)),
+        ),
+    ) where:
+        found = reiterable(fields)
+
+
+def _parameters(scope: _Scope, fields: FieldDefinition$[]) -> str[] =
+    """
+    Inputs, with their defaults. None is the default of the last ones that are nullable, and
+    only if something else has one before a field that needs to be given do they change places.
+    """
+    [
+        f"{safe_name(x.fieldName)}: "
+        + annotated(x.fieldType.typeWrappers, _shown(scope, x.fieldType.typeConName))
+        + (
+            f" = {_source(scope, x.fieldType, fromMaybe(_AST.Null(), _default_of(x)))}"
+            if i >= first
+            else ""
+        )
+        for i, x in enumerate(ordered)
+    ] where:
+        def needed(x: FieldDefinition) -> bool =
+            _default_of(x) `isinstance` Nothing and not x.fieldType.isNullable()
+
+        def start(xs: FieldDefinition[]) -> int = max(
+            (i + 1 for i, x in enumerate(xs) if needed(x)), default=0
+        )
+
+        given = list(fields)
+        kept = all(_default_of(x) `isinstance` Nothing for x in given[: start(given)])
+        ordered = given if kept else sorted(given, key=x => not needed(x))
+        first = start(ordered)
+
+
+# Directives:
+
+
+def _of_directive(scope: _Scope, directive: DirectiveDefinition) -> Definition =
+    ([own], _decorated(
+        [
+            *_described(directive.directiveDefinitionDescription),
+            *_field_uses(scope, directive.directiveDefinitionArgs.values()),
+        ],
+        "\n".join([
+            "data " + declared(own)
+            + listed(_parameters(scope, directive.directiveDefinitionArgs.values()))
+            + " from GQLDirective:",
+            f"    __locations__ = {tupled(map(quotedText, directive.directiveDefinitionLocations))}",
+            *([
+                f"    __typeName__ = {quotedText(directive.directiveDefinitionName)}"
+            ] if own != directive.directiveDefinitionName else []),
+        ]),
+    )) where:
+        own = _own(directive.directiveDefinitionName)
+
+
+def _uses(scope: _Scope, directives: _AST.Directives) -> str[] = [
+    (
+        "Deprecated(" + ", ".join(
+            f"Just({_source(scope, TypeRef("String"), x.argumentValue)})"
+            for x in directive.directiveArgs.values()
+        ) + ")"
+        if name == "deprecated"
+        else _made(
+            scope,
+            _own(name),
+            scope.directives[name].directiveDefinitionArgs,
+            {key: x.argumentValue for key, x in directive.directiveArgs.items()},
+        )
+    )
+    for name, directive in directives.items()
+    if name == "deprecated" or name in scope.directives
+]
+
+
+# Values:
+
+
+def _made(
+    scope: _Scope,
+    own: str,
+    fields: FieldsDefinition,
+    values: T.Mapping[str, Value],
+) -> str =
+    f"{own}({', '.join(
+        f'{safe_name(name)}={_source(scope, fields[name].fieldType, x)}' for name, x in values.items()
+    )})"
+
+
+case def _source:
+    """The source of a value of some type."""
+    type(scope: _Scope, ref: TypeRef, value: Value) -> str
+    case(_, _, _AST.Null()) = "None"
+    case(scope, TypeRef(name, TypeList(elem, _)), value) = tupled(
+        _source(scope, TypeRef(name, elem), x)
+        for x in (value.items if value `isinstance` _AST.List else [value])
+    )
+    case(scope, TypeRef(name, _), _AST.Enum(value) if name in scope.types) =
+        _constructor(scope, scope.types[name], value) + "()"
+    case(scope, TypeRef(name, _), _AST.Object(fields) if name in scope.types) =
+        _made(scope, _own(name), _fields_of(scope.types[name]), fields)
+    case(scope, TypeRef(name, _), _AST.Scalar(x)) = (
+        f"{_shown(scope, name)}({literal})" if name in scope.types or name == "ID"
+        else literal if name in _scalars
+        else f"{_shown(scope, name)}.__decodeScalar__({literal}).x"
+    ) where:
+        literal = longText(x) if x `isinstance` str else repr(x)
+    case(_, ref, _) = error(f"a default isn't a {ref.typeConName}")
+
+
+__all__ = ["printDocument", "generateDocument"]

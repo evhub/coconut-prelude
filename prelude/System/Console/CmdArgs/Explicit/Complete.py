@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x35cbe5f7
+# __coconut_hash__ = 0x4b7c5281
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/System/Console/CmdArgs/Explicit/Complete.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -416,8 +416,8 @@ def _follow_modes(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> (_c
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #70 (line in Coconut source)
         if TYPE_CHECKING:  #70 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #70 (line in Coconut source)
-            _coconut_match_set_name_inner = _coconut_sentinel  #70 (line in Coconut source)
-            inner = _coconut_sentinel  #70 (line in Coconut source)
+            _coconut_match_set_name_inner = _coconut.unmatched  #70 (line in Coconut source)
+            inner = _coconut.unmatched  #70 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #70 (line in Coconut source)
             _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #70 (line in Coconut source)
             if _coconut_match_temp_12 is not None:  #70 (line in Coconut source)
@@ -546,8 +546,6 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
         @_coconut_match_params('2 i, args', {"i": 'int', "args": '_coconut.typing.Sequence[str]', "return": '_coconut.typing.Callable[[str], _coconut.typing.Sequence[Complete]]'}, closure={"int": lambda: int, "_coconut": lambda: _coconut, "str": lambda: str, "Complete": lambda: Complete})  #92 (line in Coconut source)
         def follow(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
 
-            def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #92 (line in Coconut source)
-                return (_coconut_match_args, _coconut_match_kwargs,)  #92 (line in Coconut source)
             while True:  #92 (line in Coconut source)
                 _coconut_match_check_2 = False  # type: _coconut.bool  #92 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #92 (line in Coconut source)
@@ -574,7 +572,7 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
                     if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("i" not in _coconut_match_kwargs):  #95 (line in Coconut source)
                         if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[1]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)):  #95 (line in Coconut source)
                             _coconut_match_set_name_i = _coconut_match_args[0]  #95 (line in Coconut source)
-                            _coconut_match_temp_15 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1]))  #95 (line in Coconut source)
+                            _coconut_match_temp_15 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[1]) is not _coconut.list else _coconut_match_args[1]  #95 (line in Coconut source)
                             if (_coconut.len(_coconut_match_temp_15) >= 1) and (_coconut_match_temp_15[0] == "--"):  #95 (line in Coconut source)
                                 _coconut_match_temp_16 = _coconut_match_temp_15[1:]  #95 (line in Coconut source)
                                 _coconut_match_set_name_rest = _coconut_match_temp_16  #95 (line in Coconut source)
@@ -594,7 +592,7 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
                     if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("i" not in _coconut_match_kwargs):  #96 (line in Coconut source)
                         if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[1]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)):  #96 (line in Coconut source)
                             _coconut_match_set_name_i = _coconut_match_args[0]  #96 (line in Coconut source)
-                            _coconut_match_temp_17 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1]))  #96 (line in Coconut source)
+                            _coconut_match_temp_17 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[1]) is not _coconut.list else _coconut_match_args[1]  #96 (line in Coconut source)
                             if (_coconut.len(_coconut_match_temp_17) >= 1) and (_coconut.isinstance(_coconut_match_temp_17[0], _coconut.str)) and (_coconut.len(_coconut_match_temp_17[0]) >= 2) and (_coconut_match_temp_17[0].startswith("--")):  #96 (line in Coconut source)
                                 _coconut_match_temp_18 = _coconut_match_temp_17[0][2:]  #96 (line in Coconut source)
                                 _coconut_match_temp_19 = _coconut_match_temp_17[1:]  #96 (line in Coconut source)
@@ -618,7 +616,7 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
                         except _coconut.NameError:  #99 (line in Coconut source)
                             _coconut_tre_check_0 = False  #99 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #99 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(i, rest)  #96 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (i, rest,), {}  #96 (line in Coconut source)
                             continue  #96 (line in Coconut source)
                         else:  #99 (line in Coconut source)
                             return _coconut_tail_call_of(follow)(i, rest)  #99 (line in Coconut source)
@@ -628,7 +626,7 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
                     if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("i" not in _coconut_match_kwargs):  #101 (line in Coconut source)
                         if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[1]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)):  #101 (line in Coconut source)
                             _coconut_match_set_name_i = _coconut_match_args[0]  #101 (line in Coconut source)
-                            _coconut_match_temp_20 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1]))  #101 (line in Coconut source)
+                            _coconut_match_temp_20 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[1]) is not _coconut.list else _coconut_match_args[1]  #101 (line in Coconut source)
                             if (_coconut.len(_coconut_match_temp_20) >= 1) and (_coconut.isinstance(_coconut_match_temp_20[0], _coconut.str)) and (_coconut.len(_coconut_match_temp_20[0]) >= 1) and (_coconut_match_temp_20[0].startswith("-")):  #101 (line in Coconut source)
                                 _coconut_match_temp_21 = _coconut_match_temp_20[0][1:]  #101 (line in Coconut source)
                                 _coconut_match_temp_22 = _coconut_match_temp_20[1:]  #101 (line in Coconut source)
@@ -654,7 +652,7 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
                     if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("i" not in _coconut_match_kwargs):  #103 (line in Coconut source)
                         if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[1]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[1], "ndim", 1) != 0)):  #103 (line in Coconut source)
                             _coconut_match_set_name_i = _coconut_match_args[0]  #103 (line in Coconut source)
-                            _coconut_match_temp_23 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1]))  #103 (line in Coconut source)
+                            _coconut_match_temp_23 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[1]), _coconut_match_args[1])) if TYPE_CHECKING or _coconut_type(_coconut_match_args[1]) is not _coconut.list else _coconut_match_args[1]  #103 (line in Coconut source)
                             if _coconut.len(_coconut_match_temp_23) >= 1:  #103 (line in Coconut source)
                                 _coconut_match_temp_24 = _coconut_match_temp_23[1:]  #103 (line in Coconut source)
                                 _coconut_match_set_name_rest = _coconut_match_temp_24  #103 (line in Coconut source)
@@ -673,7 +671,7 @@ def _follow_args(mode: Mode[T.Any], args: _coconut.typing.Sequence[str]) -> _coc
                         except _coconut.NameError:  #103 (line in Coconut source)
                             _coconut_tre_check_0 = False  #103 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #103 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(i + 1, rest)  #103 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (i + 1, rest,), {}  #103 (line in Coconut source)
                             continue  #103 (line in Coconut source)
                         else:  #103 (line in Coconut source)
                             return _coconut_tail_call_of(follow)(i + 1, rest)  #103 (line in Coconut source)
@@ -796,8 +794,8 @@ def _expect_arg(arg: Maybe[Arg[T.Any]], word: str) -> _coconut.typing.Sequence[C
     if _coconut_case_match_check_2 is False:  #142 (line in Coconut source)
         if TYPE_CHECKING:  #142 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #142 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_sentinel  #142 (line in Coconut source)
-            found = _coconut_sentinel  #142 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut.unmatched  #142 (line in Coconut source)
+            found = _coconut.unmatched  #142 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #142 (line in Coconut source)
             _coconut_match_temp_30 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
             if _coconut_match_temp_30 is not None:  #142 (line in Coconut source)
@@ -847,8 +845,8 @@ def _expect_flag(flags: _coconut.typing.Sequence[Flag[T.Any]], word: str) -> _co
     if _coconut_case_match_check_3 is False:  #155 (line in Coconut source)
         if TYPE_CHECKING:  #155 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #155 (line in Coconut source)
-            _coconut_match_set_name_flag = _coconut_sentinel  #155 (line in Coconut source)
-            flag = _coconut_sentinel  #155 (line in Coconut source)
+            _coconut_match_set_name_flag = _coconut.unmatched  #155 (line in Coconut source)
+            flag = _coconut.unmatched  #155 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_3, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #155 (line in Coconut source)
             _coconut_match_temp_32 = _coconut_match_fields(_coconut_case_match_to_3, Just, 'Just', 1)  # type: _coconut_matched_fields  #155 (line in Coconut source)
             if _coconut_match_temp_32 is not None:  #155 (line in Coconut source)
@@ -917,8 +915,6 @@ else:  #172 (line in Coconut source)
     @_coconut_match_params('1 kind, word', {"kind": 'str', "word": 'str', "return": '_coconut.typing.Sequence[Complete]'})  #172 (line in Coconut source)
     def _expect_kind(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #172 (line in Coconut source)
 
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #172 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #172 (line in Coconut source)
         while True:  #172 (line in Coconut source)
             _coconut_match_check_3 = False  # type: _coconut.bool  #172 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #172 (line in Coconut source)
@@ -996,7 +992,7 @@ else:  #172 (line in Coconut source)
                     except _coconut.NameError:  #178 (line in Coconut source)
                         _coconut_tre_check_0 = False  #178 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #178 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(kind, word)  #178 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (kind, word,), {}  #178 (line in Coconut source)
                         continue  #178 (line in Coconut source)
                     else:  #178 (line in Coconut source)
                         return _coconut_tail_call_of(_expect_kind)(kind, word)  #178 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd380185a
+# __coconut_hash__ = 0xca6e2563
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/ToField.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -182,8 +182,6 @@ else:  #24 (line in Coconut source)
     --  NULL, a newtype is what's in it, and a constructor without fields is
     --  its name
     """  #24 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #24 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #24 (line in Coconut source)
         while True:  #24 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #24 (line in Coconut source)
@@ -307,7 +305,7 @@ else:  #24 (line in Coconut source)
                     except _coconut.NameError:  #39 (line in Coconut source)
                         _coconut_tre_check_0 = False  #39 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #39 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #39 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x,), {}  #39 (line in Coconut source)
                         continue  #39 (line in Coconut source)
                     else:  #39 (line in Coconut source)
                         return _coconut_tail_call_of(toField)(x)  #39 (line in Coconut source)
@@ -355,7 +353,7 @@ else:  #24 (line in Coconut source)
                     except _coconut.NameError:  #42 (line in Coconut source)
                         _coconut_tre_check_0 = False  #42 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #42 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x.unwrap())  #42 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x.unwrap(),), {}  #42 (line in Coconut source)
                         continue  #42 (line in Coconut source)
                     else:  #42 (line in Coconut source)
                         return _coconut_tail_call_of(toField)(x.unwrap())  #42 (line in Coconut source)

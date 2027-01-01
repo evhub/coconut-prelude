@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d8cd3da
+# __coconut_hash__ = 0xeeae0c12
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/QueryLike.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -247,8 +247,6 @@ else:  #33 (line in Coconut source)
         """
     toQueryValue :: QueryValueLike a => a -> Maybe ByteString
     """  #33 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #33 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #33 (line in Coconut source)
         while True:  #33 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #33 (line in Coconut source)
@@ -292,7 +290,7 @@ else:  #33 (line in Coconut source)
                     except _coconut.NameError:  #42 (line in Coconut source)
                         _coconut_tre_check_0 = False  #42 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #42 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(value)  #42 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (value,), {}  #42 (line in Coconut source)
                         continue  #42 (line in Coconut source)
                     else:  #42 (line in Coconut source)
                         return _coconut_tail_call_of(toQueryValue)(value)  #42 (line in Coconut source)
@@ -389,8 +387,6 @@ else:  #49 (line in Coconut source)
     @_coconut_match_params('1 item', {"item": 'T.Any', "return": '_coconut.typing.Sequence[QueryItem]'})  #49 (line in Coconut source)
     def _items(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)
 
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #49 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #49 (line in Coconut source)
         while True:  #49 (line in Coconut source)
             _coconut_match_check_2 = False  # type: _coconut.bool  #49 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #49 (line in Coconut source)
@@ -416,7 +412,7 @@ else:  #49 (line in Coconut source)
                     except _coconut.NameError:  #51 (line in Coconut source)
                         _coconut_tre_check_0 = False  #51 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #51 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(item)  #51 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (item,), {}  #51 (line in Coconut source)
                         continue  #51 (line in Coconut source)
                     else:  #51 (line in Coconut source)
                         return _coconut_tail_call_of(_items)(item)  #51 (line in Coconut source)
@@ -491,8 +487,6 @@ else:  #56 (line in Coconut source)
         """
     toQuery :: QueryLike a => a -> Query
     """  #56 (line in Coconut source)
-        def _coconut_mock_2(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #56 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #56 (line in Coconut source)
         while True:  #56 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #56 (line in Coconut source)
@@ -531,7 +525,7 @@ else:  #56 (line in Coconut source)
                     except _coconut.NameError:  #62 (line in Coconut source)
                         _coconut_tre_check_0 = False  #62 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #62 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_2(list(query.items()))  #62 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (list(query.items()),), {}  #62 (line in Coconut source)
                         continue  #62 (line in Coconut source)
                     else:  #62 (line in Coconut source)
                         return _coconut_tail_call_of(toQuery)(list(query.items()))  #62 (line in Coconut source)

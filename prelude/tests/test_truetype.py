@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf40da94
+# __coconut_hash__ = 0x6a43b65c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_truetype.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -129,8 +129,8 @@ def the_font(raw: bytes=tinyFont()) -> Font:  #39 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #41 (line in Coconut source)
     if TYPE_CHECKING:  #41 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #41 (line in Coconut source)
-        _coconut_match_set_name_font = _coconut_sentinel  #41 (line in Coconut source)
-        font = _coconut_sentinel  #41 (line in Coconut source)
+        _coconut_match_set_name_font = _coconut.unmatched  #41 (line in Coconut source)
+        font = _coconut.unmatched  #41 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #41 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #41 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #41 (line in Coconut source)
@@ -143,8 +143,8 @@ def the_font(raw: bytes=tinyFont()) -> Font:  #39 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #43 (line in Coconut source)
         if TYPE_CHECKING:  #43 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #43 (line in Coconut source)
-            _coconut_match_set_name_e = _coconut_sentinel  #43 (line in Coconut source)
-            e = _coconut_sentinel  #43 (line in Coconut source)
+            _coconut_match_set_name_e = _coconut.unmatched  #43 (line in Coconut source)
+            e = _coconut.unmatched  #43 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #43 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #43 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #43 (line in Coconut source)

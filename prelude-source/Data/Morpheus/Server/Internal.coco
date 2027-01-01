@@ -1,0 +1,662 @@
+"""
+Data.Morpheus.Server.Internal: what each type is for GraphQL, as a Kind, which
+its name, its definition, and the conversions of its values all go by.
+"""
+
+import typing as T
+from collections import abc
+import dataclasses as _dataclasses
+
+from prelude.base.classes import Monadic
+from prelude.base.deriving import constructors_of
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Nothing, Right, either, error, nothing,
+)
+from prelude.Data.Aeson import \encode as _encode
+from prelude.Data.List.NonEmpty import NonEmpty, nonEmpty
+from prelude.Data.Morpheus.App.Internal.Resolver import SubscriptionField
+from prelude.Data.Morpheus.Internal.AST import (
+    Enum, List, Null, Object, Scalar, ScalarValue, TypeList, TypeRef, TypeWrapper, Value,
+    unitTypeName,
+)
+from prelude.Data.Morpheus.Internal.Error import GQLError, asError, internal, quoted
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, each, failed
+from prelude.Data.Morpheus.Server.Types import (
+    ENUM_LOCATIONS, FIELD_LOCATIONS, TYPE_LOCATIONS, Arg, DirectiveUsages, GQLDirective,
+    Pair, TypeGuard, Undefined,
+)
+from prelude.Data.Set import toList as _ascending
+from prelude.Data.Sequence import Seq, fromList as _seq
+from prelude.util import field_defaults, field_names, field_types, type_parts
+
+
+# What types are:
+
+
+data FieldOf(attribute: str, type_: T.Any, default_: Maybe[T.Any]):
+    """
+    A field of a constructor: its name in Coconut, its type, and its default.
+    """
+
+    def name(self) -> str =
+        """A name that ends with an underscore, such as in_, is that of a keyword."""
+        self.attribute[:-1] if self.attribute.endswith("_") else self.attribute
+
+
+data Constructor(cls: T.Any, fields: FieldOf[], make: (...) -> T.Any):
+    """
+    A constructor, and what makes its values.
+    """
+    def name(self) -> str = self.cls.__name__
+
+
+union Kind:
+    """
+    data DerivingKind
+      = DERIVING_SCALAR | DERIVING_TYPE | DERIVING_WRAPPER | DERIVING_CUSTOM | DERIVING_DIRECTIVE
+    -- what type KIND a is for each type, with what's needed to go by it
+    """
+
+    data ScalarKind(
+        name: str,
+        encode: T.Any -> ScalarValue,
+        decode: ScalarValue -> Either[str, T.Any],
+    )
+
+    data MaybeKind(elem: T.Any, just: T.Any -> T.Any, none: T.Any)
+    data ListKind(elem: T.Any, build: T.Any[] -> Either[GQLError, T.Any])
+    data MapKind(pair: T.Any)
+    data ActionKind(elem: T.Any)
+    data FunctionKind(params: T.Any[], result: T.Any)
+    data ArgKind(name: str, elem: T.Any)
+    data GuardKind(interface: T.Any, union_: T.Any)
+    data TypeKind(constructors: Constructor[])
+    data ValueKind
+    data UndefinedKind
+
+
+def _builtin_scalar(
+    name: str,
+    *types: type,
+    convert: T.Any -> T.Any = ident,
+) -> Kind =
+    """A bool isn't an int for GraphQL."""
+    ScalarKind(name, convert, x => (
+        Right(convert(x))
+        if x `isinstance` types and x `isinstance` bool == (name == "Boolean")
+        else Left("")
+    ))
+
+
+_builtin_scalars: T.Mapping[T.Any, Kind] = {
+    int: _builtin_scalar("Int", int),
+    float: _builtin_scalar("Float", float, int, convert=float),
+    str: _builtin_scalar("String", str),
+    bool: _builtin_scalar("Boolean", bool),
+}
+
+
+def _without_duplicates(xs: T.Any[]) -> Either[GQLError, T.Any] = (
+    Right(found)
+    if len(found) == len(xs)
+    else Left(asError(
+        f"Expected a List without duplicates, found {len(xs) - len(found)} duplicates"
+    ))
+) where:
+    found = frozenset(xs)
+
+
+def _not_empty(xs: T.Any[]) -> Either[GQLError, T.Any] =
+    match nonEmpty(xs):
+        case Just(found) = Right(found)
+        case Nothing() = Left(mismatch("Expected a NonEmpty list", List([])))
+
+
+_lists: T.Mapping[T.Any, T.Any[] -> Either[GQLError, T.Any]] = {
+    list: Right,
+    abc.Sequence: Right,
+    abc.Iterable: Right,
+    abc.Collection: Right,
+    tuple: tuple ..> Right,
+    set: _without_duplicates,
+    frozenset: _without_duplicates,
+    abc.Set: _without_duplicates,
+    NonEmpty: _not_empty,
+    Seq: _seq ..> Right,
+}
+
+_mappings: T.Any[] = (dict, frozendict, abc.Mapping)
+
+
+def _is_constructed(origin: T.Any) -> bool =
+    """Whether it's a data type, a union, or a dataclass."""
+    origin `isinstance` type and (
+        _dataclasses.is_dataclass(origin) or bool(constructors_of(origin))
+    )
+
+
+def _is_subclass(origin: T.Any, cls: T.Any) -> bool =
+    origin `isinstance` type and origin `issubclass` cls
+
+
+def _fields(
+    con: T.Any,
+    types: T.Mapping[str, T.Any],
+    defaults: T.Mapping[str, T.Any],
+) -> FieldOf[] = [
+    FieldOf(name, types[name], Just(defaults[name]) if name in defaults else nothing)
+    for name in field_names(con)
+]
+
+
+def _constructors(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Constructor[] = [
+    Constructor(
+        con,
+        _fields(con, field_types(con, args, origin), field_defaults(con)),
+        T.cast(T.Any, con),
+    )
+    for con in cons
+] where:
+    cons = (origin,) if _dataclasses.is_dataclass(origin) else constructors_of(origin)
+
+
+data _UnitType:
+    """What () is for GraphQL: an enum with only one value."""
+    __typeName__ = unitTypeName
+
+
+def canonical(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]):
+    """A type's origin and arguments, where a pair is a Pair, and () a _UnitType."""
+    match type_parts(tp):
+        case (==tuple, ==()):
+            return (_UnitType, ())
+        case (==tuple, (key, value)) if value is not ...:
+            return (Pair, (key, value))
+        case parts:
+            return parts
+
+
+@memoize(4096)
+def kindOf(tp: T.Any) -> Kind =
+    """
+    KIND a
+    """
+    _kind(tp, origin, args) where:
+        origin, args = type_parts(tp)
+
+
+case def _kind:
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...]) -> Kind
+    case(_, origin, _ if origin in _builtin_scalars) = _builtin_scalars[origin]
+    case(_, origin, _ if origin is Undefined) = UndefinedKind()
+    case(_, origin, _ if origin `_is_subclass` Value) = ValueKind()
+    case(_, origin, _ if origin `defines` "__encodeScalar__") = ScalarKind(
+        _own_name(origin),
+        x => method(x, "__encodeScalar__")(),
+        method(origin, "__decodeScalar__"),
+    )
+    case(
+        _,
+        origin,
+        args,
+        if origin is T.Union and len(args) == 2 and type(None) in args
+    ) =
+        MaybeKind(next(arg for arg in args if arg is not type(None)), ident, None)
+    case(_, origin, (elem,) if origin is Maybe) = MaybeKind(elem, Just, nothing)
+    case(_, origin, (_, elem) if origin is SubscriptionField) = ActionKind(elem)
+    case(_, origin, () if origin is tuple) = TypeKind(
+        [Constructor(_UnitType, [], () => ())]
+    )
+    case(_, origin, (key, value) if origin is tuple and value is not ...) = TypeKind([
+        x._replace(make=(k, v) => (k, v)) for x in _constructors(Pair, (key, value))
+    ])
+    case(_, origin, (elem, *_) if origin in _lists) = ListKind(elem, _lists[origin])
+    case(_, origin, (*_, elem) if origin `_is_subclass` Monadic) = ActionKind(elem)
+    case(_, origin, (params, result) if origin is abc.Callable) = FunctionKind(
+        params, result
+    )
+    case(_, origin, (name, elem) if origin is Arg) = ArgKind(_literal(name), elem)
+    case(_, origin, (interface, possible) if origin is TypeGuard) = GuardKind(
+        interface, possible
+    )
+    case(_, origin, (key, value) if origin in _mappings) = MapKind(
+        T.cast(T.Any, Pair)[key, value]
+    )
+    case(_, origin, args if _is_constructed(origin)) = TypeKind(
+        _constructors(origin, args)
+    )
+    case(tp, _, _) = error(f"{tp!r} isn't a type that GraphQL can have")
+
+
+def _literal(tp: T.Any) -> str =
+    """The name in T.Literal["name"]."""
+    type_parts(tp)[1][0]
+
+
+# Directives:
+
+
+def usagesOf(tp: T.Any) -> DirectiveUsages =
+    """
+    directives :: GQLType a => f a -> DirectiveUsages
+    """
+    getattr(canonical(tp)[0], "__directives__", DirectiveUsages())
+
+
+def _visited[A](
+    xs: GQLDirective[],
+    locations: str[],
+    func: (GQLDirective, A) -> A,
+    start: A,
+) -> A =
+    """What directives make of something, if they can be where it is."""
+    reduce(
+        (x, directive) => func(directive, x),
+        (
+            x
+            for x in reversed(xs)
+            if not frozenset(locations).isdisjoint(x.__locations__)
+        ),
+        start,
+    )
+
+
+def fieldName(tp: T.Any, field: FieldOf) -> str =
+    """
+    visitFieldName :: GQLType a => f a -> FieldName -> FieldName
+    """
+    _visited(
+        fieldUsages(tp, field),
+        FIELD_LOCATIONS,
+        (x, name) => x.__visitFieldName__(name),
+        _visited(
+            usagesOf(tp).typeDirectives,
+            TYPE_LOCATIONS,
+            (x, name) => x.__visitFieldNames__(name),
+            field.name(),
+        ),
+    )
+
+
+def fieldDescription(tp: T.Any, field: FieldOf) -> Maybe[str] =
+    """
+    visitFieldDescription :: GQLType a => f a -> FieldName -> Maybe Description
+    """
+    _visited(
+        fieldUsages(tp, field),
+        FIELD_LOCATIONS,
+        (x, text) => x.__visitFieldDescription__(text),
+        nothing,
+    )
+
+
+def fieldDefault(tp: T.Any, field: FieldOf) -> GQLResult[Maybe[Value]] =
+    """
+    visitFieldDefaultValue :: GQLType a => f a -> FieldName -> Maybe (Value CONST)
+    -- which is the field's default in Coconut, unless a directive says
+    --  something else. One that's missing anyway isn't worth a mention.
+    """
+    (
+        Success(nothing)
+        if field.default_ `isinstance` Nothing
+        else encodeValue(field.type_, field.default_.x).__fmap__(
+            x => nothing if x `isinstance` Null else Just(x)
+        )
+    ).__fmap__(_visited$(
+        fieldUsages(tp, field),
+        FIELD_LOCATIONS,
+        (
+            def (x: GQLDirective, value: Maybe[Value]) => x.__visitFieldDefaultValue__(
+                value
+            )
+        ),
+    ))
+
+
+def fieldUsages(tp: T.Any, field: FieldOf) -> GQLDirective[] =
+    """
+    getFieldDirectives :: GQLType a => f a -> FieldName -> [GDirectiveUsage gql args]
+    """
+    usagesOf(tp).fieldDirectives.get(field.attribute, ())
+
+
+def enumName(tp: T.Any, con: Constructor) -> str =
+    """
+    visitEnumName :: GQLType a => f a -> TypeName -> TypeName
+    """
+    _visited(
+        enumUsages(tp, con),
+        ENUM_LOCATIONS,
+        (x, name) => x.__visitEnumName__(name),
+        _visited(
+            usagesOf(tp).typeDirectives,
+            TYPE_LOCATIONS,
+            (x, name) => x.__visitEnumNames__(name),
+            getattr(con.cls, "__typeName__", con.name()),
+        ),
+    )
+
+
+def enumDescription(tp: T.Any, con: Constructor) -> Maybe[str] =
+    """
+    visitEnumValueDescription :: GQLType a => f a -> TypeName -> Maybe Description
+    """
+    _visited(
+        enumUsages(tp, con),
+        ENUM_LOCATIONS,
+        (x, text) => x.__visitEnumDescription__(text),
+        nothing,
+    )
+
+
+def enumUsages(tp: T.Any, con: Constructor) -> GQLDirective[] =
+    """
+    getEnumDirectives :: GQLType a => f a -> TypeName -> [GDirectiveUsage gql args]
+    """
+    usagesOf(tp).enumValueDirectives.get(con.name(), ())
+
+
+def typeDescription(tp: T.Any) -> Maybe[str] =
+    """
+    visitTypeDescription :: GQLType a => f a -> Maybe Description
+    """
+    _visited(
+        usagesOf(tp).typeDirectives,
+        TYPE_LOCATIONS,
+        (x, text) => x.__visitTypeDescription__(text),
+        nothing,
+    )
+
+
+# Names:
+
+
+_own_names: T.Mapping[T.Any, str] = {
+    int: "Int",
+    float: "Double",
+    str: "Text",
+    bool: "Bool",
+    T.Union: "Maybe",
+    Maybe: "Maybe",
+    **{tp: "List" for tp in _lists},
+    **{tp: "Set" for tp in (set, frozenset, abc.Set)},
+    **{tp: "Map" for tp in _mappings},
+    NonEmpty: "NonEmpty",
+    Seq: "Seq",
+}
+
+
+def _own_name(origin: T.Any) -> str =
+    getattr(origin, "__typeName__", None) ?? _own_names.get(origin) ?? origin.__name__
+
+
+def _type_constructors(tp: T.Any) -> str[] =
+    """
+    typeableTypename :: Typeable a => f a -> TypeName
+    -- a type's name and those of its arguments, without resolvers
+    """
+    ([] if origin `_is_subclass` Monadic and origin not in _own_names else [
+        _own_name(origin),
+        *(
+            name
+            for arg in args
+            if arg is not type(None)
+            for name in _type_constructors(arg)
+        ),
+    ]) where:
+        origin, args = canonical(tp)
+
+
+def typeName(tp: T.Any, isInput: bool) -> str =
+    """
+    useTypename :: GQLType a => CatType c a -> TypeName
+    """
+    typeRef(tp, isInput).typeConName
+
+
+def typeRef(tp: T.Any, isInput: bool) -> TypeRef =
+    """
+    __type :: GQLType a => CatType c a -> TypeData
+    """
+    match kindOf(tp):
+        case ScalarKind(name, _, _) = TypeRef(name)
+        case MaybeKind(elem, _, _) = _wrapped(.toNullable(), typeRef(elem, isInput))
+        case ListKind(elem, _) = _wrapped(TypeList$(?, True), typeRef(elem, isInput))
+        case MapKind(pair) = _wrapped(TypeList$(?, True), typeRef(pair, isInput))
+        case ActionKind(elem) = typeRef(elem, isInput)
+        case FunctionKind(_, result) = typeRef(result, isInput)
+        case ArgKind(_, elem) = typeRef(elem, isInput)
+        case GuardKind(interface, _) = typeRef(interface, isInput)
+        case ValueKind() = TypeRef("INTERNAL_VALUE")
+        case UndefinedKind() = TypeRef("Undefined")
+        case TypeKind(_) = TypeRef(_visited(
+            usagesOf(tp).typeDirectives,
+            TYPE_LOCATIONS,
+            (x, name) => x.__visitTypeName__(isInput, name),
+            "".join(_type_constructors(tp)),
+        ))
+
+
+def _wrapped(func: TypeWrapper -> TypeWrapper, ref: TypeRef) -> TypeRef =
+    ref._replace(typeWrappers=func(ref.typeWrappers))
+
+
+def isUnionRef(tp: T.Any, isInput: bool, con: Constructor) -> bool =
+    """
+    isUnionRef :: TypeName -> GRepCons k -> Bool
+    -- whether a union's constructor only stands for another type, as the
+    --  one called CharacterDeity of a Character does if it has a Deity
+    """
+    (
+        len(con.fields) == 1
+        and con.name() == typeName(tp, isInput) + typeName(con.fields[0].type_, isInput)
+    )
+
+
+# Values:
+
+
+def mismatch(text: str, x: Value) -> GQLError =
+    """
+    typeMismatch :: GQLError -> Value s -> GQLError
+    """
+    asError(
+        "Type mismatch! expected:" + text + ", got: " + _encode(x).decode("utf-8")
+    )
+
+
+def constructorOf(cons: Constructor[], x: T.Any) -> Constructor =
+    """The one that a value was made with."""
+    cons[0] if len(cons) == 1 else (
+        next((con for con in cons if x `isinstance` con.cls), None)
+        ?? error(f"{x!r} isn't a value of a type that GraphQL knows")
+    )
+
+
+def valuesOf(con: Constructor, x: T.Any) -> T.Any[] =
+    """A value's fields (a pair's are those of a Pair)."""
+    list(tuple.__iter__(x)) if x `isinstance` tuple else [
+        getattr(x, field.attribute) for field in con.fields
+    ]
+
+
+def elementsOf(xs: T.Any) -> T.Any[] =
+    """A list's elements, or a set's, in order."""
+    _ascending(xs) if xs `isinstance` abc.Set else list(toList(xs))
+
+
+def isMissing(x: T.Any, none: T.Any) -> bool =
+    """Whether x is the type of a nullable field's null."""
+    x is None or x == none
+
+
+def encodeValue(tp: T.Any, x: T.Any) -> GQLResult[Value] =
+    """
+    encodeValue :: GQLValue a => a -> GQLResult (Value CONST)
+    """
+    match kindOf(tp):
+        case ScalarKind(_, encode, _) = Success(Scalar(encode(x)))
+        case MaybeKind(_, _, none) if isMissing(x, none) = Success(Null())
+        case MaybeKind(elem, _, _) = encodeValue(elem, x.x if x `isinstance` Just else x)
+        case ListKind(elem, _) = each(encodeValue$(elem), elementsOf(x)).__fmap__(List)
+        case MapKind(pair) = each(encodeValue$(pair), x.items()).__fmap__(List)
+        case ValueKind() = Success(x)
+        case TypeKind(cons) = _encode_constructed(tp, cons, constructorOf(cons, x), x)
+        case _ = failed("directives cant be tagged arguments")
+
+
+case def _encode_constructed:
+    type(tp: T.Any, cons: Constructor[], con: Constructor, x: T.Any) -> GQLResult[Value]
+    case(tp, _, con, _ if not con.fields) = Success(Enum(enumName(tp, con)))
+    case(tp, [_], con, x) = (
+        each(
+            (def ((field, value)) => encodeValue(field.type_, value)),
+            zip(con.fields, valuesOf(con, x)),
+        ).__fmap__(values => Object(frozendict(zip(
+            (fieldName(tp, field) for field in con.fields), values
+        ))))
+    )
+    case(_, _, _, _) = failed(internal("input unions are not supported"))
+
+
+def decodeValue(tp: T.Any, v: Value) -> GQLResult[T.Any] =
+    """
+    decodeValue :: GQLValue a => Value VALID -> ResolverState a
+    -- from a value that's known to be of this type
+    """
+    match kindOf(tp):
+        case ScalarKind(name, _, decode) =
+            match v:
+                case Scalar(x) = _from_either(decode(x))
+                case _ = failed(internal(mismatch(f"SCALAR({quoted(name)})", v)))
+        case MaybeKind(_, _, none) if v `isinstance` Null = Success(none)
+        case MaybeKind(elem, just, _) = decodeValue(elem, v).__fmap__(just)
+        case ListKind(elem, build) = (
+            _decode_list(elem, v).__bind__(build ..> _from_either)
+        )
+        case MapKind(pair) = _decode_list(pair, v).__fmap__(
+            pairs => frozendict({x.key: x.value for x in pairs})
+        )
+        case ArgKind(name, elem) = _fields_of(v).__bind__(
+            fields => decodeValue(elem, fields.get(name, Null()))
+        ).__fmap__(Arg)
+        case ValueKind() = Success(v)
+        case TypeKind(cons) = _decode_constructed(tp, cons, v)
+        case _ = failed(internal(f"{typeName(tp, True)} can't be an input type"))
+
+
+def _from_either(found: Either[T.Any, T.Any]) -> GQLResult[T.Any] =
+    """
+    handleEither :: (MonadError GQLError m, Msg t) => Either t a -> m a
+    """
+    either(failed, Success, found)
+
+
+case def _decode_list:
+    type(elem: T.Any, v: Value) -> GQLResult[T.Any[]]
+    case(elem, List(items)) = each(decodeValue$(elem), items)
+    case(_, v) = failed(mismatch("List", v))
+
+
+case def _fields_of:
+    """
+    coerceInputObject :: MonadError GQLError m => ValidValue -> m ValidObject
+    """
+    type(v: Value) -> GQLResult[T.Mapping[str, Value]]
+    case(Object(fields)) = Success(fields)
+    case(v) = failed(internal(mismatch("InputObject", v)))
+
+
+case def _decode_constructed:
+    """
+    decodeRep :: DecodeRep ctx f => ctx -> ValidValue -> DecoderT (f a)
+    """
+    type(tp: T.Any, cons: Constructor[], v: Value) -> GQLResult[T.Any]
+    case(tp, [con], v) = _decode_fields(tp, con, v)
+    case(
+        tp,
+        cons,
+        Enum(name),
+    ) = _named(name, [(enumName(tp, con), con) for con in cons]).__fmap__(
+        (.make())
+    )
+    case(tp, cons, Object(fields) if len(fields) == 1) =
+        _named(name, [(_variant_name(tp, con), con) for con in cons]).__bind__(con => (
+            decodeValue(con.fields[0].type_, x).__fmap__(con.make)
+            if isUnionRef(tp, True, con)
+            else _decode_fields(tp, con, x)
+        )) where:
+            [(name, x)] = fields.items()
+    case(_, _, Object(fields) if not fields) = failed(
+        "Exclusive input objects must provide a value for at least one field."
+    )
+    case(_, _, Object(_)) = failed(
+        "Exclusive input objects are not allowed to provide values for multiple fields."
+    )
+    case(_, _, _) = failed(internal("lists and scalars are not allowed in Union"))
+
+
+def _variant_name(tp: T.Any, con: Constructor) -> str =
+    """What a constructor is called in an input."""
+    typeName(con.fields[0].type_, True) if isUnionRef(tp, True, con) else con.name()
+
+
+def _named(name: str, cons: (str; Constructor)$[]) -> GQLResult[Constructor] =
+    match next((con for found, con in cons if found == name), None):
+        case None = failed(
+            internal(f"Constructor {quoted(name)} could not find in Union")
+        )
+        case con = Success(con)
+
+
+def _decode_fields(tp: T.Any, con: Constructor, v: Value) -> GQLResult[T.Any] =
+    """A constructor without any fields doesn't even look."""
+    (
+        _fields_of(v)
+        .__bind__(fields => each(
+            field => decodeValue(field.type_, fields.get(fieldName(tp, field), Null())),
+            con.fields,
+        ))
+        .__fmap__(values => con.make(*values))
+        if con.fields
+        else Success(con.make())
+    )
+
+
+__all__ = [
+    "ActionKind",
+    "ArgKind",
+    "canonical",
+    "Constructor",
+    "constructorOf",
+    "decodeValue",
+    "elementsOf",
+    "encodeValue",
+    "enumDescription",
+    "enumName",
+    "enumUsages",
+    "fieldDefault",
+    "fieldDescription",
+    "fieldName",
+    "FieldOf",
+    "fieldUsages",
+    "FunctionKind",
+    "GuardKind",
+    "isMissing",
+    "isUnionRef",
+    "Kind",
+    "kindOf",
+    "ListKind",
+    "MapKind",
+    "MaybeKind",
+    "mismatch",
+    "ScalarKind",
+    "typeDescription",
+    "TypeKind",
+    "typeName",
+    "typeRef",
+    "usagesOf",
+    "valuesOf",
+]

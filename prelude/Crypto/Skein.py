@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcdab924d
+# __coconut_hash__ = 0xf5695352
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Crypto/Skein.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -121,10 +121,10 @@ class _coconut_union_SkeinAlgorithm(_coconut.union_base):  #20 (line in Coconut 
         _coconut_case_match_to_0 = self  #41 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #42 (line in Coconut source)
         if TYPE_CHECKING:  #42 (line in Coconut source)
-            _coconut_match_set_name_state = _coconut_sentinel  #42 (line in Coconut source)
-            _coconut_match_set_name_output = _coconut_sentinel  #42 (line in Coconut source)
-            state = _coconut_sentinel  #42 (line in Coconut source)
-            output = _coconut_sentinel  #42 (line in Coconut source)
+            _coconut_match_set_name_state = _coconut.unmatched  #42 (line in Coconut source)
+            _coconut_match_set_name_output = _coconut.unmatched  #42 (line in Coconut source)
+            state = _coconut.unmatched  #42 (line in Coconut source)
+            output = _coconut.unmatched  #42 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Skein):  #42 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Skein and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, Skein, 'Skein', 2)  #42 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #42 (line in Coconut source)

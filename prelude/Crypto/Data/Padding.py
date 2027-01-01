@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x91cd8152
+# __coconut_hash__ = 0xc2580d90
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Crypto/Data/Padding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -240,8 +240,6 @@ else:  #31 (line in Coconut source)
     @_coconut_match_params('1 fmt, b', {"fmt": 'Format', "b": 'bytes', "return": 'bytes'})  #31 (line in Coconut source)
     def _pad(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #31 (line in Coconut source)
 
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #31 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #31 (line in Coconut source)
         while True:  #31 (line in Coconut source)
             _coconut_match_check_0 = False  # type: _coconut.bool  #31 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #31 (line in Coconut source)
@@ -267,7 +265,7 @@ else:  #31 (line in Coconut source)
                     except _coconut.NameError:  #33 (line in Coconut source)
                         _coconut_tre_check_0 = False  #33 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #33 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(PKCS7(8), b)  #33 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (PKCS7(8), b,), {}  #33 (line in Coconut source)
                         continue  #33 (line in Coconut source)
                     else:  #33 (line in Coconut source)
                         return _coconut_tail_call_of(_pad)(PKCS7(8), b)  #33 (line in Coconut source)
@@ -418,8 +416,6 @@ else:  #55 (line in Coconut source)
     @_coconut_match_params('1 fmt, b', {"fmt": 'Format', "b": 'bytes', "return": 'Maybe[bytes]'})  #55 (line in Coconut source)
     def _unpad(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #55 (line in Coconut source)
 
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #55 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #55 (line in Coconut source)
         while True:  #55 (line in Coconut source)
             _coconut_match_check_1 = False  # type: _coconut.bool  #55 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #55 (line in Coconut source)
@@ -445,7 +441,7 @@ else:  #55 (line in Coconut source)
                     except _coconut.NameError:  #57 (line in Coconut source)
                         _coconut_tre_check_0 = False  #57 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #57 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(PKCS7(8), b)  #57 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (PKCS7(8), b,), {}  #57 (line in Coconut source)
                         continue  #57 (line in Coconut source)
                     else:  #57 (line in Coconut source)
                         return _coconut_tail_call_of(_unpad)(PKCS7(8), b)  #57 (line in Coconut source)

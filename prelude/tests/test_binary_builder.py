@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2231a9e1
+# __coconut_hash__ = 0x8d366457
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_binary_builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -360,12 +360,12 @@ def done(decoder: Decoder) -> (_coconut.typing.Tuple[bytes, int, T.Any]):  #272 
     _coconut_match_to_0 = decoder  #273 (line in Coconut source)
     _coconut_match_check_0 = False  #273 (line in Coconut source)
     if TYPE_CHECKING:  #273 (line in Coconut source)
-        _coconut_match_set_name_rest = _coconut_sentinel  #273 (line in Coconut source)
-        _coconut_match_set_name_offset = _coconut_sentinel  #273 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #273 (line in Coconut source)
-        rest = _coconut_sentinel  #273 (line in Coconut source)
-        offset = _coconut_sentinel  #273 (line in Coconut source)
-        x = _coconut_sentinel  #273 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut.unmatched  #273 (line in Coconut source)
+        _coconut_match_set_name_offset = _coconut.unmatched  #273 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #273 (line in Coconut source)
+        rest = _coconut.unmatched  #273 (line in Coconut source)
+        offset = _coconut.unmatched  #273 (line in Coconut source)
+        x = _coconut.unmatched  #273 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, Done if TYPE_CHECKING or _coconut_type(Done) is _coconut_type else _coconut_checkable(Done)):  #273 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Done, 'Done', 3)  # type: _coconut_matched_fields  #273 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #273 (line in Coconut source)

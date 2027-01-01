@@ -1,0 +1,58 @@
+"""
+Data.Morpheus.Internal.IO: what's sent to a GraphQL server, and what it
+answers.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Maybe, Right, nothing
+from prelude.Data.Aeson import Object, Value, fromJSON, toJSON
+import prelude.Data.Aeson as _A
+from prelude.Data.Morpheus.Internal.Error import GQLError
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.Result import GQLResult, resultOr
+
+
+data GQLRequest(
+    query: str,
+    operationName: Maybe[str] = nothing,
+    variables: Maybe[Value] = nothing,
+):
+    """
+    data GQLRequest = GQLRequest
+      {operationName :: Maybe FieldName, query :: Text, variables :: Maybe Value}
+    """
+
+
+union GQLResponse:
+    """
+    data GQLResponse = Data ValidValue | Errors [GQLError]
+    """
+    data Data(gqlData: _AST.Value)
+    data Errors(errors: GQLError[])
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(Data(value)) = Object({"data": toJSON(value)})
+            case(Errors(errors)) = Object({"errors": toJSON(list(errors))})
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, GQLResponse] =
+            match v:
+                case Object(fields) if list(fields) == ["data"] =
+                    Right(Data(_AST.replaceValue(fields["data"])))
+                case Object(fields) if list(fields) == ["errors"] =
+                    match fromJSON(T.List[GQLError], fields["errors"]):
+                        case _A.Success(errors) = Right(Errors(errors))
+                        case _A.Error(message) = Left(message)
+                case _ = Left("Invalid GraphQL Response")
+
+
+def renderResponse(found: GQLResult[_AST.Value]) -> GQLResponse =
+    """
+    renderResponse :: Result GQLError ValidValue -> GQLResponse
+    """
+    resultOr(
+        errors => Errors(sorted(errors, key=.sort_key())), Data, found
+    )

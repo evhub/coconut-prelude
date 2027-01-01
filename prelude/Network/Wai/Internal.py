@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a0b5a9c
+# __coconut_hash__ = 0x226e4792
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/Wai/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -692,8 +692,6 @@ else:  #254 (line in Coconut source)
         """
     responseStatus :: Response -> Status
     """  #254 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #254 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #254 (line in Coconut source)
         while True:  #254 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #254 (line in Coconut source)
@@ -717,7 +715,7 @@ else:  #254 (line in Coconut source)
                     except _coconut.NameError:  #259 (line in Coconut source)
                         _coconut_tre_check_0 = False  #259 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #259 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fallback)  #259 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (fallback,), {}  #259 (line in Coconut source)
                         continue  #259 (line in Coconut source)
                     else:  #259 (line in Coconut source)
                         return _coconut_tail_call_of(responseStatus)(fallback)  #259 (line in Coconut source)
@@ -764,8 +762,6 @@ else:  #263 (line in Coconut source)
         """
     responseHeaders :: Response -> ResponseHeaders
     """  #263 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #263 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #263 (line in Coconut source)
         while True:  #263 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #263 (line in Coconut source)
@@ -789,7 +785,7 @@ else:  #263 (line in Coconut source)
                     except _coconut.NameError:  #268 (line in Coconut source)
                         _coconut_tre_check_0 = False  #268 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #268 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(fallback)  #268 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (fallback,), {}  #268 (line in Coconut source)
                         continue  #268 (line in Coconut source)
                     else:  #268 (line in Coconut source)
                         return _coconut_tail_call_of(responseHeaders)(fallback)  #268 (line in Coconut source)
@@ -966,10 +962,10 @@ def _pieces_of(path: str, part: Maybe[FilePart]) -> _coconut.typing.Iterable[byt
         if _coconut_case_match_check_0 is False:  #302 (line in Coconut source)
             if TYPE_CHECKING:  #302 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #302 (line in Coconut source)
-                _coconut_match_set_name_offset = _coconut_sentinel  #302 (line in Coconut source)
-                _coconut_match_set_name_size = _coconut_sentinel  #302 (line in Coconut source)
-                offset = _coconut_sentinel  #302 (line in Coconut source)
-                size = _coconut_sentinel  #302 (line in Coconut source)
+                _coconut_match_set_name_offset = _coconut.unmatched  #302 (line in Coconut source)
+                _coconut_match_set_name_size = _coconut.unmatched  #302 (line in Coconut source)
+                offset = _coconut.unmatched  #302 (line in Coconut source)
+                size = _coconut.unmatched  #302 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #302 (line in Coconut source)
                 _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #302 (line in Coconut source)
                 if _coconut_match_temp_15 is not None:  #302 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ff456bc
+# __coconut_hash__ = 0x2fa40f75
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -161,6 +161,7 @@ class MaybeT(_coconut_data_fields_MaybeT[_coconut_typevar_M_0, _coconut_typevar_
         _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #19 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #19 (line in Coconut source)
@@ -260,10 +261,10 @@ def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #80 (line in Coconut 
         _coconut_match_to_0 = m.action  #81 (line in Coconut source)
         _coconut_match_check_0 = False  #81 (line in Coconut source)
         if TYPE_CHECKING:  #81 (line in Coconut source)
-            _coconut_match_set_name_inner = _coconut_sentinel  #81 (line in Coconut source)
-            _coconut_match_set_name_cont = _coconut_sentinel  #81 (line in Coconut source)
-            inner = _coconut_sentinel  #81 (line in Coconut source)
-            cont = _coconut_sentinel  #81 (line in Coconut source)
+            _coconut_match_set_name_inner = _coconut.unmatched  #81 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut.unmatched  #81 (line in Coconut source)
+            inner = _coconut.unmatched  #81 (line in Coconut source)
+            cont = _coconut.unmatched  #81 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_0, Bind if TYPE_CHECKING or _coconut_type(Bind) is _coconut_type else _coconut_checkable(Bind)):  #81 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  # type: _coconut_matched_fields  #81 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #81 (line in Coconut source)
@@ -293,8 +294,8 @@ def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #80 (line in Coconut 
         _coconut_match_to_1 = result  #87 (line in Coconut source)
         _coconut_match_check_1 = False  #87 (line in Coconut source)
         if TYPE_CHECKING:  #87 (line in Coconut source)
-            _coconut_match_set_name_a = _coconut_sentinel  #87 (line in Coconut source)
-            a = _coconut_sentinel  #87 (line in Coconut source)
+            _coconut_match_set_name_a = _coconut.unmatched  #87 (line in Coconut source)
+            a = _coconut.unmatched  #87 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_1, Pure if TYPE_CHECKING or _coconut_type(Pure) is _coconut_type else _coconut_checkable(Pure)):  #87 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #87 (line in Coconut source)

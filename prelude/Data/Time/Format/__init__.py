@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27c35954
+# __coconut_hash__ = 0xa403f095
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -411,8 +411,6 @@ else:  #173 (line in Coconut source)
     @_coconut_match_params('0 t', {"t": 'T.Any', "return": 'T.Any'})  #173 (line in Coconut source)
     def _parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
 
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #173 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #173 (line in Coconut source)
         while True:  #173 (line in Coconut source)
             _coconut_match_check_0 = False  # type: _coconut.bool  #173 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #173 (line in Coconut source)
@@ -570,7 +568,7 @@ else:  #173 (line in Coconut source)
                     except _coconut.NameError:  #189 (line in Coconut source)
                         _coconut_tre_check_0 = False  #189 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #189 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(utcToZonedTime(utc, t))  #189 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (utcToZonedTime(utc, t),), {}  #189 (line in Coconut source)
                         continue  #189 (line in Coconut source)
                     else:  #189 (line in Coconut source)
                         return _coconut_tail_call_of(_parts)(utcToZonedTime(utc, t))  #189 (line in Coconut source)
@@ -594,7 +592,7 @@ else:  #173 (line in Coconut source)
                         except _coconut.NameError:  #191 (line in Coconut source)
                             _coconut_tre_check_0 = False  #191 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #191 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(_local(t))  #191 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (_local(t),), {}  #191 (line in Coconut source)
                             continue  #191 (line in Coconut source)
                         else:  #191 (line in Coconut source)
                             return _coconut_tail_call_of(_parts)(_local(t))  #191 (line in Coconut source)
@@ -619,8 +617,8 @@ else:  #173 (line in Coconut source)
                     except _coconut.NameError:  #192 (line in Coconut source)
                         _coconut_tre_check_0 = False  #192 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #192 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #192 (line in Coconut source)
-                            ZonedTime(_local(t), TimeZone(_coconut_where_minutes_0, False, t.tzname() or "")))  #193 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (  #192 (line in Coconut source)
+                            ZonedTime(_local(t), TimeZone(_coconut_where_minutes_0, False, t.tzname() or "")),), {}  #193 (line in Coconut source)
                         continue  #192 (line in Coconut source)
                     else:  #192 (line in Coconut source)
                         return _coconut_tail_call_of(_parts)(  #192 (line in Coconut source)
@@ -644,7 +642,7 @@ else:  #173 (line in Coconut source)
                     except _coconut.NameError:  #196 (line in Coconut source)
                         _coconut_tre_check_0 = False  #196 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #196 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fromGregorian(t.year, t.month, t.day))  #196 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (fromGregorian(t.year, t.month, t.day),), {}  #196 (line in Coconut source)
                         continue  #196 (line in Coconut source)
                     else:  #196 (line in Coconut source)
                         return _coconut_tail_call_of(_parts)(fromGregorian(t.year, t.month, t.day))  #196 (line in Coconut source)
@@ -666,7 +664,7 @@ else:  #173 (line in Coconut source)
                     except _coconut.NameError:  #197 (line in Coconut source)
                         _coconut_tre_check_0 = False  #197 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #197 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(_tod_of(t))  #197 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (_tod_of(t),), {}  #197 (line in Coconut source)
                         continue  #197 (line in Coconut source)
                     else:  #197 (line in Coconut source)
                         return _coconut_tail_call_of(_parts)(_tod_of(t))  #197 (line in Coconut source)

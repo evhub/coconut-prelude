@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d280ac8
+# __coconut_hash__ = 0xeee1ed03
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Codec/Picture/Directory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -200,23 +200,24 @@ def _value(  #78 (line in Coconut source)
     values = lambda: unpack_from(f"{order}{total * len(code)}{code[0]}", contents, start)  #102 (line in Coconut source)
     _coconut_case_match_to_0 = (kind, total)  #103 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #104 (line in Coconut source)
-    if TYPE_CHECKING:  #104 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #104 (line in Coconut source)
-        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #104 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == 2):  #104 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #104 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #104 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (2, _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #104 (line in Coconut source)
+    if not TYPE_CHECKING:  #104 (line in Coconut source)
+        _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)) else -1  #104 (line in Coconut source)
+    if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #104 (line in Coconut source)
+        if TYPE_CHECKING:  #104 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #104 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #104 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == 2):  #104 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #104 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #104 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (2, _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #104 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #104 (line in Coconut source)
         return _coconut_tail_call_of(ExifString)(contents[start:start + size].rstrip(b"\0"))  #105 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #106 (line in Coconut source)
-        if not TYPE_CHECKING:  #106 (line in Coconut source)
-            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)) else -1  #106 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #106 (line in Coconut source)
             if TYPE_CHECKING:  #106 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #106 (line in Coconut source)
                 _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #106 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_sentinel  #106 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut.unmatched  #106 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #106 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #106 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #106 (line in Coconut source)
@@ -563,16 +564,16 @@ def write_directory(entries: Entries, at: int) -> bytes:  #139 (line in Coconut 
     def place(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #148 (line in Coconut source)
         """An entry, the bytes that go after the directory for it, and where what's after them goes."""  #149 (line in Coconut source)
         if TYPE_CHECKING:  #148 (line in Coconut source)
-            _coconut_match_set_name_extra = _coconut_sentinel  #148 (line in Coconut source)
-            _coconut_match_set_name_start = _coconut_sentinel  #148 (line in Coconut source)
-            _coconut_match_set_name_tag = _coconut_sentinel  #148 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_sentinel  #148 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_sentinel  #148 (line in Coconut source)
-            extra = _coconut_sentinel  #148 (line in Coconut source)
-            start = _coconut_sentinel  #148 (line in Coconut source)
-            tag = _coconut_sentinel  #148 (line in Coconut source)
-            found = _coconut_sentinel  #148 (line in Coconut source)
-            value = _coconut_sentinel  #148 (line in Coconut source)
+            _coconut_match_set_name_extra = _coconut.unmatched  #148 (line in Coconut source)
+            _coconut_match_set_name_start = _coconut.unmatched  #148 (line in Coconut source)
+            _coconut_match_set_name_tag = _coconut.unmatched  #148 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut.unmatched  #148 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut.unmatched  #148 (line in Coconut source)
+            extra = _coconut.unmatched  #148 (line in Coconut source)
+            start = _coconut.unmatched  #148 (line in Coconut source)
+            tag = _coconut.unmatched  #148 (line in Coconut source)
+            found = _coconut.unmatched  #148 (line in Coconut source)
+            value = _coconut.unmatched  #148 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #148 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #148 (line in Coconut source)

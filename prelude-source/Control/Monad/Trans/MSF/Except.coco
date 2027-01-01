@@ -1,0 +1,387 @@
+"""
+Control.Monad.Trans.MSF.Except: MSFs in an ExceptT, which end when they throw
+something, and MSFExcept, a monad for what comes next.
+
+An MSFExcept is an MSF with a result, which is what it throws. In a do block,
+each goes on, for as many inputs as it likes, until it has one, and then the next
+one takes over (for the same input). safely gives an MSF again, if the last one
+never ends.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf, bind, pure, \fmap, \lift
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    error,
+    maybe,
+    nothing,
+)
+from prelude.Control.Monad import mapM_
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE
+from prelude.Control.Monad.Trans.Maybe import runMaybeT
+from prelude.Data.MonadicStreamFunction.Core import arrM, constM, liftTransS, morphS
+from prelude.Data.MonadicStreamFunction.InternalCore import (
+    MSF, AnyMSF, asMSF, feedback, reactimate,
+)
+from prelude.Data.MonadicStreamFunction.Util import mapMaybeS
+
+
+# Throwing:
+
+
+#: throwS :: Monad m => MSF (ExceptT e m) e a
+#: -- throws its input
+throwS: MSF[T.Any, T.Any, T.Any] = arrM(throwE)
+
+
+def throw(err: T.Any) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    throw :: Monad m => e -> MSF (ExceptT e m) a b
+    """
+    constM(throwE(err))
+
+
+#: pass :: Monad m => MSF (ExceptT e m) a a
+#: -- doesn't throw anything
+pass_: MSF[T.Any, T.Any, T.Any] = asMSF(ident)
+
+
+def throwOnCond[A](cond: A -> T.Any, err: T.Any) -> MSF[T.Any, A, A] =
+    """
+    throwOnCond :: Monad m => (a -> Bool) -> e -> MSF (ExceptT e m) a a
+    -- throws err for the first input that cond is true of
+    """
+    arrM(x => throwE(err) if cond(x) else pure(x))
+
+
+def throwOnCondM[A](cond: A -> T.Any, err: T.Any) -> MSF[T.Any, A, A] =
+    """
+    throwOnCondM :: Monad m => (a -> m Bool) -> e -> MSF (ExceptT e m) a a
+    """
+    arrM(x => lift(cond(x)) `bind` (found => throwE(err) if found else pure(x)))
+
+
+def throwOn(err: T.Any) -> MSF[T.Any, bool, Unit] =
+    """
+    throwOn :: Monad m => e -> MSF (ExceptT e m) Bool ()
+    """
+    arrM(found => throwE(err) if found else pure(()))
+
+
+#: throwOn' :: Monad m => MSF (ExceptT e m) (Bool, e) ()
+throwOn_: MSF[T.Any, (bool; T.Any), Unit] = arrM(
+    def ((found, err)) => throwE(err) if found else pure(())
+)
+
+#: throwMaybe :: Monad m => MSF (ExceptT e m) (Maybe e) (Maybe a)
+throwMaybe: MSF[T.Any, Maybe[T.Any], Maybe[T.Any]] = mapMaybeS(throwS)
+
+
+def maybeToExceptS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, A, B] =
+    """
+    maybeToExceptS :: Monad m => MSF (MaybeT m) a b -> MSF (ExceptT () m) a b
+    """
+    morphS(m => ExceptT(fmap(maybe$(Left(()), Right), runMaybeT(m))), msf)
+
+
+def untilE[A, B](
+    msf: AnyMSF[T.Any, A, B],
+    ending: AnyMSF[T.Any, B, Maybe[T.Any]],
+) -> MSF[T.Any, A, B] =
+    """
+    untilE :: Monad m => MSF m a b -> MSF m b (Maybe e) -> MSF (ExceptT e m) a b
+    -- until ending gives something for an output, which is thrown
+    """
+    liftTransS(msf).__andThen__(MSF.proc(check)) where:
+        ended = liftTransS(ending)
+
+        async def check(y: T.Any) -> T.Any:
+            await throwMaybe(await ended(y))
+            return y
+
+
+#: inExceptT :: Monad m => MSF (ExceptT e m) (ExceptT e m a) a
+inExceptT: MSF[T.Any, T.Any, T.Any] = arrM(ident)
+
+
+# Catching:
+
+
+def catchS[A, B](msf: AnyMSF[T.Any, A, B], handler: T.Any -> T.Any) -> MSF[T.Any, A, B] =
+    """
+    catchS :: Monad m => MSF (ExceptT e m) a b -> (e -> MSF m a b) -> MSF m a b
+    """
+    safely(try_(msf).__bind__(handler ..> safe))
+
+
+def exceptS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, A, Either[T.Any, B]] =
+    """
+    exceptS :: Monad m => MSF (ExceptT e m) a b -> MSF m a (Either e b)
+    -- it stays where it was when it throws something
+    """
+    transG(pure, (_, m) => fmap(_kept, runExceptT(m)), msf)
+
+
+case def _kept:
+    type(found: Either[T.Any, (T.Any; T.Any)]) -> (Either[T.Any, T.Any]; Maybe[T.Any])
+    case(Right((y, after))) = (Right(y), Just(after))
+    case(ended) = (ended, nothing)
+
+
+def tagged[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, (A; T.Any), B] =
+    """
+    tagged :: Monad m => MSF (ExceptT e1 m) a b -> MSF (ExceptT e2 m) (a, e2) b
+    -- throws the second part of the input instead
+    """
+    try_(asMSF(.[0]).__andThen__(msf)).__bind__(
+        _ => currentInput.__fmap__(.[1])
+    ).runMSFExcept
+
+
+# MSFExcept:
+
+
+data MSFExcept[M, A, B, E](runMSFExcept: MSF[T.Any, A, B]) from Monadic[E]:
+    """
+    newtype MSFExcept m a b e = MSFExcept {runMSFExcept :: MSF (ExceptT e m) a b}
+    -- a monad over e, which is what the MSF throws at its end
+    """
+    @staticmethod
+    def __pure__[C](x: C) -> MSFExcept[T.Any, T.Any, T.Any, C] = MSFExcept(throw(x))
+
+    def __bind__[C](self, func: E -> MSFExcept[M, A, B, C]) -> MSFExcept[M, A, B, C] =
+        MSFExcept(
+            handleExceptT(self.runMSFExcept, func ..> _as_except ..> .runMSFExcept)
+        )
+
+    def __fmap__[C](self, func: E -> C) -> MSFExcept[M, A, B, C] =
+        self.__bind__(func ..> MSFExcept.__pure__)
+
+    def __repr__(self) -> str = "<MSFExcept>"
+
+
+_null_except: MSFExcept[T.Any, T.Any, T.Any, T.Any] = MSFExcept.__pure__(None)
+
+
+def _as_except(m: T.Any) -> MSFExcept[T.Any, T.Any, T.Any, T.Any] =
+    m `asActionOf` _null_except
+
+
+def try_[A, B](msf: AnyMSF[T.Any, A, B]) -> MSFExcept[T.Any, A, B, T.Any] =
+    """
+    try :: MSF (ExceptT e m) a b -> MSFExcept m a b e
+    """
+    MSFExcept(asMSF(msf))
+
+
+#: currentInput :: Monad m => MSFExcept m e b e
+currentInput: MSFExcept[T.Any, T.Any, T.Any, T.Any] = try_(throwS)
+
+
+def handleExceptT(
+    msf: AnyMSF[T.Any, T.Any, T.Any],
+    handler: T.Any -> MSF[T.Any, T.Any, T.Any],
+) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    handleExceptT :: Monad m => MSF (ExceptT e1 m) a b -> (e1 -> MSF (ExceptT e2 m) a b) -> MSF (ExceptT e2 m) a b
+    """
+    handleGen((x, m) => lift(runExceptT(m)) `bind` (found => (
+        pure((found.x[0], handleExceptT(found.x[1], handler)))
+        if found `isinstance` Right else asMSF(handler(found.x)).unMSF(x)
+    )), msf)
+
+
+def safely[A, B](m: MSFExcept[T.Any, A, B, T.Any]) -> MSF[T.Any, A, B] =
+    """
+    safely :: Monad m => MSFExcept m a b Void -> MSF m a b
+    -- an MSF, if it never ends
+    """
+    morphS(
+        inner => fmap(
+            found => (
+                found.x if found `isinstance` Right else error("safely: Received `Left`")
+            ),
+            runExceptT(inner),
+        ),
+        _as_except(m).runMSFExcept,
+    )
+
+
+def safe[A, B](msf: AnyMSF[T.Any, A, B]) -> MSFExcept[T.Any, A, B, T.Any] =
+    """
+    safe :: Monad m => MSF m a b -> MSFExcept m a b e
+    -- one that never ends
+    """
+    try_(liftTransS(msf))
+
+
+def once[A](func: A -> T.Any) -> MSFExcept[T.Any, A, T.Any, T.Any] =
+    """
+    once :: Monad m => (a -> m e) -> MSFExcept m a b e
+    -- ends at once, without an output
+    """
+    try_(arrM(func ..> lift).__andThen__(throwS))
+
+
+def once_(m: T.Any) -> MSFExcept[T.Any, T.Any, T.Any, T.Any] =
+    """
+    once_ :: Monad m => m e -> MSFExcept m a b e
+    """
+    once(const(m))
+
+
+def step[A](func: A -> T.Any) -> MSFExcept[T.Any, A, T.Any, T.Any] =
+    """
+    step :: Monad m => (a -> m (b, e)) -> MSFExcept m a b e
+    -- one output, and then a result
+    """
+    try_(MSF(x => lift(func(x)).__fmap__(def ((y, e)) => (y, throw(e)))))
+
+
+def step_[B](y: B) -> MSFExcept[T.Any, T.Any, B, Unit] =
+    """
+    step_ :: Monad m => b -> MSFExcept m a b ()
+    """
+    step(const(pure((y, ()))))
+
+
+def listToMSFExcept[B](ys: B[]) -> MSFExcept[T.Any, T.Any, B, Unit] =
+    """
+    listToMSFExcept :: Monad m => [b] -> MSFExcept m a b ()
+    """
+    _as_except(mapM_(step_, ys))
+
+
+def performOnFirstSample(action: T.Any) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    performOnFirstSample :: Monad m => m (MSF m a b) -> MSF m a b
+    """
+    safely(once_(action).__bind__(safe))
+
+
+def reactimateExcept(m: MSFExcept[T.Any, Unit, Unit, T.Any]) -> T.Any =
+    """
+    reactimateExcept :: Monad m => MSFExcept m () () e -> m e
+    """
+    fmap(
+        found => (
+            found.x if found `isinstance` Left
+            else error("reactimateExcept: Received `Right`")
+        ),
+        runExceptT(reactimate(_as_except(m).runMSFExcept)),
+    )
+
+
+def reactimateB(msf: AnyMSF[T.Any, Unit, bool]) -> T.Any =
+    """
+    reactimateB :: Monad m => MSF m () Bool -> m ()
+    -- until it gives True
+    """
+    reactimateExcept(try_(liftTransS(msf).__andThen__(throwOn(()))))
+
+
+def switch[A, B](
+    msf: AnyMSF[T.Any, A, (B; Maybe[T.Any])],
+    func: T.Any -> T.Any,
+) -> MSF[T.Any, A, B] =
+    """
+    switch :: Monad m => MSF m a (b, Maybe c) -> (c -> MSF m a b) -> MSF m a b
+    -- goes on with func of the first Just, already for the same input
+    """
+    catchS(liftTransS(msf).__andThen__(arrM(def ((y, found)) => (
+        throwE(found.x) if found `isinstance` Just else pure(y)
+    ))), func)
+
+
+def dSwitch[A, B](
+    msf: AnyMSF[T.Any, A, (B; Maybe[T.Any])],
+    func: T.Any -> T.Any,
+) -> MSF[T.Any, A, B] =
+    """
+    dSwitch :: Monad m => MSF m a (b, Maybe c) -> (c -> MSF m a b) -> MSF m a b
+    -- goes on with it from the next input on
+    """
+    catchS(feedback(nothing, _unless_found(liftTransS(msf))), func)
+
+
+def _unless_found(msf: MSF[T.Any, T.Any, T.Any]) -> MSF[T.Any, T.Any, T.Any] = MSF(
+    def ((x, found)) => (
+        throwE(found.x) if found `isinstance` Just
+        else msf.unMSF(x).__fmap__(def ((y, after)) => (y, _unless_found(after)))
+    )
+)
+
+
+# In general:
+
+
+def transG(
+    change_input: T.Any -> T.Any,
+    change_output: (T.Any, T.Any) -> T.Any,
+    msf: AnyMSF[T.Any, T.Any, T.Any],
+) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    transG :: (Monad m1, Monad m2) => (a2 -> m1 a1) -> (forall c. a2 -> m1 (b1, c) -> m2 (b2, Maybe c)) -> MSF m1 a1 b1 -> MSF m2 a2 b2
+    -- change_output gives Nothing in place of what comes next to stay as it is
+    """
+    MSF(x => fmap(
+        (def ((y, found)) => (
+            (y, transG(change_input, change_output, maybe(msf, ident, found)))
+        )),
+        change_output(x, change_input(x) `bind` asMSF(msf).unMSF),
+    ))
+
+
+def handleGen(
+    handler: (T.Any, T.Any) -> T.Any,
+    msf: AnyMSF[T.Any, T.Any, T.Any],
+) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    handleGen :: (a -> m1 (b1, MSF m1 a b1) -> m2 (b2, MSF m2 a b2)) -> MSF m1 a b1 -> MSF m2 a b2
+    """
+    MSF(x => handler(x, asMSF(msf).unMSF(x)))
+
+
+__all__ = [
+    "ExceptT",
+    "runExceptT",
+    "throwE",
+    "throwS",
+    "throw",
+    "pass_",
+    "throwOnCond",
+    "throwOnCondM",
+    "throwOn",
+    "throwOn_",
+    "throwMaybe",
+    "maybeToExceptS",
+    "untilE",
+    "inExceptT",
+    "catchS",
+    "exceptS",
+    "tagged",
+    "MSFExcept",
+    "try_",
+    "currentInput",
+    "handleExceptT",
+    "safely",
+    "safe",
+    "once",
+    "once_",
+    "step",
+    "step_",
+    "listToMSFExcept",
+    "performOnFirstSample",
+    "reactimateExcept",
+    "reactimateB",
+    "switch",
+    "dSwitch",
+    "transG",
+    "handleGen",
+]

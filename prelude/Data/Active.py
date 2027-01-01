@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa55e048e
+# __coconut_hash__ = 0x91e596e5
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Data/Active.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -243,6 +243,7 @@ class Dynamic(_coconut_data_fields_Dynamic[_coconut_typevar_A_0], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #68 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #68 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #68 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #68 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (era, runDynamic,) = _coconut.data_field_getters(2)  #68 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #68 (line in Coconut source)
 
@@ -434,6 +435,7 @@ class _Constant(_coconut_union_Active[_coconut_typevar_A_4], _coconut_data_field
         _asdict = _coconut.data_fields_asdict  #109 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #109 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #109 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #109 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #109 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #109 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #109 (line in Coconut source)
@@ -467,6 +469,7 @@ class _Changing(_coconut_union_Active[_coconut_typevar_A_4], _coconut_data_field
         _asdict = _coconut.data_fields_asdict  #110 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #110 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #110 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #110 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #110 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #110 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #110 (line in Coconut source)
@@ -1278,38 +1281,42 @@ else:  #382 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #382 (line in Coconut source)
         if not _coconut_match_check_7:  #384 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("a" not in _coconut_match_kwargs):  #384 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_match_args[0]  #384 (line in Coconut source)
-                _coconut_match_temp_31 = _coconut_match_args[0]  #384 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[1]  #384 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_31, _Constant)) and (_coconut.isinstance(_coconut_match_temp_32, _Constant)):  #384 (line in Coconut source)
-                    _coconut_match_temp_33 = _coconut_match_temp_31 if _coconut_type(_coconut_match_temp_31) is _Constant and _coconut.len(_coconut_match_temp_31) == 1 else _coconut_match_data_fields(_coconut_match_temp_31, _Constant, '_Constant', 1)  #384 (line in Coconut source)
-                    _coconut_match_temp_34 = _coconut_match_temp_32 if _coconut_type(_coconut_match_temp_32) is _Constant and _coconut.len(_coconut_match_temp_32) == 1 else _coconut_match_data_fields(_coconut_match_temp_32, _Constant, '_Constant', 1)  #384 (line in Coconut source)
-                    if (_coconut_match_temp_33 is not None) and (_coconut_match_temp_34 is not None):  #384 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #384 (line in Coconut source)
-                            _coconut_match_check_7 = True  #384 (line in Coconut source)
-            if _coconut_match_check_7:  #384 (line in Coconut source)
-                a = _coconut_match_set_name_a  #384 (line in Coconut source)
+            if not TYPE_CHECKING:  #384 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], _Constant)) if _coconut_match_args_len == 2 else False  #384 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #384 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("a" not in _coconut_match_kwargs):  #384 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut_match_args[0]  #384 (line in Coconut source)
+                    _coconut_match_temp_31 = _coconut_match_args[0]  #384 (line in Coconut source)
+                    _coconut_match_temp_32 = _coconut_match_args[1]  #384 (line in Coconut source)
+                    if ((not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_31, _Constant))) and (_coconut.isinstance(_coconut_match_temp_32, _Constant)):  #384 (line in Coconut source)
+                        _coconut_match_temp_33 = _coconut_match_temp_31 if _coconut_type(_coconut_match_temp_31) is _Constant and _coconut.len(_coconut_match_temp_31) == 1 else _coconut_match_data_fields(_coconut_match_temp_31, _Constant, '_Constant', 1)  #384 (line in Coconut source)
+                        _coconut_match_temp_34 = _coconut_match_temp_32 if _coconut_type(_coconut_match_temp_32) is _Constant and _coconut.len(_coconut_match_temp_32) == 1 else _coconut_match_data_fields(_coconut_match_temp_32, _Constant, '_Constant', 1)  #384 (line in Coconut source)
+                        if (_coconut_match_temp_33 is not None) and (_coconut_match_temp_34 is not None):  #384 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #384 (line in Coconut source)
+                                _coconut_match_check_7 = True  #384 (line in Coconut source)
+                if _coconut_match_check_7:  #384 (line in Coconut source)
+                    a = _coconut_match_set_name_a  #384 (line in Coconut source)
 
-                return a  #384 (line in Coconut source)
+                    return a  #384 (line in Coconut source)
 
         if not _coconut_match_check_7:  #385 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #385 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[0]  #385 (line in Coconut source)
-                _coconut_match_temp_36 = _coconut_match_args[1]  #385 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_35, _Constant)) and (_coconut.isinstance(_coconut_match_temp_36, _Changing)):  #385 (line in Coconut source)
-                    _coconut_match_temp_37 = _coconut_match_temp_35 if _coconut_type(_coconut_match_temp_35) is _Constant and _coconut.len(_coconut_match_temp_35) == 1 else _coconut_match_data_fields(_coconut_match_temp_35, _Constant, '_Constant', 1)  #385 (line in Coconut source)
-                    _coconut_match_temp_38 = _coconut_match_temp_36 if _coconut_type(_coconut_match_temp_36) is _Changing and _coconut.len(_coconut_match_temp_36) == 1 else _coconut_match_data_fields(_coconut_match_temp_36, _Changing, '_Changing', 1)  #385 (line in Coconut source)
-                    if (_coconut_match_temp_37 is not None) and (_coconut_match_temp_38 is not None):  #385 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_37[0]  #385 (line in Coconut source)
-                        _coconut_match_set_name_d = _coconut_match_temp_38[0]  #385 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #385 (line in Coconut source)
-                            _coconut_match_check_7 = True  #385 (line in Coconut source)
-            if _coconut_match_check_7:  #385 (line in Coconut source)
-                x = _coconut_match_set_name_x  #385 (line in Coconut source)
-                d = _coconut_match_set_name_d  #385 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #385 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #385 (line in Coconut source)
+                    _coconut_match_temp_35 = _coconut_match_args[0]  #385 (line in Coconut source)
+                    _coconut_match_temp_36 = _coconut_match_args[1]  #385 (line in Coconut source)
+                    if ((not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_35, _Constant))) and (_coconut.isinstance(_coconut_match_temp_36, _Changing)):  #385 (line in Coconut source)
+                        _coconut_match_temp_37 = _coconut_match_temp_35 if _coconut_type(_coconut_match_temp_35) is _Constant and _coconut.len(_coconut_match_temp_35) == 1 else _coconut_match_data_fields(_coconut_match_temp_35, _Constant, '_Constant', 1)  #385 (line in Coconut source)
+                        _coconut_match_temp_38 = _coconut_match_temp_36 if _coconut_type(_coconut_match_temp_36) is _Changing and _coconut.len(_coconut_match_temp_36) == 1 else _coconut_match_data_fields(_coconut_match_temp_36, _Changing, '_Changing', 1)  #385 (line in Coconut source)
+                        if (_coconut_match_temp_37 is not None) and (_coconut_match_temp_38 is not None):  #385 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_37[0]  #385 (line in Coconut source)
+                            _coconut_match_set_name_d = _coconut_match_temp_38[0]  #385 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #385 (line in Coconut source)
+                                _coconut_match_check_7 = True  #385 (line in Coconut source)
+                if _coconut_match_check_7:  #385 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #385 (line in Coconut source)
+                    d = _coconut_match_set_name_d  #385 (line in Coconut source)
 
-                return _Changing(d.__fmap__(const(x)))  #385 (line in Coconut source)
+                    return _Changing(d.__fmap__(const(x)))  #385 (line in Coconut source)
 
         if not _coconut_match_check_7:  #386 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("b" in _coconut_match_kwargs)):  #386 (line in Coconut source)

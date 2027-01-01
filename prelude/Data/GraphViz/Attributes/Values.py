@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd761633
+# __coconut_hash__ = 0x609be1e5
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Attributes/Values.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -2154,23 +2154,25 @@ class _coconut_union_RecordField(_coconut.union_base):  #544 (line in Coconut so
             if _coconut_match_first_arg is not _coconut_sentinel:  #556 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #556 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #556 (line in Coconut source)
+            if not TYPE_CHECKING:  #556 (line in Coconut source)
+                _coconut_match_temp_55 = _coconut_sentinel  #556 (line in Coconut source)
             if not _coconut_match_check_10:  #558 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #558 (line in Coconut source)
-                    _coconut_match_temp_55 = _coconut_match_args[0]  #558 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_55, LabelledTarget):  #558 (line in Coconut source)
-                        _coconut_match_temp_56 = _coconut_match_data_fields(_coconut_match_temp_55, LabelledTarget, 'LabelledTarget', 2)  #558 (line in Coconut source)
-                        if _coconut_match_temp_56 is not None:  #558 (line in Coconut source)
-                            _coconut_match_temp_57 = _coconut_match_temp_56[0]  #558 (line in Coconut source)
-                            _coconut_match_set_name_label = _coconut_match_temp_56[1]  #558 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_57, PN if TYPE_CHECKING or _coconut_type(PN) is _coconut_type else _coconut_checkable(PN)):  #558 (line in Coconut source)
-                                _coconut_match_temp_58 = _coconut_match_fields(_coconut_match_temp_57, PN, 'PN', 1)  # type: _coconut_matched_fields  #558 (line in Coconut source)
-                                if _coconut_match_temp_58 is not None:  #558 (line in Coconut source)
-                                    _coconut_match_set_name_port = _coconut_match_temp_58[0]  #558 (line in Coconut source)
+                    _coconut_match_temp_56 = _coconut_match_args[0]  #558 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_56, LabelledTarget):  #558 (line in Coconut source)
+                        _coconut_match_temp_57 = _coconut_match_data_fields(_coconut_match_temp_56, LabelledTarget, 'LabelledTarget', 2)  #558 (line in Coconut source)
+                        if _coconut_match_temp_57 is not None:  #558 (line in Coconut source)
+                            _coconut_match_temp_58 = _coconut_match_temp_57[0]  #558 (line in Coconut source)
+                            _coconut_match_set_name_label = _coconut_match_temp_57[1]  #558 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_58, PN if TYPE_CHECKING or _coconut_type(PN) is _coconut_type else _coconut_checkable(PN)):  #558 (line in Coconut source)
+                                _coconut_match_temp_55 = _coconut_match_fields(_coconut_match_temp_58, PN, 'PN', 1)  # type: _coconut_matched_fields  #558 (line in Coconut source)
+                                if _coconut_match_temp_55 is not None:  #558 (line in Coconut source)
+                                    _coconut_match_set_name_port = _coconut_match_temp_55[0]  #558 (line in Coconut source)
                                     if not _coconut_match_kwargs:  #558 (line in Coconut source)
                                         _coconut_match_check_10 = True  #558 (line in Coconut source)
-                                elif not TYPE_CHECKING and _coconut_match_temp_58 is None:  #558 (line in Coconut source)
+                                elif not TYPE_CHECKING and _coconut_match_temp_55 is None:  #558 (line in Coconut source)
                                     _coconut_match_check_10 = None  #558 (line in Coconut source)
-                                    _coconut_match_left_out_2 = (_coconut_match_temp_57, PN, 'PN', 1, ())  #558 (line in Coconut source)
+                                    _coconut_match_left_out_2 = (_coconut_match_temp_58, PN, 'PN', 1, ())  #558 (line in Coconut source)
                 if _coconut_match_check_10:  #558 (line in Coconut source)
                     port = _coconut_match_set_name_port  #558 (line in Coconut source)
                     label = _coconut_match_set_name_label  #558 (line in Coconut source)
@@ -2184,8 +2186,8 @@ class _coconut_union_RecordField(_coconut.union_base):  #544 (line in Coconut so
                         _coconut_match_temp_60 = _coconut_match_data_fields(_coconut_match_temp_59, PortName, 'PortName', 1)  #560 (line in Coconut source)
                         if _coconut_match_temp_60 is not None:  #560 (line in Coconut source)
                             _coconut_match_temp_61 = _coconut_match_temp_60[0]  #560 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_61, PN if TYPE_CHECKING or _coconut_type(PN) is _coconut_type else _coconut_checkable(PN)):  #560 (line in Coconut source)
-                                _coconut_match_temp_62 = _coconut_match_fields(_coconut_match_temp_61, PN, 'PN', 1)  # type: _coconut_matched_fields  #560 (line in Coconut source)
+                            if (not TYPE_CHECKING and _coconut_match_temp_55 is _coconut_match_temp_61 or _coconut.isinstance(_coconut_match_temp_61, PN if TYPE_CHECKING or _coconut_type(PN) is _coconut_type else _coconut_checkable(PN))):  #560 (line in Coconut source)
+                                _coconut_match_temp_62 = _coconut_match_fields(_coconut_match_temp_61, PN, 'PN', 1) if TYPE_CHECKING or _coconut_match_temp_55 is not _coconut_match_temp_61 else _coconut_match_temp_61  # type: _coconut_matched_fields  #560 (line in Coconut source)
                                 if _coconut_match_temp_62 is not None:  #560 (line in Coconut source)
                                     _coconut_match_set_name_port = _coconut_match_temp_62[0]  #560 (line in Coconut source)
                                     if not _coconut_match_kwargs:  #560 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d70ddff
+# __coconut_hash__ = 0x4046aa30
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Axis/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -619,6 +619,7 @@ class AxisData(_coconut_data_fields_AxisData[_coconut_typevar_X_1], _coconut.typ
         _asdict = _coconut.data_fields_asdict  #167 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #167 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #167 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #167 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (viewport, tropweiv, ticks, labels, grid, visibility,) = _coconut.data_field_getters(6)  #167 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #167 (line in Coconut source)
     def __new__(cls,  #167 (line in Coconut source)
@@ -763,6 +764,7 @@ class AxisT(_coconut_data_fields_AxisT[_coconut_typevar_X_2], _coconut.typing.Ge
         _asdict = _coconut.data_fields_asdict  #224 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #224 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #224 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #224 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (edge, style, reverse, axis,) = _coconut.data_field_getters(4)  #224 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #224 (line in Coconut source)
 
@@ -967,8 +969,8 @@ async def axisOverhang(axis: AxisT) -> BackendProgram[(_coconut.typing.Tuple[flo
         @_coconut_match_params('1 _coconut_match_arg_0')  #322 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #322 (line in Coconut source)
             if TYPE_CHECKING:  #322 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #322 (line in Coconut source)
-                x = _coconut_sentinel  #322 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #322 (line in Coconut source)
+                x = _coconut.unmatched  #325 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #325 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #322 (line in Coconut source)
@@ -1051,6 +1053,7 @@ class _Mapping(_coconut_data_fields__Mapping[_coconut_typevar_X_9], _coconut.typ
         _asdict = _coconut.data_fields_asdict  #334 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #334 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #334 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #334 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (start, end, tick, place, value,) = _coconut.data_field_getters(5)  #334 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #334 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('start', 'end', 'tick', 'place', 'value'))  #334 (line in Coconut source)
@@ -1259,10 +1262,10 @@ async def _render(axis: AxisT, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
             @_coconut_match_params('1 _coconut_match_arg_0')  #381 (line in Coconut source)
             def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #381 (line in Coconut source)
                 if TYPE_CHECKING:  #381 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #381 (line in Coconut source)
-                    _coconut_match_set_name_length = _coconut_sentinel  #381 (line in Coconut source)
-                    x = _coconut_sentinel  #381 (line in Coconut source)
-                    length = _coconut_sentinel  #381 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut.unmatched  #381 (line in Coconut source)
+                    _coconut_match_set_name_length = _coconut.unmatched  #381 (line in Coconut source)
+                    x = _coconut.unmatched  #381 (line in Coconut source)
+                    length = _coconut.unmatched  #381 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #383 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #381 (line in Coconut source)
@@ -1388,10 +1391,10 @@ async def _draw_row(  #422 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #431 (line in Coconut source)
         def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #431 (line in Coconut source)
             if TYPE_CHECKING:  #431 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #431 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_sentinel  #431 (line in Coconut source)
-                p = _coconut_sentinel  #431 (line in Coconut source)
-                text = _coconut_sentinel  #431 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut.unmatched  #431 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut.unmatched  #431 (line in Coconut source)
+                p = _coconut.unmatched  #432 (line in Coconut source)
+                text = _coconut.unmatched  #432 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #432 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #431 (line in Coconut source)
@@ -1420,10 +1423,10 @@ async def _draw_row(  #422 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #435 (line in Coconut source)
         def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #435 (line in Coconut source)
             if TYPE_CHECKING:  #435 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #435 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_sentinel  #435 (line in Coconut source)
-                p = _coconut_sentinel  #435 (line in Coconut source)
-                text = _coconut_sentinel  #435 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut.unmatched  #435 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut.unmatched  #435 (line in Coconut source)
+                p = _coconut.unmatched  #435 (line in Coconut source)
+                text = _coconut.unmatched  #435 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #435 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #435 (line in Coconut source)

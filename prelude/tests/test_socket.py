@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3ea6f13
+# __coconut_hash__ = 0xcb856169
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_socket.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -252,10 +252,10 @@ def with_pair(func: _coconut.typing.Callable[[Socket, Socket], IO[_coconut_typev
         @_coconut_match_params('1 _coconut_match_arg_0')  #151 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
             if TYPE_CHECKING:  #151 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #151 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_sentinel  #151 (line in Coconut source)
-                a = _coconut_sentinel  #151 (line in Coconut source)
-                b = _coconut_sentinel  #151 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut.unmatched  #151 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut.unmatched  #151 (line in Coconut source)
+                a = _coconut.unmatched  #151 (line in Coconut source)
+                b = _coconut.unmatched  #151 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #158 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
@@ -281,10 +281,10 @@ def with_pair(func: _coconut.typing.Callable[[Socket, Socket], IO[_coconut_typev
         @_coconut_match_params('1 _coconut_match_arg_0')  #151 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
             if TYPE_CHECKING:  #151 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #151 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_sentinel  #151 (line in Coconut source)
-                a = _coconut_sentinel  #151 (line in Coconut source)
-                b = _coconut_sentinel  #151 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut.unmatched  #151 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut.unmatched  #151 (line in Coconut source)
+                a = _coconut.unmatched  #151 (line in Coconut source)
+                b = _coconut.unmatched  #151 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #159 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
@@ -392,8 +392,8 @@ def test_looking_up() -> None:  #210 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #234 (line in Coconut source)
     if TYPE_CHECKING:  #234 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #234 (line in Coconut source)
-        _coconut_match_set_name_index = _coconut_sentinel  #234 (line in Coconut source)
-        index = _coconut_sentinel  #234 (line in Coconut source)
+        _coconut_match_set_name_index = _coconut.unmatched  #234 (line in Coconut source)
+        index = _coconut.unmatched  #234 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #234 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #234 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #234 (line in Coconut source)
@@ -587,8 +587,8 @@ def test_datagrams() -> None:  #347 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #373 (line in Coconut source)
         if TYPE_CHECKING:  #373 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #373 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_sentinel  #373 (line in Coconut source)
-            found = _coconut_sentinel  #373 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut.unmatched  #373 (line in Coconut source)
+            found = _coconut.unmatched  #373 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #373 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #373 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #373 (line in Coconut source)

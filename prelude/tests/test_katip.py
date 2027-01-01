@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60f1cc20
+# __coconut_hash__ = 0x2c9956d7
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_katip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -190,6 +190,7 @@ class App(_coconut_data_fields_App[_coconut_typevar_A_0], MonadNewtype[_coconut_
         _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #41 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unApp,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #41 (line in Coconut source)
@@ -306,6 +307,7 @@ class Eval(_coconut_data_fields_Eval[_coconut_typevar_A_1], MonadNewtype[_coconu
         _asdict = _coconut.data_fields_asdict  #86 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #86 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #86 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unEval,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #86 (line in Coconut source)
@@ -376,6 +378,7 @@ class Search(_coconut_data_fields_Search[_coconut_typevar_A_2], MonadNewtype[_co
         _asdict = _coconut.data_fields_asdict  #112 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #112 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #112 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #112 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (found,) = _coconut.data_field_getters(1)  #112 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #112 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #112 (line in Coconut source)
@@ -425,6 +428,7 @@ class Counter(_coconut_data_fields_Counter[_coconut_typevar_A_3], MonadNewtype[_
         _asdict = _coconut.data_fields_asdict  #122 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #122 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #122 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #122 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #122 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #122 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #122 (line in Coconut source)
@@ -480,6 +484,7 @@ class Supply(_coconut_data_fields_Supply[_coconut_typevar_M_0, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #135 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #135 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #135 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #135 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unSupply,) = _coconut.data_field_getters(1)  #135 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #135 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #135 (line in Coconut source)
@@ -867,6 +872,7 @@ class Service(_coconut_data_fields_Service[_coconut_typevar_A_5], MonadNewtype[_
         _asdict = _coconut.data_fields_asdict  #409 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #409 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #409 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #409 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unService,) = _coconut.data_field_getters(1)  #409 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #409 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #409 (line in Coconut source)

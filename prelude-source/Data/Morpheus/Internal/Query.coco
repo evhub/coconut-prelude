@@ -1,0 +1,745 @@
+"""
+Data.Morpheus.Internal.Query: whether a request can be answered with a schema,
+and what it asks for without its variables and fragments.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+from prelude.Data.Morpheus.Internal.AST import (
+    Arguments,
+    DataInterface,
+    DataObject,
+    DataUnion,
+    DirectiveLocation,
+    Directives,
+    ExecutableDocument,
+    Field,
+    FieldDefinition,
+    FieldsDefinition,
+    Fragment,
+    InlineFragment,
+    List,
+    Null,
+    Object,
+    Operation,
+    Schema,
+    Selection,
+    SelectionContent,
+    SelectionField,
+    SelectionSet,
+    Selections,
+    Spread,
+    TypeContent,
+    TypeDefinition,
+    TypeDefinitions,
+    TypeRef,
+    UnionSelection,
+    UnionTag,
+    UnionTypeDefinition,
+    Value,
+    Variable,
+    VariableDefinitions,
+    VariableValue,
+    fieldArguments,
+    getOperationName,
+    isInputType,
+    isLeaf,
+    render,
+)
+from prelude.Data.Morpheus.Internal.Error import (
+    GQLError, Ref, at, atPositions, manyQuoted, quoted, withPath,
+)
+from prelude.Data.Morpheus.Internal.Input import (
+    Config,
+    Context,
+    OperationContext,
+    Scope,
+    SourceVariable,
+    WITHOUT_VARIABLES,
+    shouldInclude,
+    validateArguments,
+    validateByType,
+    validateDirectives,
+)
+from prelude.Data.Morpheus.Internal.Merging import emptySelection, mergeSets, mergeTags
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, each, eachValue
+
+
+# What a document refers to:
+
+
+def _each_selection(
+    selections: Selections,
+    inside: Ref -> Selections,
+) -> T.Iterator[Selection]:
+    """All of them, and those that are in them, and in the fragments that inside finds."""
+    yield from flatten(
+        (x,) :: _each_selection(_children(x, inside), inside) for x in selections
+    )
+
+
+case def _children:
+    type(x: Selection, inside: Ref -> Selections) -> Selections
+    case(Field(_, _, _, _, _, SelectionSet(xs), _), _) = xs
+    case(InlineFragment(fragment), _) = fragment.fragmentSelection
+    case(Spread(_, ref), inside) = inside(ref)
+    case(_, _) = ()
+
+
+def _spreads(selections: Selections, inside: Ref -> Selections) -> Ref[] =
+    [x.ref for x in _each_selection(selections, inside) if x `isinstance` Spread]
+
+
+case def _value_refs:
+    type(value: Value) -> Ref$[]
+    case(VariableValue(ref)) = (ref,)
+    case(Object(fields)) = flatten(map(_value_refs, fields.values()))
+    case(List(items)) = flatten(map(_value_refs, items))
+    case(_) = ()
+
+
+def _argument_refs(args: Arguments) -> Ref$[] =
+    flatten(_value_refs(arg.argumentValue) for arg in args.values())
+
+
+def _directive_refs(directives: Directives) -> Ref$[] =
+    flatten(_argument_refs(x.directiveArgs) for x in directives.values())
+
+
+case def _own_refs:
+    """The variables that a selection uses, apart from those in it."""
+    type(x: Selection) -> Ref$[]
+    case(Field(_, _, _, args, directives, _, _)) =
+        _directive_refs(directives) :: _argument_refs(args)
+    case(InlineFragment(fragment)) = _directive_refs(fragment.fragmentDirectives)
+    case(Spread(directives, _)) = _directive_refs(directives)
+
+
+# Before anything is done with fragments:
+
+
+def _cycles(
+    graph: T.Mapping[str, Ref[]],
+    node: Ref,
+    history: Ref[],
+) -> T.Iterator[Ref[]]:
+    """
+    cycleCheckingWith :: (Eq name, Monad m) => Graph name -> Ref name -> [Ref name] -> (NonEmpty (Ref name) -> m ()) -> m ()
+    """
+    yield from flatten(
+        (([x, *history],) if x in history else _cycles(graph, x, [*history, x]))
+        for x in graph.get(node.refName, ())
+    )
+
+
+def _within_itself(found: Ref[]) -> GQLError = atPositions(
+    f"Cannot spread fragment {quoted(found[0].refName)} within itself via"
+    + f" {manyQuoted(ref.refName for ref in found)}.",
+    [ref.refPosition for ref in found],
+)
+
+
+def _check_fragments(ctx: Context, selection: Selections) -> GQLResult[T.Any]:
+    """
+    checkFragmentPreconditions :: SelectionSet RAW -> BaseValidator ()
+    """
+    fragments = ctx.local.fragments
+    graph = {
+        name: _spreads(x.fragmentSelection, const(())) for name, x in fragments.items()
+    }
+    cycles = [
+        _within_itself(found)
+        for x in fragments.values()
+        for node in (Ref(x.fragmentName, x.fragmentPosition),)
+        for found in _cycles(graph, node, [node])
+    ]
+    used = _reached(graph, [ref.refName for ref in _spreads(selection, const(()))], fs{})
+    return _check_unused(ctx, [
+        *cycles,
+        *(
+            at(f"Fragment {quoted(name)} is never used.", x.fragmentPosition)
+            for name, x in fragments.items()
+            if name not in used
+        ),
+    ])
+
+
+case def _reached:
+    """The fragments that some are made from, with those themselves."""
+    type(
+        graph: T.Mapping[str, Ref[]],
+        names: str[],
+        seen: T.FrozenSet[str],
+    ) -> T.FrozenSet[str]
+    case(_, [], seen) = seen
+    case(graph, [name] + names, seen if name in seen) = _reached(graph, names, seen)
+    case(graph, [name] + names, seen) = _reached(
+        graph, [*(ref.refName for ref in graph.get(name, ())), *names], seen | {name}
+    )
+
+
+def _check_unused(ctx: Context, errors: GQLError[]) -> GQLResult[T.Any] = (
+    ctx.failAll([withPath(err, ctx.scope.path) for err in errors])
+    if errors
+    else Success(())
+)
+
+
+# Variables:
+
+
+def _unknown_error(ctx: Context, what: str, ref: Ref) -> GQLError =
+    withPath(
+        at(f"Unknown {what} {quoted(ref.refName)}.", ref.refPosition), ctx.scope.path
+    )
+
+
+def _unknown(ctx: Context, what: str, ref: Ref) -> GQLResult[T.Any] =
+    ctx.fail(_unknown_error(ctx, what, ref))
+
+
+def _resolve_variables(
+    ctx: Context,
+    given: T.Mapping[str, Value],
+    operation: Operation,
+) -> GQLResult[VariableDefinitions]:
+    """
+    resolveOperationVariables :: Config -> Variables -> Operation RAW -> BaseValidator (VariableDefinitions VALID)
+    """
+    fragments = ctx.local.fragments
+    selections = list(_each_selection(
+        operation.operationSelection,
+        ref => fragments[
+            ref.refName
+        ].fragmentSelection if ref.refName in fragments else (),
+    ))
+    missing: Ref[] = [
+        x.ref
+        for x in selections
+        if x `isinstance` Spread and x.ref.refName not in fragments
+    ]
+    if missing:
+        return ctx.failAll([_unknown_error(ctx, "Fragment", ref) for ref in missing])
+    uses = {ref.refName for x in selections for ref in _own_refs(x)}
+    return _check_unused(ctx, [
+        at(
+            f"Variable {quoted("$" + name)} is never used in operation"
+            + f" {quoted(getOperationName(operation.operationName))}.",
+            var.variablePosition,
+        )
+        for name, var in operation.operationArguments.items()
+        if name not in uses
+    ]).__fmap__(const(ident)).__ap__(
+        eachValue(_resolve_variable$(ctx, given), operation.operationArguments)
+    )
+
+
+def _resolve_variable(
+    outer: Context,
+    given: T.Mapping[str, Value],
+    var: Variable,
+) -> GQLResult[Variable] =
+    """
+    lookupAndValidateValueOnBody :: Variables -> VALIDATION_MODE -> Variable RAW -> BaseValidator (Variable VALID)
+    """
+    _input_type(ctx, var).__bind__(resolve).__fmap__(
+        value => var._replace(variableValue=Just(value))
+    ) where:
+        ctx = outer.inScope(position=Just(var.variablePosition))
+        found = given.get(var.variableName)
+
+        def validate(
+            tp: TypeDefinition,
+            is_default: bool,
+            value: Value,
+        ) -> GQLResult[Value] =
+            validateByType(
+                ctx._replace(source=SourceVariable(var, is_default)),
+                var.variableType.typeWrappers,
+                tp,
+                value,
+            )
+
+        def resolve(tp: TypeDefinition) -> GQLResult[Value] =
+            match (found, var.variableValue):
+                case (None, Just(default)) = validate(tp, True, default)
+                case (None, _) = (
+                    Success(Null())
+                    if var.variableType.isNullable()
+                    or ctx.config.validationMode == WITHOUT_VARIABLES
+                    else ctx.fail(at(
+                        f"Variable {quoted("$" + var.variableName)} of required type"
+                        + f" {quoted(render(var.variableType))} was not provided.",
+                        var.variablePosition,
+                    ))
+                )
+                case (value, Nothing()) = validate(tp, False, value)
+                case (value, Just(default)) = (
+                    validate(tp, True, default)
+                    .__fmap__(const(ident))
+                    .__ap__(validate(tp, False, value))
+                )
+
+
+def _input_type(ctx: Context, var: Variable) -> GQLResult[TypeDefinition] =
+    match ctx.schema.lookupType(name):
+        case Nothing() = _unknown(ctx, "type", Ref(name, var.variablePosition))
+        case Just(tp) if isInputType(tp.typeContent) = Success(tp)
+        case _ = ctx.fail(at(
+            f"Variable {quoted("$" + var.variableName)} cannot be non-input type {quoted(name)}.",
+            var.variablePosition,
+        ))
+    where:
+        name = var.variableType.typeConName
+
+
+# Fragments:
+
+
+def _wrong_type(
+    name: Maybe[str],
+    fragment: Fragment,
+    place: T.Any,
+    allowed: str[],
+) -> GQLError = at(
+    f"Fragment {maybe("", x => quoted(x) + " ", name)}cannot be spread here as objects of type"
+    + f" {manyQuoted(allowed)} can never be of type {quoted(fragment.fragmentType)}.",
+    place,
+)
+
+
+def _spread(ctx: Context, allowed: str[], ref: Ref) -> GQLResult[UnionTag]:
+    """
+    validateSpread :: … -> [TypeName] -> Ref FragmentName -> FragmentValidator s UnionTag
+    """
+    fragment: Fragment? = ctx.local.fragments.get(ref.refName)
+    if fragment is None:
+        return _unknown(ctx, "Fragment", ref)
+    if fragment.fragmentType not in allowed:
+        return ctx.fail(
+            _wrong_type(Just(ref.refName), fragment, ref.refPosition, allowed)
+        )
+    return _fragment_selection(ctx, fragment).__fmap__(
+        selections => UnionTag(fragment.fragmentType, [
+            T.cast(T.Any, x)._replace(selectionOrigin=Just(ref.refName))
+            for x in selections
+        ])
+    )
+
+
+def _fragment_selection(ctx: Context, fragment: Fragment) -> GQLResult[Selections] =
+    """
+    validateFragmentSelection :: Fragment RAW -> FragmentValidator s (SelectionSet VALID)
+    -- a fragment that was defined has been validated already, by itself
+    """
+    (
+        Success(fragment.fragmentSelection)
+        if ctx.local `isinstance` _Validated
+        and fragment.fragmentName in ctx.local.fragments
+        else _validate_fragment(ctx, fragment)
+    )
+
+
+class _Validated(OperationContext):
+    """What there is once the fragments have been validated."""
+
+
+def _validate_fragment(ctx: Context, fragment: Fragment) -> GQLResult[Selections] =
+    match ctx.schema.lookupType(fragment.fragmentType):
+        case Nothing() =
+            _unknown(ctx, "type", Ref(fragment.fragmentType, fragment.fragmentPosition))
+        case Just(TypeDefinition(_, DataObject(_, _), *_) as tp) =
+            _validate_set(ctx, tp, fragment.fragmentSelection)
+        case Just(TypeDefinition(_, DataInterface(_), *_) as tp) =
+            _validate_set(ctx, tp, fragment.fragmentSelection)
+        case _ = ctx.fail(at(
+            f"Fragment {quoted(fragment.fragmentName)} cannot condition on non composite type"
+            + f" {quoted(fragment.fragmentType)}.",
+            fragment.fragmentPosition,
+        ))
+
+
+def _validate_definition(ctx: Context, fragment: Fragment) -> GQLResult[Fragment] =
+    _validate_fragment(ctx, fragment).__fmap__(
+        found => directives => fragment._replace(
+            fragmentSelection=found, fragmentDirectives=directives
+        )
+    ).__ap__(validateDirectives(ctx, "FRAGMENT_DEFINITION", fragment.fragmentDirectives))
+
+
+# Selections:
+
+
+def _validate_set(
+    ctx: Context,
+    tp: TypeDefinition,
+    selections: Selections,
+) -> GQLResult[Selections] =
+    """
+    validateSelectionSet :: TypeDefinition IMPLEMENTABLE VALID -> SelectionSet RAW -> FragmentValidator s (SelectionSet VALID)
+    """
+    each(_validate_selection$(ctx, tp), selections).__bind__(
+        found => mergeSets([xs.x for xs in found if xs `isinstance` Just])
+    )
+
+
+def _if_included(
+    ctx: Context,
+    location: DirectiveLocation,
+    directives: Directives,
+    validate: Directives -> GQLResult[Selections],
+) -> GQLResult[Maybe[Selections]] =
+    """
+    processSelectionDirectives :: … -> FragmentValidator s (Maybe (SelectionSet VALID))
+    """
+    validateDirectives(ctx, location, directives).__bind__(
+        found => shouldInclude(ctx, found).__bind__(
+            include => validate(found).__fmap__(xs => Just(xs) if include else nothing)
+        )
+    )
+
+
+case def _validate_selection:
+    type(
+        outer: Context,
+        tp: TypeDefinition,
+        x: Selection,
+    ) -> GQLResult[Maybe[Selections]]
+    case(
+        outer,
+        tp,
+        Field(place, _, name, args, directives, content, _) as x,
+    ) = _if_included(
+        ctx,
+        "FIELD",
+        directives,
+        found => _validate_content(ctx, tp, Ref(name, place), args, content).__fmap__(
+            def ((valid, inside)) => [T.cast(T.Any, x)._replace(
+                selectionArguments=valid,
+                selectionDirectives=found,
+                selectionContent=inside,
+            )]
+        ),
+    ) where:
+        ctx = outer.onType(tp).inScope(fieldName=name, position=Just(place))
+    case(ctx, tp, Spread(directives, ref)) = _if_included(
+        ctx,
+        "FRAGMENT_SPREAD",
+        directives,
+        _ => _spread(ctx, ctx.schema.possibleTypes(tp), ref).__fmap__(
+            .unionTagSelection
+        ),
+    )
+    case(ctx, tp, InlineFragment(fragment)) = _if_included(
+        ctx,
+        "INLINE_FRAGMENT",
+        fragment.fragmentDirectives,
+        _ => _inline(ctx, ctx.schema.possibleTypes(tp), fragment).__fmap__(
+            .unionTagSelection
+        ),
+    )
+
+
+def _inline(ctx: Context, allowed: str[], fragment: Fragment) -> GQLResult[UnionTag] = (
+    _validate_fragment(ctx, fragment).__fmap__(UnionTag$(fragment.fragmentType))
+    if fragment.fragmentType in allowed
+    else ctx.fail(_wrong_type(nothing, fragment, fragment.fragmentPosition, allowed))
+)
+
+
+_typename = FieldDefinition("__typename", TypeRef("String"))
+
+
+case def _fields:
+    """What can be asked for of an object, or an interface."""
+    type(content: TypeContent) -> FieldsDefinition
+    case(DataObject(_, fields)) = fields
+    case(DataInterface(fields)) = fields
+    case(_) = {}
+
+
+@do
+async def _validate_content(
+    ctx: Context,
+    tp: TypeDefinition,
+    ref: Ref,
+    args: Arguments,
+    content: SelectionContent,
+) -> GQLResult[(Arguments; SelectionContent)]:
+    """
+    validateSelectionContent :: … -> FragmentValidator s (Arguments VALID, SelectionContent VALID)
+    """
+    fields = _fields(tp.typeContent)
+    field: FieldDefinition = await (
+        Success(_typename)
+        if ref.refName == "__typename"
+        else Success(fields[ref.refName])
+        if ref.refName in fields
+        else ctx.fail(withPath(
+            at(
+                f"Cannot query field {quoted(ref.refName)} on type"
+                + f" {quoted(ctx.scope.currentTypeName)}.",
+                ref.refPosition,
+            ),
+            ctx.scope.path,
+        ))
+    )
+    field_type: TypeDefinition = await ctx.askOutput(field.fieldType.typeConName)
+    valid = await validateArguments(ctx, fieldArguments(field), args)
+    inside = await _validate_inside(ctx, field_type, ref, content)
+    return Success((valid, inside))
+
+
+case def _validate_inside:
+    type(
+        ctx: Context,
+        tp: TypeDefinition,
+        ref: Ref,
+        content: SelectionContent,
+    ) -> GQLResult[SelectionContent]
+    case(ctx, tp, ref, SelectionSet(selections)) =
+        _by_type(ctx.onType(tp).inScope(fieldName=ref.refName), tp, ref, selections)
+    case(ctx, tp, ref, _) = (
+        Success(SelectionField())
+        if isLeaf(tp.typeContent)
+        else ctx.fail(at(
+            f"Field {quoted(ref.refName)} of type {quoted(tp.typeName)}"
+            + " must have a selection of subfields",
+            ref.refPosition,
+        ))
+    )
+
+
+def _by_type(
+    ctx: Context,
+    tp: TypeDefinition,
+    ref: Ref,
+    selections: Selections,
+) -> GQLResult[SelectionContent] =
+    """
+    validateByTypeContent :: TypeDefinition OUT VALID -> Ref FieldName -> SelectionSet RAW -> FragmentValidator s (SelectionContent VALID)
+    """
+    match tp.typeContent:
+        case DataObject(_, _) = _validate_set(ctx, tp, selections).__fmap__(SelectionSet)
+        case DataInterface(_) = _validate_interface(ctx, tp, selections)
+        case DataUnion(members) = _validate_union(ctx, tp, members, selections)
+        case _ = ctx.fail(at(
+            f"Field {quoted(ref.refName)} must not have a selection since type"
+            + f" {quoted(tp.typeName)} has no subfields.",
+            ref.refPosition,
+        ))
+
+
+# Interfaces and unions:
+
+
+def _tags_of(
+    ctx: Context,
+    allowed: str[],
+    x: Selection,
+) -> GQLResult[UnionTag | Selection] =
+    """
+    splitFragment :: … -> FragmentValidator s (Either UnionTag (Selection RAW))
+    """
+    match x:
+        case Spread(directives, ref) = (
+            validateDirectives(ctx, "FRAGMENT_SPREAD", directives)
+            .__bind__(_ => _spread(ctx, allowed, ref))
+        )
+        case InlineFragment(fragment) = (
+            validateDirectives(ctx, "INLINE_FRAGMENT", fragment.fragmentDirectives)
+            .__bind__(_ => _inline(ctx, allowed, fragment))
+        )
+        case _ = Success(x)
+
+
+def _explore(
+    ctx: Context,
+    types: TypeDefinitions,
+    selections: Selections,
+) -> GQLResult[(UnionTag[]; Selections)] =
+    """
+    exploreFragments :: … -> FragmentValidator s ([UnionTag], Maybe (SelectionSet RAW))
+    """
+    each(_tags_of$(ctx, list(types)), selections).__fmap__(found => (
+        [x for x in found if x `isinstance` UnionTag],
+        [x for x in found if not x `isinstance` UnionTag],
+    ))
+
+
+def _by_tag(tags: UnionTag[], types: TypeDefinitions) -> T.Mapping[str, Selections[]] =
+    """
+    tagUnionFragments :: [UnionTag] -> OrdMap TypeName (TypeDefinition IMPLEMENTABLE VALID) -> OrdMap TypeName [SelectionSet VALID]
+    -- what's asked for of each type: what was asked for of any interface of it too
+    """
+    frozendict({
+        name: [
+            tag.unionTagSelection
+            for tag in tags
+            if tag.unionTagName in _compatible(types[name])
+        ]
+        for name in {tag.unionTagName: None for tag in tags}
+    })
+
+
+def _compatible(tp: TypeDefinition) -> str[] =
+    match tp.typeContent:
+        case DataObject(implements, _) = [tp.typeName, *implements]
+        case _ = [tp.typeName]
+
+
+def _join_clusters(
+    default: Maybe[Selections],
+    tags: T.Mapping[str, Selections[]],
+) -> GQLResult[SelectionContent] = (
+    each(
+        name => mergeSets([*maybe([], xs => [xs], default), *tags[name]])
+        .__fmap__(UnionTag$(name)),
+        tags,
+    )
+    .__bind__(mergeTags)
+    .__fmap__(UnionSelection$(default))
+    if tags
+    else maybe(emptySelection(), SelectionSet ..> Success, default)
+)
+
+
+def _merged(sets: Selections[]) -> GQLResult[Maybe[Selections]] =
+    mergeSets(sets).__fmap__(Just) if sets else Success(nothing)
+
+
+@do
+async def _validate_interface(
+    ctx: Context,
+    tp: TypeDefinition,
+    selections: Selections,
+) -> GQLResult[SelectionContent]:
+    """
+    validateInterfaceSelection :: … -> TypeDefinition IMPLEMENTABLE VALID -> SelectionSet RAW -> FragmentValidator s (SelectionContent VALID)
+    """
+    types = {
+        x.typeName: x for x in (tp, *ctx.schema.possibleInterfaceTypes(tp.typeName))
+    }
+    spreads, plain = await _explore(ctx, types, selections)
+    valid: Selections[] = await (
+        _validate_set(ctx, tp, plain).__fmap__(xs => [xs]) if plain else Success([])
+    )
+    tags = _by_tag(spreads, types)
+    default = await _merged([*valid, *(tags.get(tp.typeName) ?? ())])
+    return _join_clusters(default, {k: xs for k, xs in tags.items() if k != tp.typeName})
+
+
+@do
+async def _validate_union(
+    ctx: Context,
+    tp: TypeDefinition,
+    members: UnionTypeDefinition,
+    selections: Selections,
+) -> GQLResult[SelectionContent]:
+    """
+    validateUnionSelection :: … -> UnionTypeDefinition OUT VALID -> SelectionSet RAW -> FragmentValidator s (SelectionContent VALID)
+    """
+    types = await eachValue(member => ctx.askMember(member.memberName), members)
+    spreads, plain = await _explore(ctx, types, selections)
+    default: Maybe[Selections] = await (
+        _validate_set(
+            ctx,
+            TypeDefinition(ctx.scope.currentTypeName, DataObject([], frozendict())),
+            plain,
+        ).__fmap__(Just)
+        if plain
+        else Success(nothing)
+    )
+    return _join_clusters(default, _by_tag(spreads, types))
+
+
+# Operations:
+
+
+def _operation_type(ctx: Context, operation: Operation) -> GQLResult[TypeDefinition] =
+    match roots.get(operation.operationType):
+        case None = ctx.fail(at(
+            f"Schema is not configured for {operation.operationType}s.",
+            operation.operationPosition,
+        ))
+        case tp = Success(tp)
+    where:
+        roots = ctx.schema.roots()
+
+
+def _single_field(
+    ctx: Context,
+    operation: Operation,
+    found: Selections,
+) -> GQLResult[T.Any]:
+    """
+    singleTopLevelSelection :: Operation RAW -> SelectionSet VALID -> SelectionValidator ()
+    """
+    _, *more = [None, *(x for x in found if x.key() != "__typename")]
+    if operation.operationType != "subscription" or len(more) < 2:
+        return Success(())
+    name = maybe(
+        "Anonymous Subscription",
+        x => "Subscription " + quoted(x),
+        operation.operationName,
+    )
+    return ctx.failAll([
+        at(
+            f"{name} must select only one top level field.",
+            T.cast(T.Any, x).selectionPosition,
+        )
+        for x in more[1:]
+    ])
+
+
+@do
+async def _validate_operation(
+    ctx: Context,
+    operation: Operation,
+) -> GQLResult[Operation]:
+    tp = await _operation_type(ctx, operation)
+    selection = await _validate_set(ctx, tp, operation.operationSelection)
+    await _single_field(ctx, operation, selection)
+    directives = await validateDirectives(
+        ctx, operation.operationType.upper(), operation.operationDirectives
+    )
+    return Success(operation._replace(
+        operationArguments=frozendict(),
+        operationSelection=selection,
+        operationDirectives=directives,
+    ))
+
+
+@do
+async def validateRequest(
+    config: Config,
+    schema: Schema,
+    document: ExecutableDocument,
+) -> GQLResult[Operation]:
+    """
+    validateRequest :: Config -> Schema VALID -> ExecutableDocument -> GQLResult (Operation VALID)
+    """
+    operation = document.operation
+    ctx = Context(
+        schema,
+        config,
+        Scope(Just(operation.operationPosition)),
+        OperationContext(document.fragments, frozendict(), operation.operationName),
+    )
+    variables = await (
+        _check_fragments(ctx, operation.operationSelection)
+        .__fmap__(const(ident))
+        .__ap__(_resolve_variables(ctx, document.inputVariables, operation))
+    )
+    with_variables = ctx._replace(local=ctx.local._replace(variables=variables))
+    fragments = await eachValue(
+        _validate_definition$(with_variables), document.fragments
+    )
+    return _validate_operation(
+        with_variables._replace(
+            local=_Validated(fragments, variables, operation.operationName)
+        ),
+        operation,
+    )

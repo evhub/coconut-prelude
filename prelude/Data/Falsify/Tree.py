@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58b1ffdb
+# __coconut_hash__ = 0xb72ec981
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Falsify/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -113,6 +113,8 @@ from prelude.Data.Tree import drawTree as _drawTree  #12 (line in Coconut source
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
+if TYPE_CHECKING:  #16 (line in Coconut source)
+    class _coconut_type_first_Tree(_coconut.type_first['Tree']): pass  # pyright: ignore[reportMissingTypeArgument]  #16 (line in Coconut source)
 @deriving(Functor, Foldable, Traversable)  #15 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('Tree'))  #16 (line in Coconut source)
 class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
@@ -143,10 +145,13 @@ class Leaf(_coconut_union_Tree[_coconut_typevar_A_0], _coconut.collections.named
         _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    class _coconut_data_fields_Branch(_coconut.typing.Tuple['_coconut_typevar_A_0', 'Tree[_coconut_typevar_A_0]', 'Tree[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #21 (line in Coconut source)
+    class _coconut_data_tuple_Branch(_coconut.typing.Tuple['_coconut_typevar_A_0', 'Tree[_coconut_typevar_A_0]', 'Tree[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #21 (line in Coconut source)
+        pass  #21 (line in Coconut source)
+    class _coconut_data_fields_Branch(_coconut_type_first_Tree, _coconut_data_tuple_Branch[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #21 (line in Coconut source)
         __match_args__ = ('value', 'left', 'right')  #21 (line in Coconut source)
         def __new__(cls, value: '_coconut_typevar_A_0', left: 'Tree[_coconut_typevar_A_0]', right: 'Tree[_coconut_typevar_A_0]'):  #21 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #21 (line in Coconut source)
@@ -183,13 +188,15 @@ class Branch(_coconut_union_Tree[_coconut_typevar_A_0], _coconut_data_fields_Bra
         _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #21 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value, left, right,) = _coconut.data_field_getters(3)  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'left', 'right'))  #21 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #16 (line in Coconut source)
-    Tree: _coconut.typing.TypeAlias = _coconut.typing.Union[Leaf[_coconut_typevar_A_0], Branch[_coconut_typevar_A_0]]  #16 (line in Coconut source)
+    _coconut_never_type_Tree: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_Branch[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #16 (line in Coconut source)
+    Tree: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Tree, Leaf[_coconut_typevar_A_0], Branch[_coconut_typevar_A_0]]  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
     _coconut_union_Tree.__union_variants__ = (Leaf, Branch)  #16 (line in Coconut source)
     _coconut_union_Tree.__union__ = _coconut_union_Tree  #16 (line in Coconut source)
@@ -381,8 +388,6 @@ else:  #51 (line in Coconut source)
     lookup :: Ord a => a -> Tree (a, b) -> Maybe b
     -- in a binary search tree of keys and values
     """  #51 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #51 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #51 (line in Coconut source)
         while True:  #51 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #51 (line in Coconut source)
@@ -431,7 +436,7 @@ else:  #51 (line in Coconut source)
                         except _coconut.NameError:  #59 (line in Coconut source)
                             _coconut_tre_check_0 = False  #59 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #59 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(key, l)  #58 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (key, l,), {}  #58 (line in Coconut source)
                             continue  #58 (line in Coconut source)
                         else:  #59 (line in Coconut source)
                             return _coconut_tail_call_of(lookup)(key, l)  #59 (line in Coconut source)
@@ -441,7 +446,7 @@ else:  #51 (line in Coconut source)
                         except _coconut.NameError:  #59 (line in Coconut source)
                             _coconut_tre_check_0 = False  #59 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #59 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(key, r)  #58 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (key, r,), {}  #58 (line in Coconut source)
                             continue  #58 (line in Coconut source)
                         else:  #59 (line in Coconut source)
                             return _coconut_tail_call_of(lookup)(key, r)  #59 (line in Coconut source)
@@ -507,8 +512,6 @@ else:  #80 (line in Coconut source)
     @_coconut_match_params('2 pred, t', {"pred": '_coconut.typing.Callable[[Tree[T.Any], Tree[T.Any]], bool]', "t": 'Tree[T.Any]', "return": 'bool'})  #80 (line in Coconut source)
     def _balanced(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
         """Whether each branch's sides are as balanced as pred says."""  #80 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #80 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #80 (line in Coconut source)
         while True:  #80 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #80 (line in Coconut source)
@@ -558,7 +561,7 @@ else:  #80 (line in Coconut source)
                         except _coconut.NameError:  #84 (line in Coconut source)
                             _coconut_tre_check_0 = False  #84 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #84 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(pred, r)  #84 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (pred, r,), {}  #84 (line in Coconut source)
                             continue  #84 (line in Coconut source)
                         else:  #84 (line in Coconut source)
                             return _coconut_tail_call_of(_balanced)(  #84 (line in Coconut source)

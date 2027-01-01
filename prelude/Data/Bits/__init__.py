@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8672a113
+# __coconut_hash__ = 0xfae9e56
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Bits/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -491,6 +491,7 @@ class And(_coconut_data_fields_And[_coconut_typevar_A_0], Newtype, _coconut.typi
         _asdict = _coconut.data_fields_asdict  #266 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #266 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #266 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #266 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAnd,) = _coconut.data_field_getters(1)  #266 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #266 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #266 (line in Coconut source)
@@ -545,6 +546,7 @@ class Ior(_coconut_data_fields_Ior[_coconut_typevar_A_1], Newtype, _coconut.typi
         _asdict = _coconut.data_fields_asdict  #277 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #277 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #277 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #277 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getIor,) = _coconut.data_field_getters(1)  #277 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #277 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #277 (line in Coconut source)
@@ -599,6 +601,7 @@ class Xor(_coconut_data_fields_Xor[_coconut_typevar_A_2], Newtype, _coconut.typi
         _asdict = _coconut.data_fields_asdict  #288 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #288 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #288 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #288 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getXor,) = _coconut.data_field_getters(1)  #288 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #288 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #288 (line in Coconut source)
@@ -654,6 +657,7 @@ class Iff(_coconut_data_fields_Iff[_coconut_typevar_A_3], Newtype, _coconut.typi
         _asdict = _coconut.data_fields_asdict  #299 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #299 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #299 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #299 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getIff,) = _coconut.data_field_getters(1)  #299 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #299 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #299 (line in Coconut source)

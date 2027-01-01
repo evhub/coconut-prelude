@@ -1,0 +1,67 @@
+"""
+Pipes.Text.IO: text from and to files, in pieces of whatever size. (See
+Pipes.Text, and Pipes.Prelude.Text for lines.)
+"""
+
+import typing as T
+
+from prelude.base.chunks import until_empty, while_read
+from prelude.base.classes import bind, liftIO
+from prelude.base.types import Unit
+from prelude.Data.Text.IO import hGetChunk
+from prelude.Pipes import Consumer, Producer, _Return, asProxy
+import prelude.Pipes.Prelude as P
+from prelude.Pipes.Safe import SafeT, runSafeP, runSafeT
+from prelude.Pipes.Safe.Prelude import withFile
+import prelude.System.IO as IO
+
+
+def fromHandle(handle: IO.Handle) -> Producer[str, Unit] =
+    """
+    fromHandle :: MonadIO m => Handle -> Producer Text m ()
+    """
+    until_empty(hGetChunk(handle))
+
+
+#: stdin :: MonadIO m => Producer Text m ()
+stdin: Producer[str, Unit] = _Return(()) `bind` (_ => fromHandle(IO.stdin))
+
+
+def readFile(path: str) -> Producer[str, Unit] =
+    """
+    readFile :: MonadSafe m => FilePath -> Producer Text m ()
+    """
+    asProxy(withFile(path, IO.ReadMode(), fromHandle))
+
+
+def toHandle(handle: IO.Handle) -> Consumer[str, T.Never] =
+    """
+    toHandle :: MonadIO m => Handle -> Consumer' Text m r
+    """
+    P.mapM_(text => liftIO(IO.hPutStr(handle, text)))
+
+
+#: stdout :: MonadIO m => Consumer' Text m ()
+#: -- until nothing reads what's written any more
+stdout: Consumer[str, Unit] = while_read(IO.putStr)
+
+
+def writeFile(path: str) -> Consumer[str, T.Never] =
+    """
+    writeFile :: MonadSafe m => FilePath -> Consumer' Text m ()
+    """
+    asProxy(withFile(path, IO.WriteMode(), toHandle))
+
+
+__all__ = [
+    "fromHandle",
+    "stdin",
+    "readFile",
+    "toHandle",
+    "stdout",
+    "writeFile",
+    "withFile",
+    "SafeT",
+    "runSafeT",
+    "runSafeP",
+]

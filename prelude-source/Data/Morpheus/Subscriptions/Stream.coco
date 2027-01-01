@@ -1,0 +1,144 @@
+"""
+Data.Morpheus.Subscriptions.Stream: answering requests, whose events are for
+others, and the messages of a WebSocket.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.types import Either, Just, Left, Right
+from prelude.Data.Morpheus.App import App, runAppStream
+from prelude.Data.Morpheus.App.Internal.Resolver import Publish, ResponseEvent, Subscribe
+from prelude.Data.Morpheus.Internal.Error import asError
+from prelude.Data.Morpheus.Internal.IO import Data, Errors, GQLRequest
+from prelude.Data.Morpheus.Internal.Result import GQLResult, resultOr
+from prelude.Data.Morpheus.Subscriptions.Apollo import (
+    ApolloAction,
+    ConnectionInit,
+    GqlConnectionAck,
+    GqlError,
+    GqlPong,
+    Ping,
+    SessionStart,
+    SessionStop,
+    apolloFormat,
+    toApolloResponse,
+)
+from prelude.Data.Morpheus.Subscriptions.ClientConnectionStore import (
+    SessionID, Updates, endSession, insertConnection, startSession,
+)
+from prelude.Data.UUID import UUID
+
+
+data SubContext(
+    listener: T.Any,
+    callback: bytes -> T.Any,
+    updateStore: Updates -> T.Any,
+):
+    """
+    data ApiContext SUB event m = SubContext
+      { listener :: m ByteString
+      , callback :: ByteString -> m ()
+      , updateStore :: (ClientConnectionStore event m -> ClientConnectionStore event m) -> m () }
+    -- how to get a message from a client and send it one, and where it's noted
+    --  what it's subscribed to
+    """
+
+
+# What a message does, which is an update to what's stored, or an answer:
+
+
+union _Output:
+    data _Update(func: Updates)
+    data _Message(text: bytes)
+
+
+type _Outputs = Either[bytes, _Output[]]
+
+
+def runStreamWS(scope: SubContext, app: App, client: UUID) -> T.Any =
+    """
+    runStreamWS :: Monad m => ApiContext SUB e m -> App e m -> UUID -> m ()
+    -- waits for one message from a client, and does what it says
+    """
+    T.cast(T.Any, scope.listener) `bind` (
+        def (message: bytes) => T.cast(
+            T.Any, _outputs(app, client, message)
+        ) `bind` _done$(scope, client)
+    )
+
+
+case def _done:
+    type(scope: SubContext, client: UUID, outputs: _Outputs) -> T.Any
+    case(scope, _, Left(problem)) = scope.callback(problem)
+    case(scope, client, Right(outputs)) = mapM_(
+        _output$(scope),
+        [_Update(insertConnection$(client, scope.callback)), *outputs],
+    )
+
+
+case def _output:
+    type(scope: SubContext, output: _Output) -> T.Any
+    case(scope, _Update(func)) = scope.updateStore(func)
+    case(scope, _Message(text)) = scope.callback(text)
+
+
+def _outputs(app: App, client: UUID, message: bytes) -> T.Any =
+    match apolloFormat(message):
+        case Left(problem) = pure(Left(problem))
+        case Right(action) = _of_action(app, client, action)
+
+
+case def _of_action:
+    type(app: App, client: UUID, action: ApolloAction) -> T.Any
+    case(_, _, ConnectionInit()) =
+        pure(Right([_Message(toApolloResponse(GqlConnectionAck()))]))
+    case(_, _, Ping()) = pure(Right([_Message(toApolloResponse(GqlPong()))]))
+    case(_, client, SessionStop(session)) =
+        pure(Right([_Update(endSession$(SessionID(client, session)))]))
+    case(app, client, SessionStart(session, request)) =
+        fmap(_started$(SessionID(client, session)), runAppStream(app, request))
+
+
+def _started(
+    session: SessionID,
+    found: GQLResult[(ResponseEvent[]; T.Any)],
+) -> _Outputs =
+    resultOr(failed, (def ((events, _)) => mapM(subscribed, events)), found) where:
+        def failed(errors: T.Any) -> _Outputs = Left(
+            toApolloResponse(GqlError(), Just(session.sid), Just(Errors(list(errors))))
+        )
+
+        case def subscribed:
+            type(event: ResponseEvent) -> Either[bytes, _Output]
+            case(Publish(_)) = T.cast(T.Any, failed([
+                asError("websocket can only handle subscriptions, not mutations")
+            ]))
+            case(Subscribe(channel, answer)) =
+                Right(_Update(startSession$(channel, answer, session)))
+
+
+def runStreamHTTP(publisher: T.Any -> T.Any, app: App, request: GQLRequest) -> T.Any =
+    """
+    runStreamHTTP :: Monad m => (e -> m ()) -> App e m -> GQLRequest -> m GQLResponse
+    -- publishes the events of a request, and answers it
+    """
+    T.cast(T.Any, runAppStream(app, request)) `bind` resultOr$(
+        errors => pure(Errors(list(errors))), _published$(publisher)
+    )
+
+
+def _published(publisher: T.Any -> T.Any, found: (ResponseEvent[]; T.Any)) -> T.Any = (
+    pure(Errors([asError("http server can't handle subscription")]))
+    if any(event `isinstance` Subscribe for event in events)
+    else mapM_(.event ..> publisher, events) `seqM` pure(Data(value))
+) where:
+    (events, value) = found
+
+
+__all__ = [
+    "runStreamHTTP",
+    "runStreamWS",
+    "SubContext",
+]

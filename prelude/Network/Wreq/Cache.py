@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x322ca6c8
+# __coconut_hash__ = 0x6dd226f7
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Network/Wreq/Cache.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -662,6 +662,7 @@ def _expiration(now: UTCTime, res: Response[T.Any]) -> Maybe[UTCTime]:  #157 (li
     _coconut_case_match_check_0 = True  #160 (line in Coconut source)
     if _coconut_case_match_check_0 and not (any(((_coconut.isinstance)(said, (NoStore, NoCache)) for said in _coconut_where_control_0))):  #160 (line in Coconut source)
         _coconut_case_match_check_0 = False  #160 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #160 (line in Coconut source)
         if TYPE_CHECKING:  #160 (line in Coconut source)
             assert any(((_coconut.isinstance)(said, (NoStore, NoCache)) for said in _coconut_where_control_0))  #160 (line in Coconut source)
@@ -703,8 +704,8 @@ def shouldCache(now: UTCTime, req: Req, res: Response[_coconut_typevar_B_0]) -> 
     _coconut_case_match_to_1 = _expiration(now, res)  #177 (line in Coconut source)
     _coconut_case_match_check_1 = False  # type: _coconut.bool  #178 (line in Coconut source)
     if TYPE_CHECKING:  #178 (line in Coconut source)
-        _coconut_match_set_name_expires = _coconut_sentinel  #178 (line in Coconut source)
-        expires = _coconut_sentinel  #178 (line in Coconut source)
+        _coconut_match_set_name_expires = _coconut.unmatched  #178 (line in Coconut source)
+        expires = _coconut.unmatched  #178 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else  #178 (line in Coconut source)
         _coconut_checkable(Just)):  #179 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #178 (line in Coconut source)
@@ -715,6 +716,7 @@ def shouldCache(now: UTCTime, req: Req, res: Response[_coconut_typevar_B_0]) -> 
         expires = _coconut_match_set_name_expires  #178 (line in Coconut source)
     if _coconut_case_match_check_1 and not (_coconut_where_possible_0 and expires > _coconut_where_created_0):  #178 (line in Coconut source)
         _coconut_case_match_check_1 = False  #178 (line in Coconut source)
+
     if _coconut_case_match_check_1 is True:  #178 (line in Coconut source)
         if TYPE_CHECKING:  #178 (line in Coconut source)
             assert _coconut_where_possible_0 and expires > _coconut_where_created_0  #178 (line in Coconut source)
@@ -736,8 +738,8 @@ def validateEntry(now: UTCTime, entry: CacheEntry[_coconut_typevar_B_1]) -> Mayb
     _coconut_case_match_to_2 = entry.entryExpires  #202 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #203 (line in Coconut source)
     if TYPE_CHECKING:  #203 (line in Coconut source)
-        _coconut_match_set_name_expires = _coconut_sentinel  #203 (line in Coconut source)
-        expires = _coconut_sentinel  #203 (line in Coconut source)
+        _coconut_match_set_name_expires = _coconut.unmatched  #203 (line in Coconut source)
+        expires = _coconut.unmatched  #203 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #203 (line in Coconut source)
         _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #203 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #203 (line in Coconut source)
@@ -747,6 +749,7 @@ def validateEntry(now: UTCTime, entry: CacheEntry[_coconut_typevar_B_1]) -> Mayb
         expires = _coconut_match_set_name_expires  #203 (line in Coconut source)
     if _coconut_case_match_check_2 and not (expires <= now):  #203 (line in Coconut source)
         _coconut_case_match_check_2 = False  #203 (line in Coconut source)
+
     if _coconut_case_match_check_2 is True:  #203 (line in Coconut source)
         if TYPE_CHECKING:  #203 (line in Coconut source)
             assert expires <= now  #203 (line in Coconut source)
@@ -819,8 +822,8 @@ async def _cached(ref: T.Any, run: Run[T.Any], req: Req) -> IO[Response[T.Any]]:
     _coconut_case_match_check_4 = False  # type: _coconut.bool  #238 (line in Coconut source)
     if TYPE_CHECKING:  #238 (line in Coconut source)
         _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #238 (line in Coconut source)
-        _coconut_match_set_name_kept = _coconut_sentinel  #238 (line in Coconut source)
-        kept = _coconut_sentinel  #238 (line in Coconut source)
+        _coconut_match_set_name_kept = _coconut.unmatched  #238 (line in Coconut source)
+        kept = _coconut.unmatched  #238 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_4, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #238 (line in Coconut source)
         _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #238 (line in Coconut source)
         if _coconut_match_temp_7 is not None:  #238 (line in Coconut source)
@@ -856,8 +859,8 @@ async def _cached(ref: T.Any, run: Run[T.Any], req: Req) -> IO[Response[T.Any]]:
             if _coconut_case_match_check_5 is False:  #246 (line in Coconut source)
                 if TYPE_CHECKING:  #246 (line in Coconut source)
                     _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #246 (line in Coconut source)
-                    _coconut_match_set_name_entry = _coconut_sentinel  #246 (line in Coconut source)
-                    entry = _coconut_sentinel  #246 (line in Coconut source)
+                    _coconut_match_set_name_entry = _coconut.unmatched  #246 (line in Coconut source)
+                    entry = _coconut.unmatched  #246 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_5, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #246 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #246 (line in Coconut source)
                     if _coconut_match_temp_10 is not None:  #246 (line in Coconut source)

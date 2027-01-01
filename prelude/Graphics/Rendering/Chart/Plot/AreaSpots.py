@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeba878ca
+# __coconut_hash__ = 0xc4349626
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Plot/AreaSpots.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -193,6 +193,7 @@ class AreaSpots(_coconut_data_fields_AreaSpots[_coconut_typevar_Z_0, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #33 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (title, values, linethick, linecolour, fillcolour, opacity, max_radius,) = _coconut.data_field_getters(7)  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
     def __new__(cls,  #33 (line in Coconut source)
@@ -226,12 +227,12 @@ class AreaSpots(_coconut_data_fields_AreaSpots[_coconut_typevar_Z_0, _coconut_ty
                 @_coconut_match_params('1 _coconut_match_arg_0')  #51 (line in Coconut source)
                 def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
                     if TYPE_CHECKING:  #51 (line in Coconut source)
-                        _coconut_match_set_name_radius = _coconut_sentinel  #51 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_sentinel  #51 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_sentinel  #51 (line in Coconut source)
-                        radius = _coconut_sentinel  #51 (line in Coconut source)
-                        x = _coconut_sentinel  #51 (line in Coconut source)
-                        y = _coconut_sentinel  #51 (line in Coconut source)
+                        _coconut_match_set_name_radius = _coconut.unmatched  #51 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut.unmatched  #51 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut.unmatched  #51 (line in Coconut source)
+                        radius = _coconut.unmatched  #53 (line in Coconut source)
+                        x = _coconut.unmatched  #53 (line in Coconut source)
+                        y = _coconut.unmatched  #53 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #51 (line in Coconut source)
                     if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #51 (line in Coconut source)
                         _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #51 (line in Coconut source)
@@ -394,6 +395,7 @@ class AreaSpots4D(_coconut_data_fields_AreaSpots4D[_coconut_typevar_Z_1, _coconu
         _asdict = _coconut.data_fields_asdict  #105 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #105 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #105 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #105 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (title, values, linethick, palette, opacity, max_radius,) = _coconut.data_field_getters(6)  #105 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #105 (line in Coconut source)
     def __new__(cls,  #105 (line in Coconut source)
@@ -430,18 +432,18 @@ class AreaSpots4D(_coconut_data_fields_AreaSpots4D[_coconut_typevar_Z_1, _coconu
                 @_coconut_match_params('1 _coconut_match_arg_0')  #127 (line in Coconut source)
                 def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
                     if TYPE_CHECKING:  #127 (line in Coconut source)
-                        _coconut_match_set_name_colour = _coconut_sentinel  #127 (line in Coconut source)
-                        _coconut_match_set_name_radius = _coconut_sentinel  #127 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_sentinel  #127 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_sentinel  #127 (line in Coconut source)
-                        _coconut_match_set_name__x = _coconut_sentinel  #127 (line in Coconut source)
-                        _coconut_match_set_name__y = _coconut_sentinel  #127 (line in Coconut source)
-                        colour = _coconut_sentinel  #127 (line in Coconut source)
-                        radius = _coconut_sentinel  #127 (line in Coconut source)
-                        x = _coconut_sentinel  #127 (line in Coconut source)
-                        y = _coconut_sentinel  #127 (line in Coconut source)
-                        _x = _coconut_sentinel  #127 (line in Coconut source)
-                        _y = _coconut_sentinel  #127 (line in Coconut source)
+                        _coconut_match_set_name_colour = _coconut.unmatched  #127 (line in Coconut source)
+                        _coconut_match_set_name_radius = _coconut.unmatched  #127 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut.unmatched  #127 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut.unmatched  #127 (line in Coconut source)
+                        _coconut_match_set_name__x = _coconut.unmatched  #127 (line in Coconut source)
+                        _coconut_match_set_name__y = _coconut.unmatched  #127 (line in Coconut source)
+                        colour = _coconut.unmatched  #130 (line in Coconut source)
+                        radius = _coconut.unmatched  #130 (line in Coconut source)
+                        x = _coconut.unmatched  #130 (line in Coconut source)
+                        y = _coconut.unmatched  #130 (line in Coconut source)
+                        _x = _coconut.unmatched  #130 (line in Coconut source)
+                        _y = _coconut.unmatched  #130 (line in Coconut source)
                     _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
                     if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #127 (line in Coconut source)
                         _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #127 (line in Coconut source)

@@ -1,0 +1,207 @@
+"""
+Pipes.Text (the pipes-text package): text that comes in pieces, as producers of
+strs. What's done with it doesn't depend on where the pieces end:
+
+    import prelude.Pipes.Text as Text
+
+    over(Text.lines, takes_$(2), Text.stdin)  # the first two lines
+
+    runSafeT(Text.length(Text.readFile("notes.txt")))
+
+Nothing ever needs a whole line to be in memory: a group, as of lines or words,
+is a producer as well (see Pipes.Group). splitAt, span, break_, word, and line
+are lenses to the beginning, for view and Pipes.Parse's zoom.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import Lens, lens
+from prelude.Control.Monad.Trans.Free import FreeT
+import prelude.Data.Text as _T
+from prelude.Pipes import Pipe, Producer, await_, cat, yield_
+from prelude.Pipes.Group import concats, intercalates
+from prelude.Pipes.Parse import Parser
+import prelude.Pipes.Prelude as P
+from prelude.base.chunks import (
+    break_,
+    breakOn,
+    chunksOf,
+    chunksOf_,
+    concatMap,
+    drop,
+    dropWhile,
+    find,
+    group,
+    groupBy,
+    groups,
+    groupsBy,
+    head,
+    index,
+    intersperse,
+    last,
+    length,
+    line,
+    maximum,
+    minimum,
+    null,
+    pack,
+    span,
+    splitAt,
+    splitOn,
+    splits,
+    splitsWith,
+    take,
+    takeWhile,
+    unpack,
+    word,
+    \map,
+    \filter,
+    \any,
+    \all,
+    \scan,
+    lines_and_unlines,
+    words as _words,
+    fold_elems as foldChars,
+    next_elem as nextChar,
+    draw_elem as drawChar,
+    undraw_elem as unDrawChar,
+    peek_elem as peekChar,
+    is_end_of_elems as isEndOfChars,
+)
+
+
+# Producers:
+
+
+def fromLazy(text: str) -> Producer[str, Unit] =
+    """
+    fromLazy :: Monad m => TL.Text -> Producer' Text m ()
+    """
+    yield_(text)
+
+
+# Pipes:
+
+
+#: toCaseFold :: Monad m => Pipe Text Text m r
+toCaseFold: Pipe[str, str, T.Never] = P.map(_T.toCaseFold)
+
+#: toLower :: Monad m => Pipe Text Text m r
+toLower: Pipe[str, str, T.Never] = P.map(_T.toLower)
+
+#: toUpper :: Monad m => Pipe Text Text m r
+toUpper: Pipe[str, str, T.Never] = P.map(_T.toUpper)
+
+
+def _strip_start(text: str) -> Pipe[str, str, T.Never] =
+    T.cast(T.Any, yield_(text)) `bind` (_ => cat) if text else stripStart
+
+
+#: stripStart :: Monad m => Pipe Text Text m r
+stripStart: Pipe[str, str, T.Never] = await_ `bind` (
+    text => _strip_start(_T.stripStart(text))
+)
+
+
+# Folds:
+
+
+def toLazy(p: Producer[str, T.Any]) -> str =
+    """
+    toLazy :: Producer Text Identity () -> TL.Text
+    """
+    "".join(P.toList(p))
+
+
+def toLazyM(p: Producer[str, T.Any]) -> T.Any =
+    """
+    toLazyM :: Monad m => Producer Text m () -> m TL.Text
+    """
+    fmap("".join, P.toListM(p))
+
+
+# Lines and words:
+
+
+#: lines :: Monad m => Lens' (Producer Text m r) (FreeT (Producer Text m) m r)
+lines: Lens
+#: unlines :: Monad m => Lens' (FreeT (Producer Text m) m r) (Producer Text m r)
+unlines: Lens
+lines, unlines = lines_and_unlines("\n")
+
+
+def _unwords(found: FreeT) -> Producer[str, T.Any] = intercalates(yield_(" "), found)
+
+
+#: words :: Monad m => Lens' (Producer Text m r) (FreeT (Producer Text m) m r)
+words: Lens = lens(_words, (_, found) => _unwords(found))
+
+#: unwords :: Monad m => Lens' (FreeT (Producer Text m) m r) (Producer Text m r)
+unwords: Lens = lens(_unwords, (_, p) => _words(p))
+
+#: intercalate :: Monad m => Producer Text m () -> FreeT (Producer Text m) m r -> Producer Text m r
+intercalate = intercalates
+
+
+__all__ = [
+    "take",
+    "takeWhile",
+    "head",
+    "last",
+    "null",
+    "length",
+    "maximum",
+    "minimum",
+    "find",
+    "index",
+    "splitAt",
+    "span",
+    "break_",
+    "breakOn",
+    "groupBy",
+    "group",
+    "word",
+    "line",
+    "drop",
+    "dropWhile",
+    "intersperse",
+    "pack",
+    "unpack",
+    "chunksOf",
+    "chunksOf_",
+    "splitsWith",
+    "splits",
+    "splitOn",
+    "groupsBy",
+    "groups",
+    "concatMap",
+    "map",
+    "filter",
+    "any",
+    "all",
+    "scan",
+    "fromLazy",
+    "toCaseFold",
+    "toLower",
+    "toUpper",
+    "stripStart",
+    "toLazy",
+    "toLazyM",
+    "foldChars",
+    "nextChar",
+    "drawChar",
+    "unDrawChar",
+    "peekChar",
+    "isEndOfChars",
+    "lines",
+    "unlines",
+    "words",
+    "unwords",
+    "intercalate",
+    "intercalates",
+    "concats",
+    "FreeT",
+    "Parser",
+]

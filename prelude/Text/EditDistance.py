@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3895f105
+# __coconut_hash__ = 0xe2284e66
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Text/EditDistance.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -153,6 +153,7 @@ class ConstantCost(_coconut_union_Costs[_coconut_typevar_A_0], _coconut_data_fie
         _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #25 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (constant,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('constant',))  #25 (line in Coconut source)
@@ -186,6 +187,7 @@ class VariableCost(_coconut_union_Costs[_coconut_typevar_A_0], _coconut_data_fie
         _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (cost,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cost',))  #26 (line in Coconut source)
@@ -438,10 +440,10 @@ def _bits(swaps: bool, a: str, b: str) -> int:  #122 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #126 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #126 (line in Coconut source)
             if TYPE_CHECKING:  #126 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #126 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #126 (line in Coconut source)
-                i = _coconut_sentinel  #126 (line in Coconut source)
-                x = _coconut_sentinel  #126 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut.unmatched  #126 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #126 (line in Coconut source)
+                i = _coconut.unmatched  #127 (line in Coconut source)
+                x = _coconut.unmatched  #127 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #126 (line in Coconut source)
@@ -467,16 +469,16 @@ def _bits(swaps: bool, a: str, b: str) -> int:  #122 (line in Coconut source)
         _coconut_match_to_0 = state  #131 (line in Coconut source)
         _coconut_match_check_1 = False  #131 (line in Coconut source)
         if TYPE_CHECKING:  #131 (line in Coconut source)
-            _coconut_match_set_name_ups = _coconut_sentinel  #131 (line in Coconut source)
-            _coconut_match_set_name_downs = _coconut_sentinel  #131 (line in Coconut source)
-            _coconut_match_set_name_same = _coconut_sentinel  #131 (line in Coconut source)
-            _coconut_match_set_name_before = _coconut_sentinel  #131 (line in Coconut source)
-            _coconut_match_set_name_distance = _coconut_sentinel  #131 (line in Coconut source)
-            ups = _coconut_sentinel  #131 (line in Coconut source)
-            downs = _coconut_sentinel  #131 (line in Coconut source)
-            same = _coconut_sentinel  #131 (line in Coconut source)
-            before = _coconut_sentinel  #131 (line in Coconut source)
-            distance = _coconut_sentinel  #131 (line in Coconut source)
+            _coconut_match_set_name_ups = _coconut.unmatched  #131 (line in Coconut source)
+            _coconut_match_set_name_downs = _coconut.unmatched  #131 (line in Coconut source)
+            _coconut_match_set_name_same = _coconut.unmatched  #131 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut.unmatched  #131 (line in Coconut source)
+            _coconut_match_set_name_distance = _coconut.unmatched  #131 (line in Coconut source)
+            ups = _coconut.unmatched  #131 (line in Coconut source)
+            downs = _coconut.unmatched  #131 (line in Coconut source)
+            same = _coconut.unmatched  #131 (line in Coconut source)
+            before = _coconut.unmatched  #131 (line in Coconut source)
+            distance = _coconut.unmatched  #131 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_0, _State):  #131 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_to_0 if _coconut_type(_coconut_match_to_0) is _State and _coconut.len(_coconut_match_to_0) == 5 else _coconut_match_data_fields(_coconut_match_to_0, _State, '_State', 5)  #131 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #131 (line in Coconut source)

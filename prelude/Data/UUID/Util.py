@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x890bedcd
+# __coconut_hash__ = 0x551a33da
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/UUID/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -164,8 +164,8 @@ def pack(u: UnpackedUUID) -> UUID:  #42 (line in Coconut source)
     _coconut_match_to_0 = fromByteString(_coconut_where_bs_1 + bytes(tuple(u)[3:]))  #52 (line in Coconut source)
     _coconut_match_check_0 = False  #52 (line in Coconut source)
     if TYPE_CHECKING:  #52 (line in Coconut source)
-        _coconut_match_set_name_uuid = _coconut_sentinel  #52 (line in Coconut source)
-        _coconut_where_uuid_0 = _coconut_sentinel  #52 (line in Coconut source)
+        _coconut_match_set_name_uuid = _coconut.unmatched  #52 (line in Coconut source)
+        _coconut_where_uuid_0 = _coconut.unmatched  #52 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #52 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #52 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #52 (line in Coconut source)

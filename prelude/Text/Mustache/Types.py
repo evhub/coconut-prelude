@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2140557
+# __coconut_hash__ = 0x51a9048d
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Mustache/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -775,6 +775,7 @@ class SubM(_coconut_data_fields_SubM[_coconut_typevar_A_0], Monadic[_coconut_typ
         _replace = _coconut.data_fields_replace  #103 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #103 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runSubM,) = _coconut.data_field_getters(1)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #103 (line in Coconut source)
@@ -940,8 +941,6 @@ else:  #154 (line in Coconut source)
     --  contents of a section, or of the Context and the contents, that
     --  results in new contents, or a str, or a SubM action for one of those.
     """  #154 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #154 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #154 (line in Coconut source)
         while True:  #154 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #154 (line in Coconut source)
@@ -1024,7 +1023,7 @@ else:  #154 (line in Coconut source)
                     except _coconut.NameError:  #167 (line in Coconut source)
                         _coconut_tre_check_0 = False  #167 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #167 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(y)  #167 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (y,), {}  #167 (line in Coconut source)
                         continue  #167 (line in Coconut source)
                     else:  #167 (line in Coconut source)
                         return _coconut_tail_call_of(toMustache)(y)  #167 (line in Coconut source)
@@ -1132,7 +1131,7 @@ else:  #154 (line in Coconut source)
                     except _coconut.NameError:  #179 (line in Coconut source)
                         _coconut_tre_check_0 = False  #179 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #179 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fields)  #179 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (fields,), {}  #179 (line in Coconut source)
                         continue  #179 (line in Coconut source)
                     else:  #179 (line in Coconut source)
                         return _coconut_tail_call_of(toMustache)(fields)  #179 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa39dcc
+# __coconut_hash__ = 0xeb4bdeb7
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Gzip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -641,8 +641,6 @@ else:  #195 (line in Coconut source)
     @_coconut_match_params('1 how, path, res', {"how": 'GzipFiles', "path": 'str', "res": 'Response', "return": 'Response'})  #195 (line in Coconut source)
     def _compressed_file(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #195 (line in Coconut source)
 
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #195 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #195 (line in Coconut source)
         while True:  #195 (line in Coconut source)
             _coconut_match_check_2 = False  # type: _coconut.bool  #195 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #195 (line in Coconut source)
@@ -728,7 +726,7 @@ else:  #195 (line in Coconut source)
                     except _coconut.NameError:  #203 (line in Coconut source)
                         _coconut_tre_check_0 = False  #203 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #203 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(others, path, res)  #200 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (others, path, res,), {}  #200 (line in Coconut source)
                         continue  #200 (line in Coconut source)
                     else:  #203 (line in Coconut source)
                         return _coconut_tail_call_of(_compressed_file)(others, path, res)  #203 (line in Coconut source)

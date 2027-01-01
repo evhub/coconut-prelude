@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1a52815
+# __coconut_hash__ = 0xea8fd235
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Proto3/Suite/DotProto/AST.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1557,38 +1557,42 @@ else:  #203 (line in Coconut source)
                 return ".".join(path)  #207 (line in Coconut source)
 
         if not _coconut_match_check_0:  #208 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #208 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #208 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Qualified):  #208 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is Qualified and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, Qualified, 'Qualified', 2)  #208 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #208 (line in Coconut source)
-                        _coconut_match_set_name_qualifier = _coconut_match_temp_5[0]  #208 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_temp_5[1]  #208 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_6, Anonymous):  #208 (line in Coconut source)
-                            _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Anonymous and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, Anonymous, 'Anonymous', 0)  #208 (line in Coconut source)
-                            if _coconut_match_temp_7 is not None:  #208 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #208 (line in Coconut source)
-                                    _coconut_match_check_0 = True  #208 (line in Coconut source)
-            if _coconut_match_check_0:  #208 (line in Coconut source)
-                qualifier = _coconut_match_set_name_qualifier  #208 (line in Coconut source)
+            if not TYPE_CHECKING:  #208 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], Qualified)) if _coconut_match_args_len == 1 else False  #208 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #208 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #208 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0]  #208 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_4, Qualified)):  #208 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is Qualified and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, Qualified, 'Qualified', 2)  #208 (line in Coconut source)
+                        if _coconut_match_temp_5 is not None:  #208 (line in Coconut source)
+                            _coconut_match_set_name_qualifier = _coconut_match_temp_5[0]  #208 (line in Coconut source)
+                            _coconut_match_temp_6 = _coconut_match_temp_5[1]  #208 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_6, Anonymous):  #208 (line in Coconut source)
+                                _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Anonymous and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, Anonymous, 'Anonymous', 0)  #208 (line in Coconut source)
+                                if _coconut_match_temp_7 is not None:  #208 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #208 (line in Coconut source)
+                                        _coconut_match_check_0 = True  #208 (line in Coconut source)
+                if _coconut_match_check_0:  #208 (line in Coconut source)
+                    qualifier = _coconut_match_set_name_qualifier  #208 (line in Coconut source)
 
-                return f"({identifierText(qualifier)})"  #208 (line in Coconut source)
+                    return f"({identifierText(qualifier)})"  #208 (line in Coconut source)
 
         if not _coconut_match_check_0:  #209 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #209 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #209 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Qualified):  #209 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Qualified and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, Qualified, 'Qualified', 2)  #209 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #209 (line in Coconut source)
-                        _coconut_match_set_name_qualifier = _coconut_match_temp_9[0]  #209 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_9[1]  #209 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #209 (line in Coconut source)
-                            _coconut_match_check_0 = True  #209 (line in Coconut source)
-            if _coconut_match_check_0:  #209 (line in Coconut source)
-                qualifier = _coconut_match_set_name_qualifier  #209 (line in Coconut source)
-                name = _coconut_match_set_name_name  #209 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #210 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #209 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0]  #209 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_8, Qualified)):  #209 (line in Coconut source)
+                        _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Qualified and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, Qualified, 'Qualified', 2)  #209 (line in Coconut source)
+                        if _coconut_match_temp_9 is not None:  #209 (line in Coconut source)
+                            _coconut_match_set_name_qualifier = _coconut_match_temp_9[0]  #209 (line in Coconut source)
+                            _coconut_match_set_name_name = _coconut_match_temp_9[1]  #209 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #209 (line in Coconut source)
+                                _coconut_match_check_0 = True  #209 (line in Coconut source)
+                if _coconut_match_check_0:  #209 (line in Coconut source)
+                    qualifier = _coconut_match_set_name_qualifier  #209 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #209 (line in Coconut source)
 
-                return (f"({identifierText(qualifier)}).{identifierText(name)}")  #210 (line in Coconut source)
+                    return (f"({identifierText(qualifier)}).{identifierText(name)}")  #210 (line in Coconut source)
 
         if not _coconut_match_check_0:  #212 (line in Coconut source)
             if _coconut_match_args_len == 1:  #212 (line in Coconut source)

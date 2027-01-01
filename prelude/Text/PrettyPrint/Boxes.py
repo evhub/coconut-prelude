@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1925542c
+# __coconut_hash__ = 0x953aee81
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/PrettyPrint/Boxes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -510,12 +510,12 @@ def _with_word(lines: T.Tuple[str, ...], word: str, width: int) -> T.Tuple[str, 
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #136 (line in Coconut source)
     if TYPE_CHECKING:  #136 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #136 (line in Coconut source)
-        _coconut_match_set_name_last = _coconut_sentinel  #136 (line in Coconut source)
-        _coconut_match_set_name_done = _coconut_sentinel  #136 (line in Coconut source)
-        last = _coconut_sentinel  #136 (line in Coconut source)
-        done = _coconut_sentinel  #136 (line in Coconut source)
+        _coconut_match_set_name_last = _coconut.unmatched  #136 (line in Coconut source)
+        _coconut_match_set_name_done = _coconut.unmatched  #136 (line in Coconut source)
+        last = _coconut.unmatched  #136 (line in Coconut source)
+        done = _coconut.unmatched  #136 (line in Coconut source)
     if (not TYPE_CHECKING and _coconut_type(_coconut_case_match_to_0) in _coconut_iterable_types or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0)):  #136 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0)  #136 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0) if TYPE_CHECKING or _coconut_type(_coconut_case_match_to_0) is not _coconut.list else _coconut_case_match_to_0  #136 (line in Coconut source)
         if _coconut.len(_coconut_match_temp_0) >= 1:  #136 (line in Coconut source)
             _coconut_match_set_name_last = _coconut_match_temp_0[-1]  #136 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_temp_0[:-1]  #136 (line in Coconut source)
@@ -526,6 +526,7 @@ def _with_word(lines: T.Tuple[str, ...], word: str, width: int) -> T.Tuple[str, 
         done = _coconut_match_set_name_done  #136 (line in Coconut source)
     if _coconut_case_match_check_0 and not (len(last) + len(word) + 1 <= width):  #136 (line in Coconut source)
         _coconut_case_match_check_0 = False  #136 (line in Coconut source)
+
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and (not _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types))):  #136 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (*done, last)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #136 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #136 (line in Coconut source)
@@ -761,8 +762,8 @@ def _rendered(rows: int, cols: int, content: Content) -> T.List[str]:  #246 (lin
     if _coconut_case_match_check_2 is False:  #249 (line in Coconut source)
         if TYPE_CHECKING:  #249 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #249 (line in Coconut source)
-            _coconut_match_set_name_t = _coconut_sentinel  #249 (line in Coconut source)
-            t = _coconut_sentinel  #249 (line in Coconut source)
+            _coconut_match_set_name_t = _coconut.unmatched  #249 (line in Coconut source)
+            t = _coconut.unmatched  #249 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Text):  #249 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Text and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, Text, 'Text', 1)  #249 (line in Coconut source)
             if _coconut_match_temp_7 is not None:  #249 (line in Coconut source)
@@ -775,8 +776,8 @@ def _rendered(rows: int, cols: int, content: Content) -> T.List[str]:  #246 (lin
     if _coconut_case_match_check_2 is False:  #250 (line in Coconut source)
         if TYPE_CHECKING:  #250 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #250 (line in Coconut source)
-            _coconut_match_set_name_boxes = _coconut_sentinel  #250 (line in Coconut source)
-            boxes = _coconut_sentinel  #250 (line in Coconut source)
+            _coconut_match_set_name_boxes = _coconut.unmatched  #250 (line in Coconut source)
+            boxes = _coconut.unmatched  #250 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Row):  #250 (line in Coconut source)
             _coconut_match_temp_8 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Row and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, Row, 'Row', 1)  #250 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #250 (line in Coconut source)
@@ -790,8 +791,8 @@ def _rendered(rows: int, cols: int, content: Content) -> T.List[str]:  #246 (lin
     if _coconut_case_match_check_2 is False:  #253 (line in Coconut source)
         if TYPE_CHECKING:  #253 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #253 (line in Coconut source)
-            _coconut_match_set_name_boxes = _coconut_sentinel  #253 (line in Coconut source)
-            boxes = _coconut_sentinel  #253 (line in Coconut source)
+            _coconut_match_set_name_boxes = _coconut.unmatched  #253 (line in Coconut source)
+            boxes = _coconut.unmatched  #253 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Col):  #253 (line in Coconut source)
             _coconut_match_temp_9 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Col and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, Col, 'Col', 1)  #253 (line in Coconut source)
             if _coconut_match_temp_9 is not None:  #253 (line in Coconut source)
@@ -805,12 +806,12 @@ def _rendered(rows: int, cols: int, content: Content) -> T.List[str]:  #246 (lin
     if _coconut_case_match_check_2 is False:  #256 (line in Coconut source)
         if TYPE_CHECKING:  #256 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #256 (line in Coconut source)
-            _coconut_match_set_name_across = _coconut_sentinel  #256 (line in Coconut source)
-            _coconut_match_set_name_down = _coconut_sentinel  #256 (line in Coconut source)
-            _coconut_match_set_name_box = _coconut_sentinel  #256 (line in Coconut source)
-            across = _coconut_sentinel  #256 (line in Coconut source)
-            down = _coconut_sentinel  #256 (line in Coconut source)
-            box = _coconut_sentinel  #256 (line in Coconut source)
+            _coconut_match_set_name_across = _coconut.unmatched  #256 (line in Coconut source)
+            _coconut_match_set_name_down = _coconut.unmatched  #256 (line in Coconut source)
+            _coconut_match_set_name_box = _coconut.unmatched  #256 (line in Coconut source)
+            across = _coconut.unmatched  #256 (line in Coconut source)
+            down = _coconut.unmatched  #256 (line in Coconut source)
+            box = _coconut.unmatched  #256 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, SubBox):  #256 (line in Coconut source)
             _coconut_match_temp_10 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is SubBox and _coconut.len(_coconut_case_match_to_2) == 3 else _coconut_match_data_fields(_coconut_case_match_to_2, SubBox, 'SubBox', 3)  #256 (line in Coconut source)
             if _coconut_match_temp_10 is not None:  #256 (line in Coconut source)

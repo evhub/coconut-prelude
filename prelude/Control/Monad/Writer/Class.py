@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3fb83acc
+# __coconut_hash__ = 0xe82f63c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Monad/Writer/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -335,8 +335,6 @@ else:  #86 (line in Coconut source)
     -- pairs m's result with the output it produced (listen is overridden
     --  by the __listen__ method)
     """  #86 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #86 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #86 (line in Coconut source)
         while True:  #86 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #86 (line in Coconut source)
@@ -440,7 +438,7 @@ else:  #86 (line in Coconut source)
                     except _coconut.NameError:  #98 (line in Coconut source)
                         _coconut_tre_check_0 = False  #98 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #98 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(m.generalize())  #98 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (m.generalize(),), {}  #98 (line in Coconut source)
                         continue  #98 (line in Coconut source)
                     else:  #98 (line in Coconut source)
                         return _coconut_tail_call_of(listen)(m.generalize())  #98 (line in Coconut source)
@@ -519,8 +517,6 @@ else:  #103 (line in Coconut source)
     -- m returns a result and a function, which is applied to m's output
     --  (pass_ is overridden by the __pass__ method)
     """  #103 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #103 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #103 (line in Coconut source)
         while True:  #103 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #103 (line in Coconut source)
@@ -632,7 +628,7 @@ else:  #103 (line in Coconut source)
                     except _coconut.NameError:  #115 (line in Coconut source)
                         _coconut_tre_check_0 = False  #115 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #115 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(m.generalize())  #115 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (m.generalize(),), {}  #115 (line in Coconut source)
                         continue  #115 (line in Coconut source)
                     else:  #115 (line in Coconut source)
                         return _coconut_tail_call_of(pass_)(m.generalize())  #115 (line in Coconut source)
@@ -671,10 +667,10 @@ def listens(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any: 
         @_coconut_match_params('1 _coconut_match_arg_0')  #124 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #124 (line in Coconut source)
             if TYPE_CHECKING:  #124 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #124 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_sentinel  #124 (line in Coconut source)
-                a = _coconut_sentinel  #124 (line in Coconut source)
-                w = _coconut_sentinel  #124 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut.unmatched  #124 (line in Coconut source)
+                _coconut_match_set_name_w = _coconut.unmatched  #124 (line in Coconut source)
+                a = _coconut.unmatched  #124 (line in Coconut source)
+                w = _coconut.unmatched  #124 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #124 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #124 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f30c042
+# __coconut_hash__ = 0x65dd14c2
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -480,6 +480,7 @@ class Bayesian(_coconut_data_fields_Bayesian[_coconut_typevar_Z_0, _coconut_type
         _asdict = _coconut.data_fields_asdict  #245 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #245 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #245 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #245 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (prior, generative, likelihood,) = _coconut.data_field_getters(3)  #245 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #245 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('prior', 'generative', 'likelihood'))  #245 (line in Coconut source)

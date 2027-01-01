@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x80674c2f
+# __coconut_hash__ = 0x9bb58d92
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Polygons.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -751,6 +751,7 @@ class Cycle(_coconut_union_GraphPart[_coconut_typevar_A_0], _coconut_data_fields
         _asdict = _coconut.data_fields_asdict  #165 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #165 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #165 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #165 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (items,) = _coconut.data_field_getters(1)  #165 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #165 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('items',))  #165 (line in Coconut source)
@@ -784,6 +785,7 @@ class Hair(_coconut_union_GraphPart[_coconut_typevar_A_0], _coconut_data_fields_
         _asdict = _coconut.data_fields_asdict  #166 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #166 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #166 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #166 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (items,) = _coconut.data_field_getters(1)  #166 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #166 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('items',))  #166 (line in Coconut source)
@@ -815,8 +817,6 @@ def orbits(func: _coconut.typing.Callable[[int], int], n: int) -> T.List[GraphPa
         @_coconut_match_params('0 seen, i, walked', {"seen": 'frozenset[int]', "i": 'int', "walked": 'T.Tuple[int, ...]', "return": 'T.Tuple[int, ...]'}, closure={"frozenset": lambda: frozenset, "int": lambda: int, "T": lambda: T})  #181 (line in Coconut source)
         def walk(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #181 (line in Coconut source)
             """What comes after i that hasn't been seen, with everything that has."""  #181 (line in Coconut source)
-            def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #181 (line in Coconut source)
-                return (_coconut_match_args, _coconut_match_kwargs,)  #181 (line in Coconut source)
             while True:  #181 (line in Coconut source)
 
                 _coconut_match_check_3 = False  # type: _coconut.bool  #181 (line in Coconut source)
@@ -866,7 +866,7 @@ def orbits(func: _coconut.typing.Callable[[int], int], n: int) -> T.List[GraphPa
                         except _coconut.NameError:  #189 (line in Coconut source)
                             _coconut_tre_check_0 = False  #189 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #189 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(seen, step(i), (*walked, i))  #189 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (seen, step(i), (*walked, i),), {}  #189 (line in Coconut source)
                             continue  #189 (line in Coconut source)
                         else:  #189 (line in Coconut source)
                             return _coconut_tail_call_of(walk)(seen, step(i), (*walked, i))  #189 (line in Coconut source)

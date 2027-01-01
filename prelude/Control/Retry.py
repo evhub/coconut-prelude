@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe75e511
+# __coconut_hash__ = 0x51e072be
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -402,10 +402,10 @@ def fibonacciBackoff(base: int) -> RetryPolicyM:  #157 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #162 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #162 (line in Coconut source)
                 if TYPE_CHECKING:  #162 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_sentinel  #162 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_sentinel  #162 (line in Coconut source)
-                    a = _coconut_sentinel  #162 (line in Coconut source)
-                    b = _coconut_sentinel  #162 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut.unmatched  #162 (line in Coconut source)
+                    _coconut_match_set_name_b = _coconut.unmatched  #162 (line in Coconut source)
+                    a = _coconut.unmatched  #165 (line in Coconut source)
+                    b = _coconut.unmatched  #165 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #165 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #162 (line in Coconut source)
@@ -1105,10 +1105,10 @@ def retryOnError(  #476 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #487 (line in Coconut source)
             def _coconut_lambda_6(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #487 (line in Coconut source)
                 if TYPE_CHECKING:  #487 (line in Coconut source)
-                    _coconut_match_set_name_failure = _coconut_sentinel  #487 (line in Coconut source)
-                    _coconut_match_set_name_retry_it = _coconut_sentinel  #487 (line in Coconut source)
-                    failure = _coconut_sentinel  #487 (line in Coconut source)
-                    retry_it = _coconut_sentinel  #487 (line in Coconut source)
+                    _coconut_match_set_name_failure = _coconut.unmatched  #487 (line in Coconut source)
+                    _coconut_match_set_name_retry_it = _coconut.unmatched  #487 (line in Coconut source)
+                    failure = _coconut.unmatched  #487 (line in Coconut source)
+                    retry_it = _coconut.unmatched  #487 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #492 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #487 (line in Coconut source)
@@ -1198,8 +1198,8 @@ def simulatePolicy(n: int, policy: RetryPolicyM) -> T.Any:  #525 (line in Coconu
         @_coconut_match_params('1 _coconut_match_arg_0')  #530 (line in Coconut source)
         def _coconut_lambda_8(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #530 (line in Coconut source)
             if TYPE_CHECKING:  #530 (line in Coconut source)
-                _coconut_match_set_name_delays = _coconut_sentinel  #530 (line in Coconut source)
-                delays = _coconut_sentinel  #530 (line in Coconut source)
+                _coconut_match_set_name_delays = _coconut.unmatched  #530 (line in Coconut source)
+                delays = _coconut.unmatched  #531 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #531 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #530 (line in Coconut source)
@@ -1263,10 +1263,10 @@ def _report(delays: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, Maybe[i
         @_coconut_match_params('1 _coconut_match_arg_0')  #558 (line in Coconut source)
         def _coconut_lambda_9(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #558 (line in Coconut source)
             if TYPE_CHECKING:  #558 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #558 (line in Coconut source)
-                _coconut_match_set_name_delay = _coconut_sentinel  #558 (line in Coconut source)
-                i = _coconut_sentinel  #558 (line in Coconut source)
-                delay = _coconut_sentinel  #558 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut.unmatched  #558 (line in Coconut source)
+                _coconut_match_set_name_delay = _coconut.unmatched  #558 (line in Coconut source)
+                i = _coconut.unmatched  #558 (line in Coconut source)
+                delay = _coconut.unmatched  #558 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #558 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #558 (line in Coconut source)

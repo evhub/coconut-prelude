@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc701954a
+# __coconut_hash__ = 0x4ddfcd8f
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Scanner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1022,10 +1022,10 @@ def _unroll(s: Scanner, column: int) -> Scanner:  #319 (line in Coconut source)
         _coconut_case_match_check_2 = False  # type: _coconut.bool  #324 (line in Coconut source)
         if TYPE_CHECKING:  #324 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #324 (line in Coconut source)
-            _coconut_match_set_name_outer = _coconut_sentinel  #324 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #324 (line in Coconut source)
-            outer = _coconut_sentinel  #324 (line in Coconut source)
-            rest = _coconut_sentinel  #324 (line in Coconut source)
+            _coconut_match_set_name_outer = _coconut.unmatched  #324 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut.unmatched  #324 (line in Coconut source)
+            outer = _coconut.unmatched  #324 (line in Coconut source)
+            rest = _coconut.unmatched  #324 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #324 (line in Coconut source)
             _coconut_match_set_name_outer = _coconut_case_match_to_2[0]  #324 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_case_match_to_2[1]  #324 (line in Coconut source)
@@ -1035,6 +1035,7 @@ def _unroll(s: Scanner, column: int) -> Scanner:  #319 (line in Coconut source)
             rest = _coconut_match_set_name_rest  #324 (line in Coconut source)
         if _coconut_case_match_check_2 and not (s.indent > column):  #324 (line in Coconut source)
             _coconut_case_match_check_2 = False  #324 (line in Coconut source)
+
         if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_2, _coconut.str_like_types)):  #324 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (outer, rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #324 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #324 (line in Coconut source)
@@ -1472,14 +1473,15 @@ if TYPE_CHECKING:  #511 (line in Coconut source)
                 if TYPE_CHECKING:  #533 (line in Coconut source)
                     _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #533 (line in Coconut source)
                     assert _coconut_case_match_to_4 is not None  #533 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_sentinel  #533 (line in Coconut source)
-                    _coconut_case_m_1 = _coconut_sentinel  #533 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut.unmatched  #533 (line in Coconut source)
+                    _coconut_case_m_1 = _coconut.unmatched  #533 (line in Coconut source)
                 _coconut_match_set_name_m = _coconut_case_match_to_4  #533 (line in Coconut source)
                 _coconut_case_match_check_4 = True  #533 (line in Coconut source)
                 if _coconut_case_match_check_4:  #533 (line in Coconut source)
                     _coconut_case_m_1 = _coconut_match_set_name_m  #533 (line in Coconut source)
                 if _coconut_case_match_check_4 and not (s.source.text[_coconut_case_m_1.end()] not in _BLANKS):  #533 (line in Coconut source)
                     _coconut_case_match_check_4 = False  #533 (line in Coconut source)
+
                 if _coconut_case_match_check_4 is True:  #533 (line in Coconut source)
                     if TYPE_CHECKING:  #533 (line in Coconut source)
                         assert s.source.text[_coconut_case_m_1.end()] not in _BLANKS  #533 (line in Coconut source)
@@ -1579,14 +1581,15 @@ else:  #511 (line in Coconut source)
                     if TYPE_CHECKING:  #533 (line in Coconut source)
                         _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #533 (line in Coconut source)
                         assert _coconut_case_match_to_4 is not None  #533 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_sentinel  #533 (line in Coconut source)
-                        m = _coconut_sentinel  #533 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut.unmatched  #533 (line in Coconut source)
+                        m = _coconut.unmatched  #533 (line in Coconut source)
                     _coconut_match_set_name_m = _coconut_case_match_to_4  #533 (line in Coconut source)
                     _coconut_case_match_check_4 = True  #533 (line in Coconut source)
                     if _coconut_case_match_check_4:  #533 (line in Coconut source)
                         m = _coconut_match_set_name_m  #533 (line in Coconut source)
                     if _coconut_case_match_check_4 and not (s.source.text[m.end()] not in _BLANKS):  #533 (line in Coconut source)
                         _coconut_case_match_check_4 = False  #533 (line in Coconut source)
+
                     if _coconut_case_match_check_4 is True:  #533 (line in Coconut source)
                         if TYPE_CHECKING:  #533 (line in Coconut source)
                             assert s.source.text[m.end()] not in _BLANKS  #533 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d0fbe88
+# __coconut_hash__ = 0x63ffb060
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/IP/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -468,8 +468,8 @@ def _read_or_error(tp: T.Any, name: str, s: str) -> T.Any:  #221 (line in Coconu
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #223 (line in Coconut source)
     if TYPE_CHECKING:  #223 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #223 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #223 (line in Coconut source)
-        x = _coconut_sentinel  #223 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #223 (line in Coconut source)
+        x = _coconut.unmatched  #223 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #223 (line in Coconut source)
         _coconut_match_set_name_x = _coconut_case_match_to_0[0]  #223 (line in Coconut source)
         _coconut_case_match_check_0 = True  #223 (line in Coconut source)
@@ -738,10 +738,10 @@ def toSockAddr(address: (_coconut.typing.Tuple[IP, PortNumber])) -> SockAddr:  #
     if TYPE_CHECKING:  #339 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #339 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #339 (line in Coconut source)
-        _coconut_match_set_name_ip = _coconut_sentinel  #339 (line in Coconut source)
-        _coconut_match_set_name_port = _coconut_sentinel  #339 (line in Coconut source)
-        ip = _coconut_sentinel  #339 (line in Coconut source)
-        port = _coconut_sentinel  #339 (line in Coconut source)
+        _coconut_match_set_name_ip = _coconut.unmatched  #339 (line in Coconut source)
+        _coconut_match_set_name_port = _coconut.unmatched  #339 (line in Coconut source)
+        ip = _coconut.unmatched  #339 (line in Coconut source)
+        port = _coconut.unmatched  #339 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2) and ((isinstance)(_coconut_case_match_to_1[0], IPv4)):  #339 (line in Coconut source)
         _coconut_match_set_name_ip = _coconut_case_match_to_1[0]  #339 (line in Coconut source)
         _coconut_match_set_name_port = _coconut_case_match_to_1[1]  #339 (line in Coconut source)
@@ -757,10 +757,10 @@ def toSockAddr(address: (_coconut.typing.Tuple[IP, PortNumber])) -> SockAddr:  #
         if TYPE_CHECKING:  #340 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #340 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #340 (line in Coconut source)
-            _coconut_match_set_name_ip = _coconut_sentinel  #340 (line in Coconut source)
-            _coconut_match_set_name_port = _coconut_sentinel  #340 (line in Coconut source)
-            ip = _coconut_sentinel  #340 (line in Coconut source)
-            port = _coconut_sentinel  #340 (line in Coconut source)
+            _coconut_match_set_name_ip = _coconut.unmatched  #340 (line in Coconut source)
+            _coconut_match_set_name_port = _coconut.unmatched  #340 (line in Coconut source)
+            ip = _coconut.unmatched  #340 (line in Coconut source)
+            port = _coconut.unmatched  #340 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 2):  #340 (line in Coconut source)
             _coconut_match_set_name_ip = _coconut_case_match_to_1[0]  #340 (line in Coconut source)
             _coconut_match_set_name_port = _coconut_case_match_to_1[1]  #340 (line in Coconut source)
@@ -871,6 +871,7 @@ class AddrRange(_coconut_data_fields_AddrRange[_coconut_typevar_A_4], _coconut.t
         _replace = _coconut.data_fields_replace  #382 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #382 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #382 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #382 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (addr, mlen,) = _coconut.data_field_getters(2)  #382 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #382 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6cf42f77
+# __coconut_hash__ = 0x7e28f4f1
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Apecs/Components.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -167,6 +167,7 @@ class Not(_coconut_data_fields_Not[_coconut_typevar_C_0], _coconut.typing.Generi
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (component,) = _coconut.data_field_getters(1)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
@@ -218,6 +219,7 @@ class Filter(_coconut_data_fields_Filter[_coconut_typevar_C_1], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (component,) = _coconut.data_field_getters(1)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 
@@ -321,8 +323,8 @@ class MaybeStore(Store):  #95 (line in Coconut source)
         _coconut_case_match_to_0 = x  #107 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #108 (line in Coconut source)
         if TYPE_CHECKING:  #108 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_sentinel  #108 (line in Coconut source)
-            value = _coconut_sentinel  #108 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut.unmatched  #108 (line in Coconut source)
+            value = _coconut.unmatched  #108 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #108 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #108 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #108 (line in Coconut source)
@@ -372,8 +374,8 @@ class EitherStore(Store):  #114 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #131 (line in Coconut source)
         if TYPE_CHECKING:  #131 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #131 (line in Coconut source)
-            _coconut_match_set_name_value = _coconut_sentinel  #131 (line in Coconut source)
-            value = _coconut_sentinel  #131 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut.unmatched  #131 (line in Coconut source)
+            value = _coconut.unmatched  #131 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #131 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #131 (line in Coconut source)
@@ -386,8 +388,8 @@ class EitherStore(Store):  #114 (line in Coconut source)
         if _coconut_case_match_check_1 is False:  #133 (line in Coconut source)
             if TYPE_CHECKING:  #133 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #133 (line in Coconut source)
-                _coconut_match_set_name_value = _coconut_sentinel  #133 (line in Coconut source)
-                value = _coconut_sentinel  #133 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut.unmatched  #133 (line in Coconut source)
+                value = _coconut.unmatched  #133 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #133 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #133 (line in Coconut source)
                 if _coconut_match_temp_2 is not None:  #133 (line in Coconut source)

@@ -13,6 +13,7 @@ from prelude.base.classes import (
     seqAr,
     seqM,
     bind,
+    asTypeOf,
     rebuild,
     mappend,
     mempty,
@@ -26,6 +27,7 @@ from prelude.base.types import (
     gt,
     Maybe,
     Just,
+    Right,
     nothing,
     _require_some,
 )
@@ -377,7 +379,34 @@ def foldlM[A, B](func: (B, A) -> T.Any, init: B, xs: A$[]) -> T.Any =
     import Data.Foldable
     foldlM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
     """
-    foldr((x, k) => (acc => func(acc, x) `bind` k), (acc => pure(acc)), xs)(init)
+    _fold_rest(func, tuple(toList(xs)), 0, init, None)
+
+
+def _holds_result(m: T.Any) -> bool =
+    """Whether an action is only its result in something, as with Maybe's Just, Either's Right, and Identity."""
+    from prelude.base.newtype import Newtype
+    (
+        m `isinstance` (Just, Right)
+        or getattr(type(m), "__bind__", None) is Newtype.__bind__
+    )
+
+
+def _fold_rest(
+    func: (T.Any, T.Any) -> T.Any,
+    xs: T.Any[],
+    i: int,
+    acc: T.Any,
+    last: T.Any,
+) -> T.Any:
+    """Goes on from acc, which is in last if that's something that holds it."""
+    if i == len(xs):
+        return pure(acc) if last is None else pure(acc) `asTypeOf` last
+    found = func(acc, xs[i])
+    m = found if last is None else found `asTypeOf` last
+    if _holds_result(m):
+        # (binding these is only going on with what's inside, which needs no stack here)
+        return _fold_rest(func, xs, i + 1, m[0], m)
+    return m `bind` _fold_rest$(func, xs, i + 1, ?, None)
 
 
 # Traversable:

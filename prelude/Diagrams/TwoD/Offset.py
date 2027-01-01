@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ef6c716
+# __coconut_hash__ = 0x9f0d0a1f
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Offset.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -501,6 +501,7 @@ def _joined(  #153 (line in Coconut source)
             _coconut_case_match_check_0 = True  #166 (line in Coconut source)
     if _coconut_case_match_check_0 and not (outside):  #166 (line in Coconut source)
         _coconut_case_match_check_0 = False  #166 (line in Coconut source)
+
     if _coconut_case_match_check_0 is True:  #166 (line in Coconut source)
         if TYPE_CHECKING:  #166 (line in Coconut source)
             assert outside  #166 (line in Coconut source)
@@ -514,10 +515,11 @@ def _joined(  #153 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #168 (line in Coconut source)
         if _coconut_case_match_check_0 and not (outside):  #168 (line in Coconut source)
             _coconut_case_match_check_0 = False  #168 (line in Coconut source)
+        # the lines through p and q, which are perpendicular to those from the corner, meet there
         if _coconut_case_match_check_0 is True:  #168 (line in Coconut source)
             if TYPE_CHECKING:  #168 (line in Coconut source)
                 assert outside  #168 (line in Coconut source)
-            # the lines through p and q, which are perpendicular to those from the corner, meet there
+
             middle = before + after  #170 (line in Coconut source)
             tip = corner.unP + middle * (  #171 (line in Coconut source)
                 2 * r * r / (middle.x * middle.x + middle.y * middle.y or 1))  #172 (line in Coconut source)

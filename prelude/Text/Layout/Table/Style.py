@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcd6dd429
+# __coconut_hash__ = 0x192c485e
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Text/Layout/Table/Style.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -367,6 +367,7 @@ class TableStyle(_coconut_data_fields_TableStyle[_coconut_typevar_R_0, _coconut_
         _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (headerSepH, headerSepLC, headerSepRC, headerSepC, headerTopH, headerTopL, headerTopR, headerTopC, headerL, headerR, headerC, rowHeaderSepV, rowHeaderSepTC, rowHeaderSepBC, rowHeaderSepC, rowHeaderLeftV, rowHeaderLeftT, rowHeaderLeftB, rowHeaderLeftC, rowHeaderT, rowHeaderB, rowHeaderC, bothHeadersTL, bothHeadersTR, bothHeadersBL, bothHeadersBR, bothHeadersL, bothHeadersR, bothHeadersT, bothHeadersB, groupL, groupR, groupC, groupSepH, groupSepC, groupSepLC, groupSepRC, groupTopC, groupTopL, groupTopR, groupTopH, groupBottomC, groupBottomL, groupBottomR, groupBottomH,) = _coconut.data_field_getters(45)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('headerSepH', 'headerSepLC', 'headerSepRC', 'headerSepC', 'headerTopH', 'headerTopL', 'headerTopR', 'headerTopC', 'headerL', 'headerR', 'headerC', 'rowHeaderSepV', 'rowHeaderSepTC', 'rowHeaderSepBC', 'rowHeaderSepC', 'rowHeaderLeftV', 'rowHeaderLeftT', 'rowHeaderLeftB', 'rowHeaderLeftC', 'rowHeaderT', 'rowHeaderB', 'rowHeaderC', 'bothHeadersTL', 'bothHeadersTR', 'bothHeadersBL', 'bothHeadersBR', 'bothHeadersL', 'bothHeadersR', 'bothHeadersT', 'bothHeadersB', 'groupL', 'groupR', 'groupC', 'groupSepH', 'groupSepC', 'groupSepLC', 'groupSepRC', 'groupTopC', 'groupTopL', 'groupTopR', 'groupTopH', 'groupBottomC', 'groupBottomL', 'groupBottomR', 'groupBottomH'))  #23 (line in Coconut source)

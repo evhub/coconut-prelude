@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0c03de5
+# __coconut_hash__ = 0x3b18b3e8
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_xml.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -198,8 +198,8 @@ def test_entities() -> None:  #87 (line in Coconut source)
     _coconut_case_match_to_0 = parseText(PS(), '<a b="&one;">&two;</a>')  #91 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
     if TYPE_CHECKING:  #92 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #92 (line in Coconut source)
-        err = _coconut_sentinel  #92 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut.unmatched  #92 (line in Coconut source)
+        err = _coconut.unmatched  #92 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #92 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #92 (line in Coconut source)
@@ -212,6 +212,8 @@ def test_entities() -> None:  #87 (line in Coconut source)
     if _coconut_case_match_check_0:  #92 (line in Coconut source)
         err = _coconut_match_set_name_err  #92 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #92 (line in Coconut source)
+        if TYPE_CHECKING:  #92 (line in Coconut source)
+            assert _coconut.isinstance(err, UnresolvedEntityException)  #92 (line in Coconut source)
         assert err.args == (frozenset({"one", "two"}),)  #93 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #94 (line in Coconut source)
         assert False  #95 (line in Coconut source)

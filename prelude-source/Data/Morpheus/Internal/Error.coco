@@ -1,0 +1,236 @@
+"""
+Data.Morpheus.Internal.Error: what a GraphQL response says about what's wrong.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Data.Aeson import Null, Object, String, Value, \encode, fromJSON, toJSON
+
+
+data Position(line: int, column: int):
+    """
+    data Position = Position {line :: Int, column :: Int}
+    -- where something is in a document. All of them are equal, since two
+    --  things are the same wherever they are.
+    """
+    def __eq__(self, other: object) -> bool = other `isinstance` Position
+
+    def __hash__(self) -> int = 0
+
+
+data Ref(refName: str, refPosition: Position):
+    """
+    data Ref name = Ref {refName :: name, refPosition :: Position}
+    """
+
+
+union ErrorType:
+    """
+    data ErrorType = Internal | Custom Text
+    """
+    data Internal
+    data Custom(customError: str)
+
+    with:
+        def __mappend__(self, other: ErrorType) -> ErrorType =
+            match (self, other):
+                case (Custom(x), Custom(y)) = Custom(x + ", " + y)
+                case _ = Internal()
+
+
+data GQLError(
+    message: str,
+    locations: Maybe[Position[]] = nothing,
+    path: Maybe[(str | int)[]] = nothing,
+    errorType: Maybe[ErrorType] = nothing,
+    extensions: Maybe[T.Mapping[str, Value]] = nothing,
+):
+    """
+    data GQLError = GQLError
+      { message :: Text, locations :: Maybe [Position], path :: Maybe [PropName],
+        errorType :: Maybe ErrorType, extensions :: Maybe (Map Text Value) }
+    -- what's in a path is a field's name, or an element's index. `<>` joins
+    --  two into one, and a str can be used wherever one is wanted.
+    """
+
+    def __mappend__(self, other: GQLError | str) -> GQLError =
+        GQLError(
+            self.message + err.message,
+            _both(self.locations, err.locations, (x, y) => [*x, *y]),
+            _both(self.path, err.path, (x, y) => [*x, *y]),
+            _both(self.errorType, err.errorType, (x, y) => x.__mappend__(y)),
+            _both(self.extensions, err.extensions, (x, y) => {**y, **x}),
+        ) where:
+            err = asError(other)
+
+    def sort_key(self) -> T.Any =
+        """What errors are in the order of: their places, and then their messages."""
+        (
+            self.locations.__fmap__(at => [(p.line, p.column) for p in at])
+            |> maybe$((), at => (at,)),
+            self.message,
+        )
+
+    def __toJSON__(self) -> Value =
+        Object({
+            "message": String(self.message),
+            **maybe({}, at => {"locations": toJSON([
+                {"line": p.line, "column": p.column} for p in at
+            ])}, self.locations),
+            **maybe({}, path => {"path": toJSON([*path])}, self.path),
+            **maybe({}, kind => {"type": (
+                String(kind.customError) if kind `isinstance` Custom else Null()
+            )}, self.errorType),
+            **maybe({}, more => {"extensions": toJSON(dict(more))}, self.extensions),
+        })
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, GQLError] =
+        match v:
+            case Object(fields) if "message" in fields = Right(GQLError(
+                T.cast(T.Any, _plain)(fields["message"]),
+                _optional(fields, "locations").__fmap__(
+                    at => [Position(p["line"], p["column"]) for p in at]
+                ),
+                _optional(fields, "path"),
+                _optional(fields, "type").__fmap__(Custom),
+                _optional(fields, "extensions").__fmap__(
+                    more => frozendict({k: toJSON(x) for k, x in more.items()})
+                ),
+            ))
+            case _ = Left("a GraphQL error needs a message")
+
+
+def _plain(v: Value) -> T.Any = T.cast(T.Any, fromJSON(T.Any, v)).x
+
+
+def _optional(fields: T.Mapping[str, Value], name: str) -> Maybe[T.Any] = (
+    nothing
+    if (fields.get(name) ?? Null()) `isinstance` Null
+    else Just(_plain(fields[name]))
+)
+
+
+case def _both:
+    """Haskell's `<>` of two Maybes."""
+    type(x: Maybe[T.Any], y: Maybe[T.Any], join: (T.Any, T.Any) -> T.Any) -> Maybe[T.Any]
+    case(Just(x), Just(y), join) = Just(join(x, y))
+    case(Nothing(), y, _) = y
+    case(x, Nothing(), _) = x
+
+
+def asError(err: GQLError | str) -> GQLError =
+    err if err `isinstance` GQLError else GQLError(err)
+
+
+def internal(err: GQLError | str) -> GQLError =
+    """
+    internal :: GQLError -> GQLError
+    -- an error that isn't the request's fault
+    """
+    asError(err)._replace(errorType=Just(Internal()))
+
+
+def isInternal(err: GQLError) -> bool =
+    """
+    isInternal :: GQLError -> Bool
+    """
+    maybe(False, (. `isinstance` Internal), err.errorType)
+
+
+def custom(err: GQLError | str, name: str) -> GQLError =
+    """
+    custom :: GQLError -> Text -> GQLError
+    -- an error of a type of your own
+    """
+    asError(err)._replace(errorType=Just(Custom(name)))
+
+
+def isCustom(err: GQLError) -> bool =
+    """
+    isCustom :: GQLError -> Bool
+    """
+    maybe(False, (. `isinstance` Custom), err.errorType)
+
+
+def getCustomErrorType(err: GQLError) -> Maybe[str] =
+    """
+    getCustomErrorType :: GQLError -> Maybe Text
+    """
+    match err.errorType:
+        case Just(Custom(name)) = Just(name)
+        case _ = nothing
+
+
+def at(err: GQLError | str, position: Position) -> GQLError =
+    """
+    at :: GQLError -> Position -> GQLError
+    """
+    atPositions(err, [position])
+
+
+def atPositions(err: GQLError | str, positions: Position$[]) -> GQLError =
+    """
+    atPositions :: Foldable t => GQLError -> t Position -> GQLError
+    """
+    (
+        found._replace(locations=Just([*maybe((), ident, found.locations), *places]))
+        if places
+        else found
+    ) where:
+        found = asError(err)
+        places = list(positions)
+
+
+def withPath(err: GQLError | str, path: (str | int)[]) -> GQLError =
+    """
+    withPath :: GQLError -> [PropName] -> GQLError
+    """
+    asError(err)._replace(path=Just(path)) if path else asError(err)
+
+
+def withExtensions(err: GQLError | str, extensions: T.Mapping[str, T.Any]) -> GQLError =
+    """
+    withExtensions :: GQLError -> Map Text Value -> GQLError
+    """
+    asError(err)._replace(
+        extensions=Just(frozendict({k: toJSON(x) for k, x in extensions.items()}))
+    )
+
+
+def quoted(name: str) -> str =
+    """A name in a message."""
+    f'"{name}"'
+
+
+def manyQuoted(names: str$[]) -> str = ", ".join(map(quoted, names))
+
+
+def renderGQLErrors(errors: GQLError$[]) -> str =
+    """
+    renderGQLErrors :: GQLErrors -> String
+    """
+    \encode(list(errors)).decode("utf-8")
+
+
+__all__ = [
+    "asError",
+    "at",
+    "atPositions",
+    "custom",
+    "Custom",
+    "ErrorType",
+    "getCustomErrorType",
+    "GQLError",
+    "internal",
+    "isCustom",
+    "isInternal",
+    "manyQuoted",
+    "Position",
+    "quoted",
+    "Ref",
+    "renderGQLErrors",
+    "withExtensions",
+    "withPath",
+]

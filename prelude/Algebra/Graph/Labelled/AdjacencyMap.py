@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed3f2afa
+# __coconut_hash__ = 0x5984e9a2
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Labelled/AdjacencyMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -164,6 +164,7 @@ class AdjacencyMap(_coconut_data_fields_AdjacencyMap[_coconut_typevar_E_0, _coco
         _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #27 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (adjacencyMap,) = _coconut.data_field_getters(1)  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #27 (line in Coconut source)
@@ -757,6 +758,7 @@ class _From(_coconut_data_fields__From[_coconut_typevar_E_24, _coconut_typevar_A
         _asdict = _coconut.data_fields_asdict  #324 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #324 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #324 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #324 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x, e,) = _coconut.data_field_getters(2)  #324 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #324 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x', 'e'))  #324 (line in Coconut source)

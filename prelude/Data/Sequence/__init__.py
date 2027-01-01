@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8defe501
+# __coconut_hash__ = 0x39535c6c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Sequence/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -172,6 +172,7 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], Monadic[_coconut_typev
     if not TYPE_CHECKING:  #31 (line in Coconut source)
         items: _coconut.typing.Tuple[_coconut_typevar_A_0, ...]  #31 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #31 (line in Coconut source)
         __reversed__ = _coconut.data_reversed  #31 (line in Coconut source)
@@ -283,6 +284,7 @@ class EmptyL(_coconut_union_ViewL[_coconut_typevar_A_1], _coconut.collections.na
         _asdict = _coconut.data_fields_asdict  #75 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #75 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #75 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #75 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #75 (line in Coconut source)
 
 if TYPE_CHECKING:  #76 (line in Coconut source)
@@ -319,6 +321,7 @@ class ConsL(_coconut_union_ViewL[_coconut_typevar_A_1], _coconut_data_fields_Con
         _asdict = _coconut.data_fields_asdict  #76 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #76 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #76 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #76 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #76 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #76 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  #76 (line in Coconut source)
@@ -362,6 +365,7 @@ class EmptyR(_coconut_union_ViewR[_coconut_typevar_A_2], _coconut.collections.na
         _asdict = _coconut.data_fields_asdict  #84 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #84 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #84 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #84 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #84 (line in Coconut source)
 
 if TYPE_CHECKING:  #85 (line in Coconut source)
@@ -398,6 +402,7 @@ class SnocR(_coconut_union_ViewR[_coconut_typevar_A_2], _coconut_data_fields_Sno
         _asdict = _coconut.data_fields_asdict  #85 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #85 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #85 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #85 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (init, last,) = _coconut.data_field_getters(2)  #85 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #85 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('init', 'last'))  #85 (line in Coconut source)
@@ -743,10 +748,10 @@ def traverseWithIndex(func: _coconut.typing.Callable[[int, A], T.Any], s: Seq[A]
         @_coconut_match_params('1 _coconut_match_arg_0')  #315 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #315 (line in Coconut source)
             if TYPE_CHECKING:  #315 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #315 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #315 (line in Coconut source)
-                i = _coconut_sentinel  #315 (line in Coconut source)
-                x = _coconut_sentinel  #315 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut.unmatched  #315 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #315 (line in Coconut source)
+                i = _coconut.unmatched  #315 (line in Coconut source)
+                x = _coconut.unmatched  #315 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #315 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #315 (line in Coconut source)
@@ -1065,10 +1070,10 @@ def unfoldl(func: _coconut.typing.Callable[[B], Maybe[(_coconut.typing.Tuple[B, 
             @_coconut_match_params('1 _coconut_match_arg_0')  #516 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #516 (line in Coconut source)
                 if TYPE_CHECKING:  #516 (line in Coconut source)
-                    _coconut_match_set_name_b2 = _coconut_sentinel  #516 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_sentinel  #516 (line in Coconut source)
-                    b2 = _coconut_sentinel  #516 (line in Coconut source)
-                    a = _coconut_sentinel  #516 (line in Coconut source)
+                    _coconut_match_set_name_b2 = _coconut.unmatched  #516 (line in Coconut source)
+                    _coconut_match_set_name_a = _coconut.unmatched  #516 (line in Coconut source)
+                    b2 = _coconut.unmatched  #517 (line in Coconut source)
+                    a = _coconut.unmatched  #517 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #517 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #516 (line in Coconut source)

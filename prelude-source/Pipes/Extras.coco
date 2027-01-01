@@ -1,0 +1,246 @@
+"""
+Pipes.Extras (the pipes-extras package): pipes for a part of what goes by, and
+ones from Control.Foldl's folds.
+
+    runEffect(each([Left(1), Right("a")]) >-> left(P.map((. + 1))) >-> P.print)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure, seqM
+from prelude.base.io import IO, getLine, putStr, putStrLn
+from prelude.base.show import \show as _show
+from prelude.base.types import Either, Right
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Foldl import Fold, FoldM, impurely, purely
+from prelude.Control.Lens.Prism import Prism, _Left, _Right, withPrism
+from prelude.Control.Lens.Setter import Setter, sets
+from prelude.Pipes import (
+    Awaited, Finished, Pipe, Producer, Proxy, Stepped, Yielded, await_, cat, connect,
+    feed, for_, request, respond, runEffect, step, yield_, _Action, _Return,
+)
+import prelude.Pipes.Prelude as P
+
+
+def arr[A, B](func: A -> B) -> Pipe[A, B, T.Never] =
+    """
+    arr :: Monad m => (a -> b) -> Pipe a b m r
+    """
+    P.map(func)
+
+
+def select(
+    inject: T.Any -> T.Any,
+    project: T.Any -> Either[T.Any, T.Any],
+    pipe: Pipe[T.Any, T.Any, T.Any],
+) -> Pipe[T.Any, T.Any, T.Any] =
+    """
+    select :: Monad m => (b -> t) -> (s -> Either t a) -> Pipe a b m r -> Pipe s t m r
+    -- a pipe for what project gives a Right of. The Lefts go past it
+    """
+    feed(_wanted(project), for_(pipe, inject ..> yield_))
+
+
+def _wanted(project: T.Any -> Either[T.Any, T.Any]) -> Pipe[T.Any, T.Any, T.Any] =
+    """The next value that project gives a Right of, yielding the Lefts."""
+    await_ `bind` (project ..> (found => (
+        _Return(found.x) if found `isinstance` Right
+        else yield_(found.x) `bind` (_ => _wanted(project))
+    )))
+
+
+def select_(prism: Prism, pipe: Pipe[T.Any, T.Any, T.Any]) -> Pipe[T.Any, T.Any, T.Any] =
+    """
+    select' :: Monad m => Prism s t a b -> Pipe a b m r -> Pipe s t m r
+    """
+    withPrism(prism, select$(?, ?, pipe))
+
+
+#: left :: Monad m => Pipe a b m r -> Pipe (Either a x) (Either b x) m r
+left: Pipe[T.Any, T.Any, T.Any] -> Pipe[T.Any, T.Any, T.Any] = select_$(_Left)
+
+#: right :: Monad m => Pipe a b m r -> Pipe (Either x a) (Either x b) m r
+right: Pipe[T.Any, T.Any, T.Any] -> Pipe[T.Any, T.Any, T.Any] = select_$(_Right)
+
+
+def splitPipes(
+    one: Pipe[T.Any, T.Any, T.Any],
+    other: Pipe[T.Any, T.Any, T.Any],
+) -> Pipe[T.Any, T.Any, T.Any] =
+    """
+    (+++) :: Monad m => Pipe a b m r -> Pipe c d m r -> Pipe (Either a c) (Either b d) m r
+    -- one for the Lefts, and one for the Rights
+    """
+    connect(left(one), right(other))
+
+
+#: input :: Monad m => Setter (Proxy x' b y' y m r) (Proxy x' a y' y m r) a b
+#: -- changes what a pipe is given
+\input: Setter = sets((func, p) => feed(await_.__fmap__(func), p))
+
+#: output :: Monad m => Setter (Proxy x' x y' a m r) (Proxy x' x y' b m r) a b
+#: -- changes what a pipe yields
+output: Setter = sets((func, p) => for_(p, func ..> respond))
+
+
+def _allowed(x: T.Any) -> IO[bool] =
+    putStrLn(f"Allow <{_show(x)}> [Y/n]?") `seqM` getLine `bind` (answer => (
+        pure(answer.lower() in ("", "y", "yes"))
+        if answer.lower() in ("", "y", "yes", "n", "no")
+        else putStrLn("Please enter (y)es or (n)o.") `seqM` _allowed(x)
+    ))
+
+
+#: check :: Show a => Pipe a a IO r
+#: -- asks whether to let each value through
+check: Pipe[T.Any, T.Any, T.Never] = P.filterM(_allowed ..> liftIO)
+
+
+def delay(seconds: float) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    delay :: Double -> Pipe a a IO r
+    -- waits after each value
+    """
+    for_(cat, x => yield_(x) `bind` (
+        _ => _Action(liftIO(threadDelay(int(seconds * 1_000_000))))
+    ))
+
+
+def _progress(n: int) -> Pipe[T.Any, T.Any, T.Never] =
+    _Action(liftIO(putStr(shown))) `seqM` await_ `bind` yield_ `bind` (
+        _ => _Action(liftIO(putStr("\b" * len(shown))))
+    ) `bind` (_ => _progress(n + 1)) where:
+        shown = f"{'|/-\\'[n % 4]} {n}"
+
+
+#: progress :: Pipe a a IO r
+#: -- shows how many values have gone by
+progress: Pipe[T.Any, T.Any, T.Never] = _progress(0)
+
+
+def fold[A, B](f: Fold[A, B], p: Producer[A, T.Any]) -> T.Any =
+    """
+    fold :: Monad m => Fold a b -> Producer a m () -> m b
+    """
+    purely((func, begin, done) => P.fold(func, begin, done, p), f)
+
+
+def foldM(f: FoldM[T.Any, T.Any], p: Producer[T.Any, T.Any]) -> T.Any =
+    """
+    foldM :: Monad m => FoldM m a b -> Producer a m () -> m b
+    """
+    impurely((func, begin, done) => P.foldM(func, begin, done, p), f)
+
+
+def \scan[A, B](f: Fold[A, B]) -> Pipe[A, B, T.Never] =
+    """
+    scan :: Monad m => Fold a b -> Pipe a b m r
+    """
+    purely(P.scan, f)
+
+
+def scanM(f: FoldM[T.Any, T.Any]) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    scanM :: Monad m => FoldM m a b -> Pipe a b m r
+    """
+    impurely(P.scanM, f)
+
+
+def scan1i[A](func: (A, A) -> A) -> Pipe[A, A, T.Never] =
+    """
+    scan1i :: Monad m => (a -> a -> a) -> Pipe a a m r
+    -- begins with the first value
+    """
+    scan1(func, ident, ident)
+
+
+def scan1iM(func: (T.Any, T.Any) -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    scan1iM :: Monad m => (a -> a -> m a) -> Pipe a a m r
+    """
+    scan1M(func, pure, pure)
+
+
+def scan1[A, X, B](
+    func: (X, A) -> X,
+    begin: A -> X,
+    done: X -> B,
+) -> Pipe[A, B, T.Never] =
+    """
+    scan1 :: Monad m => (x -> a -> x) -> (a -> x) -> (x -> b) -> Pipe a b m r
+    """
+    T.cast(T.Any, await_) `bind` (x => P.scan(func, begin(x), done))
+
+
+def scan1M(
+    func: (T.Any, T.Any) -> T.Any,
+    begin: T.Any -> T.Any,
+    done: T.Any -> T.Any,
+) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    scan1M :: Monad m => (x -> a -> m x) -> (a -> m x) -> (x -> m b) -> Pipe a b m r
+    """
+    await_ `bind` (x => P.scanM(func, begin(x), done))
+
+
+def toProxy(
+    use: (
+        (T.Any, T.Any -> T.Any) -> T.Any,
+        (T.Any, T.Any -> T.Any) -> T.Any,
+    ) -> Proxy[T.Any, T.Any, T.Any],
+) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    toProxy :: Monad n => (forall m. Monad m => (a' -> (a -> m r) -> m r) -> (b -> (b' -> m r) -> m r) -> m r) -> Proxy a' a b' b n r
+    -- a proxy from its use of a function for requests and one for responses,
+    --  which take what to go on with
+    """
+    use((x, go_on) => request(x) `bind` go_on, (x, go_on) => respond(x) `bind` go_on)
+
+
+def fromProxy(
+    p: Proxy[T.Any, T.Any, T.Any],
+    on_request: (T.Any, T.Any -> T.Any) -> T.Any,
+    on_respond: (T.Any, T.Any -> T.Any) -> T.Any,
+) -> T.Any =
+    """
+    fromProxy :: Monad m => Proxy a' a b' b m r -> (a' -> (a -> m r) -> m r) -> (b -> (b' -> m r) -> m r) -> m r
+    """
+    runEffect(step(p)) `bind` _use_step$(on_request, on_respond)
+
+
+case def _use_step:
+    type(
+        on_request: (T.Any, T.Any -> T.Any) -> T.Any,
+        on_respond: (T.Any, T.Any -> T.Any) -> T.Any,
+        stepped: Stepped[T.Any, T.Any, T.Any],
+    ) -> T.Any
+    case(_, _, Finished(r)) = pure(r)
+    case(on_request, on_respond, Awaited(x, resume)) =
+        on_request(x, y => fromProxy(resume(y), on_request, on_respond))
+    case(on_request, on_respond, Yielded(x, resume)) =
+        on_respond(x, y => fromProxy(resume(y), on_request, on_respond))
+
+
+__all__ = [
+    "arr",
+    "left",
+    "right",
+    "splitPipes",
+    "select",
+    "input",
+    "output",
+    "select_",
+    "check",
+    "delay",
+    "progress",
+    "fold",
+    "foldM",
+    "scan",
+    "scanM",
+    "scan1",
+    "scan1M",
+    "scan1i",
+    "scan1iM",
+    "toProxy",
+    "fromProxy",
+]

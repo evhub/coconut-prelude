@@ -3,6 +3,9 @@ Data.Text.IO: Text input and output. Since Text is str, these are the
 System.IO functions.
 """
 
+import typing as T
+
+from prelude.base.io import IO
 from prelude.System.IO import (
     putStr,
     putStrLn,
@@ -19,6 +22,15 @@ from prelude.System.IO import (
 )
 
 
+def hGetChunk(handle: T.Any) -> IO[str] =
+    """
+    hGetChunk :: Handle -> IO Text
+    -- some of what's left, without waiting for more than a line from a handle
+    --  that isn't a file. At the end, it's empty
+    """
+    IO(() => handle.read(8192) if handle.seekable() else handle.readline(8192))
+
+
 __all__ = [
     "putStr",
     "putStrLn",
@@ -28,6 +40,7 @@ __all__ = [
     "readFile",
     "writeFile",
     "appendFile",
+    "hGetChunk",
     "hGetLine",
     "hGetContents",
     "hPutStr",

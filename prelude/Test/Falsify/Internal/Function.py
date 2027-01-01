@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x33755c7a
+# __coconut_hash__ = 0x604c2360
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Test/Falsify/Internal/Function.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -198,6 +198,7 @@ class Fun(_coconut_data_fields_Fun[_coconut_typevar_A_0, _coconut_typevar_B_0], 
         _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #40 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (concrete, defaultValue, isFullyShrunk,) = _coconut.data_field_getters(3)  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
@@ -449,8 +450,8 @@ def _chosen(n: int, x: T.Any, i: int=0) -> (_coconut.typing.Tuple[int, T.Any]): 
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #211 (line in Coconut source)
         if TYPE_CHECKING:  #211 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #211 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_sentinel  #211 (line in Coconut source)
-            y = _coconut_sentinel  #211 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut.unmatched  #211 (line in Coconut source)
+            y = _coconut.unmatched  #211 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #211 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #211 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #211 (line in Coconut source)
@@ -460,6 +461,7 @@ def _chosen(n: int, x: T.Any, i: int=0) -> (_coconut.typing.Tuple[int, T.Any]): 
             y = _coconut_match_set_name_y  #211 (line in Coconut source)
         if _coconut_case_match_check_0 and not (i < n - 1):  #211 (line in Coconut source)
             _coconut_case_match_check_0 = False  #211 (line in Coconut source)
+
         if _coconut_case_match_check_0 is True:  #211 (line in Coconut source)
             if TYPE_CHECKING:  #211 (line in Coconut source)
                 assert i < n - 1  #211 (line in Coconut source)
@@ -467,8 +469,8 @@ def _chosen(n: int, x: T.Any, i: int=0) -> (_coconut.typing.Tuple[int, T.Any]): 
         if _coconut_case_match_check_0 is False:  #213 (line in Coconut source)
             if TYPE_CHECKING:  #213 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #213 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #213 (line in Coconut source)
-                y = _coconut_sentinel  #213 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut.unmatched  #213 (line in Coconut source)
+                y = _coconut.unmatched  #213 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #213 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #213 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #213 (line in Coconut source)
@@ -478,6 +480,7 @@ def _chosen(n: int, x: T.Any, i: int=0) -> (_coconut.typing.Tuple[int, T.Any]): 
                 y = _coconut_match_set_name_y  #213 (line in Coconut source)
             if _coconut_case_match_check_0 and not (i < n - 1):  #213 (line in Coconut source)
                 _coconut_case_match_check_0 = False  #213 (line in Coconut source)
+
             if _coconut_case_match_check_0 is True:  #213 (line in Coconut source)
                 if TYPE_CHECKING:  #213 (line in Coconut source)
                     assert i < n - 1  #213 (line in Coconut source)
@@ -492,6 +495,8 @@ def _chosen(n: int, x: T.Any, i: int=0) -> (_coconut.typing.Tuple[int, T.Any]): 
                     return _coconut_tail_call_of(_chosen)(n, y, i + 1)  #214 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #215 (line in Coconut source)
+            if TYPE_CHECKING:  #215 (line in Coconut source)
+                y = _coconut_sentinel  #215 (line in Coconut source)
             return (i, x)  #216 (line in Coconut source)
         return None  #208 (line in Coconut source)
 
@@ -543,35 +548,39 @@ else:  #228 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #228 (line in Coconut source)
         if not _coconut_match_check_0:  #231 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #231 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #231 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_2) == 0):  #231 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #231 (line in Coconut source)
-                        _coconut_match_check_0 = True  #231 (line in Coconut source)
-            if _coconut_match_check_0:  #231 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #231 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #231 (line in Coconut source)
+            if not TYPE_CHECKING:  #231 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)) else -1) if _coconut_match_args_len == 1 else -1  #231 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 0:  #231 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #231 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #231 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_2, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_2) == 0):  #231 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #231 (line in Coconut source)
+                            _coconut_match_check_0 = True  #231 (line in Coconut source)
+                if _coconut_match_check_0:  #231 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #231 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #231 (line in Coconut source)
 
-                return ()  #231 (line in Coconut source)
+                    return ()  #231 (line in Coconut source)
 
         if not _coconut_match_check_0:  #232 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #232 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #232 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 1):  #232 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_3[0]  #232 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #232 (line in Coconut source)
-                        _coconut_match_check_0 = True  #232 (line in Coconut source)
-            if _coconut_match_check_0:  #232 (line in Coconut source)
-                x = _coconut_match_set_name_x  #232 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #232 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([x])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #232 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 1:  #232 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #232 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[0]  #232 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_3, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_3) == 1):  #232 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #232 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #232 (line in Coconut source)
+                            _coconut_match_check_0 = True  #232 (line in Coconut source)
+                if _coconut_match_check_0:  #232 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #232 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #232 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([x])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #232 (line in Coconut source)
 
-                return x  #232 (line in Coconut source)
+                    return x  #232 (line in Coconut source)
 
         if not _coconut_match_check_0:  #233 (line in Coconut source)
             if _coconut_match_args_len == 1:  #233 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)):  #233 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut.list(_coconut_match_args[0])  #233 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut.list(_coconut_match_args[0]) if TYPE_CHECKING or _coconut_type(_coconut_match_args[0]) is not _coconut.list else _coconut_match_args[0]  #233 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_4) >= 1:  #233 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_4[0]  #233 (line in Coconut source)
                         _coconut_match_temp_5 = _coconut_match_temp_4[1:]  #233 (line in Coconut source)
@@ -627,10 +636,10 @@ def _list_of(maker: _Maker) -> _Maker:  #253 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #255 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #255 (line in Coconut source)
             if TYPE_CHECKING:  #255 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #255 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_sentinel  #255 (line in Coconut source)
-                x = _coconut_sentinel  #255 (line in Coconut source)
-                xs = _coconut_sentinel  #255 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #255 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut.unmatched  #255 (line in Coconut source)
+                x = _coconut.unmatched  #257 (line in Coconut source)
+                xs = _coconut.unmatched  #257 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #257 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #255 (line in Coconut source)

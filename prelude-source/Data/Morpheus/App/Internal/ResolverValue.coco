@@ -1,0 +1,336 @@
+"""
+Data.Morpheus.App.Internal.ResolverValue: what fields are resolved to, and what
+whole APIs are resolved with.
+
+Anything that a field can have is also written as a plain Python value: None,
+text, numbers, bools, lists, and dicts from fields to their resolvers, which
+`asResolverValue` understands.
+"""
+
+import typing as T
+from collections import abc
+
+from prelude.base.types import Just, Maybe, Nothing, error, nothing
+from prelude.Data.Aeson import Array, Bool, Number, Object, String, toJSON
+import prelude.Data.Aeson as _A
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    ResolverState, asResolver, asks, isResolver,
+)
+from prelude.Data.Morpheus.Internal.AST import (
+    ScalarValue,
+    decodeScientific,
+    replaceValue,
+)
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.Error import internal
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, failed
+
+
+#: type ResolverEntry m = (FieldName, m (ResolverValue m))
+#: -- or the value itself, if nothing has to be done for it
+type ResolverEntry = (str; T.Any)
+
+#: newtype ObjectTypeResolver m = ObjectTypeResolver
+#:   {objectFields :: HashMap FieldName (m (ResolverValue m))}
+type ObjectTypeResolver = T.Mapping[str, T.Any]
+
+
+data NamedResolverRef(resolverTypeName: str, resolverArgument: _AST.Value[]):
+    """
+    data NamedResolverRef = NamedResolverRef
+      {resolverTypeName :: TypeName, resolverArgument :: [ValidValue]}
+    """
+
+
+union ResolverValue:
+    """
+    data ResolverValue m
+      = ResNull
+      | ResScalar ScalarValue
+      | ResList [ResolverValue m]
+      | ResEnum TypeName
+      | ResObject (Maybe TypeName) (ObjectTypeResolver m)
+      | ResRef (m NamedResolverRef)
+      | ResLazy (m (ResolverValue m))
+    """
+    data ResNull
+    data ResScalar(value: ScalarValue)
+    data ResList(items: T.Any[])
+    data ResEnum(name: str)
+    data ResObject(typename: Maybe[str], fields: ObjectTypeResolver)
+    data ResRef(ref: T.Any)
+    data ResLazy(action: T.Any)
+
+
+case def asResolverValue:
+    """What a plain Python value stands for."""
+    type(x: T.Any) -> ResolverValue
+    case(x if x `isinstance` ResolverValue) = x
+    case(None) = ResNull()
+    case(x if x `isinstance` (bool, int, float, str)) = ResScalar(x)
+    case(x if isResolver(x)) = ResLazy(x)
+    case(x if x `isinstance` abc.Mapping) = mkObjectMaybe(nothing, x.items())
+    case(Just(x)) = asResolverValue(x)
+    case(Nothing()) = ResNull()
+    case(x if x `isinstance` _AST.Value) = _constant(x)
+    case(x if x `isinstance` abc.Iterable) = ResList(list(x))
+    case(x) = ResLazy(asResolver(x))
+
+
+case def _constant:
+    type(x: _AST.Value) -> ResolverValue
+    case(_AST.Null()) = ResNull()
+    case(_AST.Scalar(x)) = ResScalar(x)
+    case(_AST.Enum(name)) = ResEnum(name)
+    case(_AST.List(xs)) = ResList(list(xs))
+    case(_AST.Object(fields)) = mkObjectMaybe(nothing, fields.items())
+    case(x) = error(f"{x!r} isn't a value")
+
+
+case def mkArgument:
+    """
+    What a resolver is given for a plain Python value: the GraphQL value that it is.
+    """
+    type(x: T.Any) -> _AST.Value
+    case(x if x `isinstance` _AST.Value) = x
+    case(x) = replaceValue(toJSON(x))
+
+
+def mkString(text: str) -> ResolverValue =
+    """
+    mkString :: Text -> ResolverValue m
+    """
+    ResScalar(text)
+
+
+def mkFloat(x: float) -> ResolverValue =
+    """
+    mkFloat :: Double -> ResolverValue m
+    """
+    ResScalar(float(x))
+
+
+def mkInt(n: int) -> ResolverValue =
+    """
+    mkInt :: Int -> ResolverValue m
+    """
+    ResScalar(n)
+
+
+def mkBoolean(b: bool) -> ResolverValue =
+    """
+    mkBoolean :: Bool -> ResolverValue m
+    """
+    ResScalar(b)
+
+
+def mkList(xs: T.Any$[]) -> ResolverValue =
+    """
+    mkList :: [ResolverValue m] -> ResolverValue m
+    """
+    ResList(list(xs))
+
+
+#: mkNull :: ResolverValue m
+mkNull: ResolverValue = ResNull()
+
+
+def mkEnum(name: str) -> ResolverValue =
+    """
+    mkEnum :: TypeName -> ResolverValue m
+    """
+    ResEnum(name)
+
+
+def mkObject(name: str, fields: ResolverEntry$[]) -> ResolverValue =
+    """
+    mkObject :: TypeName -> [ResolverEntry m] -> ResolverValue m
+    """
+    mkObjectMaybe(Just(name), fields)
+
+
+def mkObjectMaybe(name: Maybe[str], fields: ResolverEntry$[]) -> ResolverValue =
+    """
+    mkObjectMaybe :: Maybe TypeName -> [ResolverEntry m] -> ResolverValue m
+    -- without its type's name, it's of the type that its field has
+    """
+    ResObject(name, frozendict(fields))
+
+
+def mkUnion(name: str, fields: ResolverEntry$[]) -> ResolverValue =
+    """
+    mkUnion :: TypeName -> [ResolverEntry m] -> ResolverValue m
+    -- an object of one of the union's types
+    """
+    mkObject(name, fields)
+
+
+# From JSON:
+
+
+case def mkValue:
+    """
+    mkValue :: Value -> f (ResolverValue m)
+    -- what JSON says: an object's type is its "__typename", and the text
+    --  "@SELF::ARG.name" is the argument that the field was given
+    """
+    type(v: _A.Value) -> ResolverValue
+    case(Object(fields)) = mkObjectMaybe(
+        _name(fields.get("__typename")), [(k, mkValue(x)) for k, x in fields.items()]
+    )
+    case(Array(items)) = ResList(list(map(mkValue, items)))
+    case(Number(n)) = ResScalar(decodeScientific(n))
+    case(Bool(b)) = ResScalar(b)
+    case(String("@SELF::ARG." + name) if "." not in name) = ResLazy(
+        asks(.currentSelection).__fmap__(
+            sel => (
+                mkValue(toJSON(sel.selectionArguments[name].argumentValue))
+                if name in sel.selectionArguments
+                else ResNull()
+            )
+        )
+    )
+    case(String(text)) = ResScalar(text)
+    case(_) = ResNull()
+
+
+case def _name:
+    type(v: _A.Value?) -> Maybe[str]
+    case(String(text)) = Just(text)
+    case(_) = nothing
+
+
+def lookupResJSON(name: str, v: _A.Value) -> GQLResult[ObjectTypeResolver] =
+    """
+    lookupResJSON :: FieldName -> Value -> f (ObjectTypeResolver m)
+    """
+    match v:
+        case Object(fields) if name in fields = requireObject(mkValue(fields[name]))
+        case _ = Success(frozendict())
+
+
+def requireObject(x: T.Any) -> GQLResult[ObjectTypeResolver] =
+    """
+    requireObject :: MonadError GQLError f => ResolverValue m -> f (ObjectTypeResolver m)
+    """
+    match asResolverValue(x):
+        case ResObject(_, fields) = Success(fields)
+        case _ = failed(internal("resolver must be an object"))
+
+
+# Named resolvers:
+
+
+data NamedResolver(resolverName: str, resolverFun: _AST.Value[] -> T.Any):
+    """
+    data NamedResolver m = NamedResolver
+      {resolverName :: TypeName, resolverFun :: [ValidValue] -> m [NamedResolverResult m]}
+    -- the objects of a type, for what identifies each of them
+    """
+    def __repr__(self) -> str = f'NamedResolver {{ name = "{self.resolverName}" }}'
+
+
+#: type ResolverMap m = HashMap TypeName (NamedResolver m)
+type ResolverMap = T.Mapping[str, NamedResolver]
+
+
+union NamedResolverResult:
+    """
+    data NamedResolverResult m
+      = NamedObjectResolver (ObjectTypeResolver m)
+      | NamedUnionResolver NamedResolverRef
+      | NamedEnumResolver TypeName
+      | NamedScalarResolver ScalarValue
+      | NamedNullResolver
+    """
+    data NamedObjectResolver(fields: ObjectTypeResolver)
+    data NamedUnionResolver(ref: NamedResolverRef)
+    data NamedEnumResolver(name: str)
+    data NamedScalarResolver(value: ScalarValue)
+    data NamedNullResolver
+
+
+# A whole API:
+
+
+#: type of an operation's fields: the fields, or a ResolverState that finds them
+type Root = ObjectTypeResolver | ResolverState[ObjectTypeResolver]
+
+
+union RootResolverValue:
+    """
+    data RootResolverValue e m
+      = RootResolverValue
+          { queryResolver        :: ResolverState (ObjectTypeResolver (Resolver QUERY e m)),
+            mutationResolver     :: ResolverState (ObjectTypeResolver (Resolver MUTATION e m)),
+            subscriptionResolver :: ResolverState (ObjectTypeResolver (Resolver SUBSCRIPTION e m)),
+            channelMap           :: Maybe (Selection VALID -> ResolverState (Channel e)) }
+      | NamedResolversValue {queryResolverMap :: ResolverMap (Resolver QUERY e m)}
+    -- the first is an OperationResolvers here
+    """
+
+    data OperationResolvers(
+        queryResolver: Root = frozendict(),
+        mutationResolver: Root = frozendict(),
+        subscriptionResolver: Root = frozendict(),
+        channelMap: Maybe[_AST.Selection -> ResolverState[T.Any]] = nothing,
+    )
+
+    data NamedResolversValue(queryResolverMap: ResolverMap)
+
+
+def jsonResolvers(v: T.Any) -> GQLResult[RootResolverValue] =
+    """
+    parseJSON :: Value -> Parser (RootResolverValue e m)
+    -- an API that always gives the same answers, which are in an object with
+    --  a "query", a "mutation", and a "subscription"
+    """
+    lookupResJSON("query", value).__bind__(
+        query => lookupResJSON("mutation", value).__bind__(
+            mutation => lookupResJSON("subscription", value).__fmap__(
+                OperationResolvers$(query, mutation)
+            )
+        )
+    ) where:
+        value = toJSON(v)
+
+
+__all__ = [
+    "asResolverValue",
+    "jsonResolvers",
+    "lookupResJSON",
+    "mkArgument",
+    "mkBoolean",
+    "mkEnum",
+    "mkFloat",
+    "mkInt",
+    "mkList",
+    "mkNull",
+    "mkObject",
+    "mkObjectMaybe",
+    "mkString",
+    "mkUnion",
+    "mkValue",
+    "NamedEnumResolver",
+    "NamedObjectResolver",
+    "NamedResolver",
+    "NamedResolverRef",
+    "NamedResolverResult",
+    "NamedResolversValue",
+    "NamedScalarResolver",
+    "NamedUnionResolver",
+    "ObjectTypeResolver",
+    "OperationResolvers",
+    "requireObject",
+    "ResEnum",
+    "ResLazy",
+    "ResList",
+    "ResObject",
+    "ResolverEntry",
+    "ResolverMap",
+    "ResolverValue",
+    "ResRef",
+    "ResScalar",
+    "Root",
+    "RootResolverValue",
+]

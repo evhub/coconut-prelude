@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5a1c191e
+# __coconut_hash__ = 0xae63e166
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Control/Reaper.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -214,6 +214,7 @@ class ReaperSettings(_coconut_data_fields_ReaperSettings[_coconut_typevar_W_0, _
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (reaperAction, reaperDelay, reaperCons, reaperNull, reaperEmpty, reaperThreadName,) = _coconut.data_field_getters(6)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
     def __new__(cls,  #31 (line in Coconut source)
@@ -298,6 +299,7 @@ class Reaper(_coconut_data_fields_Reaper[_coconut_typevar_W_1, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #59 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #59 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (reaperAdd, reaperRead, reaperModify, reaperStop, reaperKill,) = _coconut.data_field_getters(5)  #59 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('reaperAdd', 'reaperRead', 'reaperModify', 'reaperStop', 'reaperKill'))  #59 (line in Coconut source)

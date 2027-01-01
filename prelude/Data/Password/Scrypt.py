@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdc86e2b1
+# __coconut_hash__ = 0x5321d221
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Data/Password/Scrypt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -268,16 +268,16 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #118 (line in Cocon
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #121 (line in Coconut source)
     if TYPE_CHECKING:  #121 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #121 (line in Coconut source)
-        _coconut_match_set_name_rounds = _coconut_sentinel  #121 (line in Coconut source)
-        _coconut_match_set_name_size = _coconut_sentinel  #121 (line in Coconut source)
-        _coconut_match_set_name_parallelism = _coconut_sentinel  #121 (line in Coconut source)
-        _coconut_match_set_name_salt = _coconut_sentinel  #121 (line in Coconut source)
-        _coconut_match_set_name_key = _coconut_sentinel  #121 (line in Coconut source)
-        rounds = _coconut_sentinel  #121 (line in Coconut source)
-        size = _coconut_sentinel  #121 (line in Coconut source)
-        parallelism = _coconut_sentinel  #121 (line in Coconut source)
-        salt = _coconut_sentinel  #121 (line in Coconut source)
-        key = _coconut_sentinel  #121 (line in Coconut source)
+        _coconut_match_set_name_rounds = _coconut.unmatched  #121 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut.unmatched  #121 (line in Coconut source)
+        _coconut_match_set_name_parallelism = _coconut.unmatched  #121 (line in Coconut source)
+        _coconut_match_set_name_salt = _coconut.unmatched  #121 (line in Coconut source)
+        _coconut_match_set_name_key = _coconut.unmatched  #121 (line in Coconut source)
+        rounds = _coconut.unmatched  #121 (line in Coconut source)
+        size = _coconut.unmatched  #121 (line in Coconut source)
+        parallelism = _coconut.unmatched  #121 (line in Coconut source)
+        salt = _coconut.unmatched  #121 (line in Coconut source)
+        key = _coconut.unmatched  #121 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 5):  #121 (line in Coconut source)
         _coconut_match_set_name_rounds = _coconut_case_match_to_0[0]  #121 (line in Coconut source)
         _coconut_match_set_name_size = _coconut_case_match_to_0[1]  #121 (line in Coconut source)
@@ -299,16 +299,16 @@ def _parsed(hashed: PasswordHash[T.Any]) -> Maybe[_Parsed]:  #118 (line in Cocon
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #124 (line in Coconut source)
         if TYPE_CHECKING:  #124 (line in Coconut source)
             _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #124 (line in Coconut source)
-            _coconut_match_set_name_n = _coconut_sentinel  #124 (line in Coconut source)
-            _coconut_match_set_name_r = _coconut_sentinel  #124 (line in Coconut source)
-            _coconut_match_set_name_p = _coconut_sentinel  #124 (line in Coconut source)
-            _coconut_match_set_name_s = _coconut_sentinel  #124 (line in Coconut source)
-            _coconut_match_set_name_k = _coconut_sentinel  #124 (line in Coconut source)
-            n = _coconut_sentinel  #124 (line in Coconut source)
-            r = _coconut_sentinel  #124 (line in Coconut source)
-            p = _coconut_sentinel  #124 (line in Coconut source)
-            s = _coconut_sentinel  #124 (line in Coconut source)
-            k = _coconut_sentinel  #124 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut.unmatched  #124 (line in Coconut source)
+            _coconut_match_set_name_r = _coconut.unmatched  #124 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut.unmatched  #124 (line in Coconut source)
+            _coconut_match_set_name_s = _coconut.unmatched  #124 (line in Coconut source)
+            _coconut_match_set_name_k = _coconut.unmatched  #124 (line in Coconut source)
+            n = _coconut.unmatched  #124 (line in Coconut source)
+            r = _coconut.unmatched  #124 (line in Coconut source)
+            p = _coconut.unmatched  #124 (line in Coconut source)
+            s = _coconut.unmatched  #124 (line in Coconut source)
+            k = _coconut.unmatched  #124 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 5):  #124 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_1[0]  #124 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_case_match_to_1[1]  #124 (line in Coconut source)

@@ -1,0 +1,29 @@
+"""
+Pipes.Prelude.Text (in the pipes-text package): text by lines. (See Pipes.Text
+for text in pieces of any size.)
+"""
+
+from prelude.base.chunks import while_read
+from prelude.base.io import putStrLn
+from prelude.base.types import Unit
+from prelude.Pipes import Consumer
+from prelude.Pipes.Prelude import (
+    fromHandle as fromHandleLn, stdinLn, stdoutLn_, toHandle as toHandleLn,
+)
+from prelude.Pipes.Safe.Prelude import readFile as readFileLn, writeFile as writeFileLn
+
+
+#: stdoutLn :: MonadIO m => Consumer' Text m ()
+#: -- until nothing reads what's written any more
+stdoutLn: Consumer[str, Unit] = while_read(putStrLn)
+
+
+__all__ = [
+    "fromHandleLn",
+    "toHandleLn",
+    "stdinLn",
+    "stdoutLn",
+    "stdoutLn_",
+    "readFileLn",
+    "writeFileLn",
+]

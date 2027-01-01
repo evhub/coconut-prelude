@@ -1,0 +1,157 @@
+"""
+Pipes.Attoparsec (the pipes-attoparsec package): Attoparsec's parsers for
+producers of text or bytes, whose pieces can end anywhere.
+
+    result = await runEffect(for_(parsed(row, PB.stdin), insert))
+
+parse turns a parser into a Pipes.Parse parser, for one value, and parsed gives
+a producer of all of the values. If something can't be parsed, what's left is
+just as it was before the parser tried it.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM, \fmap
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Control.Monad.Trans.State import StateT
+from prelude.Data.Attoparsec.Internal import (
+    Done,
+    Fail,
+    IResult,
+    Partial,
+    parse as _parse,
+)
+from prelude.Data.Attoparsec.Types import Parser as _Parser
+from prelude.Pipes import Producer, yield_, _Action, _Return
+from prelude.Pipes.Parse import Parser
+from prelude.base.chunks import _next_some, _some
+
+
+#: class (Eq a, Monoid a) => ParserInput a
+type ParserInput = str | bytes
+
+
+class ParsingError(Exception):
+    """
+    data ParsingError = ParsingError {peContexts :: [String], peMessage :: String}
+    """
+    peContexts: str[]
+    peMessage: str
+    __match_args__ = ("peContexts", "peMessage")
+
+    def __init__(self, peContexts: str[], peMessage: str) -> None:
+        super().__init__(peContexts, peMessage)
+        self.peContexts = peContexts
+        self.peMessage = peMessage
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` ParsingError and self.args == other.args
+
+    def __hash__(self) -> int = hash((tuple(self.peContexts), self.peMessage))
+
+
+#: what's been found with how many elements (if anything), and what's left
+type _Found = (Maybe[Either[ParsingError, (int; T.Any)]]; Producer[T.Any, T.Any])
+
+
+def _parsed_one(parser: _Parser[T.Any], p: Producer[T.Any, T.Any]) -> T.Any =
+    _next_some(p) `bind` (found => (
+        _go_on([found.x[0]], _parse(parser, found.x[0]), found.x[1])
+        if found `isinstance` Right else pure((nothing, _Return(found.x)))
+    ))
+
+
+case def _go_on:
+    """What a parser gives, if it's been given the pieces that are in read."""
+    type(read: T.Any[], result: IResult, rest: Producer[T.Any, T.Any]) -> T.Any
+    case(read, Fail(_, contexts, msg), rest) = pure((
+        Just(Left(ParsingError(contexts, msg))),
+        reduce((acc, xs) => yield_(xs) `seqM` acc, reversed(read), rest),
+    ))
+    case(read, Done(left, x), rest) = pure((
+        Just(Right((len(read[0][:0].join(read)) - len(left), x))),
+        _some(left) `seqM` rest,
+    ))
+    case(read, Partial(resume), rest) = _next_some(rest) `bind` (found => (
+        _go_on([*read, found.x[0]], resume(found.x[0]), found.x[1])
+        if found `isinstance` Right
+        else _go_on(read, resume(read[0][:0]), _Return(found.x))
+    ))
+
+
+def parse(parser: _Parser[T.Any]) -> Parser[T.Any, Maybe[Either[ParsingError, T.Any]]] =
+    """
+    parse :: (Monad m, ParserInput a) => Parser a b -> Parser a m (Maybe (Either ParsingError b))
+    -- Nothing at the end of the input
+    """
+    parseL(parser).__fmap__(.__fmap__(.__fmap__(.[1])))
+
+
+def parseL(
+    parser: _Parser[T.Any],
+) -> Parser[T.Any, Maybe[Either[ParsingError, (int; T.Any)]]] =
+    """
+    parseL :: (Monad m, ParserInput a) => Parser a b -> Parser a m (Maybe (Either ParsingError (Int, b)))
+    -- also gives how much the parser took
+    """
+    StateT(_parsed_one$(parser))
+
+
+def parsed[A](parser: _Parser[A], p: Producer[T.Any, T.Any]) -> Producer[A, T.Any] =
+    """
+    parsed :: (Monad m, ParserInput a) => Parser a b -> Producer a m r -> Producer b m (Either (ParsingError, Producer a m r) r)
+    -- everything until the end of the input, or until there's something that
+    --  can't be parsed, which what's left starts with
+    """
+    _each_parsed(parser, .[1], p)
+
+
+def parsedL[A](
+    parser: _Parser[A],
+    p: Producer[T.Any, T.Any],
+) -> Producer[(int; A), T.Any] =
+    """
+    parsedL :: (Monad m, ParserInput a) => Parser a b -> Producer a m r -> Producer (Int, b) m (Either (ParsingError, Producer a m r) r)
+    """
+    _each_parsed(parser, ident, p)
+
+
+def _each_parsed(
+    parser: _Parser[T.Any],
+    select: (int; T.Any) -> T.Any,
+    p: Producer[T.Any, T.Any],
+) -> Producer[T.Any, T.Any] =
+    _Action(_parsed_one(parser, p)) `bind` _yield_parsed$(parser, select)
+
+
+case def _yield_parsed:
+    type(
+        parser: _Parser[T.Any],
+        select: (int; T.Any) -> T.Any,
+        found: _Found,
+    ) -> Producer[T.Any, T.Any]
+    case(parser, select, (Just(Right(x)), rest)) =
+        yield_(select(x)) `bind` (_ => _each_parsed(parser, select, rest))
+    case(_, _, (Just(Left(err)), rest)) = _Return(Left((err, rest)))
+    case(_, _, (_, rest)) = rest.__fmap__(Right)
+
+
+#: isEndOfParserInput :: (Monad m, ParserInput a) => Parser a m Bool
+isEndOfParserInput: Parser[T.Any, bool] = StateT(p => fmap(
+    found => (
+        (False, yield_(found.x[0]) `seqM` found.x[1]) if found `isinstance` Right
+        else (True, _Return(found.x))
+    ),
+    _next_some(p),
+))
+
+
+__all__ = [
+    "parse",
+    "parsed",
+    "parseL",
+    "parsedL",
+    "isEndOfParserInput",
+    "ParserInput",
+    "ParsingError",
+]

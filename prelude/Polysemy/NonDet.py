@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x53e429e1
+# __coconut_hash__ = 0x44c23748
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Polysemy/NonDet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -234,10 +234,10 @@ def runNonDet(m: Action[_coconut_typevar_A_1]) -> Sem[_coconut.typing.Sequence[_
         if _coconut_case_match_check_0 is False:  #73 (line in Coconut source)
             if TYPE_CHECKING:  #73 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #73 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_sentinel  #73 (line in Coconut source)
-                _coconut_match_set_name_right = _coconut_sentinel  #73 (line in Coconut source)
-                left = _coconut_sentinel  #73 (line in Coconut source)
-                right = _coconut_sentinel  #73 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut.unmatched  #73 (line in Coconut source)
+                _coconut_match_set_name_right = _coconut.unmatched  #73 (line in Coconut source)
+                left = _coconut.unmatched  #73 (line in Coconut source)
+                right = _coconut.unmatched  #73 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Choose):  #73 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_case_match_to_0, Choose, 'Choose', 2)  #73 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #73 (line in Coconut source)
@@ -313,10 +313,10 @@ def runNonDetMaybe(m: Action[_coconut_typevar_A_2]) -> Sem[Maybe[_coconut_typeva
         if _coconut_case_match_check_1 is False:  #105 (line in Coconut source)
             if TYPE_CHECKING:  #105 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #105 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_sentinel  #105 (line in Coconut source)
-                _coconut_match_set_name_right = _coconut_sentinel  #105 (line in Coconut source)
-                left = _coconut_sentinel  #105 (line in Coconut source)
-                right = _coconut_sentinel  #105 (line in Coconut source)
+                _coconut_match_set_name_left = _coconut.unmatched  #105 (line in Coconut source)
+                _coconut_match_set_name_right = _coconut.unmatched  #105 (line in Coconut source)
+                left = _coconut.unmatched  #105 (line in Coconut source)
+                right = _coconut.unmatched  #105 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Choose):  #105 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_case_match_to_1, Choose, 'Choose', 2)  #105 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #105 (line in Coconut source)

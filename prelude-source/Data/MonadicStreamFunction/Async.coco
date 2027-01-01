@@ -1,0 +1,28 @@
+"""
+Data.MonadicStreamFunction.Async: streams whose elements come several at a time.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.Data.MonadicStreamFunction.InternalCore import MSF, asMSF
+from prelude.Data.MonadicStreamFunction.Util import MStream
+
+
+def concatS[M, A](msf: MStream[M, A[]]) -> MStream[M, A] =
+    """
+    concatS :: Monad m => MStream m [b] -> MStream m b
+    -- one at a time. It only steps when it needs more, perhaps several times
+    """
+    _ticking(msf, ())
+
+
+def _ticking(msf: MStream[T.Any, T.Any], held: T.Any[]) -> MStream[T.Any, T.Any] = MSF(
+    _ => pure((held[0], _ticking(msf, held[1:]))) if held
+    else asMSF(msf).unMSF(()) `bind` (def ((xs, after)) => (
+        _ticking(after, tuple(xs)).unMSF(())
+    ))
+)
+
+
+__all__ = ["concatS"]

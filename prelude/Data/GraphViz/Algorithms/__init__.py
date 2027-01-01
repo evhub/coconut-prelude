@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c650f65
+# __coconut_hash__ = 0x8f6648af
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Algorithms/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -466,7 +466,7 @@ else:  #264 (line in Coconut source)
         if not _coconut_match_check_0:  #267 (line in Coconut source)
             if _coconut_match_args_len == 1:  #267 (line in Coconut source)
                 if (not TYPE_CHECKING and _coconut_type(_coconut_match_args[0]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Iterable) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_args[0], "ndim", 1) != 0)):  #267 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut.list(_coconut_match_args[0])  #267 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut.list(_coconut_match_args[0]) if TYPE_CHECKING or _coconut_type(_coconut_match_args[0]) is not _coconut.list else _coconut_match_args[0]  #267 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_4) >= 1:  #267 (line in Coconut source)
                         _coconut_match_set_name_first = _coconut_match_temp_4[0]  #267 (line in Coconut source)
                         _coconut_match_temp_5 = _coconut_match_temp_4[1:]  #267 (line in Coconut source)
@@ -605,12 +605,12 @@ def _follow(  #327 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #337 (line in Coconut source)
             if TYPE_CHECKING:  #337 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #337 (line in Coconut source)
-                _coconut_match_set_name_edges = _coconut_sentinel  #337 (line in Coconut source)
-                _coconut_match_set_name_position = _coconut_sentinel  #337 (line in Coconut source)
-                _coconut_match_set_name_parent = _coconut_sentinel  #337 (line in Coconut source)
-                edges = _coconut_sentinel  #337 (line in Coconut source)
-                position = _coconut_sentinel  #337 (line in Coconut source)
-                parent = _coconut_sentinel  #337 (line in Coconut source)
+                _coconut_match_set_name_edges = _coconut.unmatched  #337 (line in Coconut source)
+                _coconut_match_set_name_position = _coconut.unmatched  #337 (line in Coconut source)
+                _coconut_match_set_name_parent = _coconut.unmatched  #337 (line in Coconut source)
+                edges = _coconut.unmatched  #337 (line in Coconut source)
+                position = _coconut.unmatched  #337 (line in Coconut source)
+                parent = _coconut.unmatched  #337 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Frame):  #337 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Frame and _coconut.len(_coconut_case_match_to_0) == 4 else _coconut_match_data_fields(_coconut_case_match_to_0, _Frame, '_Frame', 4)  #337 (line in Coconut source)
                 if _coconut_match_temp_6 is not None:  #337 (line in Coconut source)
@@ -624,6 +624,7 @@ def _follow(  #327 (line in Coconut source)
                 parent = _coconut_match_set_name_parent  #337 (line in Coconut source)
             if _coconut_case_match_check_0 and not (position == len(edges)):  #337 (line in Coconut source)
                 _coconut_case_match_check_0 = False  #337 (line in Coconut source)
+
             if _coconut_case_match_check_0 is True:  #337 (line in Coconut source)
                 if TYPE_CHECKING:  #337 (line in Coconut source)
                     assert position == len(edges)  #337 (line in Coconut source)
@@ -641,12 +642,12 @@ def _follow(  #327 (line in Coconut source)
             if TYPE_CHECKING:  #339 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #339 (line in Coconut source)
                 assert frame is not None  #339 (line in Coconut source)
-                _coconut_match_set_name_edges = _coconut_sentinel  #339 (line in Coconut source)
-                _coconut_match_set_name_position = _coconut_sentinel  #339 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #339 (line in Coconut source)
-                edges = _coconut_sentinel  #339 (line in Coconut source)
-                position = _coconut_sentinel  #339 (line in Coconut source)
-                path = _coconut_sentinel  #339 (line in Coconut source)
+                _coconut_match_set_name_edges = _coconut.unmatched  #339 (line in Coconut source)
+                _coconut_match_set_name_position = _coconut.unmatched  #339 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut.unmatched  #339 (line in Coconut source)
+                edges = _coconut.unmatched  #339 (line in Coconut source)
+                position = _coconut.unmatched  #339 (line in Coconut source)
+                path = _coconut.unmatched  #339 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Frame):  #339 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is _Frame and _coconut.len(_coconut_case_match_to_0) == 4 else _coconut_match_data_fields(_coconut_case_match_to_0, _Frame, '_Frame', 4)  #339 (line in Coconut source)
                 if _coconut_match_temp_7 is not None:  #339 (line in Coconut source)
@@ -694,6 +695,7 @@ def _follow(  #327 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #334 (line in Coconut source)
             if TYPE_CHECKING:  #334 (line in Coconut source)
+                edges = position = _coconut_sentinel  #334 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #334 (line in Coconut source)
                 if _coconut_case_match_to_0 is None or _coconut.isinstance(_coconut_case_match_to_0, _Frame):  #334 (line in Coconut source)
                     _coconut.match_already_handled()  #334 (line in Coconut source)

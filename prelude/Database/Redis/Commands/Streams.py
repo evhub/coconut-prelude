@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2a19e4d2
+# __coconut_hash__ = 0xab6db86d
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/Redis/Commands/Streams.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -232,8 +232,8 @@ def _internalTrimArgToList(opts: TrimOpts) -> T.List[T.Any]:  #50 (line in Cocon
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #53 (line in Coconut source)
     if TYPE_CHECKING:  #53 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #53 (line in Coconut source)
-        _coconut_match_set_name_longest = _coconut_sentinel  #53 (line in Coconut source)
-        _coconut_where_longest_0 = _coconut_sentinel  #53 (line in Coconut source)
+        _coconut_match_set_name_longest = _coconut.unmatched  #53 (line in Coconut source)
+        _coconut_where_longest_0 = _coconut.unmatched  #53 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, TrimMaxlen):  #53 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, TrimMaxlen, 'TrimMaxlen', 1)  # type: _coconut_matched_fields  #53 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #53 (line in Coconut source)
@@ -249,8 +249,8 @@ def _internalTrimArgToList(opts: TrimOpts) -> T.List[T.Any]:  #50 (line in Cocon
         if TYPE_CHECKING:  #54 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #54 (line in Coconut source)
             assert not _coconut.isinstance(opts.trimOptsStrategy, _coconut.unhandled_data_type(TrimMaxlen, 1)[0] or TrimMaxlen)  #54 (line in Coconut source)
-            _coconut_match_set_name_first = _coconut_sentinel  #54 (line in Coconut source)
-            _coconut_where_first_0 = _coconut_sentinel  #54 (line in Coconut source)
+            _coconut_match_set_name_first = _coconut.unmatched  #54 (line in Coconut source)
+            _coconut_where_first_0 = _coconut.unmatched  #54 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, TrimMinId):  #54 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, TrimMinId, 'TrimMinId', 1)  # type: _coconut_matched_fields  #54 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #54 (line in Coconut source)
@@ -290,8 +290,8 @@ def _internalTrimArgToList(opts: TrimOpts) -> T.List[T.Any]:  #50 (line in Cocon
         if TYPE_CHECKING:  #57 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #57 (line in Coconut source)
             assert not _coconut.isinstance(opts.trimOptsType, _coconut.unhandled_data_type(TrimExact, 0)[0] or TrimExact)  #57 (line in Coconut source)
-            _coconut_match_set_name_most = _coconut_sentinel  #57 (line in Coconut source)
-            _coconut_where_most_0 = _coconut_sentinel  #57 (line in Coconut source)
+            _coconut_match_set_name_most = _coconut.unmatched  #57 (line in Coconut source)
+            _coconut_where_most_0 = _coconut.unmatched  #57 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, TrimApprox):  #57 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, TrimApprox, 'TrimApprox', 1)  # type: _coconut_matched_fields  #57 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #57 (line in Coconut source)
@@ -2003,6 +2003,7 @@ class XAutoclaimResult(_coconut_data_fields_XAutoclaimResult[_coconut_typevar_A_
         _asdict = _coconut.data_fields_asdict  #795 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #795 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #795 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #795 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (xAutoclaimResultId, xAutoclaimClaimedMessages, xAutoclaimDeletedMessages,) = _coconut.data_field_getters(3)  #795 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #795 (line in Coconut source)
     def __new__(cls,  #795 (line in Coconut source)

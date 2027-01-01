@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc1e6e87d
+# __coconut_hash__ = 0x5f07d801
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_polysemy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -661,8 +661,8 @@ def test_interceptH():  #374 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #379 (line in Coconut source)
             if TYPE_CHECKING:  #379 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #379 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_sentinel  #379 (line in Coconut source)
-                m = _coconut_sentinel  #379 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut.unmatched  #379 (line in Coconut source)
+                m = _coconut.unmatched  #379 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Local if TYPE_CHECKING or _coconut_type(Local) is _coconut_type else _coconut_checkable(Local)):  #379 (line in Coconut source)
                 _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_0, Local, 'Local', 2)  # type: _coconut_matched_fields  #379 (line in Coconut source)
                 if _coconut_match_temp_9 is not None:  #379 (line in Coconut source)
@@ -740,8 +740,8 @@ async def _matching(x: Maybe[bool]) -> Sem[bool]:  #426 (line in Coconut source)
     _coconut_match_to_0 = await Sem.__pure__(x)  #427 (line in Coconut source)
     _coconut_match_check_2 = False  #427 (line in Coconut source)
     if TYPE_CHECKING:  #427 (line in Coconut source)
-        _coconut_match_set_name_b = _coconut_sentinel  #427 (line in Coconut source)
-        b = _coconut_sentinel  #427 (line in Coconut source)
+        _coconut_match_set_name_b = _coconut.unmatched  #427 (line in Coconut source)
+        b = _coconut.unmatched  #427 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #427 (line in Coconut source)
         _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #427 (line in Coconut source)
         if _coconut_match_temp_10 is not None:  #427 (line in Coconut source)
@@ -1086,8 +1086,8 @@ else:  #724 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #724 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #724 (line in Coconut source)
         if TYPE_CHECKING:  #724 (line in Coconut source)
-            _coconut_match_set_name_told = _coconut_sentinel  #724 (line in Coconut source)
-            told = _coconut_sentinel  #724 (line in Coconut source)
+            _coconut_match_set_name_told = _coconut.unmatched  #724 (line in Coconut source)
+            told = _coconut.unmatched  #727 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #727 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #724 (line in Coconut source)

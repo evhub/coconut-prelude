@@ -1,0 +1,326 @@
+"""
+Data.MonadicStreamFunction.InternalCore: monadic stream functions, and how
+they're run.
+"""
+
+import operator as _op
+import typing as T
+
+from prelude.base.classes import Monadic, alt, bind, empty, pure, \fmap
+from prelude.base.do_notation import _advance, _Block
+import prelude.base.num as _num
+from prelude.base.num import FloatingNumber
+from prelude.base.types import Either, Left, Unit
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Fix import mfix
+
+
+data _Applied[B](msf: T.Any, x: T.Any):
+    """An MSF and its input, to be awaited in a proc."""
+
+    def __await__(self) -> T.Generator[T.Any, T.Any, B]:
+        return (yield self)
+
+
+data MSF[M, A, B](unMSF: A -> T.Any) from Monadic[B], FloatingNumber:
+    """
+    data MSF m a b = MSF {unMSF :: a -> m (b, MSF m a b)}
+    -- a function with a memory and with effects: from an input to an action
+    --  that gives an output, and the function for the next input. It's an
+    --  Arrow (andThen, first, &&&, ...), an ArrowChoice, and an Applicative;
+    --  an ArrowLoop if the monad has mfix, and an ArrowPlus and Alternative
+    --  if it has alt; and a number if its outputs are. A plain function can
+    --  be used wherever an MSF is wanted (it's arr of it)
+    """
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> MSF[T.Any, T.Any, T.Any] =
+        go where:
+            go = MSF(x => pure((func(x), go)))
+
+    def __andThen__[C](self, other: AnyMSF[M, B, C]) -> MSF[M, A, C] =
+        _composed(self, asMSF(other))
+
+    def __first__(self) -> MSF[M, (A; T.Any), (B; T.Any)] = morphGS(
+        (f, pair) => fmap((def ((y, after)) => ((y, pair[1]), after)), f(pair[0])), self
+    )
+
+    def __left__(self) -> MSF[M, Either[A, T.Any], Either[B, T.Any]] = MSF(e => (
+        fmap((def ((y, after)) => (Left(y), after.__left__())), self.unMSF(e.x))
+        if e `isinstance` Left else pure((e, self.__left__()))
+    ))
+
+    def __loop__(self) -> MSF[M, T.Any, T.Any] =
+        """
+        -- what's fed back is a thunk
+        """
+        MSF(x => fmap(
+            (def (((y, _fed), after)) => (y, after.__loop__())),
+            mfix(result => T.cast(T.Any, self).unMSF((x, () => result()[0][1]))),
+        ))
+
+    @staticmethod
+    def __pure__[C](x: C) -> MSF[T.Any, T.Any, C] = MSF.__arr__(const(x))
+
+    def __fmap__[C](self, func: B -> C) -> MSF[M, A, C] = morphGS(
+        (f, x) => fmap((def ((y, after)) => (func(y), after)), f(x)), self
+    )
+
+    def __ap__(self, other: MSF[T.Any, A, T.Any]) -> MSF[M, A, T.Any] =
+        _both((f, x) => f(x), self, other)
+
+    @staticmethod
+    def __empty__() -> MSF[T.Any, T.Any, T.Any] = MSF(const(empty))
+
+    def __alt__[C](self, other: MSF[T.Any, A, C]) -> MSF[M, A, B | C] = MSF(
+        x => alt(self.unMSF(x), asMSF(other).unMSF(x))
+    )
+
+    def __call__(self, x: A) -> _Applied[B] =
+        """What it gives for x, to be awaited in a proc."""
+        _Applied(self, x)
+
+    @staticmethod
+    def proc[X, Y](func: X -> T.Coroutine[T.Any, T.Any, Y]) -> MSF[T.Any, X, Y] =
+        """
+        -- arrow notation: an MSF from an async function, which is run for each
+        --  input. In it, y = await sf(x) is y <- sf -< x:
+        --      @MSF.proc
+        --      async def averages(x: float) -> float:
+        --          total = await sumS(x)
+        --          n = await count(())
+        --          return total / n
+        --  Each await is an MSF of its own, which goes on from one input to the
+        --  next. As in Haskell, which one it is can't depend on the input: only
+        --  the first one is used (switch is for changing it). One that isn't
+        --  reached, because of an if, stays as it is.
+        """
+        _sampled(func, {})
+
+    # Numbers:
+
+    def __add__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.add, self, other)
+    def __radd__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.add, other, self)
+    def __sub__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.sub, self, other)
+    def __rsub__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.sub, other, self)
+    def __mul__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.mul, self, other)
+    def __rmul__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.mul, other, self)
+
+    def __truediv__(self, other: T.Any) -> MSF[M, A, T.Any] =
+        _both(_op.truediv, self, other)
+
+    def __rtruediv__(self, other: T.Any) -> MSF[M, A, T.Any] =
+        _both(_op.truediv, other, self)
+
+    def __pow__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.pow, self, other)
+    def __rpow__(self, other: T.Any) -> MSF[M, A, T.Any] = _both(_op.pow, other, self)
+    def __neg__(self) -> MSF[M, A, T.Any] = _mapped(self, (-))
+    def __abs__(self) -> MSF[M, A, T.Any] = _mapped(self, abs)
+    def __exp__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.exp)
+    def __log__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.log)
+    def __sqrt__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.sqrt)
+    def __sin__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.sin)
+    def __cos__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.cos)
+    def __tan__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.tan)
+    def __asin__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.asin)
+    def __acos__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.acos)
+    def __atan__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.atan)
+    def __sinh__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.sinh)
+    def __cosh__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.cosh)
+    def __tanh__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.tanh)
+    def __asinh__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.asinh)
+    def __acosh__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.acosh)
+    def __atanh__(self) -> MSF[M, A, T.Any] = _mapped(self, _num.atanh)
+
+    def __repr__(self) -> str = "<MSF>"
+
+
+# what the functions of MSFs take, since any function can be one
+type AnyMSF[M, A, B] = MSF[M, A, B] | (A -> B)
+
+
+case def asMSF[M, A, B]:
+    """
+    -- an MSF, or a function as one
+    """
+    type(msf: MSF[M, A, B]) -> MSF[M, A, B]
+    type(func: AnyMSF[M, A, B]) -> MSF[M, A, B]
+    case(msf `isinstance` MSF) = msf
+    case(func) = MSF.__arr__(func)
+
+
+def _composed(before: MSF[T.Any, T.Any, T.Any], after: MSF[T.Any, T.Any, T.Any]) -> MSF =
+    MSF(x => before.unMSF(x) `bind` (def ((y, before_next)) => (
+        fmap(
+            (def ((z, after_next)) => (z, _composed(before_next, after_next))),
+            after.unMSF(y),
+        )
+    )))
+
+
+def _mapped(
+    msf: MSF[T.Any, T.Any, T.Any],
+    func: T.Any -> T.Any,
+) -> MSF[T.Any, T.Any, T.Any] =
+    msf.__fmap__(func)
+
+
+def _as_operand(x: T.Any) -> MSF[T.Any, T.Any, T.Any] =
+    x if x `isinstance` MSF else MSF.__pure__(x)
+
+
+def _both(
+    func: (T.Any, T.Any) -> T.Any,
+    one: T.Any,
+    other: T.Any,
+) -> MSF[T.Any, T.Any, T.Any] =
+    go(_as_operand(one), _as_operand(other)) where:
+        def go(left: MSF, right: MSF) -> MSF = MSF(
+            x => left.unMSF(x) `bind` (def ((y, left_next)) => (
+                fmap(
+                    (def ((z, right_next)) => (func(y, z), go(left_next, right_next))),
+                    right.unMSF(x),
+                )
+            ))
+        )
+
+
+def morphGS(
+    morph: (T.Any -> T.Any, T.Any) -> T.Any,
+    msf: AnyMSF[T.Any, T.Any, T.Any],
+) -> MSF[T.Any, T.Any, T.Any] =
+    """
+    morphGS :: Monad m2 => (forall c . (a1 -> m1 (b1, c)) -> (a2 -> m2 (b2, c))) -> MSF m1 a1 b1 -> MSF m2 a2 b2
+    -- changes its inputs, outputs, and monad. morph takes what the MSF does
+    --  and the new input, and has to keep the second part of what that gives
+    """
+    MSF(x => fmap(
+        (def ((y, after)) => (y, morphGS(morph, after))), morph(asMSF(msf).unMSF, x)
+    ))
+
+
+def feedback[M, A, B, C](start: C, msf: AnyMSF[M, (A; C), (B; C)]) -> MSF[M, A, B] =
+    """
+    feedback :: Monad m => c -> MSF m (a, c) (b, c) -> MSF m a b
+    -- gives the second part of each output back with the next input
+    """
+    MSF(x => fmap(
+        (def (((y, c), after)) => (y, feedback(c, after))), asMSF(msf).unMSF((x, start))
+    ))
+
+
+def embed[M, A, B](msf: AnyMSF[M, A, B], xs: A$[]) -> T.Any =
+    """
+    embed :: Monad m => MSF m a b -> [a] -> m [b]
+    -- its outputs for these inputs
+    """
+    fmap((def ((_msf, ys)) => _unlinked(ys)), foldM(_embed_one, (asMSF(msf), ()), xs))
+
+
+def _embed_one((msf, ys), x) = fmap((def ((y, after)) => (after, (y, ys))), msf.unMSF(x))
+
+
+def _unlinked(ys: T.Any) -> T.List[T.Any] =
+    [*unfold(rest => rest or None, ys)][::-1]
+
+
+def reactimate(msf: AnyMSF[T.Any, Unit, Unit]) -> T.Any =
+    """
+    reactimate :: Monad m => MSF m () () -> m ()
+    -- runs it again and again
+    """
+    asMSF(msf).unMSF(()) `bind` (def ((_, after)) => reactimate(after))
+
+
+# proc:
+
+
+# (an MSF for each await, by where it is, and in the order that they're reached there, for loops)
+type _Steps = T.Mapping[T.Any, T.Any]
+
+
+def _sampled(func: T.Any -> T.Any, steps: _Steps) -> MSF[T.Any, T.Any, T.Any] =
+    MSF(x => fmap(
+        (def ((result, reached)) => (
+            result, _sampled(func, _after_moment(steps, reached))
+        )),
+        _begin(_Block(() => func(x), ident), steps),
+    ))
+
+
+def _begin(block: _Block, steps: _Steps) -> T.Any =
+    _go_on(block, (), *block.replay(()), steps, {})
+
+
+def _after_moment(steps: _Steps, reached: _Steps) -> _Steps =
+    """What wasn't reached stays as it was."""
+    {**reached, **{
+        place: (*reached.get(place, ()), *old$[len(reached.get(place, ())) :])
+        for place, old in steps.items()
+    }}
+
+
+def _go_on(
+    block: _Block,
+    history: T.Tuple[T.Any, ...],
+    body: T.Any,
+    sent: (bool; T.Any),
+    steps: _Steps,
+    reached: _Steps,
+) -> T.Any:
+    running, found = sent
+    if not running:
+        return pure((found, reached))
+    if found `isinstance` MatchError:
+        raise found
+    if not found `isinstance` _Applied:
+        raise TypeError(
+            f"only MSFs that are given their input can be awaited in a proc, not {found!r}"
+        )
+    place = tuple(_awaiting(body))
+    before = reached.get(place, ())
+    olds = steps.get(place, ())
+    msf = olds[len(before)] if len(before) < len(olds) else asMSF(found.msf)
+    resumed = [False]
+    return msf.unMSF(found.x) `bind` (def ((y, after)) => _resume(
+        block, (y, history), body, resumed, steps, {**reached, place: (*before, after)}
+    ))
+
+
+def _resume(
+    block: _Block,
+    history: T.Tuple[T.Any, ...],
+    body: T.Any,
+    resumed: T.List[bool],
+    steps: _Steps,
+    reached: _Steps,
+) -> T.Any:
+    """If the monad goes on from the same place again, it's in a new copy of the body."""
+    if not resumed[0]:
+        resumed[0] = True  # NOQA (tracking whether body has been resumed yet)
+        return _go_on(block, history, body, _advance(body, history[0]), steps, reached)
+    return _go_on(block, history, *block.replay(history), steps, reached)
+
+
+def _awaiting(body: T.Any) -> int$[] =
+    """Where a coroutine is, and then where the one that it's awaiting is, and so on."""
+    unfold(
+        c => (c.cr_frame.f_lasti, c.cr_await) if c `hasattr` "cr_await" else None, body
+    )
+
+
+#: proc :: (a -> ...) -> MSF m a b
+#: -- MSF.proc: arrow notation, from an async function
+proc = MSF.proc
+
+
+__all__ = [
+    "MSF",
+    "AnyMSF",
+    "asMSF",
+    "morphGS",
+    "feedback",
+    "embed",
+    "reactimate",
+    "proc",
+]

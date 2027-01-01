@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2324c4c6
+# __coconut_hash__ = 0x44e88a18
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Diagrams/Path.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -282,8 +282,6 @@ else:  #105 (line in Coconut source)
     -- from trails, segments (both located or not), lists of them, and
     --  diagrams, of which it's everything that's been stroked
     """  #105 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #105 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #105 (line in Coconut source)
         while True:  #105 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #105 (line in Coconut source)
@@ -291,12 +289,14 @@ else:  #105 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #105 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #105 (line in Coconut source)
+            if not TYPE_CHECKING:  #105 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_sentinel  #105 (line in Coconut source)
             if not _coconut_match_check_0:  #112 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #112 (line in Coconut source)
                 if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #112 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #112 (line in Coconut source)
-                    if (defines)(_coconut_match_temp_0, "__toPath__"):  #112 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_0  #112 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #112 (line in Coconut source)
+                    if (defines)(_coconut_match_temp_1, "__toPath__"):  #112 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1  #112 (line in Coconut source)
                         if not _coconut_match_kwargs:  #112 (line in Coconut source)
                             _coconut_match_check_0 = True  #112 (line in Coconut source)
                 if _coconut_match_check_0:  #112 (line in Coconut source)
@@ -307,18 +307,18 @@ else:  #105 (line in Coconut source)
             if not _coconut_match_check_0:  #113 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #113 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #113 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #113 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_1, Located if TYPE_CHECKING or _coconut_type(  #113 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0]  #113 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, Located if TYPE_CHECKING or _coconut_type(  #113 (line in Coconut source)
                         Located) is _coconut_type else _coconut_checkable(Located)):  #114 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Located, 'Located', 2)  # type: _coconut_matched_fields  #113 (line in Coconut source)
-                        if _coconut_match_temp_2 is not None:  #113 (line in Coconut source)
-                            _coconut_match_set_name_p = _coconut_match_temp_2[0]  #113 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_match_temp_2[1]  #113 (line in Coconut source)
+                        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_temp_2, Located, 'Located', 2)  # type: _coconut_matched_fields  #113 (line in Coconut source)
+                        if _coconut_match_temp_0 is not None:  #113 (line in Coconut source)
+                            _coconut_match_set_name_p = _coconut_match_temp_0[0]  #113 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_0[1]  #113 (line in Coconut source)
                             if not _coconut_match_kwargs:  #113 (line in Coconut source)
                                 _coconut_match_check_0 = True  #113 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_2 is None:  #113 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_0 is None:  #113 (line in Coconut source)
                             _coconut_match_check_0 = None  #113 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_1, Located, 'Located', 2, ())  #113 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_2, Located, 'Located', 2, ())  #113 (line in Coconut source)
                 if _coconut_match_check_0:  #113 (line in Coconut source)
                     p = _coconut_match_set_name_p  #113 (line in Coconut source)
                     x = _coconut_match_set_name_x  #113 (line in Coconut source)
@@ -332,8 +332,8 @@ else:  #105 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #117 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #117 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #117 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_3, Located if TYPE_CHECKING or _coconut_type(Located) is _coconut_type else _coconut_checkable(Located)):  #117 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Located, 'Located', 2)  # type: _coconut_matched_fields  #117 (line in Coconut source)
+                    if (not TYPE_CHECKING and _coconut_match_temp_0 is _coconut_match_temp_3 or _coconut.isinstance(_coconut_match_temp_3, Located if TYPE_CHECKING or _coconut_type(Located) is _coconut_type else _coconut_checkable(Located))):  #117 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Located, 'Located', 2) if TYPE_CHECKING or _coconut_match_temp_0 is not _coconut_match_temp_3 else _coconut_match_temp_3  # type: _coconut_matched_fields  #117 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #117 (line in Coconut source)
                             _coconut_match_set_name_p = _coconut_match_temp_4[0]  #117 (line in Coconut source)
                             _coconut_match_set_name_xs = _coconut_match_temp_4[1]  #117 (line in Coconut source)
@@ -382,7 +382,7 @@ else:  #105 (line in Coconut source)
                         except _coconut.NameError:  #119 (line in Coconut source)
                             _coconut_tre_check_0 = False  #119 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #119 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fromFixedSeg(x))  #119 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (fromFixedSeg(x),), {}  #119 (line in Coconut source)
                             continue  #119 (line in Coconut source)
                         else:  #119 (line in Coconut source)
                             return _coconut_tail_call_of(toPath)(fromFixedSeg(x))  #119 (line in Coconut source)

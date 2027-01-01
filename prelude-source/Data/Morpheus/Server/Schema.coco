@@ -1,0 +1,511 @@
+"""
+Data.Morpheus.Server.Schema: a schema from the types of an API's operations.
+Every type that they lead to is a _Node, which has a definition, and maybe
+those of some constructors, which are types of their own for GraphQL.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Morpheus.Internal.AST import (
+    Argument,
+    ArgumentsDefinition,
+    DataEnum,
+    DataInputObject,
+    DataInputUnion,
+    DataInterface,
+    DataObject,
+    DataScalar,
+    DataUnion,
+    DefaultInputValue,
+    Directive,
+    DirectiveDefinition,
+    Directives,
+    EnumValue,
+    FieldArgs,
+    FieldDefinition,
+    FieldsDefinition,
+    ScalarDefinition,
+    Schema,
+    TypeContent,
+    TypeDefinition,
+    TypeRef,
+    UnionMember,
+    defineSchemaWith,
+    toArgumentsDefinition,
+    toDirectivesDefinition,
+    toFields,
+    toUnionMembers,
+    unitFieldName,
+    unitTypeName,
+)
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.Error import Position, quoted
+from prelude.Data.Morpheus.Internal.Result import GQLResult, Success, each, failed
+from prelude.Data.Morpheus.Server.Internal import (
+    ActionKind,
+    ArgKind,
+    Constructor,
+    FieldOf,
+    FunctionKind,
+    GuardKind,
+    ListKind,
+    MapKind,
+    MaybeKind,
+    ScalarKind,
+    TypeKind,
+    UndefinedKind,
+    ValueKind,
+    canonical,
+    encodeValue,
+    enumDescription,
+    enumName,
+    enumUsages,
+    fieldDefault,
+    fieldDescription,
+    fieldName,
+    fieldUsages,
+    isUnionRef,
+    kindOf,
+    typeDescription,
+    typeName,
+    typeRef,
+    usagesOf,
+)
+from prelude.Data.Morpheus.Server.Types import ID, Deprecated, GQLDirective
+
+
+#: what every schema has, so that the types of an API don't add it again
+_standard: T.Any[] = (int, float, str, bool, ID, Deprecated)
+
+
+# Directives:
+
+
+def _serialized(x: GQLDirective) -> GQLResult[Directive] =
+    """
+    serializeDirective :: GDirectiveUsage gql args -> GQLResult (FieldName, Directive CONST)
+    """
+    encodeValue(type(x), x).__fmap__(v => Directive(
+        _nowhere,
+        typeName(type(x), True),
+        frozendict({
+            name: Argument(_nowhere, name, value)
+            for name, value in (v.fields if v `isinstance` _AST.Object else {}).items()
+        }),
+    ))
+
+
+_nowhere: Position = Position(0, 0)
+
+
+def _directives(xs: GQLDirective[]) -> GQLResult[Directives] =
+    """
+    serializeDirectives :: [GDirectiveUsage gql args] -> GQLResult (Directives CONST)
+    """
+    each(_serialized, [x for x in xs if not x.__excludeFromSchema__]).__fmap__(
+        found => frozendict({x.directiveName: x for x in found})
+    )
+
+
+# Fields:
+
+
+def _arguments(tp: T.Any) -> GQLResult[ArgumentsDefinition] =
+    """
+    deriveFieldArguments :: ctx -> f a -> GQLResult (ArgumentsDefinition CONST)
+    -- all of a field's arguments, if it's a function
+    """
+    each(ident, _argument_lists(tp)).__bind__(
+        found => toArgumentsDefinition(x for args in found for x in args.values())
+    )
+
+
+def _argument_lists(tp: T.Any) -> GQLResult[FieldsDefinition][] =
+    match kindOf(tp):
+        case FunctionKind(params, result) =
+            [*map(_fields_as_arguments, params), *_argument_lists(result)]
+        case _ = []
+
+
+def _fields_as_arguments(tp: T.Any) -> GQLResult[FieldsDefinition] =
+    """
+    typeToArguments :: TypeDefinition IN CONST -> m (ArgumentsDefinition CONST)
+    """
+    match kindOf(tp):
+        case ArgKind(name, elem) =
+            Success(frozendict({name: FieldDefinition(name, typeRef(elem, True))}))
+        case TypeKind([con]) if con.fields = _fields(tp, True, con)
+        case _ = failed(
+            f"{quoted(typeName(tp, True))} should have only one nonempty constructor"
+        )
+
+
+def _fields(tp: T.Any, isInput: bool, con: Constructor) -> GQLResult[FieldsDefinition] =
+    each(_field$(tp, isInput), con.fields).__bind__(toFields)
+
+
+def _field(tp: T.Any, isInput: bool, field: FieldOf) -> GQLResult[FieldDefinition] =
+    """
+    visitField :: GQLType a => CatType kind a -> FieldDefinition kind CONST -> GQLResult (FieldDefinition kind CONST)
+    """
+    each(ident, _parts).__fmap__((def ((content, used)) => FieldDefinition(
+        fieldName(tp, field),
+        typeRef(field.type_, isInput),
+        content,
+        fieldDescription(tp, field),
+        used,
+    ))) where:
+        _parts: T.Any[] = [
+            fieldDefault(tp, field).__fmap__(.__fmap__(DefaultInputValue))
+            if isInput
+            else _arguments(field.type_).__fmap__(
+                args => Just(FieldArgs(args)) if args else nothing
+            ),
+            _directives(fieldUsages(tp, field)),
+        ]
+
+
+# Types:
+
+
+data _Node(
+    key: T.Any,
+    isInput: bool,
+    definition: TypeDefinition,
+    variants: TypeDefinition[] = (),
+    interfaceOf: str[] = (),
+):
+    """
+    A type, by its origin and arguments, with the types that its constructors
+    are, and the names of the types that implement it.
+    """
+
+
+#: the definition of (), which constructors without fields have too
+_unit: TypeDefinition = TypeDefinition(unitTypeName, DataEnum([EnumValue(unitTypeName)]))
+
+
+def _variant(tp: T.Any, isInput: bool, con: Constructor) -> GQLResult[TypeDefinition[]] =
+    """
+    toTypeVariants :: CatType kind a -> GRepCons (ArgumentsDefinition CONST) -> [NodeTypeVariant]
+    """
+    (
+        _fields(tp, isInput, con).__fmap__(
+            fields => [_object(con.name(), isInput, fields)]
+        )
+        if con.fields
+        else Success([
+            _object(con.name(), isInput, frozendict({
+                unitFieldName: FieldDefinition(unitFieldName, TypeRef(unitTypeName))
+            })),
+            _unit,
+        ])
+    )
+
+
+def _object(name: str, isInput: bool, fields: FieldsDefinition) -> TypeDefinition =
+    TypeDefinition(name, DataInputObject(fields) if isInput else DataObject([], fields))
+
+
+case def _content:
+    """
+    toTypeContent ::
+      GQLType a => CatType kind a -> GRepType (ArgumentsDefinition CONST)
+      -> GQLResult (TypeContent TRUE kind CONST, [GQLTypeNodeExtension])
+    """
+    type(
+        tp: T.Any,
+        isInput: bool,
+        cons: Constructor[],
+    ) -> GQLResult[(TypeContent; TypeDefinition[])]
+    case(tp, _, cons if all(not con.fields for con in cons)) =
+        each(con => _directives(enumUsages(tp, con)).__fmap__(
+            EnumValue$(enumName(tp, con), enumDescription(tp, con))
+        ), cons).__fmap__(values => (DataEnum(values), []))
+    case(tp, isInput, [con]) = _fields(tp, isInput, con).__fmap__(fields => (
+        DataInputObject(fields) if isInput else DataObject([], fields), []
+    ))
+    case(
+        tp,
+        isInput,
+        cons,
+    ) = each(ident, _parts).__fmap__((def ((members, variants)) => (
+        DataInputUnion(members) if isInput else DataUnion(members),
+        list(flatten(variants)) + ([_unit] if nullary else []),
+    ))) where:
+        refs = [con for con in cons if isUnionRef(tp, isInput, con)]
+        nullary = [con for con in cons if isInput and not con.fields]
+        others = [con for con in cons if con not in refs and con not in nullary]
+        _parts: T.Any[] = [
+            toUnionMembers([
+                *(UnionMember(typeName(con.fields[0].type_, isInput)) for con in refs),
+                *(UnionMember(con.name()) for con in others),
+                *(UnionMember(con.name(), True) for con in nullary),
+            ]),
+            each(_variant$(tp, isInput), others),
+        ]
+
+
+def _defined(
+    tp: T.Any,
+    isInput: bool,
+    content: TypeContent,
+) -> GQLResult[TypeDefinition] =
+    """
+    toTypeDefinition :: GQLType a => CatType c a -> TypeContent TRUE cat CONST -> GQLResult (TypeDefinition cat CONST)
+    """
+    _directives(usagesOf(tp).typeDirectives).__fmap__(
+        TypeDefinition$(typeName(tp, isInput), content, typeDescription(tp))
+    )
+
+
+def _node(tp: T.Any, isInput: bool) -> GQLResult[_Node[]] =
+    """
+    __deriveType :: GQLType a => CatType c a -> GQLResult (GQLTypeNode c)
+    """
+    match kindOf(tp):
+        case _ if tp in _standard = Success([])
+        case ScalarKind(_, _, decode) = _defined(tp, isInput, DataScalar(ScalarDefinition(
+            .value ..> decode
+        ))).__fmap__(found => [_Node(canonical(tp), isInput, found)])
+        case TypeKind(cons) = _content(tp, isInput, cons).__bind__(
+            (def ((content, variants)) => _defined(tp, isInput, content).__fmap__(
+                found => [_Node(canonical(tp), isInput, found, variants)]
+            ))
+        )
+        case GuardKind(interface, possible) = _guarded(interface, possible)
+        case _ = Success([])
+
+
+def _guarded(interface: T.Any, possible: T.Any) -> GQLResult[_Node[]] =
+    """
+    deriveInterfaceDefinition ::
+      DERIVE_TYPE gql a => CatType OUT a -> GQLResult (TypeDefinition OUT CONST, [GQLTypeNodeExtension])
+    """
+    each(ident, _parts).__bind__((def ((names, fields)) => (
+        _defined(interface, False, DataInterface(fields)).__fmap__(
+            found => [_Node(canonical(interface), False, found, [], names)]
+        )
+    ))) where:
+        _parts: T.Any[] = [_possible_types(possible), _interface_fields(interface)]
+
+
+def _interface_fields(tp: T.Any) -> GQLResult[FieldsDefinition] =
+    match kindOf(tp):
+        case TypeKind([con]) if con.fields = _fields(tp, False, con)
+        case _ = failed(
+            f"Type {quoted(typeName(tp, False))} must be an Object, to be an interface"
+        )
+
+
+def _possible_types(tp: T.Any) -> GQLResult[str[]] =
+    """
+    deriveTypeGuardUnions :: DERIVE_TYPE gql a => TypeProxy gql args OUT a -> GQLResult [TypeName]
+    """
+    match kindOf(tp):
+        case TypeKind([con]) if con.fields = Success([typeName(tp, False)])
+        case TypeKind(cons) if any(con.fields for con in cons) =
+            _content(tp, False, cons).__fmap__(
+                (def ((content, _)) => (
+                    list(content.unionMembers) if content `isinstance` DataUnion else []
+                ))
+            )
+        case _ = failed("guarded type must be an union or object")
+
+
+# Finding them all:
+
+
+type _Place = (T.Any; bool)
+
+
+def _next_places(tp: T.Any, isInput: bool) -> _Place[] =
+    """
+    __exploreRef :: GQLType a => CatType c a -> [ScanRef FreeCatType GQLType]
+    """
+    match kindOf(tp):
+        case MaybeKind(elem, _, _) = [(elem, isInput)]
+        case ListKind(elem, _) = [(elem, isInput)]
+        case MapKind(pair) = [(pair, isInput)]
+        case ActionKind(elem) = [(elem, isInput)]
+        case ArgKind(_, elem) = [(elem, True)] if isInput else []
+        case GuardKind(interface, possible) = [
+            (possible, False), *_next_places(interface, False)
+        ]
+        case FunctionKind(params, result) = [
+            *(place for param in params for place in _next_places(param, True)),
+            (result, isInput),
+        ]
+        case TypeKind(cons) = [
+            (field.type_, isInput) for con in cons for field in con.fields
+        ]
+        case ScalarKind(_, _, _) = []
+        case ValueKind() = []
+        case UndefinedKind() = []
+
+
+def _key(tp: T.Any) -> T.Any =
+    """What a type is known by: one that's guarded by an interface is that interface."""
+    match kindOf(tp):
+        case GuardKind(interface, _) = canonical(interface)
+        case TypeKind(_) = canonical(tp)
+        case _ = tp
+
+
+def _explore(places: _Place[], seen: T.AbstractSet[T.Any], found: _Place[]) -> _Place[] =
+    """
+    scanFree :: (forall a. …) -> … -> [CBox FreeCatType GQLType]
+    -- every type, once
+    """
+    match places:
+        case [] = found
+        case [(tp, isInput), *rest] if (_key(tp), isInput) in seen =
+            _explore(rest, seen, found)
+        case [(tp, isInput), *rest] = _explore(
+            [*_next_places(tp, isInput), *_directive_places(tp), *rest],
+            seen | {(_key(tp), isInput)},
+            [*found, (tp, isInput)],
+        )
+
+
+def reachable(tp: T.Any) -> T.Any[] =
+    """All of the types that an operation's leads to, other than arguments'."""
+    [found for found, isInput in _explore([(tp, False)], frozenset(), []) if not isInput]
+
+
+def _directive_places(tp: T.Any) -> _Place[] =
+    """The types of the arguments of a type's directives."""
+    [
+        place
+        for x in usagesOf(tp).all()
+        if not x.__excludeFromSchema__
+        for place in _next_places(type(x), True)
+    ]
+
+
+def _directive_types(tp: T.Any) -> T.Any[] =
+    [type(x) for x in usagesOf(tp).all() if not x.__excludeFromSchema__]
+
+
+def _directive_definition(tp: T.Any) -> GQLResult[DirectiveDefinition] =
+    """
+    deriveDirectiveDefinition ::
+      (MonadError GQLError m, GQLType a, GQLDirective a) => f a -> TypeDefinition IN CONST -> m (DirectiveDefinition CONST)
+    """
+    _fields_as_arguments(tp).__fmap__(
+        DirectiveDefinition$(
+            typeName(tp, True), typeDescription(tp), ?, tp.__locations__
+        )
+    )
+
+
+# Putting them together:
+
+
+def _without_collisions(nodes: _Node[]) -> GQLResult[TypeDefinition[]] =
+    """
+    checkTypeCollisions :: [(TypeFingerprint, TypeDefinition k a)] -> GQLResult [TypeDefinition k a]
+    -- a type can only be both an input and an output if it's the same as both
+    """
+    each(
+        (def (same: _Node[]) => (
+            Success(same[0].definition)
+            if len(same) == 1
+            or same[0].definition.typeContent `isinstance` (DataEnum, DataScalar)
+            else _both(same[0].definition.typeName)
+        )),
+        collectby(node => (node.key, node.definition.typeName), nodes).values(),
+    )
+
+
+def _both(name: str) -> GQLResult[T.Any] =
+    """
+    failureRequirePrefix :: TypeName -> GQLResult b
+    """
+    failed(
+        f"It appears that the type {quoted(name)} was used as both input and output type, which is "
+        + "not allowed by GraphQL specifications.\n\n If you use \"InputTypeNamespace\" directive, "
+        + f"you can override the default type names for {quoted(name)} to solve this problem."
+    )
+
+
+def _implementing(nodes: _Node[], tp: TypeDefinition) -> TypeDefinition =
+    """
+    insertImplements :: Map TypeName [TypeName] -> TypeDefinition c CONST -> TypeDefinition c CONST
+    """
+    match tp.typeContent:
+        case DataObject(implements, fields) = tp._replace(typeContent=DataObject([
+            *implements,
+            *(
+                node.definition.typeName
+                for node in nodes
+                if tp.typeName in node.interfaceOf
+            ),
+        ], fields))
+        case _ = tp
+
+
+def deriveSchema(
+    query: T.Any,
+    mutation: T.Any,
+    subscription: T.Any,
+) -> GQLResult[Schema] =
+    """
+    deriveSchema :: SCHEMA qu mu su => f (root m e qu mu su) -> GQLResult (Schema CONST)
+    -- from the types of the operations, or Undefined
+    """
+    (
+        each((def ((tp, isInput)) => _node(tp, isInput)), places)
+        .__bind__(nodes => _schema(roots, list(flatten(nodes))))
+        .__bind__(schema => (
+            each(_directive_definition, used)
+            .__bind__(toDirectivesDefinition)
+            .__fmap__(found => schema._replace(directiveDefinitions=found))
+        ))
+    ) where:
+        roots: T.Any[] = [query, mutation, subscription]
+        places = _explore([(tp, False) for tp in roots], frozenset(), [])
+        used = list(
+            dict.fromkeys(
+                x for tp, _ in places for x in _directive_types(tp) if x not in _standard
+            )
+        )
+
+
+def _schema(roots: T.Any[], nodes: _Node[]) -> GQLResult[Schema] =
+    _without_collisions(nodes).__bind__(types => each(_root$(nodes), roots).__bind__(
+        operations => defineSchemaWith([
+            _implementing(nodes, tp) for tp in [*types, *_variants(types, nodes)]
+        ], *operations)
+    ))
+
+
+def _variants(types: TypeDefinition[], nodes: _Node[]) -> TypeDefinition[] =
+    """The types that constructors are, once each."""
+    list(
+        {
+            tp.typeName: tp for node in nodes for tp in node.variants if tp not in types
+        }.values()
+    )
+
+
+def _root(nodes: _Node[], tp: T.Any) -> GQLResult[Maybe[TypeDefinition]] =
+    """
+    deriveRoot :: GQLType a => f a -> GQLResult (TypeDefinition OBJECT CONST)
+    """
+    match next((node.definition for node in nodes if node.key == canonical(tp)), None):
+        case None = Success(nothing)
+        case TypeDefinition(
+            _,
+            class DataObject() as content,
+            *_,
+        ) as found if content.objectFields =
+            Success(Just(found))
+        case found = failed(f"Type {quoted(found.typeName)} must be an Object")
+
+
+__all__ = [
+    "deriveSchema",
+    "reachable",
+]

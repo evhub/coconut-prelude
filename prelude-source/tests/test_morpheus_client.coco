@@ -1,0 +1,357 @@
+"""Data.Morpheus.Client: the types that are made from schemas, what becomes of
+responses (as morpheus-graphql-client's own tests have it), and asking a server."""
+
+import json
+
+import typing as T
+
+from prelude.base.classes import Monadic, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right, maybe, nothing
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Data.Aeson import \encode
+from prelude.Data.Morpheus import RootResolver, deriveApp
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    SubscriptionField,
+    publish,
+    subscribe,
+)
+from prelude.Data.Morpheus.Client import (
+    ClientObject, FetchErrorNoResult, FetchErrorParseFailure,
+    FetchErrorProducedErrors, GQLClient, fetch, forEach, request, requestType,
+    single, withHeaders,
+)
+from prelude.Data.Morpheus.Client.Generate import generateTypes, printTypes
+from prelude.Data.Morpheus.Client.Schema import GQL, JSON
+from prelude.Data.Morpheus.Internal.Error import Position
+from prelude.Data.Morpheus.Internal.Result import Failure, Success
+from prelude.Data.Morpheus.Subscriptions import Event, httpPubApp, webSocketsApp
+from prelude.Network.HTTP.Types import status200
+from prelude.System.Timeout import timeout
+from prelude.Network.Wai import responseLBS, strictRequestBody
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Network.Wai.Handler.WebSockets import websocketsOr
+from prelude.Network.WebSockets import defaultConnectionOptions
+from prelude.tests.helpers import compiled
+
+
+def answering(x: T.Any) -> bytes -> T.Any =
+    _ => pure(json.dumps(x).encode("utf-8"))
+
+
+def generated(monkeypatch: T.Any, schema: str, *queries: str) -> T.Mapping[str, T.Any] =
+    match printTypes(GQL(schema.encode("utf-8")), queries):
+        case Success(text, _) = compiled(monkeypatch, text)
+        case Failure(errors) = {"errors": list(map(.message, errors))}
+
+
+# Interfaces:
+
+
+CHARACTERS = """
+interface Character { name: String! lastName: String }
+interface Supernatural { power: String! }
+type Hero implements Character { name: String! hobby: String! lastName: String }
+type Deity implements Character & Supernatural { name: String! power: String! lastName: String }
+type Query { character: [Character!]! }
+"""
+
+
+def test_interfaces(monkeypatch) -> None:
+    made = generated(monkeypatch, CHARACTERS, """query MyQuery {
+      character { __typename name ... on Deity { power } ... on Hero { hobby } }
+      character2: character { name1: name name }
+      character4: character { ... on Hero { __typename hobby } }
+    }""")
+    MyQuery = made["MyQuery"]
+    response = {
+        "character": [
+            {"__typename": "Deity", "name": "a", "power": "b"},
+            {"__typename": "Other", "name": "c"},
+            {"__typename": "Hero", "name": "d", "hobby": "e"},
+        ],
+        "character2": [{"name1": "f", "name": "g"}],
+        "character4": [
+            {},
+            {"__typename": "Hero", "hobby": "h"},
+            {"__typename": "Deity"},
+        ],
+    }
+    found = fetch(MyQuery, answering({"data": response}), ()).val
+    assert found == Right(MyQuery(
+        [
+            made["MyQueryCharacterDeity"]("Deity", "a", "b"),
+            made["MyQueryCharacterCharacter"]("Other", "c"),
+            made["MyQueryCharacterHero"]("Hero", "d", "e"),
+        ],
+        [made["MyQueryCharacter2"]("f", "g")],
+        [
+            made["MyQueryCharacter4Other"](),
+            made["MyQueryCharacter4Hero"]("Hero", "h"),
+            made["MyQueryCharacter4Other"](),
+        ],
+    ))
+    assert [type(x).__name__ for x in found.x.character4] == [
+        "MyQueryCharacter4Other", "MyQueryCharacter4Hero", "MyQueryCharacter4Other",
+    ]
+    # a Deity without all of its fields isn't one of the others
+    broken = {**response, "character": [{"__typename": "Deity", "name": "a"}]}
+    assert fetch(MyQuery, answering({"data": broken}), ()).val `isinstance` Left
+    assert json.loads(\encode(found.x))["character"] == response["character"]
+
+
+def test_fragments(monkeypatch) -> None:
+    made = generated(monkeypatch, CHARACTERS, """query MyQuery {
+      character { ...DEITY ...HERO }
+      person: character { ...Person }
+      hero: character { ...HERO }
+    }
+    fragment Person on Character { name lastName }
+    fragment DEITY on Deity { __typename name power }
+    fragment HERO on Hero { __typename name hobby }""")
+    hero = {"__typename": "Hero", "name": "a", "hobby": "b"}
+    found = fetch(made["MyQuery"], answering({"data": {
+        "character": [hero], "person": [{"name": "c"}], "hero": [hero, {}],
+    }}), ()).val
+    its = made["FragmentHERO"]("Hero", "a", "b")
+    assert found == Right(made["MyQuery"](
+        [its], [made["FragmentPerson"]("c", None)], [its, made["MyQueryHeroOther"]()]
+    ))
+
+
+# Inputs:
+
+
+CITIES = """
+enum City { Athens Sparta Corinth Delphi }
+input UserInput { name: ID! home: City near: [City!] from: Int = 3 }
+scalar Date
+type User { name: String! home: City born: Date! }
+type Query { city(city: City!): City! cities: [City!]! user(user: UserInput!): User }
+"""
+
+
+def test_inputs(monkeypatch) -> None:
+    made = generated(
+        monkeypatch,
+        CITIES,
+        "query GetCities($inputCity: City!) { city(city: $inputCity) cities }",
+        "query GetUser($user: UserInput!) { user(user: $user) { name home born } }",
+    )
+    athens, sparta = made["CityAthens"](), made["CitySparta"]()
+    sent = []
+
+    def asked(body: bytes) -> T.Any:
+        sent.append(json.loads(body))  # NOQA (what was asked)
+        return answering({"data": {"city": "Athens", "cities": ["Athens", "Sparta"]}})(
+            body
+        )
+
+    assert fetch(made["GetCities"], asked, made["GetCitiesArgs"](athens)).val == Right(
+        made["GetCities"](athens, [athens, sparta])
+    )
+    assert sent == [{
+        "operationName": "GetCities",
+        "query": "query GetCities($inputCity: City!) { city(city: $inputCity) cities }",
+        "variables": {"inputCity": "Athens"},
+    }]
+    user = made["UserInput"]("odysseus", from_=5)
+    assert json.loads(\encode(made["GetUserArgs"](user))) == {
+        "user": {"name": "odysseus", "from": 5}
+    }
+    found = fetch(
+        made["GetUser"],
+        answering({"data": {"user": {"name": "a", "home": None, "born": [1]}}}),
+        made["GetUserArgs"](user),
+    ).val.x.user
+    assert (found.name, found.home, json.loads(\encode(found.born))) == ("a", None, [1])
+    wrong = fetch(made["GetCities"], answering({"data": {"city": "Rome"}}), ()).val
+    assert wrong == Left(FetchErrorParseFailure(
+        "Error in $.data.city: Rome is Not Valid Union Constructor"
+    ))
+
+
+def test_problems_with_queries(monkeypatch) -> None:
+    assert generated(monkeypatch, CITIES, "query X { towns }")["errors"] == [
+        'Cannot query field "towns" on type "Query".'
+    ]
+    assert generated(monkeypatch, CITIES, "{ cities }")["errors"] == [
+        "a query needs a name, for its type to have"
+    ]
+    found = printTypes(
+        GQL(CHARACTERS.encode("utf-8")),
+        ["query X { character { ... on Hero { hobby } } }"],
+    )
+    assert found `isinstance` Success
+    assert (
+        ['missing "__typename" for selection Hero' in x.message for x in found.warnings]
+        == [True]
+    )
+
+
+# Responses:
+
+
+@requestType("query SimpleQuery { queryTypeName }")
+data SimpleQuery(queryTypeName: str?) from ClientObject
+
+
+def test_responses() -> None:
+    ask = x => fetch(SimpleQuery, answering(x), ()).val
+    assert ask({"data": {"queryTypeName": "a"}}) == Right(SimpleQuery("a"))
+    assert ask({"data": {}}) == Right(SimpleQuery(None))
+    assert ask({"data": {"queryTypeName": 123}}) == Left(FetchErrorParseFailure(
+        "Error in $.data.queryTypeName: parsing Text failed, expected String, but encountered Number"
+    ))
+    assert ask({}) == Left(FetchErrorNoResult())
+    failure = ask({
+        "data": {"queryTypeName": "a"},
+        "errors": [{
+            "message": "Failure",
+            "locations": [{"line": 3, "column": 7}],
+            "path": ["queryTypeName", 0],
+            "extensions": {"type": "QUERY_BAD"},
+        }],
+    })
+    assert failure `isinstance` Left and failure.x `isinstance` FetchErrorProducedErrors
+    [err] = failure.x.errors
+    assert failure.x.result == Just(SimpleQuery("a"))
+    assert (err.message, maybe([], list, err.locations), maybe([], list, err.path)) == (
+        "Failure", [Position(3, 7)], ["queryTypeName", 0]
+    )
+
+
+def test_introspection() -> None:
+    string = {"kind": "SCALAR", "name": "String"}
+    thing = {"kind": "OBJECT", "name": "Thing", "interfaces": [], "fields": [
+        {"name": "id", "args": [], "type": {"kind": "NON_NULL", "ofType": string}},
+    ]}
+    query = {"kind": "OBJECT", "name": "Root", "fields": [{
+        "name": "things",
+        "args": [{"name": "like", "type": string}],
+        "type": {"kind": "LIST", "ofType": {"kind": "NON_NULL", "ofType": {
+            "kind": "OBJECT", "name": "Thing",
+        }}},
+    }]}
+    schema = {"data": {"__schema": {
+        "types": [string, {"kind": "SCALAR", "name": "Boolean"}, thing, query],
+        "queryType": {"name": "Root"},
+    }}}
+    found = printTypes(
+        JSON(json.dumps(schema).encode("utf-8")),
+        ["query Get($like: String) { things(like: $like) { id } }"],
+    )
+    assert found == Success('''"""Types of GraphQL requests."""
+
+from prelude.Data.Morpheus.Client import ClientObject, requestType
+
+
+data GetArgs(like: str? = None) from ClientObject
+
+
+data GetThings(id: str) from ClientObject
+
+
+@requestType("query Get($like: String) { things(like: $like) { id } }", GetArgs)
+data Get(things: GetThings[]?) from ClientObject
+''')
+
+
+def test_files(tmp_path) -> None:
+    (tmp_path / "a.gql").write_text(CITIES, encoding="utf-8")
+    (tmp_path / "b.gql").write_text(
+        "query Dates { user(user: {name: 1}) { born } }", encoding="utf-8"
+    )
+    unIO(generateTypes(
+        str(tmp_path / "a.gql"),
+        [str(tmp_path / "b.gql")],
+        str(tmp_path / "c.coco"),
+        {"Date": "str"},
+    ))
+    assert "data DatesUser(born: str) from" in (tmp_path / "c.coco").read_text(
+        encoding="utf-8"
+    )
+
+
+# A server:
+
+
+data Query(hello: str)
+
+
+data SaidArgs(words: str)
+
+
+data Mutation(say: SaidArgs -> Monadic[int])
+
+
+data Subscription(said: SubscriptionField[str, Monadic[str]])
+
+
+app = deriveApp(RootResolver(
+    Query("world"),
+    Mutation(
+        args => publish([Event(["said"], args.words)]) `seqM` pure(len(args.words))
+    ),
+    Subscription(subscribe("said", pure(event => pure(event.content)))),
+))
+
+
+@requestType("query Hello { hello }")
+data Hello(hello: str) from ClientObject
+
+
+data SayArgs(words: str) from ClientObject
+
+
+@requestType("mutation Say($words: String!) { say(words: $words) }", SayArgs)
+data Say(say: int) from ClientObject
+
+
+@requestType("subscription Said { said }")
+data Said(said: str) from ClientObject
+
+
+def test_server() -> None:
+    @do
+    async def serve() -> IO[T.Any]:
+        sockets, publishEvent = await webSocketsApp(app)
+
+        @do
+        async def answer(req: T.Any, respond: T.Any) -> IO[T.Any]:
+            body = await strictRequestBody(req)
+            found = await httpPubApp([publishEvent], app, body)
+            return respond(responseLBS(status200, [], found))
+
+        return withApplication(
+            pure(websocketsOr(defaultConnectionOptions, sockets, answer)), asked
+        )
+
+    @do
+    async def asked(port: int) -> IO[T.Any]:
+        client = withHeaders(GQLClient(f"http://127.0.0.1:{port}/"), [("X-Test", "1")])
+        socket = GQLClient(f"ws://127.0.0.1:{port}/")
+        hello = await single(request(Hello, client, ()))
+        heard = await newEmptyMVar
+
+        # (until it's been heard, since it may not have been subscribed yet)
+        def saying(words: str) -> IO[T.Any] = single(
+            request(Say, client, SayArgs(words))
+        )
+
+        @do
+        async def until_heard(n: int) -> IO[T.Any]:
+            said = await saying("x" * n)
+            got = await timeout(200_000, takeMVar(heard))
+            return until_heard(n + 1) if got == nothing else pure((said, got))
+
+        (said, got) = await withAsync(
+            forEach(putMVar$(heard), request(Said, socket, ())), const(until_heard(1))
+        )
+        return pure((hello, said, got))
+
+    (hello, said, got) = unIO(serve())
+    assert hello == Right(Hello("world"))
+    assert got == Just(Right(Said("x" * said.x.say)))

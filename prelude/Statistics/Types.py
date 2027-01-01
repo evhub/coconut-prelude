@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe18a293
+# __coconut_hash__ = 0xbedaf641
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Statistics/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -177,6 +177,7 @@ class CL(_coconut_data_fields_CL[_coconut_typevar_A_0], _coconut.typing.Generic[
         _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #33 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (significance,) = _coconut.data_field_getters(1)  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
@@ -326,6 +327,7 @@ class PValue(_coconut_data_fields_PValue[_coconut_typevar_A_2], _coconut.typing.
         _asdict = _coconut.data_fields_asdict  #109 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #109 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #109 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #109 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (p,) = _coconut.data_field_getters(1)  #109 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #109 (line in Coconut source)
 
@@ -460,6 +462,7 @@ class NormalErr(_coconut_data_fields_NormalErr[_coconut_typevar_A_4], _coconut.t
         _asdict = _coconut.data_fields_asdict  #176 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #176 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #176 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #176 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (normalError,) = _coconut.data_field_getters(1)  #176 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #176 (line in Coconut source)
 
@@ -516,6 +519,7 @@ class ConfInt(_coconut_data_fields_ConfInt[_coconut_typevar_A_5], _coconut.typin
         _asdict = _coconut.data_fields_asdict  #185 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #185 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #185 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #185 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (confIntLDX, confIntUDX, confIntCL,) = _coconut.data_field_getters(3)  #185 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #185 (line in Coconut source)
 
@@ -575,6 +579,7 @@ class Estimate(_coconut_data_fields_Estimate[_coconut_typevar_E_0, _coconut_type
         _asdict = _coconut.data_fields_asdict  #201 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #201 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #201 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #201 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (estPoint, estError,) = _coconut.data_field_getters(2)  #201 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #201 (line in Coconut source)
 
@@ -627,6 +632,7 @@ class UpperLimit(_coconut_data_fields_UpperLimit[_coconut_typevar_A_7], _coconut
         _asdict = _coconut.data_fields_asdict  #213 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #213 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #213 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #213 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (upperLimit, ulConfidenceLevel,) = _coconut.data_field_getters(2)  #213 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #213 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('upperLimit', 'ulConfidenceLevel'))  #213 (line in Coconut source)
@@ -672,6 +678,7 @@ class LowerLimit(_coconut_data_fields_LowerLimit[_coconut_typevar_A_8], _coconut
         _asdict = _coconut.data_fields_asdict  #220 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #220 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #220 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #220 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (lowerLimit, llConfidenceLevel,) = _coconut.data_field_getters(2)  #220 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #220 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('lowerLimit', 'llConfidenceLevel'))  #220 (line in Coconut source)

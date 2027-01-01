@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x33f512f6
+# __coconut_hash__ = 0xf4144f3a
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Codec/Xlsx/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -563,18 +563,20 @@ else:  #161 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #161 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #161 (line in Coconut source)
+        if not TYPE_CHECKING:  #161 (line in Coconut source)
+            _coconut_match_temp_15 = _coconut_sentinel  #161 (line in Coconut source)
         if not _coconut_match_check_3:  #166 (line in Coconut source)
             if _coconut_match_args_len == 2:  #166 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0]  #166 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_15, NormalFormula if TYPE_CHECKING or _coconut_type(NormalFormula) is _coconut_type else _coconut_checkable(NormalFormula)):  #166 (line in Coconut source)
-                    _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_15, NormalFormula, 'NormalFormula', 1)  # type: _coconut_matched_fields  #166 (line in Coconut source)
-                    if _coconut_match_temp_16 is not None:  #166 (line in Coconut source)
-                        _coconut_match_set_name_text = _coconut_match_temp_16[0]  #166 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0]  #166 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, NormalFormula if TYPE_CHECKING or _coconut_type(NormalFormula) is _coconut_type else _coconut_checkable(NormalFormula)):  #166 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_fields(_coconut_match_temp_16, NormalFormula, 'NormalFormula', 1)  # type: _coconut_matched_fields  #166 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #166 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_17[0]  #166 (line in Coconut source)
                         if not _coconut_match_kwargs:  #166 (line in Coconut source)
                             _coconut_match_check_3 = True  #166 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_16 is None:  #166 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_17 is None:  #166 (line in Coconut source)
                         _coconut_match_check_3 = None  #166 (line in Coconut source)
-                        _coconut_match_left_out_3 = (_coconut_match_temp_15, NormalFormula, 'NormalFormula', 1, ())  #166 (line in Coconut source)
+                        _coconut_match_left_out_3 = (_coconut_match_temp_16, NormalFormula, 'NormalFormula', 1, ())  #166 (line in Coconut source)
             if _coconut_match_check_3:  #166 (line in Coconut source)
                 text = _coconut_match_set_name_text  #166 (line in Coconut source)
 
@@ -583,18 +585,18 @@ else:  #161 (line in Coconut source)
         if not _coconut_match_check_3:  #167 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #167 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("options" in _coconut_match_kwargs)):  #167 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #167 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("options")  #167 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, SharedFormula if TYPE_CHECKING or _coconut_type(SharedFormula) is _coconut_type else _coconut_checkable(SharedFormula)):  #167 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, SharedFormula, 'SharedFormula', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_match_temp_18  #167 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #167 (line in Coconut source)
-                        _coconut_match_set_name_i = _coconut_match_temp_19[0]  #167 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0]  #167 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("options")  #167 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, SharedFormula if TYPE_CHECKING or _coconut_type(SharedFormula) is _coconut_type else _coconut_checkable(SharedFormula)):  #167 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_18, SharedFormula, 'SharedFormula', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+                    _coconut_match_set_name_options = _coconut_match_temp_19  #167 (line in Coconut source)
+                    if _coconut_match_temp_15 is not None:  #167 (line in Coconut source)
+                        _coconut_match_set_name_i = _coconut_match_temp_15[0]  #167 (line in Coconut source)
                         if not _coconut_match_kwargs:  #167 (line in Coconut source)
                             _coconut_match_check_3 = True  #167 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_19 is None:  #167 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_15 is None:  #167 (line in Coconut source)
                         _coconut_match_check_3 = None  #167 (line in Coconut source)
-                        _coconut_match_left_out_3 = (_coconut_match_temp_17, SharedFormula, 'SharedFormula', 1, ())  #167 (line in Coconut source)
+                        _coconut_match_left_out_3 = (_coconut_match_temp_18, SharedFormula, 'SharedFormula', 1, ())  #167 (line in Coconut source)
             if _coconut_match_check_3:  #167 (line in Coconut source)
                 i = _coconut_match_set_name_i  #167 (line in Coconut source)
                 options = _coconut_match_set_name_options  #167 (line in Coconut source)
@@ -608,8 +610,8 @@ else:  #161 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #169 (line in Coconut source)
             if _coconut_match_args_len == 2:  #169 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_match_args[0]  #169 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, SharedFormula if TYPE_CHECKING or _coconut_type(SharedFormula) is _coconut_type else _coconut_checkable(SharedFormula)):  #169 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, SharedFormula, 'SharedFormula', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
+                if (not TYPE_CHECKING and _coconut_match_temp_15 is _coconut_match_temp_20 or _coconut.isinstance(_coconut_match_temp_20, SharedFormula if TYPE_CHECKING or _coconut_type(SharedFormula) is _coconut_type else _coconut_checkable(SharedFormula))):  #169 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, SharedFormula, 'SharedFormula', 1) if TYPE_CHECKING or _coconut_match_temp_15 is not _coconut_match_temp_20 else _coconut_match_temp_20  # type: _coconut_matched_fields  #169 (line in Coconut source)
                     if _coconut_match_temp_21 is not None:  #169 (line in Coconut source)
                         _coconut_match_set_name_i = _coconut_match_temp_21[0]  #169 (line in Coconut source)
                         if not _coconut_match_kwargs:  #169 (line in Coconut source)

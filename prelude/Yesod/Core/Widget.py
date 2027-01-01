@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98b02e31
+# __coconut_hash__ = 0x8aaba4ba
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Yesod/Core/Widget.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -257,8 +257,6 @@ else:  #81 (line in Coconut source)
     --  template that needs the URLs' renderer. Overridden by the
     --  __toWidget__ method.
     """  #81 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #81 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #81 (line in Coconut source)
         while True:  #81 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #81 (line in Coconut source)
@@ -350,7 +348,7 @@ else:  #81 (line in Coconut source)
                     except _coconut.NameError:  #97 (line in Coconut source)
                         _coconut_tre_check_0 = False  #97 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #97 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(CssBuilder(renderCss(css)))  #97 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (CssBuilder(renderCss(css)),), {}  #97 (line in Coconut source)
                         continue  #97 (line in Coconut source)
                     else:  #97 (line in Coconut source)
                         return _coconut_tail_call_of(toWidget)(CssBuilder(renderCss(css)))  #97 (line in Coconut source)
@@ -454,8 +452,6 @@ else:  #106 (line in Coconut source)
     toWidgetMedia :: (ToWidgetMedia site a, MonadWidget m, HandlerSite m ~ site) => Text -> a -> m ()
     -- CSS for a type of media, such as "print"
     """  #106 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #106 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #106 (line in Coconut source)
         while True:  #106 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #106 (line in Coconut source)
@@ -482,7 +478,7 @@ else:  #106 (line in Coconut source)
                     except _coconut.NameError:  #112 (line in Coconut source)
                         _coconut_tre_check_0 = False  #112 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #112 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(media, CssBuilder(renderCss(css)))  #112 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (media, CssBuilder(renderCss(css)),), {}  #112 (line in Coconut source)
                         continue  #112 (line in Coconut source)
                     else:  #112 (line in Coconut source)
                         return _coconut_tail_call_of(toWidgetMedia)(media, CssBuilder(renderCss(css)))  #112 (line in Coconut source)

@@ -1,0 +1,139 @@
+"""Data.Morpheus.NamedResolvers: types that find their own values, in APIs that are joined."""
+
+import typing as T
+
+from prelude.base.classes import Monadic, pure
+from prelude.base.types import Just, Maybe, Right, nothing
+from prelude.Data.Morpheus import deriveApp
+from prelude.Data.Morpheus.NamedResolvers import NamedResolvers, resolve
+from prelude.Data.Morpheus.Types import Arg, ID
+from prelude.tests.morpheus_examples import NAMED
+from prelude.tests.test_morpheus_server import answers
+
+
+allDeities = ["zeus", "morpheus"]
+allRealms = ["olympus", "dreams"]
+docs = {
+    "morpheus": "the god of dreams",
+    "zeus": "the king of the gods",
+    "olympus": "Mountain",
+    "dreams": "Dreams",
+}
+
+
+data Markdown(text: str):
+    def __encodeScalar__(self) = self.text
+    @staticmethod
+    def __decodeScalar__(x) = Right(Markdown(x))
+
+    @staticmethod
+    def __resolveBatched__(ids: ID[]) -> T.Any = pure(
+        [Just(Markdown(docs[str(i)])) if str(i) in docs else nothing for i in ids]
+    )
+
+
+union Power:
+    data Shapeshifting
+    data Thunderbolt
+    with:
+        @staticmethod
+        def __resolveNamed__(i: ID) -> T.Any = pure(
+            {"sp": Shapeshifting(), "tb": Thunderbolt()}.get(str(i))
+        )
+
+
+data Deity1(name: Monadic[str], power: Monadic[Power[]], description: Monadic[Markdown]):
+    __typeName__ = "Deity"
+
+    @staticmethod
+    def __resolveNamed__(i: ID) -> T.Any = pure(Deity1(
+        resolve(pure({"zeus": "Zeus", "morpheus": "Morpheus"}[str(i)])),
+        resolve(pure({"zeus": [ID("tb")], "morpheus": [ID("sp")]}[str(i)])),
+        resolve(pure(i))) if str(i) in allDeities else None)
+
+
+data Query1(
+    deities: Monadic[Deity1[]],
+    deity: Arg[T.Literal["id"], ID] -> Monadic[Maybe[Deity1]],
+):
+    __typeName__ = "Query"
+
+    @staticmethod
+    def __resolveNamed__(_: (;)) -> T.Any = pure(
+        Query1(resolve(pure(allDeities)), a => resolve(pure(a.argValue)))
+    )
+
+
+data Deity2(realm: Monadic[Realm]):
+    __typeName__ = "Deity"
+
+    @staticmethod
+    def __resolveNamed__(i: ID) -> T.Any = pure(
+        Deity2(resolve(pure({"zeus": "olympus", "morpheus": "dreams"}[str(i)])))
+        if str(i) in allDeities
+        else None
+    )
+
+
+data Realm(name: Monadic[str], owner: Monadic[Deity2], description: Monadic[Markdown]):
+    @staticmethod
+    def __resolveNamed__(i: ID) -> T.Any = pure(Realm(
+        resolve(
+            pure(
+                {"olympus": "Mount Olympus", "dreams": "Fictional world of dreams"}[
+                    str(i)
+                ]
+            )
+        ),
+        resolve(pure({"olympus": "zeus", "dreams": "morpheus"}[str(i)])),
+        resolve(pure(i))) if str(i) in allRealms else None)
+
+
+data Query2(
+    realms: Monadic[Realm[]],
+    realm: Arg[T.Literal["id"], ID] -> Monadic[Maybe[Realm]],
+):
+    __typeName__ = "Query"
+
+    @staticmethod
+    def __resolveNamed__(_: (;)) -> T.Any = pure(
+        Query2(resolve(pure(allRealms)), a => resolve(pure(a.argValue)))
+    )
+
+
+data DeityE(name: Monadic[str]):
+    __typeName__ = "Deity"
+
+
+union Entity:
+    data EntityDeity(x: Monadic[Deity2])
+    data EntityRealm(x: Monadic[Realm])
+    with:
+        @staticmethod
+        def __resolveNamed__(i: ID) -> T.Any = pure(
+            EntityDeity(resolve(pure(i)))
+            if str(i) in allDeities
+            else EntityRealm(resolve(pure(i)))
+        )
+
+
+data Query3(
+    entities: Monadic[Entity[]],
+    entity: Arg[T.Literal["id"], ID] -> Monadic[Maybe[Entity]],
+):
+    __typeName__ = "Query"
+
+    @staticmethod
+    def __resolveNamed__(_: (;)) -> T.Any = pure(
+        Query3(resolve(pure([*allDeities, *allRealms])), a => resolve(pure(a.argValue)))
+    )
+
+
+a1 = deriveApp(NamedResolvers(Query1))
+a2 = deriveApp(NamedResolvers(Query2))
+a3 = deriveApp(NamedResolvers(Query3))
+app = a1.__mappend__(a2).__mappend__(a3)
+
+
+def test_named() -> None:
+    assert answers(app, NAMED) == []

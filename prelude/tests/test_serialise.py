@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2611fa17
+# __coconut_hash__ = 0x80e35a38
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_serialise.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -169,6 +169,8 @@ class Point(_coconut.NamedTuple("Point", [("x", 'int'), ("y", 'float')])):  #33 
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #36 (line in Coconut source)
+if TYPE_CHECKING:  #36 (line in Coconut source)
+    class _coconut_type_first_Shape(_coconut.type_first['Shape']): pass  # pyright: ignore[reportMissingTypeArgument]  #36 (line in Coconut source)
 class _coconut_union_Shape(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     if TYPE_CHECKING:  #36 (line in Coconut source)
@@ -195,10 +197,13 @@ class Dot(_coconut_union_Shape[_coconut_typevar_A_0], _coconut.collections.named
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    class _coconut_data_fields_Circle(_coconut.typing.Tuple['_coconut_typevar_A_0', 'float'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #38 (line in Coconut source)
+    class _coconut_data_tuple_Circle(_coconut.typing.Tuple['_coconut_typevar_A_0', 'float'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #38 (line in Coconut source)
+        pass  #38 (line in Coconut source)
+    class _coconut_data_fields_Circle(_coconut_type_first_Shape, _coconut_data_tuple_Circle[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #38 (line in Coconut source)
         __match_args__ = ('at', 'radius')  #38 (line in Coconut source)
         def __new__(cls, at: '_coconut_typevar_A_0', radius: 'float'):  #38 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #38 (line in Coconut source)
@@ -231,11 +236,14 @@ class Circle(_coconut_union_Shape[_coconut_typevar_A_0], _coconut_data_fields_Ci
         _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #38 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (at, radius,) = _coconut.data_field_getters(2)  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('at', 'radius'))  #38 (line in Coconut source)
 if TYPE_CHECKING:  #39 (line in Coconut source)
-    class _coconut_data_fields_Many(_coconut.typing.Tuple['T.List[Shape[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #39 (line in Coconut source)
+    class _coconut_data_tuple_Many(_coconut.typing.Tuple['T.List[Shape[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #39 (line in Coconut source)
+        pass  #39 (line in Coconut source)
+    class _coconut_data_fields_Many(_coconut_type_first_Shape, _coconut_data_tuple_Many[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #39 (line in Coconut source)
         __match_args__ = ('shapes',)  #39 (line in Coconut source)
         def __new__(cls, shapes: 'T.List[Shape[_coconut_typevar_A_0]]'):  #39 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #39 (line in Coconut source)
@@ -264,13 +272,15 @@ class Many(_coconut_union_Shape[_coconut_typevar_A_0], _coconut_data_fields_Many
         _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #39 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (shapes,) = _coconut.data_field_getters(1)  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('shapes',))  #39 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    Shape: _coconut.typing.TypeAlias = _coconut.typing.Union[Dot[_coconut_typevar_A_0], Circle[_coconut_typevar_A_0], Many[_coconut_typevar_A_0]]  #36 (line in Coconut source)
+    _coconut_never_type_Shape: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_Circle[_coconut.typing.Any], _coconut_data_tuple_Many[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #36 (line in Coconut source)
+    Shape: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Shape, Dot[_coconut_typevar_A_0], Circle[_coconut_typevar_A_0], Many[_coconut_typevar_A_0]]  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     _coconut_union_Shape.__union_variants__ = (Dot, Circle, Many)  #36 (line in Coconut source)
     _coconut_union_Shape.__union__ = _coconut_union_Shape  #36 (line in Coconut source)

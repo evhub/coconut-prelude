@@ -1,0 +1,364 @@
+"""
+Data.Morpheus.App.Internal.Resolving: answering an operation with resolvers.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.Control.Monad.Except import throwError
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.List import nub
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Morpheus.App.Internal.Introspection import schemaAPI
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    Resolver,
+    ResolverContext,
+    asResolver,
+    asks,
+    given,
+    inSelectionField,
+    liftResult,
+    resolveAll,
+    rootFields,
+    runResolver,
+    updateCurrentType,
+    useCache,
+)
+from prelude.Data.Morpheus.App.Internal.ResolverValue import (
+    NamedEnumResolver,
+    NamedNullResolver,
+    NamedObjectResolver,
+    NamedResolver,
+    NamedResolverRef,
+    NamedResolverResult,
+    NamedResolversValue,
+    NamedScalarResolver,
+    NamedUnionResolver,
+    ObjectTypeResolver,
+    OperationResolvers,
+    ResEnum,
+    ResLazy,
+    ResList,
+    ResNull,
+    ResObject,
+    ResRef,
+    ResScalar,
+    ResolverMap,
+    ResolverValue,
+    RootResolverValue,
+    asResolverValue,
+    mkUnion,
+)
+from prelude.Data.Morpheus.Internal.AST import (
+    OPERATION_MUTATION, OPERATION_QUERY, Field, Null, Object, Scalar,
+    SelectionContent, SelectionField, SelectionSet, Selections, UnionSelection, Value,
+    render, unitFieldName, unitTypeName,
+)
+import prelude.Data.Morpheus.Internal.AST as _AST
+from prelude.Data.Morpheus.Internal.Error import at, internal, quoted
+from prelude.Data.Morpheus.Internal.Input import Config
+from prelude.Data.Morpheus.Internal.Merging import mergeSets
+from prelude.Data.Morpheus.Internal.Result import Success, failed
+
+
+def _internal(message: str) -> Resolver = throwError(internal(message))
+
+
+# Plain resolvers:
+
+
+case def resolveSelection:
+    """
+    resolveSelection :: SelectionContent VALID -> ResolverValue m -> t m ValidValue
+    -- what was asked for, of what a field was resolved to
+    """
+    type(selection: SelectionContent, value: ResolverValue) -> Resolver
+    case(selection, ResLazy(m)) = _resolved(selection, m)
+    case(selection, ResList(xs)) = (
+        resolveAll([resolveSelection(selection, asResolverValue(x)) for x in xs])
+        .__fmap__(_AST.List)
+    )
+    case(SelectionField(), ResEnum(name)) = given(Scalar(name))
+    case(class UnionSelection() as selection, ResEnum(name)) = resolveSelection(
+        selection, mkUnion(name, [(unitFieldName, ResEnum(unitTypeName))])
+    )
+    case(_, ResEnum(_)) = _internal("wrong selection on enum value")
+    case(_, ResNull()) = given(Null())
+    case(SelectionField(), ResScalar(x)) = given(Scalar(x))
+    case(_, ResScalar(_)) = _internal(
+        "scalar resolver should only receive SelectionField"
+    )
+    case(selection, ResObject(name, fields)) =
+        withObject(name, _object$(fields), selection)
+    case(selection, ResRef(ref)) = asResolver(ref).__bind__(_resolve_ref$(selection))
+
+
+def _resolved(selection: SelectionContent, m: T.Any) -> Resolver =
+    asResolver(m).__bind__(asResolverValue ..> resolveSelection$(selection))
+
+
+def withObject(
+    name: Maybe[str],
+    func: Maybe[T.Any] -> T.Any,
+    selection: SelectionContent,
+) -> Resolver =
+    """
+    withObject ::
+      Maybe TypeName -> (Maybe (SelectionSet VALID) -> m value) -> SelectionContent VALID -> m value
+    -- with what was asked for of an object, in which that's known to be
+    """
+    updateCurrentType(name, _check_content(func, selection))
+
+
+case def _check_content:
+    type(func: Maybe[T.Any] -> T.Any, selection: SelectionContent) -> T.Any
+    case(func, SelectionSet(selections)) = func(Just(selections))
+    case(func, UnionSelection(default, tags)) = (
+        asks(.currentType.typeName)
+        .__bind__(name => liftResult(_selected(default, tags.get(name))))
+        .__bind__(func)
+    )
+    case(_, SelectionField()) = asks(.currentSelection).__bind__(sel => throwError(at(
+        f"Field {quoted(sel.selectionName)} of type \"\" must have a selection of subfields",
+        sel.selectionPosition,
+    )))
+
+
+case def _selected:
+    """What a union's or an interface's fragments ask for, of an object of one type."""
+    type(default: Maybe[Selections], tag: _AST.UnionTag?) -> T.Any
+    case(default, None) = Success(default)
+    case(Just(xs), tag) = mergeSets([xs, tag.unionTagSelection]).__fmap__(Just)
+    case(Nothing(), tag) = Success(Just(tag.unionTagSelection))
+
+
+case def _object:
+    type(fields: ObjectTypeResolver, selections: Maybe[Field[]]) -> Resolver
+    case(_, Nothing()) = given(Object(frozendict()))
+    case(fields, Just(selections)) = resolveAll([
+        inSelectionField(sel, _field(fields, sel)) for sel in selections
+    ]).__fmap__(values => Object(frozendict(zip(map(.key(), selections), values))))
+
+
+def _field(fields: ObjectTypeResolver, sel: Field) -> Resolver = (
+    asks(ctx => Scalar(ctx.currentType.typeName))
+    if sel.selectionName == "__typename"
+    else resolveSelection(
+        sel.selectionContent, asResolverValue(fields.get(sel.selectionName))
+    )
+)
+
+
+# Named resolvers: a ref is found in the cache, or else with everything that
+# it refers to, so that each type's resolver is called once for all of them.
+
+
+#: type SelectionRef = (SelectionContent VALID, NamedResolverRef)
+type _SelectionRef = (SelectionContent; NamedResolverRef)
+
+
+data _Batch(selection: SelectionContent, name: str, arguments: Value[]):
+    def keys(self) -> T.Any[] =
+        [(render(self.selection), self.name, render(arg)) for arg in self.arguments]
+
+
+case def _resolve_ref:
+    """
+    resolveRef, and storeValue: with the value in the cache afterwards
+    """
+    type(selection: SelectionContent, ref: NamedResolverRef) -> Resolver
+    case(selection, NamedResolverRef(name, [arg])) = (
+        useCache(cache => (cache.get(key), cache))
+        .__bind__(found => _prefetch(batch).__bind__(_ => _cached(key)) if found is None else (
+            given(found)
+        ))
+        .__bind__(found => given(found) if found `isinstance` Value else (
+            resolveSelection(selection, found).__bind__(
+                value => useCache(cache => (value, _with(cache, {key: value})))
+            )
+        ))
+    ) where:
+        batch = _Batch(selection, name, [arg])
+        key, = batch.keys()
+    case(_, ref) = _internal(f"expected only one resolved value for {ref!r}")
+
+
+def _with(cache: T.Mapping[T.Any, T.Any], more: T.Mapping[T.Any, T.Any]) -> T.Any =
+    """New values replace those that are in the cache."""
+    frozendict({**cache, **more})
+
+
+def _cached(key: T.Any) -> Resolver =
+    useCache(cache => (cache.get(key), cache)).__bind__(
+        found => (
+            _internal(f"cache value could not found for key {key}")
+            if found is None
+            else given(found)
+        )
+    )
+
+
+def _prefetch(batch: _Batch) -> Resolver =
+    """
+    prefetch :: ResolverMonad m => BatchEntry -> ResolverMapT m ()
+    -- resolves a batch, and what its results refer to
+    """
+    _run_batch(batch).__bind__(
+        found => resolveAll([scanRefs(batch.selection, x) for x in found])
+        .__fmap__(refs => _batches(flatten(refs)))
+        .__bind__(batches => resolveAll(map(_run_batch, batches)).__bind__(
+            results => useCache(cache => ((), _with(cache, {
+                key: x
+                for b, xs in zip([batch, *batches], [found, *results])
+                for key, x in zip(b.keys(), xs)
+            })))
+        ))
+    )
+
+
+def _batches(refs: _SelectionRef$[]) -> _Batch[] =
+    """
+    buildBatches :: [SelectionRef] -> [BatchEntry]
+    """
+    [
+        _Batch(same[0][0], name, arguments)
+        for (_, name), same in collectby(
+            (def ((sel, ref)) => (render(sel), ref.resolverTypeName)), refs
+        ).items()
+        for arguments in [list(nub(flatten(ref.resolverArgument for _, ref in same)))]
+        if arguments
+    ]
+
+
+def _run_batch(batch: _Batch) -> Resolver =
+    asks(.namedResolvers.get(batch.name)).__bind__(
+        resolver => (
+            throwError(f"resolver type {quoted(batch.name)}can't found")
+            if resolver is None
+            else asResolver(resolver.resolverFun(batch.arguments))
+        )
+    ).__fmap__(results => list(map(_found$(batch.name), results)))
+
+
+case def _found:
+    """
+    toResolverValue :: Monad m => TypeName -> NamedResolverResult m -> ResolverValue m
+    """
+    type(name: str, x: NamedResolverResult) -> ResolverValue
+    case(name, NamedObjectResolver(fields)) = ResObject(Just(name), fields)
+    case(_, NamedUnionResolver(ref)) = ResRef(given(ref))
+    case(_, NamedEnumResolver(x)) = ResEnum(x)
+    case(_, NamedScalarResolver(x)) = ResScalar(x)
+    case(_, NamedNullResolver()) = ResNull()
+
+
+case def scanRefs:
+    """
+    scanRefs :: ResolverMonad m => SelectionContent VALID -> ResolverValue m -> m [SelectionRef]
+    -- which others a value refers to
+    """
+    type(selection: SelectionContent, value: ResolverValue) -> Resolver
+    case(selection, ResList(xs)) =
+        resolveAll([scanRefs(selection, asResolverValue(x)) for x in xs]).__fmap__(_flat)
+    case(selection, ResLazy(m)) =
+        asResolver(m).__bind__(asResolverValue ..> scanRefs$(selection))
+    case(selection, ResObject(name, fields)) = withObject(
+        name, _object_refs$(fields), selection
+    )
+    case(selection, ResRef(ref)) = asResolver(ref).__fmap__(x => [(selection, x)])
+    case(_, _) = given([])
+
+
+def _flat(xs: T.Any$[]) -> T.Any[] = list(flatten(xs))
+
+
+def _object_refs(
+    fields: ObjectTypeResolver,
+    selections: Maybe[Field[]],
+) -> Resolver = resolveAll([
+    inSelectionField(sel, scanRefs(
+        sel.selectionContent, asResolverValue(fields[sel.selectionName])
+    ))
+    for sel in fromMaybe((), selections)
+    if sel.selectionName in fields
+]).__fmap__(_flat)
+
+
+# Whole operations:
+
+
+case def runRootResolverValue:
+    """
+    runRootResolverValue ::
+      Monad m => RootResolverValue e m -> ResolverContext -> ResponseStream e m (Value VALID)
+    """
+    type(resolvers: RootResolverValue, ctx: ResolverContext) -> T.Any
+    case(OperationResolvers(query, mutation, subscription, channels), ctx) = runResolver(
+        channels,
+        rootFields(
+            query if ctx.operation.operationType == OPERATION_QUERY
+            else mutation if ctx.operation.operationType == OPERATION_MUTATION
+            else subscription
+        ).__bind__(fields => asks(.currentType.typeName).__bind__(
+            name => resolveSelection(
+                SelectionSet(ctx.operation.operationSelection),
+                ResObject(Just(name), (
+                    withIntroFields(ctx.config, fields)
+                    if ctx.operation.operationType == OPERATION_QUERY
+                    else fields
+                )),
+            )
+        )),
+        ctx,
+    )
+    case(
+        NamedResolversValue(resolvers),
+        ctx,
+        if ctx.operation.operationType == OPERATION_QUERY
+    ) = runResolver(
+        nothing,
+        resolveSelection(
+            SelectionSet(ctx.operation.operationSelection),
+            ResRef(given(NamedResolverRef(name, [Scalar("ROOT")]))),
+        ),
+        ctx._replace(namedResolvers=_with_intro(ctx.config, name, resolvers)),
+    ) where:
+        name = ctx.schema.query.typeName
+    case(_, _) = pure(
+        failed("mutation and subscription is not supported for namedResolvers")
+    )
+
+
+def withIntroFields(config: Config, fields: ObjectTypeResolver) -> ObjectTypeResolver =
+    """
+    withIntroFields :: Config -> ObjectTypeResolver m -> ObjectTypeResolver m
+    """
+    {**schemaAPI, **fields} if config.introspection else fields
+
+
+def _with_intro(config: Config, name: str, resolvers: ResolverMap) -> ResolverMap =
+    match resolvers.get(name):
+        case None = resolvers
+        case NamedResolver(_, func) = frozendict({
+            **resolvers,
+            name: NamedResolver(
+                name,
+                _ => asResolver(func([Scalar("ROOT")])).__fmap__(
+                    xs => [
+                        NamedObjectResolver(withIntroFields(config, x.fields))
+                        if x `isinstance` NamedObjectResolver
+                        else x
+                        for x in xs
+                    ]
+                ),
+            ),
+        })
+
+
+__all__ = [
+    "resolveSelection",
+    "runRootResolverValue",
+    "scanRefs",
+    "withIntroFields",
+    "withObject",
+]

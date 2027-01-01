@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7eb2620
+# __coconut_hash__ = 0x5ffbb8db
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Haxl/Core/DataSource.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -322,6 +322,7 @@ class ResultVar(_coconut_data_fields_ResultVar[_coconut_typevar_A_0], _coconut.t
         _replace = _coconut.data_fields_replace  #76 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #76 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #76 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #76 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (put,) = _coconut.data_field_getters(1)  #76 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #76 (line in Coconut source)
 
@@ -387,6 +388,7 @@ class BlockedFetch(_coconut_data_fields_BlockedFetch[_coconut_typevar_A_2], _coc
         _asdict = _coconut.data_fields_asdict  #96 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #96 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #96 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #96 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (req, result,) = _coconut.data_field_getters(2)  #96 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #96 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('req', 'result'))  #96 (line in Coconut source)

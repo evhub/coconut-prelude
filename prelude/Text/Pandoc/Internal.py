@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9ecc2a6
+# __coconut_hash__ = 0x9483a6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Pandoc/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -307,8 +307,8 @@ def partsOf(tp: T.Any) -> T.Tuple[T.Any, ...]:  #60 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #63 (line in Coconut source)
     if TYPE_CHECKING:  #63 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #63 (line in Coconut source)
-        _coconut_match_set_name_elem = _coconut_sentinel  #63 (line in Coconut source)
-        elem = _coconut_sentinel  #63 (line in Coconut source)
+        _coconut_match_set_name_elem = _coconut.unmatched  #63 (line in Coconut source)
+        elem = _coconut.unmatched  #63 (line in Coconut source)
     _coconut_case_match_check_0 = True  #63 (line in Coconut source)
     if _coconut_case_match_check_0:  #63 (line in Coconut source)
         _coconut_case_match_check_0 = False  #63 (line in Coconut source)
@@ -344,8 +344,8 @@ def partsOf(tp: T.Any) -> T.Tuple[T.Any, ...]:  #60 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #64 (line in Coconut source)
         if TYPE_CHECKING:  #64 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #64 (line in Coconut source)
-            _coconut_match_set_name_elems = _coconut_sentinel  #64 (line in Coconut source)
-            elems = _coconut_sentinel  #64 (line in Coconut source)
+            _coconut_match_set_name_elems = _coconut.unmatched  #64 (line in Coconut source)
+            elems = _coconut.unmatched  #64 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, TupleOf):  #64 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is TupleOf and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, TupleOf, 'TupleOf', 1)  #64 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #64 (line in Coconut source)
@@ -358,8 +358,8 @@ def partsOf(tp: T.Any) -> T.Tuple[T.Any, ...]:  #60 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #65 (line in Coconut source)
         if TYPE_CHECKING:  #65 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #65 (line in Coconut source)
-            _coconut_match_set_name_cls = _coconut_sentinel  #65 (line in Coconut source)
-            cls = _coconut_sentinel  #65 (line in Coconut source)
+            _coconut_match_set_name_cls = _coconut.unmatched  #65 (line in Coconut source)
+            cls = _coconut.unmatched  #65 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, DataOf):  #65 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is DataOf and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, DataOf, 'DataOf', 1)  #65 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #65 (line in Coconut source)

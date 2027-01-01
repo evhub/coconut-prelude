@@ -1,0 +1,763 @@
+"""
+Data.Morpheus.Internal.Parser: requests and schemas, from bytes, with
+Megaparsec. Its errors name the parsers that they're labelled with here.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.operators import (
+    operator $>,
+    operator <$>,
+    operator <*>,
+    operator <*,
+    operator *>,
+    operator <|>,
+)
+from prelude.base.types import Just, Left, Maybe, Right, nothing
+import prelude.Data.Aeson as _A
+from prelude.base.foldable import toList
+from prelude.Data.Maybe import listToMaybe
+from prelude.Data.Morpheus.Internal.AST import (
+    Argument,
+    Arguments,
+    ArgumentsDefinition,
+    BaseType,
+    DataEnum,
+    DataInputObject,
+    DataInterface,
+    DataObject,
+    DataUnion,
+    DefaultInputValue,
+    Directive,
+    DirectiveDefinition,
+    DirectiveLocation,
+    Directives,
+    Enum,
+    EnumValue,
+    ExecutableDocument,
+    Field,
+    FieldArgs,
+    FieldDefinition,
+    FieldsDefinition,
+    Fragment,
+    InlineFragment,
+    List,
+    Null,
+    Object,
+    Operation,
+    OperationType,
+    RawDirectiveDefinition,
+    RawSchemaDefinition,
+    RawType,
+    RawTypeDefinition,
+    RootOperation,
+    Scalar,
+    Schema,
+    SchemaDefinition,
+    Selection,
+    SelectionField,
+    SelectionSet,
+    Selections,
+    Spread,
+    TypeContent,
+    TypeDefinition,
+    TypeList,
+    TypeRef,
+    TypeWrapper,
+    UnionMember,
+    Value,
+    Variable,
+    VariableValue,
+    buildSchema,
+    decodeScientific,
+    directiveLocations,
+    fromElems,
+    mkScalar,
+    replaceValue,
+    toArguments,
+    toArgumentsDefinition,
+    toDirectives,
+    toDirectivesDefinition,
+    toFields,
+    toFragments,
+    toUnionMembers,
+    toVariables,
+)
+from prelude.Data.Morpheus.Internal.Error import (
+    GQLError,
+    Position,
+    Ref,
+    asError,
+    at,
+    quoted,
+)
+from prelude.Data.Morpheus.Internal.Result import (
+    Failure, GQLResult, Success, failed, failedAll,
+)
+from prelude.Text.Megaparsec import (
+    Parsec, Tokens, attachSourcePos, between, choice, eof, getSourcePos, \lazy,
+    many, manyTill, operator <?>, \optional, parse, satisfy, sepBy, sepBy1, sepEndBy,
+    takeWhile1P, takeWhileP, try_, unexpected,
+)
+from prelude.Text.Megaparsec.Byte import char, string, space1
+from prelude.Text.Megaparsec.Byte.Lexer import scientific
+from prelude.Text.Megaparsec.Error import ParseErrorBundle, errorOffset, parseErrorPretty
+from prelude.util import curried
+
+
+# Running parsers:
+
+
+class _Stop(Exception):
+    """Something is wrong that no other parser could do anything about."""
+
+    def __init__(self, errors: GQLError[]) -> None:
+        super().__init__(errors)
+        self.errors = errors
+
+
+case def _lifted[A]:
+    """Haskell's `lift`, into a parser over a Result."""
+    type(found: GQLResult[A]) -> Parsec[A]
+    case(Success(x, _)) = pure(x)
+    case(Failure(errors)):
+        raise _Stop(errors)
+
+
+def processParser[A](parser: Parsec[A], text: bytes) -> GQLResult[A]:
+    """
+    processParser :: Parser a -> ByteString -> GQLResult a
+    """
+    try:
+        found = parse(parser, "", text)
+    except _Stop as stop:
+        return Failure(stop.errors)
+    match found:
+        case Right(x):
+            return Success(x)
+        case Left(ParseErrorBundle(errors, places)):
+            located, _ = attachSourcePos(errorOffset, toList(errors), places)
+            return failedAll([
+                at(
+                    parseErrorPretty(err),
+                    Position(place.sourceLine, place.sourceColumn),
+                )
+                for err, place in located
+            ])
+
+
+getLocation: Parsec[Position] = getSourcePos.__fmap__(
+    p => Position(p.sourceLine, p.sourceColumn)
+)
+
+
+# What's between tokens:
+
+
+def _is_source(c: int) -> bool = c >= 32 or c in (9, 10, 13)
+
+
+_ignored: Parsec[T.Any] = (
+    takeWhile1P(nothing, c => 9 <= c <= 13 or c == 32 or c == 44)
+    <|> (char(ord("#")) *> takeWhileP(nothing, c => _is_source(c) and c != 10))
+)
+
+ignoredTokens: Parsec[T.Any] = many(_ignored) <?> "IgnoredTokens"
+
+
+# Strings:
+
+
+_escape: Parsec[bytes] = choice([
+    char(ord(c)) $> x
+    for c, x in zip(
+        "bfnrt\\\"/", (b"\b", b"\f", b"\n", b"\r", b"\t", b"\\", b"\"", b"/")
+    )
+])
+
+
+case def _after:
+    """The rest of a string, once this has ended the part before."""
+    type(c: int, text: bytes) -> Parsec[bytes]
+    case(34, text) = pure(text)
+    case(92, text) = _escape.__bind__(c => _content.__fmap__(rest => text + c + rest))
+    case(c, _) = unexpected(Tokens(bytes([c])))
+
+
+@lazy
+def _content() -> Parsec[bytes] =
+    takeWhileP(nothing, c => _is_source(c) and c not in b"\"\\\n").__bind__(
+        text => satisfy(const(True)).__bind__(c => _after(c, text))
+    )
+
+
+@lazy
+def _block_content() -> Parsec[bytes] =
+    takeWhileP(nothing, c => _is_source(c) and c != 34).__bind__(
+        text => takeWhileP(nothing, (.==34)).__bind__(
+            quotes => (
+                pure(text)
+                if quotes == b'"""'
+                else _block_content.__fmap__(rest => text + quotes + rest)
+            )
+        )
+    )
+
+
+_block_string: Parsec[bytes] = string(b'"""') *> _block_content <* ignoredTokens
+
+_inline_string: Parsec[bytes] = (char(34) *> _content <* ignoredTokens) <?> "String"
+
+parseString: Parsec[str] = (
+    (_block_string <|> _inline_string).__fmap__(.decode("utf-8", "replace")) <?> "String"
+)
+
+
+# Terms:
+
+
+def symbol(c: str) -> Parsec[T.Any] = char(ord(c)) *> ignoredTokens
+
+
+_colon = symbol(":")
+_at = symbol("@")
+_equal = symbol("=")
+
+
+def _pipe[A](x: Parsec[A]) -> Parsec[T.Any] = optional(symbol("|")) *> sepBy1(
+    x, symbol("|")
+)
+
+
+def _braces[A](x: Parsec[A]) -> Parsec[A] = between(symbol("{"), symbol("}"), x)
+
+
+def _brackets[A](x: Parsec[A]) -> Parsec[A] = between(symbol("["), symbol("]"), x)
+
+
+def _starts(c: int) -> bool = 97 <= c <= 122 or 65 <= c <= 90 or c == 95
+
+
+parseName: Parsec[str] = (
+    (
+        liftA2(
+            (def (x: bytes, y: bytes) -> str => (x + y).decode("ascii")),
+            takeWhile1P(nothing, _starts),
+            takeWhileP(nothing, c => _starts(c) or 48 <= c <= 57),
+        )
+        <* ignoredTokens
+    )
+    <?> "Name"
+)
+
+
+def _keyword(word: bytes) -> Parsec[T.Any] = string(word) *> space1 *> ignoredTokens
+
+
+_var_name: Parsec[str] = symbol("$") *> parseName <* ignoredTokens
+
+_variable: Parsec[Ref] = (
+    liftA2(
+        (def (place: Position, name: str) -> Ref => Ref(name, place)),
+        getLocation,
+        _var_name,
+    )
+    <?> "variable"
+)
+
+_description: Parsec[Maybe[str]] = optional(parseString)
+
+
+def _collection[A](entry: Parsec[A]) -> Parsec[T.Any] = _braces(
+    sepEndBy(entry, ignoredTokens)
+)
+
+
+def _tuple[A](parser: Parsec[A], collect: T.Any) -> Parsec[T.Any] =
+    between(
+        symbol("("), symbol(")"), sepBy(parser, ignoredTokens) <?> "empty Tuple value!"
+    ).__bind__(collect ..> _lifted) <?> "Tuple"
+
+
+_non_null: Parsec[bool] = (symbol("!") $> True) <|> pure(False)
+
+type _Wrapped = (str; TypeWrapper)
+
+_unwrapped: Parsec[_Wrapped] = liftA2(
+    (def (name: str, required: bool) => (name, BaseType(required))), parseName, _non_null
+)
+
+
+@lazy
+def _wrapped() -> Parsec[_Wrapped] = liftA2(
+    _list_of, _brackets(_unwrapped <|> _wrapped), _non_null
+)
+
+
+def _list_of((name, wrapper), required) = (name, TypeList(wrapper, required))
+
+
+parseType: Parsec[TypeRef] = (_unwrapped <|> _wrapped).__fmap__(pair => TypeRef(*pair))
+
+
+# Values:
+
+
+def _negated(negative: bool, n: T.Any) -> Value =
+    Scalar(decodeScientific(-n if negative else n))
+
+
+_primitive: Parsec[Value] = (
+    (string(b"null") $> Null())
+    <|> (string(b"true") $> Scalar(True))
+    <|> (string(b"false") $> Scalar(False))
+    <|> liftA2(
+        _negated,
+        ((symbol("-") $> True) <* ignoredTokens) <|> pure(False),
+        scientific,
+    )
+    <|> (parseName.__fmap__(Enum) <* ignoredTokens)
+    <|> parseString.__fmap__(Scalar)
+)
+
+
+def _entries(pairs: (str; Value)$[]) -> GQLResult[Value] =
+    fromElems(
+        pairs,
+        .[0],
+        (
+            def ((name, _)) => asError(
+                "There can Be only One field Named " + quoted(name)
+            )
+        ),
+    ).__fmap__(found => Object(frozendict({k: x for k, x in found.values()})))
+
+
+def _compound(parser: Parsec[Value]) -> Parsec[Value] = (
+    (
+        (
+            _primitive
+            <|> (
+                _collection(liftA2((,), parseName <* _colon, parser)).__bind__(
+                    _entries ..> _lifted
+                )
+                <?> "ObjectValue"
+            )
+            <|> (_brackets(sepBy(parser, ignoredTokens)).__fmap__(List) <?> "List")
+        )
+        <* ignoredTokens
+    )
+    <?> "Value"
+)
+
+
+@lazy
+def _const_value() -> Parsec[Value] = _compound(_const_value)
+
+
+@lazy
+def _raw_value() -> Parsec[Value] = _variable.__fmap__(VariableValue) <|> _compound(
+    _raw_value
+)
+
+
+_default_value: Parsec[Value] = _equal *> _const_value
+
+
+# Arguments and directives, for requests (whose values can have variables) and for schemas:
+
+
+def _optional_arguments(value: Parsec[Value]) -> Parsec[Arguments] = (
+    (
+        _tuple(
+            (curried(Argument) <$> getLocation <*> (parseName <* _colon) <*> value)
+            <?> "Argument",
+            toArguments,
+        )
+        <|> pure(frozendict())
+    )
+    <?> "Arguments"
+)
+
+
+def _directives(value: Parsec[Value]) -> Parsec[Directives] = (
+    many(
+        (
+            curried(Directive)
+            <$> getLocation
+            <*> (_at *> parseName)
+            <*> _optional_arguments(value)
+        )
+        <?> "Directive"
+    ).__bind__(toDirectives ..> _lifted)
+    <?> "Directives"
+)
+
+
+_raw_arguments = _optional_arguments(_raw_value)
+_raw_directives = _directives(_raw_value)
+_const_directives = _directives(_const_value)
+
+
+_operation_type: Parsec[OperationType] = (
+    choice([string(op.encode()) $> op for op in ("query", "mutation", "subscription")])
+    <?> "OperationType"
+) <* ignoredTokens
+
+
+# Requests:
+
+
+@lazy
+def _selection_set() -> Parsec[Selections] =
+    _collection(
+        (try_(_inline_fragment) <|> _spread <|> _selection_field) <?> "Selection"
+    ).__bind__(
+        xs => pure(xs) if xs else _lifted(
+            failed("empty selection sets are not supported.")
+        )
+    ) <?> "SelectionSet"
+
+
+_alias: Parsec[Maybe[str]] = (
+    try_(optional((parseName <* _colon) <?> "alias")) <|> pure(nothing)
+)
+
+_selection_field: Parsec[Selection] = (
+    (
+        curried(Field$(selectionOrigin=nothing))
+        <$> getLocation
+        <*> _alias
+        <*> parseName
+        <*> _raw_arguments
+        <*> _raw_directives
+        <*> (
+            (_selection_set.__fmap__(SelectionSet) <|> pure(SelectionField()))
+            <?> "SelectionContent"
+        )
+    )
+    <?> "SelectionField"
+)
+
+_spread_literal: Parsec[Position] = getLocation <* string(b"...") <* ignoredTokens
+
+_spread: Parsec[Selection] = (
+    (
+        curried((place, name, directives) => Spread(directives, Ref(name, place)))
+        <$> _spread_literal
+        <*> parseName
+        <*> _raw_directives
+    )
+    <?> "FragmentSpread"
+)
+
+
+_fragment_body: Parsec[T.Any] = (
+    (
+        curried((tp, directives, selection) => (tp, selection, directives))
+        <$> (_keyword(b"on") *> parseName)
+        <*> _raw_directives
+        <*> _selection_set
+    )
+    <?> "FragmentBody"
+)
+
+
+def _fragment(place, name, (tp, selection, directives)) =
+    Fragment(name, tp, place, selection, directives)
+
+
+_inline_fragment: Parsec[Selection] = (
+    liftA2(
+        (place, body) => InlineFragment(_fragment(place, "INLINE_FRAGMENT", body)),
+        _spread_literal,
+        _fragment_body,
+    )
+    <?> "InlineFragment"
+)
+
+_fragment_definition: Parsec[Fragment] = (
+    (
+        curried(_fragment)
+        <$> (_keyword(b"fragment") *> getLocation)
+        <*> parseName
+        <*> _fragment_body
+    )
+    <?> "Fragment"
+)
+
+_variable_definition: Parsec[Variable] = (
+    (
+        curried(Variable)
+        <$> getLocation
+        <*> (_var_name <* _colon)
+        <*> parseType
+        <*> optional(_default_value)
+    )
+    <?> "VariableDefinition"
+)
+
+_operation_definition: Parsec[Operation] = (
+    (
+        curried(Operation)
+        <$> getLocation
+        <*> _operation_type
+        <*> optional(parseName)
+        <*> (_tuple(_variable_definition, toVariables) <|> pure(frozendict()))
+        <*> _raw_directives
+        <*> _selection_set
+    )
+    <?> "OperationDefinition"
+)
+
+_anonymous_query: Parsec[Operation] = (
+    liftA2(
+        (def (place: Position, selection: Selections) -> Operation => (
+            Operation(place, "query", nothing, frozendict(), frozendict(), selection)
+        )),
+        getLocation,
+        _selection_set,
+    )
+    <?> "AnonymousQuery"
+)
+
+
+def _document(variables: T.Mapping[str, Value]) -> Parsec[ExecutableDocument] = (
+    (
+        liftA2(
+            ExecutableDocument$(variables),
+            ignoredTokens *> (_anonymous_query <|> _operation_definition),
+            many(_fragment_definition).__bind__(toFragments ..> _lifted),
+        )
+        <* ignoredTokens
+        <* eof
+    )
+    <?> "ExecutableDocument"
+)
+
+
+def parseRequest(
+    query: str,
+    variables: Maybe[_A.Value],
+) -> GQLResult[ExecutableDocument] =
+    """
+    parseRequest :: GQLRequest -> GQLResult ExecutableDocument
+    """
+    processParser(_document(given), query.encode("utf-8")) where:
+        given = (
+            frozendict({k: replaceValue(x) for k, x in variables.x.items.items()})
+            if variables `isinstance` Just and variables.x `isinstance` _A.Object
+            else frozendict()
+        )
+
+
+# Schemas:
+
+
+_input_value: Parsec[FieldDefinition] = (
+    (
+        curried((text, name, tp, default, directives) => (
+            FieldDefinition(name, tp, default, text, directives)
+        ))
+        <$> _description
+        <*> parseName
+        <*> (_colon *> parseType)
+        <*> optional(_default_value.__fmap__(DefaultInputValue))
+        <*> _const_directives
+    )
+    <?> "InputValueDefinition"
+)
+
+_arguments_definition: Parsec[ArgumentsDefinition] = (
+    _tuple(_input_value, toArgumentsDefinition) <?> "ArgumentsDefinition"
+)
+
+_field_definition: Parsec[FieldDefinition] = (
+    (
+        curried((text, name, args, tp, directives) => (
+            FieldDefinition(name, tp, args, text, directives)
+        ))
+        <$> _description
+        <*> parseName
+        <*> optional(_arguments_definition.__fmap__(FieldArgs))
+        <*> (_colon *> parseType)
+        <*> _const_directives
+    )
+    <?> "FieldDefinition"
+)
+
+
+def _fields_of(field: Parsec[FieldDefinition]) -> Parsec[FieldsDefinition] =
+    _collection(field).__bind__(toFields ..> _lifted)
+
+
+_enum_value: Parsec[EnumValue] = (
+    (
+        curried((text, name, directives) => EnumValue(name, text, directives))
+        <$> _description
+        <*> parseName
+        <*> _const_directives
+    )
+    <?> "EnumValueDefinition"
+)
+
+_implements: Parsec[str[]] = (
+    (
+        (
+            _keyword(b"implements")
+            *> sepBy(parseName, optional(symbol("&")) *> ignoredTokens)
+        )
+        <?> "ImplementsInterfaces"
+    )
+    <|> pure([])
+)
+
+_output_fields: Parsec[FieldsDefinition] = (
+    _fields_of(_field_definition) <?> "FieldsDefinition"
+)
+
+
+def _type_of(
+    kind: str,
+    label: str,
+    content: Parsec[TypeContent],
+) -> (Maybe[str] -> Parsec[TypeDefinition]) =
+    """A type's definition, with the description that came before it."""
+
+    def (text) => (
+        (
+            curried(
+                (name, directives, found) => TypeDefinition(
+                    name, found, text, directives
+                )
+            )
+            <$> (_keyword(kind.encode()) *> parseName)
+            <*> _const_directives
+            <*> content
+        )
+        <?> label
+    )
+
+
+def _object_of(text: Maybe[str]) -> Parsec[TypeDefinition] = (
+    (
+        curried((name, interfaces, directives, fields) => (
+            TypeDefinition(name, DataObject(interfaces, fields), text, directives)
+        ))
+        <$> (_keyword(b"type") *> parseName)
+        <*> _implements
+        <*> _const_directives
+        <*> _output_fields
+    )
+    <?> "ObjectTypeDefinition"
+)
+
+
+_type_parsers: T.Any[] = [
+    _object_of,
+    _type_of(
+        "input",
+        "InputObjectTypeDefinition",
+        (_fields_of(_input_value) <?> "InputFieldsDefinition").__fmap__(DataInputObject),
+    ),
+    _type_of(
+        "interface", "InterfaceTypeDefinition", _output_fields.__fmap__(DataInterface)
+    ),
+    _type_of(
+        "union",
+        "UnionTypeDefinition",
+        (_equal *> _pipe(parseName.__fmap__(UnionMember)))
+        .__bind__(toUnionMembers ..> _lifted)
+        .__fmap__(DataUnion),
+    ),
+    _type_of("enum", "EnumTypeDefinition", _collection(_enum_value).__fmap__(DataEnum)),
+    _type_of("scalar", "ScalarTypeDefinition", pure(mkScalar("").typeContent)),
+]
+
+_root_operation: Parsec[RootOperation] = liftA2(
+    RootOperation, _operation_type <* _colon, parseName
+)
+
+_schema_definition: Parsec[SchemaDefinition] = (
+    (
+        _keyword(b"schema")
+        *> liftA2(
+            SchemaDefinition,
+            _const_directives,
+            _collection(_root_operation).__bind__(
+                xs => _lifted(fromElems(xs, .rootOperationType, .nameCollision()))
+            ),
+        )
+    )
+    <?> "SchemaDefinition"
+)
+
+_directive_location: Parsec[DirectiveLocation] = (
+    choice([string(place.encode()) $> place for place in directiveLocations])
+    <?> "DirectiveLocation"
+) <* ignoredTokens
+
+
+def _directive_definition(text: Maybe[str]) -> Parsec[DirectiveDefinition] = (
+    (
+        curried((name, args, places) => DirectiveDefinition(name, text, args, places))
+        <$> (_keyword(b"directive") *> _at *> parseName)
+        <*> (_arguments_definition <|> pure(frozendict()))
+        <*> (
+            optional(_keyword(b"repeatable"))
+            *> _keyword(b"on")
+            *> _pipe(_directive_location)
+        )
+    )
+    <?> "DirectiveDefinition"
+)
+
+
+_type_system_unit: Parsec[RawTypeDefinition] = _description.__bind__(text => (
+    choice([tp(text) for tp in _type_parsers]).__fmap__(RawType)
+    <|> _schema_definition.__fmap__(RawSchemaDefinition)
+    <|> _directive_definition(text).__fmap__(RawDirectiveDefinition)
+)) <?> "TypeDefinition"
+
+_definitions: Parsec[T.Any] = (
+    (ignoredTokens *> manyTill(_type_system_unit, eof)) <?> "TypeSystemDefinitions"
+)
+
+
+def parseDefinitions(text: bytes) -> GQLResult[RawTypeDefinition[]] =
+    """
+    parseDefinitions :: ByteString -> GQLResult [RawTypeDefinition]
+    """
+    processParser(_definitions, text)
+
+
+def parseTypeDefinitions(text: bytes) -> GQLResult[TypeDefinition[]] =
+    """
+    parseTypeDefinitions :: ByteString -> GQLResult [TypeDefinition ANY CONST]
+    """
+    parseDefinitions(text).__fmap__(
+        xs => [x.typeDefinition for x in xs if x `isinstance` RawType]
+    )
+
+
+def _schema_of(xs: RawTypeDefinition[]) -> GQLResult[Schema]:
+    schemas = [x.schemaDefinition for x in xs if x `isinstance` RawSchemaDefinition]
+    types = [x.typeDefinition for x in xs if x `isinstance` RawType]
+    directives = [
+        x.directiveDefinition for x in xs if x `isinstance` RawDirectiveDefinition
+    ]
+    if len(schemas) > 1:
+        return failedAll(
+            [asError("There can Be only One SchemaDefinition.") for _ in schemas]
+        )
+    return toDirectivesDefinition(directives).__bind__(
+        found => buildSchema(listToMaybe(schemas), types, found)
+    )
+
+
+def parseSchemaWithoutValidation(text: bytes) -> GQLResult[Schema] =
+    """
+    parseSchemaWithoutValidation :: ByteString -> GQLResult (Schema CONST)
+    """
+    parseDefinitions(text).__bind__(_schema_of)

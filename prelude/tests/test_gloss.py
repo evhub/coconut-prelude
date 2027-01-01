@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x416e6c4a
+# __coconut_hash__ = 0x72143d45
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_gloss.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -298,12 +298,12 @@ def test_quadtrees() -> None:  #139 (line in Coconut source)
     _coconut_case_match_to_0 = castSegIntoCellularQuadTree((9, 9), (-1, -1), square, tree)  #159 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #160 (line in Coconut source)
     if TYPE_CHECKING:  #160 (line in Coconut source)
-        _coconut_match_set_name_place = _coconut_sentinel  #160 (line in Coconut source)
-        _coconut_match_set_name_extent = _coconut_sentinel  #160 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #160 (line in Coconut source)
-        place = _coconut_sentinel  #160 (line in Coconut source)
-        extent = _coconut_sentinel  #160 (line in Coconut source)
-        x = _coconut_sentinel  #160 (line in Coconut source)
+        _coconut_match_set_name_place = _coconut.unmatched  #160 (line in Coconut source)
+        _coconut_match_set_name_extent = _coconut.unmatched  #160 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut.unmatched  #160 (line in Coconut source)
+        place = _coconut.unmatched  #160 (line in Coconut source)
+        extent = _coconut.unmatched  #160 (line in Coconut source)
+        x = _coconut.unmatched  #160 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #160 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #160 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #160 (line in Coconut source)
@@ -534,12 +534,12 @@ def test_files(tmp_path: T.Any) -> None:  #330 (line in Coconut source)
     if TYPE_CHECKING:  #352 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #352 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #352 (line in Coconut source)
-        _coconut_match_set_name_a = _coconut_sentinel  #352 (line in Coconut source)
-        _coconut_match_set_name_b = _coconut_sentinel  #352 (line in Coconut source)
-        _coconut_match_set_name_c = _coconut_sentinel  #352 (line in Coconut source)
-        a = _coconut_sentinel  #352 (line in Coconut source)
-        b = _coconut_sentinel  #352 (line in Coconut source)
-        c = _coconut_sentinel  #352 (line in Coconut source)
+        _coconut_match_set_name_a = _coconut.unmatched  #352 (line in Coconut source)
+        _coconut_match_set_name_b = _coconut.unmatched  #352 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut.unmatched  #352 (line in Coconut source)
+        a = _coconut.unmatched  #352 (line in Coconut source)
+        b = _coconut.unmatched  #352 (line in Coconut source)
+        c = _coconut.unmatched  #352 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_1, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_1) == 3):  #352 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_case_match_to_1[0]  #352 (line in Coconut source)
         _coconut_match_temp_3 = _coconut_case_match_to_1[1]  #352 (line in Coconut source)
@@ -660,8 +660,8 @@ def test_games() -> None:  #423 (line in Coconut source)
         _coconut_case_match_to_2 = event  #425 (line in Coconut source)
         _coconut_case_match_check_2 = False  # type: _coconut.bool  #426 (line in Coconut source)
         if TYPE_CHECKING:  #426 (line in Coconut source)
-            _coconut_match_set_name_c = _coconut_sentinel  #426 (line in Coconut source)
-            c = _coconut_sentinel  #426 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut.unmatched  #426 (line in Coconut source)
+            c = _coconut.unmatched  #426 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, EventKey if TYPE_CHECKING or _coconut_type(EventKey) is _coconut_type else _coconut_checkable(EventKey)):  #426 (line in Coconut source)
             _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_2, EventKey, 'EventKey', 4)  # type: _coconut_matched_fields  #426 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #426 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5984b64
+# __coconut_hash__ = 0x6a165e6
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_aeson2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -262,6 +262,7 @@ class Pair(_coconut_data_fields_Pair[_coconut_typevar_A_0, _coconut_typevar_B_0]
         _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #50 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fst, snd,) = _coconut.data_field_getters(2)  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fst', 'snd'))  #50 (line in Coconut source)
@@ -306,6 +307,7 @@ class Circle(_coconut_union_Shape[_coconut_typevar_A_1], _coconut_data_fields_Ci
         _asdict = _coconut.data_fields_asdict  #54 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #54 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #54 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #54 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (r,) = _coconut.data_field_getters(1)  #54 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #54 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('r',))  #54 (line in Coconut source)
@@ -343,6 +345,7 @@ class Rect(_coconut_union_Shape[_coconut_typevar_A_1], _coconut_data_fields_Rect
         _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #55 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #55 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (w, h,) = _coconut.data_field_getters(2)  #55 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('w', 'h'))  #55 (line in Coconut source)
@@ -364,6 +367,7 @@ class Dot(_coconut_union_Shape[_coconut_typevar_A_1], _coconut.collections.named
         _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
 
 
@@ -414,6 +418,7 @@ class One(_coconut_union_Single[_coconut_typevar_A_2], _coconut_data_fields_One[
         _asdict = _coconut.data_fields_asdict  #60 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #60 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #60 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (one,) = _coconut.data_field_getters(1)  #60 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('one',))  #60 (line in Coconut source)
@@ -435,6 +440,7 @@ class Zero(_coconut_union_Single[_coconut_typevar_A_2], _coconut.collections.nam
         _asdict = _coconut.data_fields_asdict  #61 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #61 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #61 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #61 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #61 (line in Coconut source)
 
 

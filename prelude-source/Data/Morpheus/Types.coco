@@ -1,0 +1,72 @@
+"""
+Data.Morpheus.Types: what an API's types and values are made of.
+
+A type of your own is a scalar if it has a method __encodeScalar__, from it to
+a ScalarValue (a str, int, float, or bool), and a static __decodeScalar__, from
+one to an Either with an error. Put @directives above a type for what GraphQL
+should know about it, such as its description. Arg[T.Literal["name"], str] is
+the type of a function's only argument, where a data type with all of them
+isn't worth it.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, bind
+from prelude.base.types import Either, either
+from prelude.Data.Morpheus.App import App
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    MUTATION,
+    QUERY,
+    Resolver,
+    ResolverContext,
+    SUBSCRIPTION,
+    SubscriptionField,
+    getArgument,
+    given,
+    publish,
+    subscribe,
+)
+from prelude.Data.Morpheus.Internal.AST import DirectiveLocation, ScalarValue, render
+from prelude.Data.Morpheus.Internal.Error import GQLError
+from prelude.Data.Morpheus.Internal.IO import Data, Errors, GQLRequest, GQLResponse
+from prelude.Data.Morpheus.Server.Resolvers import toAction
+from prelude.Data.Morpheus.Server.Types import *  # NOQA (re-exported)
+import prelude.Data.Morpheus.Server.Types as _Types
+
+
+#: defaultRootResolver :: RootResolver m event Undefined Undefined Undefined
+#: -- whose fields can be replaced, as in defaultRootResolver._replace(queryResolver=x)
+defaultRootResolver = RootResolver(Undefined())
+
+
+def liftEither(x: Monadic[Either[T.Any, T.Any]]) -> Resolver =
+    """
+    liftEither :: (MonadTrans t, Monad (t m), MonadError GQLError (t m)) =>
+      m (Either String a) -> t m a
+    """
+    toAction(x) `bind` either$(T.cast(T.Any, Resolver).__throwError__, given)
+
+
+__all__ = [
+    *_Types.__all__,
+    "App",
+    "Data",
+    "defaultRootResolver",
+    "DirectiveLocation",
+    "Errors",
+    "getArgument",
+    "GQLError",
+    "GQLRequest",
+    "GQLResponse",
+    "liftEither",
+    "MUTATION",
+    "publish",
+    "QUERY",
+    "render",
+    "Resolver",
+    "ResolverContext",
+    "ScalarValue",
+    "subscribe",
+    "SUBSCRIPTION",
+    "SubscriptionField",
+]

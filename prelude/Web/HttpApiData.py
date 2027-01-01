@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x924e897e
+# __coconut_hash__ = 0x2d3b187c
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/Web/HttpApiData.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -253,8 +253,6 @@ else:  #64 (line in Coconut source)
         """
     toUrlPiece :: ToHttpApiData a => a -> Text
     """  #64 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #64 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #64 (line in Coconut source)
         while True:  #64 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
@@ -499,7 +497,7 @@ else:  #64 (line in Coconut source)
                     except _coconut.NameError:  #84 (line in Coconut source)
                         _coconut_tre_check_0 = False  #84 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #84 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x.unwrap())  #84 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x.unwrap(),), {}  #84 (line in Coconut source)
                         continue  #84 (line in Coconut source)
                     else:  #84 (line in Coconut source)
                         return _coconut_tail_call_of(toUrlPiece)(x.unwrap())  #84 (line in Coconut source)
@@ -1175,8 +1173,8 @@ def runReader(reader: Reader, s: str) -> Either[str, T.Any]:  #241 (line in Coco
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #247 (line in Coconut source)
     if TYPE_CHECKING:  #247 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #247 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #247 (line in Coconut source)
-        err = _coconut_sentinel  #247 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut.unmatched  #247 (line in Coconut source)
+        err = _coconut.unmatched  #247 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #247 (line in Coconut source)
         _coconut_match_temp_55 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #247 (line in Coconut source)
         if _coconut_match_temp_55 is not None:  #247 (line in Coconut source)
@@ -1189,8 +1187,8 @@ def runReader(reader: Reader, s: str) -> Either[str, T.Any]:  #241 (line in Coco
     if _coconut_case_match_check_0 is False:  #248 (line in Coconut source)
         if TYPE_CHECKING:  #248 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #248 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #248 (line in Coconut source)
-            x = _coconut_sentinel  #248 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut.unmatched  #248 (line in Coconut source)
+            x = _coconut.unmatched  #248 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #248 (line in Coconut source)
             _coconut_match_temp_56 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #248 (line in Coconut source)
             if _coconut_match_temp_56 is not None:  #248 (line in Coconut source)
@@ -1611,6 +1609,7 @@ class LenientData(_coconut_data_fields_LenientData[_coconut_typevar_A_18], _coco
         _asdict = _coconut.data_fields_asdict  #496 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #496 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #496 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #496 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getLenientData,) = _coconut.data_field_getters(1)  #496 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #496 (line in Coconut source)
 

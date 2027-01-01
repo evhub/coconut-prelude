@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95a48e9b
+# __coconut_hash__ = 0x73832ae4
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/System/Envy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -307,8 +307,6 @@ else:  #89 (line in Coconut source)
     toVar :: Var a => a -> String
     -- overridden by the __toVar__ method; the inverse of fromVar
     """  #89 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #89 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #89 (line in Coconut source)
         while True:  #89 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #89 (line in Coconut source)
@@ -393,7 +391,7 @@ else:  #89 (line in Coconut source)
                     except _coconut.NameError:  #99 (line in Coconut source)
                         _coconut_tre_check_0 = False  #99 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #99 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x)  #99 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x,), {}  #99 (line in Coconut source)
                         continue  #99 (line in Coconut source)
                     else:  #99 (line in Coconut source)
                         return _coconut_tail_call_of(toVar)(x)  #99 (line in Coconut source)
@@ -415,7 +413,7 @@ else:  #89 (line in Coconut source)
                     except _coconut.NameError:  #100 (line in Coconut source)
                         _coconut_tre_check_0 = False  #100 (line in Coconut source)
                     if not TYPE_CHECKING and _coconut_tre_check_0:  #100 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(x.unwrap())  #100 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = (x.unwrap(),), {}  #100 (line in Coconut source)
                         continue  #100 (line in Coconut source)
                     else:  #100 (line in Coconut source)
                         return _coconut_tail_call_of(toVar)(x.unwrap())  #100 (line in Coconut source)

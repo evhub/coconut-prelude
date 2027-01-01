@@ -1,0 +1,351 @@
+"""Tests of the packages around Pipes: Parse, Group, Safe, Concurrent, ByteString, Text, Attoparsec, and Extras."""
+
+import gc
+import typing as T
+from pathlib import Path
+
+from prelude.base.do_notation import do
+from prelude.base.classes import bind, liftA2, \lift, liftIO, pure, seqM
+from prelude.base.io import IO, readFile, unIO
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Left, Right, Unit, nothing
+from prelude.Control.Concurrent.STM import atomically
+from prelude.Control.Exception import (
+    MaskedInterruptible, Unmasked, getMaskingState, try_,
+)
+from prelude.Control.Lens import over, view
+from prelude.Control.Monad.Catch import throwM
+from prelude.Control.Monad.State import modify, runState
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef, writeIORef
+import prelude.Pipes.Concurrent as C
+import prelude.Pipes.Group as G
+import prelude.Pipes.Parse as PP
+import prelude.Pipes.Prelude as P
+import prelude.Pipes.Safe as S
+import prelude.Pipes.Safe.Prelude as SP
+from prelude.Pipes import Producer, await_, each, runEffect, yield_, operator >->
+from prelude.tests.helpers import raised
+
+
+def _listed(p: Producer[T.Any, T.Any]) -> T.Any = runIdentity(P.toListM_(p))
+
+
+def _parsed(parser: T.Any, xs: T.Any) -> T.Any =
+    """What a parser gives, and what's left."""
+    (x, list(P.toList(rest))) where:
+        x, rest = runIdentity(PP.runStateT(parser, each(xs)))
+
+
+# Pipes.Parse:
+
+
+def test_draw() -> None:
+    @do
+    async def both() -> PP.Parser[int, T.Any]:
+        x = await PP.draw
+        y = await PP.peek
+        z = await PP.skip
+        end = await PP.isEndOfInput
+        await PP.unDraw(9)
+        return pure((x, y, z, end))
+
+    assert _parsed(both(), [1, 2, 3]) == ((Just(1), Just(2), True, False), [9, 3])
+    assert _parsed(both(), [1, 2]) == ((Just(1), Just(2), True, True), [9])
+    assert _parsed(both(), []) == ((nothing, nothing, False, True), [9])
+    assert _parsed(PP.drawAll, [1, 2]) == ([1, 2], [])
+    assert _parsed(PP.skipAll, [1, 2]) == ((), [])
+    assert _parsed(PP.foldAll((+), 1, str), range(4)) == ("7", [])
+    assert _parsed(
+        PP.foldAllM((x, y) => pure(x - y), pure(10), str ..> pure), range(4)
+    ) == ("4", [])
+
+
+def test_splitting() -> None:
+    def parts(l: T.Any, xs: T.Any) -> T.Any =
+        (list(first), list(P.toList(rest))) where:
+            first, rest = _listed(view(l, each(xs)))
+
+    assert parts(PP.splitAt(2), [1, 2, 3]) == ([1, 2], [3])
+    assert parts(PP.splitAt(0), [1, 2, 3]) == ([], [1, 2, 3])
+    assert parts(PP.splitAt(5), [1, 2, 3]) == ([1, 2, 3], [])
+    assert parts(PP.span((.<3)), [1, 2, 3, 1]) == ([1, 2], [3, 1])
+    assert parts(PP.span((.<3)), [1, 2]) == ([1, 2], [])
+    assert parts(PP.group, [1, 1, 2, 1]) == ([1, 1], [2, 1])
+    assert parts(PP.group, []) == ([], [])
+    assert list(P.toList(
+        over(PP.splitAt(2), p => p >-> P.map((.*10)), each([1, 2, 3]))
+    )) == [10, 20, 3]
+
+
+def test_zoom() -> None:
+    @do
+    async def sums() -> PP.Parser[int, T.Any]:
+        first = await PP.zoom(PP.splitAt(3), PP.foldAll((+), 0, ident))
+        second = await PP.zoom(PP.splitAt(2), PP.draw)
+        rest = await PP.drawAll
+        return pure((first, second, rest))
+
+    assert _parsed(sums(), range(6)) == ((3, Just(3), [4, 5]), [])
+
+
+def test_to_parser() -> None:
+    @do
+    async def two() -> T.Any:
+        x = await await_
+        y = await await_
+        return pure((x, y))
+
+    assert _parsed(PP.toParser(two()), [1, 2, 3]) == ((Just(1), Just(2)), [3])
+    assert _parsed(PP.toParser(two()), [1]) == ((Just(1), nothing), [])
+    collect = P.mapM_(x => modify(xs => [*xs, x]))
+    assert runState(PP.runStateT(PP.toParser_(collect), each([1, 2, 3])), [])[1] == (
+        [1, 2, 3]
+    )
+
+
+def test_parsed() -> None:
+    @do
+    async def pair() -> PP.Parser[int, T.Any]:
+        x: T.Any = await PP.draw
+        y: T.Any = await PP.draw
+        return pure(Right((x.x, y.x)) if y != nothing else Left(x))
+
+    pairs, (why, rest) = _listed(PP.parsed(pair(), each(range(5))))
+    assert (list(pairs), why, list(P.toList(rest))) == ([(0, 1), (2, 3)], Just(4), [])
+    until_two = PP.draw.__fmap__(.__bind__(x => Just(x) if x != 2 else nothing))
+    xs, left = _listed(PP.parsed_(until_two, each(range(5))))
+    assert (list(xs), list(P.toList(left))) == ([0, 1], [3, 4])
+    assert list(P.toList(each(range(5)) >-> PP.parseForever_(PP.draw))) == [
+        0,
+        1,
+        2,
+        3,
+        4,
+    ]
+    assert list(P.toList(each(range(7)) >-> PP.parseForever(pair()))) == [
+        (0, 1),
+        (2, 3),
+        (4, 5),
+    ]
+
+
+# Pipes.Group:
+
+
+def _groups(groups: T.Any) -> T.Any[] =
+    list(P.toList(G.folds((xs, x) => [*xs, x], [], ident, groups)))
+
+
+def test_groups() -> None:
+    letters = each("aaabccdd")
+    assert _groups(view(G.groups, letters)) == [["a"] * 3, ["b"], ["c"] * 2, ["d"] * 2]
+    assert _groups(view(G.groups, each(""))) == []
+    climbing = (x, y) => x <= y
+    numbers = each([2, 3, 1, 4, 2, 5])
+    assert _groups(view(G.groupsBy(climbing), numbers)) == [[2, 3], [1, 4, 2, 5]]
+    assert _groups(view(G.groupsBy_(climbing), numbers)) == [[2, 3], [1, 4], [2, 5]]
+    assert _groups(view(G.chunksOf(2), each(range(5)))) == [[0, 1], [2, 3], [4]]
+    assert list(P.toList(over(G.groups, G.takes_$(3), letters))) == [*"aaabcc"]
+    assert list(P.toList(over(G.groups, G.takes$(3), letters))) == [*"aaabcc"]
+    assert list(P.toList(over(G.groups, G.drops$(1), letters))) == [*"bccdd"]
+    assert list(P.toList(over(G.groups, G.drops$(9), letters))) == []
+    assert "".join(P.toList(
+        G.intercalates(yield_("-"), view(G.groups, letters))
+    )) == "aaa-b-cc-dd"
+    upper = group => group >-> P.map(.upper())
+    assert "".join(P.toList(
+        over(G.groups, over$(G.individually, upper), letters)
+    )) == "AAABCCDD"
+
+
+def test_folds_of_groups() -> None:
+    chunks = view(G.chunksOf(2), each(range(5)))
+    assert list(P.toList(G.folds((+), 0, ident, chunks))) == [1, 5, 4]
+    assert list(P.toList(
+        G.foldsM((x, y) => pure(x + y), pure(0), str ..> pure, chunks)
+    )) == ["1", "5", "4"]
+
+
+def test_long_streams() -> None:
+    n = 20_000
+    assert sum(P.toList(G.concats(view(G.groups, each(range(n)))))) == sum(range(n))
+    assert _listed(view(PP.span((.<n)), each(range(n + 1))))[0] |> len == n
+    assert _parsed(PP.zoom(PP.splitAt(n), PP.drawAll), range(n + 1))[1] == [n]
+
+
+# Pipes.Safe:
+
+
+def _runs(effect: T.Any) -> (T.Any; str[]):
+    """What an effect over a SafeT gives, and what it logged."""
+    log = unIO(newIORef([]))
+    result = unIO(try_(S.runSafeT(runEffect(effect(
+        x => modifyIORef(log, xs => [*xs, x])
+    )))))
+    return result, unIO(readIORef(log))
+
+
+def _numbers(say: T.Any) -> Producer[int, T.Any] =
+    S.bracket_(say("open"), say("close"), each(range(3))) `seqM` lift(
+        liftIO(say("after"))
+    )
+
+
+def test_brackets() -> None:
+    shown = say => P.mapM_(x => liftIO(say(str(x))))
+    assert _runs(say => _numbers(say) >-> shown(say)) == (
+        Right(()), ["open", "0", "1", "2", "close", "after"]
+    )
+    # (something else is done first)
+    assert _runs(say => _numbers(say) >-> P.take(1) >-> shown(say)) == (
+        Right(()), ["open", "0", "close"]
+    )
+    # (something else fails)
+    failing = say => P.mapM_(
+        x => throwM(ValueError(x)) if x == 1 else liftIO(say(str(x)))
+    )
+    result, log = _runs(say => _numbers(say) >-> failing(say))
+    assert result.x `isinstance` ValueError and log == ["open", "0", "close"]
+    # (something inside of it fails)
+    result_in, log_in = _runs(say => S.bracket_(
+        say("open"), say("close"), lift(throwM(KeyError("x")))
+    ))
+    assert result_in.x `isinstance` KeyError and log_in == ["open", "close"]
+    # (it's only closed if there's an error)
+    assert _runs(say => S.bracketOnError(say("open"), _ => say("close"), pure)) == (
+        Right(()), ["open"]
+    )
+
+
+def test_finalizers() -> None:
+    @do
+    async def both(say: T.Any) -> T.Any:
+        key = await S.register(say("one"))
+        await S.register(say("two"))
+        await S.register(throwM(ValueError("three")))
+        await S.register(say("four"))
+        return S.release(key)
+
+    result, log = _runs(say => lift(both(say)))
+    assert result.x `isinstance` ValueError and log == ["four", "two"]
+
+
+def test_catching_in_proxies() -> None:
+    @do
+    async def failing() -> Producer[int, str]:
+        await yield_(1)
+        await yield_(2)
+        await lift(throwM(ValueError("three")))
+        await yield_(4)
+        return pure("done")
+
+    def caught(err: ValueError) -> Producer[int, str] =
+        yield_(10) `seqM` pure(str(err))
+
+    assert unIO(P.toListM_(S.catchP(failing(), caught))) == ([1, 2, 10], "three")
+    numbers, result = unIO(P.toListM_(S.tryP(failing())))
+    assert numbers == [1, 2] and result.x `isinstance` ValueError
+    assert (
+        raised(() => unIO(P.toListM_(S.tryP(failing(), KeyError))))
+        `isinstance` ValueError
+    )
+
+    def bad(x: int) -> T.Any = throwM(ValueError(x))
+
+    # (not what comes after it)
+    effect = S.tryP(each([1, 2])) >-> P.mapM_(bad)
+    assert raised(() => unIO(runEffect(effect))) `isinstance` ValueError
+
+
+def test_masking_proxies() -> None:
+    @do
+    async def states() -> Producer[T.Any, Unit]:
+        await S.mask(restore => (
+            _state `seqM` restore(_state `seqM` _state) `seqM` _state
+        ))
+        return _state
+
+    _state = lift(liftIO(getMaskingState)) `bind` yield_
+    masked, unmasked = MaskedInterruptible(), Unmasked()
+    assert unIO(P.toListM(states())) == [masked, unmasked, unmasked, masked, unmasked]
+
+
+def test_safe_files(tmp_path: Path) -> None:
+    notes, copy = str(tmp_path / "notes"), str(tmp_path / "copy")
+    unIO(S.runSafeT(runEffect(each(["a", "b", "c"]) >-> SP.writeFile(notes))))
+    unIO(S.runSafeT(runEffect(
+        SP.readFile(notes) >-> P.take(2) >-> P.map(.upper()) >-> SP.writeFile(copy)
+    )))
+    assert unIO(readFile(copy)) == "A\nB\n"
+    assert unIO(runEffect(S.runSafeP(SP.readFile(notes) >-> P.drain))) == ()
+
+
+# Pipes.Concurrent:
+
+
+def test_mailboxes() -> None:
+    @do
+    async def through(buffer: T.Any, xs: T.Any) -> IO[T.Any]:
+        box = await C.spawn(buffer)
+        await runEffect(each(xs) >-> C.toMailbox(box))
+        first = await atomically(C.recv_(box))
+        second = await atomically(C.recv_(box))
+        return pure((first, second))
+
+    assert unIO(through(C.unbounded, [1, 2, 3])) == (Just(1), Just(2))
+    assert unIO(through(C.bounded(2), [1, 2])) == (Just(1), Just(2))
+    assert unIO(through(C.latest(0), [1, 2, 3])) == (Just(3), Just(3))
+    assert unIO(through(C.newest(2), [1, 2, 3])) == (Just(2), Just(3))
+
+
+def test_with_buffer() -> None:
+    for_sizes = [C.unbounded, C.bounded(1), C.bounded(7)]
+    assert [
+        unIO(C.withBuffer(
+            buffer,
+            out => runEffect(each(range(100)) >-> C.toOutput(out)),
+            into => P.toListM(C.fromInput(into)),
+        )) for buffer in for_sizes
+    ] == [((), list(range(100)))] * 3
+    # (the reader is done first)
+    assert unIO(C.withBuffer(
+        C.bounded(1),
+        out => runEffect(each(count()) >-> C.toOutput(out)),
+        into => P.toListM(C.fromInput(into) >-> P.take(3)),
+    )) == ((), [0, 1, 2])
+
+
+def test_sealed_when_unused() -> None:
+    """A mailbox ends once nobody has its other side any more."""
+
+    @do
+    async def go() -> IO[T.Any]:
+        box = await C.spawn(C.unbounded)
+        refs = await newIORef([box[0]])
+        await runEffect(each([1, 2, 3]) >-> C.toOutput(box[0]))
+        return pure((refs, box[1]))
+
+    refs, into = unIO(go())
+    gc.collect()
+    unIO(atomically(unIO(readIORef(refs))[0].send(4)))
+    unIO(writeIORef(refs, []))
+    gc.collect()
+    assert unIO(P.toListM(C.fromInput(into))) == [1, 2, 3, 4]
+
+
+def test_inputs_and_outputs() -> None:
+    @do
+    async def go() -> IO[T.Any]:
+        out1, in1 = await C.spawn(C.unbounded)
+        out2, in2 = await C.spawn(C.unbounded)
+        both = out1 <> contramap((.*10), out2)
+        await runEffect(each([1, 2]) >-> C.toOutput(both))
+        pairs = await atomically((liftA2((,), in1, in2)).recv)
+        either_one = await atomically((in2 <> in1).recv)
+        sent = await atomically(C.Output.__mempty__().send(1))
+        ended = await atomically(C.Input.__mempty__().recv)
+        return pure((pairs, either_one, sent, ended))
+
+    assert unIO(go()) == (Just((1, 10)), Just(20), False, nothing)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf074c3ab
+# __coconut_hash__ = 0x33b7dad5
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Control/Distributed/Process/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -272,6 +272,7 @@ class AsyncDone(_coconut_union_AsyncResult[_coconut_typevar_A_0], _coconut_data_
         _asdict = _coconut.data_fields_asdict  #67 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #67 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #67 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #67 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #67 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #67 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #67 (line in Coconut source)
@@ -305,6 +306,7 @@ class AsyncFailed(_coconut_union_AsyncResult[_coconut_typevar_A_0], _coconut_dat
         _asdict = _coconut.data_fields_asdict  #68 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #68 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #68 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #68 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (reason,) = _coconut.data_field_getters(1)  #68 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #68 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('reason',))  #68 (line in Coconut source)
@@ -338,6 +340,7 @@ class AsyncLinkFailed(_coconut_union_AsyncResult[_coconut_typevar_A_0], _coconut
         _asdict = _coconut.data_fields_asdict  #69 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #69 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #69 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #69 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (reason,) = _coconut.data_field_getters(1)  #69 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #69 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('reason',))  #69 (line in Coconut source)
@@ -359,6 +362,7 @@ class AsyncCancelled(_coconut_union_AsyncResult[_coconut_typevar_A_0], _coconut.
         _asdict = _coconut.data_fields_asdict  #70 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #70 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #70 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #70 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #70 (line in Coconut source)
 
 class AsyncPending(_coconut_union_AsyncResult[_coconut_typevar_A_0], _coconut.collections.namedtuple("AsyncPending", ()), _coconut.union_variant):  #71 (line in Coconut source)
@@ -379,6 +383,7 @@ class AsyncPending(_coconut_union_AsyncResult[_coconut_typevar_A_0], _coconut.co
         _asdict = _coconut.data_fields_asdict  #71 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #71 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #71 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #71 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #71 (line in Coconut source)
 
 
@@ -431,6 +436,7 @@ class Async(_coconut_data_fields_Async[_coconut_typevar_A_1], _coconut.typing.Ge
         _replace = _coconut.data_fields_replace  #80 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #80 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #80 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #80 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (asyncWorker, asyncMonitor, asyncWait,) = _coconut.data_field_getters(3)  #80 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #80 (line in Coconut source)
 
@@ -492,6 +498,7 @@ class AsyncTask(_coconut_data_fields_AsyncTask[_coconut_typevar_A_2], _coconut.t
         _asdict = _coconut.data_fields_asdict  #103 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #103 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (asyncTask,) = _coconut.data_field_getters(1)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('asyncTask',))  #103 (line in Coconut source)

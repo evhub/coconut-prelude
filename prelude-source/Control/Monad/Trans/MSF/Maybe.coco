@@ -1,0 +1,121 @@
+"""
+Control.Monad.Trans.MSF.Maybe: MSFs in a MaybeT, which can end.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, \fmap
+from prelude.base.types import Just, Maybe, Unit, either, nothing
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Control.Monad.Trans.MSF.Except import (
+    exceptS, listToMSFExcept, maybeToExceptS, reactimateExcept, safe, safely, try_,
+)
+from prelude.Data.MonadicStreamFunction.Core import (
+    MSF, AnyMSF, arrM, asMSF, constM, liftTransS, morphS,
+)
+
+
+_ended: MaybeT[T.Any, T.Any] = MaybeT(pure(nothing))
+
+
+#: exit :: Monad m => MSF (MaybeT m) a b
+\exit: MSF[T.Any, T.Any, T.Any] = constM(_ended)
+
+
+def exitWhen[A](cond: A -> T.Any) -> MSF[T.Any, A, A] =
+    """
+    exitWhen :: Monad m => (a -> Bool) -> MSF (MaybeT m) a a
+    """
+    arrM(x => _ended if cond(x) else pure(x))
+
+
+#: exitIf :: Monad m => MSF (MaybeT m) Bool ()
+exitIf: MSF[T.Any, bool, Unit] = arrM(found => _ended if found else pure(()))
+
+#: inMaybeT :: Monad m => MSF (MaybeT m) (Maybe a) a
+#: -- ends at the first Nothing
+inMaybeT: MSF[T.Any, Maybe[T.Any], T.Any] = arrM(pure ..> MaybeT)
+
+#: maybeExit :: Monad m => MSF (MaybeT m) (Maybe a) a
+maybeExit: MSF[T.Any, Maybe[T.Any], T.Any] = inMaybeT
+
+
+def untilMaybe[A, B](
+    msf: AnyMSF[T.Any, A, B],
+    cond: AnyMSF[T.Any, B, bool],
+) -> MSF[T.Any, A, B] =
+    """
+    untilMaybe :: Monad m => MSF m a b -> MSF m b Bool -> MSF (MaybeT m) a b
+    """
+    liftTransS(msf).__andThen__(MSF.proc(check)) where:
+        ended = liftTransS(cond)
+
+        async def check(y: T.Any) -> T.Any:
+            await exitIf(await ended(y))
+            return y
+
+
+def catchMaybe[A, B](
+    msf: AnyMSF[T.Any, A, B],
+    after: AnyMSF[T.Any, A, B],
+) -> MSF[T.Any, A, B] =
+    """
+    catchMaybe :: Monad m => MSF (MaybeT m) a b -> MSF m a b -> MSF m a b
+    -- goes on with after once msf ends
+    """
+    safely(try_(maybeToExceptS(msf)).__bind__(const(safe(after))))
+
+
+def exceptToMaybeS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, A, B] =
+    """
+    exceptToMaybeS :: Monad m => MSF (ExceptT e m) a b -> MSF (MaybeT m) a b
+    """
+    morphS(m => MaybeT(fmap(either$(const(nothing), Just), runExceptT(m))), msf)
+
+
+def listToMaybeS[B](ys: B[]) -> MSF[T.Any, T.Any, B] =
+    """
+    listToMaybeS :: Monad m => [b] -> MSF (MaybeT m) a b
+    -- gives these, and ends
+    """
+    exceptToMaybeS(listToMSFExcept(ys).runMSFExcept)
+
+
+def runMaybeS[A, B](msf: AnyMSF[T.Any, A, B]) -> MSF[T.Any, A, Maybe[B]] =
+    """
+    runMaybeS :: Monad m => MSF (MaybeT m) a b -> MSF m a (Maybe b)
+    """
+    exceptS(maybeToExceptS(msf)).__fmap__(either$(const(nothing), Just))
+
+
+def reactimateMaybe(msf: AnyMSF[T.Any, Unit, Unit]) -> T.Any =
+    """
+    reactimateMaybe :: Monad m => MSF (MaybeT m) () () -> m ()
+    """
+    reactimateExcept(try_(maybeToExceptS(msf)))
+
+
+def embed_[A](msf: AnyMSF[T.Any, A, Unit], xs: A[]) -> T.Any =
+    """
+    embed_ :: Monad m => MSF m a () -> [a] -> m ()
+    """
+    reactimateMaybe(listToMaybeS(xs).__andThen__(liftTransS(asMSF(msf))))
+
+
+__all__ = [
+    "MaybeT",
+    "runMaybeT",
+    "exit",
+    "exitWhen",
+    "exitIf",
+    "maybeExit",
+    "inMaybeT",
+    "untilMaybe",
+    "catchMaybe",
+    "exceptToMaybeS",
+    "listToMaybeS",
+    "runMaybeS",
+    "reactimateMaybe",
+    "embed_",
+]

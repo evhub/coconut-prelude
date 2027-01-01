@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7622d878
+# __coconut_hash__ = 0x2de4dff3
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Database/Redis/Cluster/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -346,11 +346,11 @@ def _redirection(r: Reply) -> _coconut.typing.Optional[(_coconut.typing.Tuple[by
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #99 (line in Coconut source)
     if TYPE_CHECKING:  #99 (line in Coconut source)
         _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #99 (line in Coconut source)
-        _coconut_match_set_name_kind = _coconut_sentinel  #99 (line in Coconut source)
-        _coconut_match_set_name_address = _coconut_sentinel  #99 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_sentinel  #99 (line in Coconut source)
-        kind = _coconut_sentinel  #99 (line in Coconut source)
-        address = _coconut_sentinel  #99 (line in Coconut source)
+        _coconut_match_set_name_kind = _coconut.unmatched  #99 (line in Coconut source)
+        _coconut_match_set_name_address = _coconut.unmatched  #99 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut.unmatched  #99 (line in Coconut source)
+        kind = _coconut.unmatched  #99 (line in Coconut source)
+        address = _coconut.unmatched  #99 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_case_match_to_0, "ndim", 1) != 0))) and (_coconut.len(_coconut_case_match_to_0) == 3):  #99 (line in Coconut source)
         _coconut_match_set_name_kind = _coconut_case_match_to_0[0]  #99 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #99 (line in Coconut source)
@@ -438,8 +438,8 @@ class Connection():  #106 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #157 (line in Coconut source)
         if TYPE_CHECKING:  #157 (line in Coconut source)
             _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #157 (line in Coconut source)
-            _coconut_match_set_name_keys = _coconut_sentinel  #157 (line in Coconut source)
-            keys = _coconut_sentinel  #157 (line in Coconut source)
+            _coconut_match_set_name_keys = _coconut.unmatched  #157 (line in Coconut source)
+            keys = _coconut.unmatched  #157 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #157 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #157 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #157 (line in Coconut source)
@@ -572,6 +572,7 @@ class Connection():  #106 (line in Coconut source)
             _coconut_case_match_check_2 = True  #238 (line in Coconut source)
             if _coconut_case_match_check_2 and not (pending is None):  #238 (line in Coconut source)
                 _coconut_case_match_check_2 = False  #238 (line in Coconut source)
+
             if _coconut_case_match_check_2 is True:  #238 (line in Coconut source)
                 if TYPE_CHECKING:  #238 (line in Coconut source)
                     assert pending is None  #238 (line in Coconut source)

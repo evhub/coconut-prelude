@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdbc4c524
+# __coconut_hash__ = 0x19f46bc1
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Data/Poly/Multi/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -195,10 +195,10 @@ class Terms(Arithmetic):  #61 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #72 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
                 if TYPE_CHECKING:  #72 (line in Coconut source)
-                    _coconut_match_set_name_powers = _coconut_sentinel  #72 (line in Coconut source)
-                    _coconut_match_set_name_c = _coconut_sentinel  #72 (line in Coconut source)
-                    powers = _coconut_sentinel  #72 (line in Coconut source)
-                    c = _coconut_sentinel  #72 (line in Coconut source)
+                    _coconut_match_set_name_powers = _coconut.unmatched  #72 (line in Coconut source)
+                    _coconut_match_set_name_c = _coconut.unmatched  #72 (line in Coconut source)
+                    powers = _coconut.unmatched  #73 (line in Coconut source)
+                    c = _coconut.unmatched  #73 (line in Coconut source)
                 _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #72 (line in Coconut source)
                 if not TYPE_CHECKING and (_coconut_match_first_arg is not _coconut_sentinel):  #72 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #72 (line in Coconut source)
@@ -349,8 +349,6 @@ else:  #156 (line in Coconut source)
     @_coconut_match_params('0 x, n', {"x": 'T.Any', "n": 'int', "return": 'T.Any'})  #156 (line in Coconut source)
     def _raised(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #156 (line in Coconut source)
         """A number to a power, exactly, or anything else in a semiring to one."""  #156 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #156 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #156 (line in Coconut source)
         while True:  #156 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #156 (line in Coconut source)
@@ -377,8 +375,8 @@ else:  #156 (line in Coconut source)
                         except _coconut.NameError:  #159 (line in Coconut source)
                             _coconut_tre_check_0 = False  #159 (line in Coconut source)
                         if not TYPE_CHECKING and _coconut_tre_check_0:  #159 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #159 (line in Coconut source)
-                                over(1, x) if (_coconut.isinstance)(x, int) else exactly((asTypeOf)(one, x), x), -n)  #160 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = (  #159 (line in Coconut source)
+                                over(1, x) if (_coconut.isinstance)(x, int) else exactly((asTypeOf)(one, x), x), -n,), {}  #160 (line in Coconut source)
                             continue  #159 (line in Coconut source)
                         else:  #159 (line in Coconut source)
                             return _coconut_tail_call_of(_raised)(  #159 (line in Coconut source)
@@ -448,6 +446,7 @@ class MultiPoly(_coconut_data_fields_MultiPoly[_coconut_typevar_A_0], Terms, _co
         _replace = _coconut.data_fields_replace  #166 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #166 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #166 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #166 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (terms,) = _coconut.data_field_getters(1)  #166 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #166 (line in Coconut source)
         __reduce_ex__ = _coconut.object.__reduce_ex__  #166 (line in Coconut source)
@@ -618,10 +617,10 @@ def _split(p: Terms) -> Powers:  #257 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #259 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #259 (line in Coconut source)
             if TYPE_CHECKING:  #259 (line in Coconut source)
-                _coconut_match_set_name_first = _coconut_sentinel  #259 (line in Coconut source)
-                _coconut_match_set_name_terms = _coconut_sentinel  #259 (line in Coconut source)
-                first = _coconut_sentinel  #259 (line in Coconut source)
-                terms = _coconut_sentinel  #259 (line in Coconut source)
+                _coconut_match_set_name_first = _coconut.unmatched  #259 (line in Coconut source)
+                _coconut_match_set_name_terms = _coconut.unmatched  #259 (line in Coconut source)
+                first = _coconut.unmatched  #259 (line in Coconut source)
+                terms = _coconut.unmatched  #259 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #265 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #259 (line in Coconut source)
@@ -647,8 +646,8 @@ def _split(p: Terms) -> Powers:  #257 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #259 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #259 (line in Coconut source)
             if TYPE_CHECKING:  #259 (line in Coconut source)
-                _coconut_match_set_name_powers = _coconut_sentinel  #259 (line in Coconut source)
-                powers = _coconut_sentinel  #259 (line in Coconut source)
+                _coconut_match_set_name_powers = _coconut.unmatched  #259 (line in Coconut source)
+                powers = _coconut.unmatched  #259 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #261 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #259 (line in Coconut source)

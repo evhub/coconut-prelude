@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x242a406e
+# __coconut_hash__ = 0x7d3c9936
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Prometheus/Metric/Vector.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -177,6 +177,7 @@ class Vector(_coconut_data_fields_Vector[_coconut_typevar_L_0, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #24 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (vectorKeys, vectorMetric, vectorState,) = _coconut.data_field_getters(3)  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
@@ -310,10 +311,10 @@ async def _collected(keys: T.Any, ref: IORef[T.Any]) -> IO[_coconut.typing.Seque
         @_coconut_match_params('1 _coconut_match_arg_0')  #60 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
             if TYPE_CHECKING:  #60 (line in Coconut source)
-                _coconut_match_set_name_label = _coconut_sentinel  #60 (line in Coconut source)
-                _coconut_match_set_name_collect = _coconut_sentinel  #60 (line in Coconut source)
-                label = _coconut_sentinel  #60 (line in Coconut source)
-                collect = _coconut_sentinel  #60 (line in Coconut source)
+                _coconut_match_set_name_label = _coconut.unmatched  #60 (line in Coconut source)
+                _coconut_match_set_name_collect = _coconut.unmatched  #60 (line in Coconut source)
+                label = _coconut.unmatched  #61 (line in Coconut source)
+                collect = _coconut.unmatched  #61 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #60 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #60 (line in Coconut source)
@@ -600,10 +601,10 @@ async def getVectorWith(v: Vector[_coconut_typevar_L_4, _coconut_typevar_M_5], f
         @_coconut_match_params('1 _coconut_match_arg_0')  #175 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #175 (line in Coconut source)
             if TYPE_CHECKING:  #175 (line in Coconut source)
-                _coconut_match_set_name_label = _coconut_sentinel  #175 (line in Coconut source)
-                _coconut_match_set_name_metric = _coconut_sentinel  #175 (line in Coconut source)
-                label = _coconut_sentinel  #175 (line in Coconut source)
-                metric = _coconut_sentinel  #175 (line in Coconut source)
+                _coconut_match_set_name_label = _coconut.unmatched  #175 (line in Coconut source)
+                _coconut_match_set_name_metric = _coconut.unmatched  #175 (line in Coconut source)
+                label = _coconut.unmatched  #176 (line in Coconut source)
+                metric = _coconut.unmatched  #176 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #175 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #175 (line in Coconut source)

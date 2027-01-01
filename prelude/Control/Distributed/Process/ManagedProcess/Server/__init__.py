@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38323525
+# __coconut_hash__ = 0x58f1fcb3
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../../../prelude-source/Control/Distributed/Process/ManagedProcess/Server/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))))
     _coconut_pop_path = False
@@ -189,6 +189,7 @@ class Condition(_coconut_data_fields_Condition[_coconut_typevar_S_0, _coconut_ty
         _asdict = _coconut.data_fields_asdict  #62 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #62 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #62 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (holds,) = _coconut.data_field_getters(1)  #62 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('holds',))  #62 (line in Coconut source)
@@ -1157,6 +1158,7 @@ class ControlChannel(_coconut_data_fields_ControlChannel[_coconut_typevar_A_23],
         _asdict = _coconut.data_fields_asdict  #545 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #545 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #545 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #545 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unControl,) = _coconut.data_field_getters(1)  #545 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #545 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unControl',))  #545 (line in Coconut source)
@@ -1198,6 +1200,7 @@ class ControlPort(_coconut_data_fields_ControlPort[_coconut_typevar_A_24], _coco
         _asdict = _coconut.data_fields_asdict  #552 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #552 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #552 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #552 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unPort,) = _coconut.data_field_getters(1)  #552 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #552 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unPort',))  #552 (line in Coconut source)

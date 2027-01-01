@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcea27cff
+# __coconut_hash__ = 0x654601fa
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../prelude-source/tests/test_avro.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -356,6 +356,7 @@ class Pair(_coconut_data_fields_Pair[_coconut_typevar_A_0, _coconut_typevar_B_0]
         _asdict = _coconut.data_fields_asdict  #53 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #53 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #53 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #53 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #53 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #53 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #53 (line in Coconut source)
@@ -515,8 +516,8 @@ def through(tp: T.Any, writer: Schema, reader: Schema, x: T.Any) -> T.Any:  #136
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #139 (line in Coconut source)
     if TYPE_CHECKING:  #139 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #139 (line in Coconut source)
-        _coconut_match_set_name_schema = _coconut_sentinel  #139 (line in Coconut source)
-        schema = _coconut_sentinel  #139 (line in Coconut source)
+        _coconut_match_set_name_schema = _coconut.unmatched  #139 (line in Coconut source)
+        schema = _coconut.unmatched  #139 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #139 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #139 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #139 (line in Coconut source)
@@ -932,8 +933,8 @@ def test_validation() -> None:  #400 (line in Coconut source)
         _coconut_case_match_to_1 = validateSchema(parsed(x))  #402 (line in Coconut source)
         _coconut_case_match_check_1 = False  # type: _coconut.bool  #403 (line in Coconut source)
         if TYPE_CHECKING:  #403 (line in Coconut source)
-            _coconut_match_set_name_problem = _coconut_sentinel  #403 (line in Coconut source)
-            problem = _coconut_sentinel  #403 (line in Coconut source)
+            _coconut_match_set_name_problem = _coconut.unmatched  #403 (line in Coconut source)
+            problem = _coconut.unmatched  #403 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #403 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #403 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #403 (line in Coconut source)
@@ -1151,8 +1152,8 @@ def test_json() -> None:  #584 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #593 (line in Coconut source)
     if TYPE_CHECKING:  #593 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #593 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #593 (line in Coconut source)
-        value = _coconut_sentinel  #593 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut.unmatched  #593 (line in Coconut source)
+        value = _coconut.unmatched  #593 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #593 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #593 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #593 (line in Coconut source)
@@ -1165,8 +1166,8 @@ def test_json() -> None:  #584 (line in Coconut source)
     if _coconut_case_match_check_2 is False:  #595 (line in Coconut source)
         if TYPE_CHECKING:  #595 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #595 (line in Coconut source)
-            _coconut_match_set_name_problem = _coconut_sentinel  #595 (line in Coconut source)
-            problem = _coconut_sentinel  #595 (line in Coconut source)
+            _coconut_match_set_name_problem = _coconut.unmatched  #595 (line in Coconut source)
+            problem = _coconut.unmatched  #595 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #595 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #595 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #595 (line in Coconut source)

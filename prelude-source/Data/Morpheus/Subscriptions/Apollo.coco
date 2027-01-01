@@ -1,0 +1,219 @@
+"""
+Data.Morpheus.Subscriptions.Apollo: the messages that GraphQL's clients and
+servers send each other over a WebSocket (the protocol "graphql-transport-ws").
+"""
+
+import typing as T
+
+from prelude.base.deriving import Bounded, Enum, deriving
+from prelude.base.do_notation import do
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.Aeson import (
+    String, Value, eitherDecode, \encode, field, fieldMaybe, \object, toJSON, withObject,
+)
+from prelude.Data.Bifunctor import first
+from prelude.Data.Morpheus.Internal.IO import GQLRequest, GQLResponse
+from prelude.Network.WebSockets import (
+    AcceptRequest,
+    Connection,
+    PendingConnection,
+    acceptRequestWith,
+    getRequestSubprotocols,
+)
+from prelude.Network.WebSockets.Http import RequestHead
+
+
+@deriving(Enum, Bounded)
+union ApolloMessageType:
+    """
+    data ApolloMessageType
+      = GqlConnectionAck | GqlConnectionError | GqlData | GqlError | GqlComplete
+      | GqlConnectionInit | GqlSubscribe | GqlPing | GqlPong
+    """
+    data GqlConnectionAck
+    data GqlConnectionError
+    data GqlData
+    data GqlError
+    data GqlComplete
+    data GqlConnectionInit
+    data GqlSubscribe
+    data GqlPing
+    data GqlPong
+
+    with:
+        def __toJSON__(self) -> Value = String(messageName(self))
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, ApolloMessageType] =
+            match v:
+                case String(name) if name in _types = Right(_types[name])
+                case _ = Left("Invalid type encountered.")
+
+
+case def messageName:
+    """
+    apolloResponseToProtocolMsgType :: ApolloMessageType -> Text
+    """
+    type(tp: ApolloMessageType) -> str
+    case(GqlConnectionAck()) = "connection_ack"
+    case(GqlConnectionError()) = "connection_error"
+    case(GqlConnectionInit()) = "connection_init"
+    case(GqlData()) = "next"
+    case(GqlError()) = "error"
+    case(GqlComplete()) = "complete"
+    case(GqlSubscribe()) = "subscribe"
+    case(GqlPing()) = "ping"
+    case(GqlPong()) = "pong"
+
+
+_types: T.Mapping[str, ApolloMessageType] = {
+    messageName(tp): tp
+    for tp in enumFromTo(minBound(ApolloMessageType), maxBound(ApolloMessageType))
+}
+
+
+data ApolloSubscription[A](
+    apolloId: Maybe[str],
+    apolloType: ApolloMessageType,
+    apolloPayload: Maybe[A],
+):
+    """
+    data ApolloSubscription payload = ApolloSubscription
+      { apolloId :: Maybe ID, apolloType :: ApolloMessageType
+      , apolloPayload :: Maybe payload }
+    """
+
+    def __toJSON__(self) -> Value = object([
+        *_given("id", self.apolloId),
+        ("type", toJSON(self.apolloType)),
+        *_given("payload", self.apolloPayload),
+    ])
+
+    @staticmethod
+    def __parseJSON__(
+        v: Value,
+        payload: T.Any = Value,
+    ) -> Either[str, ApolloSubscription[T.Any]] =
+        withObject("ApolloSubscription", _subscription$(payload), v)
+
+
+@do
+async def _subscription(
+    payload: T.Any,
+    obj: T.Mapping[str, Value],
+) -> Either[str, ApolloSubscription[T.Any]]:
+    found_id = await fieldMaybe(obj, "id", str)
+    found_type = await field(obj, "type", ApolloMessageType)
+    found = await fieldMaybe(obj, "payload", payload)
+    return Right(ApolloSubscription(found_id, found_type, found))
+
+
+def _given(key: str, x: Maybe[T.Any]) -> (str; Value)[] =
+    maybe([], y => [(key, toJSON(y))], x)
+
+
+# Opening a connection:
+
+
+_protocols: bytes[] = [b"graphql-subscriptions", b"graphql-ws", b"graphql-transport-ws"]
+
+
+def acceptApolloRequest(pending: PendingConnection) -> IO[Connection] =
+    """
+    acceptApolloRequest :: MonadIO m => PendingConnection -> m Connection
+    """
+    acceptRequestWith(pending, acceptApolloSubProtocol(pending.pendingRequest))
+
+
+def acceptApolloSubProtocol(head: RequestHead) -> AcceptRequest =
+    """
+    acceptApolloSubProtocol :: RequestHead -> AcceptRequest
+    """
+    match getRequestSubprotocols(head):
+        case [name] if name in _protocols = AcceptRequest(Just(name))
+        case _ = AcceptRequest()
+
+
+# Messages:
+
+
+def toApolloResponse(
+    tp: ApolloMessageType,
+    i: Maybe[str] = nothing,
+    response: Maybe[GQLResponse] = nothing,
+) -> bytes =
+    """
+    toApolloResponse :: ApolloMessageType -> Maybe ID -> Maybe GQLResponse -> ByteString
+    """
+    \encode(ApolloSubscription(i, tp, response))
+
+
+union ApolloAction:
+    """
+    data ApolloAction
+      = SessionStop ID | SessionStart ID GQLRequest | ConnectionInit | Ping
+    """
+    data SessionStop(session: str)
+    data SessionStart(session: str, request: GQLRequest)
+    data ConnectionInit
+    data Ping
+
+
+def apolloFormat(message: bytes) -> Either[bytes, ApolloAction] =
+    """
+    apolloFormat :: ByteString -> Either ByteString ApolloAction
+    -- what a client's message asks for, or what's wrong with it
+    """
+    first(
+        .encode("utf-8"),
+        eitherDecode(ApolloSubscription[Value], message).__bind__(_action),
+    )
+
+
+@do
+async def _action(message: ApolloSubscription[Value]) -> Either[str, ApolloAction]:
+    match message.apolloType:
+        case GqlConnectionInit():
+            return Right(ConnectionInit())
+        case GqlPing():
+            return Right(Ping())
+        case GqlSubscribe():
+            session = await _needed("id", message.apolloId)
+            payload = await _needed("payload", message.apolloPayload)
+            return _request(payload).__fmap__(SessionStart$(session))
+        case GqlComplete():
+            return _needed("id", message.apolloId).__fmap__(SessionStop)
+        case tp:
+            return Left(f'Unknown Request type "{messageName(tp)}".')
+
+
+def _needed[A](name: str, x: Maybe[A]) -> Either[str, A] =
+    maybe(Left(f'"{name}" was not provided'), Right, x)
+
+
+def _request(payload: Value) -> Either[str, GQLRequest] =
+    withObject("ApolloPayload", _request_of, payload)
+
+
+@do
+async def _request_of(obj: T.Mapping[str, Value]) -> Either[str, GQLRequest]:
+    name = await fieldMaybe(obj, "operationName", str)
+    query = await fieldMaybe(obj, "query", str).__bind__(_needed$("payload.query"))
+    variables = await fieldMaybe(obj, "variables")
+    return Right(GQLRequest(query, name, variables))
+
+
+__all__ = [
+    "acceptApolloRequest",
+    "acceptApolloSubProtocol",
+    "ApolloAction",
+    "apolloFormat",
+    "ApolloMessageType",
+    "ApolloSubscription",
+    "messageName",
+    "SessionStart",
+    "SessionStop",
+    "toApolloResponse",
+]

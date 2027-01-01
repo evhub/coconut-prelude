@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d8c5cfa
+# __coconut_hash__ = 0xd0b81d4d
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Codec/Xlsx/Types/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1000,54 +1000,58 @@ else:  #387 (line in Coconut source)
                 return _coconut_tail_call_of(method(x, "__toXML__"))(name)  #398 (line in Coconut source)
 
         if not _coconut_match_check_1:  #399 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #399 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("xs" not in _coconut_match_kwargs):  #399 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0]  #399 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_args[1]  #399 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, Each):  #399 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is Each and _coconut.len(_coconut_match_temp_17) == 4 else _coconut_match_data_fields(_coconut_match_temp_17, Each, 'Each', 4)  #399 (line in Coconut source)
-                    if _coconut_match_temp_18 is not None:  #399 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_18[0]  #399 (line in Coconut source)
-                        _coconut_match_set_name_inside = _coconut_match_temp_18[1]  #399 (line in Coconut source)
-                        _coconut_match_set_name_counted = _coconut_match_temp_18[2]  #399 (line in Coconut source)
-                        _coconut_match_temp_19 = _coconut_match_temp_18[3]  #399 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_19, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_19) == 0):  #399 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #399 (line in Coconut source)
-                                _coconut_match_check_1 = True  #399 (line in Coconut source)
-            if _coconut_match_check_1:  #399 (line in Coconut source)
-                name = _coconut_match_set_name_name  #399 (line in Coconut source)
-                inside = _coconut_match_set_name_inside  #399 (line in Coconut source)
-                counted = _coconut_match_set_name_counted  #399 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #399 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #399 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(Each(name, inside, counted, ()), xs, _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #399 (line in Coconut source)
+            if not TYPE_CHECKING:  #399 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.isinstance(_coconut_match_args[0], Each)) if _coconut_match_args_len == 3 else False  #399 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #399 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #399 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("xs" not in _coconut_match_kwargs):  #399 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_args[0]  #399 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_args[1]  #399 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_17, Each)):  #399 (line in Coconut source)
+                        _coconut_match_temp_18 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is Each and _coconut.len(_coconut_match_temp_17) == 4 else _coconut_match_data_fields(_coconut_match_temp_17, Each, 'Each', 4)  #399 (line in Coconut source)
+                        if _coconut_match_temp_18 is not None:  #399 (line in Coconut source)
+                            _coconut_match_set_name_name = _coconut_match_temp_18[0]  #399 (line in Coconut source)
+                            _coconut_match_set_name_inside = _coconut_match_temp_18[1]  #399 (line in Coconut source)
+                            _coconut_match_set_name_counted = _coconut_match_temp_18[2]  #399 (line in Coconut source)
+                            _coconut_match_temp_19 = _coconut_match_temp_18[3]  #399 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence) and (TYPE_CHECKING or _coconut.getattr(_coconut_match_temp_19, "ndim", 1) != 0))) and (_coconut.len(_coconut_match_temp_19) == 0):  #399 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #399 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #399 (line in Coconut source)
+                if _coconut_match_check_1:  #399 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #399 (line in Coconut source)
+                    inside = _coconut_match_set_name_inside  #399 (line in Coconut source)
+                    counted = _coconut_match_set_name_counted  #399 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #399 (line in Coconut source)
+                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #399 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(Each(name, inside, counted, ()), xs, _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #399 (line in Coconut source)
 
-                _coconut_where_elements_0 = [method(x, "__toXML__")(name) for x in xs]  #401 (line in Coconut source)
-                if inside is None:  #400 (line in Coconut source)
-                    return "".join(_coconut_where_elements_0)  #400 (line in Coconut source)
-                return _coconut_tail_call_of(listed)(inside, _coconut_where_elements_0, counted)  #400 (line in Coconut source)
+                    _coconut_where_elements_0 = [method(x, "__toXML__")(name) for x in xs]  #401 (line in Coconut source)
+                    if inside is None:  #400 (line in Coconut source)
+                        return "".join(_coconut_where_elements_0)  #400 (line in Coconut source)
+                    return _coconut_tail_call_of(listed)(inside, _coconut_where_elements_0, counted)  #400 (line in Coconut source)
 
 
         if not _coconut_match_check_1:  #402 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #402 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("xs" not in _coconut_match_kwargs):  #402 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0]  #402 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_args[1]  #402 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, Each):  #402 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is Each and _coconut.len(_coconut_match_temp_20) == 4 else _coconut_match_data_fields(_coconut_match_temp_20, Each, 'Each', 4)  #402 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #402 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_21[0]  #402 (line in Coconut source)
-                        _coconut_match_set_name_numbered = _coconut_match_temp_21[3]  #402 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #402 (line in Coconut source)
-                            _coconut_match_check_1 = True  #402 (line in Coconut source)
-            if _coconut_match_check_1:  #402 (line in Coconut source)
-                name = _coconut_match_set_name_name  #402 (line in Coconut source)
-                numbered = _coconut_match_set_name_numbered  #402 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #402 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0:  #402 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #402 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("xs" not in _coconut_match_kwargs):  #402 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_args[0]  #402 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_args[1]  #402 (line in Coconut source)
+                    if (not TYPE_CHECKING or _coconut.isinstance(_coconut_match_temp_20, Each)):  #402 (line in Coconut source)
+                        _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is Each and _coconut.len(_coconut_match_temp_20) == 4 else _coconut_match_data_fields(_coconut_match_temp_20, Each, 'Each', 4)  #402 (line in Coconut source)
+                        if _coconut_match_temp_21 is not None:  #402 (line in Coconut source)
+                            _coconut_match_set_name_name = _coconut_match_temp_21[0]  #402 (line in Coconut source)
+                            _coconut_match_set_name_numbered = _coconut_match_temp_21[3]  #402 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #402 (line in Coconut source)
+                                _coconut_match_check_1 = True  #402 (line in Coconut source)
+                if _coconut_match_check_1:  #402 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #402 (line in Coconut source)
+                    numbered = _coconut_match_set_name_numbered  #402 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #402 (line in Coconut source)
 
-                return "".join([  #402 (line in Coconut source)
-                    x.__toXML__(name, before="".join([value(number, i) for number in numbered]))  #403 (line in Coconut source)
-                    for i, x in enumerate(xs)])  #404 (line in Coconut source)
+                    return "".join([  #402 (line in Coconut source)
+                        x.__toXML__(name, before="".join([value(number, i) for number in numbered]))  #403 (line in Coconut source)
+                        for i, x in enumerate(xs)])  #404 (line in Coconut source)
 
 
 

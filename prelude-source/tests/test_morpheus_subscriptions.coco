@@ -1,0 +1,280 @@
+"""Data.Morpheus.Subscriptions: the messages of a client, as morpheus-graphql's
+own tests have them, and a server with both kinds of requests."""
+
+import json
+
+import typing as T
+
+from prelude.base.classes import Monadic, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.Trans.State import execStateT, modify, state
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Morpheus import RootResolver, deriveApp
+from prelude.Data.Morpheus.App import App
+from prelude.Data.Morpheus.App.Internal.Resolver import (
+    SubscriptionField,
+    publish,
+    subscribe,
+)
+from prelude.Data.Morpheus.Subscriptions import Event, httpPubApp, webSocketsApp
+from prelude.Data.Morpheus.Subscriptions.ClientConnectionStore import (
+    ClientConnectionStore,
+    \empty,
+    publish as publishTo,
+    storedChannels,
+    storedSessions,
+    toList,
+)
+from prelude.Data.Morpheus.Subscriptions.Stream import SubContext, runStreamWS
+from prelude.Data.UUID.V4 import nextRandom
+from prelude.Network.HTTP.Client import (
+    RequestBodyBS, httpLbs, newManager, defaultManagerSettings, parseRequest_,
+)
+from prelude.Network.HTTP.Types import status200
+from prelude.Network.Wai import responseLBS, strictRequestBody
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Network.Wai.Handler.WebSockets import websocketsOr
+from prelude.Network.WebSockets import (
+    Connection, defaultConnectionOptions, receiveData, runClientWith, sendTextData,
+)
+
+
+union Channel:
+    data Deities
+    data Humans
+
+
+data Info(name: str, age: int)
+
+
+data Character(name: Monadic[str], age: Monadic[int])
+
+
+data Query(queryField: Monadic[str])
+
+
+data Mutation(
+    createDeity: Info -> Monadic[Character],
+    createHuman: Info -> Monadic[Character],
+)
+
+
+data Subscription(
+    newDeity: SubscriptionField[Channel, Monadic[Character]],
+    newHuman: SubscriptionField[Channel, Monadic[Character]],
+)
+
+
+def character(info: Info) -> Character = Character(pure(info.name), pure(info.age))
+
+
+def created(channel: Channel, info: Info) -> T.Any =
+    publish([Event([channel], info)]) `seqM` pure(character(info))
+
+
+def heard(event: Event) -> T.Any = pure(character(event.content))
+
+
+app: App = deriveApp(RootResolver(
+    Query(pure("")),
+    Mutation(created$(Deities()), created$(Humans())),
+    Subscription(subscribe(Deities(), pure(heard)), subscribe(Humans(), pure(heard))),
+))
+
+
+# A client that's simulated, whose actions are a State of what it sends and gets:
+
+
+data Simulation(
+    inputs: bytes[],
+    outputs: bytes[] = [],
+    store: ClientConnectionStore = empty,
+)
+
+
+_scope = SubContext(
+    state(s => (s.inputs[0], s._replace(inputs=s.inputs[1:]))),
+    text => modify(s => s._replace(outputs=[*s.outputs, text])),
+    func => modify(s => s._replace(store=func(s.store))),
+)
+
+
+client: T.Any = unIO(nextRandom())
+
+
+def simulated(inputs: bytes[]) -> Simulation =
+    reduce(
+        (s, _) => unIO(execStateT(runStreamWS(_scope, app, client), s)),
+        inputs,
+        Simulation(inputs),
+    )
+
+
+def published(s: Simulation, event: Event) -> Simulation =
+    unIO(execStateT(publishTo(event, s.store), s))
+
+
+def start(query: str, i: str) -> bytes = json.dumps({
+    "id": i,
+    "type": "subscribe",
+    "payload": {"variables": {}, "operationName": "MySubscription", "query": query},
+}).encode("utf-8")
+
+
+def stop(i: str) -> bytes = json.dumps({"id": i, "type": "complete"}).encode("utf-8")
+
+
+def answer(i: str, value: str) -> bytes =
+    (f'{{"id":"{i}","type":"next","payload":{{"data":{value}}}}}').encode("utf-8")
+
+
+init = b'{"type":"connection_init"}'
+acknowledged = b'{"type":"connection_ack"}'
+
+startDeity = start$("subscription MySubscription { newDeity { name , age }}")
+startHuman = start$("subscription MySubscription { newHuman { name , age }}")
+
+
+def sessions(s: Simulation) -> str[] = list(toList(s.store)[0][1].connectionSessionIds)
+
+
+def test_unknown_types():
+    found = simulated([b'{ "type":"bla" }'])
+    assert found.inputs == []
+    assert found.outputs == [b"Error in $.type: Invalid type encountered."]
+    assert toList(found.store) == []
+
+
+def test_connecting():
+    found = simulated([init])
+    assert found.outputs == [acknowledged]
+    assert [i for i, _ in toList(found.store)] == [client]
+    assert simulated([init, b'{"type":"ping"}']).outputs == [
+        acknowledged,
+        b'{"type":"pong"}',
+    ]
+
+
+def test_subscribing():
+    found = simulated([init, startDeity("1"), startDeity("5")])
+    assert found.outputs == [acknowledged]
+    assert sessions(found) == ["1", "5"]
+    stopped = simulated([init, startDeity("1"), startDeity("5"), stop("1")])
+    assert sessions(stopped) == ["5"]
+    assert len(storedSessions(stopped.store)) == 1
+    assert [channel for channel, _ in storedChannels(stopped.store)] == [Deities()]
+
+
+def test_publishing():
+    found = simulated([
+        init,
+        startDeity("1"),
+        startDeity("2"),
+        startDeity("3"),
+        startHuman("4"),
+        stop("1"),
+    ])
+    told = reduce(published, [
+        Event([Deities()], Info("Zeus", 1200)), Event([Humans()], Info("Hercules", 18)),
+    ], found)
+    assert told.outputs == [
+        acknowledged,
+        answer("2", '{"newDeity":{"name":"Zeus","age":1200}}'),
+        answer("3", '{"newDeity":{"name":"Zeus","age":1200}}'),
+        answer("4", '{"newHuman":{"name":"Hercules","age":18}}'),
+    ]
+    assert sessions(told) == ["2", "3", "4"]
+
+
+def test_problems():
+    assert simulated([b'{"type":"subscribe"}']).outputs == [b'"id" was not provided']
+    assert simulated([b'{"type":"next"}']).outputs == [b'Unknown Request type "next".']
+    (_, mutation) = simulated([
+        init,
+        start('mutation MySubscription { createDeity(name: "a", age: 1) { name }}', "1"),
+    ]).outputs
+    assert json.loads(mutation) == {
+        "id": "1",
+        "type": "error",
+        "payload": {"errors": [
+            {"message": "websocket can only handle subscriptions, not mutations"}
+        ]},
+    }
+
+
+# Without a WebSocket:
+
+
+create = '{"query": "mutation { createDeity(name: \\"Zeus\\", age: 3) { name age } }"}'
+
+
+def test_requests():
+    @do
+    async def asked() -> IO[T.Any]:
+        events = await newIORef([])
+        found = await httpPubApp([e => modifyIORef(events, (. + [e]))], app, create)
+        told = await readIORef(events)
+        return pure((found, told))
+
+    (found, told) = unIO(asked())
+    assert json.loads(found) == {"data": {"createDeity": {"name": "Zeus", "age": 3}}}
+    assert told == [Event([Deities()], Info("Zeus", 3))]
+    # events that nobody asked for are dropped
+    assert json.loads(unIO(httpPubApp([], app, create))) == json.loads(found)
+    subscription = json.dumps({"query": "subscription { newDeity { name } }"})
+    assert json.loads(unIO(httpPubApp([const(pure(()))], app, subscription))) == {
+        "errors": [{"message": "http server can't handle subscription"}]
+    }
+
+
+# With one:
+
+
+def test_server():
+    @do
+    async def serve() -> IO[T.Any]:
+        sockets, publishEvent = await webSocketsApp(app)
+
+        @do
+        async def backup(request: T.Any, respond: T.Any) -> IO[T.Any]:
+            body = await strictRequestBody(request)
+            found = await httpPubApp([publishEvent], app, body)
+            return respond(responseLBS(status200, [], found))
+
+        return withApplication(
+            pure(websocketsOr(defaultConnectionOptions, sockets, backup)), used
+        )
+
+    def used(port: int) -> IO[T.Any] = runClientWith(
+        "127.0.0.1", port, "/", defaultConnectionOptions,
+        [(mk(b"Sec-WebSocket-Protocol"), b"graphql-transport-ws")],
+        subscribed$(port),
+    )
+
+    @do
+    async def subscribed(port: int, connection: Connection) -> IO[T.Any]:
+        await sendTextData(connection, init)
+        ready = await receiveData(bytes, connection)
+        await sendTextData(connection, startDeity("a"))
+        await sendTextData(connection, b'{"type":"ping"}')
+        # by when it has been subscribed
+        pong = await receiveData(bytes, connection)
+        manager = await newManager(defaultManagerSettings)
+        response = await httpLbs(
+            parseRequest_(f"POST http://127.0.0.1:{port}/")._replace(
+                requestBody=RequestBodyBS(create.encode("utf-8"))
+            ),
+            manager,
+        )
+        told = await receiveData(bytes, connection)
+        return pure((ready, pong, response.responseBody, told))
+
+    zeus = {"name": "Zeus", "age": 3}
+    assert [json.loads(x) for x in unIO(serve())] == [
+        {"type": "connection_ack"},
+        {"type": "pong"},
+        {"data": {"createDeity": zeus}},
+        {"id": "a", "type": "next", "payload": {"data": {"newDeity": zeus}}},
+    ]

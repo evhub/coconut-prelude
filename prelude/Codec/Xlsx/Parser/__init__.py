@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8a788480
+# __coconut_hash__ = 0x9864a088
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../../prelude-source/Codec/Xlsx/Parser/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -214,8 +214,8 @@ def _entry(archive: _Zip.Archive, path: str) -> _coconut.typing.Optional[bytes]:
     _coconut_case_match_to_0 = _Zip.findEntryByPath(path, archive)  #113 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #114 (line in Coconut source)
     if TYPE_CHECKING:  #114 (line in Coconut source)
-        _coconut_match_set_name_entry = _coconut_sentinel  #114 (line in Coconut source)
-        entry = _coconut_sentinel  #114 (line in Coconut source)
+        _coconut_match_set_name_entry = _coconut.unmatched  #114 (line in Coconut source)
+        entry = _coconut.unmatched  #114 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #114 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #114 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #114 (line in Coconut source)
@@ -478,8 +478,8 @@ def _place(ref: _coconut.typing.Optional[str], before: (_coconut.typing.Tuple[in
     _coconut_case_match_to_2 = fromSingleCellRef(ref)  #252 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #253 (line in Coconut source)
     if TYPE_CHECKING:  #253 (line in Coconut source)
-        _coconut_match_set_name_place = _coconut_sentinel  #253 (line in Coconut source)
-        place = _coconut_sentinel  #253 (line in Coconut source)
+        _coconut_match_set_name_place = _coconut.unmatched  #253 (line in Coconut source)
+        place = _coconut.unmatched  #253 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #253 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #253 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #253 (line in Coconut source)
@@ -878,8 +878,8 @@ def toXlsxEither(contents: bytes) -> Either[ParseError, Xlsx]:  #566 (line in Co
     _coconut_case_match_check_3 = False  # type: _coconut.bool  #571 (line in Coconut source)
     if TYPE_CHECKING:  #571 (line in Coconut source)
         _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #571 (line in Coconut source)
-        _coconut_match_set_name_message = _coconut_sentinel  #571 (line in Coconut source)
-        message = _coconut_sentinel  #571 (line in Coconut source)
+        _coconut_match_set_name_message = _coconut.unmatched  #571 (line in Coconut source)
+        message = _coconut.unmatched  #571 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #571 (line in Coconut source)
         _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_3, Left, 'Left', 1)  # type: _coconut_matched_fields  #571 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #571 (line in Coconut source)
@@ -892,8 +892,8 @@ def toXlsxEither(contents: bytes) -> Either[ParseError, Xlsx]:  #566 (line in Co
     if _coconut_case_match_check_3 is False:  #573 (line in Coconut source)
         if TYPE_CHECKING:  #573 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #573 (line in Coconut source)
-            _coconut_match_set_name_archive = _coconut_sentinel  #573 (line in Coconut source)
-            archive = _coconut_sentinel  #573 (line in Coconut source)
+            _coconut_match_set_name_archive = _coconut.unmatched  #573 (line in Coconut source)
+            archive = _coconut.unmatched  #573 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_3, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #573 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #573 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #573 (line in Coconut source)
@@ -929,8 +929,8 @@ def toXlsx(contents: bytes) -> Xlsx:  #580 (line in Coconut source)
     _coconut_case_match_check_4 = False  # type: _coconut.bool  #586 (line in Coconut source)
     if TYPE_CHECKING:  #586 (line in Coconut source)
         _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #586 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #586 (line in Coconut source)
-        err = _coconut_sentinel  #586 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut.unmatched  #586 (line in Coconut source)
+        err = _coconut.unmatched  #586 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_4, Left if TYPE_CHECKING or _coconut_type(Left) is _coconut_type else _coconut_checkable(Left)):  #586 (line in Coconut source)
         _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_4, Left, 'Left', 1)  # type: _coconut_matched_fields  #586 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #586 (line in Coconut source)
@@ -943,8 +943,8 @@ def toXlsx(contents: bytes) -> Xlsx:  #580 (line in Coconut source)
     if _coconut_case_match_check_4 is False:  #588 (line in Coconut source)
         if TYPE_CHECKING:  #588 (line in Coconut source)
             _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #588 (line in Coconut source)
-            _coconut_match_set_name_xlsx = _coconut_sentinel  #588 (line in Coconut source)
-            xlsx = _coconut_sentinel  #588 (line in Coconut source)
+            _coconut_match_set_name_xlsx = _coconut.unmatched  #588 (line in Coconut source)
+            xlsx = _coconut.unmatched  #588 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_4, Right if TYPE_CHECKING or _coconut_type(Right) is _coconut_type else _coconut_checkable(Right)):  #588 (line in Coconut source)
             _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #588 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #588 (line in Coconut source)

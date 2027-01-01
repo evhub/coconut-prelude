@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d963e15
+# __coconut_hash__ = 0x28aff0d5
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Math/NumberTheory/SmoothNumbers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -147,6 +147,7 @@ class SmoothBasis(_coconut_data_fields_SmoothBasis[_coconut_typevar_A_0], _cocon
         _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #19 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unSmoothBasis,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unSmoothBasis',))  #19 (line in Coconut source)
@@ -199,8 +200,8 @@ def _distinct(xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> _coconut.ty
         @_coconut_match_params('1 _coconut_match_arg_0')  #50 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
             if TYPE_CHECKING:  #50 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #50 (line in Coconut source)
-                x = _coconut_sentinel  #50 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut.unmatched  #50 (line in Coconut source)
+                x = _coconut.unmatched  #53 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #53 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
@@ -273,8 +274,8 @@ def _is_product(basis: _coconut.typing.Sequence[T.Any], x: T.Any) -> bool:  #81 
         _coconut_case_match_to_0 = divide(x, basis[0])  #84 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #85 (line in Coconut source)
         if TYPE_CHECKING:  #85 (line in Coconut source)
-            _coconut_match_set_name_q = _coconut_sentinel  #85 (line in Coconut source)
-            q = _coconut_sentinel  #85 (line in Coconut source)
+            _coconut_match_set_name_q = _coconut.unmatched  #85 (line in Coconut source)
+            q = _coconut.unmatched  #85 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #85 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #85 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #85 (line in Coconut source)

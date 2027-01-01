@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5edca9d1
+# __coconut_hash__ = 0x55cdb7f4
 
-# Compiled with Coconut version 3.4.0-post_dev140
+# Compiled with Coconut version 3.4.0-post_dev141
 # This file was compiled from ../../../prelude-source/Text/Earley/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev140', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -159,11 +159,14 @@ class Report(_coconut_data_fields_Report[_coconut_typevar_E_0, _coconut_typevar_
         _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #21 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (position, expected, unconsumed,) = _coconut.data_field_getters(3)  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('position', 'expected', 'unconsumed'))  #21 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    class _coconut_type_first_Result(_coconut.type_first['Result']): pass  # pyright: ignore[reportMissingTypeArgument]  #30 (line in Coconut source)
 class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #30 (line in Coconut source)
     """
     data Result s e i a = Ended (Report e i) | Parsed (ST s [a]) Int i (ST s (Result s e i a))
@@ -179,7 +182,9 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
         _coconut_union_variants = ('Ended', 'Parsed')  #30 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_union_Result = _coconut.class_named(_coconut_py_str('Result'))(_coconut_union_Result)  #30 (line in Coconut source)
 if TYPE_CHECKING:  #37 (line in Coconut source)
-    class _coconut_data_fields_Ended(_coconut.typing.Tuple['Report'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #37 (line in Coconut source)
+    class _coconut_data_tuple_Ended(_coconut.typing.Tuple['Report'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #37 (line in Coconut source)
+        pass  #37 (line in Coconut source)
+    class _coconut_data_fields_Ended(_coconut_type_first_Result, _coconut_data_tuple_Ended[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #37 (line in Coconut source)
         __match_args__ = ('ending',)  #37 (line in Coconut source)
         def __new__(cls, ending: 'Report') -> 'Ended[_coconut.typing.Any]':  #37 (line in Coconut source)
             raise _coconut.NotImplementedError()  #37 (line in Coconut source)
@@ -208,12 +213,15 @@ class Ended(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_En
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #37 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (ending,) = _coconut.data_field_getters(1)  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ending',))  #37 (line in Coconut source)
 
 if TYPE_CHECKING:  #39 (line in Coconut source)
-    class _coconut_data_fields_Parsed(_coconut.typing.Tuple['_coconut.typing.Callable[[], T.List[_coconut_typevar_A_0]]', 'int', '_coconut.typing.Callable[[], T.Any]', '_coconut.typing.Callable[[], Result[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #39 (line in Coconut source)
+    class _coconut_data_tuple_Parsed(_coconut.typing.Tuple['_coconut.typing.Callable[[], T.List[_coconut_typevar_A_0]]', 'int', '_coconut.typing.Callable[[], T.Any]', '_coconut.typing.Callable[[], Result[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #39 (line in Coconut source)
+        pass  #39 (line in Coconut source)
+    class _coconut_data_fields_Parsed(_coconut_type_first_Result, _coconut_data_tuple_Parsed[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #39 (line in Coconut source)
         __match_args__ = ('results', 'position', 'rest', 'next')  #39 (line in Coconut source)
         def __new__(cls,  #39 (line in Coconut source)
             results: '_coconut.typing.Callable[[], T.List[_coconut_typevar_A_0]]',  #40 (line in Coconut source)
@@ -258,13 +266,15 @@ class Parsed(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_P
         _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
+        __class_getitem__ = _coconut.typing.Generic.__dict__.get("__class_getitem__")  #39 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (results, position, rest, next,) = _coconut.data_field_getters(4)  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('results', 'position', 'rest', 'next'))  #39 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    Result: _coconut.typing.TypeAlias = _coconut.typing.Union[Ended[_coconut_typevar_A_0], Parsed[_coconut_typevar_A_0]]  #30 (line in Coconut source)
+    _coconut_never_type_Result: _coconut.typing.TypeAlias = _coconut.Annotated[_coconut.typing.NoReturn, _coconut.type_first['_coconut.typing.Tuple[_coconut_data_tuple_Ended[_coconut.typing.Any], _coconut_data_tuple_Parsed[_coconut.typing.Any]]']]  # pyright: ignore[reportMissingTypeArgument]  #30 (line in Coconut source)
+    Result: _coconut.typing.TypeAlias = _coconut.typing.Union[_coconut_never_type_Result, Ended[_coconut_typevar_A_0], Parsed[_coconut_typevar_A_0]]  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     _coconut_union_Result.__union_variants__ = (Ended, Parsed)  #30 (line in Coconut source)
     _coconut_union_Result.__union__ = _coconut_union_Result  #30 (line in Coconut source)
@@ -377,8 +387,8 @@ def _all_results(result: Result[_coconut_typevar_A_4], before: T.Any) -> (_cocon
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
         if TYPE_CHECKING:  #112 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #112 (line in Coconut source)
-            _coconut_match_set_name_ending = _coconut_sentinel  #112 (line in Coconut source)
-            ending = _coconut_sentinel  #112 (line in Coconut source)
+            _coconut_match_set_name_ending = _coconut.unmatched  #112 (line in Coconut source)
+            ending = _coconut.unmatched  #112 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Ended):  #112 (line in Coconut source)
             _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Ended and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, Ended, 'Ended', 1)  #112 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #112 (line in Coconut source)
@@ -391,10 +401,10 @@ def _all_results(result: Result[_coconut_typevar_A_4], before: T.Any) -> (_cocon
         if _coconut_case_match_check_0 is False:  #114 (line in Coconut source)
             if TYPE_CHECKING:  #114 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #114 (line in Coconut source)
-                _coconut_match_set_name_found = _coconut_sentinel  #114 (line in Coconut source)
-                _coconut_match_set_name_after = _coconut_sentinel  #114 (line in Coconut source)
-                found = _coconut_sentinel  #114 (line in Coconut source)
-                after = _coconut_sentinel  #114 (line in Coconut source)
+                _coconut_match_set_name_found = _coconut.unmatched  #114 (line in Coconut source)
+                _coconut_match_set_name_after = _coconut.unmatched  #114 (line in Coconut source)
+                found = _coconut.unmatched  #114 (line in Coconut source)
+                after = _coconut.unmatched  #114 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Parsed):  #114 (line in Coconut source)
                 _coconut_match_set_name_found = _coconut_case_match_to_0  #114 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Parsed and _coconut.len(_coconut_case_match_to_0) == 4 else _coconut_match_data_fields(_coconut_case_match_to_0, Parsed, 'Parsed', 4)  #114 (line in Coconut source)

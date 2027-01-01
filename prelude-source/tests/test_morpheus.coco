@@ -1,0 +1,487 @@
+"""Data.Morpheus: the examples of Haskell's own tests, for queries and schemas,
+and for an API whose types Data.Morpheus.Document has written."""
+
+import json
+import sys
+from types import ModuleType
+
+import pytest
+import typing as T
+
+from prelude.base.classes import Fail, pure
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Data.Aeson import \encode, toJSON
+from prelude.Data.Morpheus import (
+    deriveApp, httpPlayground, printSchema, runApp,
+)
+from prelude.Data.Morpheus.Core import (
+    defaultConfig, parseRequest, parseRequestWith, parseSchema, render,
+)
+from prelude.Data.Morpheus.Document import generateDocument, printDocument
+from prelude.Data.Morpheus.Internal.Result import Failure, GQLResult, Success
+from prelude.Data.Morpheus.Types import (
+    GQLRequest, RootResolver, ResolveType, ScalarValue, defaultRootResolver, liftEither,
+    subscribe,
+)
+from prelude.tests.helpers import compiled
+from prelude.tests.morpheus_examples import CORE, DEFAULTS, HOLISTIC, RENDERING
+
+
+def request(query: str, variables: str) -> GQLRequest =
+    GQLRequest(
+        query,
+        variables=nothing if variables == "" else Just(toJSON(json.loads(variables))),
+    )
+
+
+def ids(examples: T.Any$[]) -> str[] = [x[0] for x in examples]
+
+
+case def outcome:
+    type(found: GQLResult[T.Any]) -> T.Any
+    case(Success(_, _)) = "OK"
+    case(Failure(errors)) = json.loads(\encode(list(errors)))
+
+
+@pytest.mark.parametrize("name, schema, query, variables, expected", CORE, ids=ids(CORE))
+def test_core(name, schema, query, variables, expected) -> None:
+    found = (
+        parseSchema(schema.encode("utf-8")) if query == ""
+        else parseRequest(request(query, variables)) if schema == ""
+        else parseSchema(schema.encode("utf-8")).__bind__(
+            s => parseRequestWith(defaultConfig, s, request(query, variables))
+        )
+    )
+    assert outcome(found) == json.loads(expected)
+
+
+@pytest.mark.parametrize(
+    "name, schema, query, variables, expected", RENDERING, ids=ids(RENDERING)
+)
+def test_rendering(name, schema, query, variables, expected) -> None:
+    found = parseSchema(schema.encode("utf-8")).__bind__(
+        s => parseRequestWith(defaultConfig, s, request(query, variables))
+    )
+    assert found.__fmap__(render) == Success(expected)
+
+
+# An API from a schema:
+
+
+SCHEMA = '''
+"""
+type Description: TestEnum
+
+some random enums for test
+"""
+enum TestEnum {
+  """
+  enumValue Description: EnumA
+  """
+  EnumA
+  EnumB @deprecated(reason: "test deprecation enumValue")
+  """
+  enumValue Description: EnumC
+  """
+  EnumC @deprecated
+}
+
+enum CollidingEnum {
+  """
+  enumValue Description: EnumA
+  """
+  EnumA
+  EnumB @deprecated(reason: "test deprecation enumValue")
+  """
+  enumValue Description: EnumC
+  """
+  EnumC @deprecated
+}
+
+input NestedInputObject {
+  fieldTestID: ID!
+}
+
+input TestInputObject {
+  fieldTestScalar: TestScalar!
+  fieldNestedInputObject: [NestedInputObject]!
+}
+
+"""
+type Description: Coordinates
+
+some random text
+"""
+input Coordinates {
+  """
+  inputValue Description: latitude
+  """
+  latitude: TestScalar!
+  """
+  inputValue Description: longitude
+  some random inputValue details
+  """
+  longitude: Int!
+}
+
+"""
+type Description:
+
+  Address
+"""
+type Address {
+  """
+  field Description: city
+  """
+  city: String! @deprecated(reason: "test deprecation field with reason")
+  street(
+    """
+    argument Description: inputObject
+    """
+    argInputObject: TestInputObject!
+    argMaybeString: String
+  ): [[[[String!]!]!]] @deprecated
+  houseNumber: Int!
+}
+
+"""
+type Description: TestUnion
+
+some random text for union type
+"""
+union TestUnion = User | Address
+
+interface Person {
+  name: String
+}
+
+"""
+User
+
+MultilineDescription
+
+Test
+"""
+type User implements Person {
+  """
+  field description: name
+  """
+  name: String!
+  """
+  field description: email
+  """
+  email: String!
+  address(coordinates: Coordinates!, comment: String): Address!
+  office(zipCode: [Int!], cityID: TestEnum!): Address!
+  friend: User
+}
+
+type Query {
+  user: User!
+  testUnion: TestUnion
+  person: Person!
+  testEnum(enum: CollidingEnum!): [CollidingEnum!]!
+}
+
+type Mutation {
+  createUser(userID: String!, userName: String): User!
+}
+
+type Subscription {
+  newUser: User!
+  newAddress: Address!
+}
+'''
+
+EXTENSION = """
+type ExtQuery { fail1: String! fail2: Int! type(in: TypeInput!): String! }
+input TypeInput { data: String! }
+"""
+
+INPUTS = """
+enum TestEnum { EnumA EnumB EnumC }
+
+input InputSimple {
+  fieldWithDefault: ID! = "value from fieldWithDefault"
+  simpleField: TestEnum
+}
+
+input InputCompound {
+  inputField2: String! = "value from inputField2"
+  inputField3: [InputSimple]! = [
+    { fieldWithDefault: "value2 from inputField3", simpleField: EnumA }
+    { simpleField: EnumA }
+  ]
+  inputField4: [InputSimple]! = [{ simpleField: EnumB }]
+}
+
+type User {
+  inputs(
+    inputCompound: InputCompound! = { inputField2: "value from argument inputCompound" }
+    input: InputSimple
+    comment: String = "test string"
+  ): String!
+}
+
+type Query {
+  user: User
+  testSimple(i1: InputSimple, i2: String = "test string"): String!
+}
+"""
+
+RENDERED = """directive @TestDirective(name: String!, enum: TestEnum) on INPUT_OBJECT | OBJECT
+
+scalar TestScalar
+
+enum TestEnum @TestDirective(name: "SomeName") {
+  EnumA
+  EnumB @TestDirective(name: "SomeName")
+  EnumC
+}
+
+enum _TestUnderscoredType {
+  _TestUnderscoredType
+}
+
+enum testCharCases {
+  lowerCaseA
+  UpperCaseB
+  _underscoredC
+}
+
+input Coordinates @TestDirective(name: "SomeName") {
+  latitude: TestScalar!
+  longitude: Int! = 4 @TestDirective(name: "SomeName")
+}
+
+type Address {
+  street: [[[[String!]!]!]]
+  score: Float! @TestDirective(name: "SomeName")
+}
+
+type User {
+  type: String!
+  address(coordinates: Coordinates!, type: String): Int!
+  friend(id: ID!, cityID: TestEnum): User!
+  CharCases: testCharCases
+  _underscored: _TestUnderscoredType
+}
+
+union TestUnion @TestDirective(name: "SomeName") = User | Address
+
+type MyQuery {
+  user: User!
+  testUnion: TestUnion
+}
+
+type MyMutation {
+  newUser: User!
+}
+
+schema {
+  query: MyQuery
+  mutation: MyMutation
+}
+"""
+
+
+data TestScalar(x: int, y: int):
+    __test__ = False
+
+    def __encodeScalar__(self) -> ScalarValue = self.x * 100 + self.y
+
+    @staticmethod
+    def __decodeScalar__(_x: ScalarValue) -> T.Any = Right(TestScalar(1, 0))
+
+
+SCALARS = {"TestScalar": "morpheus_scalars.TestScalar"}
+
+
+def made(monkeypatch: T.Any, name: str, schema: str, **options: T.Any) -> T.Any:
+    """What the module that's written for a schema defines."""
+    types = ModuleType("morpheus_scalars")
+    vars(types).update(TestScalar=TestScalar)
+    monkeypatch.setitem(sys.modules, "morpheus_scalars", types)
+    found = printDocument(schema.encode("utf-8"), **options)
+    assert found `isinstance` Success
+    compiled(monkeypatch, found.result, name)
+    return sys.modules[name]
+
+
+def holistic(monkeypatch: T.Any) -> T.Any =
+    deriveApp(root).__mappend__(deriveApp(extension)) where:
+        m = made(monkeypatch, "holistic", SCHEMA, namespace=True, scalars=SCALARS)
+        x = made(monkeypatch, "extension", EXTENSION)
+        address = _ => pure(m.Address(pure(""), const(pure(None)), pure(0)))
+        called = name => m.User(pure(name), pure(""), address, address, pure(None))
+        root = RootResolver(
+            m.Query(
+                pure(called("testName")),
+                pure(m.TestUnionUser(called("testName"))),
+                pure(ResolveType(called("test Person Name"))),
+                args => pure([args.enum, m.CollidingEnumEnumA()]),
+            ),
+            m.Mutation(const(pure(called("testName")))),
+            m.Subscription(
+                subscribe("channel", pure(const(pure(called("testName"))))),
+                subscribe("channel", pure(address)),
+            ),
+        )
+        extension = defaultRootResolver._replace(queryResolver=x.ExtQuery(
+            liftEither(IO(() => Left("fail with Either"))),
+            Fail("fail with MonadFail"),
+            args => pure(args.in_.data),
+        ))
+
+
+def answers(app: T.Any, examples: (str; str; str; str)[]) -> T.Any[] =
+    """The names, answers, and expected answers of the examples that differ."""
+    [
+        (name, found, wanted)
+        for name, query, variables, expected in examples
+        for found, wanted in [(
+            json.loads(\encode(unIO(runApp(app, request(query, variables))))),
+            json.loads(expected),
+        )]
+        if found != wanted
+    ]
+
+
+def test_holistic(monkeypatch) -> None:
+    assert answers(holistic(monkeypatch), HOLISTIC) == []
+
+
+def test_defaults(monkeypatch) -> None:
+    m = made(monkeypatch, "inputs", INPUTS)
+    app = deriveApp(defaultRootResolver._replace(
+        queryResolver=m.Query(pure(m.User(show ..> pure)), show ..> pure)
+    ))
+    assert answers(app, DEFAULTS) == []
+
+
+def test_schemas_of_types(monkeypatch) -> None:
+    m = made(monkeypatch, "rendering", RENDERED, namespace=True, scalars=SCALARS)
+    assert printSchema(RootResolver(m.MyQuery, m.MyMutation)) == RENDERED
+
+
+WRITTEN = r'''"""Types of a GraphQL API."""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.types import Either, Right
+from prelude.Data.Morpheus.Types import (
+    Describe,
+    ID,
+    Rename,
+    ScalarValue,
+    SubscriptionField,
+    TypeGuard,
+    directives,
+    enumDirective,
+)
+
+
+@directives(Describe("what has happened"))
+data Event(value: ScalarValue):
+    def __encodeScalar__(self) -> ScalarValue = self.value
+
+    @staticmethod
+    def __decodeScalar__(x: ScalarValue) -> Either[str, Event] = Right(Event(x))
+
+
+data Node(id: Monadic[ID])
+
+
+union NodeTypes:
+    data NodeTypesA(x: A)
+    data NodeTypesB(x: B)
+
+
+data A(id: Monadic[ID], from_: Monadic[Event])
+
+
+data B(id: Monadic[ID])
+
+
+@directives(Rename("None"), enumDirective("None__", Rename("None")))
+union None_:
+    data None__
+    data Other
+
+
+data Range(
+    to: int,
+    from_: int? = 1,
+    by: float[]? = (2.5,),
+    when: Event? = Event("now"),
+)
+
+
+data QueryNodesArgs(range: Range? = None)
+
+
+data Query(
+    nodes: QueryNodesArgs -> Monadic[(TypeGuard[Node, NodeTypes]?)[]],
+    last: Monadic[None_?],
+)
+
+
+data SubscriptionNodeArgs(id: ID)
+
+
+data Subscription(
+    node: SubscriptionNodeArgs -> SubscriptionField[T.Any, Monadic[TypeGuard[Node, NodeTypes]]],
+)
+'''
+
+NODES = b'''
+"what has happened"
+scalar Event
+interface Node { id: ID! }
+type A implements Node { id: ID! from: Event! }
+type B implements Node { id: ID! }
+enum None { None Other }
+input Range { from: Int = 1, to: Int!, by: [Float!] = 2.5, when: Event = "now" }
+type Query { nodes(range: Range): [Node]! last: None }
+type Subscription { node(id: ID!): Node! }
+'''
+
+
+def test_written_types(monkeypatch, tmp_path) -> None:
+    (tmp_path / "a.gql").write_bytes(NODES)
+    unIO(generateDocument(str(tmp_path / "a.gql"), str(tmp_path / "a.coco")))
+    written = (tmp_path / "a.coco").read_text(encoding="utf-8")
+    assert written == WRITTEN
+    made = compiled(monkeypatch, written)
+    # its schema is the same, apart from the order of what has to be given
+    shown = printSchema(defaultRootResolver._replace(
+        queryResolver=made["Query"], subscriptionResolver=made["Subscription"],
+    ))
+    assert "input Range {\n  to: Int!\n  from: Int = 1\n  by: [Float!] = [2.5]" in shown
+    assert (
+        "  node(id: ID!): Node!" in shown and "enum None {\n  None\n  Other\n}" in shown
+    )
+
+
+def test_problems_with_documents() -> None:
+    def problem(text: str) -> str =
+        match printDocument(text.encode("utf-8")):
+            case Failure(errors) = errors[0].message
+            case Success(written, _) = written
+
+    assert (
+        problem("type Query { a: A }")
+        == "the type A isn't defined, and not one of the scalars"
+    )
+    assert problem("enum A { X } enum B { X }") == (
+        "there are a few types or constructors with the name X"
+    )
+
+
+def test_playground() -> None:
+    assert (
+        httpPlayground.startswith(b"<!doctype html>") and b"graphiql" in httpPlayground
+    )
