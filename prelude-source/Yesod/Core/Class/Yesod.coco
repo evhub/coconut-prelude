@@ -1,0 +1,1075 @@
+"""
+Yesod.Core.Class.Yesod: what a site decides. A site is a data type with Yesod
+as a base class, whose fields are whatever its handlers share, such as a pool of
+database connections:
+
+    data App(pool: Pool) from Yesod:
+        def __approot__(self) = ApprootStatic("https://example.com")
+
+        def __isAuthorized__(self, route, is_write) =
+            match route:
+                case AdminR() = ...
+                case _ = pure(Authorized())
+
+Each method has a default. Functions such as defaultLayout find the site by
+themselves, in a handler.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mappend, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Exception import bracket
+from prelude.Control.Monad import when
+from prelude.Control.Monad.Logger import (
+    LevelError,
+    LevelInfo,
+    LevelOther,
+    LogFunc,
+    LogLevel,
+    LogSource,
+    monadLoggerLog,
+    toLogStr,
+)
+from prelude.Control.Monad.Trans.Resource import (
+    InternalState,
+    closeInternalState,
+    createInternalState,
+)
+from prelude.Data.Aeson import \object
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.IORef import newIORef, readIORef
+from prelude.Data.List import nub
+from prelude.Data.Maybe import fromMaybe
+from prelude.GHC.Stack import SrcLoc
+from prelude.Network.HTTP.Types import hCookie
+from prelude.Network.HTTP.Types.URI import encodePath
+from prelude.Network.Wai.Internal import KnownLength, Request, RequestBodyLength
+from prelude.Network.Wai.Parse import lbsBackEnd, tempFileBackEnd
+from prelude.Network.Wai.Request import appearsSecure
+from prelude.System.Log.FastLogger import defaultBufSize, newStdoutLoggerSet
+from prelude.System.Log.FastLogger.Date import newTimeCache, simpleTimeFormat
+from prelude.Text.Blaze.Html import Html, preEscapedToHtml
+from prelude.Text.Hamlet import HtmlUrl, Render, hamlet
+from prelude.Text.Julius import Javascript, renderJavascript
+from prelude.Control.Exception.Safe import catchAny
+from prelude.Web.ClientSession import Key, defaultKeyFile, getKey, getKeyEnv, randomIV
+from prelude.Web.Cookie import (
+    SameSiteOption,
+    SetCookie,
+    defaultSetCookie,
+    parseCookies,
+    sameSiteLax,
+    sameSiteStrict,
+)
+from prelude.Yesod.Core.Content import typeHtml, typeJson, typePlain
+from prelude.Yesod.Core.Handler import (
+    addHeader,
+    checkCsrfHeaderOrParam,
+    defaultCsrfHeaderName,
+    defaultCsrfParamName,
+    getCurrentRoute,
+    getMessages,
+    getUrlRender,
+    getUrlRenderParams,
+    getYesod,
+    notAuthenticated,
+    permissionDenied,
+    provideRepType,
+    redirect,
+    selectRep,
+    setCsrfCookie,
+    setCsrfCookieWithCookie,
+    setUltDestCurrent,
+    waiRequest,
+    withUrlRenderer,
+)
+from prelude.Yesod.Core.Internal.Session import (
+    clientSessionDateCacher,
+    decodeClientSession,
+    encodeClientSession,
+)
+from prelude.Yesod.Core.Types import (
+    AddCookie,
+    Approot,
+    ApprootMaster,
+    ApprootRelative,
+    ApprootRequest,
+    ApprootStatic,
+    AuthenticationRequired,
+    Authorized,
+    AuthResult,
+    BadMethod,
+    BottomOfBody,
+    BottomOfHeadAsync_,
+    BottomOfHeadBlocking,
+    ClientSessionDateCache,
+    ErrorResponse,
+    FileUpload,
+    FileUploadDisk,
+    FileUploadMemory,
+    GWData,
+    HandlerFor,
+    Header,
+    InternalError,
+    InvalidArgs,
+    Local,
+    Location,
+    Logger,
+    NotAuthenticated,
+    NotFound,
+    PageContent,
+    PermissionDenied,
+    Remote,
+    SaveSession,
+
+    ScriptLoadPosition,
+    SessionBackend,
+    SessionMap,
+    TypedContent,
+    Unauthorized,
+    WidgetData,
+    WidgetFor,
+    handlerFor,
+    inHandler,
+    loggerPutStr,
+    runWidgetFor,
+)
+from prelude.Yesod.Core.Widget import setTitle, toWidget
+
+
+type _H[A] = HandlerFor[T.Any, A]
+
+
+class Yesod:
+    """
+    class RenderRoute site => Yesod site
+    -- a base class for sites
+    """
+
+    def __approot__(self) -> Approot[T.Any] =
+        """
+        approot :: Approot site
+        -- what comes before routes in URLs: where the request was sent, unless
+        --  that isn't known
+        """
+        guessApproot
+
+    def __catchHandlerExceptions__(
+        self,
+        action: IO[T.Any],
+        handler: BaseException -> IO[T.Any],
+    ) -> IO[T.Any] =
+        """
+        catchHandlerExceptions :: MonadUnliftIO m => site -> m a -> (SomeException -> m a) -> m a
+        """
+        catchAny(action, handler)
+
+    def __errorHandler__(self, err: ErrorResponse) -> _H[TypedContent] =
+        """
+        errorHandler :: ErrorResponse -> HandlerFor site TypedContent
+        """
+        defaultErrorHandler(err)
+
+    def __defaultLayout__(self, widget: WidgetFor[T.Any, T.Any]) -> _H[Html] =
+        """
+        defaultLayout :: WidgetFor site () -> HandlerFor site Html
+        -- the page around a widget. To change it, use widgetToPageContent.
+        """
+        _plain_layout(widget)
+
+    def __urlParamRenderOverride__(
+        self,
+        route: T.Any,
+        query: (str; str)[],
+    ) -> Maybe[str] =
+        """
+        urlParamRenderOverride :: site -> Route site -> [(Text, Text)] -> Maybe Builder
+        -- URLs for some routes, such as of files that are on another server
+        """
+        nothing
+
+    def __isAuthorized__(self, route: T.Any, is_write: bool) -> _H[AuthResult] =
+        """
+        isAuthorized :: Route site -> Bool -> HandlerFor site AuthResult
+        -- who can see a route, or if it's a write request, change things by it
+        """
+        pure(Authorized())
+
+    def __isWriteRequest__(self, route: T.Any) -> _H[bool] =
+        """
+        isWriteRequest :: Route site -> HandlerFor site Bool
+        """
+        waiRequest.__fmap__(
+            req => req.requestMethod not in (b"GET", b"HEAD", b"OPTIONS", b"TRACE")
+        )
+
+    def __authRoute__(self) -> Maybe[T.Any] =
+        """
+        authRoute :: site -> Maybe (Route site)
+        -- where to log in
+        """
+        nothing
+
+    def __cleanPath__(self, pieces: str[]) -> Either[str[], str[]] =
+        """
+        cleanPath :: site -> [Text] -> Either [Text] [Text]
+        -- the pieces of a path to find a route by, or those of the path to
+        --  redirect to: without the empty ones
+        """
+        (
+            Right([s[1:] if _is_dashes(s) else s for s in pieces])
+            if corrected == [*pieces]
+            else Left(corrected)
+        ) where:
+            corrected = [s for s in pieces if s]
+
+    def __joinPath__(self, root: str, pieces: str[], query: (str; str)[]) -> str =
+        """
+        joinPath :: site -> Text -> [Text] -> [(Text, Text)] -> Builder
+        -- a URL, the opposite of cleanPath
+        """
+        root + toLazyByteString(
+            encodePath(
+                ["-" + s if _is_dashes(s) else s for s in pieces] or [""],
+                [
+                    (name.encode(), Just(value.encode()) if value else nothing)
+                    for name, value in query
+                ],
+            )
+        ).decode("utf-8", "replace")
+
+    def __addStaticContent__(
+        self,
+        extension: str,
+        mime_type: str,
+        content: bytes,
+    ) -> _H[Maybe[Either[str, (T.Any; (str; str)[])]]] =
+        """
+        addStaticContent ::
+            Text -> Text -> ByteString -> HandlerFor site (Maybe (Either Text (Route site, [(Text, Text)])))
+        -- puts a page's styles or scripts into a file, and gives its URL or
+        --  route. With Nothing, they're put into the page.
+        """
+        pure(nothing)
+
+    def __maximumContentLength__(self, route: Maybe[T.Any]) -> Maybe[int] =
+        """
+        maximumContentLength :: site -> Maybe (Route site) -> Maybe Word64
+        -- of a request's body: two megabytes
+        """
+        Just(2 * 1024 * 1024)
+
+    def __maximumContentLengthIO__(self, route: Maybe[T.Any]) -> IO[Maybe[int]] =
+        """
+        maximumContentLengthIO :: site -> Maybe (Route site) -> IO (Maybe Word64)
+        """
+        IO.__pure__(self.__maximumContentLength__(route))
+
+    def __makeLogger__(self) -> IO[Logger] =
+        """
+        makeLogger :: site -> IO Logger
+        """
+        defaultMakeLogger
+
+    def __messageLoggerSource__(self, logger: Logger) -> LogFunc =
+        """
+        messageLoggerSource :: site -> Logger -> Loc -> LogSource -> LogLevel -> LogStr -> IO ()
+        """
+        defaultMessageLoggerSource(self.__shouldLogIO__, logger)
+
+    def __jsLoader__(self) -> ScriptLoadPosition =
+        """
+        jsLoader :: site -> ScriptLoadPosition site
+        """
+        BottomOfBody()
+
+    def __jsAttributes__(self) -> (str; str)[] =
+        """
+        jsAttributes :: site -> [(Text, Text)]
+        -- what the page's own <script> has
+        """
+        []
+
+    def __jsAttributesHandler__(self) -> _H[(str; str)[]] =
+        """
+        jsAttributesHandler :: HandlerFor site [(Text, Text)]
+        """
+        pure(self.__jsAttributes__())
+
+    def __makeSessionBackend__(self) -> IO[Maybe[SessionBackend]] =
+        """
+        makeSessionBackend :: site -> IO (Maybe SessionBackend)
+        -- where sessions are kept: in cookies, for two hours after they were
+        --  last used. Nothing is for no sessions.
+        """
+        defaultClientSessionBackend(120, defaultKeyFile).__fmap__(Just)
+
+    def __fileUpload__(self, size: RequestBodyLength) -> FileUpload =
+        """
+        fileUpload :: site -> RequestBodyLength -> FileUpload
+        -- where to put files: in memory if they're all small, or on the disk
+        """
+        match size:
+            case KnownLength(n) if n <= 50000 = FileUploadMemory(lbsBackEnd)
+            case _ = FileUploadDisk(tempFileBackEnd)
+
+    def __shouldLogIO__(self, source: LogSource, level: LogLevel) -> IO[bool] =
+        """
+        shouldLogIO :: site -> LogSource -> LogLevel -> IO Bool
+        """
+        defaultShouldLogIO(source, level)
+
+    def __yesodMiddleware__[A](self, handler: _H[A]) -> _H[A] =
+        """
+        yesodMiddleware :: ToTypedContent res => HandlerFor site res -> HandlerFor site res
+        -- what goes around every handler, which is what checks isAuthorized
+        """
+        defaultYesodMiddleware(handler)
+
+    def __yesodWithInternalState__[A](
+        self,
+        route: Maybe[T.Any],
+        func: InternalState -> IO[A],
+    ) -> IO[A] =
+        """
+        yesodWithInternalState :: site -> Maybe (Route site) -> (InternalState -> IO a) -> IO a
+        """
+        bracket(createInternalState, closeInternalState, func)
+
+    def __defaultMessageWidget__(
+        self,
+        title: Html | str,
+        body: HtmlUrl[T.Any],
+    ) -> WidgetFor[T.Any, Unit] =
+        """
+        defaultMessageWidget :: Html -> HtmlUrl (Route site) -> WidgetFor site ()
+        -- what the pages for errors have in them
+        """
+        setTitle(title) `bind` const(
+            toWidget(hamlet("<h1>#{title}\n^{body}", title=title, body=body))
+        )
+
+
+def _is_dashes(s: str) -> bool = not s.strip("-")
+
+
+# The site's methods, as functions:
+
+
+def _by_site[A](func: T.Any -> _H[A]) -> _H[A] = T.cast(T.Any, getYesod) `bind` func
+
+
+@inHandler
+def defaultLayout(widget: WidgetFor[T.Any, T.Any]) -> HandlerFor[T.Any, Html] =
+    """
+    defaultLayout :: Yesod site => WidgetFor site () -> HandlerFor site Html
+    -- a whole page, with the site's layout
+    """
+    _by_site(.__defaultLayout__(widget))
+
+
+@inHandler
+def isAuthorized(route: T.Any, is_write: bool) -> HandlerFor[T.Any, AuthResult] =
+    """
+    isAuthorized :: Yesod site => Route site -> Bool -> HandlerFor site AuthResult
+    """
+    _by_site(.__isAuthorized__(route, is_write))
+
+
+@inHandler
+def isWriteRequest(route: T.Any) -> HandlerFor[T.Any, bool] =
+    """
+    isWriteRequest :: Yesod site => Route site -> HandlerFor site Bool
+    """
+    _by_site(.__isWriteRequest__(route))
+
+
+#: jsAttributesHandler :: Yesod site => HandlerFor site [(Text, Text)]
+jsAttributesHandler: HandlerFor[T.Any, (str; str)[]] = _by_site(
+    .__jsAttributesHandler__()
+)
+
+
+def defaultMessageWidget(
+    title: Html | str,
+    body: HtmlUrl[T.Any],
+) -> WidgetFor[T.Any, Unit] =
+    """
+    defaultMessageWidget :: Yesod site => Html -> HtmlUrl (Route site) -> WidgetFor site ()
+    """
+    T.cast(T.Any, _by_site(.__defaultMessageWidget__(title, body)))
+
+
+# Where the site is:
+
+
+def resolveApproot(site: T.Any, req: Request) -> str =
+    """
+    resolveApproot :: Yesod master => master -> Request -> ResolvedApproot
+    """
+    getApprootText(site.__approot__(), site, req)
+
+
+case def getApprootText:
+    """
+    getApprootText :: Approot site -> site -> Request -> Text
+    """
+    type(root: Approot[T.Any], site: T.Any, req: Request) -> str
+    case(ApprootRelative(), _, _) = ""
+    case(ApprootStatic(root), _, _) = root
+    case(ApprootMaster(func), site, _) = func(site)
+    case(ApprootRequest(func), site, req) = func(site, req)
+
+
+def guessApprootOr(fallback: Approot[T.Any]) -> Approot[T.Any] =
+    """
+    guessApprootOr :: Approot site -> Approot site
+    -- from the request's Host header, or if it has none, the fallback
+    """
+    ApprootRequest((site, req) => maybe(
+        getApprootText(fallback, site, req),
+        host => (
+            ("https://" if appearsSecure(req) else "http://") + host.decode("latin-1")
+        ),
+        req.requestHeaderHost,
+    ))
+
+
+#: guessApproot :: Approot site
+guessApproot: Approot[T.Any] = guessApprootOr(ApprootRelative())
+
+
+# Logging:
+
+
+#: defaultMakeLogger :: IO Logger
+#: -- one that writes to stdout
+defaultMakeLogger: IO[Logger] = newStdoutLoggerSet(defaultBufSize).__bind__(
+    logs => newTimeCache(simpleTimeFormat).__fmap__(Logger$(logs))
+)
+
+
+def defaultMessageLoggerSource(
+    should_log: (LogSource, LogLevel) -> IO[bool],
+    logger: Logger,
+) -> LogFunc =
+    """
+    defaultMessageLoggerSource ::
+        (LogSource -> LogLevel -> IO Bool) -> Logger -> Loc -> LogSource -> LogLevel -> LogStr -> IO ()
+    """
+    (loc, source, level, msg) => should_log(source, level).__bind__(
+        wanted => when(
+            wanted,
+            formatLogMessage(logger.loggerDate, loc, source, level, msg).__bind__(
+                loggerPutStr$(logger)
+            ),
+        )
+    )
+
+
+def defaultShouldLogIO(source: LogSource, level: LogLevel) -> IO[bool] =
+    """
+    defaultShouldLogIO :: LogSource -> LogLevel -> IO Bool
+    -- everything but debugging
+    """
+    IO.__pure__(level >= LevelInfo())
+
+
+def formatLogMessage(
+    get_date: IO[str],
+    loc: SrcLoc,
+    source: LogSource,
+    level: LogLevel,
+    msg: T.Any,
+) -> IO[str] =
+    """
+    formatLogMessage :: IO ZonedDate -> Loc -> LogSource -> LogLevel -> LogStr -> IO LogStr
+    """
+    get_date.__fmap__(
+        now => f"{now} [{name}{from_source}] {toLogStr(msg)}{place}\n"
+    ) where:
+        name = (
+            level.name
+            if level `isinstance` LevelOther
+            else type(level).__name__.removeprefix("Level")
+        )
+        from_source = "#" + source if source else ""
+        place = (
+            f" @({loc.srcLocModule} {loc.srcLocFile}:{loc.srcLocStartLine})"
+            if loc.srcLocFile
+            else ""
+        )
+
+
+# Middleware:
+
+
+@do
+async def defaultYesodMiddleware[A](
+    handler: HandlerFor[T.Any, A],
+) -> HandlerFor[T.Any, A]:
+    """
+    defaultYesodMiddleware :: Yesod site => HandlerFor site res -> HandlerFor site res
+    """
+    await addHeader("Vary", "Accept, Accept-Language")
+    await addHeader("X-XSS-Protection", "1; mode=block")
+    await authorizationCheck
+    return handler
+
+
+def _login(route: T.Any) -> _H[T.Any] =
+    """Sends people to log in, and programs an error."""
+    selectRep(
+        provideRepType(
+            typeHtml, T.cast(T.Any, setUltDestCurrent) `bind` const(redirect(route))
+        ),
+        provideRepType(typeJson, notAuthenticated),
+    )
+
+
+case def _enforced:
+    type(result: AuthResult, site: T.Any) -> HandlerFor[T.Any, T.Any]
+    case(Authorized(), _) = pure(())
+    case(AuthenticationRequired(), site) =
+        maybe(notAuthenticated, _login, site.__authRoute__())
+    case(Unauthorized(reason), _) = permissionDenied(reason)
+
+
+@do
+async def _check_authorized(route: T.Any) -> _H[Unit]:
+    is_write = await isWriteRequest(route)
+    result = await isAuthorized(route, is_write)
+    site = await getYesod
+    return _enforced(result, site)
+
+
+#: authorizationCheck :: Yesod site => HandlerFor site ()
+#: -- ends with an error, or a redirect to log in, if isAuthorized says so
+authorizationCheck: HandlerFor[T.Any, Unit] = T.cast(T.Any, getCurrentRoute) `bind` (
+    maybe$(pure(()), _check_authorized)
+)
+
+
+def sslOnlyMiddleware[A](
+    minutes: int,
+    handler: HandlerFor[T.Any, A],
+) -> HandlerFor[T.Any, A] =
+    """
+    sslOnlyMiddleware :: Int -> HandlerFor site res -> HandlerFor site res
+    -- tells browsers to only use HTTPS for the next so many minutes
+    """
+    T.cast(
+        T.Any,
+        addHeader(
+            "Strict-Transport-Security", f"max-age={minutes * 60}; includeSubDomains"
+        ),
+    ) `bind` const(handler)
+
+
+def defaultCsrfCheckMiddleware[A](
+    handler: HandlerFor[T.Any, A],
+) -> HandlerFor[T.Any, A] =
+    """
+    defaultCsrfCheckMiddleware :: Yesod site => HandlerFor site res -> HandlerFor site res
+    """
+    csrfCheckMiddleware(
+        handler,
+        T.cast(T.Any, getCurrentRoute) `bind` maybe$(pure(False), isWriteRequest),
+        defaultCsrfHeaderName,
+        defaultCsrfParamName,
+    )
+
+
+@do
+async def csrfCheckMiddleware[A](
+    handler: HandlerFor[T.Any, A],
+    should_check: HandlerFor[T.Any, bool],
+    header: str,
+    param: str,
+) -> HandlerFor[T.Any, A]:
+    """
+    csrfCheckMiddleware ::
+        HandlerFor site res -> HandlerFor site Bool -> CI ByteString -> Text -> HandlerFor site res
+    -- only goes on with requests that have the session's token
+    """
+    is_needed = await should_check
+    await when(is_needed, checkCsrfHeaderOrParam(header, param))
+    return handler
+
+
+def defaultCsrfSetCookieMiddleware[A](
+    handler: HandlerFor[T.Any, A],
+) -> HandlerFor[T.Any, A] =
+    """
+    defaultCsrfSetCookieMiddleware :: HandlerFor site res -> HandlerFor site res
+    """
+    T.cast(T.Any, setCsrfCookie) `bind` const(handler)
+
+
+def csrfSetCookieMiddleware[A](
+    handler: HandlerFor[T.Any, A],
+    cookie: SetCookie,
+) -> HandlerFor[T.Any, A] =
+    """
+    csrfSetCookieMiddleware :: HandlerFor site res -> SetCookie -> HandlerFor site res
+    """
+    T.cast(T.Any, setCsrfCookieWithCookie(cookie)) `bind` const(handler)
+
+
+def defaultCsrfMiddleware[A](handler: HandlerFor[T.Any, A]) -> HandlerFor[T.Any, A] =
+    """
+    defaultCsrfMiddleware :: Yesod site => HandlerFor site res -> HandlerFor site res
+    -- protects every request that changes things from being sent by other sites:
+    --      def __yesodMiddleware__(self, handler) =
+    --          defaultYesodMiddleware(defaultCsrfMiddleware(handler))
+    """
+    defaultCsrfSetCookieMiddleware(defaultCsrfCheckMiddleware(handler))
+
+
+# Pages:
+
+
+_LAYOUT = """
+$newline never
+$doctype 5
+<html>
+    <head>
+        <title>#{page.pageTitle}
+        $maybe description <- page.pageDescription
+            <meta name="description" content="#{description}">
+        ^{page.pageHead}
+    <body>
+        $forall (status, msg) <- msgs
+            <p class="message #{status}">#{msg}
+        ^{page.pageBody}
+"""
+
+
+@do
+async def _plain_layout(widget: WidgetFor[T.Any, T.Any]) -> _H[Html]:
+    page = await widgetToPageContent(widget)
+    msgs = await getMessages
+    return withUrlRenderer(hamlet(_LAYOUT, page=page, msgs=msgs))
+
+
+@inHandler
+@do
+async def widgetToPageContent(
+    widget: WidgetFor[T.Any, T.Any],
+) -> HandlerFor[T.Any, PageContent[T.Any]]:
+    """
+    widgetToPageContent :: Yesod site => WidgetFor site () -> HandlerFor site (PageContent (Route site))
+    -- a widget, as the parts of a page that a layout needs
+    """
+    attrs = await jsAttributesHandler
+    data_ = await handlerFor(hd => newIORef(GWData()).__bind__(
+        ref => runWidgetFor(widget, WidgetData(ref, hd)).__bind__(
+            _ => readIORef(ref)
+        )
+    ))
+    site = await getYesod
+    render = await getUrlRenderParams
+    styles = await mapM(
+        (def ((media, css)) => (
+            _stored(render, "css", "text/css; charset=utf-8", css).__fmap__(
+                found => (media, css, found)
+            )
+        )),
+        sorted(data_.gwdCss.items(), key=pair => maybe("", (s => "1" + s), pair[0])),
+    )
+    code = data_.gwdJavascript
+    script_url = await maybe(
+        pure(nothing),
+        js => _stored(
+            render, "js", "text/javascript; charset=utf-8", renderJavascript(js)
+        ),
+        code,
+    )
+    return pure(
+        _page_of(site, render, attrs, data_, [*styles], code, script_url)
+    )
+
+
+def _stored(
+    render: Render[T.Any],
+    extension: str,
+    mime_type: str,
+    content: str,
+) -> _H[Maybe[str]] =
+    """The URL of a file that the site has put something in, if it does that."""
+    _by_site(.__addStaticContent__(extension, mime_type, content.encode())).__fmap__(
+        found => found.__fmap__(either$(ident, pair => render(*pair)))
+    )
+
+
+_SCRIPTS = """
+$newline never
+$forall s <- scripts
+    <script src="#{url(s.scriptLocation)}" *{s.scriptAttributes}>
+$maybe j <- code
+    $maybe s <- script_url
+        <script src="#{s}" *{attrs}>
+    $nothing
+        <script *{attrs}>^{as_html(j)}
+"""
+
+_HEAD = """
+$newline never
+^{data_.gwdHead}
+$forall s <- stylesheets
+    <link rel="stylesheet" href="#{url(s.styleLocation)}" *{s.styleAttributes}>
+$forall (media, css, found) <- styles
+    $maybe t <- found
+        $maybe m <- media
+            <link rel=stylesheet media=#{m} href=#{t}>
+        $nothing
+            <link rel=stylesheet href=#{t}>
+    $nothing
+        $maybe m <- media
+            <style media=#{m}>#{raw(css)}
+        $nothing
+            <style>#{raw(css)}
+"""
+
+
+def _js_to_html(code: Javascript) -> HtmlUrl[T.Any] =
+    const(preEscapedToHtml(renderJavascript(code)))
+
+
+def _page_of(
+    site: T.Any,
+    render: Render[T.Any],
+    attrs: (str; str)[],
+    data_: GWData,
+    styles: T.Any[],
+    code: Maybe[Javascript],
+    script_url: Maybe[str],
+) -> PageContent[T.Any] =
+    PageContent(
+        fromMaybe(preEscapedToHtml(""), data_.gwdTitle),
+        data_.gwdDescription,
+        const(mappend(head, loader)),
+        const(mappend(data_.gwdBody, body_end)),
+    ) where:
+        def url(where_: Location[T.Any]) -> str =
+            match where_:
+                case Local(route) = render(route, [])
+                case Remote(found) = found
+
+        scripts = [*nub(data_.gwdScripts)]
+        regular = hamlet(
+            _SCRIPTS,
+            url=url,
+            scripts=scripts,
+            code=code,
+            script_url=script_url,
+            attrs=attrs,
+            as_html=_js_to_html,
+        )(render)
+        head = hamlet(
+            _HEAD,
+            url=url,
+            raw=preEscapedToHtml,
+            data_=data_._replace(gwdHead=const(data_.gwdHead)),
+            stylesheets=nub(data_.gwdStylesheets),
+            styles=styles,
+        )(render)
+
+        loader, body_end = _placed(
+            site.__jsLoader__(),
+            regular,
+            load => load(
+                [
+                    *(url(s.scriptLocation) for s in scripts),
+                    *maybe([], s => [s], script_url),
+                ],
+                nothing if script_url != nothing else code.__fmap__(_js_to_html),
+            )(render),
+        )
+
+
+case def _placed:
+    """What goes at the end of a page's head, and of its body."""
+    type(
+        position: ScriptLoadPosition,
+        regular: Html,
+        load: T.Any -> Html,
+    ) -> (Html; Html)
+    case(BottomOfBody(), regular, _) = (preEscapedToHtml(""), regular)
+    case(BottomOfHeadBlocking(), regular, _) = (regular, preEscapedToHtml(""))
+    case(BottomOfHeadAsync_(func), _, load) = (load(func), preEscapedToHtml(""))
+
+
+# Errors:
+
+
+data _Problem(
+    title: str,
+    html: str,
+    names: T.Mapping[str, T.Any],
+    json: T.Any[],
+    text: str,
+):
+    """What the pages for an error say."""
+
+
+case def _problem_of:
+    type(err: ErrorResponse) -> _Problem
+    case(NotFound()) = _Problem(
+        "Not Found", "<p>#{path}", {}, [("message", "Not Found")], "Not Found"
+    )
+    case(NotAuthenticated()) = _Problem(
+        "Not logged in",
+        '<p style="display:none;">Set the authRoute and the user will be redirected there.',
+        {},
+        [("message", "Not logged in")],
+        "Not logged in",
+    )
+    case(PermissionDenied(reason)) = _Problem(
+        "Permission Denied",
+        "<p>#{reason}",
+        {"reason": reason},
+        [("message", f"Permission Denied. {reason}")],
+        f"Permission Denied. {reason}",
+    )
+    case(InvalidArgs(messages)) = _Problem(
+        "Invalid Arguments",
+        "<ul>\n    $forall msg <- messages\n        <li>#{msg}",
+        {"messages": messages},
+        [("message", "Invalid Arguments"), ("errors", [*messages])],
+        "Invalid Arguments: " + " ".join(messages),
+    )
+    case(InternalError(message)) = _Problem(
+        "Internal Server Error",
+        "<pre>#{message}",
+        {"message": message},
+        [("message", "Internal Server Error"), ("error", message)],
+        f"Internal Server Error: {message}",
+    )
+    case(BadMethod(method)) = _Problem(
+        "Method Not Supported",
+        "<p>Method <code>#{method}</code> not supported",
+        {"method": name},
+        [("message", "Bad method"), ("method", name)],
+        f"Bad Method {name}",
+    ) where:
+        name = method.decode("utf-8", "replace")
+
+
+@do
+async def _problem_page(problem: _Problem) -> _H[Html]:
+    req = await waiRequest
+    path = req.rawPathInfo.decode("utf-8", "replace")
+    names = fd{"path": path, **problem.names}
+    return defaultLayout(
+        defaultMessageWidget(problem.title, hamlet(problem.html, names))
+    )
+
+
+@do
+async def _problem_json(err: ErrorResponse, problem: _Problem) -> _H[T.Any]:
+    site = await getYesod
+    render = await getUrlRender
+    login = (
+        maybe([], route => [("authentication_url", render(route))], site.__authRoute__())
+        if err `isinstance` NotAuthenticated
+        else []
+    )
+    await when(
+        err `isinstance` NotAuthenticated,
+        addHeader(
+            "WWW-Authenticate",
+            'RedirectJSON realm="application", param="authentication_url"',
+        ),
+    )
+    return pure(\object([*problem.json, *login]))
+
+
+_nowhere = SrcLoc("", "", 0)
+
+
+def defaultErrorHandler(err: ErrorResponse) -> HandlerFor[T.Any, TypedContent] =
+    """
+    defaultErrorHandler :: Yesod site => ErrorResponse -> HandlerFor site TypedContent
+    -- an error as a page, JSON, or plain text, whichever the client wants
+    """
+    T.cast(T.Any, logged) `bind` const(
+        selectRep(
+            provideRepType(typeHtml, _problem_page(problem)),
+            provideRepType(typeJson, _problem_json(err, problem)),
+            provideRepType(typePlain, pure(problem.text)),
+        )
+    ) where:
+        problem = _problem_of(err)
+        logged = (
+            monadLoggerLog(_nowhere, "yesod-core", LevelError(), err.message)
+            if err `isinstance` InternalError
+            else pure(())
+        )
+
+
+# Sessions:
+
+
+def customizeSessionCookies(
+    customize: SetCookie -> SetCookie,
+) -> SessionBackend -> SessionBackend =
+    """
+    customizeSessionCookies :: (SetCookie -> SetCookie) -> SessionBackend -> SessionBackend
+    """
+    backend => SessionBackend(
+        req => backend.sbLoadSession(req).__fmap__(
+            pair => (
+                pair[0], session => pair[1](session).__fmap__(map$(changed) ..> list)
+            )
+        )
+    ) where:
+        def changed(header: Header) -> Header =
+            match header:
+                case AddCookie(cookie) = AddCookie(customize(cookie))
+                case other = other
+
+
+def _customized(
+    customize: SetCookie -> SetCookie,
+) -> IO[Maybe[SessionBackend]] -> IO[Maybe[SessionBackend]] =
+    fmap$(fmap$(customizeSessionCookies(customize)))
+
+
+#: sslOnlySessions :: IO (Maybe SessionBackend) -> IO (Maybe SessionBackend)
+#: -- only sends sessions over HTTPS
+sslOnlySessions = _customized(._replace(setCookieSecure=True))
+
+
+def _same_site(option: SameSiteOption) -> T.Any =
+    _customized(._replace(setCookieSameSite=Just(option)))
+
+
+#: laxSameSiteSessions :: IO (Maybe SessionBackend) -> IO (Maybe SessionBackend)
+#: -- other sites' requests don't come with the session, except for links
+laxSameSiteSessions = _same_site(sameSiteLax)
+#: strictSameSiteSessions :: IO (Maybe SessionBackend) -> IO (Maybe SessionBackend)
+strictSameSiteSessions = _same_site(sameSiteStrict)
+
+
+def _backend_with(minutes: int) -> Key -> IO[SessionBackend] =
+    key => clientSessionDateCacher(minutes * 60).__fmap__(
+        pair => clientSessionBackend(key, pair[0])
+    )
+
+
+def defaultClientSessionBackend(minutes: int, path: str) -> IO[SessionBackend] =
+    """
+    defaultClientSessionBackend :: Int -> FilePath -> IO SessionBackend
+    -- for sessions that last for so many minutes, with the key in a file,
+    --  which is made if it isn't there
+    """
+    getKey(path).__bind__(_backend_with(minutes))
+
+
+def envClientSessionBackend(minutes: int, name: str) -> IO[SessionBackend] =
+    """
+    envClientSessionBackend :: Int -> String -> IO SessionBackend
+    -- with the key in an environment variable
+    """
+    getKeyEnv(name).__bind__(_backend_with(minutes))
+
+
+def clientSessionBackend(
+    key: Key,
+    get_date: IO[ClientSessionDateCache],
+) -> SessionBackend =
+    """
+    clientSessionBackend :: Key -> IO ClientSessionDateCache -> SessionBackend
+    """
+    SessionBackend(loadClientSession$(key, get_date, b"_SESSION"))
+
+
+def loadClientSession(
+    key: Key,
+    get_date: IO[ClientSessionDateCache],
+    name: bytes,
+    req: Request,
+) -> IO[(SessionMap; SaveSession)] =
+    """
+    loadClientSession ::
+        Key -> IO ClientSessionDateCache -> ByteString -> Request -> IO (SessionMap, SaveSession)
+    """
+    get_date.__fmap__(date => (session_at(date), save$(date))) where:
+        cookies = [
+            value
+            for header, raw in req.requestHeaders
+            if header == hCookie
+            for k, value in parseCookies(raw)
+            if k == name
+        ]
+
+        def session_at(date: ClientSessionDateCache) -> SessionMap =
+            match [decodeClientSession(key, date, b"", value) for value in cookies]:
+                case [Just(session)] = session
+                case _ = fd{}
+
+        def save(date: ClientSessionDateCache, session: SessionMap) -> IO[Header[]] =
+            randomIV.__fmap__(iv => [
+                AddCookie(
+                    defaultSetCookie._replace(
+                        setCookieName=name,
+                        setCookieValue=encodeClientSession(
+                            key, iv, date, b"", session
+                        ),
+                        setCookiePath=Just(b"/"),
+                        setCookieExpires=Just(date.csdcExpires),
+                        setCookieHttpOnly=True,
+                    )
+                )
+            ])
+
+
+__all__ = [
+    "authorizationCheck",
+    "clientSessionBackend",
+    "csrfCheckMiddleware",
+    "csrfSetCookieMiddleware",
+    "customizeSessionCookies",
+    "defaultClientSessionBackend",
+    "defaultCsrfCheckMiddleware",
+    "defaultCsrfMiddleware",
+    "defaultCsrfSetCookieMiddleware",
+    "defaultErrorHandler",
+    "defaultLayout",
+    "defaultMakeLogger",
+    "defaultMessageLoggerSource",
+    "defaultMessageWidget",
+    "defaultShouldLogIO",
+    "defaultYesodMiddleware",
+    "envClientSessionBackend",
+    "formatLogMessage",
+    "getApprootText",
+    "guessApproot",
+    "guessApprootOr",
+    "isAuthorized",
+    "isWriteRequest",
+    "jsAttributesHandler",
+    "laxSameSiteSessions",
+    "loadClientSession",
+    "resolveApproot",
+    "sslOnlyMiddleware",
+    "sslOnlySessions",
+    "strictSameSiteSessions",
+    "widgetToPageContent",
+    "Yesod",
+]

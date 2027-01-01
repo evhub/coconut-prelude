@@ -1,0 +1,43 @@
+"""
+Yesod.Form.Option: options whose values are sent as what they are in a path,
+rather than as numbers, so that they mean the same when the options change.
+"""
+
+import typing as T
+
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.typevars import TypeForm
+from prelude.Web.PathPieces import toPathPiece
+from prelude.Yesod.Core.Handler import getMessageRender
+from prelude.Yesod.Core.Types import HandlerFor
+from prelude.Yesod.Form.Fields import AnyOptionList, Option, mkOptionList
+
+
+def optionsFromList_[A](
+    values: A[],
+    display: A -> T.Any,
+) -> HandlerFor[T.Any, AnyOptionList[A]] =
+    """
+    optionsFromList' :: (MonadHandler m, RenderMessage (HandlerSite m) msg, PathPiece a) => [a] -> (a -> msg) -> m (OptionList a)
+    """
+    getMessageRender.__fmap__(render => mkOptionList([
+        Option(render(display(x)), x, toPathPiece(x)) for x in values
+    ]))
+
+
+def optionsEnum_[A](
+    tp: TypeForm[A],
+    display: A -> T.Any,
+) -> HandlerFor[T.Any, AnyOptionList[A]] =
+    """
+    optionsEnum' ::
+        (MonadHandler m, RenderMessage (HandlerSite m) msg, PathPiece a, Enum a, Bounded a)
+        => (a -> msg) -> m (OptionList a)
+    """
+    optionsFromList_(list(enumFromTo(minBound(tp), maxBound(tp))), display)
+
+
+__all__ = [
+    "optionsFromList_",
+    "optionsEnum_",
+]

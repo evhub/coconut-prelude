@@ -1,0 +1,885 @@
+"""
+Yesod.Core.Types: what Yesod.Core is made of. Most sites only need
+prelude.Yesod.Core, which has the types that they use.
+"""
+
+from functools import wraps
+import typing as T
+
+from prelude.base.classes import ByType, bind, liftIO, seqM
+from prelude.base.deriving import deriving, Read
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Logger import LogFunc, LogLevel, LogSource, SrcLoc
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.Trans.Resource import (
+    InternalState,
+    runInternalState,
+)
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.CaseInsensitive import CI
+from prelude.Data.Conduit import ConduitT
+from prelude.Data.IORef import IORef, modifyIORef
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Network.HTTP.Types import Status
+from prelude.Network.Wai.Internal import (
+    Application,
+    FilePart,
+    Request,
+    RequestBodyLength,
+    Response,
+)
+from prelude.System.Log.FastLogger import LoggerSet, pushLogStr
+from prelude.Text.Blaze.Html import Html, toHtml
+from prelude.Text.Hamlet import HtmlUrl, Render
+from prelude.Text.Julius import Javascript
+from prelude.Web.Cookie import SetCookie
+
+
+# Responses:
+
+
+#: type ContentType = ByteString
+type ContentType = bytes
+
+
+union Content:
+    """
+    data Content
+        = ContentBuilder Builder (Maybe Int)
+        | ContentSource (ConduitT () (Flush Builder) (ResourceT IO) ())
+        | ContentFile FilePath (Maybe FilePart)
+        | ContentDontEvaluate Content
+    -- a response's body: in memory (with its length, if that's known), made as
+    --  it's sent, or from a file
+    """
+    data ContentBuilder(builder: Builder, length: Maybe[int])
+    data ContentSource(source: ConduitT[T.Any, T.Any, Unit])
+    data ContentFile(path: str, part: Maybe[FilePart])
+    data ContentDontEvaluate(content: Content)
+
+
+data TypedContent(contentType: ContentType, content: Content):
+    """
+    data TypedContent = TypedContent ContentType Content
+    """
+
+
+@deriving(Read)
+union ErrorResponse:
+    """
+    data ErrorResponse
+        = NotFound
+        | InternalError Text
+        | InvalidArgs [Text]
+        | NotAuthenticated
+        | PermissionDenied Text
+        | BadMethod Method
+    -- what can go wrong, which a site's __errorHandler__ makes pages from
+    """
+    data NotFound()
+    data InternalError(message: str)
+    data InvalidArgs(messages: str[])
+    data NotAuthenticated()
+    data PermissionDenied(reason: str)
+    data BadMethod(method: bytes)
+
+
+union HandlerContents:
+    """
+    data HandlerContents
+        = HCContent Status TypedContent
+        | HCError ErrorResponse
+        | HCSendFile ContentType FilePath (Maybe FilePart)
+        | HCRedirect Status Text
+        | HCCreated Text
+        | HCWai Response
+        | HCWaiApp Application
+    -- how a handler ended
+    """
+    data HCContent(status: Status, content: TypedContent)
+    data HCError(error: ErrorResponse)
+    data HCSendFile(contentType: ContentType, path: str, part: Maybe[FilePart])
+    data HCRedirect(status: Status, url: str)
+    data HCCreated(url: str)
+    data HCWai(response: Response)
+    data HCWaiApp(application: Application)
+
+
+class HandlerException(Exception):
+    """
+    instance Exception HandlerContents
+    -- what's thrown to end a handler early, whose argument is how it ends
+    """
+
+    @property
+    def contents(self) -> HandlerContents = self.args[0]
+
+
+def throwContents(contents: HandlerContents) -> IO[T.Any] =
+    """
+    throwIO :: HandlerContents -> IO a
+    """
+    throwIO(HandlerException(contents))
+
+
+union Header:
+    """
+    data Header
+        = AddCookie SetCookie
+        | DeleteCookie ByteString ByteString
+        | Header (CI ByteString) ByteString
+    """
+    data AddCookie(cookie: SetCookie)
+    data DeleteCookie(name: bytes, path: bytes)
+    data Header_(name: CI[bytes], value: bytes)
+
+
+# Sessions:
+
+
+#: type SessionMap = Map Text ByteString
+type SessionMap = T.Mapping[str, bytes]
+#: type SaveSession = SessionMap -> IO [Header]
+#: -- given what's in the session after a handler ran
+type SaveSession = SessionMap -> IO[Header[]]
+
+
+data SessionBackend(sbLoadSession: Request -> IO[(SessionMap; SaveSession)]):
+    """
+    newtype SessionBackend = SessionBackend
+        { sbLoadSession :: Request -> IO (SessionMap, SaveSession) }
+    -- where sessions are kept: what's in a request's, and how to save it
+    """
+
+
+data ClientSessionDateCache(
+    csdcNow: UTCTime,
+    csdcExpires: UTCTime,
+    csdcExpiresSerialized: bytes,
+):
+    """
+    data ClientSessionDateCache = ClientSessionDateCache
+        { csdcNow :: UTCTime
+        , csdcExpires :: UTCTime
+        , csdcExpiresSerialized :: ByteString
+        }
+    """
+
+
+# Requests:
+
+
+data YesodRequest(
+    reqGetParams: (str; str)[],
+    reqCookies: (str; str)[],
+    reqWaiRequest: Request,
+    reqLangs: str[],
+    reqToken: Maybe[str],
+    reqSession: SessionMap,
+    reqAccept: ContentType[],
+):
+    """
+    data YesodRequest = YesodRequest
+        { reqGetParams :: [(Text, Text)]
+        , reqCookies :: [(Text, Text)]
+        , reqWaiRequest :: Request
+        , reqLangs :: [Text]
+        , reqToken :: Maybe Text
+        , reqSession :: SessionMap
+        , reqAccept :: [ContentType]
+        }
+    -- a request, taken apart. The languages and content types are those that
+    --  the client wants, with the best first.
+    """
+
+
+data FileInfo(
+    fileName: str,
+    fileContentType: str,
+    fileSourceRaw: ConduitT[T.Any, bytes, Unit],
+    fileMove: str -> IO[Unit],
+):
+    """
+    data FileInfo = FileInfo
+        { fileName :: Text
+        , fileContentType :: Text
+        , fileSourceRaw :: ConduitT () ByteString (ResourceT IO) ()
+        , fileMove :: FilePath -> IO ()
+        }
+    -- a file that was uploaded
+    """
+
+
+#: type RequestBodyContents = ([(Text, Text)], [(Text, FileInfo)])
+#: -- a form's fields and files
+type RequestBodyContents = ((str; str)[]; (str; FileInfo)[])
+
+
+union FileUpload:
+    """
+    data FileUpload
+        = FileUploadMemory (BackEnd ByteString)
+        | FileUploadDisk (InternalState -> BackEnd FilePath)
+        | FileUploadSource (BackEnd (ConduitT () ByteString (ResourceT IO) ()))
+    -- where to put the files that are uploaded: Network.Wai.Parse has a
+    --  BackEnd for each of the first two
+    """
+    data FileUploadMemory(backEnd: T.Any)
+    data FileUploadDisk(backEnd: T.Any)
+    data FileUploadSource(backEnd: T.Any)
+
+
+union YesodResponse:
+    """
+    data YesodResponse
+        = YRWai Response
+        | YRWaiApp Application
+        | YRPlain Status [Header] ContentType Content SessionMap
+    """
+    data YRWai(response: Response)
+    data YRWaiApp(application: Application)
+
+    data YRPlain(
+        status: Status,
+        headers: Header[],
+        contentType: ContentType,
+        content: Content,
+        session: SessionMap,
+    )
+
+
+# What sites decide:
+
+
+union Approot[Site]:
+    """
+    data Approot master
+        = ApprootRelative
+        | ApprootStatic Text
+        | ApprootMaster (master -> Text)
+        | ApprootRequest (master -> Request -> Text)
+    -- what comes before a route's path in a URL, such as "https://example.com"
+    """
+    data ApprootRelative()
+    data ApprootStatic(root: str)
+    data ApprootMaster(func: Site -> str)
+    data ApprootRequest(func: (Site, Request) -> str)
+
+
+@deriving(Read)
+union AuthResult:
+    """
+    data AuthResult = Authorized | AuthenticationRequired | Unauthorized Text
+    """
+    data Authorized()
+    data AuthenticationRequired()
+    data Unauthorized(reason: str)
+
+
+#: type BottomOfHeadAsync master = [Text] -> Maybe (HtmlUrl (Route master)) -> HtmlUrl (Route master)
+#: -- what loads scripts, given their URLs, and code to run once they're loaded
+type BottomOfHeadAsync = (str[], Maybe[HtmlUrl[T.Any]]) -> HtmlUrl[T.Any]
+
+
+union ScriptLoadPosition:
+    """
+    data ScriptLoadPosition master
+        = BottomOfBody
+        | BottomOfHeadBlocking
+        | BottomOfHeadAsync (BottomOfHeadAsync master)
+    -- where a page's scripts go
+    """
+    data BottomOfBody()
+    data BottomOfHeadBlocking()
+    data BottomOfHeadAsync_(load: BottomOfHeadAsync)
+
+
+data Logger(loggerSet: LoggerSet, loggerDate: IO[str]):
+    """
+    data Logger = Logger {loggerSet :: LoggerSet, loggerDate :: DateCacheGetter}
+    """
+
+
+def loggerPutStr(logger: Logger, msg: T.Any) -> IO[Unit] =
+    """
+    loggerPutStr :: Logger -> LogStr -> IO ()
+    """
+    pushLogStr(logger.loggerSet, msg)
+
+
+# Running handlers:
+
+
+#: type YesodApp = YesodRequest -> ResourceT IO YesodResponse
+#: -- with the state of the ResourceT as its second argument instead
+type YesodApp = (YesodRequest, InternalState) -> IO[YesodResponse]
+
+
+data GHState(
+    ghsSession: SessionMap,
+    ghsRBC: Maybe[RequestBodyContents] = nothing,
+    ghsIdent: int = 1,
+    ghsCache: T.Mapping[T.Any, T.Any] = fd{},
+    ghsCacheBy: T.Mapping[T.Any, T.Any] = fd{},
+    ghsHeaders: Header[] = [],
+):
+    """
+    data GHState = GHState
+        { ghsSession :: SessionMap
+        , ghsRBC :: Maybe RequestBodyContents
+        , ghsIdent :: Int
+        , ghsCache :: TypeMap
+        , ghsCacheBy :: KeyedTypeMap
+        , ghsHeaders :: Endo [Header]
+        }
+    """
+
+
+data RunHandlerEnv(
+    rheRender: Render[T.Any],
+    rheRoute: Maybe[T.Any],
+    rheRouteToMaster: T.Any -> T.Any,
+    rheSite: T.Any,
+    rheChild: T.Any,
+    rheUpload: RequestBodyLength -> FileUpload,
+    rheLog: LogFunc,
+    rheOnError: ErrorResponse -> YesodApp,
+    rheMaxExpires: str,
+    rheCatchHandlerExceptions: (IO[T.Any], BaseException -> IO[T.Any]) -> IO[T.Any],
+):
+    """
+    data RunHandlerEnv child site = RunHandlerEnv
+        { rheRender :: Route site -> [(Text, Text)] -> Text
+        , rheRoute :: Maybe (Route child)
+        , rheRouteToMaster :: Route child -> Route site
+        , rheSite :: site
+        , rheChild :: child
+        , ...
+        }
+    """
+
+
+data HandlerData(
+    handlerRequest: YesodRequest,
+    handlerEnv: RunHandlerEnv,
+    handlerState: IORef[GHState],
+    handlerResource: InternalState,
+):
+    """
+    data HandlerData child site = HandlerData
+        { handlerRequest :: YesodRequest
+        , handlerEnv :: RunHandlerEnv child site
+        , handlerState :: IORef GHState
+        , handlerResource :: InternalState
+        }
+    """
+
+
+data YesodRunnerEnv(
+    yreLogger: Logger,
+    yreSite: T.Any,
+    yreSessionBackend: Maybe[SessionBackend],
+    yreGetMaxExpires: IO[str],
+):
+    """
+    data YesodRunnerEnv site = YesodRunnerEnv
+        { yreLogger :: Logger
+        , yreSite :: site
+        , yreSessionBackend :: Maybe SessionBackend
+        , yreGetMaxExpires :: IO Text
+        }
+    """
+
+
+data YesodSubRunnerEnv(
+    ysreParentRunner: (T.Any, YesodRunnerEnv, Maybe[T.Any]) -> Application,
+    ysreSub: T.Any,
+    ysreToParentRoute: T.Any -> T.Any,
+    ysreParentEnv: YesodRunnerEnv,
+):
+    """
+    data YesodSubRunnerEnv sub parent = YesodSubRunnerEnv
+        { ysreParentRunner :: HandlerFor parent TypedContent -> YesodRunnerEnv parent -> Maybe (Route parent) -> Application
+        , ysreGetSub :: parent -> sub
+        , ysreToParentRoute :: Route sub -> Route parent
+        , ysreParentEnv :: YesodRunnerEnv parent
+        }
+    -- (here, with the subsite itself)
+    """
+
+
+# The monads:
+
+
+data HandlerFor[Site, A](
+    unHandlerFor: ReaderT[HandlerData, IO, A],
+) from MonadNewtype[A]:
+    """
+    newtype HandlerFor site a = HandlerFor { unHandlerFor :: HandlerData site site -> IO a }
+    -- what handles a request of a site: a Monad, MonadIO, MonadUnliftIO,
+    --  MonadReader (HandlerData site site), MonadThrow, MonadResource, and
+    --  MonadLogger
+    """
+
+    @staticmethod
+    def __liftHandler__(m: T.Any) -> HandlerFor[T.Any, T.Any] = HandlerFor.resolve(m)
+
+    @staticmethod
+    def __liftSubHandler__(m: T.Any) -> HandlerFor[T.Any, T.Any] =
+        handlerFor(hd => runSubHandlerFor(m, hd))
+
+    @staticmethod
+    def __liftResourceT__(m: T.Any) -> HandlerFor[T.Any, T.Any] =
+        handlerFor(hd => runInternalState(m, hd.handlerResource))
+
+    @staticmethod
+    def __monadLoggerLog__(
+        loc: SrcLoc,
+        source: LogSource,
+        level: LogLevel,
+        msg: str,
+    ) -> HandlerFor[T.Any, Unit] =
+        handlerFor(hd => hd.handlerEnv.rheLog(loc, source, level, msg))
+
+    @staticmethod
+    def __askLoggerIO__() -> HandlerFor[T.Any, LogFunc] =
+        handlerFor(hd => IO.__pure__(hd.handlerEnv.rheLog))
+
+
+def handlerFor[A](func: HandlerData -> IO[A]) -> HandlerFor[T.Any, A] =
+    """
+    HandlerFor :: (HandlerData site site -> IO a) -> HandlerFor site a
+    """
+    T.cast(T.Any, HandlerFor)(ReaderT(func))
+
+
+def deferred(make: () -> T.Any) -> T.Any =
+    """
+    A handler that's only made when it's run, so that whatever goes wrong in
+    making it is the site's to handle. (A tuple holds it until then, for what
+    an IO returns might be a pure that's still to become one.)
+    """
+    T.cast(T.Any, liftIO(IO(() => (make(),)))) `bind` .[0]
+
+
+def runHandlerFor[A](m: HandlerFor[T.Any, A], hd: HandlerData) -> IO[A] =
+    """
+    unHandlerFor :: HandlerFor site a -> HandlerData site site -> IO a
+    """
+    runReaderT(HandlerFor.resolve(m).unHandlerFor, hd)
+
+
+data SubHandlerFor[Sub, Site, A](
+    unSubHandlerFor: ReaderT[HandlerData, IO, A],
+) from MonadNewtype[A]:
+    """
+    newtype SubHandlerFor sub master a = SubHandlerFor { unSubHandlerFor :: HandlerData sub master -> IO a }
+    -- what handles a request of a site inside of another one, as HandlerFor does
+    """
+
+    @staticmethod
+    def __liftHandler__(m: T.Any) -> SubHandlerFor[T.Any, T.Any, T.Any] =
+        subHandlerFor(hd => runHandlerFor(m, _in_master(hd)))
+
+    @staticmethod
+    def __liftSubHandler__(m: T.Any) -> SubHandlerFor[T.Any, T.Any, T.Any] =
+        SubHandlerFor.resolve(m)
+
+    @staticmethod
+    def __liftResourceT__(m: T.Any) -> SubHandlerFor[T.Any, T.Any, T.Any] =
+        SubHandlerFor.__liftHandler__(HandlerFor.__liftResourceT__(m))
+
+    @staticmethod
+    def __monadLoggerLog__(
+        loc: SrcLoc,
+        source: LogSource,
+        level: LogLevel,
+        msg: str,
+    ) -> SubHandlerFor[T.Any, T.Any, Unit] =
+        SubHandlerFor.__liftHandler__(
+            HandlerFor.__monadLoggerLog__(loc, source, level, msg)
+        )
+
+    @staticmethod
+    def __askLoggerIO__() -> SubHandlerFor[T.Any, T.Any, LogFunc] =
+        SubHandlerFor.__liftHandler__(HandlerFor.__askLoggerIO__())
+
+
+def subHandlerFor[A](func: HandlerData -> IO[A]) -> SubHandlerFor[T.Any, T.Any, A] =
+    """
+    SubHandlerFor :: (HandlerData sub master -> IO a) -> SubHandlerFor sub master a
+    """
+    T.cast(T.Any, SubHandlerFor)(ReaderT(func))
+
+
+def runSubHandlerFor[A](
+    m: SubHandlerFor[T.Any, T.Any, A],
+    hd: HandlerData,
+) -> IO[A] =
+    """
+    unSubHandlerFor :: SubHandlerFor sub master a -> HandlerData sub master -> IO a
+    """
+    runReaderT(SubHandlerFor.resolve(m).unSubHandlerFor, hd)
+
+
+def _in_master(hd: HandlerData) -> HandlerData =
+    """What a subsite's handler knows, for a handler of the site that it's in."""
+    hd._replace(
+        handlerEnv=env._replace(
+            rheRoute=env.rheRoute.__fmap__(env.rheRouteToMaster),
+            rheRouteToMaster=ident,
+            rheChild=env.rheSite,
+        )
+    ) where:
+        env = hd.handlerEnv
+
+
+# What a widget adds to a page:
+
+
+union Location[U]:
+    """
+    data Location url = Local url | Remote Text
+    """
+    data Local(route: U)
+    data Remote(url: str)
+
+
+data Script[U](scriptLocation: Location[U], scriptAttributes: (str; str)[] = ()):
+    """
+    data Script url = Script {scriptLocation :: Location url, scriptAttributes :: [(Text, Text)]}
+    """
+
+
+data Stylesheet[U](styleLocation: Location[U], styleAttributes: (str; str)[] = ()):
+    """
+    data Stylesheet url = Stylesheet {styleLocation :: Location url, styleAttributes :: [(Text, Text)]}
+    """
+
+
+data CssBuilder(unCssBuilder: str):
+    """
+    newtype CssBuilder = CssBuilder { unCssBuilder :: Builder }
+    -- CSS as text
+    """
+
+
+data GWData(
+    gwdBody: Html = toHtml(""),
+    gwdTitle: Maybe[Html] = nothing,
+    gwdDescription: Maybe[str] = nothing,
+    gwdScripts: Script[T.Any][] = [],
+    gwdStylesheets: Stylesheet[T.Any][] = [],
+    gwdCss: T.Mapping[Maybe[str], str] = fd{},
+    gwdJavascript: Maybe[Javascript] = nothing,
+    gwdHead: Html = toHtml(""),
+):
+    """
+    data GWData a = GWData
+        { gwdBody :: Body a
+        , gwdTitle :: Last Title
+        , gwdDescription :: Last Description
+        , gwdScripts :: UniqueList (Script a)
+        , gwdStylesheets :: UniqueList (Stylesheet a)
+        , gwdCss :: Map (Maybe Text) (CssBuilderUrl a)
+        , gwdJavascript :: Maybe (JavascriptUrl a)
+        , gwdHead :: Head a
+        }
+    -- what widgets have added to a page so far, whose URLs are already text
+    --  here (in Haskell, these are still functions). CSS is by its media type.
+    """
+
+
+def add_css(data_: GWData, media: Maybe[str], css: str) -> GWData =
+    """A page with some more CSS."""
+    data_._replace(
+        gwdCss=fd{**data_.gwdCss, media: data_.gwdCss.get(media, "") + css}
+    )
+
+
+data PageContent[U](
+    pageTitle: Html,
+    pageDescription: Maybe[str],
+    pageHead: HtmlUrl[U],
+    pageBody: HtmlUrl[U],
+):
+    """
+    data PageContent url = PageContent
+        { pageTitle :: Html
+        , pageDescription :: Maybe Text
+        , pageHead :: HtmlUrl url
+        , pageBody :: HtmlUrl url
+        }
+    -- a whole page, for a layout to put in its template
+    """
+
+
+data WidgetData(wdRef: IORef[GWData], wdHandler: HandlerData):
+    """
+    data WidgetData site = WidgetData
+        { wdRef :: IORef (GWData (Route site))
+        , wdHandler :: HandlerData site site
+        }
+    """
+
+
+data WidgetFor[Site, A](
+    unWidgetFor: ReaderT[WidgetData, IO, A],
+) from MonadNewtype[A]:
+    """
+    newtype WidgetFor site a = WidgetFor { unWidgetFor :: WidgetData site -> IO a }
+    -- a part of a page, along with the styles, scripts, and so on that it
+    --  needs elsewhere in it: a Monoid, and whatever HandlerFor is
+    """
+
+    def __mappend__(self, other: T.Any) -> WidgetFor[T.Any, T.Any] =
+        T.cast(T.Any, seqM(self, other))
+
+    @staticmethod
+    def __mempty__() -> WidgetFor[T.Any, Unit] = WidgetFor.__pure__(())
+
+    @staticmethod
+    def __liftWidget__(m: T.Any) -> WidgetFor[T.Any, T.Any] = WidgetFor.resolve(m)
+
+    @staticmethod
+    def __liftHandler__(m: T.Any) -> WidgetFor[T.Any, T.Any] =
+        widgetFor(wd => runHandlerFor(m, wd.wdHandler))
+
+    @staticmethod
+    def __liftSubHandler__(m: T.Any) -> WidgetFor[T.Any, T.Any] =
+        widgetFor(wd => runSubHandlerFor(m, wd.wdHandler))
+
+    @staticmethod
+    def __liftResourceT__(m: T.Any) -> WidgetFor[T.Any, T.Any] =
+        WidgetFor.__liftHandler__(HandlerFor.__liftResourceT__(m))
+
+    @staticmethod
+    def __monadLoggerLog__(
+        loc: SrcLoc,
+        source: LogSource,
+        level: LogLevel,
+        msg: str,
+    ) -> WidgetFor[T.Any, Unit] =
+        WidgetFor.__liftHandler__(
+            HandlerFor.__monadLoggerLog__(loc, source, level, msg)
+        )
+
+    @staticmethod
+    def __askLoggerIO__() -> WidgetFor[T.Any, LogFunc] =
+        WidgetFor.__liftHandler__(HandlerFor.__askLoggerIO__())
+
+
+def widgetFor[A](func: WidgetData -> IO[A]) -> WidgetFor[T.Any, A] =
+    """
+    WidgetFor :: (WidgetData site -> IO a) -> WidgetFor site a
+    """
+    T.cast(T.Any, WidgetFor)(ReaderT(func))
+
+
+def runWidgetFor[A](m: WidgetFor[T.Any, A], wd: WidgetData) -> IO[A] =
+    """
+    unWidgetFor :: WidgetFor site a -> WidgetData site -> IO a
+    """
+    runReaderT(WidgetFor.resolve(m).unWidgetFor, wd)
+
+
+def tellWidget(add: GWData -> GWData) -> WidgetFor[T.Any, Unit] =
+    """
+    tellWidget :: GWData (Route site) -> WidgetFor site ()
+    -- (with a function that adds something to what's there)
+    """
+    widgetFor(wd => modifyIORef(wd.wdRef, add))
+
+
+# The classes of the monads that can do what these do:
+
+
+case def _lifted_at:
+    type(name: str, m: T.Any, example: T.Any) -> T.Any
+    case(name, m, example if example `defines` name) = method(example, name)(m)
+    case(name, m, example if example `defines` "__lift__") =
+        method(example, "__lift__")(_lifted(name, m))
+    case(name, _, example) = noInstance(
+        "MonadWidget" if name == "__liftWidget__" else "MonadHandler", example
+    )
+
+
+def _lifted(name: str, m: T.Any) -> T.Any =
+    ByType(name.strip("_"), _lifted_at$(name, m))
+
+
+def liftHandler(m: HandlerFor[T.Any, T.Any]) -> T.Any =
+    """
+    liftHandler :: MonadHandler m => HandlerFor (HandlerSite m) a -> m a
+    -- in a handler, a widget, a subsite's handler, or any transformer over one
+    """
+    _lifted("__liftHandler__", m)
+
+
+def liftSubHandler[A](
+    m: SubHandlerFor[T.Any, T.Any, A],
+) -> SubHandlerFor[T.Any, T.Any, A] =
+    """
+    liftSubHandler :: MonadHandler m => SubHandlerFor (SubHandlerSite m) (HandlerSite m) a -> m a
+    """
+    _lifted("__liftSubHandler__", m)
+
+
+def liftWidget[A](m: WidgetFor[T.Any, A]) -> WidgetFor[T.Any, A] =
+    """
+    liftWidget :: MonadWidget m => WidgetFor (HandlerSite m) a -> m a
+    """
+    _lifted("__liftWidget__", m)
+
+
+liftHandlerT = liftHandler
+liftWidgetT = liftWidget
+
+
+def inHandler[**P, A](
+    func: (**P) -> HandlerFor[T.Any, A],
+) -> (**P) -> HandlerFor[T.Any, A]:
+    """Makes a function of handlers work wherever liftHandler does."""
+
+    @wraps(func)
+    def lifted(*args: P.args, **kwargs: P.kwargs) -> HandlerFor[T.Any, A] =
+        liftHandler(func(*args, **kwargs))
+
+    return lifted
+
+
+# Sites that are just applications:
+
+
+data WaiSubsite(runWaiSubsite: Application):
+    """
+    newtype WaiSubsite = WaiSubsite { runWaiSubsite :: Application }
+    -- any application, as a subsite whose routes are all WaiSubsiteRoutes
+    """
+
+
+data WaiSubsiteWithAuth(runWaiSubsiteWithAuth: Application):
+    """
+    newtype WaiSubsiteWithAuth = WaiSubsiteWithAuth { runWaiSubsiteWithAuth :: Application }
+    -- one that the site's own middleware runs for, which sees to who's allowed
+    """
+
+
+data WaiSubsiteRoute(pieces: str[], query: (str; str)[] = ()):
+    """
+    data Route WaiSubsite = WaiSubsiteRoute [Text] [(Text, Text)]
+    """
+    def __renderRoute__(self) -> (str[]; (str; str)[]) = (self.pieces, self.query)
+
+    def __routeAttrs__(self) -> T.AbstractSet[str] = frozenset()
+
+    @staticmethod
+    def __parseRoute__(path: (str[]; (str; str)[])) -> Maybe[WaiSubsiteRoute] =
+        Just(WaiSubsiteRoute(*path))
+
+
+WaiSubsiteWithAuthRoute = WaiSubsiteRoute
+
+
+__all__ = [
+    "add_css",
+    "AddCookie",
+    "Approot",
+    "ApprootMaster",
+    "ApprootRelative",
+    "ApprootRequest",
+    "ApprootStatic",
+    "AuthenticationRequired",
+    "Authorized",
+    "AuthResult",
+    "BadMethod",
+    "BottomOfBody",
+    "BottomOfHeadAsync",
+    "BottomOfHeadAsync_",
+    "BottomOfHeadBlocking",
+    "ClientSessionDateCache",
+    "Content",
+    "ContentBuilder",
+    "ContentDontEvaluate",
+    "ContentFile",
+    "ContentSource",
+    "ContentType",
+    "CssBuilder",
+    "DeleteCookie",
+    "deferred",
+    "ErrorResponse",
+    "FileInfo",
+    "FileUpload",
+    "FileUploadDisk",
+    "FileUploadMemory",
+    "FileUploadSource",
+    "GHState",
+    "GWData",
+    "HandlerContents",
+    "HandlerData",
+    "HandlerException",
+    "HandlerFor",
+    "handlerFor",
+    "HCContent",
+    "HCCreated",
+    "HCError",
+    "HCRedirect",
+    "HCSendFile",
+    "HCWai",
+    "HCWaiApp",
+    "Header",
+    "Header_",
+    "inHandler",
+    "InternalError",
+    "InvalidArgs",
+    "liftHandler",
+    "liftHandlerT",
+    "liftSubHandler",
+    "liftWidget",
+    "liftWidgetT",
+    "Local",
+    "Location",
+    "Logger",
+    "loggerPutStr",
+    "NotAuthenticated",
+    "NotFound",
+    "PageContent",
+    "PermissionDenied",
+    "Remote",
+    "RequestBodyContents",
+    "RunHandlerEnv",
+    "runHandlerFor",
+    "runSubHandlerFor",
+    "runWidgetFor",
+    "SaveSession",
+    "Script",
+    "ScriptLoadPosition",
+    "SessionBackend",
+    "SessionMap",
+    "Stylesheet",
+    "SubHandlerFor",
+    "subHandlerFor",
+    "tellWidget",
+    "throwContents",
+    "TypedContent",
+    "Unauthorized",
+    "WaiSubsite",
+    "WaiSubsiteRoute",
+    "WaiSubsiteWithAuth",
+    "WaiSubsiteWithAuthRoute",
+    "WidgetData",
+    "WidgetFor",
+    "widgetFor",
+    "YesodApp",
+    "YesodRequest",
+    "YesodResponse",
+    "YesodRunnerEnv",
+    "YesodSubRunnerEnv",
+    "YRPlain",
+    "YRWai",
+    "YRWaiApp",
+]

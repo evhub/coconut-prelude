@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x868a5c27
+# __coconut_hash__ = 0xf3e4b08a
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Network/Wai/Test.coco by the Coconut compiler; edit that file rather than this one.
@@ -735,4 +735,5 @@ __all__ = [  #350 (line in Coconut source)
     "assertClientCookieValue",  #370 (line in Coconut source)
     "ClientCookies",  #371 (line in Coconut source)
     "Session",  #372 (line in Coconut source)
-    "defaultRequest"]  #373 (line in Coconut source)
+    "defaultRequest",  #373 (line in Coconut source)
+    "request"]  #374 (line in Coconut source)

@@ -1,0 +1,74 @@
+"""
+Text.XML.Markup (not in Haskell, where it's in Text.XML): what elements, nodes,
+and documents are as HTML, for toHtml.
+"""
+
+from prelude.base.classes import mappend, mconcat
+from prelude.Text.Blaze.Html import Html, preEscapedToHtml, toHtml
+from prelude.Text.Blaze.Html5 import docType
+from prelude.Text.Blaze.Internal import (
+    customAttribute,
+    customLeaf,
+    customParent,
+    operator !,
+)
+from prelude.Text.XML import Document, Element, Node, NodeContent, NodeElement
+
+_VOID = f{*"""
+    area base br col command embed hr img input keygen link meta param source
+    track wbr
+""".split()}
+
+_IE_COND = "{http://www.snoyman.com/xml2html}ie-cond"
+
+
+case def nodeMarkup:
+    """toMarkup, for a Node"""
+    type(node: Node) -> Html
+    case(NodeElement(element)) = elementMarkup(element)
+    case(NodeContent(text)) = toHtml(text)
+    case(_) = mconcat([toHtml("")])
+
+
+case def _children:
+    """What's in an element, which isn't escaped in a style or script."""
+    type(tag: str, nodes: Node[]) -> Html
+    case("style" | "script", [NodeContent(text)]) = preEscapedToHtml(text)
+    case(_, nodes) = mconcat([toHtml(""), *map(nodeMarkup, nodes)])
+
+
+def elementMarkup(element: Element) -> Html:
+    """
+    toMarkup, for an Element. One that's called
+    {http://www.snoyman.com/xml2html}ie-cond, with only a cond attribute, is a
+    comment that's for some versions of Internet Explorer.
+    """
+    tag = element.elementName.nameLocalName
+    attrs = [(name.nameLocalName, x) for name, x in element.elementAttributes.items()]
+    inside = _children(tag, element.elementNodes)
+    return (
+        mconcat([
+            preEscapedToHtml(f"<!--[if {attrs[0][1]}]>"),
+            inside,
+            preEscapedToHtml("<![endif]-->"),
+        ])
+        if str(element.elementName) == _IE_COND
+        and [name for name, _ in attrs] == ["cond"]
+        else reduce(
+            (markup, attr) => markup ! customAttribute(attr[0], attr[1]),
+            attrs,
+            customLeaf(tag, True) if tag in _VOID else customParent(tag, inside),
+        )
+    )
+
+
+def documentMarkup(document: Document) -> Html =
+    """toMarkup, for a Document"""
+    mappend(docType, elementMarkup(document.documentRoot))
+
+
+__all__ = [
+    "nodeMarkup",
+    "elementMarkup",
+    "documentMarkup",
+]

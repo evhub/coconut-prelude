@@ -1,0 +1,807 @@
+"""
+Crypto.Cipher.Types (the crypton package): what block ciphers have in common, and
+the ways to encrypt more than a block with one.
+
+    key = throwCryptoError(cipherInit(AES256, secret))
+    iv = makeIV(AES256, unIO(getRandomBytes(16))).x
+    ctrCombine(key, iv, ctrCombine(key, iv, message)) == message
+
+Unless something else tells whether a message was changed, use an AEAD mode, with
+an iv that's never used twice with the same key:
+
+    aead = throwCryptoError(aeadInit(AEAD_GCM(), key, nonce))
+    tag, encrypted = aeadSimpleEncrypt(aead, header, message, 16)
+    aeadSimpleDecrypt(aead, header, encrypted, tag) == Just(message)
+
+All of this is written in Python, on whole strings of bytes at a time. It's
+quicker than it sounds for long messages, but how long it takes isn't guaranteed
+to tell nothing about the key: to encrypt for others to time, use something
+that's made for that.
+
+A cipher is a data type with Cipher and BlockCipher's (or BlockCipher128's) dunder
+methods.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Crypto.Error import (
+    CryptoError_AEADModeNotSupported,
+    CryptoError_AuthenticationTagSizeInvalid,
+    CryptoError_IvSizeInvalid,
+    CryptoError_ParameterInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Data.ByteArray import ByteArrayAccess, constEq, convert, xor
+
+
+# Ciphers:
+
+
+union KeySizeSpecifier:
+    """
+    data KeySizeSpecifier = KeySizeRange Int Int | KeySizeEnum [Int] | KeySizeFixed Int
+    """
+    data KeySizeRange(smallest: int, largest: int)
+    data KeySizeEnum(sizes: int[])
+    data KeySizeFixed(size: int)
+
+
+class Cipher:
+    """
+    class Cipher cipher where
+      cipherInit :: ByteArray key => key -> CryptoFailable cipher
+      cipherName :: cipher -> String
+      cipherKeySize :: cipher -> KeySizeSpecifier
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __cipherInit__(key: bytes) -> CryptoFailable[T.Any] = error("no __cipherInit__")
+
+    @staticmethod
+    def __cipherName__() -> str = error("no __cipherName__")
+
+    @staticmethod
+    def __cipherKeySize__() -> KeySizeSpecifier = error("no __cipherKeySize__")
+
+
+class BlockCipher(Cipher):
+    """
+    class Cipher cipher => BlockCipher cipher where
+      blockSize :: cipher -> Int
+      ecbEncrypt, ecbDecrypt :: ByteArray ba => cipher -> ba -> ba
+    -- the last two get any number of whole blocks
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __blockSize__() -> int = error("no __blockSize__")
+
+    def __ecbEncrypt__(self, b: bytes, /) -> bytes = error("no __ecbEncrypt__")
+
+    def __ecbDecrypt__(self, b: bytes, /) -> bytes = error("no __ecbDecrypt__")
+
+
+class BlockCipher128(BlockCipher):
+    """
+    class BlockCipher cipher => BlockCipher128 cipher
+    -- with blocks of 16 bytes, for xtsEncrypt and the AEAD modes
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __blockSize__() -> int = 16
+
+
+def cipherInit[C <: Cipher](tp: type[C], key: ByteArrayAccess) -> CryptoFailable[C] =
+    """
+    cipherInit :: (Cipher cipher, ByteArray key) => key -> CryptoFailable cipher
+    """
+    tp.__cipherInit__(convert(key))
+
+
+def cipherName(cipher: Cipher | type[Cipher]) -> str =
+    """
+    cipherName :: Cipher cipher => cipher -> String
+    """
+    cipher.__cipherName__()
+
+
+def cipherKeySize(cipher: Cipher | type[Cipher]) -> KeySizeSpecifier =
+    """
+    cipherKeySize :: Cipher cipher => cipher -> KeySizeSpecifier
+    """
+    cipher.__cipherKeySize__()
+
+
+def blockSize(cipher: BlockCipher | type[BlockCipher]) -> int =
+    """
+    blockSize :: BlockCipher cipher => cipher -> Int
+    """
+    cipher.__blockSize__()
+
+
+# Initialization vectors:
+
+
+data IV(bytes: bytes):
+    """
+    data IV c
+    -- what to start with: as many bytes as a block has. bytes(iv) gives them.
+    """
+
+    def __bytes__(self) -> bytes = self.bytes
+
+
+def makeIV(cipher: BlockCipher | type[BlockCipher], b: ByteArrayAccess) -> Maybe[IV] =
+    """
+    makeIV :: (ByteArrayAccess b, BlockCipher c) => b -> Maybe (IV c)
+    -- with the cipher, or its type, first, which Haskell tells from the result
+    """
+    Just(IV(iv)) if len(iv) == blockSize(cipher) else nothing where:
+        iv = convert(b)
+
+
+def nullIV(cipher: BlockCipher | type[BlockCipher]) -> IV =
+    """
+    nullIV :: BlockCipher c => IV c
+    """
+    IV(b"\0" * blockSize(cipher))
+
+
+def ivAdd(iv: IV, n: int) -> IV =
+    """
+    ivAdd :: IV c -> Int -> IV c
+    -- as one big-endian number, which starts again from 0 after the last
+    """
+    IV(((_number(iv.bytes) + n) % 2 ** (8 * size)).to_bytes(size, "big")) where:
+        size = len(iv.bytes)
+
+
+def _number(b: bytes) -> int = int.from_bytes(b, "big")
+
+
+def _block(n: int) -> bytes = n.to_bytes(16, "big")
+
+
+def _blocks(size: int, b: bytes) -> bytes[] = [
+    b[i : i + size] for i in range(0, len(b), size)
+]
+
+
+def _whole(cipher: BlockCipher, b: ByteArrayAccess) -> bytes:
+    """What's encrypted, if it's whole blocks."""
+    whole = convert(b)
+    if len(whole) % blockSize(cipher) != 0:
+        error(
+            "Encryption error: input length must be a multiple of block size"
+            + f" ({blockSize(cipher)}). Its length is: {len(whole)}"
+        )
+    return whole
+
+
+# Modes:
+
+
+def ecbEncrypt(cipher: BlockCipher, b: ByteArrayAccess) -> bytes =
+    """
+    ecbEncrypt :: (BlockCipher cipher, ByteArray ba) => cipher -> ba -> ba
+    -- each block on its own, which shows which are the same. This is for making
+    --  other modes from.
+    """
+    cipher.__ecbEncrypt__(_whole(cipher, b))
+
+
+def ecbDecrypt(cipher: BlockCipher, b: ByteArrayAccess) -> bytes =
+    """
+    ecbDecrypt :: (BlockCipher cipher, ByteArray ba) => cipher -> ba -> ba
+    """
+    cipher.__ecbDecrypt__(_whole(cipher, b))
+
+
+def cbcEncrypt(cipher: BlockCipher, iv: IV, b: ByteArrayAccess) -> bytes =
+    """
+    cbcEncrypt :: (BlockCipher cipher, ByteArray ba) => cipher -> IV cipher -> ba -> ba
+    """
+    b"".join(_chained(cipher, iv.bytes, _whole(cipher, b)))
+
+
+def _chained(cipher: BlockCipher, iv: bytes, b: bytes) -> bytes$[] = (
+    _blocks(blockSize(cipher), b)
+    |> scan$((last, block) => cipher.__ecbEncrypt__(xor(last, block)), ?, iv)
+    |> .$[1:]
+)
+
+
+def cbcDecrypt(cipher: BlockCipher, iv: IV, b: ByteArrayAccess) -> bytes =
+    """
+    cbcDecrypt :: (BlockCipher cipher, ByteArray ba) => cipher -> IV cipher -> ba -> ba
+    """
+    xor(cipher.__ecbDecrypt__(message), iv.bytes + message) where:
+        message = _whole(cipher, b)
+
+
+def cfbEncrypt(cipher: BlockCipher, iv: IV, b: ByteArrayAccess) -> bytes =
+    """
+    cfbEncrypt :: (BlockCipher cipher, ByteArray ba) => cipher -> IV cipher -> ba -> ba
+    """
+    (
+        _blocks(blockSize(cipher), convert(b))
+        |> scan$((last, block) => xor(block, cipher.__ecbEncrypt__(last)), ?, iv.bytes)
+        |> .$[1:]
+        |> b"".join
+    )
+
+
+def cfbDecrypt(cipher: BlockCipher, iv: IV, b: ByteArrayAccess) -> bytes =
+    """
+    cfbDecrypt :: (BlockCipher cipher, ByteArray ba) => cipher -> IV cipher -> ba -> ba
+    """
+    xor(message, cipher.__ecbEncrypt__(before)) where:
+        message = convert(b)
+        size = blockSize(cipher)
+        before = (iv.bytes + message)[: -(-len(message) // size) * size]
+
+
+def ctrCombine(cipher: BlockCipher, iv: IV, b: ByteArrayAccess) -> bytes =
+    """
+    ctrCombine :: (BlockCipher cipher, ByteArray ba) => cipher -> IV cipher -> ba -> ba
+    -- encrypts and decrypts: it's xor with what the iv, and the numbers after it,
+    --  are encrypted as
+    """
+    xor(message, cipher.__ecbEncrypt__(counters)) where:
+        message = convert(b)
+        size = blockSize(cipher)
+        start = _number(iv.bytes)
+        counters = b"".join(
+            ((start + i) % 2 ** (8 * size)).to_bytes(size, "big")
+            for i in range(-(-len(message) // size))
+        )
+
+
+def xtsEncrypt(
+    ciphers: (BlockCipher128; BlockCipher128),
+    iv: IV,
+    offset: int,
+    b: ByteArrayAccess,
+) -> bytes =
+    """
+    xtsEncrypt :: (BlockCipher128 cipher, ByteArray ba) => (cipher, cipher) -> IV cipher -> DataUnitOffset -> ba -> ba
+    -- for disks: the iv says which sector it is, and offset how many blocks of it
+    --  come before these
+    """
+    _xts(ecbEncrypt, ciphers, iv, offset, b)
+
+
+def xtsDecrypt(
+    ciphers: (BlockCipher128; BlockCipher128),
+    iv: IV,
+    offset: int,
+    b: ByteArrayAccess,
+) -> bytes =
+    """
+    xtsDecrypt :: (BlockCipher128 cipher, ByteArray ba) => (cipher, cipher) -> IV cipher -> DataUnitOffset -> ba -> ba
+    """
+    _xts(ecbDecrypt, ciphers, iv, offset, b)
+
+
+def _xts(
+    run: (BlockCipher, bytes) -> bytes,
+    ciphers: (BlockCipher128; BlockCipher128),
+    iv: IV,
+    offset: int,
+    b: ByteArrayAccess,
+) -> bytes =
+    xor(run(ciphers[0], xor(message, tweaks)), tweaks) where:
+        message = _whole(ciphers[0], b)
+        first = int.from_bytes(ciphers[1].__ecbEncrypt__(iv.bytes), "little")
+        tweaks = (
+            iterate(_double, first)$[offset : offset + len(message) // 16]
+            |> map$(.to_bytes(16, "little"))
+            |> b"".join
+        )
+
+
+def _double(n: int) -> int =
+    """Twice a number in the field with 2 ** 128 elements."""
+    (n << 1) ^ ((n >> 127) * ((1 << 128) | 0x87))
+
+
+# Authenticated encryption:
+
+
+data AuthTag(unAuthTag: bytes):
+    """
+    newtype AuthTag = AuthTag {unAuthTag :: Bytes}
+    -- == doesn't tell, by how long it takes, how much is right
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` AuthTag
+        and constEq(self.unAuthTag, T.cast(AuthTag, other).unAuthTag)
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.unAuthTag)
+
+    def __bytes__(self) -> bytes = self.unAuthTag
+
+
+union CCM_M:
+    """
+    data CCM_M = CCM_M4 | CCM_M6 | CCM_M8 | CCM_M10 | CCM_M12 | CCM_M14 | CCM_M16
+    -- how long a tag is
+    """
+    data CCM_M4()
+    data CCM_M6()
+    data CCM_M8()
+    data CCM_M10()
+    data CCM_M12()
+    data CCM_M14()
+    data CCM_M16()
+
+
+union CCM_L:
+    """
+    data CCM_L = CCM_L2 | CCM_L3 | CCM_L4
+    -- how many bytes a message's length is in
+    """
+    data CCM_L2()
+    data CCM_L3()
+    data CCM_L4()
+
+
+union AEADMode:
+    """
+    data AEADMode
+      = AEAD_OCB | AEAD_OCB_TAG Int | AEAD_CCM Int CCM_M CCM_L | AEAD_EAX | AEAD_CWC | AEAD_GCM
+    -- AEAD_CCM gets the message's length, and AEAD_OCB_TAG the tag's (it's 16 for
+    --  AEAD_OCB). There's nothing for EAX and CWC yet, which Haskell hasn't either.
+    """
+    data AEAD_OCB()
+    data AEAD_OCB_TAG(taglen: int)
+    data AEAD_CCM(length: int, m: CCM_M, l: CCM_L)
+    data AEAD_EAX()
+    data AEAD_CWC()
+    data AEAD_GCM()
+
+
+class AEAD:
+    """
+    data AEAD cipher
+    -- a message that's being encrypted or decrypted. It doesn't change: each step
+    --  gives another one.
+    """
+    __slots__ = ()
+
+    def __aeadAppendHeader__(self, aad: bytes, /) -> AEAD = error("no header")
+
+    def __aeadEncrypt__(self, b: bytes, /) -> (bytes; AEAD) = error("no encryption")
+
+    def __aeadDecrypt__(self, b: bytes, /) -> (bytes; AEAD) = error("no decryption")
+
+    def __aeadFinalize__(self, taglen: int, /) -> AuthTag = error("no tag")
+
+
+def aeadAppendHeader(aead: AEAD, aad: ByteArrayAccess) -> AEAD =
+    """
+    aeadAppendHeader :: ByteArrayAccess aad => AEAD cipher -> aad -> AEAD cipher
+    -- data that isn't encrypted, but can't be changed either
+    """
+    aead.__aeadAppendHeader__(convert(aad))
+
+
+def aeadEncrypt(aead: AEAD, b: ByteArrayAccess) -> (bytes; AEAD) =
+    """
+    aeadEncrypt :: ByteArray ba => AEAD cipher -> ba -> (ba, AEAD cipher)
+    -- a message can be encrypted in pieces of any size, except with OCB, where
+    --  all but the last have to be whole blocks
+    """
+    aead.__aeadEncrypt__(convert(b))
+
+
+def aeadDecrypt(aead: AEAD, b: ByteArrayAccess) -> (bytes; AEAD) =
+    """
+    aeadDecrypt :: ByteArray ba => AEAD cipher -> ba -> (ba, AEAD cipher)
+    -- only trust what it gives if the tag is right
+    """
+    aead.__aeadDecrypt__(convert(b))
+
+
+def aeadFinalize(aead: AEAD, taglen: int) -> AuthTag =
+    """
+    aeadFinalize :: AEAD cipher -> Int -> AuthTag
+    """
+    aead.__aeadFinalize__(taglen)
+
+
+def aeadSimpleEncrypt(
+    aead: AEAD,
+    header: ByteArrayAccess,
+    b: ByteArrayAccess,
+    taglen: int,
+) -> (AuthTag; bytes) =
+    """
+    aeadSimpleEncrypt :: (ByteArrayAccess aad, ByteArray ba) => AEAD a -> aad -> ba -> Int -> (AuthTag, ba)
+    """
+    (aeadFinalize(final, taglen), output) where:
+        output, final = aeadEncrypt(aeadAppendHeader(aead, header), b)
+
+
+_MINIMUM_TAG_LENGTH = 4
+
+
+def aeadSimpleDecrypt(
+    aead: AEAD,
+    header: ByteArrayAccess,
+    b: ByteArrayAccess,
+    tag: AuthTag,
+) -> Maybe[bytes] =
+    """
+    aeadSimpleDecrypt :: (ByteArrayAccess aad, ByteArray ba) => AEAD a -> aad -> ba -> AuthTag -> Maybe ba
+    -- Nothing if the tag is wrong, or has less than 4 bytes
+    """
+    tryAeadSimpleDecrypt(aead, header, b, len(tag.unAuthTag), tag)
+
+
+def tryAeadSimpleDecrypt(
+    aead: AEAD,
+    header: ByteArrayAccess,
+    b: ByteArrayAccess,
+    taglen: int,
+    tag: AuthTag,
+) -> Maybe[bytes] =
+    """
+    tryAeadSimpleDecrypt :: (ByteArrayAccess aad, ByteArray ba) => AEAD a -> aad -> ba -> Int -> AuthTag -> Maybe ba
+    -- also Nothing if the tag isn't as long as it should be
+    """
+    (
+        Just(output)
+        if (
+            taglen >= _MINIMUM_TAG_LENGTH
+            and len(tag.unAuthTag) == taglen
+            and aeadFinalize(final, taglen) == tag
+        )
+        else nothing
+    ) where:
+        output, final = aeadDecrypt(aeadAppendHeader(aead, header), b)
+
+
+case def aeadInit:
+    """
+    aeadInit :: (BlockCipher cipher, ByteArrayAccess iv) => AEADMode -> cipher -> iv -> CryptoFailable (AEAD cipher)
+    -- the iv is best 12 bytes long for GCM and OCB, and has to be 13, 12, or 11
+    --  for CCM, with CCM_L2, CCM_L3, or CCM_L4
+    """
+    type(
+        mode: AEADMode,
+        cipher: BlockCipher,
+        iv: ByteArrayAccess,
+    ) -> CryptoFailable[AEAD]
+    case(mode, _ `isinstance` BlockCipher128 as cipher, iv) = _mode(
+        mode, cipher, convert(iv)
+    )
+    case(_, _, _) = CryptoFailed(CryptoError_AEADModeNotSupported())
+
+
+case def _mode:
+    type(mode: AEADMode, cipher: BlockCipher128, iv: bytes) -> CryptoFailable[AEAD]
+    case(AEAD_GCM() | AEAD_OCB() | AEAD_OCB_TAG(_), _, b"") =
+        CryptoFailed(CryptoError_IvSizeInvalid())
+    case(AEAD_GCM(), cipher, iv) = CryptoPassed(_gcm(cipher, iv))
+    case(AEAD_OCB(), cipher, iv) = _mode(AEAD_OCB_TAG(16), cipher, iv)
+    case(AEAD_OCB_TAG(taglen), _, _ if not 1 <= taglen <= 16) =
+        CryptoFailed(CryptoError_AuthenticationTagSizeInvalid())
+    case(AEAD_OCB_TAG(_), _, iv if len(iv) > 15) =
+        CryptoFailed(CryptoError_IvSizeInvalid())
+    case(AEAD_OCB_TAG(taglen), cipher, iv) = CryptoPassed(_ocb(cipher, iv, taglen))
+    case(AEAD_CCM(_, _, l), _, iv if len(iv) != 15 - _ccm_number(l)) =
+        CryptoFailed(CryptoError_IvSizeInvalid())
+    case(AEAD_CCM(n, _, l), _, _ if not 0 <= n < 256 ** _ccm_number(l)) =
+        CryptoFailed(CryptoError_ParameterInvalid())
+    case(AEAD_CCM(n, m, l), cipher, iv) =
+        CryptoPassed(_CCM(cipher, iv, n, _ccm_number(m), _ccm_number(l), b"", b"", b""))
+    case(_, _, _) = CryptoFailed(CryptoError_AEADModeNotSupported())
+
+
+def _ccm_number(x: CCM_M | CCM_L) -> int =
+    """The number in the name of one of CCM's parameters."""
+    type(x).__name__[5:] |> int
+
+
+def _keystream(
+    cipher: BlockCipher128,
+    counter: int -> bytes,
+    offset: int,
+    b: bytes,
+) -> bytes =
+    """b, xor what the counters are encrypted as, from a byte on."""
+    xor(b, cipher.__ecbEncrypt__(counters)[offset % 16 :]) where:
+        counters = b"".join(
+            map(counter, range(offset // 16, -(-(offset + len(b)) // 16)))
+        )
+
+
+def _padded(b: bytes) -> bytes = b + b"\0" * (-len(b) % 16)
+
+
+# GCM (NIST's SP 800-38D):
+
+
+data _GCM(
+    cipher: BlockCipher128,
+    table: dict[str, int][],
+    start: bytes,
+    header: bytes,
+    output: bytes,
+) from AEAD:
+    """
+    The table has what GHASH multiplies by, the start is the first counter, and the
+    output what's been encrypted.
+    """
+
+    def __aeadAppendHeader__(self, aad: bytes, /) -> AEAD =
+        self._replace(header=self.header + aad)
+
+    def _combine(self, b: bytes) -> bytes:
+        if len(self.output) + len(b) > 2**36 - 32:
+            error("AES-GCM: a message is limited to 2^36 - 32 bytes")
+        prefix, first = self.start[:12], _number(self.start[12:])
+        counter = i => prefix + ((first + 1 + i) % 2**32).to_bytes(4, "big")
+        return _keystream(self.cipher, counter, len(self.output), b)
+
+    def __aeadEncrypt__(self, b: bytes, /) -> (bytes; AEAD) =
+        (encrypted, self._replace(output=self.output + encrypted)) where:
+            encrypted = self._combine(b)
+
+    def __aeadDecrypt__(self, b: bytes, /) -> (bytes; AEAD) =
+        (self._combine(b), self._replace(output=self.output + b))
+
+    def __aeadFinalize__(self, taglen: int, /) -> AuthTag =
+        AuthTag(xor(self.cipher.__ecbEncrypt__(self.start), hashed)[:taglen]) where:
+            lengths = ((len(self.header) * 8) << 64) | (len(self.output) * 8)
+            hashed = _ghash(
+                self.table,
+                _padded(self.header) + _padded(self.output) + _block(lengths),
+            )
+
+
+def _gcm(cipher: BlockCipher128, iv: bytes) -> _GCM =
+    _GCM(cipher, table, start, b"", b"") where:
+        table = _ghash_table(cipher.__ecbEncrypt__(b"\0" * 16) |> _number)
+        start = (
+            iv + b"\0\0\0\1"
+            if len(iv) == 12
+            else _ghash(table, _padded(iv) + _block(len(iv) * 8))
+        )
+
+
+def _ghash_table(h: int) -> dict[str, int][] =
+    """
+    The products of h and each hexadecimal digit, for each of a block's 32 of them.
+    The highest bit is the coefficient of x ** 0.
+    """
+    [
+        {
+            f"{digit:x}": reduce(
+                (^), [p for p, bit in zip(four, (8, 4, 2, 1)) if digit & bit], 0
+            )
+            for digit in range(16)
+        }
+        for four in groupsof(4, iterate(halved, h)$[:128])
+    ] where:
+        halved = n => (n >> 1) ^ ((n & 1) * (0xe1 << 120))
+
+
+def _ghash(table: dict[str, int][], b: bytes) -> bytes =
+    _block(reduce(step, _blocks(16, b), 0)) where:
+        step = (y, block) => (
+            map((.[]), table, f"{y ^ _number(block):032x}") |> reduce$((^))
+        )
+
+
+# CCM (RFC 3610):
+
+
+data _CCM(
+    cipher: BlockCipher128,
+    nonce: bytes,
+    length: int,
+    m: int,
+    l: int,
+    header: bytes,
+    plain: bytes,
+    output: bytes,
+) from AEAD:
+    """The parameters, and what there has been so far of the header and the message."""
+
+    def _counter(self, i: int) -> bytes =
+        bytes([self.l - 1]) + self.nonce + i.to_bytes(self.l, "big")
+
+    def _combine(self, b: bytes) -> bytes =
+        _keystream(self.cipher, i => self._counter(i + 1), len(self.plain), b)
+
+    def __aeadAppendHeader__(self, aad: bytes, /) -> AEAD =
+        self._replace(header=self.header + aad)
+
+    def __aeadEncrypt__(self, b: bytes, /) -> (bytes; AEAD) =
+        (self._combine(b), self._replace(plain=self.plain + b))
+
+    def __aeadDecrypt__(self, b: bytes, /) -> (bytes; AEAD) =
+        (plain, self._replace(plain=self.plain + plain)) where:
+            plain = self._combine(b)
+
+    def __aeadFinalize__(self, taglen: int, /) -> AuthTag =
+        """The tag, which is empty, and so right for nothing, if the length is wrong."""
+        (
+            AuthTag(xor(mac, self.cipher.__ecbEncrypt__(self._counter(0)))[:taglen])
+            if len(self.plain) == self.length
+            else AuthTag(b"")
+        ) where:
+            flags = (0x40 if self.header else 0) + 8 * ((self.m - 2) // 2) + self.l - 1
+            first = bytes([flags]) + self.nonce + self.length.to_bytes(self.l, "big")
+            mac = (
+                first + _padded(_ccm_header(self.header)) + _padded(self.plain)
+                |> _chained$(self.cipher, b"\0" * 16)
+                |> .$[-1]
+            )
+
+
+case def _ccm_header:
+    """What's authenticated of a header: its length, and then the header."""
+    type(aad: bytes) -> bytes
+    case(b"") = b""
+    case(aad if len(aad) < 0xff00) = len(aad).to_bytes(2, "big") + aad
+    case(aad) = b"\xff\xfe" + len(aad).to_bytes(4, "big") + aad
+
+
+# OCB (RFC 7253):
+
+
+data _OCB(
+    cipher: BlockCipher128,
+    star: int,
+    taglen: int,
+    offset: int,
+    blocks: int,
+    checksum: int,
+    header: bytes,
+    done: bool,
+) from AEAD:
+    """
+    Star is what the zero block is encrypted as, from which the others that offsets
+    are made from come, and blocks how many there have been.
+    """
+
+    def __aeadAppendHeader__(self, aad: bytes, /) -> AEAD =
+        self._replace(header=self.header + aad)
+
+    def _run(self, encrypting: bool, b: bytes) -> (bytes; AEAD):
+        if b and self.done:
+            error("AEAD_OCB: only the last piece of a message can end inside of a block")
+        whole, rest = b[: len(b) // 16 * 16], b[len(b) // 16 * 16 :]
+        offsets = (
+            _ocb_offsets(self.star, self.blocks, self.offset)$[: len(whole) // 16]
+            |> list
+        )
+        masks = b"".join(map(_block, offsets))
+        run = self.cipher.__ecbEncrypt__ if encrypting else self.cipher.__ecbDecrypt__
+        output = xor(run(xor(whole, masks)), masks)
+        last = offsets[-1] if offsets else self.offset
+        last_star = last ^ self.star
+        end = xor(rest, self.cipher.__ecbEncrypt__(_block(last_star))) if rest else b""
+        plain = (whole, rest) if encrypting else (output, end)
+        sums = map(_number, _blocks(16, plain[0]))
+        ending = _number(_padded(plain[1] + b"\x80")) if rest else 0
+        return output + end, self._replace(
+            offset=last_star if rest else last,
+            blocks=self.blocks + len(offsets),
+            checksum=reduce((^), sums, self.checksum) ^ ending,
+            done=self.done or bool(rest),
+        )
+
+    def __aeadEncrypt__(self, b: bytes, /) -> (bytes; AEAD) = self._run(True, b)
+
+    def __aeadDecrypt__(self, b: bytes, /) -> (bytes; AEAD) = self._run(False, b)
+
+    def __aeadFinalize__(self, taglen: int, /) -> AuthTag =
+        AuthTag(xor(self.cipher.__ecbEncrypt__(_block(ending)), hashed)[:size]) where:
+            size = min(taglen, self.taglen)
+            ending = self.checksum ^ self.offset ^ _double(self.star)
+            hashed = _block(_ocb_hash(self.cipher, self.star, self.header))
+
+
+def _ocb(cipher: BlockCipher128, iv: bytes, taglen: int) -> _OCB =
+    _OCB(cipher, star, taglen, offset, 0, 0, b"", False) where:
+        star = cipher.__ecbEncrypt__(b"\0" * 16) |> _number
+        nonce = _number(iv) | (1 << (8 * len(iv))) | ((taglen * 8 % 128) << 121)
+        bottom = nonce & 63
+        top = cipher.__ecbEncrypt__(_block(nonce ^ bottom))
+        stretch = top + xor(top[:8], top[1:9])
+        offset = (_number(stretch) >> (64 - bottom)) % 2**128
+
+
+def _ocb_offsets(star: int, done: int, offset: int) -> int$[] =
+    """The offsets of the blocks after the first few, the last of which had offset."""
+    (
+        _itertools.count(done + 1)
+        |> map$(i => ls$[(i & -i).bit_length() - 1])
+        |> scan$((^), ?, offset)
+        |> .$[1:]
+    ) where:
+        ls = iterate(_double, _double(_double(star)))
+
+
+def _ocb_hash(cipher: BlockCipher128, star: int, aad: bytes) -> int = (
+    cipher.__ecbEncrypt__(xor(blocks, b"".join(map(_block, masks))))
+    |> _blocks$(16)
+    |> map$(_number)
+    |> reduce$((^), ?, 0)
+) where:
+    whole, rest = aad[: len(aad) // 16 * 16], aad[len(aad) // 16 * 16 :]
+    offsets = _ocb_offsets(star, 0, 0)$[: len(whole) // 16] |> list
+    end = [(offsets[-1] if offsets else 0) ^ star] if rest else []
+    masks = offsets + end
+    blocks = whole + (_padded(rest + b"\x80") if rest else b"")
+
+
+__all__ = [
+    "Cipher",
+    "BlockCipher",
+    "BlockCipher128",
+    "cipherInit",
+    "cipherName",
+    "cipherKeySize",
+    "blockSize",
+    "KeySizeSpecifier",
+    "KeySizeRange",
+    "KeySizeEnum",
+    "KeySizeFixed",
+    "IV",
+    "makeIV",
+    "nullIV",
+    "ivAdd",
+    "ecbEncrypt",
+    "ecbDecrypt",
+    "cbcEncrypt",
+    "cbcDecrypt",
+    "cfbEncrypt",
+    "cfbDecrypt",
+    "ctrCombine",
+    "xtsEncrypt",
+    "xtsDecrypt",
+    "AEADMode",
+    "AEAD_OCB",
+    "AEAD_OCB_TAG",
+    "AEAD_CCM",
+    "AEAD_EAX",
+    "AEAD_CWC",
+    "AEAD_GCM",
+    "CCM_M",
+    "CCM_M4",
+    "CCM_M6",
+    "CCM_M8",
+    "CCM_M10",
+    "CCM_M12",
+    "CCM_M14",
+    "CCM_M16",
+    "CCM_L",
+    "CCM_L2",
+    "CCM_L3",
+    "CCM_L4",
+    "AEAD",
+    "AuthTag",
+    "aeadInit",
+    "aeadAppendHeader",
+    "aeadEncrypt",
+    "aeadDecrypt",
+    "aeadFinalize",
+    "aeadSimpleEncrypt",
+    "aeadSimpleDecrypt",
+    "tryAeadSimpleDecrypt",
+]

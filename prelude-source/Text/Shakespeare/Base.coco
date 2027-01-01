@@ -61,7 +61,6 @@ from prelude.Text.Parsec import (
     parserZero,
     satisfy,
     sepBy,
-    sepBy1,
     skipMany,
     try_,
     upper,
@@ -130,6 +129,7 @@ _BUILT_IN: Scope = {
     "^": (**),
     "==": (==),
     "/=": (!=),
+    "!=": (!=),
     "<": (<),
     "<=": (<=),
     ">": (>),
@@ -213,6 +213,11 @@ case def derefValue:
     case(scope, DerefTuple(items)) = tuple(derefValue(scope, x) for x in items)
     case(scope, DerefGetField(record, field)) =
         _attribute(derefValue(scope, record), field)
+    case(scope, DerefBranch(DerefIdent(name), DerefTuple([]))) =
+        match lookup_name(scope, name):
+            case Just(func) = func()
+            case Nothing() = _not_in_scope(name)
+    case(scope, DerefBranch(func, DerefTuple([]))) = derefValue(scope, func)()
     case(scope, DerefBranch(_, _) as deref) =
         _applied(
             scope, func, [derefValue(scope, arg) for arg in args]
@@ -273,8 +278,8 @@ def _brackets() -> Parsec[Deref] = (
 @do
 async def _tuple() -> Parsec[Deref]:
     await char("(")
-    items = await sepBy1(parseDeref, char(","))
-    if len(items) < 2:
+    items = await sepBy(parseDeref, char(","))
+    if len(items) == 1:
         await parserZero
     await char(")")
     return pure(DerefTuple(items))

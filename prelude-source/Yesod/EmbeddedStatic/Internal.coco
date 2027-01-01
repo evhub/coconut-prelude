@@ -1,0 +1,260 @@
+"""
+Yesod.EmbeddedStatic.Internal: the subsite, and how it serves its entries.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import IORef, atomicModifyIORef, readIORef
+from prelude.Network.HTTP.Types import status200, status304, status404
+from prelude.Network.Wai.Application.Static import staticApp
+from prelude.Network.Wai.Internal import (
+    Application,
+    Request,
+    responseBuilder,
+    responseLBS,
+    responseStatus,
+)
+from prelude.WaiAppStatic.Storage.Embedded import EmbeddableEntry
+from prelude.WaiAppStatic.Storage.Filesystem import defaultWebAppSettings
+from prelude.WaiAppStatic.Types import (
+    File,
+    LookupResult,
+    LRFile,
+    LRNotFound,
+    NoMaxAge,
+    Pieces,
+    StaticSettings,
+    unsafeToPiece,
+)
+from prelude.Yesod.Core.Handler import getYesod
+from prelude.Yesod.Core.Types import HandlerFor, YesodSubRunnerEnv
+from prelude.Yesod.EmbeddedStatic.Types import Entry, ExtraFiles
+from prelude.Yesod.Static import StaticFiles, base64md5
+
+
+union EmbeddedStaticRoute:
+    """
+    data Route EmbeddedStatic = EmbeddedResourceR [Text] [(Text, Text)] | EmbeddedWidgetR Text
+    -- an entry, or something that widgets made, such as a page's script
+    """
+    data EmbeddedResourceR(pieces: str[], query: (str; str)[] = ())
+    data EmbeddedWidgetR(name: str)
+
+    with:
+        case def __renderRoute__:
+            type(self) -> (str[]; (str; str)[])
+            case(EmbeddedResourceR(pieces, query)) = (["res", *pieces], query)
+            case(EmbeddedWidgetR(name)) = (["widget", name], [])
+
+        def __routeAttrs__(self) -> T.AbstractSet[str] = frozenset()
+
+        @staticmethod
+        def __parseRoute__(path: (str[]; (str; str)[])) -> Maybe[EmbeddedStaticRoute] =
+            match ([*path[0]], path[1]):
+                case (["res", *pieces], query) = Just(EmbeddedResourceR(pieces, query))
+                case (["widget", name], _) = Just(EmbeddedWidgetR(name))
+                case _ = nothing
+
+
+_not_found: T.Any = responseLBS(status404, [], b"Not Found")
+
+
+data EmbeddedStatic(
+    stApp: Application,
+    widgetFiles: IORef[T.Mapping[str, File]],
+    files: StaticFiles[EmbeddedStaticRoute],
+):
+    """
+    data EmbeddedStatic = EmbeddedStatic
+        { stApp :: !Application
+        , widgetFiles :: !(IORef (HashMap Text File))
+        }
+    -- the subsite, with the routes of its entries that have names, as
+    --  site.files.js_jquery_js (in Haskell, those are variables of a module)
+    """
+
+    def __yesodSubDispatch__(self, _: YesodSubRunnerEnv) -> Application =
+        T.cast(T.Any, run) where:
+            widgets = staticApp(widgetSettings(self))
+
+            def run(req: Request, respond: T.Any) -> T.Any =
+                match [*req.pathInfo[:1]]:
+                    case ["res"] = self.stApp(req, respond)
+                    case ["widget"] = widgets(req, respond)
+                    case _ = respond(_not_found)
+
+
+# Entries, once they're ready:
+
+
+data ComputedEntry(
+    cName: Maybe[str],
+    cStEntry: EmbeddableEntry,
+    cLink: EmbeddedStaticRoute,
+):
+    """
+    data ComputedEntry = ComputedEntry
+        { cHaskellName :: Maybe Name
+        , cStEntry :: EmbeddableEntry
+        , cLink :: ExpQ
+        }
+    """
+
+
+def devEmbed(entry: Entry) -> IO[ComputedEntry] =
+    """
+    devEmbed :: Entry -> IO ComputedEntry
+    -- made again for each request
+    """
+    IO.__pure__(ComputedEntry(
+        entry.ebName,
+        EmbeddableEntry(
+            "res/" + entry.ebLocation,
+            entry.ebMimeType,
+            Right(entry.ebDevelReload.__fmap__(
+                contents => (base64md5(contents), contents)
+            )),
+        ),
+        EmbeddedResourceR(entry.ebLocation.split("/"), []),
+    ))
+
+
+@do
+async def prodEmbed(entry: Entry) -> IO[ComputedEntry]:
+    """
+    prodEmbed :: Entry -> IO ComputedEntry
+    -- made once, now
+    """
+    contents = await entry.ebProductionContent
+    etag = base64md5(contents)
+    return IO.__pure__(ComputedEntry(
+        entry.ebName,
+        EmbeddableEntry(
+            "res/" + entry.ebLocation, entry.ebMimeType, Left((etag, contents))
+        ),
+        EmbeddedResourceR(entry.ebLocation.split("/"), [("etag", etag)]),
+    ))
+
+
+# Development:
+
+
+@do
+async def _try_extra_files(finders: ExtraFiles[], req: Request) -> IO[T.Any]:
+    """What the first of these to find something finds."""
+    if not finders:
+        return IO.__pure__(responseLBS(status404, [], b""))
+    match await finders[0](req.pathInfo[1:]):
+        case Nothing():
+            return _try_extra_files(finders[1:], req)
+        case Just((mime_type, contents)):
+            etag = base64md5(contents).encode()
+            headers = [("Content-Type", mime_type), ("ETag", etag)]
+            return IO.__pure__(
+                responseLBS(status304, headers, b"")
+                if (mk(b"If-None-Match"), etag) in req.requestHeaders
+                else responseLBS(status200, headers, contents)
+            )
+
+
+def develApp(settings: StaticSettings, extra: ExtraFiles[]) -> Application =
+    """
+    develApp :: StaticSettings -> [[Text] -> IO (Maybe (MimeType, ByteString))] -> Application
+    -- without telling browsers to keep anything
+    """
+    T.cast(T.Any, run) where:
+        app = staticApp(settings._replace(ssMaxAge=NoMaxAge()))
+
+        def run(req: Request, respond: T.Any) -> T.Any = app(
+            req,
+            response => (
+                _try_extra_files(extra, req).__bind__(respond)
+                if responseStatus(response).statusCode == 404
+                else respond(response)
+            ),
+        )
+
+
+# What widgets make:
+
+
+#: type AddStaticContent site = Text -> Text -> ByteString
+#:     -> HandlerFor site (Maybe (Either Text (Route site, [(Text, Text)])))
+type AddStaticContent = (
+    (str, str, bytes) -> HandlerFor[T.Any, Maybe[Either[str, (T.Any; (str; str)[])]]]
+)
+
+
+def staticContentHelper(
+    getStatic: T.Any -> EmbeddedStatic,
+    toRoute: EmbeddedStaticRoute -> T.Any,
+    minify: bytes -> Either[T.Any, bytes],
+) -> AddStaticContent =
+    """
+    staticContentHelper ::
+        (site -> EmbeddedStatic) -> (Route EmbeddedStatic -> Route site)
+        -> (ByteString -> Either a ByteString) -> AddStaticContent site
+    """
+
+    @do
+    async def add(
+        extension: str,
+        _: str,
+        contents: bytes,
+    ) -> HandlerFor[T.Any, Maybe[Either[str, (T.Any; (str; str)[])]]]:
+        site = await getYesod
+        etag = base64md5(contents)
+        name = f"{etag}.{extension}"
+        small = match (extension, minify(contents) if extension == "js" else None):
+            case ("js", Right(minified)) = minified
+            case _ = contents
+        file = File(
+            len(small),
+            (status, headers) => responseBuilder(status, headers, byteString(small)),
+            unsafeToPiece(name),
+            IO.__pure__(Just(etag.encode())),
+            nothing,
+        )
+        await liftIO(atomicModifyIORef(
+            getStatic(site).widgetFiles,
+            found => (found if name in found else frozendict({**found, name: file}), ()),
+        ))
+        return HandlerFor.__pure__(Just(Right((toRoute(EmbeddedWidgetR(name)), []))))
+
+    add
+
+
+def widgetSettings(site: EmbeddedStatic) -> StaticSettings =
+    """
+    widgetSettings :: EmbeddedStatic -> StaticSettings
+    """
+    defaultWebAppSettings("")._replace(ssLookupFile=lookup_file) where:
+        def found_in(files: T.Mapping[str, File], name: str) -> LookupResult =
+            LRFile(files[name]) if name in files else LRNotFound()
+
+        def lookup_file(pieces: Pieces) -> IO[LookupResult] =
+            match [*pieces]:
+                case [_, piece] =
+                    readIORef(site.widgetFiles).__fmap__(found_in$(?, piece.name))
+                case _ = IO.__pure__(LRNotFound())
+
+
+__all__ = [
+    "AddStaticContent",
+    "ComputedEntry",
+    "develApp",
+    "devEmbed",
+    "EmbeddedResourceR",
+    "EmbeddedStatic",
+    "EmbeddedStaticRoute",
+    "EmbeddedWidgetR",
+    "prodEmbed",
+    "staticContentHelper",
+    "widgetSettings",
+]

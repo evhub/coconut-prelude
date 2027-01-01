@@ -1,0 +1,61 @@
+"""
+Yesod.Core.Internal.Util: times in the forms that HTTP and XML use.
+"""
+
+from prelude.base.io import IO
+from prelude.Data.Serialize import get, put
+from prelude.Data.Serialize.Get import Get
+from prelude.Data.Serialize.Put import Put
+from prelude.Data.Int import Int64
+from prelude.Data.Time.Clock import (
+    UTCTime,
+    addUTCTime,
+    getCurrentTime,
+    secondsToNominalDiffTime,
+)
+from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime, utcTimeToPOSIXSeconds
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+
+
+def _formatted(fmt: str) -> UTCTime -> str = t => formatTime(defaultTimeLocale, fmt, t)
+
+
+#: formatW3 :: UTCTime -> Text
+formatW3 = _formatted("%FT%X-00:00")
+#: formatRFC1123 :: UTCTime -> Text
+formatRFC1123 = _formatted("%a, %d %b %Y %X %Z")
+#: formatRFC822 :: UTCTime -> Text
+formatRFC822 = _formatted("%a, %d %b %Y %H:%M:%S %z")
+
+#: getCurrentMaxExpiresRFC1123 :: IO Text
+#: -- a year from now
+getCurrentMaxExpiresRFC1123: IO[str] = getCurrentTime.__fmap__(
+    t => formatRFC1123(addUTCTime(60 * 60 * 24 * 365, t))
+)
+
+
+def putTime(t: UTCTime) -> Put =
+    """
+    putTime :: Putter UTCTime
+    -- as its number of seconds
+    """
+    put(int(utcTimeToPOSIXSeconds(t).seconds() // 1) + _EPOCH, Int64)
+
+
+#: getTime :: Get UTCTime
+getTime: Get[UTCTime] = get(Int64).__fmap__(n => posixSecondsToUTCTime(
+    secondsToNominalDiffTime(int(n) - _EPOCH)
+))
+
+#: (Yesod counts seconds from the start of the modified Julian calendar)
+_EPOCH = 40587 * 86400
+
+
+__all__ = [
+    "formatRFC1123",
+    "formatRFC822",
+    "formatW3",
+    "getCurrentMaxExpiresRFC1123",
+    "getTime",
+    "putTime",
+]

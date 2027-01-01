@@ -1,0 +1,157 @@
+"""
+Text.HTML.SanitizeXSS.Css (from the xss-sanitize package): a style attribute
+without anything that could do harm.
+
+    sanitizeCSS("color: red; behavior: url(evil.htc)") == "color:red"
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.operators import operator *>, operator <|>, operator $>
+from prelude.base.types import Right, Unit, either
+from prelude.Data.Attoparsec.Text import (
+    char,
+    digit,
+    many_,
+    many1,
+    option,
+    Parser,
+    parseOnly,
+    skip,
+    skipSpace,
+    string,
+    takeText,
+)
+from prelude.Data.Text.Lazy.Builder import toLazyText
+from prelude.Text.CSS.Parse import parseAttrs
+from prelude.Text.CSS.Render import renderAttrs
+
+#: properties that can have any value
+_PROPERTIES: T.FrozenSet[str] = f{*"""
+    azimuth background-color border-bottom-color border-collapse border-color
+    border-left-color border-right-color border-top-color clear color cursor
+    direction display elevation float font font-family font-size font-style
+    font-variant font-weight height letter-spacing line-height max-height max-width
+    overflow pause pause-after pause-before pitch pitch-range richness speak
+    speak-header speak-numeral speak-punctuation speech-rate stress text-align
+    text-decoration text-indent unicode-bidi vertical-align voice-family volume
+    white-space width
+""".split()}
+
+#: what starts the names of properties whose values are checked
+_UNIT_PROPERTIES: T.FrozenSet[str] = f{*"""
+    background border margin padding
+""".split()}
+
+#: words that those can have
+_KEYWORDS: T.FrozenSet[str] = f{*"""
+    auto aqua black block blue bold both bottom brown center collapse dashed dotted
+    fuchsia gray green !important italic left lime maroon medium none navy normal
+    nowrap olive pointer purple red right solid silver teal top transparent
+    underline white yellow
+""".split()}
+
+_UNITS = f{"cm", "em", "ex", "in", "mm", "pc", "pt", "px", "%", ",", "\\"}
+
+#: properties of SVG
+_SVG_PROPERTIES: T.FrozenSet[str] = f{*"""
+    fill fill-opacity fill-rule stroke stroke-width stroke-linecap stroke-linejoin
+    stroke-opacity
+""".split()}
+
+
+def sanitizeCSS(css: str) -> str =
+    """
+    sanitizeCSS :: Text -> Text
+    """
+    attrs = [
+        (name, value)
+        for name, with_urls in either(const([]), ident, parseAttrs(css))
+        for value in [_without_urls(with_urls)]
+        if name and value and _is_sanitary(name, value)
+    ]
+    toLazyText(renderAttrs(attrs))
+
+
+_url = _re.compile(r"url\s*\([^)]*(\)|$)", _re.IGNORECASE)
+
+
+def _without_urls(value: str) -> str:
+    """
+    A value without any url(...), nor those that taking one out makes. It's
+    stricter than Haskell's: URL(...), one that isn't closed, which browsers
+    close, and one after the word url go too, and so does all of a value that
+    could have one written with escapes.
+    """
+    if "\\" in value and "(" in value:
+        return ""
+    without = _url.sub("", value)
+    return value if without == value else _without_urls(without)
+
+
+def _is_sanitary(name: str, value: str) -> bool = (
+    name in _PROPERTIES
+    or name in _SVG_PROPERTIES
+    or name.partition("-")[0] in _UNIT_PROPERTIES
+    and all(map(allowedCssAttributeValue, value.split()))
+)
+
+
+# The values of borders, backgrounds, margins, and padding:
+
+
+def _maybe_skip(pred: str -> bool) -> Parser[Unit] = option((), skip(pred))
+
+
+_percent: Parser[Unit] = _maybe_skip((.=="%"))
+
+_rgb: Parser[bool] = (
+    string("rgb(")
+    *> many1(digit)
+    *> _percent
+    *> char(",")
+    *> many_(digit)
+    *> _percent
+    *> char(",")
+    *> many_(digit)
+    *> _percent
+    *> char(")")
+    $> True
+)
+
+_hex: Parser[bool] = (char("#") *> takeText).__fmap__(
+    digits => all(c in "0123456789abcdef" for c in digits)
+)
+
+
+@do
+async def _with_unit() -> Parser[bool]:
+    is_digit = (. in "0123456789")
+    await skip(is_digit)
+    await _maybe_skip(is_digit)
+    await _maybe_skip((.=="."))
+    await _maybe_skip(is_digit)
+    await _maybe_skip(is_digit)
+    await skipSpace
+    unit = await takeText
+    return pure(not unit or unit in _UNITS)
+
+
+_allowed: Parser[bool] = _rgb <|> _hex <|> _with_unit()
+
+
+def allowedCssAttributeValue(value: str) -> bool =
+    """
+    allowedCssAttributeValue :: Text -> Bool
+    -- whether a word is a color, a length, or one of the words that are known
+    """
+    value in _KEYWORDS or parseOnly(_allowed, value) == Right(True)
+
+
+__all__ = [
+    "allowedCssAttributeValue",
+    "sanitizeCSS",
+]

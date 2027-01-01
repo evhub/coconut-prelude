@@ -1,7 +1,7 @@
 """Tests for Test.Tasty, and its HUnit and QuickCheck providers."""
 
 import re
-import time
+import threading
 import typing as T
 
 import pytest
@@ -297,14 +297,13 @@ def test_order(capsys: T.Any) -> None:
 
 
 def test_tests_run_at_once() -> None:
-    start = time.monotonic()
+    # (each waits for all of the others)
+    everyone = threading.Barrier(8)
+    meet = IO(() => everyone.wait(30)) `seqM` pure(())
     assert outcomes(
-        Tasty.testGroup(
-            "g", [HU.testCase(str(i), threadDelay(200_000)) for i in range(8)]
-        ),
+        Tasty.testGroup("g", [HU.testCase(str(i), meet) for i in range(8)]),
         NumThreads(8),
     ) == ["OK"] * 8
-    assert time.monotonic() - start < 1.2
 
 
 def test_resources() -> None:

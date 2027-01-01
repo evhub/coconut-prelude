@@ -23,6 +23,11 @@ data Day(toModifiedJulianDay: int):
     """
     def __show__(self) -> str = showGregorian(self)
 
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Day; str)[] =
+        from prelude.Data.Time.Format import readsTime
+        readsTime(Day, "%Y-%m-%d", s)
+
     def __fromEnum__(self) -> int = self.toModifiedJulianDay
 
     @staticmethod

@@ -1,0 +1,1111 @@
+"""
+Yesod.Form.Fields: the fields of HTML, and how what's sent for each is read.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, mconcat, pure
+from prelude.base.do_notation import do
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <*, operator *>
+from prelude.base.show import show
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Data.Aeson import Value, String, parseJSON
+from prelude.Data.Attoparsec.Text import (
+    Parser,
+    char,
+    choice,
+    digit,
+    endOfInput,
+    option,
+    parseOnly,
+    skipSpace,
+    string,
+)
+from prelude.Data.Either import partitionEithers
+from prelude.Data.Maybe import listToMaybe
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay
+from prelude.Database.Persist import (
+    Entity,
+    Filter,
+    Key,
+    PersistText,
+    PersistValue,
+    SelectOpt,
+    SqlString,
+    SqlType,
+    fromPersistValue,
+    selectList,
+)
+from prelude.Network.URI import parseURI
+from prelude.Text.Blaze.Html import Html, preEscapedToHtml, toHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.Email.Validate import canonicalizeEmail, toByteString, validate
+from prelude.Text.HTML.SanitizeXSS import sanitizeBalance
+from prelude.Text.Read import readMaybe
+from prelude.Text.Lucius import lucius
+from prelude.Web.PathPieces import fromPathPiece, toPathPiece
+from prelude.Yesod.Core.Handler import getMessageRender
+from prelude.Yesod.Core.Types import FileInfo, HandlerFor, WidgetFor
+from prelude.Yesod.Core.Widget import handlerToWidget, toWidget, whamlet
+from prelude.Yesod.Form.Functions import areq, aopt, parseHelper
+from prelude.Yesod.Form.I18n.English import englishFormMessage
+from prelude.Yesod.Form.Types import (
+    AForm,
+    Field,
+    FieldViewFunc,
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+    Multipart,
+)
+from prelude.Yesod.Persist.Core import runDB
+from prelude.typevars import TypeForm
+
+#: defaultFormMessage :: FormMessage -> Text
+defaultFormMessage = englishFormMessage
+
+
+def _view[A](
+    template: str,
+    shown: A -> str,
+    **names: T.Any,
+) -> FieldViewFunc[A] =
+    """
+    How a field is shown, from a template with the field's theId, name, and
+    attrs, what to show as its value, and whether it isReq.
+    """
+    (theId, name, attrs, value, isReq) => whamlet(
+        "$newline never\n" + template,
+        names,
+        theId=theId,
+        name=name,
+        attrs=attrs,
+        value=either(ident, shown, value),
+        isReq=isReq,
+    )
+
+
+def _input[A](kind: str, shown: A -> str) -> FieldViewFunc[A] =
+    """An <input> of a type, which can have more attributes after it."""
+    _view(
+        '<input id="#{theId}" name="#{name}" *{attrs} type=' + kind
+        + ' :isReq:required="" value="#{value}">',
+        shown,
+    )
+
+
+# Fields of text:
+
+
+def _parsed_as[A](
+    parsed: Maybe[A],
+    msg: FormMessage,
+) -> Either[FormMessage, A] = maybe(Left(msg), Right, parsed)
+
+
+_integer = _re.compile(r"[+-]?[0-9]+", _re.ASCII)
+
+#: intField :: (Monad m, Integral i, RenderMessage (HandlerSite m) FormMessage) => Field m i
+intField: Field[T.Any, int] = Field(
+    parseHelper$(
+        s => Right(int(s)) if _integer.fullmatch(s) else Left(MsgInvalidInteger(s))
+    ),
+    _input('"number" step=1', str),
+)
+
+_decimal = _re.compile(
+    r" *[+-]?([0-9]+(\.[0-9]+)?|\.[0-9]+)([eE][+-]?[0-9]+)?", _re.ASCII
+)
+
+#: doubleField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Double
+doubleField: Field[T.Any, float] = Field(
+    parseHelper$(
+        s => Right(float(s)) if _decimal.fullmatch(s) else Left(MsgInvalidNumber(s))
+    ),
+    _input('"number" step=any', show),
+)
+
+
+def parseDate(s: str) -> Either[FormMessage, Day] =
+    """
+    parseDate :: String -> Either FormMessage Day
+    -- as YYYY-MM-DD or YYYY/MM/DD
+    """
+    _parsed_as(readMaybe(s.replace("/", "-"), Day), MsgInvalidDay())
+
+
+#: dayField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Day
+dayField: Field[T.Any, Day] = Field(parseHelper$(parseDate), _input('"date"', show))
+
+
+# a time's parser gives back what's wrong with one, rather than failing with it
+#  as text, as Haskell's does
+_digits = (digit <* pure(())).__bind__(
+    x => option(x, digit.__fmap__(y => x + y))
+)
+
+
+@do
+async def _time() -> Parser[Either[FormMessage, TimeOfDay]]:
+    await skipSpace
+    hours = await _digits
+    if int(hours) >= 24:
+        return pure(Left(MsgInvalidHour(hours)))
+    await char(":")
+    minutes = await _digits
+    if len(minutes) < 2 or int(minutes) >= 60:
+        return pure(Left(MsgInvalidMinute(minutes)))
+    seconds = await option("00", char(":") *> _digits)
+    if len(seconds) < 2 or int(seconds) >= 60:
+        return pure(Left(MsgInvalidSecond(seconds)))
+    await skipSpace
+    half = await option("", choice([string(s) for s in ("am", "AM", "pm", "PM")]))
+    await (skipSpace *> endOfInput)
+    return pure(
+        Left(MsgInvalidHour(str(int(hours))))
+        if half and not 1 <= int(hours) <= 12
+        else Right(
+            TimeOfDay(_hour_of(int(hours), half.lower()), int(minutes), int(seconds))
+        )
+    )
+
+
+case def _hour_of:
+    type(hour: int, half: str) -> int
+    case(hour, "") = hour
+    case(hour, "am") = hour % 12
+    case(hour, _) = hour % 12 + 12
+
+
+def parseTime(s: str) -> Either[FormMessage, TimeOfDay] =
+    """
+    parseTime :: Text -> Either FormMessage TimeOfDay
+    -- as HH:MM, with :SS and am or pm after it if they're needed
+    """
+    either(const(Left(MsgInvalidTimeFormat())), ident, parseOnly(_time(), s))
+
+
+def _time_field(kind: str) -> Field[T.Any, TimeOfDay] = Field(
+    parseHelper$(parseTime),
+    _input(kind, time => show(time._replace(todSec=int(time.todSec)))),
+)
+
+
+#: timeField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m TimeOfDay
+#: -- which the browser helps with
+timeField = timeFieldTypeTime = _time_field('"time"')
+
+#: timeFieldTypeText :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m TimeOfDay
+#: -- which is just text
+timeFieldTypeText = _time_field('"text"')
+
+
+# HTML, and other kinds of text:
+
+
+#: htmlField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Html
+#: -- HTML that someone wrote, without anything that could run scripts, and
+#: --  with all of its tags closed
+htmlField: Field[T.Any, Html] = Field(
+    parseHelper$(s => Right(preEscapedToHtml(sanitizeBalance(s)))),
+    _view(
+        '<textarea :isReq:required="" id="#{theId}" name="#{name}" *{attrs}>#{value}',
+        renderHtml,
+    ),
+)
+
+
+@deriving(Ord, Read)
+data Textarea(unTextarea: str):
+    """
+    newtype Textarea = Textarea { unTextarea :: Text }
+    -- text of several lines, which has a <br> at each one's end as HTML
+    """
+
+    def __toMarkup__(self) -> Html = preEscapedToHtml(
+        _escape(self.unTextarea).replace("\r", "").replace("\n", "<br>")
+    )
+
+    def __toJSON__(self) -> Value = String(self.unTextarea)
+
+    @staticmethod
+    def __parseJSON__(value: Value) -> Either[str, Textarea] =
+        parseJSON(str, value).__fmap__(s => Textarea(s))
+
+    def __toPersistValue__(self) -> PersistValue = PersistText(self.unTextarea)
+
+    @staticmethod
+    def __fromPersistValue__(value: PersistValue) -> Either[str, Textarea] =
+        fromPersistValue(str, value).__fmap__(s => Textarea(s))
+
+    @staticmethod
+    def __sqlType__() -> SqlType = SqlString()
+
+
+def _escape(s: str) -> str = renderHtml(toHtml(s))
+
+
+#: textareaField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Textarea
+textareaField: Field[T.Any, Textarea] = Field(
+    parseHelper$(s => Right(Textarea(s))),
+    _view(
+        '<textarea id="#{theId}" name="#{name}" :isReq:required="" *{attrs}>#{value}',
+        .unTextarea,
+    ),
+)
+
+
+def hiddenField[A](tp: TypeForm[A]) -> Field[T.Any, A] =
+    """
+    hiddenField :: (Monad m, PathPiece p, RenderMessage (HandlerSite m) FormMessage) => Field m p
+    -- a field that isn't shown, for anything that can be a piece of a path
+    """
+    Field(
+        parseHelper$(s => _parsed_as(fromPathPiece(tp, s), MsgValueRequired())),
+        _view(
+            '<input type="hidden" id="#{theId}" name="#{name}" *{attrs} value="#{value}">',
+            toPathPiece,
+        ),
+    )
+
+
+#: textField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Text
+textField: Field[T.Any, str] = Field(parseHelper$(Right), _input('"text"', ident))
+
+#: passwordField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Text
+#: -- which never shows what was sent
+passwordField: Field[T.Any, str] = Field(
+    parseHelper$(Right),
+    _view(
+        '<input id="#{theId}" name="#{name}" *{attrs} type="password" :isReq:required="">',
+        str,
+    ),
+)
+
+
+def _as_text(address: bytes) -> str = address.decode("utf-8", "replace")
+
+
+#: emailField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Text
+#: -- one e-mail address, without any comments or spaces
+emailField: Field[T.Any, str] = Field(
+    parseHelper$(
+        s => _parsed_as(canonicalizeEmail(s).__fmap__(_as_text), MsgInvalidEmail(s))
+    ),
+    _input('"email"', ident),
+)
+
+
+def _emails(s: str) -> Either[FormMessage, str[]] =
+    (Left(MsgInvalidEmail(", ".join(bad))) if bad else Right(good)) where:
+        bad, good = partitionEithers([
+            either(
+                e => Left(f"{one} ({e})"),
+                address => Right(_as_text(toByteString(address))),
+                validate(one),
+            )
+            for one in s.split(",")
+        ])
+
+
+#: multiEmailField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m [Text]
+#: -- any number of addresses, with commas between them
+multiEmailField: Field[T.Any, str[]] = Field(
+    parseHelper$(_emails), _input('"email" multiple', ", ".join)
+)
+
+#: type AutoFocus = Bool
+type AutoFocus = bool
+
+_FOCUS = """
+$newline never
+<script>if (!('autofocus' in document.createElement('input'))) {document.getElementById('#{theId}').focus();}
+"""
+
+
+def searchField(auto_focus: AutoFocus) -> Field[T.Any, str] =
+    """
+    searchField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => AutoFocus -> Field m Text
+    -- whether it has the focus once the page is there
+    """
+    Field(
+        parseHelper$(Right),
+        (theId, name, attrs, value, isReq) => mconcat([
+            _view(
+                '<input id="#{theId}" name="#{name}" *{attrs} type="search"'
+                + ' :isReq:required="" :autoFocus:autofocus="" value="#{value}">',
+                str,
+                autoFocus=auto_focus,
+            )(theId, name, attrs, value, isReq),
+            *([
+                whamlet(_FOCUS, theId=theId),
+                toWidget(lucius(
+                    "##{theId} { -webkit-appearance: textfield }", theId=theId
+                )),
+            ] if auto_focus else []),
+        ]),
+    )
+
+
+#: urlField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Text
+#: -- a whole URL, with its scheme
+urlField: Field[T.Any, str] = Field(
+    parseHelper$(s => maybe(Left(MsgInvalidUrl(s)), const(Right(s)), parseURI(s))),
+    _input("url", ident),
+)
+
+_color = _re.compile(r"#[0-9a-fA-F]{6}")
+
+#: colorField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Text
+#: -- as #rrggbb
+colorField: Field[T.Any, str] = Field(
+    parseHelper$(
+        s => Right(s) if _color.fullmatch(s) else Left(MsgInvalidHexColorFormat(s))
+    ),
+    _view(
+        "<input ##{theId} name=#{name} *{attrs} type=color value=#{value}>", ident
+    ),
+)
+
+
+case def _local_time:
+    type(text: str, parts: str[]) -> Either[FormMessage, LocalTime]
+    case(_, [day, time]) = parseDate(day).__bind__(
+        d => parseTime(time).__fmap__(LocalTime$(d))
+    )
+    case(text, _) = Left(MsgInvalidDatetimeFormat(text))
+
+
+#: datetimeLocalField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m LocalTime
+datetimeLocalField: Field[T.Any, LocalTime] = Field(
+    parseHelper$(s => _local_time(s, _re.split("[T ]", s))),
+    _view(
+        "<input type=datetime-local ##{theId} name=#{name} value=#{value} *{attrs} :isReq:required>",
+        show,
+    ),
+)
+
+
+# Yes or no:
+
+
+_YES = fd{"yes": True, "on": True, "true": True, "no": False, "false": False}
+
+
+case def _bool:
+    type(values: str[]) -> Either[FormMessage, Maybe[bool]]
+    case([] | ["" | "none", *_]) = Right(nothing)
+    case([x, *_]) =
+        Right(Just(_YES[x])) if x in _YES else Left(MsgInvalidBool(x))
+
+
+_BOOL = """
+$if not isReq
+    <input id=#{theId}-none *{attrs} type=radio name=#{name} value=none checked>
+    <label for=#{theId}-none>_{none}
+<input id=#{theId}-yes *{attrs} type=radio name=#{name} value=yes :isYes:checked>
+<label for=#{theId}-yes>_{yes}
+<input id=#{theId}-no *{attrs} type=radio name=#{name} value=no :isNo:checked>
+<label for=#{theId}-no>_{no}
+"""
+
+
+#: boolField :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m Bool
+#: -- radio buttons for yes and no
+boolField: Field[T.Any, bool] = Field(
+    (values, _files) => pure(_bool(values)),
+    (theId, name, attrs, value, isReq) => _view(
+        _BOOL,
+        str,
+        none=MsgSelectNone(),
+        yes=MsgBoolYes(),
+        no=MsgBoolNo(),
+        isYes=value == Right(True),
+        isNo=value == Right(False),
+    )(theId, name, attrs, value, isReq),
+)
+
+#: checkBoxField :: Monad m => Field m Bool
+#: -- where nothing is sent unless it's checked, so it can't be told from a form
+#: --  without the field
+checkBoxField: Field[T.Any, bool] = Field(
+    (values, _files) => pure(Right(Just(list(values[:1]) in (["yes"], ["on"])))),
+    (theId, name, attrs, value, isReq) => _view(
+        "<input id=#{theId} *{attrs} type=checkbox name=#{name} value=yes :isYes:checked>",
+        str,
+        isYes=value == Right(True),
+    )(theId, name, attrs, value, isReq),
+)
+
+
+# Choices:
+
+
+data Option[A](
+    optionDisplay: str,
+    optionInternalValue: A,
+    optionExternalValue: str,
+):
+    """
+    data Option a = Option
+        { optionDisplay :: Text
+        , optionInternalValue :: a
+        , optionExternalValue :: Text
+        }
+    -- something to choose: what it says, its value, and what's sent for it
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Option[B] = Option(
+        self.optionDisplay,
+        func(self.optionInternalValue),
+        self.optionExternalValue,
+    )
+
+
+union AnyOptionList[A]:
+    """
+    data OptionList a
+        = OptionList
+            { olOptions :: [Option a]
+            , olReadExternal :: Text -> Maybe a
+            }
+        | OptionListGrouped
+            { olOptionsGrouped :: [(Text, [Option a])]
+            , olReadExternalGrouped :: Text -> Maybe a
+            }
+    -- all that can be chosen, perhaps in groups with a label each, and a
+    --  function from what's sent
+    """
+    data OptionList(olOptions: Option[A][], olReadExternal: str -> Maybe[A])
+
+    data OptionListGrouped(
+        olOptionsGrouped: (str; Option[A][])[],
+        olReadExternalGrouped: str -> Maybe[A],
+    )
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> AnyOptionList[B]
+            case(OptionList(options, read), func) = OptionList(
+                [o.__fmap__(func) for o in options],
+                s => read(s).__fmap__(func),
+            )
+            case(OptionListGrouped(groups, read), func) = OptionListGrouped(
+                [
+                    (name, [o.__fmap__(func) for o in options])
+                    for name, options in groups
+                ],
+                s => read(s).__fmap__(func),
+            )
+
+
+case def _flattened:
+    """The options of any list, whatever groups they're in."""
+    type(options: AnyOptionList[T.Any]) -> Option[T.Any][]
+    case(OptionList(options, _)) = options
+    case(OptionListGrouped(groups, _)) = [o for _, options in groups for o in options]
+
+
+case def _read_external:
+    type(options: AnyOptionList[T.Any], s: str) -> Maybe[T.Any]
+    case(OptionList(_, read), s) = read(s)
+    case(OptionListGrouped(_, read), s) = read(s)
+
+
+def _reader[A](options: Option[A][]) -> str -> Maybe[A] =
+    (s => Just(found[s]) if s in found else nothing) where:
+        found = {o.optionExternalValue: o.optionInternalValue for o in options}
+
+
+def mkOptionList[A](options: Option[A][]) -> AnyOptionList[A] =
+    """
+    mkOptionList :: [Option a] -> OptionList a
+    """
+    OptionList(options, _reader(options))
+
+
+def mkOptionListGrouped[A](groups: (str; Option[A][])[]) -> AnyOptionList[A] =
+    """
+    mkOptionListGrouped :: [(Text, [Option a])] -> OptionList a
+    """
+    OptionListGrouped(groups, _reader([o for _, options in groups for o in options]))
+
+
+def optionsPairs[A](pairs: (T.Any; A)[]) -> HandlerFor[T.Any, AnyOptionList[A]] =
+    """
+    optionsPairs :: (MonadHandler m, RenderMessage (HandlerSite m) msg) => [(msg, a)] -> m (OptionList a)
+    -- from what each value says, which can be any message. Their numbers, from
+    --  1, are what's sent.
+    """
+    getMessageRender.__fmap__(render => mkOptionList([
+        Option(render(msg), x, str(i)) for i, (msg, x) in enumerate(pairs, 1)
+    ]))
+
+
+def optionsPairsGrouped[A](
+    groups: (T.Any; (T.Any; A)[])[],
+) -> HandlerFor[T.Any, AnyOptionList[A]] =
+    """
+    optionsPairsGrouped :: (MonadHandler m, RenderMessage (HandlerSite m) msg) => [(msg, [(msg, a)])] -> m (OptionList a)
+    """
+    getMessageRender.__fmap__(render => mkOptionListGrouped([
+        (render(name), [
+            Option(render(msg), x, str(i)) for i, (msg, x) in enumerate(pairs, start)
+        ])
+        for start, (name, pairs) in zip(
+            scan((n, group) => n + len(group[1]), groups, 1), groups
+        )
+    ]))
+
+
+def optionsEnum[A](tp: TypeForm[A]) -> HandlerFor[T.Any, AnyOptionList[A]] =
+    """
+    optionsEnum :: (MonadHandler m, Show a, Enum a, Bounded a) => m (OptionList a)
+    -- every value of a type, as it's shown
+    """
+    optionsPairs([(show(x), x) for x in _every(tp)])
+
+
+def _every[A](tp: TypeForm[A]) -> A[] = list(
+    enumFromTo(minBound(tp), maxBound(tp))
+)
+
+
+@do
+async def _options_from[R, A](
+    entity: type[R],
+    filters: Filter[R][],
+    opts: SelectOpt[R][],
+    display: R -> T.Any,
+    value_of: Entity[R] -> A,
+) -> HandlerFor[T.Any, AnyOptionList[A]]:
+    render = await getMessageRender
+    found = await runDB(selectList(entity, filters, opts))
+    return HandlerFor.__pure__(mkOptionList([
+        Option(
+            render(display(row.entityVal)),
+            value_of(row),
+            toPathPiece(row.entityKey),
+        )
+        for row in found
+    ]))
+
+
+def optionsPersist[R](
+    entity: type[R],
+    filters: Filter[R][],
+    opts: SelectOpt[R][],
+    display: R -> T.Any,
+) -> HandlerFor[T.Any, AnyOptionList[Entity[R]]] =
+    """
+    optionsPersist ::
+        (YesodPersist site, RenderMessage site msg, ...)
+        => [Filter a] -> [SelectOpt a] -> (a -> msg) -> HandlerFor site (OptionList (Entity a))
+    -- a choice of an entity's rows
+    """
+    _options_from(entity, filters, opts, display, ident)
+
+
+def optionsPersistKey[R](
+    entity: type[R],
+    filters: Filter[R][],
+    opts: SelectOpt[R][],
+    display: R -> T.Any,
+) -> HandlerFor[T.Any, AnyOptionList[Key[R]]] =
+    """
+    optionsPersistKey ::
+        (YesodPersist site, RenderMessage site msg, ...)
+        => [Filter a] -> [SelectOpt a] -> (a -> msg) -> HandlerFor site (OptionList (Key a))
+    """
+    _options_from(entity, filters, opts, display, .entityKey)
+
+
+def _sent_for(options: Option[T.Any][], value: Either[str, T.Any]) -> str =
+    """What's sent for a value, or what was sent instead of one."""
+    either(
+        ident,
+        x => next(
+            (o.optionExternalValue for o in options if o.optionInternalValue == x), ""
+        ),
+        value,
+    )
+
+
+case def _selected:
+    """What was chosen."""
+    type(
+        options: AnyOptionList[T.Any],
+        values: str[],
+    ) -> Either[FormMessage, Maybe[T.Any]]
+    case(_, [] | ["" | "none", *_]) = Right(nothing)
+    case(options, [x, *_]) =
+        maybe(Left(MsgInvalidEntry(x)), y => Right(Just(y)), _read_external(options, x))
+
+
+#: the widgets that a field of choices is made of: what goes around all of it,
+#:  given its id, name, and attributes; the choice of nothing, given the id, the
+#:  name, and whether it's chosen; and any other one, given the id, name, and
+#:  attributes, what's sent, whether it's chosen, and what it says
+type _Outside = (
+    str, str, (str; str)[], WidgetFor[T.Any, Unit]
+) -> WidgetFor[T.Any, Unit]
+type _OnNone = (str, str, bool) -> WidgetFor[T.Any, Unit]
+type _OnOption = (
+    str, str, (str; str)[], str, bool, str
+) -> WidgetFor[T.Any, Unit]
+
+
+def selectFieldHelper[A](
+    outside: _Outside,
+    on_none: _OnNone,
+    on_option: _OnOption,
+    on_group: Maybe[str -> WidgetFor[T.Any, Unit]],
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A] =
+    """
+    selectFieldHelper ::
+        (Eq a, RenderMessage site FormMessage)
+        => (Text -> Text -> [(Text, Text)] -> WidgetFor site () -> WidgetFor site ())
+        -> (Text -> Text -> Bool -> WidgetFor site ())
+        -> (Text -> Text -> [(Text, Text)] -> Text -> Bool -> Text -> WidgetFor site ())
+        -> Maybe (Text -> WidgetFor site ())
+        -> HandlerFor site (OptionList a) -> Field (HandlerFor site) a
+    -- a field of choices that looks like something else: what's around it, and
+    --  each choice. The choice of nothing is only there if it's not required.
+    """
+    Field(
+        (values, _files) => options.__fmap__(_selected$(?, values)),
+        (theId, name, attrs, value, isReq) => outside(
+            theId,
+            name,
+            attrs,
+            handlerToWidget(options) `bind` (found => mconcat([
+                WidgetFor.__pure__(()),
+                *([] if isReq else [on_none(
+                    theId,
+                    name,
+                    _sent_for(_flattened(found), value)
+                    not in map(.optionExternalValue, _flattened(found)),
+                )]),
+                *_choices(
+                    on_group,
+                    on_option$(
+                        theId,
+                        name,
+                        [("required", "required"), *attrs] if isReq else attrs,
+                    ),
+                    _sent_for(_flattened(found), value),
+                    found,
+                ),
+            ])),
+        ),
+    )
+
+
+case def _choices:
+    type(
+        on_group: Maybe[str -> WidgetFor[T.Any, Unit]],
+        on_option: (str, bool, str) -> WidgetFor[T.Any, Unit],
+        chosen: str,
+        options: AnyOptionList[T.Any],
+    ) -> WidgetFor[T.Any, Unit][]
+    case(_, on_option, chosen, OptionList(options, _)) = [
+        on_option(
+            o.optionExternalValue, o.optionExternalValue == chosen, o.optionDisplay
+        )
+        for o in options
+    ]
+    case(on_group, on_option, chosen, OptionListGrouped(groups, read)) = [
+        widget
+        for name, options in groups
+        for widget in [
+            *maybe([], func => [func(name)], on_group),
+            *_choices(on_group, on_option, chosen, OptionList(options, read)),
+        ]
+    ]
+
+
+def selectField[A](
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A] =
+    """
+    selectField :: (Eq a, RenderMessage site FormMessage) => HandlerFor site (OptionList a) -> Field (HandlerFor site) a
+    -- one of some options: selectField(optionsEnum(Color))
+    """
+    selectFieldHelper(
+        (theId, name, attrs, inside) => whamlet(
+            "$newline never\n<select ##{theId} name=#{name} *{attrs}>^{inside}",
+            theId=theId,
+            name=name,
+            attrs=attrs,
+            inside=inside,
+        ),
+        (_id, _name, isSel) => whamlet(
+            "$newline never\n<option value=none :isSel:selected>_{none}",
+            isSel=isSel,
+            none=MsgSelectNone(),
+        ),
+        (_id, _name, _attrs, value, isSel, text) => whamlet(
+            "$newline never\n<option value=#{value} :isSel:selected>#{text}",
+            value=value,
+            isSel=isSel,
+            text=text,
+        ),
+        Just(label => whamlet("<optgroup label=#{label}>", label=label)),
+        options,
+    )
+
+
+def selectFieldList[A](pairs: (T.Any; A)[]) -> Field[T.Any, A] =
+    """
+    selectFieldList :: (Eq a, RenderMessage site FormMessage, RenderMessage site msg) => [(msg, a)] -> Field (HandlerFor site) a
+    """
+    selectField(optionsPairs(pairs))
+
+
+def selectFieldListGrouped[A](groups: (T.Any; (T.Any; A)[])[]) -> Field[T.Any, A] =
+    """
+    selectFieldListGrouped ::
+        (Eq a, RenderMessage site FormMessage, RenderMessage site msg)
+        => [(msg, [(msg, a)])] -> Field (HandlerFor site) a
+    """
+    selectField(optionsPairsGrouped(groups))
+
+
+def withRadioField[A](
+    on_none: (str, WidgetFor[T.Any, Unit]) -> WidgetFor[T.Any, Unit],
+    on_option: (str, str, bool, str, WidgetFor[T.Any, Unit]) -> WidgetFor[T.Any, Unit],
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A] =
+    """
+    withRadioField ::
+        (Eq a, RenderMessage site FormMessage)
+        => (Text -> WidgetFor site () -> WidgetFor site ())
+        -> (Text -> Text -> Bool -> Text -> WidgetFor site () -> WidgetFor site ())
+        -> HandlerFor site (OptionList a) -> Field (HandlerFor site) a
+    -- radio buttons, with what to put around each: that of nothing, given the
+    --  field's id and the button, and the others, given the id, what's sent,
+    --  whether it's chosen, what it says, and the button
+    """
+    selectFieldHelper(
+        (theId, _name, _attrs, inside) => whamlet(
+            "$newline never\n<div ##{theId}>^{inside}", theId=theId, inside=inside
+        ),
+        (theId, name, isSel) => on_none(theId, whamlet(
+            "$newline never\n<input id=#{theId}-none type=radio name=#{name} value=none :isSel:checked>",
+            theId=theId,
+            name=name,
+            isSel=isSel,
+        )),
+        (theId, name, attrs, value, isSel, text) => on_option(
+            theId,
+            value,
+            isSel,
+            text,
+            whamlet(
+                "<input id=#{theId}-#{value} type=radio name=#{name} value=#{value} :isSel:checked *{attrs}>",
+                theId=theId,
+                name=name,
+                attrs=attrs,
+                value=value,
+                isSel=isSel,
+            ),
+        ),
+        nothing,
+        options,
+    )
+
+
+_RADIO_NONE = """
+$newline never
+<div .radio>
+    <label for=#{theId}-none>
+        <div>
+            ^{button}
+            _{none}
+"""
+
+_RADIO = r"""
+$newline never
+<div .radio>
+    <label for=#{theId}-#{value}>
+        <div>
+            ^{button}
+            \#{text}
+"""
+
+_RADIO_NONE_ = """
+$newline never
+<.radio>
+  ^{button}
+  <label for=#{theId}-none>
+    _{none}
+"""
+
+_RADIO_ = r"""
+$newline never
+<.radio>
+  ^{button}
+  <label for=#{theId}-#{value}>
+    \#{text}
+"""
+
+
+def _radio[A](
+    none: str,
+    some: str,
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A] = withRadioField(
+    (theId, button) => whamlet(none, theId=theId, button=button, none=MsgSelectNone()),
+    (theId, value, _isSel, text, button) => whamlet(
+        some, theId=theId, value=value, text=text, button=button
+    ),
+    options,
+)
+
+
+def radioField[A](
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A] =
+    """
+    radioField :: (Eq a, RenderMessage site FormMessage) => HandlerFor site (OptionList a) -> Field (HandlerFor site) a
+    -- one of some options, each with a radio button in its label
+    """
+    _radio(_RADIO_NONE, _RADIO, options)
+
+
+def radioField_[A](
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A] =
+    """
+    radioField' :: (Eq a, RenderMessage site FormMessage) => HandlerFor site (OptionList a) -> Field (HandlerFor site) a
+    -- radioField, with the buttons before their labels
+    """
+    _radio(_RADIO_NONE_, _RADIO_, options)
+
+
+def radioFieldList[A](pairs: (T.Any; A)[]) -> Field[T.Any, A] =
+    """
+    radioFieldList :: (Eq a, RenderMessage site FormMessage, RenderMessage site msg) => [(msg, a)] -> Field (HandlerFor site) a
+    """
+    radioField(optionsPairs(pairs))
+
+
+# Several choices:
+
+
+case def _all_selected:
+    type(
+        options: AnyOptionList[T.Any],
+        values: str[],
+    ) -> Either[str, Maybe[T.Any[]]]
+    case(_, []) = Right(nothing)
+    case(options, values) = (
+        Left("Error parsing values")
+        if nothing in found
+        else Right(Just([x for one in found for x in one]))
+    ) where:
+        found = [_read_external(options, x) for x in values]
+
+
+def _multi[A](
+    template: str,
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A[]] =
+    """A field whose template has opts: pairs of an option, and whether it's chosen."""
+    Field(
+        (values, _files) => options.__fmap__(_all_selected$(?, values)),
+        (theId, name, attrs, value, isReq) => handlerToWidget(options) `bind` (
+            found => whamlet(
+                template,
+                theId=theId,
+                name=name,
+                attrs=attrs,
+                isReq=isReq,
+                opts=[
+                    (o, either(const(False), (o.optionInternalValue in .), value))
+                    for o in _flattened(found)
+                ],
+            )
+        ),
+    )
+
+
+_MULTI_SELECT = """
+<select ##{theId} name=#{name} :isReq:required multiple *{attrs}>
+    $forall (opt, optsel) <- opts
+        <option value=#{optionExternalValue opt} :optsel:selected>#{optionDisplay opt}
+"""
+
+_CHECKBOXES = """
+<span ##{theId}>
+    $forall (opt, optsel) <- opts
+        <label>
+            <input type=checkbox name=#{name} value=#{optionExternalValue opt} *{attrs} :optsel:checked>
+            #{optionDisplay opt}
+"""
+
+_CHECKBOXES_ = """
+<span ##{theId}>
+    $forall (opt, optsel) <- opts
+        <input id=#{theId}-#{optionExternalValue opt} type=checkbox name=#{name} value=#{optionExternalValue opt} *{attrs} :optsel:checked>
+        <label for=#{theId}-#{optionExternalValue opt}>
+            #{optionDisplay opt}
+"""
+
+
+def multiSelectField[A](
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A[]] =
+    """
+    multiSelectField :: Eq a => HandlerFor site (OptionList a) -> Field (HandlerFor site) [a]
+    -- any number of some options. If nothing is chosen, there's no value, so
+    --  this is mostly for aopt.
+    """
+    _multi(_MULTI_SELECT, options)
+
+
+def multiSelectFieldList[A](pairs: (T.Any; A)[]) -> Field[T.Any, A[]] =
+    """
+    multiSelectFieldList :: (Eq a, RenderMessage site msg) => [(msg, a)] -> Field (HandlerFor site) [a]
+    """
+    multiSelectField(optionsPairs(pairs))
+
+
+def checkboxesField[A](
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A[]] =
+    """
+    checkboxesField :: Eq a => HandlerFor site (OptionList a) -> Field (HandlerFor site) [a]
+    -- multiSelectField, with a checkbox in the label of each option
+    """
+    _multi(_CHECKBOXES, options)
+
+
+def checkboxesField_[A](
+    options: HandlerFor[T.Any, AnyOptionList[A]],
+) -> Field[T.Any, A[]] =
+    """
+    checkboxesField' :: Eq a => HandlerFor site (OptionList a) -> Field (HandlerFor site) [a]
+    -- checkboxesField, with the checkboxes before their labels
+    """
+    _multi(_CHECKBOXES_, options)
+
+
+def checkboxesFieldList[A](pairs: (T.Any; A)[]) -> Field[T.Any, A[]] =
+    """
+    checkboxesFieldList :: (Eq a, RenderMessage site msg) => [(msg, a)] -> Field (HandlerFor site) [a]
+    """
+    checkboxesField(optionsPairs(pairs))
+
+
+# Files:
+
+
+#: fileField :: Monad m => Field m FileInfo
+fileField: Field[T.Any, FileInfo] = Field(
+    (_values, files) => pure(Right(listToMaybe(files))),
+    _view(
+        "<input id=#{theId} name=#{name} *{attrs} type=file :isReq:required>",
+        .fileName,
+    ),
+    Multipart(),
+)
+
+
+def fileAFormReq(fs: T.Any) -> AForm[T.Any, FileInfo] =
+    """
+    fileAFormReq :: (MonadHandler m, RenderMessage (HandlerSite m) FormMessage) => FieldSettings (HandlerSite m) -> AForm m FileInfo
+    """
+    areq(fileField, fs)
+
+
+def fileAFormOpt(fs: T.Any) -> AForm[T.Any, Maybe[FileInfo]] =
+    """
+    fileAFormOpt :: MonadHandler m => FieldSettings (HandlerSite m) -> AForm m (Maybe FileInfo)
+    """
+    aopt(fileField, fs)
+
+
+__all__ = [
+    "AnyOptionList",
+    "AutoFocus",
+    "boolField",
+    "checkboxesField",
+    "checkboxesField_",
+    "checkboxesFieldList",
+    "checkBoxField",
+    "colorField",
+    "datetimeLocalField",
+    "dayField",
+    "defaultFormMessage",
+    "doubleField",
+    "emailField",
+    "fileAFormOpt",
+    "fileAFormReq",
+    "fileField",
+    "hiddenField",
+    "htmlField",
+    "intField",
+    "mkOptionList",
+    "mkOptionListGrouped",
+    "multiEmailField",
+    "multiSelectField",
+    "multiSelectFieldList",
+    "Option",
+    "OptionList",
+    "OptionListGrouped",
+    "optionsEnum",
+    "optionsPairs",
+    "optionsPairsGrouped",
+    "optionsPersist",
+    "optionsPersistKey",
+    "parseDate",
+    "parseTime",
+    "passwordField",
+    "radioField",
+    "radioField_",
+    "radioFieldList",
+    "searchField",
+    "selectField",
+    "selectFieldHelper",
+    "selectFieldList",
+    "selectFieldListGrouped",
+    "Textarea",
+    "textareaField",
+    "textField",
+    "timeField",
+    "timeFieldTypeText",
+    "timeFieldTypeTime",
+    "urlField",
+    "withRadioField",
+]

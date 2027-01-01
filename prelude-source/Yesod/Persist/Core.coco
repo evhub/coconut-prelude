@@ -1,0 +1,222 @@
+"""
+Yesod.Persist.Core: running a database's actions in handlers, and those of them
+that end the handler if something isn't there, or is there already.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO
+from prelude.base.do_notation import do
+from prelude.base.instances import method, noInstance
+from prelude.base.types import Just, Nothing, Unit, maybe, nothing
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.Trans.Resource import allocate, unprotect
+from prelude.Data.Conduit import ConduitT, transPipe
+from prelude.Data.Pool import destroyResource, putResource, takeResource
+from prelude.Database.Persist import (
+    Entity,
+    Key,
+    Unique,
+    checkUnique,
+    get,
+    getBy,
+    insert,
+    persistUniqueToFieldNames,
+)
+from prelude.Database.Persist.Sql import ConnectionPool, runSqlPool
+from prelude.Database.Persist.SqlBackend import SqlPersistT
+from prelude.Yesod.Core.Handler import getYesod, respondSource
+from prelude.Yesod.Core.Types import (
+    ContentType,
+    ErrorResponse,
+    HandlerFor,
+    HCError,
+    InvalidArgs,
+    NotFound,
+    TypedContent,
+    handlerFor,
+    liftHandler,
+    runHandlerFor,
+    throwContents,
+)
+
+#: type YesodDB site = ReaderT (YesodPersistBackend site) (HandlerFor site)
+#: -- what's done with a site's database, in which liftHandler does what
+#: --  handlers can
+type YesodDB[A] = SqlPersistT[A]
+
+
+data DBRunner(runDBRunner: YesodDB[T.Any] -> HandlerFor[T.Any, T.Any]):
+    """
+    newtype DBRunner site = DBRunner { runDBRunner :: forall a. YesodDB site a -> HandlerFor site a }
+    -- runs parts of one transaction
+    """
+
+
+class YesodPersist:
+    """
+    class YesodPersist site where runDB :: YesodDB site a -> HandlerFor site a
+    class YesodPersist site => YesodPersistRunner site where
+        getDBRunner :: HandlerFor site (DBRunner site, HandlerFor site ())
+    -- a base class for sites with a database, which only need to say where
+    --  their connections are
+    """
+
+    def __dbPool__(self) -> ConnectionPool = noInstance("YesodPersist", self)
+
+    def __runDB__(self, action: YesodDB[T.Any]) -> HandlerFor[T.Any, T.Any] =
+        defaultRunDB(_pool_of, action)
+
+    def __getDBRunner__(
+        self,
+    ) -> HandlerFor[T.Any, (DBRunner; HandlerFor[T.Any, Unit])] =
+        defaultGetDBRunner(_pool_of)
+
+
+def _pool_of(site: T.Any) -> ConnectionPool = method(site, "__dbPool__")()
+
+
+def runDB[A](action: YesodDB[A]) -> HandlerFor[T.Any, A] =
+    """
+    runDB :: YesodPersist site => YesodDB site a -> HandlerFor site a
+    """
+    getYesod `bind` (site => method(site, "__runDB__")(action))
+
+
+def _on(action: YesodDB[T.Any], conn: T.Any) -> HandlerFor[T.Any, T.Any] =
+    liftHandler(runReaderT(action, conn))
+
+
+def defaultRunDB[A](
+    getPool: T.Any -> ConnectionPool,
+    action: YesodDB[A],
+) -> HandlerFor[T.Any, A] =
+    """
+    defaultRunDB :: PersistConfig c => (site -> c) -> (site -> PersistConfigPool c) -> PersistConfigBackend c (HandlerFor site) a -> HandlerFor site a
+    """
+    handlerFor(hd => runSqlPool(
+        ReaderT(conn => runHandlerFor(_on(action, conn), hd)),
+        getPool(hd.handlerEnv.rheSite),
+    ))
+
+
+@do
+async def defaultGetDBRunner(
+    getPool: T.Any -> ConnectionPool,
+) -> HandlerFor[T.Any, (DBRunner; HandlerFor[T.Any, Unit])]:
+    """
+    defaultGetDBRunner :: (site -> Pool SqlBackend) -> HandlerFor site (DBRunner site, HandlerFor site ())
+    -- a transaction that goes on for as long as the request, and what ends it:
+    --  it's undone if that hasn't been run by then
+    """
+    pool = getPool(await getYesod)
+    key, (conn, home) = await allocate(
+        takeResource(pool) `bind` (
+            taken => taken[0].connBegin(nothing).__fmap__(const(taken))
+        ),
+        taken => taken[0].connRollback `bind` (
+            _ => destroyResource(pool, taken[1], taken[0])
+        ),
+    )
+    finish = liftIO(
+        conn.connCommit
+        `bind` (_ => putResource(home, conn))
+        `bind` (_ => unprotect(key))
+    ).__fmap__(const(()))
+    return HandlerFor.__pure__((DBRunner(_on$(?, conn)), finish))
+
+
+#: getDBRunner :: YesodPersistRunner site => HandlerFor site (DBRunner site, HandlerFor site ())
+getDBRunner: HandlerFor[T.Any, (DBRunner; HandlerFor[T.Any, Unit])] = (
+    getYesod `bind` (site => method(site, "__getDBRunner__")())
+)
+
+
+@do
+async def runDBSource(
+    source: ConduitT[T.Any, T.Any, Unit],
+) -> ConduitT[T.Any, T.Any, Unit]:
+    """
+    runDBSource :: YesodPersistRunner site => ConduitT () a (YesodDB site) () -> ConduitT () a (HandlerFor site) ()
+    -- a source that reads from the database as it goes, all of it in a
+    --  transaction of its own
+    """
+    runner, finish = await liftHandler(getDBRunner)
+    await transPipe(runner.runDBRunner, source)
+    return liftHandler(finish)
+
+
+def respondSourceDB(
+    content_type: ContentType,
+    source: ConduitT[T.Any, T.Any, Unit],
+) -> HandlerFor[T.Any, TypedContent] =
+    """
+    respondSourceDB :: YesodPersistRunner site => ContentType -> ConduitT () (Flush Builder) (YesodDB site) () -> HandlerFor site TypedContent
+    """
+    respondSource(content_type, runDBSource(source))
+
+
+# Actions that can end the handler:
+
+
+def _end_with(error: ErrorResponse) -> SqlPersistT[T.Any] =
+    liftIO(throwContents(HCError(error)))
+
+
+def _or_404(found: SqlPersistT[T.Any]) -> SqlPersistT[T.Any] =
+    found.__bind__(maybe$(_end_with(NotFound()), ReaderT.__pure__))
+
+
+def get404[R](key: Key[R]) -> SqlPersistT[R] =
+    """
+    get404 :: Key val -> ReaderT backend m val
+    -- the row with a key, or else the page for what isn't there
+    """
+    _or_404(get(key))
+
+
+def getBy404[R](key: Unique[R]) -> SqlPersistT[Entity[R]] =
+    """
+    getBy404 :: Unique val -> ReaderT backend m (Entity val)
+    """
+    _or_404(getBy(key))
+
+
+@do
+async def insert400[R](record: R) -> SqlPersistT[Key[R]]:
+    """
+    insert400 :: val -> ReaderT backend m (Key val)
+    -- inserts a row, unless one of its unique keys is in use, which is said to
+    --  be the request's fault, with the names of the key's fields
+    """
+    match await checkUnique(record):
+        case Just(key):
+            return _end_with(
+                InvalidArgs([name for name, _ in persistUniqueToFieldNames(key)])
+            )
+        case Nothing():
+            return insert(record)
+
+
+def insert400_(record: T.Any) -> SqlPersistT[Unit] =
+    """
+    insert400_ :: val -> ReaderT backend m ()
+    """
+    insert400(record).__fmap__(const(()))
+
+
+__all__ = [
+    "YesodPersist",
+    "runDB",
+    "defaultRunDB",
+    "getDBRunner",
+    "defaultGetDBRunner",
+    "DBRunner",
+    "runDBSource",
+    "respondSourceDB",
+    "YesodDB",
+    "get404",
+    "getBy404",
+    "insert400",
+    "insert400_",
+]

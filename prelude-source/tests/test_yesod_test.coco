@@ -1,0 +1,770 @@
+"""Tests for prelude.Yesod.Test."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.classes import liftA2, mappend, mconcat
+from prelude.base.types import (
+    Just, Left, Nothing, Right, Unit, error, maybe,
+)
+from prelude.Data.CaseInsensitive import mk
+from prelude.Control.Monad.Trans.RWS import RWST
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Network.HTTP.Types import (
+    status201,
+    status301,
+    status303,
+    status415,
+    status418,
+)
+from prelude.Network.Wai import responseLBS
+from prelude.Test.Hspec.Core.Runner import runSpec
+from prelude.Test.HUnit import HUnitFailure
+from prelude.tests.helpers import raised
+from prelude.tests.yesod_helpers import Keyed
+from prelude.Text.Blaze.Html import toHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.HTML.DOM import parseLT
+from prelude.Web.Cookie import SetCookie
+from prelude.Yesod.Core import *  # NOQA (used by the sites)
+from prelude.Yesod.Core.Handler import getYesod
+from prelude.Yesod.Form import *  # NOQA (used by the sites)
+from prelude.Yesod.Test import *  # NOQA (all of it is tested)
+from prelude.Yesod.Test.CssQuery import (
+    ByAttrContains,
+    ByAttrEquals,
+    ByAttrExists,
+    ByClass,
+    ById,
+    ByTagName,
+    DeepChildren,
+    DirectChildren,
+    parseQuery,
+)
+from prelude.Yesod.Test.Internal import contentTypeHeaderIsUtf8, getBodyTextPreview
+from prelude.Yesod.Test.TransversingCSS import findAttributeBySelector, findBySelector
+
+# CSS selectors:
+
+
+@pytest.mark.parametrize("query, expected", [
+    ("strong", [[DeepChildren([ByTagName("strong")])]]),
+    (
+        "strong > i",
+        [[DeepChildren([ByTagName("strong")]), DirectChildren([ByTagName("i")])]],
+    ),
+    (
+        " strong.bar, #foo",
+        [
+            [DeepChildren([ByTagName("strong"), ByClass("bar")])],
+            [DeepChildren([ById("foo")])],
+        ],
+    ),
+    (
+        "[a][b=c d][e*='f]']",
+        [
+            [
+                DeepChildren(
+                    [
+                        ByAttrExists("a"),
+                        ByAttrEquals("b", "c d"),
+                        ByAttrContains("e", "f]"),
+                    ]
+                )
+            ]
+        ],
+    ),
+])
+def test_queries(query: str, expected: T.Any) -> None:
+    assert parseQuery(query) == Right(expected)
+
+
+def test_queries_that_are_not_understood() -> None:
+    assert parseQuery("a:hover") `isinstance` Left
+    assert findBySelector(b"<p>", "p >") `isinstance` Left
+
+
+@pytest.mark.parametrize("html, query, expected", [
+    (
+        "<html><head><title>foo</title></head><body><p>Hello World</p></body></html>",
+        "body > p",
+        ["<p>Hello World</p>"],
+    ),
+    (
+        "<html><body><br><p>Hello World</p></body></html>",
+        "body > p",
+        ["<p>Hello World</p>"],
+    ),
+    (
+        "<input name='_token' type='hidden' value='foo'><form class='foo'><input name='_token' type='hidden' value='bar'></form>",
+        "form.foo input[name=_token][type=hidden][value]",
+        ['<input name="_token" type="hidden" value="bar" />'],
+    ),
+    ("<html><p><b><i><u>hello</u></i></b></p></html>", "p > b u", ["<u>hello</u>"]),
+    (
+        "<html><p class='foo-bar'><b><u>hello</u></b></p></html>",
+        "p.foo-bar u",
+        ["<u>hello</u>"],
+    ),
+    ("<html><p><b><i>hello</i></b></p></html>", "p i", ["<i>hello</i>"]),
+    (
+        "<html><p><i>a</i><b><i>b</i></b></p></html>",
+        "p > i, b",
+        ["<i>a</i>", "<b><i>b</i></b>"],
+    ),
+    (
+        "<p id=ab>1</p><p id=cb>2</p>",
+        "[id$=b]",
+        ['<p id="ab">1</p>', '<p id="cb">2</p>'],
+    ),
+    ("<p id=ab>1</p><p id=cb>2</p>", "[id^=a]", ['<p id="ab">1</p>']),
+])
+def test_finding_by_selector(html: str, query: str, expected: str[]) -> None:
+    assert findBySelector(html.encode(), query) == Right(expected)
+
+
+def test_attributes_by_selector() -> None:
+    found = findAttributeBySelector(b"<a href=x>1</a><a>2</a>", "a", "href")
+    assert found == Right([["x"], []])
+
+
+def test_documents_as_html() -> None:
+    page = "<p>a &lt; b<br />c</p><script>1 < 2</script>"
+    shown = renderHtml(toHtml(parseLT(f"<html><body>{page}</body></html>")))
+    assert shown == f"<!DOCTYPE HTML>\n<html><body>{page}</body></html>"
+
+
+def test_bodies_that_are_text() -> None:
+    kinds = [
+        b"application/custom; charset=UTF-8",
+        b"application/custom; charset=us-ascii",
+        b"text/html",
+        b"application/json",
+        b"image/gif",
+        b"application/pdf",
+    ]
+    assert list(map(contentTypeHeaderIsUtf8, kinds)) == [True] * 4 + [False] * 2
+    assert getBodyTextPreview(b"x" * 2000).startswith("x" * 1024 + "... (use")
+
+
+# Pages to test:
+
+
+def _text(s: str) -> LiteApp = dispatchTo(HandlerFor.__pure__(toTypedContent(s)))
+
+
+def _html(s: str) -> LiteApp = _text(s)
+
+
+HELLO = (
+    "<html><head><title>Hello</title></head><body><p>Hello World</p>"
+    + "<p>Hello Moon and <span>O'Kon</span></p></body></html>"
+)
+
+
+@do
+async def _home() -> LiteHandler[str]:
+    foo = await lookupGetParam("foo")
+    return pure(maybe("Hello world!", ("foo="+.), foo))
+
+
+@do
+async def _post_page() -> LiteHandler[str]:
+    foo = await lookupPostParam("foo")
+    return pure(fromMaybe("", foo)) if foo `isinstance` Just else error("No foo")
+
+
+def _form_page(form: T.Any) -> LiteApp:
+    @do
+    async def page() -> LiteHandler[Html]:
+        (found, widget), _enctype = await runFormPost(renderDivs$(form))
+        return match found:
+            case FormSuccess((text, _)) = pure(toHtml(text))
+            case _ = defaultLayout(widget)
+
+    return dispatchTo(page())
+
+
+AFORM = liftA2(
+    (,),
+    areqMsg(textField, "Some Label", "Missing Label"),
+    areq(fileField, "Some File"),
+)
+
+
+@do
+async def _wform() -> WForm[T.Any, FormResult[T.Any]]:
+    text = await wreqMsg(textField, "Some WLabel", "Missing WLabel")
+    file = await wreq(fileField, "Some WFile")
+    return RWST.__pure__(liftA2((,), text, file))
+
+
+def _selection(name: str, field: Field[T.Any, T.Any]) -> LiteApp:
+    @do
+    async def page() -> LiteHandler[Html]:
+        (found, widget), _enctype = await runFormPost(renderDivs$(areq(field, name)))
+        return defaultLayout(mappend(
+            widget,
+            toWidget(
+                toHtml(f"chose {found.result}" if found `isinstance` FormSuccess else "")
+            ),
+        ))
+
+    return dispatchTo(page())
+
+
+COLORS = [("Red", "r"), ("Blue", "b"), ("Gray", "g")]
+
+
+@do
+async def _check_type() -> LiteHandler[Unit]:
+    headers = dict((await waiRequest).requestHeaders)
+    same = headers.get(mk(b"Content-Type")) == headers.get(mk(b"Expected-Content-Type"))
+    return pure(()) if same else sendResponseStatus(status415, "")
+
+
+@do
+async def _check_auth() -> LiteHandler[Unit]:
+    auth = await lookupBasicAuth
+    return pure(()) if auth == Just(("Aladdin", "OpenSesame")) else permissionDenied("")
+
+
+def _hobby(label: str, extra: str = "") -> LiteApp = _html(
+    f"<html><label for='hobby'>{label}</label><input type='text' name='hobby' id='hobby'>"
+    + extra + "</html>"
+)
+
+
+_ANOTHER = "<label for='hobby2'>XXhobby2XX</label><input name='hobby2' id='hobby2'>"
+
+PAGES = liteApp(
+    onStatic("dynamic1", withDynamic(str, x => dispatchTo(pure(x)))),
+    onStatic("dynamic2", onStatic("שלום", dispatchTo(waiRequest.__fmap__(
+        req => req.pathInfo[1]
+    )))),
+    onStatic("post", dispatchTo(_post_page())),
+    onStatic("query", dispatchTo(waiRequest.__fmap__(
+        req => req.rawQueryString.decode().lstrip("?")
+    ))),
+    onStatic("redirect301", dispatchTo(redirectWith(status301, "/redirectTarget"))),
+    onStatic("redirect303", dispatchTo(redirectWith(status303, "/redirectTarget"))),
+    onStatic("redirectTarget", _text("we have been successfully redirected")),
+    onStatic("form", _form_page(AFORM)),
+    onStatic("wform", _form_page(wFormToAForm(_wform()))),
+    onStatic("html", _html(HELLO)),
+    onStatic(
+        "link", _html('<html><body><a href="/html" id="thelink">Link!</a></body></html>')
+    ),
+    onStatic("labels", _html(
+        "<html><label><input type='checkbox' name='fooname' value='v'>Foo Bar</label></html>"
+    )),
+    onStatic("label", _hobby("XXXhobbyXXX")),
+    onStatic("label-exact", _hobby("hobby", _ANOTHER)),
+    onStatic("label-prefix", _hobby("hobbyXXX", _ANOTHER)),
+    onStatic("label-suffix", _hobby("XXXhobby", _ANOTHER)),
+    onStatic("label-two", _hobby("hobby", _ANOTHER)),
+    onStatic("label-selector", _html(
+        "<html><div><label for='h1'>hobby</label><input name='h1' id='h1'></div>"
+        + "<div id='box'><label for='h'>hobby</label><input name='hobby' id='h'></div></html>"
+    )),
+    onStatic("check-hobby", dispatchTo(
+        lookupPostParam("hobby").__fmap__(x => fromMaybe("No hobby", x))
+    )),
+    onStatic("radio", _selection("Color", radioFieldList(COLORS))),
+    onStatic("checkboxes", _selection("Colors", checkboxesFieldList(COLORS))),
+    onStatic("select", _selection("Color", selectFieldList(COLORS))),
+    onStatic("type", dispatchTo(_check_type())),
+    onStatic("auth", dispatchTo(_check_auth())),
+    onStatic("json", dispatchTo(pure(array([1])))),
+    onStatic("json-as-text", _text("[1]")),
+    dispatchTo(_home()),
+)
+
+
+data Lite(pages: LiteApp) from Keyed, Yesod:
+    """LiteApp, without a log or a file for its key."""
+    __routeType__ = LiteAppRoute
+
+    def __yesodDispatch__(self, env: T.Any) -> T.Any = self.pages.__yesodDispatch__(env)
+
+
+LITE = Lite(PAGES)
+
+
+def run(site: T.Any, *examples: YesodExample[T.Any]) -> T.Any =
+    """Runs the things to do one after another, and gives the last one's result."""
+    unIO(runYesodExample(testApp(site), _last(examples)))
+
+
+@do
+async def _last(examples: YesodExample[T.Any][]) -> YesodExample[T.Any]:
+    await do_(*examples[:-1])
+    return examples[-1]
+
+
+def failure(site: T.Any, *examples: YesodExample[T.Any]) -> str:
+    """What's wrong, which has to be something."""
+    exc = raised(() => run(site, *examples))
+    assert exc `isinstance` HUnitFailure
+    return str(exc)
+
+
+# Requests:
+
+
+def test_pages() -> None:
+    run(LITE, get("/"), statusIs(200), bodyEquals("Hello world!"))
+    run(LITE, get((LiteAppRoute([]), [("foo", "bar")])), bodyEquals("foo=bar"))
+    run(LITE, post("/post"), statusIs(500))
+    run(LITE, performMethod(b"DELETE", "/"), statusIs(200))
+    run(LITE, get("http://localhost:3000/html"), bodyContains("Moon"))
+
+
+def test_paths_in_any_script() -> None:
+    run(LITE, get("/dynamic1/שלום"), statusIs(200), bodyEquals("שלום"))
+    run(LITE, get(LiteAppRoute(["dynamic1", "שלום"])), bodyEquals("שלום"))
+    run(LITE, get("/dynamic2/שלום"), statusIs(200), bodyEquals("שלום"))
+
+
+def test_parameters() -> None:
+    run(
+        LITE,
+        request(
+            setMethod(b"POST"), setUrl("/post"), addPostParam("foo", "foo+bar%41<&baz")
+        ),
+        statusIs(200),
+        bodyEquals("foo+bar%41<&baz"),
+    )
+    run(
+        LITE,
+        request(
+            setUrl("/query"),
+            addGetParam("foo", "foo+bar%41<&baz"),
+            addBareGetParam("goo+car%41<&caz"),
+        ),
+        bodyEquals("foo=foo%2Bbar%2541%3C%26baz&goo%2Bcar%2541%3C%26caz"),
+    )
+
+
+def test_content_types() -> None:
+    def status_of(*builders: RequestBuilder[T.Any]) -> int =
+        run(
+            LITE, request(setUrl("/type"), *builders), getResponse
+        ).x.simpleStatus.statusCode
+
+    form = b"application/x-www-form-urlencoded"
+    plain = b"text/plain"
+    assert status_of() == 200
+    assert status_of(
+        addRequestHeader(("Expected-Content-Type", plain)),
+        addRequestHeader(("Content-Type", plain)),
+    ) == 200
+    assert status_of(
+        addRequestHeader(("Expected-Content-Type", form)), addPostParam("foo", "x")
+    ) == 200
+    assert status_of(
+        addRequestHeader(("Expected-Content-Type", form)),
+        addRequestHeader(("Content-Type", plain)),
+    ) == 415
+
+
+def test_bodies() -> None:
+    run(LITE, postBody("/html", b"x"), statusIs(200))
+    exc = raised(() => run(LITE, request(setRequestBody(b"x"), addPostParam("a", "b"))))
+    assert "after setting binary content" in str(exc)
+
+
+def test_basic_authentication() -> None:
+    run(LITE, get("/auth"), statusIs(403))
+    run(
+        LITE,
+        request(setUrl("/auth"), addBasicAuthHeader("Aladdin", "foo")),
+        statusIs(403),
+    )
+    run(
+        LITE,
+        request(setUrl("/auth"), addBasicAuthHeader("Aladdin", "OpenSesame")),
+        statusIs(200),
+    )
+
+
+# Assertions:
+
+
+def test_html() -> None:
+    run(
+        LITE,
+        get("/html"),
+        htmlCount("p", 2),
+        htmlAllContain("p", "Hello"),
+        htmlAllContain("span", "O'Kon"),
+        htmlAnyContain("p", "World"),
+        htmlAnyContain("p", "O'Kon"),
+        htmlNoneContain("p", "Sun"),
+    )
+    found = run(LITE, get("/html"), htmlQuery("span"))
+    assert found == [b"<span>O&#39;Kon</span>"]
+
+
+@pytest.mark.parametrize("example, expected", [
+    (
+        statusIs(404),
+        "Expected status was 404 but received status was 200. For debugging",
+    ),
+    (bodyEquals("x"), "Expected body to equal:\n\tx\nActual is:\n\t<html>"),
+    (bodyContains("Sun"), "Expected body to contain `Sun`"),
+    (bodyNotContains("Moon"), "Expected body to not contain `Moon`"),
+    (htmlNoneContain("span", "O'Kon"), "Found 1 instances of O'Kon in span elements"),
+    (htmlAllContain("p", "Moon"), "Not all p contain Moon matches: "),
+    (htmlAnyContain("p", "Sun"), "None of p contain Sun matches: "),
+    (htmlAnyContain("b", "Sun"), "Nothing matched css query: b"),
+    (htmlCount("p", 3), "Expected 3 elements to match p, found 2"),
+    (htmlCount("p:x", 3), "p:x did not parse"),
+    (assertHeader("X-A", b"b"), 'to be "b", but it was not present'),
+    (assertNoHeader("Content-Type"), "Unexpected header"),
+    (assertEq("numbers", 1, 2), "Assertion: numbers"),
+    (assertNotEq("numbers", 1, 1), "Both arguments:  1"),
+    (assertEqual("the same", 1, 2), "the same"),
+    (clickOn("a"), "Expected exactly one match for clickOn: got []"),
+    (requireJSONResponse(int), "Expected `Content-Type: application/json`"),
+])
+def test_failures(example: YesodExample[T.Any], expected: str) -> None:
+    assert expected in failure(LITE, get("/html"), example)
+
+
+def test_there_must_be_a_response() -> None:
+    assert "There was no response" in failure(LITE, statusIs(200))
+    assert "There was no response" in failure(LITE, request(addToken))
+
+
+def test_json() -> None:
+    assert run(LITE, get("/json"), requireJSONResponse(type int[])) == [1]
+    assert "Failed to parse JSON" in failure(
+        LITE, get("/json"), requireJSONResponse(type str[])
+    )
+    assert "Expected `Content-Type" in failure(
+        LITE, get("/json-as-text"), requireJSONResponse(type int[])
+    )
+
+
+def test_showing_pages(capsys: pytest.CaptureFixture[str]) -> None:
+    run(LITE, get("/html"), printBody, printMatches("span"))
+    assert capsys.readouterr().err == (
+        HELLO + '\n["<span>O&#39;Kon</span>"]\n'
+    )
+
+
+# Links and redirects:
+
+
+def test_links() -> None:
+    run(LITE, get("/link"), clickOn("a#thelink"), bodyEquals(HELLO))
+
+
+@pytest.mark.parametrize("status", [301, 303])
+def test_redirects(status: int) -> None:
+    examples = [get(f"/redirect{status}"), statusIs(status), followRedirect]
+    assert run(LITE, *examples) == Right("/redirectTarget")
+    run(LITE, *examples, bodyContains("we have been successfully redirected"))
+
+
+def test_no_redirects() -> None:
+    assert run(LITE, get("/"), followRedirect) `isinstance` Left
+    assert run(LITE, followRedirect) `isinstance` Left
+    assert run(LITE, get("/"), getLocation) `isinstance` Left
+
+
+def test_locations() -> None:
+    found = run(LITE, get("/redirect303"), getLocation)
+    assert found == Right(LiteAppRoute(["redirectTarget"]))
+
+
+# Forms:
+
+
+@pytest.mark.parametrize("path, prefix", [("/form", "Some "), ("/wform", "Some W")])
+def test_labels(tmp_path: T.Any, path: str, prefix: str) -> None:
+    (tmp_path / "a.txt").write_text("hello")
+    examples = token => [
+        get(path),
+        statusIs(200),
+        request(
+            setMethod(b"POST"),
+            setUrl(path),
+            byLabelExact(prefix + "Label", "foo+bar%41<&baz"),
+            fileByLabelExact(prefix + "File", str(tmp_path / "a.txt"), "text/plain"),
+            token,
+        ),
+        statusIs(200),
+        bodyEquals("foo+bar%41&lt;&amp;baz"),
+    ]
+    run(LITE, *examples(addToken))
+    run(LITE, *examples(addToken_("body")))
+    assert "No CSRF token" in failure(LITE, *examples(addToken_("i")))
+
+
+def test_missing_values() -> None:
+    run(
+        LITE,
+        get("/form"),
+        request(setMethod(b"POST"), setUrl("/form"), addToken),
+        statusIs(200),
+        htmlAnyContain(".errors", "Missing Label"),
+    )
+
+
+def _hobby_of(path: str, builder: RequestBuilder[Unit]) -> str =
+    run(
+        LITE,
+        get(path),
+        request(setMethod(b"POST"), setUrl("/check-hobby"), builder),
+        getResponse,
+    ).x.simpleBody.decode()
+
+
+def test_ways_to_match_labels() -> None:
+    fishing = "fishing"
+    assert _hobby_of("/label", byLabelContain("hobby", fishing)) == fishing
+    assert _hobby_of("/label", byLabel("hobby", fishing)) == fishing
+    assert _hobby_of("/label-exact", byLabelExact("hobby", fishing)) == fishing
+    assert _hobby_of("/label-prefix", byLabelPrefix("hobby", fishing)) == fishing
+    assert _hobby_of("/label-suffix", byLabelSuffix("hobby", fishing)) == fishing
+    in_box = bySelectorLabelContain("#box", "hobby", fishing)
+    assert _hobby_of("/label-selector", in_box) == fishing
+
+
+@pytest.mark.parametrize("path, builder, expected", [
+    ("/label-two", byLabel("hobby", "x"), "More than one label contained hobby"),
+    ("/label", byLabel("habit", "x"), "No label contained: habit"),
+    (
+        "/label-selector",
+        bySelectorLabelContain("div", "hobby", "x"),
+        "Multiple fragments",
+    ),
+    ("/label-selector", bySelectorLabelContain("p", "hobby", "x"), "No fragments"),
+])
+def test_wrong_labels(path: str, builder: RequestBuilder[Unit], expected: str) -> None:
+    assert expected in failure(LITE, get(path), request(setUrl("/check-hobby"), builder))
+
+
+def _chosen(path: str, *builders: RequestBuilder[Unit]) -> str[]:
+    """What a page with a choice says was chosen."""
+    page = run(
+        LITE,
+        get(path),
+        request(setMethod(b"POST"), setUrl(path), addToken, *builders),
+        statusIs(200),
+        getResponse,
+    ).x.simpleBody.decode()
+    return page.partition("chose ")[2].partition("<")[0].strip()
+
+
+def test_choices() -> None:
+    assert _chosen("/radio", chooseByLabel("Blue")) == "b"
+    assert (
+        _chosen("/checkboxes", checkByLabel("Red"), checkByLabel("Gray"))
+        == "[&#39;r&#39;, &#39;g&#39;]"
+    )
+    assert _chosen("/select", selectByLabel("Color", "Blue")) == "b"
+    assert "option &#39;Pink&#39;" not in failure(
+        LITE, get("/select"), request(selectByLabel("Color", "Pink"))
+    )
+    run(LITE, get("/labels"), request(setUrl("/labels"), checkByLabel("Foo Bar")))
+
+
+# A site with routes, and sessions:
+
+
+@mkYesodData("""
+/                HomeR      GET POST
+/resources       ResourcesR POST
+/resources/#text ResourceR  GET
+/integer         IntegerR   GET
+/params          ParamsR    POST
+/cookie/#text    CookieR    POST
+/no-cookie       NoCookieR  GET
+""")
+union RoutedRoute:
+    data HomeR()
+    data ResourcesR()
+    data ResourceR(text: str)
+    data IntegerR()
+    data ParamsR()
+    data CookieR(text: str)
+    data NoCookieR()
+
+
+@mkYesodDispatch(RoutedRoute, globals())
+data Routed(integer: int = 0) from Keyed, Yesod:
+    def __yesodMiddleware__(self, handler: T.Any) -> T.Any =
+        defaultYesodMiddleware(defaultCsrfMiddleware(handler))
+
+
+type Handler[A] = HandlerFor[Routed, A]
+
+
+getHomeR: Handler[Html] = getMessage.__bind__(
+    msg => defaultLayout(toWidget(fromMaybe(toHtml(""), msg)))
+)
+postHomeR: Handler[str] = pure("posted")
+
+
+@do
+async def postResourcesR() -> Handler[T.Any]:
+    foo = await lookupPostParam("foo")
+    url = (await getUrlRender)(ResourceR(fromMaybe("", foo)))
+    await addHeader("Location", url)
+    return sendResponseStatus(status201, "")
+
+
+def getResourceR(text: str) -> Handler[str] = pure(text)
+
+
+getIntegerR: Handler[str] = getYesod.__fmap__(site => str(site.integer))
+postParamsR: Handler[str] = runRequestBody.__fmap__(
+    body => " -- ".join(f"{k}: {v}" for k, v in body[0])
+)
+
+
+def postCookieR(text: str) -> Handler[T.Any] =
+    setMessage(toHtml(text)).__bind__(_ => redirect(HomeR()))
+
+
+getNoCookieR: Handler[T.Any] = lookupCookie("key").__bind__(
+    found => pure("") if found `isinstance` Nothing else invalidArgs(["a cookie"])
+)
+
+
+def test_tokens_in_cookies() -> None:
+    run(
+        Routed(),
+        get(HomeR()),
+        request(setMethod(b"POST"), setUrl(HomeR()), addTokenFromCookie),
+        statusIs(200),
+    )
+    run(Routed(), get(HomeR()), post(HomeR()), statusIs(403))
+    assert "failed to lookup CSRF cookie" in failure(
+        LITE, get("/"), request(addTokenFromCookie)
+    )
+
+
+def test_cookies_are_sent_back() -> None:
+    run(
+        Routed(),
+        get(HomeR()),
+        request(setMethod(b"POST"), setUrl(CookieR("Foo")), addTokenFromCookie),
+        statusIs(303),
+        get(HomeR()),
+        bodyContains("Foo"),
+    )
+
+
+@pytest.mark.parametrize("forget", [
+    testDeleteCookie(b"key"), testClearCookies, testModifyCookies(const(fd{}))
+])
+def test_cookies(forget: YesodExample[Unit]) -> None:
+    run(
+        Routed(),
+        get(NoCookieR()),
+        statusIs(200),
+        testSetCookie(SetCookie(setCookieName=b"key")),
+        get(NoCookieR()),
+        statusIs(400),
+        forget,
+        get(NoCookieR()),
+        statusIs(200),
+    )
+
+
+def test_cookies_that_are_not_sent() -> None:
+    old = UTCTime(fromGregorian(2000, 1, 1), DiffTime(0))
+    for_others = [
+        SetCookie(b"key", b"v", Just(b"/elsewhere")),
+        SetCookie(b"key", b"v", setCookieExpires=Just(old)),
+    ]
+    consume(
+        run(Routed(), testSetCookie(cookie), get(NoCookieR()), statusIs(200))
+        for cookie in for_others
+    )
+
+
+def test_routes_from_locations() -> None:
+    found = run(
+        Routed(),
+        get(HomeR()),
+        request(
+            setMethod(b"POST"),
+            setUrl(ResourcesR()),
+            addPostParam("foo", "bar"),
+            addTokenFromCookie,
+        ),
+        statusIs(201),
+        getLocation,
+    )
+    assert found == Right(ResourceR("bar"))
+
+
+def test_changing_the_site() -> None:
+    run(
+        Routed(),
+        get(IntegerR()),
+        bodyEquals("0"),
+        testModifySite(site => IO.__pure__((site._replace(integer=1), ident))),
+        get(IntegerR()),
+        bodyEquals("1"),
+    )
+    assert run(Routed(5), getTestYesod) == Routed(5)
+
+
+def test_the_order_of_parameters() -> None:
+    pairs = [("foo", "foobarbaz"), ("bar", "barbaz"), ("baz", "bazqux")]
+    run(
+        Routed(),
+        get(HomeR()),
+        request(
+            setMethod(b"POST"),
+            setUrl(ParamsR()),
+            addTokenFromCookie,
+            *starmap(addPostParam, pairs),
+        ),
+        bodyEquals(" -- ".join(f"{k}: {v}" for k, v in pairs)),
+    )
+
+
+# With Hspec:
+
+
+def test_specs() -> None:
+    @do
+    async def in_steps() -> YesodExample[Unit]:
+        await get("/html")
+        response = await getResponse
+        return assertEq("status", 200, T.cast(T.Any, response).x.simpleStatus.statusCode)
+
+    teapot = (_req, respond) => respond(responseLBS(status418, [], b""))
+    spec = mconcat([
+        yesodSpec(
+            LITE,
+            ydescribe(
+                "pages",
+                yit("has a home", get("/"), statusIs(200)),
+                yit("goes by what it finds", in_steps()),
+                yit("fails", get("/"), statusIs(404)),
+            ),
+        ),
+        yesodSpecWithSiteGenerator(
+            IO.__pure__(Routed(3)), yit("makes a site", get(IntegerR()), bodyEquals("3"))
+        ),
+        yesodSpecApp(
+            LITE,
+            IO.__pure__(T.cast(T.Any, teapot)),
+            yit("has another app", get("/"), statusIs(418)),
+        ),
+    ])
+    summary = unIO(runSpec(spec))
+    assert (summary.summaryExamples, summary.summaryFailures) == (5, 1)

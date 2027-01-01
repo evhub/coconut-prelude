@@ -1,0 +1,65 @@
+"""
+Yesod.Routes.Overlap: finding routes that the same path could lead to.
+"""
+
+from prelude.base.types import Just, Nothing
+from prelude.Yesod.Routes.TH import (
+    Dispatch,
+    FlatResource,
+    Methods,
+    Piece,
+    ResourceTree,
+    Static,
+    Subsite,
+    \flatten,
+)
+
+
+case def _has_suffix[A]:
+    """Whether a route's path can go on after its pieces."""
+    type(dispatch: Dispatch[A]) -> bool
+    case(Methods(Nothing(), _)) = False
+    case(Methods(Just(_), _) | Subsite(_, _)) = True
+
+
+def _pieces[A](r: FlatResource[A]) -> Piece[A][] = [
+    *(piece for parent in r.frParentDetails for piece in parent.pdPieces),
+    *r.frPieces,
+]
+
+
+case def _same_piece[A]:
+    type(x: Piece[A], y: Piece[A]) -> bool
+    case(Static(x), Static(y)) = x == y
+    case(_, _) = True
+
+
+def _overlap[A](x: FlatResource[A], y: FlatResource[A]) -> bool = (
+    all(_same_piece(p, q) for p, q in zip(xs, ys))
+    and (len(xs) >= len(ys) or _has_suffix(x.frDispatch))
+    and (len(ys) >= len(xs) or _has_suffix(y.frDispatch))
+) where:
+    xs = _pieces(x)
+    ys = _pieces(y)
+
+
+def _full_name[A](r: FlatResource[A]) -> str =
+    "/".join([*map(.pdName, r.frParentDetails), r.frName])
+
+
+def findOverlapNames[A](trees: ResourceTree[A][]) -> (str; str)[] =
+    """
+    findOverlapNames :: [ResourceTree t] -> [(String, String)]
+    -- the names of each two routes that overlap, unless one says with a ! that
+    --  it may
+    """
+    [
+        (_full_name(x), _full_name(y))
+        for i, x in enumerate(checked)
+        for y in checked[i + 1 :]
+        if _overlap(x, y)
+    ] where:
+        checked = [r for r in flatten(trees) if r.frCheck]
+
+
+__all__ = ["findOverlapNames"]

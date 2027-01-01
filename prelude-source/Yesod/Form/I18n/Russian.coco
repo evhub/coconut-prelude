@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.Russian: what forms say, in Russian.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def russianFormMessage:
+    """
+    russianFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Неверно записано целое число: {t}"
+    case(MsgInvalidNumber(t)) = f"Неверный формат числа: {t}"
+    case(MsgInvalidEntry(t)) = f"Неверный выбор: {t}"
+    case(MsgInvalidTimeFormat()) = "Неверно указано время, используйте формат ЧЧ:ММ[:СС]"
+    case(MsgInvalidDay()) = "Неверно указана дата, используйте формат ГГГГ-ММ-ДД"
+    case(MsgInvalidUrl(t)) = f"Неверно указан URL адрес: {t}"
+    case(MsgInvalidEmail(t)) = f"Неверно указана электронная почта: {t}"
+    case(MsgInvalidHour(t)) = f"Неверно указан час: {t}"
+    case(MsgInvalidMinute(t)) = f"Неверно указаны минуты: {t}"
+    case(MsgInvalidSecond(t)) = f"Неверно указаны секунды: {t}"
+    case(
+        MsgCsrfWarning(),
+    ) = "Для защиты от межсайтовой подделки запросов (CSRF), пожалуйста, подтвердите отправку данных формы."
+    case(MsgValueRequired()) = "Обязательно к заполнению"
+    case(MsgInputNotFound(t)) = f"Поле не найдено: {t}"
+    case(MsgSelectNone()) = "<Не выбрано>"
+    case(MsgInvalidBool(t)) = f"Неверное логическое значение: {t}"
+    case(MsgBoolYes()) = "Да"
+    case(MsgBoolNo()) = "Нет"
+    case(MsgDelete()) = "Удалить?"
+    case(
+        MsgInvalidHexColorFormat(t),
+    ) = f"Недопустимое значение цвета, должен быть в шестнадцатеричном формате #rrggbb: {t}"
+    case(
+        MsgInvalidDatetimeFormat(t),
+    ) = f"Недопустимое значение даты и времени. Должно быть в формате ГГГГ-ММ-ДД(T| )ЧЧ:ММ[:СС]: {t}"
+
+
+__all__ = ["russianFormMessage"]

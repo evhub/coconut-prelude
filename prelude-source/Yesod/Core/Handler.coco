@@ -1,0 +1,1513 @@
+"""
+Yesod.Core.Handler: what handlers can do. They can look at a request, its
+parameters, files, cookies, and session, and end with a response of any type
+that Yesod.Core.Content knows:
+
+    @do
+    async def getSearchR() -> Handler[Html]:
+        query = await lookupGetParam("q")
+        when_ = await lookupHeader("If-Modified-Since")
+        ...
+        return defaultLayout(...)
+
+Or they can end early: notFound, redirect(HomeR()), permissionDenied("no!"),
+sendFile(typePng, "cat.png"), and others that never give a result throw a
+HandlerException, which the site turns into a response.
+
+All of these also work in widgets, and in transformers over either. The
+functions whose results can be of different types, such as cached, take the type
+first.
+"""
+
+import secrets as _secrets
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.io import IO
+from prelude.base.types import (
+    Just,
+    Maybe,
+    Nothing,
+    Unit,
+    maybe,
+    nothing,
+)
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.Trans.Resource import (
+    InternalState,
+    liftResourceT,
+    resourceForkIO,
+    runResourceT,
+    withInternalState,
+)
+from prelude.Control.Monad.Trans.Writer import Writer, execWriter, tell
+from prelude.Control.Exception import catch
+from prelude.Data.Aeson import toJSON
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Conduit import (
+    ConduitT,
+    Flush,
+    Flush_,
+    runConduit,
+    runConduitRes,
+    transPipe,
+    yield_,
+)
+from prelude.Data.Conduit import operator .|
+import prelude.Data.Conduit.Combinators as _C
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Maybe import listToMaybe
+from prelude.Data.Time.Clock import UTCTime, addUTCTime, getCurrentTime
+from prelude.Network.HTTP.Types import (
+    Status,
+    http11,
+    status200,
+    status204,
+    status302,
+    status303,
+    status304,
+    status500,
+    urlEncode,
+)
+from prelude.Network.Wai.Internal import (
+    Application,
+    FilePart,
+    KnownLength,
+    Request,
+    Response,
+    getRequestBodyChunk,
+    responseLBS,
+    responseRaw,
+    setRequestBodyChunks,
+)
+from prelude.Network.Wai.Middleware.HttpAuth import extractBasicAuth, extractBearerAuth
+import prelude.Network.Wai.Parse as _Parse
+from prelude.System.Directory import getFileSize
+from prelude.Text.Blaze.Html import Html, preEscapedToHtml, toHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.Hamlet import HtmlUrl, Render, hamlet
+from prelude.Text.Shakespeare.I18N import renderMessage
+from prelude.Web.Cookie import SetCookie, defaultSetCookie
+from prelude.Web.PathPieces import toPathPiece
+from prelude.Yesod.Core.Content import (
+    contentTypeTypes,
+    getContentType,
+    simpleContentType,
+    toContent,
+    toFlushBuilder,
+    toTypedContent,
+)
+from prelude.Yesod.Core.Internal.Util import formatRFC1123
+from prelude.Yesod.Core.Types import (
+    AddCookie,
+    BadMethod,
+    Content,
+    ContentSource,
+    ContentType,
+    DeleteCookie,
+    ErrorResponse,
+    FileInfo,
+    FileUpload,
+    FileUploadDisk,
+    FileUploadMemory,
+    FileUploadSource,
+    GHState,
+    HandlerContents,
+    HandlerData,
+    HandlerFor,
+    HCContent,
+    HCCreated,
+    HCError,
+    HCRedirect,
+    HCSendFile,
+    HCWai,
+    HCWaiApp,
+    Header,
+    Header_,
+    InvalidArgs,
+    NotAuthenticated,
+    NotFound,
+    PermissionDenied,
+    RequestBodyContents,
+    RunHandlerEnv,
+    SessionMap,
+    SubHandlerFor,
+    TypedContent,
+    YesodRequest,
+    handlerFor,
+    inHandler,
+    liftHandler,
+    liftSubHandler,
+    runHandlerFor,
+    subHandlerFor,
+    throwContents,
+)
+
+
+type _H[A] = HandlerFor[T.Any, A]
+
+
+# The state that a handler has:
+
+
+#: get :: MonadHandler m => m GHState
+_get: _H[GHState] = handlerFor(hd => readIORef(hd.handlerState))
+
+
+def _modify(func: GHState -> GHState) -> _H[Unit] =
+    liftHandler(handlerFor(hd => modifyIORef(hd.handlerState, func)))
+
+
+def _gets[A](func: GHState -> A) -> _H[A] = liftHandler(_get.__fmap__(func))
+
+
+def _asks[A](func: HandlerData -> A) -> _H[A] =
+    liftHandler(handlerFor(hd => IO.__pure__(func(hd))))
+
+
+def _from_env[A](func: RunHandlerEnv -> A) -> _H[A] = _asks(.handlerEnv ..> func)
+
+
+#: getYesod :: MonadHandler m => m (HandlerSite m)
+#: -- the site
+getYesod: _H[T.Any] = _from_env(.rheSite)
+
+
+def getsYesod[A](func: T.Any -> A) -> _H[A] =
+    """
+    getsYesod :: MonadHandler m => (HandlerSite m -> a) -> m a
+    """
+    _from_env(.rheSite ..> func)
+
+
+#: getUrlRenderParams :: MonadHandler m => m (Route (HandlerSite m) -> [(Text, Text)] -> Text)
+#: -- what makes the URL of a route, and a query
+getUrlRenderParams: _H[Render[T.Any]] = _from_env(.rheRender)
+
+#: getUrlRender :: MonadHandler m => m (Route (HandlerSite m) -> Text)
+getUrlRender: _H[T.Any -> str] = _from_env(env => route => env.rheRender(route, []))
+
+#: getCurrentRoute :: MonadHandler m => m (Maybe (Route (HandlerSite m)))
+#: -- Nothing if there's no route for the request
+getCurrentRoute: _H[Maybe[T.Any]] = _from_env(.rheRoute)
+
+#: getRequest :: MonadHandler m => m YesodRequest
+getRequest: _H[YesodRequest] = _asks(.handlerRequest)
+
+#: waiRequest :: MonadHandler m => m Request
+waiRequest: _H[Request] = _asks(.handlerRequest.reqWaiRequest)
+
+#: languages :: MonadHandler m => m [Text]
+#: -- the ones that the user wants, with the best first
+languages: _H[str[]] = _asks(.handlerRequest.reqLangs)
+
+
+def withUrlRenderer[A](func: Render[T.Any] -> A) -> _H[A] =
+    """
+    withUrlRenderer :: MonadHandler m => ((Route (HandlerSite m) -> [(Text, Text)] -> Text) -> output) -> m output
+    -- such as a template's output
+    """
+    _from_env(.rheRender ..> func)
+
+
+giveUrlRenderer = withUrlRenderer
+hamletToRepHtml: HtmlUrl[T.Any] -> _H[Html] = withUrlRenderer
+
+#: getMessageRender :: (MonadHandler m, RenderMessage (HandlerSite m) message) => m (message -> Text)
+#: -- what translates a message into the user's language
+getMessageRender: _H[T.Any -> str] = _asks(
+    hd => msg => renderMessage(hd.handlerEnv.rheSite, hd.handlerRequest.reqLangs, msg)
+)
+
+
+# Ending early:
+
+
+def _ending(contents: HandlerContents) -> T.Any = liftIO(throwContents(contents))
+
+
+def _failing(err: ErrorResponse) -> T.Any = _ending(HCError(err))
+
+
+#: notFound :: MonadHandler m => m a
+notFound: _H[T.Any] = _failing(NotFound())
+
+#: badMethod :: MonadHandler m => m a
+badMethod: _H[T.Any] = T.cast(T.Any, waiRequest) `bind` (
+    req => _failing(BadMethod(req.requestMethod))
+)
+
+#: notAuthenticated :: MonadHandler m => m a
+notAuthenticated: _H[T.Any] = _failing(NotAuthenticated())
+
+
+def permissionDenied(reason: str) -> _H[T.Any] =
+    """
+    permissionDenied :: MonadHandler m => Text -> m a
+    """
+    _failing(PermissionDenied(reason))
+
+
+def permissionDeniedI(reason: T.Any) -> _H[T.Any] =
+    """
+    permissionDeniedI :: (RenderMessage (HandlerSite m) msg, MonadHandler m) => msg -> m a
+    """
+    getMessageRender `bind` (render => permissionDenied(render(reason)))
+
+
+def invalidArgs(messages: str[]) -> _H[T.Any] =
+    """
+    invalidArgs :: MonadHandler m => [Text] -> m a
+    """
+    _failing(InvalidArgs(messages))
+
+
+def invalidArgsI(messages: T.Any[]) -> _H[T.Any] =
+    """
+    invalidArgsI :: (MonadHandler m, RenderMessage (HandlerSite m) msg) => [msg] -> m a
+    """
+    getMessageRender `bind` (render => invalidArgs([render(msg) for msg in messages]))
+
+
+def sendFile(content_type: ContentType, path: str) -> _H[T.Any] =
+    """
+    sendFile :: MonadHandler m => ContentType -> FilePath -> m a
+    """
+    _ending(HCSendFile(content_type, path, nothing))
+
+
+def sendFilePart(
+    content_type: ContentType,
+    path: str,
+    offset: int,
+    \count: int,
+) -> _H[T.Any] =
+    """
+    sendFilePart :: MonadHandler m => ContentType -> FilePath -> Integer -> Integer -> m a
+    """
+    T.cast(T.Any, liftIO(getFileSize(path))) `bind` (
+        size => _ending(
+            HCSendFile(content_type, path, Just(FilePart(offset, count, size)))
+        )
+    )
+
+
+def sendResponse(x: T.Any) -> _H[T.Any] =
+    """
+    sendResponse :: (MonadHandler m, ToTypedContent c) => c -> m a
+    """
+    sendResponseStatus(status200, x)
+
+
+def sendResponseStatus(status: Status, x: T.Any) -> _H[T.Any] =
+    """
+    sendResponseStatus :: (MonadHandler m, ToTypedContent c) => Status -> c -> m a
+    """
+    _ending(HCContent(status, toTypedContent(x)))
+
+
+def sendStatusJSON(status: Status, x: T.Any) -> _H[T.Any] =
+    """
+    sendStatusJSON :: (MonadHandler m, ToJSON c) => Status -> c -> m a
+    """
+    sendResponseStatus(status, toJSON(x))
+
+
+def sendResponseCreated(route: T.Any) -> _H[T.Any] =
+    """
+    sendResponseCreated :: MonadHandler m => Route (HandlerSite m) -> m a
+    """
+    getUrlRender `bind` (render => _ending(HCCreated(render(route))))
+
+
+def sendWaiResponse(response: Response) -> _H[T.Any] =
+    """
+    sendWaiResponse :: MonadHandler m => Response -> m b
+    """
+    _ending(HCWai(response))
+
+
+def sendWaiApplication(app: Application) -> _H[T.Any] =
+    """
+    sendWaiApplication :: MonadHandler m => Application -> m b
+    """
+    _ending(HCWaiApp(app))
+
+
+#: sendResponseNoContent :: MonadHandler m => m a
+sendResponseNoContent: _H[T.Any] = sendWaiResponse(responseLBS(status204, [], b""))
+
+#: notModified :: MonadHandler m => m a
+notModified: _H[T.Any] = sendWaiResponse(responseLBS(status304, [], b""))
+
+_no_raw_responses = responseLBS(
+    status500,
+    [("Content-Type", b"text/plain")],
+    b"sendRawResponse: backend does not support raw responses",
+)
+
+
+def sendRawResponseNoConduit(
+    raw: (IO[bytes], bytes -> IO[Unit]) -> _H[T.Any],
+) -> _H[T.Any] =
+    """
+    sendRawResponseNoConduit ::
+        (MonadHandler m, MonadUnliftIO m) => (IO ByteString -> (ByteString -> IO ()) -> m ()) -> m a
+    -- takes over the connection
+    """
+    withRunInIO(run => throwContents(
+        HCWai(
+            responseRaw(
+                (receive, send) => run(raw(receive, send)).__fmap__(const(())),
+                _no_raw_responses,
+            )
+        )
+    ))
+
+
+def sendRawResponse(
+    raw: (ConduitT[T.Any, bytes, Unit], ConduitT[bytes, T.Any, Unit]) -> _H[T.Any],
+) -> _H[T.Any] =
+    """
+    sendRawResponse ::
+        (MonadHandler m, MonadUnliftIO m)
+        => (ConduitT () ByteString IO () -> ConduitT ByteString Void IO () -> m ())
+        -> m a
+    """
+    sendRawResponseNoConduit((receive, send) => raw(
+        T.cast(T.Any, _C.repeatWhileM(receive, (.!=b""))), T.cast(T.Any, _C.mapM_(send))
+    ))
+
+
+# Redirecting:
+
+
+data Fragment[A, B](url: A, fragment: B):
+    """
+    data Fragment a b = a :#: b
+    -- a URL, and a place in its page
+    """
+
+
+@inHandler
+case def toTextUrl:
+    """
+    toTextUrl :: (RedirectUrl master a, MonadHandler m, HandlerSite m ~ master) => a -> m Text
+    -- the URL of a route, of a pair of a route and a query (a list or a dict),
+    --  or of a Fragment; a str is a URL already. Overridden by the
+    --  __toTextUrl__ method.
+    """
+    type(url: T.Any) -> _H[str]
+    case(url if url `defines` "__toTextUrl__") = method(url, "__toTextUrl__")()
+    case(url if url `defines` "__renderRoute__") = getUrlRender.__fmap__(
+        render => render(url)
+    )
+    case(url `isinstance` str) = HandlerFor.__pure__(url)
+    case(Fragment(url, fragment)) = toTextUrl(url).__fmap__(
+        root => f"{root}#{toPathPiece(fragment)}"
+    )
+    case((route, query `isinstance` T.Mapping)) = toTextUrl((route, [*query.items()]))
+    case((route, query)) = getUrlRenderParams.__fmap__(render => render(route, query))
+    case(url) = noInstance("RedirectUrl", url)
+
+
+def redirectWith(status: Status, url: T.Any) -> _H[T.Any] =
+    """
+    redirectWith :: (MonadHandler m, RedirectUrl (HandlerSite m) url) => Status -> url -> m a
+    """
+    toTextUrl(url) `bind` (found => _ending(HCRedirect(status, found)))
+
+
+def redirect(url: T.Any) -> _H[T.Any] =
+    """
+    redirect :: (MonadHandler m, RedirectUrl (HandlerSite m) url) => url -> m a
+    -- with a 303 (or for HTTP 1.0, a 302), so that the browser gets what's there
+    """
+    waiRequest `bind` (req => redirectWith(
+        status303 if req.httpVersion == http11 else status302, url
+    ))
+
+
+@inHandler
+@do
+async def redirectToPost(url: T.Any) -> _H[T.Any]:
+    """
+    redirectToPost :: (MonadHandler m, RedirectUrl (HandlerSite m) url) => url -> m a
+    -- a page that posts a form to a URL as soon as it's loaded
+    """
+    found = await toTextUrl(url)
+    req = await getRequest
+    page = await withUrlRenderer(
+        hamlet(
+            """
+$newline never
+$doctype 5
+<html>
+    <head>
+        <title>Redirecting...
+    <body>
+        <form id="form" method="post" action=#{url}>
+            $maybe token <- token
+                <input type=hidden name=#{name} value=#{token}>
+            <noscript>
+                <p>Javascript has been disabled; please click on the button below to be redirected.
+            <input type="submit" value="Continue">
+        <script>
+          window.onload = function() { document.getElementById('form').submit(); };
+""",
+            url=found,
+            token=req.reqToken,
+            name=defaultCsrfParamName,
+        )
+    )
+    return sendResponse(page)
+
+
+# The session:
+
+
+#: getSession :: MonadHandler m => m SessionMap
+getSession: _H[SessionMap] = _gets(.ghsSession)
+
+
+def _modify_session(func: SessionMap -> SessionMap) -> _H[Unit] =
+    _modify(s => s._replace(ghsSession=func(s.ghsSession)))
+
+
+def lookupSessionBS(key: str) -> _H[Maybe[bytes]] =
+    """
+    lookupSessionBS :: MonadHandler m => Text -> m (Maybe ByteString)
+    """
+    _gets(s => Just(s.ghsSession[key]) if key in s.ghsSession else nothing)
+
+
+def lookupSession(key: str) -> _H[Maybe[str]] =
+    """
+    lookupSession :: MonadHandler m => Text -> m (Maybe Text)
+    """
+    lookupSessionBS(key).__fmap__(.__fmap__(_decode))
+
+
+def setSessionBS(key: str, value: bytes) -> _H[Unit] =
+    """
+    setSessionBS :: MonadHandler m => Text -> ByteString -> m ()
+    """
+    _modify_session(session => fd{**session, key: value})
+
+
+def setSession(key: str, value: str) -> _H[Unit] =
+    """
+    setSession :: MonadHandler m => Text -> Text -> m ()
+    """
+    setSessionBS(key, value.encode())
+
+
+def deleteSession(key: str) -> _H[Unit] =
+    """
+    deleteSession :: MonadHandler m => Text -> m ()
+    """
+    _modify_session(
+        session => frozendict({k: v for k, v in session.items() if k != key})
+    )
+
+
+#: clearSession :: MonadHandler m => m ()
+clearSession: _H[Unit] = _modify_session(const(fd{}))
+
+
+def _decode(s: bytes) -> str = s.decode("utf-8", "replace")
+
+
+#: -- the session's key for the user's language
+langKey = "_LANG"
+#: -- and for the token that forms have
+tokenKey = "_TOKEN"
+
+
+def setLanguage(lang: str) -> _H[Unit] =
+    """
+    setLanguage :: MonadHandler m => Text -> m ()
+    """
+    setSession(langKey, lang)
+
+
+_ULT_DEST = "_ULT"
+
+
+def setUltDest(url: T.Any) -> _H[Unit] =
+    """
+    setUltDest :: (MonadHandler m, RedirectUrl (HandlerSite m) url) => url -> m ()
+    -- where redirectUltDest should go, such as once the user has logged in
+    """
+    toTextUrl(url) `bind` setSession$(_ULT_DEST)
+
+
+#: setUltDestCurrent :: MonadHandler m => m ()
+setUltDestCurrent: _H[Unit] = T.cast(T.Any, getCurrentRoute) `bind` (
+    found => maybe(
+        pure(()),
+        route => getRequest `bind` (req => setUltDest((route, req.reqGetParams))),
+        found,
+    )
+)
+
+#: setUltDestReferer :: MonadHandler m => m ()
+#: -- to the page that the user came from, if nothing's set yet
+setUltDestReferer: _H[Unit] = T.cast(T.Any, lookupSession(_ULT_DEST)) `bind` (
+    found => (
+        waiRequest `bind` (
+            req => maybe(
+                pure(()), .decode("latin-1") ..> setUltDest, req.requestHeaderReferer
+            )
+        )
+        if found == nothing
+        else pure(())
+    )
+)
+
+#: clearUltDest :: MonadHandler m => m ()
+clearUltDest: _H[Unit] = deleteSession(_ULT_DEST)
+
+
+@inHandler
+@do
+async def redirectUltDest(default: T.Any) -> _H[T.Any]:
+    """
+    redirectUltDest :: (RedirectUrl (HandlerSite m) url, MonadHandler m) => url -> m a
+    """
+    found = await lookupSession(_ULT_DEST)
+    await clearUltDest
+    return maybe(redirect(default), redirect, found)
+
+
+# Messages, which the next page shows:
+
+
+_MESSAGES = "_MSG"
+
+
+def addMessage(status: str, msg: Html | str) -> _H[Unit] =
+    """
+    addMessage :: MonadHandler m => Text -> Html -> m ()
+    -- a message, with a word for what kind it is, such as "error"
+    """
+    lookupSessionBS(_MESSAGES) `bind` (
+        found => setSessionBS(
+            _MESSAGES,
+            b"\0".join(
+                [
+                    *maybe([], x => [x], found),
+                    status.encode(),
+                    renderHtml(toHtml(msg)).encode(),
+                ]
+            ),
+        )
+    )
+
+
+def addMessageI(status: str, msg: T.Any) -> _H[Unit] =
+    """
+    addMessageI :: (MonadHandler m, RenderMessage (HandlerSite m) msg) => Text -> msg -> m ()
+    """
+    getMessageRender `bind` (render => addMessage(status, render(msg)))
+
+
+def setMessage(msg: Html | str) -> _H[Unit] =
+    """
+    setMessage :: MonadHandler m => Html -> m ()
+    """
+    addMessage("", msg)
+
+
+def setMessageI(msg: T.Any) -> _H[Unit] =
+    """
+    setMessageI :: (MonadHandler m, RenderMessage (HandlerSite m) msg) => msg -> m ()
+    """
+    addMessageI("", msg)
+
+
+def _messages(found: bytes) -> ((str; Html))[] = [
+    (_decode(status), preEscapedToHtml(_decode(msg)))
+    for status, msg in groupsof(2, found.split(b"\0"), fillvalue=b"")
+]
+
+
+#: getMessages :: MonadHandler m => m [(Text, Html)]
+#: -- the messages that were added, which are taken out of the session
+getMessages: _H[((str; Html))[]] = T.cast(T.Any, lookupSessionBS(_MESSAGES)) `bind` (
+    found => deleteSession(_MESSAGES).__fmap__(const(maybe([], _messages, found)))
+)
+
+#: getMessage :: MonadHandler m => m (Maybe Html)
+getMessage: _H[Maybe[Html]] = getMessages.__fmap__(
+    found => listToMaybe([msg for _, msg in found])
+)
+
+
+# Headers and cookies of the response:
+
+
+def _add_header(header: Header) -> _H[Unit] =
+    _modify(s => s._replace(ghsHeaders=[*s.ghsHeaders, header]))
+
+
+def addHeader(name: str, value: str) -> _H[Unit] =
+    """
+    addHeader :: MonadHandler m => Text -> Text -> m ()
+    """
+    _add_header(Header_(mk(name.encode()), value.encode()))
+
+
+setHeader = addHeader
+
+
+def replaceOrAddHeader(name: str, value: str) -> _H[Unit] =
+    """
+    replaceOrAddHeader :: MonadHandler m => Text -> Text -> m ()
+    """
+    _modify(s => s._replace(ghsHeaders=replaced(s.ghsHeaders))) where:
+        header = Header_(mk(name.encode()), value.encode())
+
+        def is_same(x: Header) -> bool =
+            x `isinstance` Header_ and x.name == header.name
+
+        def replaced(headers: Header[]) -> Header[] = (
+            [
+                *headers[:first],
+                header,
+                *(x for x in headers[first:] if not is_same(x)),
+            ]
+        ) where:
+            places = [i for i, x in enumerate(headers) if is_same(x)]
+            first = places[0] if places else len(headers)
+
+
+def setCookie(cookie: SetCookie) -> _H[Unit] =
+    """
+    setCookie :: MonadHandler m => SetCookie -> m ()
+    """
+    _modify(s => s._replace(
+        ghsHeaders=[
+            *s.ghsHeaders,
+            DeleteCookie(
+                cookie.setCookieName, maybe(b"/", ident, cookie.setCookiePath)
+            ),
+            AddCookie(cookie),
+        ]
+    ))
+
+
+def deleteCookie(name: str, path: str) -> _H[Unit] =
+    """
+    deleteCookie :: MonadHandler m => Text -> Text -> m ()
+    """
+    _add_header(DeleteCookie(name.encode(), path.encode()))
+
+
+def getExpires(minutes: int) -> T.Any =
+    """
+    getExpires :: MonadIO m => Int -> m UTCTime
+    -- the time in so many minutes, for a cookie's setCookieExpires
+    """
+    liftIO(getCurrentTime.__fmap__(t => addUTCTime(minutes * 60, t)))
+
+
+def addContentDispositionFileName(name: str) -> _H[Unit] =
+    """
+    addContentDispositionFileName :: MonadHandler m => Text -> m ()
+    -- has the browser save the response, as a file of this name
+    """
+    addHeader(
+        "Content-Disposition",
+        "attachment; filename*=UTF-8''" + urlEncode(True, name.encode()).decode(),
+    )
+
+
+def cacheSeconds(n: int) -> _H[Unit] =
+    """
+    cacheSeconds :: MonadHandler m => Int -> m ()
+    """
+    setHeader("Cache-Control", f"max-age={n}, public")
+
+
+#: neverExpires :: MonadHandler m => m ()
+neverExpires: _H[Unit] = (
+    T.cast(T.Any, _from_env(.rheMaxExpires))
+    `bind` setHeader$("Expires")
+    `bind` const(cacheSeconds(60 * 60 * 24 * 365))
+)
+
+#: alreadyExpired :: MonadHandler m => m ()
+alreadyExpired: _H[Unit] = setHeader("Expires", "Thu, 01 Jan 1970 05:05:05 GMT")
+
+
+def expiresAt(t: UTCTime) -> _H[Unit] =
+    """
+    expiresAt :: MonadHandler m => UTCTime -> m ()
+    """
+    setHeader("Expires", formatRFC1123(t))
+
+
+def _etags(found: Maybe[bytes]) -> bytes[] =
+    """The tags in an If-None-Match header."""
+    [tag.strip() for tag in maybe(b"", ident, found).split(b",")]
+
+
+def _tagged(is_same: bytes[] -> bool, tag: str) -> _H[Unit] =
+    lookupHeader("If-None-Match") `bind` (found => (
+        notModified if is_same(_etags(found)) else addHeader("etag", tag)
+    ))
+
+
+def setEtag(etag: str) -> _H[Unit] =
+    """
+    setEtag :: MonadHandler m => Text -> m ()
+    -- a name for this version of the response. If that's the one that the
+    --  client has, this is the end.
+    """
+    _tagged(tags => f'"{etag}"'.encode() in tags or etag.encode() in tags, f'"{etag}"')
+
+
+def setWeakEtag(etag: str) -> _H[Unit] =
+    """
+    setWeakEtag :: MonadHandler m => Text -> m ()
+    -- for versions that are only equivalent
+    """
+    _tagged((tag.encode() in .), tag) where:
+        tag = f'W/"{etag}"'
+
+
+# What's in a request:
+
+
+def _all_of[K, A](key: K, pairs: ((K; A))[]) -> A[] = [x for k, x in pairs if k == key]
+
+
+def lookupHeaders(name: str) -> _H[bytes[]] =
+    """
+    lookupHeaders :: MonadHandler m => CI ByteString -> m [ByteString]
+    """
+    waiRequest.__fmap__(
+        req => _all_of(T.cast(T.Any, mk(name.encode())), req.requestHeaders)
+    )
+
+
+def lookupHeader(name: str) -> _H[Maybe[bytes]] =
+    """
+    lookupHeader :: MonadHandler m => CI ByteString -> m (Maybe ByteString)
+    """
+    lookupHeaders(name).__fmap__(listToMaybe)
+
+
+#: lookupBasicAuth :: MonadHandler m => m (Maybe (Text, Text))
+#: -- the user and password in an Authorization header
+lookupBasicAuth: _H[Maybe[(str; str)]] = lookupHeader("Authorization").__fmap__(
+    found => maybe(nothing, extractBasicAuth, found).__fmap__(
+        pair => (_decode(pair[0]), _decode(pair[1]))
+    )
+)
+
+#: lookupBearerAuth :: MonadHandler m => m (Maybe Text)
+#: -- the token in one
+lookupBearerAuth: _H[Maybe[str]] = lookupHeader("Authorization").__fmap__(
+    found => maybe(nothing, extractBearerAuth, found).__fmap__(_decode)
+)
+
+
+def lookupGetParams(name: str) -> _H[str[]] =
+    """
+    lookupGetParams :: MonadHandler m => Text -> m [Text]
+    """
+    getRequest.__fmap__(req => _all_of(name, req.reqGetParams))
+
+
+def lookupGetParam(name: str) -> _H[Maybe[str]] =
+    """
+    lookupGetParam :: MonadHandler m => Text -> m (Maybe Text)
+    """
+    lookupGetParams(name).__fmap__(listToMaybe)
+
+
+def lookupCookies(name: str) -> _H[str[]] =
+    """
+    lookupCookies :: MonadHandler m => Text -> m [Text]
+    """
+    getRequest.__fmap__(req => _all_of(name, req.reqCookies))
+
+
+def lookupCookie(name: str) -> _H[Maybe[str]] =
+    """
+    lookupCookie :: MonadHandler m => Text -> m (Maybe Text)
+    """
+    lookupCookies(name).__fmap__(listToMaybe)
+
+
+def _run_body(hd: HandlerData, state: GHState) -> IO[RequestBodyContents] =
+    """The form in a request's body, which is only read once."""
+    match state.ghsRBC:
+        case Just(found) = IO.__pure__(found)
+        case Nothing() =
+            _read_body(
+                hd.handlerEnv.rheUpload(req.requestBodyLength), req, hd.handlerResource
+            ).__bind__(
+                found => modifyIORef(
+                    hd.handlerState, ._replace(ghsRBC=Just(found))
+                ).__fmap__(const(found))
+            ) where:
+                req = hd.handlerRequest.reqWaiRequest
+
+
+#: runRequestBody :: MonadHandler m => m RequestBodyContents
+#: -- the fields and files of a form that was posted
+runRequestBody: _H[RequestBodyContents] = liftHandler(
+    handlerFor(hd => readIORef(hd.handlerState).__bind__(_run_body$(hd)))
+)
+
+
+case def _read_body:
+    type(
+        upload: FileUpload,
+        req: Request,
+        state: InternalState,
+    ) -> IO[RequestBodyContents]
+    case(FileUploadMemory(back_end), req, _) = _read_form(back_end, mkFileInfoLBS, req)
+    case(FileUploadDisk(back_end), req, state) =
+        _read_form(back_end$(state), mkFileInfoFile, req)
+    case(FileUploadSource(back_end), req, _) =
+        _read_form(back_end, mkFileInfoSource, req)
+
+
+def _read_form(
+    back_end: T.Any,
+    make: (str, str, T.Any) -> FileInfo,
+    req: Request,
+) -> IO[RequestBodyContents] =
+    _Parse.parseRequestBody(back_end, req).__fmap__(def ((fields, files)) => (
+        [(_decode(name), _decode(value)) for name, value in fields],
+        [
+            (_decode(name), make(_decode(path), _decode(info.fileContentType), content))
+            for name, info in files
+            for path in [_unquoted(info.fileName)]
+            for content in [info.fileContent]
+            if path
+        ],
+    ))
+
+
+def _unquoted(s: bytes) -> bytes = (
+    s[1:-1] if len(s) >= 2 and s[:1] == s[-1:] and s[:1] in (b'"', b"'") else s
+)
+
+
+#: getPostParams :: MonadHandler m => m [(Text, Text)]
+getPostParams: _H[(str; str)[]] = runRequestBody.__fmap__(.[0])
+
+
+def lookupPostParams(name: str) -> _H[str[]] =
+    """
+    lookupPostParams :: (MonadResource m, MonadHandler m) => Text -> m [Text]
+    """
+    getPostParams.__fmap__(_all_of$(name))
+
+
+def lookupPostParam(name: str) -> _H[Maybe[str]] =
+    """
+    lookupPostParam :: (MonadResource m, MonadHandler m) => Text -> m (Maybe Text)
+    """
+    lookupPostParams(name).__fmap__(listToMaybe)
+
+
+def lookupFiles(name: str) -> _H[FileInfo[]] =
+    """
+    lookupFiles :: MonadHandler m => Text -> m [FileInfo]
+    """
+    runRequestBody.__fmap__(found => _all_of(name, found[1]))
+
+
+def lookupFile(name: str) -> _H[Maybe[FileInfo]] =
+    """
+    lookupFile :: MonadHandler m => Text -> m (Maybe FileInfo)
+    """
+    lookupFiles(name).__fmap__(listToMaybe)
+
+
+#: rawRequestBody :: MonadHandler m => ConduitT i ByteString m ()
+#: -- the body as it is, a piece at a time
+rawRequestBody: ConduitT[T.Any, bytes, Unit] = T.cast(
+    T.Any,
+    _C.repeatWhileM(
+        T.cast(T.Any, waiRequest) `bind` (getRequestBodyChunk ..> liftIO), (.!=b"")
+    ),
+)
+
+
+# Files:
+
+
+def mkFileInfoLBS(name: str, content_type: str, content: bytes) -> FileInfo =
+    """
+    mkFileInfoLBS :: Text -> Text -> ByteString -> FileInfo
+    """
+    mkFileInfoSource(name, content_type, yield_(content))
+
+
+def mkFileInfoFile(name: str, content_type: str, path: str) -> FileInfo =
+    """
+    mkFileInfoFile :: Text -> Text -> FilePath -> FileInfo
+    """
+    mkFileInfoSource(name, content_type, _C.sourceFile(path))
+
+
+def mkFileInfoSource(
+    name: str,
+    content_type: str,
+    source: ConduitT[T.Any, bytes, Unit],
+) -> FileInfo =
+    """
+    mkFileInfoSource :: Text -> Text -> ConduitT () ByteString (ResourceT IO) () -> FileInfo
+    """
+    FileInfo(name, content_type, source, path => runConduitRes(
+        source .| _C.sinkFile(path)
+    ))
+
+
+def fileSource(info: FileInfo) -> ConduitT[T.Any, bytes, Unit] =
+    """
+    fileSource :: MonadResource m => FileInfo -> ConduitT () ByteString m ()
+    """
+    transPipe(liftResourceT, info.fileSourceRaw)
+
+
+def fileSourceByteString(info: FileInfo) -> _H[bytes] =
+    """
+    fileSourceByteString :: MonadResource m => FileInfo -> m ByteString
+    """
+    runConduit(fileSource(info) .| _C.sinkList).__fmap__(b"".join)
+
+
+def fileMove(info: FileInfo, path: str) -> IO[Unit] =
+    """
+    fileMove :: FileInfo -> FilePath -> IO ()
+    -- saves a file
+    """
+    info.fileMove(path)
+
+
+# Choosing what type of response to give:
+
+
+data ProvidedRep(contentType: ContentType, content: _H[Content]):
+    """
+    data ProvidedRep m = ProvidedRep ContentType (m Content)
+    """
+
+
+type _Reps = Writer[T.List[ProvidedRep], T.Any, Unit]
+
+
+def provideRep[A](tp: T.Any, handler: _H[A]) -> _Reps =
+    """
+    provideRep :: (Monad m, HasContentType a) => m a -> Writer (Endo [ProvidedRep m]) ()
+    -- given the handler's type of result, which says what type of content it is
+    """
+    provideRepType(getContentType(tp), handler)
+
+
+def provideRepType[A](content_type: ContentType, handler: _H[A]) -> _Reps =
+    """
+    provideRepType :: (Monad m, ToContent a) => ContentType -> m a -> Writer (Endo [ProvidedRep m]) ()
+    """
+    tell(
+        [ProvidedRep(content_type, HandlerFor.resolve(handler).__fmap__(toContent))]
+    )
+
+
+def selectRep(*provided: _Reps) -> _H[TypedContent] =
+    """
+    selectRep :: MonadHandler m => Writer (Endo [ProvidedRep m]) () -> m TypedContent
+    -- runs the handler for the type of content that the client would rather
+    --  have, or the first one if it doesn't want any of them:
+    --      selectRep(provideRep(Html, page), provideRep(Value, pure(toJSON(x))))
+    """
+    getRequest `bind` (req => (
+        _represent(next(_acceptable(reps, req.reqAccept), reps[0]))
+        if reps
+        else sendResponseStatus(status500, "No reps provided to selectRep")
+    )) where:
+        reps = [rep for reps in provided for rep in execWriter(reps)]
+
+
+def _represent(rep: ProvidedRep) -> _H[TypedContent] = liftHandler(
+    rep.content.__fmap__(TypedContent$(rep.contentType))
+)
+
+
+def _acceptable(
+    reps: ProvidedRep[],
+    accept: ContentType[],
+) -> T.Iterator[ProvidedRep]:
+    """The representations that a client accepts, from what it wants most."""
+    named = {name: rep for rep in reversed(reps) for name in _names(rep.contentType)}
+    of_main = {contentTypeTypes(rep.contentType)[0]: rep for rep in reversed(reps)}
+    return (
+        rep
+        for wanted in accept
+        for main, sub in [contentTypeTypes(wanted)]
+        for rep in (
+            reps[:1]
+            if main == sub == b"*"
+            else [of_main.get(main)]
+            if sub == b"*"
+            else [named.get(name) for name in _names(wanted)]
+        )
+        if rep is not None
+    )
+
+
+def _names(content_type: ContentType) -> ContentType[] =
+    """What a type of content can be asked for as, from the most exact."""
+    [
+        content_type,
+        content_type.replace(b" ", b""),
+        simpleContentType(content_type),
+    ]
+
+
+# Making responses while they're sent:
+
+
+def respond(content_type: ContentType, x: T.Any) -> _H[TypedContent] =
+    """
+    respond :: (Monad m, ToContent a) => ContentType -> a -> m TypedContent
+    """
+    pure(TypedContent(content_type, toContent(x)))
+
+
+def respondSource(
+    content_type: ContentType,
+    source: ConduitT[T.Any, T.Any, Unit],
+) -> _H[TypedContent] =
+    """
+    respondSource :: ContentType -> ConduitT () (Flush Builder) (HandlerFor site) () -> HandlerFor site TypedContent
+    -- what the source gives is sent as it comes (see sendChunk and sendFlush)
+    """
+    liftHandler(
+        handlerFor(hd => IO.__pure__(
+            TypedContent(
+                content_type,
+                ContentSource(
+                    transPipe(m => liftIO(runHandlerFor(m, hd)), source)
+                ),
+            )
+        ))
+    )
+
+
+def sendChunk(x: T.Any) -> ConduitT[T.Any, Flush[T.Any], Unit] =
+    """
+    sendChunk :: (Monad m, ToFlushBuilder a) => a -> ConduitT i (Flush Builder) m ()
+    """
+    yield_(toFlushBuilder(x))
+
+
+sendChunkBS = sendChunk
+sendChunkLBS = sendChunk
+sendChunkText = sendChunk
+sendChunkLazyText = sendChunk
+sendChunkHtml = sendChunk
+
+#: sendFlush :: Monad m => ConduitT i (Flush Builder) m ()
+#: -- sends what there is so far
+sendFlush: ConduitT[T.Any, Flush[T.Any], Unit] = yield_(Flush_())
+
+
+# Names, and results that are kept for the rest of a request:
+
+
+#: newIdent :: MonadHandler m => m Text
+#: -- a name that nothing else in the page has, for an id or a class
+newIdent: _H[str] = T.cast(
+    T.Any, _modify(s => s._replace(ghsIdent=s.ghsIdent + 1))
+) `bind` const(_gets(s => f"hident{s.ghsIdent}"))
+
+
+def cacheGet[A](tp: type[A]) -> _H[Maybe[A]] =
+    """
+    cacheGet :: (MonadHandler m, Typeable a) => m (Maybe a)
+    """
+    _gets(s => Just(s.ghsCache[tp]) if tp in s.ghsCache else nothing)
+
+
+def cacheSet[A](tp: type[A], x: A) -> _H[Unit] =
+    """
+    cacheSet :: (MonadHandler m, Typeable a) => a -> m ()
+    """
+    _modify(s => s._replace(ghsCache=fd{**s.ghsCache, tp: x}))
+
+
+def cached[A](tp: type[A], action: _H[A]) -> _H[A] =
+    """
+    cached :: (MonadHandler m, Typeable a) => m a -> m a
+    -- the action's result, which is found at most once in a request. There's
+    --  one for each type, so give those of your own types.
+    """
+    T.cast(T.Any, cacheGet(tp)) `bind` (found => maybe(
+        T.cast(T.Any, action) `bind` (x => cacheSet(tp, x).__fmap__(const(x))),
+        pure,
+        found,
+    ))
+
+
+def cacheByGet[A](tp: type[A], key: bytes) -> _H[Maybe[A]] =
+    """
+    cacheByGet :: (MonadHandler m, Typeable a) => ByteString -> m (Maybe a)
+    """
+    _gets(s => (
+        Just(s.ghsCacheBy[tp, key]) if (tp, key) in s.ghsCacheBy else nothing
+    ))
+
+
+def cacheBySet[A](tp: type[A], key: bytes, x: A) -> _H[Unit] =
+    """
+    cacheBySet :: (MonadHandler m, Typeable a) => ByteString -> a -> m ()
+    """
+    _modify(s => s._replace(ghsCacheBy=fd{**s.ghsCacheBy, (tp, key): x}))
+
+
+def cachedBy[A](tp: type[A], key: bytes, action: _H[A]) -> _H[A] =
+    """
+    cachedBy :: (MonadHandler m, Typeable a) => ByteString -> m a -> m a
+    -- cached, with a result for each key as well
+    """
+    T.cast(T.Any, cacheByGet(tp, key)) `bind` (found => maybe(
+        T.cast(T.Any, action) `bind` (x => cacheBySet(tp, key, x).__fmap__(const(x))),
+        pure,
+        found,
+    ))
+
+
+# Running handlers elsewhere:
+
+
+def _detached(hd: HandlerData, state: GHState) -> _H[T.Any] -> IO[T.Any] =
+    """Runs handlers that don't depend on a request being there any more."""
+    m => runResourceT(
+        withInternalState(resources => liftIO(
+            newIORef(
+                GHState(state.ghsSession)
+            ).__bind__(ref => runHandlerFor(
+                m,
+                hd._replace(
+                    handlerRequest=hd.handlerRequest._replace(reqWaiRequest=req),
+                    handlerState=ref,
+                    handlerResource=resources,
+                ),
+            ))
+        ))
+    ) where:
+        req = setRequestBodyChunks(
+            IO.__pure__(b""), hd.handlerRequest.reqWaiRequest
+        )._replace(requestBodyLength=KnownLength(0))
+
+
+#: handlerToIO :: MonadIO m => HandlerFor site (HandlerFor site a -> m a)
+#: -- what runs handlers in IO, even once this one is done. They have no body to
+#: --  read, and their changes to the session and headers are forgotten.
+handlerToIO: _H[_H[T.Any] -> IO[T.Any]] = liftHandler(
+    handlerFor(hd => readIORef(hd.handlerState).__fmap__(_detached$(hd)))
+)
+
+
+def forkHandler(
+    on_error: Exception -> _H[Unit],
+    handler: _H[Unit],
+) -> _H[Unit] =
+    """
+    forkHandler :: (SomeException -> HandlerFor site ()) -> HandlerFor site () -> HandlerFor site ()
+    -- runs a handler in another thread
+    """
+    T.cast(T.Any, handlerToIO) `bind` (run => (
+        liftResourceT(
+            resourceForkIO(
+                liftIO(catch(run(handler), def (e: Exception) => run(on_error(e))))
+            )
+        ).__fmap__(const(()))
+    ))
+
+
+# Protection from requests that other sites make (CSRF):
+
+
+defaultCsrfCookieName = b"XSRF-TOKEN"
+defaultCsrfHeaderName = "X-XSRF-TOKEN"
+defaultCsrfParamName = "_token"
+
+
+def setCsrfCookieWithCookie(cookie: SetCookie) -> _H[Unit] =
+    """
+    setCsrfCookieWithCookie :: MonadHandler m => SetCookie -> m ()
+    """
+    getRequest `bind` (req => maybe(
+        pure(()),
+        token => setCookie(cookie._replace(setCookieValue=token.encode())),
+        req.reqToken,
+    ))
+
+
+#: setCsrfCookie :: MonadHandler m => m ()
+#: -- a cookie with the session's token, for scripts to send in a header
+setCsrfCookie: _H[Unit] = setCsrfCookieWithCookie(
+    defaultSetCookie._replace(
+        setCookieName=defaultCsrfCookieName, setCookiePath=Just(b"/")
+    )
+)
+
+
+data _Checked(valid: bool, expected: str)
+
+
+def _check_token(found: Maybe[str], where_: str) -> _H[_Checked] =
+    getRequest.__fmap__(req => _Checked(
+        _is_valid(req.reqToken, found),
+        where_ + maybe(
+            " (which is not currently set)",
+            value => f" (which has the current, incorrect value: '{value}')",
+            found,
+        ),
+    ))
+
+
+case def _is_valid:
+    type(token: Maybe[str], found: Maybe[str]) -> bool
+    case(Nothing(), _) = True
+    case(Just(token), Just(found)) =
+        _secrets.compare_digest(token.encode(), found.encode())
+    case(Just(_), Nothing()) = False
+
+
+def _check_header(name: str) -> _H[_Checked] =
+    lookupHeader(name) `bind` (found => _check_token(
+        found.__fmap__(_decode), f"  - An HTTP header named {name}"
+    ))
+
+
+def _check_param(name: str) -> _H[_Checked] =
+    lookupPostParam(name) `bind` (found => _check_token(
+        found, f"  - A POST parameter named {name}"
+    ))
+
+
+def _forbid(*checks: _Checked) -> _H[Unit] = (
+    pure(())
+    if any(map(.valid, checks))
+    else permissionDenied(_csrf_error([check.expected for check in checks]))
+)
+
+
+def _csrf_error(places: str[]) -> str = "\n".join([
+    "A valid CSRF token wasn't present. Because the request could have been forged, it's been rejected altogether.",
+    "If you're a developer of this site, these tips will help you debug the issue:",
+    "- Read the Yesod.Core.Handler docs of the yesod-core package for details on CSRF protection.",
+    "- Check that your HTTP client is persisting cookies between requests, like a browser does.",
+    f"- By default, the CSRF token is sent to the client in a cookie named {defaultCsrfCookieName.decode()}.",
+    "- The server is looking for the token in the following locations:",
+    *places,
+])
+
+
+def hasValidCsrfHeaderNamed(name: str) -> _H[bool] =
+    """
+    hasValidCsrfHeaderNamed :: MonadHandler m => CI ByteString -> m Bool
+    """
+    _check_header(name).__fmap__(.valid)
+
+
+def checkCsrfHeaderNamed(name: str) -> _H[Unit] =
+    """
+    checkCsrfHeaderNamed :: MonadHandler m => CI ByteString -> m ()
+    """
+    _check_header(name) `bind` _forbid
+
+
+def hasValidCsrfParamNamed(name: str) -> _H[bool] =
+    """
+    hasValidCsrfParamNamed :: MonadHandler m => Text -> m Bool
+    """
+    _check_param(name).__fmap__(.valid)
+
+
+def checkCsrfParamNamed(name: str) -> _H[Unit] =
+    """
+    checkCsrfParamNamed :: MonadHandler m => Text -> m ()
+    """
+    _check_param(name) `bind` _forbid
+
+
+@inHandler
+@do
+async def checkCsrfHeaderOrParam(header: str, param: str) -> _H[Unit]:
+    """
+    checkCsrfHeaderOrParam :: (MonadHandler m, MonadLogger m) => CI ByteString -> Text -> m ()
+    """
+    in_header = await _check_header(header)
+    in_param = await _check_param(param)
+    return _forbid(in_header, in_param)
+
+
+# In subsites:
+
+
+#: getSubYesod :: MonadHandler m => m (SubHandlerSite m)
+#: -- the subsite
+getSubYesod: SubHandlerFor[T.Any, T.Any, T.Any] = liftSubHandler(
+    subHandlerFor(hd => IO.__pure__(hd.handlerEnv.rheChild))
+)
+
+#: getRouteToParent :: MonadHandler m => m (Route (SubHandlerSite m) -> Route (HandlerSite m))
+#: -- what makes the whole site's route from one of the subsite
+getRouteToParent: SubHandlerFor[T.Any, T.Any, T.Any -> T.Any] = liftSubHandler(
+    subHandlerFor(hd => IO.__pure__(hd.handlerEnv.rheRouteToMaster))
+)
+
+#: getSubCurrentRoute :: MonadHandler m => m (Maybe (Route (SubHandlerSite m)))
+getSubCurrentRoute: SubHandlerFor[T.Any, T.Any, Maybe[T.Any]] = liftSubHandler(
+    subHandlerFor(hd => IO.__pure__(hd.handlerEnv.rheRoute))
+)
+
+
+__all__ = [
+    "addContentDispositionFileName",
+    "addHeader",
+    "addMessage",
+    "addMessageI",
+    "alreadyExpired",
+    "badMethod",
+    "cacheByGet",
+    "cacheBySet",
+    "cached",
+    "cachedBy",
+    "cacheGet",
+    "cacheSeconds",
+    "cacheSet",
+    "checkCsrfHeaderNamed",
+    "checkCsrfHeaderOrParam",
+    "checkCsrfParamNamed",
+    "clearSession",
+    "clearUltDest",
+    "defaultCsrfCookieName",
+    "defaultCsrfHeaderName",
+    "defaultCsrfParamName",
+    "deleteCookie",
+    "deleteSession",
+    "expiresAt",
+    "FileInfo",
+    "fileMove",
+    "fileSource",
+    "fileSourceByteString",
+    "forkHandler",
+    "Fragment",
+    "getCurrentRoute",
+    "getExpires",
+    "getMessage",
+    "getMessageRender",
+    "getMessages",
+    "getPostParams",
+    "getRequest",
+    "getRouteToParent",
+    "getSession",
+    "getSubCurrentRoute",
+    "getSubYesod",
+    "getsYesod",
+    "getUrlRender",
+    "getUrlRenderParams",
+    "getYesod",
+    "giveUrlRenderer",
+    "hamletToRepHtml",
+    "HandlerFor",
+    "handlerToIO",
+    "hasValidCsrfHeaderNamed",
+    "hasValidCsrfParamNamed",
+    "invalidArgs",
+    "invalidArgsI",
+    "langKey",
+    "languages",
+    "lookupBasicAuth",
+    "lookupBearerAuth",
+    "lookupCookie",
+    "lookupCookies",
+    "lookupFile",
+    "lookupFiles",
+    "lookupGetParam",
+    "lookupGetParams",
+    "lookupHeader",
+    "lookupHeaders",
+    "lookupPostParam",
+    "lookupPostParams",
+    "lookupSession",
+    "lookupSessionBS",
+    "mkFileInfoFile",
+    "mkFileInfoLBS",
+    "mkFileInfoSource",
+    "neverExpires",
+    "newIdent",
+    "notAuthenticated",
+    "notFound",
+    "notModified",
+    "permissionDenied",
+    "permissionDeniedI",
+    "ProvidedRep",
+    "provideRep",
+    "provideRepType",
+    "rawRequestBody",
+    "redirect",
+    "redirectToPost",
+    "redirectUltDest",
+    "redirectWith",
+    "replaceOrAddHeader",
+    "RequestBodyContents",
+    "respond",
+    "respondSource",
+    "runRequestBody",
+    "selectRep",
+    "sendChunk",
+    "sendChunkBS",
+    "sendChunkHtml",
+    "sendChunkLazyText",
+    "sendChunkLBS",
+    "sendChunkText",
+    "sendFile",
+    "sendFilePart",
+    "sendFlush",
+    "sendRawResponse",
+    "sendRawResponseNoConduit",
+    "sendResponse",
+    "sendResponseCreated",
+    "sendResponseNoContent",
+    "sendResponseStatus",
+    "sendStatusJSON",
+    "sendWaiApplication",
+    "sendWaiResponse",
+    "SessionMap",
+    "setCookie",
+    "setCsrfCookie",
+    "setCsrfCookieWithCookie",
+    "setEtag",
+    "setHeader",
+    "setLanguage",
+    "setMessage",
+    "setMessageI",
+    "setSession",
+    "setSessionBS",
+    "setUltDest",
+    "setUltDestCurrent",
+    "setUltDestReferer",
+    "setWeakEtag",
+    "SubHandlerFor",
+    "tokenKey",
+    "toTextUrl",
+    "waiRequest",
+    "withUrlRenderer",
+    "YesodRequest",
+]

@@ -1,0 +1,681 @@
+"""Tests for prelude.Yesod.Form."""
+
+import re as _re
+import typing as T
+from urllib.parse import urlencode
+
+import pytest
+
+from prelude.base.classes import pure
+from prelude.base.deriving import Bounded, Enum, deriving
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.operators import operator <*>, operator <$>, operator <*
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Monad.Trans.RWS import RWST
+from prelude.Data.ByteString.Base64 import encode
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import listToMaybe
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay
+from prelude.tests.yesod_helpers import FORM, Plain, answers, body_of, get, request
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.util import curried
+from prelude.Yesod.Core import *  # NOQA (used by the sites)
+from prelude.Yesod.Core.Handler import getYesod
+from prelude.Yesod.Form import *  # NOQA (all of it is tested)
+from prelude.Yesod.Form.Bootstrap3 import *  # NOQA (all of it is tested)
+from prelude.Yesod.Form.I18n.German import germanFormMessage
+from prelude.Yesod.Form.Jquery import *  # NOQA (all of it is tested)
+from prelude.Yesod.Form.MassInput import *  # NOQA (all of it is tested)
+from prelude.Yesod.Form.Nic import *  # NOQA (all of it is tested)
+from prelude.Yesod.Form.Option import *  # NOQA (all of it is tested)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("01:30:01", Right(TimeOfDay(1, 30, 1))),
+    ("1:30", Right(TimeOfDay(1, 30, 0))),
+    ("13:30", Right(TimeOfDay(13, 30, 0))),
+    ("1:30 PM", Right(TimeOfDay(13, 30, 0))),
+    ("12:30 PM", Right(TimeOfDay(12, 30, 0))),
+    ("12:30 am", Right(TimeOfDay(0, 30, 0))),
+    (" 1:30:05pm ", Right(TimeOfDay(13, 30, 5))),
+    ("13:30 PM", Left(MsgInvalidHour("13"))),
+    ("0:30 PM", Left(MsgInvalidHour("0"))),
+    ("24:00", Left(MsgInvalidHour("24"))),
+    ("1:60", Left(MsgInvalidMinute("60"))),
+    ("1:6", Left(MsgInvalidMinute("6"))),
+    ("1:00:61", Left(MsgInvalidSecond("61"))),
+    ("noon", Left(MsgInvalidTimeFormat())),
+    ("01:00:00AM", Right(TimeOfDay(1, 0, 0))),
+    ("1:00:64 am", Left(MsgInvalidSecond("64"))),
+    ("12:59:59am", Right(TimeOfDay(0, 59, 59))),
+    ("12:59:60pm", Left(MsgInvalidSecond("60"))),
+    ("12:7pm", Left(MsgInvalidMinute("7"))),
+    ("1:30 xm", Left(MsgInvalidTimeFormat())),
+])
+def test_times(text: str, expected: T.Any) -> None:
+    assert parseTime(text) == expected
+
+
+def test_dates() -> None:
+    day = Right(fromGregorian(2020, 2, 29))
+    assert parseDate("2020-02-29") == parseDate("2020/02/29") == day
+    assert parseDate("2021-02-29") == parseDate("x") == Left(MsgInvalidDay())
+
+
+# A site for the tests, whose only page is for a form that they give it:
+
+
+@mkYesodData("/ HomeR GET POST")
+union AppRoute:
+    data HomeR()
+
+
+@mkYesodDispatch(AppRoute, globals())
+data App(form: T.Any) from Plain, YesodJquery, YesodNic
+
+
+@mkYesodDispatch(AppRoute, globals())
+data TokenApp(form: T.Any) from Yesod:
+    """App, with sessions."""
+
+    def __makeSessionBackend__(self) -> IO[Maybe[SessionBackend]] =
+        envClientSessionBackend(10, "YESOD_FORM_TEST_KEY").__fmap__(Just)
+
+    def __shouldLogIO__(self, source: str, level: LogLevel) -> IO[T.Any] =
+        IO.__pure__(False)
+
+
+@pytest.fixture(autouse=True)
+def session_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("YESOD_FORM_TEST_KEY", encode(bytes(range(96))).decode())
+
+
+def _shown(result: FormResult[T.Any]) -> str =
+    match result:
+        case FormSuccess(x) = "OK " + show(x)
+        case FormFailure(errors) = "BAD " + "; ".join(errors)
+        case FormMissing() = "NONE"
+
+
+@do
+async def _answer() -> HandlerFor[App, TypedContent]:
+    run, form = (await getYesod).form
+    (result, widget), enctype = await run(form)
+    page = await widgetToPageContent(widget)
+    body = await withUrlRenderer(page.pageBody)
+    head = await withUrlRenderer(page.pageHead)
+    return HandlerFor.__pure__(toTypedContent(
+        f"{_shown(result)}|{enctype}|{renderHtml(head)}|{renderHtml(body)}"
+    ))
+
+
+getHomeR = postHomeR = _answer
+
+
+def _post(form: T.Any, run: T.Any = runFormPostNoToken, **values: T.Any) -> (str; str):
+    """The result of sending values to a form, and the HTML of its page's body."""
+    found = body_of(
+        App((run, form)),
+        "/",
+        method=b"POST",
+        headers=FORM,
+        body=urlencode(values, doseq=True).encode(),
+    )
+    return found.split("|")[0], found.split("|", 3)[3]
+
+
+def _divs(form: AForm[T.Any, T.Any], **values: T.Any) -> (str; str) =
+    _post(renderDivs$(form), **values)
+
+
+def _page(form: T.Any, run: T.Any = runFormPost) -> str[] =
+    body_of(App((run, form)), "/").split("|", 3)
+
+
+def one[A](field: Field[T.Any, A], default: Maybe[A] = nothing) -> AForm[T.Any, A] =
+    areq(field, FieldSettings("L", fsId=Just("i"), fsName=Just("n")), default)
+
+
+def html_of(field: Field[T.Any, T.Any], default: Maybe[T.Any] = nothing) -> str:
+    """Just the field, as it is in an empty form."""
+    page = _page(renderDivsNoLabels$(one(field, default)), runFormPostNoToken)
+    return page[3].partition('<div class="required ">')[2].rpartition("</div>")[0]
+
+
+# Kinds of fields:
+
+
+@pytest.mark.parametrize("field, sent, expected", [
+    (textField, "a <b>", 'OK "a <b>"'),
+    (textField, "", "BAD Value is required"),
+    (intField, "-42", "OK -42"),
+    (intField, "4x", "BAD Invalid integer: 4x"),
+    (doubleField, "1.5", "OK 1.5"),
+    (doubleField, ".5", "OK 0.5"),
+    (doubleField, " -.5e1", "OK -5.0"),
+    (doubleField, "1.", "BAD Invalid number: 1."),
+    (doubleField, "nan", "BAD Invalid number: nan"),
+    (dayField, "2020/01/02", "OK 2020-01-02"),
+    (dayField, "x", "BAD Invalid day, must be in YYYY-MM-DD format"),
+    (timeField, "1:02", "OK 01:02:00"),
+    (timeField, "1:0", "BAD Invalid minute: 0"),
+    (datetimeLocalField, "2020-01-02T03:04", "OK 2020-01-02 03:04:00"),
+    (datetimeLocalField, "2020-01-02 03:04:05", "OK 2020-01-02 03:04:05"),
+    (emailField, "a (x) @ b.com", 'OK "a@b.com"'),
+    (emailField, "a", "BAD Invalid e-mail address: a"),
+    (multiEmailField, "a@b.com, c@d.com", 'OK ["a@b.com","c@d.com"]'),
+    (urlField, "http://x.com/", 'OK "http://x.com/"'),
+    (urlField, "x.com", "BAD Invalid URL: x.com"),
+    (colorField, "#00ffAA", 'OK "#00ffAA"'),
+    (colorField, "red", "BAD Invalid color, must be in #rrggbb hexadecimal format: red"),
+    (hiddenField(int), "7", "OK 7"),
+    (hiddenField(int), "x", "BAD Value is required"),
+    (boolField, "yes", "OK True"),
+    (boolField, "no", "OK False"),
+    (boolField, "none", "BAD Value is required"),
+    (boolField, "maybe", "BAD Invalid boolean: maybe"),
+    (checkBoxField, "yes", "OK True"),
+    (checkBoxField, "what", "OK False"),
+    (jqueryDayField(), "2020-01-02", "OK 2020-01-02"),
+])
+def test_what_fields_read(field: Field[T.Any, T.Any], sent: str, expected: str) -> None:
+    assert _divs(one(field), n=sent)[0] == expected
+
+
+def test_fields_of_html() -> None:
+    form = one(htmlField).__fmap__(renderHtml)
+    assert (
+        _divs(form, n="<b onclick='x'>hi<script>evil()</script>")[0] == 'OK "<b>hi</b>"'
+    )
+    assert renderHtml(toHtml(Textarea("a<b\r\nc"))) == "a&lt;b<br>c"
+    assert _divs(one(textareaField), n="a\nb")[0] == 'OK Textarea "a\\nb"'
+
+
+@pytest.mark.parametrize("field, default, expected", [
+    (textField, nothing, '<input id="i" name="n" type="text" required="" value="">'),
+    (
+        textField,
+        Just('"q"'),
+        '<input id="i" name="n" type="text" required="" value="&quot;q&quot;">',
+    ),
+    (
+        intField,
+        Just(3),
+        '<input id="i" name="n" type="number" step="1" required="" value="3">',
+    ),
+    (
+        doubleField,
+        Just(0.5),
+        '<input id="i" name="n" type="number" step="any" required="" value="0.5">',
+    ),
+    (
+        passwordField,
+        Just("secret"),
+        '<input id="i" name="n" type="password" required="">',
+    ),
+    (
+        dayField,
+        Just(fromGregorian(2020, 1, 2)),
+        '<input id="i" name="n" type="date" required="" value="2020-01-02">',
+    ),
+    (
+        timeField,
+        Just(TimeOfDay(1, 2, 3.5)),
+        '<input id="i" name="n" type="time" required="" value="01:02:03">',
+    ),
+    (
+        timeFieldTypeText,
+        nothing,
+        '<input id="i" name="n" type="text" required="" value="">',
+    ),
+    (
+        datetimeLocalField,
+        Just(LocalTime(fromGregorian(2020, 1, 2), TimeOfDay(3, 4, 5))),
+        '<input type="datetime-local" id="i" name="n" value="2020-01-02 03:04:05" required>',
+    ),
+    (
+        textareaField,
+        Just(Textarea("a<")),
+        '<textarea id="i" name="n" required="">a&lt;</textarea>',
+    ),
+    (
+        htmlField,
+        Just(toHtml("a<")),
+        '<textarea required="" id="i" name="n">a&amp;lt;</textarea>',
+    ),
+    (hiddenField(int), Just(3), '<input type="hidden" id="i" name="n" value="3">'),
+    (
+        multiEmailField,
+        Just(["a@b", "c@d"]),
+        '<input id="i" name="n" type="email" multiple required="" value="a@b, c@d">',
+    ),
+    (
+        colorField,
+        Just("#123456"),
+        '<input id="i" name="n" type="color" value="#123456">',
+    ),
+    (
+        checkBoxField,
+        Just(True),
+        '<input id="i" type="checkbox" name="n" value="yes" checked>',
+    ),
+    (checkBoxField, Just(False), '<input id="i" type="checkbox" name="n" value="yes">'),
+    (fileField, nothing, '<input id="i" name="n" type="file" required>'),
+    (
+        boolField,
+        Just(False),
+        '<input id="i-yes" type="radio" name="n" value="yes"><label for="i-yes">Yes</label>'
+        + '<input id="i-no" type="radio" name="n" value="no" checked><label for="i-no">No</label>',
+    ),
+])
+def test_what_fields_look_like(
+    field: Field[T.Any, T.Any],
+    default: Maybe[T.Any],
+    expected: str,
+) -> None:
+    assert html_of(field, default) == expected
+
+
+def test_search_fields() -> None:
+    assert html_of(searchField(False)) == (
+        '<input id="i" name="n" type="search" required="" value="">'
+    )
+    head, body = _page(renderDivs$(one(searchField(True))), runFormPostNoToken)[2:]
+    assert 'autofocus="" value=""' in body
+    assert "document.getElementById('i').focus();" in body
+
+
+# Choices:
+
+
+@deriving(Enum, Bounded)
+union Color:
+    data Red()
+    data Green()
+    data Blue()
+
+
+COLORS = selectField(optionsEnum(Color))
+
+
+def test_select() -> None:
+    options = [
+        f'<option value="{i}"{chosen}>{name}</option>'
+        for i, name, chosen in [
+            (1, "Red", ""), (2, "Green", " selected"), (3, "Blue", ""),
+        ]
+    ]
+    assert html_of(COLORS, Just(Green())) == (
+        f'<select id="i" name="n">{"".join(options)}</select>'
+    )
+    assert _divs(one(COLORS), n="3")[0] == "OK Blue"
+    assert _divs(one(COLORS), n="4")[0] == "BAD Invalid entry: 4"
+    assert _divs(one(COLORS), n="none")[0] == "BAD Value is required"
+    result, html = _divs(aopt(COLORS, "Color"), f1="none")
+    assert result == "OK Nothing"
+    assert '<option value="none" selected>&lt;None&gt;</option>' in html
+    # what was chosen still is, when something else is wrong
+    _, again = _divs(curried((,)) <$> one(COLORS) <*> areq(intField, "N"), n="2", f2="x")
+    assert '<option value="2" selected>Green</option>' in again
+
+
+def test_select_in_groups() -> None:
+    field = selectFieldListGrouped([
+        ("warm", [("red", "r"), ("orange", "o")]), ("cold", [("blue", "b")])
+    ])
+    assert _divs(one(field), n="3")[0] == 'OK "b"'
+    assert html_of(field).replace("\n", "") == (
+        '<select id="i" name="n"><optgroup label="warm"></optgroup>'
+        + '<option value="1">red</option><option value="2">orange</option>'
+        + '<optgroup label="cold"></optgroup><option value="3">blue</option></select>'
+    )
+
+
+def test_radio_buttons() -> None:
+    field = radioFieldList([("a", 10), ("b", 20)])
+    assert _divs(one(field), n="2")[0] == "OK 20"
+    assert html_of(field, Just(20)).replace("\n", "") == (
+        '<div id="i"><div class="radio"><label for="i-1"><div>'
+        + '<input id="i-1" type="radio" name="n" value="1" required="required">a</div></label></div>'
+        + '<div class="radio"><label for="i-2"><div>'
+        + '<input id="i-2" type="radio" name="n" value="2" checked required="required">b</div></label></div></div>'
+    )
+    other = radioField_(optionsPairs([("a", 10)]))
+    _, html = _divs(aopt(other, FieldSettings("", fsId=Just("i"))))
+    assert '<label for="i-none">&lt;None&gt;</label>' in html
+
+
+def test_several_choices() -> None:
+    pairs = [("a", 10), ("b", 20), ("c", 30)]
+    for_all = [
+        multiSelectFieldList(pairs),
+        checkboxesFieldList(pairs),
+        checkboxesField_(optionsPairs(pairs)),
+    ]
+    assert [_divs(one(f), n=["1", "3"])[0] for f in for_all] == ["OK [10,30]"] * 3
+    assert (
+        [_divs(one(f), n=["1", "x"])[0] for f in for_all]
+        == ["BAD Error parsing values"] * 3
+    )
+    assert [_divs(aopt(f, "L"))[0] for f in for_all] == ["OK Nothing"] * 3
+    assert '<option value="2" selected>b</option>' in html_of(for_all[0], Just([20]))
+    assert 'value="2" checked>' in html_of(for_all[1], Just([20]))
+    assert '<label for="i-2">' in html_of(for_all[2], Just([20]))
+
+
+def test_options_by_path_piece() -> None:
+    field = selectField(optionsFromList_([5, 7], x => f"no. {x}"))
+    assert _divs(one(field), n="7")[0] == "OK 7"
+    assert '<option value="7">no. 7</option>' in html_of(field)
+
+
+# Forms:
+
+
+data Person(name: str, age: int)
+
+
+PERSON = curried(Person) <$> areq(textField, "Name") <*> areq(intField, "Age")
+
+
+def test_applicative_forms() -> None:
+    result, html = _divs(PERSON, f1="Ann", f2="40")
+    assert result == 'OK Person "Ann" 40'
+    assert html == (
+        '<div class="required "><label for="hident2">Name</label>'
+        + '<input id="hident2" name="f1" type="text" required="" value="Ann"></div>'
+        + '<div class="required "><label for="hident3">Age</label>'
+        + '<input id="hident3" name="f2" type="number" step="1" required="" value="40"></div>'
+    )
+    result2, html2 = _divs(PERSON, f2="x")
+    assert result2 == "BAD Value is required; Invalid integer: x"
+    assert '<div class="errors">Invalid integer: x</div>' in html2
+    assert 'value="x"' in html2
+
+
+def test_forms_before_they_are_sent() -> None:
+    page = _page(renderDivs$(PERSON))
+    assert page[:2] == ["NONE", "application/x-www-form-urlencoded"]
+    assert _page(renderDivs$(PERSON), runFormPostNoToken)[0] == "NONE"
+
+
+def test_optional_fields() -> None:
+    form = aopt(intField, FieldSettings("N", fsTooltip=Just("any")), Just(Just(3)))
+    assert _divs(form, f1="")[0] == "OK Nothing"
+    assert _divs(form, f1="5")[0] == "OK Just 5"
+    html = _page(renderDivs$(form), runFormPostNoToken)[3]
+    assert '<div class="optional">' in html
+    assert '<div class="tooltip">any</div>' in html
+    assert 'step="1" value="3">' in html
+
+
+def test_forms_in_do_blocks() -> None:
+    @do
+    async def form() -> AForm[HandlerFor, (int; int)]:
+        n = await areq(intField, "N")
+        m = await areq(intField, f"More than {n}", Just(n + 1))
+        return AForm.__pure__((n, m))
+
+    assert _divs(form(), f1="1", f2="2")[0] == "OK (1,2)"
+    assert _divs(form(), f1="1", f2="x")[1].count("<input") == 2
+    assert _divs(form(), f1="x", f2="2")[1].count("<input") == 1
+
+
+def test_monadic_forms() -> None:
+    @do
+    async def form(
+        fragment: Html,
+    ) -> MForm[HandlerFor, (FormResult[Person]; WidgetFor[T.Any, Unit])]:
+        name, name_view = await mreq(textField, "unused")
+        age, age_view = await mreq(intField, "unused")
+        return RWST.__pure__((
+            curried(Person) <$> name <*> age,
+            whamlet(
+                "#{fragment}I am ^{fvInput n}, and ^{fvInput a} years old",
+                fragment=fragment,
+                n=name_view,
+                a=age_view,
+            ),
+        ))
+
+    result, html = _post(form, f1="Ann", f2="40")
+    assert result == 'OK Person "Ann" 40'
+    assert _re.fullmatch("I am <input [^>]*>, and <input [^>]*> years old\n?", html)
+
+
+def test_writer_forms() -> None:
+    @do
+    async def form() -> WForm[HandlerFor, FormResult[Person]]:
+        name = await wreq(textField, "Name")
+        name_ = await wopt(textField, "Again", Just(listToMaybe(name.__toList__())))
+        age = await wreq(intField, "Age")
+        return RWST.__pure__((n => _ => a => Person(n, a)) <$> name <*> name_ <*> age)
+
+    result, html = _divs(wFormToAForm(form()), f1="Ann", f3="40")
+    assert result == 'OK Person "Ann" 40'
+    assert html.count("<input") == 3
+
+
+def test_checked_fields() -> None:
+    small = checkBool((.<10), "too big", intField)
+    assert _divs(one(small), n="5")[0] == "OK 5"
+    assert _divs(one(small), n="50")[0] == "BAD too big"
+    assert _divs(one(small), n="x")[0] == "BAD Invalid integer: x"
+
+    @do
+    async def doubled(n: int) -> HandlerFor[App, T.Any]:
+        site = await getYesod
+        return pure(Right((n, n * 2)) if site `isinstance` App else Left("no"))
+
+    both = checkMMap(doubled, (def (pair: (int; int)) => pair[0]), intField)
+    assert _divs(one(both), n="5")[0] == "OK (5,10)"
+    assert 'value="5"' in html_of(both, Just((5, 10)))
+    assert _divs(one(customErrorMessage("eh?", intField)), n="x")[0] == "BAD eh?"
+    as_str = convertField(str, int, intField)
+    assert _divs(one(as_str), n="5")[0] == 'OK "5"'
+
+
+def test_messages_in_another_language() -> None:
+    @mkYesodDispatch(AppRoute, globals())
+    data German(form: T.Any) from Plain:
+        def __renderFormMessage__(self, langs: str[], msg: FormMessage) -> str =
+            germanFormMessage(msg) if "de" in langs else defaultFormMessage(msg)
+
+    site = German((runFormPostNoToken, renderDivs$(one(intField))))
+    found = [
+        body_of(site, "/?_LANG=" + lang, method=b"POST", headers=FORM, body=b"n=x")
+        for lang in ("de", "en")
+    ]
+    assert [s.split("|")[0] for s in found] == [
+        "BAD Ungültige Ganzzahl: x", "BAD Invalid integer: x"
+    ]
+
+
+# Ways of showing them:
+
+
+def test_tables() -> None:
+    html = _post(renderTable$(PERSON), f1="Ann")[1]
+    assert html.startswith(
+        '<tr class="required "><td><label for="hident2">Name</label></td><td><input'
+    )
+    assert html.endswith('</td><td class="errors">Value is required</td></tr>')
+
+
+def test_bootstrap_2() -> None:
+    html = _post(renderBootstrap2$(PERSON), f1="Ann")[1]
+    assert html.count('<div class="control-group clearfix required error">') == 1
+    assert '<span class="help-block">Value is required</span>' in html
+
+
+def test_bootstrap_3() -> None:
+    form = (
+        curried(Person)
+        <$> areq(textField, withPlaceholder("Ann", bfs("Name")))
+        <*> areq(intField, withAutofocus(withLargeInput(bfs("Age"))))
+        <* bootstrapSubmit("Go")
+    )
+    result, html = _post(
+        renderBootstrap3$(BootstrapBasicForm(), form), f1="Ann", f2="40"
+    )
+    assert result == 'OK Person "Ann" 40'
+    assert 'placeholder="Ann"' in html
+    assert 'class="form-control input-lg"' in html
+    assert '<button class="btn  btn-default " type="submit">Go</button>' in html
+    assert html.count("<label") == 2
+    _, inline = _post(renderBootstrap3$(BootstrapInlineForm(), form))
+    assert '<label class="sr-only " for="hident2">Name</label>' in inline
+    assert '<span class="help-block error-block">Value is required</span>' in inline
+    layout = BootstrapHorizontalForm(ColSm(0), ColSm(4), ColSm(0), ColSm(6))
+    _, grid = _post(renderBootstrap3$(layout, form))
+    assert 'class="control-label col-sm-4"' in _re.sub(" +", " ", grid).replace(
+        ' "', '"'
+    )
+    assert "col-sm-offset-4" in grid
+
+
+# Protection, and ways to run them:
+
+
+def test_tokens() -> None:
+    site = TokenApp((runFormPost, renderDivs$(PERSON)))
+    shown, = answers(site, request("/"))
+    page = shown.simpleBody.decode()
+    token = _re.search('name="_token" value="([^"]*)"', page)
+    assert token is not None
+    cookie = next(v for k, v in shown.simpleHeaders if k == mk(b"Set-Cookie")).partition(
+        b";"
+    )[0]
+    post = values => get(
+        site,
+        "/",
+        method=b"POST",
+        headers={**FORM, "Cookie": cookie},
+        body=urlencode(values).encode(),
+    ).simpleBody.decode().split("|")[0]
+    person = {"f1": "Ann", "f2": "40"}
+    assert post({**person, "_token": token[1]}) == 'OK Person "Ann" 40'
+    assert post(person).startswith("BAD As a protection against")
+    assert post({**person, "_token": "wrong"}).startswith("BAD As a protection against")
+
+
+def test_get_forms() -> None:
+    site = App((runFormGet, renderDivs$(PERSON)))
+    assert body_of(site, "/").startswith("NONE|")
+    assert body_of(site, "/?f1=Ann&f2=40").startswith("NONE|")
+    assert body_of(site, "/?_hasdata=&f1=Ann&f2=40").startswith('OK Person "Ann" 40|')
+    assert '<input type="hidden" name="_hasdata">' in body_of(site, "/")
+
+
+def test_identified_forms() -> None:
+    form = name => identifyForm$(name, renderDivs$(PERSON))
+    values = {"f1": "Ann", "f2": "40", "_formid": "identify-a"}
+    assert _post(form("a"), **values)[0] == 'OK Person "Ann" 40'
+    result, html = _post(form("b"), **values)
+    assert result == "NONE"
+    assert 'name="_formid" value="identify-b"' in html
+    assert "Ann" not in html
+
+
+def test_post_redirect_get() -> None:
+    site = TokenApp((runFormPRG, renderDivs$(PERSON)))
+    found = answers(
+        site,
+        request("/", method=b"POST", headers=FORM, body=b"f1=Ann&f2=x"),
+        request("/"),
+        request("/"),
+    )
+    texts = [res.simpleBody.decode() for res in found]
+    assert texts[0].startswith("BAD")
+    assert texts[1].startswith("BAD Invalid integer: x|")
+    assert 'value="Ann"' in texts[1]
+    assert texts[2].startswith("NONE|")
+
+
+def test_generated_forms() -> None:
+    @do
+    async def run(form: T.Any) -> HandlerFor[App, T.Any]:
+        widget, enctype = await generateFormPost(form)
+        return pure(((FormMissing(), widget), enctype))
+
+    assert _post(renderDivs$(PERSON), run, f1="Ann")[1].count('value=""') == 2
+
+
+def test_files() -> None:
+    body = (
+        b'--x\r\nContent-Disposition: form-data; name="f1"; filename="a.txt"\r\n'
+        + b"Content-Type: text/plain\r\n\r\nhello\r\n--x--\r\n"
+    )
+    form = fileAFormReq("File").__fmap__(.fileName)
+    found = body_of(
+        App((runFormPostNoToken, renderDivs$(form))),
+        "/",
+        method=b"POST",
+        headers={"Content-Type": b"multipart/form-data; boundary=x"},
+        body=body,
+    )
+    assert found.startswith('OK "a.txt"|multipart/form-data|')
+    assert _divs(form)[0] == "BAD Value is required"
+    assert _divs(fileAFormOpt("File").__fmap__(.__fmap__(.fileName)))[0] == "OK Nothing"
+
+
+def test_raw_input() -> None:
+    @do
+    async def form(
+        fragment: Html,
+    ) -> MForm[HandlerFor, (FormResult[str[]]; WidgetFor[T.Any, Unit])]:
+        await mreq(intField, FieldSettings("", fsName=Just("n")))
+        sent = await liftHandler(lookupRawFieldInput("n"))
+        return RWST.__pure__((FormSuccess(sent), toWidget(fragment)))
+
+    assert _post(form, n=["x", "y"])[0] == 'OK ["x","y"]'
+
+
+# Other pages' forms:
+
+
+def _input(form: T.Any, query: str) -> str:
+    @do
+    async def run(_form: T.Any) -> HandlerFor[App, T.Any]:
+        result = await runInputGetResult(form)
+        strict = await runInputGet(form)
+        return pure(((FormSuccess((result, strict)), toWidget("")), UrlEncoded()))
+
+    return body_of(App((run, None)), "/?" + query).split("|")[0]
+
+
+def test_input() -> None:
+    form = curried(Person) <$> ireq(textField, "name") <*> ireq(intField, "age")
+    assert _input(form, "name=Ann&age=40") == (
+        'OK (FormSuccess (Person "Ann" 40),Person "Ann" 40)'
+    )
+    page = _input(form, "age=x")
+    assert "<li>Input not found: name</li>" in page
+    assert "<li>Invalid integer: x</li>" in page
+    assert _input(iopt(intField, "n"), "") == "OK (FormSuccess Nothing,Nothing)"
+
+
+# Lists of things:
+
+
+def test_lists() -> None:
+    form = inputList(
+        "Numbers", massDivs, default => areq(intField, "N", default), Just([1, 2])
+    )
+    page = _page(renderDivs$(form), runFormPostNoToken)[3]
+    assert _re.findall(r'name="([^"]*)"', page) == [
+        "f2-2-0", "f1-2-0", "f2-3-0", "f1-3-0", "f1-0", "f2-0"
+    ]
+    # another row, and without the first one
+    sent = {"f1-0": "2", "f2-0": "on", "f2-2-0": "1", "f2-3-0": "5", "f1-2-0": "yes"}
+    result, html = _post(renderDivs$(form), **sent)
+    assert result == "BAD Value is required"
+    assert '<input type="hidden" name="f1-2-0" value="yes">' in html
+    assert 'name="f1-0" value="3"' in html
+    more = {**sent, "f1-0": "3", "f2-4-0": "6"}
+    del more["f2-0"]  # NOQA (only this test has it)
+    assert _post(renderDivs$(form), **more)[0] == "OK [5,6]"
+    assert _post(renderDivs$(form), **{"f1-0": "0"})[0] == "OK []"

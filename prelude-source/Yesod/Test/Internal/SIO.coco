@@ -1,0 +1,82 @@
+"""
+Yesod.Test.Internal.SIO: IO with a state, which an exception doesn't lose. The
+functions of Control.Monad.State.Class work in it too.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+
+
+data SIO[S, A](unSIO: ReaderT[IORef[S], IO, A]) from MonadNewtype[A]:
+    """
+    newtype SIO s a = SIO (ReaderT (IORef s) IO a)
+    """
+
+    def __evaluateExample__(self, arg: T.Any) -> IO[T.Any]:
+        """What Hspec does with an example of Yesod.Test, given a TestApp."""
+        from prelude.Yesod.Test import runYesodExample
+        return runYesodExample(arg, T.cast(T.Any, self))
+
+
+def _with_ref(func: IORef[T.Any] -> IO[T.Any]) -> SIO[T.Any, T.Any] =
+    SIO(ReaderT(func))
+
+
+#: getSIO :: SIO s s
+getSIO: SIO[T.Any, T.Any] = _with_ref(readIORef)
+
+
+def putSIO[S](s: S) -> SIO[S, Unit] =
+    """
+    putSIO :: s -> SIO s ()
+    """
+    _with_ref(writeIORef$(?, s))
+
+
+def modifySIO[S](func: S -> S) -> SIO[S, Unit] =
+    """
+    modifySIO :: (s -> s) -> SIO s ()
+    """
+    _with_ref(modifyIORef$(?, func))
+
+
+def evalSIO[S, A](action: SIO[S, A], s: S) -> IO[A] =
+    """
+    evalSIO :: SIO s a -> s -> IO a
+    """
+    runSIO(action, s).__fmap__(def (pair: (S; A)) => pair[1])
+
+
+def execSIO[S](action: SIO[S, T.Any], s: S) -> IO[S] =
+    """
+    execSIO :: SIO s () -> s -> IO s
+    """
+    runSIO(action, s).__fmap__(def (pair: (S; T.Any)) => pair[0])
+
+
+@do
+async def runSIO[S, A](action: SIO[S, A], s: S) -> IO[(S; A)]:
+    """
+    runSIO :: SIO s a -> s -> IO (s, a)
+    """
+    ref = await newIORef(s)
+    x = await runReaderT(SIO.resolve(action).unSIO, ref)
+    after = await readIORef(ref)
+    return IO.__pure__((after, x))
+
+
+__all__ = [
+    "SIO",
+    "getSIO",
+    "putSIO",
+    "modifySIO",
+    "evalSIO",
+    "execSIO",
+    "runSIO",
+]

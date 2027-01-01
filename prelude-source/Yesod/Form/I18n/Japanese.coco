@@ -1,0 +1,59 @@
+"""
+Yesod.Form.I18n.Japanese: what forms say, in Japanese.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def japaneseFormMessage:
+    """
+    japaneseFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"無効な整数です: {t}"
+    case(MsgInvalidNumber(t)) = f"無効な数値です: {t}"
+    case(MsgInvalidEntry(t)) = f"無効な入力です: {t}"
+    case(MsgInvalidTimeFormat()) = "無効な時刻です。HH:MM[:SS]フォーマットで入力してください"
+    case(MsgInvalidDay()) = "無効な日付です。YYYY-MM-DDフォーマットで入力してください"
+    case(MsgInvalidUrl(t)) = f"無効なURLです: {t}"
+    case(MsgInvalidEmail(t)) = f"無効なメールアドレスです: {t}"
+    case(MsgInvalidHour(t)) = f"無効な時間です: {t}"
+    case(MsgInvalidMinute(t)) = f"無効な分です: {t}"
+    case(MsgInvalidSecond(t)) = f"無効な秒です: {t}"
+    case(MsgCsrfWarning()) = "CSRF攻撃を防ぐため、フォームの入力を確認してください"
+    case(MsgValueRequired()) = "値は必須です"
+    case(MsgInputNotFound(t)) = f"入力が見つかりません: {t}"
+    case(MsgSelectNone()) = "<なし>"
+    case(MsgInvalidBool(t)) = f"無効なbool値です: {t}"
+    case(MsgBoolYes()) = "はい"
+    case(MsgBoolNo()) = "いいえ"
+    case(MsgDelete()) = "削除しますか?"
+    case(MsgInvalidHexColorFormat(t)) = f"無効な色。＃rrggbb16進形式である必要があります: {t}"
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"無効な日時です。YYYY-MM-DD(T| )HH:MM[:SS] 形式である必要があります: {t}"
+    )
+
+
+__all__ = ["japaneseFormMessage"]

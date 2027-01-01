@@ -1,0 +1,197 @@
+"""
+Web.ClientSession (the clientsession package): data that a browser keeps for a server,
+in a cookie, and can neither read nor change.
+
+    key = unIO(getDefaultKey)  # made, and saved in a file, if there isn't one yet
+    cookie = encryptIO(key, b"user=7") |> unIO
+    decrypt(key, cookie) == Just(b"user=7")
+
+The data is encrypted with AES-256 as a stream, marked by Skein-MAC-512-256 as from
+the server, and written in Base64. A cookie that a browser sends is still good if it's
+an old one, so put when it ends into it, as the Yesod sessions made from these do.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import either, error, Just, Left, Maybe, nothing, Right, Either
+from prelude.Crypto.Cipher.AES import AES256
+from prelude.Crypto.Cipher.Types import cipherInit, ctrCombine
+from prelude.Crypto.Error import throwCryptoError
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Crypto.Skein import (
+    Skein_512_256, SkeinCtx, skeinFinalize, skeinInit, skeinUpdate,
+)
+from prelude.Data.ByteArray import constEq
+from prelude.System.Directory import doesFileExist
+from prelude.System.Environment import lookupEnv, setEnv
+import prelude.Crypto.Cipher.Types as _Cipher
+import prelude.Data.ByteString as _B
+import prelude.Data.ByteString.Base64 as _Base64
+
+
+data Key(aesKey: AES256, macKey: SkeinCtx, keyRaw: bytes):
+    """
+    data Key
+    -- what encrypts the data, what marks it (a hash that has started with the key),
+    --  and the 96 bytes that both are from
+    """
+
+    def __repr__(self) -> str = "<Web.ClientSession.Key>"
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Key and constEq(self.keyRaw, T.cast(Key, other).keyRaw)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.keyRaw)
+
+
+data IV(unIV: bytes):
+    """
+    data IV
+    -- 16 bytes that are different for each piece of data
+    """
+
+    def __repr__(self) -> str = repr(self.unIV)
+
+
+def mkIV(b: bytes) -> Maybe[IV] =
+    """
+    mkIV :: ByteString -> Maybe IV
+    -- Nothing unless there are 16 bytes
+    """
+    Just(IV(b)) if len(b) == 16 else nothing
+
+
+randomIV: IO[IV] = getRandomBytes(16).__fmap__(b => IV(b))
+"""
+randomIV :: IO IV
+-- a new one; never use one again
+"""
+
+defaultKeyFile = "client_session_key.aes"
+"""
+defaultKeyFile :: FilePath
+"""
+
+
+case def initKey:
+    """
+    initKey :: ByteString -> Either String Key
+    -- from 96 random bytes, as randomKey's are. Never give it a password
+    """
+    type(b: bytes) -> Either[str, Key]
+    case(b if len(b) == 96) = Right(
+        Key(
+            throwCryptoError(cipherInit(AES256, b[64:])),
+            skeinInit(Skein_512_256(), b[:64]),
+            b,
+        )
+    )
+    case(b) = Left(f"Web.ClientSession.initKey: length of {len(b)} /= 96.")
+
+
+randomKey: IO[(bytes; Key)] = getRandomBytes(96).__fmap__(
+    b => (b, either(error, ident, initKey(b)))
+)
+"""
+randomKey :: IO (ByteString, Key)
+-- a new key, and the bytes that it's made from, to be saved
+"""
+
+
+@do
+async def getKey(path: str) -> IO[Key]:
+    """
+    getKey :: FilePath -> IO Key
+    -- from a file, which gets a new key if there isn't one in it
+    """
+    saved = initKey(await _B.readFile(path)) if await doesFileExist(path) else Left("")
+    match saved:
+        case Right(key):
+            return pure(key)
+        case Left(_):
+            b, new = await randomKey
+            await _B.writeFile(path, b)
+            return pure(new)
+
+
+getDefaultKey: IO[Key] = getKey(defaultKeyFile)
+"""
+getDefaultKey :: IO Key
+-- getKey defaultKeyFile
+"""
+
+
+@do
+async def getKeyEnv(name: str) -> IO[Key]:
+    """
+    getKeyEnv :: String -> IO Key
+    -- from an environment variable, in Base64. If there isn't a key in it, it's set to
+    --  a new one, which is also printed
+    """
+    match (await lookupEnv(name)).__fmap__(
+        value => _Base64.decode(value.encode()).__bind__(initKey)
+    ):
+        case Just(Right(key)):
+            return pure(key)
+        case _:
+            b, new = await randomKey
+            encoded = _Base64.encode(b).decode()
+            await setEnv(name, encoded)
+            await putStrLn(f"{name}={encoded}")
+            return pure(new)
+
+
+def _mark(key: Key, b: bytes) -> bytes = skeinFinalize(skeinUpdate(key.macKey, b))
+
+
+def encrypt(key: Key, iv: IV, b: bytes) -> bytes =
+    """
+    encrypt :: Key -> IV -> ByteString -> ByteString
+    -- as Base64, which can go into a cookie
+    """
+    _Base64.encode(_mark(key, marked) + marked) where:
+        marked = iv.unIV + ctrCombine(key.aesKey, _Cipher.IV(iv.unIV), b)
+
+
+def encryptIO(key: Key, b: bytes) -> IO[bytes] =
+    """
+    encryptIO :: Key -> ByteString -> IO ByteString
+    -- with a random IV
+    """
+    randomIV.__fmap__(iv => encrypt(key, iv, b))
+
+
+def decrypt(key: Key, b: bytes) -> Maybe[bytes] =
+    """
+    decrypt :: Key -> ByteString -> Maybe ByteString
+    -- Nothing if it isn't something that was encrypted with the key
+    """
+    (
+        Just(ctrCombine(key.aesKey, _Cipher.IV(marked[:16]), marked[16:]))
+        if len(marked) >= 16 and constEq(_mark(key, marked), mark)
+        else nothing
+    ) where:
+        decoded = either(const(b""), ident, _Base64.decode(b))
+        mark, marked = decoded[:32], decoded[32:]
+
+
+__all__ = [
+    "IV",
+    "Key",
+    "decrypt",
+    "defaultKeyFile",
+    "encrypt",
+    "encryptIO",
+    "getDefaultKey",
+    "getKey",
+    "getKeyEnv",
+    "initKey",
+    "mkIV",
+    "randomIV",
+    "randomKey",
+]

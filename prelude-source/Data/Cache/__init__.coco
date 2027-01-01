@@ -301,4 +301,7 @@ __all__ = [
     "purge",
     "purgeExpiredSTM",
     "toList",
+    "copyCacheSTM",
+    "lookupSTM",
+    "fetchWithCache",
 ]

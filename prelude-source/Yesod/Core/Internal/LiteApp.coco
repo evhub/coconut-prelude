@@ -1,0 +1,147 @@
+"""
+Yesod.Core.Internal.LiteApp: small sites, made of handlers and where they are
+rather than of a type of routes:
+
+    app = liteApp(
+        onMethod(b"GET", dispatchTo(pure("Hello!"))),
+        onStatic("add", withDynamic(int, x => withDynamic(int, y => (
+            dispatchTo(pure(str(x + y)))
+        )))),
+    )
+"""
+
+import typing as T
+
+from prelude.base.classes import alt
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Network.Wai.Internal import Application
+from prelude.Web.PathPieces import fromPathMultiPiece, fromPathPiece
+from prelude.Yesod.Core.Class.Yesod import Yesod
+from prelude.Yesod.Core.Handler import notFound
+from prelude.Yesod.Core.Internal.Run import yesodRunner
+from prelude.Yesod.Core.Types import HandlerFor, WidgetFor, YesodRunnerEnv
+
+
+data LiteAppRoute(pieces: str[]):
+    """
+    data Route LiteApp = LiteAppRoute [Text]
+    """
+    def __renderRoute__(self) -> (str[]; (str; str)[]) = (self.pieces, [])
+
+    def __routeAttrs__(self) -> T.AbstractSet[str] = frozenset()
+
+    @staticmethod
+    def __parseRoute__(path: (str[]; (str; str)[])) -> Maybe[LiteAppRoute] =
+        Just(LiteAppRoute(path[0]))
+
+
+data LiteApp(
+    unLiteApp: (bytes, str[]) -> Maybe[HandlerFor[T.Any, T.Any]],
+) from Yesod:
+    """
+    newtype LiteApp = LiteApp
+        { unLiteApp :: Method -> [Text] -> Maybe (LiteHandler TypedContent) }
+    -- the handler for a method and a path's pieces. LiteApps are Monoids,
+    --  whose first one that has a handler wins.
+    """
+
+    def __mappend__(self, other: LiteApp) -> LiteApp =
+        LiteApp((m, ps) => self.unLiteApp(m, ps) `alt` other.unLiteApp(m, ps))
+
+    @staticmethod
+    def __mempty__() -> LiteApp = LiteApp((_, _ps) => nothing)
+
+    __routeType__ = LiteAppRoute
+
+    def __yesodDispatch__(self, env: YesodRunnerEnv) -> Application = T.cast(
+        T.Any,
+        (req, respond) => yesodRunner(
+            _or_not_found(self.unLiteApp(req.requestMethod, req.pathInfo)),
+            env,
+            Just(LiteAppRoute(req.pathInfo)),
+        )(req, respond),
+    )
+
+
+case def _or_not_found:
+    type(found: Maybe[HandlerFor[T.Any, T.Any]]) -> HandlerFor[T.Any, T.Any]
+    case(Just(handler)) = handler
+    case(Nothing()) = notFound
+
+
+#: type LiteHandler = HandlerFor LiteApp
+type LiteHandler[A] = HandlerFor[LiteApp, A]
+#: type LiteWidget = WidgetFor LiteApp
+type LiteWidget[A] = WidgetFor[LiteApp, A]
+
+
+def liteApp(*apps: LiteApp) -> LiteApp =
+    """
+    liteApp :: Writer LiteApp () -> LiteApp
+    """
+    reduce((x, y) => x.__mappend__(y), apps, LiteApp.__mempty__())
+
+
+def dispatchTo(handler: LiteHandler[T.Any]) -> LiteApp =
+    """
+    dispatchTo :: ToTypedContent a => LiteHandler a -> Writer LiteApp ()
+    -- the handler for when nothing's left of the path
+    """
+    LiteApp((_, pieces) => nothing if pieces else Just(handler))
+
+
+def onMethod(name: bytes, *apps: LiteApp) -> LiteApp =
+    """
+    onMethod :: Method -> Writer LiteApp () -> Writer LiteApp ()
+    """
+    LiteApp((m, pieces) => inner.unLiteApp(m, pieces) if m == name else nothing) where:
+        inner = liteApp(*apps)
+
+
+def onStatic(piece: str, *apps: LiteApp) -> LiteApp =
+    """
+    onStatic :: Text -> Writer LiteApp () -> Writer LiteApp ()
+    -- for paths that go on with a piece
+    """
+    LiteApp((m, pieces) => (
+        inner.unLiteApp(m, pieces[1:]) if pieces[:1] == [piece] else nothing
+    )) where:
+        inner = liteApp(*apps)
+
+
+def withDynamic(tp: T.Any, func: T.Any -> LiteApp) -> LiteApp =
+    """
+    withDynamic :: PathPiece p => (p -> Writer LiteApp ()) -> Writer LiteApp ()
+    -- given the type of the next piece, and a function of it
+    """
+    LiteApp((m, pieces) => (
+        fromPathPiece(tp, pieces[0]).__bind__(
+            x => func(x).unLiteApp(m, pieces[1:])
+        )
+        if pieces
+        else nothing
+    ))
+
+
+def withDynamicMulti(tp: T.Any, func: T.Any -> LiteApp) -> LiteApp =
+    """
+    withDynamicMulti :: PathMultiPiece ps => (ps -> Writer LiteApp ()) -> Writer LiteApp ()
+    -- for the whole rest of the path
+    """
+    LiteApp((m, pieces) => (
+        fromPathMultiPiece(tp, pieces).__bind__(x => func(x).unLiteApp(m, []))
+    ))
+
+
+__all__ = [
+    "dispatchTo",
+    "LiteApp",
+    "liteApp",
+    "LiteAppRoute",
+    "LiteHandler",
+    "LiteWidget",
+    "onMethod",
+    "onStatic",
+    "withDynamic",
+    "withDynamicMulti",
+]

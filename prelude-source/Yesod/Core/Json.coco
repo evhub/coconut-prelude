@@ -1,0 +1,180 @@
+"""
+Yesod.Core.Json: JSON in requests and responses. What reads a request's body
+takes the type to read it as:
+
+    @do
+    async def postTodosR() -> Handler[Value]:
+        todo = await requireCheckJsonBody(Todo)
+        ...
+        return returnJson(todo)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, either
+from prelude.Data.Aeson import (
+    Array,
+    Error,
+    Result,
+    Success,
+    Value,
+    eitherDecode,
+    field,
+    \object,
+    toJSON,
+)
+from prelude.Data.Conduit import operator .|
+from prelude.Data.Conduit import runConduit
+from prelude.Data.Conduit.Combinators import sinkList
+from prelude.Text.Blaze.Html import Html
+from prelude.typevars import TypeForm
+from prelude.Yesod.Core.Class.Yesod import defaultLayout
+from prelude.Yesod.Core.Content import simpleContentType
+from prelude.Yesod.Core.Handler import (
+    getRequest,
+    invalidArgs,
+    lookupHeader,
+    provideRep,
+    rawRequestBody,
+    redirect,
+    selectRep,
+)
+from prelude.Yesod.Core.Types import HandlerFor, TypedContent, WidgetFor, inHandler
+
+
+def defaultLayoutJson(
+    widget: WidgetFor[T.Any, T.Any],
+    json: HandlerFor[T.Any, T.Any],
+) -> HandlerFor[T.Any, TypedContent] =
+    """
+    defaultLayoutJson :: (Yesod site, ToJSON a) => WidgetFor site () -> HandlerFor site a -> HandlerFor site TypedContent
+    -- a page, or JSON for clients that would rather have that
+    """
+    selectRep(
+        provideRep(Html, defaultLayout(widget)),
+        provideRep(Value, HandlerFor.resolve(json).__fmap__(toJSON)),
+    )
+
+
+def returnJson(x: T.Any) -> HandlerFor[T.Any, Value] =
+    """
+    returnJson :: (Monad m, ToJSON a) => a -> m Value
+    """
+    pure(toJSON(x))
+
+
+jsonToRepJson = returnJson
+
+
+def provideJson(x: T.Any) -> T.Any =
+    """
+    provideJson :: (Monad m, ToJSON a) => a -> Writer (Endo [ProvidedRep m]) ()
+    """
+    provideRep(Value, returnJson(x))
+
+
+@inHandler
+def parseInsecureJsonBody[A](tp: TypeForm[A]) -> HandlerFor[T.Any, Result[A]] =
+    """
+    parseInsecureJsonBody :: (MonadHandler m, FromJSON a) => m (Result a)
+    -- whatever type the request says that its body is, so a form on another
+    --  site can also send it
+    """
+    runConduit(rawRequestBody .| sinkList).__fmap__(
+        chunks => either(
+            Error, Success, T.cast(T.Any, eitherDecode(tp, b"".join(chunks)))
+        )
+    )
+
+
+@inHandler
+@do
+async def parseCheckJsonBody[A](tp: TypeForm[A]) -> HandlerFor[T.Any, Result[A]]:
+    """
+    parseCheckJsonBody :: (MonadHandler m, FromJSON a) => m (Result a)
+    -- only if the request says that it has JSON
+    """
+    found = await lookupHeader("content-type")
+    return (
+        parseInsecureJsonBody(tp)
+        if _is_json(found)
+        else pure(Error(f"Non-JSON content type: {found!r}"))
+    )
+
+
+def _is_json(found: Maybe[bytes]) -> bool =
+    found.__fmap__(contentTypeHeaderIsJson) == Just(True)
+
+
+case def _required:
+    type(result: Result[T.Any]) -> HandlerFor[T.Any, T.Any]
+    case(Error(msg)) = invalidArgs([msg])
+    case(Success(x)) = pure(x)
+
+
+def requireInsecureJsonBody[A](tp: TypeForm[A]) -> HandlerFor[T.Any, A] =
+    """
+    requireInsecureJsonBody :: (MonadHandler m, FromJSON a) => m a
+    """
+    T.cast(T.Any, parseInsecureJsonBody(tp)) `bind` _required
+
+
+def requireCheckJsonBody[A](tp: TypeForm[A]) -> HandlerFor[T.Any, A] =
+    """
+    requireCheckJsonBody :: (MonadHandler m, FromJSON a) => m a
+    -- with a response of invalidArgs if the body isn't what it should be
+    """
+    T.cast(T.Any, parseCheckJsonBody(tp)) `bind` _required
+
+
+def array(xs: T.Any$[]) -> Value =
+    """
+    array :: ToJSON a => [a] -> Value
+    """
+    Array(tuple(map(toJSON, xs)))
+
+
+def jsonOrRedirect(route: T.Any, x: T.Any) -> HandlerFor[T.Any, Value] =
+    """
+    jsonOrRedirect :: (MonadHandler m, ToJSON a) => Route (HandlerSite m) -> a -> m Value
+    -- JSON if the client would rather have that, or else a redirect
+    """
+    T.cast(T.Any, acceptsJson) `bind` (
+        wanted => returnJson(x) if wanted else redirect(route)
+    )
+
+
+#: acceptsJson :: MonadHandler m => m Bool
+#: -- whether JSON is what the client would like the most
+acceptsJson: HandlerFor[T.Any, bool] = getRequest.__fmap__(
+    req => any(map(contentTypeHeaderIsJson, req.reqAccept[:1]))
+)
+
+
+def contentTypeHeaderIsJson(content_type: bytes) -> bool =
+    """
+    contentTypeHeaderIsJson :: ByteString -> Bool
+    """
+    simpleContentType(content_type) == b"application/json"
+
+
+__all__ = [
+    "acceptsJson",
+    "array",
+    "contentTypeHeaderIsJson",
+    "defaultLayoutJson",
+    "field",
+    "jsonOrRedirect",
+    "jsonToRepJson",
+    "object",
+    "parseCheckJsonBody",
+    "parseInsecureJsonBody",
+    "provideJson",
+    "requireCheckJsonBody",
+    "requireInsecureJsonBody",
+    "returnJson",
+    "toJSON",
+    "Value",
+]

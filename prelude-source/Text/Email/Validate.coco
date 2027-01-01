@@ -1,0 +1,66 @@
+"""
+Text.Email.Validate (from the email-validate package): whether something is an
+e-mail address, as RFC 5322 has them.
+
+    isValid("simon@example.com") == True
+    canonicalizeEmail("spaces. are. allowed@example.com") == Just(b"spaces.are.allowed@example.com")
+    validate("not.good") == Left("at sign > @: not enough input")
+"""
+
+from prelude.base.operators import operator <*
+from prelude.base.types import Either, Left, Maybe, Right, nothing, Just
+from prelude.Data.Attoparsec.ByteString import endOfInput, parseOnly
+from prelude.Text.Email.Parser import (
+    addrSpec,
+    domainPart,
+    EmailAddress,
+    localPart,
+    toByteString,
+    unsafeEmailAddress,
+)
+from prelude.Text.StringLike import castString
+
+
+def validate(s: bytes | str) -> Either[str, EmailAddress] =
+    """
+    validate :: ByteString -> Either String EmailAddress
+    -- an address, or why it isn't one
+    """
+    parseOnly(addrSpec <* endOfInput, castString(bytes, s))
+
+
+def emailAddress(s: bytes | str) -> Maybe[EmailAddress] =
+    """
+    emailAddress :: ByteString -> Maybe EmailAddress
+    """
+    match validate(s):
+        case Right(address) = Just(address)
+        case Left(_) = nothing
+
+
+def canonicalizeEmail(s: bytes | str) -> Maybe[bytes] =
+    """
+    canonicalizeEmail :: ByteString -> Maybe ByteString
+    -- an address without its comments and white space, if it's valid
+    """
+    emailAddress(s).__fmap__(toByteString)
+
+
+def isValid(s: bytes | str) -> bool =
+    """
+    isValid :: ByteString -> Bool
+    """
+    validate(s) `isinstance` Right
+
+
+__all__ = [
+    "isValid",
+    "validate",
+    "emailAddress",
+    "canonicalizeEmail",
+    "EmailAddress",
+    "domainPart",
+    "localPart",
+    "toByteString",
+    "unsafeEmailAddress",
+]

@@ -1,0 +1,272 @@
+"""
+Tests for prelude.Text.HTML.SanitizeXSS, prelude.Text.CSS, and
+prelude.Text.Email, mostly from the Haskell packages' own.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.operators import operator <$>
+from prelude.base.read import read
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Data.Text.Lazy.Builder import toLazyText
+from prelude.Test.QuickCheck import (
+    forAll,
+    isSuccess,
+    listOf1,
+    elements,
+    quickCheckWithResult,
+    stdArgs,
+)
+from prelude.Text.CSS.Parse import (
+    LeafBlock,
+    NestedBlock,
+    parseAttr,
+    parseAttrs,
+    parseBlock,
+    parseBlocks,
+    parseNestedBlocks,
+)
+from prelude.Text.CSS.Render import renderBlocks, renderNestedBlocks
+from prelude.Text.Email.Validate import *  # NOQA (all of it is tested)
+from prelude.Text.HTML.SanitizeXSS import *  # NOQA (all of it is tested)
+from prelude.Text.HTML.SanitizeXSS.Css import allowedCssAttributeValue, sanitizeCSS
+from prelude.tests.email_examples import EXAMPLES
+
+
+# HTML:
+
+
+BIG = (
+    " <a href='http://safe.com'>safe</a><a href='unsafe://hack.com'>anchor</a> "
+    + "<img src='evil://evil.com' /> <unsafe></foo> <bar /> <br></br> "
+    + "<b>Unbalanced</div><img src='http://safe.com'>"
+)
+SAFE = ' <a href="http://safe.com">safe</a><a>anchor</a> <img />   <br /> <b>Unbalanced'
+
+
+@pytest.mark.parametrize("html, expected", [
+    ("text&nbsp;more text", "text&nbsp;more text"),
+    (BIG, SAFE + '</div><img src="http://safe.com">'),
+    ('<a href="foo">bar</a>', '<a href="foo">bar</a>'),
+    ("<script src=//ha.ckers.org/.j></script>", ""),
+    ("<script><iframe></iframe>alert(1)</script>after", "after"),
+    ("<script>never closed", ""),
+    ("<script><script></script>1</script>2", "12"),
+    ("<object classid=clsid:ae24fdae><param name=url value=javascript:x></object>", ""),
+    (
+        '<embed src="data:image/svg+xml;base64,PHN2Zy" AllowScriptAccess="always"></embed>',
+        "",
+    ),
+    ("<IMG src=javascript:alert('XSS') />", "<img />"),
+    ("<a href='JavaScript:evil()' onclick='evil()'>x</a>", "<a>x</a>"),
+    ("<a href='HTTP://ok.com/\u00e9 x'>x</a>", '<a href="HTTP://ok.com/\u00e9 x">x</a>'),
+    ("<p style=''></p>", "<p></p>"),
+    (
+        '<p style="letter-spacing:foo-bar;text-align:10million"></p>',
+        '<p style="letter-spacing:foo-bar;text-align:10million"></p>',
+    ),
+    (
+        '<p style="letter-spacing:foo url();text-align:url(http://example.com)"></p>',
+        '<p style="letter-spacing:foo "></p>',
+    ),
+    ('<p style="anything:foo-bar;other-stuff:10million"></p>', "<p></p>"),
+    ('<p style="background:foo-bar;border:10million"></p>', "<p></p>"),
+    (
+        '<p style="background:1;border-foo:10px"></p>',
+        '<p style="background:1;border-foo:10px"></p>',
+    ),
+])
+def test_sanitize(html: str, expected: str) -> None:
+    assert sanitize(html) == expected
+    assert sanitizeXSS(html) == expected
+
+
+@pytest.mark.parametrize("html, expected", [
+    (BIG, SAFE + '<div></div><img src="http://safe.com"></b>'),
+    ("<a>foo", "<a>foo</a>"),
+    ("<img><hr/>", "<img><hr />"),
+    ("<img></img>", "<img />"),
+    ("<i>hello<b>world</i>", "<i>hello<b>world<i></i></b></i>"),
+    ("</p>", "<p></p>"),
+])
+def test_sanitize_balance(html: str, expected: str) -> None:
+    assert sanitizeBalance(html) == expected
+
+
+def test_deeply_nested_html() -> None:
+    assert sanitizeBalance("<b>" * 20_000) == "<b>" * 20_000 + "</b>" * 20_000
+
+
+@pytest.mark.parametrize("html, expected", [
+    ("<p><custtag></custtag></p>", "<p><custtag></custtag></p>"),
+    ("<p><weird></weird></p>", "<p></p>"),
+    ('<p custattr="foo"></p>', '<p custattr="foo"></p>'),
+    ('<p weird="bar"></p>', "<p></p>"),
+])
+def test_custom_tags(html: str, expected: str) -> None:
+    custom = safeTagsCustom$(
+        name => name == "custtag" or safeTagName(name),
+        attr => Just(attr) if attr[0] == "custattr" else sanitizeAttribute(attr),
+    )
+    assert filterTags(custom, html) == expected
+
+
+def test_custom_clearing() -> None:
+    assert filterTags(
+        clearTagsCustom$((.=="b")), "<b>x<b>y</b></b><i>z</i>"
+    ) == "<b></b><i>z</i>"
+
+
+@pytest.mark.parametrize("uri, is_fine", [
+    ("relative/path?x#y", True),
+    ("https://x", True),
+    ("mailto:a@b", True),
+    ("javascript:x", False),
+    ("data:text/html,x", False),
+    ("http://[", False),
+])
+def test_sanitary_uris(uri: str, is_fine: bool) -> None:
+    assert sanitaryURI(uri) == is_fine
+
+
+@pytest.mark.parametrize("value, is_allowed", [
+    ("#abc", True),
+    ("#123", True),
+    ("#xyz", False),
+    ("abc", False),
+    ("123abc", False),
+    ("rgb(1,3,3)", True),
+    ("rgb(1%,3%,3%)", True),
+    ("rgb()", False),
+    ("10 px", True),
+    ("1.25em", True),
+    ("10 abc", False),
+    ("solid", True),
+])
+def test_css_values(value: str, is_allowed: bool) -> None:
+    assert allowedCssAttributeValue(value) == is_allowed
+
+
+@pytest.mark.parametrize("css, expected", [
+    ("color: red; behavior: url(evil.htc)", "color:red"),
+    ("color: URL(x)red", "color:red"),
+    ("color: url (x", ""),
+    ("color: url url(x)", "color:url "),
+    ("color: uurl(x)rl(y)z", "color:z"),
+    ("color: u\\72l(x)", ""),
+    ("margin: 1px 2em auto; padding: evil", "margin:1px 2em auto"),
+    ("fill: x; : y; color:", "fill:x"),
+    ("}{", ""),
+])
+def test_css(css: str, expected: str) -> None:
+    assert sanitizeCSS(css) == expected
+
+
+# CSS:
+
+
+def test_attributes() -> None:
+    both = Right([("foo", "bar"), ("baz", "bin")])
+    assert parseAttr("   foo   : bar   ") == Right(("foo", "bar"))
+    assert parseAttrs(" foo: bar ;  baz : bin  ") == both
+    assert parseAttrs(" foo: bar ;  baz : bin  ;") == both
+    assert parseAttrs(" foo: bar ; /* ignored */ baz : bin  ;") == both
+    assert parseAttrs("") == Right([])
+    assert parseAttr("foo") `isinstance` Left
+
+
+def test_blocks() -> None:
+    css = (
+        "foo{fooK1:fooV1;/*ignored*/fooK2:fooV2               }\n\n/*ignored*/"
+        + "bar{barK1:barV1;/*ignored*/barK2:barV2               ;}\n\n/*ignored*/"
+    )
+    foo = ("foo", [("fooK1", "fooV1"), ("fooK2", "fooV2")])
+    bar = ("bar", [("barK1", "barV1"), ("barK2", "barV2")])
+    assert parseBlock(css) == Right(foo)
+    assert parseBlocks(css) == Right([foo, bar])
+    assert parseNestedBlocks(css) == Right([LeafBlock(foo), LeafBlock(bar)])
+
+
+def test_media_queries() -> None:
+    css = (
+        "@media print {* {text-shadow: none !important; color: #000 !important; } "
+        + "a, a:visited { text-decoration: underline; }} b {}"
+    )
+    found = [
+        NestedBlock("@media print", [
+            LeafBlock(("*", [
+                ("text-shadow", "none !important"), ("color", "#000 !important")
+            ])),
+            LeafBlock(("a, a:visited", [("text-decoration", "underline")])),
+        ]),
+        LeafBlock(("b", [])),
+    ]
+    assert parseBlocks(css) == Right([])
+    assert parseNestedBlocks(css) == Right(found)
+    assert toLazyText(renderNestedBlocks(found)) == (
+        "@media print{*{text-shadow:none !important;color:#000 !important}"
+        + "a, a:visited{text-decoration:underline}}b{}"
+    )
+
+
+def test_rendered_blocks_are_read_back() -> None:
+    word = "".join <$> listOf1(elements("AZaz09-_"))
+    attr = word.__bind__(a => word.__fmap__(b => (a, b)))
+    block = word.__bind__(
+        name => listOf1(attr).__fmap__(attrs => (name, attrs))
+    )
+    law = forAll(
+        listOf1(block),
+        blocks => parseBlocks(toLazyText(renderBlocks(blocks))) == Right(blocks),
+    )
+    assert isSuccess(
+        unIO(quickCheckWithResult(stdArgs._replace(chatty=False, maxSuccess=30), law))
+    )
+
+
+# E-mail addresses:
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_email_examples(part: int) -> None:
+    examples = EXAMPLES[part::4]
+    assert [s for s, is_valid, _ in examples if isValid(s) != is_valid] == []
+    assert [
+        s
+        for s, _, why in examples
+        if why is not None and why not in T.cast(T.Any, validate(s)).x
+    ] == []
+    found = [T.cast(T.Any, emailAddress(s)).x for s, is_valid, _ in examples if is_valid]
+    assert [emailAddress(a.toByteString()) for a in found] == list(map(Just, found))
+    assert [read(show(a), EmailAddress) for a in found] == found
+
+
+def test_email_lengths() -> None:
+    domain = b".".join([b"x" * 9] * 25)
+    assert [
+        isValid(s)
+        for s in (
+            b"1234@" + domain,
+            b"1234@" + domain + b".",
+            b"12345@" + domain,
+            b"x" * 64 + b"@x",
+            b"x" * 65 + b"@x",
+        )
+    ] == [True, True, False, True, False]
+
+
+def test_emails() -> None:
+    assert canonicalizeEmail("foo@bar.com.") == Just(b"foo@bar.com")
+    assert canonicalizeEmail("spaces. are. allowed@example.com") == Just(
+        b"spaces.are.allowed@example.com"
+    )
+    assert canonicalizeEmail("no") == nothing
+    assert validate("not.good") `isinstance` Left
+    address = unsafeEmailAddress(b"local", b"domain.com")
+    assert (localPart(address), domainPart(address)) == (b"local", b"domain.com")
+    assert show(address) == show(toByteString(address)) == '"local@domain.com"'
+    assert str(address) == "local@domain.com"

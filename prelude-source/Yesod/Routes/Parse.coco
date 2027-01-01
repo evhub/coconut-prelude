@@ -1,0 +1,221 @@
+"""
+Yesod.Routes.Parse: a site's routes, from text with one on each line:
+
+    /                HomeR    GET
+    /blog/#id        BlogR    GET POST
+    /wiki/*page      WikiR
+    /static          StaticR  Static getStatic
+    /admin           AdminR:
+        /            DashboardR  GET
+        /user/#name  UserR       GET !needs=root
+
+Each has a path, the name of the route's constructor, and the methods that it
+has handlers for, such as getHomeR and postBlogR (or, if it has none, it's
+handleWikiR, for any method). A piece of a path that starts with a # is a field
+of the constructor, and one that starts with a * (or a +) is a field with all of
+the pieces that are left. What comes after that is the field's name; in Haskell
+it's the field's type, which here the constructor says:
+
+    data BlogR(id: int)
+
+A route that leads to another site, a subsite, has the site's type, and the
+function that gets it from this one. One whose line ends with a colon has routes
+inside of it, which are indented. Words that start with a ! are attributes, which
+routeAttrs finds. Two dashes start a comment, and a backslash at the end of a
+line goes on with it on the next.
+
+No two routes may match the same path, unless there's a ! at the start of one's
+path, or of the piece that they both match (#!id).
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Text.Shakespeare.Base import read_template
+from prelude.Yesod.Routes.Overlap import findOverlapNames
+from prelude.Yesod.Routes.TH import (
+    Dispatch,
+    Dynamic,
+    Methods,
+    Piece,
+    Resource,
+    ResourceLeaf,
+    ResourceParent,
+    ResourceTree,
+    Static,
+    Subsite,
+)
+
+
+type _Tree = ResourceTree[str]
+
+
+def parseRoutes(s: str) -> _Tree[] =
+    """
+    parseRoutes :: QuasiQuoter
+    """
+    _without_overlap(parseRoutesNoCheck(s))
+
+
+def _without_overlap(trees: _Tree[]) -> _Tree[] = (
+    error("Overlapping routes:\n" + "\n".join(map(show_pair, overlaps)))
+    if overlaps
+    else trees
+) where:
+    overlaps = findOverlapNames(trees)
+    show_pair = def ((x, y)) => f"{x} and {y}"
+
+
+def parseRoutesNoCheck(s: str) -> _Tree[] =
+    """
+    parseRoutesNoCheck :: QuasiQuoter
+    -- the first of two routes that overlap is the one that's used
+    """
+    _siblings(0, [line for line in lines if line.strip()], [])[0] where:
+        lines = s.replace("\r", "").replace("\\\n", "").split("\n")
+
+
+def parseRoutesFile(path: str) -> _Tree[] =
+    """
+    parseRoutesFile :: FilePath -> Q Exp
+    """
+    parseRoutes(read_template(path))
+
+
+def parseRoutesFileNoCheck(path: str) -> _Tree[] =
+    """
+    parseRoutesFileNoCheck :: FilePath -> Q Exp
+    """
+    parseRoutesNoCheck(read_template(path))
+
+
+def _siblings(indent: int, lines: str[], before: _Tree[]) -> (_Tree[]; str[]):
+    """The routes that are indented at least so much, and the lines after them."""
+    if not lines or _indent(lines[0]) < indent:
+        return (before, lines)
+    words = (
+        lines[0]
+        |> _words
+        |> takewhile$(word => not word.startswith("--"))
+        |> list
+    )
+    if not words:
+        return _siblings(indent, lines[1:], before)
+    found, rest = _route(_indent(lines[0]), lines[0], words, lines[1:])
+    return _siblings(indent, rest, [*before, found])
+
+
+def _indent(line: str) -> int = len(line) - len(line.lstrip(" "))
+
+
+_word = _re.compile(r"(?:\{[^{}]*\}|[^\s{])+")
+
+
+def _words(line: str) -> str[] =
+    """A line's words, where what's in braces is never split."""
+    (
+        error("Invalid resource line (curly brackets that don't match): " + line)
+        if _word.sub("", line).strip()
+        else _word.findall(line)
+    )
+
+
+def _route(indent: int, line: str, words: str[], rest: str[]) -> (_Tree; str[]):
+    colon = next((i for i, word in enumerate(words) if word.endswith(":")), None)
+    if colon is None and len(words) < 2:
+        return error("Invalid resource line: " + line)
+    pieces, multi, check = _path(words[0])
+    if colon is None:
+        attrs = [word[1:] for word in words[2:] if word.startswith("!")]
+        dispatch = _dispatch([w for w in words[2:] if not w.startswith("!")], multi)
+        return (ResourceLeaf(Resource(words[1], pieces, dispatch, attrs, check)), rest)
+    parent_attrs = [word.rstrip(":")[1:] for word in words[2:]]
+    if colon != len(words) - 1 or not all(w.startswith("!") for w in words[2:]):
+        return error("Invalid resource line: " + line)
+    if multi != nothing:
+        return error("Parent routes cannot have a multipiece: " + words[0])
+    children, after = _siblings(indent + 1, rest, [])
+    return (
+        ResourceParent(
+            words[1].rstrip(":"),
+            check,
+            frozenset(parent_attrs),
+            pieces,
+            [_with_attrs(parent_attrs, child) for child in children],
+        ),
+        after,
+    )
+
+
+case def _with_attrs:
+    """A route with its parent's attributes as well as its own."""
+    type(attrs: str[], tree: _Tree) -> _Tree
+    case(attrs, ResourceParent(name, check, own, pieces, children)) = ResourceParent(
+        name, check, own, pieces, [_with_attrs(attrs, child) for child in children]
+    )
+    case(attrs, ResourceLeaf(r)) = ResourceLeaf(
+        r._replace(resourceAttrs=[*inherited, *r.resourceAttrs])
+    ) where:
+        given = {attr.partition("=")[0] for attr in r.resourceAttrs if "=" in attr}
+        inherited = [
+            attr
+            for attr in attrs
+            if "=" not in attr or attr.partition("=")[0] not in given
+        ]
+
+
+case def _dispatch:
+    type(words: str[], multi: Maybe[str]) -> Dispatch[str]
+    case(words, multi if all(word.isupper() for word in words)) = Methods(multi, words)
+    case([site, getter], multi) = (
+        Subsite(site, getter)
+        if multi == nothing
+        else error("Subsites cannot have a multipiece")
+    )
+    case(words, _) = error("Invalid list of methods: " + " ".join(words))
+
+
+# Paths:
+
+
+def _path(s: str) -> (Piece[str][]; Maybe[str]; bool):
+    """A path's pieces, the name of its multipiece, and whether it may not overlap."""
+    path = _after("/", _after("!", s))
+    parsed = [_piece(piece) for piece in path.split("/") if piece]
+    check = not s.startswith("!") and all(found[2] for found in parsed)
+    multis = [i for i, found in enumerate(parsed) if found[0]]
+    if multis and multis != [len(parsed) - 1]:
+        return error("Multipiece must be last piece: " + s)
+    pieces = [piece for is_multi, piece, _ in parsed if not is_multi]
+    multi = Just(T.cast(T.Any, parsed[-1][1]).typ) if multis else nothing
+    return (pieces, multi, check)
+
+
+def _after(prefix: str, s: str) -> str = (
+    s[len(prefix) :] if s.startswith(prefix) else s
+)
+
+
+def _piece(s: str) -> (bool; Piece[str]; bool):
+    """Whether a piece is a multipiece, what it is, and whether it may not overlap."""
+    kind = s.lstrip("!")[:1]
+    marked = s.startswith("!") or kind in ("#", "*", "+") and s[1:2] == "!"
+    plain = _after("!", s)
+    if kind in ("#", "*", "+"):
+        name = _after("!", plain[1:])
+        return (kind != "#", Dynamic(_without_braces(name)), not marked)
+    return (False, Static(plain), not marked)
+
+
+def _without_braces(name: str) -> str = (
+    name[1:-1] if name.startswith("{") and name.endswith("}") else name
+)
+
+
+__all__ = [
+    "parseRoutes",
+    "parseRoutesFile",
+    "parseRoutesNoCheck",
+    "parseRoutesFileNoCheck",
+]

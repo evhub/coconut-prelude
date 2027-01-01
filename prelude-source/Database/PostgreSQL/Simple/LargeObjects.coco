@@ -190,4 +190,5 @@ __all__ = [
     "loTruncate",
     "loClose",
     "loUnlink",
+    "loExport",
 ]

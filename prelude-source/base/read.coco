@@ -8,7 +8,7 @@ from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
 from prelude.base.deriving import (
-    _constructors_named, Read, readable_infix_constructors,
+    _constructors_named, constructors_of, Read, readable_infix_constructors,
 )
 from prelude.typevars import TypeForm
 from prelude.util import field_types, type_parts, unalias
@@ -658,30 +658,188 @@ def _types_of_fields(
     return (None,) * len(cls._fields) if types is None else tuple(types.values())
 
 
-def _classes_in(typ: T.Any) -> T.List[T.Any] =
-    """The classes in a union, each once, without their arguments."""
-    list(dict.fromkeys(type_parts(tp)[0] for tp in type_parts(typ)[1]))
+def _constructors(origin: T.Any) -> T.Tuple[T.Any, ...] =
+    """A type's constructors, if it has any."""
+    safe_call(constructors_of, origin).result_or(())
+
+
+def _reads_itself(typ: T.Any) -> bool =
+    """Whether a type has a Read instance of its own."""
+    unalias(typ) `defines` "__readsPrec__" or type_parts(typ)[0] `defines` "__readsAs__"
+
+
+case def _holds_readers:
+    """Whether a type has one that reads itself anywhere inside of it, besides those in seen."""
+    type(typ: T.Any, seen: T.Any[]) -> bool
+    case(None | ==T.Any | ==..., _) = False
+    case(typ, seen if typ in seen) = False
+    case(typ, _ if _reads_itself(typ)) = True
+    case(typ, seen) = any(
+        _holds_readers(tp, [*seen, typ])
+        for tp in (*args, *(
+            tp
+            for con in _constructors(origin)
+            for tp in _types_of_fields(con, args, origin)
+        ))
+    ) where:
+        origin, args = type_parts(typ)
+
+
+def _read_parts(
+    d: int,
+    parts: (str[]; T.Any)[],
+    s: str,
+) -> (T.Tuple[T.Any, ...]; str)[] =
+    """Read a value of each of some types, each after some tokens."""
+    reduce(
+        (def (states, (tokens, typ)) => [
+            (acc + (x,), v)
+            for acc, t in states
+            for u in _after(tokens, t)
+            for x, v in _reads_as(d, typ, u)
+        ]),
+        parts,
+        [((), s)],
+    )
+
+
+def _read_typed_constructor(
+    d: int,
+    con: T.Any,
+    types: T.Tuple[T.Any, ...],
+    s: str,
+) -> (T.Any; str)[] =
+    """_read_constructor, for one whose fields read themselves, starting from its name."""
+    [
+        (con(*xs), u)
+        for token, rest in lex(s)
+        if token == con.__name__
+        for xs, t in (
+            _read_parts(0, [
+                (["," if i else "{", name, "="], tp)
+                for i, (name, tp) in enumerate(zip(con._fields, types))
+            ], rest)
+            if record
+            else _read_parts(11, [([], tp) for tp in types], rest)
+        )
+        for u in _after(["}"] if record else [], t)
+    ] if d <= (11 if record else 10) or not types else [] where:
+        record = getattr(con, "__record_syntax__", False) and bool(con._fields)
+
+
+case def _read_typed_items:
+    """_read_items, for items that read themselves."""
+    type(
+        close: str,
+        elem: T.Any,
+        states: (T.Tuple[T.Any, ...]; str)[],
+        done: (T.List[T.Any]; str)[],
+    ) -> (T.List[T.Any]; str)[]
+    case(_, _, [], done) = done
+    case(close, elem, states, done) = _read_typed_items(
+        close,
+        elem,
+        [
+            (acc + (x,), u)
+            for acc, t in states
+            for v in _after([","], t)
+            for x, u in _reads_as(0, elem, v)
+        ],
+        list(done) + [
+            (list(acc), end) for acc, t in states for end in _after([close], t)
+        ],
+    )
+
+
+def _read_typed_sequence(d: int, elem: T.Any, s: str) -> (T.Any; str)[] =
+    """Read a list, or a tuple of any length, whose items read themselves."""
+    [
+        *items("[", "]"),
+        *((tuple(xs), u) for xs, u in items("(", ")") if len(xs) != 1),
+        *(_read_parts(11, [(["MkSolo"], elem)], s) if d <= 10 else []),
+    ] where:
+        def items(opening: str, close: str) -> (T.Any; str)[] = [
+            r
+            for t in _after([opening], s)
+            for r in (
+                [([], end) for end in _after([close], t)] or _read_typed_items(
+                    close, elem, [((x,), u) for x, u in _reads_as(0, elem, t)], []
+                )
+            )
+        ]
+
+
+case def _read_inside:
+    """Read a value of a type that has others inside of it that read themselves."""
+    type(d: int, typ: T.Any, s: str) -> (T.Any; str)[]
+    case(d, typ, s if type_parts(typ)[0] is T.Union) = list(
+        # (what several of them can read is of the first one)
+        collectby(.[1], [
+            (x, t)
+            for tp in type_parts(typ)[1]
+            for x, t in _reads_as(d, tp, s)
+            if safe_call(_convert, x, tp)
+        ], reduce_func=(x, _) => x).values()
+    )
+    case(
+        _,
+        typ,
+        s,
+        if type_parts(typ)[0] is tuple
+        and len(type_parts(typ)[1]) > 1
+        and ... not in type_parts(typ)[1]
+    ) = [
+        (xs, u)
+        for xs, t in _read_parts(0, [
+            (["," if i else "("], tp) for i, tp in enumerate(type_parts(typ)[1])
+        ], s)
+        for u in _after([")"], t)
+    ]
+    case(
+        d,
+        typ,
+        s,
+        if _is_kind(list, type_parts(typ)[0]) or type_parts(typ)[0] is tuple
+    ) =
+        _read_typed_sequence(d, list(type_parts(typ)[1])[0], s)
+    case(
+        d,
+        typ,
+        s,
+        if _is_kind(type_parts(typ)[0], (_Mapping, _Set))
+        or type_parts(typ)[0] `defines` "__fromList__"
+    ) = [
+        (_from_list(items), u)
+        for t in _after(["fromList"], s)
+        if d <= 10
+        for items, u in _reads_as(11, T.List[item], t)
+    ] where:
+        args = type_parts(typ)[1]
+        item = args[0] if len(args) == 1 else T.cast(T.Any, tuple)[args]
+    case(d, typ, s if _constructors(type_parts(typ)[0])) = [
+        r
+        for con in _constructors(origin)
+        for r in _read_typed_constructor(d, con, _types_of_fields(con, args, origin), s)
+    ] where:
+        origin, args = type_parts(typ)
+    case(d, _, s) = _reads_prec(d, s)
 
 
 case def _reads_as:
-    """reads, for a type that might have a Read instance: its own __readsPrec__(d, s)."""
-    type(typ: T.Any, s: str) -> (T.Any; str)[]
-    case(
-        typ,
-        s,
-        if typ is not None and unalias(typ) `defines` "__readsPrec__"
-    ) = method(unalias(typ), "__readsPrec__")(0, s)
-    case(typ, s, if type_parts(typ)[0] `defines` "__readsAs__") =
+    """readsPrec, for a type that might have a Read instance, or others inside of it that do."""
+    type(d: int, typ: T.Any, s: str) -> (T.Any; str)[]
+    case(d, typ, s if unalias(typ) `defines` "__readsPrec__") =
+        method(unalias(typ), "__readsPrec__")(d, s)
+    case(_, typ, s if type_parts(typ)[0] `defines` "__readsAs__") =
         method(cls, "__readsAs__")(*args)(s) where:
             cls, args = type_parts(typ)
-    # (a value of a union of such types is any that one of them can read)
-    case(
-        typ,
-        s,
-        if type_parts(typ)[0] is T.Union
-        and all(cls `defines` "__readsPrec__" for cls in _classes_in(typ))
-    ) = [found for cls in _classes_in(typ) for found in _reads_as(cls, s)]
-    case(_, s) = _reads_prec(0, s)
+    case(d, typ, s if _holds_readers(typ, [])) = _read_inside(d, typ, s) or [
+        (x, v)
+        for t in _after(["("], s)
+        for x, u in _reads_as(0, typ, t)
+        for v in _after([")"], u)
+    ]
+    case(d, _, s) = _reads_prec(d, s)
 
 
 case def read[A]:
@@ -697,7 +855,7 @@ case def read[A]:
     type(s: str) -> T.Any
     type(s: str, typ: TypeForm[A]) -> A
     case(s, typ=None):
-        match [x for x, t in _reads_as(typ, s) if lex(t) == [("", "")]]:
+        match [x for x, t in _reads_as(0, typ, s) if lex(t) == [("", "")]]:
             case [x]:
                 return _convert(x, typ)
             case []:

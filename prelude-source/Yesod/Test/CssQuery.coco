@@ -1,0 +1,124 @@
+"""
+Yesod.Test.CssQuery: the CSS selectors that say where to look in a page.
+"""
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.operators import operator <$>, operator <*, operator *>, operator <*>
+from prelude.base.types import Either
+from prelude.Data.Attoparsec.Text import (
+    Parser,
+    char,
+    choice,
+    endOfInput,
+    many1,
+    many_,
+    option,
+    parseOnly,
+    satisfy,
+    sepBy,
+    string,
+    takeWhile,
+)
+from prelude.Data.Char import isAlpha, isAlphaNum
+from prelude.util import curried
+
+
+@deriving(Ord, Read)
+union Selector:
+    """
+    data Selector
+        = ById Text | ByClass Text | ByTagName Text | ByAttrExists Text
+        | ByAttrEquals Text Text | ByAttrContains Text Text
+        | ByAttrStarts Text Text | ByAttrEnds Text Text
+    """
+    data ById(name: str)
+    data ByClass(name: str)
+    data ByTagName(name: str)
+    data ByAttrExists(name: str)
+    data ByAttrEquals(name: str, value: str)
+    data ByAttrContains(name: str, value: str)
+    data ByAttrStarts(name: str, value: str)
+    data ByAttrEnds(name: str, value: str)
+
+
+@deriving(Ord, Read)
+union SelectorGroup:
+    """
+    data SelectorGroup = DirectChildren [Selector] | DeepChildren [Selector]
+    -- what an element has to be, and whether it's right inside the one before
+    """
+    data DirectChildren(selectors: Selector[])
+    data DeepChildren(selectors: Selector[])
+
+
+def parseQuery(query: str) -> Either[str, SelectorGroup[][]] =
+    """
+    parseQuery :: Text -> Either String [[SelectorGroup]]
+    -- such as "#main > p.note a[href^=http]", or several with commas between
+    --  them. Anything else, such as :hover, is an error (Haskell ignores it,
+    --  and everything after it).
+    """
+    parseOnly(_query <* endOfInput, query)
+
+
+_spaces = many_(char(" "))
+
+_ident: Parser[str] = (
+    curried((minus, first, rest) => minus + first + rest)
+    <$> option("", string("-"))
+    <*> satisfy(c => isAlpha(c) or c == "_")
+    <*> takeWhile(c => isAlphaNum(c) or c in "_-")
+)
+
+_value: Parser[str] = choice([
+    string('"') *> takeWhile(.!='"') <* string('"'),
+    string("'") *> takeWhile(.!="'") <* string("'"),
+    takeWhile(.!="]"),
+])
+
+
+def _with_value(
+    operator_: str,
+    constructor: (str, str) -> Selector,
+) -> Parser[Selector] =
+    curried(constructor) <$> _ident <*> (string(operator_) *> _value)
+
+
+_selector: Parser[Selector] = choice([
+    ById <$> (char("#") *> _ident),
+    ByClass <$> (char(".") *> _ident),
+    ByTagName <$> _ident,
+    char("[") *> choice([
+        _with_value("=", ByAttrEquals),
+        _with_value("*=", ByAttrContains),
+        _with_value("^=", ByAttrStarts),
+        _with_value("$=", ByAttrEnds),
+        ByAttrExists <$> _ident,
+    ]) <* char("]"),
+])
+
+_group: Parser[SelectorGroup] = choice([
+    DirectChildren <$> (string("> ") *> _spaces *> many1(_selector)),
+    DeepChildren <$> many1(_selector),
+]) <* _spaces
+
+_query: Parser[SelectorGroup[][]] = (
+    _spaces *> sepBy(many_(_group), char(",") *> _spaces)
+)
+
+
+__all__ = [
+    "SelectorGroup",
+    "DirectChildren",
+    "DeepChildren",
+    "Selector",
+    "ById",
+    "ByClass",
+    "ByTagName",
+    "ByAttrExists",
+    "ByAttrEquals",
+    "ByAttrContains",
+    "ByAttrStarts",
+    "ByAttrEnds",
+    "parseQuery",
+]

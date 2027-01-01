@@ -1,0 +1,114 @@
+"""
+Yesod.EmbeddedStatic (of the yesod-static package): a subsite whose files are
+made when the program starts, by generators, and served from memory. In
+development, they're made again for each request instead.
+
+    files = mkEmbeddedStatic(development, [
+        embedDir("static"),
+        concatFilesWith("js/all.js", uglifyJs, ["js/jquery.js", "js/site.js"]),
+    ])
+
+    @mkYesodData('''
+    /        HomeR   GET
+    /static  StaticR EmbeddedStatic getStatic
+    ''')
+    union AppRoute:
+        data HomeR()
+        data StaticR(route: EmbeddedStaticRoute)
+
+    @mkYesodDispatch(AppRoute, globals())
+    data App(getStatic: EmbeddedStatic) from Yesod:
+        def __addStaticContent__(self, extension, mime_type, contents) =
+            embedStaticContent(.getStatic, StaticR, Right)(extension, mime_type, contents)
+
+    def getHomeR() -> HandlerFor[App, Html] =
+        defaultLayout(addScript(StaticR(files.files.js_all_js)))
+
+    warp(3000, App(files)) |> unIO
+"""
+
+import typing as T
+
+from prelude.base.io import unIO
+from prelude.base.types import Either, Just
+from prelude.Data.IORef import newIORef
+from prelude.Network.Wai.Application.Static import staticApp
+from prelude.WaiAppStatic.Storage.Embedded import mkSettings
+import prelude.Yesod.EmbeddedStatic.Generators as _Generators
+from prelude.Yesod.EmbeddedStatic.Generators import *  # NOQA (re-exported)
+from prelude.Yesod.EmbeddedStatic.Internal import (
+    AddStaticContent,
+    develApp,
+    devEmbed,
+    EmbeddedResourceR,
+    EmbeddedStatic,
+    EmbeddedStaticRoute,
+    EmbeddedWidgetR,
+    prodEmbed,
+    staticContentHelper,
+)
+from prelude.Yesod.EmbeddedStatic.Types import Entry, Generator, Location
+from prelude.Yesod.Static import StaticFiles
+
+#: embeddedResourceR :: [Text] -> [(Text, Text)] -> Route EmbeddedStatic
+embeddedResourceR = EmbeddedResourceR
+
+
+def mkEmbeddedStatic(development: bool, generators: Generator[]) -> EmbeddedStatic =
+    """
+    mkEmbeddedStatic :: Bool -> String -> [Generator] -> Q [Dec]
+    -- runs the generators right away, as Haskell does when it compiles
+    """
+    EmbeddedStatic(app, unIO(newIORef(frozendict())), files) where:
+        entries = [entry for generator in generators for entry in unIO(generator)]
+        embed = devEmbed if development else prodEmbed
+        computed = [unIO(embed(entry)) for entry in entries]
+        settings = (
+            computed
+            |> map$(.cStEntry)
+            |> list
+            |> mkSettings
+        )
+        extra = [
+            entry.ebDevelExtraFiles.x
+            for entry in entries
+            if entry.ebDevelExtraFiles `isinstance` Just
+        ]
+        app = develApp(settings, extra) if development else staticApp(settings)
+        files = StaticFiles(frozendict({
+            entry.cName.x: entry.cLink
+            for entry in computed
+            if entry.cName `isinstance` Just
+        }))
+
+
+def embedStaticContent(
+    getStatic: T.Any -> EmbeddedStatic,
+    toRoute: EmbeddedStaticRoute -> T.Any,
+    minify: bytes -> Either[T.Any, bytes],
+) -> AddStaticContent =
+    """
+    embedStaticContent ::
+        (site -> EmbeddedStatic) -> (Route EmbeddedStatic -> Route site)
+        -> (ByteString -> Either a ByteString) -> AddStaticContent site
+    -- for a site's __addStaticContent__: pages' scripts and styles, which are
+    --  served from memory too. Right, as the last argument, leaves scripts as
+    --  they are.
+    """
+    staticContentHelper(getStatic, toRoute, minify)
+
+
+__all__ = [
+    *_Generators.__all__,
+    "AddStaticContent",
+    "embeddedResourceR",
+    "EmbeddedResourceR",
+    "EmbeddedStatic",
+    "EmbeddedStaticRoute",
+    "EmbeddedWidgetR",
+    "embedStaticContent",
+    "Entry",
+    "Generator",
+    "Location",
+    "mkEmbeddedStatic",
+]

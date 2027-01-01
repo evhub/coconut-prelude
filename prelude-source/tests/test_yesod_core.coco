@@ -1,0 +1,1547 @@
+"""Tests for prelude.Yesod.Core, many of which are yesod-core's own."""
+
+import builtins as _builtins
+import json as _json
+import typing as T
+
+import pytest
+
+from prelude.base.classes import mconcat
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.operators import operator <>
+from prelude.base.types import Just, Left, Maybe, Right, Unit, error, maybe, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Conduit import operator .|
+from prelude.Data.Conduit import runConduit
+import prelude.Data.Conduit.Combinators as C
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Network.HTTP.Types import (
+    Status,
+    http10,
+    status200,
+    status301,
+    status307,
+)
+from prelude.Network.Wai import (
+    ChunkedBody,
+    KnownLength,
+    responseLBS,
+)
+import prelude.Network.Wai.Test as W
+from prelude.Network.Wai.Test import SRequest, SResponse, runSession, srequest
+from prelude.tests.helpers import raised
+from prelude.tests.yesod_helpers import (
+    FORM,
+    JSON,
+    Plain,
+    answers,
+    body_of,
+    get,
+    header_of,
+    request,
+    status_of,
+)
+from prelude.Yesod.Core import *  # NOQA (all of it is tested)
+from prelude.Yesod.Core.Internal.Request import parseWaiRequest, randomString
+from prelude.Yesod.Core.Types import (
+    YesodRunnerEnv,
+    YesodSubRunnerEnv,
+    handlerFor,
+    runHandlerFor,
+)
+
+
+# Widgets:
+
+
+union Msg:
+    data Hello()
+    data Goodbye()
+
+    with:
+        def __renderMessage__(self, master: T.Any, langs: str[]) -> str =
+            next(
+                (
+                    words[type(self).__name__]
+                    for lang in langs
+                    if (words := _WORDS.get(lang))
+                ),
+                _WORDS["en"][type(self).__name__],
+            )
+
+
+_WORDS: T.Mapping[str, T.Mapping[str, str]] = fd{
+    "en": fd{"Hello": "Hello", "Goodbye": "Goodbye"},
+    "es": fd{"Hello": "Hola", "Goodbye": "Adios"},
+}
+
+
+@mkYesodData("""
+/                 RootR     GET
+/whamlet          WhamletR  GET
+/towidget         TowidgetR GET
+/auto             AutoR     GET
+/jshead           JSHeadR   GET
+/heads            HeadsR    GET
+/media            MediaR    GET
+/urls/#name       UrlsR     GET
+/loop             LoopR     GET
+""")
+union WidgetRoute:
+    data RootR()
+    data WhamletR()
+    data TowidgetR()
+    data AutoR()
+    data JSHeadR()
+    data HeadsR()
+    data MediaR()
+    data UrlsR(name: str)
+    data LoopR()
+
+
+@mkYesodDispatch(WidgetRoute, globals())
+data Widgets() from Plain:
+    def __approot__(self) -> Approot[T.Any] = ApprootStatic("http://test")
+
+
+type Handler[A] = HandlerFor[T.Any, A]
+
+
+def getRootR() -> Handler[Html] =
+    defaultLayout(toWidgetBody(julius("<not escaped>")))
+
+
+def getWhamletR() -> Handler[Html] = defaultLayout(
+    whamlet(
+        """
+$newline never
+<h1>Test
+<h2>@{WhamletR()}
+<h3>_{Goodbye()}
+^{embed}
+""",
+        globals(),
+        embed=whamlet("$newline never\n<h4>Embed"),
+    )
+)
+
+
+def getTowidgetR() -> Handler[Html] = defaultLayout(
+    mconcat(
+        [
+            toWidget(julius("toWidget")),
+            toWidgetHead(julius("toHead")),
+            toWidgetBody(julius("toBody")),
+            toWidget(lucius("toWidget{bar:baz}")),
+            toWidgetHead(lucius("toHead{bar:baz}")),
+            toWidget(hamlet("<p>toWidget")),
+            toWidgetHead(hamlet("<toHead>")),
+            toWidgetBody(hamlet("<p>toBody")),
+        ]
+    )
+)
+
+
+def getAutoR() -> Handler[Html] = defaultLayout(
+    whamlet("$newline never\n^{html}", html=shamlet("somehtml"))
+)
+
+
+def getJSHeadR() -> Handler[Html] =
+    defaultLayout(toWidgetHead(julius('alert("hello");')))
+
+
+@do
+async def getHeadsR() -> Handler[Html]:
+    await addHeader("X-From", "the handler")
+
+    @do
+    async def widget() -> WidgetFor[T.Any, Unit]:
+        await setTitle("First")
+        await setTitle("A < B")
+        await setDescriptionIdemp("What it is")
+        await setOGType("article")
+        await addScript(RootR())
+        await addScriptRemoteAttrs("http://a/b.js", [("async", "")])
+        await addScriptRemoteAttrs("http://a/b.js", [("async", "")])
+        await addStylesheet(AutoR())
+        await addStylesheetEither(Right("http://a/b.css"))
+        ident_ = await newIdent
+        other = await newIdent
+        return whamlet(
+            "$newline never\n<p>#{ident_ != other}", ident_=ident_, other=other
+        )
+
+    return defaultLayout(widget())
+
+
+def getMediaR() -> Handler[Html] = defaultLayout(
+    toWidgetMedia("print", lucius("a{b:c}"))
+    <> toWidget(cassius("d\n    e: @{RootR()}", globals()))
+    <> toWidgetMedia("print", lucius("f{g:h}"))
+)
+
+
+def getUrlsR(name: str) -> Handler[Html] = defaultLayout(
+    whamlet(
+        "$newline never\n<a href=@?{(UrlsR(name), [(\"q\", \"a b\"), (\"empty\", \"\")])}>#{name}",
+        globals(),
+        name=name,
+    )
+)
+
+
+def getLoopR() -> Handler[Html] = defaultLayout(
+    whamlet(
+        """
+$newline never
+$forall n <- range(3)
+    ^{item(n)}
+$if n_is_odd(3)
+    done
+""",
+        range=range,
+        item=n => toWidget(shamlet("$newline never\n<li>#{n}", n=n)),
+        n_is_odd=n => n % 2 == 1,
+    )
+)
+
+
+PAGE = "<!DOCTYPE html>\n<html><head><title></title>{}</head><body>{}</body></html>"
+
+
+def test_to_widget_body() -> None:
+    assert body_of(Widgets(), "/") == PAGE.format(
+        "", "<script><not escaped></script>"
+    )
+
+
+@pytest.mark.parametrize("lang", [b"es", b"es-ES"])
+def test_whamlet(lang: bytes) -> None:
+    assert body_of(Widgets(), "/whamlet", headers={"Accept-Language": lang}) == PAGE.format(
+        "",
+        "<h1>Test</h1><h2>http://test/whamlet</h2><h3>Adios</h3><h4>Embed</h4>",
+    )
+
+
+def test_whamlet_uses_to_widget() -> None:
+    assert body_of(Widgets(), "/auto") == PAGE.format("", "somehtml")
+
+
+def test_whamlet_has_statements() -> None:
+    assert body_of(Widgets(), "/loop") == PAGE.format(
+        "", "<li>0</li><li>1</li><li>2</li>done"
+    )
+
+
+def test_widgets_in_the_head() -> None:
+    assert body_of(Widgets(), "/jshead") == PAGE.format(
+        '<script>alert("hello");</script>', ""
+    )
+
+
+def test_where_everything_goes() -> None:
+    assert body_of(Widgets(), "/towidget") == PAGE.format(
+        "<script>toHead</script><toHead></toHead>\n"
+        + "<style>toWidget{bar:baz}toHead{bar:baz}</style>",
+        "<script>toBody</script><p>toWidget</p>\n<p>toBody</p>\n"
+        + "<script>toWidget</script>",
+    )
+
+
+def test_what_a_page_needs() -> None:
+    res = get(Widgets(), "/heads")
+    assert res.simpleBody.decode() == (
+        "<!DOCTYPE html>\n<html><head><title>A &lt; B</title>"
+        + '<meta name="description" content="What it is">'
+        + '<meta property="og:type" content="article">\n'
+        + '<link rel="stylesheet" href="http://test/auto">'
+        + '<link rel="stylesheet" href="http://a/b.css"></head>'
+        + '<body><p>True</p><script src="http://test/"></script>'
+        + '<script src="http://a/b.js" async=""></script></body></html>'
+    )
+    assert header_of("X-From", res) == b"the handler"
+    assert header_of("Vary", res) == b"Accept, Accept-Language"
+
+
+def test_css_by_its_media() -> None:
+    assert body_of(Widgets(), "/media") == PAGE.format(
+        "<style>d{e:http://test/}</style>"
+        + "<style media=\"print\">a{b:c}f{g:h}</style>",
+        "",
+    )
+
+
+def test_urls_with_queries() -> None:
+    assert body_of(Widgets(), "/urls/a%2Fb") == PAGE.format(
+        "", '<a href="http://test/urls/a%2Fb?q=a%20b&amp;empty">a/b</a>'
+    )
+
+
+@mkYesodData("/ ScriptR GET")
+union ScriptRoute:
+    data ScriptR()
+
+
+def _scripts() -> Handler[Html] = defaultLayout(
+    addScriptRemote("load.js")
+    <> toWidget(julius("/*body*/"))
+    <> toWidgetHead(julius("/*head*/"))
+)
+
+
+@mkYesodDispatch(ScriptRoute, fd{"getScriptR": _scripts})
+data Scripts(position: ScriptLoadPosition, stored: Maybe[str]) from Plain:
+    def __jsLoader__(self) -> ScriptLoadPosition = self.position
+
+    def __jsAttributes__(self) -> (str; str)[] = [("attr0", "a")]
+
+    def __addStaticContent__(
+        self,
+        extension: str,
+        mime_type: str,
+        content: bytes,
+    ) -> Handler[T.Any] =
+        pure(self.stored.__fmap__(root => Left(f"{root}{len(content)}.{extension}")))
+
+
+def _loader(urls: str[], code: Maybe[T.Any]) -> T.Any =
+    hamlet(
+        "$newline never\n$forall u <- urls\n    <load src=#{u}>\n$maybe j <- code\n    <script>^{j}",
+        urls=urls,
+        code=code,
+    )
+
+
+HEAD = "<script>/*head*/</script>"
+
+
+def test_where_scripts_go() -> None:
+    in_page = '<script src="load.js"></script><script attr0="a">/*body*/</script>'
+    assert body_of(Scripts(BottomOfBody(), nothing), "/") == PAGE.format(HEAD, in_page)
+    assert body_of(Scripts(BottomOfHeadBlocking(), nothing), "/") == PAGE.format(
+        HEAD + in_page, ""
+    )
+    assert body_of(Scripts(BottomOfHeadAsync_(_loader), nothing), "/") == PAGE.format(
+        HEAD + '<load src="load.js"></load><script>/*body*/</script>', ""
+    )
+
+
+def test_scripts_in_files() -> None:
+    assert body_of(Scripts(BottomOfBody(), Just("/static/")), "/") == PAGE.format(
+        HEAD,
+        '<script src="load.js"></script><script src="/static/8.js" attr0="a"></script>',
+    )
+    assert body_of(
+        Scripts(BottomOfHeadAsync_(_loader), Just("/")), "/"
+    ) == PAGE.format(
+        HEAD + '<load src="load.js"></load><load src="/8.js"></load>', ""
+    )
+
+
+# Paths:
+
+
+data Echo():
+    """A subsite that says what its path is."""
+
+    def __yesodSubDispatch__(self, env: YesodSubRunnerEnv) -> Application =
+        T.cast(
+            T.Any,
+            (req, respond) => respond(
+                responseLBS(
+                    status200,
+                    [("Content-Type", b"SUBSITE")],
+                    _json.dumps([*req.pathInfo]).encode(),
+                )
+            ),
+        )
+
+
+@mkYesodData("""
+/foo              FooR       GET
+/foo/#s           FooStringR GET
+/bar              BarR       GET
+/subsite          SubsiteR   Echo getEcho
+/plain            PlainR     GET
+/multi/*pieces    MultiR     GET
+""")
+union PathRoute:
+    data FooR()
+    data FooStringR(s: str)
+    data BarR()
+    data SubsiteR(route: WaiSubsiteRoute)
+    data PlainR()
+    data MultiR(pieces: str[])
+
+
+@mkYesodDispatch(PathRoute, globals())
+data Paths() from Plain:
+    def __approot__(self) -> Approot[T.Any] = ApprootStatic("http://test")
+
+    def __cleanPath__(self, pieces: str[]) -> T.Any =
+        match [*pieces]:
+            case ["subsite", *_] = Right(pieces)
+            case ["bar", ""] = Right(["bar"])
+            case ["bar"] = Left(["bar", ""])
+            case _ = super().__cleanPath__(pieces)
+
+    def __joinPath__(self, root: str, pieces: str[], query: (str; str)[]) -> str = (
+        root + "/bar/"
+        if pieces == ["bar", ""]
+        else super().__joinPath__(root, pieces, query)
+    )
+
+
+getEcho = const(Echo())
+getFooR: Handler[RepPlain] = pure(repPlain("foo"))
+getFooStringR = repPlain ..> pure
+getBarR: Handler[RepPlain] = pure(repPlain("bar"))
+getPlainR: Handler[RepPlain] = pure(repPlain("plain"))
+
+
+def getMultiR(pieces: str[]) -> Handler[str] = pure(repr([*pieces]))
+
+
+@pytest.mark.parametrize(
+    "path, location",
+    [
+        ("/foo/", b"http://test/foo"),
+        ("/bar", b"http://test/bar/"),
+        ("/plain/?foo=bar", b"http://test/plain?foo=bar"),
+        ("//foo//x", b"http://test/foo/x"),
+    ],
+)
+def test_clean_paths(path: str, location: bytes) -> None:
+    res = get(Paths(), path)
+    assert res.simpleStatus == status301
+    assert header_of("Location", res) == location
+    assert get(Paths(), path, method=b"POST").simpleStatus == status307
+
+
+@pytest.mark.parametrize(
+    "path, body",
+    [
+        ("/foo", "foo"),
+        ("/bar/", "bar"),
+        ("/foo/something", "something"),
+        ("/foo/-", ""),
+        ("/foo/--", "-"),
+        ("/multi/foo/-/bar", "['foo', '', 'bar']"),
+        ("/multi", "[]"),
+        ("/subsite/1/2/3/", '["1", "2", "3", ""]'),
+    ],
+)
+def test_paths(path: str, body: str) -> None:
+    assert body_of(Paths(), path) == body
+
+
+def test_rendering_paths() -> None:
+    render = route => Paths().__joinPath__("", *renderRoute(route))
+    assert render(FooStringR("-")) == "/foo/--"
+    assert render(FooStringR("")) == "/foo/-"
+    assert render(MultiR(["", "-", "foo", "", "bar"])) == "/multi/-/--/foo/-/bar"
+    assert render(SubsiteR(WaiSubsiteRoute(["a"], [("b", "c")]))) == "/subsite/a?b=c"
+
+
+def test_parsing_paths() -> None:
+    parse = pieces => parseRoute(PathRoute, (pieces, []))
+    assert parse(["foo"]) == Just(FooR())
+    assert parse(["foo", "bar"]) == Just(FooStringR("bar"))
+    assert parse(["subsite", "some", "path"]) == Just(
+        SubsiteR(WaiSubsiteRoute(["some", "path"], []))
+    )
+    assert parse(["ignore", "me"]) == nothing
+
+
+def test_handlers_have_to_be_there() -> None:
+    tp = mkYesodDispatch(PathRoute, fd{"getFooR": getFooR, "getEcho": getEcho})(Missing)
+    assert str(raised(() => unIO(toWaiAppPlain(tp())))) == (
+        "no handlers named getFooStringR, getBarR, getPlainR, getMultiR"
+    )
+
+
+class Missing(Plain)
+
+
+# Redirects and etags:
+
+
+@mkYesodData("""
+/         TopR     GET POST
+/r301     R301     GET
+/regular  RegularR GET
+/back     BackR    GET
+/post     ToPostR  GET
+/etag     EtagR    GET
+/weak     WeakR    GET
+/many     ManyR    GET
+""")
+union RedirectRoute:
+    data TopR()
+    data R301()
+    data RegularR()
+    data BackR()
+    data ToPostR()
+    data EtagR()
+    data WeakR()
+    data ManyR()
+
+
+@mkYesodDispatch(RedirectRoute, globals())
+data Redirects() from Plain
+
+
+getTopR: Handler[Unit] = pure(())
+postTopR: Handler[Unit] = pure(())
+getR301 = redirectWith(status301, TopR())
+getRegularR = redirect((TopR(), fd{"a": "b"}))
+getBackR = redirectUltDest(Fragment(TopR(), 3))
+getToPostR = redirectToPost(TopR())
+getEtagR = setEtag("hello world")
+getWeakR = setWeakEtag("hello world")
+
+
+@do
+async def getManyR() -> Handler[Unit]:
+    await addHeader("A", "1")
+    await addHeader("B", "1")
+    await addHeader("a", "2")
+    await replaceOrAddHeader("A", "3")
+    await replaceOrAddHeader("C", "4")
+    await cacheSeconds(5)
+    await addContentDispositionFileName("a b.txt")
+    await deleteCookie("name", "/")
+    return pure(())
+
+
+def test_redirects() -> None:
+    site = Redirects()
+    assert header_of("Location", get(site, "/r301")) == b"/"
+    regular = get(site, "/regular")
+    assert regular.simpleStatus.statusCode == 303
+    assert header_of("Location", regular) == b"/?a=b"
+    assert header_of("Cache-Control", regular) == b"no-cache, must-revalidate"
+    old = SRequest(
+        request("/regular").simpleRequest._replace(httpVersion=http10), b""
+    )
+    assert answers(site, old)[0].simpleStatus.statusCode == 302
+    assert header_of("Location", get(site, "/back")) == b"/#3"
+    assert '<form id="form" method="post" action="/">' in body_of(site, "/post")
+
+
+@pytest.mark.parametrize(
+    "path, tags, status",
+    [
+        ("/etag", b"", 200),
+        ("/etag", b"hello world", 304),
+        ("/etag", b"hello world!", 200),
+        ("/etag", b'"hello world"', 304),
+        ("/etag", b'"foo", "hello world"', 304),
+        ("/etag", b'"foo", W/"hello world"', 200),
+        ("/weak", b'"foo", W/"hello world"', 304),
+        ("/weak", b'W/"foo"', 200),
+        ("/weak", b'"hello world", W/"foo"', 200),
+    ],
+)
+def test_etags(path: str, tags: bytes, status: int) -> None:
+    res = get(Redirects(), path, headers={"If-None-Match": tags})
+    assert res.simpleStatus.statusCode == status
+    assert status == 304 or header_of("etag", res) in (
+        b'"hello world"', b'W/"hello world"'
+    )
+
+
+def test_headers() -> None:
+    found = get(Redirects(), "/many").simpleHeaders
+    values = name => [v for k, v in found if k == mk(name)]
+    assert values(b"A") == [b"3"]
+    assert values(b"B") == [b"1"]
+    assert values(b"C") == [b"4"]
+    assert values(b"Cache-Control") == [b"max-age=5, public"]
+    assert values(b"Content-Disposition") == [
+        b"attachment; filename*=UTF-8''a%20b.txt"
+    ]
+    assert values(b"Set-Cookie") == [
+        b"name=; path=/; expires=Thu, 01-Jan-1970 00:00:00 GMT"
+    ]
+
+
+# Types of content:
+
+
+@mkYesodData("""
+/            RepsR   GET !home
+/json        JsonR   GET POST
+/insecure    InsecureR POST
+/parent/#n   ParentR:
+    /#name/child ChildR !child
+/source      SourceR GET
+/big         BigR GET
+/file        FileR   GET
+/part        PartR GET
+/none        NoneR GET
+/raw         RawR GET
+""")
+union RepsRoute:
+    data RepsR()
+    data JsonR()
+    data InsecureR()
+    data ParentR(n: int, route: ParentRoute)
+    data SourceR()
+    data BigR()
+    data FileR()
+    data PartR()
+    data NoneR()
+    data RawR()
+
+
+union ParentRoute:
+    data ChildR(name: str)
+
+
+@mkYesodDispatch(RepsRoute, globals())
+data Reps() from Plain
+
+
+SPECIAL = b"text/html; charset=special"
+
+
+def getRepsR() -> Handler[TypedContent] =
+    selectRep(
+        provideRepType(typeHtml, pure("HTML")),
+        provideRepType(SPECIAL, pure("HTMLSPECIAL")),
+        provideRepType(typeXml, pure("XML")),
+        provideRepType(typeJson, pure("JSON")),
+    )
+
+
+def getJsonR() -> Handler[TypedContent] =
+    defaultLayoutJson(toWidget("page"), pure({"message": "Invalid Login"}))
+
+
+@do
+async def postJsonR() -> Handler[Value]:
+    numbers = await requireCheckJsonBody(type int[])
+    return returnJson(sum(numbers))
+
+
+@do
+async def postInsecureR() -> Handler[str]:
+    result = await parseInsecureJsonBody(int)
+    return pure(repr(result))
+
+
+def handleChildR(n: int, name: str) -> Handler[str] = pure(f"{n} {name}")
+
+
+def getSourceR() -> Handler[TypedContent] = respondSource(
+    typePlain,
+    mapM_(
+        sendChunk,
+        [
+            "Hello ",
+            b"World",
+            byteString(b"!"),
+            shamlet("$newline never\n<b>#{x}", x="<"),
+        ],
+    )
+    <> sendFlush
+    <> sendChunk("."),
+)
+
+
+getBigR: Handler[TypedContent] = pure(
+    TypedContent(
+        typePlain, ContentBuilder(byteString(b"This is a test\n" * 100), nothing)
+    )
+)
+getFileR = sendFile(typePlain, __file__)
+getPartR = sendFilePart(typePlain, __file__, 1, 3)
+getNoneR = sendResponseNoContent
+
+
+def getRawR() -> Handler[T.Any] = sendRawResponseNoConduit(
+    (receive, send) => liftIO(receive.__bind__(x => send(b"got " + x)))
+)
+
+
+@pytest.mark.parametrize(
+    "accept, body",
+    [
+        (b"application/json", "JSON"),
+        (typeJson, "JSON"),
+        (b"text/xml", "XML"),
+        (b"text/xml,application/json", "XML"),
+        (b"text/xml;q=0.9,application/json;q=1.0", "JSON"),
+        (typeHtml, "HTML"),
+        (b"text/html", "HTML"),
+        (SPECIAL, "HTMLSPECIAL"),
+        (b"text/*", "HTML"),
+        (b"*/*", "HTML"),
+        (b"image/png", "HTML"),
+    ],
+)
+def test_choosing_a_representation(accept: bytes, body: str) -> None:
+    assert body_of(Reps(), "/", headers={"Accept": accept}) == body
+
+
+def test_json_or_a_page() -> None:
+    found = get(Reps(), "/json", headers={"Accept": b"application/json"})
+    assert found.simpleBody == b'{"message":"Invalid Login"}'
+    assert header_of("Content-Type", found) == typeJson
+    assert body_of(Reps(), "/json") == PAGE.format("", "page")
+
+
+def test_json_bodies() -> None:
+    def post(path: str, body: bytes, headers: T.Any = JSON) -> SResponse =
+        get(Reps(), path, method=b"POST", headers=headers, body=body)
+
+    assert post("/json", b"[1, 2, 3]").simpleBody == b"6"
+    assert post("/json", b"[1, 2, 3]", fd{}).simpleStatus.statusCode == 400
+    assert post("/json", b'["x"]').simpleStatus.statusCode == 400
+    assert post("/insecure", b"12", fd{}).simpleBody == b"Success(x=12)"
+    assert post("/insecure", b"1x", fd{}).simpleBody.startswith(b"Error(")
+
+
+def test_route_attributes() -> None:
+    assert routeAttrs(RepsR()) == {"home"}
+    assert routeAttrs(JsonR()) == frozenset()
+    assert routeAttrs(ParentR(5, ChildR("ignored"))) == {"child"}
+
+
+def test_nested_routes() -> None:
+    assert body_of(Reps(), "/parent/5/x/child") == "5 x"
+    assert status_of(Reps(), "/parent/five/x/child") == 404
+
+
+def test_bodies() -> None:
+    assert body_of(Reps(), "/source") == "Hello World!<b>&lt;</b>."
+    big = get(Reps(), "/big")
+    assert header_of("Content-Length", big) == b"1500"
+    with open(__file__, "rb") as f:
+        whole = f.read()
+    assert get(Reps(), "/file").simpleBody == whole
+    assert get(Reps(), "/part").simpleBody == whole[1:4]
+    assert get(Reps(), "/none").simpleStatus.statusCode == 204
+
+
+@pytest.mark.parametrize(
+    "x, content_type, body",
+    [
+        ("a", typePlain, b"a"),
+        ((), typePlain, b""),
+        ((typePng, b"b"), typePng, b"b"),
+        (toHtml("<"), typeHtml, b"&lt;"),
+        (toJSON([1]), typeJson, b"[1]"),
+        (JSONResponse([2]), typeJson, b"[2]"),
+        (repXml("<a/>"), typeXml, b"<a/>"),
+        (repJson("[]"), typeJson, b"[]"),
+        (DontFullyEvaluate("c"), typePlain, b"c"),
+    ],
+)
+def test_typed_content(x: T.Any, content_type: bytes, body: bytes) -> None:
+    app = liteApp(dispatchTo(pure(x)))
+    res = unIO(toWaiAppPlain(_Quiet(app.unLiteApp)).__bind__(
+        found => runSession(srequest(request("/")), found)
+    ))
+    assert header_of("Content-Type", res) == content_type
+    assert res.simpleBody == body
+
+
+def test_snippets() -> None:
+    snippet = (x, n) => typedContentToSnippet(toTypedContent(x), n)
+    assert snippet("hello", 10) == Just("hello")
+    assert snippet("hello", 2) == Just("he...+ 3")
+    assert snippet((typePng, b"x"), 2) == nothing
+    assert getContentType(Html) == typeHtml
+    assert getContentType(Value) == typeJson
+
+
+# Who can go where:
+
+
+@mkYesodData("""
+/no-auth          NoAuthR
+/needs-login      NeedsLoginR
+/read-only        ReadOnlyR
+/forbidden        ForbiddenR
+""")
+union AuthRoute:
+    data NoAuthR()
+    data NeedsLoginR()
+    data ReadOnlyR()
+    data ForbiddenR()
+
+
+@mkYesodDispatch(AuthRoute, globals())
+data Guarded(login: Maybe[AuthRoute]) from Plain:
+    def __isAuthorized__(
+        self,
+        route: T.Any,
+        is_write: _builtins.bool,
+    ) -> Handler[AuthResult] =
+        match route:
+            case NoAuthR() = pure(Authorized())
+            case NeedsLoginR() = pure(AuthenticationRequired())
+            case ReadOnlyR() = pure(
+                Unauthorized("Read only") if is_write else Authorized()
+            )
+            case _ = pure(Unauthorized("Forbidden"))
+
+    def __authRoute__(self) -> Maybe[AuthRoute] = self.login
+
+
+handleNoAuthR: Handler[Unit] = pure(())
+handleNeedsLoginR: Handler[Unit] = pure(())
+handleReadOnlyR: Handler[Unit] = pure(())
+handleForbiddenR: Handler[Unit] = pure(())
+
+
+def test_authorization() -> None:
+    site = Guarded(Just(NoAuthR()))
+    statuses = path => [
+        status_of(site, path, method=method) for method in (b"GET", b"POST")
+    ]
+    assert statuses("/no-auth") == [200, 200]
+    assert statuses("/needs-login") == [303, 303]
+    assert statuses("/read-only") == [200, 403]
+    assert statuses("/forbidden") == [403, 403]
+
+
+def test_logging_in() -> None:
+    site = Guarded(Just(NoAuthR()))
+    res = get(site, "/needs-login", headers={"Accept": b"application/json"})
+    assert res.simpleStatus.statusCode == 401
+    assert _json.loads(res.simpleBody) == {
+        "message": "Not logged in",
+        "authentication_url": "/no-auth",
+    }
+    assert header_of("WWW-Authenticate", res) is not None
+    assert status_of(Guarded(nothing), "/needs-login") == 401
+
+
+# What can go wrong:
+
+
+@mkYesodData("""
+/               ErrorsR GET
+/first          FirstR  GET
+/late           LateR   GET
+/in-body        InBodyR GET
+/override       OverrideR GET
+/args           ArgsR   GET
+/thrown         ThrownR GET
+/bad-builder    BadBuilderR GET
+/bad-page       BadPageR GET
+""")
+union ErrorsRoute:
+    data ErrorsR()
+    data FirstR()
+    data LateR()
+    data InBodyR()
+    data OverrideR()
+    data ArgsR()
+    data ThrownR()
+    data BadBuilderR()
+    data BadPageR()
+
+
+@mkYesodDispatch(ErrorsRoute, globals())
+data Errors() from Plain:
+    def __errorHandler__(self, err: ErrorResponse) -> Handler[TypedContent] =
+        match err:
+            case InvalidArgs(["OVERRIDE"]) =
+                sendResponseStatus(Status(15, b"OVERRIDE"), "OH HAI")
+            case InvalidArgs(["BROKEN"]) = error("so is the page for it")
+            case _ = defaultErrorHandler(err)
+
+
+getErrorsR: Handler[Unit] = pure(())
+
+
+def getFirstR() -> Handler[Html]:
+    return error("There was an error 3.14159")
+
+
+@do
+async def getLateR() -> Handler[str]:
+    await setSession("kept", "yes")
+    await addHeader("X-Kept", "yes")
+    return error("later")
+
+
+def getInBodyR() -> Handler[Html] =
+    defaultLayout(whamlet("#{f(1)}", f=_ => error("error in body 19328")))
+
+
+getOverrideR = invalidArgs(["OVERRIDE"])
+getArgsR = invalidArgs(["Doesn't matter.", "Don't want it."])
+getThrownR = liftIO(throwIO(ValueError("no <value>")))
+getBadBuilderR: Handler[TypedContent] = pure(
+    TypedContent(typePlain, ContentBuilder(T.cast(T.Any, None), nothing))
+)
+getBadPageR = invalidArgs(["BROKEN"])
+
+
+@pytest.mark.parametrize(
+    "path, status, contained",
+    [
+        ("/", 200, ""),
+        ("/first", 500, "There was an error 3.14159"),
+        ("/late", 500, "later"),
+        ("/in-body", 500, "error in body 19328"),
+        ("/override", 15, "OH HAI"),
+        ("/args", 400, "<li>Doesn't matter.</li>"),
+        ("/thrown", 500, "ValueError: no &lt;value&gt;"),
+        ("/bad-builder", 500, ""),
+        ("/bad-page", 500, "Internal Server Error"),
+        ("/nothing&", 404, "<p>/nothing&amp;</p>"),
+    ],
+)
+def test_errors(path: str, status: int, contained: str) -> None:
+    res = get(Errors(), path)
+    assert res.simpleStatus.statusCode == status
+    assert contained in res.simpleBody.decode().replace("&#39;", "'")
+
+
+def test_errors_keep_headers() -> None:
+    assert header_of("X-Kept", get(Errors(), "/late")) == b"yes"
+
+
+@pytest.mark.parametrize("path, method, status, message", [
+    ("/nope", b"GET", 404, fd{"message": "Not Found"}),
+    ("/", b"PUT", 405, fd{"message": "Bad method", "method": "PUT"}),
+    ("/args", b"GET", 400, fd{
+        "message": "Invalid Arguments", "errors": ["Doesn't matter.", "Don't want it."]
+    }),
+    ("/late", b"GET", 500, fd{"message": "Internal Server Error", "error": "later"}),
+])
+def test_errors_as_json(path: str, method: bytes, status: int, message: T.Any) -> None:
+    res = get(Errors(), path, method=method, headers={"Accept": b"application/json"})
+    assert res.simpleStatus.statusCode == status
+    assert _json.loads(res.simpleBody) == message
+
+
+def test_errors_as_text() -> None:
+    assert body_of(Errors(), "/nope", headers={"Accept": b"text/plain"}) == "Not Found"
+
+
+# The cache:
+
+
+data V1(x: int)
+data V2(x: int)
+
+
+def _next(ref: IORef[int], make: int -> T.Any) -> T.Any =
+    liftIO(atomicModifyIORef(ref, n => (n + 1, make(n + 1))))
+
+
+@do
+async def _cached() -> Handler[str]:
+    ref = await liftIO(newIORef(0))
+    a = await cached(V1, _next(ref, V1))
+    b = await cached(V1, _next(ref, V1))
+    c = await cached(V2, _next(ref, V2))
+    d = await cached(V2, _next(ref, V2))
+    await cacheBySet(V2, b"3", V2(3))
+    e = await cacheByGet(V2, b"3")
+    f = await cachedBy(V2, b"3", pure(V2(4)))
+    g = await cachedBy(V2, b"4", _next(ref, V2))
+    h = await cachedBy(V2, b"4", _next(ref, V2))
+    await cacheSet(V1, V1(9))
+    i = await cacheGet(V1)
+    return pure(repr([a.x, b.x, c.x, d.x, e, f.x, g.x, h.x, i]))
+
+
+def test_the_cache() -> None:
+    assert body_of(_Quiet(dispatchTo(_cached()).unLiteApp), "/") == (
+        "[1, 1, 2, 2, Just(x=V2(x=3)), 3, 3, 3, Just(x=V1(x=9))]"
+    )
+
+
+# LiteApp:
+
+
+data _Quiet(unLiteApp: T.Any) from Plain:
+    """A LiteApp without sessions."""
+
+    def __yesodDispatch__(self, env: YesodRunnerEnv) -> Application =
+        LiteApp(self.unLiteApp).__yesodDispatch__(env)
+
+
+lite = liteApp(
+    onMethod(b"GET", dispatchTo(pure("GetHomepage"))),
+    onMethod(b"POST", dispatchTo(pure("PostHomepage"))),
+    onStatic("string", withDynamic(str, s => dispatchTo(pure(s)))),
+    onStatic(
+        "multi",
+        onStatic("foo", dispatchTo(pure("foo"))),
+        withDynamic(int, n => onMethod(b"GET", dispatchTo(pure(str(n + 1))))),
+        withDynamicMulti(type str[], xs => dispatchTo(pure(repr([*xs])))),
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    "method, path, status, body",
+    [
+        (b"GET", "/", 200, "GetHomepage"),
+        (b"POST", "/", 200, "PostHomepage"),
+        (b"GET", "/string/hello", 200, "hello"),
+        (b"GET", "/multi/foo", 200, "foo"),
+        (b"GET", "/multi/2", 200, "3"),
+        (b"POST", "/multi/2", 200, "['2']"),
+        (b"GET", "/multi/foo/bar", 200, "['foo', 'bar']"),
+        (b"GET", "/string", 404, None),
+        (b"PUT", "/", 404, None),
+    ],
+)
+def test_lite_apps(method: bytes, path: str, status: int, body: str?) -> None:
+    res = get(_Quiet(lite.unLiteApp), path, method=method)
+    assert res.simpleStatus.statusCode == status
+    assert body is None or res.simpleBody.decode() == body
+
+
+# Forms and files:
+
+
+@mkYesodData("""
+/post      PostR     POST
+/consume   ConsumeR  POST
+/partial   PartialR  POST
+/unused    UnusedR   POST
+/files     FilesR    POST
+""")
+union FormRoute:
+    data PostR()
+    data ConsumeR()
+    data PartialR()
+    data UnusedR()
+    data FilesR()
+
+
+@mkYesodDispatch(FormRoute, globals())
+data Forms(most: int, upload: Maybe[FileUpload]) from Plain:
+    def __maximumContentLength__(self, route: T.Any) -> Maybe[int] = Just(self.most)
+
+    def __fileUpload__(self, size: T.Any) -> FileUpload =
+        fromMaybe(super().__fileUpload__(size), self.upload)
+
+
+postPostR: Handler[str] = lookupPostParams("foobarbaz").__fmap__("".join)
+postConsumeR: Handler[str] = runConduit(rawRequestBody .| C.sinkList).__fmap__(
+    chunks => b"".join(chunks).decode()
+)
+postPartialR: Handler[T.Any] = runConduit(
+    rawRequestBody .| C.takeE(5) .| C.sinkList
+).__fmap__(chunks => b"".join(chunks).decode())
+postUnusedR: Handler[str] = pure("")
+
+
+@do
+async def postFilesR() -> Handler[str]:
+    fields, files = await runRequestBody
+    again = await lookupPostParam("a")
+    found: T.Any = await lookupFile("f")
+    missing = await lookupFile("g")
+    content = await fileSourceByteString(found.x)
+    return pure(repr([
+        fields,
+        again,
+        missing,
+        found.x.fileName,
+        found.x.fileContentType,
+        content,
+        len(files),
+    ]))
+
+
+@pytest.mark.parametrize(
+    "path, body, chunked, whole",
+    [
+        ("/post", b"foobarbaz=bin", 413, 413),
+        ("/post", b"foo=bin", 200, 200),
+        ("/consume", b"this is longer than 10", 413, 413),
+        ("/consume", b"smaller", 200, 200),
+        ("/partial", b"this is longer than 10", 200, 413),
+        ("/partial", b"smaller", 200, 200),
+        ("/unused", b"this is longer than 10", 200, 413),
+        ("/unused", b"smaller", 200, 200),
+    ],
+)
+def test_sizes_of_bodies(path: str, body: bytes, chunked: int, whole: int) -> None:
+    site = Forms(10, nothing)
+
+    @do
+    async def in_pieces() -> IO[int]:
+        ref = await newIORef([bytes([b]) for b in body])
+        app = await toWaiAppPlain(site)
+        pop = atomicModifyIORef(ref, left => (left[1:], left[0] if left else b""))
+        req = request(path, b"POST", FORM).simpleRequest._replace(
+            requestBodyLength=ChunkedBody(), requestBody=pop
+        )
+        res = await runSession(W.request(req), app)
+        return IO.__pure__(res.simpleStatus.statusCode)
+
+    assert unIO(in_pieces()) == chunked
+    assert status_of(
+        site,
+        path,
+        method=b"POST",
+        headers=FORM,
+        body=body,
+        requestBodyLength=KnownLength(len(body)),
+    ) == whole
+
+
+MULTIPART = (
+    b'--XX\r\nContent-Disposition: form-data; name="a"\r\n\r\n1\r\n'
+    + b'--XX\r\nContent-Disposition: form-data; name="f"; filename="x.txt"\r\n'
+    + b"Content-Type: text/plain\r\n\r\nsome text\r\n"
+    + b'--XX\r\nContent-Disposition: form-data; name="g"; filename=""\r\n\r\n\r\n--XX--\r\n'
+)
+
+
+@pytest.mark.parametrize("size", [len(MULTIPART), 10**6])
+def test_uploading_files(size: int) -> None:
+    assert body_of(
+        Forms(10**7, nothing),
+        "/files",
+        method=b"POST",
+        headers={"Content-Type": b"multipart/form-data; boundary=XX"},
+        body=MULTIPART,
+        requestBodyLength=KnownLength(size),
+    ) == repr([
+        [("a", "1")], Just("1"), nothing, "x.txt", "text/plain", b"some text", 1
+    ])
+
+
+# Sessions:
+
+
+@mkYesodData("""
+/count     CountR    GET
+/clear     ClearR    GET
+/say/#s    SayR      GET POST
+/seen      SeenR     GET
+/token     TokenR    GET POST
+/away      AwayR     GET
+/return    ReturnR   GET
+/lang/#s   LangR     GET
+/bytes     BytesR    GET
+/auth      AuthR     GET
+""")
+union SessionRoute:
+    data CountR()
+    data ClearR()
+    data SayR(s: str)
+    data SeenR()
+    data TokenR()
+    data AwayR()
+    data ReturnR()
+    data LangR(s: str)
+    data BytesR()
+    data AuthR()
+
+
+@mkYesodDispatch(SessionRoute, globals())
+data Sessions(
+    change: IO[Maybe[SessionBackend]] -> IO[Maybe[SessionBackend]] = ident,
+) from Plain:
+    def __makeSessionBackend__(self) -> IO[Maybe[SessionBackend]] =
+        self.change(envClientSessionBackend(10, "YESOD_TEST_KEY").__fmap__(Just))
+
+    def __yesodMiddleware__(self, handler: T.Any) -> T.Any =
+        defaultYesodMiddleware(defaultCsrfMiddleware(handler))
+
+
+@pytest.fixture(autouse=True)
+def session_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    from prelude.Data.ByteString.Base64 import encode
+    monkeypatch.setenv("YESOD_TEST_KEY", encode(bytes(range(96))).decode())
+
+
+@do
+async def getCountR() -> Handler[str]:
+    before = await lookupSession("n")
+    n = maybe(1, x => int(x) + 1, before)
+    await setSession("n", str(n))
+    return pure(str(n))
+
+
+getClearR = clearSession
+
+
+def getSayR(s: str) -> Handler[Unit] = (
+    addMessage("info", s) if s != "html" else setMessage(toHtml("<") <> shamlet("<b>!"))
+)
+
+
+postSayR = getSayR
+
+
+@do
+async def getSeenR() -> Handler[Html]:
+    msgs = await getMessages
+    return withUrlRenderer(hamlet(
+        "$newline never\n$forall (kind, msg) <- msgs\n    <p class=#{kind}>#{msg}",
+        msgs=msgs,
+    ))
+
+
+getTokenR: Handler[str] = getRequest.__fmap__(
+    req => fromMaybe("", req.reqToken)
+)
+postTokenR: Handler[str] = pure("posted")
+
+
+@do
+async def getAwayR() -> Handler[Unit]:
+    await setUltDestCurrent
+    return pure(())
+
+
+getReturnR = redirectUltDest(CountR())
+
+
+@do
+async def getLangR(s: str) -> Handler[str]:
+    before = await languages
+    await setLanguage(s)
+    return pure(" ".join(before))
+
+
+getBytesR: Handler[str] = lookupSessionBS("n").__fmap__(repr)
+getAuthR: Handler[str] = lookupBearerAuth.__fmap__(repr)
+
+
+def test_sessions_last() -> None:
+    bodies = [res.simpleBody for res in answers(
+        Sessions(),
+        *[request("/count")] * 3,
+        request("/bytes"),
+        request("/clear"),
+        request("/count"),
+    )]
+    assert bodies == [b"1", b"2", b"3", b"Just(x=b'3')", b"", b"1"]
+
+
+def test_session_cookies() -> None:
+    lax = get(Sessions(laxSameSiteSessions ..> sslOnlySessions), "/count")
+    cookies = [v for k, v in lax.simpleHeaders if k == mk(b"Set-Cookie")]
+    session, = [v for v in cookies if v.startswith(b"_SESSION=")]
+    assert all(
+        part in session for part in (b"Path=/", b"HttpOnly", b"Secure", b"SameSite=Lax")
+    )
+
+
+def test_changed_sessions_are_ignored() -> None:
+    assert body_of(Sessions(), "/count", headers={"Cookie": b"_SESSION=AAAA"}) == "1"
+
+
+def test_messages() -> None:
+    res = answers(
+        Sessions(),
+        request("/say/a<b"),
+        request("/say/html"),
+        request("/seen"),
+        request("/seen"),
+    )
+    assert [r.simpleBody.decode() for r in res[2:]] == [
+        '<p class="info">a&lt;b</p><p class="">&lt;<b>!</b>\n</p>', ""
+    ]
+
+
+def test_ultimate_destinations() -> None:
+    res = answers(
+        Sessions(), request("/away?x=1"), request("/return"), request("/return")
+    )
+    assert [header_of("Location", r) for r in res[1:]] == [b"/away?x=1", b"/count"]
+
+
+def test_languages() -> None:
+    res = answers(Sessions(), request("/lang/de"), request("/lang/x", headers={
+        "Accept-Language": b"en-US, es"
+    }))
+    assert [r.simpleBody for r in res] == [b"", b"de en-US es en"]
+
+
+def test_bearer_tokens() -> None:
+    assert body_of(Sessions(), "/auth", headers={"Authorization": b"Bearer abc"}) == (
+        "Just(x='abc')"
+    )
+
+
+def test_csrf() -> None:
+    @do
+    async def session() -> W.Session[int[]]:
+        token = (await srequest(request("/token"))).simpleBody
+        cookies = await W.getClientCookies
+        in_cookie = cookies[defaultCsrfCookieName]
+        name = defaultCsrfHeaderName
+        form = {**FORM}
+        statuses = [
+            (await srequest(req)).simpleStatus.statusCode
+            for req in [
+                request("/token", b"POST", {name: token}),
+                request("/token", b"POST", form, b"_token=" + token),
+                request("/token", b"POST"),
+                request("/token", b"POST", {name: token + b"foo"}),
+                request("/token", b"POST", form, b"_token=" + token + b"foo"),
+            ]
+        ]
+        assert in_cookie.setCookieValue == token
+        assert in_cookie.setCookiePath == Just(b"/")
+        assert len(token) == 40
+        return ReaderT.__pure__(statuses)
+
+    assert unIO(toWaiAppPlain(Sessions()).__bind__(
+        app => runSession(session(), app)
+    )) == [200, 200, 403, 403, 403]
+
+
+# Taking requests apart:
+
+
+def parsed(
+    session: T.Any,
+    use_token: _builtins.bool,
+    headers: T.Any = fd{},
+    path: str = "/",
+) -> YesodRequest =
+    unIO(parseWaiRequest(
+        request(path, headers=headers).simpleRequest, session, use_token, Just(1000)
+    ))
+
+
+def test_tokens() -> None:
+    assert parsed(fd{}, False).reqToken == nothing
+    assert parsed(fd{"_TOKEN": b"old"}, False).reqToken == nothing
+    assert parsed(fd{"_TOKEN": b"old"}, True).reqToken == Just("old")
+    assert parsed(fd{}, True).reqToken != nothing
+    assert len({unIO(randomString(10)) for _ in range(100)}) == 100
+
+
+def test_wanted_languages() -> None:
+    langs = (session, **more) => parsed(session, False, **more).reqLangs
+    assert langs(fd{}, headers={"Accept-Language": b"en-US, es"}) == [
+        "en-US",
+        "es",
+        "en",
+    ]
+    assert langs(fd{"_LANG": b"en"}) == ["en"]
+    assert langs(fd{}, headers={"Cookie": b"_LANG=en"}) == ["en"]
+    assert langs(fd{}, path="/?_LANG=en-US") == ["en-US", "en"]
+    assert langs(
+        fd{"_LANG": b"en-SESSION"},
+        headers={"Accept-Language": b"en, es", "Cookie": b"_LANG=en-COOKIE"},
+        path="/?_LANG=en-QUERY",
+    ) == ["en-QUERY", "en-COOKIE", "en-SESSION", "en", "es"]
+
+
+# Subsites:
+
+
+def _app(s: bytes) -> Application = T.cast(
+    T.Any, (req, respond) => respond(responseLBS(status200, [], s))
+)
+
+
+@mkYesodData("""
+/           NotesR  GET
+/master     MasterR GET
+/fails      FailsR  GET
+/!#n        NoteR   GET POST
+""")
+union NotesRoute:
+    data NotesR()
+    data NoteR(n: int)
+    data MasterR()
+    data FailsR()
+
+
+@do
+async def _notes() -> SubHandlerFor[T.Any, T.Any, Html]:
+    """A page with the site's layout, and links to both the subsite and the site."""
+    sub = await getSubYesod
+    to_parent = await getRouteToParent
+    here = await getSubCurrentRoute
+    return liftHandler(defaultLayout(whamlet(
+        "$newline never\n<a href=@{to_parent(NoteR(1))}>#{sub.name}\n<p>#{here}",
+        globals(),
+        to_parent=to_parent,
+        sub=sub,
+        here=repr(here),
+    )))
+
+
+@mkYesodSubDispatch(NotesRoute, fd{
+    "getNotesR": _notes,
+    "getNoteR": n => pure(f"note {n}"),
+    "postNoteR": n => redirect("/elsewhere"),
+    "getMasterR": () => getYesod.__fmap__(site => type(site).__name__),
+    "getFailsR": () => error("in a subsite"),
+})
+data Notes(name: str)
+
+
+@mkYesodData("""
+/                    IndexR  GET
+/sub                 WaiR    WaiSubsite getApp
+/auth                WaiAuthR WaiSubsiteWithAuth getAuthApp
+/args/#i             ArgsSubR:
+    /sub/#j          NestedR WaiSubsite getAppArgs
+/notes               NotesSubR Notes notes
+""")
+union SubRoute:
+    data IndexR()
+    data WaiR(route: WaiSubsiteRoute)
+    data WaiAuthR(route: WaiSubsiteRoute)
+    data ArgsSubR(i: int, route: ArgsSubRoute)
+    data NotesSubR(route: NotesRoute)
+
+
+union ArgsSubRoute:
+    data NestedR(j: int, route: WaiSubsiteRoute)
+
+
+@mkYesodDispatch(SubRoute, globals())
+data Subsites(notes: Notes) from Plain:
+    def __isAuthorized__(
+        self,
+        route: T.Any,
+        is_write: _builtins.bool,
+    ) -> Handler[AuthResult] =
+        match route:
+            case WaiAuthR(WaiSubsiteRoute(["secret"], _)) = pure(Unauthorized("no"))
+            case _ = pure(Authorized())
+
+    def __breadcrumb__(self, route: T.Any) -> Handler[(str; Maybe[SubRoute])] =
+        match route:
+            case IndexR() = pure(("Home", nothing))
+            case NotesSubR(NotesR()) = pure(("Notes", Just(IndexR())))
+            case NotesSubR(NoteR(n)) =
+                pure((f"Note {n}", Just(NotesSubR(NotesR()))))
+            case other = pure(("Loop", Just(other)))
+
+
+getApp = const(WaiSubsite(_app(b"WAI")))
+getAuthApp = const(WaiSubsiteWithAuth(_app(b"WAI with auth")))
+getAppArgs = (_, i, j) => WaiSubsite(_app(f"WAI - {i} - {j}".encode()))
+
+
+@do
+async def getIndexR() -> Handler[str]:
+    title, above = await breadcrumbs
+    return pure(repr((title, above)))
+
+
+site_with_notes = Subsites(Notes("My notes"))
+
+
+@pytest.mark.parametrize(
+    "path, status, body",
+    [
+        ("/", 200, "('Home', [])"),
+        ("/sub/foo", 200, "WAI"),
+        ("/args/1/sub/2/foo", 200, "WAI - 1 - 2"),
+        ("/auth/foo", 200, "WAI with auth"),
+        ("/auth/secret", 403, None),
+        ("/notes/3", 200, "note 3"),
+        ("/notes/master", 200, "Subsites"),
+        ("/notes/fails", 500, None),
+        ("/notes/x/y", 404, None),
+        (
+            "/notes",
+            200,
+            PAGE.format("", '<a href="/notes/1">My notes</a><p>Just(x=NotesR())</p>'),
+        ),
+    ],
+)
+def test_subsites(path: str, status: int, body: str?) -> None:
+    res = get(site_with_notes, path)
+    assert res.simpleStatus.statusCode == status
+    assert body is None or res.simpleBody.decode().replace("&#39;", "'") == body
+
+
+def test_subsites_methods() -> None:
+    assert status_of(site_with_notes, "/notes/3", method=b"PUT") == 405
+    assert status_of(site_with_notes, "/notes/3", method=b"POST") == 303
+
+
+def crumbs_at(route: T.Any) -> T.Any =
+    unIO(runFakeHandler(
+        fd{}, const(T.cast(T.Any, None)), site_with_notes, breadcrumbs_from(route)
+    ))
+
+
+def breadcrumbs_from(route: T.Any) -> Handler[T.Any] =
+    handlerFor(hd => runHandlerFor(breadcrumbs, hd._replace(
+        handlerEnv=hd.handlerEnv._replace(rheRoute=route)
+    )))
+
+
+def test_breadcrumbs() -> None:
+    notes = NotesSubR(NotesR())
+    assert crumbs_at(Just(NotesSubR(NoteR(3)))) == Right(
+        ("Note 3", [(IndexR(), "Home"), (notes, "Notes")])
+    )
+    assert crumbs_at(nothing) == Right(("Not found", []))
+    assert crumbs_at(Just(WaiR(WaiSubsiteRoute([], [])))) `isinstance` Left
+
+
+# Running handlers elsewhere:
+
+
+def fake[A](handler: HandlerFor[T.Any, A], session: T.Any = fd{}) -> T.Any =
+    unIO(runFakeHandler(session, const(T.cast(T.Any, None)), Plain(), handler))
+
+
+def test_fake_handlers() -> None:
+    assert fake(pure(3)) == Right(3)
+    assert fake(lookupSession("a"), fd{"a": b"b"}) == Right(Just("b"))
+    assert fake(notFound) == Left(NotFound())
+    assert fake(liftIO(throwIO(KeyError("k")))) == Left(InternalError("KeyError: 'k'"))
+
+
+def test_handlers_in_io() -> None:
+    @do
+    async def handler() -> Handler[T.Any]:
+        await setSession("a", "b")
+        run = await handlerToIO
+        inside = await liftIO(run(lookupSession("a")))
+        await liftIO(run(setSession("a", "c")))
+        after = await lookupSession("a")
+        return pure((inside, after))
+
+    assert fake(handler()) == Right((Just("b"), Just("b")))
+
+
+def test_logging() -> None:
+    lines = unIO(newIORef([]))
+
+    data Logged() from Plain:
+        def __messageLoggerSource__(self, logger: T.Any) -> T.Any =
+            (loc, source, level, msg) => atomicModifyIORef(
+                lines, found => ([*found, (source, level, msg)], ())
+            )
+
+    @do
+    async def logged() -> Handler[Unit]:
+        await logInfo("one")
+        return logWarnS("here", "two")
+
+    assert unIO(
+        runFakeHandler(fd{}, const(T.cast(T.Any, None)), Logged(), logged())
+    ) == Right(())
+    assert unIO(readIORef(lines)) == [
+        ("", LevelInfo(), "one"), ("here", LevelWarn(), "two")
+    ]

@@ -1,0 +1,1092 @@
+"""
+Yesod.Auth.Email: a plugin for logging in with an email address and a password.
+Someone who registers is sent a link, which shows that the address is theirs,
+and then chooses their password. Whoever has forgotten theirs does the same.
+
+The site is a YesodAuthEmail, which has to say where all of that is kept, and
+how to send an email:
+
+    @entity(unique=[("email",)])
+    data User(email: str, password: str?, verkey: str?, verified: bool)
+
+    data App(pool: ConnectionPool) from YesodAuthEmail, YesodAuthPersist, YesodPersist, Yesod:
+        __authId__ = type Key[User]
+        __authEmailId__ = type Key[User]
+
+        def __authPlugins__(self) -> AuthPlugin[] = [authEmail]
+        def __afterPasswordRoute__(self) -> AppRoute = HomeR()
+        def __addUnverified__(self, email: str, key: str) -> HandlerFor[App, Key[User]] =
+            runDB(insert(User(email, None, key, False)))
+        def __sendVerifyEmail__(self, email: str, key: str, url: str) -> HandlerFor[App, Unit] =
+            liftIO(sendMail(email, url))
+        ...
+
+These methods can be either the site's own handlers or the subsite's. The pages
+can be changed too, by the methods that end in Handler__.
+"""
+
+import hashlib as _hashlib
+import hmac as _hmac
+import secrets as _secrets
+import typing as T
+
+from prelude.base.classes import bind, liftA2, liftA3, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, sequenceA
+from prelude.base.instances import noInstance
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import (
+    Either, Just, Left, Maybe, Nothing, Right, Unit, maybe, nothing,
+)
+from prelude.Data.Aeson import Success, Value, field, fieldMaybe, parseMaybe, withObject
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Time.Clock import UTCTime, addUTCTime, getCurrentTime
+from prelude.Text.Blaze.Html import Html
+from prelude.Text.Email.Validate import canonicalizeEmail, isValid
+from prelude.Text.Read import readMaybe
+from prelude.Web.PathPieces import fromPathPiece, toPathPiece
+from prelude.Yesod.Auth import (
+    AnyAuthHandler,
+    AuthHandler,
+    AuthPlugin,
+    Creds,
+    YesodAuth,
+    authLayout,
+    inSubsite,
+    loginErrorMessage,
+    loginErrorMessageI,
+    maybeAuthId,
+    messageJson401,
+    provideJsonMessage,
+    setCreds,
+    setCredsRedirect,
+)
+from prelude.Yesod.Auth import Message as Msg
+from prelude.Yesod.Auth.Message import AuthMessage
+from prelude.Yesod.Auth.Routes import AuthRoute, LoginR, PluginR
+from prelude.Yesod.Auth.Util import PasswordStore
+from prelude.Yesod.Core import (
+    HandlerFor,
+    SubHandlerFor,
+    TypedContent,
+    WidgetFor,
+    liftHandler,
+    whamlet,
+)
+from prelude.Yesod.Core.Handler import (
+    addMessageI,
+    checkCsrfHeaderOrParam,
+    defaultCsrfHeaderName,
+    defaultCsrfParamName,
+    deleteSession,
+    getMessageRender,
+    getRouteToParent,
+    getUrlRender,
+    getYesod,
+    lookupSession,
+    notFound,
+    provideRep,
+    redirect,
+    selectRep,
+    setSession,
+)
+from prelude.Yesod.Core.Json import parseCheckJsonBody
+from prelude.Yesod.Core.Widget import handlerToWidget, setTitleI
+from prelude.Yesod.Form import (
+    Field,
+    FieldSettings,
+    FormInput,
+    FormResult,
+    FormSuccess,
+    MForm,
+    emailField,
+    generateFormPost,
+    iopt,
+    ireq,
+    mreq,
+    passwordField,
+    runInputPostResult,
+    textField,
+)
+
+
+# The plugin's pages:
+
+
+#: loginR, registerR, forgotPasswordR, setpassR :: AuthRoute
+loginR = PluginR("email", ["login"])
+registerR = PluginR("email", ["register"])
+forgotPasswordR = PluginR("email", ["forgot-password"])
+setpassR = PluginR("email", ["set-password"])
+
+#: verifyURLHasSetPassText :: Text
+verifyURLHasSetPassText = "has-set-pass"
+
+
+def verifyR(eid: str, verkey: str, hasSetPass: bool) -> AuthRoute =
+    """
+    verifyR :: Text -> Text -> Bool -> AuthRoute
+    -- what's sent in an email, for someone who has already chosen a password
+    --  or who hasn't
+    """
+    PluginR("email", [
+        "verify", eid, verkey, *([verifyURLHasSetPassText] if hasSetPass else [])
+    ])
+
+
+type Email = str
+type VerKey = str
+type VerUrl = str
+type SaltedPass = str
+type VerStatus = bool
+
+#: type Identifier = Text
+#: -- what someone logs in as, if a site lets them have names as well as addresses
+type Identifier = str
+
+
+data EmailCreds[I, A](
+    emailCredsId: I,
+    emailCredsAuthId: Maybe[A],
+    emailCredsStatus: VerStatus,
+    emailCredsVerkey: Maybe[VerKey],
+    emailCredsEmail: Email,
+):
+    """
+    data EmailCreds site = EmailCreds
+        { emailCredsId :: AuthEmailId site
+        , emailCredsAuthId :: Maybe (AuthId site)
+        , emailCredsStatus :: VerStatus
+        , emailCredsVerkey :: Maybe VerKey
+        , emailCredsEmail :: Email
+        }
+    -- what a site knows of an address, and whether that has been verified
+    """
+
+
+# Passwords:
+
+
+def saltPass(password: str) -> IO[SaltedPass] =
+    """
+    saltPass :: Text -> IO Text
+    """
+    PasswordStore.makePassword(password.encode(), 16).__fmap__(.decode())
+
+
+_SALT_LENGTH = 5
+
+
+def saltPass_(salt: str, password: str) -> SaltedPass =
+    """
+    saltPass' :: String -> String -> String
+    -- what the package did long ago, with MD5, which is only for reading
+    --  passwords that are that old
+    """
+    salt + _hashlib.md5((salt + password).encode()).hexdigest()
+
+
+def isValidPass(password: str, salted: SaltedPass) -> bool =
+    """
+    isValidPass :: Text -> SaltedPass -> Bool
+    """
+    PasswordStore.verifyPassword(password.encode(), salted.encode()) or (
+        _hmac.compare_digest(
+            salted.encode(), saltPass_(salted[:_SALT_LENGTH], password).encode()
+        )
+    )
+
+
+#: loginLinkKey :: Text
+#: -- what the session has after someone has followed a link from an email
+loginLinkKey = "_AUTH_EMAIL_LOGIN_LINK"
+
+
+def setLoginLinkKey(auth_id: T.Any) -> HandlerFor[T.Any, Unit] =
+    """
+    setLoginLinkKey :: (MonadHandler m, YesodAuthEmail (HandlerSite m)) => AuthId (HandlerSite m) -> m ()
+    -- lets someone choose a new password without the old one, for half an hour
+    """
+    HandlerFor.__liftIO__(getCurrentTime) `bind` (
+        now => setSession(loginLinkKey, show((toPathPiece(auth_id), now)))
+    )
+
+
+type _Link = (str; UTCTime)
+
+
+# Sites:
+
+
+class YesodAuthEmail(YesodAuth):
+    """
+    class (YesodAuth site, PathPiece (AuthEmailId site)) => YesodAuthEmail site
+    -- a base class for sites
+    """
+
+    #: type AuthEmailId site
+    #: -- what type of ID addresses have: any PathPiece
+    __authEmailId__: T.Any = str
+
+    def __addUnverified__(self, email: Email, key: VerKey) -> AnyAuthHandler[T.Any] =
+        """
+        addUnverified :: Email -> VerKey -> AuthHandler site (AuthEmailId site)
+        -- a new address, that nobody has shown to be theirs yet
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __addUnverifiedWithPass__(
+        self,
+        email: Email,
+        key: VerKey,
+        password: SaltedPass,
+    ) -> AnyAuthHandler[T.Any] =
+        """
+        addUnverifiedWithPass :: Email -> VerKey -> SaltedPass -> AuthHandler site (AuthEmailId site)
+        -- for a site whose page to register on has a password too
+        """
+        self.__addUnverified__(email, key)
+
+    def __sendVerifyEmail__(
+        self,
+        email: Email,
+        key: VerKey,
+        url: VerUrl,
+    ) -> AnyAuthHandler[Unit] =
+        """
+        sendVerifyEmail :: Email -> VerKey -> VerUrl -> AuthHandler site ()
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __sendForgotPasswordEmail__(
+        self,
+        email: Email,
+        key: VerKey,
+        url: VerUrl,
+    ) -> AnyAuthHandler[Unit] =
+        """
+        sendForgotPasswordEmail :: Email -> VerKey -> VerUrl -> AuthHandler site ()
+        """
+        self.__sendVerifyEmail__(email, key, url)
+
+    def __getVerifyKey__(self, email_id: T.Any) -> AnyAuthHandler[Maybe[VerKey]] =
+        """
+        getVerifyKey :: AuthEmailId site -> AuthHandler site (Maybe VerKey)
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __setVerifyKey__(self, email_id: T.Any, key: VerKey) -> AnyAuthHandler[Unit] =
+        """
+        setVerifyKey :: AuthEmailId site -> VerKey -> AuthHandler site ()
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __hashAndSaltPassword__(self, password: str) -> AnyAuthHandler[SaltedPass] =
+        """
+        hashAndSaltPassword :: Text -> AuthHandler site SaltedPass
+        """
+        liftIO(saltPass(password))
+
+    def __verifyPassword__(
+        self,
+        password: str,
+        salted: SaltedPass,
+    ) -> AnyAuthHandler[bool] =
+        """
+        verifyPassword :: Text -> SaltedPass -> AuthHandler site Bool
+        """
+        pure(isValidPass(password, salted))
+
+    def __verifyAccount__(self, email_id: T.Any) -> AnyAuthHandler[Maybe[T.Any]] =
+        """
+        verifyAccount :: AuthEmailId site -> AuthHandler site (Maybe (AuthId site))
+        -- notes that an address is someone's, and gives who that is
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __getPassword__(self, auth_id: T.Any) -> AnyAuthHandler[Maybe[SaltedPass]] =
+        """
+        getPassword :: AuthId site -> AuthHandler site (Maybe SaltedPass)
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __setPassword__(
+        self,
+        auth_id: T.Any,
+        password: SaltedPass,
+    ) -> AnyAuthHandler[Unit] =
+        """
+        setPassword :: AuthId site -> SaltedPass -> AuthHandler site ()
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __getEmailCreds__(
+        self,
+        identifier: Identifier,
+    ) -> AnyAuthHandler[Maybe[EmailCreds[T.Any, T.Any]]] =
+        """
+        getEmailCreds :: Identifier -> AuthHandler site (Maybe (EmailCreds site))
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __getEmail__(self, email_id: T.Any) -> AnyAuthHandler[Maybe[Email]] =
+        """
+        getEmail :: AuthEmailId site -> AuthHandler site (Maybe Email)
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __randomKey__(self) -> IO[VerKey] =
+        """
+        randomKey :: site -> IO VerKey
+        -- something that nobody can guess
+        """
+        IO(() => _secrets.token_urlsafe(16))
+
+    def __afterPasswordRoute__(self) -> T.Any =
+        """
+        afterPasswordRoute :: site -> Route site
+        -- where to go after choosing a password
+        """
+        noInstance("YesodAuthEmail", self)
+
+    def __afterPasswordRouteHandler__(self) -> AnyAuthHandler[T.Any] =
+        """
+        afterPasswordRouteHandler :: AuthHandler site (Route site)
+        """
+        pure(self.__afterPasswordRoute__())
+
+    def __afterVerificationWithPass__(self) -> T.Any =
+        """
+        afterVerificationWithPass :: site -> Route site
+        """
+        self.__afterPasswordRoute__()
+
+    def __needOldPassword__(self, auth_id: T.Any) -> AnyAuthHandler[bool] =
+        """
+        needOldPassword :: AuthId site -> AuthHandler site Bool
+        -- whether someone has to know their password to change it: unless they
+        --  have just followed a link from an email
+        """
+        _need_old_password(auth_id)
+
+    def __checkPasswordSecurity__(
+        self,
+        auth_id: T.Any,
+        password: str,
+    ) -> AnyAuthHandler[Either[str, Unit]] =
+        """
+        checkPasswordSecurity :: AuthId site -> Text -> AuthHandler site (Either Text ())
+        -- what's wrong with a new password, if anything is
+        """
+        pure(
+            Right(())
+            if len(password) >= 3
+            else Left("Password must be at least three characters")
+        )
+
+    def __confirmationEmailSentResponse__(
+        self,
+        identifier: str,
+    ) -> AnyAuthHandler[TypedContent] =
+        """
+        confirmationEmailSentResponse :: Text -> AuthHandler site TypedContent
+        """
+        _email_sent(Msg.ConfirmationEmailSent(identifier))
+
+    def __emailPreviouslyRegisteredResponse__(
+        self,
+        identifier: str,
+    ) -> Maybe[AnyAuthHandler[TypedContent]] =
+        """
+        emailPreviouslyRegisteredResponse :: MonadAuthHandler site m => Text -> Maybe (m TypedContent)
+        -- what to say to someone who registers again, rather than sending them
+        --  another email. (That lets anyone find out who's registered.)
+        """
+        nothing
+
+    def __normalizeEmailAddress__(self, email: str) -> str =
+        """
+        normalizeEmailAddress :: site -> Text -> Text
+        """
+        email.lower()
+
+    def __emailLoginHandler__(
+        self,
+        to_parent: AuthRoute -> T.Any,
+    ) -> WidgetFor[T.Any, Unit] =
+        """
+        emailLoginHandler :: (Route Auth -> Route site) -> WidgetFor site ()
+        """
+        defaultEmailLoginHandler(to_parent)
+
+    def __registerHandler__(self) -> AnyAuthHandler[Html] =
+        """
+        registerHandler :: AuthHandler site Html
+        """
+        defaultRegisterHandler
+
+    def __forgotPasswordHandler__(self) -> AnyAuthHandler[Html] =
+        """
+        forgotPasswordHandler :: AuthHandler site Html
+        """
+        defaultForgotPasswordHandler
+
+    def __setPasswordHandler__(self, needOld: bool) -> AnyAuthHandler[TypedContent] =
+        """
+        setPasswordHandler :: Bool -> AuthHandler site TypedContent
+        -- given whether it has to ask for the old password
+        """
+        defaultSetPasswordHandler(needOld)
+
+    def __registerHelper__(self, dest: AuthRoute) -> AnyAuthHandler[TypedContent] =
+        """
+        registerHelper :: Route Auth -> AuthHandler site TypedContent
+        -- what registers someone, or goes back to dest to say what's wrong
+        """
+        defaultRegisterHelper(False, False, dest)
+
+    def __passwordResetHelper__(
+        self,
+        dest: AuthRoute,
+    ) -> AnyAuthHandler[TypedContent] =
+        """
+        passwordResetHelper :: Route Auth -> AuthHandler site TypedContent
+        """
+        defaultRegisterHelper(True, True, dest)
+
+
+def _ask[A](func: T.Any -> AnyAuthHandler[A]) -> AuthHandler[A] =
+    """What the site answers by one of its methods."""
+    inSubsite(getYesod).__bind__(site => inSubsite(func(site)))
+
+
+@do
+async def _need_old_password(auth_id: T.Any) -> HandlerFor[T.Any, bool]:
+    found = await lookupSession(loginLinkKey)
+    now = await liftIO(getCurrentTime)
+    return pure(maybe(
+        True,
+        (def ((whose, when)) => (
+            whose != toPathPiece(auth_id) or addUTCTime(60 * 30, when) <= now
+        )),
+        found `bind` (s => readMaybe(s, _Link)),
+    ))
+
+
+# Forms, whose fields each page puts in a template of its own:
+
+
+def _settings(
+    label: AuthMessage,
+    name: str,
+    id_: str,
+    *attrs: (str; str),
+) -> FieldSettings =
+    FieldSettings(label, fsId=Just(id_), fsName=Just(name), fsAttrs=attrs)
+
+
+type _Fields = (Field[T.Any, str]; FieldSettings)[]
+
+
+@do
+async def _with_fields(
+    template: str,
+    scope: T.Mapping[str, T.Any],
+    fields: _Fields,
+    extra: Html,
+) -> MForm[T.Any, (FormResult[str[]]; WidgetFor[T.Any, Unit])]:
+    made = await mapM((def ((kind, settings)) => mreq(kind, settings)), fields)
+    return pure((
+        sequenceA([result for result, _ in made]),
+        whamlet(
+            template,
+            scope,
+            extra=extra,
+            views=[view for _, view in made],
+            view=made[0][1],
+            other=made[-1][1],
+        ),
+    ))
+
+
+def _form(
+    template: str,
+    fields: _Fields,
+    **scope: T.Any,
+) -> HandlerFor[T.Any, (WidgetFor[T.Any, Unit]; T.Any)] =
+    generateFormPost(_with_fields$(template, scope, fields))
+
+
+_AUTOFOCUS = ("autofocus", "")
+
+
+_LOGIN_FIELDS = """
+#{extra}
+<div>
+    ^{view.fvInput}
+<div>
+    ^{other.fvInput}
+"""
+
+_LOGIN = """
+<form method="post" action="@{to_parent(loginR)}" enctype=#{enctype}>
+    <div id="emailLoginForm">
+        ^{widget}
+        <div>
+            <button type=submit .btn .btn-success>
+                _{Msg.LoginViaEmail}
+            &nbsp;
+            <a href="@{to_parent(registerR)}" .btn .btn-default>
+                _{Msg.RegisterLong}
+"""
+
+
+@do
+async def defaultEmailLoginHandler(
+    to_parent: AuthRoute -> T.Any,
+) -> WidgetFor[T.Any, Unit]:
+    """
+    defaultEmailLoginHandler :: YesodAuthEmail master => (Route Auth -> Route master) -> WidgetFor master ()
+    """
+    render = await handlerToWidget(getMessageRender)
+    widget, enctype = await handlerToWidget(_form(_LOGIN_FIELDS, [
+        (
+            emailField,
+            _settings(
+                Msg.Email(), "email", "email",
+                _AUTOFOCUS, ("placeholder", render(Msg.Email())),
+            ),
+        ),
+        (
+            passwordField,
+            _settings(
+                Msg.Password(), "password", "password",
+                ("placeholder", render(Msg.Password())),
+            ),
+        ),
+    ]))
+    return whamlet(
+        _LOGIN,
+        widget=widget,
+        enctype=enctype,
+        to_parent=to_parent,
+        loginR=loginR,
+        registerR=registerR,
+        Msg=Msg,
+    )
+
+
+_ONE_FIELD = """
+#{extra}
+^{view.fvLabel}
+^{view.fvInput}
+"""
+
+
+@do
+async def _one_field_page(
+    title: AuthMessage,
+    settings: FieldSettings,
+    template: str,
+    dest: AuthRoute,
+) -> AuthHandler[Html]:
+    """A page with a form that only asks for an address."""
+    widget, enctype = await liftHandler(_form(_ONE_FIELD, [(emailField, settings)]))
+    to_parent = await getRouteToParent
+    return liftHandler(authLayout(setTitleI(title) `bind` (_ => whamlet(
+        template, widget=widget, enctype=enctype, action=to_parent(dest), Msg=Msg
+    ))))
+
+
+#: defaultRegisterHandler :: YesodAuthEmail master => AuthHandler master Html
+defaultRegisterHandler: AuthHandler[Html] = _one_field_page(
+    Msg.RegisterLong(),
+    _settings(Msg.Email(), "email", "email", _AUTOFOCUS),
+    """
+<p>_{Msg.EnterEmail}
+<form method="post" action="@{action}" enctype=#{enctype}>
+    <div id="registerForm">
+        ^{widget}
+    <button .btn>_{Msg.Register}
+""",
+    registerR,
+)
+
+#: defaultForgotPasswordHandler :: YesodAuthEmail master => AuthHandler master Html
+defaultForgotPasswordHandler: AuthHandler[Html] = _one_field_page(
+    Msg.PasswordResetTitle(),
+    _settings(Msg.ProvideIdentifier(), "email", "forgotPassword", _AUTOFOCUS),
+    """
+<p>_{Msg.PasswordResetPrompt}
+<form method=post action=@{action} enctype=#{enctype}>
+    <div id="forgotPasswordForm">
+        ^{widget}
+        <button .btn>_{Msg.SendPasswordResetEmail}
+""",
+    forgotPasswordR,
+)
+
+
+_PASSWORD_FIELDS = """
+#{extra}
+<table>
+    $forall view <- views
+        <tr>
+            <th>
+                ^{view.fvLabel}
+            <td>
+                ^{view.fvInput}
+    <tr>
+        <td colspan="2">
+            <input type=submit value=_{Msg.SetPassTitle}>
+"""
+
+_SET_PASSWORD = """
+<h3>_{Msg.SetPass}
+<form method="post" action="@{action}" enctype=#{enctype}>
+    ^{widget}
+"""
+
+
+@do
+async def defaultSetPasswordHandler(needOld: bool) -> AuthHandler[TypedContent]:
+    """
+    defaultSetPasswordHandler :: YesodAuthEmail master => Bool -> AuthHandler master TypedContent
+    """
+    render = await getMessageRender
+    to_parent = await getRouteToParent
+    fields = [
+        *(
+            [_settings(Msg.CurrentPassword(), "current", "currentPassword")]
+            if needOld
+            else []
+        ),
+        _settings(Msg.NewPass(), "new", "newPassword"),
+        _settings(Msg.ConfirmPass(), "confirm", "confirmPassword"),
+    ]
+    page = T.cast(T.Any, _form(
+        _PASSWORD_FIELDS,
+        [
+            (passwordField, settings._replace(fsAttrs=[_AUTOFOCUS] if i == 0 else []))
+            for i, settings in enumerate(fields)
+        ],
+        Msg=Msg,
+    )) `bind` (def ((widget, enctype)) => authLayout(
+        setTitleI(Msg.SetPassTitle()) `bind` (_ => whamlet(
+            _SET_PASSWORD,
+            widget=widget,
+            enctype=enctype,
+            action=to_parent(setpassR),
+            Msg=Msg,
+        ))
+    ))
+    return liftHandler(selectRep(
+        provideJsonMessage(render(Msg.SetPass())), provideRep(Html, page)
+    ))
+
+
+@do
+async def _email_sent(msg: AuthMessage) -> HandlerFor[T.Any, TypedContent]:
+    render = await getMessageRender
+    return selectRep(
+        provideJsonMessage(render(msg)),
+        provideRep(Html, authLayout(
+            setTitleI(Msg.ConfirmationEmailSentTitle()) `bind` (
+                _ => whamlet("<p>_{msg}", msg=msg)
+            )
+        )),
+    )
+
+
+# What's sent, as a form or as JSON:
+
+
+@do
+async def _json_body[A](
+    parser: Value -> Either[str, A],
+) -> AuthHandler[Maybe[A]]:
+    given = await liftHandler(parseCheckJsonBody(Value))
+    return pure(
+        parseMaybe(parser, given.x) if given `isinstance` Success else nothing
+    )
+
+
+@do
+async def _form_or_json[A](
+    form: FormInput[T.Any, A],
+    parser: Value -> Either[str, A],
+) -> AuthHandler[Maybe[A]]:
+    match await liftHandler(runInputPostResult(form)):
+        case FormSuccess(x):
+            return pure(Just(x))
+        case _:
+            return _json_body(parser)
+
+
+def _parse_register(value: Value) -> Either[str, (str; Maybe[str])] = withObject(
+    "email",
+    o => liftA2(
+        (,), field(o, "email", str), fieldMaybe(o, "password", str)
+    ),
+    value,
+)
+
+
+def _parse_creds(value: Value) -> Either[str, (str; str)] = withObject(
+    "creds",
+    o => liftA2((,), field(o, "email", str), field(o, "password", str)),
+    value,
+)
+
+
+def _triple[A, B, C](x: A, y: B, z: C) -> (A; B; C) = (x, y, z)
+
+
+def _parse_password(value: Value) -> Either[str, (str; str; Maybe[str])] = withObject(
+    "password",
+    o => liftA3(
+        _triple,
+        field(o, "new", str),
+        field(o, "confirm", str),
+        fieldMaybe(o, "current", str),
+    ),
+    value,
+)
+
+
+# Registering, and asking for a new password:
+
+
+def _identifier(
+    site: T.Any,
+    allow_username: bool,
+    given: Maybe[str],
+) -> Either[AuthMessage, str] =
+    match (given, given `bind` canonicalizeEmail):
+        case (_, Just(email)) = Right(
+            site.__normalizeEmailAddress__(email.decode("utf-8", "replace"))
+        )
+        case (Just(name), _) if allow_username = Right(name.strip())
+        case (Just(_), _) = Left(Msg.InvalidEmailAddress())
+        case _ = Left(Msg.NoIdentifierProvided())
+
+
+#: -- an address's ID, whether it's verified, its key, and itself
+type _Registration = (T.Any; bool; VerKey; Email)
+
+
+@do
+async def _registration(
+    allow_username: bool,
+    identifier: str,
+    password: Maybe[str],
+) -> AuthHandler[Maybe[_Registration]]:
+    """Finds someone's address, or adds it."""
+    site = await getYesod
+    found = await _ask(.__getEmailCreds__(identifier))
+    if found `isinstance` Just and found.x.emailCredsVerkey `isinstance` Just:
+        email_id, _, verified, verkey, email = found.x
+        return pure(Just((email_id, verified, verkey.x, email)))
+    if found `isinstance` Nothing and allow_username:
+        return pure(nothing)
+    key = await liftIO(site.__randomKey__())
+    if found `isinstance` Just:
+        await _ask(.__setVerifyKey__(found.x.emailCredsId, key))
+        return pure(Just((
+            found.x.emailCredsId, found.x.emailCredsStatus, key, found.x.emailCredsEmail
+        )))
+    new_id = (
+        await _ask(.__addUnverified__(identifier, key))
+        if password `isinstance` Nothing
+        else await _add_with_password(identifier, key, password.x)
+    )
+    return pure(Just((new_id, False, key, identifier)))
+
+
+@do
+async def _add_with_password(
+    email: str,
+    key: VerKey,
+    password: str,
+) -> AuthHandler[T.Any]:
+    salted = await _ask(.__hashAndSaltPassword__(password))
+    return _ask(.__addUnverifiedWithPass__(email, key, salted))
+
+
+@do
+async def defaultRegisterHelper(
+    allowUsername: bool,
+    forgotPassword: bool,
+    dest: AuthRoute,
+) -> AuthHandler[TypedContent]:
+    """
+    defaultRegisterHelper :: YesodAuthEmail master => Bool -> Bool -> Route Auth -> AuthHandler master TypedContent
+    -- whether people can give a name instead of an address, and whether
+    --  they've forgotten their password rather than being new
+    """
+    site = await getYesod
+    await liftHandler(
+        checkCsrfHeaderOrParam(defaultCsrfHeaderName, defaultCsrfParamName)
+    )
+    given = await _form_or_json(
+        liftA2((,), ireq(textField, "email"), iopt(textField, "password")),
+        _parse_register,
+    )
+    identifier = _identifier(site, allowUsername, given.__fmap__(.[0]))
+    if identifier `isinstance` Left:
+        return loginErrorMessageI(dest, identifier.x)
+    password = nothing if forgotPassword else given `bind` (.[1])
+    found = await _registration(allowUsername, identifier.x, password)
+    if found `isinstance` Nothing:
+        return loginErrorMessageI(dest, Msg.IdentifierNotFound(identifier.x))
+    email_id, verified, key, email = found.x
+    already = (
+        site.__emailPreviouslyRegisteredResponse__(identifier.x)
+        if verified and not forgotPassword
+        else nothing
+    )
+    if already `isinstance` Just:
+        return inSubsite(already.x)
+    render = await getUrlRender
+    to_parent = await getRouteToParent
+    url = (
+        verifyR(toPathPiece(email_id), key, password `isinstance` Just)
+        |> to_parent
+        |> render
+    )
+    await _ask(
+        .__sendForgotPasswordEmail__(email, key, url)
+        if forgotPassword
+        else .__sendVerifyEmail__(email, key, url)
+    )
+    return _ask(.__confirmationEmailSentResponse__(identifier.x))
+
+
+# Following the link in an email:
+
+
+@do
+async def _invalid_key() -> AuthHandler[TypedContent]:
+    msg = Msg.InvalidKey()
+    render = await getMessageRender
+    return liftHandler(messageJson401(render(msg), authLayout(
+        setTitleI(msg) `bind` (_ => whamlet("$newline never\n<p>_{msg}", msg=msg))
+    )))
+
+
+@do
+async def _get_verify(
+    email_id: T.Any,
+    key: VerKey,
+    has_password: bool,
+) -> AuthHandler[TypedContent]:
+    real_key = await _ask(.__getVerifyKey__(email_id))
+    email = await _ask(.__getEmail__(email_id))
+    if email `isinstance` Nothing or not _hmac.compare_digest(
+        fromMaybe("", real_key).encode(), key.encode()
+    ) or not key:
+        return _invalid_key()
+    user = await _ask(.__verifyAccount__(email_id))
+    if user `isinstance` Nothing:
+        return _invalid_key()
+    await liftHandler(setCreds(
+        False, Creds("email-verify", email.x, [("verifiedEmail", email.x)])
+    ))
+    await liftHandler(setLoginLinkKey(user.x))
+    site = await getYesod
+    to_parent = await getRouteToParent
+    return _said(
+        Msg.EmailVerified() if has_password else Msg.EmailVerifiedChangePass(),
+        site.__afterVerificationWithPass__() if has_password else to_parent(setpassR),
+    )
+
+
+@do
+async def _said(msg: AuthMessage, route: T.Any) -> AuthHandler[TypedContent]:
+    """Goes to a page that shows a message, or says it as JSON."""
+    render = await getMessageRender
+    return liftHandler(selectRep(
+        provideRep(Html, addMessageI("success", msg) `bind` (_ => redirect(route))),
+        provideJsonMessage(render(msg)),
+    ))
+
+
+# Logging in:
+
+
+@do
+async def _valid_password(auth_id: T.Any, password: str) -> AuthHandler[bool]:
+    found: Maybe[str] = await _ask(.__getPassword__(auth_id))
+    match found:
+        case Just(salted):
+            return _ask(.__verifyPassword__(password, salted))
+        case Nothing():
+            return pure(False)
+
+
+@do
+async def _can_log_in(
+    found: Maybe[EmailCreds[T.Any, T.Any]],
+    password: str,
+) -> AuthHandler[bool]:
+    match found:
+        case Just(EmailCreds(_, Just(auth_id), True, _, _)):
+            return _valid_password(auth_id, password)
+        case _:
+            return pure(False)
+
+
+@do
+async def _post_login() -> AuthHandler[TypedContent]:
+    given = await _form_or_json(
+        liftA2((,), ireq(textField, "email"), ireq(textField, "password")),
+        _parse_creds,
+    )
+    if given `isinstance` Nothing:
+        return loginErrorMessageI(LoginR(), Msg.NoIdentifierProvided())
+    identifier, password = given.x
+    found = await _ask(.__getEmailCreds__(identifier))
+    is_email = isValid(identifier)
+    if found `isinstance` Just and await _can_log_in(found, password):
+        email = found.x.emailCredsEmail
+        return liftHandler(setCredsRedirect(Creds(
+            "email" if is_email else "username", email, [("verifiedEmail", email)]
+        )))
+    return loginErrorMessageI(
+        LoginR(), Msg.InvalidEmailPass() if is_email else Msg.InvalidUsernamePass()
+    )
+
+
+# Choosing a password:
+
+
+@do
+async def _get_password() -> AuthHandler[TypedContent]:
+    who: Maybe[T.Any] = await liftHandler(maybeAuthId)
+    match who:
+        case Just(auth_id):
+            need_old = await _ask(.__needOldPassword__(auth_id))
+            return _ask(.__setPasswordHandler__(need_old))
+        case Nothing():
+            return loginErrorMessageI(LoginR(), Msg.BadSetPass())
+
+
+def _password_error(msg: str) -> AuthHandler[TypedContent] =
+    SubHandlerFor.resolve(getRouteToParent).__bind__(
+        to_parent => inSubsite(loginErrorMessage(to_parent(setpassR), msg))
+    )
+
+
+@do
+async def _confirm_password(
+    auth_id: T.Any,
+    sent: Maybe[(str; str; Maybe[str])],
+) -> AuthHandler[TypedContent]:
+    if sent `isinstance` Nothing or sent.x[0] != sent.x[1]:
+        return loginErrorMessageI(setpassR, Msg.PassMismatch())
+    new, *_ = sent.x
+    problem = await _ask(.__checkPasswordSecurity__(auth_id, new))
+    if problem `isinstance` Left:
+        return _password_error(problem.x)
+    salted = await _ask(.__hashAndSaltPassword__(new))
+    await _ask(.__setPassword__(auth_id, salted))
+    await liftHandler(deleteSession(loginLinkKey))
+    route = await _ask(.__afterPasswordRouteHandler__())
+    return _said(Msg.PassUpdated(), route)
+
+
+@do
+async def _post_password() -> AuthHandler[TypedContent]:
+    found = await liftHandler(maybeAuthId)
+    if found `isinstance` Nothing:
+        return loginErrorMessageI(LoginR(), Msg.BadSetPass())
+    auth_id = found.x
+    sent = await _form_or_json(
+        liftA3(
+            _triple,
+            ireq(textField, "new"),
+            ireq(textField, "confirm"),
+            iopt(textField, "current"),
+        ),
+        _parse_password,
+    )
+    if not await _ask(.__needOldPassword__(auth_id)):
+        return _confirm_password(auth_id, sent)
+    if await _ask(.__getPassword__(auth_id)) `isinstance` Nothing:
+        return _password_error(
+            "You do not currently have a password set on your account"
+        )
+    match sent `bind` (.[2]):
+        case Nothing():
+            return loginErrorMessageI(LoginR(), Msg.BadSetPass())
+        case Just(current):
+            return (
+                _confirm_password(auth_id, sent)
+                if await _valid_password(auth_id, current)
+                else _password_error("Invalid current password, please try again")
+            )
+
+
+# The plugin:
+
+
+def _verify(eid: str, key: VerKey, has_password: bool) -> AuthHandler[T.Any] =
+    inSubsite(getYesod).__bind__(site => maybe(
+        inSubsite(notFound),
+        email_id => _get_verify(email_id, key, has_password),
+        fromPathPiece(site.__authEmailId__, eid),
+    ))
+
+
+case def _dispatch:
+    type(method: str, pieces: str[]) -> AnyAuthHandler[T.Any]
+    case("GET", ["register"]) = _ask(.__registerHandler__())
+    case("POST", ["register"]) = _ask(.__registerHelper__(registerR))
+    case("GET", ["forgot-password"]) = _ask(.__forgotPasswordHandler__())
+    case("POST", ["forgot-password"]) = _ask(.__passwordResetHelper__(forgotPasswordR))
+    case("GET", ["verify", eid, key]) = _verify(eid, key, False)
+    case("GET", ["verify", eid, key, has_password]) = _verify(
+        eid, key, has_password == verifyURLHasSetPassText
+    )
+    case("POST", ["login"]) = _post_login()
+    case("GET", ["set-password"]) = _get_password()
+    case("POST", ["set-password"]) = _post_password()
+    case(_, _) = notFound
+
+
+#: authEmail :: YesodAuthEmail m => AuthPlugin m
+authEmail = AuthPlugin(
+    "email",
+    _dispatch,
+    to_parent => T.cast(T.Any, getYesod) `bind` (.__emailLoginHandler__(to_parent)),
+)
+
+
+__all__ = [
+    "authEmail",
+    "defaultEmailLoginHandler",
+    "defaultForgotPasswordHandler",
+    "defaultRegisterHandler",
+    "defaultRegisterHelper",
+    "defaultSetPasswordHandler",
+    "Email",
+    "EmailCreds",
+    "forgotPasswordR",
+    "Identifier",
+    "isValidPass",
+    "loginLinkKey",
+    "loginR",
+    "registerR",
+    "SaltedPass",
+    "saltPass",
+    "saltPass_",
+    "setLoginLinkKey",
+    "setpassR",
+    "verifyR",
+    "verifyURLHasSetPassText",
+    "VerKey",
+    "VerStatus",
+    "VerUrl",
+    "YesodAuthEmail",
+]

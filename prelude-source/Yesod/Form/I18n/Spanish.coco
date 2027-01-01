@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.Spanish: what forms say, in Spanish.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def spanishFormMessage:
+    """
+    spanishFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Número entero inválido: {t}"
+    case(MsgInvalidNumber(t)) = f"Número inválido: {t}"
+    case(MsgInvalidEntry(t)) = f"Entrada inválida: {t}"
+    case(MsgInvalidTimeFormat()) = "Hora inválida, debe tener el formato HH:MM[:SS]"
+    case(MsgInvalidDay()) = "Fecha inválida, debe tener el formato AAAA-MM-DD"
+    case(MsgInvalidUrl(t)) = f"URL inválida: {t}"
+    case(MsgInvalidEmail(t)) = f"Dirección de correo electrónico inválida: {t}"
+    case(MsgInvalidHour(t)) = f"Hora inválida: {t}"
+    case(MsgInvalidMinute(t)) = f"Minuto inválido: {t}"
+    case(MsgInvalidSecond(t)) = f"Segundo inválido: {t}"
+    case(MsgCsrfWarning()) = (
+        "Como protección contra ataques CSRF, confirme su envío por favor."
+    )
+    case(MsgValueRequired()) = "Se requiere un valor"
+    case(MsgInputNotFound(t)) = f"Entrada no encontrada: {t}"
+    case(MsgSelectNone()) = "<Ninguno>"
+    case(MsgInvalidBool(t)) = f"Booleano inválido: {t}"
+    case(MsgBoolYes()) = "Sí"
+    case(MsgBoolNo()) = "No"
+    case(MsgDelete()) = "¿Eliminar?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Color no válido, debe estar en formato hexadecimal #rrggbb: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Fecha y hora no válida; debe estar en formato AAAA-MM-DD(T| )HH:MM[:SS]: {t}"
+    )
+
+
+__all__ = ["spanishFormMessage"]

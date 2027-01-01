@@ -198,4 +198,7 @@ __all__ = [
     "reset",
     "unfoldlM",
     "listT",
+    "new",
+    "newIO",
+    "focusLeft",
 ]

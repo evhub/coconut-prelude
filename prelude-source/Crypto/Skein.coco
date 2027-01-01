@@ -1,0 +1,253 @@
+"""
+Crypto.Skein (the skein package): the Skein hash functions, and codes that only
+someone who has a key can have made from a message, which are as quick to make.
+
+    skeinHash(Skein_512_512(), message)
+    skeinMAC(Skein_512_256(), key, message)
+
+Haskell tells from the result's type which one to make, which is the first argument
+here. The first number in its name is how many bits it works on at once, and the other
+one how many there are in the result. `skeinInit`, `skeinUpdate`, and `skeinFinalize`
+hash something in pieces; `skeinInit` with a key is worth keeping, since most of a
+short message's code goes into the key.
+"""
+
+import struct as _struct
+
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+
+
+union SkeinAlgorithm:
+    """
+    -- the instances of Skein; for any other, there's Skein(state, output), in bits
+    """
+    data Skein_256_128()
+    data Skein_256_160()
+    data Skein_256_224()
+    data Skein_256_256()
+    data Skein_512_128()
+    data Skein_512_160()
+    data Skein_512_224()
+    data Skein_512_256()
+    data Skein_512_384()
+    data Skein_512_512()
+    data Skein_1024_384()
+    data Skein_1024_512()
+    data Skein_1024_1024()
+    data Skein(state: int, output: int)
+    with:
+        def __sizes__(self) -> (int; int):
+            """How many bytes its blocks and its results have."""
+            match self:
+                case Skein(state, output):
+                    return state // 8, output // 8
+                case _:
+                    _, size, result = type(self).__name__.split("_")
+                    return int(size) // 8, int(result) // 8
+
+
+# Threefish, the cipher of blocks that Skein is made from:
+
+
+data _Threefish(rotations: int[][], order: int[], rounds: int):
+    """
+    How far each round turns its words (the rounds after the eighth start over), what
+    order it leaves the words in, and how many rounds there are.
+    """
+
+
+_THREEFISH = {
+    32: _Threefish(
+        [[14, 16], [52, 57], [23, 40], [5, 37], [25, 33], [46, 12], [58, 22], [32, 32]],
+        [0, 3, 2, 1],
+        72,
+    ),
+    64: _Threefish(
+        [
+            [46, 36, 19, 37],
+            [33, 27, 14, 42],
+            [17, 49, 36, 39],
+            [44, 9, 54, 56],
+            [39, 30, 34, 24],
+            [13, 50, 10, 17],
+            [25, 29, 39, 43],
+            [8, 35, 56, 22],
+        ],
+        [2, 1, 4, 7, 6, 5, 0, 3],
+        72,
+    ),
+    128: _Threefish(
+        [
+            [24, 13, 8, 47, 8, 17, 22, 37],
+            [38, 19, 10, 55, 49, 18, 23, 52],
+            [33, 4, 51, 13, 34, 41, 59, 17],
+            [5, 20, 48, 41, 47, 28, 16, 25],
+            [41, 9, 37, 31, 12, 47, 44, 30],
+            [16, 34, 56, 51, 4, 53, 42, 41],
+            [31, 44, 47, 46, 19, 42, 44, 25],
+            [9, 48, 35, 52, 23, 31, 37, 20],
+        ],
+        [0, 9, 2, 13, 6, 11, 4, 15, 10, 7, 12, 3, 14, 5, 8, 1],
+        80,
+    ),
+}
+
+_WORD = 2**64 - 1
+
+#: What a key's last word is the xor of the others and this.
+_PARITY = 0x1BD11BDAA9FC1A22
+
+
+def _threefish(key: int[], tweak: (int; int), words: int[]) -> int[]:
+    """Encrypts a block of 4, 8, or 16 words."""
+    n = len(key)
+    fish = _THREEFISH[n * 8]
+    keys = [*key, reduce((^), key, _PARITY)] * 2
+    tweaks = [*tweak, tweak[0] ^ tweak[1]] * 2
+
+    def add_key(ws: int[], i: int) -> int[]:
+        start, t = i % (n + 1), i % 3
+        added = [0] * (n - 3) + [tweaks[t], tweaks[t + 1], i]
+        return [
+            (w + k + a) & _WORD for w, k, a in zip(ws, keys[start:], added)
+        ]
+
+    def turn(ws: int[], rotations: int[]) -> int[]:
+        sums = [(a + b) & _WORD for a, b in zip(ws[::2], ws[1::2])]
+        turned = [
+            (b << r & _WORD | b >> 64 - r) ^ a
+            for a, b, r in zip(sums, ws[1::2], rotations)
+        ]
+        mixed = list(flatten(zip(sums, turned)))
+        return [mixed[i] for i in fish.order]
+
+    def four_rounds(ws: int[], i: int) -> int[] =
+        add_key(reduce(turn, rotations, ws), i + 1) where:
+            rotations = fish.rotations[:4] if i % 2 == 0 else fish.rotations[4:]
+
+    return reduce(four_rounds, range(fish.rounds // 4), add_key(words, 0))
+
+
+# Skein itself, which makes a chain of blocks, each with its own kind and position:
+
+_KEY, _CONFIG, _MESSAGE, _OUTPUT = 0, 4, 48, 63
+
+_FIRST, _FINAL = 1 << 62, 1 << 63
+
+
+def _blocks(
+    kind: int,
+    chain: int[],
+    position: int,
+    b: bytes,
+    final: bool = False,
+) -> int[]:
+    """Goes on with the chain. Only the last block of all can be shorter than others."""
+    size = len(chain) * 8
+    layout = f"<{len(chain)}Q"
+
+    def step(key: int[], start: int) -> int[]:
+        block = b[start : start + size]
+        end = position + start + len(block)
+        flags = (_FIRST if position + start == 0 else 0) | (
+            _FINAL if final and start + size >= len(b) else 0
+        )
+        words = _struct.unpack(layout, block.ljust(size, b"\0"))
+        return list(
+            map((^), _threefish(key, (end, kind << 56 | flags), words), words)
+        )
+
+    return reduce(step, range(0, max(len(b), 1), size), chain)
+
+
+data SkeinCtx(output: int, chain: int[], position: int, left: bytes):
+    """
+    -- the context of a hash, which doesn't change: adding more makes a new one
+    """
+
+    def __repr__(self) -> str = "<SkeinCtx>"
+
+
+def skeinInit(alg: SkeinAlgorithm, key: ByteArrayAccess = b"") -> SkeinCtx =
+    """
+    initialCtx :: Hash ctx d => ctx, or skeinMACKey :: Skein d => B.ByteString -> ctx
+    """
+    SkeinCtx(output, _blocks(_CONFIG, keyed, 0, config, final=True), 0, b"") where:
+        size, output = alg.__sizes__()
+        zeros = [0] * (size // 8)
+        secret = convert(key)
+        keyed = _blocks(_KEY, zeros, 0, secret, final=True) if secret else zeros
+        config = _struct.pack("<4sHHQ16x", b"SHA3", 1, 0, output * 8)
+
+
+def skeinUpdate(ctx: SkeinCtx, b: ByteArrayAccess) -> SkeinCtx:
+    """
+    updateCtx :: Hash ctx d => ctx -> B.ByteString -> ctx
+    """
+    size = len(ctx.chain) * 8
+    whole = ctx.left + convert(b)
+    # The last block has to wait, since it's marked as the last one.
+    ready = max(len(whole) - 1, 0) // size * size
+    return (
+        ctx._replace(
+            chain=_blocks(_MESSAGE, ctx.chain, ctx.position, whole[:ready]),
+            position=ctx.position + ready,
+            left=whole[ready:],
+        )
+        if ready
+        else ctx._replace(left=whole)
+    )
+
+
+def skeinFinalize(ctx: SkeinCtx) -> bytes:
+    """
+    finalize :: Hash ctx d => ctx -> B.ByteString -> d
+    """
+    size = len(ctx.chain) * 8
+    layout = f"<{len(ctx.chain)}Q"
+    chain = _blocks(_MESSAGE, ctx.chain, ctx.position, ctx.left, final=True)
+    results = [
+        _blocks(_OUTPUT, chain, 0, _struct.pack("<Q", i), final=True)
+        for i in range(-(-ctx.output // size))
+    ]
+    return b"".join(_struct.pack(layout, *words) for words in results)[: ctx.output]
+
+
+def skeinHash(alg: SkeinAlgorithm, b: ByteArrayAccess) -> bytes =
+    """
+    hash' :: Hash ctx d => B.ByteString -> d
+    """
+    skeinFinalize(skeinUpdate(skeinInit(alg), b))
+
+
+def skeinMAC(alg: SkeinAlgorithm, key: ByteArrayAccess, b: ByteArrayAccess) -> bytes =
+    """
+    skeinMAC' :: (Skein skeinCtx digest, Hash skeinCtx digest) => B.ByteString -> B.ByteString -> digest
+    -- compare one with Data.ByteArray's constEq
+    """
+    skeinFinalize(skeinUpdate(skeinInit(alg, key), b))
+
+
+__all__ = [
+    "Skein",
+    "SkeinAlgorithm",
+    "SkeinCtx",
+    "Skein_1024_1024",
+    "Skein_1024_384",
+    "Skein_1024_512",
+    "Skein_256_128",
+    "Skein_256_160",
+    "Skein_256_224",
+    "Skein_256_256",
+    "Skein_512_128",
+    "Skein_512_160",
+    "Skein_512_224",
+    "Skein_512_256",
+    "Skein_512_384",
+    "Skein_512_512",
+    "skeinFinalize",
+    "skeinHash",
+    "skeinInit",
+    "skeinMAC",
+    "skeinUpdate",
+]

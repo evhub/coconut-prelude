@@ -1,0 +1,33 @@
+"""
+Yesod.Auth.Routes: the addresses of what logs people in and out.
+"""
+
+from prelude.Yesod.Core import mkYesodData
+
+
+data Auth():
+    """
+    data Auth = Auth
+    -- the subsite that prelude.Yesod.Auth is
+    """
+
+
+@mkYesodData("""
+/check                  CheckR  GET
+/login                  LoginR  GET
+/logout                 LogoutR GET POST
+/page/#plugin/*pieces   PluginR
+""")
+union AuthRoute:
+    """
+    data Route Auth = CheckR | LoginR | LogoutR | PluginR Text [Text]
+    -- whether someone is logged in, a page to log in on, one to log out, and
+    --  whatever pages a plugin has
+    """
+    data CheckR()
+    data LoginR()
+    data LogoutR()
+    data PluginR(plugin: str, pieces: str[])
+
+
+__all__ = ["Auth", "AuthRoute", "CheckR", "LoginR", "LogoutR", "PluginR"]

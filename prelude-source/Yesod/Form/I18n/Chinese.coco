@@ -1,0 +1,57 @@
+"""
+Yesod.Form.I18n.Chinese: what forms say, in Chinese.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def chineseFormMessage:
+    """
+    chineseFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"无效的整数: {t}"
+    case(MsgInvalidNumber(t)) = f"无效的数字: {t}"
+    case(MsgInvalidEntry(t)) = f"无效的条目: {t}"
+    case(MsgInvalidTimeFormat()) = "无效的时间, 必须符合HH:MM[:SS]格式"
+    case(MsgInvalidDay()) = "无效的日期, 必须符合YYYY-MM-DD格式"
+    case(MsgInvalidUrl(t)) = f"无效的链接: {t}"
+    case(MsgInvalidEmail(t)) = f"无效的邮箱地址: {t}"
+    case(MsgInvalidHour(t)) = f"无效的小时: {t}"
+    case(MsgInvalidMinute(t)) = f"无效的分钟: {t}"
+    case(MsgInvalidSecond(t)) = f"无效的秒: {t}"
+    case(MsgCsrfWarning()) = "为了防备跨站请求伪造, 请确认表格提交."
+    case(MsgValueRequired()) = "此项必填"
+    case(MsgInputNotFound(t)) = f"输入找不到: {t}"
+    case(MsgSelectNone()) = "<空>"
+    case(MsgInvalidBool(t)) = f"无效的逻辑值: {t}"
+    case(MsgBoolYes()) = "是"
+    case(MsgBoolNo()) = "否"
+    case(MsgDelete()) = "删除?"
+    case(MsgInvalidHexColorFormat(t)) = f"颜色无效，必须为 #rrggbb 十六进制格式: {t}"
+    case(MsgInvalidDatetimeFormat(t)) = f"日期時間無效，必須採用 YYYY-MM-DD(T| )HH:MM[:SS] 格式： {t}"
+
+
+__all__ = ["chineseFormMessage"]

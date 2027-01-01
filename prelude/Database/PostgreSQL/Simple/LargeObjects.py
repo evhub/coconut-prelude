@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc8fda62f
+# __coconut_hash__ = 0xb0f87547
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/Simple/LargeObjects.coco by the Coconut compiler; edit that file rather than this one.
@@ -358,4 +358,5 @@ __all__ = [  #169 (line in Coconut source)
     "loTell",  #189 (line in Coconut source)
     "loTruncate",  #190 (line in Coconut source)
     "loClose",  #191 (line in Coconut source)
-    "loUnlink"]  #192 (line in Coconut source)
+    "loUnlink",  #192 (line in Coconut source)
+    "loExport"]  #193 (line in Coconut source)

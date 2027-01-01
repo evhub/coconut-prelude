@@ -55,6 +55,11 @@ data TimeOfDay(todHour: int, todMin: int, todSec: T.Any):
 
     def __show__(self) -> str = _show_hms(self.todHour, self.todMin, self.todSec)
 
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (TimeOfDay; str)[] =
+        from prelude.Data.Time.Format import readsTime
+        readsTime(TimeOfDay, "%H:%M:%S%Q", s)
+
 
 #: midnight :: TimeOfDay
 midnight: TimeOfDay = TimeOfDay(0, 0, 0)
@@ -121,6 +126,11 @@ data TimeZone(
     __record_syntax__ = True
 
     def __show__(self) -> str = self.timeZoneName or timeZoneOffsetString(self)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (TimeZone; str)[] =
+        from prelude.Data.Time.Format import readsTime
+        readsTime(TimeZone, "%Z", s)
 
 
 #: utc :: TimeZone
@@ -190,6 +200,11 @@ data LocalTime(localDay: Day, localTimeOfDay: TimeOfDay):
         showGregorian(self.localDay) + " " + self.localTimeOfDay.__show__()
     )
 
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (LocalTime; str)[] =
+        from prelude.Data.Time.Format import readsTime
+        readsTime(LocalTime, "%Y-%m-%d %H:%M:%S%Q", s)
+
 
 def _shift(minutes: int, day: Day, t: DiffTime) -> (Day; DiffTime) =
     """Moves a day and time since midnight by minutes (a leap second stays in its day)."""
@@ -248,6 +263,11 @@ data ZonedTime(zonedTimeToLocalTime: LocalTime, zonedTimeZone: TimeZone):
     def __show__(self) -> str = (
         self.zonedTimeToLocalTime.__show__() + " " + self.zonedTimeZone.__show__()
     )
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (ZonedTime; str)[] =
+        from prelude.Data.Time.Format import readsTime
+        readsTime(ZonedTime, "%Y-%m-%d %H:%M:%S%Q %Z", s)
 
 
 def utcToZonedTime(tz: TimeZone, t: UTCTime) -> ZonedTime =

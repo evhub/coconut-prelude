@@ -1,0 +1,23 @@
+"""
+Yesod.Persist (the yesod-persistent package): a site's database, by way of
+Database.Persist. Everything from there is here too.
+
+    data App(pool: ConnectionPool) from Yesod, YesodPersist:
+        def __dbPool__(self) -> ConnectionPool = self.pool
+
+    def getPersonR(key: Key[Person]) -> HandlerFor[App, Value] =
+        runDB(get404(key)).__fmap__(toJSON)
+
+Each runDB is a transaction, which is undone if there's an exception, or if the
+handler ends inside it, as get404 does when there's no such row.
+"""
+
+import prelude.Database.Persist as _Persist
+import prelude.Yesod.Persist.Core as _Core
+from prelude.Database.Persist import *  # NOQA (re-exported)
+from prelude.Yesod.Persist.Core import *  # NOQA (re-exported)
+
+__all__ = [
+    *_Persist.__all__,
+    *_Core.__all__,
+]

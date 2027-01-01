@@ -83,6 +83,11 @@ data Element(elementName: Name, elementAttributes: Attributes, elementNodes: Nod
             list(map(toNode, elementNodes)),
         )
 
+    def __toMarkup__(self) -> T.Any:
+        """The element as HTML, where some can't have an end tag."""
+        from prelude.Text.XML.Markup import elementMarkup
+        return elementMarkup(self)
+
 
 @deriving(Ord, Read)
 union Node:
@@ -93,6 +98,11 @@ union Node:
     data NodeInstruction(instruction: Instruction)
     data NodeContent(content: str)
     data NodeComment(comment: str)
+
+    with:
+        def __toMarkup__(self) -> T.Any:
+            from prelude.Text.XML.Markup import nodeMarkup
+            return nodeMarkup(T.cast(T.Any, self))
 
 
 case def toNode:
@@ -114,6 +124,11 @@ data Document(
     """
     data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
     """
+
+    def __toMarkup__(self) -> T.Any:
+        """As HTML, with a doctype."""
+        from prelude.Text.XML.Markup import documentMarkup
+        return documentMarkup(self)
 
 
 class UnresolvedEntityException(Exception):

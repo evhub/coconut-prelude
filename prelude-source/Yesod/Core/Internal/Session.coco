@@ -1,0 +1,95 @@
+"""
+Yesod.Core.Internal.Session: sessions that are kept in the client's cookies,
+encrypted so that it can neither read nor change them, in the same format as
+Haskell's.
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.operators import operator <>
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, either, nothing
+from prelude.Control.AutoUpdate import UpdateSettings, mkAutoUpdate
+from prelude.Data.Serialize.Get import Get, runGet
+from prelude.Data.Serialize import get, put
+from prelude.Data.Serialize.Put import runPut, putByteString
+from prelude.Data.Time.Clock import UTCTime, addUTCTime, getCurrentTime
+from prelude.Web.ClientSession import IV, Key, decrypt, encrypt
+from prelude.Yesod.Core.Internal.Util import getTime, putTime
+from prelude.Yesod.Core.Types import ClientSessionDateCache, SessionMap
+
+
+def encodeClientSession(
+    key: Key,
+    iv: IV,
+    date: ClientSessionDateCache,
+    rhost: bytes,
+    session: SessionMap,
+) -> bytes =
+    """
+    encodeClientSession :: Key -> IV -> ClientSessionDateCache -> ByteString -> SessionMap -> ByteString
+    -- the value of a cookie, given when it expires and the client's address
+    """
+    encrypt(
+        key,
+        iv,
+        runPut(
+            putByteString(date.csdcExpiresSerialized)
+            <> put(rhost)
+            <> put(sorted(session.items()))
+        ),
+    )
+
+
+type _Pairs = (str; bytes)[]
+type _Cookie = (UTCTime; bytes; _Pairs)
+
+
+@do
+async def _get_cookie() -> Get[_Cookie]:
+    expires = await getTime
+    rhost = await get(bytes)
+    session = await get(_Pairs)
+    return Get.__pure__((expires, rhost, session))
+
+
+def decodeClientSession(
+    key: Key,
+    date: ClientSessionDateCache,
+    rhost: bytes,
+    encrypted: bytes,
+) -> Maybe[SessionMap] =
+    """
+    decodeClientSession :: Key -> ClientSessionDateCache -> ByteString -> ByteString -> Maybe SessionMap
+    -- Nothing if it has expired, or if it was made by someone else
+    """
+    decrypt(key, encrypted).__bind__(
+        runGet$(_get_cookie()) ..> either$(const(nothing), Just)
+    ).__bind__(def ((expires, its_host, session)) => (
+        Just(frozendict(session))
+        if expires > date.csdcNow and its_host == rhost
+        else nothing
+    ))
+
+
+def clientSessionDateCacher(
+    validity: float,
+) -> IO[(IO[ClientSessionDateCache]; IO[Unit])] =
+    """
+    clientSessionDateCacher :: NominalDiffTime -> IO (IO ClientSessionDateCache, IO ())
+    -- what gives the time and when a session that's used now expires, which
+    --  are only worked out every ten seconds (and something that does nothing)
+    """
+    mkAutoUpdate(UpdateSettings(getCurrentTime.__fmap__(updated), 10_000_000)).__fmap__(
+        get_date => (get_date, IO.__pure__(()))
+    ) where:
+        def updated(now: UTCTime) -> ClientSessionDateCache =
+            ClientSessionDateCache(now, expires, runPut(putTime(expires))) where:
+                expires = addUTCTime(validity, now)
+
+
+__all__ = [
+    "ClientSessionDateCache",
+    "clientSessionDateCacher",
+    "decodeClientSession",
+    "encodeClientSession",
+]

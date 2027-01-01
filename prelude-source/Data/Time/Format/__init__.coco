@@ -32,6 +32,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.types import Maybe, Just, nothing, maybe
 from prelude.base.classes import pure, bind, \fail
 from prelude.base.foldable import traverse
+from prelude.base.read import readParen
 from prelude.util import unalias
 from prelude.Data.Time.Calendar import (
     Day,
@@ -701,6 +702,13 @@ def readSTime(
     [(r.x, rest) for r, rest in results if r `isinstance` Just]
 
 
+def readsTime[A](tp: type[A], fmt: str, s: str) -> (A; str)[] =
+    """
+    readsTime -- (not in Haskell: the Read instances of times)
+    """
+    readParen(False, readSTime$(tp, True, defaultTimeLocale, fmt))(s)
+
+
 def readPTime(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str) -> ReadP =
     """
     readPTime :: ParseTime t => Bool -> TimeLocale -> String -> ReadP t
@@ -728,6 +736,7 @@ __all__ = [
     "parseTimeOrError",
     "parseTimeMultipleM",
     "readSTime",
+    "readsTime",
     "readPTime",
     "iso8601DateFormat",
     "rfc822DateFormat",

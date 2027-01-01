@@ -1,0 +1,174 @@
+"""
+Yesod.Core.Internal.Request: taking a request apart.
+"""
+
+import secrets as _secrets
+import string as _string
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Control.Monad import when
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Data.List import lookup
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.HTTP.Types import (
+    Status,
+    hAccept,
+    hAcceptLanguage,
+    hContentType,
+    hCookie,
+)
+from prelude.Network.HTTP.Types.URI import queryToQueryText
+from prelude.Network.Wai.Internal import (
+    Request,
+    Response,
+    getRequestBodyChunk,
+    responseLBS,
+    setRequestBodyChunks,
+)
+from prelude.Network.Wai.Parse import parseHttpAccept
+from prelude.Web.Cookie import parseCookiesText
+from prelude.Yesod.Core.Handler import langKey, tokenKey
+from prelude.Yesod.Core.Types import (
+    ContentType,
+    HCWai,
+    SessionMap,
+    YesodRequest,
+    throwContents,
+)
+
+
+def randomString(n: int) -> IO[str] =
+    """
+    randomString :: Monad m => Int -> m Int -> m Text
+    -- of letters and digits, which nobody can guess
+    """
+    IO(() => "".join([_secrets.choice(_LETTERS) for _ in range(n)]))
+
+
+_LETTERS = _string.ascii_letters + _string.digits
+
+
+def tooLargeResponse(most: int, size: int) -> Response =
+    """
+    tooLargeResponse :: Word64 -> Word64 -> Response
+    """
+    responseLBS(
+        Status(413, b"Too Large"),
+        [(hContentType, b"text/plain")],
+        (
+            "Request body too large to be processed. The maximum size is "
+            + f"{most} bytes; your request body was {size} bytes. If you're the"
+            + " developer of this site, you can configure the maximum length with"
+            + " `__maximumContentLength__` or `__maximumContentLengthIO__`."
+        ).encode(),
+    )
+
+
+def limitRequestBody(most: int, req: Request) -> IO[Request] =
+    """
+    limitRequestBody :: Word64 -> Request -> IO Request
+    -- one whose body can only be read up to some size
+    """
+    newIORef(most).__fmap__(left => setRequestBodyChunks(chunk_of(left), req)) where:
+        @do
+        async def chunk_of(left) -> IO[bytes]:
+            chunk = await getRequestBodyChunk(req)
+            remaining = await readIORef(left)
+            await when(
+                remaining < len(chunk),
+                throwContents(HCWai(tooLargeResponse(most, len(chunk)))),
+            )
+            await writeIORef(left, remaining - len(chunk))
+            return IO.__pure__(chunk)
+
+
+def textQueryString(req: Request) -> (str; str)[] =
+    """
+    textQueryString :: Request -> [(Text, Text)]
+    """
+    [
+        (name, fromMaybe("", value))
+        for name, value in queryToQueryText(req.queryString)
+    ]
+
+
+def httpAccept(req: Request) -> ContentType[] =
+    """
+    httpAccept :: Request -> [ContentType]
+    """
+    parseHttpAccept(fromMaybe(b"", lookup(hAccept, req.requestHeaders)))
+
+
+def addTwoLetters(langs: str[]) -> str[] =
+    """
+    addTwoLetters :: ([Text] -> [Text], Set Text) -> [Text] -> [Text]
+    -- languages, and after them those that they're a kind of: "en-US" adds "en"
+    """
+    [*langs, *(short for short in shorter if short not in langs)] where:
+        shorter = [lang[:2] for lang in langs if len(lang) > 2]
+
+
+@do
+async def parseWaiRequest(
+    req: Request,
+    session: SessionMap,
+    use_token: bool,
+    most: Maybe[int],
+) -> IO[YesodRequest]:
+    """
+    parseWaiRequest ::
+        Request -> SessionMap -> Bool -> Maybe Word64 -> Either (IO YesodRequest) (IO Int -> IO YesodRequest)
+    -- given the session, whether there's one that can be saved, and the most
+    --  that the body can have
+    """
+    gets = textQueryString(req)
+    cookies = maybe([], parseCookiesText, lookup(hCookie, req.requestHeaders))
+    accepted = maybe([], parseHttpAccept, lookup(hAcceptLanguage, req.requestHeaders))
+    chosen = [
+        lookup(langKey, gets),
+        lookup(langKey, cookies),
+        lookup(langKey, [(k, v.decode("utf-8", "replace")) for k, v in session.items()]),
+    ]
+    limited = await maybe(IO.__pure__(req), limitRequestBody$(?, req), most)
+    token = await (
+        IO.__pure__(nothing)
+        if not use_token
+        else IO.__pure__(Just(session[tokenKey].decode("utf-8", "replace")))
+        if tokenKey in session
+        else randomString(40).__fmap__(Just)
+    )
+    return IO.__pure__(
+        YesodRequest(
+            reqGetParams=gets,
+            reqCookies=cookies,
+            reqWaiRequest=limited,
+            reqLangs=addTwoLetters(
+                [
+                    *(lang for Just(lang) in filter((.!=nothing), chosen)),
+                    *(lang.decode("latin-1") for lang in accepted),
+                ]
+            ),
+            reqToken=token,
+            reqSession=(
+                frozendict({k: v for k, v in session.items() if k != tokenKey})
+                if use_token
+                else session
+            ),
+            reqAccept=httpAccept(req),
+        )
+    )
+
+
+__all__ = [
+    "addTwoLetters",
+    "httpAccept",
+    "langKey",
+    "limitRequestBody",
+    "parseWaiRequest",
+    "randomString",
+    "textQueryString",
+    "tokenKey",
+    "tooLargeResponse",
+]

@@ -1,0 +1,67 @@
+"""
+Text.CSS.Render (from the css-text package): CSS from what Text.CSS.Parse
+makes of it.
+
+    toLazyText(renderBlocks([("foo", [("bar", "baz")])])) == "foo{bar:baz}"
+"""
+
+from prelude.Data.Text.Lazy.Builder import Builder, fromText
+from prelude.Text.CSS.Parse import AnyNestedBlock, CssBlock, LeafBlock, NestedBlock
+
+
+def renderAttr(attr: (str; str)) -> Builder =
+    """
+    renderAttr :: (Text, Text) -> Builder
+    """
+    fromText(":".join(attr))
+
+
+def renderAttrs(attrs: (str; str)[]) -> Builder =
+    """
+    renderAttrs :: [(Text, Text)] -> Builder
+    """
+    fromText(";".join(f"{name}:{value}" for name, value in attrs))
+
+
+def renderBlock(block: CssBlock) -> Builder =
+    """
+    renderBlock :: (Text, [(Text, Text)]) -> Builder
+    """
+    _braced(block[0], renderAttrs(block[1]))
+
+
+def renderBlocks(blocks: CssBlock[]) -> Builder =
+    """
+    renderBlocks :: [(Text, [(Text, Text)])] -> Builder
+    """
+    _joined(map(renderBlock, blocks))
+
+
+case def _rendered:
+    type(block: AnyNestedBlock) -> Builder
+    case(LeafBlock(block)) = renderBlock(block)
+    case(NestedBlock(selector, blocks)) = _braced(selector, renderNestedBlocks(blocks))
+
+
+def renderNestedBlocks(blocks: AnyNestedBlock[]) -> Builder =
+    """
+    renderNestedBlocks :: [NestedBlock] -> Builder
+    """
+    _joined(map(_rendered, blocks))
+
+
+def _braced(selector: str, inside: Builder) -> Builder =
+    _joined([fromText(selector + "{"), inside, fromText("}")])
+
+
+def _joined(builders: Builder$[]) -> Builder =
+    reduce((acc, b) => acc.__mappend__(b), builders, fromText(""))
+
+
+__all__ = [
+    "renderNestedBlocks",
+    "renderBlocks",
+    "renderBlock",
+    "renderAttrs",
+    "renderAttr",
+]

@@ -162,7 +162,11 @@ def _attributes(
     key = _unescaped(double, single) if plain is None else plain
     \value_text = _unescaped(double_value, single_value) if value is None else value
     # (of attributes with the same name, the first one counts)
-    return _attributes(text, attribute.end(), {key: _decode(\value_text)} | found)
+    return _attributes(
+        text,
+        attribute.end(),
+        found if key in found else {**found, key: _decode(\value_text)},
+    )
 
 
 def _unescaped(double: str?, single: str?) -> str = _re.sub(

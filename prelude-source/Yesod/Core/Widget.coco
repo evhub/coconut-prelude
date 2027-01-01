@@ -1,0 +1,417 @@
+"""
+Yesod.Core.Widget: parts of pages. A widget has HTML, and brings along the
+styles, scripts, and so on that it needs, which are put where they belong in
+the page that it ends up in, each of them once:
+
+    counter = (
+        whamlet("<button #add>Add one")
+        <> toWidget(lucius("#add { color: green }"))
+        <> toWidget(julius("document.getElementById('add').onclick = add;"))
+        <> addScript(CounterJsR())
+    )
+
+Widgets are also actions, which can do anything that handlers do. In a whamlet
+template, ^{x} embeds anything that toWidget takes.
+"""
+
+from itertools import groupby as _groupby
+import typing as T
+
+from prelude.base.classes import Polymorphic, bind, mappend, mconcat
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Either, Just, Unit, either, nothing
+from prelude.Text.Blaze.Html import Html, preEscapedToHtml, toHtml
+from prelude.Text.Blaze.Html5 import script
+from prelude.Text.Blaze.Internal import MarkupM
+from prelude.Text.Hamlet import (
+    Env,
+    HamletRules,
+    HamletSettings,
+    HtmlUrlI18n,
+    defaultHamletSettings,
+    hamletFileWithSettings,
+    hamletWithSettings,
+    shamlet,
+)
+from prelude.Text.Julius import Javascript, renderJavascript
+from prelude.Text.Lucius import Css, renderCss
+from prelude.Text.Shakespeare.Base import Scope
+from prelude.Yesod.Core.Handler import (
+    getMessageRender,
+    getUrlRenderParams,
+    withUrlRenderer,
+)
+from prelude.Yesod.Core.Types import (
+    CssBuilder,
+    GWData,
+    HandlerFor,
+    Local,
+    Location,
+    PageContent,
+    Remote,
+    Script,
+    Stylesheet,
+    WidgetFor,
+    add_css,
+    inHandler,
+    liftWidget,
+    tellWidget,
+)
+
+
+type _W = WidgetFor[T.Any, Unit]
+
+
+def _tell(add: GWData -> GWData) -> _W = liftWidget(tellWidget(add))
+
+
+def _add_body(html: Html) -> _W =
+    _tell(data_ => data_._replace(gwdBody=mappend(data_.gwdBody, html)))
+
+
+def _add_head(html: Html) -> _W =
+    _tell(data_ => data_._replace(gwdHead=mappend(data_.gwdHead, html)))
+
+
+# Anything as a widget:
+
+
+case def toWidget:
+    """
+    toWidget :: (ToWidget site a, MonadWidget m, HandlerSite m ~ site) => a -> m ()
+    -- HTML and text go where the widget is; CSS into the page's head, and
+    --  JavaScript to where the site puts scripts. Any of them can be a
+    --  template that needs the URLs' renderer. Overridden by the
+    --  __toWidget__ method.
+    """
+    type(x: T.Any) -> WidgetFor[T.Any, Unit]
+    case(x if x `defines` "__toWidget__") = method(x, "__toWidget__")()
+    case(x `isinstance` WidgetFor) = liftWidget(x.__fmap__(const(())))
+    case(x `isinstance` Polymorphic) = liftWidget(
+        WidgetFor.resolve(x).__fmap__(const(()))
+    )
+    case(html `isinstance` MarkupM) = _add_body(html)
+    case(s `isinstance` str) = _add_body(toHtml(s))
+    case(css `isinstance` Css) = toWidget(CssBuilder(renderCss(css)))
+    case(CssBuilder(css)) = _tell(add_css$(?, nothing, css))
+    case(code `isinstance` Javascript) = _tell(data_ => data_._replace(
+        gwdJavascript=mappend(data_.gwdJavascript, Just(code))
+    ))
+    case(template `isinstance` T.Callable) = withUrlRenderer(template) `bind` toWidget
+    case(x) = noInstance("ToWidget", x)
+
+
+case def toWidgetMedia:
+    """
+    toWidgetMedia :: (ToWidgetMedia site a, MonadWidget m, HandlerSite m ~ site) => Text -> a -> m ()
+    -- CSS for a type of media, such as "print"
+    """
+    type(media: str, x: T.Any) -> WidgetFor[T.Any, Unit]
+    case(media, css `isinstance` Css) = toWidgetMedia(media, CssBuilder(renderCss(css)))
+    case(media, CssBuilder(css)) = _tell(add_css$(?, Just(media), css))
+    case(media, template `isinstance` T.Callable) =
+        withUrlRenderer(template) `bind` toWidgetMedia$(media)
+    case(_, x) = noInstance("ToWidgetMedia", x)
+
+
+def _script_of(code: Javascript) -> Html =
+    script(preEscapedToHtml(renderJavascript(code)))
+
+
+case def toWidgetBody:
+    """
+    toWidgetBody :: (ToWidgetBody site a, MonadWidget m, HandlerSite m ~ site) => a -> m ()
+    -- like toWidget, but JavaScript stays where the widget is
+    """
+    type(x: T.Any) -> WidgetFor[T.Any, Unit]
+    case(html `isinstance` MarkupM) = toWidget(html)
+    case(code `isinstance` Javascript) = toWidget(_script_of(code))
+    case(template `isinstance` T.Callable) =
+        withUrlRenderer(template) `bind` toWidgetBody
+    case(x) = noInstance("ToWidgetBody", x)
+
+
+case def toWidgetHead:
+    """
+    toWidgetHead :: (ToWidgetHead site a, MonadWidget m, HandlerSite m ~ site) => a -> m ()
+    -- like toWidget, but HTML and JavaScript go into the page's head
+    """
+    type(x: T.Any) -> WidgetFor[T.Any, Unit]
+    case(html `isinstance` MarkupM) = _add_head(html)
+    case(css `isinstance` (Css, CssBuilder)) = toWidget(css)
+    case(code `isinstance` Javascript) = _add_head(_script_of(code))
+    case(template `isinstance` T.Callable) =
+        withUrlRenderer(template) `bind` toWidgetHead
+    case(x) = noInstance("ToWidgetHead", x)
+
+
+def handlerToWidget[A](handler: HandlerFor[T.Any, A]) -> WidgetFor[T.Any, A] =
+    """
+    handlerToWidget :: HandlerFor site a -> WidgetFor site a
+    """
+    WidgetFor.__liftHandler__(handler)
+
+
+# What's in a page's head:
+
+
+def setTitle(title: Html | str) -> WidgetFor[T.Any, Unit] =
+    """
+    setTitle :: MonadWidget m => Html -> m ()
+    """
+    _tell(.\_replace(gwdTitle=Just(toHtml(title))))
+
+
+def _translated(func: str -> _W, msg: T.Any) -> _W =
+    T.cast(T.Any, getMessageRender) `bind` (render => func(render(msg)))
+
+
+def setTitleI(msg: T.Any) -> WidgetFor[T.Any, Unit] =
+    """
+    setTitleI :: (MonadWidget m, RenderMessage (HandlerSite m) msg) => msg -> m ()
+    """
+    _translated(setTitle, msg)
+
+
+def setDescription(description: str) -> WidgetFor[T.Any, Unit] =
+    """
+    setDescription :: MonadWidget m => Text -> m ()
+    -- adds a description. setDescriptionIdemp replaces the one before.
+    """
+    _add_head(shamlet("<meta name=description content=#{x}>", x=description))
+
+
+def setDescriptionI(msg: T.Any) -> WidgetFor[T.Any, Unit] =
+    """
+    setDescriptionI :: (MonadWidget m, RenderMessage (HandlerSite m) msg) => msg -> m ()
+    """
+    _translated(setDescription, msg)
+
+
+def setDescriptionIdemp(description: str) -> WidgetFor[T.Any, Unit] =
+    """
+    setDescriptionIdemp :: MonadWidget m => Text -> m ()
+    """
+    _tell(.\_replace(gwdDescription=Just(description)))
+
+
+def setDescriptionIdempI(msg: T.Any) -> WidgetFor[T.Any, Unit] =
+    """
+    setDescriptionIdempI :: (MonadWidget m, RenderMessage (HandlerSite m) msg) => msg -> m ()
+    """
+    _translated(setDescriptionIdemp, msg)
+
+
+def setOGType(kind: str) -> WidgetFor[T.Any, Unit] =
+    """
+    setOGType :: MonadWidget m => Text -> m ()
+    """
+    _add_head(shamlet('<meta property="og:type" content=#{x}>', x=kind))
+
+
+def setOGImage(url: str) -> WidgetFor[T.Any, Unit] =
+    """
+    setOGImage :: MonadWidget m => Text -> m ()
+    """
+    _add_head(shamlet('<meta property="og:image" content=#{x}>', x=url))
+
+
+def _add_stylesheet(where_: Location[T.Any], attrs: (str; str)[]) -> _W =
+    _tell(data_ => data_._replace(
+        gwdStylesheets=[*data_.gwdStylesheets, Stylesheet(where_, tuple(attrs))]
+    ))
+
+
+def addStylesheet(route: T.Any) -> WidgetFor[T.Any, Unit] =
+    """
+    addStylesheet :: MonadWidget m => Route (HandlerSite m) -> m ()
+    """
+    _add_stylesheet(Local(route), ())
+
+
+def addStylesheetAttrs(route: T.Any, attrs: (str; str)[]) -> WidgetFor[T.Any, Unit] =
+    """
+    addStylesheetAttrs :: MonadWidget m => Route (HandlerSite m) -> [(Text, Text)] -> m ()
+    """
+    _add_stylesheet(Local(route), attrs)
+
+
+def addStylesheetRemote(url: str) -> WidgetFor[T.Any, Unit] =
+    """
+    addStylesheetRemote :: MonadWidget m => Text -> m ()
+    """
+    _add_stylesheet(Remote(url), ())
+
+
+def addStylesheetRemoteAttrs(url: str, attrs: (str; str)[]) -> WidgetFor[T.Any, Unit] =
+    """
+    addStylesheetRemoteAttrs :: MonadWidget m => Text -> [(Text, Text)] -> m ()
+    """
+    _add_stylesheet(Remote(url), attrs)
+
+
+def addStylesheetEither(where_: Either[T.Any, str]) -> WidgetFor[T.Any, Unit] =
+    """
+    addStylesheetEither :: MonadWidget m => Either (Route (HandlerSite m)) Text -> m ()
+    """
+    either(addStylesheet, addStylesheetRemote, where_)
+
+
+def _add_script(where_: Location[T.Any], attrs: (str; str)[]) -> _W =
+    _tell(data_ => data_._replace(
+        gwdScripts=[*data_.gwdScripts, Script(where_, tuple(attrs))]
+    ))
+
+
+def addScript(route: T.Any) -> WidgetFor[T.Any, Unit] =
+    """
+    addScript :: MonadWidget m => Route (HandlerSite m) -> m ()
+    """
+    _add_script(Local(route), ())
+
+
+def addScriptAttrs(route: T.Any, attrs: (str; str)[]) -> WidgetFor[T.Any, Unit] =
+    """
+    addScriptAttrs :: MonadWidget m => Route (HandlerSite m) -> [(Text, Text)] -> m ()
+    """
+    _add_script(Local(route), attrs)
+
+
+def addScriptRemote(url: str) -> WidgetFor[T.Any, Unit] =
+    """
+    addScriptRemote :: MonadWidget m => Text -> m ()
+    """
+    _add_script(Remote(url), ())
+
+
+def addScriptRemoteAttrs(url: str, attrs: (str; str)[]) -> WidgetFor[T.Any, Unit] =
+    """
+    addScriptRemoteAttrs :: MonadWidget m => Text -> [(Text, Text)] -> m ()
+    """
+    _add_script(Remote(url), attrs)
+
+
+def addScriptEither(where_: Either[T.Any, str]) -> WidgetFor[T.Any, Unit] =
+    """
+    addScriptEither :: MonadWidget m => Either (Route (HandlerSite m)) Text -> m ()
+    """
+    either(addScript, addScriptRemote, where_)
+
+
+# Templates:
+
+
+def _all_in_order(parts: T.Any[]) -> _W =
+    """The parts of a template, with HTML that's next to each other put together."""
+    mapM_(
+        toWidget,
+        [
+            x
+            for is_html, group in _groupby(parts, key=(. `isinstance` MarkupM))
+            for x in ([mconcat([*group])] if is_html else group)
+        ],
+    )
+
+
+@do
+async def _with_env(make: Env -> T.Any[]) -> _W:
+    render = await getUrlRenderParams
+    translate = await getMessageRender
+    return _all_in_order(make(Env(Just(render), Just(msg => toHtml(translate(msg))))))
+
+
+#: -- HamletRules for a widget, whose parts are lists until they're all there
+_rules = HamletRules(
+    html => [html],
+    make => liftWidget(_with_env(make)),
+    (_, x) => [x],
+    parts => [x for part in parts for x in part],
+)
+
+
+def whamlet(s: str, /, *scopes: Scope, **names: T.Any) -> WidgetFor[T.Any, Unit] =
+    """
+    whamlet :: QuasiQuoter
+    -- a template (see Text.Hamlet) for a widget, where ^{x} is toWidget(x)
+    """
+    hamletWithSettings(_rules, defaultHamletSettings, s, *scopes, **names)
+
+
+def whamletFile(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> WidgetFor[T.Any, Unit] =
+    """
+    whamletFile :: FilePath -> Q Exp
+    """
+    whamletFileWithSettings(defaultHamletSettings, path, *scopes, **names)
+
+
+def whamletFileWithSettings(
+    settings: HamletSettings,
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> WidgetFor[T.Any, Unit] =
+    """
+    whamletFileWithSettings :: HamletSettings -> FilePath -> Q Exp
+    """
+    hamletFileWithSettings(_rules, settings, path, *scopes, **names)
+
+
+@inHandler
+@do
+async def ihamletToHtml(
+    template: HtmlUrlI18n[T.Any, T.Any],
+) -> HandlerFor[T.Any, Html]:
+    """
+    ihamletToHtml ::
+        (MonadHandler m, RenderMessage (HandlerSite m) message)
+        => HtmlUrlI18n message (Route (HandlerSite m)) -> m Html
+    """
+    render = await getUrlRenderParams
+    translate = await getMessageRender
+    return HandlerFor.__pure__(template(msg => toHtml(translate(msg)), render))
+
+
+ihamletToRepHtml = ihamletToHtml
+
+
+__all__ = [
+    "addScript",
+    "addScriptAttrs",
+    "addScriptEither",
+    "addScriptRemote",
+    "addScriptRemoteAttrs",
+    "addStylesheet",
+    "addStylesheetAttrs",
+    "addStylesheetEither",
+    "addStylesheetRemote",
+    "addStylesheetRemoteAttrs",
+    "CssBuilder",
+    "handlerToWidget",
+    "ihamletToHtml",
+    "ihamletToRepHtml",
+    "PageContent",
+    "setDescription",
+    "setDescriptionI",
+    "setDescriptionIdemp",
+    "setDescriptionIdempI",
+    "setOGImage",
+    "setOGType",
+    "setTitle",
+    "setTitleI",
+    "toWidget",
+    "toWidgetBody",
+    "toWidgetHead",
+    "toWidgetMedia",
+    "whamlet",
+    "whamletFile",
+    "whamletFileWithSettings",
+    "WidgetFor",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92dfaee3
+# __coconut_hash__ = 0xd7e98926
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Text/Hamlet/Parse.coco by the Coconut compiler; edit that file rather than this one.
@@ -4008,4 +4008,5 @@ __all__ = [  #978 (line in Coconut source)
     "specialOrIdent",  #1014 (line in Coconut source)
     "DataConstr",  #1015 (line in Coconut source)
     "DCQualified",  #1016 (line in Coconut source)
-    "DCUnqualified"]  #1017 (line in Coconut source)
+    "DCUnqualified",  #1017 (line in Coconut source)
+    "parseLine"]  #1018 (line in Coconut source)

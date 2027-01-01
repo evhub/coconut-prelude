@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf46e8755
+# __coconut_hash__ = 0x8f8afa2d
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/StmContainers/Bimap.coco by the Coconut compiler; edit that file rather than this one.
@@ -549,4 +549,7 @@ __all__ = [  #187 (line in Coconut source)
     "deleteRight",  #197 (line in Coconut source)
     "reset",  #198 (line in Coconut source)
     "unfoldlM",  #199 (line in Coconut source)
-    "listT"]  #200 (line in Coconut source)
+    "listT",  #200 (line in Coconut source)
+    "new",  #201 (line in Coconut source)
+    "newIO",  #202 (line in Coconut source)
+    "focusLeft"]  #203 (line in Coconut source)

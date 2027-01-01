@@ -2,6 +2,7 @@
 
 import re
 import sys
+import threading
 
 import pytest
 
@@ -13,13 +14,13 @@ from prelude import (
     error,
     mapM_,
     mconcat,
+    pure,
     return_,
     seqM,
     unIO,
     operator <>,
 )
 from prelude.base.do_notation import do
-from prelude.Control.Concurrent import threadDelay
 from prelude.Data.IORef import newIORef, modifyIORef, readIORef
 from prelude.System.Environment import withArgs
 from prelude.Test.HUnit import HUnitFailure
@@ -547,12 +548,12 @@ def test_fail_fast(log):
 
 
 def test_parallel(run):
-    waits = [describe(str(i), it("waits", threadDelay(200_000))) for i in range(8)]
+    # (each waits for all of the others)
+    everyone = threading.Barrier(8)
+    meet = IO(() => everyone.wait(30)) `seqM` pure(())
+    waits = [describe(str(i), it("waits", meet)) for i in range(8)]
     config = plain._replace(configConcurrentJobs=Just(8), configFormatter=Just(specdoc))
-    import time
-    start = time.monotonic()
     out = run(parallel(*waits), config)
-    assert time.monotonic() - start < 1.2
     assert [x for x in out if x in "01234567" and x] == list("01234567")
 
 

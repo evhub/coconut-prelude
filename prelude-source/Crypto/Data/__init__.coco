@@ -1,0 +1,4 @@
+"""
+What's done to data before it's encrypted (the crypton package): see
+Crypto.Data.Padding.
+"""

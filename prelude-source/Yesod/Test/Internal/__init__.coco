@@ -1,0 +1,64 @@
+"""
+Yesod.Test.Internal: what tests say about a page that isn't what it should be.
+"""
+
+from prelude.Yesod.Core.Content import (
+    typeAtom,
+    typeCss,
+    typeHtml,
+    typeJavascript,
+    typeJson,
+    typePlain,
+    typeRss,
+    typeSvg,
+    typeXml,
+    simpleContentType,
+)
+
+_LIMIT = 1024
+
+
+def getBodyTextPreview(body: bytes) -> str =
+    """
+    getBodyTextPreview :: LBS.ByteString -> T.Text
+    -- the start of a page's text
+    """
+    (
+        text
+        if len(text) < _LIMIT
+        else text[:_LIMIT] + "... (use `printBody` to see complete response body)"
+    ) where:
+        text = body.decode("utf-8", "replace")
+
+
+#: assumedUTF8ContentTypes :: Set.Set BS8.ByteString
+assumedUTF8ContentTypes = frozenset(map(simpleContentType, [
+    typeHtml,
+    typePlain,
+    typeJson,
+    typeXml,
+    typeAtom,
+    typeRss,
+    typeSvg,
+    typeJavascript,
+    typeCss,
+]))
+
+
+def contentTypeHeaderIsUtf8(content_type: bytes) -> bool =
+    """
+    contentTypeHeaderIsUtf8 :: BS8.ByteString -> Bool
+    -- whether something of this type is text that can be shown
+    """
+    (
+        any(name in charset for name in ("utf-8", "us-ascii"))
+        or content_type.partition(b";")[0] in assumedUTF8ContentTypes
+    ) where:
+        charset = content_type.decode("latin-1").lower().partition("charset=")[2]
+
+
+__all__ = [
+    "getBodyTextPreview",
+    "contentTypeHeaderIsUtf8",
+    "assumedUTF8ContentTypes",
+]

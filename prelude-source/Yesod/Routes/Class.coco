@@ -1,0 +1,413 @@
+"""
+Yesod.Routes.Class: routes as values, which can be turned into a path and back.
+
+    @mkYesodData('''
+    /            HomeR  GET
+    /blog/#id    BlogR  GET POST
+    /admin       AdminR:
+        /        DashboardR  GET
+    ''')
+    union AppRoute:
+        data HomeR()
+        data BlogR(id: int)
+        data AdminR(page: AdminRoute)
+
+    union AdminRoute:
+        data DashboardR()
+
+    renderRoute(BlogR(3))                       # (['blog', '3'], [])
+    parseRoute(AppRoute, (["admin"], []))       # Just(AdminR(DashboardR()))
+
+Haskell makes the type from the text that Yesod.Routes.Parse describes. Here,
+it's a union of your own, so that pyright knows it; that the two go together is
+checked when it's first used. A constructor has a field for each of its path's
+pieces, in the same order, and then one for the route inside of it, if it has
+any. (Any union can be a type of routes, if it defines what mkYesodData does:
+__renderRoute__, __routeAttrs__, and a static __parseRoute__.)
+"""
+
+import typing as T
+
+from prelude.base.deriving import constructors_of
+from prelude.base.instances import method
+from prelude.base.types import Just, Maybe, Nothing, error, nothing
+from prelude.typevars import TypeForm
+from prelude.util import field_names, field_types, type_parts, unalias
+from prelude.Web.PathPieces import (
+    fromPathMultiPiece,
+    fromPathPiece,
+    toPathMultiPiece,
+    toPathPiece,
+)
+from prelude.Yesod.Routes.Parse import parseRoutes
+from prelude.Yesod.Routes.TH import (
+    Dynamic,
+    Methods,
+    Piece,
+    Resource,
+    ResourceLeaf,
+    ResourceParent,
+    ResourceTree,
+    Static,
+    Subsite,
+    resourceMulti,
+    resourceTreeName,
+    resourceTreePieces,
+)
+
+
+#: -- a path's pieces, and a query
+type RoutePieces = (str[]; (str; str)[])
+
+
+# What the functions below go by:
+
+
+data _Entry(tree: ResourceTree[str], constructor: T.Any, types: T.Any[]):
+    """A route, its constructor, and the types of that one's fields."""
+
+
+def _entries(tp: T.Any, trees: ResourceTree[str][]) -> _Entry[] =
+    """The routes of a union, checked against its constructors."""
+    (
+        [_entry(tp, tree, found[resourceTreeName(tree)]) for tree in trees]
+        if set(found) == set(names) and len(names) == len(set(names))
+        else error(
+            f"{tp.__name__} should have these constructors: {' '.join(names)};"
+            + f" but it has {' '.join(found) or 'none'}"
+        )
+    ) where:
+        found = {con.__name__: con for con in constructors_of(tp)}
+        names = [resourceTreeName(tree) for tree in trees]
+
+
+def _entry(tp: T.Any, tree: ResourceTree[str], con: T.Any) -> _Entry = (
+    _Entry(tree, con, list(field_types(con, (), owner=tp).values()))
+    if len(fields) == len(wanted) + inner and list(fields[: len(wanted)]) == wanted
+    else error(
+        f"{con.__name__} should have the fields ({', '.join(wanted + ['...'] * inner)}),"
+        + f" as in its path; but it has ({', '.join(fields)})"
+    )
+) where:
+    fields = field_names(con)
+    wanted = [
+        *(p.typ for p in resourceTreePieces(tree) if p `isinstance` Dynamic),
+        *_multi_of(tree),
+    ]
+    inner = int(_has_inside(tree))
+
+
+case def _multi_of:
+    type(tree: ResourceTree[str]) -> str[]
+    case(ResourceLeaf(r)) =
+        match resourceMulti(r):
+            case Just(name) = [name]
+            case Nothing() = []
+    case(ResourceParent(_, _, _, _, _)) = []
+
+
+case def _has_inside:
+    """Whether the last field of a route's constructor is another route."""
+    type(tree: ResourceTree[str]) -> bool
+    case(ResourceLeaf(r)) = r.resourceDispatch `isinstance` Subsite
+    case(ResourceParent(_, _, _, _, _)) = True
+
+
+class _Routes:
+    """
+    A union's routes. They're looked up when they're first needed, since a
+    union has no constructors yet when it's decorated, and the types of their
+    fields can be declared later.
+    """
+
+    def __init__(self, tp: T.Any, trees: ResourceTree[str][]) -> None:
+        self.tp = tp  # NOQA (an object's fields)
+        self.trees = trees  # NOQA
+        self.found: _Entry[]? = None  # NOQA
+        self.insides: T.Dict[str, _Routes] = {}  # NOQA
+
+    def entries(self) -> _Entry[]:
+        if self.found is None:
+            self.found = _entries(self.tp, self.trees)  # NOQA (found out once)
+        return self.found ?? []
+
+    def entry_of(self, route: T.Any) -> _Entry =
+        next(x for x in self.entries() if route `isinstance` x.constructor)
+
+    def inside(self, entry: _Entry) -> _Routes =
+        """The routes inside of one of these."""
+        self.insides.setdefault(  # NOQA (kept)
+            resourceTreeName(entry.tree), _inside(entry.types[-1], entry.tree)
+        )
+
+
+case def _inside:
+    type(tp: T.Any, tree: ResourceTree[str]) -> _Routes
+    case(tp, ResourceParent(_, _, _, _, children)) = _Routes(
+        type_parts(tp)[0], children
+    )
+    case(_, ResourceLeaf(r)) = error(r.resourceName + " has no routes inside of it")
+
+
+# Making a path:
+
+
+def _render_piece(piece: Piece[str], values: T.Any) -> str =
+    match piece:
+        case Static(s) = s
+        case Dynamic(name) = toPathPiece(values[name])
+
+
+def _render(routes: _Routes, route: T.Any) -> RoutePieces = (
+    (
+        [*(_render_piece(p, values) for p in resourceTreePieces(entry.tree)), *more],
+        query,
+    )
+) where:
+    entry = routes.entry_of(route)
+    values = dict(zip(field_names(route), tuple(route)))
+    more, query = _render_rest(routes, entry, tuple(route))
+
+
+case def _render_rest:
+    """What comes after the pieces of a route's path."""
+    type(routes: _Routes, entry: _Entry, values: T.Tuple[T.Any, ...]) -> RoutePieces
+    case(
+        routes,
+        _Entry(ResourceParent(_, _, _, _, _), _, _) as entry,
+        (*_, inside),
+    ) = _render(routes.inside(entry), inside)
+    case(
+        _,
+        _Entry(ResourceLeaf(Resource(_, _, Subsite(_, _), _, _)), _, _),
+        (*_, inside),
+    ) = renderRoute(inside)
+    case(
+        _,
+        _Entry(ResourceLeaf(Resource(_, _, Methods(Just(_), _), _, _)), _, _),
+        (*_, rest),
+    ) = (toPathMultiPiece(rest), [])
+    case(_, _, _) = ([], [])
+
+
+def _last(route: T.Any) -> T.Any = tuple(route)[-1]
+
+
+# Finding the route of a path:
+
+
+union Match:
+    """
+    Where a path leads to: a route, which has the handlers of a resource, or a
+    subsite's route, which the rest of the path is for. The arguments are all of
+    the route's fields, from the outside in, and what the handler is given.
+    """
+    data MatchedRoute(resource: Resource[str], args: T.Any[], route: T.Any)
+
+    data MatchedSubsite(
+        resource: Resource[str],
+        args: T.Any[],
+        tp: T.Any,
+        rest: str[],
+        toRoute: T.Any -> T.Any,
+    )
+
+
+def _parse_pieces(
+    expected: Piece[str][],
+    types: T.Any[],
+    pieces: str[],
+) -> T.Any[]? =
+    """The values of a path's first pieces, or None if it's not this path."""
+    (
+        None
+        if len(pieces) < len(expected)
+        or any(
+            p != s.piece for s, p in zip(expected, pieces) if s `isinstance` Static
+        )
+        else _all_just(
+            [
+                fromPathPiece(tp, s)
+                for tp, s in zip(
+                    types,
+                    [s for p, s in zip(expected, pieces) if p `isinstance` Dynamic],
+                )
+            ]
+        )
+    )
+
+
+def _all_just(xs: Maybe[T.Any][]) -> T.Any[]? = (
+    None if nothing in xs else [T.cast(T.Any, x).x for x in xs]
+)
+
+
+def _find(
+    routes: _Routes,
+    pieces: str[],
+    before: T.Any[],
+    wrap: T.Any -> T.Any,
+) -> Maybe[Match] =
+    next(found, nothing) where:
+        found = (
+            _try(routes, entry, args, pieces[len(expected) :], before, wrap)
+            for entry in routes.entries()
+            for expected in [resourceTreePieces(entry.tree)]
+            for args in [_parse_pieces(expected, entry.types, pieces)]
+            if args is not None
+            if not entry.tree `isinstance` ResourceLeaf
+            or _is_whole(entry, pieces[len(expected) :])
+        )
+
+
+def _is_whole(entry: _Entry, rest: str[]) -> bool =
+    """Whether the rest of a path can be this route's."""
+    match T.cast(T.Any, entry.tree).resource.resourceDispatch:
+        case Subsite(_, _) = True
+        case Methods(Nothing(), _) = not rest
+        case Methods(Just(_), _) = fromPathMultiPiece(entry.types[-1], rest) != nothing
+        case _ = False
+
+
+def _try(
+    routes: _Routes,
+    entry: _Entry,
+    args: T.Any[],
+    rest: str[],
+    before: T.Any[],
+    wrap: T.Any -> T.Any,
+) -> Maybe[Match] =
+    match entry.tree:
+        case ResourceParent(_, _, _, _, _) = _find(
+            routes.inside(entry),
+            rest,
+            [*before, *args],
+            route => wrap(entry.constructor(*args, route)),
+        )
+        case ResourceLeaf(Resource(_, _, Subsite(_, _), _, _) as r) = Just(
+            MatchedSubsite(
+                r,
+                [*before, *args],
+                entry.types[-1],
+                rest,
+                route => wrap(entry.constructor(*args, route)),
+            )
+        )
+        case ResourceLeaf(r) = Just(
+            MatchedRoute(r, [*before, *all_args], wrap(entry.constructor(*all_args)))
+        ) where:
+            multi = (
+                []
+                if resourceMulti(r) == nothing
+                else [T.cast(T.Any, fromPathMultiPiece(entry.types[-1], rest)).x]
+            )
+            all_args = [*args, *multi]
+
+
+# The type classes:
+
+
+def renderRoute(route: T.Any) -> RoutePieces =
+    """
+    renderRoute :: RenderRoute a => Route a -> ([Text], [(Text, Text)])
+    -- a route's path and query
+    """
+    method(route, "__renderRoute__")()
+
+
+def parseRoute[A](tp: TypeForm[A], path: RoutePieces) -> Maybe[A] =
+    """
+    parseRoute :: ParseRoute a => ([Text], [(Text, Text)]) -> Maybe (Route a)
+    """
+    method(unalias(tp), "__parseRoute__")(path)
+
+
+def routeAttrs(route: T.Any) -> T.AbstractSet[str] =
+    """
+    routeAttrs :: RouteAttrs a => Route a -> Set Text
+    """
+    method(route, "__routeAttrs__")()
+
+
+def matchRoute(tp: T.Any, pieces: str[]) -> Maybe[Match] =
+    """Where a path of a type of routes that mkYesodData made leads to."""
+    _find(routesOf(tp), pieces, [], ident)
+
+
+def routesOf(tp: T.Any) -> _Routes =
+    """The routes that mkYesodData gave to a type."""
+    (
+        getattr(unalias(tp), "__yesodRoutes__", None)
+        ?? error(f"{tp!r} has no routes: it needs @mkYesodData")
+    )
+
+
+def handlerNames(routes: _Routes) -> str[] =
+    """The names of the handlers that some routes need."""
+    [
+        name
+        for entry in routes.entries()
+        for name in (
+            resourceHandlers(entry.tree.resource)
+            if entry.tree `isinstance` ResourceLeaf
+            else handlerNames(routes.inside(entry))
+        )
+    ]
+
+
+def resourceHandlers(r: Resource[str]) -> str[] =
+    """The names of a route's handlers, or of the function that gets its subsite."""
+    match r.resourceDispatch:
+        case Subsite(_, getter) = [getter]
+        case Methods(_, []) = ["handle" + r.resourceName]
+        case Methods(_, methods) = [m.lower() + r.resourceName for m in methods]
+
+
+def _parse_route(tp: T.Any, path: RoutePieces) -> Maybe[T.Any] =
+    match matchRoute(tp, path[0]):
+        case Just(MatchedRoute(_, _, route)) = Just(route)
+        case Just(MatchedSubsite(_, _, sub, rest, toRoute)) =
+            parseRoute(sub, (rest, path[1])).__fmap__(toRoute)
+        case Nothing() = nothing
+
+
+def _attrs(routes: _Routes, route: T.Any) -> T.AbstractSet[str] =
+    match routes.entry_of(route):
+        case _Entry(ResourceLeaf(r), _, _) = frozenset(r.resourceAttrs)
+        case entry = _attrs(routes.inside(entry), _last(route))
+
+
+def mkYesodData[A](resources: str | ResourceTree[str][]) -> type[A] -> type[A] =
+    """
+    mkYesodData :: String -> [ResourceTree String] -> Q [Dec]
+    -- a decorator for a union of routes, given what parseRoutes takes, or what
+    --  it returns
+    """
+    trees = parseRoutes(resources) if resources `isinstance` str else resources
+
+    def with_routes(tp: type[A]) -> type[A]:
+        cls: T.Any = tp
+        routes = _Routes(cls, trees)
+        cls.__yesodRoutes__ = routes  # NOQA (a decorator adds methods to its class)
+        cls.__renderRoute__ = route => _render(routes, route)  # NOQA
+        cls.__routeAttrs__ = route => _attrs(routes, route)  # NOQA
+        cls.__parseRoute__ = staticmethod(_parse_route$(cls))  # NOQA
+        return tp
+
+    with_routes
+
+
+__all__ = [
+    "handlerNames",
+    "Match",
+    "MatchedRoute",
+    "MatchedSubsite",
+    "matchRoute",
+    "mkYesodData",
+    "parseRoute",
+    "renderRoute",
+    "resourceHandlers",
+    "routeAttrs",
+    "RoutePieces",
+    "routesOf",
+]

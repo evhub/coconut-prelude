@@ -371,4 +371,5 @@ __all__ = [
     "ClientCookies",
     "Session",
     "defaultRequest",
+    "request",
 ]

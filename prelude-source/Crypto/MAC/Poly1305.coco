@@ -1,0 +1,156 @@
+"""
+Crypto.MAC.Poly1305 (the crypton package): a code that only someone who has a key can
+have made from a message, which is quick to make. A key is only good for one message.
+
+    throwCryptoError(key(getRandomBytes(32) |> unIO)) |> auth$(?, message)
+
+This module is meant to be imported qualified.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.Crypto.Error import (
+    CryptoError_AuthenticationTagSizeInvalid,
+    CryptoError_MacKeyInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Data.ByteArray import (
+    ByteArrayAccess,
+    ScrubbedBytes,
+    constEq,
+    convert,
+)
+
+
+data Key(bytes: ScrubbedBytes):
+    """
+    data Key
+    """
+
+    def __bytes__(self) -> _builtins.bytes = convert(self.bytes)
+
+    def __repr__(self) -> str = "<Key>"
+
+
+case def key:
+    """
+    key :: ByteArrayAccess ba => ba -> CryptoFailable Key
+    -- 32 bytes
+    """
+    type(b: ByteArrayAccess) -> CryptoFailable[Key]
+    case(b if len(convert(b)) == 32) = CryptoPassed(Key(ScrubbedBytes(convert(b))))
+    case(_) = CryptoFailed(CryptoError_MacKeyInvalid())
+
+
+data Auth(bytes: bytes):
+    """
+    newtype Auth = Auth Bytes
+    -- compared in a time that doesn't tell how much is right
+    """
+
+    def __bytes__(self) -> _builtins.bytes = self.bytes
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Auth and constEq(self.bytes, T.cast(Auth, other).bytes)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.bytes)
+
+
+case def authTag:
+    """
+    authTag :: ByteArrayAccess b => b -> CryptoFailable Auth
+    -- a code that came from somewhere, if it's 16 bytes
+    """
+    type(b: ByteArrayAccess) -> CryptoFailable[Auth]
+    case(b if len(convert(b)) == 16) = CryptoPassed(Auth(convert(b)))
+    case(_) = CryptoFailed(CryptoError_AuthenticationTagSizeInvalid())
+
+
+data State(r: int, s: int, sum: int, left: bytes):
+    """
+    data State
+    -- the code of the bytes so far, which doesn't change: adding more makes a new
+    --  one. The key is in r and s, and the bytes after the last whole block in left
+    """
+
+    def __repr__(self) -> str = "<State>"
+
+
+type Ctx = State
+
+_PRIME = 2**130 - 5
+
+
+def initialize(k: Key) -> State =
+    """
+    initialize :: Key -> State
+    """
+    State(
+        int.from_bytes(b[:16], "little") & 0x0FFFFFFC0FFFFFFC0FFFFFFC0FFFFFFF,
+        int.from_bytes(b[16:], "little"),
+        0,
+        b"",
+    ) where:
+        b = bytes(k)
+
+
+def update(state: State, b: ByteArrayAccess) -> State =
+    """
+    update :: ByteArrayAccess ba => State -> ba -> State
+    """
+    state._replace(sum=added, left=whole[size:]) where:
+        whole = state.left + convert(b)
+        size = len(whole) // 16 * 16
+        r = state.r
+        added = reduce(
+            (total, i) => (
+                (total + int.from_bytes(whole[i : i + 16], "little") + 2**128)
+                * r
+                % _PRIME
+            ),
+            range(0, size, 16),
+            state.sum,
+        )
+
+
+def updates(state: State, bs: ByteArrayAccess$[]) -> State =
+    """
+    updates :: ByteArrayAccess ba => State -> [ba] -> State
+    """
+    reduce(update, bs, state)
+
+
+def finalize(state: State) -> Auth =
+    """
+    finalize :: State -> Auth
+    """
+    Auth(((total + state.s) % 2**128).to_bytes(16, "little")) where:
+        last = int.from_bytes(state.left + b"\1", "little")
+        total = (state.sum + last) * state.r % _PRIME if state.left else state.sum
+
+
+def auth(k: Key, b: ByteArrayAccess) -> Auth =
+    """
+    auth :: ByteArrayAccess ba => Key -> ba -> Auth
+    """
+    finalize(update(initialize(k), b))
+
+
+__all__ = [
+    "Auth",
+    "Ctx",
+    "Key",
+    "State",
+    "auth",
+    "authTag",
+    "finalize",
+    "initialize",
+    "key",
+    "update",
+    "updates",
+]

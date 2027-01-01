@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x909471a
+# __coconut_hash__ = 0x91515b23
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Test/Tasty/Bench.coco by the Coconut compiler; edit that file rather than this one.
@@ -2293,4 +2293,5 @@ __all__ = [  #954 (line in Coconut source)
     "benchIngredients",  #986 (line in Coconut source)
     "Benchmark",  #987 (line in Coconut source)
     "CpuTime",  #988 (line in Coconut source)
-    "WallTime"]  #989 (line in Coconut source)
+    "WallTime",  #989 (line in Coconut source)
+    "defaultMain"]  #990 (line in Coconut source)

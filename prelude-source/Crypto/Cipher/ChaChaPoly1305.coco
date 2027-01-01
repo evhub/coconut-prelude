@@ -1,0 +1,291 @@
+"""
+Crypto.Cipher.ChaChaPoly1305 (the crypton package): RFC 8439's way to encrypt a
+message with ChaCha20 so that changing it, or its header, doesn't go unnoticed.
+
+    aead = throwCryptoError(aeadChacha20poly1305Init(key, nonce))
+    tag, encrypted = aeadSimpleEncrypt(aead, header, message, 16)
+    aeadSimpleDecrypt(aead, header, encrypted, tag) == Just(message)
+
+Never use a nonce twice with the same key. `nonce24` and `initializeX` are
+XChaCha20-Poly1305, whose nonces are long enough to be chosen at random; the steps
+of both are
+
+    state = appendAAD(header, initializeX(key, nonce)) |> finalizeAAD
+    encrypted, after = encrypt(message, state)
+    tag = finalize(after)
+"""
+
+import builtins as _builtins
+
+from prelude.base.classes import liftA2
+from prelude.base.types import error
+from prelude.Crypto.Cipher.Types import AEAD, AuthTag
+from prelude.Crypto.Error import (
+    CryptoError_IvSizeInvalid,
+    CryptoError_KeySizeInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+    throwCryptoError,
+)
+from prelude.Data.ByteArray import (
+    ByteArrayAccess,
+    ScrubbedBytes,
+    convert,
+    take,
+)
+import prelude.Crypto.Cipher.ChaCha as _ChaCha
+import prelude.Crypto.MAC.Poly1305 as _Poly1305
+
+
+data Key(bytes: ScrubbedBytes):
+    """
+    data Key
+    """
+
+    def __bytes__(self) -> _builtins.bytes = convert(self.bytes)
+
+    def __repr__(self) -> str = "<Key>"
+
+
+case def key:
+    """
+    key :: ByteArrayAccess ba => ba -> CryptoFailable Key
+    -- 32 bytes
+    """
+    type(b: ByteArrayAccess) -> CryptoFailable[Key]
+    case(b if len(convert(b)) == 32) = CryptoPassed(Key(ScrubbedBytes(convert(b))))
+    case(_) = CryptoFailed(CryptoError_KeySizeInvalid())
+
+
+data Nonce(bytes: bytes, constant: int):
+    """
+    data Nonce
+    -- 12 bytes, the first few of which stay the same
+    """
+
+    def __bytes__(self) -> _builtins.bytes = self.bytes
+
+
+data XNonce(bytes: bytes):
+    """
+    data XNonce
+    """
+
+    def __bytes__(self) -> _builtins.bytes = self.bytes
+
+
+case def nonce12:
+    """
+    nonce12 :: ByteArrayAccess iv => iv -> CryptoFailable Nonce
+    """
+    type(iv: ByteArrayAccess) -> CryptoFailable[Nonce]
+    case(iv if len(convert(iv)) == 12) = CryptoPassed(Nonce(convert(iv), 0))
+    case(_) = CryptoFailed(CryptoError_IvSizeInvalid())
+
+
+case def nonce8:
+    """
+    nonce8 :: ByteArrayAccess ba => ba -> ba -> CryptoFailable Nonce
+    -- from 4 bytes that stay the same and 8 others
+    """
+    type(constant: ByteArrayAccess, iv: ByteArrayAccess) -> CryptoFailable[Nonce]
+    case(constant, iv if len(convert(constant)) == 4 and len(convert(iv)) == 8) =
+        CryptoPassed(Nonce(convert(constant) + convert(iv), 4))
+    case(_, _) = CryptoFailed(CryptoError_IvSizeInvalid())
+
+
+case def nonce24:
+    """
+    nonce24 :: ByteArrayAccess ba => ba -> CryptoFailable XNonce
+    """
+    type(iv: ByteArrayAccess) -> CryptoFailable[XNonce]
+    case(iv if len(convert(iv)) == 24) = CryptoPassed(XNonce(convert(iv)))
+    case(_) = CryptoFailed(CryptoError_IvSizeInvalid())
+
+
+def incrementNonce(nonce: Nonce) -> Nonce =
+    """
+    incrementNonce :: Nonce -> Nonce
+    -- the next one, for a counter that starts at its smallest byte
+    """
+    nonce._replace(bytes=nonce.bytes[: nonce.constant] + counted) where:
+        counter = nonce.bytes[nonce.constant :]
+        size = len(counter)
+        after = (int.from_bytes(counter, "little") + 1) % 256**size
+        counted = after.to_bytes(size, "little")
+
+
+data State(
+    cipher: _ChaCha.State,
+    mac: _Poly1305.State,
+    header: int,
+    size: int,
+    limit: int,
+):
+    """
+    data State
+    -- with the lengths of the header and of what's been encrypted, and how long that
+    --  can be before the cipher's counter starts again
+    """
+
+    def __repr__(self) -> str = "<State>"
+
+
+type ChaCha20Poly1305 = State
+
+
+def _start(limit: int, cipher: _ChaCha.State) -> State =
+    """The first block of the stream is what the code's key comes from."""
+    State(after, _Poly1305.initialize(mac_key), 0, 0, limit) where:
+        block, after = _ChaCha.generate(cipher, 64)
+        mac_key = throwCryptoError(_Poly1305.key(take(32, block)))
+
+
+def initialize(k: Key, nonce: Nonce) -> State =
+    """
+    initialize :: Key -> Nonce -> State
+    """
+    _start(2**38 - 64, _ChaCha.initialize(20, bytes(k), nonce.bytes))
+
+
+def initializeX(k: Key, nonce: XNonce) -> State =
+    """
+    initializeX :: Key -> XNonce -> State
+    """
+    _start(2**64 - 1, _ChaCha.initializeX(20, bytes(k), nonce.bytes))
+
+
+def appendAAD(header: ByteArrayAccess, state: State) -> State =
+    """
+    appendAAD :: ByteArrayAccess ba => ba -> State -> State
+    -- adds to the header, which isn't encrypted but can't be changed either
+    """
+    state._replace(
+        mac=_Poly1305.update(state.mac, header),
+        header=state.header + len(convert(header)),
+    )
+
+
+def finalizeAAD(state: State) -> State =
+    """
+    finalizeAAD :: State -> State
+    -- after the header, and before the message
+    """
+    state._replace(mac=_Poly1305.update(state.mac, _padding(state.header)))
+
+
+def _padding(size: int) -> bytes = b"\0" * (-size % 16)
+
+
+def _fitting(b: ByteArrayAccess, state: State) -> bytes =
+    """A message, if the nonce's counter goes on for long enough for it."""
+    (
+        message
+        if len(message) <= state.limit - state.size
+        else error(
+            "ChaChaPoly1305: message longer than the nonce's counter allows"
+        )
+    ) where:
+        message = convert(b)
+
+
+def encrypt(b: ByteArrayAccess, state: State) -> (bytes; State) =
+    """
+    encrypt :: ByteArray ba => ba -> State -> (ba, State)
+    """
+    (encrypted, _after(state, cipher, encrypted)) where:
+        encrypted, cipher = _ChaCha.combine(state.cipher, _fitting(b, state))
+
+
+def decrypt(b: ByteArrayAccess, state: State) -> (bytes; State) =
+    """
+    decrypt :: ByteArray ba => ba -> State -> (ba, State)
+    -- don't trust the message before comparing what `finalize` makes with its tag
+    """
+    (message, _after(state, cipher, encrypted)) where:
+        encrypted = _fitting(b, state)
+        message, cipher = _ChaCha.combine(state.cipher, encrypted)
+
+
+def _after(state: State, cipher: _ChaCha.State, encrypted: bytes) -> State =
+    state._replace(
+        cipher=cipher,
+        mac=_Poly1305.update(state.mac, encrypted),
+        size=state.size + len(encrypted),
+    )
+
+
+def finalize(state: State) -> _Poly1305.Auth =
+    """
+    finalize :: State -> Auth
+    -- the message's tag
+    """
+    _Poly1305.finalize(
+        _Poly1305.updates(
+            state.mac,
+            [
+                _padding(state.size),
+                state.header.to_bytes(8, "little"),
+                state.size.to_bytes(8, "little"),
+            ],
+        )
+    )
+
+
+data _AEADState(after_header: bool, state: State) from AEAD:
+    """Crypto.Cipher.Types' functions for a State, which add what ends the header."""
+
+    def _ready(self) -> State = (
+        self.state if self.after_header else finalizeAAD(self.state)
+    )
+
+    def __aeadAppendHeader__(self, aad: bytes, /) -> AEAD =
+        self._replace(state=appendAAD(aad, self.state))
+
+    def __aeadEncrypt__(self, b: bytes, /) -> (bytes; AEAD) =
+        (encrypted, _AEADState(True, after)) where:
+            encrypted, after = encrypt(b, self._ready())
+
+    def __aeadDecrypt__(self, b: bytes, /) -> (bytes; AEAD) =
+        (message, _AEADState(True, after)) where:
+            message, after = decrypt(b, self._ready())
+
+    def __aeadFinalize__(self, _: int, /) -> AuthTag = AuthTag(
+        bytes(finalize(self._ready()))
+    )
+
+
+def aeadChacha20poly1305Init(
+    k: ByteArrayAccess,
+    nonce: ByteArrayAccess,
+) -> CryptoFailable[AEAD] =
+    """
+    aeadChacha20poly1305Init :: (ByteArrayAccess k, ByteArrayAccess n) => k -> n -> CryptoFailable (AEAD ChaCha20Poly1305)
+    -- for Crypto.Cipher.Types' functions, with a key of 32 bytes, a nonce of 12, and
+    --  tags that are always 16
+    """
+    liftA2(started, key(k), nonce12(nonce)) where:
+        def started(a: Key, n: Nonce) -> AEAD = _AEADState(False, initialize(a, n))
+
+
+__all__ = [
+    "ChaCha20Poly1305",
+    "Key",
+    "Nonce",
+    "State",
+    "XNonce",
+    "aeadChacha20poly1305Init",
+    "appendAAD",
+    "decrypt",
+    "encrypt",
+    "finalize",
+    "finalizeAAD",
+    "incrementNonce",
+    "initialize",
+    "initializeX",
+    "key",
+    "nonce12",
+    "nonce24",
+    "nonce8",
+]

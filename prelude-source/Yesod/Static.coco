@@ -1,0 +1,401 @@
+"""
+Yesod.Static (the yesod-static package): a subsite that serves the files of a
+folder, in a way that lets browsers keep them for as long as they don't change.
+
+    files = staticFiles("static")
+
+    @mkYesodData('''
+    /        HomeR   GET
+    /static  StaticR Static getStatic
+    ''')
+    union AppRoute:
+        data HomeR()
+        data StaticR(route: StaticRoute)
+
+    @mkYesodDispatch(AppRoute, globals())
+    data App(getStatic: Static) from Yesod
+
+    def getHomeR() -> HandlerFor[App, Html] =
+        defaultLayout(addStylesheet(StaticR(files.css_site_css)))
+
+    static("static").__bind__(files => warp(3000, App(files))) |> unIO
+"""
+
+import base64 as _base64
+import hashlib as _hashlib
+import os as _os
+import re as _re
+import typing as T
+
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Network.Wai.Application.Static import staticApp
+from prelude.Network.Wai.Internal import Application
+from prelude.WaiAppStatic.Storage.Embedded import embeddedSettings
+from prelude.WaiAppStatic.Storage.Filesystem import webAppSettingsWithLookup
+from prelude.WaiAppStatic.Types import StaticSettings
+from prelude.Yesod.Core.Handler import sendWaiApplication
+from prelude.Yesod.Core.Types import WidgetFor, YesodSubRunnerEnv
+from prelude.Yesod.Core.Widget import addScript, addStylesheet
+
+
+data StaticRoute(pieces: str[], query: (str; str)[] = ()):
+    """
+    data Route Static = StaticRoute [Text] [(Text, Text)]
+    -- a file, and what makes its address another one when it changes
+    """
+    def __renderRoute__(self) -> (str[]; (str; str)[]) = (self.pieces, self.query)
+
+    def __routeAttrs__(self) -> T.AbstractSet[str] = frozenset()
+
+    @staticmethod
+    def __parseRoute__(path: (str[]; (str; str)[])) -> Maybe[StaticRoute] =
+        Just(StaticRoute(*path))
+
+
+data Static(settings: StaticSettings):
+    """
+    newtype Static = Static StaticSettings
+    -- the subsite. Its settings are from prelude.WaiAppStatic.
+    """
+
+    def __yesodSubDispatch__(self, env: YesodSubRunnerEnv) -> Application =
+        T.cast(T.Any, dispatch) where:
+            handler = sendWaiApplication(staticApp(self.settings))
+
+            def dispatch(req: T.Any, respond: T.Any) -> T.Any =
+                env.ysreParentRunner(
+                    handler,
+                    env.ysreParentEnv,
+                    Just(env.ysreToParentRoute(StaticRoute(req.pathInfo, []))),
+                )(req, respond)
+
+
+# The files of a folder:
+
+
+def static(folder: str) -> IO[Static] =
+    """
+    static :: FilePath -> IO Static
+    -- goes by what the files are now, so the program has to start again if they
+    --  change
+    """
+    IO(() => _static(folder, _remembered(_hashes(folder))))
+
+
+def staticDevel(folder: str) -> IO[Static] =
+    """
+    staticDevel :: FilePath -> IO Static
+    -- for while the files are being worked on: browsers don't keep those that
+    --  have changed since they were first asked for
+    """
+    IO(() => _static(folder, _while_unchanged(_hashes(folder), {})))
+
+
+def embed(folder: str) -> Static =
+    """
+    embed :: FilePath -> Q Exp
+    -- reads all of the files right away, and serves them from memory
+    """
+    Static(embeddedSettings([
+        ("/".join(pieces), _read(_path_of(folder, pieces)))
+        for pieces in unIO(getFileListPieces(folder))
+    ]))
+
+
+type _Lookup = str -> IO[Maybe[bytes]]
+
+
+def _static(folder: str, lookup: _Lookup) -> Static =
+    Static(webAppSettingsWithLookup(folder, lookup))
+
+
+def _remembered(hashes: T.Mapping[str, bytes]) -> _Lookup =
+    path => IO.__pure__(Just(hashes[path]) if path in hashes else nothing)
+
+
+def _while_unchanged(
+    hashes: T.Mapping[str, bytes],
+    times: T.Dict[str, float],
+) -> _Lookup =
+    path => IO(() => (
+        Just(hashes[path])
+        if path in hashes and _is_first(times, path, _os.path.getmtime(path))
+        else nothing
+    ))
+
+
+def _is_first(times: T.Dict[str, float], path: str, now: float) -> bool =
+    """Whether a file's time is the one that it had when it was first asked for."""
+    times.setdefault(path, now) == now  # NOQA (remembers it)
+
+
+def _hashes(folder: str) -> T.Mapping[str, bytes] = frozendict({
+    path: base64md5(_read(path)).encode()
+    for pieces in unIO(getFileListPieces(folder))
+    for path in [_path_of(folder, pieces)]
+})
+
+
+def _path_of(folder: str, pieces: str[]) -> str = _os.path.join(folder, *pieces)
+
+
+def _read(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def getFileListPieces(folder: str) -> IO[str[][]] =
+    """
+    getFileListPieces :: FilePath -> IO [[String]]
+    -- the files of a folder and of those inside it, but not those whose names
+    --  start with a dot, or what's in a folder called tmp
+    """
+    IO(() => _files_in(folder, []))
+
+
+def _files_in(folder: str, before: str[]) -> str[][] =
+    files + inside where:
+        names = [
+            name
+            for name in sorted(_os.listdir(folder))
+            if name != "tmp" and not name.startswith(".")
+        ]
+        files = [
+            [*before, name]
+            for name in names
+            if _os.path.isfile(_os.path.join(folder, name))
+        ]
+        inside = [
+            file
+            for name in names
+            if _os.path.isdir(_os.path.join(folder, name))
+            for file in _files_in(_os.path.join(folder, name), [*before, name])
+        ]
+
+
+def base64md5(contents: bytes) -> str =
+    """
+    base64md5 :: L.ByteString -> String
+    -- the first 8 characters of a hash, which can be in an address
+
+    base64md5(b"") == "1B2M2Y8A"
+    """
+    _base64.urlsafe_b64encode(_hashlib.md5(contents).digest()).decode()[:8]
+
+
+# Names for files:
+
+
+data StaticFiles[R](routes: T.Mapping[str, R]):
+    """
+    The routes of files, as attributes, whose names are the files' paths with
+    an underscore for anything but a letter or a digit: js/jquery-3.js is
+    files.js_jquery_3_js. If that doesn't start with a small letter, there's an
+    underscore before it. (In Haskell, each of them is a variable of a module.)
+    """
+
+    def __getattr__(self, name: str) -> R:
+        if name.startswith("__") or name not in self.routes:
+            raise AttributeError(f"no static file is called {name}")
+        return self.routes[name]
+
+    def __dir__(self) -> str[] = [*super().__dir__(), *self.routes]
+
+
+def staticFiles(folder: str) -> StaticFiles[StaticRoute] =
+    """
+    staticFiles :: FilePath -> Q [Dec]
+    -- the routes of all of a folder's files, whose queries change when they do.
+    --  This reads the files right away, as Haskell does when it compiles.
+    """
+    _named(folder, [(pieces, pieces) for pieces in unIO(getFileListPieces(folder))])
+
+
+def staticFilesList(folder: str, files: str[]) -> StaticFiles[StaticRoute] =
+    """
+    staticFilesList :: FilePath -> [FilePath] -> Q [Dec]
+    -- the routes of some files
+
+    staticFilesList("static", ["js/jquery.js", "css/normalize.css"])
+    """
+    _named(folder, [(file.split("/"), file.split("/")) for file in files])
+
+
+def publicFiles(folder: str) -> StaticFiles[StaticRoute] =
+    """
+    publicFiles :: FilePath -> Q [Dec]
+    -- as staticFiles, without a query that changes with the file
+    """
+    StaticFiles(frozendict({
+        nameOfFile(pieces): StaticRoute(pieces, [])
+        for pieces in unIO(getFileListPieces(folder))
+    }))
+
+
+def staticFilesMap(folder: str, files: T.Mapping[str, str]) -> StaticFiles[StaticRoute] =
+    """
+    staticFilesMap :: FilePath -> Map FilePath FilePath -> Q [Dec]
+    -- the routes of some files, by other names, such as ones that don't change
+    --  with a version: fd{"js/jquery.js": "js/jquery-3.7.1.min.js"}
+    """
+    _named(
+        folder, [(name.split("/"), file.split("/")) for name, file in files.items()]
+    )
+
+
+def staticFilesMergeMap(
+    folder: str,
+    files: T.Mapping[str, str],
+) -> StaticFiles[StaticRoute] =
+    """
+    staticFilesMergeMap :: FilePath -> Map FilePath FilePath -> Q [Dec]
+    -- the routes of all of a folder's files, some of them by other names
+    """
+    staticFilesMap(folder, {**files, **{file: file for file in others}}) where:
+        renamed = frozenset(files.values())
+        others = [
+            file
+            for pieces in unIO(getFileListPieces(folder))
+            for file in ["/".join(pieces)]
+            if file not in renamed
+        ]
+
+
+def _named(folder: str, files: ((str[]; str[]))[]) -> StaticFiles[StaticRoute] =
+    StaticFiles(frozendict({
+        nameOfFile(name): StaticRoute(
+            pieces, [("etag", base64md5(_read(_path_of(folder, pieces))))]
+        )
+        for name, pieces in files
+    }))
+
+
+def nameOfFile(pieces: str[]) -> str =
+    """The name that a file has in a StaticFiles."""
+    name if _re.match("[a-z]", name) else "_" + name where:
+        name = _re.sub("[^A-Za-z0-9]", "_", "_".join(pieces))
+
+
+# Several files in one:
+
+
+data CombineSettings(
+    csStaticDir: str = "static",
+    csCssPostProcess: (str[], bytes) -> IO[bytes] = (_, css) => IO.__pure__(css),
+    csJsPostProcess: (str[], bytes) -> IO[bytes] = (_, js) => IO.__pure__(js),
+    csCssPreProcess: str -> IO[str] = css => IO.__pure__(
+        css.replace("'/static/", "'../").replace("\"/static/", "\"../")
+    ),
+    csJsPreProcess: str -> IO[str] = js => IO.__pure__(js),
+    csCombinedFolder: str = "combined",
+):
+    """
+    data CombineSettings = CombineSettings
+        { csStaticDir :: FilePath
+        , csCssPostProcess :: [FilePath] -> L.ByteString -> IO L.ByteString
+        , csJsPostProcess :: [FilePath] -> L.ByteString -> IO L.ByteString
+        , csCssPreProcess :: TL.Text -> IO TL.Text
+        , csJsPreProcess :: TL.Text -> IO TL.Text
+        , csCombinedFolder :: FilePath
+        }
+    -- where files are, what to do to them once they're together (to make them
+    --  smaller, say) and before that, and the folder to put them in
+    """
+    @staticmethod
+    def __def__() -> CombineSettings = CombineSettings()
+
+
+def _combined(
+    settings: CombineSettings,
+    routes: StaticRoute[],
+    extension: str,
+    before: str -> IO[str],
+    after: (str[], bytes) -> IO[bytes],
+) -> StaticRoute:
+    """Puts files together in a new one, and gives its route."""
+    paths = [_path_of(settings.csStaticDir, route.pieces) for route in routes]
+    text = "".join(_read(path).decode("utf-8", "replace") for path in paths)
+    contents = unIO(after(paths, unIO(before(text)).encode()))
+    pieces = [
+        *settings.csCombinedFolder.split("/"), f"{base64md5(contents)}.{extension}"
+    ]
+    path = _path_of(settings.csStaticDir, pieces)
+    _os.makedirs(_os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as file:
+        file.write(contents)
+    return StaticRoute(pieces, [])
+
+
+def combineStylesheets_(
+    development: bool,
+    settings: CombineSettings,
+    toRoute: StaticRoute -> T.Any,
+    routes: StaticRoute[],
+) -> WidgetFor[T.Any, Unit] =
+    """
+    combineStylesheets' :: Bool -> CombineSettings -> Name -> [Route Static] -> Q Exp
+    -- a widget that adds some stylesheets: each of them in development, or else
+    --  one with all of them in it, which is made right away. So make the widget
+    --  once, for the module, rather than in a handler.
+
+    combineStylesheets_(development, CombineSettings(), StaticR, [
+        files.css_normalize_css, files.css_site_css
+    ])
+    """
+    (
+        mapM_(toRoute ..> addStylesheet, routes)
+        if development
+        else addStylesheet(toRoute(_combined(
+            settings,
+            routes,
+            "css",
+            settings.csCssPreProcess,
+            settings.csCssPostProcess,
+        )))
+    )
+
+
+def combineScripts_(
+    development: bool,
+    settings: CombineSettings,
+    toRoute: StaticRoute -> T.Any,
+    routes: StaticRoute[],
+) -> WidgetFor[T.Any, Unit] =
+    """
+    combineScripts' :: Bool -> CombineSettings -> Name -> [Route Static] -> Q Exp
+    -- as combineStylesheets_, for scripts
+    """
+    (
+        mapM_(toRoute ..> addScript, routes)
+        if development
+        else addScript(toRoute(_combined(
+            settings,
+            routes,
+            "js",
+            settings.csJsPreProcess,
+            settings.csJsPostProcess,
+        )))
+    )
+
+
+__all__ = [
+    "base64md5",
+    "combineScripts_",
+    "CombineSettings",
+    "combineStylesheets_",
+    "embed",
+    "getFileListPieces",
+    "nameOfFile",
+    "publicFiles",
+    "Static",
+    "static",
+    "staticDevel",
+    "StaticFiles",
+    "staticFiles",
+    "staticFilesList",
+    "staticFilesMap",
+    "staticFilesMergeMap",
+    "StaticRoute",
+]

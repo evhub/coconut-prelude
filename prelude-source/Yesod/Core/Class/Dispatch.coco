@@ -1,0 +1,82 @@
+"""
+Yesod.Core.Class.Dispatch: what runs a site's handlers, or a subsite's.
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+from prelude.base.types import Just, Maybe
+from prelude.Network.Wai.Internal import Application
+from prelude.Yesod.Core.Content import toTypedContent
+from prelude.Yesod.Core.Handler import sendWaiApplication
+from prelude.Yesod.Core.Types import (
+    SubHandlerFor,
+    WaiSubsite,
+    WaiSubsiteWithAuth,
+    WaiSubsiteWithAuthRoute,
+    YesodRunnerEnv,
+    YesodSubRunnerEnv,
+    handlerFor,
+    runSubHandlerFor,
+)
+
+
+def yesodDispatch(env: YesodRunnerEnv) -> Application =
+    """
+    yesodDispatch :: YesodDispatch site => YesodRunnerEnv site -> Application
+    -- the __yesodDispatch__ method, which @mkYesodDispatch adds
+    """
+    method(env.yreSite, "__yesodDispatch__")(env)
+
+
+case def yesodSubDispatch:
+    """
+    yesodSubDispatch :: YesodSubDispatch sub master => YesodSubRunnerEnv sub master -> Application
+    -- the __yesodSubDispatch__ method, which @mkYesodSubDispatch adds
+    """
+    type(env: YesodSubRunnerEnv) -> Application
+    case(env if env.ysreSub `isinstance` WaiSubsite) = env.ysreSub.runWaiSubsite
+    case(env if env.ysreSub `isinstance` WaiSubsiteWithAuth) =
+        T.cast(
+            T.Any,
+            (req, respond) => env.ysreParentRunner(
+                sendWaiApplication(env.ysreSub.runWaiSubsiteWithAuth),
+                env.ysreParentEnv,
+                Just(env.ysreToParentRoute(WaiSubsiteWithAuthRoute(req.pathInfo, []))),
+            )(req, respond),
+        )
+    case(env) = method(env.ysreSub, "__yesodSubDispatch__")(env)
+
+
+def subHelper(
+    handler: SubHandlerFor[T.Any, T.Any, T.Any],
+    env: YesodSubRunnerEnv,
+    route: Maybe[T.Any],
+) -> Application =
+    """
+    subHelper ::
+        ToTypedContent content
+        => SubHandlerFor child master content -> YesodSubRunnerEnv child master -> Maybe (Route child)
+        -> Application
+    """
+    env.ysreParentRunner(
+        handlerFor(hd => runSubHandlerFor(
+            handler,
+            hd._replace(
+                handlerEnv=hd.handlerEnv._replace(
+                    rheRoute=route,
+                    rheChild=env.ysreSub,
+                    rheRouteToMaster=env.ysreToParentRoute,
+                )
+            ),
+        )).__fmap__(toTypedContent),
+        env.ysreParentEnv,
+        route.__fmap__(env.ysreToParentRoute),
+    )
+
+
+__all__ = [
+    "subHelper",
+    "yesodDispatch",
+    "yesodSubDispatch",
+]

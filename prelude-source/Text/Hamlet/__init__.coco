@@ -178,15 +178,18 @@ data HamletRules(
     hrFromHtml: Html -> T.Any,
     hrWithEnv: (Env -> T.Any) -> T.Any,
     hrEmbed: (Env, T.Any) -> T.Any,
+    hrJoin: T.Any[] -> T.Any = reduce$(seqM),
 ):
     """
     data HamletRules = HamletRules
         { hrFromHtml :: Html -> m ()
         , hrWithEnv :: (Env -> m ()) -> template
         , hrEmbed :: Env -> template -> m ()
+        , hrJoin :: [m ()] -> m ()
         }
     -- how to make a type of template: m is a monad that has HTML in it, such
-    --  as Html itself. (In Haskell, these are the code that does this.)
+    --  as Html itself. (In Haskell, these are the code that does this, and
+    --  parts are always joined with >>.)
     """
 
 
@@ -222,8 +225,7 @@ data _Run(rules: HamletRules, env: Env):
 
 
 def _run_docs(run: _Run, scope: Scope, docs: Doc[]) -> T.Any =
-    reduce(seqM, results) if results else run.rules.hrFromHtml(toHtml("")) where:
-        results = [_run_doc(run, scope, doc) for doc in docs]
+    _joined(run, [_run_doc(run, scope, doc) for doc in docs])
 
 
 case def _run_doc:
@@ -291,7 +293,7 @@ case def _run_doc:
 
 
 def _joined(run: _Run, results: T.Any[]) -> T.Any =
-    reduce(seqM, results) if results else run.rules.hrFromHtml(toHtml(""))
+    run.rules.hrJoin(results) if results else run.rules.hrFromHtml(toHtml(""))
 
 
 case def _run_content:

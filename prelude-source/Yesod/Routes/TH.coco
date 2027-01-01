@@ -1,0 +1,169 @@
+"""
+Yesod.Routes.TH: what a site's routes are, as Yesod.Routes.Parse reads them
+and Yesod.Routes.Class uses them. (In Haskell, this is also where they're made
+into code. Here, Yesod.Routes.Class does what that code would.)
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+
+
+union Piece[A]:
+    """
+    data Piece typ = Static String | Dynamic typ
+    -- a piece of a path: always the same, or one of a route's fields
+    """
+    data Static(piece: str)
+    data Dynamic(typ: A)
+
+
+union Dispatch[A]:
+    """
+    data Dispatch typ
+        = Methods { methodsMulti :: Maybe typ, methodsMethods :: [String] }
+        | Subsite { subsiteType :: typ, subsiteFunc :: String }
+    -- what a route leads to: a handler for each method (or one for any, if no
+    --  methods are given), or another site. A multi is a field for the rest of
+    --  the path.
+    """
+    data Methods(methodsMulti: Maybe[A], methodsMethods: str[])
+    data Subsite(subsiteType: A, subsiteFunc: str)
+
+
+data Resource[A](
+    resourceName: str,
+    resourcePieces: Piece[A][],
+    resourceDispatch: Dispatch[A],
+    resourceAttrs: str[] = (),
+    resourceCheck: bool = True,
+):
+    """
+    data Resource typ = Resource
+        { resourceName :: String
+        , resourcePieces :: [Piece typ]
+        , resourceDispatch :: Dispatch typ
+        , resourceAttrs :: [String]
+        , resourceCheck :: CheckOverlap
+        }
+    """
+
+
+union ResourceTree[A]:
+    """
+    data ResourceTree typ
+        = ResourceLeaf (Resource typ)
+        | ResourceParent String CheckOverlap (Set String) [Piece typ] [ResourceTree typ]
+    -- a route, or several that start in the same way
+    """
+    data ResourceLeaf(resource: Resource[A])
+
+    data ResourceParent(
+        parentName: str,
+        parentCheck: bool,
+        parentAttrs: T.AbstractSet[str],
+        parentPieces: Piece[A][],
+        parentChildren: ResourceTree[A][],
+    )
+
+
+def resourceMulti[A](r: Resource[A]) -> Maybe[A] =
+    """
+    resourceMulti :: Resource typ -> Maybe typ
+    """
+    match r.resourceDispatch:
+        case Methods(multi, _) = multi
+        case Subsite(_, _) = nothing
+
+
+case def resourceTreePieces[A]:
+    """
+    resourceTreePieces :: ResourceTree typ -> [Piece typ]
+    """
+    type(tree: ResourceTree[A]) -> Piece[A][]
+    case(ResourceLeaf(r)) = r.resourcePieces
+    case(ResourceParent(_, _, _, pieces, _)) = pieces
+
+
+case def resourceTreeName[A]:
+    """
+    resourceTreeName :: ResourceTree typ -> String
+    """
+    type(tree: ResourceTree[A]) -> str
+    case(ResourceLeaf(r)) = r.resourceName
+    case(ResourceParent(name, _, _, _, _)) = name
+
+
+data ParentDetails[A](pdName: str, pdPieces: Piece[A][], pdAttrs: T.AbstractSet[str]):
+    """
+    data ParentDetails a = ParentDetails {pdName :: String, pdPieces :: [Piece a], pdAttrs :: Set String}
+    """
+
+
+data FlatResource[A](
+    frParentDetails: ParentDetails[A][],
+    frName: str,
+    frPieces: Piece[A][],
+    frDispatch: Dispatch[A],
+    frCheck: bool,
+):
+    """
+    data FlatResource a = FlatResource
+        { frParentDetails :: [ParentDetails a]
+        , frName :: String
+        , frPieces :: [Piece a]
+        , frDispatch :: Dispatch a
+        , frCheck :: Bool
+        }
+    """
+
+
+case def _flatten[A]:
+    type(
+        parents: ParentDetails[A][],
+        check: bool,
+        tree: ResourceTree[A],
+    ) -> FlatResource[A][]
+    case(parents, check, ResourceLeaf(r)) = [
+        FlatResource(
+            parents,
+            r.resourceName,
+            r.resourcePieces,
+            r.resourceDispatch,
+            check and r.resourceCheck,
+        )
+    ]
+    case(parents, check, ResourceParent(name, checked, attrs, pieces, children)) = [
+        found
+        for child in children
+        for found in _flatten(
+            [*parents, ParentDetails(name, pieces, attrs)], check and checked, child
+        )
+    ]
+
+
+def \flatten[A](trees: ResourceTree[A][]) -> FlatResource[A][] =
+    """
+    flatten :: [ResourceTree a] -> [FlatResource a]
+    """
+    [found for tree in trees for found in _flatten([], True, tree)]
+
+
+__all__ = [
+    "Dispatch",
+    "Dynamic",
+    "FlatResource",
+    "flatten",
+    "Methods",
+    "ParentDetails",
+    "Piece",
+    "Resource",
+    "ResourceLeaf",
+    "resourceMulti",
+    "ResourceParent",
+    "ResourceTree",
+    "resourceTreeName",
+    "resourceTreePieces",
+    "Static",
+    "Subsite",
+]

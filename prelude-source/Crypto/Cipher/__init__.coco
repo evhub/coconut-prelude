@@ -1,0 +1,5 @@
+"""
+Ciphers (the crypton package): see Crypto.Cipher.AES, Crypto.Cipher.ChaCha, and
+Crypto.Cipher.ChaChaPoly1305, and Crypto.Cipher.Types for what block ciphers
+are used with.
+"""

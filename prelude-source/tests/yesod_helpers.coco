@@ -1,0 +1,97 @@
+"""Sites for tests, and requests for them."""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types import http11
+from prelude.Network.Wai import defaultRequest
+import prelude.Network.Wai.Test as W
+from prelude.Network.Wai.Test import SRequest, SResponse, runSession, srequest
+import prelude.Web.ClientSession as CS
+from prelude.Yesod.Core import (
+    LogLevel,
+    SessionBackend,
+    clientSessionBackend,
+    clientSessionDateCacher,
+    toWaiAppPlain,
+    Yesod,
+)
+
+
+class Plain(Yesod):
+    """A site that has no sessions, and keeps its log to itself."""
+
+    def __makeSessionBackend__(self) -> IO[Maybe[SessionBackend]] = IO.__pure__(nothing)
+
+    def __shouldLogIO__(self, source: str, level: LogLevel) -> IO[_builtins.bool] =
+        IO.__pure__(False)
+
+
+class Keyed:
+    """Sites whose sessions have a random key."""
+
+    def __makeSessionBackend__(self) -> IO[Maybe[SessionBackend]]:
+        key = CS.randomKey.__fmap__(.[1])
+        return key.__bind__(k => clientSessionDateCacher(120 * 60).__fmap__(
+            dates => Just(clientSessionBackend(k, dates[0]))
+        ))
+
+    def __shouldLogIO__(self, source: str, level: LogLevel) -> IO[T.Any] =
+        IO.__pure__(False)
+
+
+def request(
+    path: str,
+    method: bytes = b"GET",
+    headers: T.Mapping[str, bytes] = fd{},
+    body: bytes = b"",
+    **fields: T.Any,
+) -> SRequest =
+    SRequest(
+        W.setPath(
+            defaultRequest._replace(
+                requestMethod=method,
+                httpVersion=http11,
+                requestHeaders=[(mk(k.encode()), v) for k, v in headers.items()],
+                **fields,
+            ),
+            path,
+        ),
+        body,
+    )
+
+
+def answers(site: T.Any, *requests: SRequest) -> SResponse[]:
+    """What a site says to some requests of the same client."""
+
+    @do
+    async def session() -> W.Session[SResponse[]]:
+        found = [await srequest(req) for req in requests]
+        return ReaderT.__pure__(found)
+
+    return unIO(toWaiAppPlain(site).__bind__(app => runSession(session(), app)))
+
+
+def get(site: T.Any, path: str, **more: T.Any) -> SResponse =
+    answers(site, request(path, **more))[0]
+
+
+def body_of(site: T.Any, path: str, **more: T.Any) -> str =
+    get(site, path, **more).simpleBody.decode()
+
+
+def status_of(site: T.Any, path: str, **more: T.Any) -> int =
+    get(site, path, **more).simpleStatus.statusCode
+
+
+def header_of(name: str, res: SResponse) -> bytes? =
+    next((v for k, v in res.simpleHeaders if k == mk(name.encode())), None)
+
+
+FORM = fd{"Content-Type": b"application/x-www-form-urlencoded"}
+JSON = fd{"Content-Type": b"application/json"}

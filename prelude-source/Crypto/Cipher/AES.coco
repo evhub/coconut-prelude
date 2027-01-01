@@ -1,0 +1,301 @@
+"""
+Crypto.Cipher.AES (the crypton package): the AES cipher, with keys of 16, 24, or
+32 bytes. See Crypto.Cipher.Types for how to use it.
+
+    key = throwCryptoError(cipherInit(AES128, bytes(16)))
+    ecbEncrypt(key, bytes(16)).hex() == "66e94bd4ef8a2c3b884cfa59ca342b2e"
+
+Any number of blocks are encrypted at once: the first bytes of all of them are one
+int, the second bytes another, and so on, and a whole int goes through the S-box
+by way of bytes.translate. That takes as long for a few blocks as for hundreds, so
+a few (as modes that have to wait for the last block encrypt) go through tables of
+what rounds do to each byte instead.
+"""
+
+import itertools as _itertools
+import struct as _struct
+import typing as T
+
+from prelude.Crypto.Cipher.Types import (
+    BlockCipher128,
+    KeySizeFixed,
+    KeySizeSpecifier,
+)
+from prelude.Crypto.Error import (
+    CryptoError_KeySizeInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Data.ByteArray import xor
+
+
+# The field with 256 elements, and what bytes turn into:
+
+
+def _double(x: int) -> int = (x << 1) ^ (0x11b * (x >> 7))
+
+
+#: The powers of 3, which are all of the elements but 0.
+_powers = iterate(x => x ^ _double(x), 1)$[:255] |> tuple
+
+_logarithms = {x: i for i, x in enumerate(_powers)}
+
+
+def _times(x: int, y: int) -> int =
+    _powers[(_logarithms[x] + _logarithms[y]) % 255] if x and y else 0
+
+
+def _substituted(x: int) -> int =
+    (bits ^ bits >> 8) & 0xff ^ 0x63 where:
+        inverse = _powers[-_logarithms[x] % 255] if x else 0
+        bits = reduce((^), [inverse << i for i in range(5)])
+
+
+_sbox = bytes(map(_substituted, range(256)))
+_sbox_doubled = bytes(map(_double, _sbox))
+_inverse_sbox = bytes(map(_sbox.index, range(256)))
+_inverse_sbox_times = [
+    bytes(_times(n, x) for x in _inverse_sbox) for n in (14, 11, 13, 9)
+]
+
+
+# Keys:
+
+
+type _Key = int[]
+
+
+def _round_keys(key: bytes) -> _Key[] =
+    """The 16 bytes that are added before the first round, and after each."""
+    groupsof(16, _itertools.chain.from_iterable(words)) |> list where:
+        size = len(key) // 4
+        constants = iterate(_double, 1)
+        mixed = (i, word) => (
+            _xor_first(constants$[i // size - 1], (word[1:] + word[:1]).translate(_sbox))
+            if i % size == 0
+            else word.translate(_sbox)
+            if size > 6 and i % size == 4
+            else word
+        )
+        grown = (ws, i) => (*ws, bytes(map((^), ws[-size], mixed(i, ws[-1]))))
+        words = reduce(
+            grown,
+            range(size, 4 * (size + 7)),
+            tuple(map(bytes, groupsof(4, key))),
+        )
+
+
+def _xor_first(x: int, word: bytes) -> bytes = bytes([word[0] ^ x]) + word[1:]
+
+
+def _unmixed(key: _Key) -> _Key =
+    """A round's key, for when it's added after the columns are unmixed."""
+    [
+        reduce(
+            (^),
+            [
+                _times(n, key[i - i % 4 + (i + j) % 4])
+                for j, n in enumerate((14, 11, 13, 9))
+            ],
+        )
+        for i in range(16)
+    ]
+
+
+data AES(encrypting: _Key[], decrypting: _Key[], words: _Key[]) from BlockCipher128:
+    """
+    An AES cipher, which has each round's key, and those for encrypting as words too. AES128, AES192, and AES256 are those
+    with keys of a certain size.
+    """
+
+    def __repr__(self) -> str = f"<{type(self).__name__}>"
+
+    def __ecbEncrypt__(self, b: bytes, /) -> bytes = (
+        _encrypt(self.encrypting, b)
+        if len(b) > 16 * _A_FEW
+        else b"".join(
+            _encrypt_block(self.words, b[i : i + 16]) for i in range(0, len(b), 16)
+        )
+    )
+
+    def __ecbDecrypt__(self, b: bytes, /) -> bytes = _decrypt(self.decrypting, b)
+
+
+def _initialize(tp: type, size: int, key: bytes) -> CryptoFailable[T.Any] = (
+    CryptoPassed(
+        tp(
+            keys,
+            [keys[-1], *map(_unmixed, keys[-2:0:-1]), keys[0]],
+            list(map(_words.unpack <.. bytes, keys)),
+        )
+    )
+    if len(key) == size
+    else CryptoFailed(CryptoError_KeySizeInvalid())
+) where:
+    keys = _round_keys(key) if len(key) == size else []
+
+
+class AES128(AES):
+    """
+    AES with a key of 16 bytes
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __cipherInit__(key: bytes) -> CryptoFailable[AES128] = _initialize(
+        AES128, 16, key
+    )
+
+    @staticmethod
+    def __cipherName__() -> str = "AES128"
+
+    @staticmethod
+    def __cipherKeySize__() -> KeySizeSpecifier = KeySizeFixed(16)
+
+
+class AES192(AES):
+    """
+    AES with a key of 24 bytes
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __cipherInit__(key: bytes) -> CryptoFailable[AES192] = _initialize(
+        AES192, 24, key
+    )
+
+    @staticmethod
+    def __cipherName__() -> str = "AES192"
+
+    @staticmethod
+    def __cipherKeySize__() -> KeySizeSpecifier = KeySizeFixed(24)
+
+
+class AES256(AES):
+    """
+    AES with a key of 32 bytes
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __cipherInit__(key: bytes) -> CryptoFailable[AES256] = _initialize(
+        AES256, 32, key
+    )
+
+    @staticmethod
+    def __cipherName__() -> str = "AES256"
+
+    @staticmethod
+    def __cipherKeySize__() -> KeySizeSpecifier = KeySizeFixed(32)
+
+
+# A block at a time:
+
+
+#: How many blocks are quicker to encrypt one at a time.
+_A_FEW = 12
+
+_words = _struct.Struct(">4I")
+
+#: What a round makes of a byte, by the row that it's in, as a column of the result.
+_columns = [
+    [int.from_bytes(row[-i:] + row[:-i], "big") for row in rows]
+    for rows in [[bytes([_double(s), s, s, s ^ _double(s)]) for s in _sbox]]
+    for i in range(4)
+]
+
+
+def _encrypt_block(keys: _Key[], b: bytes) -> bytes:
+    first, second, third, fourth = _columns
+    step = def ((p, q, r, s), (a, b, c, d)) => (
+        first[p >> 24] ^ second[q >> 16 & 255] ^ third[r >> 8 & 255] ^ fourth[
+            s & 255
+        ] ^ a,
+        first[q >> 24] ^ second[r >> 16 & 255] ^ third[s >> 8 & 255] ^ fourth[
+            p & 255
+        ] ^ b,
+        first[r >> 24] ^ second[s >> 16 & 255] ^ third[p >> 8 & 255] ^ fourth[
+            q & 255
+        ] ^ c,
+        first[s >> 24] ^ second[p >> 16 & 255] ^ third[q >> 8 & 255] ^ fourth[
+            r & 255
+        ] ^ d,
+    )
+    start = tuple(map((^), _words.unpack(b), keys[0]))
+    state = _words.pack(*reduce(step, keys[1:-1], start)).translate(_sbox)
+    return xor(bytes(state[i * 5 % 16] for i in range(16)), _words.pack(*keys[-1]))
+
+
+# Blocks, as an int for each of a block's 16 bytes, which has that byte of every block:
+
+
+def _int(b: bytes) -> int = int.from_bytes(b, "little")
+
+
+def _encrypt(keys: _Key[], b: bytes) -> bytes = _run(keys, 4, _sbox, _mixed, b)
+
+
+def _decrypt(keys: _Key[], b: bytes) -> bytes =
+    _run(keys, -4, _inverse_sbox, _unmixed_columns, b)
+
+
+def _run(
+    keys: _Key[],
+    shift: int,
+    box: bytes,
+    mix: bytes[] -> int[],
+    b: bytes,
+) -> bytes =
+    """
+    All of the rounds. A row takes its bytes from shift places further on than the row
+    before does, and mix is the S-box and the mixing of columns, which the last round,
+    with only the box, doesn't have.
+    """
+    b"".join(map(bytes, zip(*map(.to_bytes(n, "little"), planes)))) where:
+        n = len(b) // 16
+        ones = _int(b"\1" * n)
+        added = (planes, key) => [plane ^ (k * ones) for plane, k in zip(planes, key)]
+        shifted = planes => [
+            planes[(i + shift * (i % 4)) % 16].to_bytes(n, "little") for i in range(16)
+        ]
+        start = added([_int(b[i::16]) for i in range(16)], keys[0])
+        mixed = reduce(
+            (planes, key) => added(mix(shifted(planes)), key), keys[1:-1], start
+        )
+        planes = added([_int(p.translate(box)) for p in shifted(mixed)], keys[-1])
+
+
+def _mixed(planes: bytes[]) -> int[] =
+    """The S-box, and then 2, 3, 1, and 1 times a byte and those below it."""
+    [
+        x ^ total ^ two ^ next_two
+        for i in range(0, 16, 4)
+        for column, doubled in [(once[i : i + 4], twice[i : i + 4])]
+        for total in [reduce((^), column)]
+        for x, two, next_two in zip(column, doubled, doubled[1:] + doubled[:1])
+    ] where:
+        once = [_int(p.translate(_sbox)) for p in planes]
+        twice = [_int(p.translate(_sbox_doubled)) for p in planes]
+
+
+def _unmixed_columns(planes: bytes[]) -> int[] =
+    """The inverse S-box, and then 14, 11, 13, and 9 times a byte and those below it."""
+    [
+        reduce(
+            (^),
+            [products[j][i - i % 4 + (i + j) % 4] for j in range(4)],
+        )
+        for i in range(16)
+    ] where:
+        products = [
+            [_int(p.translate(box)) for p in planes] for box in _inverse_sbox_times
+        ]
+
+
+__all__ = [
+    "AES",
+    "AES128",
+    "AES192",
+    "AES256",
+]

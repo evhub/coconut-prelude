@@ -1,0 +1,193 @@
+"""
+Yesod.Core.Internal.Response: from what a handler gave to what's sent.
+"""
+
+from prelude.base.classes import liftIO
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Right, maybe
+from prelude.Control.Exception.Safe import catchAny
+from prelude.Control.Monad.Trans.Resource import InternalState, runInternalState
+from prelude.Data.ByteString.Builder import byteString, toLazyByteString
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.Conduit import operator .|
+from prelude.Data.Conduit import Flush_, runConduit
+import prelude.Data.Conduit.Combinators as _C
+from prelude.Network.HTTP.Types import (
+    Status,
+    hContentLength,
+    hContentType,
+    mkStatus,
+    status200,
+    status400,
+    status401,
+    status403,
+    status404,
+    status405,
+    status500,
+)
+from prelude.Network.Wai.Internal import (
+    Request,
+    Response,
+    ResponseReceived,
+    responseBuilder,
+    responseFile,
+    responseStream,
+)
+from prelude.Web.Cookie import renderSetCookieBS
+from prelude.Yesod.Core.Handler import tokenKey
+from prelude.Yesod.Core.Types import (
+    AddCookie,
+    BadMethod,
+    Content,
+    ContentBuilder,
+    ContentDontEvaluate,
+    ContentFile,
+    ContentSource,
+    DeleteCookie,
+    ErrorResponse,
+    Header,
+    Header_,
+    InternalError,
+    InvalidArgs,
+    NotAuthenticated,
+    NotFound,
+    PermissionDenied,
+    SaveSession,
+    YesodRequest,
+    YesodResponse,
+    YRPlain,
+    YRWai,
+    YRWaiApp,
+)
+
+
+#: defaultStatus :: Status
+#: -- of a handler that doesn't say what its status is
+defaultStatus: Status = mkStatus(-1, b"INVALID DEFAULT STATUS")
+
+
+_set_cookie = mk(b"Set-Cookie")
+
+
+case def headerToPair:
+    """
+    headerToPair :: Header -> (CI ByteString, ByteString)
+    """
+    type(header: Header) -> (CI[bytes]; bytes)
+    case(AddCookie(cookie)) = (_set_cookie, renderSetCookieBS(cookie))
+    case(DeleteCookie(name, path)) = (
+        _set_cookie,
+        name + b"=; path=" + path + b"; expires=Thu, 01-Jan-1970 00:00:00 GMT",
+    )
+    case(Header_(name, value)) = (name, value)
+
+
+case def getStatus:
+    """
+    getStatus :: ErrorResponse -> Status
+    """
+    type(err: ErrorResponse) -> Status
+    case(NotFound()) = status404
+    case(InternalError(_)) = status500
+    case(InvalidArgs(_)) = status400
+    case(NotAuthenticated()) = status401
+    case(PermissionDenied(_)) = status403
+    case(BadMethod(_)) = status405
+
+
+case def evaluateContent:
+    """
+    evaluateContent :: Content -> IO (Either ErrorResponse Content)
+    -- makes what's in memory, so that it has a length, and so that errors in
+    --  it are found before anything is sent
+    """
+    type(content: Content) -> IO[Either[ErrorResponse, Content]]
+    case(ContentBuilder(builder, size)) = catchAny(
+        IO(() => toLazyByteString(builder)).__fmap__(
+            body => Right(
+                ContentBuilder(byteString(body), Just(maybe(len(body), ident, size)))
+            )
+        ),
+        exc => IO.__pure__(Left(InternalError(str(exc)))),
+    )
+    case(content) = IO.__pure__(Right(content))
+
+
+case def yarToResponse:
+    """
+    yarToResponse ::
+        YesodResponse -> (SessionMap -> IO [Header]) -> YesodRequest -> Request -> InternalState
+        -> (Response -> IO ResponseReceived) -> IO ResponseReceived
+    """
+    type(
+        answer: YesodResponse,
+        save: SaveSession,
+        yreq: YesodRequest,
+        req: Request,
+        state: InternalState,
+        respond: Response -> IO[ResponseReceived],
+    ) -> IO[ResponseReceived]
+    case(YRWai(response), _, _, _, _, respond) = respond(response)
+    case(YRWaiApp(app), _, _, req, _, respond) = app(req, respond)
+    case(YRPlain(_, _, _, _, session) as answer, save, yreq, _, state, respond) =
+        save(with_token).__bind__(
+            from_session => respond(
+                _response(
+                    answer,
+                    [
+                        (hContentType, answer.contentType),
+                        *map(headerToPair, from_session),
+                        *map(headerToPair, answer.headers),
+                    ],
+                    answer.content,
+                    state,
+                )
+            )
+        ) where:
+            with_token = maybe(
+                session, token => fd{**session, tokenKey: token.encode()}, yreq.reqToken
+            )
+
+
+case def _response:
+    type(
+        answer: YRPlain,
+        headers: (CI[bytes]; bytes)[],
+        content: Content,
+        state: InternalState,
+    ) -> Response
+    case(answer, headers, ContentBuilder(builder, size), _) = responseBuilder(
+        _status_of(answer),
+        [*maybe([], n => [(hContentLength, str(n).encode())], size), *headers],
+        builder,
+    )
+    case(answer, headers, ContentFile(path, part), _) =
+        responseFile(_status_of(answer), headers, path, part)
+    case(answer, headers, ContentSource(source), state) = responseStream(
+        _status_of(answer),
+        headers,
+        (write, flush) => runConduit(
+            source
+            .| _C.mapM_(
+                chunk => liftIO(
+                    flush if chunk `isinstance` Flush_ else write(chunk.x)
+                )
+            )
+        )
+        |> runInternalState$(?, state),
+    )
+    case(answer, headers, ContentDontEvaluate(content), state) =
+        _response(answer, headers, content, state)
+
+
+def _status_of(answer: YRPlain) -> Status =
+    status200 if answer.status == defaultStatus else answer.status
+
+
+__all__ = [
+    "defaultStatus",
+    "evaluateContent",
+    "getStatus",
+    "headerToPair",
+    "yarToResponse",
+]

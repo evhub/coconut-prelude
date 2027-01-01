@@ -1,0 +1,384 @@
+"""
+A reading group's shelf, as a web site (Yesod): anyone can see which books have
+been suggested, and whoever has an account can suggest others and vote. They
+make one with an email address and a password (Yesod.Auth.Email), and it's all
+kept in a database (Database.Persist).
+
+There's nothing here that sends emails: the program prints the links that
+people would get.
+
+    python -m prelude.examples.shelf shelf.db 3000
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator $>, operator *>
+from prelude.base.classes import liftIO
+from prelude.Control.Monad import when
+from prelude.Data.Maybe import isJust
+from prelude.Database.Persist import (
+    Entity,
+    Key,
+    deleteBy,
+    entity,
+    entityFields,
+    get,
+    getBy,
+    insert,
+    insertUnique,
+    selectList,
+    unique,
+    update,
+    operator =.,
+)
+from prelude.Database.Persist.Sql import (
+    ConnectionPool, migrate, runMigrationSilent, runSqlPool,
+)
+from prelude.Database.Persist.Sqlite import withSqlitePool
+from prelude.System.Environment import getArgs
+from prelude.Yesod import (
+    HandlerFor,
+    Html,
+    MForm,
+    SessionBackend,
+    Yesod,
+    YesodPersist,
+    addMessage,
+    areq,
+    defaultClientSessionBackend,
+    defaultCsrfMiddleware,
+    defaultCsrfParamName,
+    defaultLayout,
+    defaultYesodMiddleware,
+    generateFormPost,
+    getRequest,
+    lucius,
+    mkYesodData,
+    mkYesodDispatch,
+    redirect,
+    renderDivs,
+    runDB,
+    runFormPost,
+    setTitle,
+    textField,
+    toWidget,
+    warp,
+    whamlet,
+)
+from prelude.Yesod.Auth import (
+    AuthPlugin,
+    AuthRoute,
+    Creds,
+    LoginR,
+    LogoutR,
+    YesodAuthPersist,
+    maybeAuth,
+    requireAuth,
+)
+from prelude.Yesod.Auth.Email import EmailCreds, YesodAuthEmail, authEmail
+from prelude.Yesod.Form import FormSuccess
+from prelude.Yesod.Persist import get404
+
+
+# What's in the database:
+
+
+@entity(unique=[("email",)])
+data Reader(email: str, password: str?, key: str?, verified: bool)
+
+
+@entity(unique=[("title", "author")])
+data Book(title: str, author: str)
+
+
+@entity(unique=[("book", "reader")])
+data Vote(book: Key[Book], reader: Key[Reader])
+
+
+ReaderF = entityFields(Reader)
+
+
+# The site:
+
+
+@mkYesodData("""
+/                 ShelfR  GET POST
+/book/#key/vote   VoteR   POST
+/auth             AuthR   Auth getAuth
+""")
+union SiteRoute:
+    data ShelfR()
+    data VoteR(key: Key[Book])
+    data AuthR(route: AuthRoute)
+
+
+def _maybe[A](x: A?) -> Maybe[A] = nothing if x is None else Just(x)
+
+
+@mkYesodDispatch(SiteRoute, globals())
+data Shelf(
+    key_file: str,
+    pool: ConnectionPool,
+    send: (str, str) -> IO[Unit],
+) from YesodAuthEmail, YesodAuthPersist, YesodPersist, Yesod:
+    """
+    A site, with the file that has the key of everyone's sessions, its
+    database, and what sends a link to an address.
+    """
+
+    __authId__ = type Key[Reader]
+    __authEmailId__ = type Key[Reader]
+
+    def __yesodMiddleware__(self, handler: T.Any) -> T.Any = (
+        handler
+        |> defaultCsrfMiddleware
+        |> defaultYesodMiddleware
+    )
+
+    def __makeSessionBackend__(self) -> IO[Maybe[SessionBackend]] =
+        defaultClientSessionBackend(120, self.key_file).__fmap__(Just)
+
+    def __dbPool__(self) -> ConnectionPool = self.pool
+    def __authRoute__(self) -> Maybe[SiteRoute] = Just(AuthR(LoginR()))
+    def __loginDest__(self) -> SiteRoute = ShelfR()
+    def __logoutDest__(self) -> SiteRoute = ShelfR()
+    def __afterPasswordRoute__(self) -> SiteRoute = ShelfR()
+    def __authPlugins__(self) -> AuthPlugin[] = [authEmail]
+
+    # Everyone's addresses and passwords. (A reader's ID is their address's.)
+
+    def __getAuthId__(self, creds: Creds) -> HandlerFor[T.Any, Maybe[Key[Reader]]] =
+        runDB(getBy(unique(Reader, email=creds.credsIdent))).__fmap__(
+            .__fmap__(.entityKey)
+        )
+
+    def __addUnverified__(self, email: str, key: str) -> HandlerFor[T.Any, Key[Reader]] =
+        runDB(insert(Reader(email, None, key, False)))
+
+    def __sendVerifyEmail__(
+        self,
+        email: str,
+        key: str,
+        url: str,
+    ) -> HandlerFor[T.Any, Unit] = liftIO(self.send(email, url))
+
+    def __getEmailCreds__(
+        self,
+        identifier: str,
+    ) -> HandlerFor[T.Any, Maybe[EmailCreds[Key[Reader], Key[Reader]]]] =
+        runDB(getBy(unique(Reader, email=identifier))).__fmap__(.__fmap__(_creds))
+
+    def __getEmail__(self, email_id: Key[Reader]) -> HandlerFor[T.Any, Maybe[str]] =
+        _of_reader(.email, email_id)
+
+    def __getVerifyKey__(
+        self,
+        email_id: Key[Reader],
+    ) -> HandlerFor[T.Any, Maybe[str]] = _of_reader(.key, email_id)
+
+    def __setVerifyKey__(
+        self,
+        email_id: Key[Reader],
+        key: str,
+    ) -> HandlerFor[T.Any, Unit] = runDB(update(email_id, [ReaderF.key =. key]))
+
+    def __verifyAccount__(
+        self,
+        email_id: Key[Reader],
+    ) -> HandlerFor[T.Any, Maybe[Key[Reader]]] = (
+        runDB(update(email_id, [ReaderF.verified =. True, ReaderF.key =. None]))
+        $> Just(email_id)
+    )
+
+    def __getPassword__(self, auth_id: Key[Reader]) -> HandlerFor[T.Any, Maybe[str]] =
+        _of_reader(.password, auth_id)
+
+    def __setPassword__(
+        self,
+        auth_id: Key[Reader],
+        password: str,
+    ) -> HandlerFor[T.Any, Unit] =
+        runDB(update(auth_id, [ReaderF.password =. password]))
+
+
+def _of_reader(func: Reader -> str?, key: Key[Reader]) -> HandlerFor[Shelf, Maybe[str]] =
+    runDB(get(key)).__fmap__(.__bind__(func ..> _maybe))
+
+
+def _creds(found: Entity[Reader]) -> EmailCreds[Key[Reader], Key[Reader]] = EmailCreds(
+    emailCredsId=found.entityKey,
+    emailCredsAuthId=Just(found.entityKey),
+    emailCredsStatus=found.entityVal.verified,
+    emailCredsVerkey=_maybe(found.entityVal.key),
+    emailCredsEmail=found.entityVal.email,
+)
+
+
+# The pages:
+
+
+data Listing(key: Key[Book], book: Book, votes: int, chosen: bool)
+
+
+@do
+async def listings(who: Maybe[Key[Reader]]) -> HandlerFor[Shelf, Listing[]]:
+    """The books, with those that most people want to read first."""
+    books = await runDB(selectList(Book, [], []))
+    votes = await runDB(selectList(Vote, [], []))
+    voters = collectby(
+        .entityVal.book, votes, value_func=(.entityVal.reader)
+    )
+    found = [
+        Listing(
+            book.entityKey,
+            book.entityVal,
+            len(readers),
+            any(Just(reader) == who for reader in readers),
+        )
+        for book in books
+        for readers in (voters.get(book.entityKey, []),)
+    ]
+    return pure(sorted(found, key=(x => (-x.votes, x.book.title))))
+
+
+def bookForm(fragment: Html) -> MForm[T.Any, T.Any] =
+    renderDivs(
+        liftA2(Book, areq(textField, "Title"), areq(textField, "Author")), fragment
+    )
+
+
+_SHELF = """
+<header>
+    $maybe reader <- who
+        <p>Hello, #{email (entityVal reader)}!
+        <form method=post action=@{AuthR LogoutR}>
+            ^{token}
+            <button>Log out
+    $nothing
+        <a href=@{AuthR LoginR}>Log in to suggest a book, or to vote.
+<h1>What should we read next?
+$if null books
+    <p>Nobody has suggested anything yet.
+$else
+    <ol>
+        $forall x <- books
+            <li>
+                <i>#{title (book x)}</i> by #{author (book x)}: #{votes x}
+                $if isJust who
+                    <form method=post action=@{VoteR (key x)}>
+                        ^{token}
+                        <button :chosen x:.chosen>Vote
+$if isJust who
+    <h2>Suggest a book
+    <form method=post action=@{ShelfR} enctype=#{enctype}>
+        ^{fields}
+        <button>Suggest it
+"""
+
+_STYLE = """
+body { max-width: 40em; margin: 2em auto; font-family: sans-serif }
+header, li form { display: inline }
+li { margin: 0.5em 0 }
+.chosen { font-weight: bold }
+"""
+
+_TOKEN = """
+$maybe t <- token
+    <input type=hidden name=#{defaultCsrfParamName} value=#{t}>
+"""
+
+
+@do
+async def shelf_page(fields: T.Any, enctype: T.Any) -> HandlerFor[Shelf, Html]:
+    who = await maybeAuth
+    books = await listings(who.__fmap__(.entityKey))
+    req = await getRequest
+    return defaultLayout(
+        setTitle("The shelf")
+        *> toWidget(lucius(_STYLE))
+        *> whamlet(
+            _SHELF,
+            globals(),
+            isJust=isJust,
+            LoginR=LoginR,
+            LogoutR=LogoutR,
+            who=who,
+            books=books,
+            fields=fields,
+            enctype=enctype,
+            token=whamlet(
+                _TOKEN, defaultCsrfParamName=defaultCsrfParamName, token=req.reqToken
+            ),
+        )
+    )
+
+
+@do
+async def getShelfR() -> HandlerFor[Shelf, Html]:
+    fields, enctype = await generateFormPost(bookForm)
+    return shelf_page(fields, enctype)
+
+
+@do
+async def postShelfR() -> HandlerFor[Shelf, Html]:
+    reader = await requireAuth
+    (result, fields), enctype = await runFormPost(bookForm)
+    match result:
+        case FormSuccess(book):
+            added = await runDB(insertUnique(book))
+            await maybe(
+                addMessage("error", "Somebody has already suggested that."),
+                key => runDB(insert(Vote(key, reader.entityKey))) $> (),
+                added,
+            )
+            return redirect(ShelfR())
+        case _:
+            return shelf_page(fields, enctype)
+
+
+@do
+async def postVoteR(key: Key[Book]) -> HandlerFor[Shelf, Html]:
+    """Votes for a book, or takes the vote back."""
+    reader = await requireAuth
+    await runDB(get404(key))
+    added = await runDB(insertUnique(Vote(key, reader.entityKey)))
+    await when(
+        added == nothing,
+        runDB(deleteBy(unique(Vote, book=key, reader=reader.entityKey))),
+    )
+    return redirect(ShelfR())
+
+
+# Running it:
+
+
+def with_shelf[A](
+    path: str,
+    send: (str, str) -> IO[Unit],
+    use: Shelf -> IO[A],
+) -> IO[A] =
+    """Opens the database (and makes it, if it isn't there) for a site."""
+    withSqlitePool(path, 1, pool => (
+        runSqlPool(
+            mapM_(tp => runMigrationSilent(migrate(tp)), [Reader, Book, Vote]), pool
+        )
+        *> use(Shelf(path + ".key", pool, send))
+    ))
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case [path, port]:
+            return with_shelf(
+                path,
+                (email, url) => putStrLn(f"To {email}: {url}"),
+                warp$(int(port)),
+            )
+        case _:
+            return putStrLn("Usage: shelf DATABASE PORT")
+
+
+if __name__ == "__main__":
+    unIO(main())

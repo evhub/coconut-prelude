@@ -1,0 +1,202 @@
+"""
+Text.Email.Parser (from the email-validate package): a parser of e-mail
+addresses, as in RFC 5322 (with its obsolete forms), and how long they can be.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord
+from prelude.base.do_notation import do
+from prelude.base.operators import operator <*, operator *>, operator <|>, operator $>
+from prelude.base.read import reads
+from prelude.base.show import show
+from prelude.base.types import Right, Unit
+from prelude.Data.Attoparsec.ByteString.Char8 import (
+    Parser,
+    char,
+    endOfInput,
+    inClass,
+    isAlpha_ascii,
+    lazy,
+    many_,
+    operator <?>,
+    option,
+    parseOnly,
+    satisfy,
+    sepBy1,
+    skipMany,
+    skipMany1,
+    string,
+    takeWhile1,
+)
+from prelude.Text.StringLike import castString
+
+
+@deriving(Ord)
+data EmailAddress(localPart: bytes, domainPart: bytes):
+    """
+    data EmailAddress = EmailAddress ByteString ByteString
+    -- an address, as what's before its @ and what's after it. This doesn't
+    --  check that they're valid: Text.Email.Validate's functions do.
+    """
+    def toByteString(self) -> bytes = self.localPart + b"@" + self.domainPart
+
+    def __str__(self) -> str = castString(str, self.toByteString())
+
+    def __showsPrec__(self, d: int) -> str -> str = (show(self.toByteString()) + .)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (EmailAddress; str)[] = [
+        (address.x, rest)
+        for text, rest in reads(s)
+        if text `isinstance` (str, bytes)
+        for address in [parseOnly(addrSpec <* endOfInput, castString(bytes, text))]
+        if address `isinstance` Right
+    ]
+
+
+#: unsafeEmailAddress :: ByteString -> ByteString -> EmailAddress
+#: -- an address that has already been checked, such as one from a database
+unsafeEmailAddress = EmailAddress
+
+#: toByteString :: EmailAddress -> ByteString
+toByteString = .toByteString()
+
+#: localPart :: EmailAddress -> ByteString
+localPart = .localPart
+
+#: domainPart :: EmailAddress -> ByteString
+domainPart = .domainPart
+
+
+# Comments and white space:
+
+
+def _optional(p: Parser[T.Any]) -> Parser[Unit] =
+    """What there might be; if there is, it's left out."""
+    option((), p $> ())
+
+
+def _between1[A](around: Parser[T.Any], p: Parser[A]) -> Parser[A] =
+    around *> p <* around
+
+
+_is_alpha_num = c => c in "0123456789" or isAlpha_ascii(c)
+_is_control = inClass("\x01-\x08\x0b-\x0c\x0e-\x1f\x7f")
+_is_comment_text = inClass("\x21-\x27\x2a-\x5b\x5d-\x7e")
+_is_quoted_text = inClass("\x21\x23-\x5b\x5d-\x7e")
+_is_domain_text = inClass("\x21-\x5a\x5e-\x7e")
+_is_symbol = inClass("!#$%&'*+/=?^_`{|}~-")
+
+
+def _or_control(pred: str -> bool) -> str -> bool = c => pred(c) or _is_control(c)
+
+
+_spaces = takeWhile1(inClass(" \t"))
+_line = string(b"\r\n") *> _spaces
+
+#: folding white space, which may go on on another line
+_fws: Parser[Unit] = (_spaces *> _optional(_line)) <|> skipMany1(_line)
+
+#: any character after a backslash
+_quoted_pair: Parser[bytes] = (char("\\") *> satisfy(.isascii())).__fmap__(
+    c => b"\\" + c.encode("latin-1")
+)
+
+
+@lazy
+def _comment() -> Parser[Unit] = (
+    char("(")
+    *> skipMany(
+        (takeWhile1(_or_control(_is_comment_text)) $> ())
+        <|> (_quoted_pair $> ())
+        <|> _comment
+        <|> _fws
+    )
+    <* char(")")
+)
+
+
+_cfws: Parser[Unit] = skipMany(_comment <|> _fws)
+
+
+# The parts of an address:
+
+
+def _pieces(p: Parser[bytes]) -> Parser[bytes] =
+    """Any number of pieces, with white space that might be before each and after the last."""
+    (many_(_optional(_fws) *> p) <* _optional(_fws)).__fmap__(b"".join)
+
+
+_atom = takeWhile1(c => _is_alpha_num(c) or _is_symbol(c))
+
+_quoted_string: Parser[bytes] = _between1(
+    char('"'), _pieces(takeWhile1(_or_control(_is_quoted_text)) <|> _quoted_pair)
+).__fmap__(text => b'"' + text + b'"')
+
+_local: Parser[bytes] = sepBy1(
+    _between1(_cfws, _atom <|> _quoted_string), char(".")
+).__fmap__(b".".join)
+
+
+@do
+async def _domain_label() -> Parser[bytes]:
+    """A part of a domain between dots: RFC 1035 says how long it can be."""
+    label = await _between1(
+        _cfws, takeWhile1(c => _is_alpha_num(c) or c == "-")
+    )
+    if label.startswith(b"-"):
+        await _fail("a label can't start with a hyphen")
+    if len(label) > 63 or label.endswith(b"-"):
+        await _fail("a label is too long, or ends with a hyphen")
+    return pure(label)
+
+
+@do
+async def _domain_name() -> Parser[bytes]:
+    name = b".".join(
+        await (sepBy1(_domain_label(), char(".")) <* _optional(char(".")))
+    )
+    if len(name) > 253:
+        await _fail("domain is too long")
+    return pure(name)
+
+
+_domain_literal: Parser[bytes] = (
+    _cfws
+    *> char("[")
+    *> _pieces(takeWhile1(_or_control(_is_domain_text)))
+    <* char("]")
+    <* _cfws
+).__fmap__(text => b"[" + text + b"]")
+
+
+def _fail(msg: str) -> Parser[T.Any] = Parser.__fail__(msg)
+
+
+@lazy
+@do
+async def addrSpec() -> Parser[EmailAddress]:
+    """
+    addrSpec :: Parser EmailAddress
+    -- RFC 3696 (with its erratum 1690) says how long an address can be
+    """
+    local = await _local
+    if len(local) > 64:
+        await _fail("local-part of email is too long (more than 64 octets)")
+    await (char("@") <?> "at sign")
+    domain = await (_domain_name() <|> _domain_literal)
+    if len(local) + len(domain) + 1 > 254:
+        await _fail("email address is too long (more than 254 octets)")
+    return pure(EmailAddress(local, domain))
+
+
+__all__ = [
+    "addrSpec",
+    "localPart",
+    "domainPart",
+    "EmailAddress",
+    "unsafeEmailAddress",
+    "toByteString",
+]

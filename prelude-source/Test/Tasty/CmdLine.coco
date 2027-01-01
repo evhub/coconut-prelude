@@ -126,4 +126,7 @@ __all__ = [
     "BadOption",
     "optionParser",
     "suiteOptionParser",
+    "suiteEnvOptions",
+    "parseOptions",
+    "defaultMainWithIngredients",
 ]

@@ -14,6 +14,7 @@ the types of its fields don't say.
 
 import typing as T
 
+from prelude.base.instances import noInstance
 from prelude.base.show import showsPrec
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
 from prelude.Database.Persist.PersistValue import (
@@ -79,6 +80,17 @@ data Key[R](entity: type[R], unKey: T.Any):
         key_types = _key_types(entity)
         tp: T.Any = key_types[0] if len(key_types) == 1 else T.Tuple[tuple(key_types)]
         either(Left, key => Right(Key(entity, key)), parseJSON(tp, value))
+
+    def __toPathPiece__(self) -> str =
+        from prelude.Web.PathPieces import toPathPiece
+        toPathPiece(self.unKey)
+
+    @staticmethod
+    def __fromPathPiece__(s: str, entity: T.Any) -> Maybe[Key[T.Any]] =
+        from prelude.Web.PathPieces import fromPathPiece
+        match _key_types(entity):
+            case [tp] = fromPathPiece(tp, s).__fmap__(T.cast(T.Any, Key)$(entity))
+            case _ = noInstance("PathPiece", entity)
 
 
 class _KeyShown:

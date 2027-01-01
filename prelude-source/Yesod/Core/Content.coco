@@ -1,0 +1,327 @@
+"""
+Yesod.Core.Content: what handlers can give as their results, which are turned
+into the bodies of responses, along with their types.
+
+    toTypedContent("hello")    # text/plain
+    toTypedContent(h1("hi"))   # text/html
+    toTypedContent(object([("a", 1)]))    # application/json
+
+Types of your own define __toContent__, which gives a Content, or
+__toTypedContent__, a TypedContent; and for provideRep, a static
+__getContentType__.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Aeson import Value, encode
+from prelude.Data.ByteString.Builder import Builder, byteString, toLazyByteString
+from prelude.Data.Conduit import (
+    Chunk,
+    ConduitT,
+    Flush,
+    Flush_,
+    SealedConduitT,
+    mapOutput,
+    unsealConduitT,
+)
+from prelude.Network.Wai.Parse import parseContentType
+from prelude.Text.Blaze.Html import Html
+from prelude.Text.Blaze.Html.Renderer.Utf8 import renderHtml
+from prelude.Text.Blaze.Internal import MarkupM
+from prelude.Text.Julius import Javascript, renderJavascript
+from prelude.Text.Lucius import Css, renderCss
+from prelude.util import unalias
+from prelude.Yesod.Core.Types import (
+    Content,
+    ContentBuilder,
+    ContentDontEvaluate,
+    ContentSource,
+    ContentType,
+    TypedContent,
+    ContentFile,
+)
+
+
+#: emptyContent :: Content
+emptyContent: Content = ContentBuilder(byteString(b""), Just(0))
+
+
+# Types of content:
+
+
+typeHtml: ContentType = b"text/html; charset=utf-8"
+typePlain: ContentType = b"text/plain; charset=utf-8"
+typeJson: ContentType = b"application/json; charset=utf-8"
+typeXml: ContentType = b"text/xml"
+typeAtom: ContentType = b"application/atom+xml"
+typeRss: ContentType = b"application/rss+xml"
+typeJpeg: ContentType = b"image/jpeg"
+typePng: ContentType = b"image/png"
+typeGif: ContentType = b"image/gif"
+typeSvg: ContentType = b"image/svg+xml"
+typeJavascript: ContentType = b"text/javascript; charset=utf-8"
+typeCss: ContentType = b"text/css; charset=utf-8"
+typeFlv: ContentType = b"video/x-flv"
+typeOgv: ContentType = b"video/ogg"
+typeOctet: ContentType = b"application/octet-stream"
+
+
+def simpleContentType(content_type: ContentType) -> ContentType =
+    """
+    simpleContentType :: ContentType -> ContentType
+    -- without what's after a semicolon
+    """
+    content_type.partition(b";")[0]
+
+
+def contentTypeTypes(content_type: ContentType) -> (bytes; bytes) =
+    """
+    contentTypeTypes :: ContentType -> (ByteString, ByteString)
+    -- what's before and after the slash
+    """
+    (main, sub) where:
+        main, _, sub = simpleContentType(content_type).partition(b"/")
+
+
+# Types whose values are content of one type:
+
+
+data RepJson(content: Content):
+    """newtype RepJson = RepJson Content"""
+
+
+data RepPlain(content: Content):
+    """newtype RepPlain = RepPlain Content"""
+
+
+data RepXml(content: Content):
+    """newtype RepXml = RepXml Content"""
+
+
+#: type RepHtml = Html
+type RepHtml = Html
+
+
+def repJson(x: T.Any) -> RepJson =
+    """
+    repJson :: ToContent a => a -> RepJson
+    """
+    RepJson(toContent(x))
+
+
+def repPlain(x: T.Any) -> RepPlain =
+    """
+    repPlain :: ToContent a => a -> RepPlain
+    """
+    RepPlain(toContent(x))
+
+
+def repXml(x: T.Any) -> RepXml =
+    """
+    repXml :: ToContent a => a -> RepXml
+    """
+    RepXml(toContent(x))
+
+
+data JSONResponse[A](value: A):
+    """
+    data JSONResponse a where JSONResponse :: ToJSON a => a -> JSONResponse a
+    -- anything that can be turned into JSON, as JSON
+    """
+
+
+data DontFullyEvaluate[A](unDontFullyEvaluate: A):
+    """
+    newtype DontFullyEvaluate a = DontFullyEvaluate { unDontFullyEvaluate :: a }
+    -- content whose errors may end a response after it has started. (Content
+    --  in memory is always made before then here, so this does nothing.)
+    """
+
+
+# The type classes:
+
+
+case def toContent:
+    """
+    toContent :: ToContent a => a -> Content
+    -- overridden by the __toContent__ method
+    """
+    type(x: T.Any) -> Content
+    case(x if x `defines` "__toContent__") = method(x, "__toContent__")()
+    case(c `isinstance` Content) = c
+    case(
+        TypedContent(_, content) | RepJson(content) | RepPlain(content) | RepXml(
+            content
+        ),
+    ) =
+        content
+    case(s `isinstance` str) = toContent(s.encode())
+    case(bs `isinstance` bytes) = ContentBuilder(byteString(bs), Just(len(bs)))
+    case(builder `isinstance` Builder) = ContentBuilder(builder, nothing)
+    case(==()) = emptyContent
+    case(html `isinstance` MarkupM) = toContent(renderHtml(html))
+    case(value `isinstance` Value) = toContent(encode(value))
+    case(JSONResponse(x)) = toContent(encode(x))
+    case(css `isinstance` Css) = toContent(renderCss(css))
+    case(code `isinstance` Javascript) = toContent(renderJavascript(code))
+    case(source `isinstance` ConduitT) = ContentSource(
+        mapOutput(toFlushBuilder, source)
+    )
+    case(source `isinstance` SealedConduitT) = toContent(unsealConduitT(source))
+    case(DontFullyEvaluate(x)) = ContentDontEvaluate(toContent(x))
+    case((ct `isinstance` bytes, content)) = toContent(content)
+    case(x) = noInstance("ToContent", x)
+
+
+case def toFlushBuilder:
+    """
+    toFlushBuilder :: ToFlushBuilder a => a -> Flush Builder
+    """
+    type(x: T.Any) -> Flush[Builder]
+    case(Flush_()) = Flush_()
+    case(Chunk(x)) = toFlushBuilder(x)
+    case(builder `isinstance` Builder) = Chunk(builder)
+    case(bs `isinstance` bytes) = Chunk(byteString(bs))
+    case(s `isinstance` str) = Chunk(byteString(s.encode()))
+    case(html `isinstance` MarkupM) = Chunk(byteString(renderHtml(html)))
+    case(x) = noInstance("ToFlushBuilder", x)
+
+
+case def toTypedContent:
+    """
+    toTypedContent :: ToTypedContent a => a -> TypedContent
+    -- overridden by the __toTypedContent__ method
+    """
+    type(x: T.Any) -> TypedContent
+    case(x if x `defines` "__toTypedContent__") = method(x, "__toTypedContent__")()
+    case(content `isinstance` TypedContent) = content
+    case(==()) = TypedContent(typePlain, emptyContent)
+    case((content_type `isinstance` bytes, content)) =
+        TypedContent(content_type, toContent(content))
+    case(DontFullyEvaluate(x)) =
+        toTypedContent(x) |> typed => TypedContent(
+            typed.contentType, ContentDontEvaluate(typed.content)
+        )
+    case(x) =
+        match _type_of(type(x)):
+            case Just(content_type) = TypedContent(content_type, toContent(x))
+            case Nothing() = noInstance("ToTypedContent", x)
+
+
+_TYPES: ((T.Any; ContentType))[] = [
+    (str, typePlain),
+    (RepPlain, typePlain),
+    (MarkupM, typeHtml),
+    (Value, typeJson),
+    (RepJson, typeJson),
+    (JSONResponse, typeJson),
+    (RepXml, typeXml),
+    (Css, typeCss),
+    (Javascript, typeJavascript),
+]
+
+
+def _type_of(cls: type) -> Maybe[ContentType] =
+    next((Just(found) for tp, found in _TYPES if cls `issubclass` tp), nothing)
+
+
+def getContentType(tp: T.Any) -> ContentType =
+    """
+    getContentType :: (HasContentType a, Monad m) => m a -> ContentType
+    -- given the type: getContentType(Html) is typeHtml. Overridden by the
+    --  static __getContentType__ method.
+    """
+    (
+        method(cls, "__getContentType__")()
+        if cls `defines` "__getContentType__"
+        else found.x
+        if cls `isinstance` type and (found := _type_of(cls)) `isinstance` Just
+        else noInstance("HasContentType", cls)
+    ) where:
+        plain = unalias(tp)
+        cls = T.get_origin(plain) ?? plain
+
+
+# For messages about a response:
+
+
+_ENCODINGS: T.Mapping[bytes, str] = frozendict({
+    b"utf-8": "utf-8",
+    b"US-ASCII": "latin-1",
+    b"latin1": "latin-1",
+    b"GB18030": "gb18030",
+    b"windows-1251": "cp1251",
+    b"Shift_JIS": "shift_jis",
+    b"Windows-31J": "cp932",
+})
+
+
+def typedContentToSnippet(typed: TypedContent, most: int) -> Maybe[str] =
+    """
+    typedContentToSnippet :: TypedContent -> Int64 -> Maybe Text
+    -- the start of some text, or Nothing if it isn't text, or isn't in memory
+    """
+    (
+        Just(
+            body[:most].decode(_ENCODINGS.get(charset ?? b"", "utf-8"), "replace") + more
+        )
+        if typed.content `isinstance` ContentBuilder
+        and (charset is not None or main.startswith(_TEXT))
+        else nothing
+    ) where:
+        main, params = parseContentType(typed.contentType)
+        charset = dict(params).get(b"charset")
+        body = (
+            toLazyByteString(typed.content.builder)
+            if typed.content `isinstance` ContentBuilder
+            else b""
+        )
+        more = f"...+ {len(body) - most}" if len(body) > most else ""
+
+
+_TEXT = (b"text", b"application/json", b"application/rss", b"application/atom")
+
+
+__all__ = [
+    "Content",
+    "ContentBuilder",
+    "ContentDontEvaluate",
+    "ContentFile",
+    "ContentSource",
+    "ContentType",
+    "contentTypeTypes",
+    "DontFullyEvaluate",
+    "emptyContent",
+    "getContentType",
+    "JSONResponse",
+    "RepHtml",
+    "RepJson",
+    "repJson",
+    "repPlain",
+    "RepPlain",
+    "repXml",
+    "RepXml",
+    "simpleContentType",
+    "toContent",
+    "toFlushBuilder",
+    "toTypedContent",
+    "typeAtom",
+    "typeCss",
+    "TypedContent",
+    "typedContentToSnippet",
+    "typeFlv",
+    "typeGif",
+    "typeHtml",
+    "typeJavascript",
+    "typeJpeg",
+    "typeJson",
+    "typeOctet",
+    "typeOgv",
+    "typePlain",
+    "typePng",
+    "typeRss",
+    "typeSvg",
+    "typeXml",
+]

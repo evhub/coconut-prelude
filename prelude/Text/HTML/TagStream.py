@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9411bb23
+# __coconut_hash__ = 0xe6f32414
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Text/HTML/TagStream.coco by the Coconut compiler; edit that file rather than this one.
@@ -440,10 +440,16 @@ def _attributes(  #152 (line in Coconut source)
         except _coconut.NameError:  #165 (line in Coconut source)
             _coconut_tre_check_0 = False  #165 (line in Coconut source)
         if not TYPE_CHECKING and _coconut_tre_check_0:  #165 (line in Coconut source)
-            (text, at, found,) = (text, attribute.end(), {key: _decode(value_text)} | found,)  #165 (line in Coconut source)
+            (text, at, found,) = (  #165 (line in Coconut source)
+                text,  #166 (line in Coconut source)
+                attribute.end(),  #167 (line in Coconut source)
+                found if key in found else {**found, key: _decode(value_text)},)  #168 (line in Coconut source)
             continue  #165 (line in Coconut source)
         else:  #165 (line in Coconut source)
-            return _coconut_tail_call_of(_attributes)(text, attribute.end(), {key: _decode(value_text)} | found)  #165 (line in Coconut source)
+            return _coconut_tail_call_of(_attributes)(  #165 (line in Coconut source)
+                text,  #166 (line in Coconut source)
+                attribute.end(),  #167 (line in Coconut source)
+                found if key in found else {**found, key: _decode(value_text)})  #168 (line in Coconut source)
         return None  #152 (line in Coconut source)
 
 
@@ -452,39 +458,39 @@ _coconut_recursive_func_1 = _attributes  #152 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attributes)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def _unescaped(double: _coconut.typing.Optional[str], single: _coconut.typing.Optional[str]) -> str:  #168 (line in Coconut source)
-    return _coconut_tail_call_of(_re.sub)(  #168 (line in Coconut source)
-        r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL)  #169 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def _unescaped(double: _coconut.typing.Optional[str], single: _coconut.typing.Optional[str]) -> str:  #172 (line in Coconut source)
+    return _coconut_tail_call_of(_re.sub)(  #172 (line in Coconut source)
+        r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL)  #173 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unescaped)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unescaped)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #173 (line in Coconut source)
-def tokens(text: str) -> _coconut.typing.Iterable[Token]:  #173 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def tokens(text: str) -> _coconut.typing.Iterable[Token]:  #177 (line in Coconut source)
     """
     tokens :: Text -> [Token]
     -- (not in Haskell's) of HTML that's all there
-    """  #177 (line in Coconut source)
-    return _coconut_tail_call_of(_transduce)(_tokenize, "", [text,])  #178 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(_transduce)(_tokenize, "", [text,])  #182 (line in Coconut source)
 
 
 #: tokenStream :: Monad m => ConduitT Text Token m ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokens)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tokens)  #177 (line in Coconut source)
 
 
-tokenStream: Conduit[str, Token] = _stepping(_tokenize, "")  #182 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #182 (line in Coconut source)
+tokenStream: Conduit[str, Token] = _stepping(_tokenize, "")  #186 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #186 (line in Coconut source)
 
 
-__all__ = [  #185 (line in Coconut source)
-    "Token",  #186 (line in Coconut source)
-    "tokens",  #187 (line in Coconut source)
-    "tokenStream",  #188 (line in Coconut source)
-    "TagOpen",  #189 (line in Coconut source)
-    "TagClose",  #190 (line in Coconut source)
-    "Text",  #191 (line in Coconut source)
-    "Comment",  #192 (line in Coconut source)
-    "Special",  #193 (line in Coconut source)
-    "Incomplete"]  #194 (line in Coconut source)
+__all__ = [  #189 (line in Coconut source)
+    "Token",  #190 (line in Coconut source)
+    "tokens",  #191 (line in Coconut source)
+    "tokenStream",  #192 (line in Coconut source)
+    "TagOpen",  #193 (line in Coconut source)
+    "TagClose",  #194 (line in Coconut source)
+    "Text",  #195 (line in Coconut source)
+    "Comment",  #196 (line in Coconut source)
+    "Special",  #197 (line in Coconut source)
+    "Incomplete"]  #198 (line in Coconut source)

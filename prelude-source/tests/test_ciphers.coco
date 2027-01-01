@@ -1,0 +1,414 @@
+"""
+Tests for Crypto.Cipher.AES, ChaCha, and ChaChaPoly1305, Crypto.MAC.Poly1305 and CMAC,
+Crypto.Data.Padding, Crypto.Skein, and Web.ClientSession.
+"""
+
+import hashlib
+import typing as T
+
+import pytest
+
+import prelude.Crypto.Cipher.ChaCha as ChaCha
+import prelude.Crypto.Cipher.ChaChaPoly1305 as ChaChaPoly
+import prelude.Crypto.MAC.Poly1305 as Poly1305
+import prelude.tests.cipher_vectors as vectors
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Crypto.Cipher.AES import *  # NOQA (all of it is tested)
+from prelude.Crypto.Cipher.Types import *  # NOQA (all of it is tested)
+from prelude.Crypto.Data.Padding import *  # NOQA (all of it is tested)
+from prelude.Crypto.Error import *  # NOQA (all of it is tested)
+from prelude.Crypto.MAC.CMAC import cmac, subKeys
+from prelude.Crypto.Skein import *  # NOQA (all of it is tested)
+from prelude.Data.Maybe import fromMaybe, isNothing
+from prelude.System.Environment import lookupEnv
+from prelude.tests.helpers import raised
+import prelude.Web.ClientSession as Session
+
+
+hexed = bytes.fromhex
+
+
+def aes(key: str) -> AES =
+    throwCryptoError(cipherInit(size, hexed(key))) where:
+        sizes: dict[int, type[AES]] = {32: AES128, 48: AES192, 64: AES256}
+        size = sizes[len(key)]
+
+
+def iv_of(cipher: BlockCipher, iv: str) -> IV =
+    fromMaybe(nullIV(cipher), makeIV(cipher, hexed(iv)))
+
+
+@pytest.mark.parametrize("key, iv, message, encrypted", vectors.CBC)
+def test_cbc(key, iv, message, encrypted) -> None:
+    cipher = aes(key)
+    start = iv_of(cipher, iv)
+    assert cbcEncrypt(cipher, start, hexed(message)).hex() == encrypted
+    assert cbcDecrypt(cipher, start, hexed(encrypted)).hex() == message
+    # The first block of CBC is ECB of it, xor the iv (which is 0 here).
+    assert ecbEncrypt(cipher, hexed(message)).hex() == encrypted
+    # Many blocks at once go another way.
+    many = [hexed(m) * 50 for m in (message, encrypted)]
+    assert ecbEncrypt(cipher, many[0]) == many[1]
+    assert ecbDecrypt(cipher, many[1]) == many[0]
+
+
+@pytest.mark.parametrize("key, iv, message, encrypted", vectors.CTR)
+def test_ctr(key, iv, message, encrypted) -> None:
+    cipher = aes(key)
+    start = iv_of(cipher, iv)
+    assert ctrCombine(cipher, start, hexed(message)).hex() == encrypted
+    assert ctrCombine(cipher, start, hexed(encrypted)).hex() == message
+
+
+@pytest.mark.parametrize("key1, key2, iv, message, encrypted", vectors.XTS)
+def test_xts(key1, key2, iv, message, encrypted) -> None:
+    ciphers = aes(key1), aes(key2)
+    start = iv_of(ciphers[0], iv)
+    assert xtsEncrypt(ciphers, start, 0, hexed(message)).hex() == encrypted
+    assert xtsDecrypt(ciphers, start, 0, hexed(encrypted)).hex() == message
+    assert xtsDecrypt(ciphers, start, 1, hexed(encrypted[32:])).hex() == message[32:]
+
+
+ccm_modes: dict[int, CCM_M] = {
+    4: CCM_M4(), 6: CCM_M6(), 8: CCM_M8(), 10: CCM_M10(),
+    12: CCM_M12(), 14: CCM_M14(), 16: CCM_M16(),
+}
+
+
+@pytest.mark.parametrize(
+    "mode, key, iv, header, message, encrypted, size, tag",
+    [
+        *(("gcm", *row) for row in vectors.GCM),
+        *(("ocb", *row) for row in vectors.OCB),
+        *(("ccm", *row) for row in vectors.CCM),
+    ],
+)
+def test_aead(mode, key, iv, header, message, encrypted, size, tag) -> None:
+    modes: dict[str, AEADMode] = {
+        "gcm": AEAD_GCM(),
+        "ocb": AEAD_OCB_TAG(size),
+        "ccm": AEAD_CCM(len(message) // 2, ccm_modes[size], CCM_L2()),
+    }
+    aead = throwCryptoError(aeadInit(modes[mode], aes(key), hexed(iv)))
+    expected = AuthTag(hexed(tag))
+    data, secret, aad = hexed(message), hexed(encrypted), hexed(header)
+    assert aeadSimpleEncrypt(aead, aad, data, size) == (expected, secret)
+    assert aeadSimpleDecrypt(aead, aad, secret, expected) == Just(data)
+    # Anything that's been changed isn't decrypted.
+    wrong = AuthTag(bytes([expected.unAuthTag[0] ^ 1]) + expected.unAuthTag[1:])
+    assert aeadSimpleDecrypt(aead, aad, secret, wrong) == Nothing()
+    assert aeadSimpleDecrypt(aead, aad + b"x", secret, expected) == Nothing()
+    # In pieces.
+    headed = aeadAppendHeader(aeadAppendHeader(aead, aad[:5]), aad[5:])
+    first, middle = aeadEncrypt(headed, data[:16])
+    second, end = aeadEncrypt(middle, data[16:])
+    assert (first + second, aeadFinalize(end, size)) == (secret, expected)
+
+
+def test_modes() -> None:
+    cipher = aes("00" * 16)
+    message = bytes(range(100))
+    start = iv_of(cipher, "ff" * 15 + "fe")
+    assert cfbDecrypt(cipher, start, cfbEncrypt(cipher, start, message)) == message
+    # The counter starts over at 0.
+    assert ivAdd(start, 3) == iv_of(cipher, "00" * 15 + "01")
+    stream = ctrCombine(cipher, start, bytes(48))
+    assert stream[32:] == ecbEncrypt(cipher, bytes(16))
+    assert isNothing(makeIV(cipher, b"short"))
+    assert "multiple of block size" in str(raised(() => ecbEncrypt(cipher, b"1")))
+    assert "multiple of block size" in str(raised(() => cbcDecrypt(cipher, start, b"1")))
+    assert cipherName(AES192) == "AES192"
+    assert cipherKeySize(AES256) == KeySizeFixed(32)
+    assert blockSize(AES128) == 16
+    assert "00" not in repr(cipher)
+
+
+def test_what_does_not_fit() -> None:
+    cipher = aes("00" * 16)
+    failures = [
+        cipherInit(AES128, bytes(15)),
+        aeadInit(AEAD_GCM(), cipher, b""),
+        aeadInit(AEAD_OCB(), cipher, bytes(16)),
+        aeadInit(AEAD_OCB_TAG(17), cipher, bytes(12)),
+        aeadInit(AEAD_CCM(3, CCM_M8(), CCM_L2()), cipher, bytes(12)),
+        aeadInit(AEAD_CCM(2**16, CCM_M8(), CCM_L2()), cipher, bytes(13)),
+        ChaChaPoly.key(bytes(31)),
+        ChaChaPoly.nonce12(bytes(8)),
+        ChaChaPoly.nonce24(bytes(12)),
+        ChaChaPoly.nonce8(bytes(3), bytes(8)),
+        Poly1305.key(bytes(16)),
+        Poly1305.authTag(bytes(15)),
+    ]
+    assert list(map(T.cast(T.Any, eitherCryptoError), failures)) == [
+        Left(CryptoError_KeySizeInvalid()),
+        Left(CryptoError_IvSizeInvalid()),
+        Left(CryptoError_IvSizeInvalid()),
+        Left(CryptoError_AuthenticationTagSizeInvalid()),
+        Left(CryptoError_IvSizeInvalid()),
+        Left(CryptoError_ParameterInvalid()),
+        Left(CryptoError_KeySizeInvalid()),
+        Left(CryptoError_IvSizeInvalid()),
+        Left(CryptoError_IvSizeInvalid()),
+        Left(CryptoError_IvSizeInvalid()),
+        Left(CryptoError_MacKeyInvalid()),
+        Left(CryptoError_AuthenticationTagSizeInvalid()),
+    ]
+
+
+@pytest.mark.parametrize("rounds, size, stream", vectors.CHACHA)
+def test_chacha(rounds, size, stream) -> None:
+    state = ChaCha.initialize(rounds, bytes(size), bytes(8))
+    assert ChaCha.generate(state, 128)[0].hex() == stream
+    first, second = ChaCha.generate(state, 5)
+    assert ChaCha.getCounter64(second) == 1
+    rest = ChaCha.generate(second, 123)[0]
+    assert (first + rest).hex() == stream
+    later = ChaCha.setCounter32(1, state)
+    assert ChaCha.combine(later, bytes(64))[0].hex() == stream[128:]
+
+
+def test_chacha_counters() -> None:
+    state = ChaCha.initialize(20, bytes(32), bytes(8))
+    last = ChaCha.setCounter64(2**32 - 1, state)
+    assert ChaCha.getCounter32(last) == 2**32 - 1
+    both, after = ChaCha.generate(last, 128)
+    assert ChaCha.getCounter64(after) == 2**32 + 1
+    assert ChaCha.generate(ChaCha.setCounter64(2**32, state), 64)[0] == both[64:]
+    message, encrypted = vectors.XCHACHA
+    extended = ChaCha.initializeX(
+        20, bytes(range(0x80, 0xA0)), bytes(range(0x40, 0x57)) + b"\x58"
+    )
+    assert ChaCha.combine(extended, message)[0].hex() == encrypted
+    wrong = [
+        () => ChaCha.initialize(20, bytes(20), bytes(8)),
+        () => ChaCha.initialize(20, bytes(32), bytes(24)),
+        () => ChaCha.initialize(10, bytes(32), bytes(8)),
+        () => ChaCha.initializeX(20, bytes(16), bytes(24)),
+    ]
+    assert [type(raised(thunk)) for thunk in wrong] == [ErrorCall] * 4
+
+
+def test_chacha_poly() -> None:
+    v = {name: hexed(x) for name, x in vectors.CHACHA_POLY.items()}
+    aead = throwCryptoError(
+        ChaChaPoly.aeadChacha20poly1305Init(v["a5key"], v["a5nonce"])
+    )
+    tag = AuthTag(v["a5tag"])
+    assert aeadSimpleEncrypt(aead, v["a5aad"], v["a5plain"], 16) == (
+        tag, v["a5cipher"]
+    )
+    pieces = [v["a5aad"][:5], b"", v["a5aad"][5:]]
+    headed = reduce(aeadAppendHeader, pieces, aead)
+    plain, end = aeadDecrypt(headed, v["a5cipher"])
+    assert (plain, aeadFinalize(end, 16)) == (v["a5plain"], tag)
+    k = throwCryptoError(ChaChaPoly.key(v["key"]))
+    nonce = throwCryptoError(ChaChaPoly.nonce8(b"\x07\0\0\0", v["iv"]))
+    extended = throwCryptoError(ChaChaPoly.nonce24(bytes(range(0x40, 0x58))))
+
+    def both(start: ChaChaPoly.State) -> T.Any:
+        headed = ChaChaPoly.finalizeAAD(ChaChaPoly.appendAAD(v["aad"], start))
+        encrypted, after = ChaChaPoly.encrypt(v["plaintext"], headed)
+        assert ChaChaPoly.decrypt(encrypted, headed) == (v["plaintext"], after)
+        return encrypted, bytes(ChaChaPoly.finalize(after))
+
+    assert both(ChaChaPoly.initialize(k, nonce)) == (v["ciphertext"], v["tag"])
+    assert both(ChaChaPoly.initializeX(k, extended)) == (v["ciphertextX"], v["tagX"])
+
+
+def test_nonces() -> None:
+    def after(nonce: CryptoFailable[ChaChaPoly.Nonce]) -> bytes = bytes(
+        ChaChaPoly.incrementNonce(throwCryptoError(nonce))
+    )
+
+    assert after(ChaChaPoly.nonce12(b"\xff\x01" + bytes(10))) == b"\0\x02" + bytes(10)
+    assert after(ChaChaPoly.nonce12(b"\xff" * 12)) == bytes(12)
+    assert after(ChaChaPoly.nonce8(b"\xff" * 4, b"\xff" * 8)) == b"\xff" * 4 + bytes(8)
+
+
+@pytest.mark.parametrize("which, pattern, size, tag", vectors.POLY1305)
+def test_poly1305(which, pattern, size, tag) -> None:
+    def some(n: int) -> bytes = bytes((i * 7 + 3) % 256 for i in range(n))
+
+    keys = [bytes(range(64, 96)), b"\xff" * 32, b"\1" + bytes(31), some(32)]
+    messages = [bytes(size), b"\xff" * size, some(size)]
+    k = throwCryptoError(Poly1305.key(keys[which]))
+    message = messages[pattern]
+    assert bytes(Poly1305.auth(k, message)).hex() == tag
+    pieces = [message[:3], message[3:30], message[30:]]
+    in_pieces = Poly1305.finalize(Poly1305.updates(Poly1305.initialize(k), pieces))
+    assert Poly1305.authTag(hexed(tag)) == CryptoPassed(in_pieces)
+
+
+def test_cmac() -> None:
+    # NIST's examples for AES-128 (and RFC 4493's).
+    cipher = aes("2b7e151628aed2a6abf7158809cf4f3c")
+    message = hexed(
+        "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51"
+        + "30c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"
+    )
+    assert [bytes(cmac(cipher, message[:n])).hex() for n in (0, 16, 40, 64)] == [
+        "bb1d6929e95937287fa37d129b756746",
+        "070a16b46b4d4144f79bdd9dd04a287c",
+        "dfa66747de9ae63030ca32611497c827",
+        "51f0bebf7e3b9d92fc49741779363cfe",
+    ]
+    assert [k.hex() for k in subKeys(cipher)] == [
+        "fbeed618357133667c85e08f7236a8de",
+        "f7ddac306ae266ccf90bc11ee46d513b",
+    ]
+    assert cmac(cipher, b"a") != cmac(cipher, b"b")
+
+
+def test_padding() -> None:
+    assert pad(PKCS7(4), b"abc") == b"abc\1"
+    assert pad(PKCS7(4), b"abcd") == b"abcd" + b"\4" * 4
+    assert pad(PKCS5(), b"") == b"\x08" * 8
+    assert pad(ZERO(4), b"abcde") == b"abcde\0\0\0"
+    assert pad(ZERO(4), b"abcd") == b"abcd"
+    assert [unpad(PKCS7(4), b) for b in (b"abc\1", b"ab\2\2", b"ab\1\2", b"abc\0", b"a")] == [
+        Just(b"abc"), Just(b"ab"), Nothing(), Nothing(), Nothing()
+    ]
+    assert [unpad(ZERO(4), b) for b in (b"abcd", b"ab\0\0")] == [
+        Just(b"abcd"),
+        Nothing(),
+    ]
+    assert type(raised(() => pad(PKCS7(256), b""))) is ErrorCall
+
+
+@pytest.mark.parametrize("state, output, key, message, digest", vectors.SKEIN)
+def test_skein(state, output, key, message, digest) -> None:
+    alg = Skein(state, output)
+    assert skeinMAC(alg, hexed(key), hexed(message)).hex() == digest
+    data = hexed(message)
+    ctx = reduce(
+        skeinUpdate, [data[:31], data[31:96], b"", data[96:]], skeinInit(alg, hexed(key))
+    )
+    assert skeinFinalize(ctx).hex() == digest
+
+
+def test_skein_names() -> None:
+    assert skeinHash(Skein_512_256(), b"abc") == skeinHash(Skein(512, 256), b"abc")
+    assert len(skeinHash(Skein_1024_384(), b"")) == 48
+    # A result that takes more than one block.
+    assert (
+        len(set(skeinHash(Skein(256, 1024), b"")[i : i + 32] for i in range(0, 128, 32)))
+        == 4
+    )
+
+
+def test_long_messages() -> None:
+    # From OpenSSL, by way of crypton's tests.
+    def pattern(a: int, b: int, n: int) -> bytes = bytes(
+        (i * a + b) % 256 for i in range(n)
+    )
+
+    cipher = aes(bytes(range(0x40, 0x50)).hex())
+    aead = throwCryptoError(
+        aeadInit(AEAD_GCM(), cipher, bytes(0xF0 - i for i in range(12)))
+    )
+    assert LONG_GCM == [
+        (
+            aad, size, tag.unAuthTag.hex(), hashlib.sha256(encrypted).hexdigest()
+        )
+        for aad, size, _, _ in LONG_GCM
+        for tag, encrypted in [aeadSimpleEncrypt(
+            aead, pattern(3, 1, aad), pattern(7, 3, size), 16
+        )]
+    ]
+
+
+LONG_GCM = [
+    (
+        0,
+        0,
+        "b74b23403614ec896e0cbe06b8727980",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ),
+    (
+        0,
+        97,
+        "da50ecfaede5e4ca519d42e30bf76b96",
+        "5491f4cc3036a17ebeeb16a35974e0aca75153091b12ccd201709fc1a13b0331",
+    ),
+    (
+        0,
+        289,
+        "3545d640af6c5d5ac273938e4f9e6f08",
+        "ce08826c1030d8daf801d74785d34bbe25b543525090a9298f48c41c16900cee",
+    ),
+    (
+        0,
+        1024,
+        "835edf28202e9f21eed1dc5c993d51a5",
+        "472952faa4e7ebea8c5795a68b1bf0df048ea6d7120cb17d259f00feab674f22",
+    ),
+    (
+        20,
+        0,
+        "28f8faef7cf967847b7d04a63b20605c",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ),
+    (
+        20,
+        97,
+        "24285123bc1e28ec9d4f989785b48c33",
+        "5491f4cc3036a17ebeeb16a35974e0aca75153091b12ccd201709fc1a13b0331",
+    ),
+    (
+        20,
+        289,
+        "4e477c8c3c62d6bae0b7621761853a78",
+        "ce08826c1030d8daf801d74785d34bbe25b543525090a9298f48c41c16900cee",
+    ),
+    (
+        20,
+        1024,
+        "6ebb6d024fd1f02a86eef6bdf4e79d21",
+        "472952faa4e7ebea8c5795a68b1bf0df048ea6d7120cb17d259f00feab674f22",
+    ),
+]
+
+
+# Web.ClientSession:
+
+key = either(error, ident, Session.initKey(bytes(range(96))))
+
+
+def test_sessions() -> None:
+    iv: T.Any = Session.mkIV(bytes(range(16)))
+    cookie = Session.encrypt(key, iv.x, b"user=7")
+    assert (
+        cookie
+        == b"bE03S3x7CHu67AzwWDldjidzypcLYhRsFVuROa4nb+AAAQIDBAUGBwgJCgsMDQ4PpS4Ckj7/"
+    )
+    assert Session.decrypt(key, cookie) == Just(b"user=7")
+    fresh = unIO(Session.encryptIO(key, b""))
+    assert fresh != unIO(Session.encryptIO(key, b""))
+    assert Session.decrypt(key, fresh) == Just(b"")
+    other: T.Any = unIO(Session.randomKey)
+    assert [
+        Session.decrypt(k, c) for k, c in [
+            (other[1], cookie),
+            (key, b"A" + cookie[1:]),
+            (key, b"!"),
+            (key, b""),
+            (key, cookie[:40]),
+        ]
+    ] == [Nothing()] * 5
+    assert isNothing(Session.mkIV(b"short"))
+    assert Session.initKey(b"") == Left("Web.ClientSession.initKey: length of 0 /= 96.")
+    assert repr(key) == "<Web.ClientSession.Key>"
+
+
+def test_keys_that_are_kept(tmp_path, monkeypatch, capsys) -> None:
+    path = str(tmp_path / "key.aes")
+    first = unIO(Session.getKey(path))
+    assert unIO(Session.getKey(path)) == first != key
+    (tmp_path / "key.aes").write_bytes(b"broken")
+    assert unIO(Session.getKey(path)) != first
+    assert len((tmp_path / "key.aes").read_bytes()) == 96
+    monkeypatch.setenv("SESSION_KEY", "not a key")
+    made = unIO(Session.getKeyEnv("SESSION_KEY"))
+    assert unIO(Session.getKeyEnv("SESSION_KEY")) == made
+    value: T.Any = unIO(lookupEnv("SESSION_KEY"))
+    assert capsys.readouterr().out == f"SESSION_KEY={value.x}\n"

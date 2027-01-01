@@ -1,0 +1,397 @@
+"""
+Yesod.Form.Types: what forms are made of.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, bind, \fmap, mappend, pure
+from prelude.base.deriving import Bounded, Enum, Read, deriving
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Monad.Trans.RWS import RWST
+from prelude.Control.Monad.Trans.Writer import WriterT
+from prelude.Text.Blaze.Html import Html
+from prelude.Text.Blaze.Internal import AttributeValue, toMarkup, toValue
+from prelude.Text.Shakespeare.I18N import Lang
+from prelude.Yesod.Core.Types import FileInfo, WidgetFor
+
+
+# A form's results:
+
+
+union FormResult[A]:
+    """
+    data FormResult a = FormMissing | FormFailure [Text] | FormSuccess a
+    -- FormMissing is for a form that hasn't been sent
+    """
+    data FormMissing()
+    data FormFailure(errors: str[])
+    data FormSuccess(result: A)
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> FormResult[B]
+            case(FormSuccess(x), func) = FormSuccess(func(x))
+            case(FormFailure(errors), _) = FormFailure(errors)
+            case(FormMissing(), _) = FormMissing()
+
+        @staticmethod
+        def __pure__[B](x: B) -> FormResult[B] = FormSuccess(x)
+
+        # every field's errors are kept
+        case def __ap__:
+            type(self, other: FormResult[T.Any]) -> FormResult[T.Any]
+            case(FormSuccess(f), FormSuccess(x)) = FormSuccess(T.cast(T.Any, f)(x))
+            case(FormFailure(xs), FormFailure(ys)) = FormFailure([*xs, *ys])
+            case(FormFailure(xs), _) = FormFailure(xs)
+            case(_, FormFailure(ys)) = FormFailure(ys)
+            case(_, _) = FormMissing()
+
+        @staticmethod
+        def __empty__() -> FormResult[T.Any] = FormMissing()
+
+        case def __alt__[B]:
+            type(self, other: FormResult[B]) -> FormResult[A | B]
+            case(FormFailure(xs), _) = FormFailure(xs)
+            case(_, FormFailure(ys)) = FormFailure(ys)
+            case(FormMissing(), other) = other
+            case(FormSuccess(x), _) = FormSuccess(x)
+
+        @staticmethod
+        def __mempty__() -> FormResult[T.Any] =
+            from prelude.base.classes import mempty
+            FormSuccess(mempty)
+
+        def __mappend__[B](self, other: FormResult[B]) -> FormResult[A | B] =
+            self.__fmap__(x => y => mappend(x, y)).__ap__(other)
+
+        case def __toList__:
+            type(self) -> A[]
+            case(FormSuccess(x)) = [x]
+            case(_) = []
+
+        case def __traverse__:
+            type(self, func: A -> T.Any) -> T.Any
+            case(FormSuccess(x), func) = fmap(FormSuccess, func(x))
+            case(FormFailure(errors), _) = pure(FormFailure(errors))
+            case(FormMissing(), _) = pure(FormMissing())
+
+
+@deriving(Enum, Bounded)
+union Enctype:
+    """
+    data Enctype = UrlEncoded | Multipart
+    -- how a form has to be sent, for its enctype attribute: with any files,
+    --  it's Multipart
+    """
+    data UrlEncoded()
+    data Multipart()
+
+    with:
+        case def __str__:
+            type(self) -> str
+            case(UrlEncoded()) = "application/x-www-form-urlencoded"
+            case(Multipart()) = "multipart/form-data"
+
+        def __toMarkup__(self) -> Html = toMarkup(str(self))
+
+        def __toValue__(self) -> AttributeValue = toValue(str(self))
+
+        @staticmethod
+        def __mempty__() -> Enctype = UrlEncoded()
+
+        case def __mappend__:
+            type(self, other: Enctype) -> Enctype
+            case(UrlEncoded(), UrlEncoded()) = UrlEncoded()
+            case(_, _) = Multipart()
+
+
+# What forms say:
+
+
+@deriving(Read)
+union FormMessage:
+    """
+    data FormMessage = MsgInvalidInteger Text | MsgInvalidNumber Text | ...
+    -- what can be wrong with a form, and the words of some fields. A site's
+    --  __renderFormMessage__(langs, message) says it, or if it has none,
+    --  defaultFormMessage, in English. prelude.Yesod.Form.I18n has others.
+    """
+    data MsgInvalidInteger(text: str)
+    data MsgInvalidNumber(text: str)
+    data MsgInvalidEntry(text: str)
+    data MsgInvalidUrl(text: str)
+    data MsgInvalidEmail(text: str)
+    data MsgInvalidTimeFormat()
+    data MsgInvalidHour(text: str)
+    data MsgInvalidMinute(text: str)
+    data MsgInvalidSecond(text: str)
+    data MsgInvalidDay()
+    data MsgCsrfWarning()
+    data MsgValueRequired()
+    data MsgInputNotFound(name: str)
+    data MsgSelectNone()
+    data MsgInvalidBool(text: str)
+    data MsgBoolYes()
+    data MsgBoolNo()
+    data MsgDelete()
+    data MsgInvalidHexColorFormat(text: str)
+    data MsgInvalidDatetimeFormat(text: str)
+
+    with:
+        case def __renderMessage__:
+            type(self, master: T.Any, langs: Lang[]) -> str
+            case(self, master, langs if master `defines` "__renderFormMessage__") =
+                method(master, "__renderFormMessage__")(langs, self)
+            case(self, _, _) =
+                from prelude.Yesod.Form.I18n.English import englishFormMessage
+                englishFormMessage(self)
+
+
+# The monads of forms:
+
+
+union Ints:
+    """
+    data Ints = IntCons Int Ints | IntSingle Int
+    -- what fields' names are made from
+    """
+    data IntCons(head: int, tail: Ints)
+    data IntSingle(value: int)
+
+    with:
+        case def __str__:
+            type(self) -> str
+            case(IntCons(i, rest)) = f"{i}-{rest}"
+            case(IntSingle(i)) = str(i)
+
+        def __show__(self) -> str = str(self)
+
+
+#: type Env = Map Text [Text]
+#: -- the values of each of a form's fields, by their names
+type Env = T.Mapping[str, str[]]
+#: type FileEnv = Map Text [FileInfo]
+type FileEnv = T.Mapping[str, FileInfo[]]
+
+#: -- what forms know: what was sent, if it was, and the site and languages
+type FormEnv = (Maybe[(Env; FileEnv)]; T.Any; Lang[])
+
+#: type MForm m a = RWST (Maybe (Env, FileEnv), HandlerSite m, [Lang]) Enctype Ints m a
+#: -- a form whose fields can be put anywhere in a page
+type MForm[M, A] = RWST[FormEnv, Enctype, Ints, M, A]
+#: type WForm m a = MForm (WriterT [FieldView (HandlerSite m)] m) a
+#: -- a form that collects its fields' views, as AForm does, but is a monad
+type WForm[M, A] = RWST[FormEnv, Enctype, Ints, WriterT[FieldView[], M, T.Any], A]
+
+
+data FieldView(
+    fvLabel: Html,
+    fvTooltip: Maybe[Html],
+    fvId: str,
+    fvInput: WidgetFor[T.Any, Unit],
+    fvErrors: Maybe[Html],
+    fvRequired: bool,
+):
+    """
+    data FieldView site = FieldView
+        { fvLabel :: Html
+        , fvTooltip :: Maybe Html
+        , fvId :: Text
+        , fvInput :: WidgetFor site ()
+        , fvErrors :: Maybe Html
+        , fvRequired :: Bool
+        }
+    -- a field as it's shown, with what was sent and what's wrong with that
+    """
+
+
+data AForm[M, A](
+    unAForm: ((T.Any; Lang[]), Maybe[(Env; FileEnv)], Ints) -> T.Any,
+) from Monadic[A]:
+    """
+    newtype AForm m a = AForm
+        { unAForm :: (HandlerSite m, [Text]) -> Maybe (Env, FileEnv) -> Ints
+            -> m (FormResult a, [FieldView (HandlerSite m)] -> [FieldView (HandlerSite m)], Ints, Enctype)
+        }
+    -- a form whose fields are shown one after another (here, with a list of
+    --  their views). It's Applicative, so that all of its fields are there
+    --  whatever is wrong with some: Person <$> areq(...) <*> areq(...). As a
+    --  Monad, a field that isn't right hides those after it.
+    """
+
+    def __fmap__[B](self, func: A -> B) -> AForm[M, B] =
+        _with_result(.__fmap__(func), self)
+
+    @staticmethod
+    def __pure__[B](x: B) -> AForm[T.Any, B] =
+        AForm((_site, _env, ints) => pure((FormSuccess(x), [], ints, UrlEncoded())))
+
+    def __ap__(self, other: T.Any) -> AForm[M, T.Any] =
+        _followed(self, res => Right(_with_result(res.__ap__, _as_form(other))))
+
+    def __bind__[B](self, func: A -> AForm[M, B]) -> AForm[M, B] =
+        _followed(self, _next$(func))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> AForm[T.Any, T.Any] = AForm(
+        (_site, _env, ints) => fmap(
+            x => (FormSuccess(x), [], ints, UrlEncoded()), m
+        )
+    )
+
+    @staticmethod
+    def __mempty__() -> AForm[T.Any, T.Any] =
+        from prelude.base.classes import mempty
+        AForm.__pure__(mempty)
+
+    def __mappend__(self, other: AForm[T.Any, T.Any]) -> AForm[M, T.Any] =
+        self.__fmap__(x => y => mappend(x, y)).__ap__(other)
+
+    def __repr__(self) -> str = "<AForm>"
+
+
+def _with_result(
+    func: FormResult[T.Any] -> FormResult[T.Any],
+    form: AForm[T.Any, T.Any],
+) -> AForm[T.Any, T.Any] = AForm(
+    (site, env, ints) => fmap(
+        (def ((res, *rest)) => (func(res), *rest)), form.unAForm(site, env, ints)
+    )
+)
+
+
+case def _next:
+    """What comes after a form in a do block: nothing, if it's not right."""
+    type(
+        func: T.Any -> T.Any,
+        result: FormResult[T.Any],
+    ) -> Either[FormResult[T.Any], AForm[T.Any, T.Any]]
+    case(func, FormSuccess(x)) = Right(_as_form(func(x)))
+    case(_, failed) = Left(failed)
+
+
+def _followed(
+    form: AForm[T.Any, T.Any],
+    next_: FormResult[T.Any] -> Either[FormResult[T.Any], AForm[T.Any, T.Any]],
+) -> AForm[T.Any, T.Any] =
+    """A form, and another one after it, which is found by the first one's result."""
+    AForm(
+        (site, env, ints) => form.unAForm(site, env, ints) `bind` (
+            found => _go_on(site, env, found, next_(found[0]))
+        )
+    )
+
+
+case def _go_on:
+    type(
+        site: (T.Any; Lang[]),
+        env: Maybe[(Env; FileEnv)],
+        found: (FormResult[T.Any]; FieldView[]; Ints; Enctype),
+        rest: Either[FormResult[T.Any], AForm[T.Any, T.Any]],
+    ) -> T.Any
+    case(_, _, (_, *found), Left(failed)) = pure((failed, *found))
+    case(site, env, (_, views, ints, enctype), Right(form)) = fmap(
+        (def ((res, more, ints2, enctype2)) => (
+            res, [*views, *more], ints2, mappend(enctype, enctype2)
+        )),
+        form.unAForm(site, env, ints),
+    )
+
+
+def _as_form(m: T.Any) -> AForm[T.Any, T.Any] = m `asTypeOf` _EXAMPLE
+
+
+_EXAMPLE = AForm.__pure__(())
+
+
+# Fields:
+
+
+data FieldSettings(
+    fsLabel: T.Any,
+    fsTooltip: Maybe[T.Any] = nothing,
+    fsId: Maybe[str] = nothing,
+    fsName: Maybe[str] = nothing,
+    fsAttrs: (str; str)[] = (),
+):
+    """
+    data FieldSettings master = FieldSettings
+        { fsLabel :: SomeMessage master
+        , fsTooltip :: Maybe (SomeMessage master)
+        , fsId :: Maybe Text
+        , fsName :: Maybe Text
+        , fsAttrs :: [(Text, Text)]
+        }
+    -- the label and tooltip are any messages, or strs. Wherever there are
+    --  settings, just a label can be given instead.
+    """
+
+
+#: type FieldViewFunc m a = Text -> Text -> [(Text, Text)] -> Either Text a -> Bool -> WidgetFor (HandlerSite m) ()
+#: -- how to show a field, given its id and name, any more attributes, its
+#: --  value, or what was sent if it's no value, and whether it's required
+type FieldViewFunc[A] = (
+    str, str, (str; str)[], Either[str, A], bool
+) -> WidgetFor[T.Any, Unit]
+
+
+data Field[M, A](
+    fieldParse: (str[], FileInfo[]) -> T.Any,
+    fieldView: FieldViewFunc[A],
+    fieldEnctype: Enctype = UrlEncoded(),
+):
+    """
+    data Field m a = Field
+        { fieldParse :: [Text] -> [FileInfo] -> m (Either (SomeMessage (HandlerSite m)) (Maybe a))
+        , fieldView :: FieldViewFunc m a
+        , fieldEnctype :: Enctype
+        }
+    -- a kind of field: what was sent as a value, or Nothing if it was left
+    --  empty, or what's wrong with it; and its HTML
+    """
+
+
+__all__ = [
+    "AForm",
+    "Enctype",
+    "Env",
+    "Field",
+    "FieldSettings",
+    "FieldView",
+    "FieldViewFunc",
+    "FileEnv",
+    "FormEnv",
+    "FormFailure",
+    "FormMessage",
+    "FormMissing",
+    "FormResult",
+    "FormSuccess",
+    "IntCons",
+    "Ints",
+    "IntSingle",
+    "MForm",
+    "MsgBoolNo",
+    "MsgBoolYes",
+    "MsgCsrfWarning",
+    "MsgDelete",
+    "MsgInputNotFound",
+    "MsgInvalidBool",
+    "MsgInvalidDatetimeFormat",
+    "MsgInvalidDay",
+    "MsgInvalidEmail",
+    "MsgInvalidEntry",
+    "MsgInvalidHexColorFormat",
+    "MsgInvalidHour",
+    "MsgInvalidInteger",
+    "MsgInvalidMinute",
+    "MsgInvalidNumber",
+    "MsgInvalidSecond",
+    "MsgInvalidTimeFormat",
+    "MsgInvalidUrl",
+    "MsgSelectNone",
+    "MsgValueRequired",
+    "Multipart",
+    "UrlEncoded",
+    "WForm",
+]

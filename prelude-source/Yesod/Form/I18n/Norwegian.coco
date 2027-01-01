@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.Norwegian: what forms say, in Norwegian.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def norwegianBokmålFormMessage:
+    """
+    norwegianBokmålFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Ugyldig antall: {t}"
+    case(MsgInvalidNumber(t)) = f"Ugyldig nummer: {t}"
+    case(MsgInvalidEntry(t)) = f"Ugyldig oppføring: {t}"
+    case(MsgInvalidTimeFormat()) = "Ugyldig klokkeslett, må være i formatet HH:MM[:SS]"
+    case(MsgInvalidDay()) = "Ugyldig dato, må være i formatet ÅÅÅÅ-MM-DD"
+    case(MsgInvalidUrl(t)) = f"Ugyldig URL: {t}"
+    case(MsgInvalidEmail(t)) = f"Ugyldig e-postadresse: {t}"
+    case(MsgInvalidHour(t)) = f"Ugyldig time: {t}"
+    case(MsgInvalidMinute(t)) = f"Ugyldig minutt: {t}"
+    case(MsgInvalidSecond(t)) = f"Ugyldig sekund: {t}"
+    case(MsgValueRequired()) = "Feltet er obligatorisk"
+    case(MsgInputNotFound(t)) = f"Feltet ble ikke funnet: {t}"
+    case(MsgSelectNone()) = "<Ingenting>"
+    case(MsgInvalidBool(t)) = f"Ugyldig sannhetsverdi: {t}"
+    case(MsgBoolYes()) = "Ja"
+    case(MsgBoolNo()) = "Nei"
+    case(MsgDelete()) = "Slette?"
+    case(
+        MsgCsrfWarning(),
+    ) = "Som beskyttelse mot «cross-site request forgery»-angrep, vennligst bekreft innsendt skjema."
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Ugyldig farge, må være i #rrggbb heksadesimalt format: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Ugyldig datoklokkeslett, må være i formatet ÅÅÅÅ-MM-DD(T| )HH:MM[:SS]:{t}"
+    )
+
+
+__all__ = ["norwegianBokmålFormMessage"]

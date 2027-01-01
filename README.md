@@ -182,6 +182,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Crypto.Hash` (`.Algorithms`), `prelude.Crypto.MAC.HMAC`, `prelude.Crypto.KDF.PBKDF2` (`.Scrypt`, `.HKDF`), `prelude.Crypto.OTP`, `prelude.Crypto.Random` | Hashes, message authentication, keys from passwords, and one-time passwords (from the crypton package, on Python's `hashlib`): `hashWith(SHA256(), b"hello")`, `hmac(SHA256(), key, message)` |
 | `prelude.Crypto.PubKey.RSA` (`.PKCS15`, `.PSS`, `.OAEP`), `prelude.Data.X509.Memory` | RSA keys, signatures, and encryption (crypton), and reading keys of any kind from PEM files (crypton-x509-store) |
 | `prelude.Crypto.PubKey.ECC` (`.Types`, `.Prim`, `.ECDSA`, `.DH`, `.Generate`), `prelude.Crypto.PubKey.Ed25519`, `.Ed448`, `.Curve25519`, `.Curve448`, `prelude.Crypto.Error` | Elliptic curves (crypton): signatures and shared secrets, with the SEC's 33 curves or the newer ones: `Ed25519.sign(key, public, message)`, `Curve25519.dh(theirs, mine)` |
+| `prelude.Crypto.Cipher.AES`, `.ChaCha`, `.ChaChaPoly1305`, `.Types`, `prelude.Crypto.MAC.CMAC`, `.Poly1305`, `prelude.Crypto.Data.Padding` | Encryption (crypton): AES in any mode, and ChaCha20, alone or with a tag that tells whether the message was changed: `aeadSimpleEncrypt(aead, header, message, 16)` |
+| `prelude.Crypto.Skein` | The Skein hash functions, and codes from them (the skein package) |
 | `prelude.Crypto.JWT`, `prelude.Crypto.JOSE` (`.JWK`, `.JWS`, …) | JSON web tokens, keys, and signatures (the jose package), with any kind of key: `verifyClaims(settings, keys, token)` checks who a token is from, who it's for, and when it's valid |
 | `prelude.Data.Password` (`.Scrypt`, `.PBKDF2`, `.Validate`) | Passwords, kept as hashes that are slow to guess, and policies for new ones (the password package) |
 | `prelude.Web.JWT` | JSON web tokens, signed with a secret or an RSA key (the jwt package, which is smaller than `Crypto.JWT`): `encodeSigned`, `decodeAndVerifySignature` |
@@ -344,6 +346,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.HTML.DOM`, `.TagStream` | HTML as it's found on the web, valid or not, as `Text.XML`'s documents (the html-conduit package) |
 | `prelude.Text.HTML.TagSoup` (`.Tree`, `.Match`, `.Entity`) | Pages as a list of tags, however broken they are (the tagsoup package): `[tag for tag in parseTags(page) if tag ~== "<a href>"]`, `sections`, `partitions`, `innerText`, `renderTags`, and trees of them |
 | `prelude.Text.HTML.Scalpel` | Getting values out of web pages (the scalpel package): `scrapeURL(url, chroots("div" @ hasClass("comment"), text("span" @ hasClass("author"))))`. Scrapers are monads with `<\|>`, so they go together as parsers do, and `inSerial` is for siblings that belong together |
+| `prelude.Text.HTML.SanitizeXSS` | HTML from people who aren't to be trusted, without what could run scripts (the xss-sanitize package): `sanitize(comment)` |
+| `prelude.Text.CSS.Parse`, `.Render` | CSS, taken apart into selectors and properties (the css-text package) |
+| `prelude.Text.Email.Validate`, `.Parser` | Whether something is an email address (the email-validate package): `isValid("simon@example.com")` |
 | `prelude.Commonmark` (`.Extensions`) | Markdown (the commonmark and commonmark-extensions packages): `commonmark(Html, "input", "*Hello*")`, which passes all of CommonMark's tests, with `gfmExtensions` for GitHub's tables, task lists, footnotes, and alerts, and other extensions for math, smart quotes, attributes, definition lists, …. A document can be made into any type with the right class methods |
 | `prelude.Commonmark.Pandoc`, `prelude.Text.Pandoc` (`.Definition`, `.Builder`, `.Walk`, `.Generic`, `.JSON`, `.MetaFields`, `.Arbitrary`) | Pandoc's documents (the pandoc-types and commonmark-pandoc packages): `doc(header(1, "Hello") + para("This is " + emph("quite") + " easy"))`, in the JSON that `pandoc -f json` reads; changing and collecting things anywhere in one (`walk(Inline, shout, page)`, `query(Inline, urls, page)`); filters for `pandoc --filter` (`toJSONFilter(Block, behead)`); and `commonmark(Cm, "a.md", text)` to make one from Markdown |
 | `prelude.Text.DocTemplates` | Pandoc's templates (the doctemplates package): `$for(author)$$author.name$$sep$, $endfor$`, with partials and pipes, filled in from anything that can be JSON |
@@ -351,6 +356,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Emoji` | Emojis by name (the emojis package): `emojiFromAlias("smile")`, `aliasesFromEmoji` |
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
+| `prelude.Yesod` (`.Core`, `.Form`, `.Persist`, `.Auth`, `.Static`, `.EmbeddedStatic`, `.Default`) | Web sites whose routes are a union (the yesod packages): `@mkYesodData("/hello/#name HelloR GET")`, so that links can't be broken, with pages from templates, widgets, sessions, forms that check what's sent, a database, accounts, and messages in many languages |
+| `prelude.Yesod.Test` | Tests of a site, which visit it as a browser does (the yesod-test package): `get(HomeR())`, `statusIs(200)`, `htmlAnyContain("h1", "Hello")`, and filling in forms by their labels |
+| `prelude.Web.ClientSession`, `prelude.Web.PathPieces` | Cookies that a browser can neither read nor change (the clientsession package), and types that can be a piece of a URL (path-pieces) |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
 | `prelude.Data.GraphViz` (`.Attributes.*`, `.Types.*`, `.Algorithms`, `.Commands`, …) | Drawing graphs with Graphviz (graphviz): Dot code from nodes and edges, or from `Data.Graph.Inductive`'s graphs; every attribute, with its values' types; HTML-like labels; graphs written as `do` blocks; a parser and a printer of Dot code; and running `dot`, `neato`, … |
 | `prelude.Hakyll` (`.Core.*`, `.Web.*`, …) | Static sites (hakyll): rules, compilers, routes, templates, Markdown, tags, feeds, and pagination; only what has changed is made again. `watch` serves the site as it changes, and `check` finds broken links |
@@ -609,6 +617,20 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.76.0
+
+- New: `Yesod` (**yesod**, **yesod-core**, **yesod-form**, **yesod-persistent**, **yesod-static**, **yesod-auth**): web sites whose routes are a union's constructors. Where Haskell makes code from a list of routes, `@mkYesodData(...)` and `@mkYesodDispatch(...)` decorate the two types, and a route without a handler is an error as soon as the site starts. A path's dynamic pieces are named after the constructor's fields (`/people/#key PersonR GET`), whose types say how to read them. Sites are data types with `Yesod` as a base class, whose methods such as `__isAuthorized__` and `__defaultLayout__` have defaults. `Yesod.Auth` has logging in with an email address and a password, and plugins for other ways, but not those for Google's, BrowserID's, and other companies' accounts.
+- New: `Yesod.Test` (**yesod-test**): tests that visit a site, by routes, CSS selectors, and the labels of a form's fields.
+- New: `Crypto.Cipher.AES`, `.ChaCha`, and `.ChaChaPoly1305`, with `Crypto.MAC.CMAC` and `.Poly1305` and `Crypto.Data.Padding` (**crypton**), and `Crypto.Skein` (**skein**), checked against the standards' examples. They're written in Python, and work on many blocks at a time. As with the other ciphers here, how long they take can depend on the key, so they aren't for a program whose time others can measure closely.
+- New: `Web.ClientSession` (**clientsession**) and `Web.PathPieces` (**path-pieces**).
+- New: `Text.HTML.SanitizeXSS` (**xss-sanitize**), `Text.CSS` (**css-text**), and `Text.Email.Validate` (**email-validate**). The first is stricter than Haskell's about `url`s in styles.
+- `read` and `readMaybe` read times (`Day`, `TimeOfDay`, `LocalTime`, `ZonedTime`, `UTCTime`, `DiffTime`, …), and types that say how they're read themselves now also work inside of tuples, lists, dicts, unions, and other types' fields.
+- XML elements and documents can be put into pages of `Text.Blaze` and `Text.Hamlet`.
+- Templates can call functions without arguments (`f()`) and have `!=`.
+- Fixed: `Text.HTML.DOM` put an element's attributes in reverse, and the last of two with the same name won, where browsers take the first.
+- Fixed: `Network.Wai.Parse.parseHttpAccept` left out types' parameters (`text/html;level=1`), and any digits of a quality after the third.
+- A new example, `examples/shelf.coco`: a reading group's site, with accounts, where people suggest books and vote for them.
 
 ## Changes in 0.75.0
 

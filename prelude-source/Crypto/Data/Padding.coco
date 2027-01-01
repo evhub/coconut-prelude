@@ -1,0 +1,75 @@
+"""
+Crypto.Data.Padding (the crypton package): making data as long as some number of
+blocks, and getting it back.
+
+    pad(PKCS7(16), b"hello") == b"hello" + b"\\x0b" * 11
+    unpad(PKCS7(16), pad(PKCS7(16), b"hello")) == Just(b"hello")
+"""
+
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Data.ByteArray import ByteArrayAccess, constEq, convert
+
+
+union Format:
+    """
+    data Format = PKCS5 | PKCS7 Int | ZERO Int
+    -- bytes that say how many there are (up to a size of 8 for PKCS5), or zeros
+    """
+    data PKCS5()
+    data PKCS7(size: int)
+    data ZERO(size: int)
+
+
+def pad(fmt: Format, b: ByteArrayAccess) -> bytes =
+    """
+    pad :: ByteArray byteArray => Format -> byteArray -> byteArray
+    -- with PKCS7, there's always some padding
+    """
+    _pad(fmt, convert(b))
+
+
+case def _pad:
+    type(fmt: Format, b: bytes) -> bytes
+    case(PKCS5(), b) = _pad(PKCS7(8), b)
+    case(PKCS7(size), b if 1 <= size <= 255) = b + bytes([n]) * n where:
+        n = size - len(b) % size
+    case(ZERO(size), b"" if 1 <= size) = b"\0" * size
+    case(ZERO(size), b if 1 <= size) = b + b"\0" * (-len(b) % size)
+    case(PKCS7(size), _) = error(
+        f"Crypto.Data.Padding: PKCS7 block size {size} is not between 1 and 255"
+    )
+    case(ZERO(size), _) = error(
+        f"Crypto.Data.Padding: ZERO block size {size} is not at least 1"
+    )
+
+
+def unpad(fmt: Format, b: ByteArrayAccess) -> Maybe[bytes] =
+    """
+    unpad :: ByteArray byteArray => Format -> byteArray -> Maybe byteArray
+    -- zeros can't be told from data that ends in them, so there's no way to take
+    --  those away
+    """
+    _unpad(fmt, convert(b))
+
+
+case def _unpad:
+    type(fmt: Format, b: bytes) -> Maybe[bytes]
+    case(PKCS5(), b) = _unpad(PKCS7(8), b)
+    case(PKCS7(size) | ZERO(size), b if size < 1 or not b or len(b) % size != 0) = (
+        nothing
+    )
+    case(PKCS7(size), b if size <= 255 and 1 <= b[-1] <= size) = (
+        Just(b[: -b[-1]]) if constEq(b[-b[-1] :], b[-1:] * b[-1]) else nothing
+    )
+    case(ZERO(_), b if b[-1] != 0) = Just(b)
+    case(_, _) = nothing
+
+
+__all__ = [
+    "Format",
+    "PKCS5",
+    "PKCS7",
+    "ZERO",
+    "pad",
+    "unpad",
+]

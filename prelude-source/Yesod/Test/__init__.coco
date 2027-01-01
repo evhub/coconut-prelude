@@ -1,0 +1,1288 @@
+"""
+Yesod.Test (the yesod-test package): tests of a site, which ask for its pages as
+a browser does, with its cookies, but without a server.
+
+    spec = yesodSpec(App(),
+        ydescribe("registration",
+            yit("says what's wrong", do_(
+                get(RegisterR()),
+                statusIs(200),
+                request(
+                    setMethod(b"POST"),
+                    setUrl(RegisterR()),
+                    byLabelExact("Name", ""),
+                    addToken,
+                ),
+                statusIs(200),
+                htmlAnyContain(".errors", "Value is required"),
+            )),
+        ),
+    )
+
+An example is a YesodExample, and what's in a request is a RequestBuilder. They
+are both monads, so one that goes by what it finds is a do block:
+
+    @do
+    async def example() -> YesodExample[Unit]:
+        await get(HomeR())
+        response = await getResponse
+        ...
+
+yesodSpec makes an Hspec Spec. For a test of pytest, unIO(runYesodExample(
+testApp(App()), example)) runs one. (pytest takes any function whose name starts
+with test for a test, so a module that imports testApp or testSetCookie needs
+the setting python_functions = "test_*".)
+"""
+
+import re as _re
+import sys as _sys
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.foldable import sequence_
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    error,
+    nothing,
+)
+from prelude.Data.Aeson import eitherDecode
+from prelude.Data.ByteString.Base64 import encode
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.Time.Clock import getCurrentTime
+import prelude.Network.HTTP.Types as _HTTP
+from prelude.Network.HTTP.Types import Header, http11
+from prelude.Network.Wai import Application, Middleware, defaultRequest
+from prelude.Network.Wai.Test import SRequest, SResponse, runSession, setPath, srequest
+import prelude.Test.HUnit as _HUnit
+from prelude.Test.Hspec.Core.Hooks import before
+from prelude.Test.Hspec.Core.Spec import Spec, describe, it
+from prelude.Text.Blaze.Html import toHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.HTML.DOM import parseLBS
+from prelude.Text.XML.Cursor import (
+    Cursor,
+    attribute,
+    attributeIs,
+    child,
+    content,
+    descendant,
+    element,
+    fromDocument,
+)
+from prelude.typevars import TypeForm
+from prelude.Web.Cookie import SetCookie, parseSetCookie, renderCookiesBS
+from prelude.Yesod.Core.Dispatch import toWaiAppPlain
+from prelude.Yesod.Core.Handler import (
+    defaultCsrfCookieName,
+    defaultCsrfHeaderName,
+    toTextUrl,
+)
+from prelude.Yesod.Core.Internal.Run import runFakeHandler
+from prelude.Yesod.Core.Json import contentTypeHeaderIsJson
+from prelude.Yesod.Core.Types import Logger
+from prelude.Yesod.Routes.Class import parseRoute
+from prelude.Yesod.Test.Internal import contentTypeHeaderIsUtf8, getBodyTextPreview
+from prelude.Yesod.Test.Internal.SIO import (
+    SIO,
+    evalSIO,
+    execSIO,
+    getSIO,
+    modifySIO,
+    putSIO,
+)
+from prelude.Yesod.Test.TransversingCSS import (
+    HtmlLBS,
+    Query,
+    findAttributeBySelector,
+    findBySelector,
+)
+
+#: type Cookies = M.Map ByteString Cookie.SetCookie
+type Cookies = T.Mapping[bytes, SetCookie]
+
+
+data YesodExampleData(
+    yedApp: Application,
+    yedSite: T.Any,
+    yedCookies: Cookies = fd{},
+    yedResponse: Maybe[SResponse] = nothing,
+):
+    """
+    data YesodExampleData site = YesodExampleData
+        { yedApp :: Application
+        , yedSite :: site
+        , yedCookies :: Cookies
+        , yedResponse :: Maybe SResponse
+        }
+    -- what an example is at: its cookies, and the last response
+    """
+
+
+#: type YesodExample site = SIO (YesodExampleData site)
+#: -- (here, without the site's type)
+type YesodExample[A] = SIO[YesodExampleData, A]
+
+
+union RequestPart:
+    data ReqKvPart(partName: str, partValue: str)
+    data ReqFilePart(partName: str, partPath: str, partBytes: bytes, partMime: str)
+
+
+type _PostData = RequestPart[] | bytes
+
+
+data RequestBuilderData(
+    rbdSite: T.Any,
+    rbdResponse: Maybe[SResponse] = nothing,
+    rbdMethod: bytes = b"GET",
+    rbdPath: str[] = (),
+    rbdGets: (bytes; Maybe[bytes])[] = (),
+    rbdHeaders: Header[] = (),
+    rbdPostData: _PostData = (),
+):
+    """
+    data RequestBuilderData site = RequestBuilderData
+        { rbdPostData :: RBDPostData
+        , rbdResponse :: Maybe SResponse
+        , rbdMethod :: H.Method
+        , rbdSite :: site
+        , rbdPath :: [T.Text]
+        , rbdGets :: H.Query
+        , rbdHeaders :: H.RequestHeaders
+        }
+    """
+
+
+#: type RequestBuilder site = SIO (RequestBuilderData site)
+type RequestBuilder[A] = SIO[RequestBuilderData, A]
+
+
+# Specs:
+
+
+#: type TestApp site = (site, Middleware)
+type TestApp = (T.Any; Middleware)
+
+#: type YSpec site = Hspec.SpecWith (TestApp site)
+type YSpec = Spec
+
+#: type YesodSpec site = Writer [YesodSpecTree site] ()
+#: -- (here, an Hspec Spec, whose examples need a TestApp)
+type YesodSpec = Spec
+
+
+def testApp(site: T.Any, middleware: Middleware = ident) -> TestApp =
+    """
+    testApp :: site -> Middleware -> TestApp site
+    """
+    (site, middleware)
+
+
+def do_(*examples: SIO[T.Any, T.Any]) -> SIO[T.Any, Unit] =
+    """
+    do_ -- (not in Haskell: a do block of things whose results don't matter)
+    """
+    T.cast(T.Any, SIO.resolve(sequence_(examples)))
+
+
+#: ydescribe :: String -> YesodSpec site -> YesodSpec site
+ydescribe = describe
+
+
+def yit(label: str, *examples: YesodExample[T.Any]) -> YesodSpec =
+    """
+    yit :: String -> YesodExample site () -> YesodSpec site
+    -- an example, which can be several things to do, one after another
+    """
+    it(label, do_(*examples))
+
+
+def yesodSpec(site: T.Any, *specs: YesodSpec) -> Spec =
+    """
+    yesodSpec :: YesodDispatch site => site -> YesodSpec site -> Hspec.Spec
+    """
+    yesodSpecWithSiteGenerator(IO.__pure__(site), *specs)
+
+
+def yesodSpecWithSiteGenerator(make: IO[T.Any], *specs: YesodSpec) -> Spec =
+    """
+    yesodSpecWithSiteGenerator :: YesodDispatch site => IO site -> YesodSpec site -> Hspec.Spec
+    -- with a new site for each example
+    """
+    before(make.__fmap__(testApp), *specs)
+
+
+def yesodSpecApp(site: T.Any, make: IO[Application], *specs: YesodSpec) -> Spec =
+    """
+    yesodSpecApp :: YesodDispatch site => site -> IO Application -> YesodSpec site -> Hspec.Spec
+    -- with an application that isn't only the site, such as one with middleware
+    """
+    before(make.__fmap__(app => testApp(site, const(app))), *specs)
+
+
+@do
+async def runYesodExample[A](app: TestApp, example: YesodExample[A]) -> IO[A]:
+    """
+    runYesodExample -- (not in Haskell: runs an example outside of Hspec)
+    """
+    site, middleware = app
+    wai_app = await toWaiAppPlain(site)
+    return evalSIO(example, YesodExampleData(middleware(wai_app), site))
+
+
+#: getTestYesod :: YesodExample site site
+getTestYesod: YesodExample[T.Any] = getSIO.__fmap__(.yedSite)
+
+#: getResponse :: YesodExample site (Maybe SResponse)
+getResponse: YesodExample[Maybe[SResponse]] = getSIO.__fmap__(.yedResponse)
+
+
+@do
+async def testModifySite(
+    func: T.Any -> IO[(T.Any; Middleware)],
+) -> YesodExample[Unit]:
+    """
+    testModifySite :: YesodDispatch site => (site -> IO (site, Middleware)) -> YesodExample site ()
+    -- goes on with another site, which is made from this one
+    """
+    site, middleware = await liftIO(func(await getTestYesod))
+    app = await liftIO(toWaiAppPlain(site))
+    return modifySIO(._replace(yedSite=site, yedApp=middleware(app)))
+
+
+def testSetCookie(cookie: SetCookie) -> YesodExample[Unit] =
+    """
+    testSetCookie :: Cookie.SetCookie -> YesodExample site ()
+    """
+    testModifyCookies(cookies => fd{**cookies, cookie.setCookieName: cookie})
+
+
+def testDeleteCookie(name: bytes) -> YesodExample[Unit] =
+    """
+    testDeleteCookie :: ByteString -> YesodExample site ()
+    """
+    testModifyCookies(cookies => fd{k: v for k, v in cookies.items() if k != name})
+
+
+def testModifyCookies(func: Cookies -> Cookies) -> YesodExample[Unit] =
+    """
+    testModifyCookies :: (Cookies -> Cookies) -> YesodExample site ()
+    """
+    modifySIO(data_ => data_._replace(yedCookies=func(data_.yedCookies)))
+
+
+#: testClearCookies :: YesodExample site ()
+testClearCookies: YesodExample[Unit] = testModifyCookies(const(fd{}))
+
+
+# What's wrong, and where to look:
+
+
+def _io(action: IO[T.Any]) -> SIO[T.Any, T.Any] = SIO.over(liftIO(action))
+
+
+def _fail(reason: str) -> SIO[T.Any, T.Any] =
+    """failure"""
+    _io(_HUnit.assertFailure(reason))
+
+
+def _assert(message: str, ok: T.Any) -> YesodExample[Unit] =
+    _io(_HUnit.assertBool(message, bool(ok)))
+
+
+@do
+async def _with_response(
+    why: str,
+    func: SResponse -> SIO[T.Any, T.Any],
+) -> SIO[T.Any, T.Any]:
+    """withResponse', in an example or a request."""
+    state = await getSIO
+    response = (
+        state.yedResponse if state `isinstance` YesodExampleData else state.rbdResponse
+    )
+    return (
+        func(response.x)
+        if response `isinstance` Just
+        else _fail("There was no response, you should make a request." + why)
+    )
+
+
+def withResponse[A](func: SResponse -> YesodExample[A]) -> YesodExample[A] =
+    """
+    withResponse :: (SResponse -> YesodExample site a) -> YesodExample site a
+    -- with the last response, which there has to be
+    """
+    _with_response("", func)
+
+
+def parseHTML(html: HtmlLBS) -> Cursor =
+    """
+    parseHTML :: HtmlLBS -> Cursor
+    """
+    fromDocument(parseLBS(html))
+
+
+def _query(query: Query) -> SIO[T.Any, str[]] = _with_response(
+    " A response was needed because: \n - Tried to read the HTML of a previous response.",
+    response => either(
+        err => _fail(f"{query} did not parse: {err}"),
+        SIO.__pure__,
+        findBySelector(response.simpleBody, query),
+    ),
+)
+
+
+def htmlQuery(query: Query) -> YesodExample[HtmlLBS[]] =
+    """
+    htmlQuery :: Query -> YesodExample site [HtmlLBS]
+    -- the HTML of everything that a CSS selector matches
+    """
+    _query(query).__fmap__(found => [s.encode() for s in found])
+
+
+# Assertions:
+
+
+def assertEq[A](message: str, expected: A, actual: A) -> YesodExample[Unit] =
+    """
+    assertEq :: (Eq a, Show a) => String -> a -> a -> YesodExample site ()
+    """
+    _io(_HUnit.assertEqual(f"Assertion: {message}\n", expected, actual))
+
+
+def assertNotEq[A](message: str, a: A, b: A) -> YesodExample[Unit] =
+    """
+    assertNotEq :: (Eq a, Show a) => String -> a -> a -> YesodExample site ()
+    """
+    _assert(f"Assertion: {message}\nBoth arguments:  {show(a)}\n", a != b)
+
+
+def assertEqualNoShow[A](message: str, a: A, b: A) -> YesodExample[Unit] =
+    """
+    assertEqualNoShow :: Eq a => String -> a -> a -> YesodExample site ()
+    """
+    _assert(message, a == b)
+
+
+#: assertEqual :: Eq a => String -> a -> a -> YesodExample site ()
+assertEqual = assertEqualNoShow
+
+
+def _header(name: CI[bytes] | str, response: SResponse) -> bytes? =
+    next((v for k, v in response.simpleHeaders if k == _header_name(name)), None)
+
+
+case def _header_name:
+    type(name: CI[bytes] | bytes | str) -> CI[bytes]
+    case(name `isinstance` str) = mk(name.encode())
+    case(name `isinstance` bytes) = mk(name)
+    case(name) = name
+
+
+def _preview(response: SResponse) -> str =
+    """The page, if it's text."""
+    (
+        ". For debugging, the body was: " + getBodyTextPreview(response.simpleBody)
+        if contentTypeHeaderIsUtf8(_header("Content-Type", response) ?? b"")
+        else ""
+    )
+
+
+def statusIs(expected: int) -> YesodExample[Unit] =
+    """
+    statusIs :: Int -> YesodExample site ()
+    """
+    withResponse(response => _assert(
+        f"Expected status was {expected} but received status was "
+        + f"{response.simpleStatus.statusCode}{_preview(response)}",
+        response.simpleStatus.statusCode == expected,
+    ))
+
+
+def assertHeader(name: CI[bytes] | str, value: bytes) -> YesodExample[Unit] =
+    """
+    assertHeader :: CI ByteString -> ByteString -> YesodExample site ()
+    """
+    withResponse(response => _assert(
+        f"Expected header {show(_header_name(name))} to be {show(value)}, but "
+        + (
+            "it was not present"
+            if _header(name, response) is None
+            else "received " + show(_header(name, response))
+        ),
+        _header(name, response) == value,
+    ))
+
+
+def assertNoHeader(name: CI[bytes] | str) -> YesodExample[Unit] =
+    """
+    assertNoHeader :: CI ByteString -> YesodExample site ()
+    """
+    withResponse(response => _assert(
+        f"Unexpected header {show(_header_name(name))} containing {show(_header(name, response))}",
+        _header(name, response) is None,
+    ))
+
+
+def _text(response: SResponse) -> str = response.simpleBody.decode("utf-8", "replace")
+
+
+def bodyEquals(text: str) -> YesodExample[Unit] =
+    """
+    bodyEquals :: String -> YesodExample site ()
+    """
+    withResponse(response => _assert(
+        f"Expected body to equal:\n\t{text}\nActual is:\n\t{_text(response)}",
+        response.simpleBody == text.encode(),
+    ))
+
+
+def bodyContains(text: str) -> YesodExample[Unit] =
+    """
+    bodyContains :: String -> YesodExample site ()
+    """
+    withResponse(response => _assert(
+        f"Expected body to contain `{text}`{_preview(response)}", text in _text(response)
+    ))
+
+
+def bodyNotContains(text: str) -> YesodExample[Unit] =
+    """
+    bodyNotContains :: String -> YesodExample site ()
+    """
+    withResponse(response => _assert(
+        f"Expected body to not contain `{text}`{_preview(response)}",
+        text not in _text(response),
+    ))
+
+
+def _contains(text: str) -> str -> bool = (renderHtml(toHtml(text)) in .)
+
+
+def _matched(query: Query, func: str[] -> YesodExample[T.Any]) -> YesodExample[T.Any] =
+    """What to do with what a query matches, if that's anything."""
+    _query(query).__bind__(
+        found => func(found) if found else _fail("Nothing matched css query: " + query)
+    )
+
+
+def htmlAllContain(query: Query, text: str) -> YesodExample[Unit] =
+    """
+    htmlAllContain :: Query -> String -> YesodExample site ()
+    -- that everything a CSS selector matches has some text in it
+    """
+    _matched(query, found => _assert(
+        f"Not all {query} contain {text} matches: {show(found)}",
+        all(map(_contains(text), found)),
+    ))
+
+
+def htmlAnyContain(query: Query, text: str) -> YesodExample[Unit] =
+    """
+    htmlAnyContain :: Query -> String -> YesodExample site ()
+    """
+    _matched(query, found => _assert(
+        f"None of {query} contain {text} matches: {show(found)}",
+        any(map(_contains(text), found)),
+    ))
+
+
+@do
+async def htmlNoneContain(query: Query, text: str) -> YesodExample[Unit]:
+    """
+    htmlNoneContain :: Query -> String -> YesodExample site ()
+    """
+    found = list(filter(_contains(text), await _query(query)))
+    return _assert(
+        f"Found {len(found)} instances of {text} in {query} elements", not found
+    )
+
+
+def htmlCount(query: Query, expected: int) -> YesodExample[Unit] =
+    """
+    htmlCount :: Query -> Int -> YesodExample site ()
+    """
+    _query(query).__bind__(found => _assert(
+        f"Expected {expected} elements to match {query}, found {len(found)}",
+        len(found) == expected,
+    ))
+
+
+def requireJSONResponse[A](tp: TypeForm[A]) -> YesodExample[A] =
+    """
+    requireJSONResponse :: FromJSON a => YesodExample site a
+    -- what's in the last response, as some type
+    """
+    withResponse(response => (
+        either(
+            err => _fail(
+                f"Failed to parse JSON response; error: {err}"
+                + f" JSON: {getBodyTextPreview(response.simpleBody)}"
+            ),
+            SIO.__pure__,
+            eitherDecode(tp, response.simpleBody),
+        )
+        if contentTypeHeaderIsJson(_header("Content-Type", response) ?? b"")
+        else _fail(
+            "Expected `Content-Type: application/json` in the headers, got: "
+            + show(response.simpleHeaders)
+        )
+    ))
+
+
+def _print(text: str) -> SIO[T.Any, Unit] =
+    _io(IO(() => _sys.stderr.write(text + "\n")).__fmap__(const(())))
+
+
+#: printBody :: YesodExample site ()
+#: -- shows the last response, for finding out what's wrong with a test
+printBody: YesodExample[Unit] = withResponse(response => _print(_text(response)))
+
+
+def printMatches(query: Query) -> YesodExample[Unit] =
+    """
+    printMatches :: Query -> YesodExample site ()
+    """
+    _query(query).__bind__(found => _print(show(found)))
+
+
+@do
+async def _browse(page: bytes) -> IO[Unit]:
+    from prelude.System.Directory import getTemporaryDirectory
+    from prelude.System.IO import hClose, openBinaryTempFile
+    from prelude.Data.ByteString import hPut
+    import webbrowser
+    import pathlib
+    path, handle = await openBinaryTempFile(
+        await getTemporaryDirectory, "yesod-test-response.html"
+    )
+    await hPut(handle, page)
+    await hClose(handle)
+    return IO(() => webbrowser.open(pathlib.Path(path).as_uri())).__fmap__(const(()))
+
+
+#: browseBody :: YesodExample site ()
+#: -- opens the last response in a browser
+browseBody: YesodExample[Unit] = withResponse(
+    response => _io(_browse(response.simpleBody))
+)
+
+
+# What's in a request:
+
+
+def _with_part(part: RequestPart) -> RequestBuilder[Unit] =
+    modifySIO(rbd => rbd._replace(rbdPostData=_added(rbd.rbdPostData, part)))
+
+
+case def _added:
+    type(post_data: _PostData, part: RequestPart) -> _PostData
+    case(post_data `isinstance` bytes, _) =
+        error("Trying to add a parameter after setting binary content.")
+    case(post_data, part) = [*post_data, part]
+
+
+def addPostParam(name: str, value: str) -> RequestBuilder[Unit] =
+    """
+    addPostParam :: Text -> Text -> RequestBuilder site ()
+    """
+    _with_part(ReqKvPart(name, value))
+
+
+def _with_get(name: str, value: Maybe[bytes]) -> RequestBuilder[Unit] = modifySIO(
+    rbd => rbd._replace(rbdGets=[*rbd.rbdGets, (name.encode(), value)])
+)
+
+
+def addGetParam(name: str, value: str) -> RequestBuilder[Unit] =
+    """
+    addGetParam :: Text -> Text -> RequestBuilder site ()
+    """
+    _with_get(name, Just(value.encode()))
+
+
+def addBareGetParam(name: str) -> RequestBuilder[Unit] =
+    """
+    addBareGetParam :: Text -> RequestBuilder site ()
+    """
+    _with_get(name, nothing)
+
+
+@do
+async def addFile(name: str, path: str, mime: str) -> RequestBuilder[Unit]:
+    """
+    addFile :: Text -> FilePath -> Text -> RequestBuilder site ()
+    -- a file from this computer, and its type, such as "image/png"
+    """
+    contents = await liftIO(IO(() => _read(path)))
+    return _with_part(ReqFilePart(name, path, contents, mime))
+
+
+def _read(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def setRequestBody(body: bytes) -> RequestBuilder[Unit] =
+    """
+    setRequestBody :: ByteString -> RequestBuilder site ()
+    """
+    modifySIO(._replace(rbdPostData=body))
+
+
+def addRequestHeader(header: (CI[bytes] | str; bytes)) -> RequestBuilder[Unit] =
+    """
+    addRequestHeader :: H.Header -> RequestBuilder site ()
+    """
+    modifySIO(rbd => rbd._replace(
+        rbdHeaders=[*rbd.rbdHeaders, (_header_name(header[0]), header[1])]
+    ))
+
+
+def addBasicAuthHeader(username: str, password: str) -> RequestBuilder[Unit] =
+    """
+    addBasicAuthHeader :: CI ByteString -> CI ByteString -> RequestBuilder site ()
+    """
+    addRequestHeader((
+        mk(b"Authorization"), b"Basic " + encode(f"{username}:{password}".encode())
+    ))
+
+
+def setMethod(method: bytes) -> RequestBuilder[Unit] =
+    """
+    setMethod :: H.Method -> RequestBuilder site ()
+    """
+    modifySIO(._replace(rbdMethod=method))
+
+
+_NO_LOGGER: T.Any = T.cast(T.Any, Logger)(
+    None, IO(() => error("Yesod.Test: No logger available"))
+)
+
+
+@do
+async def setUrl(url: T.Any) -> RequestBuilder[Unit]:
+    """
+    setUrl :: (Yesod site, RedirectUrl site url) => url -> RequestBuilder site ()
+    -- a route, a route and a query, or a URL
+    """
+    rbd = await getSIO
+    found = await liftIO(runFakeHandler(
+        fd{},
+        const(_NO_LOGGER),
+        rbd.rbdSite,
+        toTextUrl(url),
+    ))
+    path, _, query = (
+        found.x.partition("?") if found `isinstance` Right else error(show(found))
+    )
+    pieces = [p for p in _HTTP.decodePathSegments(path.encode()) if p]
+    return putSIO(rbd._replace(
+        rbdPath=pieces[2:] if pieces[:1] in (["http:"], ["https:"]) else pieces,
+        rbdGets=[*rbd.rbdGets, *_HTTP.parseQuery(query.encode())],
+    ))
+
+
+# Filling in the last page's forms:
+
+
+type _Match = (str, str) -> bool
+
+
+def _in_page(func: HtmlLBS -> RequestBuilder[T.Any]) -> RequestBuilder[T.Any] =
+    _with_response("", response => func(response.simpleBody))
+
+
+def _all_within(c: Cursor, name: str) -> Cursor[] =
+    [found for inside in descendant(c) for found in element(name)(inside)]
+
+
+def _text_in(c: Cursor) -> str =
+    "".join(s for inside in descendant(c) for s in content(inside))
+
+
+def _from_label(
+    attr: str,
+    match_: _Match,
+    label: str,
+    html: HtmlLBS,
+) -> Either[str, str]:
+    """
+    An attribute of the input that a label is for: the one with the id that it
+    says, or else the one inside it.
+    """
+    page = parseHTML(html)
+    labels = [
+        c for c in _all_within(page, "label") if match_(label, _text_in(c).strip())
+    ]
+    ids = [x for c in labels for x in attribute("for")(c)]
+    inside = [
+        x
+        for c in labels
+        for field in child(c)
+        for found in element("input")(field)
+        for x in attribute(attr)(found)
+        if x
+    ]
+    match ids:
+        case [id_]:
+            values = [
+                x
+                for c in descendant(page)
+                for found in attributeIs("id", id_)(c)
+                for x in attribute(attr)(found)
+            ]
+            return (
+                Left(f"No input with id {id_}")
+                if not values
+                else Right(values[0])
+                if values[0]
+                else Left(f"Label {label} resolved to id {id_} which was not found. ")
+            )
+        case []:
+            return Right(inside[0]) if inside else Left("No label contained: " + label)
+        case _:
+            return Left("More than one label contained " + label)
+
+
+def _found_by_label(attr: str, match_: _Match, label: str) -> RequestBuilder[str] =
+    _in_page(html => either(_fail, SIO.__pure__, _from_label(attr, match_, label, html)))
+
+
+@do
+async def _by_label(match_: _Match, label: str, value: str) -> RequestBuilder[Unit]:
+    """byLabelWithMatch"""
+    return addPostParam(await _found_by_label("name", match_, label), value)
+
+
+_IS: _Match = (label, text) => label == text
+_IN: _Match = (label, text) => label in text
+_PREFIX: _Match = (label, text) => text.startswith(label)
+_SUFFIX: _Match = (label, text) => text.endswith(label)
+
+
+def byLabelExact(label: str, value: str) -> RequestBuilder[Unit] =
+    """
+    byLabelExact :: Text -> Text -> RequestBuilder site ()
+    -- the value of the field with this label (whatever whitespace is around it),
+    --  in the last page
+    """
+    _by_label(_IS, label, value)
+
+
+def byLabelContain(label: str, value: str) -> RequestBuilder[Unit] =
+    """
+    byLabelContain :: Text -> Text -> RequestBuilder site ()
+    -- the value of the only field whose label has this in it
+    """
+    _by_label(_IN, label, value)
+
+
+#: byLabel :: Text -> Text -> RequestBuilder site ()
+#: -- byLabelContain (byLabelExact is usually better)
+byLabel = byLabelContain
+
+
+def byLabelPrefix(label: str, value: str) -> RequestBuilder[Unit] =
+    """
+    byLabelPrefix :: Text -> Text -> RequestBuilder site ()
+    """
+    _by_label(_PREFIX, label, value)
+
+
+def byLabelSuffix(label: str, value: str) -> RequestBuilder[Unit] =
+    """
+    byLabelSuffix :: Text -> Text -> RequestBuilder site ()
+    """
+    _by_label(_SUFFIX, label, value)
+
+
+def bySelectorLabelContain(
+    selector: Query,
+    label: str,
+    value: str,
+) -> RequestBuilder[Unit] =
+    """
+    bySelectorLabelContain :: Text -> Text -> Text -> RequestBuilder site ()
+    -- byLabelContain, in only the part of the page that a CSS selector matches
+    """
+    _query(selector).__bind__(found => _in_part(selector, label, value, found))
+
+
+case def _in_part:
+    type(
+        selector: Query,
+        label: str,
+        value: str,
+        found: str[],
+    ) -> RequestBuilder[Unit]
+    case(_, label, value, [html]) = either(
+        _fail,
+        name => addPostParam(name, value),
+        _from_label("name", _IN, label, html.encode()),
+    )
+    case(selector, _, _, []) = _fail("No fragments match selector " + selector)
+    case(selector, _, _, _) = _fail("Multiple fragments match selector " + selector)
+
+
+@do
+async def _file_by_label(
+    match_: _Match,
+    label: str,
+    path: str,
+    mime: str,
+) -> RequestBuilder[Unit]:
+    """fileByLabelWithMatch"""
+    return addFile(await _found_by_label("name", match_, label), path, mime)
+
+
+def fileByLabelExact(label: str, path: str, mime: str) -> RequestBuilder[Unit] =
+    """
+    fileByLabelExact :: Text -> FilePath -> Text -> RequestBuilder site ()
+    """
+    _file_by_label(_IS, label, path, mime)
+
+
+def fileByLabelContain(label: str, path: str, mime: str) -> RequestBuilder[Unit] =
+    """
+    fileByLabelContain :: Text -> FilePath -> Text -> RequestBuilder site ()
+    """
+    _file_by_label(_IN, label, path, mime)
+
+
+#: fileByLabel :: Text -> FilePath -> Text -> RequestBuilder site ()
+fileByLabel = fileByLabelContain
+
+
+def fileByLabelPrefix(label: str, path: str, mime: str) -> RequestBuilder[Unit] =
+    """
+    fileByLabelPrefix :: Text -> FilePath -> Text -> RequestBuilder site ()
+    """
+    _file_by_label(_PREFIX, label, path, mime)
+
+
+def fileByLabelSuffix(label: str, path: str, mime: str) -> RequestBuilder[Unit] =
+    """
+    fileByLabelSuffix :: Text -> FilePath -> Text -> RequestBuilder site ()
+    """
+    _file_by_label(_SUFFIX, label, path, mime)
+
+
+@do
+async def checkByLabel(label: str) -> RequestBuilder[Unit]:
+    """
+    checkByLabel :: Text -> RequestBuilder site ()
+    -- checks the checkbox with this label
+    """
+    name = await _found_by_label("name", _IS, label)
+    value = await _found_by_label("value", _IS, label)
+    return addPostParam(name, value)
+
+
+#: chooseByLabel :: Text -> RequestBuilder site ()
+#: -- chooses the radio button with this label
+chooseByLabel = checkByLabel
+
+
+@do
+async def selectByLabel(label: str, option: str) -> RequestBuilder[Unit]:
+    """
+    selectByLabel :: Text -> Text -> RequestBuilder site ()
+    -- chooses an option of the list with this label, by what it says
+    """
+    name = await _found_by_label("name", _IS, label)
+    return _in_page(html => _choose(label, option, name, [
+        value
+        for select in _all_within(parseHTML(html), "select")
+        for chosen in attributeIs("name", name)(select)
+        for c in _all_within(chosen, "option")
+        if _text_in(c) == option
+        for value in attribute("value")(c)
+    ]))
+
+
+case def _choose:
+    type(
+        label: str,
+        option: str,
+        name: str,
+        values: str[],
+    ) -> RequestBuilder[Unit]
+    case(_, _, name, [value]) = addPostParam(name, value)
+    case(label, option, _, []) = _fail(
+        f"selectByLabel: option '{option}' not found in select '{label}'"
+    )
+    case(label, option, _, _) = _fail(
+        f"selectByLabel: too many options '{option}' found in select '{label}'"
+    )
+
+
+def addToken_(scope: Query) -> RequestBuilder[Unit] =
+    """
+    addToken_ :: Query -> RequestBuilder site ()
+    -- the token of the last page's form (see runFormPost), which is somewhere
+    --  in what a CSS selector matches
+    """
+    _in_page(html => either(
+        err => _fail(f"{scope} did not parse: {err}"),
+        _with_token,
+        findAttributeBySelector(
+            html, scope + " input[name=_token][type=hidden][value]", "value"
+        ),
+    ))
+
+
+case def _with_token:
+    type(found: str[][]) -> RequestBuilder[Unit]
+    case([[token, *_]]) = addPostParam("_token", token)
+    case([]) = _fail("No CSRF token found in the current page")
+    case(_) = _fail("More than one CSRF token found in the page")
+
+
+#: addToken :: RequestBuilder site ()
+addToken: RequestBuilder[Unit] = addToken_("")
+
+
+#: getRequestCookies :: RequestBuilder site Cookies
+#: -- what the last response set
+getRequestCookies: RequestBuilder[Cookies] = _with_response(
+    " The cookies can't be looked up.",
+    response => SIO.__pure__(_cookies_of(response)),
+)
+
+
+def _cookies_of(response: SResponse) -> Cookies = fd{
+    cookie.setCookieName: cookie
+    for name, value in response.simpleHeaders
+    if name == mk(b"Set-Cookie")
+    for cookie in [parseSetCookie(value)]
+}
+
+
+def addTokenFromCookieNamedToHeaderNamed(
+    cookie_name: bytes,
+    header_name: CI[bytes] | str,
+) -> RequestBuilder[Unit] =
+    """
+    addTokenFromCookieNamedToHeaderNamed :: ByteString -> CI ByteString -> RequestBuilder site ()
+    """
+    getRequestCookies.__bind__(cookies => (
+        addRequestHeader(
+            (_header_name(header_name), cookies[cookie_name].setCookieValue)
+        )
+        if cookie_name in cookies
+        else _fail(
+            "addTokenFromCookieNamedToHeaderNamed failed to lookup CSRF cookie with"
+            + f" name: {show(cookie_name)}. Cookies were: {show(list(cookies))}"
+        )
+    ))
+
+
+#: addTokenFromCookie :: RequestBuilder site ()
+#: -- the token from the cookie of defaultCsrfMiddleware
+addTokenFromCookie: RequestBuilder[Unit] = addTokenFromCookieNamedToHeaderNamed(
+    defaultCsrfCookieName, defaultCsrfHeaderName
+)
+
+
+# Requests:
+
+
+@do
+async def request(*builders: RequestBuilder[T.Any]) -> YesodExample[Unit]:
+    """
+    request :: RequestBuilder site () -> YesodExample site ()
+    -- sends what a RequestBuilder makes, or several, one after another
+    """
+    state = await getSIO
+    rbd = await liftIO(execSIO(do_(*builders), RequestBuilderData(
+        rbdSite=state.yedSite,
+        rbdResponse=state.yedResponse,
+    )))
+    now = await liftIO(getCurrentTime)
+    cookies = fd{
+        name: cookie
+        for name, cookie in state.yedCookies.items()
+        if not any(t <= now for t in cookie.setCookieExpires.__toList__())
+    }
+    response = await liftIO(runSession(srequest(_made(rbd, cookies)), state.yedApp))
+    return putSIO(state._replace(
+        yedCookies=fd{**cookies, **_cookies_of(response)}, yedResponse=Just(response)
+    ))
+
+
+def _made(rbd: RequestBuilderData, cookies: Cookies) -> SRequest =
+    SRequest(
+        setPath(
+            defaultRequest._replace(
+                requestMethod=rbd.rbdMethod,
+                httpVersion=http11,
+                requestHeaders=[
+                    *([(mk(b"Cookie"), renderCookiesBS(sent))] if sent else []),
+                    *([(mk(b"Content-Type"), kind)] if kind else []),
+                    *rbd.rbdHeaders,
+                ],
+            ),
+            path + _HTTP.renderQuery(True, rbd.rbdGets),
+        ),
+        body,
+    ) where:
+        path = (
+            toLazyByteString(_HTTP.encodePathSegments(rbd.rbdPath))
+            if rbd.rbdPath
+            else b"/"
+        )
+        sent = [
+            (cookie.setCookieName, cookie.setCookieValue)
+            for cookie in cookies.values()
+            if all(map(path.startswith, cookie.setCookiePath.__toList__()))
+        ]
+        kind, body = _encoded(rbd.rbdPostData)
+
+
+_BOUNDARY = b"*******noneedtomakethisrandom"
+
+
+case def _encoded:
+    """What to send, and its type, if it has one of its own."""
+    type(post_data: _PostData) -> (bytes; bytes)
+    case(post_data `isinstance` bytes) = (b"", post_data)
+    case(parts if any(part `isinstance` ReqFilePart for part in parts)) = (
+        b"multipart/form-data; boundary=" + _BOUNDARY,
+        b"".join(
+            b"--" + _BOUNDARY + b"\r\nContent-Disposition: form-data; " + _part(part)
+            + b"\r\n"
+            for part in T.cast(T.Any, parts)
+        ) + b"--" + _BOUNDARY + b"--\r\n",
+    )
+    case(parts) = (
+        b"application/x-www-form-urlencoded" if parts else b"",
+        _HTTP.renderSimpleQuery(False, [
+            (part.partName.encode(), part.partValue.encode())
+            for part in T.cast(T.Any, parts)
+        ]),
+    )
+
+
+case def _part:
+    type(part: RequestPart) -> bytes
+    case(ReqKvPart(name, value)) = f'name="{name}"\r\n\r\n{value}'.encode()
+    case(ReqFilePart(name, path, contents, mime)) = (
+        f'name="{name}"; filename="{path}"\r\nContent-Type: {mime}\r\n\r\n'.encode()
+        + contents
+    )
+
+
+def performMethod(method: bytes, url: T.Any) -> YesodExample[Unit] =
+    """
+    performMethod :: (Yesod site, RedirectUrl site url) => ByteString -> url -> YesodExample site ()
+    """
+    request(setMethod(method), setUrl(url))
+
+
+def get(url: T.Any) -> YesodExample[Unit] =
+    """
+    get :: (Yesod site, RedirectUrl site url) => url -> YesodExample site ()
+    """
+    performMethod(b"GET", url)
+
+
+def post(url: T.Any) -> YesodExample[Unit] =
+    """
+    post :: (Yesod site, RedirectUrl site url) => url -> YesodExample site ()
+    """
+    performMethod(b"POST", url)
+
+
+def postBody(url: T.Any, body: bytes) -> YesodExample[Unit] =
+    """
+    postBody :: (Yesod site, RedirectUrl site url) => url -> ByteString -> YesodExample site ()
+    """
+    request(setMethod(b"POST"), setUrl(url), setRequestBody(body))
+
+
+def clickOn(query: Query) -> YesodExample[Unit] =
+    """
+    clickOn :: Yesod site => Query -> YesodExample site ()
+    -- goes to where the only link that a CSS selector matches leads
+    """
+    withResponse(response => either(
+        err => _fail(f"{query} did not parse: {err}"),
+        _click,
+        findAttributeBySelector(response.simpleBody, query, "href"),
+    ))
+
+
+case def _click:
+    type(found: str[][]) -> YesodExample[Unit]
+    case([[url]]) = get(url)
+    case(found) = _fail("Expected exactly one match for clickOn: got " + show(found))
+
+
+_REDIRECTS = s{301, 302, 303, 307, 308}
+
+
+@do
+async def _follow() -> YesodExample[Either[str, str]]:
+    response = await getResponse
+    url = _redirect_of(response)
+    await (get(url.x) if url `isinstance` Right else SIO.__pure__(()))
+    return SIO.__pure__(url)
+
+
+#: followRedirect :: Yesod site => YesodExample site (Either Text Text)
+#: -- goes to where the last response says to, and gives that, or else what's
+#: --  wrong
+followRedirect = _follow()
+
+
+case def _redirect_of:
+    type(response: Maybe[SResponse]) -> Either[str, str]
+    case(Nothing()) = Left(
+        "followRedirect called, but there was no previous response, so no redirect to follow"
+    )
+    case(Just(response) if response.simpleStatus.statusCode not in _REDIRECTS) =
+        Left("followRedirect called, but previous request was not a redirect")
+    case(Just(response)) = (
+        Left("followRedirect called, but no location header set")
+        if _header("Location", response) is None
+        else Right((_header("Location", response) ?? b"").decode())
+    )
+
+
+@do
+async def _get_location() -> YesodExample[Either[str, T.Any]]:
+    site = await getTestYesod
+    response = await getResponse
+    return SIO.__pure__(_location_of(site, response))
+
+
+#: getLocation :: ParseRoute site => YesodExample site (Either Text (Route site))
+#: -- the route that the last response redirects to
+getLocation = _get_location()
+
+
+case def _location_of:
+    type(site: T.Any, response: Maybe[SResponse]) -> Either[str, T.Any]
+    case(_, Nothing()) = Left(
+        "getLocation called, but there was no previous response, so no Location header"
+    )
+    case(_, Just(response) if _header("Location", response) is None) = Left(
+        "getLocation called, but the previous response has no Location header"
+    )
+    case(site, Just(response)) =
+        path, _, query = (
+            _re.sub(rb"^https?://[^/]*", b"", _header("Location", response) ?? b"")
+        ).partition(b"?")
+        _as_either(parseRoute(site.__routeType__, (
+            _HTTP.decodePathSegments(path),
+            [
+                (k, v.x if v `isinstance` Just else "")
+                for k, v in _HTTP.parseQueryText(query)
+            ],
+        )))
+
+
+case def _as_either:
+    type(route: Maybe[T.Any]) -> Either[str, T.Any]
+    case(Just(route)) = Right(route)
+    case(Nothing()) = Left("getLocation called, but couldn't parse it into a route")
+
+
+__all__ = [
+    "addBareGetParam",
+    "addBasicAuthHeader",
+    "addFile",
+    "addGetParam",
+    "addPostParam",
+    "addRequestHeader",
+    "addToken",
+    "addToken_",
+    "addTokenFromCookie",
+    "addTokenFromCookieNamedToHeaderNamed",
+    "assertEq",
+    "assertEqual",
+    "assertEqualNoShow",
+    "assertHeader",
+    "assertNoHeader",
+    "assertNotEq",
+    "bodyContains",
+    "bodyEquals",
+    "bodyNotContains",
+    "browseBody",
+    "byLabel",
+    "byLabelContain",
+    "byLabelExact",
+    "byLabelPrefix",
+    "byLabelSuffix",
+    "bySelectorLabelContain",
+    "checkByLabel",
+    "chooseByLabel",
+    "clickOn",
+    "Cookies",
+    "do_",
+    "fileByLabel",
+    "fileByLabelContain",
+    "fileByLabelExact",
+    "fileByLabelPrefix",
+    "fileByLabelSuffix",
+    "followRedirect",
+    "get",
+    "getLocation",
+    "getRequestCookies",
+    "getResponse",
+    "getTestYesod",
+    "htmlAllContain",
+    "htmlAnyContain",
+    "htmlCount",
+    "htmlNoneContain",
+    "htmlQuery",
+    "parseHTML",
+    "performMethod",
+    "post",
+    "postBody",
+    "printBody",
+    "printMatches",
+    "ReqFilePart",
+    "ReqKvPart",
+    "request",
+    "RequestBuilder",
+    "RequestBuilderData",
+    "RequestPart",
+    "requireJSONResponse",
+    "runYesodExample",
+    "selectByLabel",
+    "setMethod",
+    "setRequestBody",
+    "setUrl",
+    "SIO",
+    "statusIs",
+    "TestApp",
+    "testApp",
+    "testClearCookies",
+    "testDeleteCookie",
+    "testModifyCookies",
+    "testModifySite",
+    "testSetCookie",
+    "withResponse",
+    "ydescribe",
+    "YesodExample",
+    "YesodExampleData",
+    "YesodSpec",
+    "yesodSpec",
+    "yesodSpecApp",
+    "yesodSpecWithSiteGenerator",
+    "yit",
+    "YSpec",
+]

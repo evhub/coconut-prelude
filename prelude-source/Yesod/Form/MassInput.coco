@@ -1,0 +1,244 @@
+"""
+Yesod.Form.MassInput: a field for any number of things, each with a form of its
+own, and checkboxes to add another one and to take any of them out.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import sequenceA
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    error,
+    nothing,
+)
+from prelude.Control.Monad.Trans.RWS import RWST, get, modify, put
+from prelude.Data.Maybe import fromMaybe
+from prelude.Text.Blaze.Html import Html, toHtml
+from prelude.Yesod.Core.Handler import newIdent
+from prelude.Yesod.Core.Types import WidgetFor, liftHandler
+from prelude.Yesod.Core.Widget import whamlet
+from prelude.Yesod.Form.Fields import checkBoxField
+from prelude.Yesod.Form.Functions import (
+    aFormToForm,
+    areq,
+    askParams,
+    formToAForm,
+    newFormIdent,
+)
+from prelude.Yesod.Form.Types import (
+    AForm,
+    Enctype,
+    Env,
+    FieldSettings,
+    FieldView,
+    FormEnv,
+    FormResult,
+    FormSuccess,
+    IntCons,
+    Ints,
+    IntSingle,
+    MForm,
+    MsgDelete,
+)
+
+type _Widget = WidgetFor[T.Any, Unit]
+type _Row = Either[_Widget, (FormResult[T.Any]; FieldView[])]
+
+# the names of the fields inside another one start anew, with its own number
+#  after them
+
+_down: MForm[T.Any, Unit] = modify(ints => IntCons(0, ints))
+
+
+case def _outside_of:
+    type(ints: Ints) -> Ints
+    case(IntCons(_, rest)) = rest
+    case(IntSingle(_)) = error("up on IntSingle")
+
+
+@do
+async def _go_up() -> RWST[FormEnv, Enctype, Ints, T.Any, Unit]:
+    await put(_outside_of(await get))
+    await newFormIdent
+    return RWST.__pure__(())
+
+
+_up = _go_up()
+
+_LIST = """
+$newline never
+^{rows}
+<p>
+    $forall widget <- deleted
+        ^{widget}
+    <input .count type=hidden name=#{countName} value=#{count}>
+    <input type=checkbox name=#{addName}>
+    Add another row
+"""
+
+
+def inputList[A](
+    label: Html | str,
+    show_rows: FieldView[][] -> _Widget,
+    single: Maybe[A] -> AForm[T.Any, A],
+    default: Maybe[A[]] = nothing,
+) -> AForm[T.Any, A[]] =
+    """
+    inputList ::
+        (xml ~ WidgetFor site (), RenderMessage site FormMessage)
+        => Html -> ([[FieldView site]] -> xml) -> (Maybe a -> AForm (HandlerFor site) a)
+        -> Maybe [a] -> AForm (HandlerFor site) [a]
+    -- how to show all of the forms is massDivs or massTable
+    """
+    formToAForm(_input_list(toHtml(label), show_rows, single, default))
+
+
+@do
+async def _input_list(
+    label: Html,
+    show_rows: FieldView[][] -> _Widget,
+    single: Maybe[T.Any] -> AForm[T.Any, T.Any],
+    default: Maybe[T.Any[]],
+) -> RWST[FormEnv, Enctype, Ints, T.Any, (FormResult[T.Any]; FieldView[])]:
+    ident_ = await liftHandler(newIdent)
+    await _down
+    count_name = await newFormIdent
+    add_name = await newFormIdent
+    values = _values(await askParams, count_name, add_name, default)
+    rows = [await _with_delete(single(x)) for x in values]
+    await _up
+    kept = [row.x for row in rows if row `isinstance` Right]
+    return RWST.__pure__((
+        sequenceA([result for result, _ in kept]) if kept else FormSuccess([]),
+        [FieldView(
+            fvLabel=label,
+            fvTooltip=nothing,
+            fvId=ident_,
+            fvInput=whamlet(
+                _LIST,
+                rows=show_rows([views for _, views in kept]),
+                deleted=[row.x for row in rows if row `isinstance` Left],
+                countName=count_name,
+                count=len(values),
+                addName=add_name,
+            ),
+            fvErrors=nothing,
+            fvRequired=False,
+        )],
+    ))
+
+
+case def _values:
+    """What's in the list at first, or as many of Nothing as there were."""
+    type(
+        params: Maybe[Env],
+        count_name: str,
+        add_name: str,
+        default: Maybe[T.Any[]],
+    ) -> Maybe[T.Any][]
+    case(Just(env), count_name, add_name, _) =
+        [nothing] * (_number(env.get(count_name, [])) + int(add_name in env))
+    case(_, _, _, default) = [Just(x) for x in fromMaybe([], default)]
+
+
+#: -- (Haskell takes any number, which could be one too large to ever finish)
+_MOST_ROWS = 10_000
+
+
+case def _number:
+    type(sent: str[]) -> int
+    case([s, *_] if s.isascii() and s.isdigit() and len(s) < 10) =
+        min(int(s), _MOST_ROWS)
+    case(_) = 0
+
+
+@do
+async def _with_delete(
+    form: AForm[T.Any, T.Any],
+) -> RWST[FormEnv, Enctype, Ints, T.Any, _Row]:
+    """One of the forms, unless it was deleted, which is noted in a hidden field."""
+    await _down
+    delete_name = await newFormIdent
+    sent = (await askParams).__fmap__(.get(delete_name, [])[:1])
+    row = await (
+        RWST.__pure__(Left(whamlet(
+            "$newline never\n<input type=hidden name=#{name} value=yes>",
+            name=delete_name,
+        )))
+        if sent.__fmap__(list) == Just(["yes"])
+        else _row(delete_name, form)
+    )
+    await _up
+    return RWST.__pure__(row)
+
+
+@do
+async def _row(
+    delete_name: str,
+    form: AForm[T.Any, T.Any],
+) -> RWST[FormEnv, Enctype, Ints, T.Any, _Row]:
+    _, delete = await aFormToForm(areq(
+        checkBoxField,
+        FieldSettings(MsgDelete(), fsName=Just(delete_name)),
+        Just(False),
+    ))
+    result, views = await aFormToForm(form)
+    return RWST.__pure__(Right((result, [*views, *delete])))
+
+
+_DIVS = """
+$newline never
+$forall views <- viewss
+    <fieldset>
+        $forall view <- views
+            <div :fvRequired view:.required :not $ fvRequired view:.optional>
+                <label for=#{fvId view}>#{fvLabel view}
+                $maybe tt <- fvTooltip view
+                    <div .tooltip>#{tt}
+                ^{fvInput view}
+                $maybe err <- fvErrors view
+                    <div .errors>#{err}
+"""
+
+_TABLE = """
+$newline never
+$forall views <- viewss
+    <fieldset>
+        <table>
+            $forall view <- views
+                <tr :fvRequired view:.required :not $ fvRequired view:.optional>
+                    <td>
+                        <label for=#{fvId view}>#{fvLabel view}
+                        $maybe tt <- fvTooltip view
+                            <div .tooltip>#{tt}
+                    <td>^{fvInput view}
+                    $maybe err <- fvErrors view
+                        <td .errors>#{err}
+"""
+
+
+def massDivs(rows: FieldView[][]) -> WidgetFor[T.Any, Unit] =
+    """
+    massDivs :: [[FieldView site]] -> WidgetFor site ()
+    """
+    whamlet(_DIVS, viewss=rows)
+
+
+def massTable(rows: FieldView[][]) -> WidgetFor[T.Any, Unit] =
+    """
+    massTable :: [[FieldView site]] -> WidgetFor site ()
+    """
+    whamlet(_TABLE, viewss=rows)
+
+
+__all__ = [
+    "inputList",
+    "massDivs",
+    "massTable",
+]

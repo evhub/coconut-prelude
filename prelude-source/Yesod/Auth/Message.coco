@@ -1,0 +1,1125 @@
+"""
+Yesod.Auth.Message: what logging in says, in several languages.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Read, deriving
+from prelude.base.instances import defines, method
+
+
+@deriving(Read)
+union AuthMessage:
+    """
+    data AuthMessage = NoOpenID | LoginOpenID | LoginGoogle | ...
+    -- a site's __renderAuthMessage__(langs, message) says it, or if it has
+    --  none, defaultMessage, in English. (Logout and AddressVerified are old
+    --  names of LogoutTitle and EmailVerifiedChangePass.)
+    """
+    data NoOpenID()
+    data LoginOpenID()
+    data LoginGoogle()
+    data LoginYahoo()
+    data Email()
+    data UserName()
+    data IdentifierNotFound(text: str)
+    data Password()
+    data Register()
+    data RegisterLong()
+    data EnterEmail()
+    data ConfirmationEmailSentTitle()
+    data ConfirmationEmailSent(text: str)
+    data AddressVerified()
+    data EmailVerifiedChangePass()
+    data EmailVerified()
+    data InvalidKeyTitle()
+    data InvalidKey()
+    data InvalidEmailPass()
+    data BadSetPass()
+    data SetPassTitle()
+    data SetPass()
+    data NewPass()
+    data ConfirmPass()
+    data PassMismatch()
+    data PassUpdated()
+    data Facebook()
+    data LoginViaEmail()
+    data InvalidLogin()
+    data NowLoggedIn()
+    data LoginTitle()
+    data PleaseProvideUsername()
+    data PleaseProvidePassword()
+    data NoIdentifierProvided()
+    data InvalidEmailAddress()
+    data PasswordResetTitle()
+    data ProvideIdentifier()
+    data SendPasswordResetEmail()
+    data PasswordResetPrompt()
+    data CurrentPassword()
+    data InvalidUsernamePass()
+    data Logout()
+    data LogoutTitle()
+    data AuthError()
+
+    with:
+        case def __renderMessage__:
+            type(self, master: T.Any, langs: str[]) -> str
+            case(self, master, langs if master `defines` "__renderAuthMessage__") =
+                method(master, "__renderAuthMessage__")(langs, self)
+            case(self, _, _) = defaultMessage(self)
+
+
+def defaultMessage(message: AuthMessage) -> str =
+    """
+    defaultMessage :: AuthMessage -> Text
+    -- englishMessage
+    """
+    englishMessage(message)
+
+
+case def englishMessage:
+    """
+    englishMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "No OpenID identifier found"
+    case(LoginOpenID()) = "Log in via OpenID"
+    case(LoginGoogle()) = "Log in via Google"
+    case(LoginYahoo()) = "Log in via Yahoo"
+    case(Email()) = "Email"
+    case(UserName()) = "User name"
+    case(Password()) = "Password"
+    case(CurrentPassword()) = "Current Password"
+    case(Register()) = "Register"
+    case(RegisterLong()) = "Register a new account"
+    case(EnterEmail()) = (
+        "Enter your e-mail address below, and a confirmation e-mail will be sent to you."
+    )
+    case(ConfirmationEmailSentTitle()) = "Confirmation e-mail sent"
+    case(ConfirmationEmailSent(text)) = f"A confirmation e-mail has been sent to {text}."
+    case(AddressVerified()) = "Email address verified, please set a new password"
+    case(EmailVerifiedChangePass()) = "Email address verified, please set a new password"
+    case(EmailVerified()) = "Email address verified"
+    case(InvalidKeyTitle()) = "Invalid verification key"
+    case(InvalidKey()) = "I'm sorry, but that was an invalid verification key."
+    case(InvalidEmailPass()) = "Invalid email/password combination"
+    case(BadSetPass()) = "You must be logged in to set a password"
+    case(SetPassTitle()) = "Set password"
+    case(SetPass()) = "Set a new password"
+    case(NewPass()) = "New password"
+    case(ConfirmPass()) = "Confirm"
+    case(PassMismatch()) = "Passwords did not match, please try again"
+    case(PassUpdated()) = "Password updated"
+    case(Facebook()) = "Log in with Facebook"
+    case(LoginViaEmail()) = "Log in via email"
+    case(InvalidLogin()) = "Invalid login"
+    case(NowLoggedIn()) = "You are now logged in"
+    case(LoginTitle()) = "Log In"
+    case(PleaseProvideUsername()) = "Please fill in your username"
+    case(PleaseProvidePassword()) = "Please fill in your password"
+    case(NoIdentifierProvided()) = "No email/username provided"
+    case(InvalidEmailAddress()) = "Invalid email address provided"
+    case(PasswordResetTitle()) = "Password Reset"
+    case(ProvideIdentifier()) = "Email or Username"
+    case(SendPasswordResetEmail()) = "Send password reset email"
+    case(
+        PasswordResetPrompt(),
+    ) = "Enter your e-mail address or username below, and a password reset e-mail will be sent to you."
+    case(InvalidUsernamePass()) = "Invalid username/password combination"
+    case(IdentifierNotFound(text)) = f"Login not found: {text}"
+    case(Logout()) = "Log Out"
+    case(LogoutTitle()) = "Log Out"
+    case(AuthError()) = "Authentication Error"
+
+
+case def portugueseMessage:
+    """
+    portugueseMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Nenhum identificador OpenID encontrado"
+    case(LoginOpenID()) = "Entrar via OpenID"
+    case(LoginGoogle()) = "Entrar via Google"
+    case(LoginYahoo()) = "Entrar via Yahoo"
+    case(Email()) = "E-mail"
+    case(UserName()) = "Nome de usuário"
+    case(Password()) = "Senha"
+    case(CurrentPassword()) = "Palavra de passe"
+    case(Register()) = "Registrar"
+    case(RegisterLong()) = "Registrar uma nova conta"
+    case(
+        EnterEmail(),
+    ) = "Por favor digite seu endereço de e-mail abaixo e um e-mail de confirmação será enviado para você."
+    case(ConfirmationEmailSentTitle()) = "E-mail de confirmação enviado"
+    case(ConfirmationEmailSent(text)) = (
+        f"Um e-mail de confirmação foi enviado para {text}."
+    )
+    case(AddressVerified()) = "Endereço verificado, por favor entre com uma nova senha"
+    case(EmailVerifiedChangePass()) = (
+        "Endereço verificado, por favor entre com uma nova senha"
+    )
+    case(EmailVerified()) = "Endereço verificado"
+    case(InvalidKeyTitle()) = "Chave de verificação inválida"
+    case(InvalidKey()) = (
+        "Por favor nos desculpe, mas essa é uma chave de verificação inválida."
+    )
+    case(InvalidEmailPass()) = "E-mail e/ou senha inválidos"
+    case(BadSetPass()) = "Você deve entrar para definir uma senha"
+    case(SetPassTitle()) = "Definir senha"
+    case(SetPass()) = "Definir uma nova senha"
+    case(NewPass()) = "Nova senha"
+    case(ConfirmPass()) = "Confirmar"
+    case(PassMismatch()) = "Senhas não conferem, por favor tente novamente"
+    case(PassUpdated()) = "Senhas alteradas"
+    case(Facebook()) = "Entrar via Facebook"
+    case(LoginViaEmail()) = "Entrar via e-mail"
+    case(InvalidLogin()) = "Informações de login inválidas"
+    case(NowLoggedIn()) = "Você acaba de entrar no site com sucesso!"
+    case(LoginTitle()) = "Entrar no site"
+    case(PleaseProvideUsername()) = "Por favor digite seu nome de usuário"
+    case(PleaseProvidePassword()) = "Por favor digite sua senha"
+    case(NoIdentifierProvided()) = "Nenhum e-mail ou nome de usuário informado"
+    case(InvalidEmailAddress()) = "Endereço de e-mail inválido informado"
+    case(PasswordResetTitle()) = "Resetar senha"
+    case(ProvideIdentifier()) = "E-mail ou nome de usuário"
+    case(SendPasswordResetEmail()) = "Enviar e-mail para resetar senha"
+    case(
+        PasswordResetPrompt(),
+    ) = "Insira seu endereço de e-mail ou nome de usuário abaixo.  Um e-mail para resetar sua senha será enviado para você."
+    case(InvalidUsernamePass()) = "Nome de usuário ou senha inválidos"
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Sair"
+    case(LogoutTitle()) = "Sair"
+    case(AuthError()) = "Erro de autenticação"
+
+
+case def spanishMessage:
+    """
+    spanishMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "No se encuentra el identificador OpenID"
+    case(LoginOpenID()) = "Entrar utilizando OpenID"
+    case(LoginGoogle()) = "Entrar utilizando Google"
+    case(LoginYahoo()) = "Entrar utilizando Yahoo"
+    case(Email()) = "Correo electrónico"
+    case(UserName()) = "Nombre de Usuario"
+    case(Password()) = "Contraseña"
+    case(CurrentPassword()) = "Contraseña actual"
+    case(Register()) = "Registrarse"
+    case(RegisterLong()) = "Registrar una nueva cuenta"
+    case(
+        EnterEmail(),
+    ) = "Coloque su dirección de correo electrónico, y un correo de confirmación le será enviado a su cuenta."
+    case(ConfirmationEmailSentTitle()) = "La confirmación de correo ha sido enviada"
+    case(ConfirmationEmailSent(text)) = (
+        f"Una confirmación de correo electrónico ha sido enviada a {text}."
+    )
+    case(AddressVerified()) = "Dirección verificada, por favor introduzca una contraseña"
+    case(EmailVerifiedChangePass()) = (
+        "Dirección verificada, por favor introduzca una contraseña"
+    )
+    case(EmailVerified()) = "Dirección verificada"
+    case(InvalidKeyTitle()) = "Clave de verificación invalida"
+    case(InvalidKey()) = "Lo sentimos, pero esa clave de verificación es inválida."
+    case(InvalidEmailPass()) = "La combinación cuenta de correo/contraseña es inválida"
+    case(BadSetPass()) = "Debe acceder a la aplicación para modificar la contraseña"
+    case(SetPassTitle()) = "Modificar contraseña"
+    case(SetPass()) = "Actualizar nueva contraseña"
+    case(NewPass()) = "Nueva contraseña"
+    case(ConfirmPass()) = "Confirmar"
+    case(PassMismatch()) = "Las contraseñas no coinciden, inténtelo de nuevo"
+    case(PassUpdated()) = "Contraseña actualizada"
+    case(Facebook()) = "Entrar mediante Facebook"
+    case(LoginViaEmail()) = "Entrar mediante una cuenta de correo"
+    case(InvalidLogin()) = "Login inválido"
+    case(NowLoggedIn()) = "Usted ha ingresado al sitio"
+    case(LoginTitle()) = "Log In"
+    case(PleaseProvideUsername()) = "Por favor escriba su nombre de usuario"
+    case(PleaseProvidePassword()) = "Por favor escriba su contraseña"
+    case(NoIdentifierProvided()) = (
+        "No ha indicado una cuenta de correo/nombre de usuario"
+    )
+    case(InvalidEmailAddress()) = "La cuenta de correo es inválida"
+    case(PasswordResetTitle()) = "Actualización de contraseña"
+    case(ProvideIdentifier()) = "Cuenta de correo o nombre de usuario"
+    case(SendPasswordResetEmail()) = "Enviar correo de actualización de contraseña"
+    case(
+        PasswordResetPrompt(),
+    ) = "Escriba su cuenta de correo o nombre de usuario, y una confirmación de actualización de contraseña será enviada a su cuenta de correo."
+    case(InvalidUsernamePass()) = "Combinación de nombre de usuario/contraseña invalida"
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Finalizar la sesión"
+    case(LogoutTitle()) = "Finalizar la sesión"
+    case(AuthError()) = "Error de autenticación"
+
+
+case def swedishMessage:
+    """
+    swedishMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Fann ej OpenID identifierare"
+    case(LoginOpenID()) = "Logga in via OpenID"
+    case(LoginGoogle()) = "Logga in via Google"
+    case(LoginYahoo()) = "Logga in via Yahoo"
+    case(Email()) = "Epost"
+    case(UserName()) = "Användarnamn"
+    case(Password()) = "Lösenord"
+    case(CurrentPassword()) = "Current password"
+    case(Register()) = "Registrera"
+    case(RegisterLong()) = "Registrera ett nytt konto"
+    case(EnterEmail()) = (
+        "Skriv in din epost nedan så kommer ett konfirmationsmail skickas till adressen."
+    )
+    case(ConfirmationEmailSentTitle()) = "Konfirmationsmail skickat"
+    case(ConfirmationEmailSent(text)) = (
+        f"Ett konfirmationsmeddelande har skickats till {text}."
+    )
+    case(AddressVerified()) = "Adress verifierad, vänligen välj nytt lösenord"
+    case(EmailVerifiedChangePass()) = "Adress verifierad, vänligen välj nytt lösenord"
+    case(EmailVerified()) = "Adress verifierad"
+    case(InvalidKeyTitle()) = "Ogiltig verifikationsnyckel"
+    case(InvalidKey()) = "Tyvärr, du angav en ogiltig verifimationsnyckel."
+    case(InvalidEmailPass()) = "Ogiltig epost/lösenord kombination"
+    case(BadSetPass()) = "Du måste vara inloggad för att ange ett lösenord"
+    case(SetPassTitle()) = "Ange lösenord"
+    case(SetPass()) = "Ange nytt lösenord"
+    case(NewPass()) = "Nytt lösenord"
+    case(ConfirmPass()) = "Godkänn"
+    case(PassMismatch()) = "Lösenorden matcha ej, vänligen försök igen"
+    case(PassUpdated()) = "Lösenord updaterades"
+    case(Facebook()) = "Logga in med Facebook"
+    case(LoginViaEmail()) = "Logga in via epost"
+    case(InvalidLogin()) = "Ogiltigt login"
+    case(NowLoggedIn()) = "Du är nu inloggad"
+    case(LoginTitle()) = "Logga in"
+    case(PleaseProvideUsername()) = "Vänligen fyll i användarnamn"
+    case(PleaseProvidePassword()) = "Vänligen fyll i lösenord"
+    case(NoIdentifierProvided()) = "Emailadress eller användarnamn saknas"
+    case(InvalidEmailAddress()) = "Ogiltig emailadress angiven"
+    case(PasswordResetTitle()) = "Återställning av lösenord"
+    case(ProvideIdentifier()) = "Epost eller användarnamn"
+    case(SendPasswordResetEmail()) = "Skicka email för återställning av lösenord"
+    case(
+        PasswordResetPrompt(),
+    ) = "Skriv in din emailadress eller användarnamn nedan och ett email för återställning av lösenord kommmer att skickas till dig."
+    case(InvalidUsernamePass()) = "Ogiltig kombination av användarnamn och lösenord"
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Loggar ut"
+    case(LogoutTitle()) = "Loggar ut"
+    case(AuthError()) = "Autentisering Fel"
+
+
+case def germanMessage:
+    """
+    germanMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Kein OpenID-Identifier gefunden"
+    case(LoginOpenID()) = "Login via OpenID"
+    case(LoginGoogle()) = "Login via Google"
+    case(LoginYahoo()) = "Login via Yahoo"
+    case(Email()) = "E-Mail"
+    case(UserName()) = "Benutzername"
+    case(Password()) = "Passwort"
+    case(CurrentPassword()) = "Aktuelles Passwort"
+    case(Register()) = "Registrieren"
+    case(RegisterLong()) = "Neuen Account registrieren"
+    case(EnterEmail()) = (
+        "Bitte die E-Mail Adresse angeben, eine Bestätigungsmail wird verschickt."
+    )
+    case(ConfirmationEmailSentTitle()) = "Bestätigung verschickt."
+    case(ConfirmationEmailSent(text)) = f"Eine Bestätigung wurde an {text} versandt."
+    case(AddressVerified()) = "Adresse bestätigt, bitte neues Passwort angeben"
+    case(EmailVerifiedChangePass()) = "Adresse bestätigt, bitte neues Passwort angeben"
+    case(EmailVerified()) = "Adresse bestätigt"
+    case(InvalidKeyTitle()) = "Ungültiger Bestätigungsschlüssel"
+    case(InvalidKey()) = "Das war leider ein ungültiger Bestätigungsschlüssel"
+    case(InvalidEmailPass()) = "Ungültiger Nutzername oder Passwort"
+    case(BadSetPass()) = "Um das Passwort zu ändern muss man eingeloggt sein"
+    case(SetPassTitle()) = "Passwort angeben"
+    case(SetPass()) = "Neues Passwort angeben"
+    case(NewPass()) = "Neues Passwort"
+    case(ConfirmPass()) = "Bestätigen"
+    case(PassMismatch()) = "Die Passwörter stimmen nicht überein"
+    case(PassUpdated()) = "Passwort überschrieben"
+    case(Facebook()) = "Login über Facebook"
+    case(LoginViaEmail()) = "Login via E-Mail"
+    case(InvalidLogin()) = "Ungültiger Login"
+    case(NowLoggedIn()) = "Login erfolgreich"
+    case(LoginTitle()) = "Anmelden"
+    case(PleaseProvideUsername()) = "Bitte Nutzername angeben"
+    case(PleaseProvidePassword()) = "Bitte Passwort angeben"
+    case(NoIdentifierProvided()) = "Keine E-Mail-Adresse oder kein Nutzername angegeben"
+    case(InvalidEmailAddress()) = "Unzulässiger E-Mail-Anbieter"
+    case(PasswordResetTitle()) = "Passwort zurücksetzen"
+    case(ProvideIdentifier()) = "E-Mail-Adresse oder Nutzername"
+    case(SendPasswordResetEmail()) = "E-Mail zusenden um Passwort zurückzusetzen"
+    case(
+        PasswordResetPrompt(),
+    ) = "Nach Einhabe der E-Mail-Adresse oder des Nutzernamen wird eine E-Mail zugesendet mit welcher das Passwort zurückgesetzt werden kann."
+    case(InvalidUsernamePass()) = "Ungültige Kombination aus Nutzername und Passwort"
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Abmelden"
+    case(LogoutTitle()) = "Abmelden"
+    case(AuthError()) = "Fehler beim Anmelden"
+
+
+case def frenchMessage:
+    """
+    frenchMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Aucun fournisseur OpenID n'a été trouvé"
+    case(LoginOpenID()) = "Se connecter avec OpenID"
+    case(LoginGoogle()) = "Se connecter avec Google"
+    case(LoginYahoo()) = "Se connecter avec Yahoo"
+    case(Email()) = "Adresse électronique"
+    case(UserName()) = "Nom d'utilisateur"
+    case(Password()) = "Mot de passe"
+    case(CurrentPassword()) = "Mot de passe actuel"
+    case(Register()) = "S'inscrire"
+    case(RegisterLong()) = "Créer un compte"
+    case(
+        EnterEmail(),
+    ) = "Entrez ci-dessous votre adresse électronique, et un message de confirmation vous sera envoyé"
+    case(ConfirmationEmailSentTitle()) = "Message de confirmation"
+    case(ConfirmationEmailSent(text)) = (
+        f"Un message de confirmation a été envoyé à {text}."
+    )
+    case(
+        AddressVerified(),
+    ) = "Votre adresse électronique a été validée, merci de choisir un nouveau mot de passe."
+    case(
+        EmailVerifiedChangePass(),
+    ) = "Votre adresse électronique a été validée, merci de choisir un nouveau mot de passe."
+    case(EmailVerified()) = "Votre adresse électronique a été validée"
+    case(InvalidKeyTitle()) = "Clef de validation incorrecte"
+    case(InvalidKey()) = "Désolé, mais cette clef de validation est incorrecte"
+    case(
+        InvalidEmailPass(),
+    ) = "La combinaison de ce mot de passe et de cette adresse électronique n'existe pas."
+    case(BadSetPass()) = "Vous devez être connecté pour choisir un mot de passe"
+    case(SetPassTitle()) = "Changer de mot de passe"
+    case(SetPass()) = "Choisir un nouveau mot de passe"
+    case(NewPass()) = "Nouveau mot de passe"
+    case(ConfirmPass()) = "Confirmation du mot de passe"
+    case(PassMismatch()) = "Le deux mots de passe sont différents, veuillez les corriger"
+    case(PassUpdated()) = "Le mot de passe a bien été changé"
+    case(Facebook()) = "Se connecter avec Facebook"
+    case(LoginViaEmail()) = "Se connecter avec une adresse électronique"
+    case(InvalidLogin()) = "Nom d'utilisateur incorrect"
+    case(NowLoggedIn()) = "Vous êtes maintenant connecté"
+    case(LoginTitle()) = "Se connecter"
+    case(PleaseProvideUsername()) = "Veuillez fournir votre nom d'utilisateur"
+    case(PleaseProvidePassword()) = "Veuillez fournir votre mot de passe"
+    case(NoIdentifierProvided()) = "Adresse électronique/nom d'utilisateur non spécifié"
+    case(InvalidEmailAddress()) = "Adresse électronique spécifiée invalide"
+    case(PasswordResetTitle()) = "Réinitialisation du mot de passe"
+    case(ProvideIdentifier()) = "Adresse électronique ou nom d'utilisateur"
+    case(SendPasswordResetEmail()) = (
+        "Envoi d'un courriel pour réinitialiser le mot de passe"
+    )
+    case(
+        PasswordResetPrompt(),
+    ) = "Entrez votre courriel ou votre nom d'utilisateur ci-dessous, et vous recevrez un message électronique pour réinitialiser votre mot de passe."
+    case(InvalidUsernamePass()) = (
+        "La combinaison de ce mot de passe et de ce nom d'utilisateur n'existe pas."
+    )
+    case(IdentifierNotFound(text)) = f"Nom d'utilisateur introuvable: {text}"
+    case(Logout()) = "Déconnexion"
+    case(LogoutTitle()) = "Déconnexion"
+    case(AuthError()) = "Erreur d'authentification"
+
+
+case def norwegianBokmalMessage:
+    """
+    norwegianBokmålMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Ingen OpenID-identifiserer funnet"
+    case(LoginOpenID()) = "Logg inn med OpenID"
+    case(LoginGoogle()) = "Logg inn med Google"
+    case(LoginYahoo()) = "Logg inn med Yahoo"
+    case(Email()) = "E-post"
+    case(UserName()) = "Brukernavn"
+    case(Password()) = "Passord"
+    case(CurrentPassword()) = "Current password"
+    case(Register()) = "Registrer"
+    case(RegisterLong()) = "Registrer en ny konto"
+    case(EnterEmail()) = (
+        "Skriv inn e-postadressen din nedenfor og en e-postkonfirmasjon vil bli sendt."
+    )
+    case(ConfirmationEmailSentTitle()) = "E-postkonfirmasjon sendt."
+    case(ConfirmationEmailSent(text)) = (
+        f"En e-postkonfirmasjon har blitt sendt til {text}."
+    )
+    case(AddressVerified()) = "Adresse verifisert, vennligst sett et nytt passord."
+    case(EmailVerifiedChangePass()) = (
+        "Adresse verifisert, vennligst sett et nytt passord."
+    )
+    case(EmailVerified()) = "Adresse verifisert"
+    case(InvalidKeyTitle()) = "Ugyldig verifiseringsnøkkel"
+    case(InvalidKey()) = "Beklager, men det var en ugyldig verifiseringsnøkkel."
+    case(InvalidEmailPass()) = "Ugyldig e-post/passord-kombinasjon"
+    case(BadSetPass()) = "Du må være logget inn for å sette et passord."
+    case(SetPassTitle()) = "Sett passord"
+    case(SetPass()) = "Sett et nytt passord"
+    case(NewPass()) = "Nytt passord"
+    case(ConfirmPass()) = "Bekreft"
+    case(PassMismatch()) = "Passordene stemte ikke overens, vennligst prøv igjen"
+    case(PassUpdated()) = "Passord oppdatert"
+    case(Facebook()) = "Logg inn med Facebook"
+    case(LoginViaEmail()) = "Logg inn med e-post"
+    case(InvalidLogin()) = "Ugyldig innlogging"
+    case(NowLoggedIn()) = "Du er nå logget inn"
+    case(LoginTitle()) = "Logg inn"
+    case(PleaseProvideUsername()) = "Vennligst fyll inn ditt brukernavn"
+    case(PleaseProvidePassword()) = "Vennligst fyll inn ditt passord"
+    case(NoIdentifierProvided()) = "No email/username provided"
+    case(InvalidEmailAddress()) = "Invalid email address provided"
+    case(PasswordResetTitle()) = "Password Reset"
+    case(ProvideIdentifier()) = "Email or Username"
+    case(SendPasswordResetEmail()) = "Send password reset email"
+    case(
+        PasswordResetPrompt(),
+    ) = "Enter your e-mail address or username below, and a password reset e-mail will be sent to you."
+    case(InvalidUsernamePass()) = "Invalid username/password combination"
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Logge ut"
+    case(LogoutTitle()) = "Logge ut"
+    case(AuthError()) = "Godkjenningsfeil"
+
+
+case def japaneseMessage:
+    """
+    japaneseMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "OpenID識別子がありません"
+    case(LoginOpenID()) = "OpenIDでログイン"
+    case(LoginGoogle()) = "Googleでログイン"
+    case(LoginYahoo()) = "Yahooでログイン"
+    case(Email()) = "Eメール"
+    case(UserName()) = "ユーザー名"
+    case(Password()) = "パスワード"
+    case(CurrentPassword()) = "現在のパスワード"
+    case(Register()) = "登録"
+    case(RegisterLong()) = "新規アカウント登録"
+    case(EnterEmail()) = "メールアドレスを入力してください。確認メールが送られます"
+    case(ConfirmationEmailSentTitle()) = "確認メールを送信しました"
+    case(ConfirmationEmailSent(text)) = f"確認メールを {text} に送信しました"
+    case(AddressVerified()) = "アドレスは認証されました。新しいパスワードを設定してください"
+    case(EmailVerifiedChangePass()) = "アドレスは認証されました。新しいパスワードを設定してください"
+    case(EmailVerified()) = "アドレスは認証されました"
+    case(InvalidKeyTitle()) = "認証キーが無効です"
+    case(InvalidKey()) = "申し訳ありません。無効な認証キーです"
+    case(InvalidEmailPass()) = "メールアドレスまたはパスワードが無効です"
+    case(BadSetPass()) = "パスワードを設定するためには、ログインしてください"
+    case(SetPassTitle()) = "パスワードの設定"
+    case(SetPass()) = "新しいパスワードを設定する"
+    case(NewPass()) = "新しいパスワード"
+    case(ConfirmPass()) = "確認"
+    case(PassMismatch()) = "パスワードが合いません。もう一度試してください"
+    case(PassUpdated()) = "パスワードは更新されました"
+    case(Facebook()) = "Facebookでログイン"
+    case(LoginViaEmail()) = "Eメールでログイン"
+    case(InvalidLogin()) = "無効なログインです"
+    case(NowLoggedIn()) = "ログインしました"
+    case(LoginTitle()) = "ログイン"
+    case(PleaseProvideUsername()) = "ユーザ名を入力してください"
+    case(PleaseProvidePassword()) = "パスワードを入力してください"
+    case(NoIdentifierProvided()) = "メールアドレス/ユーザ名が入力されていません"
+    case(InvalidEmailAddress()) = "メールアドレスが無効です"
+    case(PasswordResetTitle()) = "パスワードの再設定"
+    case(ProvideIdentifier()) = "メールアドレスまたはユーザ名"
+    case(SendPasswordResetEmail()) = "パスワード再設定用メールの送信"
+    case(PasswordResetPrompt()) = "以下にメールアドレスまたはユーザ名を入力してください。パスワードを再設定するためのメールが送信されます。"
+    case(InvalidUsernamePass()) = "ユーザ名とパスワードの組み合わせが間違っています"
+    case(IdentifierNotFound(text)) = f"{text}は登録されていません"
+    case(Logout()) = "ログアウト"
+    case(LogoutTitle()) = "ログアウト"
+    case(AuthError()) = "認証エラー"
+
+
+case def finnishMessage:
+    """
+    finnishMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "OpenID-tunnistetta ei löydy"
+    case(LoginOpenID()) = "Kirjaudu OpenID-tilillä"
+    case(LoginGoogle()) = "Kirjaudu Google-tilillä"
+    case(LoginYahoo()) = "Kirjaudu Yahoo-tilillä"
+    case(Email()) = "Sähköposti"
+    case(UserName()) = "Käyttäjätunnus"
+    case(Password()) = "Salasana"
+    case(CurrentPassword()) = "Current password"
+    case(Register()) = "Luo uusi"
+    case(RegisterLong()) = "Luo uusi tili"
+    case(EnterEmail()) = (
+        "Kirjoita alle sähköpostiosoitteesi, johon vahvistussähköposti lähetetään."
+    )
+    case(ConfirmationEmailSentTitle()) = "Vahvistussähköposti lähetetty."
+    case(ConfirmationEmailSent(text)) = (
+        f"Vahvistussähköposti on lähetty osoitteeseen {text}."
+    )
+    case(AddressVerified()) = "Sähköpostiosoite vahvistettu. Anna uusi salasana"
+    case(EmailVerifiedChangePass()) = "Sähköpostiosoite vahvistettu. Anna uusi salasana"
+    case(EmailVerified()) = "Sähköpostiosoite vahvistettu"
+    case(InvalidKeyTitle()) = "Virheellinen varmistusavain"
+    case(InvalidKey()) = "Valitettavasti varmistusavain on virheellinen."
+    case(InvalidEmailPass()) = "Virheellinen sähköposti tai salasana."
+    case(BadSetPass()) = "Kirjaudu ensin sisään asettaaksesi salasanan"
+    case(SetPassTitle()) = "Salasanan asettaminen"
+    case(SetPass()) = "Aseta uusi salasana"
+    case(NewPass()) = "Uusi salasana"
+    case(ConfirmPass()) = "Vahvista"
+    case(PassMismatch()) = "Salasanat eivät täsmää"
+    case(PassUpdated()) = "Salasana vaihdettu"
+    case(Facebook()) = "Kirjaudu Facebook-tilillä"
+    case(LoginViaEmail()) = "Kirjaudu sähköpostitilillä"
+    case(InvalidLogin()) = "Kirjautuminen epäonnistui"
+    case(NowLoggedIn()) = "Olet nyt kirjautunut sisään"
+    case(LoginTitle()) = "Kirjautuminen"
+    case(PleaseProvideUsername()) = "Käyttäjänimi puuttuu"
+    case(PleaseProvidePassword()) = "Salasana puuttuu"
+    case(NoIdentifierProvided()) = "Sähköpostiosoite/käyttäjänimi puuttuu"
+    case(InvalidEmailAddress()) = "Annettu sähköpostiosoite ei kelpaa"
+    case(PasswordResetTitle()) = "Uuden salasanan tilaaminen"
+    case(ProvideIdentifier()) = "Sähköpostiosoite tai käyttäjänimi"
+    case(SendPasswordResetEmail()) = "Lähetä uusi salasana sähköpostitse"
+    case(
+        PasswordResetPrompt(),
+    ) = "Anna sähköpostiosoitteesi tai käyttäjätunnuksesi alla, niin lähetämme uuden salasanan sähköpostitse."
+    case(InvalidUsernamePass()) = "Virheellinen käyttäjänimi tai salasana."
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Kirjaudu ulos"
+    case(LogoutTitle()) = "Kirjaudu ulos"
+    case(AuthError()) = "Authentication Error"
+
+
+case def chineseMessage:
+    """
+    chineseMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "无效的OpenID"
+    case(LoginOpenID()) = "用OpenID登录"
+    case(LoginGoogle()) = "用Google帐户登录"
+    case(LoginYahoo()) = "用Yahoo帐户登录"
+    case(Email()) = "邮箱"
+    case(UserName()) = "用户名"
+    case(Password()) = "密码"
+    case(CurrentPassword()) = "当前密码"
+    case(Register()) = "注册"
+    case(RegisterLong()) = "注册新帐户"
+    case(EnterEmail()) = "输入你的邮箱地址，你将收到一封确认邮件。"
+    case(ConfirmationEmailSentTitle()) = "确认邮件已发送"
+    case(ConfirmationEmailSent(text)) = f"确认邮件已发送至 {text}."
+    case(AddressVerified()) = "地址验证成功，请设置新密码"
+    case(EmailVerifiedChangePass()) = "地址验证成功，请设置新密码"
+    case(EmailVerified()) = "地址验证成功"
+    case(InvalidKeyTitle()) = "无效的验证码"
+    case(InvalidKey()) = "对不起，验证码无效。"
+    case(InvalidEmailPass()) = "无效的邮箱/密码组合"
+    case(BadSetPass()) = "你需要登录才能设置密码"
+    case(SetPassTitle()) = "设置密码"
+    case(SetPass()) = "设置新密码"
+    case(NewPass()) = "新密码"
+    case(ConfirmPass()) = "确认"
+    case(PassMismatch()) = "密码不匹配，请重新输入"
+    case(PassUpdated()) = "密码更新成功"
+    case(Facebook()) = "用Facebook帐户登录"
+    case(LoginViaEmail()) = "用邮箱登录"
+    case(InvalidLogin()) = "登录失败"
+    case(NowLoggedIn()) = "登录成功"
+    case(LoginTitle()) = "登录"
+    case(PleaseProvideUsername()) = "请输入用户名"
+    case(PleaseProvidePassword()) = "请输入密码"
+    case(NoIdentifierProvided()) = "缺少邮箱/用户名"
+    case(InvalidEmailAddress()) = "无效的邮箱地址"
+    case(PasswordResetTitle()) = "重置密码"
+    case(ProvideIdentifier()) = "邮箱或用户名"
+    case(SendPasswordResetEmail()) = "发送密码重置邮件"
+    case(PasswordResetPrompt()) = "输入你的邮箱地址或用户名，你将收到一封密码重置邮件。"
+    case(InvalidUsernamePass()) = "无效的用户名/密码组合"
+    case(IdentifierNotFound(text)) = f"邮箱/用户名不存在: {text}"
+    case(Logout()) = "注销"
+    case(LogoutTitle()) = "注销"
+    case(AuthError()) = "验证错误"
+
+
+case def czechMessage:
+    """
+    czechMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Nebyl nalezen identifikátor OpenID"
+    case(LoginOpenID()) = "Přihlásit přes OpenID"
+    case(LoginGoogle()) = "Přihlásit přes Google"
+    case(LoginYahoo()) = "Přihlásit přes Yahoo"
+    case(Email()) = "E-mail"
+    case(UserName()) = "Uživatelské jméno"
+    case(Password()) = "Heslo"
+    case(CurrentPassword()) = "Current password"
+    case(Register()) = "Registrovat"
+    case(RegisterLong()) = "Zaregistrovat nový účet"
+    case(EnterEmail()) = (
+        "Níže zadejte svou e-mailovou adresu a bude vám poslán potvrzovací e-mail."
+    )
+    case(ConfirmationEmailSentTitle()) = "Potvrzovací e-mail odeslán"
+    case(ConfirmationEmailSent(text)) = f"Potvrzovací e-mail byl odeslán na {text}."
+    case(AddressVerified()) = "Adresa byla ověřena, prosím nastavte si nové heslo"
+    case(EmailVerifiedChangePass()) = (
+        "Adresa byla ověřena, prosím nastavte si nové heslo"
+    )
+    case(EmailVerified()) = "Adresa byla ověřena"
+    case(InvalidKeyTitle()) = "Neplatný ověřovací klíč"
+    case(InvalidKey()) = "Bohužel, ověřovací klíč je neplatný."
+    case(InvalidEmailPass()) = "Neplatná kombinace e-mail/heslo"
+    case(BadSetPass()) = "Pro nastavení hesla je vyžadováno přihlášení"
+    case(SetPassTitle()) = "Nastavit heslo"
+    case(SetPass()) = "Nastavit nové heslo"
+    case(NewPass()) = "Nové heslo"
+    case(ConfirmPass()) = "Potvrdit"
+    case(PassMismatch()) = "Hesla si neodpovídají, zkuste to znovu"
+    case(PassUpdated()) = "Heslo aktualizováno"
+    case(Facebook()) = "Přihlásit přes Facebook"
+    case(LoginViaEmail()) = "Přihlásit přes e-mail"
+    case(InvalidLogin()) = "Neplatné přihlášení"
+    case(NowLoggedIn()) = "Přihlášení proběhlo úspěšně"
+    case(LoginTitle()) = "Přihlásit"
+    case(PleaseProvideUsername()) = "Prosím, zadejte svoje uživatelské jméno"
+    case(PleaseProvidePassword()) = "Prosím, zadejte svoje heslo"
+    case(NoIdentifierProvided()) = "Nebyl poskytnut žádný e-mail nebo uživatelské jméno"
+    case(InvalidEmailAddress()) = "Zadaná e-mailová adresa je neplatná"
+    case(PasswordResetTitle()) = "Obnovení hesla"
+    case(ProvideIdentifier()) = "E-mail nebo uživatelské jméno"
+    case(SendPasswordResetEmail()) = "Poslat e-mail pro obnovení hesla"
+    case(
+        PasswordResetPrompt(),
+    ) = "Zadejte svou e-mailovou adresu nebo uživatelské jméno a bude vám poslán email pro obnovení hesla."
+    case(InvalidUsernamePass()) = "Neplatná kombinace uživatelského jména a hesla"
+    case(IdentifierNotFound(text)) = englishMessage(IdentifierNotFound(text))
+    case(Logout()) = "Odhlásit"
+    case(LogoutTitle()) = "Odhlásit"
+    case(AuthError()) = "Chyba ověřování"
+
+
+case def russianMessage:
+    """
+    russianMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Идентификатор OpenID не найден"
+    case(LoginOpenID()) = "Вход с помощью OpenID"
+    case(LoginGoogle()) = "Вход с помощью Google"
+    case(LoginYahoo()) = "Вход с помощью Yahoo"
+    case(Email()) = "Эл.почта"
+    case(UserName()) = "Имя пользователя"
+    case(Password()) = "Пароль"
+    case(CurrentPassword()) = "Старый пароль"
+    case(Register()) = "Регистрация"
+    case(RegisterLong()) = "Создать учётную запись"
+    case(
+        EnterEmail(),
+    ) = "Введите свой адрес эл.почты ниже, вам будет отправлено письмо для подтверждения."
+    case(ConfirmationEmailSentTitle()) = "Письмо для подтверждения отправлено"
+    case(ConfirmationEmailSent(text)) = (
+        f"Письмо для подтверждения было отправлено на адрес {text}."
+    )
+    case(AddressVerified()) = "Адрес подтверждён. Пожалуйста, установите новый пароль."
+    case(EmailVerifiedChangePass()) = (
+        "Адрес подтверждён. Пожалуйста, установите новый пароль."
+    )
+    case(EmailVerified()) = "Адрес подтверждён"
+    case(InvalidKeyTitle()) = "Неверный ключ подтверждения"
+    case(InvalidKey()) = "Извините, но ключ подтверждения оказался недействительным."
+    case(InvalidEmailPass()) = "Неверное сочетание эл.почты и пароля"
+    case(BadSetPass()) = "Чтобы изменить пароль, необходимо выполнить вход"
+    case(SetPassTitle()) = "Установить пароль"
+    case(SetPass()) = "Установить новый пароль"
+    case(NewPass()) = "Новый пароль"
+    case(ConfirmPass()) = "Подтверждение пароля"
+    case(PassMismatch()) = "Пароли не совпадают, повторите снова"
+    case(PassUpdated()) = "Пароль обновлён"
+    case(Facebook()) = "Войти с помощью Facebook"
+    case(LoginViaEmail()) = "Войти по адресу эл.почты"
+    case(InvalidLogin()) = "Неверный логин"
+    case(NowLoggedIn()) = "Вход выполнен"
+    case(LoginTitle()) = "Войти"
+    case(PleaseProvideUsername()) = "Пожалуйста, введите ваше имя пользователя"
+    case(PleaseProvidePassword()) = "Пожалуйста, введите ваш пароль"
+    case(NoIdentifierProvided()) = "Не указан адрес эл.почты/имя пользователя"
+    case(InvalidEmailAddress()) = "Указан неверный адрес эл.почты"
+    case(PasswordResetTitle()) = "Сброс пароля"
+    case(ProvideIdentifier()) = "Имя пользователя или эл.почта"
+    case(SendPasswordResetEmail()) = "Отправить письмо для сброса пароля"
+    case(
+        PasswordResetPrompt(),
+    ) = "Введите адрес эл.почты или ваше имя пользователя ниже, вам будет отправлено письмо для сброса пароля."
+    case(InvalidUsernamePass()) = "Неверное сочетание имени пользователя и пароля"
+    case(IdentifierNotFound(text)) = f"Логин не найден: {text}"
+    case(Logout()) = "Выйти"
+    case(LogoutTitle()) = "Выйти"
+    case(AuthError()) = "Ошибка аутентификации"
+
+
+case def dutchMessage:
+    """
+    dutchMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Geen OpenID identificator gevonden"
+    case(LoginOpenID()) = "Inloggen via OpenID"
+    case(LoginGoogle()) = "Inloggen via Google"
+    case(LoginYahoo()) = "Inloggen via Yahoo"
+    case(Email()) = "E-mail"
+    case(UserName()) = "Gebruikersnaam"
+    case(Password()) = "Wachtwoord"
+    case(CurrentPassword()) = "Huidig wachtwoord"
+    case(Register()) = "Registreren"
+    case(RegisterLong()) = "Registreer een nieuw account"
+    case(
+        EnterEmail(),
+    ) = "Voer uw e-mailadres hieronder in, er zal een bevestigings-e-mail naar u worden verzonden."
+    case(ConfirmationEmailSentTitle()) = "Bevestigings-e-mail verzonden"
+    case(ConfirmationEmailSent(text)) = (
+        f"Een bevestigings-e-mail is verzonden naar {text}."
+    )
+    case(AddressVerified()) = (
+        "Adres geverifieerd, stel alstublieft een nieuwe wachtwoord in"
+    )
+    case(EmailVerifiedChangePass()) = (
+        "Adres geverifieerd, stel alstublieft een nieuwe wachtwoord in"
+    )
+    case(EmailVerified()) = "Adres geverifieerd"
+    case(InvalidKeyTitle()) = "Ongeldig verificatietoken"
+    case(InvalidKey()) = "Dat was helaas een ongeldig verificatietoken."
+    case(InvalidEmailPass()) = "Ongeldige e-mailadres/wachtwoord combinatie"
+    case(BadSetPass()) = "U moet ingelogd zijn om een nieuwe wachtwoord in te stellen"
+    case(SetPassTitle()) = "Wachtwoord instellen"
+    case(SetPass()) = "Een nieuwe wachtwoord instellen"
+    case(NewPass()) = "Nieuw wachtwoord"
+    case(ConfirmPass()) = "Bevestig"
+    case(PassMismatch()) = (
+        "Wachtwoorden kwamen niet overeen, probeer het alstublieft nog eens"
+    )
+    case(PassUpdated()) = "Wachtwoord geüpdatet"
+    case(Facebook()) = "Inloggen met Facebook"
+    case(LoginViaEmail()) = "Inloggen via e-mail"
+    case(InvalidLogin()) = "Ongeldige inloggegevens"
+    case(NowLoggedIn()) = "U bent nu ingelogd"
+    case(LoginTitle()) = "Inloggen"
+    case(PleaseProvideUsername()) = "Voer alstublieft uw gebruikersnaam in"
+    case(PleaseProvidePassword()) = "Voer alstublieft uw wachtwoord in"
+    case(NoIdentifierProvided()) = "Geen e-mailadres/gebruikersnaam opgegeven"
+    case(InvalidEmailAddress()) = "Ongeldig e-mailadres opgegeven"
+    case(PasswordResetTitle()) = "Wachtwoord wijzigen"
+    case(ProvideIdentifier()) = "E-mailadres of gebruikersnaam"
+    case(SendPasswordResetEmail()) = "Stuur een wachtwoord reset e-mail"
+    case(
+        PasswordResetPrompt(),
+    ) = "Voer uw e-mailadres of gebruikersnaam hieronder in, er zal een e-mail naar u worden verzonden waarmee u uw wachtwoord kunt wijzigen."
+    case(InvalidUsernamePass()) = "Ongeldige gebruikersnaam/wachtwoord combinatie"
+    case(IdentifierNotFound(text)) = f"Inloggegevens niet gevonden: {text}"
+    case(Logout()) = "Uitloggen"
+    case(LogoutTitle()) = "Uitloggen"
+    case(AuthError()) = "Verificatiefout"
+
+
+case def croatianMessage:
+    """
+    croatianMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Nije pronađen OpenID identifikator"
+    case(LoginOpenID()) = "Prijava uz OpenID"
+    case(LoginGoogle()) = "Prijava uz Google"
+    case(LoginYahoo()) = "Prijava uz Yahoo"
+    case(Facebook()) = "Prijava uz Facebook"
+    case(LoginViaEmail()) = "Prijava putem e-pošte"
+    case(Email()) = "E-pošta"
+    case(UserName()) = "Korisničko ime"
+    case(Password()) = "Lozinka"
+    case(CurrentPassword()) = "Current Password"
+    case(Register()) = "Registracija"
+    case(RegisterLong()) = "Registracija novog računa"
+    case(EnterEmail()) = (
+        "Dolje unesite adresu e-pošte, pa ćemo vam poslati e-poruku za potvrdu."
+    )
+    case(
+        PasswordResetPrompt(),
+    ) = "Dolje unesite adresu e-pošte ili korisničko ime, pa ćemo vam poslati e-poruku za potvrdu."
+    case(ConfirmationEmailSentTitle()) = "E-poruka za potvrdu"
+    case(ConfirmationEmailSent(text)) = (
+        f"E-poruka za potvrdu poslana je na adresu {text}."
+    )
+    case(AddressVerified()) = "Adresa ovjerena, postavite novu lozinku"
+    case(EmailVerifiedChangePass()) = "Adresa ovjerena, postavite novu lozinku"
+    case(EmailVerified()) = "Adresa ovjerena"
+    case(InvalidKeyTitle()) = "Ključ za ovjeru nije valjan"
+    case(InvalidKey()) = "Nažalost, taj ključ za ovjeru nije valjan."
+    case(InvalidEmailPass()) = "Kombinacija e-pošte i lozinke nije valjana"
+    case(InvalidUsernamePass()) = "Kombinacija korisničkog imena i lozinke nije valjana"
+    case(BadSetPass()) = "Za postavljanje lozinke morate biti prijavljeni"
+    case(SetPassTitle()) = "Postavi lozinku"
+    case(SetPass()) = "Postavite novu lozinku"
+    case(NewPass()) = "Nova lozinka"
+    case(ConfirmPass()) = "Potvrda lozinke"
+    case(PassMismatch()) = "Lozinke se ne podudaraju, pokušajte ponovo"
+    case(PassUpdated()) = "Lozinka ažurirana"
+    case(InvalidLogin()) = "Prijava nije valjana"
+    case(NowLoggedIn()) = "Sada ste prijavljeni u"
+    case(LoginTitle()) = "Prijava"
+    case(PleaseProvideUsername()) = "Unesite korisničko ime"
+    case(PleaseProvidePassword()) = "Unesite lozinku"
+    case(NoIdentifierProvided()) = "Nisu dani e-pošta/korisničko ime"
+    case(InvalidEmailAddress()) = "Dana adresa e-pošte nije valjana"
+    case(PasswordResetTitle()) = "Poništavanje lozinke"
+    case(ProvideIdentifier()) = "E-pošta ili korisničko ime"
+    case(SendPasswordResetEmail()) = "Pošalji e-poruku za poništavanje lozinke"
+    case(IdentifierNotFound(text)) = f"Korisničko ime/e-pošta nisu pronađeni: {text}"
+    case(Logout()) = "Odjava"
+    case(LogoutTitle()) = "Odjava"
+    case(AuthError()) = "Pogreška provjere autentičnosti"
+
+
+case def danishMessage:
+    """
+    danishMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Mangler OpenID identifier"
+    case(LoginOpenID()) = "Login med OpenID"
+    case(LoginGoogle()) = "Login med Google"
+    case(LoginYahoo()) = "Login med Yahoo"
+    case(Email()) = "E-mail"
+    case(UserName()) = "Brugernavn"
+    case(Password()) = "Kodeord"
+    case(CurrentPassword()) = "Nuværende kodeord"
+    case(Register()) = "Opret"
+    case(RegisterLong()) = "Opret en ny konto"
+    case(
+        EnterEmail(),
+    ) = "Indtast din e-mailadresse nedenfor og en bekræftelsesmail vil blive sendt til dig."
+    case(ConfirmationEmailSentTitle()) = "Bekræftelsesmail sendt"
+    case(ConfirmationEmailSent(text)) = f"En bekræftelsesmail er sendt til {text}."
+    case(AddressVerified()) = "Adresse bekræftet, sæt venligst et nyt kodeord"
+    case(EmailVerifiedChangePass()) = "Adresse bekræftet, sæt venligst et nyt kodeord"
+    case(EmailVerified()) = "Adresse bekræftet"
+    case(InvalidKeyTitle()) = "Ugyldig verifikationsnøgle"
+    case(InvalidKey()) = "Beklager, det var en ugyldigt verifikationsnøgle."
+    case(InvalidEmailPass()) = "Ugyldigt e-mail/kodeord"
+    case(BadSetPass()) = "Du skal være logget ind for at sætte et kodeord"
+    case(SetPassTitle()) = "Sæt kodeord"
+    case(SetPass()) = "Sæt et nyt kodeord"
+    case(NewPass()) = "Nyt kodeord"
+    case(ConfirmPass()) = "Bekræft"
+    case(PassMismatch()) = "Kodeordne var forskellige, prøv venligst igen"
+    case(PassUpdated()) = "Kodeord opdateret"
+    case(Facebook()) = "Login med Facebook"
+    case(LoginViaEmail()) = "Login med e-mail"
+    case(InvalidLogin()) = "Ugyldigt login"
+    case(NowLoggedIn()) = "Du er nu logget ind"
+    case(LoginTitle()) = "Log ind"
+    case(PleaseProvideUsername()) = "Indtast venligst dit brugernavn"
+    case(PleaseProvidePassword()) = "Indtasy venligst dit kodeord"
+    case(NoIdentifierProvided()) = "Mangler e-mail/username"
+    case(InvalidEmailAddress()) = "Ugyldig e-mailadresse indtastet"
+    case(PasswordResetTitle()) = "Nulstilning af kodeord"
+    case(ProvideIdentifier()) = "E-mail eller brugernavn"
+    case(SendPasswordResetEmail()) = "Send kodeordsnulstillingsmail"
+    case(
+        PasswordResetPrompt(),
+    ) = "Indtast din e-mailadresse eller dit brugernavn nedenfor, så bliver en kodeordsnulstilningsmail sendt til dig."
+    case(InvalidUsernamePass()) = "Ugyldigt brugernavn/kodeord"
+    case(IdentifierNotFound(text)) = f"Brugernavn findes ikke: {text}"
+    case(Logout()) = "Log ud"
+    case(LogoutTitle()) = "Log ud"
+    case(AuthError()) = "Fejl ved bekræftelse af identitet"
+
+
+case def koreanMessage:
+    """
+    koreanMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "OpenID ID가 없습니다"
+    case(LoginOpenID()) = "OpenID로 로그인"
+    case(LoginGoogle()) = "Google로 로그인"
+    case(LoginYahoo()) = "Yahoo로 로그인"
+    case(Email()) = "이메일"
+    case(UserName()) = "사용자 이름"
+    case(Password()) = "비밀번호"
+    case(CurrentPassword()) = "현재 비밀번호"
+    case(Register()) = "등록"
+    case(RegisterLong()) = "새 계정 등록"
+    case(EnterEmail()) = "이메일 주소를 아래에 입력하시면 확인 이메일이 발송됩니다."
+    case(ConfirmationEmailSentTitle()) = "확인 이메일을 보냈습니다"
+    case(ConfirmationEmailSent(text)) = f"확인 이메일을 {text}에 보냈습니다."
+    case(AddressVerified()) = "주소가 인증되었습니다. 새 비밀번호를 설정하세요."
+    case(EmailVerifiedChangePass()) = "주소가 인증되었습니다. 새 비밀번호를 설정하세요."
+    case(EmailVerified()) = "주소가 인증되었습니다"
+    case(InvalidKeyTitle()) = "인증키가 잘못되었습니다"
+    case(InvalidKey()) = "죄송합니다. 잘못된 인증키입니다."
+    case(InvalidEmailPass()) = "이메일 주소나 비밀번호가 잘못되었습니다"
+    case(BadSetPass()) = "비밀번호를 설정하기 위해서는 로그인해야 합니다"
+    case(SetPassTitle()) = "비밀번호 설정"
+    case(SetPass()) = "새 비밀번호 설정"
+    case(NewPass()) = "새 비밀번호"
+    case(ConfirmPass()) = "확인"
+    case(PassMismatch()) = "비밀번호가 맞지 않습니다. 다시 시도해주세요."
+    case(PassUpdated()) = "비밀번호가 업데이트 되었습니다"
+    case(Facebook()) = "Facebook으로 로그인"
+    case(LoginViaEmail()) = "이메일로"
+    case(InvalidLogin()) = "잘못된 로그인입니다"
+    case(NowLoggedIn()) = "로그인했습니다"
+    case(LoginTitle()) = "로그인"
+    case(PleaseProvideUsername()) = "사용자 이름을 입력하세요"
+    case(PleaseProvidePassword()) = "비밀번호를 입력하세요"
+    case(NoIdentifierProvided()) = "이메일 주소나 사용자 이름이 입력되어 있지 않습니다"
+    case(InvalidEmailAddress()) = "이메일 주소가 잘못되었습니다"
+    case(PasswordResetTitle()) = "비밀번호 변경"
+    case(ProvideIdentifier()) = "이메일 주소나 사용자 이름"
+    case(SendPasswordResetEmail()) = "비밀번호 재설정 이메일 보내기"
+    case(PasswordResetPrompt()) = "이메일 주소나 사용자 이름을 아래에 입력하시면 비밀번호 재설정 이메일이 발송됩니다."
+    case(InvalidUsernamePass()) = "사용자 이름이나 비밀번호가 잘못되었습니다"
+    case(IdentifierNotFound(text)) = f"{text}는 등록되어 있지 않습니다"
+    case(Logout()) = "로그아웃"
+    case(LogoutTitle()) = "로그아웃"
+    case(AuthError()) = "인증오류"
+
+
+case def romanianMessage:
+    """
+    romanianMessage :: AuthMessage -> Text
+    """
+    type(message: AuthMessage) -> str
+    case(NoOpenID()) = "Identificatorul OpenID nu a fost găsit"
+    case(LoginOpenID()) = "Conectați-vă cu OpenID"
+    case(LoginGoogle()) = "Conectați-vă cu Google"
+    case(LoginYahoo()) = "Conectați-vă cu Yahoo"
+    case(Email()) = "E-mail"
+    case(UserName()) = "Nume de utilizator"
+    case(Password()) = "Parolă"
+    case(CurrentPassword()) = "Parola curentă"
+    case(Register()) = "Înregistrează-te"
+    case(RegisterLong()) = "Înregistrați un cont nou"
+    case(EnterEmail()) = (
+        "Introduceți adresa dvs. de e-mail pentru a primi un e-mail de confirmare."
+    )
+    case(ConfirmationEmailSentTitle()) = (
+        "Un mesaj de confirmare a fost trimis la adresa dvs. de e-mail"
+    )
+    case(ConfirmationEmailSent(text)) = (
+        f"Un mesaj de confirmare a fost trimis la {text}."
+    )
+    case(AddressVerified()) = (
+        "Adresa de e-mail a fost verificată, vă rugăm să setați o parolă nouă"
+    )
+    case(EmailVerifiedChangePass()) = (
+        "Adresa de e-mail a fost verificată, vă rugăm să setați o parolă nouă"
+    )
+    case(EmailVerified()) = "Adresa de e-mail a fost verificată"
+    case(InvalidKeyTitle()) = "Cheie de verificare nevalidă"
+    case(InvalidKey()) = "Cheie de verificare nevalidă."
+    case(InvalidEmailPass()) = "Nume de utilizator și/sau parolă incorect(ă)"
+    case(BadSetPass()) = "Trebuie să fiți autentificat pentru a seta parola"
+    case(SetPassTitle()) = "Setarea parolei"
+    case(SetPass()) = "Setează parolă nouă"
+    case(NewPass()) = "Parolă nouă"
+    case(ConfirmPass()) = "Confirmă"
+    case(PassMismatch()) = "Parolele nu se potrivesc, vă rugăm să încercați din nou"
+    case(PassUpdated()) = "Parola a fost actualizată"
+    case(Facebook()) = "Conectați-vă cu Facebook"
+    case(LoginViaEmail()) = "Conectați-vă cu contul de e-mail"
+    case(InvalidLogin()) = "Nume de utilizator incorect"
+    case(NowLoggedIn()) = "Felicitări. Acum sunteți autentificat."
+    case(LoginTitle()) = "Autentificare"
+    case(PleaseProvideUsername()) = "Introduceți, vă rog, numele dvs. de utilizator"
+    case(PleaseProvidePassword()) = "Introduceți, vă rog, parola dvs."
+    case(NoIdentifierProvided()) = (
+        "Adresa de e-mail sau numele de utilizator nu sunt furnizate."
+    )
+    case(InvalidEmailAddress()) = "Adresă de e-mail nevalidă"
+    case(PasswordResetTitle()) = "Resetarea parolei"
+    case(ProvideIdentifier()) = "Adresă de e-mail sau nume de utilizator"
+    case(SendPasswordResetEmail()) = "Trimite un e-mail pentru resetarea parolei"
+    case(
+        PasswordResetPrompt(),
+    ) = "Introduceți adresa dvs. de e-mail sau numele de utilizator pentru a primi un e-mail de resetare a parolei."
+    case(InvalidUsernamePass()) = "Nume de utilizator și/sau parolă incorect(ă)"
+    case(IdentifierNotFound(text)) = f"Numele de utilizator nu a fost găsit: {text}"
+    case(Logout()) = "Deconectați-vă"
+    case(LogoutTitle()) = "Deconectare"
+    case(AuthError()) = "Eroare de autentificare"
+
+
+__all__ = [
+    "AddressVerified",
+    "AuthError",
+    "AuthMessage",
+    "BadSetPass",
+    "chineseMessage",
+    "ConfirmationEmailSent",
+    "ConfirmationEmailSentTitle",
+    "ConfirmPass",
+    "croatianMessage",
+    "CurrentPassword",
+    "czechMessage",
+    "danishMessage",
+    "defaultMessage",
+    "dutchMessage",
+    "Email",
+    "EmailVerified",
+    "EmailVerifiedChangePass",
+    "englishMessage",
+    "EnterEmail",
+    "Facebook",
+    "finnishMessage",
+    "frenchMessage",
+    "germanMessage",
+    "IdentifierNotFound",
+    "InvalidEmailAddress",
+    "InvalidEmailPass",
+    "InvalidKey",
+    "InvalidKeyTitle",
+    "InvalidLogin",
+    "InvalidUsernamePass",
+    "japaneseMessage",
+    "koreanMessage",
+    "LoginGoogle",
+    "LoginOpenID",
+    "LoginTitle",
+    "LoginViaEmail",
+    "LoginYahoo",
+    "Logout",
+    "LogoutTitle",
+    "NewPass",
+    "NoIdentifierProvided",
+    "NoOpenID",
+    "norwegianBokmalMessage",
+    "NowLoggedIn",
+    "PassMismatch",
+    "PassUpdated",
+    "Password",
+    "PasswordResetPrompt",
+    "PasswordResetTitle",
+    "PleaseProvidePassword",
+    "PleaseProvideUsername",
+    "portugueseMessage",
+    "ProvideIdentifier",
+    "Register",
+    "RegisterLong",
+    "romanianMessage",
+    "russianMessage",
+    "SendPasswordResetEmail",
+    "SetPass",
+    "SetPassTitle",
+    "spanishMessage",
+    "swedishMessage",
+    "UserName",
+]

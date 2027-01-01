@@ -1,0 +1,365 @@
+"""Tests for prelude.Yesod.Static and prelude.Yesod.EmbeddedStatic."""
+
+import os as _os
+import sys as _sys
+import typing as T
+
+import pytest
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import ErrorCall, Just, Right, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Data.Default import def_
+from prelude.Text.Julius import julius
+from prelude.tests.helpers import raised
+from prelude.tests.yesod_helpers import Plain, get, header_of
+from prelude.Yesod.Core import (
+    Html,
+    HandlerFor,
+    defaultLayout,
+    mkYesodData,
+    mkYesodDispatch,
+    toWidget,
+)
+from prelude.Yesod.Core.Handler import getYesod
+from prelude.Yesod.EmbeddedStatic import *  # NOQA (all of it is tested)
+from prelude.Yesod.Routes.Class import parseRoute, renderRoute
+from prelude.Yesod.Static import *  # NOQA (all of it is tested)
+
+FILES = fd{
+    "foo": "Bar\n",
+    "bar/baz-1.js": "1;",
+    "css/a.css": "p {background: url('/static/p.png')}",
+    "css/b.css": "b {color: red}",
+    "Upper.txt": "upper",
+    "tmp/ignored": "",
+    ".hidden": "",
+}
+
+
+def _write(folder: T.Any, path: str, text: str) -> None:
+    (folder / path).parent.mkdir(exist_ok=True)
+    (folder / path).write_bytes(text.encode())
+
+
+@pytest.fixture
+def folder(tmp_path: T.Any) -> str:
+    """A folder with these files in it."""
+    consume(starmap(_write$(tmp_path), FILES.items()))
+    return str(tmp_path)
+
+
+@mkYesodData("""
+/         HomeR   GET
+/static   StaticR Static files
+""")
+union SiteRoute:
+    data HomeR()
+    data StaticR(route: StaticRoute)
+
+
+@mkYesodDispatch(SiteRoute, globals())
+data Site(files: T.Any = None, widget: T.Any = None) from Plain
+
+
+getHomeR: HandlerFor[T.Any, Html] = getYesod.__bind__(.widget ..> defaultLayout)
+
+
+# Files:
+
+
+def test_lists_of_files(folder: str) -> None:
+    assert unIO(getFileListPieces(folder)) == [
+        ["Upper.txt"], ["foo"], ["bar", "baz-1.js"], ["css", "a.css"], ["css", "b.css"]
+    ]
+
+
+def test_routes_of_files(folder: str) -> None:
+    files = staticFiles(folder)
+    assert files.foo == StaticRoute(["foo"], [("etag", base64md5(b"Bar\n"))])
+    assert files.bar_baz_1_js.pieces == ["bar", "baz-1.js"]
+    assert files._Upper_txt.pieces == ["Upper.txt"]
+    assert sorted(files.routes) == [
+        "_Upper_txt",
+        "bar_baz_1_js",
+        "css_a_css",
+        "css_b_css",
+        "foo",
+    ]
+    assert "foo" in dir(files)
+    assert "called nothing" in str(raised(() => files.nothing))
+    assert publicFiles(folder).foo == StaticRoute(["foo"], [])
+
+
+def test_routes_of_some_files(folder: str) -> None:
+    some = staticFilesList(folder, ["foo", "css/a.css"])
+    assert sorted(some.routes) == ["css_a_css", "foo"]
+    renames = fd{"js/baz.js": "bar/baz-1.js"}
+    renamed = staticFilesMap(folder, renames)
+    assert renamed.routes == fd{"js_baz_js": staticFiles(folder).bar_baz_1_js}
+    merged = staticFilesMergeMap(folder, renames)
+    assert sorted(merged.routes) == [
+        "_Upper_txt",
+        "css_a_css",
+        "css_b_css",
+        "foo",
+        "js_baz_js",
+    ]
+
+
+def test_hashes() -> None:
+    assert base64md5(b"") == "1B2M2Y8A"
+    assert base64md5(b"\xfb") |> len == 8
+
+
+def test_routes() -> None:
+    route = StaticR(StaticRoute(["a", "b"], [("etag", "x")]))
+    assert renderRoute(route) == (["static", "a", "b"], [("etag", "x")])
+    assert parseRoute(SiteRoute, renderRoute(route)) == Just(route)
+
+
+# The subsite:
+
+
+def _get_twice(site: T.Any, path: str) -> (T.Any; T.Any):
+    """A file, and what there is to say about it when the browser has it already."""
+    first = get(site, path)
+    etag = header_of("ETag", first) ?? b""
+    return (first, get(site, path, headers={"If-None-Match": etag}))
+
+
+@pytest.mark.parametrize("make", [static, staticDevel, embed ..> IO.__pure__])
+def test_serving_files(folder: str, make: str -> IO[Static]) -> None:
+    site = Site(unIO(make(folder)))
+    first, again = _get_twice(site, "/static/foo")
+    assert (first.simpleStatus.statusCode, first.simpleBody) == (200, b"Bar\n")
+    assert again.simpleStatus.statusCode == 304
+    css = get(site, "/static/css/b.css")
+    assert header_of("Content-Type", css) == b"text/css"
+    assert get(site, "/static/none").simpleStatus.statusCode == 404
+    assert get(site, "/static/.hidden").simpleStatus.statusCode in (403, 404)
+
+
+def test_files_that_change(folder: str) -> None:
+    def etags(make: str -> IO[Static]) -> (bytes?)[]:
+        site = Site(unIO(make(folder)))
+        path = _os.path.join(folder, "foo")
+        _os.utime(path, (1000, 1000))
+        before = header_of("ETag", get(site, "/static/foo"))
+        _os.utime(path, (2000, 2000))
+        return [before, header_of("ETag", get(site, "/static/foo"))]
+
+    contents = b"Bar\n"
+    tag = f'"{base64md5(contents)}"'.encode()
+    assert etags(static) == [tag, tag]
+    assert etags(staticDevel) == [tag, None]
+
+
+# Combining them:
+
+
+def _page_with(widget: T.Any) -> str = get(Site(widget=widget), "/").simpleBody.decode()
+
+
+def _combined(folder: str, name: str) -> bytes:
+    with open(_os.path.join(folder, "combined", name), "rb") as file:
+        return file.read()
+
+
+def test_combining_stylesheets(folder: str) -> None:
+    settings = CombineSettings(
+        csStaticDir=folder,
+        csCssPostProcess=(paths, css) => IO.__pure__(css + f"/*{len(paths)}*/".encode()),
+    )
+    files = staticFiles(folder)
+    both = [files.css_a_css, files.css_b_css]
+    contents = b"p {background: url('../p.png')}b {color: red}/*2*/"
+    name = base64md5(contents) + ".css"
+    page = _page_with(combineStylesheets_(False, settings, StaticR, both))
+    assert f'<link rel="stylesheet" href="/static/combined/{name}">' in page
+    assert _combined(folder, name) == contents
+    separately = _page_with(combineStylesheets_(True, settings, StaticR, both))
+    assert separately.count('rel="stylesheet"') == 2
+    assert "combined" not in separately
+
+
+def test_combining_scripts(folder: str) -> None:
+    settings = CombineSettings(
+        csStaticDir=folder,
+        csJsPreProcess=js => IO.__pure__(js.replace("1", "2")),
+        csCombinedFolder="made/here",
+    )
+    scripts = [staticFiles(folder).bar_baz_1_js] * 2
+    name = base64md5(b"2;2;") + ".js"
+    page = _page_with(combineScripts_(False, settings, StaticR, scripts))
+    assert f'<script src="/static/made/here/{name}">' in page
+    assert def_(CombineSettings).csCombinedFolder == "combined"
+
+
+# Embedded ones:
+
+
+def _extra(pieces: str[]) -> IO[T.Any] =
+    match [*pieces]:
+        case ["dev1"] = IO.__pure__(Just((b"mime", b"dev1 content")))
+        case ["dir", "dev2"] = IO.__pure__(Just((b"mime2", b"dev2 content")))
+        case _ = IO.__pure__(nothing)
+
+
+def _entry(name: str, location: str, mime_type: bytes, **more: T.Any) -> Entry =
+    Entry(
+        Just(name) if name else nothing,
+        location,
+        mime_type,
+        IO.__pure__(f"{location} production".encode()),
+        IO.__pure__(f"{location} devel".encode()),
+        **more,
+    )
+
+
+ENTRIES: Generator = IO.__pure__([
+    _entry("e1", "e1", b"text/plain"),
+    _entry("e2", "dir/e2", b"abcdef"),
+    _entry("", "xxxx/e3", b"yyy"),
+    _entry("e4", "e4", b"text/plain", ebDevelExtraFiles=Just(_extra)),
+])
+
+
+@mkYesodData("""
+/         MyHomeR   GET
+/static   MyStaticR EmbeddedStatic getStatic
+""")
+union MyRoute:
+    data MyHomeR()
+    data MyStaticR(route: EmbeddedStaticRoute)
+
+
+@mkYesodDispatch(MyRoute, globals())
+data MyApp(getStatic: EmbeddedStatic) from Plain:
+    def __addStaticContent__(
+        self,
+        extension: str,
+        mime_type: str,
+        content: bytes,
+    ) -> T.Any =
+        embedStaticContent(.getStatic, MyStaticR, js => Right(js + b"//small"))(
+            extension, mime_type, content
+        )
+
+
+getMyHomeR: HandlerFor[T.Any, Html] = defaultLayout(
+    toWidget(julius('console.log("Hello World");'))
+)
+
+
+@pytest.mark.parametrize("development", [False, True])
+def test_embedded_entries(development: bool) -> None:
+    site = MyApp(mkEmbeddedStatic(development, [ENTRIES]))
+    files = site.getStatic.files
+    kind = "devel" if development else "production"
+    assert sorted(files.routes) == ["e1", "e2", "e4"]
+    assert files.e2 == EmbeddedResourceR(
+        ["dir", "e2"], [] if development else [("etag", base64md5(b"dir/e2 production"))]
+    )
+
+    def shown(path: str) -> T.Any:
+        """A file, which is the same if it's asked for again."""
+        first, again = _get_twice(site, path)
+        assert first.simpleStatus.statusCode == 200
+        assert again.simpleStatus.statusCode == 304
+        assert (header_of("Cache-Control", first) is None) == development
+        return (header_of("Content-Type", first), first.simpleBody.decode())
+
+    assert shown("/static/res/e1") == (b"text/plain", f"e1 {kind}")
+    assert shown("/static/res/dir/e2") == (b"abcdef", f"dir/e2 {kind}")
+    assert shown("/static/res/xxxx/e3") == (b"yyy", f"xxxx/e3 {kind}")
+    extra = get(site, "/static/res/dev1")
+    if development:
+        assert shown("/static/res/dev1") == (b"mime", "dev1 content")
+        assert shown("/static/res/dir/dev2") == (b"mime2", "dev2 content")
+    else:
+        assert extra.simpleStatus.statusCode == 404
+    for_none = ["/static/res/none", "/static/none", "/static/widget/none", "/static"]
+    statuses = [get(site, path).simpleStatus.statusCode for path in for_none]
+    assert statuses == [404] * 4
+
+
+def test_embedded_content_of_pages() -> None:
+    site = MyApp(mkEmbeddedStatic(False, []))
+    page = get(site, "/").simpleBody.decode()
+    src = page.partition('<script src="')[2].partition('"')[0]
+    assert "Hello World" not in page
+    script = get(site, src)
+    assert src.startswith("/static/widget/")
+    assert script.simpleBody == b'console.log("Hello World");//small'
+    assert header_of("Content-Type", script) in (
+        b"text/javascript",
+        b"application/javascript",
+    )
+
+
+def test_embedded_routes() -> None:
+    routes = [
+        MyStaticR(embeddedResourceR(["a"], [("b", "c")])),
+        MyStaticR(EmbeddedWidgetR("w")),
+    ]
+    paths = list(map(renderRoute, routes))
+    assert paths == [
+        (["static", "res", "a"], [("b", "c")]), (["static", "widget", "w"], [])
+    ]
+    assert list(map(parseRoute$(MyRoute), paths)) == list(map(Just, routes))
+    assert parseRoute(MyRoute, (["static", "x"], [])) == nothing
+
+
+# Generators:
+
+
+def _made(generator: Generator) -> T.Any = [
+    (e.ebName.x, e.ebLocation, unIO(e.ebProductionContent), unIO(e.ebDevelReload))
+    for e in T.cast(T.Any, unIO(generator))
+]
+
+
+def test_embedding_files(folder: str) -> None:
+    path = _os.path.join(folder, "foo")
+    assert _made(embedFileAt("abc.txt", path)) == [
+        ("abc_txt", "abc.txt", b"Bar\n", b"Bar\n")
+    ]
+    assert unIO(embedFile(path))[0].ebLocation == path
+    names = [
+        "__hidden",
+        "_Upper_txt",
+        "bar_baz_1_js",
+        "css_a_css",
+        "css_b_css",
+        "foo",
+        "tmp_ignored",
+    ]
+    assert [name for name, _, _, _ in _made(embedDir(folder))] == names
+    inside = _made(embedDirAt("x/y", _os.path.join(folder, "css")))
+    assert [place for _, place, _, _ in inside] == ["x/y/a.css", "x/y/b.css"]
+
+
+def test_joining_files(folder: str, capsys: pytest.CaptureFixture[str]) -> None:
+    paths = [_os.path.join(folder, name) for name in ("foo", "Upper.txt")]
+    assert _made(concatFiles("out.txt", paths)) == [
+        ("out_txt", "out.txt", b"Bar\nupper", b"Bar\nupper")
+    ]
+    assert capsys.readouterr().out == "Creating out.txt\n"
+    more = concatFilesWith("o.txt", contents => IO.__pure__(contents + b"!"), paths)
+    assert _made(more)[0][2:] == (b"Bar\nupper!", b"Bar\nupper")
+
+
+def test_programs_that_compress() -> None:
+    code = "import sys; print(sys.stdin.read().upper())"
+    upper = compressTool$(_sys.executable, ["-c", code])
+    fails = _ => throwIO(ErrorCall("An expected error"))
+    assert unIO(upper(b"abc")).strip() == b"ABC"
+    assert (
+        unIO(tryCompressTools([fails, _ => IO.__pure__(b"foo"), fails], b"x")) == b"foo"
+    )
+    assert unIO(tryCompressTools([fails], b"abc")) == b"abc"
+    missing = raised(() => unIO(compressTool("no-such-program", [], b"")))
+    assert "Unable to find" in str(missing)
+    failed = compressTool(_sys.executable, ["-c", "raise SystemExit(1)"], b"")
+    assert "compression failed" in str(raised(() => unIO(failed)))

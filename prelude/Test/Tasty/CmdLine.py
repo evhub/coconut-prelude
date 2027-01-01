@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac0c5962
+# __coconut_hash__ = 0xdf9b07c9
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Test/Tasty/CmdLine.coco by the Coconut compiler; edit that file rather than this one.
@@ -277,4 +277,7 @@ async def defaultMainWithIngredients(  #106 (line in Coconut source)
 __all__ = [  #125 (line in Coconut source)
     "BadOption",  #126 (line in Coconut source)
     "optionParser",  #127 (line in Coconut source)
-    "suiteOptionParser"]  #128 (line in Coconut source)
+    "suiteOptionParser",  #128 (line in Coconut source)
+    "suiteEnvOptions",  #129 (line in Coconut source)
+    "parseOptions",  #130 (line in Coconut source)
+    "defaultMainWithIngredients"]  #131 (line in Coconut source)

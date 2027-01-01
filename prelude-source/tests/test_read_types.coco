@@ -5,13 +5,24 @@ Tests of read with the type to read, including those with arguments.
 import typing as T
 from fractions import Fraction
 
-from prelude import Either, Just, Left, Maybe, nothing, read, show
+import pytest
+
+from prelude import Either, Just, Left, Maybe, nothing, read, Right, show
+from prelude.Data.Time.Calendar import Day, fromGregorian
+from prelude.Data.Time.Clock import (
+    secondsToDiffTime, secondsToNominalDiffTime, UTCTime,
+)
+from prelude.Data.Time.LocalTime import (
+    LocalTime, TimeOfDay, TimeZone, utcToZonedTime,
+)
 from prelude.Graphics.UI.Threepenny.Canvas import TextAlign
 from prelude.Text.DocTemplates.Internal import Alignment, Centered, LeftAligned
 from prelude.Text.Read import readEither, readMaybe
 from prelude.base.deriving import deriving, Read
 from prelude.tests.helpers import raised
 from prelude.util import type_parts
+
+_NOON = UTCTime(fromGregorian(2026, 3, 4), secondsToDiffTime(Fraction(86401, 2)))
 
 type Pair[A] = (A; A)
 type Edges = T.FrozenSet[(int; int)]
@@ -97,3 +108,57 @@ def test_names_of_several_types() -> None:
         for s in ("[LeftAligned]", "MkSolo LeftAligned", "(Centered,LeftAligned)")
     ] == [[LeftAligned()], (LeftAligned(),), (Centered(), LeftAligned())]
     assert raised(=> read("[LeftAligned]", object)) `isinstance` ValueError
+
+
+@deriving(Read)
+data Visit(who: str, day: Day)
+
+
+@deriving(Read)
+data Trip(days: Day[], back: Maybe[Day]):
+    __record_syntax__ = True
+
+
+def test_types_that_read_themselves_inside_of_others() -> None:
+    day = fromGregorian(2026, 1, 2)
+    after = fromGregorian(2026, 1, 3)
+    values = [
+        ((1, day), type (int; Day)),
+        ([day, after], type Day[]),
+        ([], type Day[]),
+        ((day, after), T.Tuple[Day, ...]),
+        ((day,), T.Tuple[Day, ...]),
+        ((day,), T.Tuple[Day]),
+        (Just(day), Maybe[Day]),
+        (nothing, Maybe[Day]),
+        (Left(Just((day, after))), Either[Maybe[Pair[Day]], int]),
+        (Right(3), Either[Day, int]),
+        (fd{"a": day}, T.Mapping[str, Day]),
+        (f{day, after}, T.FrozenSet[Day]),
+        (Visit("Ann", day), Visit),
+        (Just(Trip([day], Just(after))), Maybe[Trip]),
+    ]
+    assert [read(show(x), tp) for x, tp in values] == [x for x, _ in values]
+    assert [read(f"( {show(x)} )", tp) for x, tp in values] == [x for x, _ in values]
+    assert readMaybe("Just 2026-13-01", Maybe[Day]) == nothing
+    assert readMaybe("[2026-01-02", type Day[]) == nothing
+    assert readMaybe("Just Just 2026-01-02", Maybe[Maybe[Day]]) == nothing
+
+
+@pytest.mark.parametrize("time", [
+    fromGregorian(2026, 3, 4),
+    fromGregorian(-44, 3, 15),
+    TimeOfDay(12, 30, Fraction(21, 4)),
+    LocalTime(fromGregorian(12026, 3, 4), TimeOfDay(0, 0, 0)),
+    _NOON,
+    utcToZonedTime(TimeZone(-90), _NOON),
+    TimeZone(90),
+    secondsToDiffTime(Fraction(-3, 2)),
+    secondsToNominalDiffTime(86400),
+])
+def test_times(time: T.Any) -> None:
+    tp: T.Any = type(time)
+    assert readMaybe(show(time), tp) == Just(time)
+    assert readMaybe(f" ( {show(time)} ) ", tp) == Just(time)
+    assert readMaybe(show([time]), T.cast(T.Any, list)[tp]) == Just([time])
+    assert readMaybe(show(time) + "x", tp) == nothing

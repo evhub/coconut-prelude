@@ -1,0 +1,121 @@
+"""
+Yesod.Auth.Hardcoded: a plugin for names and passwords that a site knows
+itself, such as an administrator's in its settings. The site is a
+YesodAuthHardcoded:
+
+    data App(admin_password: str) from YesodAuthHardcoded, Yesod:
+        def __authPlugins__(self) -> AuthPlugin[] = [authHardcoded]
+        def __doesUserNameExist__(self, name: str) -> HandlerFor[T.Any, bool] =
+            pure(name == "admin")
+        def __validatePassword__(self, name: str, password: str) -> HandlerFor[T.Any, bool] =
+            pure(name == "admin" and compare_digest(password, self.admin_password))
+        ...
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftA2
+from prelude.base.do_notation import do
+from prelude.base.instances import noInstance
+from prelude.base.types import Unit
+from prelude.Yesod.Auth import (
+    AnyAuthHandler,
+    AuthHandler,
+    AuthPlugin,
+    Creds,
+    YesodAuth,
+    inSubsite,
+    loginErrorMessageI,
+    setCredsRedirect,
+)
+from prelude.Yesod.Auth import Message as Msg
+from prelude.Yesod.Auth.Routes import AuthRoute, LoginR, PluginR
+from prelude.Yesod.Core import (
+    TypedContent,
+    WidgetFor,
+    defaultCsrfParamName,
+    liftHandler,
+    whamlet,
+)
+from prelude.Yesod.Core.Handler import getRequest, getYesod, notFound
+from prelude.Yesod.Form import ireq, runInputPost, textField
+
+
+#: loginR :: AuthRoute
+loginR = PluginR("hardcoded", ["login"])
+
+
+class YesodAuthHardcoded(YesodAuth):
+    """
+    class YesodAuth site => YesodAuthHardcoded site
+    """
+
+    def __doesUserNameExist__(self, name: str) -> AnyAuthHandler[bool] =
+        """
+        doesUserNameExist :: Text -> AuthHandler site Bool
+        """
+        noInstance("YesodAuthHardcoded", self)
+
+    def __validatePassword__(self, name: str, password: str) -> AnyAuthHandler[bool] =
+        """
+        validatePassword :: Text -> Text -> AuthHandler site Bool
+        """
+        noInstance("YesodAuthHardcoded", self)
+
+
+@do
+async def _post() -> AuthHandler[TypedContent]:
+    site = await getYesod
+    name, password = await liftHandler(runInputPost(
+        liftA2((,), ireq(textField, "username"), ireq(textField, "password"))
+    ))
+    if await inSubsite(site.__validatePassword__(name, password)):
+        return liftHandler(setCredsRedirect(Creds("hardcoded", name)))
+    exists = await inSubsite(site.__doesUserNameExist__(name))
+    return loginErrorMessageI(
+        LoginR(), Msg.InvalidUsernamePass() if exists else Msg.IdentifierNotFound(name)
+    )
+
+
+case def _dispatch:
+    type(method: str, pieces: str[]) -> AnyAuthHandler[T.Any]
+    case("POST", ["login"]) = _post()
+    case(_, _) = notFound
+
+
+_LOGIN = """
+$newline never
+<form method="post" action="@{to_parent(loginR)}">
+  $maybe t <- req.reqToken
+    <input type=hidden name=#{defaultCsrfParamName} value=#{t}>
+  <table>
+    <tr>
+      <th>_{Msg.UserName}
+      <td>
+         <input type="text" name="username" required>
+    <tr>
+      <th>_{Msg.Password}
+      <td>
+         <input type="password" name="password" required>
+    <tr>
+      <td colspan="2">
+         <button type="submit" .btn .btn-success>_{Msg.LoginTitle}
+"""
+
+
+def _login(to_parent: AuthRoute -> T.Any) -> WidgetFor[T.Any, Unit] =
+    T.cast(T.Any, getRequest) `bind` (req => whamlet(
+        _LOGIN,
+        to_parent=to_parent,
+        loginR=loginR,
+        req=req,
+        defaultCsrfParamName=defaultCsrfParamName,
+        Msg=Msg,
+    ))
+
+
+#: authHardcoded :: YesodAuthHardcoded m => AuthPlugin m
+authHardcoded = AuthPlugin("hardcoded", _dispatch, _login)
+
+
+__all__ = ["YesodAuthHardcoded", "authHardcoded", "loginR"]

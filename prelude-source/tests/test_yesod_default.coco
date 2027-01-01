@@ -1,0 +1,198 @@
+"""Tests for prelude.Yesod, prelude.Yesod.Default.Config2, and prelude.Yesod.Default.Util."""
+
+import typing as T
+from pathlib import Path
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.operators import operator <>
+from prelude.base.types import ErrorCall, Left, Right
+from prelude.Data.Aeson import toJSON
+from prelude.Data.Default import def_
+from prelude.Network.Wai.Handler.Warp import defaultSettings, getPort, setPort
+from prelude.System.Log.FastLogger import newFileLoggerSet, rmLoggerSet
+from prelude.tests.helpers import posix, raised
+from prelude.tests.yesod_helpers import Plain, body_of
+import prelude.Yesod as Y
+from prelude.Yesod import (
+    HandlerFor,
+    Html,
+    defaultLayout,
+    getYesod,
+    mkYesodData,
+    mkYesodDispatch,
+)
+from prelude.Yesod.Core.Types import loggerPutStr
+from prelude.Yesod.Default.Config2 import *  # NOQA (all of it is tested)
+from prelude.Yesod.Default.Util import *  # NOQA (all of it is tested)
+from prelude.Yesod.Static import StaticRoute, base64md5
+
+
+def test_reexports() -> None:
+    assert Y.ireq and Y.runDB and Y.Yesod
+    assert len(set(Y.__all__)) == len(Y.__all__)
+
+
+# Settings:
+
+
+def test_merged_values() -> None:
+    first = MergedValue(toJSON({"a": 1, "b": {"c": 2}}))
+    second = MergedValue(toJSON({"a": 3, "b": {"c": 4, "d": 5}, "e": 6}))
+    assert first <> second == MergedValue(
+        toJSON({"a": 1, "b": {"c": 2, "d": 5}, "e": 6})
+    )
+
+
+def test_settings(tmp_path: Path) -> None:
+    path = tmp_path / "settings.yml"
+    path.write_text('port: "_env:SOME_PORT:3000"\nhost: here\n', encoding="utf-8")
+    found = unIO(loadAppSettings(
+        type T.Dict[str, T.Any],
+        [str(path)],
+        [{"host": "there", "more": True}],
+        ignoreEnv,
+    ))
+    assert found == {"port": 3000, "host": "here", "more": True}
+    assert posix(configSettingsYml) == "config/settings.yml"
+
+
+def test_settings_of_warp(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    settings = setPort(3000, defaultSettings)
+    monkeypatch.delenv("PORT", raising=False)
+    monkeypatch.delenv("DISPLAY_PORT", raising=False)
+    assert getPort(unIO(getDevSettings(settings))) == 3000
+    monkeypatch.setenv("PORT", "4000")
+    monkeypatch.setenv("DISPLAY_PORT", "80")
+    assert getPort(unIO(getDevSettings(settings))) == 4000
+    assert capsys.readouterr().out == (
+        "Devel application launched: http://localhost:3000\n"
+        + "Devel application launched: http://localhost:80\n"
+    )
+
+
+def test_devel_main(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "yesod-devel").mkdir()
+    (tmp_path / "yesod-devel" / "devel-terminate").touch()
+    app = Y.toWaiAppPlain(Site())
+    unIO(develMainHelper(app.__fmap__((,)$(setPort(0, defaultSettings)))))
+    assert capsys.readouterr().out == "Starting devel application\n"
+
+
+def test_loggers(tmp_path: Path) -> None:
+    logs = unIO(newFileLoggerSet(4096, str(tmp_path / "log")))
+    unIO(loggerPutStr(unIO(makeYesodLogger(logs)), "hello\n"))
+    unIO(rmLoggerSet(logs))
+    assert (tmp_path / "log").read_text(encoding="utf-8") == "hello\n"
+
+
+# Widgets from files:
+
+
+@mkYesodData("""
+/         HomeR   GET
+/static   StaticR Static files
+""")
+union SiteRoute:
+    data HomeR()
+    data StaticR(route: StaticRoute)
+
+
+@mkYesodDispatch(SiteRoute, globals())
+data Site(files: T.Any = None, widget: T.Any = None) from Plain:
+    def __addStaticContent__(
+        self,
+        extension: str,
+        mime_type: str,
+        content: bytes,
+    ) -> T.Any = addStaticContentExternal(
+        source => Right(source.strip()) if b"Ann" in source else Left("no"),
+        base64md5,
+        "static",
+        pieces => StaticR(StaticRoute(pieces, [])),
+        extension,
+        mime_type,
+        content,
+    )
+
+
+getHomeR: HandlerFor[T.Any, Html] = getYesod.__bind__(.widget ..> defaultLayout)
+
+
+@pytest.fixture
+def templates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "templates").mkdir()
+    files = {
+        "home.hamlet": "<p>Hello, #{name}!",
+        "home.lucius": "p { color: #{color}}",
+        "home.julius": "  greet(#{rawJS(name)});",
+        "about.cassius": "b\n    margin: 0",
+    }
+    consume(
+        (tmp_path / "templates" / file).write_text(text, encoding="utf-8")
+        for file, text in files.items()
+    )
+    return tmp_path
+
+
+WAYS = [widgetFileNoReload, widgetFileReload]
+
+
+@pytest.mark.parametrize("widget_file", WAYS)
+def test_widget_files(templates: Path, widget_file: T.Any) -> None:
+    from prelude.Text.Julius import rawJS
+    widget = widget_file(
+        def_(WidgetFileSettings), "home", {"color": "red", "rawJS": rawJS}, name="Ann"
+    )
+    page = body_of(Site(widget=widget), "/")
+    assert "<p>Hello, Ann!</p>" in page
+    [css] = (templates / "static" / "tmp").glob("*.css")
+    [js] = (templates / "static" / "tmp").glob("*.js")
+    # (styles that are read again each time keep their spaces)
+    assert (
+        "".join(css.read_text(encoding="utf-8").split()).replace(";", "")
+        == "p{color:red}"
+    )
+    assert js.read_text(encoding="utf-8") == "greet(Ann);"
+    assert f'href="/static/tmp/{css.name}"' in page
+    assert f'src="/static/tmp/{js.name}"' in page
+    # (the same content is the same file)
+    assert body_of(Site(widget=widget), "/") == page
+
+
+def test_some_widget_files(templates: Path) -> None:
+    page = body_of(Site(widget=widgetFileNoReload(WidgetFileSettings(), "about")), "/")
+    [css] = (templates / "static" / "tmp").glob("*")
+    assert css.read_text(encoding="utf-8") == "b{margin:0}"
+    assert css.name in page
+    wrong = raised(() => widgetFileReload(WidgetFileSettings(), "nothing"))
+    assert wrong `isinstance` ErrorCall
+    assert "Called widgetFileReload on 'nothing', but no templates" in str(wrong)
+
+
+def test_scripts_that_cannot_be_smaller(templates: Path) -> None:
+    from prelude.Text.Julius import julius
+    body_of(Site(widget=Y.toWidget(julius(" bob(); "))), "/")
+    [js] = (templates / "static" / "tmp").glob("*.js")
+    assert js.read_text(encoding="utf-8") == " bob(); "
+
+
+def test_globs() -> None:
+    assert globFile("hamlet", "home") == "templates/home.hamlet"
+    languages = defaultTemplateLanguages(WidgetFileSettings().wfsHamletSettings)
+    assert [x.tlExtension for x in languages] == [
+        "hamlet",
+        "cassius",
+        "julius",
+        "lucius",
+    ]

@@ -1,0 +1,713 @@
+"""
+Yesod.Auth (the yesod-auth package): a subsite that people log in on. Whoever
+logs in gets an ID, which is kept in their session.
+
+    @mkYesodData('''
+    /       HomeR  GET
+    /auth   AuthR  Auth getAuth
+    ''')
+    union AppRoute:
+        data HomeR()
+        data AuthR(route: AuthRoute)
+
+    @mkYesodDispatch(AppRoute, globals())
+    data App(pool: ConnectionPool) from YesodAuthPersist, YesodPersist, Yesod:
+        __authId__ = type Key[User]
+
+        def __dbPool__(self) -> ConnectionPool = self.pool
+        def __authRoute__(self) -> Maybe[AppRoute] = Just(AuthR(LoginR()))
+        def __loginDest__(self) -> AppRoute = HomeR()
+        def __logoutDest__(self) -> AppRoute = HomeR()
+        def __authPlugins__(self) -> AuthPlugin[] = [authEmail]
+
+        def __authenticate__(self, creds: Creds) -> HandlerFor[App, AuthenticationResult] =
+            runDB(getBy(UniqueUser(creds.credsIdent))).__fmap__(maybe$(
+                UserError(InvalidLogin()), .entityKey ..> Authenticated
+            ))
+
+    @do
+    async def getHomeR() -> HandlerFor[App, Html]:
+        user = await requireAuth
+        return defaultLayout(toWidget(toHtml(f"Hello, {user.entityVal.name}")))
+
+The plugins here are in Yesod.Auth.Email, Yesod.Auth.Hardcoded, and, for while
+a site is being worked on, Yesod.Auth.Dummy. What they say, such as InvalidLogin,
+is from Yesod.Auth.Message.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.instances import defines, noInstance
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Control.Monad import when
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Data.Aeson import Value, object as json_object
+from prelude.Database.Persist import Entity, get
+from prelude.Network.HTTP.Client import Manager, Request, Response, withResponse
+from prelude.Network.HTTP.Client.TLS import getGlobalManager
+from prelude.Network.HTTP.Types import Status, status401, status500
+from prelude.Yesod.Auth import Message as Msg
+from prelude.Yesod.Auth.Message import AuthMessage
+from prelude.Yesod.Auth.Routes import (
+    Auth,
+    AuthRoute,
+    CheckR,
+    LoginR,
+    LogoutR,
+    PluginR,
+)
+from prelude.Yesod.Core import (
+    Html,
+    HandlerFor,
+    SubHandlerFor,
+    WidgetFor,
+    defaultLayout,
+    liftHandler,
+    logError,
+    mkYesodSubDispatch,
+    shamlet,
+    toWidget,
+    TypedContent,
+    whamlet,
+)
+from prelude.Yesod.Core.Content import typeHtml
+from prelude.Yesod.Core.Handler import (
+    addMessage,
+    addMessageI,
+    cached,
+    deleteSession,
+    getMessageRender,
+    getRouteToParent,
+    getYesod,
+    languages,
+    lookupSession,
+    notAuthenticated,
+    notFound,
+    permissionDenied,
+    provideRep,
+    provideRepType,
+    redirect,
+    redirectToPost,
+    redirectUltDest,
+    selectRep,
+    sendResponse,
+    sendResponseStatus,
+    setSession,
+    setUltDestCurrent,
+    setUltDestReferer,
+    waiRequest,
+)
+from prelude.Yesod.Core.Json import acceptsJson
+from prelude.Yesod.Core.Widget import setTitle, setTitleI
+from prelude.Yesod.Persist.Core import runDB
+from prelude.Web.PathPieces import fromPathPiece, toPathPiece
+
+
+#: type AuthHandler master a = forall m. MonadAuthHandler master m => m a
+#: -- what the subsite's own handlers are. An action of the whole site's, a
+#: --  HandlerFor, goes into one with liftHandler.
+type AuthHandler[A] = SubHandlerFor[Auth, T.Any, A]
+
+
+#: -- what a site's or a plugin's handlers for the subsite can be, as most of
+#: --  them have no need to know that they're in one
+type AnyAuthHandler[A] = HandlerFor[T.Any, A] | SubHandlerFor[Auth, T.Any, A]
+
+
+def inSubsite[A](handler: AnyAuthHandler[A]) -> AuthHandler[A] =
+    """
+    Either kind of handler, as one of the subsite's. (Something that could be
+    either, such as runDB(action), is the site's.)
+    """
+    handler if handler `isinstance` SubHandlerFor else SubHandlerFor.resolve(
+        liftHandler(handler)
+    )
+
+
+def getAuth(site: T.Any) -> Auth =
+    """
+    getAuth :: a -> Auth
+    -- what goes with the route: /auth AuthR Auth getAuth
+    """
+    Auth()
+
+
+data Creds(credsPlugin: str, credsIdent: str, credsExtra: (str; str)[] = ()):
+    """
+    data Creds master = Creds {credsPlugin :: Text, credsIdent :: Text, credsExtra :: [(Text, Text)]}
+    -- who a plugin has found someone to be, in its own way
+    """
+
+
+data AuthPlugin(
+    apName: str,
+    apDispatch: (str, str[]) -> AnyAuthHandler[T.Any],
+    apLogin: (AuthRoute -> T.Any) -> WidgetFor[T.Any, Unit],
+):
+    """
+    data AuthPlugin master = AuthPlugin
+        { apName :: Text
+        , apDispatch :: Method -> [Piece] -> AuthHandler master TypedContent
+        , apLogin :: (Route Auth -> Route master) -> WidgetFor master ()
+        }
+    -- a way to log in: what answers requests (such as of "GET") for its pages,
+    --  PluginR(apName, pieces), and what it has on the page to log in on, given
+    --  what makes the site's routes from AuthRoutes
+    """
+
+
+union AuthenticationResult[A]:
+    """
+    data AuthenticationResult master
+        = Authenticated (AuthId master) | UserError AuthMessage | ServerError Text
+    """
+    data Authenticated(authId: A)
+    data UserError(message: AuthMessage)
+    data ServerError(reason: str)
+
+
+# Sites that people can log in on:
+
+
+class YesodAuth:
+    """
+    class (Yesod master, PathPiece (AuthId master), RenderMessage master FormMessage)
+        => YesodAuth master
+    -- a base class for sites. They have to define __loginDest__, __logoutDest__,
+    --  __authPlugins__, and either __authenticate__ or __getAuthId__.
+    """
+
+    #: type AuthId master
+    #: -- what type of ID people have: any PathPiece
+    __authId__: T.Any = str
+
+    #: -- (so that /auth AuthR Auth getAuth works without importing getAuth)
+    getAuth = Auth()
+
+    def __loginDest__(self) -> T.Any =
+        """
+        loginDest :: master -> Route master
+        -- where to go after logging in, if there isn't somewhere to go back to
+        """
+        noInstance("YesodAuth", self)
+
+    def __logoutDest__(self) -> T.Any =
+        """
+        logoutDest :: master -> Route master
+        """
+        noInstance("YesodAuth", self)
+
+    def __authPlugins__(self) -> AuthPlugin[] =
+        """
+        authPlugins :: master -> [AuthPlugin master]
+        -- the ways to log in
+        """
+        noInstance("YesodAuth", self)
+
+    def __authenticate__(
+        self,
+        creds: Creds,
+    ) -> HandlerFor[T.Any, AuthenticationResult[T.Any]] =
+        """
+        authenticate :: Creds master -> m (AuthenticationResult master)
+        -- who somebody is, which is how a site adds new users too
+        """
+        (
+            self.__getAuthId__(creds).__fmap__(
+                maybe$(UserError(Msg.InvalidLogin()), Authenticated)
+            )
+            if type(self).__getAuthId__ is not YesodAuth.__getAuthId__
+            else noInstance("YesodAuth", self)
+        )
+
+    def __getAuthId__(self, creds: Creds) -> HandlerFor[T.Any, Maybe[T.Any]] =
+        """
+        getAuthId :: Creds master -> m (Maybe (AuthId master))
+        """
+        self.__authenticate__(creds).__fmap__(
+            found => Just(found.authId) if found `isinstance` Authenticated else nothing
+        )
+
+    def __authLayout__(
+        self,
+        widget: WidgetFor[T.Any, T.Any],
+    ) -> HandlerFor[T.Any, Html] =
+        """
+        authLayout :: WidgetFor master () -> m Html
+        -- what's around the subsite's pages
+        """
+        defaultLayout(widget)
+
+    def __loginHandler__(self) -> AnyAuthHandler[Html] =
+        """
+        loginHandler :: AuthHandler master Html
+        -- the page to log in on
+        """
+        defaultLoginHandler
+
+    def __renderAuthMessage__(self, langs: str[], message: AuthMessage) -> str =
+        """
+        renderAuthMessage :: master -> [Text] -> AuthMessage -> Text
+        """
+        Msg.defaultMessage(message)
+
+    def __redirectToReferer__(self) -> bool =
+        """
+        redirectToReferer :: master -> Bool
+        -- whether to go back to the page that the link to log in or out was on
+        """
+        False
+
+    def __redirectToCurrent__(self) -> bool =
+        """
+        redirectToCurrent :: master -> Bool
+        -- whether to go back to a page that someone had to log in for
+        """
+        True
+
+    def __authHttpManager__(self) -> HandlerFor[T.Any, Manager] =
+        """
+        authHttpManager :: m Manager
+        -- for plugins that ask other servers
+        """
+        liftIO(getGlobalManager)
+
+    def __onLogin__(self) -> HandlerFor[T.Any, Unit] =
+        """
+        onLogin :: m ()
+        """
+        addMessageI("success", Msg.NowLoggedIn())
+
+    def __onLogout__(self) -> HandlerFor[T.Any, Unit] =
+        """
+        onLogout :: m ()
+        """
+        pure(())
+
+    def __maybeAuthId__(self) -> HandlerFor[T.Any, Maybe[T.Any]] =
+        """
+        maybeAuthId :: m (Maybe (AuthId master))
+        -- who sent this request: defaultMaybeAuthId, unless there's another way
+        --  to tell, such as by a header
+        """
+        defaultMaybeAuthId
+
+    def __onErrorHtml__(self, dest: T.Any, msg: str) -> HandlerFor[T.Any, Html] =
+        """
+        onErrorHtml :: Route master -> Text -> m Html
+        """
+        addMessage("error", msg) `bind` (_ => redirect(dest))
+
+    def __runHttpRequest__[A](
+        self,
+        req: Request,
+        inner: Response[T.Any] -> HandlerFor[T.Any, A],
+    ) -> HandlerFor[T.Any, A] =
+        """
+        runHttpRequest :: Request -> (Response BodyReader -> m a) -> m a
+        """
+        T.cast(T.Any, self.__authHttpManager__()) `bind` (
+            manager => withRunInIO(run => withResponse(req, manager, inner ..> run))
+        )
+
+
+class YesodAuthPersist(YesodAuth):
+    """
+    class (YesodAuth master, YesodPersist master) => YesodAuthPersist master
+    -- for sites with something for each ID, such as the row of a table that's
+    --  its Key. Anyone whose row is gone isn't logged in any more.
+    """
+
+    def __getAuthEntity__(self, auth_id: T.Any) -> HandlerFor[T.Any, Maybe[T.Any]] =
+        """
+        getAuthEntity :: AuthId master -> m (Maybe (AuthEntity master))
+        """
+        runDB(get(auth_id))
+
+
+# The methods, for the site of the request:
+
+
+def _by_site(func: T.Any -> T.Any) -> T.Any = T.cast(T.Any, getYesod) `bind` func
+
+
+def authLayout(widget: WidgetFor[T.Any, T.Any]) -> HandlerFor[T.Any, Html] =
+    """
+    authLayout :: YesodAuth master => WidgetFor master () -> m Html
+    """
+    _by_site(.__authLayout__(widget))
+
+
+def authenticate(creds: Creds) -> HandlerFor[T.Any, AuthenticationResult[T.Any]] =
+    """
+    authenticate :: YesodAuth master => Creds master -> m (AuthenticationResult master)
+    """
+    _by_site(.__authenticate__(creds))
+
+
+#: maybeAuthId :: YesodAuth master => m (Maybe (AuthId master))
+#: -- who sent this request, if they've logged in
+maybeAuthId: HandlerFor[T.Any, Maybe[T.Any]] = _by_site(.__maybeAuthId__())
+
+#: authHttpManager :: YesodAuth master => m Manager
+authHttpManager: HandlerFor[T.Any, Manager] = _by_site(.__authHttpManager__())
+
+
+def runHttpRequest[A](
+    req: Request,
+    inner: Response[T.Any] -> HandlerFor[T.Any, A],
+) -> HandlerFor[T.Any, A] =
+    """
+    runHttpRequest :: YesodAuth master => Request -> (Response BodyReader -> m a) -> m a
+    """
+    _by_site(.__runHttpRequest__(req, inner))
+
+
+# Who someone is:
+
+
+#: credsKey :: Text
+#: -- where the session has the ID
+credsKey = "_ID"
+
+
+data _Cached(found: Maybe[T.Any])
+
+
+def _cached_entity(auth_id: T.Any) -> HandlerFor[T.Any, Maybe[T.Any]] =
+    """What an ID is for, which is only looked up once for a request."""
+    cached(
+        _Cached,
+        _by_site(.__getAuthEntity__(auth_id)).__fmap__(_Cached),
+    ).__fmap__(.found)
+
+
+@do
+async def _default_maybe_auth_id() -> HandlerFor[T.Any, Maybe[T.Any]]:
+    site = await getYesod
+    found = await lookupSession(credsKey)
+    auth_id = found `bind` fromPathPiece$(site.__authId__)
+    if auth_id `isinstance` Nothing or not site `defines` "__getAuthEntity__":
+        return pure(auth_id)
+    entity = await _cached_entity(auth_id.x)
+    return pure(nothing if entity `isinstance` Nothing else auth_id)
+
+
+#: defaultMaybeAuthId :: YesodAuthPersist master => m (Maybe (AuthId master))
+#: -- by the session, and, for a YesodAuthPersist, only if there's something
+#: --  for the ID that's in it
+defaultMaybeAuthId = _default_maybe_auth_id()
+
+
+@do
+async def _maybe_auth_pair() -> HandlerFor[T.Any, Maybe[(T.Any; T.Any)]]:
+    found = await maybeAuthId
+    if found `isinstance` Nothing:
+        return pure(nothing)
+    entity = await _cached_entity(found.x)
+    return pure(entity.__fmap__((,)$(found.x)))
+
+
+#: maybeAuthPair :: YesodAuthPersist master => m (Maybe (AuthId master, AuthEntity master))
+maybeAuthPair = _maybe_auth_pair()
+
+#: maybeAuth :: YesodAuthPersist master => m (Maybe (Entity val))
+#: -- for IDs that are Keys
+maybeAuth: HandlerFor[T.Any, Maybe[Entity[T.Any]]] = maybeAuthPair.__fmap__(
+    found => found.__fmap__(pair => Entity(*pair))
+)
+
+
+@do
+async def _handle_auth_lack() -> HandlerFor[T.Any, T.Any]:
+    """Asks someone to log in, or a program that wants JSON to send something else."""
+    if await acceptsJson:
+        return notAuthenticated
+    site = await getYesod
+    await when(site.__redirectToCurrent__(), setUltDestCurrent)
+    return match site.__authRoute__():
+        case Just(route) = redirect(route)
+        case Nothing() = permissionDenied("Please configure authRoute")
+
+
+def _required(found: HandlerFor[T.Any, Maybe[T.Any]]) -> T.Any =
+    T.cast(T.Any, found) `bind` maybe$(_handle_auth_lack(), pure)
+
+
+#: requireAuthId :: YesodAuth master => m (AuthId master)
+#: -- who sent this request, who has to log in first if they haven't
+requireAuthId: HandlerFor[T.Any, T.Any] = _required(maybeAuthId)
+
+#: requireAuthPair :: YesodAuthPersist master => m (AuthId master, AuthEntity master)
+requireAuthPair: HandlerFor[T.Any, (T.Any; T.Any)] = _required(maybeAuthPair)
+
+#: requireAuth :: YesodAuthPersist master => m (Entity val)
+requireAuth: HandlerFor[T.Any, Entity[T.Any]] = _required(maybeAuth)
+
+
+# Answers, as pages or as JSON:
+
+
+def _message_json(msg: str) -> Value = json_object([("message", msg)])
+
+
+def provideJsonMessage(msg: str) -> T.Any =
+    """
+    provideJsonMessage :: Monad m => Text -> Writer (Endo [ProvidedRep m]) ()
+    -- for selectRep: {"message": msg}
+    """
+    provideRep(Value, pure(_message_json(msg)))
+
+
+def _message_status(
+    status: Status,
+    msg: str,
+    html: HandlerFor[T.Any, Html],
+) -> HandlerFor[T.Any, TypedContent] =
+    selectRep(
+        provideRep(Html, html),
+        provideRep(Value, sendResponseStatus(status, _message_json(msg))),
+    )
+
+
+def messageJson401(
+    msg: str,
+    html: HandlerFor[T.Any, Html],
+) -> HandlerFor[T.Any, TypedContent] =
+    """
+    messageJson401 :: MonadHandler m => Text -> m Html -> m TypedContent
+    -- a page, or JSON with a message and a status of 401
+    """
+    _message_status(status401, msg, html)
+
+
+def asHtml(html: Html) -> Html =
+    """
+    asHtml :: Html -> Html
+    """
+    html
+
+
+def loginErrorMessage(dest: T.Any, msg: str) -> HandlerFor[T.Any, TypedContent] =
+    """
+    loginErrorMessage :: YesodAuth (HandlerSite m) => Route (HandlerSite m) -> Text -> m TypedContent
+    -- goes back to a page that shows what's wrong, or says it in JSON
+    """
+    messageJson401(msg, _by_site(.__onErrorHtml__(dest, msg)))
+
+
+def _login_error_i(dest: T.Any, msg: AuthMessage) -> HandlerFor[T.Any, TypedContent] =
+    T.cast(T.Any, getMessageRender) `bind` (
+        render => loginErrorMessage(dest, render(msg))
+    )
+
+
+def loginErrorMessageI(dest: AuthRoute, msg: AuthMessage) -> AuthHandler[TypedContent] =
+    """
+    loginErrorMessageI :: Route Auth -> AuthMessage -> AuthHandler master TypedContent
+    -- loginErrorMessage, for the subsite's own handlers
+    """
+    SubHandlerFor.resolve(getRouteToParent).__bind__(
+        to_parent => inSubsite(_login_error_i(to_parent(dest), msg))
+    )
+
+
+# Logging in and out:
+
+
+@do
+async def setCredsRedirect(creds: Creds) -> HandlerFor[T.Any, TypedContent]:
+    """
+    setCredsRedirect :: YesodAuth (HandlerSite m) => Creds (HandlerSite m) -> m TypedContent
+    -- logs someone in, if the site's authenticate agrees, and goes on to where
+    --  they were going
+    """
+    site = await getYesod
+    match await authenticate(creds):
+        case Authenticated(auth_id):
+            await setSession(credsKey, toPathPiece(auth_id))
+            await site.__onLogin__()
+            response = await selectRep(
+                provideRepType(typeHtml, redirectUltDest(site.__loginDest__())),
+                provideJsonMessage("Login Successful"),
+            )
+            return sendResponse(response)
+        case UserError(msg):
+            return _cannot_log_in(site, status401, msg)
+        case ServerError(reason):
+            await logError(reason)
+            return _cannot_log_in(site, status500, Msg.AuthError())
+
+
+def _cannot_log_in(
+    site: T.Any,
+    status: Status,
+    msg: AuthMessage,
+) -> HandlerFor[T.Any, TypedContent] =
+    match site.__authRoute__():
+        case Just(route) = _login_error_i(route, msg)
+        case Nothing() = T.cast(T.Any, languages) `bind` (
+            langs => _message_status(
+                status,
+                site.__renderAuthMessage__(langs, msg),
+                authLayout(whamlet("<h1>_{msg}", msg=msg)),
+            )
+        )
+
+
+@do
+async def setCreds(redirects: bool, creds: Creds) -> HandlerFor[T.Any, Unit]:
+    """
+    setCreds :: YesodAuth (HandlerSite m) => Bool -> Creds (HandlerSite m) -> m ()
+    -- logs someone in, and may go on to another page as setCredsRedirect does
+    """
+    if redirects:
+        return setCredsRedirect(creds).__fmap__(const(()))
+    match await authenticate(creds):
+        case Authenticated(auth_id):
+            return setSession(credsKey, toPathPiece(auth_id))
+        case _:
+            return pure(())
+
+
+@do
+async def clearCreds(redirects: bool) -> HandlerFor[T.Any, Unit]:
+    """
+    clearCreds :: YesodAuth (HandlerSite m) => Bool -> m ()
+    -- logs someone out, and may go on to the site's logoutDest
+    """
+    site = await getYesod
+    await site.__onLogout__()
+    await deleteSession(credsKey)
+    if await acceptsJson:
+        return sendResponse(_message_json("Logged out successfully!"))
+    return redirectUltDest(site.__logoutDest__()) if redirects else pure(())
+
+
+# The subsite's pages:
+
+
+@do
+async def _default_login_handler() -> AuthHandler[Html]:
+    site = await getYesod
+    to_parent = await getRouteToParent
+    return liftHandler(authLayout(setTitleI(Msg.LoginTitle()) `bind` (
+        _ => mapM_(.apLogin(to_parent), site.__authPlugins__())
+    )))
+
+
+#: defaultLoginHandler :: AuthHandler master Html
+#: -- a page with what each plugin has to log in with
+defaultLoginHandler = _default_login_handler()
+
+
+_STATUS = """
+$newline never
+<h1>Authentication Status
+$maybe _ <- auth_id
+    <p>Logged in.
+$nothing
+    <p>Not logged in.
+"""
+
+
+@do
+async def getCheckR() -> AuthHandler[TypedContent]:
+    auth_id = await liftHandler(maybeAuthId)
+    return liftHandler(selectRep(
+        provideRep(Html, authLayout(setTitle("Authentication Status") `bind` (
+            _ => toWidget(shamlet(_STATUS, auth_id=auth_id))
+        ))),
+        provideRep(
+            Value, pure(json_object([("logged_in", auth_id `isinstance` Just)]))
+        ),
+    ))
+
+
+#: -- notes where to go back to, for sites that would like that
+_set_ult_dest_referer: T.Any = _by_site(
+    site => when(site.__redirectToReferer__(), setUltDestReferer)
+)
+
+
+@do
+async def getLoginR() -> AuthHandler[Html]:
+    await liftHandler(_set_ult_dest_referer)
+    site = await getYesod
+    return inSubsite(site.__loginHandler__())
+
+
+@do
+async def getLogoutR() -> AuthHandler[Unit]:
+    to_parent = await getRouteToParent
+    await liftHandler(_set_ult_dest_referer)
+    return liftHandler(redirectToPost(to_parent(LogoutR())))
+
+
+def postLogoutR() -> AuthHandler[Unit] = inSubsite(clearCreds(True))
+
+
+@do
+async def handlePluginR(plugin: str, pieces: str[]) -> AuthHandler[TypedContent]:
+    site = await getYesod
+    req = await waiRequest
+    found = [x for x in site.__authPlugins__() if x.apName == plugin]
+    return inSubsite(
+        found[0].apDispatch(req.requestMethod.decode("latin-1"), pieces)
+        if found
+        else notFound
+    )
+
+
+mkYesodSubDispatch(AuthRoute, globals())(Auth)
+
+
+__all__ = [
+    "Auth",
+    "AuthRoute",
+    "CheckR",
+    "LoginR",
+    "LogoutR",
+    "PluginR",
+    "AnyAuthHandler",
+    "asHtml",
+    "authenticate",
+    "Authenticated",
+    "AuthenticationResult",
+    "AuthHandler",
+    "authHttpManager",
+    "authLayout",
+    "AuthPlugin",
+    "clearCreds",
+    "Creds",
+    "credsKey",
+    "defaultLoginHandler",
+    "defaultMaybeAuthId",
+    "getAuth",
+    "getCheckR",
+    "getLoginR",
+    "getLogoutR",
+    "handlePluginR",
+    "inSubsite",
+    "loginErrorMessage",
+    "loginErrorMessageI",
+    "maybeAuth",
+    "maybeAuthId",
+    "maybeAuthPair",
+    "messageJson401",
+    "postLogoutR",
+    "provideJsonMessage",
+    "requireAuth",
+    "requireAuthId",
+    "requireAuthPair",
+    "runHttpRequest",
+    "ServerError",
+    "setCreds",
+    "setCredsRedirect",
+    "UserError",
+    "YesodAuth",
+    "YesodAuthPersist",
+]

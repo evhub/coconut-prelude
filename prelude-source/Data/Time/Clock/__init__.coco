@@ -13,9 +13,11 @@ is a Day and the DiffTime since its midnight.
 import typing as T
 import time as _time
 import math as _math
+import re as _re
 from fractions import Fraction as _Fraction
 
 from prelude.base.io import IO
+from prelude.base.read import readParen
 from prelude.Data.Fixed import showFixed
 from prelude.Data.Time.Calendar import Day, showGregorian
 
@@ -28,6 +30,9 @@ case def _to_pico:
     case(x `isinstance` _PicoSeconds) = x._pico()
     case(x `isinstance` int) = x * _PICO
     case(x) = _math.floor(_Fraction(x) * _PICO)
+
+
+_SECONDS = _re.compile(r"\s*(-?[0-9]+(?:\.[0-9]+)?)s\b")
 
 
 class _PicoSeconds:
@@ -104,6 +109,15 @@ def _comparable(x: object) -> bool =
     x `isinstance` (_PicoSeconds, int, float, _Fraction) and not x `isinstance` bool
 
 
+def _reads_seconds[A](tp: type[A], s: str) -> (A; str)[] =
+    """What `show` makes of a length of time, such as 1.5s."""
+    readParen(False, t => [
+        (T.cast(T.Any, tp)(round(_Fraction(found[1]) * 10**12)), t[found.end() :])
+        for found in (_SECONDS.match(t),)
+        if found
+    ])(s)
+
+
 data _DiffTime(picoseconds: int)
 
 
@@ -114,6 +128,9 @@ class DiffTime(_PicoSeconds, _DiffTime):
     --  time since midnight; it can include leap seconds
     """
     __slots__ = ()
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (DiffTime; str)[] = _reads_seconds(DiffTime, s)
 
 
 data _NominalDiffTime(picoseconds: int)
@@ -126,6 +143,11 @@ class NominalDiffTime(_PicoSeconds, _NominalDiffTime):
     --  leap seconds (so a nominal day is always 86400 seconds)
     """
     __slots__ = ()
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (NominalDiffTime; str)[] = _reads_seconds(
+        NominalDiffTime, s
+    )
 
 
 def secondsToDiffTime(seconds: T.Any) -> DiffTime =
@@ -179,6 +201,11 @@ data UTCTime(utctDay: Day, utctDayTime: DiffTime):
         showGregorian(self.utctDay) + " " + _show_hms(h, m, DiffTime(s)) + " UTC"
     ) where:
         h, m, s = _hms(self.utctDayTime._pico())
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (UTCTime; str)[] =
+        from prelude.Data.Time.Format import readsTime
+        readsTime(UTCTime, "%Y-%m-%d %H:%M:%S%Q %Z", s)
 
 
 case def _hms:

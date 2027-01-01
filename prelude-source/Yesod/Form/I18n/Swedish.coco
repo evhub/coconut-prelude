@@ -1,0 +1,65 @@
+"""
+Yesod.Form.I18n.Swedish: what forms say, in Swedish.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def swedishFormMessage:
+    """
+    swedishFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Ogiltigt antal: {t}"
+    case(MsgInvalidNumber(t)) = f"Ogiltigt nummer: {t}"
+    case(MsgInvalidEntry(t)) = f"Invalid entry: {t}"
+    case(MsgInvalidTimeFormat()) = (
+        "Ogiltigt klockslag, måste vara på formatet HH:MM[:SS]"
+    )
+    case(MsgInvalidDay()) = "Ogiltigt datum, måste vara på formatet ÅÅÅÅ-MM-DD"
+    case(MsgInvalidUrl(t)) = f"Ogiltig URL: {t}"
+    case(MsgInvalidEmail(t)) = f"Ogiltig epostadress: {t}"
+    case(MsgInvalidHour(t)) = f"Ogiltig timme: {t}"
+    case(MsgInvalidMinute(t)) = f"Ogiltig minut: {t}"
+    case(MsgInvalidSecond(t)) = f"Ogiltig sekund: {t}"
+    case(MsgValueRequired()) = "Fältet är obligatoriskt"
+    case(MsgInputNotFound(t)) = f"Fältet hittades ej: {t}"
+    case(MsgSelectNone()) = "<Ingenting>"
+    case(MsgInvalidBool(t)) = f"Ogiltig boolesk: {t}"
+    case(MsgBoolYes()) = "Ja"
+    case(MsgBoolNo()) = "Nej"
+    case(MsgDelete()) = "Radera?"
+    case(
+        MsgCsrfWarning(),
+    ) = "Som skydd mot \"cross-site request forgery\" attacker, vänligen bekräfta skickandet av formuläret."
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Ogiltig färg, måste vara i #rrggbb hexadecimalt format: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Ogiltig datumtid, måste vara i formatet ÅÅÅÅ-MM-DD(T| )TT:MM[:SS]: {t}"
+    )
+
+
+__all__ = ["swedishFormMessage"]

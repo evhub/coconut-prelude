@@ -1,0 +1,197 @@
+"""
+Yesod.EmbeddedStatic.Generators: what an embedded static subsite can be made
+of. A generator of your own is an IO action that gives Entries.
+"""
+
+import os as _os
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Just, Left, Right, error
+from prelude.Control.Exception import \try_
+from prelude.Data.ByteString import readFile
+from prelude.Network.Mime import defaultMimeLookup
+from prelude.System.Directory import findExecutable
+from prelude.System.Exit import ExitSuccess
+from prelude.System.Process.Typed import proc, readProcessStdout, setStdin
+from prelude.Yesod.EmbeddedStatic.Types import Entry, Generator, Location
+from prelude.Yesod.Static import nameOfFile
+
+
+#: -- changes contents, such as to make them smaller
+type Process = bytes -> IO[bytes]
+
+
+def embedFile(path: str) -> Generator =
+    """
+    embedFile :: FilePath -> Generator
+    -- a file, at its own path
+    """
+    embedFileAt(path, path)
+
+
+def embedFileAt(location: Location, path: str) -> Generator =
+    """
+    embedFileAt :: Location -> FilePath -> Generator
+    """
+    IO.__pure__([Entry(
+        ebName=Just(pathToName(location)),
+        ebLocation=location,
+        ebMimeType=defaultMimeLookup(path),
+        ebProductionContent=readFile(path),
+        ebDevelReload=readFile(path),
+    )])
+
+
+def _contents_of(prefix: Location, folder: str) -> (Location; str)[] = [
+    found
+    for name in sorted(_os.listdir(folder))
+    for path in [_os.path.join(folder, name)]
+    for location in [f"{prefix}/{name}" if prefix else name]
+    for found in (
+        _contents_of(location, path) if _os.path.isdir(path) else [(location, path)]
+    )
+]
+
+
+def embedDir(folder: str) -> Generator =
+    """
+    embedDir :: FilePath -> Generator
+    -- all of a folder's files, at their paths inside it
+    """
+    embedDirAt("", folder)
+
+
+@do
+async def embedDirAt(location: Location, folder: str) -> Generator:
+    """
+    embedDirAt :: Location -> FilePath -> Generator
+    """
+    files = await IO(() => _contents_of(location, folder))
+    entries = await mapM((def ((place, path)) => embedFileAt(place, path)), files)
+    return IO.__pure__([entry for found in entries for entry in found])
+
+
+def concatFiles(location: Location, paths: str[]) -> Generator =
+    """
+    concatFiles :: Location -> [FilePath] -> Generator
+    -- several files in one
+    """
+    concatFilesWith(location, IO.__pure__, paths)
+
+
+def concatFilesWith(location: Location, process: Process, paths: str[]) -> Generator =
+    """
+    concatFilesWith :: Location -> (ByteString -> IO ByteString) -> [FilePath] -> Generator
+    -- several files in one, with something done to it, but not in development
+
+    concatFilesWith("js/all.js", uglifyJs, ["js/jquery.js", "js/site.js"])
+    """
+    IO.__pure__([Entry(
+        ebName=Just(pathToName(location)),
+        ebLocation=location,
+        ebMimeType=defaultMimeLookup(location),
+        ebProductionContent=load(),
+        ebDevelReload=together,
+    )]) where:
+        together = mapM(readFile, paths).__fmap__(b"".join)
+
+        @do
+        async def load() -> IO[bytes]:
+            await putStrLn(f"Creating {location}")
+            return together.__bind__(process)
+
+
+# Programs that make files smaller:
+
+
+def uglifyJs(contents: bytes) -> IO[bytes] =
+    """
+    uglifyJs :: ByteString -> IO ByteString
+    """
+    compressTool("uglifyjs", ["-", "-m", "-c"], contents)
+
+
+def yuiJavascript(contents: bytes) -> IO[bytes] =
+    """
+    yuiJavascript :: ByteString -> IO ByteString
+    """
+    compressTool("yuicompressor", ["--type", "js"], contents)
+
+
+def yuiCSS(contents: bytes) -> IO[bytes] =
+    """
+    yuiCSS :: ByteString -> IO ByteString
+    """
+    compressTool("yuicompressor", ["--type", "css"], contents)
+
+
+def closureJs(contents: bytes) -> IO[bytes] =
+    """
+    closureJs :: ByteString -> IO ByteString
+    """
+    compressTool("closure", [], contents)
+
+
+@do
+async def compressTool(program: str, options: str[], contents: bytes) -> IO[bytes]:
+    """
+    compressTool :: FilePath -> [String] -> ByteString -> IO ByteString
+    -- what a program writes when it reads the contents
+    """
+    found = await findExecutable(program)
+    if not found `isinstance` Just:
+        error(f"Unable to find {program}")
+    code, compressed = await readProcessStdout(
+        proc(program, options) |> setStdin$(contents)
+    )
+    if code != ExitSuccess():
+        error(f"compressTool: compression failed with {program}")
+    await putStrLn(f"Compressed successfully with {program}")
+    return IO.__pure__(compressed)
+
+
+def tryCompressTools(processes: Process[], contents: bytes) -> IO[bytes] =
+    """
+    tryCompressTools :: [ByteString -> IO ByteString] -> ByteString -> IO ByteString
+    -- the first of these that works, or just the contents if none do
+    """
+    attempt(processes[0]) if processes else IO.__pure__(contents) where:
+        @do
+        async def attempt(process: Process) -> IO[bytes]:
+            result = await try_(process(contents))
+            match result:
+                case Right(compressed):
+                    return IO.__pure__(compressed)
+                case Left(exc):
+                    await putStrLn(str(exc))
+                    return tryCompressTools(processes[1:], contents)
+
+
+def pathToName(path: str) -> str =
+    """
+    pathToName :: FilePath -> Name
+    -- the name of a path: see prelude.Yesod.Static's StaticFiles
+
+    pathToName("js/jquery-3.js") == "js_jquery_3_js"
+    """
+    nameOfFile([path])
+
+
+__all__ = [
+    "closureJs",
+    "compressTool",
+    "concatFiles",
+    "concatFilesWith",
+    "embedDir",
+    "embedDirAt",
+    "embedFile",
+    "embedFileAt",
+    "pathToName",
+    "Process",
+    "tryCompressTools",
+    "uglifyJs",
+    "yuiCSS",
+    "yuiJavascript",
+]

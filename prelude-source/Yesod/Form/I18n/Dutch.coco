@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.Dutch: what forms say, in Dutch.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def dutchFormMessage:
+    """
+    dutchFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Ongeldig aantal: {t}"
+    case(MsgInvalidNumber(t)) = f"Ongeldig getal: {t}"
+    case(MsgInvalidEntry(t)) = f"Ongeldige invoer: {t}"
+    case(MsgInvalidTimeFormat()) = "Ongeldige tijd, het juiste formaat is (UU:MM[:SS])"
+    case(MsgInvalidDay()) = "Ongeldige datum, het juiste formaat is (JJJJ-MM-DD)"
+    case(MsgInvalidUrl(t)) = f"Ongeldige URL: {t}"
+    case(MsgInvalidEmail(t)) = f"Ongeldig e-mail adres: {t}"
+    case(MsgInvalidHour(t)) = f"Ongeldig uur: {t}"
+    case(MsgInvalidMinute(t)) = f"Ongeldige minuut: {t}"
+    case(MsgInvalidSecond(t)) = f"Ongeldige seconde: {t}"
+    case(
+        MsgCsrfWarning(),
+    ) = "Bevestig het indienen van het formulier, dit als veiligheidsmaatregel tegen \"cross-site request forgery\" aanvallen."
+    case(MsgValueRequired()) = "Verplicht veld"
+    case(MsgInputNotFound(t)) = f"Geen invoer gevonden: {t}"
+    case(MsgSelectNone()) = "<Geen>"
+    case(MsgInvalidBool(t)) = f"Ongeldige waarheidswaarde: {t}"
+    case(MsgBoolYes()) = "Ja"
+    case(MsgBoolNo()) = "Nee"
+    case(MsgDelete()) = "Verwijderen?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Ongeldige kleur, moet de hexadecimale indeling #rrggbb hebben: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Ongeldige datum/tijd, moet de indeling JJJJ-MM-DD(T| )UU:MM[:SS] hebben: {t}"
+    )
+
+
+__all__ = ["dutchFormMessage"]

@@ -1,0 +1,195 @@
+"""
+Yesod.Form.Jquery: fields that jQuery UI helps with.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mconcat
+from prelude.base.instances import method
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right, Unit, either
+from prelude.Data.Aeson import toJSON
+from prelude.Data.Default import def_
+from prelude.Data.Time.Calendar import Day
+from prelude.Text.Julius import julius, rawJS
+from prelude.Yesod.Core.Handler import getYesod
+from prelude.Yesod.Core.Types import WidgetFor
+from prelude.Yesod.Core.Widget import (
+    addScriptEither,
+    addStylesheetEither,
+    toWidget,
+    whamlet,
+)
+from prelude.Yesod.Form.Fields import parseDate
+from prelude.Yesod.Form.Functions import parseHelper
+from prelude.Yesod.Form.Types import Field
+
+
+def googleHostedJqueryUiCss(theme: str) -> str =
+    """
+    googleHostedJqueryUiCss :: Text -> Text
+    """
+    f"//ajax.googleapis.com/ajax/libs/jqueryui/1.8/themes/{theme}/jquery-ui.css"
+
+
+class YesodJquery:
+    """
+    class YesodJquery a where
+        urlJqueryJs :: a -> Either (Route a) Text
+        urlJqueryUiJs :: a -> Either (Route a) Text
+        urlJqueryUiCss :: a -> Either (Route a) Text
+        urlJqueryUiDateTimePicker :: a -> Either (Route a) Text
+    -- a base class for sites, which say where jQuery is: at one of their own
+    --  routes, if it's not to be from elsewhere
+    """
+
+    def __urlJqueryJs__(self) -> Either[T.Any, str] =
+        Right("//ajax.googleapis.com/ajax/libs/jquery/1.7/jquery.min.js")
+
+    def __urlJqueryUiJs__(self) -> Either[T.Any, str] =
+        Right("//ajax.googleapis.com/ajax/libs/jqueryui/1.8/jquery-ui.min.js")
+
+    def __urlJqueryUiCss__(self) -> Either[T.Any, str] =
+        Right(googleHostedJqueryUiCss("cupertino"))
+
+    def __urlJqueryUiDateTimePicker__(self) -> Either[T.Any, str] = Right(
+        "http://github.com/gregwebs/jquery.ui.datetimepicker/raw/master/jquery.ui.datetimepicker.js"
+    )
+
+
+_jquery: WidgetFor[T.Any, Unit] = T.cast(T.Any, getYesod) `bind` (site => mconcat([
+    addScriptEither(method(site, "__urlJqueryJs__")()),
+    addScriptEither(method(site, "__urlJqueryUiJs__")()),
+    addStylesheetEither(method(site, "__urlJqueryUiCss__")()),
+]))
+
+
+data JqueryDaySettings(
+    jdsChangeMonth: bool = False,
+    jdsChangeYear: bool = False,
+    jdsYearRange: str = "c-10:c+10",
+    jdsNumberOfMonths: Either[int, (int; int)] = Left(1),
+):
+    """
+    data JqueryDaySettings = JqueryDaySettings
+        { jdsChangeMonth :: Bool
+        , jdsChangeYear :: Bool
+        , jdsYearRange :: String
+        , jdsNumberOfMonths :: Either Int (Int, Int)
+        }
+    """
+
+    @staticmethod
+    def __def__() -> JqueryDaySettings = JqueryDaySettings()
+
+
+_DAY = """
+$(function(){
+    var i = document.getElementById("#{theId}");
+    if (i.type != "date") {
+        $(i).datepicker({
+            dateFormat:'yy-mm-dd',
+            changeMonth:#{changeMonth},
+            changeYear:#{changeYear},
+            numberOfMonths:#{months},
+            yearRange:#{yearRange}
+        });
+    }
+});
+"""
+
+
+def _day_field(kind: str, settings: JqueryDaySettings) -> Field[T.Any, Day] = Field(
+    parseHelper$(parseDate),
+    (theId, name, attrs, value, isReq) => mconcat([
+        whamlet(
+            '$newline never\n<input id="#{theId}" name="#{name}" *{attrs} type="#{kind}"'
+            + ' :isReq:required="" value="#{value}">',
+            theId=theId,
+            name=name,
+            attrs=attrs,
+            kind=kind,
+            value=either(ident, show, value),
+            isReq=isReq,
+        ),
+        _jquery,
+        toWidget(julius(
+            _DAY,
+            theId=rawJS(theId),
+            changeMonth=toJSON(settings.jdsChangeMonth),
+            changeYear=toJSON(settings.jdsChangeYear),
+            months=rawJS(
+                either(str, pair => str(list(pair)), settings.jdsNumberOfMonths)
+            ),
+            yearRange=toJSON(settings.jdsYearRange),
+        )),
+    ]),
+)
+
+
+def jqueryDayField(
+    settings: JqueryDaySettings = JqueryDaySettings(),
+) -> Field[T.Any, Day] =
+    """
+    jqueryDayField :: (RenderMessage site FormMessage, YesodJquery site) => JqueryDaySettings -> Field (HandlerFor site) Day
+    -- a date, which jQuery only helps with if the browser doesn't
+    """
+    _day_field("date", settings)
+
+
+def jqueryDatePickerDayField(
+    settings: JqueryDaySettings = JqueryDaySettings(),
+) -> Field[T.Any, Day] =
+    """
+    jqueryDatePickerDayField :: (RenderMessage site FormMessage, YesodJquery site) => JqueryDaySettings -> Field (HandlerFor site) Day
+    """
+    _day_field("text", settings)
+
+
+def jqueryAutocompleteField_(min_length: int, source: T.Any) -> Field[T.Any, str] =
+    """
+    jqueryAutocompleteField' ::
+        (RenderMessage site FormMessage, YesodJquery site)
+        => Int -> Route site -> Field (HandlerFor site) Text
+    -- text that a route completes, after at least so many letters
+    """
+    Field(
+        parseHelper$(Right),
+        (theId, name, attrs, value, isReq) => mconcat([
+            whamlet(
+                '$newline never\n<input id="#{theId}" name="#{name}" *{attrs} type="text"'
+                + ' :isReq:required="" value="#{value}" .autocomplete>',
+                theId=theId,
+                name=name,
+                attrs=attrs,
+                value=either(ident, ident, value),
+                isReq=isReq,
+            ),
+            _jquery,
+            toWidget(julius(
+                '$(function(){$("##{theId}").autocomplete({source:"@{src}",minLength:#{minLen}})});',
+                theId=rawJS(theId),
+                src=source,
+                minLen=toJSON(min_length),
+            )),
+        ]),
+    )
+
+
+def jqueryAutocompleteField(source: T.Any) -> Field[T.Any, str] =
+    """
+    jqueryAutocompleteField :: (RenderMessage site FormMessage, YesodJquery site) => Route site -> Field (HandlerFor site) Text
+    """
+    jqueryAutocompleteField_(2, source)
+
+
+__all__ = [
+    "YesodJquery",
+    "jqueryDayField",
+    "jqueryDatePickerDayField",
+    "jqueryAutocompleteField",
+    "jqueryAutocompleteField_",
+    "googleHostedJqueryUiCss",
+    "JqueryDaySettings",
+    "def_",
+]

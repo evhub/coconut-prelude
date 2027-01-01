@@ -1,0 +1,64 @@
+"""
+Yesod.Core.Class.Breadcrumbs: the pages that are above the current one. A site
+says what each route's title is, and which route is above it:
+
+    def __breadcrumb__(self, route) =
+        match route:
+            case HomeR() = pure(("Home", nothing))
+            case BlogR(_) = pure(("Blog", Just(HomeR())))
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.instances import method
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, error, maybe
+from prelude.Yesod.Core.Handler import getCurrentRoute, getYesod
+from prelude.Yesod.Core.Types import HandlerFor, inHandler
+
+
+@inHandler
+def breadcrumb(route: T.Any) -> HandlerFor[T.Any, (str; Maybe[T.Any])] =
+    """
+    breadcrumb :: YesodBreadcrumbs site => Route site -> HandlerFor site (Text, Maybe (Route site))
+    -- the site's __breadcrumb__ method
+    """
+    T.cast(T.Any, getYesod) `bind` (
+        site => method(site, "__breadcrumb__")(route)
+    )
+
+
+case def _above:
+    type(
+        found: (T.Any; str)[],
+        route: Maybe[T.Any],
+    ) -> HandlerFor[T.Any, (T.Any; str)[]]
+    case(found, Nothing()) = pure(found)
+    case(found, Just(route) if route in [seen for seen, _ in found]) =
+        error(f"yesod-core: infinite recursion in breadcrumbs at {show(route)}")
+    case(found, Just(route)) = T.cast(T.Any, breadcrumb(route)) `bind` (
+        pair => _above([(route, pair[0]), *found], pair[1])
+    )
+
+
+@do
+async def _crumbs_of(route: T.Any) -> HandlerFor[T.Any, (str; (T.Any; str)[])]:
+    title, above = await breadcrumb(route)
+    found = await _above([], above)
+    return pure((title, found))
+
+
+#: breadcrumbs :: (YesodBreadcrumbs site, Show (Route site), Eq (Route site)) => HandlerFor site (Text, [(Route site, Text)])
+#: -- the title of the current route, and the routes above it with theirs, from
+#: --  the topmost one
+breadcrumbs: HandlerFor[T.Any, (str; (T.Any; str)[])] = T.cast(
+    T.Any, getCurrentRoute
+) `bind` maybe$(pure(("Not found", [])), _crumbs_of)
+
+
+__all__ = [
+    "breadcrumb",
+    "breadcrumbs",
+]

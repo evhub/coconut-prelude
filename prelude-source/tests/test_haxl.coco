@@ -1,5 +1,6 @@
 """Tests of Haxl, most of which are the haxl package's own."""
 
+import threading
 import time
 import typing as T
 
@@ -599,6 +600,14 @@ data Sleep(ms: int) from ConcurrentIO[int]:
     def __performIO__(self) -> IO[int] = threadDelay(self.ms * 1000) `seqM` pure(self.ms)
 
 
+_everyone = threading.Barrier(3)
+
+
+data Meet(who: int) from ConcurrentIO[int]:
+    """Waits for the other two."""
+    def __performIO__(self) -> IO[int] = IO(() => (_everyone.wait(30), self.who)[1])
+
+
 def _sleepEnv() -> Env[T.Any, T.Any] = unIO(
     mkConcurrentIOState
     `bind` (state => initEnv(stateSet(ConcurrentIO, state, stateEmpty), ()))
@@ -607,9 +616,7 @@ def _sleepEnv() -> Env[T.Any, T.Any] = unIO(
 
 def test_concurrent() -> None:
     sleepReturn = (x, ms) => fmap(const(x), Sleep(ms))
-    start = time.monotonic()
-    assert unIO(runHaxl(_sleepEnv(), Sleep(150) + Sleep(200) + Sleep(100))) == 450
-    assert time.monotonic() - start < 0.4
+    assert unIO(runHaxl(_sleepEnv(), Meet(150) + Meet(200) + Meet(100))) == 450
     assert unIO(runHaxl(
         _sleepEnv(),
         sleepReturn(False, 5) `pOr` sleepReturn(False, 10) `pOr` sleepReturn(False, 20),

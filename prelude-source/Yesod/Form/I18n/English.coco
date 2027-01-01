@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.English: what forms say, in English.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def englishFormMessage:
+    """
+    englishFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Invalid integer: {t}"
+    case(MsgInvalidNumber(t)) = f"Invalid number: {t}"
+    case(MsgInvalidEntry(t)) = f"Invalid entry: {t}"
+    case(MsgInvalidTimeFormat()) = "Invalid time, must be in HH:MM[:SS] format"
+    case(MsgInvalidDay()) = "Invalid day, must be in YYYY-MM-DD format"
+    case(MsgInvalidUrl(t)) = f"Invalid URL: {t}"
+    case(MsgInvalidEmail(t)) = f"Invalid e-mail address: {t}"
+    case(MsgInvalidHour(t)) = f"Invalid hour: {t}"
+    case(MsgInvalidMinute(t)) = f"Invalid minute: {t}"
+    case(MsgInvalidSecond(t)) = f"Invalid second: {t}"
+    case(
+        MsgCsrfWarning(),
+    ) = "As a protection against cross-site request forgery attacks, please confirm your form submission."
+    case(MsgValueRequired()) = "Value is required"
+    case(MsgInputNotFound(t)) = f"Input not found: {t}"
+    case(MsgSelectNone()) = "<None>"
+    case(MsgInvalidBool(t)) = f"Invalid boolean: {t}"
+    case(MsgBoolYes()) = "Yes"
+    case(MsgBoolNo()) = "No"
+    case(MsgDelete()) = "Delete?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Invalid color, must be in #rrggbb hexadecimal format: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Invalid datetime, must be in YYYY-MM-DD(T| )HH:MM[:SS] format: {t}"
+    )
+
+
+__all__ = ["englishFormMessage"]

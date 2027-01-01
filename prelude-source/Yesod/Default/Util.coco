@@ -1,0 +1,187 @@
+"""
+Yesod.Default.Util: widgets from files that go together, and pages' scripts and
+styles as files that browsers can keep.
+
+    #: what makes a widget from templates/NAME.hamlet, .cassius, .julius, and
+    #:  .lucius, whichever there are
+    widgetFile = widgetFileReload$(def_(WidgetFileSettings))
+
+    getHomeR = defaultLayout(widgetFile("home", globals(), name="Ann"))
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.foldable import sequence_
+from prelude.base.types import Either, Just, Maybe, Right, Unit, either, error
+from prelude.Control.Monad import unless
+from prelude.Data.Conduit.Combinators import withSinkFileCautious, yieldMany
+from prelude.Data.Conduit import runConduit, operator .|
+from prelude.System.Directory import createDirectoryIfMissing, doesFileExist
+from prelude.Text.Cassius import cassiusFile, cassiusFileReload
+from prelude.Text.Hamlet import HamletSettings, defaultHamletSettings
+from prelude.Text.Julius import juliusFile, juliusFileReload
+from prelude.Text.Lucius import luciusFile, luciusFileReload
+from prelude.Yesod.Core.Types import HandlerFor, WidgetFor
+from prelude.Yesod.Core.Widget import toWidget, whamletFileWithSettings
+
+
+@do
+async def addStaticContentExternal[R](
+    minify: bytes -> Either[T.Any, bytes],
+    hash_: bytes -> str,
+    staticDir: str,
+    toRoute: str[] -> R,
+    extension: str,
+    mime_type: str,
+    content: bytes,
+) -> HandlerFor[T.Any, Maybe[Either[str, (R; (str; str)[])]]]:
+    """
+    addStaticContentExternal ::
+        (ByteString -> Either a ByteString) -> (ByteString -> String) -> FilePath
+        -> ([Text] -> Route master) -> Text -> Text -> ByteString
+        -> HandlerFor master (Maybe (Either Text (Route master, [(Text, Text)])))
+    -- for a site's __addStaticContent__, to write pages' scripts and styles to
+    --  files in staticDir/tmp, whose names are their hashes, and link to those.
+    --  Right, as the first argument, leaves scripts as they are:
+    --      def __addStaticContent__(self, *args) = addStaticContentExternal(
+    --          Right, base64md5, "static", pieces => StaticR(StaticRoute(pieces)), *args
+    --      )
+    """
+    name = f"{hash_(content)}.{extension}"
+    folder = _os.path.join(staticDir, "tmp")
+    path = _os.path.join(folder, name)
+    await liftIO(createDirectoryIfMissing(True, folder))
+    there = await liftIO(doesFileExist(path))
+    smaller = (
+        either(const(content), ident, minify(content)) if extension == "js" else content
+    )
+    await liftIO(unless(there, withSinkFileCautious(
+        path, sink => runConduit(yieldMany([smaller]) .| sink)
+    )))
+    return HandlerFor.__pure__(Just(Right((toRoute(["tmp", name]), []))))
+
+
+def globFile(kind: str, name: str) -> str =
+    """
+    globFile :: String -> String -> FilePath
+    -- globFile("hamlet", "home") == "templates/home.hamlet"
+    """
+    f"templates/{name}.{kind}"
+
+
+data TemplateLanguage(
+    tlRequiresToWidget: bool,
+    tlExtension: str,
+    tlNoReload: (...) -> T.Any,
+    tlReload: (...) -> T.Any,
+):
+    """
+    data TemplateLanguage = TemplateLanguage
+        { tlRequiresToWidget :: Bool
+        , tlExtension :: String
+        , tlNoReload :: FilePath -> Q Exp
+        , tlReload :: FilePath -> Q Exp
+        }
+    -- a kind of template that can be part of a widget: whether what it makes
+    --  has to go through toWidget, the end of its files' names, and what runs
+    --  one, given its path and then the scopes that it finds names in
+    """
+
+
+def defaultTemplateLanguages(settings: HamletSettings) -> TemplateLanguage[] =
+    """
+    defaultTemplateLanguages :: HamletSettings -> [TemplateLanguage]
+    """
+    [
+        TemplateLanguage(False, "hamlet", hamlet, hamlet),
+        TemplateLanguage(True, "cassius", cassiusFile, cassiusFileReload),
+        TemplateLanguage(True, "julius", juliusFile, juliusFileReload),
+        TemplateLanguage(True, "lucius", luciusFile, luciusFileReload),
+    ] where:
+        hamlet = whamletFileWithSettings$(settings)
+
+
+data WidgetFileSettings(
+    wfsLanguages: HamletSettings -> TemplateLanguage[] = defaultTemplateLanguages,
+    wfsHamletSettings: HamletSettings = defaultHamletSettings,
+):
+    """
+    data WidgetFileSettings = WidgetFileSettings
+        { wfsLanguages :: HamletSettings -> [TemplateLanguage]
+        , wfsHamletSettings :: HamletSettings
+        }
+    """
+
+    @staticmethod
+    def __def__() -> WidgetFileSettings = WidgetFileSettings()
+
+
+def _combine(
+    func: str,
+    reloads: bool,
+    settings: WidgetFileSettings,
+    name: str,
+    scopes: T.Tuple[T.Any, ...],
+    names: T.Mapping[str, T.Any],
+) -> WidgetFor[T.Any, Unit] =
+    WidgetFor.resolve(sequence_(
+        toWidget(made) if language.tlRequiresToWidget else made
+        for language, path in found
+        for made in (
+            (language.tlReload if reloads else language.tlNoReload)(
+                path, *scopes, **names
+            ),
+        )
+    )) if found else error(
+        f"Called {func} on {name!r}, but no templates were found."
+    ) where:
+        found = [
+            (language, path)
+            for language in settings.wfsLanguages(settings.wfsHamletSettings)
+            for path in (globFile(language.tlExtension, name),)
+            if _os.path.isfile(path)
+        ]
+
+
+def widgetFileNoReload(
+    settings: WidgetFileSettings,
+    name: str,
+    /,
+    *scopes: T.Any,
+    **names: T.Any,
+) -> WidgetFor[T.Any, Unit] =
+    """
+    widgetFileNoReload :: WidgetFileSettings -> FilePath -> Q Exp
+    -- a widget from the files in templates/ with this name. They find names in
+    --  the scopes, which are dicts such as globals(), and the keyword arguments.
+    """
+    _combine("widgetFileNoReload", False, settings, name, scopes, names)
+
+
+def widgetFileReload(
+    settings: WidgetFileSettings,
+    name: str,
+    /,
+    *scopes: T.Any,
+    **names: T.Any,
+) -> WidgetFor[T.Any, Unit] =
+    """
+    widgetFileReload :: WidgetFileSettings -> FilePath -> Q Exp
+    -- widgetFileNoReload, which reads the styles and scripts again each time
+    --  that the widget is used, for while a site is being worked on
+    """
+    _combine("widgetFileReload", True, settings, name, scopes, names)
+
+
+__all__ = [
+    "TemplateLanguage",
+    "WidgetFileSettings",
+    "addStaticContentExternal",
+    "defaultTemplateLanguages",
+    "globFile",
+    "widgetFileNoReload",
+    "widgetFileReload",
+]

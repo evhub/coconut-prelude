@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.Portuguese: what forms say, in Portuguese.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def portugueseFormMessage:
+    """
+    portugueseFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Número inteiro inválido: {t}"
+    case(MsgInvalidNumber(t)) = f"Número inválido: {t}"
+    case(MsgInvalidEntry(t)) = f"Entrada inválida: {t}"
+    case(MsgInvalidTimeFormat()) = "Hora inválida, deve estar no formato HH:MM[:SS]"
+    case(MsgInvalidDay()) = "Data inválida, deve estar no formado AAAA-MM-DD"
+    case(MsgInvalidUrl(t)) = f"URL inválida: {t}"
+    case(MsgInvalidEmail(t)) = f"Endereço de e-mail inválido: {t}"
+    case(MsgInvalidHour(t)) = f"Hora inválida: {t}"
+    case(MsgInvalidMinute(t)) = f"Minutos inválidos: {t}"
+    case(MsgInvalidSecond(t)) = f"Segundos inválidos: {t}"
+    case(
+        MsgCsrfWarning(),
+    ) = "Como uma proteção contra ataques CSRF, por favor confirme a submissão do seu formulário."
+    case(MsgValueRequired()) = "Preenchimento obrigatório"
+    case(MsgInputNotFound(t)) = f"Entrada não encontrada: {t}"
+    case(MsgSelectNone()) = "<Nenhum>"
+    case(MsgInvalidBool(t)) = f"Booleano inválido: {t}"
+    case(MsgBoolYes()) = "Sim"
+    case(MsgBoolNo()) = "Não"
+    case(MsgDelete()) = "Remover?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Cor inválida, deve estar no formato #rrggbb hexadecimal: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Data e hora inválida, deve estar no formato AAAA-MM-DD(T| )HH:MM[:SS]: {t}"
+    )
+
+
+__all__ = ["portugueseFormMessage"]

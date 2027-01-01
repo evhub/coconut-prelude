@@ -24,10 +24,11 @@ from prelude.Control.Monad.Trans.Resource import (
     runInternalState,
 )
 from prelude.Data.List import lookup
+from prelude.Data.Maybe import fromMaybe
 from prelude.Network.HTTP.Types.Header import hContentType
 from prelude.Network.HTTP.Types.URI import parseSimpleQuery
 from prelude.Network.Wai import Request, getRequestBodyChunk
-from prelude.Network.Wai.Header import parseQValueList
+from prelude.Text.Read import readMaybe
 
 
 #: type Param = (ByteString, ByteString)
@@ -366,18 +367,22 @@ def parseHttpAccept(s: bytes) -> bytes[] =
     --  first, among those wanted as much)
     """
     (
-        _qualities(s)
+        s.split(b",")
+        |> map$(_accepted)
         |> sorted$(?, key=_preference)
         |> map$(.[0])
         |> list
     )
 
 
-def _qualities(s: bytes) -> (bytes; int)[] =
-    [(value, maybe(1000, ident, quality)) for value, quality in parseQValueList(s)]
+def _accepted(item: bytes) -> (bytes; float) =
+    """A type with its parameters, and how much it's wanted."""
+    (value, fromMaybe(1.0, readMaybe(quality, float))) where:
+        value, _, rest = item.replace(b" ", b"").partition(b";q=")
+        quality = rest.partition(b";")[0].decode("latin-1")
 
 
-def _preference(item: (bytes; int)) -> (int; int) = (
+def _preference(item: (bytes; float)) -> (float; int) = (
     -item[1], item[0].count(b"*") - item[0].count(b";")
 )
 

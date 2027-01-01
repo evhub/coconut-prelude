@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.Czech: what forms say, in Czech.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def czechFormMessage:
+    """
+    czechFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Neplatné celé číslo: {t}"
+    case(MsgInvalidNumber(t)) = f"Neplatné číslo: {t}"
+    case(MsgInvalidEntry(t)) = f"Neplatná položka: {t}"
+    case(MsgInvalidTimeFormat()) = "Neplatný čas, musí být ve formátu HH:MM[:SS]"
+    case(MsgInvalidDay()) = "Neplatný den, musí být formátu YYYY-MM-DD"
+    case(MsgInvalidUrl(t)) = f"Neplatná URL: {t}"
+    case(MsgInvalidEmail(t)) = f"Neplatná e-mailová adresa: {t}"
+    case(MsgInvalidHour(t)) = f"Neplatná hodina: {t}"
+    case(MsgInvalidMinute(t)) = f"Neplatná minuta: {t}"
+    case(MsgInvalidSecond(t)) = f"Neplatná sekunda: {t}"
+    case(
+        MsgCsrfWarning(),
+    ) = "Prosím potvrďte odeslání formuláře jako ochranu před útekem „cross-site request forgery“."
+    case(MsgValueRequired()) = "Hodnota je vyžadována"
+    case(MsgInputNotFound(t)) = f"Vstup nebyl nalezen: {t}"
+    case(MsgSelectNone()) = "<Nic>"
+    case(MsgInvalidBool(t)) = f"Neplatná pravdivostní hodnota: {t}"
+    case(MsgBoolYes()) = "Ano"
+    case(MsgBoolNo()) = "Ne"
+    case(MsgDelete()) = "Smazat?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Neplatná barva, musí být v #rrggbb hexadecimálním formátu: {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Neplatné datum a čas, musí být ve formátu YYYY-MM-DD(T| )HH:MM[:SS]: {t}"
+    )
+
+
+__all__ = ["czechFormMessage"]

@@ -1,0 +1,129 @@
+"""
+Yesod.Test.TransversingCSS: finding the parts of a page that CSS selectors are
+about.
+"""
+
+import typing as T
+
+from prelude.base.types import Either
+from prelude.Text.Blaze.Html import toHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.HTML.DOM import parseLBS
+from prelude.Text.XML.Cursor import (
+    Cursor,
+    attribute,
+    attributeIs,
+    child,
+    descendant,
+    element,
+    fromDocument,
+    hasAttribute,
+    laxAttribute,
+    node,
+)
+from prelude.Yesod.Test.CssQuery import (
+    ByAttrContains,
+    ByAttrEnds,
+    ByAttrEquals,
+    ByAttrExists,
+    ByAttrStarts,
+    ByClass,
+    ById,
+    ByTagName,
+    DeepChildren,
+    DirectChildren,
+    Selector,
+    SelectorGroup,
+    parseQuery,
+)
+
+#: type Query = T.Text
+type Query = str
+
+#: type HtmlLBS = L.ByteString
+type HtmlLBS = bytes
+
+
+def findBySelector(html: HtmlLBS, query: Query) -> Either[str, str[]] =
+    """
+    findBySelector :: HtmlLBS -> Query -> Either String [String]
+    -- the HTML of everything that a query matches, or what's wrong with it
+    """
+    _cursors(html, query).__fmap__(
+        found => [renderHtml(toHtml(node(c))) for c in found]
+    )
+
+
+def _cursors(html: HtmlLBS, query: Query) -> Either[str, Cursor[]] =
+    """findCursorsBySelector"""
+    parseQuery(query).__fmap__(groups => runQuery(fromDocument(parseLBS(html)), groups))
+
+
+def findAttributeBySelector(
+    html: HtmlLBS,
+    query: Query,
+    attr: str,
+) -> Either[str, str[][]] =
+    """
+    findAttributeBySelector :: HtmlLBS -> Query -> Text -> Either String [[Text]]
+    """
+    _cursors(html, query).__fmap__(found => list(map(laxAttribute(attr), found)))
+
+
+def runQuery(html: Cursor, query: SelectorGroup[][]) -> Cursor[] =
+    """
+    runQuery :: Cursor -> [[SelectorGroup]] -> [Cursor]
+    """
+    [c for groups in query for c in reduce(_step, groups, [html])]
+
+
+case def _step:
+    """What a group matches, in any of what the ones before it did."""
+    type(found: Cursor[], group: SelectorGroup) -> Cursor[]
+    case(found, DirectChildren(ss)) = [
+        c for outer in found for c in child(outer) if _matches(ss, c)
+    ]
+    case(found, DeepChildren(ss)) = [
+        c for outer in found for c in descendant(outer) if _matches(ss, c)
+    ]
+
+
+def _matches(ss: Selector[], c: Cursor) -> bool = all(_is(s, c) for s in ss)
+
+
+def _attribute_is(name: str, c: Cursor, pred: str -> T.Any) -> bool =
+    any(map(pred, attribute(name)(c)))
+
+
+case def _is:
+    type(s: Selector, c: Cursor) -> bool
+    case(ById(x), c) = bool(attributeIs("id", x)(c))
+    case(ByClass(x), c) = _attribute_is("class", c, text => x in text.split())
+    case(ByTagName(x), c) = bool(element(x)(c))
+    case(ByAttrExists(x), c) = bool(hasAttribute(x)(c))
+    case(ByAttrEquals(x, v), c) = bool(attributeIs(x, v)(c))
+    case(ByAttrContains(x, v), c) = _attribute_is(x, c, (v in .))
+    case(ByAttrStarts(x, v), c) = _attribute_is(x, c, .startswith(v))
+    case(ByAttrEnds(x, v), c) = _attribute_is(x, c, .endswith(v))
+
+
+__all__ = [
+    "findBySelector",
+    "findAttributeBySelector",
+    "HtmlLBS",
+    "Query",
+    "runQuery",
+    "SelectorGroup",
+    "DirectChildren",
+    "DeepChildren",
+    "Selector",
+    "ById",
+    "ByClass",
+    "ByTagName",
+    "ByAttrExists",
+    "ByAttrEquals",
+    "ByAttrContains",
+    "ByAttrStarts",
+    "ByAttrEnds",
+    "parseQuery",
+]

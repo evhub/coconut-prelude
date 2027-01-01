@@ -1,0 +1,134 @@
+"""Tests for prelude.Yesod.Persist."""
+
+import typing as T
+from pathlib import Path
+
+import pytest
+
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.base.operators import operator *>
+from prelude.base.types import Just, nothing
+from prelude.Data.Conduit import operator .|
+import prelude.Data.Conduit.Combinators as C
+from prelude.Data.Pool import destroyAllResources
+from prelude.Database.Persist.Sql import (
+    ConnectionPool,
+    migrate,
+    runMigrationSilent,
+    runSqlPool,
+)
+from prelude.Database.Persist.Sqlite import createSqlitePool
+from prelude.tests.yesod_helpers import Plain, body_of, status_of
+from prelude.Web.PathPieces import fromPathPiece, toPathPiece
+from prelude.Yesod.Core import *  # NOQA (all of it is tested)
+from prelude.Yesod.Persist import *  # NOQA (all of it is tested)
+
+
+@entity(unique=[("name",)])
+data Person(name: str, age: int)
+
+
+PersonF = entityFields(Person)
+
+
+@mkYesodData("""
+/people              PeopleR GET
+/people/#key       PersonR GET
+/named/#name    NamedR  GET
+/add/#name/#age AddR    GET
+/fail/#name     FailR   GET
+/stream              StreamR GET
+""")
+union AppRoute:
+    data PeopleR()
+    data PersonR(key: Key[Person])
+    data NamedR(name: str)
+    data AddR(name: str, age: int)
+    data FailR(name: str)
+    data StreamR()
+
+
+@mkYesodDispatch(AppRoute, globals())
+data App(pool: ConnectionPool) from Plain, YesodPersist:
+    def __dbPool__(self) -> ConnectionPool = self.pool
+
+
+@do
+async def getPeopleR() -> HandlerFor[App, str]:
+    found = await runDB(selectList(Person, [], [Asc(PersonF.age)]))
+    return HandlerFor.__pure__(",".join(p.entityVal.name for p in found))
+
+
+def getPersonR(key: Key[Person]) -> HandlerFor[App, str] =
+    runDB(get404(key)).__fmap__(.name)
+
+
+def getNamedR(name: str) -> HandlerFor[App, str] =
+    runDB(getBy404(unique(Person, name=name))).__fmap__(
+        found => toPathPiece(found.entityKey)
+    )
+
+
+@do
+async def getAddR(name: str, age: int) -> HandlerFor[App, T.Any]:
+    key = await runDB(insert400(Person(name, age)))
+    return redirect(PersonR(key))
+
+
+def getFailR(name: str) -> HandlerFor[App, str] =
+    runDB(insert400_(Person(name, 1)) *> liftHandler(notFound))
+
+
+def getStreamR() -> HandlerFor[App, TypedContent] = respondSourceDB(
+    b"text/plain",
+    selectSource(Person, [], [])
+    .| C.\map(p => toFlushBuilder(p.entityVal.name + ";")),
+)
+
+
+@pytest.fixture
+def site(tmp_path: Path) -> App$[]:
+    # (the pool closes a connection that something went wrong with, and a
+    #  database in memory would be gone with it)
+    pool = unIO(createSqlitePool(str(tmp_path / "test.db"), 1))
+    unIO(runSqlPool(
+        runMigrationSilent(migrate(Person))
+        *> insertMany_([Person("Ann", 40), Person("Bob", 30)]),
+        pool,
+    ))
+    yield App(pool)
+    unIO(destroyAllResources(pool))
+
+
+def test_queries(site: App) -> None:
+    assert body_of(site, "/people") == "Bob,Ann"
+    assert body_of(site, "/people/1") == "Ann"
+    assert body_of(site, "/named/Bob") == "2"
+    assert body_of(site, "/stream") == "Ann;Bob;"
+
+
+def test_what_is_not_there(site: App) -> None:
+    assert status_of(site, "/people/3") == 404
+    assert status_of(site, "/people/x") == 404
+    assert status_of(site, "/named/Zoe") == 404
+
+
+def test_what_is_already_there(site: App) -> None:
+    assert status_of(site, "/add/Cat/5") == 303
+    assert body_of(site, "/people/3") == "Cat"
+    assert status_of(site, "/add/Cat/6") == 400
+    assert "<li>name</li>" in body_of(site, "/add/Cat/6")
+
+
+def test_a_handler_that_ends_undoes_its_transaction(site: App) -> None:
+    assert status_of(site, "/fail/Dan") == 404
+    assert body_of(site, "/people") == "Bob,Ann"
+    # the pool's only connection was given back
+    assert [body_of(site, "/stream") for _ in range(3)] == ["Ann;Bob;"] * 3
+
+
+def test_keys_in_paths() -> None:
+    assert toPathPiece(Key(Person, 7)) == "7"
+    assert fromPathPiece(Key[Person], "7") == Just(Key(Person, 7))
+    assert fromPathPiece(Key[Person], "x") == nothing

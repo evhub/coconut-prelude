@@ -1,0 +1,85 @@
+"""
+Yesod.Auth.Dummy: a plugin that lets anyone log in as anyone, by typing in who
+they are. That's for while a site is being worked on, and nothing else!
+
+    def __authPlugins__(self) -> AuthPlugin[] =
+        [authDummy] if self.development else [authEmail]
+
+It takes JSON too: {"ident": "ada"}.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Data.Aeson import Error, Result, Success, Value, field, withObject
+from prelude.Yesod.Auth import (
+    AnyAuthHandler,
+    AuthHandler,
+    AuthPlugin,
+    Creds,
+    setCredsRedirect,
+)
+from prelude.Yesod.Auth.Routes import AuthRoute, PluginR
+from prelude.Yesod.Core import (
+    TypedContent,
+    WidgetFor,
+    defaultCsrfParamName,
+    liftHandler,
+    whamlet,
+)
+from prelude.Yesod.Core.Handler import getRequest, notFound
+from prelude.Yesod.Core.Json import parseCheckJsonBody
+from prelude.Yesod.Form import ireq, runInputPost, textField
+
+
+case def _ident:
+    type(given: Result[Value]) -> Either[str, str]
+    case(Success(value)) = withObject("Ident", o => field(o, "ident", str), value)
+    case(Error(msg)) = Left(msg)
+
+
+@do
+async def _post() -> AuthHandler[TypedContent]:
+    found = _ident(await liftHandler(parseCheckJsonBody(Value)))
+    ident_ = (
+        found.x
+        if found `isinstance` Right
+        else await liftHandler(runInputPost(ireq(textField, "ident")))
+    )
+    return liftHandler(setCredsRedirect(Creds("dummy", ident_)))
+
+
+case def _dispatch:
+    type(method: str, pieces: str[]) -> AnyAuthHandler[T.Any]
+    case("POST", []) = _post()
+    case(_, _) = notFound
+
+
+_LOGIN = """
+$newline never
+<form method="post" action="@{to_parent(url)}">
+    $maybe t <- req.reqToken
+        <input type=hidden name=#{defaultCsrfParamName} value=#{t}>
+    Your new identifier is: #
+    <input type="text" name="ident">
+    <input type="submit" value="Dummy Login">
+"""
+
+
+def _login(to_parent: AuthRoute -> T.Any) -> WidgetFor[T.Any, Unit] =
+    T.cast(T.Any, getRequest) `bind` (req => whamlet(
+        _LOGIN,
+        to_parent=to_parent,
+        url=PluginR("dummy", []),
+        req=req,
+        defaultCsrfParamName=defaultCsrfParamName,
+    ))
+
+
+#: authDummy :: YesodAuth m => AuthPlugin m
+authDummy = AuthPlugin("dummy", _dispatch, _login)
+
+
+__all__ = ["authDummy"]

@@ -1,0 +1,718 @@
+"""Tests for prelude.Yesod.Auth."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Just, Maybe, Right, Unit, maybe, nothing,
+)
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+import prelude.Database.Persist as DB
+from prelude.Database.Persist import operator =.
+from prelude.Database.Persist import Entity, Key, entity, entityFields, unique
+from prelude.Database.Persist.Sql import (
+    ConnectionPool,
+    migrate,
+    runMigrationSilent,
+    runSqlPool,
+)
+from prelude.Database.Persist.Sqlite import createSqlitePool
+from prelude.Data.Pool import destroyAllResources
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types import hAccept
+from prelude.Network.Wai import Application
+from prelude.System.Random import mkStdGen
+from prelude.tests.helpers import raised
+from prelude.tests.yesod_helpers import Keyed
+from prelude.Yesod.Auth import *  # NOQA (all of it is tested)
+from prelude.Yesod.Auth import Message as Msg
+from prelude.Yesod.Auth.Dummy import authDummy
+from prelude.Yesod.Auth.Email import *  # NOQA (all of it is tested)
+from prelude.Yesod.Auth.Hardcoded import YesodAuthHardcoded, authHardcoded
+import prelude.Yesod.Auth.Hardcoded as H
+import prelude.Yesod.Auth.Util.PasswordStore as P
+from prelude.Yesod.Core import (
+    Html,
+    HandlerFor,
+    Yesod,
+    defaultCsrfSetCookieMiddleware,
+    defaultLayout,
+    mkYesodData,
+    mkYesodDispatch,
+    toWidget,
+    toHtml,
+)
+from prelude.Yesod.Core.Handler import lookupSession
+from prelude.Yesod.Persist import YesodPersist, runDB
+from prelude.Yesod.Test import *  # NOQA (used to test the sites)
+
+
+def _like_a_browser(app: Application) -> Application =
+    """Asks for a page, unless the test asks for something else."""
+    (req, respond) => app(
+        req._replace(requestHeaders=[
+            *req.requestHeaders,
+            *(
+                []
+                if lookup(hAccept, req.requestHeaders) != nothing
+                else [(hAccept, b"text/html")]
+            ),
+        ]),
+        respond,
+    )
+
+
+def passes(site: T.Any, *examples: YesodExample[T.Any]) -> None:
+    unIO(runYesodExample(testApp(site, _like_a_browser), do_(*examples)))
+
+
+JSON_HEADERS = [
+    addRequestHeader(("Accept", b"application/json")),
+    addRequestHeader(("Content-Type", b"application/json")),
+]
+
+
+def post_form(url: str, **params: str) -> YesodExample[Unit] = request(
+    setMethod(b"POST"), setUrl(url), *starmap(addPostParam, params.items())
+)
+
+
+def post_json(url: str, body: bytes) -> YesodExample[Unit] = request(
+    setMethod(b"POST"), setUrl(url), *JSON_HEADERS, setRequestBody(body)
+)
+
+
+def get_json(url: str) -> YesodExample[Unit] = request(setUrl(url), JSON_HEADERS[0])
+
+
+def goes_to(path: str) -> YesodExample[Unit] =
+    followRedirect.__bind__(found => assertEq("redirect", Right(path), found))
+
+
+# A site whose people are names:
+
+
+@mkYesodData("""
+/         HomeR    GET
+/secret   SecretR  GET
+/auth     AuthR    Auth getAuth
+""")
+union SiteRoute:
+    data HomeR()
+    data SecretR()
+    data AuthR(route: AuthRoute)
+
+
+case def _who:
+    type(creds: Creds) -> AuthenticationResult[str]
+    case(Creds(_, "nobody", _)) = UserError(Msg.InvalidLogin())
+    case(Creds(_, "broken", _)) = ServerError("the database is down")
+    case(Creds(plugin, name, _)) = Authenticated(f"{plugin}:{name}")
+
+
+@mkYesodDispatch(SiteRoute, globals())
+data Site(
+    to_referer: bool = False,
+    has_login: bool = True,
+) from Keyed, YesodAuthHardcoded, Yesod:
+    def __authRoute__(self) -> Maybe[SiteRoute] =
+        Just(AuthR(LoginR())) if self.has_login else nothing
+
+    def __loginDest__(self) -> SiteRoute = HomeR()
+    def __logoutDest__(self) -> SiteRoute = HomeR()
+    def __redirectToReferer__(self) -> bool = self.to_referer
+    def __authPlugins__(self) -> AuthPlugin[] = [authDummy, authHardcoded]
+
+    def __authenticate__(
+        self,
+        creds: Creds,
+    ) -> HandlerFor[T.Any, AuthenticationResult[str]] = pure(_who(creds))
+
+    def __doesUserNameExist__(self, name: str) -> HandlerFor[T.Any, bool] =
+        pure(name == "admin")
+
+    def __validatePassword__(
+        self,
+        name: str,
+        password: str,
+    ) -> HandlerFor[T.Any, bool] = pure((name, password) == ("admin", "s3cret"))
+
+
+def _page(text: str) -> HandlerFor[T.Any, Html] = defaultLayout(toWidget(toHtml(text)))
+
+
+getHomeR: HandlerFor[T.Any, Html] = maybeAuthId.__bind__(
+    found => _page(f"You are {maybe("nobody", str, found)}.")
+)
+
+getSecretR: HandlerFor[T.Any, Html] = requireAuthId.__bind__(
+    name => _page(f"The secret of {name}")
+)
+
+
+def test_logging_in_and_out() -> None:
+    passes(
+        Site(),
+        get("/"),
+        bodyContains("You are nobody."),
+        get("/auth/login"),
+        statusIs(200),
+        htmlAllContain("title", "Log In"),
+        htmlCount("form", 2),
+        post_form("/auth/page/dummy", ident="ada"),
+        goes_to("/"),
+        bodyContains("You are dummy:ada."),
+        htmlAllContain(".message", "You are now logged in"),
+        get("/auth/logout"),
+        statusIs(200),
+        htmlAllContain("form[action]", "Continue"),
+        post_form("/auth/logout"),
+        goes_to("/"),
+        bodyContains("You are nobody."),
+    )
+
+
+def test_pages_that_need_someone() -> None:
+    passes(
+        Site(),
+        get("/secret"),
+        goes_to("/auth/login"),
+        post_form("/auth/page/dummy", ident="ada"),
+        goes_to("/secret"),
+        bodyContains("The secret of dummy:ada"),
+    )
+    passes(Site(), get_json("/secret"), statusIs(401))
+    passes(Site(has_login=False), get("/secret"), statusIs(403))
+
+
+def test_going_back() -> None:
+    passes(
+        Site(to_referer=True),
+        request(setUrl("/auth/login"), addRequestHeader(("Referer", b"http://x/there"))),
+        post_form("/auth/page/dummy", ident="ada"),
+        goes_to("http://x/there"),
+    )
+
+
+def test_whether_someone_is_logged_in() -> None:
+    passes(
+        Site(),
+        get("/auth/check"),
+        bodyContains("Not logged in."),
+        get("/auth/login"),
+        post_form("/auth/page/dummy", ident="ada"),
+        get("/auth/check"),
+        bodyContains("<p>Logged in.</p>"),
+        get_json("/auth/check"),
+        bodyEquals('{"logged_in":true}'),
+    )
+
+
+def test_json() -> None:
+    passes(
+        Site(),
+        post_json("/auth/page/dummy", b'{"ident": "ada"}'),
+        statusIs(200),
+        bodyEquals('{"message":"Login Successful"}'),
+        get("/"),
+        bodyContains("You are dummy:ada."),
+        post_json("/auth/logout", b""),
+        bodyEquals('{"message":"Logged out successfully!"}'),
+        get("/"),
+        bodyContains("You are nobody."),
+        post_json("/auth/page/dummy", b'{"ident": "nobody"}'),
+        statusIs(401),
+        bodyEquals('{"message":"Invalid login"}'),
+        post_json("/auth/page/dummy", b'{"name": "ada"}'),
+        statusIs(400),
+    )
+
+
+def test_people_who_cannot_log_in() -> None:
+    passes(
+        Site(),
+        get("/auth/login"),
+        post_form("/auth/page/dummy", ident="nobody"),
+        goes_to("/auth/login"),
+        htmlAllContain(".message", "Invalid login"),
+    )
+    passes(
+        Site(has_login=False),
+        get("/auth/login"),
+        post_form("/auth/page/dummy", ident="nobody"),
+        statusIs(200),
+        htmlAllContain("h1", "Invalid login"),
+        get("/auth/login"),
+        post_form("/auth/page/dummy", ident="broken"),
+        htmlAllContain("h1", "Authentication Error"),
+        post_json("/auth/page/dummy", b'{"ident": "broken"}'),
+        statusIs(500),
+        bodyNotContains("database"),
+    )
+
+
+def test_hardcoded() -> None:
+    url = "/auth/page/hardcoded/login"
+    passes(
+        Site(),
+        get("/auth/login"),
+        post_form(url, username="admin", password="s3cret"),
+        goes_to("/"),
+        bodyContains("You are hardcoded:admin."),
+        get("/auth/login"),
+        post_form(url, username="admin", password="guess"),
+        goes_to("/auth/login"),
+        htmlAllContain(".message", "Invalid username/password combination"),
+        post_form(url, username="root", password="guess"),
+        goes_to("/auth/login"),
+        htmlAllContain(".message", "Login not found: root"),
+    )
+    assert H.loginR == PluginR("hardcoded", ["login"])
+
+
+def test_plugins_that_are_not_there() -> None:
+    passes(
+        Site(),
+        get("/auth/page/openid/x"),
+        statusIs(404),
+        get("/auth/page/dummy"),
+        statusIs(404),
+        get("/auth/nothing"),
+        statusIs(404),
+    )
+
+
+@do
+async def _set_creds(redirects: bool) -> HandlerFor[T.Any, Maybe[str]]:
+    await setCreds(redirects, Creds("test", "nobody"))
+    nobody = await lookupSession(credsKey)
+    await setCreds(redirects, Creds("test", "ada"))
+    ada = await lookupSession(credsKey)
+    return pure((nobody, ada))
+
+
+def test_setting_creds() -> None:
+    from prelude.Yesod.Core.Internal.Run import runFakeHandler
+    found = unIO(
+        runFakeHandler(fd{}, const(T.cast(T.Any, None)), Site(), _set_creds(False))
+    )
+    assert found == Right((nothing, Just("test:ada")))
+
+
+def test_sites_say_what_is_missing() -> None:
+    class Empty(YesodAuth): pass
+    assert "YesodAuth" in str(raised(() => Empty().__loginDest__()))
+    assert "YesodAuth" in str(raised(() => Empty().__getAuthId__(Creds("a", "b"))))
+
+    class ById(YesodAuth):
+        def __getAuthId__(self, creds: Creds) -> HandlerFor[T.Any, Maybe[str]] =
+            HandlerFor.__pure__(Just(creds.credsIdent) if creds.credsIdent else nothing)
+
+    results = [ById().__authenticate__(Creds("p", name)) for name in ["ada", ""]]
+    assert [unIO(_run(x)) for x in results] == [
+        Authenticated("ada"), UserError(Msg.InvalidLogin())
+    ]
+
+
+def _run(handler: HandlerFor[T.Any, T.Any]) -> IO[T.Any] =
+    from prelude.Yesod.Core.Internal.Run import runFakeHandler
+    runFakeHandler(fd{}, const(T.cast(T.Any, None)), Site(), handler).__fmap__(.x)
+
+
+# What's said, in each language:
+
+
+LANGUAGES = [
+    getattr(Msg, name) for name in Msg.__all__ if name.endswith("Message")
+    and name not in s{"AuthMessage", "defaultMessage"}
+]
+
+
+def test_messages() -> None:
+    assert len(LANGUAGES) == 17
+    assert Msg.germanMessage(Msg.LoginTitle()) == "Anmelden"
+    assert Msg.frenchMessage(Msg.ConfirmationEmailSent("a@b")) == (
+        "Un message de confirmation a été envoyé à a@b."
+    )
+    assert Msg.defaultMessage(Msg.LoginTitle()) == "Log In"
+    from prelude.base.deriving import constructors_of
+    messages = [
+        make("x") if make._fields else make()
+        for make in constructors_of(Msg.AuthMessage)
+    ]
+    assert len(messages) == 44
+    assert all(say(msg) for say in LANGUAGES for msg in messages)
+
+
+def test_a_sites_own_messages() -> None:
+    class French(YesodAuth):
+        def __renderAuthMessage__(self, langs: str[], message: Msg.AuthMessage) -> str =
+            Msg.frenchMessage(message)
+
+    assert Msg.LoginTitle().__renderMessage__(French(), []) == "Se connecter"
+    assert Msg.LoginTitle().__renderMessage__(None, []) == "Log In"
+
+
+# Passwords:
+
+
+def test_password_store() -> None:
+    # (from the package's documentation)
+    hashed = b"sha256|12|lMzlNz0XK9eiPIYPY96QCQ==|1ZJ/R3qLEF0oCBVNtvNKLwZLpXPM7bLEy/Nc6QBxWro="
+    assert P.isPasswordFormatValid(hashed)
+    assert P.passwordStrength(hashed) == 12
+    salt = P.makeSalt(b"72cd18b5ebfe6e96")
+    made = P.makePasswordSalt(b"hunter2", salt, 4)
+    assert P.verifyPassword(b"hunter2", made)
+    assert not P.verifyPassword(b"hunter3", made)
+    stronger = P.strengthenPassword(made, 6)
+    assert P.passwordStrength(stronger) == 6
+    assert stronger == P.makePasswordSalt(b"hunter2", salt, 6)
+    assert P.strengthenPassword(stronger, 5) == stronger
+
+
+def test_password_store_with_another_algorithm() -> None:
+    salt, after = P.genSaltRandom(mkStdGen(1))
+    assert P.genSaltRandom(after)[0] != salt
+    assert P.importSalt(P.exportSalt(salt)) == salt
+    made = P.makePasswordSaltWith(P.pbkdf2, (.*10), b"pw", salt, 3)
+    assert P.verifyPasswordWith(P.pbkdf2, (.*10), b"pw", made)
+    assert not P.verifyPassword(b"pw", made)
+    assert P.verifyPassword(b"pw", unIO(P.makePassword(b"pw", 2)))
+    assert unIO(P.genSaltIO) != unIO(P.genSaltIO)
+
+
+def test_what_is_not_a_password() -> None:
+    bad = [b"", b"md5|1|a|b", b"sha256|x|a|" + b"c" * 44, b"sha256|4|a|short"]
+    assert not any(map(P.isPasswordFormatValid, bad))
+    assert [P.passwordStrength(x) for x in bad] == [0] * 4
+    assert not any(P.verifyPassword(b"", x) for x in bad)
+    assert "too short" in str(raised(() => P.makeSalt(b"1234567")))
+
+
+def test_passwords_of_emails() -> None:
+    salted = unIO(saltPass("hunter2"))
+    assert isValidPass("hunter2", salted) and not isValidPass("hunter3", salted)
+    old = saltPass_("abcde", "hunter2")
+    assert old == "abcde" + "%032x" % int(old[5:], 16)
+    assert isValidPass("hunter2", old) and not isValidPass("hunter3", old)
+
+
+# A site whose people are in a database, and have emails:
+
+
+@entity(unique=[("email",)])
+data User(email: str, password: str?, verkey: str?, verified: bool)
+
+
+UserF = entityFields(User)
+
+
+@mkYesodData("""
+/         UHomeR   GET
+/me       MeR      GET
+/auth     UAuthR   Auth getAuth
+""")
+union UserRoute:
+    data UHomeR()
+    data MeR()
+    data UAuthR(route: AuthRoute)
+
+
+type Sent = (str; str; str)
+
+
+@mkYesodDispatch(UserRoute, globals())
+data Users(
+    pool: ConnectionPool,
+    sent: IORef[Sent[]],
+) from Keyed, YesodAuthEmail, YesodAuthPersist, YesodPersist, Yesod:
+    __authId__ = type Key[User]
+    __authEmailId__ = type Key[User]
+
+    def __dbPool__(self) -> ConnectionPool = self.pool
+    def __authRoute__(self) -> Maybe[UserRoute] = Just(UAuthR(LoginR()))
+    def __loginDest__(self) -> UserRoute = UHomeR()
+    def __logoutDest__(self) -> UserRoute = UHomeR()
+    def __afterPasswordRoute__(self) -> UserRoute = MeR()
+
+    def __yesodMiddleware__(self, handler: T.Any) -> T.Any =
+        defaultCsrfSetCookieMiddleware(handler)
+
+    def __authPlugins__(self) -> AuthPlugin[] = [authEmail]
+
+    def __getAuthId__(self, creds: Creds) -> HandlerFor[T.Any, Maybe[Key[User]]] =
+        runDB(DB.getBy(unique(User, email=creds.credsIdent))).__fmap__(
+            .__fmap__(.entityKey)
+        )
+
+    def __addUnverified__(self, email: str, key: str) -> HandlerFor[T.Any, Key[User]] =
+        runDB(DB.insert(User(email, None, key, False)))
+
+    def __addUnverifiedWithPass__(
+        self,
+        email: str,
+        key: str,
+        password: str,
+    ) -> HandlerFor[T.Any, Key[User]] =
+        runDB(DB.insert(User(email, password, key, False)))
+
+    def __sendVerifyEmail__(
+        self,
+        email: str,
+        key: str,
+        url: str,
+    ) -> HandlerFor[T.Any, Unit] =
+        HandlerFor.__liftIO__(modifyIORef(self.sent, xs => [*xs, (email, key, url)]))
+
+    def __getVerifyKey__(self, email_id: Key[User]) -> HandlerFor[T.Any, Maybe[str]] =
+        _field(.verkey, email_id)
+
+    def __setVerifyKey__(
+        self,
+        email_id: Key[User],
+        key: str,
+    ) -> HandlerFor[T.Any, Unit] =
+        runDB(DB.update(email_id, [UserF.verkey =. key]))
+
+    def __verifyAccount__(
+        self,
+        email_id: Key[User],
+    ) -> HandlerFor[T.Any, Maybe[Key[User]]] =
+        runDB(DB.update(
+            email_id, [UserF.verkey =. None, UserF.verified =. True]
+        )).__fmap__(const(Just(email_id)))
+
+    def __getPassword__(self, auth_id: Key[User]) -> HandlerFor[T.Any, Maybe[str]] =
+        _field(.password, auth_id)
+
+    def __setPassword__(
+        self,
+        auth_id: Key[User],
+        password: str,
+    ) -> HandlerFor[T.Any, Unit] =
+        runDB(DB.update(auth_id, [UserF.password =. password]))
+
+    def __getEmail__(self, email_id: Key[User]) -> HandlerFor[T.Any, Maybe[str]] =
+        _field(.email, email_id)
+
+    def __getEmailCreds__(
+        self,
+        identifier: str,
+    ) -> HandlerFor[T.Any, Maybe[EmailCreds[T.Any, T.Any]]] =
+        runDB(DB.getBy(unique(User, email=identifier))).__fmap__(.__fmap__(_creds))
+
+
+def _maybe[A](x: A?) -> Maybe[A] = nothing if x is None else Just(x)
+
+
+def _field(func: User -> str?, key: Key[User]) -> HandlerFor[T.Any, Maybe[str]] =
+    runDB(DB.get(key)).__fmap__(.__bind__(func ..> _maybe))
+
+
+def _creds(found: Entity[User]) -> EmailCreds[T.Any, T.Any] = EmailCreds(
+    found.entityKey,
+    Just(found.entityKey),
+    found.entityVal.verified,
+    _maybe(found.entityVal.verkey),
+    found.entityVal.email,
+)
+
+
+getUHomeR: HandlerFor[T.Any, Html] = maybeAuth.__bind__(
+    found => _page(f"You are {maybe("nobody", .entityVal.email, found)}.")
+)
+
+getMeR: HandlerFor[T.Any, Html] = requireAuthPair.__bind__(
+    def ((key, user)) => _page(f"{user.email} ({key.unKey})")
+)
+
+
+@pytest.fixture
+def users(tmp_path: T.Any) -> Users$[]:
+    pool = unIO(createSqlitePool(str(tmp_path / "test.db"), 1))
+    unIO(runSqlPool(runMigrationSilent(migrate(User)), pool))
+    yield Users(pool, unIO(newIORef([])))
+    unIO(destroyAllResources(pool))
+
+
+@do
+async def click_email(users: Users) -> YesodExample[Unit]:
+    sent = await liftIO(readIORef(users.sent))
+    return get(sent[-1][-1])
+
+
+REGISTER = "/auth/page/email/register"
+FORGOT = "/auth/page/email/forgot-password"
+LOGIN = "/auth/page/email/login"
+SET_PASSWORD = "/auth/page/email/set-password"
+
+
+def _registered(users: Users) -> YesodExample[Unit] = do_(
+    get(REGISTER),
+    statusIs(200),
+    htmlAllContain("title", "Register a new account"),
+    request(
+        setMethod(b"POST"),
+        setUrl(REGISTER),
+        addToken,
+        addPostParam("email", "Ada@Example.com"),
+    ),
+    statusIs(200),
+    bodyContains("A confirmation e-mail has been sent to ada@example.com."),
+    click_email(users),
+    goes_to(SET_PASSWORD),
+    htmlAllContain(".message", "Email address verified, please set a new password"),
+    htmlCount("input[type=password]", 2),
+    request(
+        setMethod(b"POST"),
+        setUrl(SET_PASSWORD),
+        addToken,
+        addPostParam("new", "hunter2"),
+        addPostParam("confirm", "hunter2"),
+    ),
+    goes_to("/me"),
+    bodyContains("ada@example.com (1)"),
+    htmlAllContain(".message", "Password updated"),
+)
+
+
+def test_registering(users: Users) -> None:
+    passes(users, _registered(users))
+    [(email, key, url)] = unIO(readIORef(users.sent))
+    assert email == "ada@example.com"
+    assert url.endswith(f"/auth/page/email/verify/1/{key}")
+    # (the link only works once)
+    passes(
+        users,
+        click_email(users),
+        htmlAllContain("p", "I'm sorry, but that was an invalid verification key."),
+        get("/auth/page/email/verify/zzz/key"),
+        statusIs(404),
+        get_json("/auth/page/email/verify/1/"),
+        statusIs(404),
+        get_json("/auth/page/email/verify/9/key"),
+        statusIs(401),
+    )
+
+
+def test_logging_in_by_email(users: Users) -> None:
+    passes(users, _registered(users))
+    passes(
+        users,
+        get("/auth/login"),
+        statusIs(200),
+        htmlCount("input[type=email]", 1),
+        post_form(LOGIN, email="ada@example.com", password="hunter3"),
+        goes_to("/auth/login"),
+        htmlAllContain(".message", "Invalid email/password combination"),
+        post_form(LOGIN, email="ada", password="hunter2"),
+        goes_to("/auth/login"),
+        htmlAllContain(".message", "Invalid username/password combination"),
+        post_form(LOGIN, email="ada@example.com", password="hunter2"),
+        goes_to("/"),
+        bodyContains("You are ada@example.com."),
+        # (now the old password is needed for another one)
+        get(SET_PASSWORD),
+        htmlCount("input[type=password]", 3),
+        post_form(SET_PASSWORD, new="next", confirm="next", current="wrong"),
+        goes_to(SET_PASSWORD),
+        htmlAllContain(".message", "Invalid current password, please try again"),
+        post_form(SET_PASSWORD, new="next", confirm="text", current="hunter2"),
+        goes_to(SET_PASSWORD),
+        htmlAllContain(".message", "Passwords did not match, please try again"),
+        post_form(SET_PASSWORD, new="ne", confirm="ne", current="hunter2"),
+        goes_to(SET_PASSWORD),
+        htmlAllContain(".message", "Password must be at least three characters"),
+        post_form(SET_PASSWORD, new="next", confirm="next"),
+        goes_to("/auth/login"),
+        htmlAllContain(".message", "You must be logged in to set a password"),
+        post_form(SET_PASSWORD, new="next", confirm="next", current="hunter2"),
+        goes_to("/me"),
+    )
+    passes(
+        users,
+        post_json(LOGIN, b'{"email": "ada@example.com", "password": "next"}'),
+        statusIs(200),
+        get("/me"),
+        statusIs(200),
+    )
+
+
+def forgot(email: str) -> YesodExample[Unit] = request(
+    setMethod(b"POST"), setUrl(FORGOT), addToken, addPostParam("email", email)
+)
+
+
+def test_forgetting_a_password(users: Users) -> None:
+    passes(users, _registered(users))
+    passes(
+        users,
+        get(FORGOT),
+        htmlAllContain("title", "Password Reset"),
+        forgot("bob@example.com"),
+        goes_to(FORGOT),
+        htmlAllContain(".message", "Login not found: bob@example.com"),
+        forgot("ada@example.com"),
+        statusIs(200),
+        click_email(users),
+        goes_to(SET_PASSWORD),
+        htmlCount("input[type=password]", 2),
+        post_form(SET_PASSWORD, new="other", confirm="other"),
+        goes_to("/me"),
+    )
+
+
+def test_registering_with_json(users: Users) -> None:
+    sent = b'{"email": "a@b.cd", "password": "hunter2"}'
+    with_token = addTokenFromCookie
+    passes(
+        users,
+        post_json(REGISTER, sent),
+        statusIs(403),
+        get(REGISTER),
+        request(
+            setMethod(b"POST"),
+            setUrl(REGISTER),
+            with_token,
+            *JSON_HEADERS,
+            setRequestBody(sent),
+        ),
+        statusIs(200),
+        bodyEquals('{"message":"A confirmation e-mail has been sent to a@b.cd."}'),
+        # (since there's a password already, this goes on without asking for one)
+        click_email(users),
+        goes_to("/me"),
+        request(
+            setMethod(b"POST"),
+            setUrl(REGISTER),
+            with_token,
+            *JSON_HEADERS,
+            setRequestBody(b'{"email": "not one"}'),
+        ),
+        statusIs(401),
+        bodyEquals('{"message":"Invalid email address provided"}'),
+    )
+
+
+def test_people_who_are_gone(users: Users) -> None:
+    passes(
+        users,
+        _registered(users),
+        liftIO(runSqlPool(DB.deleteWhere(User, []), users.pool)),
+        get("/"),
+        bodyContains("You are nobody."),
+        get(SET_PASSWORD),
+        goes_to("/auth/login"),
+    )
+
+
+def test_routes_of_emails() -> None:
+    assert verifyR("1", "k", True) == PluginR(
+        "email", ["verify", "1", "k", "has-set-pass"]
+    )
+    assert verifyR("1", "k", False) == PluginR("email", ["verify", "1", "k"])

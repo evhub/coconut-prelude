@@ -1,0 +1,62 @@
+"""
+Yesod.Form.Nic: a field for HTML, with an editor for it (NicEdit).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mappend, mconcat, pure
+from prelude.base.instances import method
+from prelude.base.types import Either, Right, either
+from prelude.Data.Maybe import listToMaybe
+from prelude.Text.Blaze.Html import Html, preEscapedToHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.HTML.SanitizeXSS import sanitizeBalance
+from prelude.Text.Julius import julius, rawJS
+from prelude.Yesod.Core.Handler import getYesod
+from prelude.Yesod.Core.Types import BottomOfHeadBlocking
+from prelude.Yesod.Core.Widget import addScriptEither, toWidget, whamlet
+from prelude.Yesod.Form.Types import Field
+
+
+class YesodNic:
+    """
+    class Yesod a => YesodNic a where urlNicEdit :: a -> Either (Route a) Text
+    -- a base class for sites, which say where NicEdit is
+    """
+
+    def __urlNicEdit__(self) -> Either[T.Any, str] =
+        Right("http://js.nicedit.com/nicEdit-latest.js")
+
+
+_NEW_EDITOR = 'new nicEditor({fullPanel:true}).panelInstance("#{theId}")'
+
+#: nicHtmlField :: YesodNic site => Field (HandlerFor site) Html
+nicHtmlField: Field[T.Any, Html] = Field(
+    (values, _files) => pure(Right(
+        listToMaybe(values).__fmap__(s => preEscapedToHtml(sanitizeBalance(s)))
+    )),
+    (theId, name, attrs, value, _isReq) => mappend(
+        whamlet(
+            '$newline never\n<textarea id="#{theId}" *{attrs} name="#{name}" .html>#{value}',
+            theId=theId,
+            name=name,
+            attrs=attrs,
+            value=either(ident, renderHtml, value),
+        ),
+        T.cast(T.Any, getYesod) `bind` (site => mconcat([
+            addScriptEither(method(site, "__urlNicEdit__")()),
+            toWidget(julius(
+                "bkLib.onDomLoaded(function(){" + _NEW_EDITOR + "});"
+                if method(site, "__jsLoader__")() == BottomOfHeadBlocking()
+                else "(function(){" + _NEW_EDITOR + "})();",
+                theId=rawJS(theId),
+            )),
+        ])),
+    ),
+)
+
+
+__all__ = [
+    "YesodNic",
+    "nicHtmlField",
+]

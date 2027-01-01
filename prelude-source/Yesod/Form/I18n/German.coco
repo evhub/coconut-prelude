@@ -1,0 +1,63 @@
+"""
+Yesod.Form.I18n.German: what forms say, in German.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def germanFormMessage:
+    """
+    germanFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Ungültige Ganzzahl: {t}"
+    case(MsgInvalidNumber(t)) = f"Ungültige Zahl: {t}"
+    case(MsgInvalidEntry(t)) = f"Ungültiger Eintrag: {t}"
+    case(MsgInvalidTimeFormat()) = "Ungültiges Zeitformat, HH:MM[:SS] Format erwartet"
+    case(MsgInvalidDay()) = "Ungültiges Datum, JJJJ-MM-TT Format erwartet"
+    case(MsgInvalidUrl(t)) = f"Ungültige URL: {t}"
+    case(MsgInvalidEmail(t)) = f"Ungültige e-Mail Adresse: {t}"
+    case(MsgInvalidHour(t)) = f"Ungültige Stunde: {t}"
+    case(MsgInvalidMinute(t)) = f"Ungültige Minute: {t}"
+    case(MsgInvalidSecond(t)) = f"Ungültige Sekunde: {t}"
+    case(MsgCsrfWarning()) = (
+        "Bitte bestätigen Sie ihre Eingabe, als Schutz gegen Cross-Site Forgery Angriffe"
+    )
+    case(MsgValueRequired()) = "Wert wird benötigt"
+    case(MsgInputNotFound(t)) = f"Eingabe nicht gefunden: {t}"
+    case(MsgSelectNone()) = "<Nichts>"
+    case(MsgInvalidBool(t)) = f"Ungültiger Wahrheitswert: {t}"
+    case(MsgBoolYes()) = "Ja"
+    case(MsgBoolNo()) = "Nein"
+    case(MsgDelete()) = "Löschen?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Ungültige Farbe, muss im Hexadezimalformat #rrggbb vorliegen: {t}"
+    )
+    case(
+        MsgInvalidDatetimeFormat(t),
+    ) = f"Ungültige Datums- und Uhrzeitangabe, muss im Format YYYY-MM-DD(T| )HH:MM[:SS] vorliegen: {t}"
+
+
+__all__ = ["germanFormMessage"]

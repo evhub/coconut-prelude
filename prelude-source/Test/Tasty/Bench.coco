@@ -987,4 +987,5 @@ __all__ = [
     "Benchmark",
     "CpuTime",
     "WallTime",
+    "defaultMain",
 ]

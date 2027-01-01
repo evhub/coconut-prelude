@@ -1,0 +1,331 @@
+"""
+Text.HTML.SanitizeXSS (the xss-sanitize package): HTML from people who aren't
+to be trusted, without what could run scripts. What's left are the elements,
+the attributes, and the CSS that are known to be harmless.
+
+    sanitize("<a href='javascript:evil()' title='x'>hi</a><script>evil()</script>") == (
+        '<a title="x">hi</a>'
+    )
+    sanitizeBalance("<b>unclosed") == "<b>unclosed</b>"
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Network.URI import escapeURIString, isAllowedInURI, parseURIReference
+from prelude.Text.HTML.SanitizeXSS.Css import sanitizeCSS
+from prelude.Text.HTML.TagSoup import (
+    canonicalizeTags,
+    parseOptionsEntities,
+    parseTagsOptions,
+    renderOptions,
+    renderTagsOptions,
+    Tag,
+    TagClose,
+    TagOpen,
+)
+
+type Tags = Tag[str][]
+
+
+# What's harmless:
+
+
+#: elements that have nothing in them
+_VOID: T.FrozenSet[str] = f{*"""
+    area base br col command embed hr img input keygen link meta param source track
+    wbr
+""".split()}
+
+#: of HTML, MathML, and SVG
+_TAGS: T.FrozenSet[str] = f{*"""
+    a abbr acronym address area article aside audio b big blockquote br button
+    canvas caption center circle cite clipPath code col colgroup command datagrid
+    datalist dd defs del desc details dfn dialog dir div dl dt ellipse em
+    event-source fieldset figcaption figure font font-face font-face-name
+    font-face-src footer form g glyph h1 h2 h3 h4 h5 h6 header hkern hr i img input
+    ins kbd keygen label legend li line m maction main map marker math menu merror
+    metadata meter mfrac mi missing-glyph mmultiscripts mn mo mover mpadded mpath
+    mphantom mprescripts mroot mrow mspace msqrt mstyle msub msubsup msup mtable mtd
+    mtext mtr multicol munder munderover nav nextid none ol optgroup option output p
+    path polygon polyline pre progress q rect s samp section select small sound
+    source spacer span stop strike strong sub sup svg switch table tbody td text
+    textarea tfoot th thead time title tr tspan tt u ul var video
+""".split()}
+
+#: without those of SVG that can refer to other things
+_ATTRIBUTES: T.FrozenSet[str] = f{*"""
+    abbr accent-height accept accept-charset accesskey accumulate action actiontype
+    additive align alphabetic alt arabic-form ascent attributeName attributeType
+    autocomplete autofocus axis background balance baseProfile bbox begin bgcolor
+    bgproperties border bordercolor bordercolordark bordercolorlight bottompadding
+    by calcMode cap-height cellpadding cellspacing ch challenge char charoff charset
+    checked choff cite class clear color color-rendering cols colspan columnalign
+    columnlines columnspacing columnspan compact content contenteditable controls
+    coords cx cy d datafld datapagesize datasrc datetime default delay depth descent
+    dir disabled display displaystyle draggable dur dx dy dynsrc enctype end
+    equalcolumns equalrows face fence fill-opacity fill-rule font-family font-size
+    font-stretch font-style font-variant font-weight fontstyle fontweight for form
+    frame from fx fy g1 g2 galleryimg glyph-name gradientUnits gutter hanging
+    headers height hidden hidefocus high horiz-adv-x horiz-origin-x href hreflang
+    hspace icon id ideographic inputmode ismap k keyPoints keySplines keyTimes
+    keytype label lang leftspacing linethickness list longdesc loop loopcount
+    loopend loopstart low lowsrc lspace markerHeight markerUnits markerWidth
+    mathbackground mathcolor mathematical mathvariant max maxlength maxsize media
+    method min minsize multiple name nohref noshade nowrap offset opacity open
+    optimum orient origin other overline-position overline-thickness panose-1 path
+    pathLength pattern ping point-size points pqg preserveAspectRatio prompt r
+    radiogroup readonly refX refY rel repeat-max repeat-min repeatCount repeatDur
+    replace required requiredExtensions requiredFeatures restart rev rightspacing
+    rotate rowalign rowlines rows rowspacing rowspan rspace rules rx ry scope
+    scriptlevel selected selection separator shape size slope span src start stemh
+    stemv step stop-color stop-opacity stretchy strikethrough-position
+    strikethrough-thickness stroke-dasharray stroke-dashoffset stroke-linecap
+    stroke-linejoin stroke-miterlimit stroke-opacity stroke-width style summary
+    suppress systemLanguage tabindex target template text-anchor title to toppadding
+    transform type u1 u2 underline-position underline-thickness unicode
+    unicode-range units-per-em unselectable urn usemap valign value values variable
+    version viewBox visibility volume vrml vspace width widths wrap x x-height x1 x2
+    xlink:actuate xlink:arcrole xlink:href xlink:role xlink:show xlink:title
+    xlink:type xml:base xml:lang xml:space xmlns xmlns:xlink y y1 y2 zoomAndPan
+""".split()}
+
+#: attributes that are URIs
+_URI_ATTRIBUTES: T.FrozenSet[str] = f{*"""
+    href src cite action longdesc xlink:href xml:base
+""".split()}
+
+#: what those URIs can start with
+_SCHEMES: T.FrozenSet[str] = f{*"""
+    ed2k ftp http https irc mailto news gopher nntp telnet webcal xmpp callto feed
+    urn aim rsync tag ssh sftp rtsp afs
+""".split()}
+
+#: elements that go with everything inside them
+_CLEARED = f{"script", "style"}
+
+
+def safeTagName(name: str) -> bool =
+    """
+    safeTagName :: Text -> Bool
+    """
+    name in _TAGS
+
+
+def _is_clearable(name: str) -> bool = name in _CLEARED
+
+
+case def sanitizeAttribute:
+    """
+    sanitizeAttribute :: (Text, Text) -> Maybe (Text, Text)
+    -- an attribute, if it's harmless, with the harmless parts of its CSS
+    """
+    type(attr: (str; str)) -> Maybe[(str; str)]
+    case(("style", value)) = Just(("style", css)) if css else nothing where:
+        css = sanitizeCSS(value)
+    case((name, value) as attr) = (
+        Just(attr)
+        if name in _ATTRIBUTES and (name not in _URI_ATTRIBUTES or sanitaryURI(value))
+        else nothing
+    )
+
+
+def sanitaryURI(uri: str) -> bool =
+    """
+    sanitaryURI :: Text -> Bool
+    -- whether a URI is relative, or has one of the schemes that are harmless
+    """
+    match parseURIReference(_escaped(uri)):
+        case Just(parsed) = (
+            not parsed.uriScheme or parsed.uriScheme[:-1].lower() in _SCHEMES
+        )
+        case Nothing() = False
+
+
+def _escaped(uri: str) -> str =
+    """A URI with its other characters, as UTF-8, escaped; %s are left alone."""
+    escapeURIString(isAllowedInURI, uri.encode("utf-8", "replace").decode("latin-1"))
+
+
+# Filters of tags:
+
+
+def safeTags(tags: Tags) -> Tags =
+    """
+    safeTags :: [Tag Text] -> [Tag Text]
+    -- without the tags and attributes that might do harm
+    """
+    safeTagsCustom(safeTagName, sanitizeAttribute, tags)
+
+
+def safeTagsCustom(
+    is_safe: str -> bool,
+    sanitize_attr: ((str; str)) -> Maybe[(str; str)],
+    tags: Tags,
+) -> Tags =
+    """
+    safeTagsCustom :: (Text -> Bool) -> ((Text, Text) -> Maybe (Text, Text)) -> [Tag Text] -> [Tag Text]
+    -- safeTags with other ideas of what's harmless, such as one that allows a
+    --  few more tags than safeTagName
+    """
+    [
+        found
+        for tag in tags
+        for found in _sanitized(is_safe, sanitize_attr, tag)
+    ]
+
+
+case def _sanitized:
+    """A tag as it's allowed to be, or nothing."""
+    type(
+        is_safe: str -> bool,
+        sanitize_attr: ((str; str)) -> Maybe[(str; str)],
+        tag: Tag[str],
+    ) -> Tags
+    case(is_safe, _, TagClose(name) as tag) = [tag] if is_safe(name) else []
+    case(is_safe, sanitize_attr, TagOpen(name, attrs)) = [
+        TagOpen(name, [
+            attr.x for attr in map(sanitize_attr, attrs) if attr `isinstance` Just
+        ])
+    ] if is_safe(name) else []
+    case(_, _, tag) = [tag]
+
+
+def clearTags(tags: Tags) -> Tags =
+    """
+    clearTags :: [Tag Text] -> [Tag Text]
+    -- without what's in scripts and styles, whether they're closed or not
+    """
+    clearTagsCustom(_is_clearable, tags)
+
+
+def clearTagsCustom(is_clearable: str -> bool, tags: Tags) -> Tags =
+    """
+    clearTagsCustom :: (Text -> Bool) -> [Tag Text] -> [Tag Text]
+    """
+    [
+        tag
+        for _, _, tag in scan(
+            _clear$(is_clearable),
+            tags,
+            (None, 0, None),
+        )
+        if tag is not None
+    ]
+
+
+#: the element that's being cleared, how many more of it are open in it, and a
+#:  tag, if it's to stay
+type _Clearing = (str?; int; Tag[str]?)
+
+
+case def _clear:
+    type(
+        is_clearable: str -> bool,
+        state: _Clearing,
+        tag: Tag[str],
+    ) -> _Clearing
+    case(is_clearable, (None, _, _), TagOpen(name, _) as tag) =
+        (name if is_clearable(name) else None, 0, tag)
+    case(_, (None, _, _), tag) = (None, 0, tag)
+    case(_, (name, depth, _), TagOpen(==name, _)) = (name, depth + 1, None)
+    case(_, (name, 0, _), TagClose(==name) as tag) = (None, 0, tag)
+    case(_, (name, depth, _), TagClose(==name)) = (name, depth - 1, None)
+    case(_, (name, depth, _), _) = (name, depth, None)
+
+
+def balanceTags(tags: Tags) -> Tags:
+    """
+    balanceTags :: [Tag Text] -> [Tag Text]
+    -- with the tags that are missing: one that opens what's closed without
+    --  having been opened, and ones that close what was left open
+    """
+    # the elements that are open are a stack of pairs, and what comes of each
+    #  tag is a list, for it can be several
+    unclosed, balanced = reduce(_balance, tags, ((), []))
+    return [
+        *flatten(balanced),
+        *(TagClose(name) for name in _names_in(unclosed) if name not in _VOID),
+    ]
+
+
+def _names_in(stack: T.Any) -> str$[] =
+    unfold(rest => rest or None, stack)
+
+
+case def _balance:
+    type(state: (T.Any; T.List[Tags]), tag: Tag[str]) -> (T.Any; T.List[Tags])
+    case((unclosed, done), TagOpen(name, _) as tag) =
+        ((name, unclosed), _with(done, [tag]))
+    case(((name, unclosed), done), TagClose(==name) as tag) =
+        (unclosed, _with(done, [tag]))
+    case(((opened, unclosed), done), TagClose(_) as tag if opened in _VOID) =
+        _balance((unclosed, done), tag)
+    case((unclosed, done), TagClose(name) as tag) =
+        (unclosed, _with(done, [TagOpen(name, []), tag]))
+    case((unclosed, done), tag) = (unclosed, _with(done, [tag]))
+
+
+def _with(done: T.List[Tags], tags: Tags) -> T.List[Tags]:
+    done.append(tags)  # NOQA (only balanceTags has this list, so that it takes linear time)
+    return done
+
+
+# HTML as text:
+
+
+def filterTags(func: Tags -> Tags, html: str) -> str =
+    """
+    filterTags :: ([Tag Text] -> [Tag Text]) -> Text -> Text
+    -- HTML with a function of its tags applied to it, such as one made from
+    --  safeTags, clearTags, and balanceTags:
+    --      filterTags(clearTags ..> safeTags, html) == sanitize(html)
+    """
+    (
+        parseTagsOptions(parseOptionsEntities(const(nothing)), html)
+        |> canonicalizeTags
+        |> func
+        |> renderTagsOptions$(
+            renderOptions._replace(optEscape=ident, optMinimize=(. in _VOID))
+        )
+    )
+
+
+def sanitizeXSS(html: str) -> str =
+    """
+    sanitizeXSS :: Text -> Text
+    """
+    filterTags(clearTags ..> safeTags, html)
+
+
+def sanitize(html: str) -> str =
+    """
+    sanitize :: Text -> Text
+    -- HTML without anything that could run a script
+    """
+    sanitizeXSS(html)
+
+
+def sanitizeBalance(html: str) -> str =
+    """
+    sanitizeBalance :: Text -> Text
+    -- sanitize, and closes what's left open, so that it can't change how the
+    --  rest of a page looks
+    """
+    filterTags(clearTags ..> safeTags ..> balanceTags, html)
+
+
+__all__ = [
+    "sanitize",
+    "sanitizeBalance",
+    "sanitizeXSS",
+    "filterTags",
+    "safeTags",
+    "safeTagsCustom",
+    "clearTags",
+    "clearTagsCustom",
+    "balanceTags",
+    "safeTagName",
+    "sanitizeAttribute",
+    "sanitaryURI",
+]

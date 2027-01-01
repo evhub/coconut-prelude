@@ -1,0 +1,127 @@
+"""
+Web.PathPieces (the path-pieces package): types whose values can be a piece of
+a URL's path.
+
+    toPathPiece(42)              # '42'
+    fromPathPiece(int, "42")     # Just(42)
+    fromPathPiece(int, "fish")   # Nothing()
+
+As with other classes that read things, the type comes first. Types of your own
+define __toPathPiece__(self) and a static __fromPathPiece__(s).
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.foldable import mapM
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Time.Calendar import Day
+from prelude.Text.Read import readMaybe
+from prelude.typevars import TypeForm
+from prelude.util import type_parts, unalias
+
+
+case def toPathPiece:
+    """
+    toPathPiece :: PathPiece s => s -> Text
+    -- overridden by the __toPathPiece__ method
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toPathPiece__") = method(x, "__toPathPiece__")()
+    case(s `isinstance` str) = s
+    case(()) = "_"
+    case(x `isinstance` (int, Day)) = show(x)
+    case(Just(x)) = "Just " + toPathPiece(x)
+    case(Nothing()) = "Nothing"
+    case(x) = noInstance("PathPiece", x)
+
+
+def fromPathPiece[A](tp: TypeForm[A], s: str) -> Maybe[A] =
+    """
+    fromPathPiece :: PathPiece s => Text -> Maybe s
+    -- overridden by the static __fromPathPiece__ method, which also gets a
+    --  generic type's arguments
+    """
+    _from_piece(unalias(tp), s)
+
+
+_integer = _re.compile(r"[+-]?[0-9]+", _re.ASCII)
+
+
+case def _from_piece:
+    type(tp: T.Any, s: str) -> Maybe[T.Any]
+    case(tp, s if type_parts(tp)[0] `defines` "__fromPathPiece__") =
+        method(origin, "__fromPathPiece__")(s, *args) where:
+            origin, args = type_parts(tp)
+    case(==str | ==T.Any, s) = Just(s)
+    case(==int, s) = Just(int(s)) if _integer.fullmatch(s) else nothing
+    case(==bool | ==Day as tp, s) = readMaybe(s, tp)
+    case(tp, s) =
+        match type_parts(tp):
+            case (==tuple, ()) = Just(()) if s == "_" else nothing
+            case (==Maybe, (_, *_)) if s == "Nothing" = Just(nothing)
+            case (==Maybe, (inside, *_)) if s.startswith("Just ") = (
+                fromPathPiece(inside, s[len("Just ") :]).__fmap__(Just)
+            )
+            case (==Maybe, _) = nothing
+            case _ = noInstance("PathPiece", tp)
+
+
+# Any number of pieces:
+
+
+case def toPathMultiPiece:
+    """
+    toPathMultiPiece :: PathMultiPiece s => s -> [Text]
+    -- overridden by the __toPathMultiPiece__ method
+    """
+    type(xs: T.Any) -> str[]
+    case(xs if xs `defines` "__toPathMultiPiece__") =
+        method(xs, "__toPathMultiPiece__")()
+    case(xs) = [toPathPiece(x) for x in xs]
+
+
+def fromPathMultiPiece[A](tp: TypeForm[A], pieces: str[]) -> Maybe[A] =
+    """
+    fromPathMultiPiece :: PathMultiPiece s => [Text] -> Maybe s
+    -- overridden by the static __fromPathMultiPiece__ method
+    """
+    _from_pieces(unalias(tp), pieces)
+
+
+case def _from_pieces:
+    type(tp: T.Any, pieces: str[]) -> Maybe[T.Any]
+    case(tp, pieces if tp `defines` "__fromPathMultiPiece__") =
+        method(tp, "__fromPathMultiPiece__")(pieces)
+    case(tp, pieces) = (
+        mapM(fromPathPiece$(inside), list(pieces)) `asTypeOf` nothing
+    ) where:
+        _, args = type_parts(tp)
+        inside = args[0] if args else str
+
+
+def readFromPathPiece[A](tp: TypeForm[A], s: str) -> Maybe[A] =
+    """
+    readFromPathPiece :: Read s => Text -> Maybe s
+    """
+    readMaybe(s, tp)
+
+
+def showToPathPiece(x: T.Any) -> str =
+    """
+    showToPathPiece :: Show s => s -> Text
+    """
+    show(x)
+
+
+__all__ = [
+    "toPathPiece",
+    "fromPathPiece",
+    "toPathMultiPiece",
+    "fromPathMultiPiece",
+    "readFromPathPiece",
+    "showToPathPiece",
+]

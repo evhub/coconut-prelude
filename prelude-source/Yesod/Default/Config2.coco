@@ -1,0 +1,99 @@
+"""
+Yesod.Default.Config2: a site's settings, from YAML files and environment
+variables (see prelude.Data.Yaml.Config), and running it while it's being
+worked on.
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import race_
+from prelude.Control.Monad.Loops import untilM_
+import prelude.Data.Yaml.Config as _Config
+from prelude.Data.Yaml.Config import *  # NOQA (re-exported)
+from prelude.Data.Yaml.Config import _merged
+from prelude.Data.Aeson import Value
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.Wai import Application
+from prelude.Network.Wai.Handler.Warp import Settings, getPort, runSettings, setPort
+from prelude.System.Directory import doesFileExist
+from prelude.System.Environment import lookupEnv
+from prelude.System.Log.FastLogger import LoggerSet, newTimeCache, simpleTimeFormat
+from prelude.Text.Read import readMaybe
+from prelude.Yesod.Core.Types import Logger
+
+
+data MergedValue(getMergedValue: Value):
+    """
+    newtype MergedValue = MergedValue { getMergedValue :: Value }
+    -- a Semigroup of settings: objects are put together, and of anything else
+    --  that's in both of them, the first is kept
+    """
+
+    def __mappend__(self, other: MergedValue) -> MergedValue =
+        MergedValue(_merged(self.getMergedValue, other.getMergedValue))
+
+
+#: loadAppSettings :: FromJSON settings => [FilePath] -> [Value] -> EnvUsage -> IO settings
+#: -- the old name of loadYamlSettings
+loadAppSettings = loadYamlSettings
+
+#: loadAppSettingsArgs :: FromJSON settings => [Value] -> EnvUsage -> IO settings
+#: -- the old name of loadYamlSettingsArgs
+loadAppSettingsArgs = loadYamlSettingsArgs
+
+#: configSettingsYml :: FilePath
+configSettingsYml = "config/settings.yml"
+
+
+def _port_in(found: Maybe[str]) -> Maybe[int] = found.__bind__(readMaybe$(?, int))
+
+
+@do
+async def getDevSettings(settings: Settings) -> IO[Settings]:
+    """
+    getDevSettings :: Settings -> IO Settings
+    -- on the port that the PORT environment variable says, if there is one. It
+    --  prints where that is, or DISPLAY_PORT, for when there's something in
+    --  front of it.
+    """
+    port = fromMaybe(getPort(settings), _port_in(await lookupEnv("PORT")))
+    shown = fromMaybe(port, _port_in(await lookupEnv("DISPLAY_PORT")))
+    await putStrLn(f"Devel application launched: http://localhost:{shown}")
+    return IO.__pure__(setPort(port, settings))
+
+
+@do
+async def develMainHelper(
+    getSettingsApp: IO[(Settings; Application)],
+) -> IO[Unit]:
+    """
+    develMainHelper :: IO (Settings, Application) -> IO ()
+    -- runs a site until there's a file called yesod-devel/devel-terminate
+    """
+    await putStrLn("Starting devel application")
+    settings, app = await getSettingsApp
+    return race_(
+        runSettings(settings, app),
+        threadDelay(100000) `untilM_` doesFileExist("yesod-devel/devel-terminate"),
+    )
+
+
+def makeYesodLogger(loggerSet: LoggerSet) -> IO[Logger] =
+    """
+    makeYesodLogger :: LoggerSet -> IO Logger
+    """
+    newTimeCache(simpleTimeFormat).__fmap__(Logger$(loggerSet))
+
+
+__all__ = [
+    *_Config.__all__,
+    "MergedValue",
+    "configSettingsYml",
+    "develMainHelper",
+    "getDevSettings",
+    "loadAppSettings",
+    "loadAppSettingsArgs",
+    "makeYesodLogger",
+]

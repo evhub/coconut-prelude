@@ -1,0 +1,65 @@
+"""
+Yesod.Form.I18n.French: what forms say, in French.
+"""
+
+from prelude.Yesod.Form.Types import (
+    FormMessage,
+    MsgBoolNo,
+    MsgBoolYes,
+    MsgCsrfWarning,
+    MsgDelete,
+    MsgInputNotFound,
+    MsgInvalidBool,
+    MsgInvalidDatetimeFormat,
+    MsgInvalidDay,
+    MsgInvalidEmail,
+    MsgInvalidEntry,
+    MsgInvalidHexColorFormat,
+    MsgInvalidHour,
+    MsgInvalidInteger,
+    MsgInvalidMinute,
+    MsgInvalidNumber,
+    MsgInvalidSecond,
+    MsgInvalidTimeFormat,
+    MsgInvalidUrl,
+    MsgSelectNone,
+    MsgValueRequired,
+)
+
+
+case def frenchFormMessage:
+    """
+    frenchFormMessage :: FormMessage -> Text
+    """
+    type(message: FormMessage) -> str
+    case(MsgInvalidInteger(t)) = f"Entier invalide : {t}"
+    case(MsgInvalidNumber(t)) = f"Nombre invalide : {t}"
+    case(MsgInvalidEntry(t)) = f"Entrée invalide : {t}"
+    case(MsgInvalidTimeFormat()) = (
+        "Heure invalide (elle doit être au format HH:MM ou HH:MM:SS"
+    )
+    case(MsgInvalidDay()) = "Date invalide (elle doit être au format AAAA-MM-JJ"
+    case(MsgInvalidUrl(t)) = f"Adresse Internet invalide : {t}"
+    case(MsgInvalidEmail(t)) = f"Adresse électronique invalide : {t}"
+    case(MsgInvalidHour(t)) = f"Heure invalide : {t}"
+    case(MsgInvalidMinute(t)) = f"Minutes invalides : {t}"
+    case(MsgInvalidSecond(t)) = f"Secondes invalides  {t}"
+    case(MsgCsrfWarning()) = (
+        "Afin d'empêcher les attaques CSRF, veuillez ré-envoyer ce formulaire"
+    )
+    case(MsgValueRequired()) = "Ce champ est requis"
+    case(MsgInputNotFound(t)) = f"Entrée non trouvée : {t}"
+    case(MsgSelectNone()) = "<Rien>"
+    case(MsgInvalidBool(t)) = f"Booléen invalide : {t}"
+    case(MsgBoolYes()) = "Oui"
+    case(MsgBoolNo()) = "Non"
+    case(MsgDelete()) = "Détruire ?"
+    case(MsgInvalidHexColorFormat(t)) = (
+        f"Couleur non valide. doit être au format hexadécimal #rrggbb : {t}"
+    )
+    case(MsgInvalidDatetimeFormat(t)) = (
+        f"Date/heure non valide. doit être au format AAAA-MM-JJ(T| )HH:MM[:SS] : {t}"
+    )
+
+
+__all__ = ["frenchFormMessage"]

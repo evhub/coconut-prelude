@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe86ed2fc
+# __coconut_hash__ = 0x272733ae
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../../prelude-source/Data/Cache/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -758,4 +758,7 @@ __all__ = [  #280 (line in Coconut source)
     "filterWithKey",  #300 (line in Coconut source)
     "purge",  #301 (line in Coconut source)
     "purgeExpiredSTM",  #302 (line in Coconut source)
-    "toList"]  #303 (line in Coconut source)
+    "toList",  #303 (line in Coconut source)
+    "copyCacheSTM",  #304 (line in Coconut source)
+    "lookupSTM",  #305 (line in Coconut source)
+    "fetchWithCache"]  #306 (line in Coconut source)

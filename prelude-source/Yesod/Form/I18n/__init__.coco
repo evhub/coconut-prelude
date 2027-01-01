@@ -1,0 +1,8 @@
+"""
+Yesod.Form.I18n: what forms say, in a module for each language. A site chooses
+with __renderFormMessage__:
+
+    data App() from Yesod:
+        def __renderFormMessage__(self, langs: str[], message: FormMessage) -> str =
+            germanFormMessage(message) if "de" in langs else defaultFormMessage(message)
+"""

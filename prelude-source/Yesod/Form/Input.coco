@@ -1,0 +1,196 @@
+"""
+Yesod.Form.Input: reading what's sent by forms that aren't made here, such as
+those of a page's own HTML, or a script's requests:
+
+    person = await runInputPost(
+        liftA2(Person, ireq(textField, "name"), ireq(intField, "age"))
+    )
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, bind, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either
+from prelude.Text.Shakespeare.I18N import Lang, renderMessage
+from prelude.Yesod.Core.Handler import (
+    getRequest,
+    getYesod,
+    invalidArgs,
+    languages,
+    runRequestBody,
+)
+from prelude.Yesod.Core.Types import HandlerFor, liftHandler
+from prelude.Yesod.Form.Functions import _grouped
+from prelude.Yesod.Form.Types import (
+    Env,
+    Field,
+    FileEnv,
+    FormFailure,
+    FormResult,
+    FormSuccess,
+    MsgInputNotFound,
+)
+
+
+data FormInput[M, A](
+    unFormInput: (T.Any, Lang[], Env, FileEnv) -> T.Any,
+) from Monadic[A]:
+    """
+    newtype FormInput m a = FormInput
+        { unFormInput :: HandlerSite m -> [Text] -> Env -> FileEnv -> m (Either DText a) }
+    -- what to read, which is Applicative: all that's wrong is in the Left
+    """
+
+    def __fmap__[B](self, func: A -> B) -> FormInput[M, B] = FormInput(
+        (site, langs, env, files) => T.cast(
+            T.Any, self.unFormInput(site, langs, env, files)
+        ) `bind` (found => pure(found.__fmap__(func)))
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> FormInput[T.Any, B] =
+        FormInput((_site, _langs, _env, _files) => pure(Right(x)))
+
+    def __ap__(self, other: T.Any) -> FormInput[M, T.Any] = FormInput(
+        (site, langs, env, files) => T.cast(
+            T.Any, self.unFormInput(site, langs, env, files)
+        ) `bind` (func => (other `asTypeOf` _EXAMPLE).unFormInput(
+            site, langs, env, files
+        ) `bind` (x => pure(_applied(func, x))))
+    )
+
+
+case def _applied:
+    type(
+        func: Either[str[], T.Any],
+        x: Either[str[], T.Any],
+    ) -> Either[str[], T.Any]
+    case(Left(xs), Left(ys)) = Left([*xs, *ys])
+    case(Left(xs), _) = Left(xs)
+    case(_, Left(ys)) = Left(ys)
+    case(Right(func), Right(x)) = Right(func(x))
+
+
+_EXAMPLE = FormInput.__pure__(())
+
+
+def _input(
+    field: Field[T.Any, T.Any],
+    name: str,
+    judge: (Either[T.Any, Maybe[T.Any]], T.Any -> str) -> Either[str[], T.Any],
+) -> FormInput[T.Any, T.Any] = FormInput(
+    (site, langs, env, files) => T.cast(
+        T.Any, field.fieldParse(env.get(name, []), files.get(name, []))
+    ) `bind` (found => pure(judge(found, renderMessage$(site, langs))))
+)
+
+
+case def _required:
+    type(
+        name: str,
+        found: Either[T.Any, Maybe[T.Any]],
+        render: T.Any -> str,
+    ) -> Either[str[], T.Any]
+    case(_, Left(msg), render) = Left([render(msg)])
+    case(name, Right(Nothing()), render) = Left([render(MsgInputNotFound(name))])
+    case(_, Right(Just(x)), _) = Right(x)
+
+
+def ireq[A](field: Field[T.Any, A], name: str) -> FormInput[T.Any, A] =
+    """
+    ireq :: (Monad m, RenderMessage (HandlerSite m) FormMessage) => Field m a -> Text -> FormInput m a
+    -- a value that has to be there
+    """
+    _input(field, name, _required$(name))
+
+
+def iopt[A](field: Field[T.Any, A], name: str) -> FormInput[T.Any, Maybe[A]] =
+    """
+    iopt :: Monad m => Field m a -> Text -> FormInput m (Maybe a)
+    """
+    _input(
+        field, name, (found, render) => either(msg => Left([render(msg)]), Right, found)
+    )
+
+
+@do
+async def _run[A](
+    form: FormInput[T.Any, A],
+    env: Env,
+    files: FileEnv,
+) -> HandlerFor[T.Any, Either[str[], A]]:
+    site = await getYesod
+    langs = await languages
+    return (form `asTypeOf` _EXAMPLE).unFormInput(site, langs, env, files)
+
+
+def _run_get[A](form: FormInput[T.Any, A]) -> HandlerFor[T.Any, Either[str[], A]] =
+    T.cast(T.Any, getRequest) `bind` (
+        req => _run(form, _grouped(req.reqGetParams), fd{})
+    )
+
+
+def _run_post[A](form: FormInput[T.Any, A]) -> HandlerFor[T.Any, Either[str[], A]] =
+    T.cast(T.Any, runRequestBody) `bind` (
+        def ((params, files)) => _run(form, _grouped(params), _grouped(files))
+    )
+
+
+def _or_invalid[A](
+    found: HandlerFor[T.Any, Either[str[], A]],
+) -> HandlerFor[T.Any, A] =
+    liftHandler(T.cast(T.Any, found) `bind` either$(invalidArgs, pure))
+
+
+def _as_result[A](
+    found: HandlerFor[T.Any, Either[str[], A]],
+) -> HandlerFor[T.Any, FormResult[A]] =
+    liftHandler(found.__fmap__(either$(
+        errors => FormFailure(errors), x => FormSuccess(x)
+    )))
+
+
+def runInputGet[A](form: FormInput[T.Any, A]) -> HandlerFor[T.Any, A] =
+    """
+    runInputGet :: MonadHandler m => FormInput m a -> m a
+    -- from the page's query. If something's wrong, that's the request's answer
+    --  (see invalidArgs).
+    """
+    _or_invalid(_run_get(form))
+
+
+def runInputGetResult[A](
+    form: FormInput[T.Any, A],
+) -> HandlerFor[T.Any, FormResult[A]] =
+    """
+    runInputGetResult :: MonadHandler m => FormInput m a -> m (FormResult a)
+    """
+    _as_result(_run_get(form))
+
+
+def runInputPost[A](form: FormInput[T.Any, A]) -> HandlerFor[T.Any, A] =
+    """
+    runInputPost :: MonadHandler m => FormInput m a -> m a
+    """
+    _or_invalid(_run_post(form))
+
+
+def runInputPostResult[A](
+    form: FormInput[T.Any, A],
+) -> HandlerFor[T.Any, FormResult[A]] =
+    """
+    runInputPostResult :: MonadHandler m => FormInput m a -> m (FormResult a)
+    """
+    _as_result(_run_post(form))
+
+
+__all__ = [
+    "FormInput",
+    "runInputGet",
+    "runInputGetResult",
+    "runInputPost",
+    "runInputPostResult",
+    "ireq",
+    "iopt",
+]

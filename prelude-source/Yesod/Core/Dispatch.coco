@@ -1,0 +1,388 @@
+"""
+Yesod.Core.Dispatch: from routes and handlers to an application. Routes are a
+union with @mkYesodData (see Yesod.Routes.Parse for how they're written), and
+the site's type is decorated with what runs the handlers, which are found by
+their names:
+
+    @mkYesodData('''
+    /           HomeR GET
+    /blog/#id   BlogR GET POST
+    ''')
+    union AppRoute:
+        data HomeR()
+        data BlogR(id: int)
+
+    @mkYesodDispatch(AppRoute, globals())
+    data App() from Yesod
+
+    type Handler[A] = HandlerFor[App, A]
+
+    def getHomeR() -> Handler[Html] = defaultLayout(whamlet("..."))
+
+    def getBlogR(id: int) -> Handler[Html] = ...
+
+    warp(3000, App()) |> unIO
+"""
+
+import typing as T
+
+from prelude.base.classes import Polymorphic
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, Unit, error, nothing
+from prelude.Control.AutoUpdate import UpdateSettings, mkAutoUpdate
+from prelude.Control.Monad import when
+from prelude.Control.Monad.Logger import LevelError, LevelInfo
+from prelude.Data.CaseInsensitive import mk
+from prelude.GHC.Stack import SrcLoc
+from prelude.Network.HTTP.Types import hContentType, status301, status307
+from prelude.Network.Wai.Handler.Warp import (
+    defaultSettings,
+    defaultShouldDisplayException,
+    runSettings,
+    warpVersion,
+)
+from prelude.Network.Wai.Internal import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    responseLBS,
+)
+from prelude.Network.Wai.Middleware.AcceptOverride import acceptOverride
+from prelude.Network.Wai.Middleware.Autohead import autohead
+from prelude.Network.Wai.Middleware.Gzip import defaultGzipSettings, gzip
+from prelude.Network.Wai.Middleware.MethodOverride import methodOverride
+from prelude.Network.Wai.Middleware.RequestLogger import (
+    Apache,
+    Callback_,
+    FromSocket,
+    defaultRequestLoggerSettings,
+    mkRequestLogger,
+)
+from prelude.System.Environment import lookupEnv
+from prelude.System.Log.FastLogger import pushLogStr
+from prelude.Text.Read import readMaybe
+from prelude.Yesod.Core.Class.Dispatch import (
+    subHelper,
+    yesodDispatch,
+    yesodSubDispatch,
+)
+from prelude.Yesod.Core.Class.Yesod import resolveApproot
+from prelude.Yesod.Core.Handler import badMethod, notFound
+from prelude.Yesod.Core.Internal.Run import yesodRunner
+from prelude.Yesod.Core.Internal.Util import getCurrentMaxExpiresRFC1123
+from prelude.Yesod.Core.Types import (
+    deferred,
+    HandlerFor,
+    Logger,
+    YesodRunnerEnv,
+    YesodSubRunnerEnv,
+)
+from prelude.Yesod.Routes.Class import (
+    MatchedRoute,
+    MatchedSubsite,
+    handlerNames,
+    matchRoute,
+    resourceHandlers,
+    routesOf,
+)
+from prelude.Yesod.Routes.TH import Methods, Resource
+
+
+#: -- where handlers are, such as globals()
+type Handlers = T.Mapping[str, T.Any]
+
+
+# Finding handlers:
+
+
+def _handler_for(
+    handlers: Handlers,
+    r: Resource[str],
+    method: str,
+    args: T.Any[],
+) -> T.Any =
+    """What handles a request of a route, or badMethod."""
+    match r.resourceDispatch:
+        case Methods(_, methods) if methods and method not in methods = badMethod
+        case Methods(_, methods) if methods =
+            deferred(() => _called(handlers[method.lower() + r.resourceName], args))
+        case _ = deferred(() => _called(handlers["handle" + r.resourceName], args))
+
+
+def _called(handler: T.Any, args: T.Any[]) -> T.Any =
+    """A handler of a route with these fields, which doesn't have to be a function if it has none."""
+    (
+        handler(*args)
+        if args or callable(handler) and not handler `isinstance` Polymorphic
+        else handler
+    )
+
+
+def _subsite_of(handlers: Handlers, site: T.Any, name: str, args: T.Any[]) -> T.Any =
+    """A route's subsite, from a function of the site, or the site's field."""
+    handlers[name](site, *args) if name in handlers else _called(
+        getattr(site, name), args
+    )
+
+
+def _checked(tp: T.Any, handlers: Handlers, site: T.Any) -> Unit =
+    """Finds out right away if there are any handlers that aren't there."""
+    missing = [
+        name
+        for name in handlerNames(routesOf(tp))
+        if name not in handlers and not site `hasattr` name
+    ]
+    () if not missing else error("no handlers named " + ", ".join(missing))
+
+
+def _dispatched(
+    tp: T.Any,
+    handlers: Handlers,
+    site: T.Any,
+    run: (T.Any, Maybe[T.Any]) -> Application,
+    sub_env: (T.Any, T.Any -> T.Any) -> YesodSubRunnerEnv,
+) -> Application =
+    """
+    Runs the handler for a request's path, given how to run one for a route, and
+    the environment for a subsite, given what makes this site's routes of its.
+    """
+    T.cast(T.Any, dispatch) where:
+        _checked(tp, handlers, site)
+
+        def dispatch(req: Request, respond: T.Any) -> T.Any =
+            match matchRoute(tp, req.pathInfo):
+                case Just(MatchedRoute(r, args, route)) =
+                    run(
+                        _handler_for(
+                            handlers, r, req.requestMethod.decode("latin-1"), args
+                        ),
+                        Just(route),
+                    )(req, respond)
+                case Just(MatchedSubsite(r, args, _, rest, toRoute)) =
+                    yesodSubDispatch(
+                        sub_env(
+                            _subsite_of(handlers, site, resourceHandlers(r)[0], args),
+                            toRoute,
+                        )
+                    )(req._replace(pathInfo=rest), respond)
+                case Nothing() = run(notFound, nothing)(req, respond)
+
+
+def mkYesodDispatch[A](routes: T.Any, handlers: Handlers) -> type[A] -> type[A] =
+    """
+    mkYesodDispatch :: String -> [ResourceTree String] -> Q [Dec]
+    -- a decorator for a site's type, given its type of routes, and where the
+    --  handlers are: globals() for this module, or fd{**vars(Handler.Home), ...}.
+    --  A route's handler for GET is getHomeR (and so on), or handleHomeR if it
+    --  has no methods. They're looked up when they're needed, so they can come
+    --  after the site.
+    """
+
+    def with_dispatch(tp: type[A]) -> type[A]:
+        T.cast(T.Any, tp).__routeType__ = routes  # NOQA (a decorator adds to its class)
+        T.cast(T.Any, tp).__yesodDispatch__ = (site, env) => _dispatched(  # NOQA (a decorator adds methods to its class)
+            routes,
+            handlers,
+            site,
+            (handler, route) => yesodRunner(HandlerFor.resolve(handler), env, route),
+            (sub, toRoute) => YesodSubRunnerEnv(yesodRunner, sub, toRoute, env),
+        )
+        return tp
+
+    with_dispatch
+
+
+def mkYesodSubDispatch[A](routes: T.Any, handlers: Handlers) -> type[A] -> type[A] =
+    """
+    mkYesodSubDispatch :: [ResourceTree a] -> Q Exp
+    -- a decorator for a subsite's type, whose handlers are SubHandlerFors
+    """
+
+    def with_dispatch(tp: type[A]) -> type[A]:
+        T.cast(T.Any, tp).__yesodSubDispatch__ = (site, env) => _dispatched(  # NOQA (a decorator adds methods to its class)
+            routes,
+            handlers,
+            site,
+            (handler, route) => subHelper(handler, env, route),
+            (sub, toRoute) => env._replace(
+                ysreSub=sub, ysreToParentRoute=toRoute ..> env.ysreToParentRoute
+            ),
+        )
+        return tp
+
+    with_dispatch
+
+
+# Applications:
+
+
+#: getGetMaxExpires :: IO (IO Text)
+getGetMaxExpires: IO[IO[str]] = mkAutoUpdate(
+    UpdateSettings(getCurrentMaxExpiresRFC1123, 24 * 60 * 60 * 1_000_000)
+)
+
+
+@do
+async def _env_with(logger: Logger, site: T.Any) -> IO[YesodRunnerEnv]:
+    sessions = await site.__makeSessionBackend__()
+    get_max_expires = await getGetMaxExpires
+    return IO.__pure__(YesodRunnerEnv(logger, site, sessions, get_max_expires))
+
+
+def mkYesodRunnerEnv(site: T.Any) -> IO[YesodRunnerEnv] =
+    """
+    mkYesodRunnerEnv :: Yesod site => site -> IO (YesodRunnerEnv site)
+    """
+    site.__makeLogger__().__bind__(_env_with$(?, site))
+
+
+def toWaiAppPlain(site: T.Any) -> IO[Application] =
+    """
+    toWaiAppPlain :: YesodDispatch site => site -> IO Application
+    -- without any middleware
+    """
+    mkYesodRunnerEnv(site).__fmap__(toWaiAppYre)
+
+
+def toWaiAppYre(env: YesodRunnerEnv) -> Application =
+    """
+    toWaiAppYre :: YesodDispatch site => YesodRunnerEnv site -> Application
+    """
+    T.cast(T.Any, clean) where:
+        site = env.yreSite
+        dispatch = yesodDispatch(env)
+
+        def clean(req: Request, respond: T.Any) -> T.Any =
+            match site.__cleanPath__(req.pathInfo):
+                case Right(pieces) = dispatch(req._replace(pathInfo=pieces), respond)
+                case Left(pieces) = respond(_to_clean_path(site, pieces, req))
+
+
+def _to_clean_path(site: T.Any, pieces: str[], req: Request) -> Response =
+    responseLBS(
+        status301 if req.requestMethod == b"GET" else status307,
+        [
+            (hContentType, b"text/plain"),
+            (
+                mk(b"Location"),
+                site.__joinPath__(resolveApproot(site, req), pieces, []).encode()
+                + req.rawQueryString,
+            ),
+        ],
+        b"Redirecting",
+    )
+
+
+def toWaiApp(site: T.Any) -> IO[Application] =
+    """
+    toWaiApp :: YesodDispatch site => site -> IO Application
+    -- with the middleware of mkDefaultMiddlewares
+    """
+    site.__makeLogger__().__bind__(toWaiAppLogger$(?, site))
+
+
+_here = SrcLoc("", "", 0)
+
+
+@do
+async def toWaiAppLogger(logger: Logger, site: T.Any) -> IO[Application]:
+    """
+    toWaiAppLogger :: YesodDispatch site => Logger -> site -> IO Application
+    """
+    env = await _env_with(logger, site)
+    app = toWaiAppYre(env)
+    await site.__messageLoggerSource__(logger)(
+        _here, "yesod-core", LevelInfo(), "Application launched"
+    )
+    middleware = await mkDefaultMiddlewares(logger)
+    return IO.__pure__(middleware(app))
+
+
+def mkDefaultMiddlewares(logger: Logger) -> IO[Middleware] =
+    """
+    mkDefaultMiddlewares :: Logger -> IO Middleware
+    -- logs requests, and does what defaultMiddlewaresNoLogging does
+    """
+    mkRequestLogger(
+        defaultRequestLoggerSettings._replace(
+            destination=Callback_(pushLogStr$(logger.loggerSet)),
+            outputFormat=Apache(FromSocket()),
+        )
+    ).__fmap__(log => defaultMiddlewaresNoLogging ..> log)
+
+
+def defaultMiddlewaresNoLogging(app: Application) -> Application =
+    """
+    defaultMiddlewaresNoLogging :: Middleware
+    -- compresses responses, answers HEAD with GET's handlers, and lets forms
+    --  choose other methods (_method) and types of response (_accept)
+    """
+    (
+        app
+        |> methodOverride
+        |> gzip(defaultGzipSettings)
+        |> autohead
+        |> acceptOverride
+    )
+
+
+@do
+async def warp(port: int, site: T.Any) -> IO[Unit]:
+    """
+    warp :: YesodDispatch site => Int -> site -> IO ()
+    -- runs a site
+    """
+    logger = await site.__makeLogger__()
+    app = await toWaiAppLogger(logger, site)
+    return runSettings(
+        defaultSettings._replace(
+            settingsPort=port,
+            settingsServerName=f"Warp/{warpVersion} + Yesod (core)".encode(),
+            settingsOnException=(_, exc) => when(
+                defaultShouldDisplayException(exc),
+                site.__messageLoggerSource__(logger)(
+                    _here, "yesod-core", LevelError(), f"Exception from Warp: {exc!r}"
+                ),
+            ),
+        ),
+        app,
+    )
+
+
+warpDebug = warp
+
+
+def warpEnv(site: T.Any) -> IO[Unit] =
+    """
+    warpEnv :: YesodDispatch site => site -> IO ()
+    -- on the port that the PORT environment variable says
+    """
+    lookupEnv("PORT").__bind__(found => warp(_port_of(found), site))
+
+
+def _port_of(found: Maybe[str]) -> int =
+    match found.__fmap__(s => (s, readMaybe(s, int))):
+        case Just((_, Just(port))) = port
+        case Just((s, _)) =
+            error(f"warpEnv: invalid PORT environment variable: {s!r}")
+        case Nothing() = error("warpEnv: no PORT environment variable found")
+
+
+__all__ = [
+    "defaultMiddlewaresNoLogging",
+    "getGetMaxExpires",
+    "Handlers",
+    "mkDefaultMiddlewares",
+    "mkYesodDispatch",
+    "mkYesodRunnerEnv",
+    "mkYesodSubDispatch",
+    "toWaiApp",
+    "toWaiAppLogger",
+    "toWaiAppPlain",
+    "toWaiAppYre",
+    "warp",
+    "warpDebug",
+    "warpEnv",
+]

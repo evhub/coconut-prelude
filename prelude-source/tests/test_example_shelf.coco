@@ -1,0 +1,87 @@
+"""Tests for examples/shelf.coco."""
+
+import typing as T
+from pathlib import Path
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import unIO
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+from prelude.Database.Persist import Key
+from prelude.examples import shelf
+from prelude.Yesod.Test import *  # NOQA (used to visit the site)
+
+
+def send_to(url: T.Any, **params: str) -> YesodExample[Unit] = request(
+    setMethod(b"POST"),
+    setUrl(url),
+    addToken_("header"),
+    *starmap(addPostParam, params.items()),
+)
+
+
+def post_form(url: str, **params: str) -> YesodExample[Unit] = request(
+    setMethod(b"POST"),
+    setUrl(url),
+    addToken,
+    *starmap(addPostParam, params.items()),
+)
+
+
+@do
+async def joining(links: IORef[str[]], email: str) -> YesodExample[Unit]:
+    await get("/auth/page/email/register")
+    await post_form("/auth/page/email/register", email=email)
+    await get((await liftIO(readIORef(links)))[-1])
+    await request(
+        addRequestHeader(("Accept", b"text/html")),
+        setUrl("/auth/page/email/set-password"),
+    )
+    await post_form("/auth/page/email/set-password", new="hunter2", confirm="hunter2")
+    await followRedirect
+    return bodyContains(f"Hello, {email}!")
+
+
+@do
+async def visit(links: IORef[str[]]) -> YesodExample[Unit]:
+    await get("/")
+    await bodyContains("Nobody has suggested anything yet.")
+    await htmlCount("form", 0)
+    await joining(links, "ada@example.com")
+    for_books = [("Emma", "Jane Austen"), ("Dracula", "Bram Stoker")]
+    await mapM_((def ((title, author)) => do_(
+        get("/"),
+        request(
+            setMethod(b"POST"),
+            setUrl(shelf.ShelfR()),
+            addToken_("header"),
+            byLabelExact("Title", title),
+            byLabelExact("Author", author),
+        ),
+        followRedirect,
+    )), for_books)
+    await htmlCount("button.chosen", 2)
+    # (taking a vote back)
+    await send_to(shelf.VoteR(Key(shelf.Book, 2)))
+    await followRedirect
+    await htmlCount("button.chosen", 1)
+    await bodyContains("Emma</i> by Jane Austen: 1")
+    await bodyContains("Dracula</i> by Bram Stoker: 0")
+    await send_to(shelf.VoteR(Key(shelf.Book, 9)))
+    await statusIs(404)
+    await get("/")
+    await send_to("/auth/logout")
+    await followRedirect
+    return htmlCount("button", 0)
+
+
+def test_shelf(tmp_path: Path) -> None:
+    links = unIO(newIORef([]))
+    send = (_, url) => modifyIORef(links, xs => [*xs, url])
+    unIO(shelf.with_shelf(
+        str(tmp_path / "shelf.db"),
+        send,
+        site => runYesodExample(testApp(site), visit(links)),
+    ))

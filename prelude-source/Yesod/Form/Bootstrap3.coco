@@ -1,0 +1,277 @@
+"""
+Yesod.Form.Bootstrap3: forms for version 3 of Bootstrap.
+
+    form = liftA2(
+        Person,
+        areq(textField, bfs("Name")),
+        areq(intField, withPlaceholder("42", bfs("Age"))),
+    ) <* bootstrapSubmit("Register")
+    (result, widget), enctype = await runFormPost(
+        renderBootstrap3$(BootstrapBasicForm(), form)
+    )
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Unit, nothing
+from prelude.Control.Monad.Trans.RWS import RWST
+from prelude.Data.Maybe import isJust
+from prelude.Text.Blaze.Html import Html, toHtml
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Yesod.Core.Types import WidgetFor
+from prelude.Yesod.Core.Widget import whamlet
+from prelude.Yesod.Form.Functions import _alone, addClass, renderWith
+from prelude.Yesod.Form.Types import (
+    AForm,
+    FieldSettings,
+    FieldView,
+    FormResult,
+    FormSuccess,
+    MForm,
+)
+
+
+# Settings:
+
+
+def bfs(msg: T.Any) -> FieldSettings =
+    """
+    bfs :: RenderMessage site msg => msg -> FieldSettings site
+    -- a field's settings from its label, with the class that Bootstrap wants
+    """
+    FieldSettings(msg, fsAttrs=[("class", "form-control")])
+
+
+def _with_attr(name: str, value: str, fs: FieldSettings) -> FieldSettings =
+    fs._replace(fsAttrs=[(name, value), *fs.fsAttrs])
+
+
+def withPlaceholder(placeholder: str, fs: FieldSettings) -> FieldSettings =
+    """
+    withPlaceholder :: Text -> FieldSettings site -> FieldSettings site
+    """
+    _with_attr("placeholder", placeholder, fs)
+
+
+def withAutofocus(fs: FieldSettings) -> FieldSettings =
+    """
+    withAutofocus :: FieldSettings site -> FieldSettings site
+    """
+    _with_attr("autofocus", "autofocus", fs)
+
+
+def withLargeInput(fs: FieldSettings) -> FieldSettings =
+    """
+    withLargeInput :: FieldSettings site -> FieldSettings site
+    """
+    fs._replace(fsAttrs=addClass("input-lg", fs.fsAttrs))
+
+
+def withSmallInput(fs: FieldSettings) -> FieldSettings =
+    """
+    withSmallInput :: FieldSettings site -> FieldSettings site
+    """
+    fs._replace(fsAttrs=addClass("input-sm", fs.fsAttrs))
+
+
+# Layouts:
+
+
+@deriving(Ord)
+union BootstrapGridOptions:
+    """
+    data BootstrapGridOptions = ColXs Int | ColSm Int | ColMd Int | ColLg Int
+    -- a number of the grid's columns, on screens of a size or larger
+    """
+    data ColXs(columns: int)
+    data ColSm(columns: int)
+    data ColMd(columns: int)
+    data ColLg(columns: int)
+
+
+def _class(offset: str, option: BootstrapGridOptions) -> str =
+    """toColumn and toOffset"""
+    (
+        f"col-{type(option).__name__[len('Col') :].lower()}-{offset}{option.columns}"
+        if option.columns
+        else ""
+    )
+
+
+_SIZES = [ColXs, ColSm, ColMd, ColLg]
+
+
+def _added(a: BootstrapGridOptions, b: BootstrapGridOptions) -> BootstrapGridOptions =
+    """addGO: both numbers of columns, on the larger of the two sizes."""
+    _SIZES[max(_SIZES.index(type(a)), _SIZES.index(type(b)))](a.columns + b.columns)
+
+
+union BootstrapFormLayout:
+    """
+    data BootstrapFormLayout
+        = BootstrapBasicForm
+        | BootstrapInlineForm
+        | BootstrapHorizontalForm
+            { bflLabelOffset :: BootstrapGridOptions
+            , bflLabelSize :: BootstrapGridOptions
+            , bflInputOffset :: BootstrapGridOptions
+            , bflInputSize :: BootstrapGridOptions
+            }
+    -- with each label above its field; all in one line, without labels, for a
+    --  <form> with the class form-inline; or with the labels on the left, for
+    --  one with the class form-horizontal
+    """
+    data BootstrapBasicForm()
+    data BootstrapInlineForm()
+
+    data BootstrapHorizontalForm(
+        bflLabelOffset: BootstrapGridOptions,
+        bflLabelSize: BootstrapGridOptions,
+        bflInputOffset: BootstrapGridOptions,
+        bflInputSize: BootstrapGridOptions,
+    )
+
+
+_SUBMIT_ID = "b:ootstrap___unique__:::::::::::::::::submit-id"
+
+_BASIC = """
+$newline never
+#{fragment}
+$forall view <- views
+  <div .form-group :fvRequired view:.required :not $ fvRequired view:.optional :isJust $ fvErrors view:.has-error>
+    $if hasLabel view
+      <label :isInline:.sr-only :isBlank (fvLabel view):.sr-only for=#{fvId view}>#{fvLabel view}
+    ^{fvInput view}
+    ^{helpWidget view}
+"""
+
+_HORIZONTAL = """
+$newline never
+#{fragment}
+$forall view <- views
+  <div .form-group :fvRequired view:.required :not $ fvRequired view:.optional :isJust $ fvErrors view:.has-error>
+    $if hasLabel view
+      <label :isBlank (fvLabel view):.sr-only .control-label .#{labelOffset} .#{labelSize} for=#{fvId view}>#{fvLabel view}
+      <div .#{inputOffset} .#{inputSize}>
+        ^{fvInput view}
+        ^{helpWidget view}
+    $else
+      <div .#{submitOffset} .#{inputSize}>
+        ^{fvInput view}
+        ^{helpWidget view}
+"""
+
+_HELP = """
+$maybe tt <- fvTooltip view
+  <span .help-block>#{tt}
+$maybe err <- fvErrors view
+  <span .help-block .error-block>#{err}
+"""
+
+_NAMES = fd{
+    "isJust": isJust,
+    "hasLabel": view => view.fvId != _SUBMIT_ID,
+    "isBlank": label => not renderHtml(label),
+    "helpWidget": view => whamlet(_HELP, view=view),
+}
+
+
+case def renderBootstrap3[A]:
+    """
+    renderBootstrap3 :: Monad m => BootstrapFormLayout -> FormRender m a
+    """
+    type(
+        layout: BootstrapFormLayout,
+        form: AForm[T.Any, A],
+        fragment: Html,
+    ) -> MForm[T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])]
+    case(BootstrapHorizontalForm(l_offset, l_size, i_offset, i_size), form, fragment) =
+        renderWith(_HORIZONTAL, form, fragment, fd{
+            **_NAMES,
+            "labelOffset": _class("offset-", l_offset),
+            "labelSize": _class("", l_size),
+            "inputOffset": _class("offset-", i_offset),
+            "inputSize": _class("", i_size),
+            "submitOffset": _class(
+                "offset-", _added(i_offset, _added(l_offset, l_size))
+            ),
+        })
+    case(layout, form, fragment) = renderWith(_BASIC, form, fragment, fd{
+        **_NAMES,
+        "isInline": layout == BootstrapInlineForm(),
+    })
+
+
+# Buttons:
+
+
+data BootstrapSubmit(
+    bsValue: T.Any,
+    bsClasses: str = " btn-default ",
+    bsAttrs: (str; str)[] = (),
+):
+    """
+    data BootstrapSubmit msg = BootstrapSubmit
+        { bsValue :: msg
+        , bsClasses :: Text
+        , bsAttrs :: [(Text, Text)]
+        }
+    -- a button, which can be just what it says
+    """
+
+
+def bootstrapSubmit(submit: BootstrapSubmit | str) -> AForm[T.Any, Unit] =
+    """
+    bootstrapSubmit :: (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m) => BootstrapSubmit msg -> AForm m ()
+    -- a button that sends the form
+    """
+    _alone(mbootstrapSubmit(submit))
+
+
+case def mbootstrapSubmit:
+    """
+    mbootstrapSubmit ::
+        (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m)
+        => BootstrapSubmit msg -> MForm m (FormResult (), FieldView site)
+    """
+    type(submit: BootstrapSubmit | str) -> MForm[T.Any, (FormResult[Unit]; FieldView)]
+    case(BootstrapSubmit(msg, classes, attrs)) = RWST.__pure__((
+        FormSuccess(()),
+        FieldView(
+            fvLabel=toHtml(""),
+            fvTooltip=nothing,
+            fvId=_SUBMIT_ID,
+            fvInput=whamlet(
+                '<button class="btn #{classes}" type=submit *{attrs}>_{msg}',
+                classes=classes,
+                attrs=attrs,
+                msg=msg,
+            ),
+            fvErrors=nothing,
+            fvRequired=False,
+        ),
+    ))
+    case(msg) = mbootstrapSubmit(BootstrapSubmit(msg))
+
+
+__all__ = [
+    "renderBootstrap3",
+    "BootstrapFormLayout",
+    "BootstrapBasicForm",
+    "BootstrapInlineForm",
+    "BootstrapHorizontalForm",
+    "BootstrapGridOptions",
+    "ColXs",
+    "ColSm",
+    "ColMd",
+    "ColLg",
+    "bfs",
+    "withPlaceholder",
+    "withAutofocus",
+    "withLargeInput",
+    "withSmallInput",
+    "bootstrapSubmit",
+    "mbootstrapSubmit",
+    "BootstrapSubmit",
+]

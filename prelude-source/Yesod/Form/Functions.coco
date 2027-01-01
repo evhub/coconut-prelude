@@ -1,0 +1,1027 @@
+"""
+Yesod.Form.Functions: making forms of fields, showing them, and reading what
+was sent.
+"""
+
+import secrets as _secrets
+import typing as T
+
+from prelude.base.classes import bind, \fmap, \lift, liftIO, mappend, pure
+from prelude.base.do_notation import do
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Monad import when
+from prelude.Control.Monad.Trans.RWS import (
+    RWST,
+    ask,
+    evalRWST,
+    get,
+    local,
+    mapRWST,
+    put,
+    runRWST,
+    tell,
+)
+from prelude.Control.Monad.Trans.Writer import runWriterT, writer
+from prelude.Data.Aeson import decode, encode
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+from prelude.Data.Maybe import fromMaybe, isJust, listToMaybe
+from prelude.Network.Wai import Request
+from prelude.Text.Blaze.Html import Html, toHtml
+from prelude.Text.Hamlet import shamlet
+from prelude.Text.Shakespeare.I18N import renderMessage
+from prelude.Yesod.Core.Handler import (
+    cachedBy,
+    defaultCsrfParamName,
+    deleteSession,
+    getRequest,
+    getYesod,
+    languages,
+    lookupSessionBS,
+    newIdent,
+    runRequestBody,
+    setSessionBS,
+)
+from prelude.Yesod.Core.Types import (
+    FileInfo,
+    HandlerFor,
+    WidgetFor,
+    YesodRequest,
+    liftHandler,
+)
+from prelude.Yesod.Core.Widget import whamlet
+from prelude.Yesod.Form.Types import (
+    AForm,
+    Enctype,
+    Env,
+    Field,
+    FieldSettings,
+    FieldView,
+    FileEnv,
+    FormEnv,
+    FormFailure,
+    FormMissing,
+    FormResult,
+    FormSuccess,
+    IntCons,
+    Ints,
+    IntSingle,
+    MForm,
+    MsgCsrfWarning,
+    MsgValueRequired,
+    UrlEncoded,
+    WForm,
+)
+
+
+# The monads of forms:
+
+
+case def _incremented:
+    type(ints: Ints) -> Ints
+    case(IntSingle(i)) = IntSingle(i + 1)
+    case(IntCons(i, rest)) = IntCons(i + 1, rest)
+
+
+@do
+async def _new_form_ident() -> RWST[FormEnv, Enctype, Ints, T.Any, str]:
+    ints = _incremented(await get)
+    await put(ints)
+    return RWST.__pure__(f"f{ints}")
+
+
+#: newFormIdent :: Monad m => MForm m Text
+#: -- a name for a field, which is the same the next time that the form is run
+newFormIdent: MForm[T.Any, str] = _new_form_ident()
+
+
+def formToAForm(form: MForm[T.Any, T.Any]) -> AForm[T.Any, T.Any] =
+    """
+    formToAForm :: (HandlerSite m ~ site, Monad m) => MForm m (FormResult a, [FieldView site]) -> AForm m a
+    """
+    AForm((site, env, ints) => fmap(
+        (def (((res, views), ints2, enctype)) => (
+            res, views, ints2, mappend(UrlEncoded(), enctype)
+        )),
+        runRWST(form, (env, *site), ints),
+    ))
+
+
+@do
+async def aFormToForm[A](
+    form: AForm[T.Any, A],
+) -> RWST[FormEnv, Enctype, Ints, T.Any, (FormResult[A]; FieldView[])]:
+    """
+    aFormToForm :: (Monad m, HandlerSite m ~ site) => AForm m a -> MForm m (FormResult a, [FieldView site] -> [FieldView site])
+    -- (here, with a list of views)
+    """
+    env, *site = await ask
+    result, views, ints, enctype = await lift(
+        form.unAForm(tuple(site), env, await get)
+    )
+    await put(ints)
+    await tell(enctype)
+    return RWST.__pure__((result, views))
+
+
+#: askParams :: Monad m => MForm m (Maybe Env)
+askParams: MForm[T.Any, Maybe[Env]] = ask.__fmap__(
+    found => found[0].__fmap__(.[0])
+)
+
+#: askFiles :: Monad m => MForm m (Maybe FileEnv)
+askFiles: MForm[T.Any, Maybe[FileEnv]] = ask.__fmap__(
+    found => found[0].__fmap__(.[1])
+)
+
+
+def wFormToMForm(form: WForm[T.Any, T.Any]) -> MForm[T.Any, T.Any] =
+    """
+    wFormToMForm :: (MonadHandler m, HandlerSite m ~ site) => WForm m a -> MForm m (a, [FieldView site])
+    """
+    mapRWST(
+        run => fmap(
+            (def (((x, ints, enctype), views)) => (
+                (x, mappend([], views)), ints, enctype
+            )),
+            runWriterT(run),
+        ),
+        form,
+    )
+
+
+def wFormToAForm(form: WForm[T.Any, T.Any]) -> AForm[T.Any, T.Any] =
+    """
+    wFormToAForm :: MonadHandler m => WForm m (FormResult a) -> AForm m a
+    """
+    formToAForm(wFormToMForm(form))
+
+
+def mFormToWForm(form: MForm[T.Any, T.Any]) -> WForm[T.Any, T.Any] =
+    """
+    mFormToWForm :: (MonadHandler m, HandlerSite m ~ site) => MForm m (a, FieldView site) -> WForm m a
+    """
+    mapRWST(
+        run => lift(run) `bind` (
+            def (((x, view), ints, enctype)) => writer(((x, ints, enctype), [view]))
+        ),
+        form,
+    )
+
+
+# Fields:
+
+
+case def _settings:
+    """Settings, or those of a field that only has a label."""
+    type(fs: T.Any) -> FieldSettings
+    case(FieldSettings(_, _, _, _, _) as fs) = fs
+    case(label) = FieldSettings(label)
+
+
+def mreq[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    default: Maybe[A] = nothing,
+) -> MForm[T.Any, (FormResult[A]; FieldView)] =
+    """
+    mreq ::
+        (RenderMessage site FormMessage, HandlerSite m ~ site, MonadHandler m)
+        => Field m a -> FieldSettings site -> Maybe a -> MForm m (FormResult a, FieldView site)
+    -- a field that has to have a value: mreq(textField, "Name"). The name that
+    --  it's sent as is made up if the settings have none.
+    """
+    mreqMsg(field, fs, MsgValueRequired(), default)
+
+
+def mreqMsg[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    msg: T.Any,
+    default: Maybe[A] = nothing,
+) -> MForm[T.Any, (FormResult[A]; FieldView)] =
+    """
+    mreqMsg ::
+        (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m)
+        => Field m a -> FieldSettings site -> msg -> Maybe a -> MForm m (FormResult a, FieldView site)
+    -- mreq, with what to say if there's no value
+    """
+    _field(
+        field,
+        _settings(fs),
+        default,
+        (site, langs) => FormFailure([renderMessage(site, langs, msg)]),
+        FormSuccess,
+        True,
+    )
+
+
+def mopt[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    default: Maybe[Maybe[A]] = nothing,
+) -> MForm[T.Any, (FormResult[Maybe[A]]; FieldView)] =
+    """
+    mopt ::
+        (site ~ HandlerSite m, MonadHandler m)
+        => Field m a -> FieldSettings site -> Maybe (Maybe a) -> MForm m (FormResult (Maybe a), FieldView site)
+    -- a field that can be left empty
+    """
+    _field(
+        field,
+        _settings(fs),
+        fromMaybe(nothing, default),
+        (_site, _langs) => FormSuccess(nothing),
+        x => FormSuccess(Just(x)),
+        False,
+    )
+
+
+def wreq[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    default: Maybe[A] = nothing,
+) -> WForm[T.Any, FormResult[A]] =
+    """
+    wreq ::
+        (RenderMessage site FormMessage, HandlerSite m ~ site, MonadHandler m)
+        => Field m a -> FieldSettings site -> Maybe a -> WForm m (FormResult a)
+    """
+    mFormToWForm(mreq(field, fs, default))
+
+
+def wreqMsg[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    msg: T.Any,
+    default: Maybe[A] = nothing,
+) -> WForm[T.Any, FormResult[A]] =
+    """
+    wreqMsg ::
+        (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m)
+        => Field m a -> FieldSettings site -> msg -> Maybe a -> WForm m (FormResult a)
+    """
+    mFormToWForm(mreqMsg(field, fs, msg, default))
+
+
+def wopt[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    default: Maybe[Maybe[A]] = nothing,
+) -> WForm[T.Any, FormResult[Maybe[A]]] =
+    """
+    wopt ::
+        (MonadHandler m, HandlerSite m ~ site)
+        => Field m a -> FieldSettings site -> Maybe (Maybe a) -> WForm m (FormResult (Maybe a))
+    """
+    mFormToWForm(mopt(field, fs, default))
+
+
+def _alone(form: MForm[T.Any, T.Any]) -> AForm[T.Any, T.Any] =
+    """A field as a form."""
+    formToAForm(form.__fmap__(def ((result, view)) => (result, [view])))
+
+
+def areq[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    default: Maybe[A] = nothing,
+) -> AForm[T.Any, A] =
+    """
+    areq ::
+        (RenderMessage site FormMessage, HandlerSite m ~ site, MonadHandler m)
+        => Field m a -> FieldSettings site -> Maybe a -> AForm m a
+    -- a field that has to have a value: areq(textField, "Name")
+    """
+    _alone(mreq(field, fs, default))
+
+
+def areqMsg[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    msg: T.Any,
+    default: Maybe[A] = nothing,
+) -> AForm[T.Any, A] =
+    """
+    areqMsg ::
+        (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m)
+        => Field m a -> FieldSettings site -> msg -> Maybe a -> AForm m a
+    """
+    _alone(mreqMsg(field, fs, msg, default))
+
+
+def aopt[A](
+    field: Field[T.Any, A],
+    fs: T.Any,
+    default: Maybe[Maybe[A]] = nothing,
+) -> AForm[T.Any, Maybe[A]] =
+    """
+    aopt :: MonadHandler m => Field m a -> FieldSettings (HandlerSite m) -> Maybe (Maybe a) -> AForm m (Maybe a)
+    -- a field that can be left empty
+    """
+    _alone(mopt(field, fs, default))
+
+
+data _RawFieldInput(ref: IORef[Env]):
+    """newtype RawFieldInput = RawFieldInput (IORef (Map Text [Text]))"""
+
+
+_raw_field_input = cachedBy(
+    _RawFieldInput,
+    b"yesod-form-raw-field-input",
+    liftIO(newIORef(fd{}).__fmap__(ref => _RawFieldInput(ref))),
+)
+
+
+def lookupRawFieldInput(name: str) -> HandlerFor[T.Any, str[]] =
+    """
+    lookupRawFieldInput :: MonadHandler m => Text -> m [Text]
+    -- what was sent for a field, by its name, for a fieldView that shows it
+    --  even if it's not a value: a file's, or one of many
+    """
+    T.cast(T.Any, _raw_field_input) `bind` (
+        raw => liftIO(readIORef(raw.ref).__fmap__(.get(name, [])))
+    )
+
+
+@do
+async def _field(
+    field: Field[T.Any, T.Any],
+    fs: FieldSettings,
+    default: Maybe[T.Any],
+    on_missing: (T.Any, str[]) -> FormResult[T.Any],
+    on_found: T.Any -> FormResult[T.Any],
+    is_required: bool,
+) -> RWST[FormEnv, Enctype, Ints, T.Any, (FormResult[T.Any]; FieldView)]:
+    """mhelper"""
+    await tell(field.fieldEnctype)
+    name = await maybe(newFormIdent, RWST.__pure__, fs.fsName)
+    ident_ = await maybe(liftHandler(newIdent), RWST.__pure__, fs.fsId)
+    sent, site, langs = await ask
+    result, value = await maybe(
+        RWST.__pure__((FormMissing(), maybe(Left(""), Right, default))),
+        (def ((params, files)) => lift(_parsed(
+            field, name, params.get(name, []), files.get(name, [])
+        )).__fmap__(
+            found => _judged(site, langs, on_missing, on_found, found)
+        )),
+        sent,
+    )
+    render = msg => toHtml(renderMessage(site, langs, msg))
+    return RWST.__pure__((
+        result,
+        FieldView(
+            fvLabel=render(fs.fsLabel),
+            fvTooltip=fs.fsTooltip.__fmap__(render),
+            fvId=ident_,
+            fvInput=field.fieldView(ident_, name, fs.fsAttrs, value, is_required),
+            fvErrors=_only_error(result),
+            fvRequired=is_required,
+        ),
+    ))
+
+
+def _parsed(
+    field: Field[T.Any, T.Any],
+    name: str,
+    values: str[],
+    files: FileInfo[],
+) -> T.Any =
+    """What a field makes of what was sent, which is noted for lookupRawFieldInput."""
+    (
+        T.cast(T.Any, _raw_field_input)
+        `bind` (raw => liftIO(modifyIORef(raw.ref, env => fd{**env, name: values})))
+        `bind` (_ => field.fieldParse(values, files))
+        `bind` (found => pure((values, found)))
+    )
+
+
+case def _judged:
+    """A field's result, and what to show as its value."""
+    type(
+        site: T.Any,
+        langs: str[],
+        on_missing: (T.Any, str[]) -> FormResult[T.Any],
+        on_found: T.Any -> FormResult[T.Any],
+        found: (str[]; Either[T.Any, Maybe[T.Any]]),
+    ) -> (FormResult[T.Any]; Either[str, T.Any])
+    case(site, langs, _, _, (values, Left(msg))) = (
+        FormFailure([renderMessage(site, langs, msg)]),
+        Left(fromMaybe("", listToMaybe(values))),
+    )
+    case(site, langs, on_missing, _, (_, Right(Nothing()))) =
+        (on_missing(site, langs), Left(""))
+    case(_, _, _, on_found, (_, Right(Just(x)))) = (on_found(x), Right(x))
+
+
+case def _only_error:
+    type(result: FormResult[T.Any]) -> Maybe[Html]
+    case(FormFailure([e])) = Just(toHtml(e))
+    case(_) = nothing
+
+
+# Running forms:
+
+
+def _run(
+    form: MForm[T.Any, T.Any],
+    env: Maybe[(Env; FileEnv)],
+) -> HandlerFor[T.Any, (T.Any; Enctype)] =
+    """runFormGeneric"""
+    liftHandler(
+        T.cast(T.Any, getYesod) `bind` (
+            site => T.cast(T.Any, languages) `bind` (
+                langs => evalRWST(form, (env, site, langs), IntSingle(0)).__fmap__(
+                    def ((x, enctype)) => (x, mappend(UrlEncoded(), enctype))
+                )
+            )
+        )
+    )
+
+
+def _grouped[A](pairs: (str; A)[]) -> T.Mapping[str, A[]] =
+    """All of the values that each name has."""
+    frozendict(collectby(.[0], pairs, .[1]))
+
+
+@do
+async def _post_env() -> HandlerFor[T.Any, Maybe[(Env; FileEnv)]]:
+    req = await getRequest
+    if req.reqWaiRequest.requestMethod == b"GET":
+        return HandlerFor.__pure__(nothing)
+    params, files = await runRequestBody
+    return HandlerFor.__pure__(Just((_grouped(params), _grouped(files))))
+
+
+def _token(req: YesodRequest) -> Html =
+    """A hidden field that other sites' pages can't know."""
+    maybe(
+        toHtml(""),
+        token => shamlet(
+            "<input type=hidden name=#{key} value=#{token}>",
+            key=defaultCsrfParamName,
+            token=token,
+        ),
+        req.reqToken,
+    )
+
+
+@do
+async def _post(
+    form: Html -> MForm[T.Any, T.Any],
+    env: Maybe[(Env; FileEnv)],
+) -> HandlerFor[T.Any, ((FormResult[T.Any]; T.Any); Enctype)]:
+    """postHelper: checks the token."""
+    req = await getRequest
+    (result, view), enctype = await _run(form(_token(req)), env)
+    site = await getYesod
+    langs = await languages
+    return HandlerFor.__pure__((
+        (
+            _if_real(
+                req.reqToken,
+                env,
+                renderMessage(site, langs, MsgCsrfWarning()),
+                result,
+            ),
+            view,
+        ),
+        enctype,
+    ))
+
+
+case def _if_real:
+    """A form's result, unless it was sent by another site's page."""
+    type(
+        token: Maybe[str],
+        env: Maybe[(Env; FileEnv)],
+        warning: str,
+        result: FormResult[T.Any],
+    ) -> FormResult[T.Any]
+    case(_, Nothing(), _, _) = FormMissing()
+    case(
+        token,
+        Just((params, _)),
+        warning,
+        FormSuccess(_),
+        if not _same_token(params.get(defaultCsrfParamName), token)
+    ) = FormFailure([warning])
+    case(_, _, _, result) = result
+
+
+case def _same_token:
+    type(sent: str[]?, token: Maybe[str]) -> bool
+    case([sent], Just(token)) = _secrets.compare_digest(sent.encode(), token.encode())
+    case(None, Nothing()) = True
+    case(_, _) = False
+
+
+def runFormPost[A, X](
+    form: Html -> MForm[T.Any, (FormResult[A]; X)],
+) -> HandlerFor[T.Any, ((FormResult[A]; X); Enctype)] =
+    """
+    runFormPost ::
+        (RenderMessage (HandlerSite m) FormMessage, MonadResource m, MonadHandler m)
+        => (Html -> MForm m (FormResult a, xml)) -> m ((FormResult a, xml), Enctype)
+    -- what was POSTed, and the form, to show it (again):
+    --      (result, widget), enctype = await runFormPost(renderDivs$(personForm()))
+    --  The HTML that the form is given has to be in it: it's a token that only
+    --  this site's own pages have.
+    """
+    T.cast(T.Any, _post_env()) `bind` _post$(form)
+
+
+def generateFormPost[A, X](
+    form: Html -> MForm[T.Any, (FormResult[A]; X)],
+) -> HandlerFor[T.Any, (X; Enctype)] =
+    """
+    generateFormPost ::
+        (RenderMessage (HandlerSite m) FormMessage, MonadHandler m)
+        => (Html -> MForm m (FormResult a, xml)) -> m (xml, Enctype)
+    -- a form that will be POSTed, as it is before anything was
+    """
+    _post(form, nothing).__fmap__(def (((_, view), enctype)) => (view, enctype))
+
+
+data _PRGStash(env: Maybe[Env]):
+    """newtype PRGStash = PRGStash (Maybe Env)"""
+
+
+@do
+async def runFormPRG[A, X](
+    form: Html -> MForm[T.Any, (FormResult[A]; X)],
+) -> HandlerFor[T.Any, ((FormResult[A]; X); Enctype)]:
+    """
+    runFormPRG ::
+        (RenderMessage (HandlerSite m) FormMessage, MonadResource m, MonadHandler m)
+        => (Html -> MForm m (FormResult a, xml)) -> m ((FormResult a, xml), Enctype)
+    -- runFormPost for a page that always redirects after a POST, to itself if
+    --  something was wrong, so that reloading it doesn't send the form again.
+    --  What was sent is kept in the session until the page is shown.
+    """
+    req = await getRequest
+    wai = req.reqWaiRequest
+    key = _prg_session_key(wai)
+    if wai.requestMethod in (b"GET", b"HEAD"):
+        stash = await cachedBy(
+            _PRGStash, key.encode(), _take_stash(key, wai.requestMethod)
+        )
+        return maybe(
+            _post(form, nothing),
+            env => _run(form(_token(req)), Just((env, fd{}))),
+            stash.env,
+        )
+    env = await _post_env()
+    found = await _post(form, env)
+    await _stash(key, found[0][0], env)
+    return HandlerFor.__pure__(found)
+
+
+@do
+async def _take_stash(key: str, method: bytes) -> HandlerFor[T.Any, _PRGStash]:
+    saved = await lookupSessionBS(key)
+    await when(method != b"HEAD", deleteSession(key))
+    return HandlerFor.__pure__(
+        _PRGStash(saved.__bind__(decode$(T.Dict[str, T.List[str]])))
+    )
+
+
+case def _stash:
+    type(
+        key: str,
+        result: FormResult[T.Any],
+        env: Maybe[(Env; FileEnv)],
+    ) -> HandlerFor[T.Any, Unit]
+    case(key, FormSuccess(_), _) = deleteSession(key)
+    case(key, FormFailure(_), Just((params, _))) = setSessionBS(
+        key,
+        encode({
+            k: list(v) for k, v in params.items() if k != defaultCsrfParamName
+        }),
+    )
+    case(_, _, _) = HandlerFor.__pure__(())
+
+
+def _prg_session_key(req: Request) -> str =
+    "_PRG:" + req.rawPathInfo.decode("utf-8", "replace")
+
+
+def runFormPostNoToken[A](
+    form: Html -> MForm[T.Any, A],
+) -> HandlerFor[T.Any, (A; Enctype)] =
+    """
+    runFormPostNoToken :: MonadHandler m => (Html -> MForm m a) -> m (a, Enctype)
+    -- without the token, so any other site's page can send the form too
+    """
+    T.cast(T.Any, _post_env()) `bind` (env => _run(form(toHtml("")), env))
+
+
+_GET_KEY = "_hasdata"
+
+
+def _get_form(
+    form: Html -> MForm[T.Any, T.Any],
+    env: Maybe[(Env; FileEnv)],
+) -> HandlerFor[T.Any, (T.Any; Enctype)] =
+    _run(form(shamlet("<input type=hidden name=#{key}>", key=_GET_KEY)), env)
+
+
+@do
+async def runFormGet[A](
+    form: Html -> MForm[T.Any, A],
+) -> HandlerFor[T.Any, (A; Enctype)]:
+    """
+    runFormGet :: MonadHandler m => (Html -> MForm m a) -> m (a, Enctype)
+    -- a form whose values are in the page's query. The HTML that it's given
+    --  says that it was sent.
+    """
+    params = (await getRequest).reqGetParams
+    return _get_form(
+        form,
+        Just((_grouped(params), fd{}))
+        if any(key == _GET_KEY for key, _ in params)
+        else nothing,
+    )
+
+
+def generateFormGet_[A, X](
+    form: Html -> MForm[T.Any, (FormResult[A]; X)],
+) -> HandlerFor[T.Any, (X; Enctype)] =
+    """
+    generateFormGet' :: MonadHandler m => (Html -> MForm m (FormResult a, xml)) -> m (xml, Enctype)
+    """
+    _get_form(form, nothing).__fmap__(
+        def (((_, view), enctype)) => (view, enctype)
+    )
+
+
+def generateFormGet[A](
+    form: Html -> MForm[T.Any, A],
+) -> HandlerFor[T.Any, (A; Enctype)] =
+    """
+    generateFormGet :: MonadHandler m => (Html -> MForm m a) -> m (a, Enctype)
+    """
+    _get_form(form, nothing)
+
+
+_IDENTIFY_KEY = "_formid"
+
+
+@do
+async def identifyForm[A](
+    name: str,
+    form: Html -> MForm[T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])],
+    fragment: Html,
+) -> RWST[FormEnv, Enctype, Ints, T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])]:
+    """
+    identifyForm ::
+        Monad m
+        => Text -> (Html -> MForm m (FormResult a, WidgetFor (HandlerSite m) ()))
+        -> (Html -> MForm m (FormResult a, WidgetFor (HandlerSite m) ()))
+    -- tells the forms of a page apart, by a name for each, which is sent along:
+    --      runFormPost(identifyForm$("login", renderDivs$(loginForm)))
+    --  The others' results are FormMissing.
+    """
+    params = await askParams
+    is_missing = (
+        params.__fmap__(.get(_IDENTIFY_KEY)) != Just(["identify-" + name])
+    )
+    inside = form(shamlet(
+        "<input type=hidden name=#{key} value=identify-#{name}>\n#{fragment}",
+        key=_IDENTIFY_KEY,
+        name=name,
+        fragment=fragment,
+    ))
+    result, widget = await (
+        local((def ((_, *site)) => (nothing, *site)), inside) if is_missing else inside
+    )
+    return RWST.__pure__((FormMissing() if is_missing else result, widget))
+
+
+# Showing forms:
+
+
+#: type FormRender m a = AForm m a -> Html -> MForm m (FormResult a, WidgetFor (HandlerSite m) ())
+type FormRender[M, A] = (
+    AForm[M, A], Html
+) -> MForm[M, (FormResult[A]; WidgetFor[T.Any, Unit])]
+
+
+@do
+async def renderWith[A](
+    template: str,
+    form: AForm[T.Any, A],
+    fragment: Html,
+    names: T.Mapping[str, T.Any] = fd{},
+) -> RWST[FormEnv, Enctype, Ints, T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])]:
+    """
+    renderWith -- (not in Haskell: what the functions after this have in common)
+    -- a form as a template shows it, in which views are its fields' FieldViews,
+    --  and fragment has to be somewhere. It can have other names in it as well.
+    """
+    result, views = await aFormToForm(form)
+    return RWST.__pure__((
+        result, whamlet(template, names, views=views, fragment=fragment)
+    ))
+
+
+_TABLE = r"""
+$newline never
+$if null views
+    \#{fragment}
+$forall (isFirst, view) <- addIsFirst views
+    <tr :fvRequired view:.required :not $ fvRequired view:.optional>
+        <td>
+            $if isFirst
+                \#{fragment}
+            <label for=#{fvId view}>#{fvLabel view}
+            $maybe tt <- fvTooltip view
+                <div .tooltip>#{tt}
+        <td>^{fvInput view}
+        $maybe err <- fvErrors view
+            <td .errors>#{err}
+"""
+
+_DIVS = r"""
+$newline never
+\#{fragment}
+$forall view <- views
+    <div :fvRequired view:.required :not $ fvRequired view:.optional>
+        $if withLabels
+            <label for=#{fvId view}>#{fvLabel view}
+        $maybe tt <- fvTooltip view
+            <div .tooltip>#{tt}
+        ^{fvInput view}
+        $maybe err <- fvErrors view
+            <div .errors>#{err}
+"""
+
+_BOOTSTRAP_2 = r"""
+$newline never
+\#{fragment}
+$forall view <- views
+    <div .control-group .clearfix :fvRequired view:.required :not $ fvRequired view:.optional :isJust $ fvErrors view:.error>
+        <label .control-label for=#{fvId view}>#{fvLabel view}
+        <div .controls .input>
+            ^{fvInput view}
+            $maybe tt <- fvTooltip view
+                <span .help-block>#{tt}
+            $maybe err <- fvErrors view
+                <span .help-block>#{err}
+"""
+
+
+def renderTable[A](
+    form: AForm[T.Any, A],
+    fragment: Html,
+) -> MForm[T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])] =
+    """
+    renderTable :: Monad m => FormRender m a
+    -- as a table's rows, for a <table> to have around them
+    """
+    renderWith(_TABLE, form, fragment, fd{
+        "addIsFirst": views => [(i == 0, view) for i, view in enumerate(views)],
+    })
+
+
+def renderDivs[A](
+    form: AForm[T.Any, A],
+    fragment: Html,
+) -> MForm[T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])] =
+    """
+    renderDivs :: Monad m => FormRender m a
+    """
+    renderWith(_DIVS, form, fragment, fd{"withLabels": True})
+
+
+def renderDivsNoLabels[A](
+    form: AForm[T.Any, A],
+    fragment: Html,
+) -> MForm[T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])] =
+    """
+    renderDivsNoLabels :: Monad m => FormRender m a
+    """
+    renderWith(_DIVS, form, fragment, fd{"withLabels": False})
+
+
+def renderBootstrap2[A](
+    form: AForm[T.Any, A],
+    fragment: Html,
+) -> MForm[T.Any, (FormResult[A]; WidgetFor[T.Any, Unit])] =
+    """
+    renderBootstrap2 :: Monad m => FormRender m a
+    -- for version 2 of Bootstrap: Yesod.Form.Bootstrap3 is for the next one
+    """
+    renderWith(_BOOTSTRAP_2, form, fragment, fd{"isJust": isJust})
+
+
+renderBootstrap = renderBootstrap2
+
+
+# Other kinds of fields, from ones that there are:
+
+
+def check[A](
+    func: A -> Either[T.Any, A],
+    field: Field[T.Any, A],
+) -> Field[T.Any, A] =
+    """
+    check :: (Monad m, RenderMessage (HandlerSite m) msg) => (a -> Either msg a) -> Field m a -> Field m a
+    -- a field whose values have to pass another test, whose Left is a message
+    """
+    checkM(x => pure(func(x)), field)
+
+
+def checkBool[A](
+    pred: A -> bool,
+    msg: T.Any,
+    field: Field[T.Any, A],
+) -> Field[T.Any, A] =
+    """
+    checkBool :: (Monad m, RenderMessage (HandlerSite m) msg) => (a -> Bool) -> msg -> Field m a -> Field m a
+    """
+    check(x => Right(x) if pred(x) else Left(msg), field)
+
+
+def checkM[A](func: A -> T.Any, field: Field[T.Any, A]) -> Field[T.Any, A] =
+    """
+    checkM :: (Monad m, RenderMessage (HandlerSite m) msg) => (a -> m (Either msg a)) -> Field m a -> Field m a
+    -- check, with a handler, such as one that looks something up
+    """
+    checkMMap(func, ident, field)
+
+
+def checkMMap[A, B](
+    func: A -> T.Any,
+    inverse: B -> A,
+    field: Field[T.Any, A],
+) -> Field[T.Any, B] =
+    """
+    checkMMap ::
+        (Monad m, RenderMessage (HandlerSite m) msg)
+        => (a -> m (Either msg b)) -> (b -> a) -> Field m a -> Field m b
+    """
+    Field(
+        (values, files) => field.fieldParse(values, files) `bind` (
+            found => pure(found) if not _has_value(found) else fmap(
+                .__fmap__(Just), func(found.x.x)
+            )
+        ),
+        _viewed_as(inverse, field),
+        field.fieldEnctype,
+    )
+
+
+def _has_value(found: Either[T.Any, Maybe[T.Any]]) -> bool =
+    found `isinstance` Right and found.x `isinstance` Just
+
+
+def _viewed_as(
+    inverse: T.Any -> T.Any,
+    field: Field[T.Any, T.Any],
+) -> T.Any =
+    (theId, name, attrs, value, isReq) => field.fieldView(
+        theId, name, attrs, value.__fmap__(inverse), isReq
+    )
+
+
+def customErrorMessage[A](msg: T.Any, field: Field[T.Any, A]) -> Field[T.Any, A] =
+    """
+    customErrorMessage :: Monad m => SomeMessage (HandlerSite m) -> Field m a -> Field m a
+    -- says something else about what's wrong
+    """
+    field._replace(
+        fieldParse=(values, files) => fmap(
+            either$(const(Left(msg)), Right), field.fieldParse(values, files)
+        )
+    )
+
+
+def fieldSettingsLabel(msg: T.Any) -> FieldSettings =
+    """
+    fieldSettingsLabel :: RenderMessage site msg => msg -> FieldSettings site
+    """
+    FieldSettings(msg)
+
+
+case def parseHelper:
+    """
+    parseHelper ::
+        (Monad m, RenderMessage site FormMessage)
+        => (Text -> Either FormMessage a) -> [Text] -> [FileInfo] -> m (Either (SomeMessage site) (Maybe a))
+    -- a fieldParse from a function of the first value, if it isn't empty:
+    --  Field(parseHelper$(func), view)
+    """
+    type(func: str -> Either[T.Any, T.Any], values: str[], files: FileInfo[]) -> T.Any
+    case(_, [] | ["", *_], _) = pure(Right(nothing))
+    case(func, [x, *_], _) = pure(func(x).__fmap__(Just))
+
+
+#: parseHelperGen ::
+#:     (Monad m, RenderMessage site msg)
+#:     => (Text -> Either msg a) -> [Text] -> [FileInfo] -> m (Either (SomeMessage site) (Maybe a))
+parseHelperGen = parseHelper
+
+
+def convertField[A, B](
+    to: A -> B,
+    from_: B -> A,
+    field: Field[T.Any, A],
+) -> Field[T.Any, B] =
+    """
+    convertField :: Functor m => (a -> b) -> (b -> a) -> Field m a -> Field m b
+    -- a field for a type that's like another one, such as a newtype
+    """
+    Field(
+        (values, files) => fmap(
+            .__fmap__(.__fmap__(to)), field.fieldParse(values, files)
+        ),
+        _viewed_as(from_, field),
+        field.fieldEnctype,
+    )
+
+
+def removeClass(klass: str, attrs: (str; str)[]) -> (str; str)[] =
+    """
+    removeClass :: Text -> [(Text, Text)] -> [(Text, Text)]
+    -- fsAttrs without a class
+    """
+    _with_class(.replace(klass, " "), attrs)
+
+
+def addClass(klass: str, attrs: (str; str)[]) -> (str; str)[] =
+    """
+    addClass :: Text -> [(Text, Text)] -> [(Text, Text)]
+    -- fsAttrs with another class
+    """
+    (
+        _with_class((. + (" " + klass)), attrs)
+        if any(name == "class" for name, _ in attrs)
+        else [*attrs, ("class", klass)]
+    )
+
+
+case def _with_class:
+    """Changes the first class attribute."""
+    type(func: str -> str, attrs: (str; str)[]) -> (str; str)[]
+    case(func, [("class", old), *rest]) = [("class", func(old)), *rest]
+    case(func, [other, *rest]) = [other, *_with_class(func, rest)]
+    case(_, []) = []
+
+
+__all__ = [
+    "newFormIdent",
+    "askParams",
+    "askFiles",
+    "formToAForm",
+    "aFormToForm",
+    "mFormToWForm",
+    "wFormToAForm",
+    "wFormToMForm",
+    "wreq",
+    "wreqMsg",
+    "wopt",
+    "mreq",
+    "mreqMsg",
+    "mopt",
+    "areq",
+    "areqMsg",
+    "aopt",
+    "runFormPost",
+    "runFormPostNoToken",
+    "runFormGet",
+    "runFormPRG",
+    "generateFormPost",
+    "generateFormGet_",
+    "generateFormGet",
+    "identifyForm",
+    "FormRender",
+    "renderWith",
+    "renderTable",
+    "renderDivs",
+    "renderDivsNoLabels",
+    "renderBootstrap",
+    "renderBootstrap2",
+    "check",
+    "checkBool",
+    "checkM",
+    "checkMMap",
+    "customErrorMessage",
+    "fieldSettingsLabel",
+    "parseHelper",
+    "parseHelperGen",
+    "convertField",
+    "addClass",
+    "removeClass",
+    "lookupRawFieldInput",
+]

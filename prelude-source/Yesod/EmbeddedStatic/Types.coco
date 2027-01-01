@@ -1,0 +1,46 @@
+"""
+Yesod.EmbeddedStatic.Types: what generators make.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, nothing
+from prelude.Network.Mime import MimeType
+
+
+#: type Location = String
+#: -- where a resource is in the subsite, such as js/jquery.js
+type Location = str
+
+#: -- finds resources that aren't generated, by their paths' pieces
+type ExtraFiles = str[] -> IO[Maybe[(MimeType; bytes)]]
+
+
+data Entry(
+    ebName: Maybe[str] = nothing,
+    ebLocation: Location = "xxxx",
+    ebMimeType: MimeType = b"application/octet-stream",
+    ebProductionContent: IO[bytes] = IO.__pure__(b""),
+    ebDevelReload: IO[bytes] = IO.__pure__(b""),
+    ebDevelExtraFiles: Maybe[ExtraFiles] = nothing,
+):
+    """
+    data Entry = Entry
+        { ebHaskellName :: Maybe Name
+        , ebLocation :: Location
+        , ebMimeType :: MimeType
+        , ebProductionContent :: IO BL.ByteString
+        , ebDevelReload :: ExpQ
+        , ebDevelExtraFiles :: Maybe ExpQ
+        }
+    -- a resource, which has a name among the subsite's files, or none. Its
+    --  contents are made once in production, and for every request in
+    --  development, when there can be other resources too.
+    """
+    @staticmethod
+    def __def__() -> Entry = Entry()
+
+
+#: type Generator = Q [Entry]
+type Generator = IO[Entry[]]
+
+__all__ = ["Entry", "ExtraFiles", "Generator", "Location"]

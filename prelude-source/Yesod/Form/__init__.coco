@@ -1,0 +1,51 @@
+"""
+Yesod.Form (the yesod-form package): forms, as values that know how to show
+themselves, and how to read what's sent back.
+
+    data Person(name: str, age: int)
+
+    personForm = liftA2(Person, areq(textField, "Name"), areq(intField, "Age"))
+
+    @do
+    async def postPersonR() -> HandlerFor[App, Html]:
+        (result, widget), enctype = await runFormPost(renderDivs$(personForm))
+        match result:
+            case FormSuccess(person):
+                return defaultLayout(whamlet("<p>Hello, #{name person}!", person=person))
+            case _:
+                return defaultLayout(whamlet('''
+    <form method=post action=@{PersonR()} enctype=#{enctype}>
+        ^{widget}
+        <button>Go on
+    ''', globals(), widget=widget, enctype=enctype))
+
+A page that shows the form has the same code, with generateFormPost. If
+something's wrong, the widget has what was sent, and says what it is.
+
+There are three monads of forms. AForm, whose fields are areq and aopt, is for
+fields one after another, which renderDivs or renderTable lays out. MForm, with
+mreq and mopt, gives each field's FieldView to a template of your own. WForm,
+with wreq and wopt, is between them: a do block, whose fields show themselves.
+
+Yesod.Form.Fields has the kinds of fields, and Yesod.Form.Functions what makes
+others from them, such as check. Yesod.Form.Input is for reading the forms of
+other pages. Yesod.Form.Bootstrap3, Jquery, Nic, MassInput, and Option aren't
+here, and have to be imported by themselves.
+"""
+
+import prelude.Yesod.Form.Fields as _Fields
+import prelude.Yesod.Form.Functions as _Functions
+import prelude.Yesod.Form.Input as _Input
+import prelude.Yesod.Form.Option  # NOQA (first, since Fields has a type with its name)
+import prelude.Yesod.Form.Types as _Types
+from prelude.Yesod.Form.Fields import *  # NOQA (re-exported)
+from prelude.Yesod.Form.Functions import *  # NOQA (re-exported)
+from prelude.Yesod.Form.Input import *  # NOQA (re-exported)
+from prelude.Yesod.Form.Types import *  # NOQA (re-exported)
+
+__all__ = [
+    *_Types.__all__,
+    *_Functions.__all__,
+    *_Fields.__all__,
+    *_Input.__all__,
+]

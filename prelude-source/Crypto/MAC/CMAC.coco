@@ -1,0 +1,70 @@
+"""
+Crypto.MAC.CMAC (the crypton package): codes that only someone who has a key can have
+made from a message, by way of a cipher of blocks, such as AES.
+
+    cipher = throwCryptoError(cipherInit(AES128, key))
+    cmac(cipher, message) == received
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.Crypto.Cipher.Types import BlockCipher, blockSize, cbcEncrypt, nullIV
+from prelude.Data.ByteArray import ByteArrayAccess, constEq, convert, xor
+
+
+data CMAC(bytes: bytes):
+    """
+    newtype CMAC a
+    -- compared in a time that doesn't tell how much is right
+    """
+
+    def __bytes__(self) -> _builtins.bytes = self.bytes
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` CMAC and constEq(self.bytes, T.cast(CMAC, other).bytes)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.bytes)
+
+
+def cmac(cipher: BlockCipher, b: ByteArrayAccess) -> CMAC =
+    """
+    cmac :: (ByteArrayAccess bin, BlockCipher cipher) => cipher -> bin -> CMAC cipher
+    """
+    CMAC(cbcEncrypt(cipher, nullIV(cipher), message[:start] + last)[-size:]) where:
+        size = blockSize(cipher)
+        message = convert(b)
+        start = max(len(message) - 1, 0) // size * size
+        whole, partial = subKeys(cipher)
+        final = message[start:]
+        last = (
+            xor(final, whole)
+            if len(final) == size
+            else xor((final + b"\x80").ljust(size, b"\0"), partial)
+        )
+
+
+def subKeys(cipher: BlockCipher) -> (bytes; bytes) =
+    """
+    subKeys :: (BlockCipher k, ByteArray ba) => k -> (ba, ba)
+    -- what the last block is xored with if it's whole, and if it isn't
+    """
+    (first, doubled(first)) where:
+        size = blockSize(cipher)
+        polynomial = {8: 0x1B, 16: 0x87}[size]
+        doubled = b => (
+            (
+                int.from_bytes(b, "big") << 1 ^ (polynomial if b[0] & 0x80 else 0)
+            )
+            % 256**size
+        ).to_bytes(size, "big")
+        first = doubled(cipher.__ecbEncrypt__(b"\0" * size))
+
+
+__all__ = [
+    "CMAC",
+    "cmac",
+    "subKeys",
+]

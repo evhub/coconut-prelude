@@ -1,0 +1,199 @@
+"""
+Crypto.Cipher.ChaCha (the crypton package): the ChaCha stream cipher, whose stream
+of random-looking bytes is xored with a message, both to encrypt and to decrypt it.
+
+    state = initialize(20, key, nonce)
+    encrypted, rest = combine(state, message)
+    combine(state, encrypted)[0] == message
+
+Never use a nonce twice with the same key. Nothing here tells whether a message was
+changed: Crypto.Cipher.ChaChaPoly1305 does.
+
+Python's ints add and shift as many numbers at once as fit in them, so each of the
+words of ChaCha's state is an int with that word of every block, 64 bits apart.
+"""
+
+import struct as _struct
+
+from prelude.base.types import error
+from prelude.Data.ByteArray import ByteArrayAccess, convert, xor
+
+
+data State(rounds: int, words: int[], left: bytes):
+    """
+    data State
+    -- what there is to encrypt with next, which doesn't change: each step makes a
+    --  new one. left is what hasn't been used of the last block
+    """
+
+    def __repr__(self) -> str = "<State>"
+
+
+def initialize(rounds: int, key: ByteArrayAccess, nonce: ByteArrayAccess) -> State:
+    """
+    initialize :: (ByteArrayAccess key, ByteArrayAccess nonce) => Int -> key -> nonce -> State
+    -- with 8, 12, or 20 rounds, a key of 16 or 32 bytes, and a nonce of 8 or 12
+    """
+    k, n = convert(key), convert(nonce)
+    if len(k) not in (16, 32):
+        error("ChaCha: key length should be 128 or 256 bits")
+    if len(n) not in (8, 12):
+        error("ChaCha: nonce length should be 64 or 96 bits")
+    if rounds not in (8, 12, 20):
+        error("ChaCha: rounds should be 8, 12 or 20")
+    return State(rounds, _words(k, n.rjust(16, b"\0")), b"")
+
+
+def initializeX(rounds: int, key: ByteArrayAccess, nonce: ByteArrayAccess) -> State:
+    """
+    initializeX :: (ByteArrayAccess key, ByteArrayAccess nonce) => Int -> key -> nonce -> State
+    -- XChaCha, whose nonces are 24 bytes long, so that random ones never repeat
+    """
+    k, n = convert(key), convert(nonce)
+    if len(k) != 32:
+        error("XChaCha: key length should be 256 bits")
+    if len(n) != 24:
+        error("XChaCha: nonce length should be 192 bits")
+    if rounds not in (8, 12, 20):
+        error("XChaCha: rounds should be 8, 12 or 20")
+    mixed = _mix(rounds, 1, _words(k, n[:16]))
+    return initialize(rounds, _struct.pack("<8I", *mixed[:4], *mixed[12:]), n[16:])
+
+
+def _words(key: bytes, rest: bytes) -> int[] =
+    """ChaCha's state, whose last words are the counter and the nonce."""
+    _struct.unpack("<16I", constant + key.ljust(32, b"\0") + rest) if len(
+        key
+    ) == 32 else _struct.unpack("<16I", constant + key * 2 + rest) where:
+        constant = f"expand {len(key)}-byte k".encode()
+
+
+def combine(state: State, b: ByteArrayAccess) -> (bytes; State) =
+    """
+    combine :: ByteArray ba => State -> ba -> (ba, State)
+    -- encrypts or decrypts, and gives what to go on with too
+    """
+    (xor(message, stream), after) where:
+        message = convert(b)
+        stream, after = generate(state, len(message))
+
+
+def generate(state: State, n: int) -> (bytes; State) =
+    """
+    generate :: ByteArray ba => State -> Int -> (ba, State)
+    -- the next bytes of the stream
+    """
+    (stream[:size], state._replace(words=words, left=stream[size:])) where:
+        size = max(n, 0)
+        blocks = max(-((len(state.left) - size) // 64), 0)
+        stream = state.left + _stream(state.rounds, blocks, state.words)
+        words = _counting(getCounter64(state) + blocks, state.words)
+
+
+def getCounter64(state: State) -> int =
+    """
+    getCounter64 :: ChaChaState a => a -> Word64
+    -- how many blocks there have been (with a nonce of 12 bytes, 4 of those are in
+    --  the upper half)
+    """
+    state.words[12] | state.words[13] << 32
+
+
+def setCounter64(n: int, state: State) -> State =
+    """
+    setCounter64 :: ChaChaState a => Word64 -> a -> a
+    -- what's left of a block that has been started is still used first
+    """
+    state._replace(words=_counting(n, state.words))
+
+
+def getCounter32(state: State) -> int =
+    """
+    getCounter32 :: ChaChaState a => a -> Word32
+    """
+    state.words[12]
+
+
+def setCounter32(n: int, state: State) -> State =
+    """
+    setCounter32 :: ChaChaState a => Word32 -> a -> a
+    """
+    state._replace(words=(*state.words[:12], n % 2**32, *state.words[13:]))
+
+
+def _counting(n: int, words: int[]) -> int[] = (
+    *words[:12],
+    n % 2**32,
+    n >> 32 & 0xFFFFFFFF,
+    *words[14:],
+)
+
+
+def _stream(rounds: int, blocks: int, words: int[]) -> bytes:
+    """Some blocks of the stream."""
+    if blocks == 0:
+        return b""
+    ones = int.from_bytes(b"\1\0\0\0\0\0\0\0" * blocks, "little")
+    counters = range(first, first + blocks) where:
+        first = words[12] | words[13] << 32
+    lanes = [
+        *(word * ones for word in words[:12]),
+        _lanes([n & 0xFFFFFFFF for n in counters]),
+        _lanes([n >> 32 & 0xFFFFFFFF for n in counters]),
+        *(word * ones for word in words[14:]),
+    ]
+    mask = 0xFFFFFFFF * ones
+    sums = [
+        (a + b) & mask for a, b in zip(_mix(rounds, blocks, lanes), lanes)
+    ]
+    # Two words at a time, as numbers of 64 bits, and then block by block.
+    pairs = [
+        memoryview((low | high << 32).to_bytes(8 * blocks, "little")).cast("Q")
+        for low, high in zip(sums[::2], sums[1::2])
+    ]
+    return _struct.pack(f"={8 * blocks}Q", *flatten(zip(*pairs)))
+
+
+def _lanes(ns: int[]) -> int = (
+    _struct.pack(f"<{len(ns)}Q", *ns) |> int.from_bytes$(?, "little")
+)
+
+
+def _mix(rounds: int, blocks: int, words: int[]) -> int[]:
+    """What the rounds make of the state's words, for that many blocks at once."""
+    mask = int.from_bytes(b"\xff\xff\xff\xff\0\0\0\0" * blocks, "little")
+
+    def turned(n: int, by: int) -> int = (n << by | n >> 32 - by) & mask
+
+    def quarter(a: int, b: int, c: int, d: int) -> (int; int; int; int):
+        a1 = (a + b) & mask
+        d1 = turned(d ^ a1, 16)
+        c1 = (c + d1) & mask
+        b1 = turned(b ^ c1, 12)
+        a2 = (a1 + b1) & mask
+        d2 = turned(d1 ^ a2, 8)
+        c2 = (c1 + d2) & mask
+        return a2, turned(b1 ^ c2, 7), c2, d2
+
+    def double(ws: int[], _: int) -> int[]:
+        # Down the columns, and then along the diagonals.
+        a, b, c, d = zip(*map(quarter, ws[:4], ws[4:8], ws[8:12], ws[12:]))
+        e, f, g, h = zip(
+            *map(quarter, a, b[1:] + b[:1], c[2:] + c[:2], d[3:] + d[:3])
+        )
+        return (*e, *f[3:], *f[:3], *g[2:], *g[:2], *h[1:], *h[:1])
+
+    return reduce(double, range(rounds // 2), words)
+
+
+__all__ = [
+    "State",
+    "combine",
+    "generate",
+    "getCounter32",
+    "getCounter64",
+    "initialize",
+    "initializeX",
+    "setCounter32",
+    "setCounter64",
+]

@@ -1,0 +1,155 @@
+"""
+Text.CSS.Parse (from the css-text package): a parser of CSS, which is only
+taken apart into selectors, and the names and values of properties.
+
+    parseBlocks("foo{a:b;c:d}") == Right([("foo", [("a", "b"), ("c", "d")])])
+    parseNestedBlocks("@media print {* {color: red} }") == Right(
+        [NestedBlock("@media print", [LeafBlock(("*", [("color", "red")]))])]
+    )
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.operators import operator *>, operator <*, operator <|>, operator $>
+from prelude.base.types import Either, Unit
+from prelude.Data.Attoparsec.Text import (
+    anyChar,
+    char,
+    many_,
+    manyTill_,
+    option,
+    Parser,
+    parseOnly,
+    sepBy_,
+    skipMany,
+    skipMany1,
+    space,
+    string,
+    takeTill,
+    takeWhile1,
+)
+
+#: a selector, and its properties
+type CssBlock = (str; (str; str)[])
+
+
+union AnyNestedBlock:
+    """
+    data NestedBlock = NestedBlock Text [NestedBlock] | LeafBlock CssBlock
+    -- NestedBlock has other blocks in it, as a media query does
+    """
+    data NestedBlock(selector: str, blocks: AnyNestedBlock[])
+    data LeafBlock(block: CssBlock)
+
+
+_skip_space: Parser[Unit] = skipMany(
+    (string("/*") *> manyTill_(anyChar, string("*/")) $> ()) <|> skipMany1(space)
+)
+
+#: without a }, or the blocks after a media query would be taken for its own
+_selector: Parser[str] = takeTill(. in "{}")
+
+_value: Parser[str] = takeTill(. in ";}").__fmap__(.strip())
+
+
+@do
+async def _attr() -> Parser[(str; str)]:
+    await _skip_space
+    name = await (takeWhile1(c => c not in ":{}") <* char(":"))
+    value = await _value
+    return pure((name.strip(), value))
+
+
+@do
+async def _block() -> Parser[CssBlock]:
+    await _skip_space
+    selector = await (_selector <* char("{"))
+    attrs = await (attrsParser <* _skip_space <* char("}"))
+    return pure((selector.strip(), attrs))
+
+
+@do
+async def _nested_block() -> Parser[AnyNestedBlock]:
+    await _skip_space
+    selector = (await (_selector <* char("{"))).strip()
+    block = await (
+        (attrsParser <* _skip_space <* char("}")).__fmap__(
+            attrs => LeafBlock((selector, attrs))
+        )
+        <|> (many_(blockParser) <* _skip_space <* char("}")).__fmap__(
+            blocks => NestedBlock(selector, [LeafBlock(block) for block in blocks])
+        )
+    )
+    return pure(block)
+
+
+#: attrParser :: Parser (Text, Text)
+#: -- a property, without the semicolon after it
+attrParser: Parser[(str; str)] = _attr()
+
+#: attrsParser :: Parser [(Text, Text)]
+attrsParser: Parser[(str; str)[]] = (
+    sepBy_(attrParser, char(";") *> _skip_space)
+    <* option("", string(";") <* _skip_space)
+)
+
+#: blockParser :: Parser (Text, [(Text, Text)])
+blockParser: Parser[CssBlock] = _block()
+
+#: blocksParser :: Parser [(Text, [(Text, Text)])]
+blocksParser: Parser[CssBlock[]] = many_(blockParser)
+
+
+def parseNestedBlocks(s: str) -> Either[str, AnyNestedBlock[]] =
+    """
+    parseNestedBlocks :: Text -> Either String [NestedBlock]
+    -- CSS with media queries, whose blocks can't have more blocks in them
+    """
+    parseOnly(many_(_nested_block()), s)
+
+
+def parseBlocks(s: str) -> Either[str, CssBlock[]] =
+    """
+    parseBlocks :: Text -> Either String [CssBlock]
+    -- only goes on until the first media query
+    """
+    parseOnly(blocksParser, s)
+
+
+def parseBlock(s: str) -> Either[str, CssBlock] =
+    """
+    parseBlock :: Text -> Either String CssBlock
+    """
+    parseOnly(blockParser, s)
+
+
+def parseAttrs(s: str) -> Either[str, (str; str)[]] =
+    """
+    parseAttrs :: Text -> Either String [(Text, Text)]
+    -- what's in a style attribute
+    """
+    parseOnly(attrsParser, s)
+
+
+def parseAttr(s: str) -> Either[str, (str; str)] =
+    """
+    parseAttr :: Text -> Either String (Text, Text)
+    """
+    parseOnly(attrParser, s)
+
+
+__all__ = [
+    "CssBlock",
+    "AnyNestedBlock",
+    "NestedBlock",
+    "LeafBlock",
+    "parseNestedBlocks",
+    "parseBlocks",
+    "parseBlock",
+    "attrParser",
+    "attrsParser",
+    "blockParser",
+    "blocksParser",
+    "parseAttr",
+    "parseAttrs",
+]
