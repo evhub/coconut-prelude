@@ -33,7 +33,7 @@ union PrefixTree[A]:
     data Branch(prefix: Prefix, value: Maybe[A], children: T.Mapping[Piece, T.Any])
 
     with:
-        def __mappend__(self, other: PrefixTree[A]) -> PrefixTree[A] =
+        def __mappend__[B](self, other: PrefixTree[B]) -> PrefixTree[A | B] =
             reduce((tree, item) => insertT(item[0], item[1], tree), toListT(other), self)
 
 

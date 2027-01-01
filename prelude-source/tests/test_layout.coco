@@ -149,32 +149,37 @@ def examples(doc: str) -> str[] =
     ]
 
 
-def test_docstrings() -> None:
+def test_finding_examples() -> None:
     assert examples("Some\n\n    x = 1\n\n    f(\n        x\n    )\n\ntext") == [
         "x = 1\n\nf(\n    x\n)"
     ]
+
+
+@pytest.mark.parametrize("part", range(8))
+def test_docstrings(part: int) -> None:
+    # (in parts, since all of them together take minutes on a slow machine)
     root = Path(prelude.__file__).parent
+    modules = [
+        (path.relative_to(root), ast.parse(path.read_text("utf-8")))
+        for path in sorted(root.rglob("*.py"))[part::8]
+    ]
     docs = [
-        (path.relative_to(root), ast.get_docstring(node) ?? "")
-        for path in root.rglob("*.py")
-        for node in ast.walk(ast.parse(path.read_text("utf-8")))
+        (path, ast.get_docstring(node) ?? "")
+        for path, module in modules
+        for node in ast.walk(module)
         if node `isinstance` (
             ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef
         )
     ]
     # (a \n or \x00 has to be written with two backslashes, or it's the character itself)
     assert [path for path, doc in docs if re.search(r"[\x00-\x09\x0b-\x1f]", doc)] == []
-    modules = [
-        (path.relative_to(root), ast.get_docstring(ast.parse(path.read_text("utf-8"))))
-        for path in root.rglob("*.py")
-    ]
     continued = [
         f"{path}: {example}"
-        for path, doc in modules
-        for example in examples(doc ?? "")
+        for path, module in modules
+        for example in examples(ast.get_docstring(module) ?? "")
         if unparenthesized(example)
     ]
-    assert continued == [] and len(docs) > 10_000
+    assert continued == [] and len(docs) > 1_000
 
 
 # imports each module in a process of its own, with only the Prelude already loaded

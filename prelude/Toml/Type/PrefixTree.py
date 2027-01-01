@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d5d4e71
+# __coconut_hash__ = 0xfcf8902b
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Toml/Type/PrefixTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -124,6 +124,7 @@ else:  #23 (line in Coconut source)
 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #36 (line in Coconut source)
 if TYPE_CHECKING: _coconut_union_type_PrefixTree: 'PrefixTree[_coconut.typing.Any]'  #26 (line in Coconut source)
 class _coconut_union_PrefixTree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_1]):  #26 (line in Coconut source)
     """
@@ -138,7 +139,7 @@ class _coconut_union_PrefixTree(_coconut.union_base, _coconut.typing.Generic[_co
     else:  #26 (line in Coconut source)
         _coconut_union_variants = ('Leaf', 'Branch')  #26 (line in Coconut source)
 
-    def __mappend__(self: _coconut.typing.Union[Leaf[_coconut_typevar_A_1], Branch[_coconut_typevar_A_1]], other: PrefixTree[_coconut_typevar_A_1]) -> PrefixTree[_coconut_typevar_A_1]:  # pyright: ignore[reportGeneralTypeIssues]  #36 (line in Coconut source)
+    def __mappend__(self: _coconut.typing.Union[Leaf[_coconut_typevar_A_1], Branch[_coconut_typevar_A_1]], other: PrefixTree[_coconut_typevar_B_0]) -> PrefixTree[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #36 (line in Coconut source)
         return reduce(lambda tree, item: insertT(item[0], item[1], tree), toListT(other), self)  #37 (line in Coconut source)
 
 
@@ -752,13 +753,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #152 (line in Coconut 
 
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #159 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #159 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #159 (line in Coconut source)
 
 @_coconut_tco  #167 (line in Coconut source)
 def differenceWith(  #159 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_14, _coconut_typevar_B_0], Maybe[_coconut_typevar_A_14]],  #160 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_14, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_14]],  #160 (line in Coconut source)
     xs: PrefixMap[_coconut_typevar_A_14],  #161 (line in Coconut source)
-    ys: PrefixMap[_coconut_typevar_B_0]  #162 (line in Coconut source)
+    ys: PrefixMap[_coconut_typevar_B_1]  #162 (line in Coconut source)
     ) -> PrefixMap[_coconut_typevar_A_14]:  #163 (line in Coconut source)
     """
     differenceWith :: (a -> b -> Maybe a) -> PrefixMap a -> PrefixMap b -> PrefixMap a
@@ -775,9 +776,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWith)  #159 (line in 
 
 if TYPE_CHECKING:  #175 (line in Coconut source)
     _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #175 (line in Coconut source)
-    _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #175 (line in Coconut source)
+    _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #175 (line in Coconut source)
     @_coconut_tco  #175 (line in Coconut source)
-    def _maybe_with(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_1]) -> Maybe[_coconut_typevar_A_15]:  #175 (line in Coconut source)
+    def _maybe_with(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_2], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_2]) -> Maybe[_coconut_typevar_A_15]:  #175 (line in Coconut source)
 
         def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #175 (line in Coconut source)
             if _coconut.isinstance(y, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(y, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #175 (line in Coconut source)
@@ -851,12 +852,12 @@ else:  #175 (line in Coconut source)
 
 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #181 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #181 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #181 (line in Coconut source)
 
 def differenceWithT(  #181 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_typevar_B_2], Maybe[_coconut_typevar_A_16]],  #182 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_typevar_B_3], Maybe[_coconut_typevar_A_16]],  #182 (line in Coconut source)
     xs: PrefixTree[_coconut_typevar_A_16],  #183 (line in Coconut source)
-    ys: PrefixTree[_coconut_typevar_B_2]  #184 (line in Coconut source)
+    ys: PrefixTree[_coconut_typevar_B_3]  #184 (line in Coconut source)
     ) -> Maybe[PrefixTree[_coconut_typevar_A_16]]:  #185 (line in Coconut source)
     """
     differenceWithT :: (a -> b -> Maybe a) -> PrefixTree a -> PrefixTree b -> Maybe (PrefixTree a)

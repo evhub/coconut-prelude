@@ -81,7 +81,7 @@ data SortedList[A](elements: T.Any):
 
     def __toList__(self) -> T.Any = fromSortedList(self)
 
-    def __mappend__(self, other: SortedList[A]) -> SortedList[A] =
+    def __mappend__[B](self, other: SortedList[B]) -> SortedList[A | B] =
         # (sorted finds the two runs, and merges them)
         SortedList(
             tuple(T.cast(T.Any, sorted)(self.elements + other.elements))

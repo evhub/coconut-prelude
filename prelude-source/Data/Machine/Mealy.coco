@@ -84,7 +84,7 @@ data Mealy[A, B](runMealy: A -> T.Any) from Monadic[B]:
             funcs => x => self.__cosieve__(\fmap(func => func(x), funcs))
         )
 
-    def __mappend__(self, other: Mealy[A, B]) -> Mealy[A, B] = Mealy(def (x) =>
+    def __mappend__(self, other: Mealy[T.Any, T.Any]) -> Mealy[A, B] = Mealy(def (x) =>
         y, rest=self.runMealy(x);
         z, other_rest=other.runMealy(x);
         (y `mappend` z, rest.__mappend__(other_rest))

@@ -149,7 +149,7 @@ data OffsetPositioned[M](offset: int, extractOffset: M) from Positioned[M]:
 
     def __hash__(self) -> int = hash(self.extractOffset)
 
-    def __lt__(self, other: OffsetPositioned[M]) -> bool =
+    def __lt__(self, other: OffsetPositioned[T.Any]) -> bool =
         self.extractOffset < other.extractOffset  # type: ignore
 
     @staticmethod
@@ -158,7 +158,7 @@ data OffsetPositioned[M](offset: int, extractOffset: M) from Positioned[M]:
     @staticmethod
     def __mempty__() -> OffsetPositioned[T.Any] = OffsetPositioned(0, mempty)
 
-    def __mappend__(self, other: OffsetPositioned[M]) -> OffsetPositioned[M] =
+    def __mappend__[B](self, other: OffsetPositioned[B]) -> OffsetPositioned[M | B] =
         OffsetPositioned(
             (
                 self.offset
@@ -195,7 +195,7 @@ data LinePositioned[M](
 
     def __hash__(self) -> int = hash(self.extractLines)
 
-    def __lt__(self, other: LinePositioned[M]) -> bool =
+    def __lt__(self, other: LinePositioned[T.Any]) -> bool =
         self.extractLines < other.extractLines  # type: ignore
 
     @staticmethod
@@ -204,7 +204,7 @@ data LinePositioned[M](
     @staticmethod
     def __mempty__() -> LinePositioned[T.Any] = LinePositioned(0, 0, -1, mempty)
 
-    def __mappend__(self, other: LinePositioned[M]) -> LinePositioned[M]:
+    def __mappend__[B](self, other: LinePositioned[B]) -> LinePositioned[M | B]:
         content = mappend(self.extractLines, other.extractLines)
         if self.fullOffset != 0 or other.fullOffset == 0:
             return self._with(content)

@@ -1,0 +1,83 @@
+"""
+Tests that types which only hold or give values are covariant: each function here
+only type-checks if what it's given can be used where it's returned.
+"""
+
+from prelude import Either, IO, Just, Left, Maybe, Right
+from prelude.Control.Monad.STM import STM
+from prelude.Data.DList import DList, fromList as toDList
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Graph import AcyclicSCC, SCC
+from prelude.Data.Heap import fromList as toHeap, Heap
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Sum
+from prelude.Data.Sequence import fromList as toSeq, Seq
+from prelude.Data.Tree import Node
+from prelude.Validation import Success, Validation
+
+
+def maybe_(x: Maybe[int]) -> Maybe[int | str] = x
+
+
+def either_(x: Either[int, bool]) -> Either[int | str, int] = x
+
+
+def validation(x: Validation[int, bool]) -> Validation[int | str, int] = x
+
+
+def nonEmpty(x: NonEmpty[int]) -> NonEmpty[int | str] = x
+
+
+def tree(x: Node[int]) -> Node[int | str] = x
+
+
+def scc(x: SCC[int]) -> SCC[int | str] = x
+
+
+def seq(x: Seq[int]) -> Seq[int | str] = x
+
+
+def dlist(x: DList[int]) -> DList[int | str] = x
+
+
+def heap(x: Heap[bool]) -> Heap[int] = x
+
+
+def identity(x: Identity[int]) -> Identity[int | str] = x
+
+
+def sum_(x: Sum[bool]) -> Sum[int] = x
+
+
+def io(x: IO[int]) -> IO[int | str] = x
+
+
+def stm(x: STM[Just[int]]) -> STM[Maybe[int | str]] = x
+
+
+def test_covariant_types() -> None:
+    action = IO(() => 1)
+    transaction = STM.__pure__(Just(1))
+    assert maybe_(Just(1)) == Just(1)
+    assert either_(Right(True)) == Right(True)
+    assert validation(Success(True)) == Success(True)
+    assert nonEmpty(NonEmpty(1, [2])) == NonEmpty(1, [2])
+    assert tree(Node(1, [Node(2)])) == Node(1, [Node(2)])
+    assert scc(AcyclicSCC(1)) == AcyclicSCC(1)
+    assert seq(toSeq([1, 2])) == toSeq([1, 2])
+    assert dlist(toDList([1])) == toDList([1])
+    assert heap(toHeap([True])) == toHeap([True])
+    assert identity(Identity(1)) == Identity(1)
+    assert sum_(Sum(True)) == Sum(True)
+    assert io(action) is action
+    assert stm(transaction) is transaction
+
+
+def test_errors_of_several_types() -> None:
+    def half(n: int) -> Either[str, int] = Left("odd") if n % 2 else Right(n // 2)
+
+    def small(n: int) -> Either[int, int] = Right(n) if n < 5 else Left(n)
+
+    def checked(n: int) -> Either[str | int, int] = half(n).__bind__(small)
+
+    assert [checked(n) for n in (3, 4, 20)] == [Left("odd"), Right(2), Left(10)]

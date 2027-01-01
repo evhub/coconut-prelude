@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52933370
+# __coconut_hash__ = 0x6c93fd40
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Math/Combinat/Trees/Nary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -722,7 +722,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numbers)  #313 (line in Coconu
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #318 (line in Coconut source)
 
-def addUniqueLabelsForest(forest: T.List[Node[_coconut_typevar_A_9]]) -> T.List[Node[(_coconut.typing.Tuple[_coconut_typevar_A_9, int])]]:  #318 (line in Coconut source)
+def addUniqueLabelsForest(forest: _coconut.typing.Sequence[Node[_coconut_typevar_A_9]]) -> T.List[Node[(_coconut.typing.Tuple[_coconut_typevar_A_9, int])]]:  #318 (line in Coconut source)
     """
     addUniqueLabelsForest :: Forest a -> Forest (a, Int)
     -- with a number for each node, from 1 at the first root
@@ -796,7 +796,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelDepthTree)  #360 (line in 
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #368 (line in Coconut source)
 
-def labelDepthForest(forest: T.List[Node[_coconut_typevar_A_12]]) -> T.List[Node[(_coconut.typing.Tuple[_coconut_typevar_A_12, int])]]:  #368 (line in Coconut source)
+def labelDepthForest(forest: _coconut.typing.Sequence[Node[_coconut_typevar_A_12]]) -> T.List[Node[(_coconut.typing.Tuple[_coconut_typevar_A_12, int])]]:  #368 (line in Coconut source)
     """
     labelDepthForest :: Forest a -> Forest (a, Int)
     """  #371 (line in Coconut source)
@@ -845,7 +845,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelNChildrenTree)  #393 (line
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #401 (line in Coconut source)
 
-def labelNChildrenForest(forest: T.List[Node[_coconut_typevar_A_14]]) -> T.List[Node[(_coconut.typing.Tuple[_coconut_typevar_A_14, int])]]:  #401 (line in Coconut source)
+def labelNChildrenForest(forest: _coconut.typing.Sequence[Node[_coconut_typevar_A_14]]) -> T.List[Node[(_coconut.typing.Tuple[_coconut_typevar_A_14, int])]]:  #401 (line in Coconut source)
     """
     labelNChildrenForest :: Forest a -> Forest (a, Int)
     """  #404 (line in Coconut source)

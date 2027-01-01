@@ -21,7 +21,7 @@ def ap(g: Gr[T.Any, T.Any]) -> T.List[int]:
     number = {v: n for n, v in enumerate(flatten(tree))}
     parent = {t.rootLabel: v.rootLabel for v in preorder(tree) for t in v.subForest}
 
-    def low(v: int, ts: T.List[Node[(int; int)]]) -> Node[(int; int)] =
+    def low(v: int, ts: Node[(int; int)][]) -> Node[(int; int)] =
         """A node with the least number that it or those below it have an edge to."""
         Node((v, min([number[v], *above, *(t.rootLabel[1] for t in ts)])), ts) where:
             above = [number[w] for w in pre(g, v) if w in number and w != parent.get(v)]

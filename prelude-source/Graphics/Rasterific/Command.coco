@@ -131,7 +131,7 @@ data Drawing[A](commands: _Commands, result: A) from Monadic[A]:
     @classmethod
     def __mempty__(cls) -> Drawing[Unit] = Drawing(_Commands(()), ())
 
-    def __mappend__(self, other: Drawing[A]) -> Drawing[A] =
+    def __mappend__[B](self, other: Drawing[B]) -> Drawing[A | B] =
         Drawing(self.commands.__mappend__(other.commands), other.result)
 
     def __repr__(self) -> str = f"<Drawing {list(self.commands.build())!r}>"

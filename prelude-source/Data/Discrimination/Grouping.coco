@@ -31,7 +31,7 @@ data Group[A](getKey: A -> T.Hashable):
     def __choose__(self, func: T.Any -> T.Any, other: T.Any) -> Group[T.Any] =
         Group(func ..> _either_key$(self.getKey, other.getKey))
 
-    def __mappend__(self, other: Group[A]) -> Group[A] =
+    def __mappend__(self, other: Group[T.Any]) -> Group[A] =
         Group(x => (self.getKey(x), other.getKey(x)))
 
     @staticmethod

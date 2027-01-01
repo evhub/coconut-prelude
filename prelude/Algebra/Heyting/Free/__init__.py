@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28bfc0a1
+# __coconut_hash__ = 0x4c523715
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Algebra/Heyting/Free/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -126,6 +126,7 @@ _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #42 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #44 (line in Coconut source)
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #52 (line in Coconut source)
 if TYPE_CHECKING:  #28 (line in Coconut source)
     class _coconut_data_fields_Free(_coconut.typing.Tuple['Expr[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #28 (line in Coconut source)
         __match_args__ = ('toExpr',)  #28 (line in Coconut source)
@@ -188,7 +189,7 @@ class Free(_coconut_data_fields_Free[_coconut_typevar_A_0], Monadic[_coconut_typ
             _or(self.toExpr, other.toExpr))  #49 (line in Coconut source)
 
 
-    def __implies__(self, other: Free[_coconut_typevar_A_0]) -> Free[_coconut_typevar_A_0]:  #52 (line in Coconut source)
+    def __implies__(self, other: Free[_coconut_typevar_B_4]) -> Free[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_4]]:  #52 (line in Coconut source)
         return Free(  #52 (line in Coconut source)
             _implies(self.toExpr, other.toExpr))  #53 (line in Coconut source)
 
@@ -204,7 +205,7 @@ class Free(_coconut_data_fields_Free[_coconut_typevar_A_0], Monadic[_coconut_typ
 
 
     @_coconut_tco  #62 (line in Coconut source)
-    def __leq__(self, other: Free[_coconut_typevar_A_0]) -> bool:  #62 (line in Coconut source)
+    def __leq__(self, other: Free[T.Any]) -> bool:  #62 (line in Coconut source)
         return _coconut_tail_call_of(isProvable)(implies(self, other))  #62 (line in Coconut source)
 
 
@@ -726,10 +727,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(retractFree)  #128 (line in Coc
 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #135 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #135 (line in Coconut source)
 
 @_coconut_tco  #138 (line in Coconut source)
-def substFree(x: Free[_coconut_typevar_A_3], func: _coconut.typing.Callable[[_coconut_typevar_A_3], Free[_coconut_typevar_B_4]]) -> Free[_coconut_typevar_B_4]:  #135 (line in Coconut source)
+def substFree(x: Free[_coconut_typevar_A_3], func: _coconut.typing.Callable[[_coconut_typevar_A_3], Free[_coconut_typevar_B_5]]) -> Free[_coconut_typevar_B_5]:  #135 (line in Coconut source)
     """
     substFree :: Free a -> (a -> Free b) -> Free b
     """  #138 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1fc006a
+# __coconut_hash__ = 0x58a28dd6
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/AdjacencyMap/Algorithm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -512,7 +512,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tree_values)  #212 (line in Co
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #218 (line in Coconut source)
 
-def isDfsForestOf(trees: T.List[Node[_coconut_typevar_A_9]], g: AdjacencyMap[_coconut_typevar_A_9]) -> bool:  #218 (line in Coconut source)
+def isDfsForestOf(trees: _coconut.typing.Sequence[Node[_coconut_typevar_A_9]], g: AdjacencyMap[_coconut_typevar_A_9]) -> bool:  #218 (line in Coconut source)
     """
     isDfsForestOf :: Ord a => Forest a -> AdjacencyMap a -> Bool
     -- whether some depth-first search of the graph would give this forest

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c855b12
+# __coconut_hash__ = 0x83e63072
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/Data/MultiSet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -140,6 +140,7 @@ else:  #28 (line in Coconut source)
 
 # (type checkers take what a data type iterates over from its fields' types)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #79 (line in Coconut source)
 if TYPE_CHECKING:  #33 (line in Coconut source)
     class _coconut_data_fields_MultiSet(_coconut.data_own.lt, _coconut.data_own.le, _coconut.data_own.gt, _coconut.data_own.ge, _coconut.data_own.contains, _coconut.data_own.getitem, _coconut.typing.Tuple['_coconut_typevar_A_0', ...], _coconut.data_fields_of[_coconut.typing.Tuple['T.Any']], _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
         __match_args__ = ('occurs',)  #33 (line in Coconut source)
@@ -239,7 +240,7 @@ class MultiSet(_coconut_data_fields_MultiSet[_coconut_typevar_A_0], _coconut.typ
 
 
     @_coconut_tco  #79 (line in Coconut source)
-    def __mappend__(self, other: MultiSet[_coconut_typevar_A_0]) -> MultiSet[_coconut_typevar_A_0]:  #79 (line in Coconut source)
+    def __mappend__(self, other: MultiSet[_coconut_typevar_B_0]) -> MultiSet[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #79 (line in Coconut source)
         return _coconut_tail_call_of(union)(self, other)  #79 (line in Coconut source)
 
 
@@ -583,10 +584,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOccur)  #273 (line in Coco
 
 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #285 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #285 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #285 (line in Coconut source)
 
 @_coconut_tco  #288 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_B_0], ms: MultiSet[_coconut_typevar_A_16]) -> MultiSet[_coconut_typevar_B_0]:  #285 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_B_1], ms: MultiSet[_coconut_typevar_A_16]) -> MultiSet[_coconut_typevar_B_1]:  #285 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> MultiSet a -> MultiSet b
     """  #288 (line in Coconut source)
@@ -601,10 +602,10 @@ mapMonotonic = map  #293 (line in Coconut source)
 
 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #296 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #296 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #296 (line in Coconut source)
 
 @_coconut_tco  #299 (line in Coconut source)
-def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_17], Maybe[_coconut_typevar_B_1]], ms: MultiSet[_coconut_typevar_A_17]) -> MultiSet[_coconut_typevar_B_1]:  #296 (line in Coconut source)
+def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_17], Maybe[_coconut_typevar_B_2]], ms: MultiSet[_coconut_typevar_A_17]) -> MultiSet[_coconut_typevar_B_2]:  #296 (line in Coconut source)
     """
     mapMaybe :: Ord b => (a -> Maybe b) -> MultiSet a -> MultiSet b
     """  #299 (line in Coconut source)
@@ -616,13 +617,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #296 (line in Coconu
 
 
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #305 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #305 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #305 (line in Coconut source)
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #305 (line in Coconut source)
 
 def mapEither(  #305 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_18], Either[_coconut_typevar_B_2, _coconut_typevar_C_0]],  #306 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_18], Either[_coconut_typevar_B_3, _coconut_typevar_C_0]],  #306 (line in Coconut source)
     ms: MultiSet[_coconut_typevar_A_18]) -> (  #307 (line in Coconut source)
-    _coconut.typing.Tuple[MultiSet[_coconut_typevar_B_2], MultiSet[_coconut_typevar_C_0]]):  #308 (line in Coconut source)
+    _coconut.typing.Tuple[MultiSet[_coconut_typevar_B_3], MultiSet[_coconut_typevar_C_0]]):  #308 (line in Coconut source)
     """
     mapEither :: (Ord b, Ord c) => (a -> Either b c) -> MultiSet a -> (MultiSet b, MultiSet c)
     """  #311 (line in Coconut source)
@@ -637,10 +638,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEither)  #305 (line in Cocon
 
 
 _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #319 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #319 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #319 (line in Coconut source)
 
 @_coconut_tco  #322 (line in Coconut source)
-def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_19], _coconut.typing.Iterable[_coconut_typevar_B_3]], ms: MultiSet[_coconut_typevar_A_19]) -> MultiSet[_coconut_typevar_B_3]:  #319 (line in Coconut source)
+def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_19], _coconut.typing.Iterable[_coconut_typevar_B_4]], ms: MultiSet[_coconut_typevar_A_19]) -> MultiSet[_coconut_typevar_B_4]:  #319 (line in Coconut source)
     """
     concatMap :: Ord b => (a -> [b]) -> MultiSet a -> MultiSet b
     """  #322 (line in Coconut source)
@@ -651,10 +652,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #319 (line in Cocon
 
 
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #326 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #326 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #326 (line in Coconut source)
 
 @_coconut_tco  #329 (line in Coconut source)
-def unionsMap(func: _coconut.typing.Callable[[_coconut_typevar_A_20], MultiSet[_coconut_typevar_B_4]], ms: MultiSet[_coconut_typevar_A_20]) -> MultiSet[_coconut_typevar_B_4]:  #326 (line in Coconut source)
+def unionsMap(func: _coconut.typing.Callable[[_coconut_typevar_A_20], MultiSet[_coconut_typevar_B_5]], ms: MultiSet[_coconut_typevar_A_20]) -> MultiSet[_coconut_typevar_B_5]:  #326 (line in Coconut source)
     """
     unionsMap :: Ord b => (a -> MultiSet b) -> MultiSet a -> MultiSet b
     """  #329 (line in Coconut source)
@@ -666,10 +667,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsMap)  #326 (line in Cocon
 
 
 _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #335 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #335 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #335 (line in Coconut source)
 
 @_coconut_tco  #339 (line in Coconut source)
-def bind(ms: MultiSet[_coconut_typevar_A_21], func: _coconut.typing.Callable[[_coconut_typevar_A_21], MultiSet[_coconut_typevar_B_5]]) -> MultiSet[_coconut_typevar_B_5]:  #335 (line in Coconut source)
+def bind(ms: MultiSet[_coconut_typevar_A_21], func: _coconut.typing.Callable[[_coconut_typevar_A_21], MultiSet[_coconut_typevar_B_6]]) -> MultiSet[_coconut_typevar_B_6]:  #335 (line in Coconut source)
     """
     bind :: Ord b => MultiSet a -> (a -> MultiSet b) -> MultiSet b
     -- (it can't be a Monad in Haskell, as b has to be an Ord)
@@ -697,10 +698,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #343 (line in Coconut so
 
 
 _coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #353 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #353 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #353 (line in Coconut source)
 
 @_coconut_tco  #357 (line in Coconut source)
-def fold(func: _coconut.typing.Callable[[_coconut_typevar_A_23, _coconut_typevar_B_6], _coconut_typevar_B_6], z: _coconut_typevar_B_6, ms: MultiSet[_coconut_typevar_A_23]) -> _coconut_typevar_B_6:  #353 (line in Coconut source)
+def fold(func: _coconut.typing.Callable[[_coconut_typevar_A_23, _coconut_typevar_B_7], _coconut_typevar_B_7], z: _coconut_typevar_B_7, ms: MultiSet[_coconut_typevar_A_23]) -> _coconut_typevar_B_7:  #353 (line in Coconut source)
     """
     fold :: (a -> b -> b) -> b -> MultiSet a -> b
     -- a right fold over every occurrence
@@ -712,10 +713,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #353 (line in Coconut so
 
 
 _coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #361 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #361 (line in Coconut source)
+_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #361 (line in Coconut source)
 
 @_coconut_tco  #365 (line in Coconut source)
-def foldOccur(func: _coconut.typing.Callable[[_coconut_typevar_A_24, int, _coconut_typevar_B_7], _coconut_typevar_B_7], z: _coconut_typevar_B_7, ms: MultiSet[_coconut_typevar_A_24]) -> _coconut_typevar_B_7:  #361 (line in Coconut source)
+def foldOccur(func: _coconut.typing.Callable[[_coconut_typevar_A_24, int, _coconut_typevar_B_8], _coconut_typevar_B_8], z: _coconut_typevar_B_8, ms: MultiSet[_coconut_typevar_A_24]) -> _coconut_typevar_B_8:  #361 (line in Coconut source)
     """
     foldOccur :: (a -> Occur -> b -> b) -> b -> MultiSet a -> b
     -- a right fold over the different elements

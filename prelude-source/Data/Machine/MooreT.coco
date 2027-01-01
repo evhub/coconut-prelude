@@ -49,7 +49,7 @@ data MooreT[A, B](runMooreT: T.Any):
             )
         )
 
-    def __mappend__(self, other: MooreT[A, B]) -> MooreT[A, B] = self._with(
+    def __mappend__(self, other: MooreT[T.Any, T.Any]) -> MooreT[A, B] = self._with(
         mappend, other
     )
 

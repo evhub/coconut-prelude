@@ -45,7 +45,7 @@ data Seq[A](*items: A) from Monadic[A]:
         *(y for x in self for y in func(x))
     )
 
-    def __mappend__(self, other: Seq[A]) -> Seq[A] = Seq(*self, *other)
+    def __mappend__[B](self, other: Seq[B]) -> Seq[A | B] = Seq(*self, *other)
 
     @staticmethod
     def __mempty__() -> Seq[T.Any] = Seq()
@@ -53,7 +53,7 @@ data Seq[A](*items: A) from Monadic[A]:
     @staticmethod
     def __empty__() -> Seq[T.Any] = Seq()
 
-    def __alt__(self, other: Seq[A]) -> Seq[A] = Seq(*self, *other)
+    def __alt__[B](self, other: Seq[B]) -> Seq[A | B] = Seq(*self, *other)
 
     def __traverse__(self, func: T.Any) -> T.Any = fmap(
         fromList, traverse(func, list(self))

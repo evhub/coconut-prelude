@@ -47,7 +47,7 @@ union SCC[A]:
     --  a list of mutually reachable vertices
     """
     data AcyclicSCC(vertex: A)
-    data CyclicSCC(vertices: T.List[A])
+    data CyclicSCC(vertices: A[])
 
     with:
         case def __toList__:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd566a055
+# __coconut_hash__ = 0x8e2a27ce
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Sequence/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -161,6 +161,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (l
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #59 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #69 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #78 (line in Coconut source)
 class NESeq(Seq[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #59 (line in Coconut source)
     """
     data NESeq a = a :<|| Seq a
@@ -189,7 +190,7 @@ class NESeq(Seq[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_
             *Seq(*self).__bind__(func))  #75 (line in Coconut source)
 
 
-    def __mappend__(self, other: Seq[_coconut_typevar_A_0]) -> NESeq[_coconut_typevar_A_0]:  #78 (line in Coconut source)
+    def __mappend__(self, other: Seq[_coconut_typevar_B_2]) -> NESeq[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  #78 (line in Coconut source)
         return NESeq(*self, *other)  #78 (line in Coconut source)
 
 

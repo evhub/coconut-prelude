@@ -1,0 +1,169 @@
+"""
+Graphics.Gloss.Data.Extent (the gloss-algorithms package): rectangles whose sides
+are at whole numbers.
+"""
+
+from prelude.base.classes import alt
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Graphics.Gloss.Data.Point import Point
+from prelude.Graphics.Gloss.Data.Quad import allQuads, NE, NW, Quad, SE, SW
+from prelude.Graphics.Gloss.Geometry.Line import intersectSegHorzSeg, intersectSegVertSeg
+
+#: type Coord = (Int, Int)
+type Coord = (int; int)
+
+
+data Extent(north: int, south: int, east: int, west: int):
+    """
+    data Extent
+    -- made by makeExtent. What's on its south and west sides is in it
+    """
+
+
+def makeExtent(north: int, south: int, east: int, west: int) -> Extent =
+    """
+    makeExtent :: Int -> Int -> Int -> Int -> Extent
+    """
+    (
+        Extent(north, south, east, west) if north >= south and east >= west
+        else error("Graphics.Gloss.Geometry.Extent.makeExtent: invalid extent")
+    )
+
+
+def takeExtent(extent: Extent) -> (int; int; int; int) =
+    """
+    takeExtent :: Extent -> (Int, Int, Int, Int)
+    -- north, south, east, and west
+    """
+    (extent.north, extent.south, extent.east, extent.west)
+
+
+def squareExtent(size: int) -> Extent =
+    """
+    squareExtent :: Int -> Extent
+    """
+    Extent(size, 0, size, 0)
+
+
+def sizeOfExtent(extent: Extent) -> (int; int) =
+    """
+    sizeOfExtent :: Extent -> (Int, Int)
+    """
+    (extent.east - extent.west, extent.north - extent.south)
+
+
+def isUnitExtent(extent: Extent) -> bool =
+    """
+    isUnitExtent :: Extent -> Bool
+    """
+    sizeOfExtent(extent) == (1, 1)
+
+
+def coordInExtent(extent: Extent, place: Coord) -> bool =
+    """
+    coordInExtent :: Extent -> Coord -> Bool
+    """
+    extent.west <= place[0] < extent.east and extent.south <= place[1] < extent.north
+
+
+def pointInExtent(extent: Extent, p: Point) -> bool =
+    """
+    pointInExtent :: Extent -> Point -> Bool
+    -- with every side
+    """
+    extent.west <= p[0] <= extent.east and extent.south <= p[1] <= extent.north
+
+
+def centerCoordOfExtent(extent: Extent) -> Coord =
+    """
+    centerCoordOfExtent :: Extent -> (Int, Int)
+    """
+    (extent.west + width // 2, extent.south + height // 2) where:
+        width, height = sizeOfExtent(extent)
+
+
+def cutQuadOfExtent(quad: Quad, extent: Extent) -> Extent:
+    """
+    cutQuadOfExtent :: Quad -> Extent -> Extent
+    """
+    n, s, e, w = takeExtent(extent)
+    tall, wide = (n - s) // 2, (e - w) // 2
+    match quad:
+        case NW():
+            return Extent(n, s + tall, e - wide, w)
+        case NE():
+            return Extent(n, s + tall, e, w + wide)
+        case SW():
+            return Extent(n - tall, s, e - wide, w)
+        case SE():
+            return Extent(n - tall, s, e, w + wide)
+
+
+def quadOfCoord(extent: Extent, place: Coord) -> Maybe[Quad] =
+    """
+    quadOfCoord :: Extent -> Coord -> Maybe Quad
+    """
+    next(
+        (Just(q) for q in allQuads if coordInExtent(cutQuadOfExtent(q, extent), place)),
+        nothing,
+    )
+
+
+def pathToCoord(extent: Extent, place: Coord) -> Maybe[Quad[]] =
+    """
+    pathToCoord :: Extent -> Coord -> Maybe [Quad]
+    -- the quarters, each of the one before, down to the square of a place
+    """
+    (
+        Just([]) if isUnitExtent(extent)
+        else quadOfCoord(extent, place).__bind__(
+            quad => pathToCoord(cutQuadOfExtent(quad, extent), place).__fmap__(
+                rest => [quad, *rest]
+            )
+        )
+    )
+
+
+def intersectSegExtent(p1: Point, p2: Point, extent: Extent) -> Maybe[Point] =
+    """
+    intersectSegExtent :: Point -> Point -> Extent -> Maybe Point
+    -- the first place, from p1, where a segment crosses the edge of an extent.
+    --  Nothing if it starts inside
+    """
+    (
+        ((intersectSegHorzSeg(p1, p2, s, w, e) if y < s else nothing)
+        `alt` (intersectSegHorzSeg(p1, p2, n, w, e) if y > n else nothing))
+        `alt` (intersectSegVertSeg(p1, p2, w, s, n) if x < w else nothing)
+    ) `alt` (intersectSegVertSeg(p1, p2, e, s, n) if x > e else nothing) where:
+        x, y = p1
+        n, s, e, w = takeExtent(extent)
+
+
+def touchesSegExtent(p1: Point, p2: Point, extent: Extent) -> bool =
+    """
+    touchesSegExtent :: Point -> Point -> Extent -> Bool
+    """
+    (
+        pointInExtent(extent, p1)
+        or pointInExtent(extent, p2)
+        or intersectSegExtent(p1, p2, extent) `isinstance` Just
+    )
+
+
+__all__ = [
+    "Extent",
+    "Coord",
+    "makeExtent",
+    "takeExtent",
+    "squareExtent",
+    "sizeOfExtent",
+    "isUnitExtent",
+    "coordInExtent",
+    "pointInExtent",
+    "centerCoordOfExtent",
+    "cutQuadOfExtent",
+    "quadOfCoord",
+    "pathToCoord",
+    "intersectSegExtent",
+    "touchesSegExtent",
+]

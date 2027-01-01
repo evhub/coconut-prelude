@@ -272,7 +272,7 @@ def errorBundlePrettyWith(
     "".join(
         map((src, err) => \format(_line_at(src), src.pos, err), sources, errors)
     ) where:
-        errors = [bundle.bundleErrors.head] + bundle.bundleErrors.tail
+        errors = [bundle.bundleErrors.head, *bundle.bundleErrors.tail]
         sources = _moves(map(errorOffset, errors), _source(bundle.bundlePosState))
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65e04ea3
+# __coconut_hash__ = 0xa6eec3c3
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/tests/test_layout.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -247,32 +247,39 @@ def examples(doc: str) -> _coconut.typing.Sequence[str]:  #141 (line in Coconut 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(examples)  #141 (line in Coconut source)
 
 
-def test_docstrings() -> None:  #152 (line in Coconut source)
+def test_finding_examples() -> None:  #152 (line in Coconut source)
     assert examples("Some\n\n    x = 1\n\n    f(\n        x\n    )\n\ntext") == [  #153 (line in Coconut source)
         "x = 1\n\nf(\n    x\n)",]  #154 (line in Coconut source)
-    root = Path(prelude.__file__).parent  #156 (line in Coconut source)
-    docs = [  #157 (line in Coconut source)
-        (path.relative_to(root), ("" if (__coconut_none_coalesce_0__ := ast.get_docstring(node)) is None else __coconut_none_coalesce_0__))  #158 (line in Coconut source)
-        for path in root.rglob("*.py")  #159 (line in Coconut source)
-        for node in ast.walk(ast.parse(path.read_text("utf-8")))  #160 (line in Coconut source)
-        if (isinstance)(node, (  #161 (line in Coconut source)
-            ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))]  #162 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_finding_examples)  #152 (line in Coconut source)
+
+
+@pytest.mark.parametrize("part", range(8))  #158 (line in Coconut source)
+@_coconut_lazy_annotated  #159 (line in Coconut source)
+def test_docstrings(part: int) -> None:  #159 (line in Coconut source)
+    # (in parts, since all of them together take minutes on a slow machine)
+    root = Path(prelude.__file__).parent  #161 (line in Coconut source)
+    modules = [  #162 (line in Coconut source)
+        (path.relative_to(root), ast.parse(path.read_text("utf-8")))  #163 (line in Coconut source)
+        for path in sorted(root.rglob("*.py"))[part::8]]  #164 (line in Coconut source)
+    docs = [  #166 (line in Coconut source)
+        (path, ("" if (__coconut_none_coalesce_0__ := ast.get_docstring(node)) is None else __coconut_none_coalesce_0__))  #167 (line in Coconut source)
+        for path, module in modules  #168 (line in Coconut source)
+        for node in ast.walk(module)  #169 (line in Coconut source)
+        if (isinstance)(node, (  #170 (line in Coconut source)
+            ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))]  #171 (line in Coconut source)
     # (a \n or \x00 has to be written with two backslashes, or it's the character itself)
-    assert [path for path, doc in docs if re.search(r"[\x00-\x09\x0b-\x1f]", doc)] == []  #166 (line in Coconut source)
-    modules = [  #167 (line in Coconut source)
-        (path.relative_to(root), ast.get_docstring(ast.parse(path.read_text("utf-8"))))  #168 (line in Coconut source)
-        for path in root.rglob("*.py")]  #169 (line in Coconut source)
-    continued = [  #171 (line in Coconut source)
-        f"{path}: {example}"  #172 (line in Coconut source)
-        for path, doc in modules  #173 (line in Coconut source)
-        for example in examples(("" if doc is None else doc))  #174 (line in Coconut source)
-        if unparenthesized(example)]  #175 (line in Coconut source)
-    assert continued == [] and len(docs) > 10000  #177 (line in Coconut source)
+    assert [path for path, doc in docs if re.search(r"[\x00-\x09\x0b-\x1f]", doc)] == []  #175 (line in Coconut source)
+    continued = [  #176 (line in Coconut source)
+        f"{path}: {example}"  #177 (line in Coconut source)
+        for path, module in modules  #178 (line in Coconut source)
+        for example in examples(((("" if _coconut_x is None else _coconut_x) for _coconut_x in (ast.get_docstring(module),)).__next__() if TYPE_CHECKING else (lambda _coconut_x: ("" if _coconut_x is None else _coconut_x))(ast.get_docstring(module))))  #179 (line in Coconut source)
+        if unparenthesized(example)]  #180 (line in Coconut source)
+    assert continued == [] and len(docs) > 1000  #182 (line in Coconut source)
 
 
 # imports each module in a process of its own, with only the Prelude already loaded
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_docstrings)  #152 (line in Coconut source)
-
 
 IMPORT_EACH = """
 import os, sys
@@ -287,33 +294,33 @@ for name in sys.argv[1:]:
             print(name, repr(err), flush=True)
         os._exit(0)
     os.waitpid(pid, 0)
-"""  #194 (line in Coconut source)
+"""  #199 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def import_each(cwd: Path, names: _coconut.typing.Sequence[str]) -> str:  #197 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda result: result.stdout + result.stderr)))(subprocess.run([sys.executable, "-c", IMPORT_EACH, *names], capture_output=True, text=True, cwd=cwd))  #198 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
+def import_each(cwd: Path, names: _coconut.typing.Sequence[str]) -> str:  #202 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda result: result.stdout + result.stderr)))(subprocess.run([sys.executable, "-c", IMPORT_EACH, *names], capture_output=True, text=True, cwd=cwd))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(import_each)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(import_each)  #202 (line in Coconut source)
 
 
-@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")  #203 (line in Coconut source)
-@pytest.mark.parametrize("part", range(8))  #204 (line in Coconut source)
-@_coconut_lazy_annotated  #205 (line in Coconut source)
-def test_any_module_can_be_imported_first(part: int) -> None:  #205 (line in Coconut source)
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")  #208 (line in Coconut source)
+@pytest.mark.parametrize("part", range(8))  #209 (line in Coconut source)
+@_coconut_lazy_annotated  #210 (line in Coconut source)
+def test_any_module_can_be_imported_first(part: int) -> None:  #210 (line in Coconut source)
     # (modules that import each other might only work if one of them comes first;
     #  in parts, since all of them together take minutes on a slow machine)
-    root = Path(prelude.__file__).parent  #208 (line in Coconut source)
-    paths = [  #209 (line in Coconut source)
-        path.relative_to(root.parent).with_suffix("").parts  #210 (line in Coconut source)
-        for path in root.rglob("*.py")]  #211 (line in Coconut source)
-    names = [  #213 (line in Coconut source)
-        ".".join(parts[:-1] if parts[-1] == "__init__" else parts)  #214 (line in Coconut source)
-        for parts in paths if "tests" not in parts and parts[-1] not in (  #215 (line in Coconut source)
-            "__main__", "__coconut__")]  #216 (line in Coconut source)
-    results = (  #219 (line in Coconut source)
-        (list)(  #223 (line in Coconut source)
-        thread_map(  #220 (line in Coconut source)
-            _coconut_partial(import_each, root.parent), [names[part + 8 * i::32] for i in range(4)])))  #221 (line in Coconut source)
-    assert results == ["",] * 4 and len(names) > 500  #225 (line in Coconut source)
+    root = Path(prelude.__file__).parent  #213 (line in Coconut source)
+    paths = [  #214 (line in Coconut source)
+        path.relative_to(root.parent).with_suffix("").parts  #215 (line in Coconut source)
+        for path in root.rglob("*.py")]  #216 (line in Coconut source)
+    names = [  #218 (line in Coconut source)
+        ".".join(parts[:-1] if parts[-1] == "__init__" else parts)  #219 (line in Coconut source)
+        for parts in paths if "tests" not in parts and parts[-1] not in (  #220 (line in Coconut source)
+            "__main__", "__coconut__")]  #221 (line in Coconut source)
+    results = (  #224 (line in Coconut source)
+        (list)(  #228 (line in Coconut source)
+        thread_map(  #225 (line in Coconut source)
+            _coconut_partial(import_each, root.parent), [names[part + 8 * i::32] for i in range(4)])))  #226 (line in Coconut source)
+    assert results == ["",] * 4 and len(names) > 500  #230 (line in Coconut source)

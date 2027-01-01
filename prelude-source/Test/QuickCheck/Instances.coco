@@ -61,6 +61,7 @@ import prelude.Data.Poly.Laurent as _Laurent
 import prelude.Data.Poly.Multi as _MultiPoly
 import prelude.Data.Set.Ordered as _OSet
 import prelude.Data.SortedList as _SortedList
+import prelude.Money as _Money
 
 
 def _via(
@@ -395,6 +396,30 @@ type _Branch = NonEmpty[Natural]
 _via(Version, () => _Branch, branch => Version([int(n) for n in toList(branch)], []), v => NonEmpty(
     Natural(v.versionBranch[0]), v.versionBranch[1:] |> map$(Natural)
 ))
+
+# Money:
+
+type _Positive = (Positive[int]; Positive[int])
+
+
+def _ratio(x: _Positive) -> _Fraction = _Fraction(x[0].getPositive, x[1].getPositive)
+
+
+def _parts(r: _Fraction) -> _Positive = (Positive(r.numerator), Positive(r.denominator))
+
+
+_via(
+    _Money.Discrete,
+    (c=str) => T.Tuple[c, _Positive, int],
+    (def ((c, size, amount)) => _Money.Discrete(c, _ratio(size), amount)),
+    (def ((c, size, amount)) => (c, _parts(size), amount)),
+)
+_via(
+    _Money.ExchangeRate,
+    (a=str, b=str) => T.Tuple[a, b, _Positive],
+    (def ((a, b, rate)) => _Money.ExchangeRate(a, b, _ratio(rate))),
+    (def ((a, b, rate)) => (a, b, _parts(rate))),
+)
 
 
 __all__: T.List[str] = []

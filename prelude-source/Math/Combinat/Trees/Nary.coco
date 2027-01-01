@@ -315,7 +315,7 @@ def _numbers(forest: Forest) -> T.List[Node[int]] = [
 ]
 
 
-def addUniqueLabelsForest[A](forest: T.List[Node[A]]) -> T.List[Node[(A; int)]] =
+def addUniqueLabelsForest[A](forest: Node[A][]) -> T.List[Node[(A; int)]] =
     """
     addUniqueLabelsForest :: Forest a -> Forest (a, Int)
     -- with a number for each node, from 1 at the first root
@@ -365,7 +365,7 @@ def labelDepthTree[A](tree: Node[A]) -> Node[(A; int)] =
     _with_depth(0, tree)
 
 
-def labelDepthForest[A](forest: T.List[Node[A]]) -> T.List[Node[(A; int)]] =
+def labelDepthForest[A](forest: Node[A][]) -> T.List[Node[(A; int)]] =
     """
     labelDepthForest :: Forest a -> Forest (a, Int)
     """
@@ -398,7 +398,7 @@ def labelNChildrenTree[A](tree: Node[A]) -> Node[(A; int)] =
     foldTree((x, children) => Node((x, len(children)), children), tree)
 
 
-def labelNChildrenForest[A](forest: T.List[Node[A]]) -> T.List[Node[(A; int)]] =
+def labelNChildrenForest[A](forest: Node[A][]) -> T.List[Node[(A; int)]] =
     """
     labelNChildrenForest :: Forest a -> Forest (a, Int)
     """

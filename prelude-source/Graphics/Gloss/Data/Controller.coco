@@ -1,0 +1,23 @@
+"""
+Graphics.Gloss.Data.Controller (the gloss package): changing what a window shows
+from elsewhere in the program.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Graphics.Gloss.Data.ViewPort import ViewPort
+
+
+data Controller(
+    controllerSetRedraw: IO[T.Any],
+    controllerModifyViewPort: (ViewPort -> IO[ViewPort]) -> IO[T.Any],
+):
+    """
+    data Controller = Controller {controllerSetRedraw :: IO (), controllerModifyViewPort :: (ViewPort -> IO ViewPort) -> IO ()}
+    -- an action that says that the picture has changed, and a function to
+    --  change which part of it is shown
+    """
+
+
+__all__ = ["Controller"]

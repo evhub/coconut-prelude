@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1807b8fc
+# __coconut_hash__ = 0x1e5ca712
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/Lifted.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -370,11 +370,13 @@ class _coconut_union_Lifted(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
 
     if TYPE_CHECKING:  #49 (line in Coconut source)
         @_coconut_tco  #49 (line in Coconut source)
-        def __leq__(self: _coconut.typing.Union[Bottom[_coconut_typevar_A_0], Lift[_coconut_typevar_A_0]], other: Lifted[_coconut_typevar_A_0]) -> bool:  # pyright: ignore[reportGeneralTypeIssues]  #49 (line in Coconut source)
+        def __leq__(self: _coconut.typing.Union[Bottom[_coconut_typevar_A_0], Lift[_coconut_typevar_A_0]], other: Lifted[T.Any]) -> bool:  # pyright: ignore[reportGeneralTypeIssues]  #49 (line in Coconut source)
 
-            if _coconut.isinstance(self, Lift) and _coconut.isinstance(other, Lift):  #51 (line in Coconut source)
+            _coconut_case_item_0 = other  #51 (line in Coconut source)
+            if _coconut.isinstance(self, Lift) and _coconut.bool():  #51 (line in Coconut source)
+                assert _coconut.isinstance(_coconut_case_item_0, Lift)  #51 (line in Coconut source)
                 _coconut_case_x_2 = self.x  #51 (line in Coconut source)
-                y = other.x  #51 (line in Coconut source)
+                y = _coconut_case_item_0.x  #51 (line in Coconut source)
                 return leq(_coconut_case_x_2, y)  #51 (line in Coconut source)
             _coconut_case_x_3 = self  #52 (line in Coconut source)
             return (_coconut.isinstance)(_coconut_case_x_3, Bottom)  #52 (line in Coconut source)
@@ -382,7 +384,7 @@ class _coconut_union_Lifted(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
 
     else:  #49 (line in Coconut source)
         @_coconut_tco  #49 (line in Coconut source)
-        @_coconut_match_params('2 self, other', {"other": 'Lifted[_coconut_typevar_A_0]', "return": 'bool'}, classdict=_coconut.locals())  #49 (line in Coconut source)
+        @_coconut_match_params('2 self, other', {"other": 'Lifted[T.Any]', "return": 'bool'}, classdict=_coconut.locals())  #49 (line in Coconut source)
         def __leq__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)
 
             _coconut_match_check_4 = False  # type: _coconut.bool  #49 (line in Coconut source)

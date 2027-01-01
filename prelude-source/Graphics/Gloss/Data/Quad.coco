@@ -1,0 +1,22 @@
+"""
+Graphics.Gloss.Data.Quad (the gloss-algorithms package): the quarters of a square.
+"""
+
+from prelude.base.deriving import deriving, Enum
+
+
+@deriving(Enum)
+union Quad:
+    """
+    data Quad = NW | NE | SW | SE
+    """
+    data NW()
+    data NE()
+    data SW()
+    data SE()
+
+
+#: allQuads :: [Quad]
+allQuads: Quad[] = [NW(), NE(), SW(), SE()]
+
+__all__ = ["Quad", "NW", "NE", "SW", "SE", "allQuads"]

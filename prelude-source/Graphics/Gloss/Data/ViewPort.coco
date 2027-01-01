@@ -1,0 +1,48 @@
+"""
+Graphics.Gloss.Data.ViewPort (the gloss package): which part of a picture a
+window shows.
+"""
+
+from prelude.Graphics.Gloss.Data.Picture import Picture, Rotate, Scale, Translate
+from prelude.Graphics.Gloss.Data.Point import Point
+from prelude.Graphics.Gloss.Data.Vector import mulSV, rotateV, subV, Vector
+from prelude.Graphics.Gloss.Geometry.Angle import degToRad
+
+
+data ViewPort(
+    viewPortTranslate: Vector = (0.0, 0.0),
+    viewPortRotate: float = 0.0,
+    viewPortScale: float = 1.0,
+):
+    """
+    data ViewPort = ViewPort {viewPortTranslate :: (Float, Float), viewPortRotate :: Float, viewPortScale :: Float}
+    """
+    __record_syntax__ = True
+
+
+#: viewPortInit :: ViewPort
+viewPortInit = ViewPort()
+
+
+def applyViewPortToPicture(port: ViewPort, picture: Picture) -> Picture =
+    """
+    applyViewPortToPicture :: ViewPort -> Picture -> Picture
+    """
+    Scale(
+        port.viewPortScale,
+        port.viewPortScale,
+        Rotate(port.viewPortRotate, Translate(*port.viewPortTranslate, picture)),
+    )
+
+
+def invertViewPort(port: ViewPort, p: Point) -> Point =
+    """
+    invertViewPort :: ViewPort -> Point -> Point
+    -- the point of the picture that's at a point of the window
+    """
+    p |> mulSV$(1 / port.viewPortScale) |> rotateV$(degToRad(port.viewPortRotate)) |> subV$(
+        ?, port.viewPortTranslate
+    )
+
+
+__all__ = ["ViewPort", "viewPortInit", "applyViewPortToPicture", "invertViewPort"]

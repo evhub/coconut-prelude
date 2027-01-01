@@ -59,7 +59,7 @@ union Interval[A]:
         def _nothing(self, exc: Exception) -> Interval[T.Any] = empty
         def _nearest(self, x: T.Any) -> Interval[T.Any] = empty
 
-        def __mappend__(self, other: Interval[A]) -> Interval[A] = _Internal.hull(
+        def __mappend__[B](self, other: Interval[B]) -> Interval[A | B] = _Internal.hull(
             self, other
         )
 

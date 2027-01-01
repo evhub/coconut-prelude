@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c1cc56f
+# __coconut_hash__ = 0x8a93b691
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Monoid/SemiDirectProduct.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -150,7 +150,7 @@ class Semi(_coconut_data_fields_Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]
         if _coconut.namedtuple_fields_use_overrides: (value, action,) = _coconut.data_field_getters(2)  #16 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
 
-    def __mappend__(self, other: Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]) -> Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]:  #21 (line in Coconut source)
+    def __mappend__(self, other: Semi[T.Any, T.Any]) -> Semi[_coconut_typevar_S_0, _coconut_typevar_M_0]:  #21 (line in Coconut source)
         return Semi(  #22 (line in Coconut source)
             mappend(self.value, act(self.action, other.value)),  #23 (line in Coconut source)
             mappend(self.action, other.action))  #24 (line in Coconut source)

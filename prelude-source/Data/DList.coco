@@ -37,13 +37,13 @@ class DList[A](Rope, Monadic[A]):
         other `isinstance` DList and toList(self) == toList(other)
     )
 
-    def __lt__(self, other: DList[A]) -> bool = toList(self) < toList(other)
+    def __lt__(self, other: DList[T.Any]) -> bool = toList(self) < toList(other)
 
-    def __le__(self, other: DList[A]) -> bool = toList(self) <= toList(other)
+    def __le__(self, other: DList[T.Any]) -> bool = toList(self) <= toList(other)
 
-    def __gt__(self, other: DList[A]) -> bool = toList(self) > toList(other)
+    def __gt__(self, other: DList[T.Any]) -> bool = toList(self) > toList(other)
 
-    def __ge__(self, other: DList[A]) -> bool = toList(self) >= toList(other)
+    def __ge__(self, other: DList[T.Any]) -> bool = toList(self) >= toList(other)
 
     def __hash__(self) -> int = hash(tuple(self))
 

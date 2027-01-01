@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2e0c7ed
+# __coconut_hash__ = 0x9f180bf7
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/Data/Heap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -175,6 +175,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_sorted)  #44 (line in Coc
 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #51 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #98 (line in Coconut source)
 if TYPE_CHECKING:  #51 (line in Coconut source)
     class _coconut_data_fields_Heap(_coconut.data_own.lt, _coconut.data_own.contains, _coconut.data_own.getitem, _coconut.typing.Tuple['_coconut_typevar_A_1', ...], _coconut.data_fields_of[_coconut.typing.Tuple['T.Any', 'T.Any']], _coconut.typing.Generic[_coconut_typevar_A_1]):  #51 (line in Coconut source)
         __match_args__ = ('total', 'tree')  #51 (line in Coconut source)
@@ -277,7 +278,7 @@ class Heap(_coconut_data_fields_Heap[_coconut_typevar_A_1], _coconut.typing.Gene
 
 
     @_coconut_tco  #98 (line in Coconut source)
-    def __mappend__(self, other: Heap[_coconut_typevar_A_1]) -> Heap[_coconut_typevar_A_1]:  #98 (line in Coconut source)
+    def __mappend__(self, other: Heap[_coconut_typevar_B_0]) -> Heap[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_0]]:  #98 (line in Coconut source)
         return _coconut_tail_call_of(union)(self, other)  #98 (line in Coconut source)
 
     # (a Heap is Foldable, but not a Functor: see map)
@@ -288,7 +289,7 @@ class Heap(_coconut_data_fields_Heap[_coconut_typevar_A_1], _coconut.typing.Gene
 
 _coconut_typevar_P_0 = _coconut.typing.TypeVar("_coconut_typevar_P_0", infer_variance=True)  #104 (line in Coconut source)
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #104 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #118 (line in Coconut source)
 if TYPE_CHECKING:  #104 (line in Coconut source)
     class _coconut_data_fields_Entry(_coconut.data_own.lt, _coconut.typing.Tuple['_coconut_typevar_P_0', '_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_P_0, _coconut_typevar_A_2]):  #104 (line in Coconut source)
         __match_args__ = ('priority', 'payload')  #104 (line in Coconut source)
@@ -342,7 +343,7 @@ class Entry(_coconut_data_fields_Entry[_coconut_typevar_P_0, _coconut_typevar_A_
 
     @_coconut_tco  #118 (line in Coconut source)
     def __fmap__(  #118 (line in Coconut source)
-        self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_0]) -> Entry[_coconut_typevar_P_0, _coconut_typevar_B_0]:  #119 (line in Coconut source)
+        self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1]) -> Entry[_coconut_typevar_P_0, _coconut_typevar_B_1]:  #119 (line in Coconut source)
         return _coconut_tail_call_of(Entry)(  #118 (line in Coconut source)
             self.priority, func(self.payload))  #119 (line in Coconut source)
 
@@ -624,10 +625,10 @@ else:  #235 (line in Coconut source)
 
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #245 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #245 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #245 (line in Coconut source)
 
 @_coconut_tco  #248 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_B_1], heap: Heap[_coconut_typevar_A_13]) -> Heap[_coconut_typevar_B_1]:  #245 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_B_2], heap: Heap[_coconut_typevar_A_13]) -> Heap[_coconut_typevar_B_2]:  #245 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> Heap a -> Heap b
     """  #248 (line in Coconut source)
@@ -638,10 +639,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #245 (line in Coconut sou
 
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #252 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #252 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #252 (line in Coconut source)
 
 @_coconut_tco  #256 (line in Coconut source)
-def mapMonotonic(func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_B_2], heap: Heap[_coconut_typevar_A_14]) -> Heap[_coconut_typevar_B_2]:  #252 (line in Coconut source)
+def mapMonotonic(func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_B_3], heap: Heap[_coconut_typevar_A_14]) -> Heap[_coconut_typevar_B_3]:  #252 (line in Coconut source)
     """
     mapMonotonic :: Ord b => (a -> b) -> Heap a -> Heap b
     -- map, for a func that keeps the elements in order
@@ -668,9 +669,9 @@ mapM = traverse  #268 (line in Coconut source)
 
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #271 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #271 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #271 (line in Coconut source)
 
-def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_15], Heap[_coconut_typevar_B_3]], heap: Heap[_coconut_typevar_A_15]) -> Heap[_coconut_typevar_B_3]:  #271 (line in Coconut source)
+def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_15], Heap[_coconut_typevar_B_4]], heap: Heap[_coconut_typevar_A_15]) -> Heap[_coconut_typevar_B_4]:  #271 (line in Coconut source)
     """
     concatMap :: (a -> Heap b) -> Heap a -> Heap b
     """  #274 (line in Coconut source)
@@ -870,10 +871,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersect)  #377 (line in Cocon
 
 
 _coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #384 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #384 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #384 (line in Coconut source)
 
 @_coconut_tco  #387 (line in Coconut source)
-def intersectWith(func: _coconut.typing.Callable[[_coconut_typevar_A_30, _coconut_typevar_A_30], _coconut_typevar_B_4], a: Heap[_coconut_typevar_A_30], b: Heap[_coconut_typevar_A_30]) -> Heap[_coconut_typevar_B_4]:  #384 (line in Coconut source)
+def intersectWith(func: _coconut.typing.Callable[[_coconut_typevar_A_30, _coconut_typevar_A_30], _coconut_typevar_B_5], a: Heap[_coconut_typevar_A_30], b: Heap[_coconut_typevar_A_30]) -> Heap[_coconut_typevar_B_5]:  #384 (line in Coconut source)
     """
     intersectWith :: Ord b => (a -> a -> b) -> Heap a -> Heap a -> Heap b
     """  #387 (line in Coconut source)

@@ -1,0 +1,19 @@
+"""
+Graphics.Gloss.Data.Display (the gloss package): what to show pictures in.
+"""
+
+from prelude.base.deriving import deriving, Read
+
+
+@deriving(Read)
+union Display:
+    """
+    data Display = InWindow String (Int, Int) (Int, Int) | FullScreen
+    -- a part of the page with a title, a size, and a position (from the left
+    --  and the top, or in the middle if that's (0, 0)), or the whole page
+    """
+    data InWindow(title: str, size: (int; int), position: (int; int) = (0, 0))
+    data FullScreen()
+
+
+__all__ = ["Display", "InWindow", "FullScreen"]

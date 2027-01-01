@@ -394,7 +394,7 @@ data SpecM[A](runSpecM: IO[(A; Forest)]) from Monadic[A]:
     @staticmethod
     def __liftIO__(io: IO[T.Any]) -> SpecM[T.Any] = runIO(io)
 
-    def __mappend__(self, other: SpecM[A]) -> SpecM[A] = self.__bind__(_ => other)
+    def __mappend__[B](self, other: SpecM[B]) -> SpecM[A | B] = self.__bind__(_ => other)
 
     @staticmethod
     def __mempty__() -> SpecM[T.Any] = _none

@@ -95,7 +95,7 @@ data Heap[A](total: T.Any, tree: T.Any):
 
     def __mempty__(self) -> Heap[A] = empty
 
-    def __mappend__(self, other: Heap[A]) -> Heap[A] = union(self, other)
+    def __mappend__[B](self, other: Heap[B]) -> Heap[A | B] = union(self, other)
 
     # (a Heap is Foldable, but not a Functor: see map)
 

@@ -39,7 +39,7 @@ data Fold1[A, B](start: A -> Fold[A, B]) from LiftedNum:
         x => self.start(x).__ap__(other.start(x))
     )
 
-    def __mappend__(self, other: Fold1[A, B]) -> Fold1[A, B] = liftA2(
+    def __mappend__(self, other: Fold1[T.Any, T.Any]) -> Fold1[A, B] = liftA2(
         mappend, self, other
     )
 

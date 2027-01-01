@@ -24,7 +24,7 @@ data Query[M](runQuery: Point -> M):
         p => func(self.runQuery(p)).runQuery(p)
     )
 
-    def __mappend__(self, other: Query[M]) -> Query[M] =
+    def __mappend__[B](self, other: Query[B]) -> Query[M | B] =
         Query(_Joined(_parts(self.runQuery) + _parts(other.runQuery)))
 
     @staticmethod

@@ -1,0 +1,50 @@
+"""
+Graphics.Gloss.Interface.Pure.Game (the gloss package): a window with a world
+that events change.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+import prelude.Graphics.Gloss.Internals.Event as _Event
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Event import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def play[W](
+    display: Display,
+    background: Color,
+    rate: int,
+    world: W,
+    draw: W -> Picture,
+    handle: (Event, W) -> W,
+    step: (float, W) -> W,
+) -> IO[Unit] =
+    """
+    play :: Display -> Color -> Int -> world -> (world -> Picture) -> (Event -> world -> world) -> (Float -> world -> world) -> IO ()
+    -- like simulate, but the program decides what keys and the mouse do. Escape
+    --  still ends it
+    """
+    showProgram(display, background, Program(
+        world,
+        (_, world) => pure(draw(world)),
+        handle=Just((event, world) => pure(handle(event, world))),
+        advance=Just((rate, (_, time, world) => pure(step(time, world)))),
+        isMoving=True,
+    ))
+
+
+__all__ = [
+    "play",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+    *_Event.__all__,
+]

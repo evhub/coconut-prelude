@@ -59,7 +59,10 @@ data ArithmeticFunction[N, A](
     ) -> ArithmeticFunction[N, T.Any] =
         _both((f, x) => f(x), self, other)  # type: ignore
 
-    def __mappend__(self, other: ArithmeticFunction[N, A]) -> ArithmeticFunction[N, A] =
+    def __mappend__(
+        self,
+        other: ArithmeticFunction[T.Any, T.Any],
+    ) -> ArithmeticFunction[N, A] =
         _both(mappend, self, other)
 
     def __add__(self, other: T.Any) -> T.Any = _both((+), self, other)  # type: ignore[override]

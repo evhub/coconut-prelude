@@ -43,7 +43,7 @@ data Lexicographic[K, V](key: K, value: V) from Monadic[V]:
         top `asTypeOf` self.key, top `asTypeOf` self.value
     )
 
-    def __leq__(self, other: Lexicographic[K, V]) -> bool = (
+    def __leq__(self, other: Lexicographic[T.Any, T.Any]) -> bool = (
         leq(self.value, other.value)
         if self.key == other.key
         else leq(self.key, other.key)

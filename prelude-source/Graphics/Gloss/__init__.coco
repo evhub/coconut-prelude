@@ -1,0 +1,40 @@
+"""
+Graphics.Gloss: the gloss package, for pictures, animations, simulations, and
+games, with the program as a few functions.
+
+    display(InWindow("Nice Window", (200, 200)), white, circle(80))
+
+    def clock_hand(time: float) -> Picture =
+        rectangleUpperSolid(4, 90) |> rotate$(6 * time) |> color$(red)
+
+    animate(InWindow("Clock", (250, 250)), black, clock_hand)
+
+Each of these is an IO action that shows a window until escape is pressed there.
+The window is a page, which the program serves and opens in a browser. What it
+draws is a Picture, whose origin is in the middle, with y going up. simulate has
+a model that changes step by step, and play one that events change as well.
+
+Graphics.Gloss.Interface has the same for actions, Graphics.Gloss.Export writes
+pictures and animations to files, and Graphics.Gloss.Juicy reads images.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Interface.Pure.Animate import animate
+from prelude.Graphics.Gloss.Interface.Pure.Display import display
+from prelude.Graphics.Gloss.Interface.Pure.Game import play
+from prelude.Graphics.Gloss.Interface.Pure.Simulate import simulate
+
+__all__ = [
+    "display",
+    "animate",
+    "simulate",
+    "play",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

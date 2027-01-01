@@ -615,7 +615,7 @@ data GLogFunc[Msg](log: (CallStack, Msg) -> IO[Unit]):
     @staticmethod
     def __mempty__() -> GLogFunc[T.Any] = GLogFunc((*_) => IO.__pure__(()))
 
-    def __mappend__(self, other: GLogFunc[Msg]) -> GLogFunc[Msg] = GLogFunc(
+    def __mappend__(self, other: GLogFunc[T.Any]) -> GLogFunc[Msg] = GLogFunc(
         (stack, msg) => self.log(stack, msg).__bind__(_ => other.log(stack, msg))
     )
 

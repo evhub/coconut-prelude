@@ -1,0 +1,251 @@
+"""
+Graphics.Gloss.Internals.Browser: windows that are pages in a browser, which are
+served from here for as long as there's something to show.
+"""
+
+import os as _os
+import socket as _socket
+import sys as _sys
+import time as _time
+import typing as T
+import webbrowser as _webbrowser
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Either, Left, maybe, Right, Unit
+from prelude.Control.Concurrent import forkIO, killThread, ThreadId
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, takeMVar, tryPutMVar
+from prelude.Control.Concurrent.STM.TQueue import newTQueueIO, TQueue, writeTQueue
+from prelude.Control.Concurrent.STM.TVar import (
+    modifyTVar_, newTVarIO, readTVar, registerDelay, TVar,
+)
+from prelude.Control.Exception import bracket, finally_, throwIO, try_
+from prelude.Control.Monad.STM import atomically, check, orElse
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Foreign.JavaScript import (
+    application,
+    callFunction,
+    defaultConfig,
+    exportHandler,
+    ffi,
+    NoBuffering,
+    onDisconnect,
+    root,
+    runFunction,
+    Window as JSWindow,
+    WindowClosed,
+)
+from prelude.Foreign.RemotePtr import addReachable
+from prelude.Graphics.Gloss.Data.Color import Color
+from prelude.Graphics.Gloss.Data.Display import Display, FullScreen, InWindow
+from prelude.Graphics.Gloss.Internals.Loop import (
+    Closed, Happened, Message, Program, Ready, runProgram, Window,
+)
+from prelude.Graphics.Gloss.Internals.Page import (
+    cssColor, dataURL, eventOf, frameOf, SCRIPT, toJSON,
+)
+from prelude.Network.Wai import Application
+from prelude.Network.Wai.Handler.Warp import defaultSettings, runSettingsSocket
+
+#: how long a page can be away before the program ends, in microseconds (it
+#: takes a moment to load it again)
+_PATIENCE = 3_000_000
+
+
+def showProgram(
+    display: Display,
+    background: Color,
+    program: Program[T.Any],
+) -> IO[Unit] =
+    """
+    Shows a program in a browser, which this opens, until someone presses escape
+    (if the program allows that) or closes the page. Each page has its own
+    world. The address can be chosen with the environment variables PORT and ADDR.
+    """
+    showProgramWith(_open_page, display, background, program)
+
+
+def _open_page(url: str) -> IO[Unit] =
+    """Tells where the window is, and opens it, if there's anywhere to do so."""
+    putStrLn(f"gloss: the window is at {url}").__bind__(_ => IO(() => _open(url)))
+
+
+def _open(url: str) -> Unit:
+    # (elsewhere, Python could start a browser for the terminal, and wait for it)
+    if _sys.platform in ("win32", "darwin") or any(
+        map(_os.environ.get, ("DISPLAY", "WAYLAND_DISPLAY", "BROWSER"))
+    ):
+        _webbrowser.open(url)
+    return ()
+
+
+@do
+async def showProgramWith(
+    open_page: str -> IO[T.Any],
+    display: Display,
+    background: Color,
+    program: Program[T.Any],
+) -> IO[Unit]:
+    """showProgram, with a function to open the page with."""
+    ended: MVar[Either[T.Any, Unit]] = await newEmptyMVar
+    pages: TVar[int] = await newTVarIO(0)
+    app = await application(
+        defaultConfig._replace(
+            jsLog=_ => IO.__pure__(()),
+            jsWindowReloadOnDisconnect=False,
+            jsCallBufferMode=NoBuffering(),
+        ),
+        _start$(display, background, program, pages, ended),
+    )
+    return bracket(
+        IO(_listen).__bind__(_serving$(app)),
+        (def ((_, thread)) => killThread(thread)),
+        (def ((url, _)) => _wait(open_page(url), pages, ended)),
+    )
+
+
+def _serving(app: Application, sock: _socket.socket) -> IO[(str; ThreadId)] =
+    """Starts to serve the pages, in a thread that closes the socket once it's killed."""
+    forkIO(
+        runSettingsSocket(defaultSettings, sock, app) `finally_` IO(sock.close)
+    ).__fmap__(thread => (_address(sock), thread))
+
+
+def _listen() -> _socket.socket = _socket.create_server(
+    (_os.environ.get("ADDR", "127.0.0.1"), int(_os.environ.get("PORT", 0)))
+)
+
+
+def _address(sock: _socket.socket) -> str = "http://{}:{}/".format(
+    *sock.getsockname()[:2]
+)
+
+
+@do
+async def _wait(
+    opening: IO[T.Any],
+    pages: TVar[int],
+    ended: MVar[Either[T.Any, Unit]],
+) -> IO[Unit]:
+    await opening
+    watching = await forkIO(
+        _until_closed(pages).__bind__(_ => tryPutMVar(ended, Right(())))
+    )
+    result = await (takeMVar(ended) `finally_` killThread(watching))
+    return _or_throw(result)
+
+
+case def _or_throw:
+    type(result: Either[T.Any, Unit]) -> IO[Unit]
+    case(Left(exc)) = throwIO(exc)
+    case(Right(_)) = pure(())
+
+
+@do
+async def _until_closed(pages: TVar[int]) -> IO[Unit]:
+    """Waits until there has been a page, and there hasn't been one for a while."""
+    await atomically(readTVar(pages).__bind__(n => check(n > 0)))
+    await atomically(readTVar(pages).__bind__(n => check(n == 0)))
+    waited = await registerDelay(_PATIENCE)
+    is_back = await atomically(
+        readTVar(pages).__bind__(n => check(n > 0)).__fmap__(const(True))
+        `orElse` readTVar(waited).__bind__(check).__fmap__(const(False))
+    )
+    return _until_closed(pages) if is_back else pure(())
+
+
+# Pages:
+
+
+@do
+async def _start(
+    display: Display,
+    background: Color,
+    program: Program[T.Any],
+    pages: TVar[int],
+    ended: MVar[Either[T.Any, Unit]],
+    page: JSWindow,
+) -> IO[T.Any]:
+    """Starts the program in a page that has just been opened."""
+    messages: TQueue[Message] = await newTQueueIO
+
+    def tell(message: Message) -> IO[T.Any] = atomically(writeTQueue(messages, message))
+
+    def said(what: T.Any) -> IO[T.Any] =
+        tell(maybe(Ready(), Happened, eventOf(what)))
+
+    await onDisconnect(
+        page, tell(Closed()).__bind__(_ => atomically(modifyTVar_(pages, (.-1))))
+    )
+    await atomically(modifyTVar_(pages, (.+1)))
+    handler = await exportHandler(page, said, T.Any)
+    # (the page keeps its side of the handler, but nothing would keep this one)
+    await addReachable(root(page), handler)
+    await runFunction(page, ffi(
+        SCRIPT.replace("%", "%%") + "(%1, %2, %3, %4, %5, %6)",
+        *_placing(display),
+        cssColor(background),
+        handler,
+    ))
+    shown: IORef[T.Any] = await newIORef(frozendict())
+    window = Window(messages, _draw$(page, shown), IO(_time.perf_counter))
+    return forkIO(
+        try_(runProgram(window, program), BaseException).__bind__(
+            _finished$(page, ended)
+        )
+    )
+
+
+case def _placing:
+    """The title, size, and position of a window, and whether it's the whole page."""
+    type(display: Display) -> (str; (int; int); (int; int); bool)
+    case(InWindow(title, size, position)) = (title, size, position, False)
+    case(FullScreen()) = ("gloss", (0, 0), (0, 0), True)
+
+
+@do
+async def _draw(page: JSWindow, shown: IORef[T.Any], parts: T.Any) -> IO[T.Any]:
+    frame = await IO(() => frameOf(parts))
+    before = await readIORef(shown)
+    added = [
+        [name, dataURL(bitmap)]
+        for name, bitmap in frame.images.items() if name not in before
+    ]
+    # (this also keeps the bitmaps, so that no others can have their names)
+    await writeIORef(shown, frame.images)
+    return page.runEval(f"gloss.show({toJSON(frame.shapes)},{toJSON(added)})")
+
+
+case def _finished:
+    type(
+        page: JSWindow,
+        ended: MVar[Either[T.Any, Unit]],
+        result: Either[T.Any, Unit],
+    ) -> IO[T.Any]
+    case(_, _, Left(WindowClosed())) = pure(())
+    case(page, ended, Left(exc)) = (
+        _say_goodbye(page, _last_words(exc)).__bind__(
+            _ => tryPutMVar(ended, Left(exc))
+        )
+    )
+    case(page, ended, _) = _say_goodbye(page, _ENDED).__bind__(
+        is_there => tryPutMVar(ended, Right(())) if is_there else pure(())
+    )
+
+
+_ENDED = "This has ended."
+
+
+def _last_words(exc: BaseException) -> str =
+    _ENDED if exc `isinstance` SystemExit else f"{type(exc).__name__}: {exc}"
+
+
+def _say_goodbye(page: JSWindow, message: str) -> IO[bool] =
+    """Puts a message on the page, and tells whether it's still there."""
+    try_(
+        callFunction(page, T.Any, ffi("gloss.end(%1)", message)), WindowClosed
+    ).__fmap__(. `isinstance` Right)
+
+
+__all__ = ["showProgram", "showProgramWith"]

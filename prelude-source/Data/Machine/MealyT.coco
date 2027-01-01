@@ -63,7 +63,7 @@ data MealyT[A, B](runMealyT: A -> T.Any):
             )
         )
 
-    def __mappend__(self, other: MealyT[A, B]) -> MealyT[A, B] = self._with(
+    def __mappend__(self, other: MealyT[T.Any, T.Any]) -> MealyT[A, B] = self._with(
         mappend, other
     )
 

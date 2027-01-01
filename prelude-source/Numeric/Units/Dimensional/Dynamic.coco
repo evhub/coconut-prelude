@@ -82,7 +82,7 @@ class DynQuantity[A](FloatingNumber):
 
     def __signum__(self) -> DynQuantity[A] = _attempted(_num.signum, self)
 
-    def __mappend__(self, other: DynQuantity[A]) -> DynQuantity[A] = self * other
+    def __mappend__[B](self, other: DynQuantity[B]) -> DynQuantity[A | B] = self * other
 
     @staticmethod
     def __mempty__() -> DynQuantity[T.Any] = DynQuantity(Quantity(1))

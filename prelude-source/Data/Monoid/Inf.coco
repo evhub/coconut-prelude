@@ -25,7 +25,7 @@ union PosInf[A]:
     data PosFinite(value: A)
     data PosInfinity()
     with:
-        def __mappend__(self, other: PosInf[A]) -> PosInf[A] = self if self <= other else other  # type: ignore[operator]
+        def __mappend__[B](self, other: PosInf[B]) -> PosInf[A | B] = self if self <= other else other  # type: ignore[operator]
 
         @staticmethod
         def __mempty__() -> PosInf[T.Any] = PosInfinity()
@@ -49,7 +49,7 @@ union NegInf[A]:
     data NegInfinity()
     data NegFinite(value: A)
     with:
-        def __mappend__(self, other: NegInf[A]) -> NegInf[A] = self if self >= other else other  # type: ignore[operator]
+        def __mappend__[B](self, other: NegInf[B]) -> NegInf[A | B] = self if self >= other else other  # type: ignore[operator]
 
         @staticmethod
         def __mempty__() -> NegInf[T.Any] = NegInfinity()

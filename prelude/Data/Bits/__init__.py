@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4075a1c5
+# __coconut_hash__ = 0x109515d
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Bits/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -456,6 +456,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toIntegralSized)  #252 (line in
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #266 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  # type: ignore  #271 (line in Coconut source)
 if TYPE_CHECKING:  #266 (line in Coconut source)
     class _coconut_data_fields_And(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #266 (line in Coconut source)
         __match_args__ = ('getAnd',)  #266 (line in Coconut source)
@@ -496,7 +497,7 @@ class And(_coconut_data_fields_And[_coconut_typevar_A_0], Newtype, _coconut.typi
         __reversed__ = _coconut.data_reversed  #266 (line in Coconut source)
         __iter_getitem__ = None  #266 (line in Coconut source)
 
-    def __mappend__(self, other: And[_coconut_typevar_A_0]) -> And[_coconut_typevar_A_0]:  # type: ignore  #271 (line in Coconut source)
+    def __mappend__(self, other: And[_coconut_typevar_B_0]) -> And[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # type: ignore  #271 (line in Coconut source)
         return And((_coconut_op_U2e_U26_U2e)(self.getAnd, other.getAnd))  # type: ignore  #271 (line in Coconut source)
 
 
@@ -509,6 +510,7 @@ class And(_coconut_data_fields_And[_coconut_typevar_A_0], Newtype, _coconut.typi
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getAnd',))  #274 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #277 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  # type: ignore  #282 (line in Coconut source)
 if TYPE_CHECKING:  #277 (line in Coconut source)
     class _coconut_data_fields_Ior(_coconut.typing.Tuple['_coconut_typevar_A_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #277 (line in Coconut source)
         __match_args__ = ('getIor',)  #277 (line in Coconut source)
@@ -549,7 +551,7 @@ class Ior(_coconut_data_fields_Ior[_coconut_typevar_A_1], Newtype, _coconut.typi
         __reversed__ = _coconut.data_reversed  #277 (line in Coconut source)
         __iter_getitem__ = None  #277 (line in Coconut source)
 
-    def __mappend__(self, other: Ior[_coconut_typevar_A_1]) -> Ior[_coconut_typevar_A_1]:  # type: ignore  #282 (line in Coconut source)
+    def __mappend__(self, other: Ior[_coconut_typevar_B_1]) -> Ior[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_1]]:  # type: ignore  #282 (line in Coconut source)
         return Ior((_coconut_op_U2e_U7c_U2e)(self.getIor, other.getIor))  # type: ignore  #282 (line in Coconut source)
 
 
@@ -562,6 +564,7 @@ class Ior(_coconut_data_fields_Ior[_coconut_typevar_A_1], Newtype, _coconut.typi
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getIor',))  #285 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #288 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  # type: ignore  #293 (line in Coconut source)
 if TYPE_CHECKING:  #288 (line in Coconut source)
     class _coconut_data_fields_Xor(_coconut.typing.Tuple['_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #288 (line in Coconut source)
         __match_args__ = ('getXor',)  #288 (line in Coconut source)
@@ -602,7 +605,7 @@ class Xor(_coconut_data_fields_Xor[_coconut_typevar_A_2], Newtype, _coconut.typi
         __reversed__ = _coconut.data_reversed  #288 (line in Coconut source)
         __iter_getitem__ = None  #288 (line in Coconut source)
 
-    def __mappend__(self, other: Xor[_coconut_typevar_A_2]) -> Xor[_coconut_typevar_A_2]:  # type: ignore  #293 (line in Coconut source)
+    def __mappend__(self, other: Xor[_coconut_typevar_B_2]) -> Xor[_coconut.Union[_coconut_typevar_A_2, _coconut_typevar_B_2]]:  # type: ignore  #293 (line in Coconut source)
         return Xor(xor(self.getXor, other.getXor))  # type: ignore  #293 (line in Coconut source)
 
 
@@ -615,6 +618,7 @@ class Xor(_coconut_data_fields_Xor[_coconut_typevar_A_2], Newtype, _coconut.typi
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getXor',))  #296 (line in Coconut source)
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #299 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  # type: ignore  #305 (line in Coconut source)
 if TYPE_CHECKING:  #299 (line in Coconut source)
     class _coconut_data_fields_Iff(_coconut.typing.Tuple['_coconut_typevar_A_3'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_3]):  #299 (line in Coconut source)
         __match_args__ = ('getIff',)  #299 (line in Coconut source)
@@ -656,7 +660,7 @@ class Iff(_coconut_data_fields_Iff[_coconut_typevar_A_3], Newtype, _coconut.typi
         __reversed__ = _coconut.data_reversed  #299 (line in Coconut source)
         __iter_getitem__ = None  #299 (line in Coconut source)
 
-    def __mappend__(self, other: Iff[_coconut_typevar_A_3]) -> Iff[_coconut_typevar_A_3]:  # type: ignore  #305 (line in Coconut source)
+    def __mappend__(self, other: Iff[_coconut_typevar_B_3]) -> Iff[_coconut.Union[_coconut_typevar_A_3, _coconut_typevar_B_3]]:  # type: ignore  #305 (line in Coconut source)
         return Iff(complement(xor(self.getIff, other.getIff)))  # type: ignore  #305 (line in Coconut source)
 
 

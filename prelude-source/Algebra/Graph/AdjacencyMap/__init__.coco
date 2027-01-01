@@ -244,7 +244,7 @@ def stars[A](xs: (A; A$[])$[]) -> AdjacencyMap[A] =
     fromAdjacencySets((x, frozenset(ys)) for x, ys in xs)
 
 
-def _tree_edges(trees: T.List[Node[T.Any]]) -> (T.Any; T.List[T.Any])$[] =
+def _tree_edges(trees: Node[T.Any][]) -> (T.Any; T.List[T.Any])$[] =
     """Every node of these trees, with what's right below it, however deep they are."""
     flatten(takewhile(bool, iterate(level => [t for above in level for t in above.subForest], trees))) |> map$(
         t => (t.rootLabel, [below.rootLabel for below in t.subForest])

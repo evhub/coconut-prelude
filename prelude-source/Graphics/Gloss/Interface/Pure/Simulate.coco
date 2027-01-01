@@ -1,0 +1,47 @@
+"""
+Graphics.Gloss.Interface.Pure.Simulate (the gloss package): a window with a
+model of something that changes step by step.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.ViewPort import ViewPort
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def simulate[M](
+    display: Display,
+    background: Color,
+    rate: int,
+    model: M,
+    draw: M -> Picture,
+    step: (ViewPort, float, M) -> M,
+) -> IO[Unit] =
+    """
+    simulate :: Display -> Color -> Int -> model -> (model -> Picture) -> (ViewPort -> Float -> model -> model) -> IO ()
+    -- with so many steps for each second, each of which gets what part of the
+    --  picture is shown, and how long it's to be
+    """
+    showProgram(display, background, Program(
+        model,
+        (_, model) => pure(draw(model)),
+        advance=Just((rate, (port, time, model) => pure(step(port, time, model)))),
+        isMoving=True,
+    ))
+
+
+__all__ = [
+    "simulate",
+    "ViewPort",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

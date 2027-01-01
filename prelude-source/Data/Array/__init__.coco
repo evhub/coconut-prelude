@@ -67,10 +67,10 @@ data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
             )
 
     # Haskell orders arrays by their assocs
-    def __lt__(self, other: Array[E]) -> bool = assocs(self) < assocs(other)  # type: ignore
-    def __le__(self, other: Array[E]) -> bool = assocs(self) <= assocs(other)  # type: ignore
-    def __gt__(self, other: Array[E]) -> bool = assocs(self) > assocs(other)  # type: ignore
-    def __ge__(self, other: Array[E]) -> bool = assocs(self) >= assocs(other)  # type: ignore
+    def __lt__(self, other: Array[T.Any]) -> bool = assocs(self) < assocs(other)  # type: ignore
+    def __le__(self, other: Array[T.Any]) -> bool = assocs(self) <= assocs(other)  # type: ignore
+    def __gt__(self, other: Array[T.Any]) -> bool = assocs(self) > assocs(other)  # type: ignore
+    def __ge__(self, other: Array[T.Any]) -> bool = assocs(self) >= assocs(other)  # type: ignore
 
 
 def _defined(x: T.Any) -> T.Any =

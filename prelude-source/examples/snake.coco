@@ -1,0 +1,157 @@
+"""
+Snake: the arrows turn it, every bite makes it longer, and it's over when it
+bites itself or the wall. Space starts again, and escape ends it. Or the program
+plays by itself, and makes an animation of how it went:
+
+    python -m prelude.examples.snake
+    python -m prelude.examples.snake snake.gif
+"""
+
+from prelude import *  # NOQA
+from prelude.Data.List.Extra import minimumOn
+from prelude.Graphics.Gloss.Export import exportPicturesToGif, LoopingForever
+from prelude.Graphics.Gloss.Interface.Pure.Game import *  # NOQA
+from prelude.System.Environment import getArgs
+from prelude.System.Random import mkStdGen, newStdGen, randomR, StdGen
+
+type Cell = (int; int)
+
+#: how many cells the field has each way from the middle, and how big they are
+REACH, CELL = 10, 20
+
+UPWARD, DOWNWARD, LEFTWARD, RIGHTWARD = (0, 1), (0, -1), (-1, 0), (1, 0)
+
+
+data Game(
+    snake: Cell[],  # from its head
+    way: Cell,
+    next_way: Cell,  # where it has been told to turn, which it does as it moves
+    food: Cell,
+    gen: StdGen,
+    isOver: bool = False,
+)
+
+
+def moved(cell: Cell, way: Cell) -> Cell = (cell[0] + way[0], cell[1] + way[1])
+
+
+def is_inside(cell: Cell) -> bool = all(abs(x) <= REACH for x in cell)
+
+
+def with_food(snake: Cell[], gen: StdGen) -> (Cell; StdGen):
+    """A cell for the next bite, anywhere but where the snake is."""
+    x, gen1 = randomR((-REACH, REACH), gen)
+    y, gen2 = randomR((-REACH, REACH), gen1)
+    return with_food(snake, gen2) if (x, y) in snake else ((x, y), gen2)
+
+
+def new_game(gen: StdGen) -> Game =
+    Game(snake, RIGHTWARD, RIGHTWARD, *with_food(snake, gen)) where:
+        snake = [(0, 0), (-1, 0), (-2, 0)]
+
+
+# What happens:
+
+
+case def step:
+    """One move."""
+    type(time: float, game: Game) -> Game
+    case(_, Game(_, _, _, _, _, True) as game) = game
+    case(_, game):
+        head = moved(game.snake[0], game.next_way)
+        # (its tail moves out of the way, unless it has just had a bite)
+        rest = game.snake if head == game.food else game.snake[:-1]
+        if head in rest or not is_inside(head):
+            return game._replace(isOver=True)
+        longer = game._replace(snake=[head, *rest], way=game.next_way)
+        if head != game.food:
+            return longer
+        food, gen = with_food(longer.snake, game.gen)
+        return longer._replace(food=food, gen=gen)
+
+
+case def handle:
+    type(event: Event, game: Game) -> Game
+    case(EventKey(Special(KeySpace()), Down(), _, _), game if game.isOver) =
+        new_game(game.gen)
+    case(EventKey(Special(KeyUp()), Down(), _, _), game) = turned(game, UPWARD)
+    case(EventKey(Special(KeyDown()), Down(), _, _), game) = turned(game, DOWNWARD)
+    case(EventKey(Special(KeyLeft()), Down(), _, _), game) = turned(game, LEFTWARD)
+    case(EventKey(Special(KeyRight()), Down(), _, _), game) = turned(game, RIGHTWARD)
+    case(_, game) = game
+
+
+def turned(game: Game, way: Cell) -> Game =
+    """(It can't turn back into itself.)"""
+    game if moved(way, game.way) == (0, 0) else game._replace(next_way=way)
+
+
+# What it looks like:
+
+
+def drawn(game: Game) -> Picture = pictures([
+    rectangleWire(size, size),
+    color(red, in_cell(game.food, circleSolid(CELL / 2.5))),
+    color(
+        greyN(0.5) if game.isOver else dark(green),
+        pictures(
+            [in_cell(cell, rectangleSolid(CELL - 2, CELL - 2)) for cell in game.snake]
+        ),
+    ),
+    label(0, size / 2 + 10, f"{len(game.snake) - 3}"),
+    label(-size / 2, -size / 2 - 30, "Space to start again" if game.isOver else ""),
+]) where:
+    size = CELL * (2 * REACH + 1)
+
+
+def in_cell(cell: Cell, picture: Picture) -> Picture =
+    translate(CELL * cell[0], CELL * cell[1], picture)
+
+
+def label(x: float, y: float, s: str) -> Picture = (
+    text(s)
+    |> scale$(0.2, 0.2)
+    |> translate$(x, y)
+)
+
+
+# Playing by itself:
+
+
+def steered(game: Game) -> Game =
+    """Turned toward the food, if that's safe."""
+    turned(game, minimumOn(risk, [UPWARD, DOWNWARD, LEFTWARD, RIGHTWARD])) where:
+        def risk(way: Cell) -> (bool; int):
+            x, y = cell = moved(game.snake[0], way)
+            return (
+                cell in game.snake or not is_inside(cell),
+                abs(x - game.food[0]) + abs(y - game.food[1]),
+            )
+
+
+def played(seed: int, moves: int) -> Game[] =
+    """A game, move by move, until it's over or there have been enough of them."""
+    (
+        new_game(mkStdGen(seed))
+        |> iterate$(steered ..> step$(0))
+        |> takewhile$(game => not game.isOver)
+        |> .$[:moves]
+        |> list
+    )
+
+
+case def main:
+    type(args: str[]) -> IO[Unit]
+    case([path]):
+        games = played(seed=1, moves=200)
+        return exportPicturesToGif(
+            8, LoopingForever(), (480, 500), white, path,
+            n => drawn(games[int(n)]), range(len(games)),
+        )
+    case(_) = newStdGen.__bind__(gen => play(
+        InWindow("Snake", (480, 500)), white, 8, new_game(gen), drawn, handle, step
+    ))
+
+
+if __name__ == "__main__":
+    unIO(getArgs.__bind__(main))

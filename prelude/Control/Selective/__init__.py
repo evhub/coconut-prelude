@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf495e5bc
+# __coconut_hash__ = 0x3e2e94ec
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Control/Selective/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -580,6 +580,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindS)  #259 (line in Coconut s
 
 
 _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #270 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #281 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #285 (line in Coconut source)
 if TYPE_CHECKING:  #270 (line in Coconut source)
     class _coconut_data_fields_Over(_coconut.typing.Tuple['_coconut_typevar_M_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0]):  #270 (line in Coconut source)
         __match_args__ = ('getOver',)  #270 (line in Coconut source)
@@ -630,12 +632,16 @@ class Over(_coconut_data_fields_Over[_coconut_typevar_M_0], Wrapper, _coconut.ty
         return Over(mempty)  #279 (line in Coconut source)
 
 
-    def __ap__(self, other: Over[_coconut_typevar_M_0]) -> Over[_coconut_typevar_M_0]:  #281 (line in Coconut source)
+    def __ap__(  #281 (line in Coconut source)
+        self, other:  #282 (line in Coconut source)
+        Over[_coconut_typevar_B_0]) -> Over[_coconut.Union[_coconut_typevar_M_0, _coconut_typevar_B_0]]:  #281 (line in Coconut source)
         return Over(  #281 (line in Coconut source)
             (mappend)(self.getOver, other.getOver))  #282 (line in Coconut source)
 
 
-    def __select__(self, other: Over[_coconut_typevar_M_0]) -> Over[_coconut_typevar_M_0]:  #285 (line in Coconut source)
+    def __select__(  #285 (line in Coconut source)
+        self, other:  #286 (line in Coconut source)
+        Over[_coconut_typevar_B_1]) -> Over[_coconut.Union[_coconut_typevar_M_0, _coconut_typevar_B_1]]:  #285 (line in Coconut source)
         return Over(  #285 (line in Coconut source)
             (mappend)(self.getOver, other.getOver))  #286 (line in Coconut source)
 
@@ -644,6 +650,8 @@ class Over(_coconut_data_fields_Over[_coconut_typevar_M_0], Wrapper, _coconut.ty
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOver',))  #285 (line in Coconut source)
 
 _coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #290 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #301 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #305 (line in Coconut source)
 if TYPE_CHECKING:  #290 (line in Coconut source)
     class _coconut_data_fields_Under(_coconut.typing.Tuple['_coconut_typevar_M_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_1]):  #290 (line in Coconut source)
         __match_args__ = ('getUnder',)  #290 (line in Coconut source)
@@ -694,12 +702,14 @@ class Under(_coconut_data_fields_Under[_coconut_typevar_M_1], Wrapper, _coconut.
         return Under(mempty)  #299 (line in Coconut source)
 
 
-    def __ap__(self, other: Under[_coconut_typevar_M_1]) -> Under[_coconut_typevar_M_1]:  #301 (line in Coconut source)
+    def __ap__(  #301 (line in Coconut source)
+        self, other:  #302 (line in Coconut source)
+        Under[_coconut_typevar_B_2]) -> Under[_coconut.Union[_coconut_typevar_M_1, _coconut_typevar_B_2]]:  #301 (line in Coconut source)
         return Under(  #301 (line in Coconut source)
             (mappend)(self.getUnder, other.getUnder))  #302 (line in Coconut source)
 
 
-    def __select__(self, other: Under[_coconut_typevar_M_1]) -> Under[_coconut_typevar_M_1]:  #305 (line in Coconut source)
+    def __select__(self, other: Under[_coconut_typevar_B_3]) -> Under[_coconut.Union[_coconut_typevar_M_1, _coconut_typevar_B_3]]:  #305 (line in Coconut source)
         return self  #305 (line in Coconut source)
 
 

@@ -1,0 +1,222 @@
+"""
+Graphics.Gloss.Internals.Event: what happens to a window.
+"""
+
+from prelude.base.deriving import deriving, Enum, Ord
+from prelude.Graphics.Gloss.Data.Point import Point
+
+
+@deriving(Ord, Enum)
+union SpecialKey:
+    """
+    data SpecialKey
+    """
+    data KeyUnknown()
+    data KeySpace()
+    data KeyEsc()
+    data KeyF1()
+    data KeyF2()
+    data KeyF3()
+    data KeyF4()
+    data KeyF5()
+    data KeyF6()
+    data KeyF7()
+    data KeyF8()
+    data KeyF9()
+    data KeyF10()
+    data KeyF11()
+    data KeyF12()
+    data KeyF13()
+    data KeyF14()
+    data KeyF15()
+    data KeyF16()
+    data KeyF17()
+    data KeyF18()
+    data KeyF19()
+    data KeyF20()
+    data KeyF21()
+    data KeyF22()
+    data KeyF23()
+    data KeyF24()
+    data KeyF25()
+    data KeyUp()
+    data KeyDown()
+    data KeyLeft()
+    data KeyRight()
+    data KeyTab()
+    data KeyEnter()
+    data KeyBackspace()
+    data KeyInsert()
+    data KeyNumLock()
+    data KeyBegin()
+    data KeyDelete()
+    data KeyPageUp()
+    data KeyPageDown()
+    data KeyHome()
+    data KeyEnd()
+    data KeyShiftL()
+    data KeyShiftR()
+    data KeyCtrlL()
+    data KeyCtrlR()
+    data KeyAltL()
+    data KeyAltR()
+    data KeyPad0()
+    data KeyPad1()
+    data KeyPad2()
+    data KeyPad3()
+    data KeyPad4()
+    data KeyPad5()
+    data KeyPad6()
+    data KeyPad7()
+    data KeyPad8()
+    data KeyPad9()
+    data KeyPadDivide()
+    data KeyPadMultiply()
+    data KeyPadSubtract()
+    data KeyPadAdd()
+    data KeyPadDecimal()
+    data KeyPadEqual()
+    data KeyPadEnter()
+
+
+@deriving(Ord)
+union MouseButton:
+    """
+    data MouseButton = LeftButton | MiddleButton | RightButton | WheelUp | WheelDown | AdditionalButton Int
+    """
+    data LeftButton()
+    data MiddleButton()
+    data RightButton()
+    data WheelUp()
+    data WheelDown()
+    data AdditionalButton(number: int)
+
+
+@deriving(Ord)
+union Key:
+    """
+    data Key = Char Char | SpecialKey SpecialKey | MouseButton MouseButton
+    -- (Special and Mouse are Haskell's SpecialKey and MouseButton, which are
+    --  the names of their types too)
+    """
+    data Char(char: str)
+    data Special(key: SpecialKey)
+    data Mouse(button: MouseButton)
+
+
+@deriving(Ord, Enum)
+union KeyState:
+    """
+    data KeyState = Down | Up
+    """
+    data Down()
+    data Up()
+
+
+@deriving(Ord)
+data Modifiers(shift: KeyState = Up(), ctrl: KeyState = Up(), alt: KeyState = Up()):
+    """
+    data Modifiers = Modifiers {shift :: KeyState, ctrl :: KeyState, alt :: KeyState}
+    """
+    __record_syntax__ = True
+
+
+union Event:
+    """
+    data Event = EventKey Key KeyState Modifiers (Float, Float) | EventMotion (Float, Float) | EventResize (Int, Int)
+    -- a key or button (with where the mouse is, as it is in pictures: (0, 0)
+    --  is the middle), the mouse, or the window's size
+    """
+    data EventKey(key: Key, state: KeyState, modifiers: Modifiers, position: Point)
+    data EventMotion(position: Point)
+    data EventResize(size: (int; int))
+
+
+__all__ = [
+    "SpecialKey",
+    "KeyUnknown",
+    "KeySpace",
+    "KeyEsc",
+    "KeyF1",
+    "KeyF2",
+    "KeyF3",
+    "KeyF4",
+    "KeyF5",
+    "KeyF6",
+    "KeyF7",
+    "KeyF8",
+    "KeyF9",
+    "KeyF10",
+    "KeyF11",
+    "KeyF12",
+    "KeyF13",
+    "KeyF14",
+    "KeyF15",
+    "KeyF16",
+    "KeyF17",
+    "KeyF18",
+    "KeyF19",
+    "KeyF20",
+    "KeyF21",
+    "KeyF22",
+    "KeyF23",
+    "KeyF24",
+    "KeyF25",
+    "KeyUp",
+    "KeyDown",
+    "KeyLeft",
+    "KeyRight",
+    "KeyTab",
+    "KeyEnter",
+    "KeyBackspace",
+    "KeyInsert",
+    "KeyNumLock",
+    "KeyBegin",
+    "KeyDelete",
+    "KeyPageUp",
+    "KeyPageDown",
+    "KeyHome",
+    "KeyEnd",
+    "KeyShiftL",
+    "KeyShiftR",
+    "KeyCtrlL",
+    "KeyCtrlR",
+    "KeyAltL",
+    "KeyAltR",
+    "KeyPad0",
+    "KeyPad1",
+    "KeyPad2",
+    "KeyPad3",
+    "KeyPad4",
+    "KeyPad5",
+    "KeyPad6",
+    "KeyPad7",
+    "KeyPad8",
+    "KeyPad9",
+    "KeyPadDivide",
+    "KeyPadMultiply",
+    "KeyPadSubtract",
+    "KeyPadAdd",
+    "KeyPadDecimal",
+    "KeyPadEqual",
+    "KeyPadEnter",
+    "MouseButton",
+    "LeftButton",
+    "MiddleButton",
+    "RightButton",
+    "WheelUp",
+    "WheelDown",
+    "AdditionalButton",
+    "Key",
+    "Char",
+    "Special",
+    "Mouse",
+    "KeyState",
+    "Down",
+    "Up",
+    "Modifiers",
+    "Event",
+    "EventKey",
+    "EventMotion",
+    "EventResize",
+]

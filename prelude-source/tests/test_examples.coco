@@ -18,6 +18,7 @@ from prelude.Codec.Midi import importFile, Midi, NoteOn
 from prelude.Codec.Picture import (
     decodeGifImages,
     LoopingForever,
+    pixelAt,
     pixels,
     writeGifAnimation,
 )
@@ -44,6 +45,7 @@ from prelude.examples import (
     links,
     pendulum,
     site,
+    snake,
     sudoku,
     tasks,
     theater,
@@ -52,6 +54,10 @@ from prelude.examples import (
 )
 from prelude.Codec.Xlsx import simpleCellFormula, toXlsx
 from prelude.Euterpea import renderSF
+from prelude.Graphics.Gloss.Export import pictureToImage
+from prelude.Graphics.Gloss.Interface.Pure.Game import (
+    Down, EventKey, KeyLeft, KeySpace, KeyUp, Modifiers, Special, white,
+)
 from prelude.examples.report import main as report_main
 from prelude.Data.Time import fromGregorian, showGregorian
 from prelude.Database.Persist.Sqlite import runSqlite
@@ -627,6 +633,28 @@ def test_bouncing(tmp_path: T.Any) -> None:
     # a ball lands lower each time, and then lies there
     heights = list(embed(bouncing.bouncing(1.0, 0.0), deltaEncode(0.01, [()] * 1000)))
     assert heights[0] == 1 and max(heights[200:]) < 0.5 and heights[-1] == 0
+
+
+def test_snake(tmp_path: T.Any) -> None:
+    games = snake.played(seed=1, moves=150)
+    assert len(games) == 150 and len(games[-1].snake) > 8
+    assert all(len(set(x.snake)) == len(x.snake) for x in games)
+    # it can't turn back, and the wall ends the game
+    start = games[0]._replace(
+        food=(-9, -9), way=(1, 0), next_way=(1, 0), snake=[(0, 0), (-1, 0)]
+    )
+
+    def pressed(key: T.Any, game: T.Any) -> T.Any =
+        snake.handle(EventKey(Special(key), Down(), Modifiers(), (0, 0)), game)
+
+    assert pressed(KeyLeft(), start) == start
+    up = iterate(snake.step$(0), pressed(KeyUp(), start))$[12]
+    assert up.isOver and up.snake == [(0, 10), (0, 9)]
+    assert (
+        len(pressed(KeySpace(), up).snake) == 3 and pressed(KeySpace(), start) == start
+    )
+    img = pictureToImage((480, 500), white, snake.drawn(up))
+    assert pixelAt(img, 240, 50)[:3] == (128, 128, 128)
 
 
 def test_drawing(tmp_path: T.Any) -> None:

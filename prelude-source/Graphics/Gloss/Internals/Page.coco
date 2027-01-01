@@ -1,0 +1,305 @@
+"""
+Graphics.Gloss.Internals.Page: what the browser does for gloss: draws the shapes
+that it's sent on a canvas, and tells of keys, the mouse, and its size.
+"""
+
+import base64 as _base64
+import json as _json
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Codec.Picture.Png import encodePng
+from prelude.Graphics.Gloss.Data.Bitmap import (
+    BitmapData, imageOfBitmapData, rectAtOrigin, Rectangle, TopToBottom,
+)
+from prelude.Graphics.Gloss.Data.Color import Color
+from prelude.Graphics.Gloss.Data.Picture import (
+    Arc,
+    Bitmap,
+    BitmapSection,
+    Circle,
+    Line,
+    Picture,
+    Polygon,
+    Text,
+    ThickArc,
+    ThickCircle,
+)
+from prelude.Graphics.Gloss.Internals.Event import *  # NOQA (every key)
+from prelude.Graphics.Gloss.Internals.Font import strokes
+from prelude.Graphics.Gloss.Internals.Placed import Placed, sweep
+
+#: what opens a window: a function of its title, size, position, whether it's the
+#: whole page, its background, and what to call with each thing that happens
+SCRIPT = r"""(function (title, size, place, full, background, send) {
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    const held = {};
+    let images = {}, last = [], ratio = 1, wheel = 0, mouse = [0, 0], open = true;
+    document.title = title;
+    document.body.style.cssText = 'margin: 0; overflow: hidden; background: ' + (full ? background : '#ddd');
+    canvas.style.cssText = 'position: absolute; display: block;' + (
+        full ? 'left: 0; top: 0'
+        : place[0] || place[1] ? 'left: ' + place[0] + 'px; top: ' + place[1] + 'px'
+        : 'left: 50vw; top: 50vh; transform: translate(-50%, -50%)');
+    document.body.appendChild(canvas);
+
+    function resize() {
+        if (full) { size = [window.innerWidth, window.innerHeight]; }
+        ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(size[0] * ratio);
+        canvas.height = Math.round(size[1] * ratio);
+        canvas.style.width = size[0] + 'px';
+        canvas.style.height = size[1] + 'px';
+    }
+    function trace(points) {
+        for (let i = 0; i < points.length; i++) {
+            if (i) { ctx.lineTo(points[i][0], points[i][1]); } else { ctx.moveTo(points[i][0], points[i][1]); }
+        }
+    }
+    function draw() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (const [color, matrix, kind, ...args] of last) {
+            // (a path keeps the places that its points had when they were added,
+            // so lines are a pixel wide however much their points are scaled)
+            ctx.setTransform(ratio, 0, 0, -ratio, canvas.width / 2, canvas.height / 2);
+            ctx.transform(...matrix);
+            ctx.fillStyle = ctx.strokeStyle = color;
+            ctx.beginPath();
+            if (kind === 'image') {
+                const [id, x, y, w, h] = args;
+                if (images[id] && images[id].complete) {
+                    ctx.scale(1, -1);
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(images[id], x, y, w, h, -w / 2, -h / 2, w, h);
+                }
+                continue;
+            }
+            if (kind === 'ring') {
+                const [inner, outer, start, end] = args;
+                ctx.arc(0, 0, outer, start, end);
+                if (inner > 0) { ctx.arc(0, 0, inner, end, start, true); }
+                else if (end - start < 2 * Math.PI - 1e-9) { ctx.lineTo(0, 0); }
+            } else if (kind === 'arc') {
+                ctx.arc(0, 0, args[0], args[1], args[2]);
+            } else {
+                args[0].forEach(trace);
+            }
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            if (kind === 'ring' || kind === 'fill') { ctx.fill('evenodd'); } else { ctx.stroke(); }
+        }
+    }
+    function tell(...args) { if (open) { send(args); } }
+    function at(e) {
+        const box = canvas.getBoundingClientRect();
+        mouse = [e.clientX - box.left - size[0] / 2, size[1] / 2 - (e.clientY - box.top)];
+    }
+    function press(what, name, down, e) {
+        tell('key', what, name, down, !!e.shiftKey, !!e.ctrlKey, !!e.altKey, ...mouse);
+    }
+    function release(code, e) {
+        if (code in held) { press('key', held[code], false, e); delete held[code]; }
+    }
+
+    window.addEventListener('keydown', function (e) {
+        if (e.metaKey || ['F5', 'F11', 'F12'].includes(e.key) || (e.ctrlKey && 'rwtnlc'.includes(e.key))) { return; }
+        e.preventDefault();
+        if (!e.repeat) {
+            // (a key that's let go of after shift is still the same key)
+            held[e.code] = e.location === 3 ? e.code : e.location === 2 ? e.key + 'Right' : e.key;
+            press('key', held[e.code], true, e);
+        }
+    });
+    window.addEventListener('keyup', e => release(e.code, e));
+    window.addEventListener('blur', () => Object.keys(held).forEach(code => release(code, {})));
+    canvas.addEventListener('mousedown', function (e) { at(e); press('mouse', e.button, true, e); });
+    window.addEventListener('mouseup', function (e) { at(e); press('mouse', e.button, false, e); });
+    window.addEventListener('mousemove', function (e) { at(e); tell('motion', ...mouse); });
+    window.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        at(e);
+        for (wheel += e.deltaY * (e.deltaMode ? 34 : 1); Math.abs(wheel) >= 100; wheel -= 100 * Math.sign(wheel)) {
+            press('wheel', Math.sign(wheel), true, e);
+            press('wheel', Math.sign(wheel), false, e);
+        }
+    }, {passive: false});
+    window.addEventListener('resize', function () {
+        resize();
+        draw();
+        if (full) { tell('resize', ...size); }
+    });
+    window.gloss = {
+        show: function (shapes, added) {
+            const used = {};
+            for (const shape of shapes) { if (shape[2] === 'image') { used[shape[3]] = images[shape[3]]; } }
+            for (const [id, url] of added) { used[id] = new Image(); used[id].onload = draw; used[id].src = url; }
+            images = used;
+            last = shapes;
+            const next = function () { draw(); tell('ready'); };
+            // (a page that can't be seen isn't asked for frames)
+            if (document.hidden) { setTimeout(next, 200); } else { requestAnimationFrame(next); }
+        },
+        end: function (message) {
+            open = false;
+            if (message) { document.body.textContent = message; }
+        }
+    };
+    resize();
+    tell('resize', ...size);
+    tell('ready');
+})"""
+
+
+# Drawing:
+
+
+def cssColor(c: Color) -> str =
+    f"rgba({part(c.red)}, {part(c.green)}, {part(c.blue)}, {round(max(0, min(1, c.alpha)), 4)})" where:
+        def part(x: float) -> int = round(255 * max(0, min(1, x)))
+
+
+data Frame(shapes: T.Any[], images: T.Mapping[int, BitmapData]):
+    """What to draw, as the page takes it, and the bitmaps in it by what they're called there."""
+
+
+def frameOf(parts: Placed$[]) -> Frame =
+    Frame(
+        [[cssColor(x.color), x.matrix, *shape] for x, (shape, _) in drawn],
+        {id(bitmap): bitmap for _, (_, bitmap) in drawn if bitmap is not None},
+    ) where:
+        drawn = [(x, _shape(x.picture)) for x in parts]
+
+
+case def _shape:
+    """What the page needs to draw something, and the bitmap if it's one."""
+    type(picture: Picture) -> (T.Any[]; BitmapData?)
+    case(Polygon(path)) = (["fill", [path]], None)
+    case(Line(path)) = (["line", [path]], None)
+    case(Text(s)) = (["line", strokes(s)], None)
+    case(Circle(r)) = (_ring(r, 0.0, 0.0, 360.0), None)
+    case(ThickCircle(r, thickness)) = (_ring(r, thickness, 0.0, 360.0), None)
+    case(Arc(start, end, r)) = (_ring(r, 0.0, start, end), None)
+    case(ThickArc(start, end, r, thickness)) = (_ring(r, thickness, start, end), None)
+    case(Bitmap(bitmap)) = _shape(
+        BitmapSection(rectAtOrigin(*bitmap.bitmapSize), bitmap)
+    )
+    case(BitmapSection(section, bitmap)) =
+        (["image", id(bitmap), *fromTop(section, bitmap)], bitmap)
+    case(_) = (["line", []], None)
+
+
+def fromTop(section: Rectangle, bitmap: BitmapData) -> (int; int; int; int) =
+    """Where a section is in an image whose first row is at the top, and its size."""
+    (
+        x,
+        y if bitmap.bitmapFormat.rowOrder == TopToBottom() else full - y - height,
+        width,
+        height,
+    ) where:
+        x, y = section.rectPos
+        width, height = section.rectSize
+        full = bitmap.bitmapSize[1]
+
+
+def _ring(radius: float, thickness: float, start: float, end: float) -> T.Any[] = (
+    ["arc", r, first, first + along] if thickness == 0
+    else ["ring", max(0, r - w / 2), r + w / 2, first, first + along]
+) where:
+    r, w = abs(radius), abs(thickness)
+    first, along = sweep(start, end)
+
+
+def toJSON(x: T.Any) -> str = _json.dumps(x, separators=(",", ":"))
+
+
+def dataURL(bitmap: BitmapData) -> str = (
+    "data:image/png;base64,"
+    + _base64.b64encode(encodePng(imageOfBitmapData(bitmap))).decode()
+)
+
+
+# Events:
+
+_SPECIAL: T.Dict[str, SpecialKey] = {
+    " ": KeySpace(),
+    "Escape": KeyEsc(),
+    "ArrowUp": KeyUp(),
+    "ArrowDown": KeyDown(),
+    "ArrowLeft": KeyLeft(),
+    "ArrowRight": KeyRight(),
+    "Tab": KeyTab(),
+    "Enter": KeyEnter(),
+    "Backspace": KeyBackspace(),
+    "Insert": KeyInsert(),
+    "NumLock": KeyNumLock(),
+    "NumLockRight": KeyNumLock(),
+    "Delete": KeyDelete(),
+    "PageUp": KeyPageUp(),
+    "PageDown": KeyPageDown(),
+    "Home": KeyHome(),
+    "End": KeyEnd(),
+    "Shift": KeyShiftL(),
+    "ShiftRight": KeyShiftR(),
+    "Control": KeyCtrlL(),
+    "ControlRight": KeyCtrlR(),
+    "Alt": KeyAltL(),
+    "AltRight": KeyAltR(),
+    "AltGraph": KeyAltR(),
+    "AltGraphRight": KeyAltR(),
+    "NumpadDivide": KeyPadDivide(),
+    "NumpadMultiply": KeyPadMultiply(),
+    "NumpadSubtract": KeyPadSubtract(),
+    "NumpadAdd": KeyPadAdd(),
+    "NumpadDecimal": KeyPadDecimal(),
+    "NumpadEqual": KeyPadEqual(),
+    "NumpadEnter": KeyPadEnter(),
+} | {
+    f"F{i}": key for i, key in enumerate([
+        KeyF1(), KeyF2(), KeyF3(), KeyF4(), KeyF5(), KeyF6(), KeyF7(), KeyF8(), KeyF9(),
+        KeyF10(), KeyF11(), KeyF12(), KeyF13(), KeyF14(), KeyF15(), KeyF16(), KeyF17(),
+        KeyF18(), KeyF19(), KeyF20(), KeyF21(), KeyF22(), KeyF23(), KeyF24(), KeyF25(),
+    ], 1)
+} | {
+    f"Numpad{i}": key for i, key in enumerate([
+        KeyPad0(), KeyPad1(), KeyPad2(), KeyPad3(), KeyPad4(), KeyPad5(), KeyPad6(),
+        KeyPad7(), KeyPad8(), KeyPad9(),
+    ])
+}
+
+_BUTTONS: T.Dict[int, MouseButton] = {
+    0: LeftButton(), 1: MiddleButton(), 2: RightButton()
+}
+
+
+case def _key:
+    type(what: str, name: T.Any) -> Key
+    case("mouse", number) = Mouse(_BUTTONS.get(number, AdditionalButton(number)))
+    case("wheel", way) = Mouse(WheelUp() if way < 0 else WheelDown())
+    case(_, name if name in _SPECIAL) = Special(_SPECIAL[name])
+    case(_, name if len(name) == 1) = Char(name)
+    case(_, _) = Special(KeyUnknown())
+
+
+def _state(is_down: bool) -> KeyState = Down() if is_down else Up()
+
+
+case def eventOf:
+    """What the page said happened, if it isn't that it's ready for the next frame."""
+    type(said: T.Any) -> Maybe[Event]
+    case(["key", what, name, is_down, shift, ctrl, alt, x, y]) = Just(EventKey(
+        _key(what, name),
+        _state(is_down),
+        Modifiers(_state(shift), _state(ctrl), _state(alt)),
+        (x, y),
+    ))
+    case(["motion", x, y]) = Just(EventMotion((x, y)))
+    case(["resize", width, height]) = Just(EventResize((width, height)))
+    case(_) = nothing
+
+
+__all__ = [
+    "SCRIPT", "cssColor", "Frame", "frameOf", "fromTop", "toJSON", "dataURL", "eventOf"
+]

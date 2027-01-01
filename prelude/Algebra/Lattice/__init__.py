@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fcdd358
+# __coconut_hash__ = 0x3827ffdc
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1407,6 +1407,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(meetLeq)  #206 (line in Coconut
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #218 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #224 (line in Coconut source)
 if TYPE_CHECKING:  #218 (line in Coconut source)
     class _coconut_data_fields_Join(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #218 (line in Coconut source)
         __match_args__ = ('getJoin',)  #218 (line in Coconut source)
@@ -1450,7 +1451,7 @@ class Join(_coconut_data_fields_Join[_coconut_typevar_A_0], Newtype, _coconut.ty
         __iter_getitem__ = None  #218 (line in Coconut source)
 
     @_coconut_tco  #224 (line in Coconut source)
-    def __mappend__(self, other: Join[_coconut_typevar_A_0]) -> Join[_coconut_typevar_A_0]:  #224 (line in Coconut source)
+    def __mappend__(self, other: Join[_coconut_typevar_B_0]) -> Join[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #224 (line in Coconut source)
         return _coconut_tail_call_of(Join)(  #224 (line in Coconut source)
             join(self.getJoin, other.getJoin))  #225 (line in Coconut source)
 
@@ -1462,7 +1463,7 @@ class Join(_coconut_data_fields_Join[_coconut_typevar_A_0], Newtype, _coconut.ty
 
 
     @_coconut_tco  #231 (line in Coconut source)
-    def __leq__(self, other: Join[_coconut_typevar_A_0]) -> bool:  #231 (line in Coconut source)
+    def __leq__(self, other: Join[T.Any]) -> bool:  #231 (line in Coconut source)
         return _coconut_tail_call_of(joinLeq)(self.getJoin, other.getJoin)  #231 (line in Coconut source)
 
 
@@ -1470,6 +1471,7 @@ class Join(_coconut_data_fields_Join[_coconut_typevar_A_0], Newtype, _coconut.ty
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getJoin',))  #231 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #235 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #241 (line in Coconut source)
 if TYPE_CHECKING:  #235 (line in Coconut source)
     class _coconut_data_fields_Meet(_coconut.typing.Tuple['_coconut_typevar_A_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #235 (line in Coconut source)
         __match_args__ = ('getMeet',)  #235 (line in Coconut source)
@@ -1513,7 +1515,7 @@ class Meet(_coconut_data_fields_Meet[_coconut_typevar_A_1], Newtype, _coconut.ty
         __iter_getitem__ = None  #235 (line in Coconut source)
 
     @_coconut_tco  #241 (line in Coconut source)
-    def __mappend__(self, other: Meet[_coconut_typevar_A_1]) -> Meet[_coconut_typevar_A_1]:  #241 (line in Coconut source)
+    def __mappend__(self, other: Meet[_coconut_typevar_B_1]) -> Meet[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_1]]:  #241 (line in Coconut source)
         return _coconut_tail_call_of(Meet)(  #241 (line in Coconut source)
             meet(self.getMeet, other.getMeet))  #242 (line in Coconut source)
 
@@ -1525,7 +1527,7 @@ class Meet(_coconut_data_fields_Meet[_coconut_typevar_A_1], Newtype, _coconut.ty
 
 
     @_coconut_tco  #248 (line in Coconut source)
-    def __leq__(self, other: Meet[_coconut_typevar_A_1]) -> bool:  #248 (line in Coconut source)
+    def __leq__(self, other: Meet[T.Any]) -> bool:  #248 (line in Coconut source)
         return _coconut_tail_call_of(meetLeq)(self.getMeet, other.getMeet)  #248 (line in Coconut source)
 
 

@@ -42,7 +42,7 @@ data First[A](getFirst: A) from Newtype:
     newtype First a = First {getFirst :: a}
     -- the Semigroup that keeps the leftmost value
     """
-    def __mappend__(self, other: First[A]) -> First[A] = self
+    def __mappend__[B](self, other: First[B]) -> First[A | B] = self
 
 
 @deriving(Read)
@@ -51,7 +51,7 @@ data Last[A](getLast: A) from Newtype:
     newtype Last a = Last {getLast :: a}
     -- the Semigroup that keeps the rightmost value
     """
-    def __mappend__(self, other: Last[A]) -> Last[A] = other
+    def __mappend__[B](self, other: Last[B]) -> Last[A | B] = other
 
 
 getFirst = .getFirst
@@ -90,7 +90,7 @@ data Arg[A, B](arg: A, value: B):
 
     def __hash__(self) -> int = hash(self.arg)
 
-    def __lt__(self, other: Arg[A, B]) -> bool = self.arg < other.arg  # type: ignore
+    def __lt__(self, other: Arg[T.Any, T.Any]) -> bool = self.arg < other.arg  # type: ignore
 
     def __fmap__[C](self, func: B -> C) -> Arg[A, C] = Arg(self.arg, func(self.value))
 
@@ -105,7 +105,7 @@ data WrappedMonoid[M](unwrapMonoid: M) from Newtype:
     -- a Monoid used as a Semigroup
     """
 
-    def __mappend__(self, other: WrappedMonoid[M]) -> WrappedMonoid[M] =
+    def __mappend__[B](self, other: WrappedMonoid[B]) -> WrappedMonoid[M | B] =
         WrappedMonoid(mappend(self.unwrapMonoid, other.unwrapMonoid))
 
     @staticmethod

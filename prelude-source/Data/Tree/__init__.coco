@@ -17,7 +17,7 @@ import prelude.Data.List.NonEmpty as NE
 
 
 @deriving(Read)
-data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
+data Node[A](rootLabel: A, subForest: Node[A][]) from Monadic[A]:
     """
     data Tree a = Node {rootLabel :: a, subForest :: [Tree a]}
     -- Node(x) is a leaf; the subforest is always stored as a list
@@ -43,7 +43,9 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
     def __pure__(x: T.Any) -> Node[T.Any] = Node(x)
 
     def __bind__[B](self, func: A -> Node[B]) -> Node[B] =
-        Node(t.rootLabel, t.subForest + [st `bind` func for st in self.subForest]) where:
+        Node(
+            t.rootLabel, [*t.subForest, *(st `bind` func for st in self.subForest)]
+        ) where:
             t: T.Any = func(self.rootLabel) `asTypeOf` self
 
     def __ap__(self, xs: Node[T.Any]) -> Node[T.Any] =
@@ -81,7 +83,7 @@ data PostOrder[A](unPostOrder: Node[A]) from Wrapper:
         )
 
 
-type Forest = T.List[Node]
+type Forest = Node[]
 
 
 def rootLabel[A](t: Node[A]) -> A =
@@ -91,7 +93,7 @@ def rootLabel[A](t: Node[A]) -> A =
     t.rootLabel
 
 
-def subForest[A](t: Node[A]) -> T.List[Node[A]] =
+def subForest[A](t: Node[A]) -> Node[A][] =
     """
     subForest :: Tree a -> [Tree a]
     """

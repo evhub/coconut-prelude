@@ -75,7 +75,7 @@ class NESeq[A](Seq[A]):
         *Seq(*self).__bind__(func)
     )
 
-    def __mappend__(self, other: Seq[A]) -> NESeq[A] = NESeq(*self, *other)
+    def __mappend__[B](self, other: Seq[B]) -> NESeq[A | B] = NESeq(*self, *other)
 
     def __traverse__(self, func: T.Any) -> T.Any = traverseWithIndex(
         (_, x) => func(x), self

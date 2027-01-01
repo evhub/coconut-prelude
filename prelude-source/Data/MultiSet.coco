@@ -76,7 +76,7 @@ data MultiSet[A](occurs: T.Any):
 
     def __toList__(self) -> A[] = list(self)
 
-    def __mappend__(self, other: MultiSet[A]) -> MultiSet[A] = union(self, other)
+    def __mappend__[B](self, other: MultiSet[B]) -> MultiSet[A | B] = union(self, other)
 
     @staticmethod
     def __mempty__() -> MultiSet[T.Any] = empty

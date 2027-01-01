@@ -1,0 +1,192 @@
+"""
+Graphics.Gloss.Internals.Font: the font that gloss draws text in, whose letters
+are lines: GLUT's Roman, from freeglut, which has this notice:
+
+Copyright (c) 1999-2000 Pawel W. Olszta. All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL PAWEL
+W. OLSZTA BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
+
+import typing as T
+
+from prelude.Graphics.Gloss.Data.Point import Path, Point
+
+#: how far down the next line of text is
+_LINE_HEIGHT = 152.381
+
+#: how big a step of the letters' grid is
+_STEP = 100 / 21
+
+#: for each character, how far on the next one is, where its grid starts, and its
+#: lines: two characters for each point, how far right and how far up it is
+_ROMAN: T.Dict[str, (float; float; str)] = {
+    " ": (104.762, 0, ""),
+    "!": (26.6238, 8.62, ")E)7 )2(1)0*1)2"),
+    "\"": (51.4352, 4.02, "(E(> 0E0>"),
+    "#": (79.4886, 3.2, "0I)) 6I/) )<7< (666"),
+    "$": (76.2067, 4.82, "-I-, 1I1, 6B4D1E-E*D(B(@)>*=,<2:495866634110-0*1(3"),
+    "%": (96.5743, 6.36, ":E(0 -E/C/A.?,>*>(@(B)D+E-E/D2C5C8D:E 67463432507091:3:58767"),
+    "&": (
+        101.758,
+        5.98,
+        "<<<=;>:>9=8;66432100,0*1)2(4(6)8*91=2>3@3B2D0E.D-B-@.=0:537190;0<1<2",
+    ),
+    "'": (13.62, 4.44, "(E(>"),
+    "(": (47.1733, 7.58, "/I-G+D)@(;(7)2+.-+/)"),
+    ")": (47.5333, 5.28, "(I*G,D.@/;/7.2,.*+()"),
+    "*": (59.439, 6.96, "-?-3 (<26 2<(6"),
+    "+": (97.2543, 5.98, "1B10 (9:9"),
+    ",": (26.0638, 8.76, "*1)0(1)2*1*/)-(,"),
+    "-": (100.754, 7.38, "(9:9"),
+    ".": (26.4838, 8.34, ")2(1)0*1)2"),
+    "/": (82.1067, 7.24, "(-6E"),
+    "0": (77.0667, 4.98, ".E+D)A(<(9)4+1.0003154696<5A3D0E.E"),
+    "1": (66.5295, 11.82, "(A*B-E-0"),
+    "2": (77.6467, 5.42, ")@)A*C+D-E1E3D4C5A5?4=2:(060"),
+    "3": (77.0467, 5, "*E5E/=2=4<5;6866533100-0*1)2(4"),
+    "4": (80.1686, 3.88, "2E(777 2E20"),
+    "5": (77.6867, 4.86, "4E*E)<*=->0>3=5;6866533100-0*1)2(4"),
+    "6": (73.8048, 5.58, "4B3D0E.E+D)A(<(7)3+1.0/0214356574:2</=.=+<):(7"),
+    "7": (77.2267, 5.56, "6E,0 (E6E"),
+    "8": (77.6667, 5.6, "-E*D)B)@*>,=0<3;596764524110-0*1)2(4(7)9+;.<2=4>5@5B4D1E-E"),
+    "9": (74.0648, 6.6, "5>4;29/8.8+9);(>(?)B+D.E/E2D4B5>594421/0-0*1)3"),
+    ":": (26.2238, 9.32, ")>(=)<*=)> )2(1)0*1)2"),
+    ";": (26.3038, 8.2, ")>(=)<*=)> *1)0(1)2*1*/)-(,"),
+    "<": (81.6105, 3.06, "8B(980"),
+    "=": (97.2543, 5.7, "(<:< (6:6"),
+    ">": (81.6105, 2.78, "(B89(0"),
+    "?": (73.9029, 8.42, "(@(A)C*D,E0E2D3C4A4?3=2<.:.7 .2-1.0/1.2"),
+    "@": (74.3648, 6.36, "1;/<-<,:,9-7/718 1<182747595:4=2?/@.@+?)=(:(9)6+4.3/324"),
+    "A": (80.4905, 2.5, "0E(0 0E80 +757"),
+    "B": (83.6267, 11.42, "(E(0 (E1E4D5C6A6?5=4<1; (;1;4:596764524110(0"),
+    "C": (84.4886, 6.66, "7@6B4D2E.E,D*B)@(=(8)5*3,1.020416375"),
+    "D": (85.2867, 11.96, "(E(0 (E/E2D4B5@6=68554321/0(0"),
+    "E": (78.1848, 11.42, "(E(0 (E5E (;0; (050"),
+    "F": (78.7448, 11.42, "(E(0 (E5E (;0;"),
+    "G": (89.7686, 7.06, "7@6B4D2E.E,D*B)@(=(8)5*3,1.02041637578 2878"),
+    "H": (89.0867, 11.42, "(E(0 6E60 (;6;"),
+    "I": (21.3, 10.86, "(E(0"),
+    "J": (59.999, 2.5, "2E251201.0,0*1)2(5(7"),
+    "K": (79.3267, 11.28, "(E(0 6E(7 -<60"),
+    "L": (71.3229, 11.68, "(E(0 (040"),
+    "M": (97.2105, 10.86, "(E(0 (E00 8E00 8E80"),
+    "N": (88.8067, 11.14, "(E(0 (E60 6E60"),
+    "O": (88.8305, 6.24, ".E,D*B)@(=(8)5*3,1.020416375888=7@6B4D2E.E"),
+    "P": (85.6667, 12.1, "(E(0 (E1E4D5C6A6>5<4;1:(:"),
+    "Q": (88.0905, 5.3, ".E,D*B)@(=(8)5*3,1.020416375888=7@6B4D2E.E 147."),
+    "R": (82.3667, 11.68, "(E(0 (E1E4D5C6A6?5=4<1;(; /;60"),
+    "S": (80.8267, 8, "6B4D1E-E*D(B(@)>*=,<2:495866634110-0*1(3"),
+    "T": (71.9467, 2.36, "/E/0 (E6E"),
+    "U": (89.4867, 11.54, "(E(6)3+1.0003153666E"),
+    "V": (81.6105, 2.36, "(E00 8E00"),
+    "W": (100.518, 2.22, "(E-0 2E-0 2E70 <E70"),
+    "X": (72.3667, 2.5, "(E60 6E(0"),
+    "Y": (79.6505, 1.52, "(E0;00 8E0;"),
+    "Z": (73.7467, 2.5, "6E(0 (E6E (060"),
+    "[": (46.1133, 7.78, "(I() )I)) (I/I ()/)"),
+    "\\": (78.2067, 5.84, "(E6-"),
+    "]": (46.3933, 4.44, ".I.) /I/) (I/I ()/)"),
+    "^": (90.2305, 5.98, "0G(9 0G89"),
+    "_": (104.062, -1.1, "()>)>*(*()"),
+    "`": (83.5714, 28.26, ")E.? )E(D.?"),
+    "a": (66.6029, 6.68, "4>40 4;2=0>->+=);(8(6)3+1-0002143"),
+    "b": (70.4629, 8.76, "(E(0 (;*=,>/>1=3;48463311/0,0*1(3"),
+    "c": (68.9229, 5.52, "4;2=0>->+=);(8(6)3+1-0002143"),
+    "d": (70.2629, 4.64, "4E40 4;2=0>->+=);(8(6)3+1-0002143"),
+    "e": (68.5229, 5.72, "(8484:3<2=0>->+=);(8(6)3+1-0002143"),
+    "f": (38.6552, 0.68, "0E.E,D+A+0 (>/>"),
+    "g": (70.9829, 5.36, "4>4.3+2*0)-)+* 4;2=0>->+=);(8(6)3+1-0002143"),
+    "h": (71.021, 9.6, "(E(0 (:+=->0>2=3:30"),
+    "i": (28.8638, 10.02, "(E)D*E)F(E )>)0"),
+    "j": (36.2314, -1.66, ",E-D.E-F,E ->--,**)()"),
+    "k": (62.521, 9.6, "(E(0 2>(4 ,830"),
+    "l": (19.34, 10.02, "(E(0"),
+    "m": (123.962, 9.6, "(>(0 (:+=->0>2=3:30 3:6=8>;>==>:>0"),
+    "n": (70.881, 9.18, "(>(0 (:+=->0>2=3:30"),
+    "o": (71.7448, 4.98, "->+=);(8(6)3+1-000214356584;2=0>->"),
+    "p": (70.8029, 9.46, "(>() (;*=,>/>1=3;48463311/0,0*1(3"),
+    "q": (70.7429, 4.84, "4>4) 4;2=0>->+=);(8(6)3+1-0002143"),
+    "r": (49.4952, 9.46, "(>(0 (8);+=->0>"),
+    "s": (62.321, 4.7, "3;2=/>,>)=(;)9+80726343321/0,0)1(3"),
+    "t": (39.3152, 0.54, "+E+4,1.000 (>/>"),
+    "u": (71.161, 9.46, "(>(4)1+0.00134 3>30"),
+    "v": (60.6029, 1.8, "(>.0 4>.0"),
+    "w": (80.4905, 2.5, "(>,0 0>,0 0>40 8>40"),
+    "x": (56.401, 1.66, "(>30 3>(0"),
+    "y": (66.0648, 1.8, ")>/0 5>/0-,+*))()"),
+    "z": (61.821, 4.44, "3>(0 (>3> (030"),
+    "{": (
+        41.6295,
+        7.38,
+        "-I+H*G)E)C*A+@,>,<*: +H*F*D+B,A-?-=,;(9,7-5-3,1+0*.*,+* *8,6,4+2*1)/)-*++*-)",
+    ),
+    "|": (23.78, 11.54, "(I()"),
+    "}": (
+        41.4695,
+        9.18,
+        "(I*H+G,E,C+A*@)>)<+: *H+F+D*B)A(?(=);-9)7(5(3)1*0+.+,** +8)6)4*2+1,/,-++**()",
+    ),
+    "~": (91.2743, 2.92, "(6(8);+<-</;38577798:: (8):+;-;/:37567697:::<"),
+    "\x7f": (66.6667, 0, "3E+) .>+=);(8(5)3+1.000315366695;3=0>.>"),
+}
+
+
+def _point(start: float, right: str, up: str) -> Point =
+    (start + (ord(right) - ord("(")) * _STEP, (ord(up) - ord("0")) * _STEP)
+
+
+@memoize(None)
+def _lines_of(char: str) -> Path[] =
+    """The lines of a character that starts at the origin."""
+    [
+        [_point(start, right, up) for right, up in groupsof(2, drawn)]
+        for drawn in lines.split()
+    ] where:
+        _, start, lines = _ROMAN[char]
+
+
+def _moved(dx: float, dy: float, path: Path) -> Path = [
+    (x + dx, y + dy) for x, y in path
+]
+
+
+def _row(y: float, s: str) -> Path[] =
+    """The lines of a line of text."""
+    [
+        _moved(x, y, path)
+        for x, char in zip(scan((+), map(c => _ROMAN[c][0], known), 0.0), known)
+        for path in _lines_of(char)
+    ] where:
+        known = [c for c in s if c in _ROMAN]
+
+
+def strokes(s: str) -> Path[] =
+    """The lines that a text is made of. Characters that aren't in ASCII aren't there."""
+    [
+        path
+        for i, row in enumerate(s.split("\n"))
+        for path in _row(-i * _LINE_HEIGHT, row)
+    ]
+
+
+def textWidth(s: str) -> float =
+    """How wide a line of text is, which Haskell's gloss doesn't tell."""
+    sum(_ROMAN[c][0] for c in s if c in _ROMAN)
+
+
+__all__ = ["strokes", "textWidth"]

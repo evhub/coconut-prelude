@@ -50,7 +50,7 @@ union Levitated[A] from Monadic[A]:
         def __top__() -> Levitated[T.Any] = Top()
 
         case def __leq__:
-            type(self, other: Levitated[A]) -> bool
+            type(self, other: Levitated[T.Any]) -> bool
             case(Levitate(x), Levitate(y)) = leq(x, y)
             case(x, y) = x `isinstance` Bottom or y `isinstance` Top
 

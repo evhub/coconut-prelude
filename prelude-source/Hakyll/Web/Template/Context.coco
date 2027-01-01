@@ -53,7 +53,7 @@ data Context[A](unContext: (str, str[], Item[A]) -> Compiler[ContextField]):
     -- from a name, and its arguments, and an item that it's a field of
     """
 
-    def __mappend__(self, other: Context[A]) -> Context[A] = Context(
+    def __mappend__(self, other: Context[T.Any]) -> Context[A] = Context(
         (key, args, item) => asCompiler(self.unContext(key, args, item)).__alt__(
             other.unContext(key, args, item)
         )

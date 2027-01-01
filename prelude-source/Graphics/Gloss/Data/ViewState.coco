@@ -1,0 +1,270 @@
+"""
+Graphics.Gloss.Data.ViewState (the gloss package): moving, turning, and scaling
+what a window shows by the mouse and keys, as display does.
+
+A program for play can do so too, if it has a ViewState in its world, which
+updateViewStateWithEvent changes:
+
+    handle = (event, w) => w._replace(view=updateViewStateWithEvent(event, w.view))
+    draw = w => applyViewPortToPicture(w.view.viewStateViewPort, picture_of(w))
+"""
+
+import typing as T
+
+from prelude.base.classes import alt
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Graphics.Gloss.Data.Point import Point
+from prelude.Graphics.Gloss.Data.Vector import mulSV, rotateV, subV, Vector
+from prelude.Graphics.Gloss.Data.ViewPort import ViewPort, viewPortInit
+from prelude.Graphics.Gloss.Geometry.Angle import degToRad
+from prelude.Graphics.Gloss.Internals.Event import (
+    Char,
+    Down,
+    Event,
+    EventKey,
+    EventMotion,
+    EventResize,
+    Key,
+    KeyDown,
+    KeyEnd,
+    KeyHome,
+    KeyLeft,
+    KeyPageDown,
+    KeyPageUp,
+    KeyRight,
+    KeyUp,
+    LeftButton,
+    Modifiers,
+    Mouse,
+    RightButton,
+    Special,
+    Up,
+    WheelDown,
+    WheelUp,
+)
+
+
+@deriving(Ord)
+union Command:
+    """
+    data Command = CRestore | CTranslate | CRotate | CScale | CBumpZoomOut | CBumpZoomIn | CBumpLeft | CBumpRight | CBumpUp | CBumpDown | CBumpClockwise | CBumpCClockwise
+    """
+    data CRestore()
+    data CTranslate()
+    data CRotate()
+    data CScale()
+    data CBumpZoomOut()
+    data CBumpZoomIn()
+    data CBumpLeft()
+    data CBumpRight()
+    data CBumpUp()
+    data CBumpDown()
+    data CBumpClockwise()
+    data CBumpCClockwise()
+
+
+#: type CommandConfig = [(Command, [(Key, Maybe Modifiers)])]
+#: -- what keys and buttons do; with Nothing, whatever else is pressed
+type CommandConfig = T.Mapping[Command, (Key; Maybe[Modifiers])[]]
+
+#: defaultCommandConfig :: CommandConfig
+#: -- drag to move, with control (or the right button) to scale, and with alt
+#: --  to rotate; the wheel, arrows, page up and down, home, and end; and r to
+#: --  go back to the start
+defaultCommandConfig: CommandConfig = frozendict({
+    CRestore(): [(Char("r"), nothing)],
+    CTranslate(): [(Mouse(LeftButton()), Just(Modifiers()))],
+    CScale(): [
+        (Mouse(LeftButton()), Just(Modifiers(ctrl=Down()))),
+        (Mouse(RightButton()), Just(Modifiers())),
+    ],
+    CRotate(): [
+        (Mouse(LeftButton()), Just(Modifiers(alt=Down()))),
+        (Mouse(RightButton()), Just(Modifiers(ctrl=Down()))),
+    ],
+    CBumpZoomOut(): [(Mouse(WheelDown()), nothing), (Special(KeyPageDown()), nothing)],
+    CBumpZoomIn(): [(Mouse(WheelUp()), nothing), (Special(KeyPageUp()), nothing)],
+    CBumpLeft(): [(Special(KeyLeft()), nothing)],
+    CBumpRight(): [(Special(KeyRight()), nothing)],
+    CBumpUp(): [(Special(KeyUp()), nothing)],
+    CBumpDown(): [(Special(KeyDown()), nothing)],
+    CBumpClockwise(): [(Special(KeyHome()), nothing)],
+    CBumpCClockwise(): [(Special(KeyEnd()), nothing)],
+})
+
+
+data ViewState(
+    viewStateCommands: CommandConfig,
+    viewStateScaleStep: float = 0.85,
+    viewStateRotateFactor: float = 0.6,
+    viewStateScaleFactor: float = 0.01,
+    viewStateTranslateMark: Maybe[Point] = nothing,
+    viewStateRotateMark: Maybe[Point] = nothing,
+    viewStateScaleMark: Maybe[Point] = nothing,
+    viewStateViewPort: ViewPort = viewPortInit,
+):
+    """
+    data ViewState
+    -- what the keys do; how much a step of the wheel scales, how many degrees
+    --  a pixel turns, and how much a pixel scales; where a drag that's going on
+    --  was last, for each kind of them; and the view that results
+    """
+
+
+def viewStateInitWithConfig(config: CommandConfig) -> ViewState =
+    """
+    viewStateInitWithConfig :: CommandConfig -> ViewState
+    """
+    ViewState(config)
+
+
+#: viewStateInit :: ViewState
+viewStateInit = viewStateInitWithConfig(defaultCommandConfig)
+
+
+def updateViewStateWithEvent(event: Event, view: ViewState) -> ViewState =
+    """
+    updateViewStateWithEvent :: Event -> ViewState -> ViewState
+    """
+    fromMaybe(view, updateViewStateWithEventMaybe(event, view))
+
+
+case def updateViewStateWithEventMaybe:
+    """
+    updateViewStateWithEventMaybe :: Event -> ViewState -> Maybe ViewState
+    -- Nothing if the event doesn't do anything to it
+    """
+    type(event: Event, view: ViewState) -> Maybe[ViewState]
+    case(EventKey(key, Down(), modifiers, place), view) =
+        next(
+            (_done(command, place, view) for command in _meant(view, key, modifiers)),
+            nothing,
+        )
+    case(EventKey(_, Up(), _, _), view) = Just(view._replace(
+        viewStateTranslateMark=nothing,
+        viewStateRotateMark=nothing,
+        viewStateScaleMark=nothing,
+    ))
+    case(EventMotion(place), view) =
+        view.viewStateScaleMark.__fmap__(_scaled$(view, place)) `alt` (
+            view.viewStateTranslateMark.__fmap__(_translated$(view, place))
+        ) `alt` view.viewStateRotateMark.__fmap__(_rotated$(view, place))
+    case(EventResize(_), _) = nothing
+
+
+def _meant(view: ViewState, key: Key, modifiers: Modifiers) -> Command$[] =
+    """What a key does now: a drag doesn't start while there's one of another kind."""
+    (
+        command for command, keys in view.viewStateCommands.items()
+        if any(k == key and m in (nothing, Just(modifiers)) for k, m in keys)
+        and not _is_busy(command, view)
+    )
+
+
+case def _is_busy:
+    type(command: Command, view: ViewState) -> bool
+    case(CTranslate(), view) =
+        nothing != view.viewStateRotateMark or nothing != view.viewStateScaleMark
+    case(CRotate(), view) =
+        nothing != view.viewStateTranslateMark or nothing != view.viewStateScaleMark
+    case(CScale(), view) =
+        nothing != view.viewStateTranslateMark or nothing != view.viewStateRotateMark
+    case(_, _) = False
+
+
+case def _done:
+    """What a command does when its key goes down."""
+    type(command: Command, place: Point, view: ViewState) -> Maybe[ViewState]
+    case(CTranslate(), place, view) = Just(
+        view._replace(viewStateTranslateMark=Just(place))
+    )
+    case(CRotate(), place, view) = Just(view._replace(viewStateRotateMark=Just(place)))
+    case(CScale(), place, view) = Just(view._replace(viewStateScaleMark=Just(place)))
+    case(command, _, view) = Just(view._replace(
+        viewStateViewPort=_bumped(
+            command, view.viewStateScaleStep, view.viewStateViewPort
+        )
+    ))
+
+
+case def _bumped:
+    type(command: Command, step: float, port: ViewPort) -> ViewPort
+    case(CBumpZoomOut(), step, port) =
+        port._replace(viewPortScale=port.viewPortScale * step)
+    case(CBumpZoomIn(), step, port) =
+        port._replace(viewPortScale=port.viewPortScale / step)
+    case(CBumpLeft(), _, port) = _shifted(port, (20, 0))
+    case(CBumpRight(), _, port) = _shifted(port, (-20, 0))
+    case(CBumpUp(), _, port) = _shifted(port, (0, -20))
+    case(CBumpDown(), _, port) = _shifted(port, (0, 20))
+    case(CBumpClockwise(), _, port) = port._replace(
+        viewPortRotate=port.viewPortRotate + 5
+    )
+    case(CBumpCClockwise(), _, port) = port._replace(
+        viewPortRotate=port.viewPortRotate - 5
+    )
+    case(_, _, _) = viewPortInit
+
+
+def _shifted(port: ViewPort, by: Vector) -> ViewPort =
+    """A view that's moved by so many pixels of the window, whichever way it's turned."""
+    port._replace(viewPortTranslate=subV(
+        port.viewPortTranslate,
+        rotateV(degToRad(port.viewPortRotate), mulSV(1 / port.viewPortScale, by)),
+    ))
+
+
+def _translated(view: ViewState, place: Point, mark: Point) -> ViewState = view._replace(
+    viewStateViewPort=_shifted(view.viewStateViewPort, subV(mark, place)),
+    viewStateTranslateMark=Just(place),
+)
+
+
+def _rotated(view: ViewState, place: Point, mark: Point) -> ViewState = view._replace(
+    viewStateViewPort=port._replace(
+        viewPortRotate=(
+            port.viewPortRotate - view.viewStateRotateFactor * (place[0] - mark[0])
+        )
+    ),
+    viewStateRotateMark=Just(place),
+) where:
+    port = view.viewStateViewPort
+
+
+def _scaled(view: ViewState, place: Point, mark: Point) -> ViewState = view._replace(
+    viewStateViewPort=port._replace(
+        # (not so small that there's nothing to see, or upside down)
+        viewPortScale=max(
+            0.01,
+            port.viewPortScale * (1 + view.viewStateScaleFactor * (mark[1] - place[1])),
+        )
+    ),
+    viewStateScaleMark=Just(place),
+) where:
+    port = view.viewStateViewPort
+
+
+__all__ = [
+    "Command",
+    "CRestore",
+    "CTranslate",
+    "CRotate",
+    "CScale",
+    "CBumpZoomOut",
+    "CBumpZoomIn",
+    "CBumpLeft",
+    "CBumpRight",
+    "CBumpUp",
+    "CBumpDown",
+    "CBumpClockwise",
+    "CBumpCClockwise",
+    "CommandConfig",
+    "defaultCommandConfig",
+    "ViewState",
+    "viewStateInit",
+    "viewStateInitWithConfig",
+    "updateViewStateWithEvent",
+    "updateViewStateWithEventMaybe",
+]

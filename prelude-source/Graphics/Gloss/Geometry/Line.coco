@@ -1,0 +1,150 @@
+"""
+Graphics.Gloss.Geometry.Line (the gloss package): where lines, which go on
+forever, and segments, which end at their points, cross.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Graphics.Gloss.Data.Point import Point
+from prelude.Graphics.Gloss.Data.Vector import addV, detV, dotV, mulSV, subV
+
+
+def segClearsBox(p1: Point, p2: Point, low: Point, high: Point) -> bool =
+    """
+    segClearsBox :: Point -> Point -> Point -> Point -> Bool
+    -- whether a segment is well outside of a box with its lower left and
+    --  upper right points: both of its ends are on the same side of it
+    """
+    any(
+        (a < least and b < least) or (a > most and b > most)
+        for a, b, least, most in zip(p1, p2, low, high)
+    )
+
+
+def closestPointOnLineParam(p1: Point, p2: Point, p: Point) -> float =
+    """
+    closestPointOnLineParam :: Point -> Point -> Point -> Float
+    -- where the closest point on a line is: 0 at p1, 1 at p2, and 0.5 half way
+    """
+    dotV(subV(p, p1), along) / dotV(along, along) where:
+        along = subV(p2, p1)
+
+
+def closestPointOnLine(p1: Point, p2: Point, p: Point) -> Point =
+    """
+    closestPointOnLine :: Point -> Point -> Point -> Point
+    """
+    addV(p1, mulSV(closestPointOnLineParam(p1, p2, p), subV(p2, p1)))
+
+
+def intersectLineLine(p1: Point, p2: Point, p3: Point, p4: Point) -> Maybe[Point] =
+    """
+    intersectLineLine :: Point -> Point -> Point -> Point -> Maybe Point
+    -- where the line through p1 and p2 crosses the one through p3 and p4
+    """
+    (
+        nothing if den == 0 else Just((
+            (det12 * d34[0] - d12[0] * det34) / den,
+            (det12 * d34[1] - d12[1] * det34) / den,
+        ))
+    ) where:
+        d12, d34 = subV(p1, p2), subV(p3, p4)
+        det12, det34 = detV(p1, p2), detV(p3, p4)
+        den = detV(d12, d34)
+
+
+def _within(p1: Point, p2: Point, p: Point) -> bool =
+    """Whether a point on a line is on the segment between two of its points."""
+    0 <= closestPointOnLineParam(p1, p2, p) <= 1
+
+
+case def _if_just:
+    type(pred: Point -> bool, found: Maybe[Point]) -> Maybe[Point]
+    case(pred, Just(p) if pred(p)) = Just(p)
+    case(_, _) = nothing
+
+
+def intersectSegLine(p1: Point, p2: Point, p3: Point, p4: Point) -> Maybe[Point] =
+    """
+    intersectSegLine :: Point -> Point -> Point -> Point -> Maybe Point
+    -- where the segment from p1 to p2 crosses the line through p3 and p4
+    """
+    _if_just(_within$(p1, p2), intersectLineLine(p1, p2, p3, p4))
+
+
+def intersectSegSeg(p1: Point, p2: Point, p3: Point, p4: Point) -> Maybe[Point] =
+    """
+    intersectSegSeg :: Point -> Point -> Point -> Point -> Maybe Point
+    """
+    _if_just(
+        p => _within(p1, p2, p) and _within(p3, p4, p),
+        intersectLineLine(p1, p2, p3, p4),
+    )
+
+
+def intersectSegHorzLine(p1: Point, p2: Point, y: float) -> Maybe[Point] =
+    """
+    intersectSegHorzLine :: Point -> Point -> Float -> Maybe Point
+    -- where a segment crosses the horizontal line at y, if it isn't on it
+    """
+    (
+        nothing if y1 == y2 or not min(y1, y2) <= y <= max(y1, y2)
+        else Just(((y - y1) * (x2 - x1) / (y2 - y1) + x1, y))
+    ) where:
+        (x1, y1), (x2, y2) = p1, p2
+
+
+def _flipped(p: Point) -> Point = (p[1], p[0])
+
+
+def intersectSegVertLine(p1: Point, p2: Point, x: float) -> Maybe[Point] =
+    """
+    intersectSegVertLine :: Point -> Point -> Float -> Maybe Point
+    """
+    intersectSegHorzLine(_flipped(p1), _flipped(p2), x).__fmap__(_flipped)
+
+
+def intersectSegHorzSeg(
+    p1: Point,
+    p2: Point,
+    y: float,
+    left: float,
+    right: float,
+) -> Maybe[Point] =
+    """
+    intersectSegHorzSeg :: Point -> Point -> Float -> Float -> Float -> Maybe Point
+    -- where a segment crosses the horizontal one at y, from left to right. One
+    --  that's on it crosses it at its first point, if that's there
+    """
+    (
+        nothing if segClearsBox(p1, p2, (left, y), (right, y)) or not left <= x <= right
+        else Just((x, y))
+    ) where:
+        (x1, y1), (x2, y2) = p1, p2
+        x = x1 if y1 == y2 else (y - y1) * (x2 - x1) / (y2 - y1) + x1
+
+
+def intersectSegVertSeg(
+    p1: Point,
+    p2: Point,
+    x: float,
+    low: float,
+    high: float,
+) -> Maybe[Point] =
+    """
+    intersectSegVertSeg :: Point -> Point -> Float -> Float -> Float -> Maybe Point
+    """
+    intersectSegHorzSeg(_flipped(p1), _flipped(p2), x, low, high).__fmap__(_flipped)
+
+
+__all__ = [
+    "segClearsBox",
+    "closestPointOnLine",
+    "closestPointOnLineParam",
+    "intersectLineLine",
+    "intersectSegLine",
+    "intersectSegHorzLine",
+    "intersectSegVertLine",
+    "intersectSegSeg",
+    "intersectSegHorzSeg",
+    "intersectSegVertSeg",
+]

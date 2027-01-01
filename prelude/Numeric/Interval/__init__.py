@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce587b88
+# __coconut_hash__ = 0x22cf5fc4
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Numeric/Interval/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -136,6 +136,7 @@ from prelude.Numeric.Interval.Internal import _coconut_op_U2f_U3d_U21  #28 (line
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #62 (line in Coconut source)
 if TYPE_CHECKING: _coconut_union_type_Interval: 'Interval[_coconut.typing.Any]'  #42 (line in Coconut source)
 @deriving(Ord)  #41 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('Interval'))  #42 (line in Coconut source)
@@ -168,7 +169,7 @@ class _coconut_union_Interval(_coconut.union_base, _coconut.typing.Generic[_coco
 
 
     @_coconut_tco  #62 (line in Coconut source)
-    def __mappend__(self: _coconut.typing.Union[I[_coconut_typevar_A_0], Empty[_coconut_typevar_A_0]], other: Interval[_coconut_typevar_A_0]) -> Interval[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #62 (line in Coconut source)
+    def __mappend__(self: _coconut.typing.Union[I[_coconut_typevar_A_0], Empty[_coconut_typevar_A_0]], other: Interval[_coconut_typevar_B_0]) -> Interval[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #62 (line in Coconut source)
         return _coconut_tail_call_of(_Internal.hull)(  #62 (line in Coconut source)
             self, other)  #63 (line in Coconut source)
 

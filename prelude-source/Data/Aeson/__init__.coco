@@ -586,7 +586,7 @@ union Result[A] from Monadic[A]:
             case(Error(_), other) = other
             case(Success(_) as x, _) = x
 
-        __alt__ = __mappend__
+        def __alt__(self, other: T.Any) -> Result[A] = self.__mappend__(other)
 
         case def __toList__:
             type(self) -> A[]

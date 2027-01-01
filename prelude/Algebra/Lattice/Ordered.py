@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x864f966a
+# __coconut_hash__ = 0x4edf8d87
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/Ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -90,96 +90,105 @@ if not TYPE_CHECKING:
 
 
 
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
-from prelude.base.deriving import deriving  #7 (line in Coconut source)
-from prelude.base.deriving import Ord  #7 (line in Coconut source)
-from prelude.base.deriving import Read  #7 (line in Coconut source)
-from prelude.base.enum import maxBound  #8 (line in Coconut source)
-from prelude.base.enum import minBound  #8 (line in Coconut source)
-from prelude.base.newtype import Newtype  #9 (line in Coconut source)
+from prelude.base.deriving import deriving  #8 (line in Coconut source)
+from prelude.base.deriving import Ord  #8 (line in Coconut source)
+from prelude.base.deriving import Read  #8 (line in Coconut source)
+from prelude.base.enum import maxBound  #9 (line in Coconut source)
+from prelude.base.enum import minBound  #9 (line in Coconut source)
+from prelude.base.newtype import Newtype  #10 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  # type: ignore  #18 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  # type: ignore  #20 (line in Coconut source)
-if TYPE_CHECKING:  #13 (line in Coconut source)
-    class _coconut_data_fields_Ordered(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
-        __match_args__ = ('getOrdered',)  #13 (line in Coconut source)
-        def __new__(cls, getOrdered: '_coconut_typevar_A_0'):  #13 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #13 (line in Coconut source)
-        @_coconut.property  #13 (line in Coconut source)
-        def getOrdered(self) -> '_coconut_typevar_A_0':  #13 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #13 (line in Coconut source)
-else:  #13 (line in Coconut source)
-    class _coconut_data_fields_Ordered(_coconut.NamedTuple("Ordered", [("getOrdered", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
-        __slots__ = ()  #13 (line in Coconut source)
-@deriving(Ord, Read)  #12 (line in Coconut source)
-class Ordered(_coconut_data_fields_Ordered[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #14 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  # type: ignore  #19 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  # type: ignore  #21 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #29 (line in Coconut source)
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    class _coconut_data_fields_Ordered(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
+        __match_args__ = ('getOrdered',)  #14 (line in Coconut source)
+        def __new__(cls, getOrdered: '_coconut_typevar_A_0'):  #14 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #14 (line in Coconut source)
+        @_coconut.property  #14 (line in Coconut source)
+        def getOrdered(self) -> '_coconut_typevar_A_0':  #14 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    class _coconut_data_fields_Ordered(_coconut.NamedTuple("Ordered", [("getOrdered", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
+        __slots__ = ()  #14 (line in Coconut source)
+@deriving(Ord, Read)  #13 (line in Coconut source)
+class Ordered(_coconut_data_fields_Ordered[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
     """
     newtype Ordered a = Ordered {getOrdered :: a}
-    """  #16 (line in Coconut source)
+    """  #17 (line in Coconut source)
 
-    __slots__ = ()  #13 (line in Coconut source)
-    _coconut_is_data = True  #13 (line in Coconut source)
-    __match_args__ = ('getOrdered',)  #13 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #13 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #13 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #13 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #13 (line in Coconut source)
-    def __eq__(self, other):  #13 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #13 (line in Coconut source)
-    def __hash__(self):  #13 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #13 (line in Coconut source)
-    if not TYPE_CHECKING:  #13 (line in Coconut source)
-        getOrdered: _coconut_typevar_A_0  #13 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #13 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #13 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #13 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #13 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #13 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getOrdered,) = _coconut.data_field_getters(1)  #13 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
-        __reduce_ex__ = _coconut.object.__reduce_ex__  #13 (line in Coconut source)
-        __reversed__ = _coconut.data_reversed  #13 (line in Coconut source)
-        __iter_getitem__ = None  #13 (line in Coconut source)
+    __slots__ = ()  #14 (line in Coconut source)
+    _coconut_is_data = True  #14 (line in Coconut source)
+    __match_args__ = ('getOrdered',)  #14 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #14 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #14 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #14 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
+    def __eq__(self, other):  #14 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #14 (line in Coconut source)
+    def __hash__(self):  #14 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #14 (line in Coconut source)
+    if not TYPE_CHECKING:  #14 (line in Coconut source)
+        getOrdered: _coconut_typevar_A_0  #14 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #14 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getOrdered,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #14 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #14 (line in Coconut source)
+        __iter_getitem__ = None  #14 (line in Coconut source)
 
-    @_coconut_tco  # type: ignore  #18 (line in Coconut source)
-    def __or__(self, other: Ordered[_coconut_typevar_B_0]) -> Ordered[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # type: ignore  #18 (line in Coconut source)
-        return _coconut_tail_call_of(Ordered)(max(self.getOrdered, other.getOrdered))  # type: ignore  #18 (line in Coconut source)
-
-
-    @_coconut_tco  # type: ignore  #20 (line in Coconut source)
-    def __and__(self, other: Ordered[_coconut_typevar_B_1]) -> Ordered[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_1]]:  # type: ignore  #20 (line in Coconut source)
-        return _coconut_tail_call_of(Ordered)(min(self.getOrdered, other.getOrdered))  # type: ignore  #20 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #19 (line in Coconut source)
+    def __or__(self, other: Ordered[_coconut_typevar_B_0]) -> Ordered[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # type: ignore  #19 (line in Coconut source)
+        return _coconut_tail_call_of(Ordered)(max(self.getOrdered, other.getOrdered))  # type: ignore  #19 (line in Coconut source)
 
 
-    @_coconut_tco  #22 (line in Coconut source)
-    def __bottom__(self) -> Ordered[_coconut_typevar_A_0]:  #22 (line in Coconut source)
-        return _coconut_tail_call_of(Ordered)(minBound(self.getOrdered))  #22 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #21 (line in Coconut source)
+    def __and__(self, other: Ordered[_coconut_typevar_B_1]) -> Ordered[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_1]]:  # type: ignore  #21 (line in Coconut source)
+        return _coconut_tail_call_of(Ordered)(min(self.getOrdered, other.getOrdered))  # type: ignore  #21 (line in Coconut source)
 
 
-    @_coconut_tco  #24 (line in Coconut source)
-    def __top__(self) -> Ordered[_coconut_typevar_A_0]:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(Ordered)(maxBound(self.getOrdered))  #24 (line in Coconut source)
+    @_coconut_tco  #23 (line in Coconut source)
+    def __bottom__(self) -> Ordered[_coconut_typevar_A_0]:  #23 (line in Coconut source)
+        return _coconut_tail_call_of(Ordered)(minBound(self.getOrdered))  #23 (line in Coconut source)
 
 
-    def __leq__(self, other: Ordered[_coconut_typevar_A_0]) -> bool:  #26 (line in Coconut source)
-        return self <= other  #26 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __top__(self) -> Ordered[_coconut_typevar_A_0]:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(Ordered)(maxBound(self.getOrdered))  #25 (line in Coconut source)
 
 
-    @_coconut_tco  #28 (line in Coconut source)
-    def __implies__(self, other: Ordered[_coconut_typevar_A_0]) -> Ordered[_coconut_typevar_A_0]:  #28 (line in Coconut source)
-        if self > other:  #29 (line in Coconut source)
-            return other  #29 (line in Coconut source)
-        return _coconut_tail_call_of(self.__top__)()  #29 (line in Coconut source)
+    def __leq__(self, other: Ordered[T.Any]) -> bool:  #27 (line in Coconut source)
+        return self <= other  #27 (line in Coconut source)
+
+
+    @_coconut_tco  #29 (line in Coconut source)
+    def __implies__(  #29 (line in Coconut source)
+        self, other: Ordered[_coconut_typevar_B_2]) -> Ordered[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  #30 (line in Coconut source)
+        if self > other:  #30 (line in Coconut source)
+            return other  #30 (line in Coconut source)
+        return _coconut_tail_call_of(self.__top__)()  #30 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOrdered',))  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOrdered',))  #29 (line in Coconut source)
 
-getOrdered = ((lambda _coconut_obj: _coconut_obj.getOrdered) if TYPE_CHECKING else _coconut.operator.attrgetter("getOrdered"))  #33 (line in Coconut source)
+getOrdered = ((lambda _coconut_obj: _coconut_obj.getOrdered) if TYPE_CHECKING else _coconut.operator.attrgetter("getOrdered"))  #34 (line in Coconut source)
 
 
-__all__ = [  #36 (line in Coconut source)
-    "Ordered",  #37 (line in Coconut source)
-    "getOrdered"]  #38 (line in Coconut source)
+__all__ = [  #37 (line in Coconut source)
+    "Ordered",  #38 (line in Coconut source)
+    "getOrdered"]  #39 (line in Coconut source)

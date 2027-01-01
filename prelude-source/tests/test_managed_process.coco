@@ -130,6 +130,7 @@ from prelude.Control.Distributed.Process.Node import (
 from prelude.Control.Monad import replicateM
 from prelude.Control.Monad.IO.Class import liftIO
 from prelude.base.classes import \lift as lift_
+from prelude.Data.Maybe import isNothing
 from prelude.Data.Time.Clock import secondsToNominalDiffTime
 
 
@@ -204,8 +205,12 @@ def test_names_as_addresses(on, nodes) -> None:
 
 
 def test_link_on_failure(on) -> None:
-    def waits(other: ProcessId) -> Process[Unit] =
-        linkOnFailure(other).__bind__(_ => expect(str)).__bind__(_ => pure(()))
+    @do
+    async def waits(us: ProcessId, other: ProcessId) -> Process[Unit]:
+        await linkOnFailure(other)
+        await send(us, "linked")
+        await expect(str)
+        return pure(())
 
     @do
     async def ends(message: str) -> Process[Unit]:
@@ -214,19 +219,23 @@ def test_link_on_failure(on) -> None:
             return die(text)
         return pure(())
 
+    # (whether the process that's linked is still there, after at most this long)
     @do
-    async def talk(text: str) -> Process[bool]:
+    async def talk(text: str, micros: int) -> Process[bool]:
+        us = await getSelfPid
         other = await spawnLocal(ends("well"))
-        pid = await spawnLocal(waits(other))
-        await sleep(milliSeconds(50))
+        pid = await spawnLocal(waits(us, other))
+        await expect(str)
+        await monitor(pid)
+        # (the link is a process that starts watching us both)
+        await sleep(milliSeconds(200))
         await send(other, text)
-        await sleep(milliSeconds(100))
-        still = await isProcessAlive(pid)
+        died = await expectTimeout(micros, ProcessMonitorNotification)
         await kill(pid, "done")
-        return pure(still)
+        return pure(isNothing(died))
 
-    assert on(talk("well"))
-    assert not on(talk("badly"))
+    assert on(talk("well", 100_000))
+    assert not on(talk("badly", 20_000_000))
 
 
 def test_timers(on) -> None:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7ec6ce5
+# __coconut_hash__ = 0x65bf1b7d
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Monoid/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -133,6 +133,7 @@ from prelude.base.newtype import Newtype  #26 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  # type: ignore  #38 (line in Coconut source)
 if TYPE_CHECKING:  #33 (line in Coconut source)
     class _coconut_data_fields_Sum(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
         __match_args__ = ('getSum',)  #33 (line in Coconut source)
@@ -175,7 +176,7 @@ class Sum(_coconut_data_fields_Sum[_coconut_typevar_A_0], Newtype, _coconut.typi
         __iter_getitem__ = None  #33 (line in Coconut source)
 
     @_coconut_tco  # type: ignore  #38 (line in Coconut source)
-    def __mappend__(self, other: Sum[_coconut_typevar_A_0]) -> Sum[_coconut_typevar_A_0]:  # type: ignore  #38 (line in Coconut source)
+    def __mappend__(self, other: Sum[_coconut_typevar_B_0]) -> Sum[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # type: ignore  #38 (line in Coconut source)
         return _coconut_tail_call_of(Sum)(self.getSum + other.getSum)  # type: ignore  #38 (line in Coconut source)
 
 
@@ -189,6 +190,7 @@ class Sum(_coconut_data_fields_Sum[_coconut_typevar_A_0], Newtype, _coconut.typi
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getSum',))  #41 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #45 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  # type: ignore  #50 (line in Coconut source)
 if TYPE_CHECKING:  #45 (line in Coconut source)
     class _coconut_data_fields_Product(_coconut.typing.Tuple['_coconut_typevar_A_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #45 (line in Coconut source)
         __match_args__ = ('getProduct',)  #45 (line in Coconut source)
@@ -231,7 +233,7 @@ class Product(_coconut_data_fields_Product[_coconut_typevar_A_1], Newtype, _coco
         __iter_getitem__ = None  #45 (line in Coconut source)
 
     @_coconut_tco  # type: ignore  #50 (line in Coconut source)
-    def __mappend__(self, other: Product[_coconut_typevar_A_1]) -> Product[_coconut_typevar_A_1]:  # type: ignore  #50 (line in Coconut source)
+    def __mappend__(self, other: Product[_coconut_typevar_B_1]) -> Product[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_1]]:  # type: ignore  #50 (line in Coconut source)
         return _coconut_tail_call_of(Product)(self.getProduct * other.getProduct)  # type: ignore  #50 (line in Coconut source)
 
 
@@ -245,6 +247,7 @@ class Product(_coconut_data_fields_Product[_coconut_typevar_A_1], Newtype, _coco
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getProduct',))  #53 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #57 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #63 (line in Coconut source)
 if TYPE_CHECKING:  #57 (line in Coconut source)
     class _coconut_data_fields_Min(_coconut.typing.Tuple['_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #57 (line in Coconut source)
         __match_args__ = ('getMin',)  #57 (line in Coconut source)
@@ -287,7 +290,7 @@ class Min(_coconut_data_fields_Min[_coconut_typevar_A_2], Newtype, _coconut.typi
         __reversed__ = _coconut.data_reversed  #57 (line in Coconut source)
         __iter_getitem__ = None  #57 (line in Coconut source)
 
-    def __mappend__(self, other: Min[_coconut_typevar_A_2]) -> Min[_coconut_typevar_A_2]:  #63 (line in Coconut source)
+    def __mappend__(self, other: Min[_coconut_typevar_B_2]) -> Min[_coconut.Union[_coconut_typevar_A_2, _coconut_typevar_B_2]]:  #63 (line in Coconut source)
         return self if self.getMin <= other.getMin else other  # type: ignore  #64 (line in Coconut source)
 
 
@@ -300,6 +303,7 @@ class Min(_coconut_data_fields_Min[_coconut_typevar_A_2], Newtype, _coconut.typi
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getMin',))  #66 (line in Coconut source)
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #70 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #76 (line in Coconut source)
 if TYPE_CHECKING:  #70 (line in Coconut source)
     class _coconut_data_fields_Max(_coconut.typing.Tuple['_coconut_typevar_A_3'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_3]):  #70 (line in Coconut source)
         __match_args__ = ('getMax',)  #70 (line in Coconut source)
@@ -342,7 +346,7 @@ class Max(_coconut_data_fields_Max[_coconut_typevar_A_3], Newtype, _coconut.typi
         __reversed__ = _coconut.data_reversed  #70 (line in Coconut source)
         __iter_getitem__ = None  #70 (line in Coconut source)
 
-    def __mappend__(self, other: Max[_coconut_typevar_A_3]) -> Max[_coconut_typevar_A_3]:  #76 (line in Coconut source)
+    def __mappend__(self, other: Max[_coconut_typevar_B_3]) -> Max[_coconut.Union[_coconut_typevar_A_3, _coconut_typevar_B_3]]:  #76 (line in Coconut source)
         return self if self.getMax >= other.getMax else other  # type: ignore  #77 (line in Coconut source)
 
 
@@ -449,6 +453,7 @@ class All(_coconut.NamedTuple("All", [("getAll", 'bool')]), Newtype):  #98 (line
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getAll',))  #106 (line in Coconut source)
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #113 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #119 (line in Coconut source)
 if TYPE_CHECKING:  #113 (line in Coconut source)
     class _coconut_data_fields_First(_coconut.typing.Tuple['Maybe[_coconut_typevar_A_4]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_4]):  #113 (line in Coconut source)
         __match_args__ = ('getFirst',)  #113 (line in Coconut source)
@@ -491,7 +496,7 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_4], Newtype, _coconut.
         __reversed__ = _coconut.data_reversed  #113 (line in Coconut source)
         __iter_getitem__ = None  #113 (line in Coconut source)
 
-    def __mappend__(self, other: First[_coconut_typevar_A_4]) -> First[_coconut_typevar_A_4]:  #119 (line in Coconut source)
+    def __mappend__(self, other: First[_coconut_typevar_B_4]) -> First[_coconut.Union[_coconut_typevar_A_4, _coconut_typevar_B_4]]:  #119 (line in Coconut source)
         return self if (isinstance)(self.getFirst, Just) else other  #120 (line in Coconut source)
 
 
@@ -545,6 +550,7 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_4], Newtype, _coconut.
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getFirst',))  #136 (line in Coconut source)
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #142 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #148 (line in Coconut source)
 if TYPE_CHECKING:  #142 (line in Coconut source)
     class _coconut_data_fields_Last(_coconut.typing.Tuple['Maybe[_coconut_typevar_A_5]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_5]):  #142 (line in Coconut source)
         __match_args__ = ('getLast',)  #142 (line in Coconut source)
@@ -587,7 +593,7 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_5], Newtype, _coconut.ty
         __reversed__ = _coconut.data_reversed  #142 (line in Coconut source)
         __iter_getitem__ = None  #142 (line in Coconut source)
 
-    def __mappend__(self, other: Last[_coconut_typevar_A_5]) -> Last[_coconut_typevar_A_5]:  #148 (line in Coconut source)
+    def __mappend__(self, other: Last[_coconut_typevar_B_5]) -> Last[_coconut.Union[_coconut_typevar_A_5, _coconut_typevar_B_5]]:  #148 (line in Coconut source)
         return other if (isinstance)(other.getLast, Just) else self  #149 (line in Coconut source)
 
 
@@ -685,7 +691,7 @@ class Endo(_coconut_data_fields_Endo[_coconut_typevar_A_6], Newtype, _coconut.ty
         __reversed__ = _coconut.data_reversed  #173 (line in Coconut source)
         __iter_getitem__ = None  #173 (line in Coconut source)
 
-    def __mappend__(self, other: Endo[_coconut_typevar_A_6]) -> Endo[_coconut_typevar_A_6]:  #179 (line in Coconut source)
+    def __mappend__(self, other: Endo[T.Any]) -> Endo[_coconut_typevar_A_6]:  #179 (line in Coconut source)
         return Endo(  #179 (line in Coconut source)
             _coconut_forward_compose(other.appEndo, self.appEndo))  #180 (line in Coconut source)
 
@@ -704,6 +710,7 @@ class Endo(_coconut_data_fields_Endo[_coconut_typevar_A_6], Newtype, _coconut.ty
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('appEndo',))  #186 (line in Coconut source)
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #190 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #196 (line in Coconut source)
 if TYPE_CHECKING:  #190 (line in Coconut source)
     class _coconut_data_fields_Dual(_coconut.typing.Tuple['_coconut_typevar_A_7'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_7]):  #190 (line in Coconut source)
         __match_args__ = ('getDual',)  #190 (line in Coconut source)
@@ -747,7 +754,9 @@ class Dual(_coconut_data_fields_Dual[_coconut_typevar_A_7], Newtype, _coconut.ty
         __iter_getitem__ = None  #190 (line in Coconut source)
 
     @_coconut_tco  #196 (line in Coconut source)
-    def __mappend__(self, other: Dual[_coconut_typevar_A_7]) -> Dual[_coconut_typevar_A_7]:  #196 (line in Coconut source)
+    def __mappend__(  #196 (line in Coconut source)
+        self, other:  #197 (line in Coconut source)
+        Dual[_coconut_typevar_B_6]) -> Dual[_coconut.Union[_coconut_typevar_A_7, _coconut_typevar_B_6]]:  #196 (line in Coconut source)
         return _coconut_tail_call_of(Dual)(  #196 (line in Coconut source)
             mappend(other.getDual, self.getDual))  #197 (line in Coconut source)
 

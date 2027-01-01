@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8999e5ad
+# __coconut_hash__ = 0x5d59f246
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Machine/Moore.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -229,65 +229,68 @@ class Moore(_coconut_data_fields_Moore[_coconut_typevar_A_0, _coconut_typevar_B_
 
 
     @_coconut_tco  #64 (line in Coconut source)
-    def __mappend__(self, other: Moore[_coconut_typevar_A_0, _coconut_typevar_B_0]) -> Moore[_coconut_typevar_A_0, _coconut_typevar_B_0]:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)(mappend, other)  #64 (line in Coconut source)
+    def __mappend__(  #64 (line in Coconut source)
+        self,  #65 (line in Coconut source)
+        other: Moore[T.Any, T.Any]  #66 (line in Coconut source)
+        ) -> Moore[_coconut_typevar_A_0, _coconut_typevar_B_0]:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)(mappend, other)  #67 (line in Coconut source)
 
 
-    @staticmethod  #66 (line in Coconut source)
-    @_coconut_tco  #67 (line in Coconut source)
-    def __mempty__() -> Moore[T.Any, T.Any]:  #67 (line in Coconut source)
-        return _coconut_tail_call_of(Moore.__pure__)(mempty)  #67 (line in Coconut source)
+    @staticmethod  #69 (line in Coconut source)
+    @_coconut_tco  #70 (line in Coconut source)
+    def __mempty__() -> Moore[T.Any, T.Any]:  #70 (line in Coconut source)
+        return _coconut_tail_call_of(Moore.__pure__)(mempty)  #70 (line in Coconut source)
 
 
-    @_coconut_tco  #69 (line in Coconut source)
-    def __auto__(self) -> MachineT[Is[_coconut_typevar_A_0], _coconut_typevar_B_0]:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(Yield)(self.value, Await(lambda x: self.step(x).__auto__(), Refl, stopped))  #70 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def __auto__(self) -> MachineT[Is[_coconut_typevar_A_0], _coconut_typevar_B_0]:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(Yield)(self.value, Await(lambda x: self.step(x).__auto__(), Refl, stopped))  #73 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #72 (line in Coconut source)
-        return f"Moore({self.value!r}, ...)"  #72 (line in Coconut source)
+    def __repr__(self) -> str:  #75 (line in Coconut source)
+        return f"Moore({self.value!r}, ...)"  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'step'))  #72 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'step'))  #75 (line in Coconut source)
 
-def _joined(m: Moore[T.Any, T.Any]) -> Moore[T.Any, T.Any]:  #75 (line in Coconut source)
-    """The value of each machine that m has, after all of the inputs so far."""  #76 (line in Coconut source)
-    return Moore(m.value.value, lambda x: _joined(fmap(lambda inner: inner.step(x), m.step(x))))  #77 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #75 (line in Coconut source)
+def _joined(m: Moore[T.Any, T.Any]) -> Moore[T.Any, T.Any]:  #78 (line in Coconut source)
+    """The value of each machine that m has, after all of the inputs so far."""  #79 (line in Coconut source)
+    return Moore(m.value.value, lambda x: _joined(fmap(lambda inner: inner.step(x), m.step(x))))  #80 (line in Coconut source)
 
 
-def _tabulated(func: _coconut.typing.Callable[[T.Any], T.Any], before: T.List[T.Any]) -> Moore[T.Any, T.Any]:  #80 (line in Coconut source)
-    return Moore(func(before), lambda x: _tabulated(func, [*before, x]))  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tabulated)  #80 (line in Coconut source)
+def _tabulated(func: _coconut.typing.Callable[[T.Any], T.Any], before: T.List[T.Any]) -> Moore[T.Any, T.Any]:  #83 (line in Coconut source)
+    return Moore(func(before), lambda x: _tabulated(func, [*before, x]))  #84 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #84 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tabulated)  #83 (line in Coconut source)
 
-def unfoldMoore(func: _coconut.typing.Callable[[_coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_B_1, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_0]])], state: _coconut_typevar_S_0) -> Moore[T.Any, _coconut_typevar_B_1]:  #84 (line in Coconut source)
+
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #87 (line in Coconut source)
+
+def unfoldMoore(func: _coconut.typing.Callable[[_coconut_typevar_S_0], (_coconut.typing.Tuple[_coconut_typevar_B_1, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_0]])], state: _coconut_typevar_S_0) -> Moore[T.Any, _coconut_typevar_B_1]:  #87 (line in Coconut source)
     """
     unfoldMoore :: (s -> (b, a -> s)) -> s -> Moore a b
-    """  #87 (line in Coconut source)
-    _coconut_where_x_0, _coconut_where_step_0 = func(state)  #89 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    _coconut_where_x_0, _coconut_where_step_0 = func(state)  #92 (line in Coconut source)
 
 
     #: logMoore :: Monoid m => Moore m m
     #: -- everything it has been given, put together
-    return Moore(_coconut_where_x_0, _coconut_base_compose(_coconut_where_step_0, (_coconut_partial(unfoldMoore, func), 0, False)))  #88 (line in Coconut source)
+    return Moore(_coconut_where_x_0, _coconut_base_compose(_coconut_where_step_0, (_coconut_partial(unfoldMoore, func), 0, False)))  #91 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldMoore)  #84 (line in Coconut source)
-
-
-logMoore: Moore[T.Any, T.Any] = unfoldMoore((lambda x: (x, lambda y: (mappend)(x, y))), mempty)  #94 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldMoore)  #87 (line in Coconut source)
 
 
-__all__ = [  #97 (line in Coconut source)
-    "Moore",  #98 (line in Coconut source)
-    "unfoldMoore",  #99 (line in Coconut source)
-    "logMoore"]  #100 (line in Coconut source)
+logMoore: Moore[T.Any, T.Any] = unfoldMoore((lambda x: (x, lambda y: (mappend)(x, y))), mempty)  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
+
+
+__all__ = [  #100 (line in Coconut source)
+    "Moore",  #101 (line in Coconut source)
+    "unfoldMoore",  #102 (line in Coconut source)
+    "logMoore"]  #103 (line in Coconut source)

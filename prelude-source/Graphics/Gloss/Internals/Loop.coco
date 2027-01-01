@@ -1,0 +1,182 @@
+"""
+Graphics.Gloss.Internals.Loop: what display, animate, simulate, and play all do:
+deal with what has happened to a window, go on to the present, and draw,
+whenever the window is ready for another frame.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Concurrent.STM.TQueue import (
+    flushTQueue, readTQueue, TQueue, writeTQueue,
+)
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.STM import atomically
+from prelude.Graphics.Gloss.Data.Controller import Controller
+from prelude.Graphics.Gloss.Data.Picture import Picture
+from prelude.Graphics.Gloss.Data.ViewPort import applyViewPortToPicture, ViewPort
+from prelude.Graphics.Gloss.Data.ViewState import (
+    updateViewStateWithEventMaybe, ViewState, viewStateInit,
+)
+from prelude.Graphics.Gloss.Internals.Event import (
+    Down, Event, EventKey, EventResize, KeyEsc, Special,
+)
+from prelude.Graphics.Gloss.Internals.Placed import Placed, placed
+
+
+union Message:
+    """What a window says, or the program says to it."""
+    data Ready()  # it has drawn what it was given
+    data Happened(event: Event)
+    data Redraw()
+    data ModifyViewPort(func: ViewPort -> IO[ViewPort])
+    data Closed()
+
+
+data Window(
+    messages: TQueue[Message],
+    show: Placed$[] -> IO[T.Any],
+    now: IO[float],
+):
+    """Something that shows pictures: a page, or what a test has instead."""
+
+
+data Program[W](
+    start: W,
+    picture: (float, W) -> IO[Picture],
+    handle: Maybe[(Event, W) -> IO[W]] = nothing,
+    advance: Maybe[(int; (ViewPort, float, W) -> IO[W])] = nothing,
+    isMoving: bool = False,
+    isPannable: bool = True,
+    hasEscape: bool = True,
+    control: Controller -> IO[T.Any] = _ => IO.__pure__(()),
+):
+    """
+    What a window shows: a picture of a world (at a time in seconds), which
+    events change, and so does the time, in so many steps for each second.
+    isMoving if the picture can change by itself, isPannable if the mouse and
+    keys change which part of it is shown, and hasEscape if escape ends it.
+    """
+
+
+data _State(
+    world: T.Any,
+    steps: int = 0,
+    view: ViewState = viewStateInit,
+    isReady: bool = False,
+    hasChanged: bool = True,
+    isOpen: bool = True,
+)
+
+
+@do
+async def runProgram(window: Window, program: Program[T.Any]) -> IO[Unit]:
+    """Shows a program in a window until it's closed or ended."""
+
+    def tell(message: Message) -> IO[T.Any] =
+        atomically(writeTQueue(window.messages, message))
+
+    began = await window.now
+    await program.control(Controller(tell(Redraw()), ModifyViewPort ..> tell))
+    return _go_on(window, program, began, _State(program.start))
+
+
+@do
+async def _go_on(
+    window: Window,
+    program: Program[T.Any],
+    began: float,
+    state: _State,
+) -> IO[Unit]:
+    first = await atomically(readTQueue(window.messages))
+    others = await atomically(flushTQueue(window.messages))
+    told = await foldM(_told$(program), state, [first, *others])
+    if not told.isOpen:
+        return pure(())
+    if not (told.isReady and (told.hasChanged or program.isMoving)):
+        return _go_on(window, program, began, told)
+    now = await window.now
+    advanced = await _advanced(program, now - began, told)
+    picture = await program.picture(now - began, advanced.world)
+    await window.show(
+        placed(applyViewPortToPicture(advanced.view.viewStateViewPort, picture))
+    )
+    return _go_on(
+        window, program, began, advanced._replace(isReady=False, hasChanged=False)
+    )
+
+
+case def _told:
+    """The state after a message."""
+    type(program: Program[T.Any], state: _State, message: Message) -> IO[_State]
+    case(_, state, _ if not state.isOpen) = pure(state)
+    case(_, state, Ready()) = pure(state._replace(isReady=True))
+    case(_, state, Redraw()) = pure(state._replace(hasChanged=True))
+    case(_, state, Closed()) = pure(state._replace(isOpen=False))
+    case(_, state, ModifyViewPort(func)) =
+        func(state.view.viewStateViewPort).__fmap__(port => state._replace(
+            view=state.view._replace(viewStateViewPort=port), hasChanged=True
+        ))
+    case(
+        program,
+        state,
+        Happened(EventKey(Special(KeyEsc()), Down(), _, _)),
+        if program.hasEscape
+    ) =
+        pure(state._replace(isOpen=False))
+    case(program, state, Happened(event)) = _happened(
+        program.handle, program, state, event
+    )
+
+
+case def _happened:
+    type(
+        handle: Maybe[(Event, T.Any) -> IO[T.Any]],
+        program: Program[T.Any],
+        state: _State,
+        event: Event,
+    ) -> IO[_State]
+    case(Just(handle), _, state, event) = handle(event, state.world).__fmap__(
+        world => state._replace(world=world, hasChanged=True)
+    )
+    case(_, _, state, EventResize(_)) = pure(state._replace(hasChanged=True))
+    case(_, program, state, event if program.isPannable) =
+        pure(_viewed(state, updateViewStateWithEventMaybe(event, state.view)))
+    case(_, _, state, _) = pure(state)
+
+
+case def _viewed:
+    type(state: _State, view: Maybe[ViewState]) -> _State
+    case(state, Just(view)) = state._replace(view=view, hasChanged=True)
+    case(state, _) = state
+
+
+def _advanced(program: Program[T.Any], time: float, state: _State) -> IO[_State]:
+    """The state at a time, after as many steps as there's time for."""
+    match program.advance:
+        case Just((rate, step)):
+            due = int(rate * time)
+            port = state.view.viewStateViewPort
+            return foldM(
+                (world, _) => step(port, 1 / rate, world),
+                state.world,
+                range(state.steps, due),
+            ).__fmap__(world => state._replace(world=world, steps=max(due, state.steps)))
+        case _:
+            return pure(state)
+
+
+__all__ = [
+    "Message",
+    "Ready",
+    "Happened",
+    "Redraw",
+    "ModifyViewPort",
+    "Closed",
+    "Window",
+    "Program",
+    "runProgram",
+]

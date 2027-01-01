@@ -20,7 +20,7 @@ from prelude.util import readable_infix_constructors
 
 
 @derive_data_methods
-data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
+data NonEmpty[A](head: A, tail: A[]) from Monadic[A]:
     """
     data NonEmpty a = a :| [a]
     -- NonEmpty(x, xs) is a two-field data type (so list(ne) is (head,
@@ -30,7 +30,7 @@ data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
     def __new__(cls, head: A, tail: A$[] = ()) -> NonEmpty[A] =
         makedata(cls, head, list(tail))  # type: ignore
 
-    def __toList__(self) -> A[] = [self.head] + self.tail
+    def __toList__(self) -> A[] = [self.head, *self.tail]
 
     def __fmap__[B](self, func: A -> B) -> NonEmpty[B] = NonEmpty(
         func(self.head), [func(x) for x in self.tail]
@@ -50,8 +50,8 @@ data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
     def __bind__[B](self, func: A -> NonEmpty[B]) -> NonEmpty[B] =
         fromList([y for x in toList(self) for y in toList(func(x))])
 
-    def __mappend__(self, other: NonEmpty[A]) -> NonEmpty[A] = NonEmpty(
-        self.head, self.tail + toList(other)
+    def __mappend__[B](self, other: NonEmpty[B]) -> NonEmpty[A | B] = NonEmpty(
+        self.head, [*self.tail, *toList(other)]
     )
 
     def __traverse__(self, func: T.Any) -> T.Any =
@@ -62,7 +62,7 @@ data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
         s => ("(" + inner + ")" if d > 5 else inner) + s where:
             inner = showsPrec(6, self.head)(" :| " + showsPrec(6, self.tail)(""))
 
-    def __lt__(self, other: NonEmpty[A]) -> bool = toList(self) < toList(other)  # type: ignore
+    def __lt__(self, other: NonEmpty[T.Any]) -> bool = toList(self) < toList(other)  # type: ignore
 
 
 readable_infix_constructors[":|"] = (5, NonEmpty)  # NOQA (registering the constructor with read)
@@ -93,7 +93,7 @@ def toList[A](ne: NonEmpty[A]) -> T.List[A] =
     """
     toList :: NonEmpty a -> [a]
     """
-    [ne.head] + ne.tail
+    [ne.head, *ne.tail]
 
 
 def _elements[A](xs: A$[]) -> T.List[A] =
@@ -108,7 +108,7 @@ def head[A](ne: NonEmpty[A]) -> A =
     ne.head
 
 
-def tail[A](ne: NonEmpty[A]) -> T.List[A] =
+def tail[A](ne: NonEmpty[A]) -> A[] =
     """
     tail :: NonEmpty a -> [a]
     """
@@ -265,14 +265,14 @@ def append[A](ne1: NonEmpty[A], ne2: NonEmpty[A]) -> NonEmpty[A] =
     """
     append :: NonEmpty a -> NonEmpty a -> NonEmpty a
     """
-    NonEmpty(ne1.head, ne1.tail + toList(ne2))
+    NonEmpty(ne1.head, [*ne1.tail, *toList(ne2)])
 
 
 def appendList[A](ne: NonEmpty[A], xs: A$[]) -> NonEmpty[A] =
     """
     appendList :: NonEmpty a -> [a] -> NonEmpty a
     """
-    NonEmpty(ne.head, ne.tail + _elements(xs))
+    NonEmpty(ne.head, [*ne.tail, *_elements(xs)])
 
 
 def prependList[A](xs: A$[], ne: NonEmpty[A]) -> NonEmpty[A] =

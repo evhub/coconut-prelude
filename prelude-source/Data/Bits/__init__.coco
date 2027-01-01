@@ -268,7 +268,7 @@ data And[A](getAnd: A) from Newtype:
     newtype And a = And {getAnd :: a}
     -- the monoid of .&. (mempty has every bit set)
     """
-    def __mappend__(self, other: And[A]) -> And[A] = And(self.getAnd .&. other.getAnd)  # type: ignore
+    def __mappend__[B](self, other: And[B]) -> And[A | B] = And(self.getAnd .&. other.getAnd)  # type: ignore
 
     @staticmethod
     def __mempty__() -> And[int] = And(-1)
@@ -279,7 +279,7 @@ data Ior[A](getIor: A) from Newtype:
     newtype Ior a = Ior {getIor :: a}
     -- the monoid of .|. (mempty is 0)
     """
-    def __mappend__(self, other: Ior[A]) -> Ior[A] = Ior(self.getIor .|. other.getIor)  # type: ignore
+    def __mappend__[B](self, other: Ior[B]) -> Ior[A | B] = Ior(self.getIor .|. other.getIor)  # type: ignore
 
     @staticmethod
     def __mempty__() -> Ior[int] = Ior(0)
@@ -290,7 +290,7 @@ data Xor[A](getXor: A) from Newtype:
     newtype Xor a = Xor {getXor :: a}
     -- the monoid of xor (mempty is 0)
     """
-    def __mappend__(self, other: Xor[A]) -> Xor[A] = Xor(xor(self.getXor, other.getXor))  # type: ignore
+    def __mappend__[B](self, other: Xor[B]) -> Xor[A | B] = Xor(xor(self.getXor, other.getXor))  # type: ignore
 
     @staticmethod
     def __mempty__() -> Xor[int] = Xor(0)
@@ -302,7 +302,7 @@ data Iff[A](getIff: A) from Newtype:
     -- the monoid of bitwise equality, complement . xor (mempty has every
     --  bit set)
     """
-    def __mappend__(self, other: Iff[A]) -> Iff[A] = Iff(complement(xor(self.getIff, other.getIff)))  # type: ignore
+    def __mappend__[B](self, other: Iff[B]) -> Iff[A | B] = Iff(complement(xor(self.getIff, other.getIff)))  # type: ignore
 
     @staticmethod
     def __mempty__() -> Iff[int] = Iff(-1)

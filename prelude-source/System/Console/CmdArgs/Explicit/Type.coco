@@ -50,7 +50,7 @@ data Group[A](
     @staticmethod
     def __mempty__() -> Group[T.Any] = Group()
 
-    def __mappend__(self, other: Group[A]) -> Group[A] =
+    def __mappend__[B](self, other: Group[B]) -> Group[A | B] =
         Group(
             [*self.groupUnnamed, *other.groupUnnamed],
             [*self.groupHidden, *other.groupHidden],

@@ -1,0 +1,121 @@
+"""
+Graphics.Gloss.Data.Vector (the gloss package): vectors, as pairs. What
+Graphics.Gloss.Data.Point.Arithmetic has as (+), (-), (*), and negate in Haskell is
+addV, subV, mulSV, and negateV, since + joins tuples here.
+"""
+
+import math as _math
+
+from prelude.Graphics.Gloss.Geometry.Angle import normalizeAngle
+
+#: type Vector = Point
+type Vector = (float; float)
+
+
+def magV(v: Vector) -> float =
+    """
+    magV :: Vector -> Float
+    -- how long it is
+    """
+    _math.hypot(*v)
+
+
+def argV(v: Vector) -> float =
+    """
+    argV :: Vector -> Float
+    -- its angle from the x axis
+    """
+    normalizeAngle(_math.atan2(v[1], v[0]))
+
+
+def dotV(v: Vector, w: Vector) -> float =
+    """
+    dotV :: Vector -> Vector -> Float
+    """
+    v[0] * w[0] + v[1] * w[1]
+
+
+def detV(v: Vector, w: Vector) -> float =
+    """
+    detV :: Vector -> Vector -> Float
+    """
+    v[0] * w[1] - v[1] * w[0]
+
+
+def mulSV(s: float, v: Vector) -> Vector =
+    """
+    mulSV :: Float -> Vector -> Vector
+    """
+    (s * v[0], s * v[1])
+
+
+def addV(v: Vector, w: Vector) -> Vector =
+    """
+    (+) :: Point -> Point -> Point
+    """
+    (v[0] + w[0], v[1] + w[1])
+
+
+def subV(v: Vector, w: Vector) -> Vector =
+    """
+    (-) :: Point -> Point -> Point
+    """
+    (v[0] - w[0], v[1] - w[1])
+
+
+def negateV(v: Vector) -> Vector =
+    """
+    negate :: Point -> Point
+    """
+    (-v[0], -v[1])
+
+
+def rotateV(r: float, v: Vector) -> Vector =
+    """
+    rotateV :: Float -> Vector -> Vector
+    -- counter-clockwise
+    """
+    (x * cos - y * sin, x * sin + y * cos) where:
+        x, y = v
+        cos, sin = _math.cos(r), _math.sin(r)
+
+
+def angleVV(v: Vector, w: Vector) -> float =
+    """
+    angleVV :: Vector -> Vector -> Float
+    -- the inner angle between them
+    """
+    # (rounding can take the cosine of parallel ones a little past 1)
+    _math.acos(max(-1.0, min(1.0, dotV(v, w) / (magV(v) * magV(w)))))
+
+
+def normalizeV(v: Vector) -> Vector =
+    """
+    normalizeV :: Vector -> Vector
+    -- with a length of 1
+    """
+    mulSV(1 / magV(v), v)
+
+
+def unitVectorAtAngle(r: float) -> Vector =
+    """
+    unitVectorAtAngle :: Float -> Vector
+    """
+    (_math.cos(r), _math.sin(r))
+
+
+__all__ = [
+    "Vector",
+    "magV",
+    "argV",
+    "dotV",
+    "detV",
+    "mulSV",
+    "addV",
+    "subV",
+    "negateV",
+    "rotateV",
+    "angleVV",
+    "normalizeV",
+    "unitVectorAtAngle",
+]

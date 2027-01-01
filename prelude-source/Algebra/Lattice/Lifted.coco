@@ -47,7 +47,7 @@ union Lifted[A] from Monadic[A]:
             case(_) = Lift(top)
 
         case def __leq__:
-            type(self, other: Lifted[A]) -> bool
+            type(self, other: Lifted[T.Any]) -> bool
             case(Lift(x), Lift(y)) = leq(x, y)
             case(x, _) = x `isinstance` Bottom
 

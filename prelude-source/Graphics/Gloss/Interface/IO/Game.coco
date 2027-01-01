@@ -1,0 +1,49 @@
+"""
+Graphics.Gloss.Interface.IO.Game (the gloss package): a window with a world that
+actions change.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+import prelude.Graphics.Gloss.Internals.Event as _Event
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Event import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def playIO[W](
+    display: Display,
+    background: Color,
+    rate: int,
+    world: W,
+    draw: W -> IO[Picture],
+    handle: (Event, W) -> IO[W],
+    step: (float, W) -> IO[W],
+) -> IO[Unit] =
+    """
+    playIO :: Display -> Color -> Int -> world -> (world -> IO Picture) -> (Event -> world -> IO world) -> (Float -> world -> IO world) -> IO ()
+    -- escape doesn't end it: the program can do that, by throwing ExitSuccess
+    """
+    showProgram(display, background, Program(
+        world,
+        (_, world) => draw(world),
+        handle=Just(handle),
+        advance=Just((rate, (_, time, world) => step(time, world))),
+        isMoving=True,
+        hasEscape=False,
+    ))
+
+
+__all__ = [
+    "playIO",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+    *_Event.__all__,
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe9a3a7a2
+# __coconut_hash__ = 0x27df7566
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Control/Foldl/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -183,7 +183,7 @@ class Fold1(_coconut_data_fields_Fold1[_coconut_typevar_A_0, _coconut_typevar_B_
 
 
     @_coconut_tco  #42 (line in Coconut source)
-    def __mappend__(self, other: Fold1[_coconut_typevar_A_0, _coconut_typevar_B_0]) -> Fold1[_coconut_typevar_A_0, _coconut_typevar_B_0]:  #42 (line in Coconut source)
+    def __mappend__(self, other: Fold1[T.Any, T.Any]) -> Fold1[_coconut_typevar_A_0, _coconut_typevar_B_0]:  #42 (line in Coconut source)
         return _coconut_tail_call_of(liftA2)(  #42 (line in Coconut source)
             mappend, self, other)  #43 (line in Coconut source)
 

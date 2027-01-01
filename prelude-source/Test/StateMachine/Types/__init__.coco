@@ -121,7 +121,7 @@ data Commands[Cmd, Resp](unCommands: Command[Cmd, Resp][]):
     newtype Commands cmd resp = Commands {unCommands :: [Command cmd resp]}
     """
 
-    def __mappend__(self, other: Commands[Cmd, Resp]) -> Commands[Cmd, Resp] =
+    def __mappend__(self, other: Commands[T.Any, T.Any]) -> Commands[Cmd, Resp] =
         Commands([*self.unCommands, *other.unCommands])
 
     @staticmethod

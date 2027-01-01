@@ -221,14 +221,14 @@ data Join[A](getJoin: A) from Newtype:
     -- the Monoid of join
     """
 
-    def __mappend__(self, other: Join[A]) -> Join[A] = Join(
+    def __mappend__[B](self, other: Join[B]) -> Join[A | B] = Join(
         join(self.getJoin, other.getJoin)
     )
 
     @staticmethod
     def __mempty__() -> Join[T.Any] = Join(bottom)
 
-    def __leq__(self, other: Join[A]) -> bool = joinLeq(self.getJoin, other.getJoin)
+    def __leq__(self, other: Join[T.Any]) -> bool = joinLeq(self.getJoin, other.getJoin)
 
 
 @deriving(Read)
@@ -238,14 +238,14 @@ data Meet[A](getMeet: A) from Newtype:
     -- the Monoid of meet
     """
 
-    def __mappend__(self, other: Meet[A]) -> Meet[A] = Meet(
+    def __mappend__[B](self, other: Meet[B]) -> Meet[A | B] = Meet(
         meet(self.getMeet, other.getMeet)
     )
 
     @staticmethod
     def __mempty__() -> Meet[T.Any] = Meet(top)
 
-    def __leq__(self, other: Meet[A]) -> bool = meetLeq(self.getMeet, other.getMeet)
+    def __leq__(self, other: Meet[T.Any]) -> bool = meetLeq(self.getMeet, other.getMeet)
 
 
 getJoin = .getJoin

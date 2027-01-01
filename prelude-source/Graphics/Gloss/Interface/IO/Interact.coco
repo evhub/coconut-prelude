@@ -1,0 +1,51 @@
+"""
+Graphics.Gloss.Interface.IO.Interact (the gloss package): a window that's drawn
+again only when something happens.
+"""
+
+import typing as T
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+import prelude.Graphics.Gloss.Internals.Event as _Event
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Event import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Controller import Controller
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def interactIO[W](
+    display: Display,
+    background: Color,
+    world: W,
+    draw: W -> IO[Picture],
+    handle: (Event, W) -> IO[W],
+    control: Controller -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    interactIO :: Display -> Color -> world -> (world -> IO Picture) -> (Event -> world -> IO world) -> (Controller -> IO ()) -> IO ()
+    -- escape doesn't end it: the program can do that, by throwing ExitSuccess
+    """
+    showProgram(display, background, Program(
+        world,
+        (_, world) => draw(world),
+        handle=Just(handle),
+        hasEscape=False,
+        control=control,
+    ))
+
+
+__all__ = [
+    "interactIO",
+    "Controller",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+    *_Event.__all__,
+]

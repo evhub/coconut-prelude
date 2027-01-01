@@ -49,7 +49,10 @@ data Scan[A, B](step: A -> State[T.Any, B], begin: T.Any) from LiftedNum:
         (self.begin, other.begin),
     )
 
-    def __mappend__(self, other: Scan[A, B]) -> Scan[A, B] = liftA2(mappend, self, other)
+    def __mappend__(
+        self,
+        other: Scan[T.Any, T.Any],
+    ) -> Scan[A, B] = liftA2(mappend, self, other)
 
     @staticmethod
     def __mempty__() -> Scan[T.Any, T.Any] = Scan.__pure__(mempty)
@@ -101,7 +104,7 @@ data ScanM[A, B](step: A -> StateT[T.Any, T.Any, B], begin: T.Any) from LiftedNu
         liftA2((,), self.begin, other.begin),
     )
 
-    def __mappend__(self, other: ScanM[A, B]) -> ScanM[A, B] = liftA2(
+    def __mappend__(self, other: ScanM[T.Any, T.Any]) -> ScanM[A, B] = liftA2(
         mappend, self, other
     )
 

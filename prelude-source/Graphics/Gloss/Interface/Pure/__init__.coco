@@ -1,0 +1,4 @@
+"""
+Graphics.Gloss.Interface.Pure (the gloss package): .Display, .Animate, .Simulate,
+and .Game, for programs that are functions.
+"""

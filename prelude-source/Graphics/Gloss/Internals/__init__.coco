@@ -1,0 +1,5 @@
+"""
+Graphics.Gloss.Internals: how pictures are taken apart (Placed), and shown by a
+browser (Page, Window), the keys and the like that it sends (Event), and the one
+loop behind display, animate, simulate, and play (Loop).
+"""

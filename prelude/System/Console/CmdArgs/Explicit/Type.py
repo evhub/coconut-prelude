@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99e49544
+# __coconut_hash__ = 0x5a9e98e0
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../../prelude-source/System/Console/CmdArgs/Explicit/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -157,6 +157,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBool)  #20 (line in Coconu
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #30 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #53 (line in Coconut source)
 if TYPE_CHECKING:  #30 (line in Coconut source)
     class _coconut_data_fields_Group(_coconut.typing.Tuple['_coconut.typing.Sequence[_coconut_typevar_A_1]', '_coconut.typing.Sequence[_coconut_typevar_A_1]', '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, _coconut.typing.Sequence[_coconut_typevar_A_1]])]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #30 (line in Coconut source)
         __match_args__ = ('groupUnnamed', 'groupHidden', 'groupNamed')  #30 (line in Coconut source)
@@ -229,7 +230,7 @@ class Group(_coconut_data_fields_Group[_coconut_typevar_A_1], _coconut.typing.Ge
         return Group()  #51 (line in Coconut source)
 
 
-    def __mappend__(self, other: Group[_coconut_typevar_A_1]) -> Group[_coconut_typevar_A_1]:  #53 (line in Coconut source)
+    def __mappend__(self, other: Group[_coconut_typevar_B_1]) -> Group[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_1]]:  #53 (line in Coconut source)
         return Group(  #54 (line in Coconut source)
             [*self.groupUnnamed, *other.groupUnnamed],  #55 (line in Coconut source)
             [*self.groupHidden, *other.groupHidden],  #56 (line in Coconut source)
@@ -767,12 +768,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_name_problems)  #217 (line in 
 
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #229 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #229 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #229 (line in Coconut source)
 
 @_coconut_tco  #238 (line in Coconut source)
 def remap(  #229 (line in Coconut source)
-    embed: _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_B_1],  #230 (line in Coconut source)
-    extract: _coconut.typing.Callable[[_coconut_typevar_B_1], (_coconut.typing.Tuple[_coconut_typevar_A_9, _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_B_1]])],  #231 (line in Coconut source)
+    embed: _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_B_2],  #230 (line in Coconut source)
+    extract: _coconut.typing.Callable[[_coconut_typevar_B_2], (_coconut.typing.Tuple[_coconut_typevar_A_9, _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_B_2]])],  #231 (line in Coconut source)
     x: T.Any  #232 (line in Coconut source)
     ) -> T.Any:  #233 (line in Coconut source)
     """
@@ -903,10 +904,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remap_update)  #265 (line in C
 
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #273 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #273 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #273 (line in Coconut source)
 
 @_coconut_tco  #276 (line in Coconut source)
-def remap2(embed: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_B_2], extract: _coconut.typing.Callable[[_coconut_typevar_B_2], _coconut_typevar_A_10], x: T.Any) -> T.Any:  #273 (line in Coconut source)
+def remap2(embed: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_B_3], extract: _coconut.typing.Callable[[_coconut_typevar_B_3], _coconut_typevar_A_10], x: T.Any) -> T.Any:  #273 (line in Coconut source)
     """
     remap2 :: Remap m => (a -> b) -> (b -> a) -> m a -> m b
     """  #276 (line in Coconut source)

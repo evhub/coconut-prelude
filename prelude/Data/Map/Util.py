@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16fc3c99
+# __coconut_hash__ = 0xfc2d2424
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Map/Util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -191,6 +191,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #69 (line in Coconu
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #72 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #78 (line in Coconut source)
 if TYPE_CHECKING:  #72 (line in Coconut source)
     class _coconut_data_fields_BiasL(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #72 (line in Coconut source)
         __match_args__ = ('unbiased',)  #72 (line in Coconut source)
@@ -232,7 +233,7 @@ class BiasL(_coconut_data_fields_BiasL[_coconut_typevar_A_0], Newtype, _coconut.
         __reversed__ = _coconut.data_reversed  #72 (line in Coconut source)
         __iter_getitem__ = None  #72 (line in Coconut source)
 
-    def __mappend__(self, other: BiasL[_coconut_typevar_A_0]) -> BiasL[_coconut_typevar_A_0]:  #78 (line in Coconut source)
+    def __mappend__(self, other: BiasL[_coconut_typevar_B_0]) -> BiasL[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #78 (line in Coconut source)
         ours = T.cast(_Ordered, self.unbiased)  #79 (line in Coconut source)
         return BiasL(ours.__unionWithL__(_combined, other.unbiased))  #80 (line in Coconut source)
 
@@ -245,6 +246,7 @@ class BiasL(_coconut_data_fields_BiasL[_coconut_typevar_A_0], Newtype, _coconut.
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unbiased',))  #82 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #85 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #91 (line in Coconut source)
 if TYPE_CHECKING:  #85 (line in Coconut source)
     class _coconut_data_fields_BiasR(_coconut.typing.Tuple['_coconut_typevar_A_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #85 (line in Coconut source)
         __match_args__ = ('unbiased',)  #85 (line in Coconut source)
@@ -286,7 +288,7 @@ class BiasR(_coconut_data_fields_BiasR[_coconut_typevar_A_1], Newtype, _coconut.
         __reversed__ = _coconut.data_reversed  #85 (line in Coconut source)
         __iter_getitem__ = None  #85 (line in Coconut source)
 
-    def __mappend__(self, other: BiasR[_coconut_typevar_A_1]) -> BiasR[_coconut_typevar_A_1]:  #91 (line in Coconut source)
+    def __mappend__(self, other: BiasR[_coconut_typevar_B_1]) -> BiasR[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_1]]:  #91 (line in Coconut source)
         ours = T.cast(_Ordered, self.unbiased)  #92 (line in Coconut source)
         return BiasR(ours.__unionWithR__(_combined, other.unbiased))  #93 (line in Coconut source)
 

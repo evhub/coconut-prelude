@@ -23,7 +23,7 @@ data Coproduct[M, N](parts: T.Tuple[Either[M, N], ...]):
     newtype m :+: n
     """
 
-    def __mappend__(self, other: Coproduct[M, N]) -> Coproduct[M, N] = Coproduct(
+    def __mappend__(self, other: Coproduct[T.Any, T.Any]) -> Coproduct[M, N] = Coproduct(
         self.parts + other.parts
     )
 

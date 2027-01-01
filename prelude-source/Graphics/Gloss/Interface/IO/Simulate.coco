@@ -1,0 +1,41 @@
+"""
+Graphics.Gloss.Interface.IO.Simulate (the gloss package): a window with a model
+of something, whose steps are actions.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.ViewPort import ViewPort
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def simulateIO[M](
+    display: Display,
+    background: Color,
+    rate: int,
+    model: M,
+    draw: M -> IO[Picture],
+    step: (ViewPort, float, M) -> IO[M],
+) -> IO[Unit] =
+    """
+    simulateIO :: Display -> Color -> Int -> model -> (model -> IO Picture) -> (ViewPort -> Float -> model -> IO model) -> IO ()
+    """
+    showProgram(display, background, Program(
+        model, (_, model) => draw(model), advance=Just((rate, step)), isMoving=True
+    ))
+
+
+__all__ = [
+    "simulateIO",
+    "ViewPort",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

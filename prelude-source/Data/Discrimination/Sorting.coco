@@ -39,7 +39,9 @@ data Sort[A](runSort: (A; T.Any)$[] -> T.List[T.List[T.Any]]):
     ) -> Sort[T.Any] =
         Sort(_choosing$(self, other, func))
 
-    def __mappend__(self, other: Sort[A]) -> Sort[A] = _then(self, other, x => (x, x))
+    def __mappend__(self, other: Sort[T.Any]) -> Sort[A] = _then(
+        self, other, x => (x, x)
+    )
 
     @staticmethod
     def __mempty__() -> Sort[T.Any] = Sort.__conquer__()

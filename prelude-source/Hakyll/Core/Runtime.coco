@@ -171,7 +171,7 @@ def _pop_nothing(s: Scheduler) -> (Scheduler; SchedulerStep):
     ), SchedulerError()
 
 
-def _cycles(s: Scheduler) -> T.List[T.List[Identifier]] =
+def _cycles(s: Scheduler) -> Identifier[][] =
     [found.vertices for found in stronglyConnComp([
         (name, name, sorted(needed)) for name, needed in edges.items()
     ]) if found `isinstance` CyclicSCC] where:

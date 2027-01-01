@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe990700e
+# __coconut_hash__ = 0xa2458a36
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/Instances.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -161,567 +161,733 @@ import prelude.Data.Poly.Laurent as _Laurent  #60 (line in Coconut source)
 import prelude.Data.Poly.Multi as _MultiPoly  #61 (line in Coconut source)
 import prelude.Data.Set.Ordered as _OSet  #62 (line in Coconut source)
 import prelude.Data.SortedList as _SortedList  #63 (line in Coconut source)
+import prelude.Money as _Money  #64 (line in Coconut source)
 
 
-def _via(  #66 (line in Coconut source)
-    tp: T.Any,  #67 (line in Coconut source)
-    via: _coconut.typing.Callable[..., T.Any],  #68 (line in Coconut source)
-    to: _coconut.typing.Callable[[T.Any], T.Any],  #69 (line in Coconut source)
-    back: _coconut.typing.Callable[[T.Any], T.Any]  #70 (line in Coconut source)
-    ) -> None:  #71 (line in Coconut source)
+def _via(  #67 (line in Coconut source)
+    tp: T.Any,  #68 (line in Coconut source)
+    via: _coconut.typing.Callable[..., T.Any],  #69 (line in Coconut source)
+    to: _coconut.typing.Callable[[T.Any], T.Any],  #70 (line in Coconut source)
+    back: _coconut.typing.Callable[[T.Any], T.Any]  #71 (line in Coconut source)
+    ) -> None:  #72 (line in Coconut source)
     """
     Declare the instance of a type whose values to makes from those of the
     type that via gives for its arguments, and that back turns into one again.
-    """  #75 (line in Coconut source)
+    """  #76 (line in Coconut source)
 
-    @instance(tp)  #77 (line in Coconut source)
-    class _Via():  #78 (line in Coconut source)
-        @staticmethod  #79 (line in Coconut source)
-        @_coconut_tco  #80 (line in Coconut source)
-        def __arbitrary__(*args: T.Any) -> Gen[T.Any]:  #80 (line in Coconut source)
-            return _coconut_tail_call_of((fmap))(  #80 (line in Coconut source)
-                to,  #81 (line in Coconut source)
-                arbitrary(via(*args)))  #80 (line in Coconut source)
+    @instance(tp)  #78 (line in Coconut source)
+    class _Via():  #79 (line in Coconut source)
+        @staticmethod  #80 (line in Coconut source)
+        @_coconut_tco  #81 (line in Coconut source)
+        def __arbitrary__(*args: T.Any) -> Gen[T.Any]:  #81 (line in Coconut source)
+            return _coconut_tail_call_of((fmap))(  #81 (line in Coconut source)
+                to,  #82 (line in Coconut source)
+                arbitrary(via(*args)))  #81 (line in Coconut source)
 
 
-        @_coconut_tco  #84 (line in Coconut source)
-        def __shrink__(self, *args: T.Any) -> _coconut.typing.Iterable[T.Any]:  #84 (line in Coconut source)
-            return _coconut_tail_call_of(shrinkMap)(  #84 (line in Coconut source)
-                to, back, via(*args), self)  #85 (line in Coconut source)
+        @_coconut_tco  #85 (line in Coconut source)
+        def __shrink__(self, *args: T.Any) -> _coconut.typing.Iterable[T.Any]:  #85 (line in Coconut source)
+            return _coconut_tail_call_of(shrinkMap)(  #85 (line in Coconut source)
+                to, back, via(*args), self)  #86 (line in Coconut source)
 
 
         # Numbers:
 
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"T": lambda: T, "Gen": lambda: Gen, "_coconut": lambda: _coconut})  #84 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"T": lambda: T, "Gen": lambda: Gen, "_coconut": lambda: _coconut})  #85 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_via)  #66 (line in Coconut source)
-
-
-@instance(FixedInt)  #92 (line in Coconut source)
-class _FixedIntArbitrary(FixedInt):  #93 (line in Coconut source)
-    @classmethod  #94 (line in Coconut source)
-    @_coconut_tco  #95 (line in Coconut source)
-    def __arbitrary__(cls) -> Gen[T.Any]:  #95 (line in Coconut source)
-        lo, hi = int(cls.__minBound__()), int(cls.__maxBound__())  #96 (line in Coconut source)
-        return _coconut_tail_call_of(Gen)(  #97 (line in Coconut source)
-            lambda n, r: cls(  #98 (line in Coconut source)
-                r.randint(max(lo, -n), min(hi, n))  #99 (line in Coconut source)
-                if r.random() < 0.8  #100 (line in Coconut source)
-                else r.randint(lo, hi)))  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_via)  #67 (line in Coconut source)
 
 
-    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #105 (line in Coconut source)
-        return (map)(type(self), shrinkIntegral(int(self)))  #105 (line in Coconut source)
+@instance(FixedInt)  #93 (line in Coconut source)
+class _FixedIntArbitrary(FixedInt):  #94 (line in Coconut source)
+    @classmethod  #95 (line in Coconut source)
+    @_coconut_tco  #96 (line in Coconut source)
+    def __arbitrary__(cls) -> Gen[T.Any]:  #96 (line in Coconut source)
+        lo, hi = int(cls.__minBound__()), int(cls.__maxBound__())  #97 (line in Coconut source)
+        return _coconut_tail_call_of(Gen)(  #98 (line in Coconut source)
+            lambda n, r: cls(  #99 (line in Coconut source)
+                r.randint(max(lo, -n), min(hi, n))  #100 (line in Coconut source)
+                if r.random() < 0.8  #101 (line in Coconut source)
+                else r.randint(lo, hi)))  #102 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #105 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #105 (line in Coconut source)
-
-@instance(Natural)  #108 (line in Coconut source)
-class _NaturalArbitrary(Natural):  #109 (line in Coconut source)
-    @staticmethod  #110 (line in Coconut source)
-    @_coconut_tco  #111 (line in Coconut source)
-    def __arbitrary__() -> Gen[T.Any]:  #111 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(_coconut_base_compose(abs, (Natural, 0, False)), arbitrary(int))  #111 (line in Coconut source)
-
-
-    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #113 (line in Coconut source)
-        return (map)(Natural, shrinkIntegral(int(self)))  #113 (line in Coconut source)
+    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #106 (line in Coconut source)
+        return (map)(type(self), shrinkIntegral(int(self)))  #106 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #113 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #113 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #106 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #106 (line in Coconut source)
 
-@instance(Fixed)  #116 (line in Coconut source)
-class _FixedArbitrary(Fixed):  #117 (line in Coconut source)
-    @classmethod  #118 (line in Coconut source)
-    @_coconut_tco  #119 (line in Coconut source)
-    def __arbitrary__(cls) -> Gen[T.Any]:  #119 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(cls.MkFixed, arbitrary(int))  #119 (line in Coconut source)
+@instance(Natural)  #109 (line in Coconut source)
+class _NaturalArbitrary(Natural):  #110 (line in Coconut source)
+    @staticmethod  #111 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    def __arbitrary__() -> Gen[T.Any]:  #112 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(_coconut_base_compose(abs, (Natural, 0, False)), arbitrary(int))  #112 (line in Coconut source)
 
 
-    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #121 (line in Coconut source)
-        return (map)(  #121 (line in Coconut source)
-            type(self).MkFixed,  #122 (line in Coconut source)
-            shrinkIntegral(self.__fromEnum__()))  #121 (line in Coconut source)
+    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #114 (line in Coconut source)
+        return (map)(Natural, shrinkIntegral(int(self)))  #114 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #121 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #121 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #114 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #114 (line in Coconut source)
 
-if TYPE_CHECKING:  #126 (line in Coconut source)
-    _Ratio = _coconut.TypeAliasType("_Ratio", '(_coconut.typing.Tuple[int, Positive[int]])')  # type: _coconut.typing.TypeAlias  #126 (line in Coconut source)
-else:  #126 (line in Coconut source)
-    _Ratio = _coconut_type_alias('_Ratio', '(_coconut.typing.Tuple[int, Positive[int]])', _coconut.globals())  #126 (line in Coconut source)
+@instance(Fixed)  #117 (line in Coconut source)
+class _FixedArbitrary(Fixed):  #118 (line in Coconut source)
+    @classmethod  #119 (line in Coconut source)
+    @_coconut_tco  #120 (line in Coconut source)
+    def __arbitrary__(cls) -> Gen[T.Any]:  #120 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(cls.MkFixed, arbitrary(int))  #120 (line in Coconut source)
+
+
+    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #122 (line in Coconut source)
+        return (map)(  #122 (line in Coconut source)
+            type(self).MkFixed,  #123 (line in Coconut source)
+            shrinkIntegral(self.__fromEnum__()))  #122 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #122 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #122 (line in Coconut source)
 
 if TYPE_CHECKING:  #127 (line in Coconut source)
-    _Parts = _coconut.TypeAliasType("_Parts", '(_coconut.typing.Tuple[float, float])')  # type: _coconut.typing.TypeAlias  #127 (line in Coconut source)
+    _Ratio = _coconut.TypeAliasType("_Ratio", '(_coconut.typing.Tuple[int, Positive[int]])')  # type: _coconut.typing.TypeAlias  #127 (line in Coconut source)
 else:  #127 (line in Coconut source)
-    _Parts = _coconut_type_alias('_Parts', '(_coconut.typing.Tuple[float, float])', _coconut.globals())  #127 (line in Coconut source)
+    _Ratio = _coconut_type_alias('_Ratio', '(_coconut.typing.Tuple[int, Positive[int]])', _coconut.globals())  #127 (line in Coconut source)
+
+if TYPE_CHECKING:  #128 (line in Coconut source)
+    _Parts = _coconut.TypeAliasType("_Parts", '(_coconut.typing.Tuple[float, float])')  # type: _coconut.typing.TypeAlias  #128 (line in Coconut source)
+else:  #128 (line in Coconut source)
+    _Parts = _coconut_type_alias('_Parts', '(_coconut.typing.Tuple[float, float])', _coconut.globals())  #128 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #129 (line in Coconut source)
-    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_Fraction(n, d.getPositive)) for [n, d] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #132 (line in Coconut source)
-else:  #129 (line in Coconut source)
-    @_coconut_tco  #129 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #129 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
-        if TYPE_CHECKING:  #129 (line in Coconut source)
-            _coconut_match_set_name_n = _coconut_sentinel  #129 (line in Coconut source)
-            _coconut_match_set_name_d = _coconut_sentinel  #129 (line in Coconut source)
-            n = _coconut_sentinel  #129 (line in Coconut source)
-            d = _coconut_sentinel  #129 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #132 (line in Coconut source)
+if TYPE_CHECKING:  #130 (line in Coconut source)
+    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_Fraction(n, d.getPositive)) for [n, d] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #133 (line in Coconut source)
+else:  #130 (line in Coconut source)
+    @_coconut_tco  #130 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #130 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #130 (line in Coconut source)
+        if TYPE_CHECKING:  #130 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut_sentinel  #130 (line in Coconut source)
+            _coconut_match_set_name_d = _coconut_sentinel  #130 (line in Coconut source)
+            n = _coconut_sentinel  #130 (line in Coconut source)
+            d = _coconut_sentinel  #130 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #133 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #129 (line in Coconut source)
-        if not (_coconut_match_args_len == 1):  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((n, d))', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_args[0]  #129 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((n, d))', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
-        _coconut_match_set_name_n = _coconut_match_temp_0[0]  #129 (line in Coconut source)
-        _coconut_match_set_name_d = _coconut_match_temp_0[1]  #129 (line in Coconut source)
-        if _coconut_match_kwargs:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((n, d))', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
-        n = _coconut_match_set_name_n  #129 (line in Coconut source)
-        d = _coconut_match_set_name_d  #129 (line in Coconut source)
-        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #129 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((n, d))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #129 (line in Coconut source)
-        return _coconut_tail_call_of(_Fraction)(n, d.getPositive)  #132 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #130 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #130 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((n, d))', _coconut_match_args, _coconut_match_kwargs)  #130 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_args[0]  #130 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #130 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((n, d))', _coconut_match_args, _coconut_match_kwargs)  #130 (line in Coconut source)
+        _coconut_match_set_name_n = _coconut_match_temp_0[0]  #130 (line in Coconut source)
+        _coconut_match_set_name_d = _coconut_match_temp_0[1]  #130 (line in Coconut source)
+        if _coconut_match_kwargs:  #130 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((n, d))', _coconut_match_args, _coconut_match_kwargs)  #130 (line in Coconut source)
+        n = _coconut_match_set_name_n  #130 (line in Coconut source)
+        d = _coconut_match_set_name_d  #130 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #130 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((n, d))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #130 (line in Coconut source)
+        return _coconut_tail_call_of(_Fraction)(n, d.getPositive)  #133 (line in Coconut source)
 
-_via(  #129 (line in Coconut source)
-    _Fraction,  #130 (line in Coconut source)
-    lambda: _Ratio,  #131 (line in Coconut source)
-    (((lambda _coconut_lambda_arg_0: ([(_Fraction(n, d.getPositive)) for [n, d] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #132 (line in Coconut source)
-    lambda q: (q.numerator, Positive(q.denominator)))  #133 (line in Coconut source)
-if TYPE_CHECKING:  #135 (line in Coconut source)
-    _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(complex(x, y)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #135 (line in Coconut source)
-else:  #135 (line in Coconut source)
-    @_coconut_tco  #135 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #135 (line in Coconut source)
-    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #135 (line in Coconut source)
-        if TYPE_CHECKING:  #135 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #135 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_sentinel  #135 (line in Coconut source)
-            x = _coconut_sentinel  #135 (line in Coconut source)
-            y = _coconut_sentinel  #135 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
+_via(  #130 (line in Coconut source)
+    _Fraction,  #131 (line in Coconut source)
+    lambda: _Ratio,  #132 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([(_Fraction(n, d.getPositive)) for [n, d] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #133 (line in Coconut source)
+    lambda q: (q.numerator, Positive(q.denominator)))  #134 (line in Coconut source)
+if TYPE_CHECKING:  #136 (line in Coconut source)
+    _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(complex(x, y)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #136 (line in Coconut source)
+else:  #136 (line in Coconut source)
+    @_coconut_tco  #136 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #136 (line in Coconut source)
+    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #136 (line in Coconut source)
+        if TYPE_CHECKING:  #136 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #136 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_sentinel  #136 (line in Coconut source)
+            x = _coconut_sentinel  #136 (line in Coconut source)
+            y = _coconut_sentinel  #136 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #136 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #135 (line in Coconut source)
-        if not (_coconut_match_args_len == 1):  #135 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_match_args[0]  #135 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #135 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #135 (line in Coconut source)
-        _coconut_match_set_name_y = _coconut_match_temp_1[1]  #135 (line in Coconut source)
-        if _coconut_match_kwargs:  #135 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
-        x = _coconut_match_set_name_x  #135 (line in Coconut source)
-        y = _coconut_match_set_name_y  #135 (line in Coconut source)
-        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #135 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
-        return _coconut_tail_call_of(complex)(x, y)  #135 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #136 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #136 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #136 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_args[0]  #136 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #136 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #136 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #136 (line in Coconut source)
+        _coconut_match_set_name_y = _coconut_match_temp_1[1]  #136 (line in Coconut source)
+        if _coconut_match_kwargs:  #136 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #136 (line in Coconut source)
+        x = _coconut_match_set_name_x  #136 (line in Coconut source)
+        y = _coconut_match_set_name_y  #136 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #136 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #136 (line in Coconut source)
+        return _coconut_tail_call_of(complex)(x, y)  #136 (line in Coconut source)
 
-_via(complex, lambda: _Parts, (((lambda _coconut_lambda_arg_0: ([(complex(x, y)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), lambda z: (z.real, z.imag))  #135 (line in Coconut source)
-
-
-@instance(Decimal)  #138 (line in Coconut source)
-class _DecimalArbitrary():  #139 (line in Coconut source)
-    @staticmethod  #140 (line in Coconut source)
-    @_coconut_tco  #141 (line in Coconut source)
-    def __arbitrary__() -> Gen[Decimal]:  #141 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(  #141 (line in Coconut source)
-            Decimal, choose((0, 12)), arbitrary(int))  #142 (line in Coconut source)
+_via(complex, lambda: _Parts, (((lambda _coconut_lambda_arg_0: ([(complex(x, y)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), lambda z: (z.real, z.imag))  #136 (line in Coconut source)
 
 
-    def __shrink__(self) -> _coconut.typing.Iterable[Decimal]:  #145 (line in Coconut source)
-        _coconut_where_d_0 = T.cast(Decimal, self)  #149 (line in Coconut source)
-        _coconut_where_smaller_0 = [Decimal(0, n) for n in (round(_coconut_where_d_0),) if _coconut_where_d_0.decimalPlaces]  #150 (line in Coconut source)
+@instance(Decimal)  #139 (line in Coconut source)
+class _DecimalArbitrary():  #140 (line in Coconut source)
+    @staticmethod  #141 (line in Coconut source)
+    @_coconut_tco  #142 (line in Coconut source)
+    def __arbitrary__() -> Gen[Decimal]:  #142 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(  #142 (line in Coconut source)
+            Decimal, choose((0, 12)), arbitrary(int))  #143 (line in Coconut source)
+
+
+    def __shrink__(self) -> _coconut.typing.Iterable[Decimal]:  #146 (line in Coconut source)
+        _coconut_where_d_0 = T.cast(Decimal, self)  #150 (line in Coconut source)
+        _coconut_where_smaller_0 = [Decimal(0, n) for n in (round(_coconut_where_d_0),) if _coconut_where_d_0.decimalPlaces]  #151 (line in Coconut source)
 
 
         # Strings:
 
 
-        return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_smaller_0), lambda: map(  #146 (line in Coconut source)
-            _coconut_partial(Decimal, _coconut_where_d_0.decimalPlaces), shrinkIntegral(_coconut_where_d_0.decimalMantissa)))))  #147 (line in Coconut source)
+        return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_smaller_0), lambda: map(  #147 (line in Coconut source)
+            _coconut_partial(Decimal, _coconut_where_d_0.decimalPlaces), shrinkIntegral(_coconut_where_d_0.decimalMantissa)))))  #148 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #151 (line in Coconut source)
 
-@instance(bytes)  #156 (line in Coconut source)
-class _BytesArbitrary(bytes):  #157 (line in Coconut source)
-    @staticmethod  #158 (line in Coconut source)
-    @_coconut_tco  #159 (line in Coconut source)
-    def __arbitrary__() -> Gen[bytes]:  #159 (line in Coconut source)
-        return _coconut_tail_call_of(Gen)(  #159 (line in Coconut source)
-            lambda n, r: bytes((r.randrange(256) for _ in range(r.randint(0, n)))))  #160 (line in Coconut source)
-
-
-    def __shrink__(self) -> _coconut.typing.Iterable[bytes]:  #163 (line in Coconut source)
-        return (map)(  #163 (line in Coconut source)
-            bytes,  #164 (line in Coconut source)
-            shrinkList(shrinkIntegral, list(self)))  #163 (line in Coconut source)
+@instance(bytes)  #157 (line in Coconut source)
+class _BytesArbitrary(bytes):  #158 (line in Coconut source)
+    @staticmethod  #159 (line in Coconut source)
+    @_coconut_tco  #160 (line in Coconut source)
+    def __arbitrary__() -> Gen[bytes]:  #160 (line in Coconut source)
+        return _coconut_tail_call_of(Gen)(  #160 (line in Coconut source)
+            lambda n, r: bytes((r.randrange(256) for _ in range(r.randint(0, n)))))  #161 (line in Coconut source)
 
 
+    def __shrink__(self) -> _coconut.typing.Iterable[bytes]:  #164 (line in Coconut source)
+        return (map)(  #164 (line in Coconut source)
+            bytes,  #165 (line in Coconut source)
+            shrinkList(shrinkIntegral, list(self)))  #164 (line in Coconut source)
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #163 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #163 (line in Coconut source)
 
-_via(CI, lambda a=str: a, mk, ((lambda _coconut_obj: _coconut_obj.original) if TYPE_CHECKING else _coconut.operator.attrgetter("original")))  #168 (line in Coconut source)
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #164 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #164 (line in Coconut source)
+
+_via(CI, lambda a=str: a, mk, ((lambda _coconut_obj: _coconut_obj.original) if TYPE_CHECKING else _coconut.operator.attrgetter("original")))  #169 (line in Coconut source)
 
 
 # Collections:
 
 
-def _list_of(a: T.Any=int) -> T.Any:  #174 (line in Coconut source)
-    return T.List[a]  #174 (line in Coconut source)
+def _list_of(a: T.Any=int) -> T.Any:  #175 (line in Coconut source)
+    return T.List[a]  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_of)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_of)  #175 (line in Coconut source)
 
 
-_via(Seq, _list_of, lambda xs: Seq(*xs), toList)  #177 (line in Coconut source)
-_via(DList, _list_of, _coconut_base_compose(tuple, (DList, 0, False)), toList)  #178 (line in Coconut source)
-_via(_MultiSet.MultiSet, _list_of, _MultiSet.fromList, _MultiSet.toList)  #179 (line in Coconut source)
-_via(_Heap.Heap, _list_of, _Heap.fromList, toList)  #180 (line in Coconut source)
-_via(  #181 (line in Coconut source)
-    _Bimap.Bimap, lambda a=int, b=int: T.List[T.Tuple[a, b]], _Bimap.fromList, _Bimap.toList)  #182 (line in Coconut source)
-_via(  #184 (line in Coconut source)
-    _OrdPSQ.OrdPSQ,  #185 (line in Coconut source)
-    lambda k=int, p=int, v=int: T.List[T.Tuple[k, p, v]],  #186 (line in Coconut source)
-    _OrdPSQ.fromList,  #187 (line in Coconut source)
-    _OrdPSQ.toList)  #188 (line in Coconut source)
-if TYPE_CHECKING:  #190 (line in Coconut source)
-    _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(listArray((lo, lo + len(xs) - 1), xs)) for [lo, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #193 (line in Coconut source)
-else:  #190 (line in Coconut source)
-    @_coconut_tco  #190 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #190 (line in Coconut source)
-    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #190 (line in Coconut source)
-        if TYPE_CHECKING:  #190 (line in Coconut source)
-            _coconut_match_set_name_lo = _coconut_sentinel  #190 (line in Coconut source)
-            _coconut_match_set_name_xs = _coconut_sentinel  #190 (line in Coconut source)
-            lo = _coconut_sentinel  #190 (line in Coconut source)
-            xs = _coconut_sentinel  #190 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #193 (line in Coconut source)
+_via(Seq, _list_of, lambda xs: Seq(*xs), toList)  #178 (line in Coconut source)
+_via(DList, _list_of, _coconut_base_compose(tuple, (DList, 0, False)), toList)  #179 (line in Coconut source)
+_via(_MultiSet.MultiSet, _list_of, _MultiSet.fromList, _MultiSet.toList)  #180 (line in Coconut source)
+_via(_Heap.Heap, _list_of, _Heap.fromList, toList)  #181 (line in Coconut source)
+_via(  #182 (line in Coconut source)
+    _Bimap.Bimap, lambda a=int, b=int: T.List[T.Tuple[a, b]], _Bimap.fromList, _Bimap.toList)  #183 (line in Coconut source)
+_via(  #185 (line in Coconut source)
+    _OrdPSQ.OrdPSQ,  #186 (line in Coconut source)
+    lambda k=int, p=int, v=int: T.List[T.Tuple[k, p, v]],  #187 (line in Coconut source)
+    _OrdPSQ.fromList,  #188 (line in Coconut source)
+    _OrdPSQ.toList)  #189 (line in Coconut source)
+if TYPE_CHECKING:  #191 (line in Coconut source)
+    _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(listArray((lo, lo + len(xs) - 1), xs)) for [lo, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #194 (line in Coconut source)
+else:  #191 (line in Coconut source)
+    @_coconut_tco  #191 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #191 (line in Coconut source)
+    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #191 (line in Coconut source)
+        if TYPE_CHECKING:  #191 (line in Coconut source)
+            _coconut_match_set_name_lo = _coconut_sentinel  #191 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_sentinel  #191 (line in Coconut source)
+            lo = _coconut_sentinel  #191 (line in Coconut source)
+            xs = _coconut_sentinel  #191 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #194 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #190 (line in Coconut source)
-        if not (_coconut_match_args_len == 1):  #190 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((lo, xs))', _coconut_match_args, _coconut_match_kwargs)  #190 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_args[0]  #190 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2)):  #190 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((lo, xs))', _coconut_match_args, _coconut_match_kwargs)  #190 (line in Coconut source)
-        _coconut_match_set_name_lo = _coconut_match_temp_2[0]  #190 (line in Coconut source)
-        _coconut_match_set_name_xs = _coconut_match_temp_2[1]  #190 (line in Coconut source)
-        if _coconut_match_kwargs:  #190 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((lo, xs))', _coconut_match_args, _coconut_match_kwargs)  #190 (line in Coconut source)
-        lo = _coconut_match_set_name_lo  #190 (line in Coconut source)
-        xs = _coconut_match_set_name_xs  #190 (line in Coconut source)
-        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #190 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((lo, xs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #190 (line in Coconut source)
-        return _coconut_tail_call_of(listArray)((lo, lo + len(xs) - 1), xs)  #193 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #191 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #191 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((lo, xs))', _coconut_match_args, _coconut_match_kwargs)  #191 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_args[0]  #191 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2)):  #191 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((lo, xs))', _coconut_match_args, _coconut_match_kwargs)  #191 (line in Coconut source)
+        _coconut_match_set_name_lo = _coconut_match_temp_2[0]  #191 (line in Coconut source)
+        _coconut_match_set_name_xs = _coconut_match_temp_2[1]  #191 (line in Coconut source)
+        if _coconut_match_kwargs:  #191 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((lo, xs))', _coconut_match_args, _coconut_match_kwargs)  #191 (line in Coconut source)
+        lo = _coconut_match_set_name_lo  #191 (line in Coconut source)
+        xs = _coconut_match_set_name_xs  #191 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #191 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((lo, xs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #191 (line in Coconut source)
+        return _coconut_tail_call_of(listArray)((lo, lo + len(xs) - 1), xs)  #194 (line in Coconut source)
 
-_via(  #190 (line in Coconut source)
-    Array,  #191 (line in Coconut source)
-    lambda a=int: T.Tuple[int, T.List[a]],  #192 (line in Coconut source)
-    (((lambda _coconut_lambda_arg_0: ([(listArray((lo, lo + len(xs) - 1), xs)) for [lo, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)),  #193 (line in Coconut source)
-    lambda xs: (xs.arrBounds[0], toList(xs)))  #194 (line in Coconut source)
+_via(  #191 (line in Coconut source)
+    Array,  #192 (line in Coconut source)
+    lambda a=int: T.Tuple[int, T.List[a]],  #193 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([(listArray((lo, lo + len(xs) - 1), xs)) for [lo, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)),  #194 (line in Coconut source)
+    lambda xs: (xs.arrBounds[0], toList(xs)))  #195 (line in Coconut source)
 
 
 # Intervals:
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #201 (line in Coconut source)
-if TYPE_CHECKING:  #201 (line in Coconut source)
-    _Ends = _coconut.TypeAliasType("_Ends", '(_coconut.typing.Tuple[Maybe[_coconut_typevar_A_0], bool, Maybe[_coconut_typevar_A_0], bool])', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #201 (line in Coconut source)
-else:  #201 (line in Coconut source)
-    _Ends = _coconut_type_alias('_Ends', '(_coconut.typing.Tuple[Maybe[_coconut_typevar_A_0], bool, Maybe[_coconut_typevar_A_0], bool])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #201 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #202 (line in Coconut source)
+if TYPE_CHECKING:  #202 (line in Coconut source)
+    _Ends = _coconut.TypeAliasType("_Ends", '(_coconut.typing.Tuple[Maybe[_coconut_typevar_A_0], bool, Maybe[_coconut_typevar_A_0], bool])', type_params=(_coconut_typevar_A_0,))  # type: _coconut.typing.TypeAlias  #202 (line in Coconut source)
+else:  #202 (line in Coconut source)
+    _Ends = _coconut_type_alias('_Ends', '(_coconut.typing.Tuple[Maybe[_coconut_typevar_A_0], bool, Maybe[_coconut_typevar_A_0], bool])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #202 (line in Coconut source)
 
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def _boundary(is_closed: bool) -> T.Any:  #204 (line in Coconut source)
-    if is_closed:  #204 (line in Coconut source)
-        return _coconut_tail_call_of(_I.Closed)()  #204 (line in Coconut source)
-    return _coconut_tail_call_of(_I.Open)()  #204 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def _boundary(is_closed: bool) -> T.Any:  #205 (line in Coconut source)
+    if is_closed:  #205 (line in Coconut source)
+        return _coconut_tail_call_of(_I.Closed)()  #205 (line in Coconut source)
+    return _coconut_tail_call_of(_I.Open)()  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_boundary)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_boundary)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def _between(ends: _Ends[T.Any]) -> _I.Interval[T.Any]:  #207 (line in Coconut source)
-    """An interval between two ends in either order, where Nothing is an infinite one."""  #208 (line in Coconut source)
-    x, in1, y, in2 = ends  #209 (line in Coconut source)
-    return _coconut_tail_call_of(_I.fromUnorderedBounds)(  #210 (line in Coconut source)
-        (maybe(_I.NegInf(), _I.extended, x), _boundary(in1)),  #211 (line in Coconut source)
-        (maybe(_I.PosInf(), _I.extended, y), _boundary(in2)))  #212 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def _between(ends: _Ends[T.Any]) -> _I.Interval[T.Any]:  #208 (line in Coconut source)
+    """An interval between two ends in either order, where Nothing is an infinite one."""  #209 (line in Coconut source)
+    x, in1, y, in2 = ends  #210 (line in Coconut source)
+    return _coconut_tail_call_of(_I.fromUnorderedBounds)(  #211 (line in Coconut source)
+        (maybe(_I.NegInf(), _I.extended, x), _boundary(in1)),  #212 (line in Coconut source)
+        (maybe(_I.PosInf(), _I.extended, y), _boundary(in2)))  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #208 (line in Coconut source)
 
 
-def _ends_of(i: T.Any) -> _Ends[T.Any]:  #216 (line in Coconut source)
-    (x, in1), (y, in2) = i.lower, i.upper  #217 (line in Coconut source)
-    return (  #218 (line in Coconut source)
-        Just(x.x) if _I.isFinite(x) else Nothing(),  #219 (line in Coconut source)
-        in1 == _I.Closed(),  #220 (line in Coconut source)
-        Just(y.x) if _I.isFinite(y) else Nothing(),  #221 (line in Coconut source)
-        in2 == _I.Closed())  #222 (line in Coconut source)
+def _ends_of(i: T.Any) -> _Ends[T.Any]:  #217 (line in Coconut source)
+    (x, in1), (y, in2) = i.lower, i.upper  #218 (line in Coconut source)
+    return (  #219 (line in Coconut source)
+        Just(x.x) if _I.isFinite(x) else Nothing(),  #220 (line in Coconut source)
+        in1 == _I.Closed(),  #221 (line in Coconut source)
+        Just(y.x) if _I.isFinite(y) else Nothing(),  #222 (line in Coconut source)
+        in2 == _I.Closed())  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ends_of)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ends_of)  #217 (line in Coconut source)
 
 
-_via(_I.Interval, lambda a=int: _Ends[a], _between, _ends_of)  #226 (line in Coconut source)
-_via(  #227 (line in Coconut source)
-    _IntegerInterval.IntegerInterval,  #228 (line in Coconut source)
-    lambda: _Ends[int],  #229 (line in Coconut source)
-    _coconut_base_compose(_between, (_IntegerInterval.fromInterval, 0, False)),  #230 (line in Coconut source)
-    _ends_of)  #231 (line in Coconut source)
-_via(  #233 (line in Coconut source)
-    _IntervalSet.IntervalSet,  #234 (line in Coconut source)
-    lambda a=int: T.List[_I.Interval[a]],  #235 (line in Coconut source)
-    _IntervalSet.fromList,  #236 (line in Coconut source)
-    _IntervalSet.toList)  #237 (line in Coconut source)
-_via(  #239 (line in Coconut source)
-    _IntervalMap.IntervalMap,  #240 (line in Coconut source)
-    lambda k=int, a=int: T.List[T.Tuple[_I.Interval[k], a]],  #241 (line in Coconut source)
-    _IntervalMap.fromList,  #242 (line in Coconut source)
-    _IntervalMap.toList)  #243 (line in Coconut source)
+_via(_I.Interval, lambda a=int: _Ends[a], _between, _ends_of)  #227 (line in Coconut source)
+_via(  #228 (line in Coconut source)
+    _IntegerInterval.IntegerInterval,  #229 (line in Coconut source)
+    lambda: _Ends[int],  #230 (line in Coconut source)
+    _coconut_base_compose(_between, (_IntegerInterval.fromInterval, 0, False)),  #231 (line in Coconut source)
+    _ends_of)  #232 (line in Coconut source)
+_via(  #234 (line in Coconut source)
+    _IntervalSet.IntervalSet,  #235 (line in Coconut source)
+    lambda a=int: T.List[_I.Interval[a]],  #236 (line in Coconut source)
+    _IntervalSet.fromList,  #237 (line in Coconut source)
+    _IntervalSet.toList)  #238 (line in Coconut source)
+_via(  #240 (line in Coconut source)
+    _IntervalMap.IntervalMap,  #241 (line in Coconut source)
+    lambda k=int, a=int: T.List[T.Tuple[_I.Interval[k], a]],  #242 (line in Coconut source)
+    _IntervalMap.fromList,  #243 (line in Coconut source)
+    _IntervalMap.toList)  #244 (line in Coconut source)
 
 
 # Ordered containers, and polynomials:
 
 
-_via(_OMap.OMap, lambda k=int, a=int: T.List[T.Tuple[k, a]], _OMap.fromList, _OMap.assocs)  #250 (line in Coconut source)
-_via(_OSet.OSet, lambda a=int: T.List[a], _OSet.fromList, toList)  #251 (line in Coconut source)
-_via(  #252 (line in Coconut source)
-    _SortedList.SortedList,  #253 (line in Coconut source)
-    lambda a=int: T.List[a],  #254 (line in Coconut source)
-    _SortedList.toSortedList,  #255 (line in Coconut source)
-    _SortedList.fromSortedList)  #256 (line in Coconut source)
-_via(_Poly.Poly, lambda a=int: T.List[a], _Poly.toPoly, _coconut_base_compose(_Poly.unPoly, (list, 0, False)))  #258 (line in Coconut source)
+_via(_OMap.OMap, lambda k=int, a=int: T.List[T.Tuple[k, a]], _OMap.fromList, _OMap.assocs)  #251 (line in Coconut source)
+_via(_OSet.OSet, lambda a=int: T.List[a], _OSet.fromList, toList)  #252 (line in Coconut source)
+_via(  #253 (line in Coconut source)
+    _SortedList.SortedList,  #254 (line in Coconut source)
+    lambda a=int: T.List[a],  #255 (line in Coconut source)
+    _SortedList.toSortedList,  #256 (line in Coconut source)
+    _SortedList.fromSortedList)  #257 (line in Coconut source)
+_via(_Poly.Poly, lambda a=int: T.List[a], _Poly.toPoly, _coconut_base_compose(_Poly.unPoly, (list, 0, False)))  #259 (line in Coconut source)
 
 
-@_coconut_tco  #261 (line in Coconut source)
-def _multi_poly(xs: T.List[T.Any]) -> T.Any:  #261 (line in Coconut source)
-    """In X and Y, with few enough terms, whose powers are small enough, to multiply them."""  #262 (line in Coconut source)
-    return _coconut_tail_call_of(_MultiPoly.toMultiPoly)((((p % 5, q % 5), c) for (p, q), c in xs[:6]))  #263 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def _multi_poly(xs: T.List[T.Any]) -> T.Any:  #262 (line in Coconut source)
+    """In X and Y, with few enough terms, whose powers are small enough, to multiply them."""  #263 (line in Coconut source)
+    return _coconut_tail_call_of(_MultiPoly.toMultiPoly)((((p % 5, q % 5), c) for (p, q), c in xs[:6]))  #264 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_multi_poly)  #261 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_multi_poly)  #262 (line in Coconut source)
 
 
-_via(  #266 (line in Coconut source)
-    _MultiPoly.MultiPoly,  #267 (line in Coconut source)
-    lambda a=int: T.List[T.Tuple[T.Tuple[int, int], a]],  #268 (line in Coconut source)
-    _multi_poly,  #269 (line in Coconut source)
-    lambda p: [(_powers_of_two(powers), c) for powers, c in _MultiPoly.unMultiPoly(p)])  #270 (line in Coconut source)
+_via(  #267 (line in Coconut source)
+    _MultiPoly.MultiPoly,  #268 (line in Coconut source)
+    lambda a=int: T.List[T.Tuple[T.Tuple[int, int], a]],  #269 (line in Coconut source)
+    _multi_poly,  #270 (line in Coconut source)
+    lambda p: [(_powers_of_two(powers), c) for powers, c in _MultiPoly.unMultiPoly(p)])  #271 (line in Coconut source)
 
 
-def _powers_of_two(powers: _coconut.typing.Sequence[int]) -> (_coconut.typing.Tuple[int, int]):  #274 (line in Coconut source)
-    p, q = (*powers, 0, 0)[:2]  #275 (line in Coconut source)
-    return (p, q)  #276 (line in Coconut source)
+def _powers_of_two(powers: _coconut.typing.Sequence[int]) -> (_coconut.typing.Tuple[int, int]):  #275 (line in Coconut source)
+    p, q = (*powers, 0, 0)[:2]  #276 (line in Coconut source)
+    return (p, q)  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_powers_of_two)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_powers_of_two)  #275 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #279 (line in Coconut source)
-    _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_Laurent.toLaurent(offset, _Poly.toPoly(xs))) for [offset, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #282 (line in Coconut source)
-else:  #279 (line in Coconut source)
-    @_coconut_tco  #279 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #279 (line in Coconut source)
-    def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #279 (line in Coconut source)
-        if TYPE_CHECKING:  #279 (line in Coconut source)
-            _coconut_match_set_name_offset = _coconut_sentinel  #279 (line in Coconut source)
-            _coconut_match_set_name_xs = _coconut_sentinel  #279 (line in Coconut source)
-            offset = _coconut_sentinel  #279 (line in Coconut source)
-            xs = _coconut_sentinel  #279 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #282 (line in Coconut source)
+if TYPE_CHECKING:  #280 (line in Coconut source)
+    _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_Laurent.toLaurent(offset, _Poly.toPoly(xs))) for [offset, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #283 (line in Coconut source)
+else:  #280 (line in Coconut source)
+    @_coconut_tco  #280 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #280 (line in Coconut source)
+    def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #280 (line in Coconut source)
+        if TYPE_CHECKING:  #280 (line in Coconut source)
+            _coconut_match_set_name_offset = _coconut_sentinel  #280 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_sentinel  #280 (line in Coconut source)
+            offset = _coconut_sentinel  #280 (line in Coconut source)
+            xs = _coconut_sentinel  #280 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #283 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #279 (line in Coconut source)
-        if not (_coconut_match_args_len == 1):  #279 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((offset, xs))', _coconut_match_args, _coconut_match_kwargs)  #279 (line in Coconut source)
-        _coconut_match_temp_3 = _coconut_match_args[0]  #279 (line in Coconut source)
-        if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #279 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((offset, xs))', _coconut_match_args, _coconut_match_kwargs)  #279 (line in Coconut source)
-        _coconut_match_set_name_offset = _coconut_match_temp_3[0]  #279 (line in Coconut source)
-        _coconut_match_set_name_xs = _coconut_match_temp_3[1]  #279 (line in Coconut source)
-        if _coconut_match_kwargs:  #279 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((offset, xs))', _coconut_match_args, _coconut_match_kwargs)  #279 (line in Coconut source)
-        offset = _coconut_match_set_name_offset  #279 (line in Coconut source)
-        xs = _coconut_match_set_name_xs  #279 (line in Coconut source)
-        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #279 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((offset, xs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #279 (line in Coconut source)
-        return _coconut_tail_call_of(_Laurent.toLaurent)(offset, _Poly.toPoly(xs))  #282 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #280 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #280 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((offset, xs))', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
+        _coconut_match_temp_3 = _coconut_match_args[0]  #280 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #280 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((offset, xs))', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
+        _coconut_match_set_name_offset = _coconut_match_temp_3[0]  #280 (line in Coconut source)
+        _coconut_match_set_name_xs = _coconut_match_temp_3[1]  #280 (line in Coconut source)
+        if _coconut_match_kwargs:  #280 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((offset, xs))', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
+        offset = _coconut_match_set_name_offset  #280 (line in Coconut source)
+        xs = _coconut_match_set_name_xs  #280 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #280 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((offset, xs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #280 (line in Coconut source)
+        return _coconut_tail_call_of(_Laurent.toLaurent)(offset, _Poly.toPoly(xs))  #283 (line in Coconut source)
 
-_via(  #279 (line in Coconut source)
-    _Laurent.Laurent,  #280 (line in Coconut source)
-    lambda a=int: T.Tuple[int, T.List[a]],  #281 (line in Coconut source)
-    (((lambda _coconut_lambda_arg_0: ([(_Laurent.toLaurent(offset, _Poly.toPoly(xs))) for [offset, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)),  #282 (line in Coconut source)
-    lambda p: (p.offset, [*p.poly,]))  #283 (line in Coconut source)
+_via(  #280 (line in Coconut source)
+    _Laurent.Laurent,  #281 (line in Coconut source)
+    lambda a=int: T.Tuple[int, T.List[a]],  #282 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([(_Laurent.toLaurent(offset, _Poly.toPoly(xs))) for [offset, xs] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)),  #283 (line in Coconut source)
+    lambda p: (p.offset, [*p.poly,]))  #284 (line in Coconut source)
 
 
 # Times:
 
 
-_PICO = 10**12  #290 (line in Coconut source)
-_DAY = 86400 * _PICO  #291 (line in Coconut source)
+_PICO = 10**12  #291 (line in Coconut source)
+_DAY = 86400 * _PICO  #292 (line in Coconut source)
 
 
-@_coconut_tco  #294 (line in Coconut source)
-def _picoseconds(low: int, high: int) -> Gen[int]:  #294 (line in Coconut source)
-    """A length of time in a range, which is a whole number of seconds half of the time."""  #295 (line in Coconut source)
-    return _coconut_tail_call_of(oneof)([  #296 (line in Coconut source)
-        Gen(lambda _, r: r.randint(low // _PICO, high // _PICO) * _PICO),  #297 (line in Coconut source)
-        Gen(lambda _, r: r.randint(low, high))])  #298 (line in Coconut source)
+@_coconut_tco  #295 (line in Coconut source)
+def _picoseconds(low: int, high: int) -> Gen[int]:  #295 (line in Coconut source)
+    """A length of time in a range, which is a whole number of seconds half of the time."""  #296 (line in Coconut source)
+    return _coconut_tail_call_of(oneof)([  #297 (line in Coconut source)
+        Gen(lambda _, r: r.randint(low // _PICO, high // _PICO) * _PICO),  #298 (line in Coconut source)
+        Gen(lambda _, r: r.randint(low, high))])  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_picoseconds)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_picoseconds)  #295 (line in Coconut source)
 
 
-def _shrink_picoseconds(pico: int) -> _coconut.typing.Iterable[int]:  #302 (line in Coconut source)
-    """First to a whole number of seconds, and then to fewer of them."""  #303 (line in Coconut source)
-    return (  #304 (line in Coconut source)
-        (map)(_coconut_complex_partial(_coconut.operator.mul, {1: _PICO}, 2, ()), shrinkIntegral(pico // _PICO))  #305 (line in Coconut source)
-        if pico % _PICO == 0  #306 (line in Coconut source)
-        else (pico // _PICO * _PICO,))  #307 (line in Coconut source)
+def _shrink_picoseconds(pico: int) -> _coconut.typing.Iterable[int]:  #303 (line in Coconut source)
+    """First to a whole number of seconds, and then to fewer of them."""  #304 (line in Coconut source)
+    return (  #305 (line in Coconut source)
+        (map)(_coconut_complex_partial(_coconut.operator.mul, {1: _PICO}, 2, ()), shrinkIntegral(pico // _PICO))  #306 (line in Coconut source)
+        if pico % _PICO == 0  #307 (line in Coconut source)
+        else (pico // _PICO * _PICO,))  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrink_picoseconds)  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shrink_picoseconds)  #303 (line in Coconut source)
 
 
-@instance(Day)  #311 (line in Coconut source)
-class _DayArbitrary():  #312 (line in Coconut source)
-    """Days in the decades around the start of 2000."""  #313 (line in Coconut source)
+@instance(Day)  #312 (line in Coconut source)
+class _DayArbitrary():  #313 (line in Coconut source)
+    """Days in the decades around the start of 2000."""  #314 (line in Coconut source)
 
-    @staticmethod  #315 (line in Coconut source)
-    @_coconut_tco  #316 (line in Coconut source)
-    def __arbitrary__() -> Gen[Day]:  #316 (line in Coconut source)
-        return _coconut_tail_call_of(Gen)(  #316 (line in Coconut source)
-            lambda n, r: Day(_Y2K + r.randint(-n, n) * r.randint(1, 2 * n + 1)))  #317 (line in Coconut source)
-
-
-    def __shrink__(  #320 (line in Coconut source)
-        self) -> _coconut.typing.Iterable[Day]:  #321 (line in Coconut source)
-        return (map)(_coconut_base_compose((_coconut_complex_partial(_coconut.operator.add, {1:  #322 (line in Coconut source)
-            _Y2K}, 2, ())), (Day, 0, False)),  #323 (line in Coconut source)
-            shrinkIntegral(T.cast(Day, self).toModifiedJulianDay - _Y2K))  #322 (line in Coconut source)
+    @staticmethod  #316 (line in Coconut source)
+    @_coconut_tco  #317 (line in Coconut source)
+    def __arbitrary__() -> Gen[Day]:  #317 (line in Coconut source)
+        return _coconut_tail_call_of(Gen)(  #317 (line in Coconut source)
+            lambda n, r: Day(_Y2K + r.randint(-n, n) * r.randint(1, 2 * n + 1)))  #318 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #320 (line in Coconut source)
-
-_Y2K = 51544  #327 (line in Coconut source)
-
-
-@instance(DiffTime, NominalDiffTime)  #330 (line in Coconut source)
-class _DiffTimeArbitrary():  #331 (line in Coconut source)
-    @classmethod  #332 (line in Coconut source)
-    @_coconut_tco  #333 (line in Coconut source)
-    def __arbitrary__(cls) -> Gen[T.Any]:  #333 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(  #334 (line in Coconut source)
-            T.cast(T.Any, cls),  #335 (line in Coconut source)
-            sized(lambda n: _picoseconds(-n * 100 * _PICO, n * 100 * _PICO)))  #334 (line in Coconut source)
-
-
-    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #338 (line in Coconut source)
-        return (map)(  #339 (line in Coconut source)
-            T.cast(T.Any, type(self)),  #340 (line in Coconut source)
-            _shrink_picoseconds(T.cast(DiffTime, self).picoseconds))  #339 (line in Coconut source)
+    def __shrink__(  #321 (line in Coconut source)
+        self) -> _coconut.typing.Iterable[Day]:  #322 (line in Coconut source)
+        return (map)(_coconut_base_compose((_coconut_complex_partial(_coconut.operator.add, {1:  #323 (line in Coconut source)
+            _Y2K}, 2, ())), (Day, 0, False)),  #324 (line in Coconut source)
+            shrinkIntegral(T.cast(Day, self).toModifiedJulianDay - _Y2K))  #323 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #339 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #321 (line in Coconut source)
 
-@instance(UTCTime)  #344 (line in Coconut source)
-class _UTCTimeArbitrary():  #345 (line in Coconut source)
-    @staticmethod  #346 (line in Coconut source)
-    @_coconut_tco  #347 (line in Coconut source)
-    def __arbitrary__() -> Gen[UTCTime]:  #347 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(  #347 (line in Coconut source)
-            UTCTime, arbitrary(Day), (fmap)(DiffTime, _picoseconds(0, _DAY - 1)))  #348 (line in Coconut source)
+_Y2K = 51544  #328 (line in Coconut source)
 
 
-    def __shrink__(self) -> _coconut.typing.Iterable[UTCTime]:  #351 (line in Coconut source)
-        _coconut_where_day_0, _coconut_where_t_0 = T.cast(UTCTime, self)  #355 (line in Coconut source)
+@instance(DiffTime, NominalDiffTime)  #331 (line in Coconut source)
+class _DiffTimeArbitrary():  #332 (line in Coconut source)
+    @classmethod  #333 (line in Coconut source)
+    @_coconut_tco  #334 (line in Coconut source)
+    def __arbitrary__(cls) -> Gen[T.Any]:  #334 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #335 (line in Coconut source)
+            T.cast(T.Any, cls),  #336 (line in Coconut source)
+            sized(lambda n: _picoseconds(-n * 100 * _PICO, n * 100 * _PICO)))  #335 (line in Coconut source)
 
 
-        return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: (UTCTime(d, _coconut_where_t_0) for d in shrink(Day, _coconut_where_day_0)), lambda: (  #352 (line in Coconut source)
-            UTCTime(_coconut_where_day_0, u) for u in shrink(DiffTime, _coconut_where_t_0)))))  #353 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #355 (line in Coconut source)
-
-@instance(TimeOfDay)  #358 (line in Coconut source)
-class _TimeOfDayArbitrary():  #359 (line in Coconut source)
-    @staticmethod  #360 (line in Coconut source)
-    @_coconut_tco  #361 (line in Coconut source)
-    def __arbitrary__() -> Gen[TimeOfDay]:  #361 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(  #361 (line in Coconut source)
-            _coconut_base_compose(DiffTime, (timeToTimeOfDay, 0, False)),  #362 (line in Coconut source)
-            _picoseconds(0, _DAY - 1))  #361 (line in Coconut source)
-
-
-    def __shrink__(self) -> _coconut.typing.Iterable[TimeOfDay]:  #365 (line in Coconut source)
-        return ((map)(_coconut_base_compose(DiffTime, (timeToTimeOfDay, 0, False)),  #367 (line in Coconut source)
-            _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds)))  #366 (line in Coconut source)
+    def __shrink__(self) -> _coconut.typing.Iterable[T.Any]:  #339 (line in Coconut source)
+        return (map)(  #340 (line in Coconut source)
+            T.cast(T.Any, type(self)),  #341 (line in Coconut source)
+            _shrink_picoseconds(T.cast(DiffTime, self).picoseconds))  #340 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #365 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #340 (line in Coconut source)
 
-@instance(TimeZone)  #371 (line in Coconut source)
-class _TimeZoneArbitrary():  #372 (line in Coconut source)
-    @staticmethod  #373 (line in Coconut source)
-    @_coconut_tco  #374 (line in Coconut source)
-    def __arbitrary__() -> Gen[TimeZone]:  #374 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(  #374 (line in Coconut source)
-            minutesToTimeZone,  #375 (line in Coconut source)
-            choose((-12 * 60, 14 * 60)))  #374 (line in Coconut source)
+@instance(UTCTime)  #345 (line in Coconut source)
+class _UTCTimeArbitrary():  #346 (line in Coconut source)
+    @staticmethod  #347 (line in Coconut source)
+    @_coconut_tco  #348 (line in Coconut source)
+    def __arbitrary__() -> Gen[UTCTime]:  #348 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(  #348 (line in Coconut source)
+            UTCTime, arbitrary(Day), (fmap)(DiffTime, _picoseconds(0, _DAY - 1)))  #349 (line in Coconut source)
 
 
-    def __shrink__(self) -> _coconut.typing.Iterable[TimeZone]:  #378 (line in Coconut source)
-        return (map)(minutesToTimeZone, shrinkIntegral(T.cast(TimeZone, self).timeZoneMinutes))  #379 (line in Coconut source)
+    def __shrink__(self) -> _coconut.typing.Iterable[UTCTime]:  #352 (line in Coconut source)
+        _coconut_where_day_0, _coconut_where_t_0 = T.cast(UTCTime, self)  #356 (line in Coconut source)
+
+
+        return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: (UTCTime(d, _coconut_where_t_0) for d in shrink(Day, _coconut_where_day_0)), lambda: (  #353 (line in Coconut source)
+            UTCTime(_coconut_where_day_0, u) for u in shrink(DiffTime, _coconut_where_t_0)))))  #354 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #356 (line in Coconut source)
+
+@instance(TimeOfDay)  #359 (line in Coconut source)
+class _TimeOfDayArbitrary():  #360 (line in Coconut source)
+    @staticmethod  #361 (line in Coconut source)
+    @_coconut_tco  #362 (line in Coconut source)
+    def __arbitrary__() -> Gen[TimeOfDay]:  #362 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #362 (line in Coconut source)
+            _coconut_base_compose(DiffTime, (timeToTimeOfDay, 0, False)),  #363 (line in Coconut source)
+            _picoseconds(0, _DAY - 1))  #362 (line in Coconut source)
+
+
+    def __shrink__(self) -> _coconut.typing.Iterable[TimeOfDay]:  #366 (line in Coconut source)
+        return ((map)(_coconut_base_compose(DiffTime, (timeToTimeOfDay, 0, False)),  #368 (line in Coconut source)
+            _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds)))  #367 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #366 (line in Coconut source)
+
+@instance(TimeZone)  #372 (line in Coconut source)
+class _TimeZoneArbitrary():  #373 (line in Coconut source)
+    @staticmethod  #374 (line in Coconut source)
+    @_coconut_tco  #375 (line in Coconut source)
+    def __arbitrary__() -> Gen[TimeZone]:  #375 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #375 (line in Coconut source)
+            minutesToTimeZone,  #376 (line in Coconut source)
+            choose((-12 * 60, 14 * 60)))  #375 (line in Coconut source)
+
+
+    def __shrink__(self) -> _coconut.typing.Iterable[TimeZone]:  #379 (line in Coconut source)
+        return (map)(minutesToTimeZone, shrinkIntegral(T.cast(TimeZone, self).timeZoneMinutes))  #380 (line in Coconut source)
 
 
     # Identifiers:
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #379 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #380 (line in Coconut source)
 
-@instance(UUID)  #385 (line in Coconut source)
-class _UUIDArbitrary():  #386 (line in Coconut source)
-    @staticmethod  #387 (line in Coconut source)
-    @_coconut_tco  #388 (line in Coconut source)
-    def __arbitrary__() -> Gen[UUID]:  #388 (line in Coconut source)
-        return _coconut_tail_call_of(Gen)(lambda _, r: UUID(r.getrandbits(128)))  #388 (line in Coconut source)
-
-
-    def __shrink__(self) -> _coconut.typing.Iterable[UUID]:  #390 (line in Coconut source)
-        return ()  #390 (line in Coconut source)
+@instance(UUID)  #386 (line in Coconut source)
+class _UUIDArbitrary():  #387 (line in Coconut source)
+    @staticmethod  #388 (line in Coconut source)
+    @_coconut_tco  #389 (line in Coconut source)
+    def __arbitrary__() -> Gen[UUID]:  #389 (line in Coconut source)
+        return _coconut_tail_call_of(Gen)(lambda _, r: UUID(r.getrandbits(128)))  #389 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #390 (line in Coconut source)
-
-if TYPE_CHECKING:  #393 (line in Coconut source)
-    _Branch = _coconut.TypeAliasType("_Branch", 'NonEmpty[Natural]')  # type: _coconut.typing.TypeAlias  #393 (line in Coconut source)
-else:  #393 (line in Coconut source)
-    _Branch = _coconut_type_alias('_Branch', 'NonEmpty[Natural]', _coconut.globals())  #393 (line in Coconut source)
+    def __shrink__(self) -> _coconut.typing.Iterable[UUID]:  #391 (line in Coconut source)
+        return ()  #391 (line in Coconut source)
 
 
-_via(Version, lambda: _Branch, lambda branch: Version([int(n) for n in toList(branch)], []), lambda v: NonEmpty(  #395 (line in Coconut source)
-    Natural(v.versionBranch[0]), (map)(Natural, v.versionBranch[1:])))  #396 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #391 (line in Coconut source)
+
+if TYPE_CHECKING:  #394 (line in Coconut source)
+    _Branch = _coconut.TypeAliasType("_Branch", 'NonEmpty[Natural]')  # type: _coconut.typing.TypeAlias  #394 (line in Coconut source)
+else:  #394 (line in Coconut source)
+    _Branch = _coconut_type_alias('_Branch', 'NonEmpty[Natural]', _coconut.globals())  #394 (line in Coconut source)
 
 
-__all__: T.List[str] = []  #400 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #400 (line in Coconut source)
+_via(Version, lambda: _Branch, lambda branch: Version([int(n) for n in toList(branch)], []), lambda v: NonEmpty(  #396 (line in Coconut source)
+    Natural(v.versionBranch[0]), (map)(Natural, v.versionBranch[1:])))  #397 (line in Coconut source)
+
+# Money:
+
+if TYPE_CHECKING:  #402 (line in Coconut source)
+    _Positive = _coconut.TypeAliasType("_Positive", '(_coconut.typing.Tuple[Positive[int], Positive[int]])')  # type: _coconut.typing.TypeAlias  #402 (line in Coconut source)
+else:  #402 (line in Coconut source)
+    _Positive = _coconut_type_alias('_Positive', '(_coconut.typing.Tuple[Positive[int], Positive[int]])', _coconut.globals())  #402 (line in Coconut source)
+
+
+
+@_coconut_tco  #405 (line in Coconut source)
+def _ratio(x: _Positive) -> _Fraction:  #405 (line in Coconut source)
+    return _coconut_tail_call_of(_Fraction)(x[0].getPositive, x[1].getPositive)  #405 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ratio)  #405 (line in Coconut source)
+
+
+def _parts(r: _Fraction) -> _Positive:  #408 (line in Coconut source)
+    return (Positive(r.numerator), Positive(r.denominator))  #408 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #408 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #411 (line in Coconut source)
+    _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([(_Money.Discrete(c, _ratio(size), amount)) for [c, size, amount] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #414 (line in Coconut source)
+else:  #411 (line in Coconut source)
+    @_coconut_tco  #411 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #411 (line in Coconut source)
+    def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #411 (line in Coconut source)
+        if TYPE_CHECKING:  #411 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_sentinel  #411 (line in Coconut source)
+            _coconut_match_set_name_size = _coconut_sentinel  #411 (line in Coconut source)
+            _coconut_match_set_name_amount = _coconut_sentinel  #411 (line in Coconut source)
+            c = _coconut_sentinel  #411 (line in Coconut source)
+            size = _coconut_sentinel  #411 (line in Coconut source)
+            amount = _coconut_sentinel  #411 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #411 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #411 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #411 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((c, size, amount))', _coconut_match_args, _coconut_match_kwargs)  #411 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_args[0]  #411 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 3)):  #411 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((c, size, amount))', _coconut_match_args, _coconut_match_kwargs)  #411 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut_match_temp_4[0]  #411 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut_match_temp_4[1]  #411 (line in Coconut source)
+        _coconut_match_set_name_amount = _coconut_match_temp_4[2]  #411 (line in Coconut source)
+        if _coconut_match_kwargs:  #411 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((c, size, amount))', _coconut_match_args, _coconut_match_kwargs)  #411 (line in Coconut source)
+        c = _coconut_match_set_name_c  #411 (line in Coconut source)
+        size = _coconut_match_set_name_size  #411 (line in Coconut source)
+        amount = _coconut_match_set_name_amount  #411 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #411 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((c, size, amount))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #411 (line in Coconut source)
+        return _coconut_tail_call_of(_Money.Discrete)(c, _ratio(size), amount)  #414 (line in Coconut source)
+
+if TYPE_CHECKING:  #411 (line in Coconut source)
+    _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([((c, _parts(size), amount)) for [c, size, amount] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #415 (line in Coconut source)
+else:  #411 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #411 (line in Coconut source)
+    def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #411 (line in Coconut source)
+        if TYPE_CHECKING:  #411 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_sentinel  #411 (line in Coconut source)
+            _coconut_match_set_name_size = _coconut_sentinel  #411 (line in Coconut source)
+            _coconut_match_set_name_amount = _coconut_sentinel  #411 (line in Coconut source)
+            c = _coconut_sentinel  #411 (line in Coconut source)
+            size = _coconut_sentinel  #411 (line in Coconut source)
+            amount = _coconut_sentinel  #411 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #411 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #411 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #411 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((c, size, amount))', _coconut_match_args, _coconut_match_kwargs)  #411 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_args[0]  #411 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 3)):  #411 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((c, size, amount))', _coconut_match_args, _coconut_match_kwargs)  #411 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut_match_temp_5[0]  #411 (line in Coconut source)
+        _coconut_match_set_name_size = _coconut_match_temp_5[1]  #411 (line in Coconut source)
+        _coconut_match_set_name_amount = _coconut_match_temp_5[2]  #411 (line in Coconut source)
+        if _coconut_match_kwargs:  #411 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((c, size, amount))', _coconut_match_args, _coconut_match_kwargs)  #411 (line in Coconut source)
+        c = _coconut_match_set_name_c  #411 (line in Coconut source)
+        size = _coconut_match_set_name_size  #411 (line in Coconut source)
+        amount = _coconut_match_set_name_amount  #411 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #411 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((c, size, amount))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #411 (line in Coconut source)
+        return (c, _parts(size), amount)  #415 (line in Coconut source)
+
+_via(  #411 (line in Coconut source)
+    _Money.Discrete,  #412 (line in Coconut source)
+    lambda c=str: T.Tuple[c, _Positive, int],  #413 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([(_Money.Discrete(c, _ratio(size), amount)) for [c, size, amount] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)),  #414 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([((c, _parts(size), amount)) for [c, size, amount] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_5)))  #415 (line in Coconut source)
+if TYPE_CHECKING:  #417 (line in Coconut source)
+    _coconut_lambda_6 = (lambda _coconut_lambda_arg_0: ([(_Money.ExchangeRate(a, b, _ratio(rate))) for [a, b, rate] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #420 (line in Coconut source)
+else:  #417 (line in Coconut source)
+    @_coconut_tco  #417 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #417 (line in Coconut source)
+    def _coconut_lambda_6(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #417 (line in Coconut source)
+        if TYPE_CHECKING:  #417 (line in Coconut source)
+            _coconut_match_set_name_a = _coconut_sentinel  #417 (line in Coconut source)
+            _coconut_match_set_name_b = _coconut_sentinel  #417 (line in Coconut source)
+            _coconut_match_set_name_rate = _coconut_sentinel  #417 (line in Coconut source)
+            a = _coconut_sentinel  #417 (line in Coconut source)
+            b = _coconut_sentinel  #417 (line in Coconut source)
+            rate = _coconut_sentinel  #417 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #417 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #417 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #417 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((a, b, rate))', _coconut_match_args, _coconut_match_kwargs)  #417 (line in Coconut source)
+        _coconut_match_temp_6 = _coconut_match_args[0]  #417 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 3)):  #417 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((a, b, rate))', _coconut_match_args, _coconut_match_kwargs)  #417 (line in Coconut source)
+        _coconut_match_set_name_a = _coconut_match_temp_6[0]  #417 (line in Coconut source)
+        _coconut_match_set_name_b = _coconut_match_temp_6[1]  #417 (line in Coconut source)
+        _coconut_match_set_name_rate = _coconut_match_temp_6[2]  #417 (line in Coconut source)
+        if _coconut_match_kwargs:  #417 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((a, b, rate))', _coconut_match_args, _coconut_match_kwargs)  #417 (line in Coconut source)
+        a = _coconut_match_set_name_a  #417 (line in Coconut source)
+        b = _coconut_match_set_name_b  #417 (line in Coconut source)
+        rate = _coconut_match_set_name_rate  #417 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #417 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((a, b, rate))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #417 (line in Coconut source)
+        return _coconut_tail_call_of(_Money.ExchangeRate)(a, b, _ratio(rate))  #420 (line in Coconut source)
+
+if TYPE_CHECKING:  #417 (line in Coconut source)
+    _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([((a, b, _parts(rate))) for [a, b, rate] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #421 (line in Coconut source)
+else:  #417 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #417 (line in Coconut source)
+    def _coconut_lambda_7(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #417 (line in Coconut source)
+        if TYPE_CHECKING:  #417 (line in Coconut source)
+            _coconut_match_set_name_a = _coconut_sentinel  #417 (line in Coconut source)
+            _coconut_match_set_name_b = _coconut_sentinel  #417 (line in Coconut source)
+            _coconut_match_set_name_rate = _coconut_sentinel  #417 (line in Coconut source)
+            a = _coconut_sentinel  #417 (line in Coconut source)
+            b = _coconut_sentinel  #417 (line in Coconut source)
+            rate = _coconut_sentinel  #417 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #417 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #417 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #417 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((a, b, rate))', _coconut_match_args, _coconut_match_kwargs)  #417 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_args[0]  #417 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 3)):  #417 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((a, b, rate))', _coconut_match_args, _coconut_match_kwargs)  #417 (line in Coconut source)
+        _coconut_match_set_name_a = _coconut_match_temp_7[0]  #417 (line in Coconut source)
+        _coconut_match_set_name_b = _coconut_match_temp_7[1]  #417 (line in Coconut source)
+        _coconut_match_set_name_rate = _coconut_match_temp_7[2]  #417 (line in Coconut source)
+        if _coconut_match_kwargs:  #417 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((a, b, rate))', _coconut_match_args, _coconut_match_kwargs)  #417 (line in Coconut source)
+        a = _coconut_match_set_name_a  #417 (line in Coconut source)
+        b = _coconut_match_set_name_b  #417 (line in Coconut source)
+        rate = _coconut_match_set_name_rate  #417 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #417 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((a, b, rate))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #417 (line in Coconut source)
+        return (a, b, _parts(rate))  #421 (line in Coconut source)
+
+_via(  #417 (line in Coconut source)
+    _Money.ExchangeRate,  #418 (line in Coconut source)
+    lambda a=str, b=str: T.Tuple[a, b, _Positive],  #419 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([(_Money.ExchangeRate(a, b, _ratio(rate))) for [a, b, rate] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_6)),  #420 (line in Coconut source)
+    (((lambda _coconut_lambda_arg_0: ([((a, b, _parts(rate))) for [a, b, rate] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_7)))  #421 (line in Coconut source)
+
+
+__all__: T.List[str] = []  #425 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #425 (line in Coconut source)

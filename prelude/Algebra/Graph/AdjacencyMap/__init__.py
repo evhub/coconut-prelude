@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64c895c1
+# __coconut_hash__ = 0x528dcad
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/AdjacencyMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -548,7 +548,7 @@ def stars(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stars)  #242 (line in Coconut source)
 
 
-def _tree_edges(trees: T.List[Node[T.Any]]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #247 (line in Coconut source)
+def _tree_edges(trees: _coconut.typing.Sequence[Node[T.Any]]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #247 (line in Coconut source)
     """Every node of these trees, with what's right below it, however deep they are."""  #248 (line in Coconut source)
     return (map)(  #249 (line in Coconut source)
         lambda t: (t.rootLabel, [below.rootLabel for below in t.subForest]),  #250 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf24406fb
+# __coconut_hash__ = 0xc5a83e90
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Monoid/Inf.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -114,7 +114,8 @@ from prelude.base.deriving import Traversable  #15 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #19 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  # type: ignore[operator]  #28 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #34 (line in Coconut source)
 if TYPE_CHECKING: _coconut_union_type_PosInf: 'PosInf[_coconut.typing.Any]'  #19 (line in Coconut source)
 @deriving(Ord, Read, Functor, Foldable, Traversable)  #18 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('PosInf'))  #19 (line in Coconut source)
@@ -131,7 +132,7 @@ class _coconut_union_PosInf(_coconut.union_base, _coconut.typing.Generic[_coconu
     else:  #19 (line in Coconut source)
         _coconut_union_variants = ('PosFinite', 'PosInfinity')  #19 (line in Coconut source)
 
-    def __mappend__(self: _coconut.typing.Union[PosFinite[_coconut_typevar_A_0], PosInfinity[_coconut_typevar_A_0]], other: PosInf[_coconut_typevar_A_0]) -> PosInf[_coconut_typevar_A_0]:  # type: ignore[operator]  # pyright: ignore[reportGeneralTypeIssues]  #28 (line in Coconut source)
+    def __mappend__(self: _coconut.typing.Union[PosFinite[_coconut_typevar_A_0], PosInfinity[_coconut_typevar_A_0]], other: PosInf[_coconut_typevar_B_0]) -> PosInf[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # type: ignore[operator]  # pyright: ignore[reportGeneralTypeIssues]  #28 (line in Coconut source)
         return self if self <= other else other  # type: ignore[operator]  #28 (line in Coconut source)
 
 
@@ -141,7 +142,7 @@ class _coconut_union_PosInf(_coconut.union_base, _coconut.typing.Generic[_coconu
 
 
     @staticmethod  #33 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_0) -> PosInf[_coconut_typevar_B_0]:  #34 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_1) -> PosInf[_coconut_typevar_B_1]:  #34 (line in Coconut source)
         return PosFinite(x)  #34 (line in Coconut source)
 
 
@@ -265,7 +266,8 @@ else:  #19 (line in Coconut source)
     PosInf = _coconut_union_PosInf  #19 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #43 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  # type: ignore[operator]  #52 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #58 (line in Coconut source)
 if TYPE_CHECKING: _coconut_union_type_NegInf: 'NegInf[_coconut.typing.Any]'  #43 (line in Coconut source)
 @deriving(Ord, Read, Functor, Foldable, Traversable)  #42 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('NegInf'))  #43 (line in Coconut source)
@@ -282,7 +284,7 @@ class _coconut_union_NegInf(_coconut.union_base, _coconut.typing.Generic[_coconu
     else:  #43 (line in Coconut source)
         _coconut_union_variants = ('NegInfinity', 'NegFinite')  #43 (line in Coconut source)
 
-    def __mappend__(self: _coconut.typing.Union[NegInfinity[_coconut_typevar_A_1], NegFinite[_coconut_typevar_A_1]], other: NegInf[_coconut_typevar_A_1]) -> NegInf[_coconut_typevar_A_1]:  # type: ignore[operator]  # pyright: ignore[reportGeneralTypeIssues]  #52 (line in Coconut source)
+    def __mappend__(self: _coconut.typing.Union[NegInfinity[_coconut_typevar_A_1], NegFinite[_coconut_typevar_A_1]], other: NegInf[_coconut_typevar_B_2]) -> NegInf[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_2]]:  # type: ignore[operator]  # pyright: ignore[reportGeneralTypeIssues]  #52 (line in Coconut source)
         return self if self >= other else other  # type: ignore[operator]  #52 (line in Coconut source)
 
 
@@ -292,7 +294,7 @@ class _coconut_union_NegInf(_coconut.union_base, _coconut.typing.Generic[_coconu
 
 
     @staticmethod  #57 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_1) -> NegInf[_coconut_typevar_B_1]:  #58 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_3) -> NegInf[_coconut_typevar_B_3]:  #58 (line in Coconut source)
         return NegFinite(x)  #58 (line in Coconut source)
 
 

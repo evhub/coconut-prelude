@@ -1,0 +1,151 @@
+"""
+Graphics.Gloss.Data.Bitmap (the gloss package): images to put into pictures.
+loadJuicyPNG and the rest from the gloss-juicy package are in Graphics.Gloss.Juicy.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.io import IO
+from prelude.base.types import either, error
+from prelude.Codec.Picture.Bitmap import decodeBitmap
+from prelude.Codec.Picture.Types import convertImage, Image, PixelRGBA8
+from prelude.Data.ByteString import readFile
+
+
+@deriving(Ord, Enum, Bounded)
+union RowOrder:
+    """
+    data RowOrder = TopToBottom | BottomToTop
+    -- whether the first row of a bitmap is the top one
+    """
+    data TopToBottom()
+    data BottomToTop()
+
+
+@deriving(Ord, Enum, Bounded)
+union PixelFormat:
+    """
+    data PixelFormat = PxRGBA | PxABGR
+    -- the order of the bytes of each pixel
+    """
+    data PxRGBA()
+    data PxABGR()
+
+
+@deriving(Ord)
+data BitmapFormat(rowOrder: RowOrder, pixelFormat: PixelFormat):
+    """
+    data BitmapFormat = BitmapFormat {rowOrder :: RowOrder, pixelFormat :: PixelFormat}
+    """
+    __record_syntax__ = True
+
+
+@deriving(Ord, Read)
+data Rectangle(rectPos: (int; int), rectSize: (int; int)):
+    """
+    data Rectangle = Rectangle {rectPos :: (Int, Int), rectSize :: (Int, Int)}
+    -- a part of a bitmap, from the corner where its data starts
+    """
+    __record_syntax__ = True
+
+
+def rectAtOrigin(width: int, height: int) -> Rectangle =
+    """
+    rectAtOrigin :: Int -> Int -> Rectangle
+    """
+    Rectangle((0, 0), (width, height))
+
+
+data BitmapData(
+    bitmapFormat: BitmapFormat,
+    bitmapSize: (int; int),
+    bitmapCacheMe: bool,
+    bitmapBytes: bytes,
+):
+    """
+    data BitmapData
+    -- an image, with four bytes for each pixel
+    """
+
+    def __show__(self) -> str = "BitmapData"
+
+
+def bitmapDataOfByteString(
+    width: int,
+    height: int,
+    form: BitmapFormat,
+    data_: bytes,
+    cache: bool = True,
+) -> BitmapData =
+    """
+    bitmapDataOfByteString :: Int -> Int -> BitmapFormat -> ByteString -> Bool -> BitmapData
+    -- (whether to keep what's made from it between frames doesn't matter here:
+    --  it's kept for as long as the bitmap is in every frame)
+    """
+    (
+        BitmapData(form, (width, height), cache, data_)
+        if len(data_) == 4 * width * height
+        else error("bitmapDataOfByteString: there should be four bytes for each pixel")
+    )
+
+
+def bitmapDataOfImage(img: Image[T.Any]) -> BitmapData =
+    """A bitmap from an image of Codec.Picture, whatever its pixels are."""
+    BitmapData(
+        BitmapFormat(TopToBottom(), PxRGBA()),
+        (img.imageWidth, img.imageHeight),
+        True,
+        bytes(convertImage(PixelRGBA8, img).imageData),
+    )
+
+
+def _rows(data_: bytes, width: int) -> bytes$[] =
+    (data_[i : i + 4 * width] for i in range(0, len(data_), 4 * width))
+
+
+def _in_order(form: PixelFormat, data_: bytes) -> bytes:
+    """Bytes from red to alpha."""
+    match form:
+        case PxRGBA():
+            return data_
+        case PxABGR():
+            # (the whole data backwards has the pixels backwards too)
+            return b"".join(reversed(list(_rows(data_[::-1], 1))))
+
+
+def imageOfBitmapData(bitmap: BitmapData) -> Image[PixelRGBA8] =
+    """An image of Codec.Picture from a bitmap."""
+    Image(width, height, top_first, PixelRGBA8) where:
+        width, height = bitmap.bitmapSize
+        pixels = _in_order(bitmap.bitmapFormat.pixelFormat, bitmap.bitmapBytes)
+        top_first = (
+            pixels
+            if bitmap.bitmapFormat.rowOrder == TopToBottom() or not width
+            else b"".join(reversed(list(_rows(pixels, width))))
+        )
+
+
+def loadBMPData(path: str) -> IO[BitmapData] =
+    """The bitmap in a BMP file."""
+    readFile(path).__fmap__(data_ => either(
+        problem => error("loadBMP: " + problem), bitmapDataOfImage, decodeBitmap(data_)
+    ))
+
+
+__all__ = [
+    "BitmapData",
+    "BitmapFormat",
+    "RowOrder",
+    "TopToBottom",
+    "BottomToTop",
+    "PixelFormat",
+    "PxRGBA",
+    "PxABGR",
+    "Rectangle",
+    "rectAtOrigin",
+    "bitmapDataOfByteString",
+    "bitmapDataOfImage",
+    "imageOfBitmapData",
+    "loadBMPData",
+]

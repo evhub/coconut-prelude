@@ -311,7 +311,10 @@ data Add[A](getAdd: A) from Newtype:
     newtype Add a = Add {getAdd :: a}
     -- the Monoid under plus (as Sum is for numbers)
     """
-    def __mappend__(self, other: Add[A]) -> Add[A] = Add(plus(self.getAdd, other.getAdd))
+
+    def __mappend__[B](self, other: Add[B]) -> Add[A | B] = Add(
+        plus(self.getAdd, other.getAdd)
+    )
 
     @staticmethod
     def __mempty__() -> Add[T.Any] = Add(zero)
@@ -323,7 +326,7 @@ data Mul[A](getMul: A) from Newtype:
     -- the Monoid under times (as Product is for numbers)
     """
 
-    def __mappend__(self, other: Mul[A]) -> Mul[A] = Mul(
+    def __mappend__[B](self, other: Mul[B]) -> Mul[A | B] = Mul(
         times(self.getMul, other.getMul)
     )
 

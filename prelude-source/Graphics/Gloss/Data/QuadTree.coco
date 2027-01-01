@@ -1,0 +1,156 @@
+"""
+Graphics.Gloss.Data.QuadTree (the gloss-algorithms package): a square of values,
+most of which aren't there, as quarters of quarters, down to squares whose size
+is 1.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Graphics.Gloss.Data.Extent import (
+    Coord,
+    cutQuadOfExtent,
+    Extent,
+    pathToCoord,
+)
+from prelude.Graphics.Gloss.Data.Quad import allQuads, NE, NW, Quad, SE, SW
+
+
+union QuadTree[A]:
+    """
+    data QuadTree a = TNil | TLeaf a | TNode (QuadTree a) (QuadTree a) (QuadTree a) (QuadTree a)
+    """
+    data TNil()
+    data TLeaf(value: A)
+    data TNode(nw: QuadTree[A], ne: QuadTree[A], sw: QuadTree[A], se: QuadTree[A])
+
+
+#: emptyTree :: QuadTree a
+emptyTree: QuadTree[T.Any] = TNil()
+
+#: emptyNode :: QuadTree a
+emptyNode: QuadTree[T.Any] = TNode(TNil(), TNil(), TNil(), TNil())
+
+
+case def takeQuadOfTree[A]:
+    """
+    takeQuadOfTree :: Quad -> QuadTree a -> Maybe (QuadTree a)
+    """
+    type(quad: Quad, tree: QuadTree[A]) -> Maybe[QuadTree[A]]
+    case(NW(), TNode(nw, _, _, _)) = Just(nw)
+    case(NE(), TNode(_, ne, _, _)) = Just(ne)
+    case(SW(), TNode(_, _, sw, _)) = Just(sw)
+    case(SE(), TNode(_, _, _, se)) = Just(se)
+    case(_, _) = nothing
+
+
+case def liftToQuad[A]:
+    """
+    liftToQuad :: Quad -> (QuadTree a -> QuadTree a) -> QuadTree a -> QuadTree a
+    -- changes one quarter, if there are any
+    """
+    type(
+        quad: Quad,
+        func: QuadTree[A] -> QuadTree[A],
+        tree: QuadTree[A],
+    ) -> QuadTree[A]
+    case(NW(), func, TNode(nw, ne, sw, se)) = TNode(func(nw), ne, sw, se)
+    case(NE(), func, TNode(nw, ne, sw, se)) = TNode(nw, func(ne), sw, se)
+    case(SW(), func, TNode(nw, ne, sw, se)) = TNode(nw, ne, func(sw), se)
+    case(SE(), func, TNode(nw, ne, sw, se)) = TNode(nw, ne, sw, func(se))
+    case(_, _, tree) = tree
+
+
+case def insertByPath[A]:
+    """
+    insertByPath :: [Quad] -> a -> QuadTree a -> QuadTree a
+    -- unless there's a leaf on the way there
+    """
+    type(path: Quad[], x: A, tree: QuadTree[A]) -> QuadTree[A]
+    case([], x, _) = TLeaf(x)
+    case([q] + rest, x, TNil()) = liftToQuad(q, insertByPath$(rest, x), emptyNode)
+    case([q] + rest, x, tree) = liftToQuad(q, insertByPath$(rest, x), tree)
+
+
+def insertByCoord[A](
+    extent: Extent,
+    place: Coord,
+    x: A,
+    tree: QuadTree[A],
+) -> Maybe[QuadTree[A]] =
+    """
+    insertByCoord :: Extent -> Coord -> a -> QuadTree a -> Maybe (QuadTree a)
+    -- Nothing if it isn't in the extent, which is the whole tree's
+    """
+    pathToCoord(extent, place).__fmap__(insertByPath$(?, x, tree))
+
+
+case def lookupNodeByPath[A]:
+    """
+    lookupNodeByPath :: [Quad] -> QuadTree a -> Maybe (QuadTree a)
+    """
+    type(path: Quad[], tree: QuadTree[A]) -> Maybe[QuadTree[A]]
+    case([], tree) = Just(tree)
+    case([q] + rest, tree) =
+        takeQuadOfTree(q, tree).__bind__(lookupNodeByPath$(rest))
+
+
+case def _leaf:
+    type(tree: QuadTree[T.Any]) -> Maybe[T.Any]
+    case(TLeaf(x)) = Just(x)
+    case(_) = nothing
+
+
+def lookupByPath[A](path: Quad[], tree: QuadTree[A]) -> Maybe[A] =
+    """
+    lookupByPath :: [Quad] -> QuadTree a -> Maybe a
+    """
+    lookupNodeByPath(path, tree).__bind__(_leaf)
+
+
+def lookupByCoord[A](extent: Extent, place: Coord, tree: QuadTree[A]) -> Maybe[A] =
+    """
+    lookupByCoord :: Extent -> Coord -> QuadTree a -> Maybe a
+    """
+    pathToCoord(extent, place).__bind__(lookupByPath$(?, tree))
+
+
+def flattenQuadTree[A](extent: Extent, tree: QuadTree[A]) -> T.List[(Coord; A)] =
+    """
+    flattenQuadTree :: Extent -> QuadTree a -> [(Coord, a)]
+    -- with the lower left corner of each value
+    """
+    [((e.west, e.south), x) for e, x in flattenQuadTreeWithExtents(extent, tree)]
+
+
+case def flattenQuadTreeWithExtents[A]:
+    """
+    flattenQuadTreeWithExtents :: Extent -> QuadTree a -> [(Extent, a)]
+    """
+    type(extent: Extent, tree: QuadTree[A]) -> T.List[(Extent; A)]
+    case(_, TNil()) = []
+    case(extent, TLeaf(x)) = [(extent, x)]
+    case(extent, node) = [
+        found
+        for quad, tree in zip(allQuads, node)
+        for found in flattenQuadTreeWithExtents(cutQuadOfExtent(quad, extent), tree)
+    ]
+
+
+__all__ = [
+    "QuadTree",
+    "TNil",
+    "TLeaf",
+    "TNode",
+    "emptyTree",
+    "emptyNode",
+    "takeQuadOfTree",
+    "liftToQuad",
+    "insertByPath",
+    "insertByCoord",
+    "lookupNodeByPath",
+    "lookupByPath",
+    "lookupByCoord",
+    "flattenQuadTree",
+    "flattenQuadTreeWithExtents",
+]

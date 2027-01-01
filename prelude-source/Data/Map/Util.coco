@@ -75,7 +75,7 @@ data BiasL[A](unbiased: A) from Newtype:
     -- the Monoid where the order of the left one wins
     """
 
-    def __mappend__(self, other: BiasL[A]) -> BiasL[A] =
+    def __mappend__[B](self, other: BiasL[B]) -> BiasL[A | B] =
         ours = T.cast(_Ordered, self.unbiased)
         BiasL(ours.__unionWithL__(_combined, other.unbiased))
 
@@ -88,7 +88,7 @@ data BiasR[A](unbiased: A) from Newtype:
     -- the Monoid where the order of the right one wins
     """
 
-    def __mappend__(self, other: BiasR[A]) -> BiasR[A] =
+    def __mappend__[B](self, other: BiasR[B]) -> BiasR[A | B] =
         ours = T.cast(_Ordered, self.unbiased)
         BiasR(ours.__unionWithR__(_combined, other.unbiased))
 

@@ -1,0 +1,43 @@
+"""
+Graphics.Gloss.Interface.IO.Display (the gloss package): a window with a picture
+that the program changes now and then.
+"""
+
+import typing as T
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Controller import Controller
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def displayIO(
+    display: Display,
+    background: Color,
+    picture: IO[Picture],
+    control: Controller -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    displayIO :: Display -> Color -> IO Picture -> (Controller -> IO ()) -> IO ()
+    -- control is called first, with a Controller, whose controllerSetRedraw
+    --  says that the picture has changed
+    """
+    showProgram(
+        display, background, Program((), (_, _unit) => picture, control=control)
+    )
+
+
+__all__ = [
+    "displayIO",
+    "Controller",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

@@ -49,7 +49,7 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
         _or(self.toExpr, other.toExpr)
     )
 
-    def __implies__(self, other: Free[A]) -> Free[A] = Free(
+    def __implies__[B](self, other: Free[B]) -> Free[A | B] = Free(
         _implies(self.toExpr, other.toExpr)
     )
 
@@ -59,7 +59,7 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
     @staticmethod
     def __top__() -> Free[T.Any] = Free(Top())
 
-    def __leq__(self, other: Free[A]) -> bool = isProvable(implies(self, other))
+    def __leq__(self, other: Free[T.Any]) -> bool = isProvable(implies(self, other))
 
     def __eq__(self, other: object) -> bool = other `isinstance` Free and isProvable(
         iff(self, other)

@@ -1,0 +1,640 @@
+"""
+Money: amounts of money that don't get lost, or mixed up with other currencies (the
+safe-money package). Import it qualified:
+
+    import prelude.Money as Money
+
+    price = Money.dense_("USD", Fraction(341, 100))
+    half = price * Fraction(1, 2)                          # exactly 1.705
+    Money.discreteFromDense(Money.Round(), "cent", half)
+    # == (Money.discrete("USD", "cent", 170), Money.dense_("USD", Fraction(1, 200)))
+
+A Dense amount is a fraction, for calculations. A Discrete one is a whole number
+of some unit, such as cents, which is what there really is. Going from one to the
+other gives what's left over, too, so the sum of both is what there was.
+
+In Haskell, the currency is part of an amount's type. Here it's a part of the
+amount: adding dollars to euros raises a TypeError, and functions that make an
+amount take its currency first. That's what Haskell has SomeDense, SomeDiscrete,
+and SomeExchangeRate for, which aren't needed here. The types do have parameters,
+so that pyright can check them: Dense[T.Literal["USD"]].
+"""
+
+import re as _re
+import typing as T
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+
+from prelude.base.deriving import deriving, Enum, Ord, Read
+from prelude.base.num import Rational
+from prelude.base.read import read, readParen
+from prelude.base.show import show, showParen
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Money.Currencies import scales as _scales
+
+# Scales:
+
+
+def defineCurrency(
+    currency: str,
+    units: T.Mapping[str, int | Rational],
+    smallest: str? = None,
+) -> None:
+    """
+    What instances of UnitScale and CurrencyScale do in Haskell: say how many of each
+    unit there are in one of a currency, and which one is the smallest, if there's one.
+
+        defineCurrency("PTS", {"point": 1, "half": 2}, "half")
+    """
+    known: T.Dict[str?, Rational] = {unit: _Fraction(n) for unit, n in units.items()}
+    _scales[currency] = (  # NOQA (a table of the whole program)
+        known if smallest is None else known | {None: known[smallest]}
+    )
+
+
+def scale(currency: str, unit: str? = None) -> Rational =
+    """
+    scale :: GoodScale scale => proxy scale -> Scale
+    -- how many of a unit (UnitScale), or of the smallest one (CurrencyScale),
+    --  there are in one of a currency
+    """
+    (
+        _scales[currency][unit]
+        if unit in _scales.get(currency, {})
+        else error(f"Money: {_unknown(currency, unit)}")
+    )
+
+
+case def _unknown:
+    type(currency: str, unit: str?) -> str
+    case(currency, _ if currency not in _scales) =
+        f"{currency} isn't a currency that's known (defineCurrency adds one)"
+    case(currency, None) =
+        f"{currency} is not a currency with a canonical smallest unit, be explicit about the currency unit you want to use."
+    case(currency, unit) = f"{unit} isn't a unit of {currency}"
+
+
+#: a unit's name, a scale, or None for a currency's smallest unit
+type Unit_ = str | int | Rational | None
+
+
+case def _scale_of:
+    type(currency: str, unit: Unit_) -> Rational
+    case(_, n if n `isinstance` (int, _Fraction)) = _positive(_Fraction(n))
+    case(currency, unit) = scale(currency, T.cast(type str?, unit))
+
+
+def _positive(r: Rational) -> Rational =
+    r if r > 0 else error("Money: a scale or an exchange rate has to be more than zero")
+
+
+# Dense amounts:
+
+#: what a number can be: not a float, as 0.1 isn't a tenth
+type Exact = int | Rational | _Decimal
+
+
+case def _exact:
+    type(x: Exact) -> Rational
+    case(x if x `isinstance` (int, _Fraction, _Decimal)) = _Fraction(x)
+    case(x):
+        raise TypeError(
+            f"Money: {x!r} isn't an exact number, such as a Fraction or Decimal"
+        )
+
+
+case def _same:
+    """The other amount, as a number, if it's of the same kind (or it's just a number)."""
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if type(x) is type(y)):
+        if x[:-1] != y[:-1]:
+            raise TypeError(f"Money: {_kind(x)} and {_kind(y)} aren't the same")
+        return y[-1]
+    case(x, y if x `isinstance` Dense) = _exact(y)
+    case(_, y if y `isinstance` int) = y
+    case(_, y):
+        raise TypeError(f"Money: a Discrete amount is a whole number, and {y!r} isn't")
+
+
+def _kind(x: T.Any) -> str = " ".join(map(str, x[:-1]))
+
+
+@derive_data_methods
+data Dense[C](denseCurrency: C, denseAmount: Rational):
+    """
+    data Dense (currency :: Symbol)
+    -- an amount of any fraction. Amounts of a currency can be added and
+    --  compared, and multiplied by numbers; a number that's added is one of the
+    --  same currency, as Haskell's literals are
+    """
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        _shown(d, f"Dense {show(self.denseCurrency)} {_ratio(self.denseAmount)}")
+
+    def __add__(self, other: Dense[C] | Exact) -> Dense[C] =
+        Dense(self.denseCurrency, self.denseAmount + _same(self, other))
+
+    def __radd__(self, other: Exact) -> Dense[C] = self + other
+
+    def __sub__(self, other: Dense[C] | Exact) -> Dense[C] =
+        Dense(self.denseCurrency, self.denseAmount - _same(self, other))
+
+    def __mul__(self, other: Exact) -> Dense[C] =
+        Dense(self.denseCurrency, self.denseAmount * _exact(other))
+
+    def __rmul__(self, other: Exact) -> Dense[C] = self * other
+
+    def __neg__(self) -> Dense[C] = Dense(self.denseCurrency, -self.denseAmount)
+
+    def __abs__(self) -> Dense[C] = Dense(self.denseCurrency, abs(self.denseAmount))
+
+    def __bool__(self) -> bool = self.denseAmount != 0
+
+    def __lt__(self, other: Dense[C]) -> bool = self.denseAmount < _same(self, other)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Dense[str]; str)[] =
+        _reads(
+            "Dense", 1, r"(-?\d+)%([1-9]\d*)", (c, n, m) => Dense(c, _Fraction(n, m)), s
+        )
+
+
+def _shown(d: int, s: str) -> str -> str = showParen(d > 10, (s+.))
+
+
+def _ratio(r: Rational) -> str = f"{r.numerator}%{r.denominator}"
+
+
+def _reads(
+    name: str,
+    currencies: int,
+    numbers: str,
+    make: (...) -> T.Any,
+    s: str,
+) -> (T.Any; str)[] =
+    """What's shown as a name, currencies, and some numbers, and what comes after it."""
+    readParen(False, text => [
+        (
+            make(
+                *map(read, found.groups()[:currencies]),
+                *map(int, found.groups()[currencies:]),
+            ),
+            text[found.end() :],
+        )
+        for found in [pattern.match(text)]
+        if found
+    ])(s) where:
+        quoted = currencies * r' ("(?:[^"\\]|\\.)*")'
+        pattern = _re.compile(rf"\s*{name}{quoted} {numbers}")
+
+
+def dense[C](currency: C, amount: Exact) -> Maybe[Dense[C]] =
+    """
+    dense :: Rational -> Maybe (Dense currency)
+    -- (a Fraction's denominator can't be 0, so this is always Just)
+    """
+    Just(dense_(currency, amount))
+
+
+def dense_[C](currency: C, amount: Exact) -> Dense[C] =
+    """
+    dense' :: Rational -> Dense currency
+    """
+    Dense(currency, _exact(amount))
+
+
+# Discrete amounts:
+
+
+@derive_data_methods
+data Discrete[C](discreteCurrency: C, discreteScale: Rational, discreteAmount: int):
+    """
+    data Discrete' (currency :: Symbol) (scale :: (Nat, Nat))
+    -- a whole number of a unit, of which there are discreteScale in one of the
+    --  currency. It's made by discrete, which takes the unit's name
+    """
+
+    def __showsPrec__(self, d: int) -> str -> str = _shown(
+        d,
+        f"Discrete {show(self.discreteCurrency)} {_ratio(self.discreteScale)} {self.discreteAmount}",
+    )
+
+    def __add__(self, other: Discrete[C] | int) -> Discrete[C] =
+        self._with(self.discreteAmount + _same(self, other))
+
+    def __radd__(self, other: int) -> Discrete[C] = self + other
+
+    def __sub__(self, other: Discrete[C] | int) -> Discrete[C] =
+        self._with(self.discreteAmount - _same(self, other))
+
+    def __mul__(self, other: int) -> Discrete[C] =
+        self._with(self.discreteAmount * _whole(other))
+
+    def __rmul__(self, other: int) -> Discrete[C] = self * other
+
+    def __divmod__(self, other: Discrete[C] | int) -> (Discrete[C]; Discrete[C]) =
+        (self._with(quotient), self._with(rest)) where:
+            quotient, rest = divmod(self.discreteAmount, _same(self, other))
+
+    def __floordiv__(
+        self,
+        other: Discrete[C] | int,
+    ) -> Discrete[C] = divmod(self, other)[0]
+
+    def __mod__(self, other: Discrete[C] | int) -> Discrete[C] = divmod(self, other)[1]
+
+    def __neg__(self) -> Discrete[C] = self._with(-self.discreteAmount)
+
+    def __abs__(self) -> Discrete[C] = self._with(abs(self.discreteAmount))
+
+    def __bool__(self) -> bool = self.discreteAmount != 0
+
+    def __lt__(self, other: Discrete[C]) -> bool =
+        self.discreteAmount < _same(self, other)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Discrete[str]; str)[] = _reads(
+        "Discrete",
+        1,
+        r"([1-9]\d*)%([1-9]\d*) (-?\d+)",
+        (c, n, m, amount) => Discrete(c, _Fraction(n, m), amount),
+        s,
+    )
+
+    def _with(self, amount: int) -> Discrete[C] =
+        Discrete(self.discreteCurrency, self.discreteScale, amount)
+
+
+def _whole(n: int) -> int:
+    if not n `isinstance` int:
+        raise TypeError(
+            f"Money: a Discrete amount is a whole number, so it can't be multiplied by {n!r} (denseFromDiscrete makes one that can)"
+        )
+    return n
+
+
+def discrete[C <: str](currency: C, unit: Unit_, amount: int) -> Discrete[C] =
+    """
+    discrete :: GoodScale scale => Integer -> Discrete' currency scale
+    -- of a unit, which is its name, a scale, or None for the smallest one
+    """
+    Discrete(currency, _scale_of(currency, unit), _whole(amount))
+
+
+def denseFromDiscrete[C](x: Discrete[C]) -> Dense[C] =
+    """
+    denseFromDiscrete :: GoodScale scale => Discrete' currency scale -> Dense currency
+    """
+    Dense(x.discreteCurrency, x.discreteAmount / x.discreteScale)
+
+
+@deriving(Ord, Enum, Read)
+union Approximation:
+    """
+    data Approximation = Round | Floor | Ceiling | Truncate | HalfEven | HalfAwayFromZero
+    -- how to get a whole number: the nearest one (and the even one if two are),
+    --  the one below, above, or toward zero, or the nearest one and the one away
+    --  from zero if two are
+    """
+    data Round()
+    data Floor()
+    data Ceiling()
+    data Truncate()
+    data HalfEven()
+    data HalfAwayFromZero()
+
+
+case def approximate:
+    """
+    approximate :: Approximation -> Rational -> Integer
+    """
+    type(how: Approximation, r: Rational) -> int
+    case(Floor(), r) = r.__floor__()
+    case(Ceiling(), r) = r.__ceil__()
+    case(Truncate(), r) = r.__trunc__()
+    case(HalfAwayFromZero(), r) = (
+        (abs(r) + _Fraction(1, 2)).__floor__() * (-1 if r < 0 else 1)
+    )
+    case(_, r) = round(r)
+
+
+def discreteFromDense[C <: str](
+    how: Approximation,
+    unit: Unit_,
+    x: Dense[C],
+) -> (Discrete[C]; Dense[C]) =
+    """
+    discreteFromDense :: GoodScale scale => Approximation -> Dense currency -> (Discrete' currency scale, Dense currency)
+    -- as much of a unit as there is, and what's left
+    """
+    (found, x - denseFromDiscrete(found)) where:
+        size = _scale_of(x.denseCurrency, unit)
+        found = Discrete(x.denseCurrency, size, approximate(how, x.denseAmount * size))
+
+
+# Exchange rates:
+
+
+@derive_data_methods
+data ExchangeRate[A, B](
+    exchangeRateSrcCurrency: A,
+    exchangeRateDstCurrency: B,
+    exchangeRateToRational: Rational,
+):
+    """
+    data ExchangeRate (src :: Symbol) (dst :: Symbol)
+    -- what to multiply an amount of one currency by for another one. They're a
+    --  Category: andThen(x, y) goes by way of the currency between them
+    """
+
+    def __showsPrec__(self, d: int) -> str -> str = _shown(
+        d,
+        f"ExchangeRate {show(self.exchangeRateSrcCurrency)} {show(self.exchangeRateDstCurrency)} {_ratio(self.exchangeRateToRational)}",
+    )
+
+    def __andThen__[C](self, other: ExchangeRate[B, C], /) -> ExchangeRate[A, C]:
+        if self.exchangeRateDstCurrency != other.exchangeRateSrcCurrency:
+            raise TypeError(f"Money: {_kind(self)} and {_kind(other)} can't be joined")
+        return ExchangeRate(
+            self.exchangeRateSrcCurrency,
+            other.exchangeRateDstCurrency,
+            self.exchangeRateToRational * other.exchangeRateToRational,
+        )
+
+    def __lt__(self, other: ExchangeRate[A, B]) -> bool =
+        self.exchangeRateToRational < _same(self, other)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (ExchangeRate[str, str]; str)[] = _reads(
+        "ExchangeRate",
+        2,
+        r"([1-9]\d*)%([1-9]\d*)",
+        (a, b, n, m) => ExchangeRate(a, b, _Fraction(n, m)),
+        s,
+    )
+
+
+def exchangeRate[A, B](src: A, dst: B, rate: Exact) -> Maybe[ExchangeRate[A, B]] =
+    """
+    exchangeRate :: Rational -> Maybe (ExchangeRate src dst)
+    -- Nothing if it isn't more than zero
+    """
+    Just(ExchangeRate(src, dst, _exact(rate))) if rate > 0 else nothing
+
+
+def exchangeRate_[A, B](src: A, dst: B, rate: Exact) -> ExchangeRate[A, B] =
+    """
+    exchangeRate' :: Rational -> ExchangeRate src dst
+    """
+    ExchangeRate(src, dst, _positive(_exact(rate)))
+
+
+def exchangeRateRecip[A, B](rate: ExchangeRate[A, B]) -> ExchangeRate[B, A] =
+    """
+    exchangeRateRecip :: ExchangeRate a b -> ExchangeRate b a
+    """
+    ExchangeRate(
+        rate.exchangeRateDstCurrency,
+        rate.exchangeRateSrcCurrency,
+        1 / rate.exchangeRateToRational,
+    )
+
+
+def exchange[A, B](rate: ExchangeRate[A, B], x: Dense[A]) -> Dense[B]:
+    """
+    exchange :: ExchangeRate src dst -> Dense src -> Dense dst
+    """
+    if x.denseCurrency != rate.exchangeRateSrcCurrency:
+        raise TypeError(f"Money: {_kind(rate)} can't exchange {_kind(x)}")
+    return Dense(
+        rate.exchangeRateDstCurrency, x.denseAmount * rate.exchangeRateToRational
+    )
+
+
+# Decimals:
+
+
+data Separators(decimals: str, thousands: Maybe[str] = nothing):
+    """
+    data Separators
+    -- made by mkSeparators, or one of these:
+    """
+
+
+def mkSeparators(decimals: str, thousands: Maybe[str]) -> Maybe[Separators] =
+    """
+    mkSeparators :: Char -> Maybe Char -> Maybe Separators
+    -- Nothing if they're the same, digits, or control characters
+    """
+    (
+        Just(Separators(decimals, thousands))
+        if is_fine(decimals) and all(is_fine(c) and c != decimals for c in thousands)
+        else nothing
+    ) where:
+        def is_fine(c: str) -> bool = len(c) == 1 and c not in "0123456789" and not (
+            c < " " or "\x7f" <= c < "\xa0"
+        )
+
+
+separatorsComma = Separators(",")
+separatorsCommaDot = Separators(",", Just("."))
+separatorsCommaNarrownbsp = Separators(",", Just("\u202f"))
+separatorsCommaNbsp = Separators(",", Just("\xa0"))
+separatorsCommaThinsp = Separators(",", Just("\u2009"))
+separatorsCommaSpace = Separators(",", Just(" "))
+separatorsDot = Separators(".")
+separatorsDotComma = Separators(".", Just(","))
+separatorsDotNarrownbsp = Separators(".", Just("\u202f"))
+separatorsDotThinsp = Separators(".", Just("\u2009"))
+separatorsDotNbsp = Separators(".", Just("\xa0"))
+separatorsDotSpace = Separators(".", Just(" "))
+
+
+data DecimalConf(
+    decimalConf_separators: Separators = separatorsDot,
+    decimalConf_leadingPlus: bool = False,
+    decimalConf_digits: int = 2,
+    decimalConf_scale: Rational = _Fraction(1),
+):
+    """
+    data DecimalConf = DecimalConf {decimalConf_separators :: Separators, decimalConf_leadingPlus :: Bool, decimalConf_digits :: Word8, decimalConf_scale :: Scale}
+    -- with a + before an amount that's more than zero, with so many digits after
+    --  the point, and in the unit of which so many are one of the currency
+    """
+    __record_syntax__ = True
+
+
+#: defaultDecimalConf :: DecimalConf
+#: -- such as 1.23 or -1234567.89
+defaultDecimalConf = DecimalConf()
+
+
+def rationalToDecimal(conf: DecimalConf, how: Approximation, r: Rational) -> str =
+    """
+    rationalToDecimal :: DecimalConf -> Approximation -> Rational -> Text
+    """
+    "".join([
+        "-" if n < 0 else "+" if n > 0 and conf.decimalConf_leadingPlus else "",
+        _with_thousands(conf.decimalConf_separators, str(whole)),
+        f"{conf.decimalConf_separators.decimals}{part:0{digits}}" if digits else "",
+    ]) where:
+        digits = conf.decimalConf_digits
+        n = approximate(how, r * conf.decimalConf_scale * 10**digits)
+        whole, part = divmod(abs(n), 10**digits)
+
+
+case def _with_thousands:
+    type(separators: Separators, digits: str) -> str
+    case(Separators(_, Just(c)), digits) = f"{int(digits):,}".replace(",", c)
+    case(_, digits) = digits
+
+
+def rationalFromDecimal(conf: DecimalConf, s: str) -> Maybe[Rational]:
+    """
+    rationalFromDecimal :: DecimalConf -> Text -> Maybe Rational
+    -- with a sign or not. If there's a thousands separator, it has to be everywhere
+    --  that rationalToDecimal writes it
+    """
+    separators = conf.decimalConf_separators
+    sign, unsigned = (s[0], s[1:]) if s[:1] in ("-", "+") and s else ("", s)
+    whole, point, part = unsigned.partition(separators.decimals)
+    match _joined(separators.thousands, whole):
+        case Just(digits) if _is_number(digits) and (_is_number(part) or not point):
+            found = (
+                _Fraction(int(digits + part), 10 ** len(part)) / conf.decimalConf_scale
+            )
+            return Just(-found if sign == "-" else found)
+        case _:
+            return nothing
+
+
+case def _joined:
+    """The digits without the thousands separators, if they're where they should be."""
+    type(separator: Maybe[str], whole: str) -> Maybe[str]
+    case(Just(c), whole):
+        first, *groups = whole.split(c)
+        return (
+            Just("".join([first, *groups]))
+            if 1 <= len(first) <= 3 and all(len(x) == 3 for x in groups)
+            else nothing
+        )
+    case(_, whole) = Just(whole)
+
+
+def _is_number(s: str) -> bool = s.isascii() and s.isdigit()
+
+
+def denseToDecimal(conf: DecimalConf, how: Approximation, x: Dense[T.Any]) -> str =
+    """
+    denseToDecimal :: DecimalConf -> Approximation -> Dense currency -> Text
+    """
+    rationalToDecimal(conf, how, x.denseAmount)
+
+
+def discreteToDecimal(conf: DecimalConf, how: Approximation, x: Discrete[T.Any]) -> str =
+    """
+    discreteToDecimal :: GoodScale scale => DecimalConf -> Approximation -> Discrete' currency scale -> Text
+    -- as the same Dense amount would be: what unit it has doesn't matter
+    """
+    denseToDecimal(conf, how, denseFromDiscrete(x))
+
+
+def exchangeRateToDecimal(
+    conf: DecimalConf,
+    how: Approximation,
+    x: ExchangeRate[T.Any, T.Any],
+) -> str =
+    """
+    exchangeRateToDecimal :: DecimalConf -> Approximation -> ExchangeRate src dst -> Text
+    """
+    rationalToDecimal(conf, how, x.exchangeRateToRational)
+
+
+def denseFromDecimal[C](conf: DecimalConf, currency: C, s: str) -> Maybe[Dense[C]] =
+    """
+    denseFromDecimal :: DecimalConf -> Text -> Maybe (Dense currency)
+    """
+    rationalFromDecimal(conf, s).__fmap__(r => Dense(currency, r))
+
+
+def discreteFromDecimal[C <: str](
+    conf: DecimalConf,
+    currency: C,
+    unit: Unit_,
+    s: str,
+) -> Maybe[Discrete[C]] =
+    """
+    discreteFromDecimal :: GoodScale scale => DecimalConf -> Text -> Maybe (Discrete' currency scale)
+    -- Nothing if it isn't a whole number of the unit
+    """
+    denseFromDecimal(conf, currency, s).__bind__(x => _if_exact(
+        discreteFromDense(Truncate(), unit, x)
+    ))
+
+
+case def _if_exact[C]:
+    type(found: (Discrete[C]; Dense[C])) -> Maybe[Discrete[C]]
+    case((x, rest) if not rest) = Just(x)
+    case(_) = nothing
+
+
+def exchangeRateFromDecimal[A, B](
+    conf: DecimalConf,
+    src: A,
+    dst: B,
+    s: str,
+) -> Maybe[ExchangeRate[A, B]] =
+    """
+    exchangeRateFromDecimal :: DecimalConf -> Text -> Maybe (ExchangeRate src dst)
+    """
+    rationalFromDecimal(conf, s).__bind__(exchangeRate$(src, dst))
+
+
+__all__ = [
+    "Dense",
+    "dense",
+    "dense_",
+    "denseFromDiscrete",
+    "denseFromDecimal",
+    "denseToDecimal",
+    "Discrete",
+    "discrete",
+    "discreteFromDense",
+    "discreteFromDecimal",
+    "discreteToDecimal",
+    "scale",
+    "defineCurrency",
+    "ExchangeRate",
+    "exchangeRate",
+    "exchangeRate_",
+    "exchange",
+    "exchangeRateRecip",
+    "exchangeRateFromDecimal",
+    "exchangeRateToDecimal",
+    "Approximation",
+    "Round",
+    "Floor",
+    "Ceiling",
+    "Truncate",
+    "HalfEven",
+    "HalfAwayFromZero",
+    "approximate",
+    "rationalToDecimal",
+    "rationalFromDecimal",
+    "DecimalConf",
+    "defaultDecimalConf",
+    "Separators",
+    "mkSeparators",
+    "separatorsComma",
+    "separatorsCommaDot",
+    "separatorsCommaNarrownbsp",
+    "separatorsCommaNbsp",
+    "separatorsCommaThinsp",
+    "separatorsCommaSpace",
+    "separatorsDot",
+    "separatorsDotComma",
+    "separatorsDotNarrownbsp",
+    "separatorsDotThinsp",
+    "separatorsDotNbsp",
+    "separatorsDotSpace",
+]

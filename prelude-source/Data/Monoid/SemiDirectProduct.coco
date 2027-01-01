@@ -18,7 +18,7 @@ data Semi[S, M](value: S, action: M):
     newtype Semi s m
     """
 
-    def __mappend__(self, other: Semi[S, M]) -> Semi[S, M] =
+    def __mappend__(self, other: Semi[T.Any, T.Any]) -> Semi[S, M] =
         Semi(
             mappend(self.value, act(self.action, other.value)),
             mappend(self.action, other.action),

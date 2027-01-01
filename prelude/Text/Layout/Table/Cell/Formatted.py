@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0d3462b
+# __coconut_hash__ = 0x11b89373
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../../prelude-source/Text/Layout/Table/Cell/Formatted.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -113,7 +113,8 @@ from prelude.Text.Layout.Table.Cell import visibleLength  #13 (line in Coconut s
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #18 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #34 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #30 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #34 (line in Coconut source)
 if TYPE_CHECKING: _coconut_union_type_Formatted: 'Formatted[_coconut.typing.Any]'  #18 (line in Coconut source)
 class _coconut_union_Formatted(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #18 (line in Coconut source)
     """
@@ -131,13 +132,13 @@ class _coconut_union_Formatted(_coconut.union_base, _coconut.typing.Generic[_coc
         return _Concat(())  #28 (line in Coconut source)
 
 
-    def __mappend__(self: _coconut.typing.Union[_Concat[_coconut_typevar_A_0], _Plain[_coconut_typevar_A_0], _Format[_coconut_typevar_A_0]], other: Formatted[_coconut_typevar_A_0]) -> Formatted[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #30 (line in Coconut source)
+    def __mappend__(self: _coconut.typing.Union[_Concat[_coconut_typevar_A_0], _Plain[_coconut_typevar_A_0], _Format[_coconut_typevar_A_0]], other: Formatted[_coconut_typevar_B_0]) -> Formatted[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #30 (line in Coconut source)
         parts = _parts(self) + _parts(other)  #31 (line in Coconut source)
         return parts[0] if len(parts) == 1 else _Concat(parts)  #32 (line in Coconut source)
 
 
     @_coconut_tco  #34 (line in Coconut source)
-    def __fmap__(self: _coconut.typing.Union[_Concat[_coconut_typevar_A_0], _Plain[_coconut_typevar_A_0], _Format[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Formatted[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
+    def __fmap__(self: _coconut.typing.Union[_Concat[_coconut_typevar_A_0], _Plain[_coconut_typevar_A_0], _Format[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> Formatted[_coconut_typevar_B_1]:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
         return _coconut_tail_call_of(cataFormatted)(_Concat(()), _coconut_base_compose(tuple, (_Concat, 0, False)), _coconut_base_compose(func, (_Plain, 0, False)), _Format, self)  #35 (line in Coconut source)
 
 
@@ -658,9 +659,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAffix)  #125 (line in Coconu
 
 if TYPE_CHECKING:  #138 (line in Coconut source)
     _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #138 (line in Coconut source)
-    _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #138 (line in Coconut source)
+    _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #138 (line in Coconut source)
     @_coconut_tco  #138 (line in Coconut source)
-    def cataFormatted(onEmpty: _coconut_typevar_B_1, onConcat: _coconut.typing.Callable[[T.List[_coconut_typevar_B_1]], _coconut_typevar_B_1], onPlain: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_B_1], onFormat: _coconut.typing.Callable[[str, _coconut_typevar_B_1, str], _coconut_typevar_B_1], x: Formatted[_coconut_typevar_A_4]) -> _coconut_typevar_B_1:  #138 (line in Coconut source)
+    def cataFormatted(onEmpty: _coconut_typevar_B_2, onConcat: _coconut.typing.Callable[[T.List[_coconut_typevar_B_2]], _coconut_typevar_B_2], onPlain: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_B_2], onFormat: _coconut.typing.Callable[[str, _coconut_typevar_B_2, str], _coconut_typevar_B_2], x: Formatted[_coconut_typevar_A_4]) -> _coconut_typevar_B_2:  #138 (line in Coconut source)
         """
     cataFormatted
         :: b -> ([b] -> b) -> (a -> b) -> (String -> b -> String -> b) -> Formatted a -> b

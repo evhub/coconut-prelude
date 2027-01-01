@@ -423,7 +423,7 @@ data Intersection[A](getIntersection: T.AbstractSet[A]) from Wrapper:
     -- the Semigroup of sets under intersection
     """
 
-    def __mappend__(self, other: Intersection[A]) -> Intersection[A] =
+    def __mappend__[B](self, other: Intersection[B]) -> Intersection[A | B] =
         Intersection(intersection(self.getIntersection, other.getIntersection))
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c522861
+# __coconut_hash__ = 0xcbd4a4a8
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/Validation/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -140,8 +140,14 @@ _coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_var
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #40 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #47 (line in Coconut source)
+_coconut_typevar_F_1 = _coconut.typing.TypeVar("_coconut_typevar_F_1", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #54 (line in Coconut source)
+_coconut_typevar_F_2 = _coconut.typing.TypeVar("_coconut_typevar_F_2", infer_variance=True)  #63 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #63 (line in Coconut source)
 _coconut_typevar_E2_0 = _coconut.typing.TypeVar("_coconut_typevar_E2_0", infer_variance=True)  #73 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_F_3 = _coconut.typing.TypeVar("_coconut_typevar_F_3", infer_variance=True)  #98 (line in Coconut source)
 if TYPE_CHECKING: _coconut_union_type_Validation: 'Validation[_coconut.typing.Any, _coconut.typing.Any]'  #31 (line in Coconut source)
 @deriving(Ord, Read)  #30 (line in Coconut source)
 @_coconut.class_named(_coconut_py_str('Validation'))  #31 (line in Coconut source)
@@ -228,7 +234,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
     if TYPE_CHECKING:  #47 (line in Coconut source)
-        def __ap__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_E_0, T.Any]) -> Validation[_coconut_typevar_E_0, T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #47 (line in Coconut source)
+        def __ap__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_F_0, T.Any]) -> Validation[_coconut.Union[_coconut_typevar_E_0, _coconut_typevar_F_0], T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #47 (line in Coconut source)
 
             def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #47 (line in Coconut source)
                 if _coconut.isinstance(self, Failure):  #47 (line in Coconut source)
@@ -266,7 +272,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
             raise _coconut.NotImplementedError  #47 (line in Coconut source)
     else:  #47 (line in Coconut source)
-        @_coconut_match_params('2 self, other', {"other": 'Validation[_coconut_typevar_E_0, T.Any]', "return": 'Validation[_coconut_typevar_E_0, T.Any]'}, classdict=_coconut.locals())  #47 (line in Coconut source)
+        @_coconut_match_params('2 self, other')  #47 (line in Coconut source)
         def __ap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #47 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #47 (line in Coconut source)
@@ -340,13 +346,13 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
             if _coconut_match_check_1 is False:  #47 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __ap__', _coconut_match_args, _coconut_match_kwargs)  #47 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __ap__[F]', _coconut_match_args, _coconut_match_kwargs)  #47 (line in Coconut source)
 
 
 
 
     if TYPE_CHECKING:  #54 (line in Coconut source)
-        def __alt__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]) -> Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #54 (line in Coconut source)
+        def __alt__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_F_1, _coconut_typevar_B_2]) -> Validation[_coconut.Union[_coconut_typevar_E_0, _coconut_typevar_F_1], _coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  # pyright: ignore[reportGeneralTypeIssues]  #54 (line in Coconut source)
 
             if _coconut.isinstance(self, Failure) and _coconut.isinstance(other, Failure):  #56 (line in Coconut source)
                 e1 = self.error  #56 (line in Coconut source)
@@ -359,7 +365,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
             return v  #58 (line in Coconut source)
 
     else:  #54 (line in Coconut source)
-        @_coconut_match_params('1 self, other', {"other": 'Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]', "return": 'Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]'}, classdict=_coconut.locals())  #54 (line in Coconut source)
+        @_coconut_match_params('1 self, other')  #54 (line in Coconut source)
         def __alt__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #54 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #54 (line in Coconut source)
@@ -415,7 +421,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
             if _coconut_match_check_2 is False:  #54 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __alt__', _coconut_match_args, _coconut_match_kwargs)  #54 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __alt__[F, B]', _coconut_match_args, _coconut_match_kwargs)  #54 (line in Coconut source)
 
 
 
@@ -426,7 +432,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
     if TYPE_CHECKING:  #63 (line in Coconut source)
-        def __mappend__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]) -> Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #63 (line in Coconut source)
+        def __mappend__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_F_2, _coconut_typevar_B_3]) -> Validation[_coconut.Union[_coconut_typevar_E_0, _coconut_typevar_F_2], _coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  # pyright: ignore[reportGeneralTypeIssues]  #63 (line in Coconut source)
 
             def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #63 (line in Coconut source)
                 if _coconut.isinstance(self, Failure):  #63 (line in Coconut source)
@@ -460,7 +466,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
             raise _coconut.NotImplementedError  #63 (line in Coconut source)
     else:  #63 (line in Coconut source)
-        @_coconut_match_params('2 self, other', {"other": 'Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]', "return": 'Validation[_coconut_typevar_E_0, _coconut_typevar_A_0]'}, classdict=_coconut.locals())  #63 (line in Coconut source)
+        @_coconut_match_params('2 self, other')  #63 (line in Coconut source)
         def __mappend__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #63 (line in Coconut source)
@@ -534,7 +540,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
             if _coconut_match_check_3 is False:  #63 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __mappend__', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __mappend__[F, B]', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
 
 
 
@@ -545,7 +551,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
     if TYPE_CHECKING:  #73 (line in Coconut source)
-        def __bimap__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], f: _coconut.typing.Callable[[_coconut_typevar_E_0], _coconut_typevar_E2_0], g: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_2]) -> Validation[_coconut_typevar_E2_0, _coconut_typevar_B_2]:  # pyright: ignore[reportGeneralTypeIssues]  #73 (line in Coconut source)
+        def __bimap__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], f: _coconut.typing.Callable[[_coconut_typevar_E_0], _coconut_typevar_E2_0], g: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_4]) -> Validation[_coconut_typevar_E2_0, _coconut_typevar_B_4]:  # pyright: ignore[reportGeneralTypeIssues]  #73 (line in Coconut source)
 
             def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #73 (line in Coconut source)
                 if _coconut.isinstance(self, Failure) or _coconut.isinstance(self, Success):  #73 (line in Coconut source)
@@ -610,7 +616,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
     if TYPE_CHECKING:  #78 (line in Coconut source)
-        def __bitoList__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]]) -> T.List[Either[_coconut_typevar_E_0, _coconut_typevar_A_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #78 (line in Coconut source)
+        def __bitoList__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]]) -> _coconut.typing.Sequence[Either[_coconut_typevar_E_0, _coconut_typevar_A_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #78 (line in Coconut source)
 
             def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #78 (line in Coconut source)
                 if _coconut.isinstance(self, Failure) or _coconut.isinstance(self, Success):  #78 (line in Coconut source)
@@ -626,7 +632,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
             raise _coconut.NotImplementedError  #78 (line in Coconut source)
     else:  #78 (line in Coconut source)
-        @_coconut_match_params('1 self', {"return": 'T.List[Either[_coconut_typevar_E_0, _coconut_typevar_A_0]]'}, classdict=_coconut.locals())  #78 (line in Coconut source)
+        @_coconut_match_params('1 self', {"return": '_coconut.typing.Sequence[Either[_coconut_typevar_E_0, _coconut_typevar_A_0]]'}, classdict=_coconut.locals())  #78 (line in Coconut source)
         def __bitoList__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
 
             _coconut_match_check_5 = False  # type: _coconut.bool  #78 (line in Coconut source)
@@ -852,7 +858,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
     if TYPE_CHECKING:  #98 (line in Coconut source)
         @_coconut_tco  #98 (line in Coconut source)
-        def __select__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_E_0, T.Any]) -> Validation[_coconut_typevar_E_0, T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #98 (line in Coconut source)
+        def __select__(self: _coconut.typing.Union[Failure[_coconut_typevar_E_0, _coconut_typevar_A_0], Success[_coconut_typevar_E_0, _coconut_typevar_A_0]], other: Validation[_coconut_typevar_F_3, T.Any]) -> Validation[_coconut.Union[_coconut_typevar_E_0, _coconut_typevar_F_3], T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #98 (line in Coconut source)
 
             def _coconut_case_def_exhaustiveness_check_0_7() -> None:  #98 (line in Coconut source)
                 if _coconut.isinstance(self, Failure) or _coconut.isinstance(self, Success):  #98 (line in Coconut source)
@@ -881,7 +887,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
             raise _coconut.NotImplementedError  #98 (line in Coconut source)
     else:  #98 (line in Coconut source)
         @_coconut_tco  #98 (line in Coconut source)
-        @_coconut_match_params('1 self, other', {"other": 'Validation[_coconut_typevar_E_0, T.Any]', "return": 'Validation[_coconut_typevar_E_0, T.Any]'}, classdict=_coconut.locals())  #98 (line in Coconut source)
+        @_coconut_match_params('1 self, other')  #98 (line in Coconut source)
         def __select__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
 
             _coconut_match_check_9 = False  # type: _coconut.bool  #98 (line in Coconut source)
@@ -972,7 +978,7 @@ class _coconut_union_Validation(_coconut.union_base, _coconut.typing.Generic[_co
 
 
             if not _coconut_match_check_9:  #98 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __select__', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_9 is None and _coconut_match_left_out_0)  #98 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __select__[F]', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_9 is None and _coconut_match_left_out_0)  #98 (line in Coconut source)
 
 
 
@@ -1075,9 +1081,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSuccess)  #117 (line in Cocon
 if TYPE_CHECKING:  #124 (line in Coconut source)
     _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #124 (line in Coconut source)
     _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #124 (line in Coconut source)
-    _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #124 (line in Coconut source)
+    _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #124 (line in Coconut source)
     @_coconut_tco  #124 (line in Coconut source)
-    def validation(f: _coconut.typing.Callable[[_coconut_typevar_E_1], _coconut_typevar_B_3], g: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_3], v: Validation[_coconut_typevar_E_1, _coconut_typevar_A_1]) -> _coconut_typevar_B_3:  #124 (line in Coconut source)
+    def validation(f: _coconut.typing.Callable[[_coconut_typevar_E_1], _coconut_typevar_B_5], g: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_5], v: Validation[_coconut_typevar_E_1, _coconut_typevar_A_1]) -> _coconut_typevar_B_5:  #124 (line in Coconut source)
         """
     validation :: (e -> x) -> (a -> x) -> Validation e a -> x
     """  #124 (line in Coconut source)

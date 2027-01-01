@@ -1,0 +1,4 @@
+"""
+Graphics.Gloss.Interface (the gloss package): ways to show pictures, with
+functions (Graphics.Gloss.Interface.Pure) or with actions (.IO).
+"""

@@ -1,0 +1,98 @@
+"""
+Graphics.Gloss.Internals.Placed: the parts of a picture, each with its color and
+where it goes, which is what both a window and an image draw.
+"""
+
+import math as _math
+
+from prelude.Graphics.Gloss.Data.Color import black, Color
+from prelude.Graphics.Gloss.Data.Picture import (
+    Blank, Colored, Picture, Pictures, Point, Rotate, Scale, Translate,
+)
+from prelude.Graphics.Gloss.Geometry.Angle import degToRad
+
+#: from a picture's points to the window's: (a, b, c, d, e, f) takes (x, y) to
+#: (a * x + c * y + e, b * x + d * y + f)
+type Matrix = (float; float; float; float; float; float)
+
+identity: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+
+
+def _translated(m: Matrix, x: float, y: float) -> Matrix =
+    (a, b, c, d, a * x + c * y + e, b * x + d * y + f) where:
+        a, b, c, d, e, f = m
+
+
+def _rotated(m: Matrix, angle: float) -> Matrix =
+    """(clockwise, as the angle is in a picture)"""
+    (
+        a * cos - c * sin,
+        b * cos - d * sin,
+        a * sin + c * cos,
+        b * sin + d * cos,
+        e,
+        f,
+    ) where:
+        a, b, c, d, e, f = m
+        cos, sin = _math.cos(degToRad(angle)), _math.sin(degToRad(angle))
+
+
+def _scaled(m: Matrix, x: float, y: float) -> Matrix =
+    (a * x, b * x, c * y, d * y, e, f) where:
+        a, b, c, d, e, f = m
+
+
+def transformed(m: Matrix, p: Point) -> Point =
+    (a * x + c * y + e, b * x + d * y + f) where:
+        a, b, c, d, e, f = m
+        x, y = p
+
+
+def scaleOf(m: Matrix) -> float =
+    """How much bigger things get, at the most."""
+    max(_math.hypot(m[0], m[1]), _math.hypot(m[2], m[3]))
+
+
+data Placed(color: Color, matrix: Matrix, picture: Picture):
+    """A picture that has no others inside it, with its color, and where it goes."""
+
+
+type _Todo = (Placed; _Todo)?
+
+
+def placed(picture: Picture) -> Placed$[] =
+    """The parts of a picture, from the back to the front."""
+    unfold(_next_part, (Placed(black, identity, picture), None))
+
+
+def _next_part(todo: _Todo) -> (Placed; _Todo)?:
+    """The first part of what's still to draw (a stack, as pictures can be nested deeply), and the rest."""
+    if todo is None:
+        return None
+    Placed(c, m, picture) = todo[0]
+    rest: _Todo = todo[1]
+    match picture:
+        case Blank():
+            return _next_part(rest)
+        case Pictures(xs):
+            return _next_part(
+                reduce((later, x) => (Placed(c, m, x), later), reversed(xs), rest)
+            )
+        case Colored(new, x):
+            return _next_part((Placed(new, m, x), rest))
+        case Translate(dx, dy, x):
+            return _next_part((Placed(c, _translated(m, dx, dy), x), rest))
+        case Rotate(angle, x):
+            return _next_part((Placed(c, _rotated(m, angle), x), rest))
+        case Scale(sx, sy, x):
+            return _next_part((Placed(c, _scaled(m, sx, sy), x), rest))
+        case _:
+            return todo
+
+
+def sweep(start: float, end: float) -> (float; float) =
+    """Where an arc starts, and how far it goes on counter-clockwise, in radians."""
+    (degToRad(start), degToRad(0 if start == end else (end - start) % 360 or 360))
+
+
+__all__ = ["Matrix", "identity", "transformed", "scaleOf", "Placed", "placed", "sweep"]

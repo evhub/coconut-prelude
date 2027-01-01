@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe048d90e
+# __coconut_hash__ = 0xb25b5b3a
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Sequence/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -134,6 +134,8 @@ B = T.TypeVar("B")  #28 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #39 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #56 (line in Coconut source)
 if TYPE_CHECKING:  #31 (line in Coconut source)
     class _coconut_data_fields_Seq(_coconut.typing.Tuple['_coconut_typevar_A_0', ...], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #31 (line in Coconut source)
         __match_args__ = ()  #31 (line in Coconut source)
@@ -211,7 +213,7 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], Monadic[_coconut_typev
             *(y for x in self for y in func(x)))  #45 (line in Coconut source)
 
 
-    def __mappend__(self, other: Seq[_coconut_typevar_A_0]) -> Seq[_coconut_typevar_A_0]:  #48 (line in Coconut source)
+    def __mappend__(self, other: Seq[_coconut_typevar_B_2]) -> Seq[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  #48 (line in Coconut source)
         return Seq(*self, *other)  #48 (line in Coconut source)
 
 
@@ -225,7 +227,7 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], Monadic[_coconut_typev
         return Seq()  #54 (line in Coconut source)
 
 
-    def __alt__(self, other: Seq[_coconut_typevar_A_0]) -> Seq[_coconut_typevar_A_0]:  #56 (line in Coconut source)
+    def __alt__(self, other: Seq[_coconut_typevar_B_3]) -> Seq[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #56 (line in Coconut source)
         return Seq(*self, *other)  #56 (line in Coconut source)
 
 

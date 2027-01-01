@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x69e5ba69
+# __coconut_hash__ = 0x64218e6
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Data/Monoid/Instances/Positioned.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -305,6 +305,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ending)  #133 (line in Coconut
 
 
 _coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #161 (line in Coconut source)
 if TYPE_CHECKING:  #141 (line in Coconut source)
     class _coconut_data_fields_OffsetPositioned(_coconut.data_own.lt, _coconut.typing.Tuple['int', '_coconut_typevar_M_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_2]):  #141 (line in Coconut source)
         __match_args__ = ('offset', 'extractOffset')  #141 (line in Coconut source)
@@ -355,7 +356,7 @@ class OffsetPositioned(_coconut_data_fields_OffsetPositioned[_coconut_typevar_M_
         return hash(self.extractOffset)  #150 (line in Coconut source)
 
 
-    def __lt__(self, other: OffsetPositioned[_coconut_typevar_M_2]) -> bool:  #152 (line in Coconut source)
+    def __lt__(self, other: OffsetPositioned[T.Any]) -> bool:  #152 (line in Coconut source)
         return self.extractOffset < other.extractOffset  # type: ignore  #153 (line in Coconut source)
 
 
@@ -372,7 +373,7 @@ class OffsetPositioned(_coconut_data_fields_OffsetPositioned[_coconut_typevar_M_
 
 
     @_coconut_tco  #161 (line in Coconut source)
-    def __mappend__(self, other: OffsetPositioned[_coconut_typevar_M_2]) -> OffsetPositioned[_coconut_typevar_M_2]:  #161 (line in Coconut source)
+    def __mappend__(self, other: OffsetPositioned[_coconut_typevar_B_0]) -> OffsetPositioned[_coconut.Union[_coconut_typevar_M_2, _coconut_typevar_B_0]]:  #161 (line in Coconut source)
         return _coconut_tail_call_of(OffsetPositioned)((  #162 (line in Coconut source)
                 self.offset  #164 (line in Coconut source)
                 if self.offset != 0 or other.offset == 0  #165 (line in Coconut source)
@@ -396,6 +397,7 @@ _ZERO_WIDTH = "\u200b\u200c\u200d\ufeff"  #177 (line in Coconut source)
 
 
 _coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #181 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #207 (line in Coconut source)
 if TYPE_CHECKING:  #181 (line in Coconut source)
     class _coconut_data_fields_LinePositioned(_coconut.data_own.lt, _coconut.typing.Tuple['int', 'int', 'int', '_coconut_typevar_M_3'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_3]):  #181 (line in Coconut source)
         __match_args__ = ('fullOffset', 'line', 'lineStart', 'extractLines')  #181 (line in Coconut source)
@@ -460,7 +462,7 @@ class LinePositioned(_coconut_data_fields_LinePositioned[_coconut_typevar_M_3], 
         return hash(self.extractLines)  #196 (line in Coconut source)
 
 
-    def __lt__(self, other: LinePositioned[_coconut_typevar_M_3]) -> bool:  #198 (line in Coconut source)
+    def __lt__(self, other: LinePositioned[T.Any]) -> bool:  #198 (line in Coconut source)
         return self.extractLines < other.extractLines  # type: ignore  #199 (line in Coconut source)
 
 
@@ -477,7 +479,7 @@ class LinePositioned(_coconut_data_fields_LinePositioned[_coconut_typevar_M_3], 
 
 
     @_coconut_tco  #207 (line in Coconut source)
-    def __mappend__(self, other: LinePositioned[_coconut_typevar_M_3]) -> LinePositioned[_coconut_typevar_M_3]:  #207 (line in Coconut source)
+    def __mappend__(self, other: LinePositioned[_coconut_typevar_B_1]) -> LinePositioned[_coconut.Union[_coconut_typevar_M_3, _coconut_typevar_B_1]]:  #207 (line in Coconut source)
         content = mappend(self.extractLines, other.extractLines)  #208 (line in Coconut source)
         if self.fullOffset != 0 or other.fullOffset == 0:  #209 (line in Coconut source)
             return _coconut_tail_call_of(self._with)(content)  #210 (line in Coconut source)

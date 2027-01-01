@@ -1,0 +1,51 @@
+"""
+Graphics.Gloss.Algorithms.RayCast (the gloss-algorithms package): which values of a
+Graphics.Gloss.Data.QuadTree a segment meets, such as walls in front of someone.
+"""
+
+import math as _math
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Graphics.Gloss.Data.Extent import (
+    cutQuadOfExtent, Extent, intersectSegExtent, touchesSegExtent,
+)
+from prelude.Graphics.Gloss.Data.Point import Point
+from prelude.Graphics.Gloss.Data.Quad import allQuads
+from prelude.Graphics.Gloss.Data.QuadTree import QuadTree, TLeaf, TNode
+
+
+def castSegIntoCellularQuadTree[A](
+    p1: Point,
+    p2: Point,
+    extent: Extent,
+    tree: QuadTree[A],
+) -> Maybe[(Point; Extent; A)] =
+    """
+    castSegIntoCellularQuadTree :: Point -> Point -> Extent -> QuadTree a -> Maybe (Point, Extent, a)
+    -- the first one that a segment from p1 meets, and where
+    """
+    (
+        Just(min(met, key=(found => _math.dist(p1, found[0])))) if met else nothing
+    ) where:
+        met = traceSegIntoCellularQuadTree(p1, p2, extent, tree)
+
+
+case def traceSegIntoCellularQuadTree[A]:
+    """
+    traceSegIntoCellularQuadTree :: Point -> Point -> Extent -> QuadTree a -> [(Point, Extent, a)]
+    -- all of the ones that it meets (not one that it starts in)
+    """
+    type(p1: Point, p2: Point, extent: Extent, tree: QuadTree[A]) -> (Point; Extent; A)[]
+    case(p1, p2, extent, TLeaf(x)) =
+        [(p, extent, x) for p in intersectSegExtent(p1, p2, extent)]
+    case(p1, p2, extent, TNode(nw, ne, sw, se) if touchesSegExtent(p1, p2, extent)) = [
+        found
+        for quad, tree in zip(allQuads, [nw, ne, sw, se])
+        for found in traceSegIntoCellularQuadTree(
+            p1, p2, cutQuadOfExtent(quad, extent), tree
+        )
+    ]
+    case(_, _, _, _) = []
+
+
+__all__ = ["castSegIntoCellularQuadTree", "traceSegIntoCellularQuadTree"]

@@ -33,7 +33,7 @@ data Free[A](toExpr: Expr[A]) from Monadic[A]:
 
     def __or__[B](self, other: Free[B]) -> Free[A | B] = _both(Or, self, other)
 
-    def __leq__(self, other: Free[A]) -> bool = proofSearch(
+    def __leq__(self, other: Free[T.Any]) -> bool = proofSearch(
         Implies(self.toExpr, other.toExpr)
     )
 

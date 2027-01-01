@@ -1,0 +1,6 @@
+"""
+Graphics.Gloss.Data (the gloss package): what its pictures are made from
+(Graphics.Gloss.Data.Picture, .Color, .Point, .Vector, .Bitmap, .Display), how a window
+looks at them (.ViewPort, .ViewState, .Controller), and quadtrees (.Extent, .Quad,
+.QuadTree).
+"""

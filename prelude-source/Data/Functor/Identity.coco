@@ -15,7 +15,7 @@ data Identity[A](runIdentity: A) from Newtype:
     """
     __record_syntax__ = False
 
-    def __mappend__(self, other: Identity[A]) -> Identity[A] =
+    def __mappend__[B](self, other: Identity[B]) -> Identity[A | B] =
         from prelude.base.classes import mappend
         Identity(mappend(self.runIdentity, other.runIdentity))
 

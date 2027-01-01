@@ -49,11 +49,11 @@ data IntervalSet[A](intervals: T.Tuple[Interval[A], ...]) from FloatingNumber:
 
     # As a lattice and a monoid:
 
-    def __or__(self, other: IntervalSet[A]) -> IntervalSet[A] = \union(self, other)
+    def __or__(self, other: IntervalSet[T.Any]) -> IntervalSet[A] = \union(self, other)
 
     def __and__(
         self,
-        other: IntervalSet[A],
+        other: IntervalSet[T.Any],
     ) -> IntervalSet[A] = intersection(self, other)
 
     def __invert__(self) -> IntervalSet[A] = complement(self)
@@ -62,7 +62,10 @@ data IntervalSet[A](intervals: T.Tuple[Interval[A], ...]) from FloatingNumber:
 
     def __top__(self) -> IntervalSet[A] = whole
 
-    def __mappend__(self, other: IntervalSet[A]) -> IntervalSet[A] = \union(self, other)
+    def __mappend__(
+        self,
+        other: IntervalSet[T.Any],
+    ) -> IntervalSet[A] = \union(self, other)
 
     @staticmethod
     def __mempty__() -> IntervalSet[T.Any] = empty

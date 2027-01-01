@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7c81141
+# __coconut_hash__ = 0xaa961987
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Discrimination/Sorting.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -181,265 +181,266 @@ class Sort(_coconut_data_fields_Sort[_coconut_typevar_A_0], _coconut.typing.Gene
 
 
     @_coconut_tco  #42 (line in Coconut source)
-    def __mappend__(self, other: Sort[_coconut_typevar_A_0]) -> Sort[_coconut_typevar_A_0]:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(_then)(self, other, lambda x: (x, x))  #42 (line in Coconut source)
+    def __mappend__(self, other: Sort[T.Any]) -> Sort[_coconut_typevar_A_0]:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(_then)(  #42 (line in Coconut source)
+            self, other, lambda x: (x, x))  #43 (line in Coconut source)
 
 
-    @staticmethod  #44 (line in Coconut source)
-    @_coconut_tco  #45 (line in Coconut source)
-    def __mempty__() -> Sort[T.Any]:  #45 (line in Coconut source)
-        return _coconut_tail_call_of(Sort.__conquer__)()  #45 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __mempty__() -> Sort[T.Any]:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(Sort.__conquer__)()  #47 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runSort',))  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runSort',))  #47 (line in Coconut source)
 
-def _some(xs: T.List[T.Any]) -> T.List[T.List[T.Any]]:  #48 (line in Coconut source)
-    return [xs,] if xs else []  #48 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some)  #48 (line in Coconut source)
+def _some(xs: T.List[T.Any]) -> T.List[T.List[T.Any]]:  #50 (line in Coconut source)
+    return [xs,] if xs else []  #50 (line in Coconut source)
 
 
-def _then(  #51 (line in Coconut source)
-    first: Sort[T.Any],  #52 (line in Coconut source)
-    second: Sort[T.Any],  #53 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]  #54 (line in Coconut source)
-    ) -> Sort[T.Any]:  #55 (line in Coconut source)
-    def _coconut_where_split_0(key: T.Any, x: T.Any) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]):  #62 (line in Coconut source)
-        one, two = func(key)  #63 (line in Coconut source)
-        return (one, (two, x))  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some)  #50 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_split_0, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #62 (line in Coconut source)
+def _then(  #53 (line in Coconut source)
+    first: Sort[T.Any],  #54 (line in Coconut source)
+    second: Sort[T.Any],  #55 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]  #56 (line in Coconut source)
+    ) -> Sort[T.Any]:  #57 (line in Coconut source)
+    def _coconut_where_split_0(key: T.Any, x: T.Any) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]):  #64 (line in Coconut source)
+        one, two = func(key)  #65 (line in Coconut source)
+        return (one, (two, x))  #66 (line in Coconut source)
 
 
-    return (Sort(lambda xs: [  #56 (line in Coconut source)
-            block  #57 (line in Coconut source)
-            for rest in first.runSort([_coconut_where_split_0(key, x) for key, x in xs])  #58 (line in Coconut source)
-            for block in second.runSort(rest)]))  #59 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_then)  #51 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_split_0, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #64 (line in Coconut source)
 
 
-def _choosing(  #67 (line in Coconut source)
-    on_left: Sort[T.Any],  #68 (line in Coconut source)
-    on_right: Sort[T.Any],  #69 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any], Either[T.Any, T.Any]],  #70 (line in Coconut source)
-    xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]  #71 (line in Coconut source)
-    ) -> T.List[T.List[T.Any]]:  #72 (line in Coconut source)
-    chosen = [(func(key), x) for key, x in xs]  #73 (line in Coconut source)
-    return (  #74 (line in Coconut source)
-        on_left.runSort([(key.x, x) for key, x in chosen if (isinstance)(key, Left)])  #75 (line in Coconut source)
-        + on_right.runSort([(key.x, x) for key, x in chosen if (isinstance)(key, Right)]))  #76 (line in Coconut source)
+    return (Sort(lambda xs: [  #58 (line in Coconut source)
+            block  #59 (line in Coconut source)
+            for rest in first.runSort([_coconut_where_split_0(key, x) for key, x in xs])  #60 (line in Coconut source)
+            for block in second.runSort(rest)]))  #61 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_then)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choosing)  #67 (line in Coconut source)
+def _choosing(  #69 (line in Coconut source)
+    on_left: Sort[T.Any],  #70 (line in Coconut source)
+    on_right: Sort[T.Any],  #71 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], Either[T.Any, T.Any]],  #72 (line in Coconut source)
+    xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]  #73 (line in Coconut source)
+    ) -> T.List[T.List[T.Any]]:  #74 (line in Coconut source)
+    chosen = [(func(key), x) for key, x in xs]  #75 (line in Coconut source)
+    return (  #76 (line in Coconut source)
+        on_left.runSort([(key.x, x) for key, x in chosen if (isinstance)(key, Left)])  #77 (line in Coconut source)
+        + on_right.runSort([(key.x, x) for key, x in chosen if (isinstance)(key, Right)]))  #78 (line in Coconut source)
 
 
-def _sorted_blocks(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.List[T.List[T.Any]]:  #80 (line in Coconut source)
-    keyed = list(xs)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choosing)  #69 (line in Coconut source)
+
+
+def _sorted_blocks(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.List[T.List[T.Any]]:  #82 (line in Coconut source)
+    keyed = list(xs)  #83 (line in Coconut source)
     # (the first key of each block stands for all of them)
-    blocks = _collected([(grouping.getKey(key), (key, x)) for key, x in keyed]).values()  #83 (line in Coconut source)
-    return [[x for _, x in block] for block in sorted(blocks, key=((lambda _coconut_obj: _coconut_obj[0][0]) if TYPE_CHECKING else _coconut_attritemgetter(None, (False, (0)), (False, (0)))))]  #84 (line in Coconut source)
+    blocks = _collected([(grouping.getKey(key), (key, x)) for key, x in keyed]).values()  #85 (line in Coconut source)
+    return [[x for _, x in block] for block in sorted(blocks, key=((lambda _coconut_obj: _coconut_obj[0][0]) if TYPE_CHECKING else _coconut_attritemgetter(None, (False, (0)), (False, (0)))))]  #86 (line in Coconut source)
 
 
 #: sorting :: Sorting a => Sort a
 #: -- for any values with <
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted_blocks)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted_blocks)  #82 (line in Coconut source)
 
 
-sorting: Sort[T.Any] = Sort(_sorted_blocks)  #89 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
+sorting: Sort[T.Any] = Sort(_sorted_blocks)  #91 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
 
 
-def sortingNat(n: int) -> Sort[int]:  #92 (line in Coconut source)
+def sortingNat(n: int) -> Sort[int]:  #94 (line in Coconut source)
     """
     sortingNat :: Int -> Sort Int
     -- numbers from 0 to n, with a bucket for each and no comparisons
-    """  #96 (line in Coconut source)
-    return Sort(_coconut_partial(_in_buckets, n))  #97 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return Sort(_coconut_partial(_in_buckets, n))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingNat)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingNat)  #94 (line in Coconut source)
 
 
-def _in_buckets(n: int, xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, T.Any])]) -> T.List[T.List[T.Any]]:  #100 (line in Coconut source)
-    found = _collected(list(xs))  #101 (line in Coconut source)
-    return [found[i] for i in range(n + 1) if i in found]  #102 (line in Coconut source)
+def _in_buckets(n: int, xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, T.Any])]) -> T.List[T.List[T.Any]]:  #102 (line in Coconut source)
+    found = _collected(list(xs))  #103 (line in Coconut source)
+    return [found[i] for i in range(n + 1) if i in found]  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_buckets)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_buckets)  #102 (line in Coconut source)
 
 
-def sortingBag(order: Sort[T.Any]) -> Sort[T.Any]:  #105 (line in Coconut source)
+def sortingBag(order: Sort[T.Any]) -> Sort[T.Any]:  #107 (line in Coconut source)
     """
     sortingBag :: Foldable f => Sort k -> Sort (f k)
     -- collections by what's in them, in any order: [1, 2, 1] and [2, 1, 1]
     --  are equal
-    """  #110 (line in Coconut source)
-    return Sort(_coconut_partial(_by_contents, order, ident))  #111 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return Sort(_coconut_partial(_by_contents, order, ident))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingBag)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingBag)  #107 (line in Coconut source)
 
 
-def sortingSet(order: Sort[T.Any]) -> Sort[T.Any]:  #114 (line in Coconut source)
+def sortingSet(order: Sort[T.Any]) -> Sort[T.Any]:  #116 (line in Coconut source)
     """
     sortingSet :: Foldable f => Sort k -> Sort (f k)
     -- collections by what's in them, in any order and any number of times
-    """  #118 (line in Coconut source)
-    return Sort(_coconut_partial(_by_contents, order, dict.fromkeys))  #119 (line in Coconut source)
+    """  #120 (line in Coconut source)
+    return Sort(_coconut_partial(_by_contents, order, dict.fromkeys))  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingSet)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingSet)  #116 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def _by_contents(  #122 (line in Coconut source)
-    order: Sort[T.Any],  #123 (line in Coconut source)
-    chosen: _coconut.typing.Callable[[_coconut.typing.Iterable[int]], _coconut.typing.Iterable[int]],  #124 (line in Coconut source)
-    xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]  #125 (line in Coconut source)
-    ) -> T.List[T.List[T.Any]]:  #126 (line in Coconut source)
-    keyed = list(xs)  #127 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def _by_contents(  #124 (line in Coconut source)
+    order: Sort[T.Any],  #125 (line in Coconut source)
+    chosen: _coconut.typing.Callable[[_coconut.typing.Iterable[int]], _coconut.typing.Iterable[int]],  #126 (line in Coconut source)
+    xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]  #127 (line in Coconut source)
+    ) -> T.List[T.List[T.Any]]:  #128 (line in Coconut source)
+    keyed = list(xs)  #129 (line in Coconut source)
     # (every element of all the collections is sorted at once, and then each
     #  collection is the places of its elements)
-    blocks = order.runSort([  #130 (line in Coconut source)
-        (element, i) for i, (key, _) in enumerate(keyed) for element in toList(key)])  #131 (line in Coconut source)
-    places = _collected(  #133 (line in Coconut source)
-        [(i, place) for place, block in enumerate(blocks) for i in block])  #134 (line in Coconut source)
-    return _coconut_tail_call_of(sorting.runSort)([  #136 (line in Coconut source)
-        (tuple(chosen(places.get(i, []))), x) for i, (_, x) in enumerate(keyed)])  #137 (line in Coconut source)
+    blocks = order.runSort([  #132 (line in Coconut source)
+        (element, i) for i, (key, _) in enumerate(keyed) for element in toList(key)])  #133 (line in Coconut source)
+    places = _collected(  #135 (line in Coconut source)
+        [(i, place) for place, block in enumerate(blocks) for i in block])  #136 (line in Coconut source)
+    return _coconut_tail_call_of(sorting.runSort)([  #138 (line in Coconut source)
+        (tuple(chosen(places.get(i, []))), x) for i, (_, x) in enumerate(keyed)])  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_contents)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_contents)  #124 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #143 (line in Coconut source)
 
-def desc(order: Sort[_coconut_typevar_A_1]) -> Sort[_coconut_typevar_A_1]:  #141 (line in Coconut source)
-    """desc :: Sort a -> Sort a -- the other way around, though what's equal stays in order"""  #142 (line in Coconut source)
-    return Sort(lambda xs: order.runSort(xs)[::-1])  #143 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(desc)  #141 (line in Coconut source)
+def desc(order: Sort[_coconut_typevar_A_1]) -> Sort[_coconut_typevar_A_1]:  #143 (line in Coconut source)
+    """desc :: Sort a -> Sort a -- the other way around, though what's equal stays in order"""  #144 (line in Coconut source)
+    return Sort(lambda xs: order.runSort(xs)[::-1])  #145 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def sortingCompare(x: T.Any, y: T.Any) -> Ordering:  #146 (line in Coconut source)
-    """sortingCompare :: Sorting a => a -> a -> Ordering"""  #147 (line in Coconut source)
-    first = sorting.runSort([(x, LT()), (y, GT())])[0]  #148 (line in Coconut source)
-    if len(first) == 1:  #149 (line in Coconut source)
-        return first[0]  #149 (line in Coconut source)
-    return _coconut_tail_call_of(EQ)()  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(desc)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingCompare)  #146 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def sortingCompare(x: T.Any, y: T.Any) -> Ordering:  #148 (line in Coconut source)
+    """sortingCompare :: Sorting a => a -> a -> Ordering"""  #149 (line in Coconut source)
+    first = sorting.runSort([(x, LT()), (y, GT())])[0]  #150 (line in Coconut source)
+    if len(first) == 1:  #151 (line in Coconut source)
+        return first[0]  #151 (line in Coconut source)
+    return _coconut_tail_call_of(EQ)()  #151 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #152 (line in Coconut source)
-
-@_coconut_tco  #153 (line in Coconut source)
-def sort(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> T.List[_coconut_typevar_A_2]:  #152 (line in Coconut source)
-    """sort :: Sorting a => [a] -> [a]"""  #153 (line in Coconut source)
-    return _coconut_tail_call_of(sortWith)(ident, xs)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortingCompare)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #152 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #154 (line in Coconut source)
+
+@_coconut_tco  #155 (line in Coconut source)
+def sort(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> T.List[_coconut_typevar_A_2]:  #154 (line in Coconut source)
+    """sort :: Sorting a => [a] -> [a]"""  #155 (line in Coconut source)
+    return _coconut_tail_call_of(sortWith)(ident, xs)  #156 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #157 (line in Coconut source)
-
-def sortWith(func: _coconut.typing.Callable[[_coconut_typevar_A_3], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> T.List[_coconut_typevar_A_3]:  #157 (line in Coconut source)
-    """sortWith :: Sorting b => (a -> b) -> [a] -> [a]"""  #158 (line in Coconut source)
-    return [x for block in sorting.runSort([(func(x), x) for x in xs]) for x in block]  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortWith)  #157 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #159 (line in Coconut source)
+
+def sortWith(func: _coconut.typing.Callable[[_coconut_typevar_A_3], T.Any], xs: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> T.List[_coconut_typevar_A_3]:  #159 (line in Coconut source)
+    """sortWith :: Sorting b => (a -> b) -> [a] -> [a]"""  #160 (line in Coconut source)
+    return [x for block in sorting.runSort([(func(x), x) for x in xs]) for x in block]  #161 (line in Coconut source)
 
 
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #162 (line in Coconut source)
-_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #162 (line in Coconut source)
-
-@_coconut_tco  #163 (line in Coconut source)
-def toMap(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_0, _coconut_typevar_V_0])]) -> T.Mapping[_coconut_typevar_K_0, _coconut_typevar_V_0]:  #162 (line in Coconut source)
-    """toMap :: Sorting k => [(k, v)] -> Map k v -- the last value for each key"""  #163 (line in Coconut source)
-    return _coconut_tail_call_of(toMapWith)(lambda new, _: new, xs)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortWith)  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #162 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #164 (line in Coconut source)
+
+@_coconut_tco  #165 (line in Coconut source)
+def toMap(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_0, _coconut_typevar_V_0])]) -> T.Mapping[_coconut_typevar_K_0, _coconut_typevar_V_0]:  #164 (line in Coconut source)
+    """toMap :: Sorting k => [(k, v)] -> Map k v -- the last value for each key"""  #165 (line in Coconut source)
+    return _coconut_tail_call_of(toMapWith)(lambda new, _: new, xs)  #166 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #167 (line in Coconut source)
-_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #164 (line in Coconut source)
 
-@_coconut_tco  #171 (line in Coconut source)
-def toMapWith(func: _coconut.typing.Callable[[_coconut_typevar_V_1, _coconut_typevar_V_1], _coconut_typevar_V_1], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_1, _coconut_typevar_V_1])]) -> T.Mapping[_coconut_typevar_K_1, _coconut_typevar_V_1]:  #167 (line in Coconut source)
+
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #169 (line in Coconut source)
+_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #169 (line in Coconut source)
+
+@_coconut_tco  #173 (line in Coconut source)
+def toMapWith(func: _coconut.typing.Callable[[_coconut_typevar_V_1, _coconut_typevar_V_1], _coconut_typevar_V_1], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_1, _coconut_typevar_V_1])]) -> T.Mapping[_coconut_typevar_K_1, _coconut_typevar_V_1]:  #169 (line in Coconut source)
     """
     toMapWith :: Sorting k => (v -> v -> v) -> [(k, v)] -> Map k v
     -- func gets the later value first, as in Data.Map's fromListWith
-    """  #171 (line in Coconut source)
-    return _coconut_tail_call_of(toMapWithKey)(lambda _, new, old: func(new, old), xs)  #172 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(toMapWithKey)(lambda _, new, old: func(new, old), xs)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMapWith)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMapWith)  #169 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #175 (line in Coconut source)
-_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #175 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #177 (line in Coconut source)
+_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #177 (line in Coconut source)
 
-@_coconut_tco  #176 (line in Coconut source)
-def toMapWithKey(func: _coconut.typing.Callable[[_coconut_typevar_K_2, _coconut_typevar_V_2, _coconut_typevar_V_2], _coconut_typevar_V_2], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_2, _coconut_typevar_V_2])]) -> T.Mapping[_coconut_typevar_K_2, _coconut_typevar_V_2]:  #175 (line in Coconut source)
-    """toMapWithKey :: Sorting k => (k -> v -> v -> v) -> [(k, v)] -> Map k v"""  #176 (line in Coconut source)
-    return _coconut_tail_call_of(frozendict)(  #177 (line in Coconut source)
-        ((key, reduce(lambda old, new: func(key, new, old), [x for _, x in block]))  #178 (line in Coconut source)
-        for block in sorting.runSort([(kv[0], kv) for kv in xs])  #179 (line in Coconut source)
-        for key in [block[0][0],]))  #180 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def toMapWithKey(func: _coconut.typing.Callable[[_coconut_typevar_K_2, _coconut_typevar_V_2, _coconut_typevar_V_2], _coconut_typevar_V_2], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_K_2, _coconut_typevar_V_2])]) -> T.Mapping[_coconut_typevar_K_2, _coconut_typevar_V_2]:  #177 (line in Coconut source)
+    """toMapWithKey :: Sorting k => (k -> v -> v -> v) -> [(k, v)] -> Map k v"""  #178 (line in Coconut source)
+    return _coconut_tail_call_of(frozendict)(  #179 (line in Coconut source)
+        ((key, reduce(lambda old, new: func(key, new, old), [x for _, x in block]))  #180 (line in Coconut source)
+        for block in sorting.runSort([(kv[0], kv) for kv in xs])  #181 (line in Coconut source)
+        for key in [block[0][0],]))  #182 (line in Coconut source)
 
 
 #: toIntMap :: [(Int, v)] -> IntMap v
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMapWithKey)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMapWithKey)  #177 (line in Coconut source)
 
 
-toIntMap = toMap  #185 (line in Coconut source)
+toIntMap = toMap  #187 (line in Coconut source)
 
 #: toIntMapWith :: (v -> v -> v) -> [(Int, v)] -> IntMap v
-toIntMapWith = toMapWith  #188 (line in Coconut source)
+toIntMapWith = toMapWith  #190 (line in Coconut source)
 
 #: toIntMapWithKey :: (Int -> v -> v -> v) -> [(Int, v)] -> IntMap v
-toIntMapWithKey = toMapWithKey  #191 (line in Coconut source)
+toIntMapWithKey = toMapWithKey  #193 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #196 (line in Coconut source)
 
-def toSet(xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> T.FrozenSet[_coconut_typevar_A_4]:  #194 (line in Coconut source)
-    """toSet :: Sorting k => [k] -> Set k"""  #195 (line in Coconut source)
-    return frozenset(xs)  #196 (line in Coconut source)
+def toSet(xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> T.FrozenSet[_coconut_typevar_A_4]:  #196 (line in Coconut source)
+    """toSet :: Sorting k => [k] -> Set k"""  #197 (line in Coconut source)
+    return frozenset(xs)  #198 (line in Coconut source)
 
 
 #: toIntSet :: [Int] -> IntSet
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSet)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSet)  #196 (line in Coconut source)
 
 
-toIntSet: _coconut.typing.Callable[[_coconut.typing.Iterable[int]], T.FrozenSet[int]] = toSet  #200 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #200 (line in Coconut source)
+toIntSet: _coconut.typing.Callable[[_coconut.typing.Iterable[int]], T.FrozenSet[int]] = toSet  #202 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #202 (line in Coconut source)
 
 
-__all__ = [  #203 (line in Coconut source)
-    "Sort",  #204 (line in Coconut source)
-    "sorting",  #205 (line in Coconut source)
-    "sort",  #206 (line in Coconut source)
-    "sortWith",  #207 (line in Coconut source)
-    "desc",  #208 (line in Coconut source)
-    "sortingCompare",  #209 (line in Coconut source)
-    "toMap",  #210 (line in Coconut source)
-    "toMapWith",  #211 (line in Coconut source)
-    "toMapWithKey",  #212 (line in Coconut source)
-    "toIntMap",  #213 (line in Coconut source)
-    "toIntMapWith",  #214 (line in Coconut source)
-    "toIntMapWithKey",  #215 (line in Coconut source)
-    "toSet",  #216 (line in Coconut source)
-    "toIntSet",  #217 (line in Coconut source)
-    "sortingNat",  #218 (line in Coconut source)
-    "sortingBag",  #219 (line in Coconut source)
-    "sortingSet"]  #220 (line in Coconut source)
+__all__ = [  #205 (line in Coconut source)
+    "Sort",  #206 (line in Coconut source)
+    "sorting",  #207 (line in Coconut source)
+    "sort",  #208 (line in Coconut source)
+    "sortWith",  #209 (line in Coconut source)
+    "desc",  #210 (line in Coconut source)
+    "sortingCompare",  #211 (line in Coconut source)
+    "toMap",  #212 (line in Coconut source)
+    "toMapWith",  #213 (line in Coconut source)
+    "toMapWithKey",  #214 (line in Coconut source)
+    "toIntMap",  #215 (line in Coconut source)
+    "toIntMapWith",  #216 (line in Coconut source)
+    "toIntMapWithKey",  #217 (line in Coconut source)
+    "toSet",  #218 (line in Coconut source)
+    "toIntSet",  #219 (line in Coconut source)
+    "sortingNat",  #220 (line in Coconut source)
+    "sortingBag",  #221 (line in Coconut source)
+    "sortingSet"]  #222 (line in Coconut source)

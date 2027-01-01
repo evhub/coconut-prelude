@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf75185f
+# __coconut_hash__ = 0x2c81b95
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -397,15 +397,15 @@ class AcyclicSCC(_coconut_union_SCC[_coconut_typevar_A_0], _coconut_data_fields_
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vertex',))  #49 (line in Coconut source)
 if TYPE_CHECKING:  #50 (line in Coconut source)
-    class _coconut_data_fields_CyclicSCC(_coconut.typing.Tuple['T.List[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
+    class _coconut_data_fields_CyclicSCC(_coconut.typing.Tuple['_coconut.typing.Sequence[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
         __match_args__ = ('vertices',)  #50 (line in Coconut source)
-        def __new__(cls, vertices: 'T.List[_coconut_typevar_A_0]'):  #50 (line in Coconut source)
+        def __new__(cls, vertices: '_coconut.typing.Sequence[_coconut_typevar_A_0]'):  #50 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #50 (line in Coconut source)
         @_coconut.property  #50 (line in Coconut source)
-        def vertices(self) -> 'T.List[_coconut_typevar_A_0]':  #50 (line in Coconut source)
+        def vertices(self) -> '_coconut.typing.Sequence[_coconut_typevar_A_0]':  #50 (line in Coconut source)
             raise _coconut.NotImplementedError()  #50 (line in Coconut source)
 else:  #50 (line in Coconut source)
-    class _coconut_data_fields_CyclicSCC(_coconut.NamedTuple("CyclicSCC", [("vertices", 'T.List[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
+    class _coconut_data_fields_CyclicSCC(_coconut.NamedTuple("CyclicSCC", [("vertices", '_coconut.typing.Sequence[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #50 (line in Coconut source)
         __slots__ = ()  #50 (line in Coconut source)
 class CyclicSCC(_coconut_union_SCC[_coconut_typevar_A_0], _coconut_data_fields_CyclicSCC[_coconut_typevar_A_0], _coconut.union_variant):  #50 (line in Coconut source)
     __slots__ = ()  #50 (line in Coconut source)
@@ -420,7 +420,7 @@ class CyclicSCC(_coconut_union_SCC[_coconut_typevar_A_0], _coconut_data_fields_C
     def __hash__(self):  #50 (line in Coconut source)
         return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #50 (line in Coconut source)
     if not TYPE_CHECKING:  #50 (line in Coconut source)
-        vertices: T.List[_coconut_typevar_A_0]  #50 (line in Coconut source)
+        vertices: _coconut.typing.Sequence[_coconut_typevar_A_0]  #50 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)

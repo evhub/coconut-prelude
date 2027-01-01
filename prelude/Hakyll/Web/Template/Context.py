@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x46032226
+# __coconut_hash__ = 0x78e0d7f4
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Hakyll/Web/Template/Context.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -273,7 +273,7 @@ class Context(_coconut_data_fields_Context[_coconut_typevar_A_0], _coconut.typin
         if _coconut.namedtuple_fields_use_overrides: (unContext,) = _coconut.data_field_getters(1)  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
 
-    def __mappend__(self, other: Context[_coconut_typevar_A_0]) -> Context[_coconut_typevar_A_0]:  #56 (line in Coconut source)
+    def __mappend__(self, other: Context[T.Any]) -> Context[_coconut_typevar_A_0]:  #56 (line in Coconut source)
         return Context(  #56 (line in Coconut source)
             lambda key, args, item: asCompiler(self.unContext(key, args, item)).__alt__(  #57 (line in Coconut source)
                 other.unContext(key, args, item)))  #58 (line in Coconut source)

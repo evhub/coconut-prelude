@@ -61,7 +61,10 @@ data Moore[A, B](value: B, step: A -> T.Any) from Monadic[B]:
     def __closed__(self) -> Moore[T.Any, T.Any] =
         Moore.__cotabulate__(funcs => x => self.__cosieve__([func(x) for func in funcs]))
 
-    def __mappend__(self, other: Moore[A, B]) -> Moore[A, B] = self._with(mappend, other)
+    def __mappend__(
+        self,
+        other: Moore[T.Any, T.Any],
+    ) -> Moore[A, B] = self._with(mappend, other)
 
     @staticmethod
     def __mempty__() -> Moore[T.Any, T.Any] = Moore.__pure__(mempty)

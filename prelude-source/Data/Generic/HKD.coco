@@ -1,0 +1,188 @@
+"""
+Data.Generic.HKD (the higgledy package): a record's type with each field in a
+functor, made from the type as it is, for records that are only partly there,
+have several errors, or are read from several places.
+
+    data User(name: str, age: int)
+
+    Partial = HKD(User)[Maybe]
+    draft = Partial(name=Just("Tom"), age=nothing)
+
+    draft.name                            # Just("Tom")
+    labelsWhere(isNothing, draft)         # ["age"]
+    construct(draft._replace(age=Just(26)))    # Just(User("Tom", 26))
+    decode(Partial, b'{"age": 26}')       # a form that isn't complete yet
+
+What HKD gives is a type like any that Data.Functor.Barbie is for, as if it
+was written data User[F](name: Wear[F, str], age: Wear[F, int]), so all of
+its functions work too, and so do Aeson, QuickCheck, and the rest that go by
+types. Its constructor is Haskell's build, and with the fields' names,
+its record.
+"""
+
+import collections as _collections
+import types as _types
+import typing as T
+
+from prelude.base.classes import \fmap, mappend, mempty, pure
+from prelude.base.foldable import sequenceA
+from prelude.base.instances import defines, method
+from prelude.Control.Lens.Lens import field
+from prelude.Data.Functor.Barbie import (
+    Wear,
+    bfoldMap,
+    bmap,
+    bmempty,
+    bprod,
+    bpure,
+    btraverse,
+    bzipWith,
+)
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Generics.Product.Positions import position
+from prelude.util import field_types, type_parts, unalias
+
+F = T.TypeVar("F")
+_F: T.Any = F  # (for types that are made as the program runs)
+
+
+class _Worn(tuple):
+    """What every type that HKD makes has."""
+    __slots__ = ()
+
+    def __eq__(self, other: T.Any) -> bool =
+        # (HKD(Box) and HKD(type Box[int]) aren't the same type, but their values are)
+        (
+            other `isinstance` _Worn
+            and _structure_of(self) is _structure_of(other)
+            and tuple(self) == tuple(other)
+        )
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash((_structure_of(self), tuple(self)))
+
+    def __mappend__(self, other: T.Any) -> T.Any =
+        type(self)(*map(mappend, self, other))
+
+    def __mempty__(self) -> T.Any = type(self)(*(mempty for _ in self))
+
+
+def _structure_of(x: T.Any) -> (...) -> T.Any = type(x).__structure__
+
+
+def _tuple(*xs: T.Any) -> T.Tuple[T.Any, ...] = xs
+
+
+def HKD(structure: T.Any) -> T.Any =
+    """
+    newtype HKD structure f = HKD { runHKD :: HKD_ f structure Void }
+    -- the type of a record (or a tuple) with its fields in a functor, which
+    --  it takes as its parameter: HKD(User)[Maybe]. Its values are combined,
+    --  and mempty, field by field. The defaults of fields aren't kept,
+    --  as they aren't in any functor.
+    """
+    _worn(unalias(structure))
+
+
+case def _parts:
+    """A type's constructor, its name, and its fields with their types."""
+    type(
+        con: T.Any,
+        args: T.Tuple[T.Any, ...],
+    ) -> ((...) -> T.Any; str; T.Dict[str, T.Any])
+    case(==tuple, args if ... not in args) = (
+        _tuple,
+        "Tuple",
+        {f"item{i}": tp for i, tp in enumerate(args, 1)},
+    )
+    case(con `isinstance` type, args if con `hasattr` "_fields") =
+        (con, con.__name__, field_types(con, args))
+    case(con, _):
+        raise TypeError(f"HKD takes a type with one constructor, which {con} isn't")
+
+
+@memoize(None)
+def _worn(structure: T.Any) -> T.Any:
+    con, name, fields = _parts(*type_parts(structure))
+    return _types.new_class(
+        name,
+        (
+            _Worn,
+            _collections.namedtuple(name, list(fields)),
+            T.cast(T.Any, T.Generic)[_F],
+        ),
+        exec_body=.update(
+            __slots__=(),
+            __doc__=f"{name}, with each field in a functor",
+            __module__=getattr(con, "__module__", __name__),
+            __annotations__={key: Wear[_F, tp] for key, tp in fields.items()},
+            __record_syntax__=getattr(con, "__record_syntax__", False),
+            __structure__=con,
+        ),
+    )
+
+
+def construct(x: T.Any) -> T.Any =
+    """
+    construct :: HKD structure f -> f structure
+    -- the record itself, if the functor lets it: Just, if every field is one
+    """
+    (
+        sequenceA(list(x)) |> fmap$(xs => con(*xs)) if len(x) else pure(con())
+    ) where:
+        con = _structure_of(x)
+
+
+def deconstruct(func: T.Any, x: T.Any) -> T.Any =
+    """
+    deconstruct :: structure -> HKD structure f
+    -- a record with each field in the functor that's given, by its pure, or
+    --  as a function does: deconstruct(Last, user)
+    """
+    HKD(tuple[*(T.Any for _ in x)] if type(x) is tuple else type(x))(
+        *map(_pure_of(unalias(func)), x)
+    )
+
+
+case def _pure_of:
+    """A type's pure, or just what's given, if it's a function."""
+    type(func: T.Any) -> T.Any -> T.Any
+    case(==list) = x => [x]
+    case(func if func `defines` "__pure__") = method(func, "__pure__")
+    case(func) = func
+
+
+def label(structure: T.Any) -> T.Any =
+    """
+    label :: Label structure => HKD structure (Const String)
+    -- the name of each field: User(Const("name"), Const("age"))
+    """
+    tp(*map(Const, tp._fields)) where:
+        tp = HKD(structure)
+
+
+def labelsWhere(pred: T.Any -> bool, x: T.Any) -> T.List[str] =
+    """
+    labelsWhere :: (forall a. f a -> Bool) -> HKD structure f -> [String]
+    -- the names of the fields whose values satisfy the predicate
+    """
+    [name for name, value in zip(type(x)._fields, x) if pred(value)]
+
+
+__all__ = [
+    "HKD",
+    "construct",
+    "deconstruct",
+    "label",
+    "labelsWhere",
+    "field",
+    "position",
+    "bmap",
+    "btraverse",
+    "bfoldMap",
+    "bpure",
+    "bprod",
+    "bzipWith",
+    "bmempty",
+]

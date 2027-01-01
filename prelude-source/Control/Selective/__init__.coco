@@ -278,11 +278,11 @@ data Over[M](getOver: M) from Wrapper:
     @classmethod
     def __pure__(cls, x: T.Any) -> Over[T.Any] = Over(mempty)
 
-    def __ap__(self, other: Over[M]) -> Over[M] = Over(
+    def __ap__[B](self, other: Over[B]) -> Over[M | B] = Over(
         self.getOver `mappend` other.getOver
     )
 
-    def __select__(self, other: Over[M]) -> Over[M] = Over(
+    def __select__[B](self, other: Over[B]) -> Over[M | B] = Over(
         self.getOver `mappend` other.getOver
     )
 
@@ -298,11 +298,11 @@ data Under[M](getUnder: M) from Wrapper:
     @classmethod
     def __pure__(cls, x: T.Any) -> Under[T.Any] = Under(mempty)
 
-    def __ap__(self, other: Under[M]) -> Under[M] = Under(
+    def __ap__[B](self, other: Under[B]) -> Under[M | B] = Under(
         self.getUnder `mappend` other.getUnder
     )
 
-    def __select__(self, other: Under[M]) -> Under[M] = self
+    def __select__[B](self, other: Under[B]) -> Under[M | B] = self
 
 
 getOver = .getOver

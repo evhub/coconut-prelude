@@ -205,8 +205,9 @@ union Either[L, R] from Monadic[R]:
             case(Right(x), func) = Right(func(x))
             case(Left(x), _) = Left(x)
 
-        case def __bind__[B]:
-            type(self, func: R -> Either[L, B]) -> Either[L, B]
+        case def __bind__[M, B]:
+            # (M, so that what can go wrong can be something else each time)
+            type(self, func: R -> Either[M, B]) -> Either[L | M, B]
             case(Right(x), func) = func(x)
             case(Left(x), _) = Left(x)
 
@@ -215,7 +216,9 @@ union Either[L, R] from Monadic[R]:
             case(Left(_), other) = other
             case(Right(_) as e, _) = e
 
-        __alt__ = __mappend__
+        # (not __alt__ = __mappend__, which would be an attribute that could be set, and
+        #  so make Either invariant for pyright)
+        def __alt__(self, other: T.Any) -> Either[L, R] = self.__mappend__(other)
 
         case def __traverse__:
             type(self, func: T.Any) -> T.Any

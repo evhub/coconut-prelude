@@ -1,0 +1,364 @@
+"""
+Graphics.Gloss.Export (the gloss-export package): pictures as images, in files or
+not, and animations as GIFs or many files. They're drawn by Graphics.Rasterific,
+without a window, and their edges are smooth.
+
+    exportPictureToPNG((200, 200), white, "circle.png", circle(80))
+    exportPicturesToGif(
+        5, LoopingForever(), (200, 200), white, "growing.gif",
+        time => circle(20 * time), [x / 20 for x in range(80)],
+    )
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import either, error, Unit
+from prelude.Codec.Picture import GifDelay, writeGifAnimation
+from prelude.Codec.Picture.Bitmap import writeBitmap
+from prelude.Codec.Picture.Gif import (
+    GifLooping, LoopingForever, LoopingNever, LoopingRepeat,
+)
+from prelude.Codec.Picture.Png import writePng
+from prelude.Codec.Picture.Tga import writeTga
+from prelude.Codec.Picture.Tiff import writeTiff
+from prelude.Codec.Picture.Types import convertImage, Image, PixelRGB8, PixelRGBA8
+from prelude.Graphics.Gloss.Data.Bitmap import (
+    BitmapData, imageOfBitmapData, rectAtOrigin, Rectangle,
+)
+from prelude.Graphics.Gloss.Data.Color import Color
+from prelude.Graphics.Gloss.Data.Picture import (
+    Arc,
+    Bitmap,
+    BitmapSection,
+    Circle,
+    Line,
+    Path,
+    Picture,
+    Polygon,
+    Text,
+    ThickArc,
+    ThickCircle,
+)
+from prelude.Graphics.Gloss.Internals.Font import strokes
+from prelude.Graphics.Gloss.Internals.Page import fromTop
+from prelude.Graphics.Gloss.Internals.Placed import (
+    Placed, placed, scaleOf, sweep, transformed,
+)
+from prelude.Graphics.Rasterific import (
+    CapStraight,
+    drawImage,
+    Drawing,
+    fillWithMethod,
+    FillEvenOdd,
+    JoinMiter,
+    polygon as _polygon,
+    polyline as _polyline,
+    renderDrawing,
+    stroke,
+    withTexture,
+    withTransformation,
+)
+from prelude.Graphics.Rasterific.Texture import uniformTexture
+from prelude.Graphics.Rasterific.Transformations import Transformation
+from prelude.Linear.V2 import V2
+
+#: type Size = (Int, Int)
+type Size = (int; int)
+
+#: type Animation = Float -> Picture
+type Animation = float -> Picture
+
+
+def _pixel(c: Color) -> PixelRGBA8 =
+    PixelRGBA8(
+        *(round(255 * max(0, min(1, x))) for x in (c.red, c.green, c.blue, c.alpha))
+    )
+
+
+def pictureToImage(
+    size: Size,
+    background: Color,
+    picture: Picture,
+) -> Image[PixelRGBA8] =
+    """
+    What a window of some size would show, as an image (which Haskell's package
+    gives only to a function, withImage).
+    """
+    renderDrawing(
+        width, height, _pixel(background), reduce(
+            (seqd, part) => seqd.__bind__(_ => _drawn(size, part)),
+            placed(picture),
+            Drawing.__pure__(()),
+        )
+    ) where:
+        width, height = size
+
+
+def _ring(
+    part: Placed,
+    radius: float,
+    thickness: float,
+    start: float,
+    end: float,
+) -> (bool; Path[]):
+    """An arc's points, and whether it's filled: it is if it has some thickness."""
+    r, w = abs(radius), abs(thickness)
+    first, along = sweep(start, end)
+    # (enough of them that it's round, however large it is)
+    steps = max(1, _math.ceil(
+        min(720, max(24, 12 * _math.sqrt(scaleOf(part.matrix) * (r + w / 2)))) * along
+        / (2 * _math.pi)
+    ))
+
+    def points(radius: float) -> Path = [
+        (radius * _math.cos(angle), radius * _math.sin(angle))
+        for angle in (first + along * i / steps for i in range(steps + 1))
+    ]
+
+    inner, outer = max(0.0, r - w / 2), r + w / 2
+    return (
+        (False, [points(r)]) if w == 0
+        # (the two circles of a whole ring don't touch, or a line would show between them)
+        else (True, [points(outer), points(inner)] if inner > 0 else [points(outer)])
+        if along >= 2 * _math.pi
+        else (
+            True,
+            [[*points(outer), *reversed(points(inner) if inner > 0 else [(0, 0)])]],
+        )
+    )
+
+
+def _drawn(size: Size, part: Placed) -> Drawing[Unit]:
+    """A part of a picture, where it goes in an image."""
+    match part.picture:
+        case Polygon(path):
+            return _shaped(size, part, (True, [path]))
+        case Line(path):
+            return _shaped(size, part, (False, [path]))
+        case Text(s):
+            return _shaped(size, part, (False, strokes(s)))
+        case Circle(r):
+            return _shaped(size, part, _ring(part, r, 0, 0, 360))
+        case ThickCircle(r, thickness):
+            return _shaped(size, part, _ring(part, r, thickness, 0, 360))
+        case Arc(start, end, r):
+            return _shaped(size, part, _ring(part, r, 0, start, end))
+        case ThickArc(start, end, r, thickness):
+            return _shaped(size, part, _ring(part, r, thickness, start, end))
+        case Bitmap(bitmap):
+            return _pasted(size, part, rectAtOrigin(*bitmap.bitmapSize), bitmap)
+        case BitmapSection(section, bitmap):
+            return _pasted(size, part, section, bitmap)
+        case _:
+            return Drawing.__pure__(())
+
+
+def _shaped(size: Size, part: Placed, shape: (bool; Path[])) -> Drawing[Unit] =
+    withTexture(uniformTexture(_pixel(part.color)), (
+        fillWithMethod(
+            FillEvenOdd(), [x for path in paths for x in _polygon(path)]
+        ) if is_filled
+        else stroke(
+            1,
+            JoinMiter(0),
+            (CapStraight(0), CapStraight(0)),
+            [x for path in paths for x in _polyline(path)],
+        )
+    )) where:
+        width, height = size
+        is_filled = shape[0]
+
+        def onto(p: T.Any) -> T.Any =
+            V2(width / 2 + p[0], height / 2 - p[1])
+
+        paths = [[onto(transformed(part.matrix, p)) for p in path] for path in shape[1]]
+
+
+def _pasted(
+    size: Size,
+    part: Placed,
+    section: Rectangle,
+    bitmap: BitmapData,
+) -> Drawing[Unit] =
+    withTransformation(
+        Transformation(a, -c, width / 2 + e, -b, d, height / 2 - f),
+        drawImage(
+            _cropped(imageOfBitmapData(bitmap), *corner), 0, V2(-wide / 2, -tall / 2)
+        ),
+    ) where:
+        width, height = size
+        a, b, c, d, e, f = part.matrix
+        corner = fromTop(section, bitmap)
+        wide, tall = section.rectSize
+
+
+def _cropped(
+    img: Image[PixelRGBA8],
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+) -> Image[PixelRGBA8] =
+    (
+        img if (x, y, width, height) == (0, 0, img.imageWidth, img.imageHeight)
+        else Image(width, height, b"".join(
+            img.imageData[4 * start : 4 * (start + width)]
+            for start in range(
+                y * img.imageWidth + x, (y + height) * img.imageWidth, img.imageWidth
+            )
+        ), PixelRGBA8)
+    )
+
+
+def withImage[A](
+    size: Size,
+    background: Color,
+    picture: Picture,
+    use: Image[PixelRGBA8] -> IO[A],
+) -> IO[A] =
+    """
+    withImage :: Size -> Color -> State -> Picture -> (Image p -> IO a) -> IO a
+    -- (there's no State here, as there's no window)
+    """
+    IO(() => pictureToImage(size, background, picture)).__bind__(use)
+
+
+def withImages[A](
+    size: Size,
+    background: Color,
+    pictures: Picture$[],
+    use: Image[PixelRGBA8][] -> IO[A],
+) -> IO[A] =
+    """
+    withImages :: Size -> Color -> State -> [Picture] -> ([Image p] -> IO b) -> IO b
+    """
+    IO(() => [pictureToImage(size, background, x) for x in pictures]).__bind__(use)
+
+
+type _Save = (str, Image[PixelRGBA8]) -> IO[Unit]
+
+
+def exportPictureToFormat(
+    save: _Save,
+    size: Size,
+    background: Color,
+    path: str,
+    picture: Picture,
+) -> IO[Unit] =
+    """
+    exportPictureToFormat :: (FilePath -> Image PixelRGBA8 -> IO ()) -> Size -> Color -> FilePath -> Picture -> IO ()
+    -- to a file, by a function such as writePng from Codec.Picture
+    """
+    withImage(size, background, picture, save$(path))
+
+
+def exportPicturesToFormat(
+    save: _Save,
+    size: Size,
+    background: Color,
+    path: str,
+    animation: Animation,
+    times: float$[],
+) -> IO[Unit] =
+    """
+    exportPicturesToFormat :: (FilePath -> Image PixelRGBA8 -> IO ()) -> Size -> Color -> FilePath -> Animation -> [Float] -> IO ()
+    -- to a file for each of some times. The path has a %d in it, for the
+    --  number of the file, from 1
+    """
+    mapM_(
+        (def ((n, time)) => exportPictureToFormat(
+            save, size, background, path % n, animation(time)
+        )),
+        list(enumerate(times, 1)),
+    )
+
+
+#: exportPictureToPNG :: Size -> Color -> FilePath -> Picture -> IO ()
+exportPictureToPNG: (Size, Color, str, Picture) -> IO[Unit] = (
+    exportPictureToFormat$(writePng)
+)
+
+#: exportPicturesToPNG :: Size -> Color -> FilePath -> Animation -> [Float] -> IO ()
+exportPicturesToPNG: (Size, Color, str, Animation, float$[]) -> IO[Unit] = (
+    exportPicturesToFormat$(writePng)
+)
+
+#: exportPictureToBitmap :: Size -> Color -> FilePath -> Picture -> IO ()
+exportPictureToBitmap: (Size, Color, str, Picture) -> IO[Unit] = (
+    exportPictureToFormat$(writeBitmap)
+)
+
+#: exportPicturesToBitmap :: Size -> Color -> FilePath -> Animation -> [Float] -> IO ()
+exportPicturesToBitmap: (Size, Color, str, Animation, float$[]) -> IO[Unit] = (
+    exportPicturesToFormat$(writeBitmap)
+)
+
+#: exportPictureToTga :: Size -> Color -> FilePath -> Picture -> IO ()
+exportPictureToTga: (Size, Color, str, Picture) -> IO[Unit] = (
+    exportPictureToFormat$(writeTga)
+)
+
+#: exportPicturesToTga :: Size -> Color -> FilePath -> Animation -> [Float] -> IO ()
+exportPicturesToTga: (Size, Color, str, Animation, float$[]) -> IO[Unit] = (
+    exportPicturesToFormat$(writeTga)
+)
+
+#: exportPictureToTiff :: Size -> Color -> FilePath -> Picture -> IO ()
+exportPictureToTiff: (Size, Color, str, Picture) -> IO[Unit] = (
+    exportPictureToFormat$(writeTiff)
+)
+
+#: exportPicturesToTiff :: Size -> Color -> FilePath -> Animation -> [Float] -> IO ()
+exportPicturesToTiff: (Size, Color, str, Animation, float$[]) -> IO[Unit] = (
+    exportPicturesToFormat$(writeTiff)
+)
+
+
+def exportPicturesToGif(
+    delay: GifDelay,
+    looping: GifLooping,
+    size: Size,
+    background: Color,
+    path: str,
+    animation: Animation,
+    times: float$[],
+) -> IO[Unit] =
+    """
+    exportPicturesToGif :: GifDelay -> GifLooping -> Size -> Color -> FilePath -> Animation -> [Float] -> IO ()
+    -- with so many hundredths of a second between the frames
+    """
+    withImages(size, background, map(animation, times), images => either(
+        error,
+        ident,
+        writeGifAnimation(
+            path, delay, looping, [convertImage(PixelRGB8, x) for x in images]
+        ),
+    ))
+
+
+__all__ = [
+    "Size",
+    "Animation",
+    "pictureToImage",
+    "withImage",
+    "withImages",
+    "exportPictureToFormat",
+    "exportPicturesToFormat",
+    "exportPictureToPNG",
+    "exportPicturesToPNG",
+    "exportPictureToBitmap",
+    "exportPicturesToBitmap",
+    "exportPictureToTga",
+    "exportPicturesToTga",
+    "exportPictureToTiff",
+    "exportPicturesToTiff",
+    "exportPicturesToGif",
+    "GifDelay",
+    "GifLooping",
+    "LoopingForever",
+    "LoopingNever",
+    "LoopingRepeat",
+]

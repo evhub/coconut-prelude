@@ -83,7 +83,7 @@ data Colonnade[A, C](getColonnade: T.Tuple[OneColonnade[A, C], ...]):
     -- Monoid that puts columns next to each other, a Functor, and a Profunctor
     """
 
-    def __mappend__(self, other: Colonnade[A, C]) -> Colonnade[A, C] =
+    def __mappend__(self, other: Colonnade[T.Any, T.Any]) -> Colonnade[A, C] =
         Colonnade((*self.getColonnade, *other.getColonnade))
 
     @staticmethod

@@ -32,7 +32,7 @@ data Measured[A](unmeasure: (float, float, float) -> A) from Monadic[A], LiftedN
     def __bind__[B](self, func: A -> Measured[B]) -> Measured[B] =
         Measured((l, g, n) => func(self.unmeasure(l, g, n)).unmeasure(l, g, n))
 
-    def __mappend__(self, other: Measured[A]) -> Measured[A] = liftA2(
+    def __mappend__[B](self, other: Measured[B]) -> Measured[A | B] = liftA2(
         mappend, self, other
     )
 

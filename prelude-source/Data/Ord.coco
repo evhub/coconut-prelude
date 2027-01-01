@@ -42,7 +42,7 @@ data Down[A](getDown: A) from Wrapper:
     """
     __record_syntax__ = False
 
-    def __lt__(self, other: Down[A]) -> bool = other.getDown < self.getDown  # type: ignore
+    def __lt__(self, other: Down[T.Any]) -> bool = other.getDown < self.getDown  # type: ignore
 
     def __fmap__[B](self, func: A -> B) -> Down[B] = Down(func(self.getDown))
 
@@ -51,7 +51,7 @@ data Down[A](getDown: A) from Wrapper:
 
     def __bind__[B](self, func: A -> Down[B]) -> Down[B] = func(self.getDown)
 
-    def __mappend__(self, other: Down[A]) -> Down[A] =
+    def __mappend__[B](self, other: Down[B]) -> Down[A | B] =
         from prelude.base.classes import mappend
         Down(mappend(self.getDown, other.getDown))
 

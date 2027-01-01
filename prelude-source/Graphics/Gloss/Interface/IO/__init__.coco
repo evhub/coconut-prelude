@@ -1,0 +1,4 @@
+"""
+Graphics.Gloss.Interface.IO (the gloss package): .Display, .Animate, .Simulate,
+.Game, and .Interact, for programs that do things.
+"""

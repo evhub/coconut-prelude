@@ -1,0 +1,40 @@
+"""
+Graphics.Gloss.Interface.Pure.Animate (the gloss package): a window with an
+animation.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def animate(
+    display: Display,
+    background: Color,
+    frame: float -> Picture,
+) -> IO[Unit] =
+    """
+    animate :: Display -> Color -> (Float -> Picture) -> IO ()
+    -- of how long it's been going on, in seconds
+    """
+    showProgram(
+        display,
+        background,
+        Program((), (time, _unit) => pure(frame(time)), isMoving=True),
+    )
+
+
+__all__ = [
+    "animate",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

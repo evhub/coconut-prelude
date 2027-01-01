@@ -27,7 +27,7 @@ union Formatted[A]:
         @staticmethod
         def __mempty__() -> Formatted[T.Any] = _Concat(())
 
-        def __mappend__(self, other: Formatted[A]) -> Formatted[A]:
+        def __mappend__[B](self, other: Formatted[B]) -> Formatted[A | B]:
             parts = _parts(self) + _parts(other)
             return parts[0] if len(parts) == 1 else _Concat(parts)
 

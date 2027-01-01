@@ -1,0 +1,252 @@
+"""
+Money.Currencies: the units of the currencies that the safe-money package knows.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.num import Rational
+
+#: currencies, what one of them is called, and what a hundredth of it is, which is
+#: the smallest unit
+_CENTS = """
+AED dirham fils
+AFN afghani pul
+AMD dram luma
+ANG guilder cent
+AOA kwanza centimo
+ARS peso centavo
+AUD dollar cent
+AWG florin cent
+AZN manat qapik
+BAM mark fening
+BBD dollar cent
+BDT taka paisa
+BGN lev stotinka
+BIF franc centime
+BMD dollar cent
+BND dollar sen
+BOB boliviano centavo
+BRL real centavo
+BSD dollar cent
+BTN ngultrum chetrum
+BWP pula thebe
+BYN ruble kapiejka
+BYR ruble kapiejka
+BZD dollar cent
+CAD dollar cent
+CDF franc centime
+CHF franc rappen
+CLP peso centavo
+CNY yuan fen
+COP peso centavo
+CRC colon centimo
+CUC peso centavo
+CUP peso centavo
+CVE escudo centavo
+CZK koruna haler
+DJF franc centime
+DKK krone ore
+DOP peso centavo
+DZD dinar santeem
+EGP pound piastre
+ERN nafka cent
+ETB birr santim
+EUR euro cent
+FJD dollar cent
+FKP pound penny
+GBP pound penny
+GEL lari tetri
+GHS cedi pesewa
+GIP pound penny
+GMD dalasi butut
+GNF franc centime
+GTQ quetzal centavo
+GYD dollar cent
+HKD dollar cent
+HNL lempira centavo
+HRK kuna lipa
+HTG gourde centime
+HUF forint filler
+IDR rupiah sen
+ILS shekel agora
+INR rupee paisa
+IRR rial dinar
+ISK krona eyrir
+JMD dollar cent
+JOD dinar piastre
+JPY yen sen
+KES shilling cent
+KGS som tyiyn
+KHR riel sen
+KMF franc centime
+KPW won chon
+KRW won jeon
+KYD dollar cent
+KZT tenge tiyin
+LAK kip att
+LBP pound piastre
+LKR rupee cent
+LRD dollar cent
+LSL loti sente
+MAD dirham centime
+MDL leu ban
+MKD denar deni
+MMK kyat pya
+MNT tugrik mongo
+MOP pataca avo
+MUR rupee cent
+MVR rufiyaa laari
+MWK kwacha tambala
+MXN peso centavo
+MYR ringgit sen
+MZN metical centavo
+NAD dollar cent
+NGN naira kobo
+NIO cordoba centavo
+NOK krone ore
+NPR rupee paisa
+NZD dollar cent
+PAB balboa centesimo
+PEN sol centimo
+PGK kina toea
+PHP peso centavo
+PKR rupee paisa
+PLN zloty grosz
+PYG guarani centimo
+QAR riyal dirham
+RON leu ban
+RSD dinar para
+RUB ruble kopek
+RWF franc centime
+SAR riyal halala
+SBD dollar cent
+SCR rupee cent
+SDG pound piastre
+SEK krona ore
+SGD dollar cent
+SHP pound penny
+SLL leone cent
+SOS shilling cent
+SRD dollar cent
+SSP pound piastre
+STD dobra centimo
+SVC colon centavo
+SYP pound piastre
+SZL lilangeni cent
+THB baht satang
+TJS somoni diram
+TMT manat tennesi
+TOP pa'anga seniti
+TRY lira kurus
+TTD dollar cent
+TWD dollar cent
+TZS shilling cent
+UAH hryvnia kopiyka
+UGX shilling cent
+USD dollar cent
+USN dollar cent
+UYU peso centesimo
+UZS som tiyin
+VEF bolivar centimo
+VES bolivar centimo
+WST tala sene
+XAF franc centime
+XCD dollar cent
+XOF franc centime
+XPF franc centime
+YER rial fils
+ZAR rand cent
+ZMW kwacha ngwee
+ZWL dollar cent
+"""
+
+#: the smallest unit of a currency, and how many of each unit there are in one of it
+_OTHERS: T.Dict[str, (str; T.Dict[str, int])] = {
+    "ALL": ("lek", {"lek": 1, "qindarke": 100}),
+    "BHD": ("fils", {"dinar": 1, "fils": 1000}),
+    "IQD": ("fils", {"dinar": 1, "fils": 1000}),
+    "KWD": ("fils", {"dinar": 1, "fils": 1000}),
+    "LYD": ("dirham", {"dinar": 1, "dirham": 1000}),
+    "MGA": ("iraimbilanja", {"ariary": 1, "iraimbilanja": 5}),
+    "MRO": ("khoums", {"ouguiya": 1, "khoums": 5}),
+    "OMR": ("baisa", {"rial": 1, "baisa": 1000}),
+    "TND": ("millime", {"dinar": 1, "millime": 1000}),
+    "VND": ("hao", {"dong": 1, "hao": 10}),
+    "VUV": ("vatu", {"vatu": 1}),
+    "BTC": ("satoshi", {"bitcoin": 1, "millibitcoin": 1000, "satoshi": 100000000}),
+    "ETH": (
+        "wei",
+        {
+            "ether": 1,
+            "milliether": 1000,
+            "microether": 1000000,
+            "wei": 1000000000000000000,
+        },
+    ),
+    "ADA": ("lovelace", {"ada": 1, "lovelace": 1000000}),
+    "LTC": ("photon", {"litecoin": 1, "lite": 1000, "photon": 100000000}),
+    "XRP": ("drop", {"ripple": 1, "drop": 1000000}),
+    "XMR": (
+        "piconero",
+        {
+            "monero": 1,
+            "decinero": 10,
+            "centinero": 100,
+            "millinero": 1000,
+            "micronero": 1000000,
+            "nanonero": 1000000000,
+            "piconero": 1000000000000,
+        },
+    ),
+}
+
+#: currencies whose units have no names, and how many of the smallest there are
+_UNNAMED: T.Dict[str, int] = {
+    "BOV": 100,
+    "CHE": 100,
+    "CHW": 100,
+    "CLF": 10000,
+    "COU": 100,
+    "MXV": 100,
+    "UYI": 1,
+    "UYW": 10000,
+    "XDR": 1,
+    "XSU": 1,
+    "XUA": 1,
+}
+
+#: how much of some unit a troy ounce of a metal is
+_OUNCE: T.Dict[str, Rational] = {
+    "troy-ounce": _Fraction(1, 1),
+    "grain": _Fraction(480, 1),
+    "milligrain": _Fraction(480000, 1),
+    "micrograin": _Fraction(480000000, 1),
+    "kilogram": _Fraction(31103477, 1000000000),
+    "gram": _Fraction(31103477, 1000000),
+    "milligram": _Fraction(31103477, 1000),
+    "microgram": _Fraction(31103477, 1),
+}
+
+
+def _all_scales() -> T.Dict[str, T.Dict[str?, Rational]]:
+    """For each currency, how many of each unit it has, with the smallest as None."""
+    cents = [row.split() for row in _CENTS.strip().splitlines()]
+    return T.cast(T.Any, {
+        name: {whole: _Fraction(1), cent: _Fraction(100), None: _Fraction(100)}
+        for name, whole, cent in cents
+    } | {
+        name: {
+            unit: _Fraction(n) for unit, n in [*units.items(), (None, units[smallest])]
+        }
+        for name, (smallest, units) in _OTHERS.items()
+    } | {
+        name: {None: _Fraction(n)} for name, n in _UNNAMED.items()
+    } | {name: dict(_OUNCE) for name in ("XAU", "XAG", "XPD", "XPT")})
+
+
+#: what defineCurrency adds to
+scales: T.Dict[str, T.Dict[str?, Rational]] = _all_scales()
+scales["XBT"] = scales["BTC"]  # NOQA (another name for it)
+
+__all__ = ["scales"]

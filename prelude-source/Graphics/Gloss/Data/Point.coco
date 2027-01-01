@@ -1,0 +1,23 @@
+"""
+Graphics.Gloss.Data.Point (the gloss package): points, as pairs. The origin is
+in the middle of the window, and y goes up.
+"""
+
+#: type Point = (Float, Float)
+type Point = (float; float)
+
+#: type Path = [Point]
+type Path = Point[]
+
+
+def pointInBox(p: Point, corner: Point, opposite: Point) -> bool =
+    """
+    pointInBox :: Point -> Point -> Point -> Bool
+    -- whether a point is in the box with two corners
+    """
+    all(
+        min(a, b) <= x <= max(a, b) for x, a, b in zip(p, corner, opposite)
+    )
+
+
+__all__ = ["Point", "Path", "pointInBox"]

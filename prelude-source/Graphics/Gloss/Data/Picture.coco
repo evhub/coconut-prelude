@@ -1,0 +1,349 @@
+"""
+Graphics.Gloss.Data.Picture (the gloss package): pictures, as values.
+
+    house = pictures([
+        color(red, polygon([(-60, 0), (0, 50), (60, 0)])),
+        rectangleUpperSolid(100, 60) |> translate$(0, -60) |> color$(orange),
+    ])
+
+They can also be added up, with +, or mappend, as they're a Monoid.
+"""
+
+import math as _math
+
+from prelude.base.io import IO
+from prelude.Graphics.Gloss.Data.Bitmap import (
+    BitmapData,
+    bitmapDataOfByteString,
+    BitmapFormat,
+    BottomToTop,
+    loadBMPData,
+    PixelFormat,
+    PxABGR,
+    PxRGBA,
+    rectAtOrigin,
+    Rectangle,
+    RowOrder,
+    TopToBottom,
+)
+from prelude.Graphics.Gloss.Data.Color import Color
+from prelude.Graphics.Gloss.Data.Point import Path, Point
+from prelude.Graphics.Gloss.Data.Vector import Vector
+from prelude.Graphics.Gloss.Geometry.Angle import degToRad
+
+
+union Picture:
+    """
+    data Picture
+    -- a polygon's path is filled, and a line's isn't; a circle has its radius,
+    --  and how thick it is, half inside and half outside; an arc goes
+    --  counter-clockwise from one angle to another, in degrees; text starts at
+    --  the origin and is about 100 high; and the rest are another picture with
+    --  a color, translated, rotated (clockwise, in degrees), or scaled, or
+    --  several pictures, the first at the back. (Haskell's Color is Colored,
+    --  as Color is the type of colors.)
+    """
+    data Blank()
+    data Polygon(path: Path)
+    data Line(path: Path)
+    data Circle(radius: float)
+    data ThickCircle(radius: float, thickness: float)
+    data Arc(start: float, end: float, radius: float)
+    data ThickArc(start: float, end: float, radius: float, thickness: float)
+    data Text(text: str)
+    data Bitmap(bitmap: BitmapData)
+    data BitmapSection(section: Rectangle, bitmap: BitmapData)
+    data Colored(color: Color, picture: Picture)
+    data Translate(x: float, y: float, picture: Picture)
+    data Rotate(angle: float, picture: Picture)
+    data Scale(x: float, y: float, picture: Picture)
+    data Pictures(pictures: Picture[])
+    with:
+        def __add__(self, other: Picture) -> Picture = Pictures([self, other])
+
+        def __mappend__(self, other: Picture) -> Picture = Pictures([self, other])
+
+        @staticmethod
+        def __mempty__() -> Picture = Blank()
+
+        @staticmethod
+        def __mconcat__(xs: Picture$[]) -> Picture = Pictures(list(xs))
+
+
+#: blank :: Picture
+blank: Picture = Blank()
+
+
+def polygon(path: Path) -> Picture =
+    """
+    polygon :: Path -> Picture
+    -- filled
+    """
+    Polygon(path)
+
+
+def line(path: Path) -> Picture =
+    """
+    line :: Path -> Picture
+    """
+    Line(path)
+
+
+def circle(radius: float) -> Picture =
+    """
+    circle :: Float -> Picture
+    """
+    Circle(radius)
+
+
+def thickCircle(radius: float, thickness: float) -> Picture =
+    """
+    thickCircle :: Float -> Float -> Picture
+    """
+    ThickCircle(radius, thickness)
+
+
+def arc(start: float, end: float, radius: float) -> Picture =
+    """
+    arc :: Float -> Float -> Float -> Picture
+    -- counter-clockwise between two angles in degrees, also if it passes 0,
+    --  where Haskell's has the other part of the circle
+    """
+    Arc(start, end, radius)
+
+
+def thickArc(start: float, end: float, radius: float, thickness: float) -> Picture =
+    """
+    thickArc :: Float -> Float -> Float -> Float -> Picture
+    """
+    ThickArc(start, end, radius, thickness)
+
+
+def text(s: str) -> Picture =
+    """
+    text :: String -> Picture
+    -- in a font made of lines, which has ASCII's characters
+    """
+    Text(s)
+
+
+def bitmap(data_: BitmapData) -> Picture =
+    """
+    bitmap :: BitmapData -> Picture
+    -- with its middle at the origin
+    """
+    Bitmap(data_)
+
+
+def bitmapSection(section: Rectangle, data_: BitmapData) -> Picture =
+    """
+    bitmapSection :: Rectangle -> BitmapData -> Picture
+    """
+    BitmapSection(section, data_)
+
+
+def color(c: Color, picture: Picture) -> Picture =
+    """
+    color :: Color -> Picture -> Picture
+    -- parts that have a color already keep theirs
+    """
+    Colored(c, picture)
+
+
+def translate(x: float, y: float, picture: Picture) -> Picture =
+    """
+    translate :: Float -> Float -> Picture -> Picture
+    """
+    Translate(x, y, picture)
+
+
+def rotate(angle: float, picture: Picture) -> Picture =
+    """
+    rotate :: Float -> Picture -> Picture
+    -- clockwise, in degrees
+    """
+    Rotate(angle, picture)
+
+
+def scale(x: float, y: float, picture: Picture) -> Picture =
+    """
+    scale :: Float -> Float -> Picture -> Picture
+    """
+    Scale(x, y, picture)
+
+
+def \pictures(xs: Picture$[]) -> Picture =
+    """
+    pictures :: [Picture] -> Picture
+    """
+    Pictures(list(xs))
+
+
+# Other shapes:
+
+
+def lineLoop(path: Path) -> Picture =
+    """
+    lineLoop :: Path -> Picture
+    -- a line that goes back to its start
+    """
+    Line([*path, *path[:1]])
+
+
+def circleSolid(radius: float) -> Picture =
+    """
+    circleSolid :: Float -> Picture
+    """
+    ThickCircle(radius / 2, radius)
+
+
+def arcSolid(start: float, end: float, radius: float) -> Picture =
+    """
+    arcSolid :: Float -> Float -> Float -> Picture
+    -- like a slice of a pie
+    """
+    ThickArc(start, end, radius / 2, radius)
+
+
+def sectorWire(start: float, end: float, radius: float) -> Picture =
+    """
+    sectorWire :: Float -> Float -> Float -> Picture
+    -- the outline of a slice
+    """
+    Pictures([Arc(start, end, r), spoke(start), spoke(end)]) where:
+        r = abs(radius)
+
+        def spoke(angle: float) -> Picture =
+            Line(
+                [
+                    (0, 0),
+                    (r * _math.cos(degToRad(angle)), r * _math.sin(degToRad(angle))),
+                ]
+            )
+
+
+def rectanglePath(width: float, height: float) -> Path =
+    """
+    rectanglePath :: Float -> Float -> Path
+    -- with its middle at the origin
+    """
+    [(-x, -y), (-x, y), (x, y), (x, -y)] where:
+        x, y = width / 2, height / 2
+
+
+def rectangleWire(width: float, height: float) -> Picture =
+    """
+    rectangleWire :: Float -> Float -> Picture
+    """
+    lineLoop(rectanglePath(width, height))
+
+
+def rectangleSolid(width: float, height: float) -> Picture =
+    """
+    rectangleSolid :: Float -> Float -> Picture
+    """
+    Polygon(rectanglePath(width, height))
+
+
+def rectangleUpperPath(width: float, height: float) -> Path =
+    """
+    rectangleUpperPath :: Float -> Float -> Path
+    -- with the middle of its lower side at the origin
+    """
+    [(-x, 0), (-x, height), (x, height), (x, 0)] where:
+        x = width / 2
+
+
+def rectangleUpperWire(width: float, height: float) -> Picture =
+    """
+    rectangleUpperWire :: Float -> Float -> Picture
+    """
+    lineLoop(rectangleUpperPath(width, height))
+
+
+def rectangleUpperSolid(width: float, height: float) -> Picture =
+    """
+    rectangleUpperSolid :: Float -> Float -> Picture
+    """
+    Polygon(rectangleUpperPath(width, height))
+
+
+def bitmapOfByteString(
+    width: int,
+    height: int,
+    form: BitmapFormat,
+    data_: bytes,
+    cache: bool = True,
+) -> Picture =
+    """
+    bitmapOfByteString :: Int -> Int -> BitmapFormat -> ByteString -> Bool -> Picture
+    """
+    Bitmap(bitmapDataOfByteString(width, height, form, data_, cache))
+
+
+def loadBMP(path: str) -> IO[Picture] =
+    """
+    loadBMP :: FilePath -> IO Picture
+    """
+    loadBMPData(path).__fmap__(bitmap)
+
+
+__all__ = [
+    "Picture",
+    "Blank",
+    "Polygon",
+    "Line",
+    "Circle",
+    "ThickCircle",
+    "Arc",
+    "ThickArc",
+    "Text",
+    "Bitmap",
+    "BitmapSection",
+    "Colored",
+    "Translate",
+    "Rotate",
+    "Scale",
+    "Pictures",
+    "Point",
+    "Vector",
+    "Path",
+    "blank",
+    "polygon",
+    "line",
+    "circle",
+    "thickCircle",
+    "arc",
+    "thickArc",
+    "text",
+    "bitmap",
+    "bitmapSection",
+    "color",
+    "translate",
+    "rotate",
+    "scale",
+    "pictures",
+    "lineLoop",
+    "circleSolid",
+    "arcSolid",
+    "sectorWire",
+    "rectanglePath",
+    "rectangleWire",
+    "rectangleSolid",
+    "rectangleUpperPath",
+    "rectangleUpperWire",
+    "rectangleUpperSolid",
+    "BitmapData",
+    "BitmapFormat",
+    "RowOrder",
+    "TopToBottom",
+    "BottomToTop",
+    "PixelFormat",
+    "PxRGBA",
+    "PxABGR",
+    "Rectangle",
+    "rectAtOrigin",
+    "bitmapDataOfByteString",
+    "bitmapOfByteString",
+    "loadBMP",
+]

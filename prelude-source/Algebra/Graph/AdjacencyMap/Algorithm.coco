@@ -215,7 +215,7 @@ def _tree_values(t: Node[T.Any]) -> T.Any$[] =
     )
 
 
-def isDfsForestOf[A](trees: T.List[Node[A]], g: AdjacencyMap[A]) -> bool:
+def isDfsForestOf[A](trees: Node[A][], g: AdjacencyMap[A]) -> bool:
     """
     isDfsForestOf :: Ord a => Forest a -> AdjacencyMap a -> Bool
     -- whether some depth-first search of the graph would give this forest

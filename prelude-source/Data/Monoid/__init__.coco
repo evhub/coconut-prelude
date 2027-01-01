@@ -35,7 +35,7 @@ data Sum[A](getSum: A) from Newtype:
     newtype Sum a = Sum {getSum :: a}
     -- the Monoid under addition
     """
-    def __mappend__(self, other: Sum[A]) -> Sum[A] = Sum(self.getSum + other.getSum)  # type: ignore
+    def __mappend__[B](self, other: Sum[B]) -> Sum[A | B] = Sum(self.getSum + other.getSum)  # type: ignore
 
     @staticmethod
     def __mempty__() -> Sum[T.Any] = Sum(0)
@@ -47,7 +47,7 @@ data Product[A](getProduct: A) from Newtype:
     newtype Product a = Product {getProduct :: a}
     -- the Monoid under multiplication
     """
-    def __mappend__(self, other: Product[A]) -> Product[A] = Product(self.getProduct * other.getProduct)  # type: ignore
+    def __mappend__[B](self, other: Product[B]) -> Product[A | B] = Product(self.getProduct * other.getProduct)  # type: ignore
 
     @staticmethod
     def __mempty__() -> Product[T.Any] = Product(1)
@@ -60,7 +60,7 @@ data Min[A](getMin: A) from Newtype:
     -- the Semigroup under min (and Monoid, for Bounded types)
     """
 
-    def __mappend__(self, other: Min[A]) -> Min[A] =
+    def __mappend__[B](self, other: Min[B]) -> Min[A | B] =
         self if self.getMin <= other.getMin else other  # type: ignore
 
     def __mempty__(self) -> Min[A] = Min(maxBound(self.getMin))
@@ -73,7 +73,7 @@ data Max[A](getMax: A) from Newtype:
     -- the Semigroup under max (and Monoid, for Bounded types)
     """
 
-    def __mappend__(self, other: Max[A]) -> Max[A] =
+    def __mappend__[B](self, other: Max[B]) -> Max[A | B] =
         self if self.getMax >= other.getMax else other  # type: ignore
 
     def __mempty__(self) -> Max[A] = Max(minBound(self.getMax))
@@ -116,7 +116,7 @@ data First[A](getFirst: Maybe[A]) from Newtype:
     -- the leftmost Just
     """
 
-    def __mappend__(self, other: First[A]) -> First[A] =
+    def __mappend__[B](self, other: First[B]) -> First[A | B] =
         self if self.getFirst `isinstance` Just else other
 
     @staticmethod
@@ -145,7 +145,7 @@ data Last[A](getLast: Maybe[A]) from Newtype:
     -- the rightmost Just
     """
 
-    def __mappend__(self, other: Last[A]) -> Last[A] =
+    def __mappend__[B](self, other: Last[B]) -> Last[A | B] =
         other if other.getLast `isinstance` Just else self
 
     @staticmethod
@@ -176,7 +176,7 @@ data Endo[A](appEndo: A -> A) from Newtype:
     -- the Monoid of endomorphisms under composition
     """
 
-    def __mappend__(self, other: Endo[A]) -> Endo[A] = Endo(
+    def __mappend__(self, other: Endo[T.Any]) -> Endo[A] = Endo(
         self.appEndo .. other.appEndo
     )
 
@@ -193,7 +193,7 @@ data Dual[A](getDual: A) from Newtype:
     -- the dual Monoid, with mappend's arguments flipped
     """
 
-    def __mappend__(self, other: Dual[A]) -> Dual[A] = Dual(
+    def __mappend__[B](self, other: Dual[B]) -> Dual[A | B] = Dual(
         mappend(other.getDual, self.getDual)
     )
 

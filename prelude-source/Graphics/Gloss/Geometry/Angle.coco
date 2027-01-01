@@ -1,0 +1,31 @@
+"""
+Graphics.Gloss.Geometry.Angle (the gloss package): angles, in radians unless
+something says otherwise.
+"""
+
+import math as _math
+
+
+def degToRad(d: float) -> float =
+    """
+    degToRad :: Float -> Float
+    """
+    d * _math.pi / 180
+
+
+def radToDeg(r: float) -> float =
+    """
+    radToDeg :: Float -> Float
+    """
+    r * 180 / _math.pi
+
+
+def normalizeAngle(r: float) -> float =
+    """
+    normalizeAngle :: Float -> Float
+    -- the same angle from 0 to 2 * pi
+    """
+    r - 2 * _math.pi * _math.floor(r / (2 * _math.pi))
+
+
+__all__ = ["degToRad", "radToDeg", "normalizeAngle"]

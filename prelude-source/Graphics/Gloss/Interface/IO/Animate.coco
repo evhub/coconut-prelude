@@ -1,0 +1,61 @@
+"""
+Graphics.Gloss.Interface.IO.Animate (the gloss package): a window with an
+animation, whose frames are made by actions.
+"""
+
+import typing as T
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Controller import Controller
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def animateIO(
+    display: Display,
+    background: Color,
+    frame: float -> IO[Picture],
+    control: Controller -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    animateIO :: Display -> Color -> (Float -> IO Picture) -> (Controller -> IO ()) -> IO ()
+    """
+    showProgram(display, background, Program(
+        (), (time, _unit) => frame(time), isMoving=True, control=control
+    ))
+
+
+def animateFixedIO(
+    display: Display,
+    background: Color,
+    frame: float -> IO[Picture],
+    control: Controller -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    animateFixedIO :: Display -> Color -> (Float -> IO Picture) -> (Controller -> IO ()) -> IO ()
+    -- like animateIO, but the mouse and keys don't move it
+    """
+    showProgram(display, background, Program(
+        (),
+        (time, _unit) => frame(time),
+        isMoving=True,
+        isPannable=False,
+        control=control,
+    ))
+
+
+__all__ = [
+    "animateIO",
+    "animateFixedIO",
+    "Controller",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

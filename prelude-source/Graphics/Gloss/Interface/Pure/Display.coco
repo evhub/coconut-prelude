@@ -1,0 +1,33 @@
+"""
+Graphics.Gloss.Interface.Pure.Display (the gloss package): a window with a picture.
+"""
+
+import prelude.Graphics.Gloss.Data.Color as _Color
+import prelude.Graphics.Gloss.Data.Display as _Display
+import prelude.Graphics.Gloss.Data.Picture as _Picture
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Graphics.Gloss.Data.Color import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Display import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Data.Picture import *  # NOQA (re-exported)
+from prelude.Graphics.Gloss.Internals.Browser import showProgram
+from prelude.Graphics.Gloss.Internals.Loop import Program
+
+
+def display(display: Display, background: Color, picture: Picture) -> IO[Unit] =
+    """
+    display :: Display -> Color -> Picture -> IO ()
+    -- until escape is pressed, or the window's closed. Dragging moves the
+    --  picture, as the arrows do; the wheel scales it; dragging with the right
+    --  button scales it too, and with control rotates it; and r puts it back
+    """
+    showProgram(display, background, Program((), (_, _unit) => pure(picture)))
+
+
+__all__ = [
+    "display",
+    *_Color.__all__,
+    *_Display.__all__,
+    *_Picture.__all__,
+]

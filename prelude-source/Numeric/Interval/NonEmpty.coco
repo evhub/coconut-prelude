@@ -38,7 +38,7 @@ data Interval[A](low: A, high: A) from Enclosure:
     def _between(self, low: T.Any, high: T.Any) -> Interval[T.Any] = low `through` high
     def _nearest(self, x: T.Any) -> Interval[T.Any] = singleton(x)
 
-    def __mappend__(self, other: Interval[A]) -> Interval[A] = _Internal.hull(
+    def __mappend__[B](self, other: Interval[B]) -> Interval[A | B] = _Internal.hull(
         self, other
     )
 

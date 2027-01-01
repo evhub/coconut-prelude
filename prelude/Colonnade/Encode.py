@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f208a7f
+# __coconut_hash__ = 0x42ba733b
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/Colonnade/Encode.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -430,7 +430,7 @@ class Colonnade(_coconut_data_fields_Colonnade[_coconut_typevar_A_1, _coconut_ty
         if _coconut.namedtuple_fields_use_overrides: (getColonnade,) = _coconut.data_field_getters(1)  #79 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #79 (line in Coconut source)
 
-    def __mappend__(self, other: Colonnade[_coconut_typevar_A_1, _coconut_typevar_C_4]) -> Colonnade[_coconut_typevar_A_1, _coconut_typevar_C_4]:  #86 (line in Coconut source)
+    def __mappend__(self, other: Colonnade[T.Any, T.Any]) -> Colonnade[_coconut_typevar_A_1, _coconut_typevar_C_4]:  #86 (line in Coconut source)
         return Colonnade((*self.getColonnade, *other.getColonnade))  #87 (line in Coconut source)
 
 

@@ -28,11 +28,12 @@ Functions that make a record from nothing are given its type: bpure(Person,
 nothing).
 """
 
+import inspect as _inspect
 import typing as T
 
 from prelude.base.classes import \fmap, asTypeOf, liftA2, mappend, mempty, pure
 from prelude.base.foldable import traverse
-from prelude.base.instances import instance
+from prelude.base.instances import instance, method
 from prelude.base.wearing import (
     Dict,
     Level,
@@ -50,6 +51,7 @@ from prelude.Data.Functor.Identity import Identity, runIdentity
 from prelude.Data.Functor.Product import Pair
 from prelude.Data.Functor.Sum import InL, InR
 from prelude.Data.Proxy import Proxy
+from prelude.util import type_parts, unalias
 
 _LEVEL = Level(1, "b")
 
@@ -260,8 +262,21 @@ def bpureC(tp: T.Any, func: T.Any -> T.Any) -> T.Any =
 def bmempty(tp: T.Any) -> T.Any =
     """
     bmempty :: (AllBF Monoid f b, ConstraintsB b, ApplicativeB b) => b f
+    -- with the functor's own mempty, if the type says which one it is
     """
-    bpure(tp, mempty)
+    bpure(
+        tp, _mempty_of(unalias(type_parts(tp)[1][-1])) if type_parts(tp)[1] else mempty
+    )
+
+
+case def _mempty_of:
+    type(func: T.Any) -> T.Any
+    case(==list) = []
+    case(
+        func `isinstance` type,
+        if _inspect.getattr_static(func, "__mempty__", None) `isinstance` staticmethod
+    ) = method(func, "__mempty__")()
+    case(_) = mempty  # (or one that needs a value to go by, as Max's does)
 
 
 def bfoldMapC(func: (T.Any, T.Any) -> T.Any, x: T.Any) -> T.Any =

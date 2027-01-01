@@ -44,15 +44,15 @@ union Validation[E, A]:
             case(Success(x), func) = Success(func(x))
             case(Failure(e), _) = Failure(e)
 
-        case def __ap__:
-            type(self, other: Validation[E, T.Any]) -> Validation[E, T.Any]
+        case def __ap__[F]:
+            type(self, other: Validation[F, T.Any]) -> Validation[E | F, T.Any]
             case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
             case(Failure(e), _) = Failure(e)
             case(_, Failure(e)) = Failure(e)
             case(Success(f), Success(x)) = Success(T.cast(T.Any, f)(x))
 
-        case def __alt__:
-            type(self, other: Validation[E, A]) -> Validation[E, A]
+        case def __alt__[F, B]:
+            type(self, other: Validation[F, B]) -> Validation[E | F, A | B]
             case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
             case(Failure(_), other) = other
             case(v, _) = v
@@ -60,8 +60,8 @@ union Validation[E, A]:
         @staticmethod
         def __empty__() -> Validation[T.Any, T.Any] = Failure(mempty)
 
-        case def __mappend__:
-            type(self, other: Validation[E, A]) -> Validation[E, A]
+        case def __mappend__[F, B]:
+            type(self, other: Validation[F, B]) -> Validation[E | F, A | B]
             case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
             case(Failure(e), _) = Failure(e)
             case(_, Failure(e)) = Failure(e)
@@ -76,7 +76,7 @@ union Validation[E, A]:
             case(Success(x), _, g) = Success(g(x))
 
         case def __bitoList__:
-            type(self) -> T.List[Either[E, A]]
+            type(self) -> Either[E, A][]
             case(Failure(e)) = [Left(e)]
             case(Success(x)) = [Right(x)]
 
@@ -95,8 +95,8 @@ union Validation[E, A]:
             case(Success(x), func) = func(x) |> fmap$(Success)
             case(v, _) = pure(v)
 
-        case def __select__:
-            type(self, other: Validation[E, T.Any]) -> Validation[E, T.Any]
+        case def __select__[F]:
+            type(self, other: Validation[F, T.Any]) -> Validation[E | F, T.Any]
             case(Failure(e), _) = Failure(e)
             case(Success(Left(x)), other) = other.__fmap__(f => f(x))
             case(Success(Right(x)), _) = Success(x)

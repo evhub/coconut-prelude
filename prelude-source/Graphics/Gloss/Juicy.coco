@@ -1,0 +1,109 @@
+"""
+Graphics.Gloss.Juicy (the gloss-juicy package): images of Codec.Picture, and any
+file that it reads, as pictures.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, either, Just, Maybe, nothing
+from prelude.Codec.Picture import readImage, readJpeg, readPng
+from prelude.Codec.Picture.Types import (
+    Image,
+    Pixel8,
+    PixelRGB8,
+    PixelRGBA8,
+    PixelYA8,
+    PixelYCbCr8,
+)
+from prelude.Graphics.Gloss.Data.Bitmap import bitmapDataOfImage
+from prelude.Graphics.Gloss.Data.Picture import Bitmap, loadBMP, Picture
+
+
+def _picture_of(img: Image[T.Any]) -> Picture = Bitmap(bitmapDataOfImage(img))
+
+
+def fromDynamicImage(img: Image[T.Any]) -> Maybe[Picture] =
+    """
+    fromDynamicImage :: DynamicImage -> Maybe Picture
+    -- of whatever pixels (Haskell's gives Nothing for some)
+    """
+    Just(_picture_of(img))
+
+
+def fromImageRGBA8(img: Image[PixelRGBA8]) -> Picture =
+    """
+    fromImageRGBA8 :: Image PixelRGBA8 -> Picture
+    """
+    _picture_of(img)
+
+
+def fromImageRGB8(img: Image[PixelRGB8]) -> Picture =
+    """
+    fromImageRGB8 :: Image PixelRGB8 -> Picture
+    """
+    _picture_of(img)
+
+
+def fromImageY8(img: Image[Pixel8]) -> Picture =
+    """
+    fromImageY8 :: Image Pixel8 -> Picture
+    """
+    _picture_of(img)
+
+
+def fromImageYA8(img: Image[PixelYA8]) -> Picture =
+    """
+    fromImageYA8 :: Image PixelYA8 -> Picture
+    """
+    _picture_of(img)
+
+
+def fromImageYCbCr8(img: Image[PixelYCbCr8]) -> Picture =
+    """
+    fromImageYCbCr8 :: Image PixelYCbCr8 -> Picture
+    """
+    _picture_of(img)
+
+
+def _loading(
+    read: str -> IO[Either[str, Image[T.Any]]],
+    path: str,
+) -> IO[Maybe[Picture]] =
+    read(path).__fmap__(found => either(const(nothing), fromDynamicImage, found))
+
+
+def loadJuicy(path: str) -> IO[Maybe[Picture]] =
+    """
+    loadJuicy :: FilePath -> IO (Maybe Picture)
+    -- of any kind of file that readImage knows
+    """
+    _loading(readImage, path)
+
+
+def loadJuicyJPG(path: str) -> IO[Maybe[Picture]] =
+    """
+    loadJuicyJPG :: FilePath -> IO (Maybe Picture)
+    """
+    _loading(readJpeg, path)
+
+
+def loadJuicyPNG(path: str) -> IO[Maybe[Picture]] =
+    """
+    loadJuicyPNG :: FilePath -> IO (Maybe Picture)
+    """
+    _loading(readPng, path)
+
+
+__all__ = [
+    "fromDynamicImage",
+    "fromImageRGBA8",
+    "fromImageRGB8",
+    "fromImageY8",
+    "fromImageYA8",
+    "fromImageYCbCr8",
+    "loadJuicy",
+    "loadJuicyJPG",
+    "loadJuicyPNG",
+    "loadBMP",
+]

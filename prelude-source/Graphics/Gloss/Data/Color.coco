@@ -1,0 +1,187 @@
+"""
+Graphics.Gloss.Data.Color (the gloss package): colors, from 0 to 1 in red,
+green, blue, and alpha.
+"""
+
+import math as _math
+import typing as T
+
+
+def _clamped(x: float) -> float = min(max(x, 0.0), 1.0)
+
+
+data Color(red: float, green: float, blue: float, alpha: float):
+    """
+    data Color = RGBA Float Float Float Float
+    -- made by makeColor, which keeps its parts between 0 and 1, and a number
+    --  for + and the like, which don't
+    """
+
+    def __add__(self, other: Color) -> Color = _each((+), self, other)
+
+    def __sub__(self, other: Color) -> Color = _each((-), self, other)
+
+    def __mul__(self, other: T.Any) -> Color = _each((*), self, other)
+
+
+def _each(op: (float, float) -> float, x: Color, y: Color) -> Color =
+    Color(op(x.red, y.red), op(x.green, y.green), op(x.blue, y.blue), 1.0)
+
+
+def makeColor(r: float, g: float, b: float, a: float = 1.0) -> Color =
+    """
+    makeColor :: Float -> Float -> Float -> Float -> Color
+    """
+    Color(_clamped(r), _clamped(g), _clamped(b), _clamped(a))
+
+
+def makeColorI(r: int, g: int, b: int, a: int = 255) -> Color =
+    """
+    makeColorI :: Int -> Int -> Int -> Int -> Color
+    -- from parts that go from 0 to 255
+    """
+    makeColor(r / 255, g / 255, b / 255, a / 255)
+
+
+def rgbaOfColor(c: Color) -> (float; float; float; float) =
+    """
+    rgbaOfColor :: Color -> (Float, Float, Float, Float)
+    """
+    (c.red, c.green, c.blue, c.alpha)
+
+
+def mixColors(m1: float, m2: float, c1: Color, c2: Color) -> Color =
+    """
+    mixColors :: Float -> Float -> Color -> Color -> Color
+    -- so much of one and so much of the other. They're mixed as light is, by
+    --  their squares, or the result would be too dark
+    """
+    makeColor(
+        mixed(c1.red, c2.red),
+        mixed(c1.green, c2.green),
+        mixed(c1.blue, c2.blue),
+        (m1 * c1.alpha + m2 * c2.alpha) / (m1 + m2),
+    ) where:
+        def mixed(x: float, y: float) -> float =
+            _math.sqrt((m1 * x * x + m2 * y * y) / (m1 + m2))
+
+
+def addColors(c1: Color, c2: Color) -> Color =
+    """
+    addColors :: Color -> Color -> Color
+    -- added, and then made as bright as they can be
+    """
+    makeColor(r / most, g / most, b / most, (c1.alpha + c2.alpha) / 2) where:
+        r, g, b = c1.red + c2.red, c1.green + c2.green, c1.blue + c2.blue
+        most = max(r, g, b) or 1.0
+
+
+def _changed(func: float -> float, c: Color) -> Color =
+    makeColor(func(c.red), func(c.green), func(c.blue), c.alpha)
+
+
+#: dim :: Color -> Color
+#: -- closer to black
+dim: Color -> Color = _changed$((./1.2))
+
+#: bright :: Color -> Color
+#: -- further from black
+bright: Color -> Color = _changed$((.*1.2))
+
+#: light :: Color -> Color
+#: -- with white added
+light: Color -> Color = _changed$((.+0.2))
+
+#: dark :: Color -> Color
+#: -- with black added
+dark: Color -> Color = _changed$((.-0.2))
+
+
+def withRed(r: float, c: Color) -> Color =
+    """
+    withRed :: Float -> Color -> Color
+    """
+    makeColor(r, c.green, c.blue, c.alpha)
+
+
+def withGreen(g: float, c: Color) -> Color =
+    """
+    withGreen :: Float -> Color -> Color
+    """
+    makeColor(c.red, g, c.blue, c.alpha)
+
+
+def withBlue(b: float, c: Color) -> Color =
+    """
+    withBlue :: Float -> Color -> Color
+    """
+    makeColor(c.red, c.green, b, c.alpha)
+
+
+def withAlpha(a: float, c: Color) -> Color =
+    """
+    withAlpha :: Float -> Color -> Color
+    -- 0 is transparent
+    """
+    makeColor(c.red, c.green, c.blue, a)
+
+
+def greyN(n: float) -> Color =
+    """
+    greyN :: Float -> Color
+    -- from 0, black, to 1, white
+    """
+    Color(n, n, n, 1.0)
+
+
+black, white = greyN(0.0), greyN(1.0)
+
+red, green, blue = (
+    Color(1.0, 0.0, 0.0, 1.0),
+    Color(0.0, 1.0, 0.0, 1.0),
+    Color(0.0, 0.0, 1.0, 1.0),
+)
+
+yellow, cyan, magenta = (
+    addColors(red, green), addColors(green, blue), addColors(red, blue)
+)
+
+rose, violet, azure = (
+    addColors(red, magenta), addColors(magenta, blue), addColors(blue, cyan)
+)
+
+aquamarine, chartreuse, orange = (
+    addColors(cyan, green), addColors(green, yellow), addColors(yellow, red)
+)
+
+__all__ = [
+    "Color",
+    "makeColor",
+    "makeColorI",
+    "rgbaOfColor",
+    "mixColors",
+    "addColors",
+    "dim",
+    "bright",
+    "light",
+    "dark",
+    "withRed",
+    "withGreen",
+    "withBlue",
+    "withAlpha",
+    "greyN",
+    "black",
+    "white",
+    "red",
+    "green",
+    "blue",
+    "yellow",
+    "cyan",
+    "magenta",
+    "rose",
+    "violet",
+    "azure",
+    "aquamarine",
+    "chartreuse",
+    "orange",
+]

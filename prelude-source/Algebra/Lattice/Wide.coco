@@ -47,7 +47,7 @@ union Wide[A] from Monadic[A]:
         @staticmethod
         def __top__() -> Wide[T.Any] = Top()
 
-        def __leq__(self, other: Wide[A]) -> bool =
+        def __leq__(self, other: Wide[T.Any]) -> bool =
             self == other or self `isinstance` Bottom or other `isinstance` Top
 
 

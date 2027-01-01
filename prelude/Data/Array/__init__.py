@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed38822e
+# __coconut_hash__ = 0xec1946c2
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -219,16 +219,16 @@ class Array(_coconut_data_fields_Array[_coconut_typevar_E_0], _coconut.typing.Ge
         return lambda s: ("(" + _coconut_where_inner_0 + ")" if d > 10 else _coconut_where_inner_0) + s  #61 (line in Coconut source)
 
 
-    def __lt__(self, other: Array[_coconut_typevar_E_0]) -> bool:  # type: ignore  #70 (line in Coconut source)
+    def __lt__(self, other: Array[T.Any]) -> bool:  # type: ignore  #70 (line in Coconut source)
         return assocs(self) < assocs(other)  # type: ignore  #70 (line in Coconut source)
 
-    def __le__(self, other: Array[_coconut_typevar_E_0]) -> bool:  # type: ignore  #71 (line in Coconut source)
+    def __le__(self, other: Array[T.Any]) -> bool:  # type: ignore  #71 (line in Coconut source)
         return assocs(self) <= assocs(other)  # type: ignore  #71 (line in Coconut source)
 
-    def __gt__(self, other: Array[_coconut_typevar_E_0]) -> bool:  # type: ignore  #72 (line in Coconut source)
+    def __gt__(self, other: Array[T.Any]) -> bool:  # type: ignore  #72 (line in Coconut source)
         return assocs(self) > assocs(other)  # type: ignore  #72 (line in Coconut source)
 
-    def __ge__(self, other: Array[_coconut_typevar_E_0]) -> bool:  # type: ignore  #73 (line in Coconut source)
+    def __ge__(self, other: Array[T.Any]) -> bool:  # type: ignore  #73 (line in Coconut source)
         return assocs(self) >= assocs(other)  # type: ignore  #73 (line in Coconut source)
 
 

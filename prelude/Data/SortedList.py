@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbdada4e4
+# __coconut_hash__ = 0x9c399a40
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/Data/SortedList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -145,6 +145,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (l
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #84 (line in Coconut source)
 if TYPE_CHECKING:  #42 (line in Coconut source)
     class _coconut_data_fields_SortedList(_coconut.data_own.lt, _coconut.data_own.le, _coconut.data_own.gt, _coconut.data_own.ge, _coconut.data_own.contains, _coconut.data_own.getitem, _coconut.typing.Tuple['_coconut_typevar_A_0', ...], _coconut.data_fields_of[_coconut.typing.Tuple['T.Any']], _coconut.typing.Generic[_coconut_typevar_A_0]):  #42 (line in Coconut source)
         __match_args__ = ('elements',)  #42 (line in Coconut source)
@@ -249,7 +250,7 @@ class SortedList(_coconut_data_fields_SortedList[_coconut_typevar_A_0], _coconut
 
 
     @_coconut_tco  #84 (line in Coconut source)
-    def __mappend__(self, other: SortedList[_coconut_typevar_A_0]) -> SortedList[_coconut_typevar_A_0]:  #84 (line in Coconut source)
+    def __mappend__(self, other: SortedList[_coconut_typevar_B_0]) -> SortedList[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #84 (line in Coconut source)
         # (sorted finds the two runs, and merges them)
         return _coconut_tail_call_of(SortedList)(tuple(T.cast(T.Any, sorted)(self.elements + other.elements)) if _finite(self) and _finite(other) else reiterable(_merge(self, other)))  # type: ignore  #86 (line in Coconut source)
 
@@ -764,10 +765,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(nub)  #356 (line in Coconut sou
 
 
 _coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #363 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #363 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #363 (line in Coconut source)
 
 @_coconut_tco  #367 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_A_26], _coconut_typevar_B_0], xs: SortedList[_coconut_typevar_A_26]) -> SortedList[_coconut_typevar_B_0]:  #363 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_A_26], _coconut_typevar_B_1], xs: SortedList[_coconut_typevar_A_26]) -> SortedList[_coconut_typevar_B_1]:  #363 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> SortedList a -> SortedList b
     -- (which has to sort them again)
@@ -810,14 +811,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseDown)  #383 (line in Coc
 
 
 _coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #390 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #390 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #390 (line in Coconut source)
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #390 (line in Coconut source)
 
 @_coconut_tco  #397 (line in Coconut source)
 def liftA2(  #390 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_29, _coconut_typevar_B_1], _coconut_typevar_C_0],  #391 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_29, _coconut_typevar_B_2], _coconut_typevar_C_0],  #391 (line in Coconut source)
     xs: SortedList[_coconut_typevar_A_29],  #392 (line in Coconut source)
-    ys: SortedList[_coconut_typevar_B_1]  #393 (line in Coconut source)
+    ys: SortedList[_coconut_typevar_B_2]  #393 (line in Coconut source)
     ) -> SortedList[_coconut_typevar_C_0]:  #394 (line in Coconut source)
     """
     liftA2 :: Ord c => (a -> b -> c) -> SortedList a -> SortedList b -> SortedList c

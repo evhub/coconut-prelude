@@ -20,11 +20,11 @@ data Coprimes[A](unCoprimes: (A; int)[]):
     --  Monoid, they're multiplied.
     """
 
-    def __mappend__(self, other: Coprimes[A]) -> Coprimes[A]:
+    def __mappend__[B](self, other: Coprimes[B]) -> Coprimes[A | B]:
         def step(
-            state: ((A; int)[]; (A; int)[]),
-            factor: (A; int),
-        ) -> ((A; int)[]; (A; int)[]):
+            state: ((A | B; int)[]; (A | B; int)[]),
+            factor: (A | B; int),
+        ) -> ((A | B; int)[]; (A | B; int)[]):
             old, new = state
             left, found = _insert(*factor, old)
             return left, [*new, *found]

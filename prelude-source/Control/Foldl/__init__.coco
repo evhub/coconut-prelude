@@ -60,7 +60,10 @@ data Fold[A, B](
         (def ((x, y)) => T.cast(T.Any, self).done(x)(other.done(y))),
     )
 
-    def __mappend__(self, other: Fold[A, B]) -> Fold[A, B] = liftA2(mappend, self, other)
+    def __mappend__(
+        self,
+        other: Fold[T.Any, T.Any],
+    ) -> Fold[A, B] = liftA2(mappend, self, other)
 
     @staticmethod
     def __mempty__() -> Fold[T.Any, T.Any] = Fold.__pure__(mempty)
@@ -105,7 +108,7 @@ data FoldM[A, B](
         ),
     )
 
-    def __mappend__(self, other: FoldM[A, B]) -> FoldM[A, B] = liftA2(
+    def __mappend__(self, other: FoldM[T.Any, T.Any]) -> FoldM[A, B] = liftA2(
         mappend, self, other
     )
 

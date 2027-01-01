@@ -34,11 +34,11 @@ from prelude.Control.Monad.STM import atomically
 data Clip[S, N](frames: T.Tuple[S -> Widget[N], ...]):
     """newtype Clip s n; instance Semigroup Clip -- frames, that are drawn from the application's state"""
 
-    def __mappend__(self, other: Clip[S, N]) -> Clip[S, N] = Clip(
+    def __mappend__(self, other: Clip[T.Any, T.Any]) -> Clip[S, N] = Clip(
         self.frames + other.frames
     )
 
-    def __add__(self, other: Clip[S, N]) -> Clip[S, N] = self.__mappend__(other)
+    def __add__(self, other: Clip[T.Any, T.Any]) -> Clip[S, N] = self.__mappend__(other)
 
 
 def newClip[S, N](frames: (S -> Widget[N])$[]) -> Clip[S, N]:

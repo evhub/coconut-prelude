@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbeb1999f
+# __coconut_hash__ = 0xcd7f1f31
 
-# Compiled with Coconut version 3.4.0-post_dev137
+# Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Numeric/Interval/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev137', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev138', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -125,6 +125,7 @@ from prelude.Numeric.Interval.Internal import _coconut_op_U2f_U3d_U21  #17 (line
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #31 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #41 (line in Coconut source)
 if TYPE_CHECKING:  #31 (line in Coconut source)
     class _coconut_data_fields_Interval(_coconut.typing.Tuple['_coconut_typevar_A_0', '_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #31 (line in Coconut source)
         __match_args__ = ('low', 'high')  #31 (line in Coconut source)
@@ -184,7 +185,8 @@ class Interval(_coconut_data_fields_Interval[_coconut_typevar_A_0], Enclosure, _
 
 
     @_coconut_tco  #41 (line in Coconut source)
-    def __mappend__(self, other: Interval[_coconut_typevar_A_0]) -> Interval[_coconut_typevar_A_0]:  #41 (line in Coconut source)
+    def __mappend__(  #41 (line in Coconut source)
+        self, other: Interval[_coconut_typevar_B_0]) -> Interval[_coconut.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #42 (line in Coconut source)
         return _coconut_tail_call_of(_Internal.hull)(  #41 (line in Coconut source)
             self, other)  #42 (line in Coconut source)
 

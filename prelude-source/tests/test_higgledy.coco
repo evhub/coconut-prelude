@@ -1,0 +1,111 @@
+"""Data.Generic.HKD: a record's type with each field in a functor."""
+
+import typing as T
+
+from prelude.base.classes import alt
+from prelude.base.operators import operator <>
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Nothing, nothing, Right
+from prelude.Control.Lens import \set, view
+from prelude.Data.Aeson import decode, eitherDecode, encode
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Generic.HKD import *  # NOQA (all of it is tested)
+from prelude.Data.Maybe import isNothing
+from prelude.Data.Monoid import Last
+from prelude.Test.QuickCheck import quickCheckResult, forAll, arbitrary, isSuccess
+from prelude.base.io import unIO
+from prelude.tests.helpers import raised
+from prelude.Data.Either.Validation import Failure, Success
+from prelude.base.types import Maybe
+
+
+data User(name: str, age: int, likesDogs: bool):
+    __record_syntax__ = True
+
+
+data Triple(x: int, y: (;), z: str)
+
+
+data Box[A](value: A, others: A[])
+
+
+_user = User("Tom", 26, True)
+_triple = Triple(123, (), "ABC")
+_Partial: T.Any = HKD(User)[Last]
+
+
+def test_mempty():
+    empty = bmempty(_Partial)
+    assert show(empty <> empty) == (
+        "User {name = Last {getLast = Nothing}, age = Last {getLast = Nothing}, likesDogs = Last {getLast = Nothing}}"
+    )
+    assert construct(deconstruct(Last, _user) <> deconstruct(Last, _user._replace(age=3))) == (
+        Last(Just(_user._replace(age=3)))
+    )
+
+
+def test_construct():
+    eg4 = deconstruct(Last, _triple)
+    assert show(eg4) == (
+        "Triple (Last {getLast = Just 123}) (Last {getLast = Just ()}) (Last {getLast = Just \"ABC\"})"
+    )
+    assert construct(eg4) == Last(Just(_triple))
+    assert construct(deconstruct(Just, _user)._replace(age=nothing)) == nothing
+    assert construct(deconstruct(list, _user)._replace(age=[1, 2])) == [
+        User("Tom", 1, True), User("Tom", 2, True)
+    ]
+    assert construct(deconstruct(Identity, _user)) == Identity(_user)
+    assert deconstruct(Just, _user) != deconstruct(Just, Triple(1, (), ""))
+
+
+def test_tuples():
+    pair = HKD(type (int; bool))
+    assert pair([1], [True]) == deconstruct(list, (1, True))
+    assert construct(pair(Just(1), Just(True))) == Just((1, True))
+    assert view(position(2), pair([1], [False])) == [False]
+    assert raised(=> HKD(int)) `isinstance` TypeError
+
+
+def test_labels():
+    assert label(User) == HKD(User)(Const("name"), Const("age"), Const("likesDogs"))
+    draft = HKD(User)(name=Just("Tom"), age=nothing, likesDogs=nothing)
+    assert labelsWhere(isNothing, draft) == ["age", "likesDogs"]
+    assert draft.name == Just("Tom") == view(field("name"), draft)
+    assert \set(field("age"), Just(3), draft).age == Just(3)
+
+
+def test_errors():
+    """Every field that's wrong, at once."""
+    checked = HKD(User)(
+        name=Failure(["no name"]), age=Failure(["too young"]), likesDogs=Success(True)
+    )
+    assert construct(checked) == Failure(["no name", "too young"])
+
+
+def test_other_classes():
+    partial = HKD(User)[Maybe]
+    assert decode(partial, b'{"age": 26}') == Just(
+        HKD(User)(nothing, Just(26), nothing)
+    )
+    assert eitherDecode(partial, b'{"age": "x"}') `isinstance` Left
+    assert eitherDecode(partial, encode(deconstruct(Just, _user))) == Right(
+        deconstruct(Just, _user)
+    )
+    assert isSuccess(unIO(quickCheckResult(forAll(
+        arbitrary(partial), x => all(y `isinstance` (Just, Nothing) for y in x)
+    ))))
+    assert bmap(alt$(?, Just(1)), bpure(HKD(Box)[Maybe], nothing)) == HKD(Box)(
+        Just(1), Just(1)
+    )
+    box = HKD(type Box[int])
+    assert box is HKD(type Box[int]) and box(1, 2) == HKD(Box)(1, 2)
+    assert decode(box[Maybe], b'{"value": 1, "others": [2]}') == Just(
+        box(Just(1), Just([2]))
+    )
+    assert decode(box[Maybe], b'{"value": "a"}') == nothing
+    assert (
+        construct(bzipWith(alt, box(nothing, Just([2])), box(Just(1), nothing)))
+        == Just(Box(1, [2]))
+    )
+    assert {box(1, 2): 3}[box(1, 2)] == 3

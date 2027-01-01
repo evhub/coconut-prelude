@@ -47,7 +47,7 @@ union Dropped[A] from Monadic[A]:
         def __top__() -> Dropped[T.Any] = Top()
 
         case def __leq__:
-            type(self, other: Dropped[A]) -> bool
+            type(self, other: Dropped[T.Any]) -> bool
             case(Drop(x), Drop(y)) = leq(x, y)
             case(_, y) = y `isinstance` Top
 

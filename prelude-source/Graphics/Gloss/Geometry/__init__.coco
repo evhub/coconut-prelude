@@ -1,0 +1,4 @@
+"""
+Graphics.Gloss.Geometry (the gloss package): angles, and where lines cross
+(Graphics.Gloss.Geometry.Angle and .Line).
+"""

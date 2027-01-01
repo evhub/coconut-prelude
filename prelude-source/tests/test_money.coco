@@ -1,0 +1,367 @@
+"""Tests for Money (the safe-money package), from its own tests where it says so."""
+
+import pickle
+import typing as T
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+
+import prelude.Money as Money
+from prelude.base.io import unIO
+from prelude.base.types import Just, nothing
+from prelude.Control.Category import andThen
+from prelude.Money import (
+    Approximation,
+    Ceiling,
+    DecimalConf,
+    Dense,
+    Discrete,
+    ExchangeRate,
+    Floor,
+    HalfAwayFromZero,
+    HalfEven,
+    Round,
+    Truncate,
+)
+from prelude.Test.QuickCheck import isSuccess, quickCheckWithResult, stdArgs
+from prelude.Text.Read import readMaybe
+from prelude.Text.Show import show
+from prelude.tests.helpers import raised
+
+
+def usd(cents: int) -> Discrete[str] = Money.discrete("USD", "cent", cents)
+
+
+# (safe-money's testRationalToDecimal: with 2 digits, and with none)
+_R1 = Fraction(1023004567895, 1000)
+_RENDERED = [
+    (Round(), Fraction(123, 100), "1.23", "1"),
+    (Round(), Fraction(-123, 100), "-1.23", "-1"),
+    (Round(), Fraction(345, 1000), "0.34", "0"),
+    (Round(), Fraction(-345, 1000), "-0.34", "0"),
+    (Round(), Fraction(7, 1000), "0.01", "0"),
+    (Round(), Fraction(-7, 1000), "-0.01", "0"),
+    (Round(), Fraction(1, 2), "0.50", "0"),
+    (Round(), Fraction(-1, 2), "-0.50", "0"),
+    (Round(), Fraction(2, 100), "0.02", "0"),
+    (Floor(), Fraction(-123, 100), "-1.23", "-2"),
+    (Floor(), Fraction(345, 1000), "0.34", "0"),
+    (Floor(), Fraction(-345, 1000), "-0.35", "-1"),
+    (Floor(), Fraction(7, 1000), "0.00", "0"),
+    (Floor(), Fraction(-7, 1000), "-0.01", "-1"),
+    (Floor(), Fraction(-1, 2), "-0.50", "-1"),
+    (Ceiling(), Fraction(123, 100), "1.23", "2"),
+    (Ceiling(), Fraction(345, 1000), "0.35", "1"),
+    (Ceiling(), Fraction(-345, 1000), "-0.34", "0"),
+    (Ceiling(), Fraction(7, 1000), "0.01", "1"),
+    (Ceiling(), Fraction(-7, 1000), "0.00", "0"),
+    (Ceiling(), Fraction(1, 2), "0.50", "1"),
+    (Truncate(), Fraction(-345, 1000), "-0.34", "0"),
+    (Truncate(), Fraction(345, 1000), "0.34", "0"),
+    (HalfEven(), Fraction(1, 2), "0.50", "0"),
+    (HalfEven(), Fraction(-1, 2), "-0.50", "0"),
+    (HalfAwayFromZero(), Fraction(1, 2), "0.50", "1"),
+    (HalfAwayFromZero(), Fraction(-1, 2), "-0.50", "-1"),
+    (HalfAwayFromZero(), Fraction(-345, 1000), "-0.35", "0"),
+]
+
+
+@pytest.mark.parametrize("how, r, two, none", _RENDERED)
+def test_rationalToDecimal(how, r, two, none):
+    plain = [DecimalConf(decimalConf_digits=n) for n in (2, 0)]
+    plus = [
+        DecimalConf(decimalConf_digits=n, decimalConf_leadingPlus=True) for n in (2, 0)
+    ]
+    def signed(s: str) -> str = s if s[0] == "-" or float(s) == 0 else "+" + s
+    assert [Money.rationalToDecimal(conf, how, r) for conf in plain] == [two, none]
+    assert [Money.rationalToDecimal(conf, how, r) for conf in plus] == [
+        signed(two), signed(none)
+    ]
+
+
+def test_separators():
+    commas = Money.separatorsDotComma
+    assert [
+        Money.rationalToDecimal(DecimalConf(separators, plus, digits), how, r)
+        for how, r in [(Round(), _R1), (Floor(), -_R1)]
+        for digits in (2, 0)
+        for plus in (False, True)
+        for separators in (Money.separatorsDot, commas)
+    ] == [
+        "1023004567.90",
+        "1,023,004,567.90",
+        "+1023004567.90",
+        "+1,023,004,567.90",
+        "1023004568",
+        "1,023,004,568",
+        "+1023004568",
+        "+1,023,004,568",
+        "-1023004567.90",
+        "-1,023,004,567.90",
+        "-1023004567.90",
+        "-1,023,004,567.90",
+        "-1023004568",
+        "-1,023,004,568",
+        "-1023004568",
+        "-1,023,004,568",
+    ]
+    assert Money.rationalToDecimal(
+        DecimalConf(Money.separatorsCommaNarrownbsp), Round(), _R1
+    ) == "1\u202f023\u202f004\u202f567,90"
+    assert [
+        Money.mkSeparators("1", nothing),
+        Money.mkSeparators("\n", nothing),
+        Money.mkSeparators(",", Just("1")),
+        Money.mkSeparators(",", Just("\n")),
+        Money.mkSeparators(",", Just(",")),
+        Money.mkSeparators("\x85", nothing),
+    ] == [nothing] * 6
+    assert Money.mkSeparators(".", Just(",")) == Just(commas)
+    assert Money.mkSeparators("٫", Just("٬")) != nothing
+
+
+def test_scale_of_decimals():
+    # 1.23 dollars is 123.00 cents
+    cents = DecimalConf(decimalConf_scale=Money.scale("USD", "cent"))
+    assert (
+        Money.denseToDecimal(cents, Round(), Money.dense_("USD", Decimal("1.23")))
+        == "123.00"
+    )
+    assert Money.denseFromDecimal(cents, "USD", "123.00") == Just(
+        Money.dense_("USD", Decimal("1.23"))
+    )
+
+
+_CONFS = {
+    (plus, commas): DecimalConf(
+        Money.separatorsDotComma if commas else Money.separatorsDot, plus
+    )
+    for plus in (False, True)
+    for commas in (False, True)
+}
+
+
+def test_discreteFromDecimal():
+    # (safe-money's testDiscreteFromDecimal)
+    def read(conf: DecimalConf, s: str) = Money.discreteFromDecimal(
+        conf, "USD", "cent", s
+    )
+
+    assert [read(conf, s) for conf in _CONFS.values() for s in ("0.053", "0.253")] == (
+        [nothing] * 8
+    )
+    small = {"0": 0, "+0": 0, "-0": 0, "0.25": 25, "+0.25": 25, "-0.25": -25}
+    assert [read(conf, s) for conf in _CONFS.values() for s in small] == [
+        Just(usd(n)) for _ in _CONFS for n in small.values()
+    ]
+    for_big = ["1023004567.89", "1,023,004,567.89"]
+    assert [
+        read(conf, sign + s) == Just(usd(int(sign + "102300456789")))
+        for (_, commas), conf in _CONFS.items()
+        for s in for_big
+        for sign in ("", "+", "-")
+    ] == [
+        commas == ("," in s) for _, commas in _CONFS for s in for_big for _ in range(3)
+    ]
+
+
+def test_malformed():
+    bad = [
+        "",
+        "-",
+        "+",
+        ".",
+        "1.",
+        ".5",
+        "1.2.3",
+        "1,23",
+        "12,3456",
+        "+-1",
+        " 1",
+        "1 ",
+        "1e3",
+        "1_0",
+        "²",
+        "١",
+    ]
+    assert [
+        Money.rationalFromDecimal(conf, s) for conf in _CONFS.values() for s in bad
+    ] == [nothing] * (4 * len(bad))
+
+
+def test_dense():
+    price = Money.dense_("USD", Decimal("3.41"))
+    half = price * Fraction(1, 2)
+    assert half == Fraction(1, 2) * price == Money.dense_("USD", Fraction(341, 200))
+    assert half * 4 - price == price
+    assert (price + 1, 1 + price, -price, abs(-price)) == (
+        Money.dense_("USD", Decimal("4.41")),
+        Money.dense_("USD", Decimal("4.41")),
+        Money.dense_("USD", Decimal("-3.41")),
+        price,
+    )
+    assert sum([price, price]) == price * 2
+    assert price > half >= half and not price < half
+    assert sorted([price, half]) == [half, price]
+    assert Money.dense("USD", 1) == Just(Money.dense_("USD", 1))
+    assert bool(price) and not (price - price)
+    assert [
+        type(raised(f))
+        for f in [
+            () => price + Money.dense_("EUR", 1),
+            () => price < Money.dense_("EUR", 1),
+            () => T_any(price) + usd(1),
+            () => T_any(price) * 0.5,
+            () => T_any(price) * price,
+            () => Money.dense_("USD", T_any(0.1)),
+        ]
+    ] == [TypeError] * 6
+    assert price != Money.dense_("EUR", Decimal("3.41"))
+
+
+def T_any(x: T.Any) -> T.Any = x
+
+
+def test_discrete():
+    assert usd(2) * 4 == 4 * usd(2) == usd(8)
+    assert usd(5) + usd(6) - 1 == usd(10)
+    assert divmod(usd(17), 5) == (usd(3), usd(2))
+    assert (usd(-17) // 5, usd(-17) % 5) == (usd(-4), usd(3))
+    assert sum([usd(1), usd(2)]) == usd(3)
+    assert max([usd(1), usd(3), usd(2)]) == usd(3)
+    assert Money.denseFromDiscrete(usd(341)) == Money.dense_("USD", Decimal("3.41"))
+    assert Money.discrete("USD", None, 5) == usd(5) == Money.discrete("USD", 100, 5)
+    assert [
+        type(raised(f))
+        for f in [
+            () => usd(1) + Money.discrete("EUR", "cent", 1),
+            () => usd(1) + Money.discrete("USD", "dollar", 1),
+            () => usd(1) < Money.discrete("USD", "dollar", 1),
+            () => T_any(usd(1)) * Fraction(1, 2),
+            () => T_any(usd(1)) + Fraction(1, 2),
+            () => usd(T_any(1.5)),
+        ]
+    ] == [TypeError] * 6
+
+
+def test_discreteFromDense():
+    half = Money.dense_("USD", Fraction(341, 200))
+    assert Money.discreteFromDense(Round(), "cent", half) == (
+        usd(170), Money.dense_("USD", Fraction(1, 200))
+    )
+    assert Money.discreteFromDense(Ceiling(), "cent", half) == (
+        usd(171), Money.dense_("USD", Fraction(-1, 200))
+    )
+    # a milligram isn't a whole part of a troy ounce
+    gold, left = Money.discreteFromDense(Floor(), "milligram", Money.dense_("XAU", 1))
+    assert gold.discreteAmount == 31103
+    assert Money.denseFromDiscrete(gold) + left == Money.dense_("XAU", 1)
+
+
+def test_scales():
+    assert [
+        Money.scale(*args)
+        for args in [
+            ("USD", "cent"),
+            ("USD", "dollar"),
+            ("USD",),
+            ("KWD",),
+            ("CLF",),
+            ("XAU", "gram"),
+            ("BTC",),
+            ("XBT", "satoshi"),
+        ]
+    ] == [100, 1, 100, 1000, 10000, Fraction(31103477, 1000000), 10**8, 10**8]
+    assert "XAU is not a currency with a canonical smallest unit" in str(
+        raised(() => Money.scale("XAU"))
+    )
+    assert "euro isn't a unit of USD" in str(raised(() => Money.scale("USD", "euro")))
+    assert "ABC isn't a currency" in str(raised(() => Money.scale("ABC", "euro")))
+    assert "more than zero" in str(raised(() => Money.discrete("USD", 0, 1)))
+
+
+def test_defineCurrency():
+    Money.defineCurrency("PRELUDE", {"point": 1, "half": 2}, "half")
+    assert Money.denseFromDiscrete(Money.discrete("PRELUDE", None, 3)) == Money.dense_(
+        "PRELUDE", Fraction(3, 2)
+    )
+    Money.defineCurrency("PRELUDE2", {"point": 1})
+    assert Money.scale("PRELUDE2", "point") == 1
+    assert "smallest" in str(raised(() => Money.scale("PRELUDE2")))
+
+
+def test_exchange():
+    rate = Money.exchangeRate_("USD", "GBP", Decimal("0.75"))
+    onward = Money.exchangeRate_("GBP", "JPY", 200)
+    ten = Money.dense_("USD", 10)
+    assert Money.exchange(rate, ten) == Money.dense_("GBP", Decimal("7.5"))
+    assert (
+        Money.exchange(Money.exchangeRateRecip(rate), Money.exchange(rate, ten)) == ten
+    )
+    assert rate `andThen` onward == Money.exchangeRate_("USD", "JPY", 150)
+    assert Money.exchangeRate("USD", "GBP", 0) == nothing
+    assert (
+        Money.exchangeRateFromDecimal(Money.defaultDecimalConf, "USD", "GBP", "0.75")
+        == Just(rate)
+    )
+    assert (
+        Money.exchangeRateFromDecimal(Money.defaultDecimalConf, "USD", "GBP", "-0.75")
+        == nothing
+    )
+    assert Money.exchangeRateToDecimal(Money.defaultDecimalConf, Round(), rate) == "0.75"
+    assert [
+        type(raised(f))
+        for f in [
+            () => onward `andThen` rate,
+            () => Money.exchange(onward, T_any(ten)),
+            () => rate < T_any(onward),
+        ]
+    ] == [TypeError] * 3
+
+
+def test_show_and_read():
+    third = Money.dense_("USD", Fraction(1, 3))
+    rate = Money.exchangeRate_("USD", "JPY", Fraction(5, 7))
+    assert [show(third), show(Just(usd(-123))), show(rate)] == [
+        'Dense "USD" 1%3',
+        'Just (Discrete "USD" 100%1 -123)',
+        'ExchangeRate "USD" "JPY" 5%7',
+    ]
+    assert readMaybe(show(third), Dense[str]) == Just(third)
+    assert readMaybe(show(usd(-123)), Discrete[str]) == Just(usd(-123))
+    assert readMaybe(show(rate), ExchangeRate[str, str]) == Just(rate)
+    odd = Money.dense_('a"\\\n', -3)
+    assert readMaybe(f" ({show(odd)}) ", Dense[str]) == Just(odd)
+    assert readMaybe('Dense "USD" 1%0', Dense[str]) == nothing
+    assert readMaybe("HalfEven", Approximation) == Just(HalfEven())
+    assert pickle.loads(pickle.dumps(usd(3))) == usd(3)
+    assert len({usd(3), usd(3), usd(4)}) == 2
+
+
+def _nothing_lost(how: Approximation, x: Dense[str]) -> bool:
+    found, left = Money.discreteFromDense(how, 100, x)
+    return (
+        Money.denseFromDiscrete(found) + left == x
+        and abs(left) * 100 <= Money.dense_(x.denseCurrency, 1)
+    )
+
+
+def _reads_back(x: Discrete[str]) -> bool:
+    conf = DecimalConf(Money.separatorsDotComma, decimalConf_scale=x.discreteScale)
+    return Money.discreteFromDecimal(
+        conf,
+        x.discreteCurrency,
+        x.discreteScale,
+        Money.discreteToDecimal(conf, Floor(), x),
+    ) == Just(x)
+
+
+def _comes_back(rate: ExchangeRate[str, str], n: int) -> bool:
+    x = Money.dense_(rate.exchangeRateSrcCurrency, n)
+    return Money.exchange(Money.exchangeRateRecip(rate), Money.exchange(rate, x)) == x
+
+
+@pytest.mark.parametrize("law", [_nothing_lost, _reads_back, _comes_back])
+def test_laws(law):
+    assert isSuccess(unIO(quickCheckWithResult(stdArgs._replace(chatty=False), law)))

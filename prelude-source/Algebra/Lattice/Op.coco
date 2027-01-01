@@ -2,6 +2,7 @@
 Algebra.Lattice.Op: a lattice upside down.
 """
 
+import typing as T
 
 from prelude.Algebra.Lattice import bottom, join, meet, top
 from prelude.Algebra.PartialOrd import leq
@@ -26,9 +27,9 @@ data Op[A](getOp: A) from Newtype:
 
     def __top__(self) -> Op[A] = Op(bottom `asTypeOf` self.getOp)
 
-    def __leq__(self, other: Op[A]) -> bool = leq(other.getOp, self.getOp)
+    def __leq__(self, other: Op[T.Any]) -> bool = leq(other.getOp, self.getOp)
 
-    def __lt__(self, other: Op[A]) -> bool = other.getOp < self.getOp  # type: ignore
+    def __lt__(self, other: Op[T.Any]) -> bool = other.getOp < self.getOp  # type: ignore
 
 
 getOp = .getOp
