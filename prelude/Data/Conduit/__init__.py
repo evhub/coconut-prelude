@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b214f21
+# __coconut_hash__ = 0x9d6aa780
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Conduit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -52,7 +52,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -283,6 +283,9 @@ class _Return(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0
         __replace__ = _coconut.data_copy_replace  #71 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #71 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #71 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #71 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #71 (line in Coconut source)
+        __iter_getitem__ = None  #71 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #71 (line in Coconut source)
 if TYPE_CHECKING:  #72 (line in Coconut source)
     class _coconut_data_fields__Action(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0]):  #72 (line in Coconut source)
@@ -315,6 +318,9 @@ class _Action(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0
         __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (m,) = _coconut.data_field_getters(1)  #72 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #72 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #72 (line in Coconut source)
+        __iter_getitem__ = None  #72 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('m',))  #72 (line in Coconut source)
 class _Await(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0], _coconut.collections.namedtuple("_Await", ()), _coconut.union_variant, Monadic[_coconut_typevar_R_0]):  #73 (line in Coconut source)
     __slots__ = ()  #73 (line in Coconut source)
@@ -334,6 +340,9 @@ class _Await(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0,
         _asdict = _coconut.data_fields_asdict  #73 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #73 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #73 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #73 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #73 (line in Coconut source)
+        __iter_getitem__ = None  #73 (line in Coconut source)
 
 if TYPE_CHECKING:  #74 (line in Coconut source)
     class _coconut_data_fields__Yield(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0]):  #74 (line in Coconut source)
@@ -366,6 +375,9 @@ class _Yield(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0,
         __replace__ = _coconut.data_copy_replace  #74 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #74 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #74 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #74 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #74 (line in Coconut source)
+        __iter_getitem__ = None  #74 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #74 (line in Coconut source)
 if TYPE_CHECKING:  #75 (line in Coconut source)
     class _coconut_data_fields__Leftover(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0]):  #75 (line in Coconut source)
@@ -398,6 +410,9 @@ class _Leftover(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O
         __replace__ = _coconut.data_copy_replace  #75 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #75 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #75 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #75 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #75 (line in Coconut source)
+        __iter_getitem__ = None  #75 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #75 (line in Coconut source)
 if TYPE_CHECKING:  #76 (line in Coconut source)
     class _coconut_data_fields__Under(_coconut.typing.Tuple['T.Any', '_Frame'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0]):  #76 (line in Coconut source)
@@ -434,6 +449,9 @@ class _Under(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0,
         __replace__ = _coconut.data_copy_replace  #76 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (p, frame,) = _coconut.data_field_getters(2)  #76 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #76 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #76 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #76 (line in Coconut source)
+        __iter_getitem__ = None  #76 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('p', 'frame'))  #76 (line in Coconut source)
 if TYPE_CHECKING:  #77 (line in Coconut source)
     class _coconut_data_fields__Resume(_coconut.typing.Tuple['T.Any', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0]):  #77 (line in Coconut source)
@@ -470,6 +488,9 @@ class _Resume(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0
         __replace__ = _coconut.data_copy_replace  #77 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (captured, x,) = _coconut.data_field_getters(2)  #77 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #77 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #77 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #77 (line in Coconut source)
+        __iter_getitem__ = None  #77 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('captured', 'x'))  #77 (line in Coconut source)
 
 if TYPE_CHECKING:  #64 (line in Coconut source)

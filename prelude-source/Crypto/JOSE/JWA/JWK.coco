@@ -1,0 +1,866 @@
+"""
+Crypto.JOSE.JWA.JWK (the jose package): the numbers that each kind of key is
+made from, which sign and verify use.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO, pure
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, maybe, Nothing, nothing, Right
+from prelude.Crypto.Error import (
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+    onCryptoFailure,
+)
+from prelude.Crypto.Hash.Algorithms import (
+    HashAlgorithm,
+    hashDigestSize,
+    SHA256,
+    SHA384,
+    SHA512,
+)
+from prelude.Crypto.JOSE.Error import (
+    AlgorithmMismatch,
+    Error,
+    failing,
+    fromCryptoFailable,
+    hoistEither,
+    JOSE,
+    KeyMismatch,
+    KeySizeTooSmall,
+    OtherPrimesNotSupported,
+    RSAError,
+)
+from prelude.Crypto.JOSE.JWA.JWS import *  # NOQA (every algorithm is signed with)
+from prelude.Crypto.JOSE.Types import (
+    base64url,
+    integer,
+    integerText,
+    octets,
+    sizedInteger,
+    sizedIntegerText,
+)
+from prelude.Crypto.MAC.HMAC import hmac
+import prelude.Crypto.PubKey.Curve448 as _Curve448
+import prelude.Crypto.PubKey.Curve25519 as _Curve25519
+import prelude.Crypto.PubKey.ECC.ECDSA as _ECDSA
+from prelude.Crypto.PubKey.ECC.Prim import decodePoint, isPointValid, pointBaseMul
+import prelude.Crypto.PubKey.ECC.Generate as _Generate
+import prelude.Crypto.PubKey.ECC.Types as _ECC
+import prelude.Crypto.PubKey.Ed448 as _Ed448
+import prelude.Crypto.PubKey.Ed25519 as _Ed25519
+import prelude.Crypto.PubKey.RSA as _RSA
+import prelude.Crypto.PubKey.RSA.PKCS15 as _PKCS15
+import prelude.Crypto.PubKey.RSA.PSS as _PSS
+import prelude.Crypto.PubKey.RSA.Types as _RSATypes
+from prelude.Crypto.Random import getRandomBytes
+import prelude.Data.Aeson as _A
+from prelude.Data.ByteArray import constEq, ScrubbedBytes
+
+
+# Elliptic curves:
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Crv:
+    """
+    data Crv = P_256 | P_384 | P_521 | Secp256k1
+    """
+    data P_256()
+    data P_384()
+    data P_521()
+    data Secp256k1()
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(_CRV_NAMES[type(self)])
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, Crv] =
+            _A.withText("Crv", _crv, v)
+
+
+_CRV_NAMES = {
+    P_256: "P-256", P_384: "P-384", P_521: "P-521", Secp256k1: "secp256k1",
+}
+
+
+def _crv(name: str) -> Either[str, Crv]:
+    found = [crv() for crv, other in _CRV_NAMES.items() if name == other]
+    return Right(found[0]) if found else Left(f"unrecognised value: {name}")
+
+
+case def _curve_name:
+    type(crv: Crv) -> _ECC.CurveName
+    case(P_256()) = _ECC.SEC_p256r1()
+    case(P_384()) = _ECC.SEC_p384r1()
+    case(P_521()) = _ECC.SEC_p521r1()
+    case(Secp256k1()) = _ECC.SEC_p256k1()
+
+
+def curve(crv: Crv) -> _ECC.Curve =
+    """curve :: Crv -> Curve"""
+    _ECC.getCurveByName(_curve_name(crv))
+
+
+def _coordinate_bytes(crv: Crv) -> int = (_ECC.curveSizeBits(curve(crv)) + 7) // 8
+
+
+data ECKeyParameters(ecCrv: Crv, ecX: int, ecY: int, ecD: Maybe[int] = nothing):
+    """
+    data ECKeyParameters
+    -- a point, and the secret number that it was made from, if that's known
+    """
+
+    def __show__(self) -> str = (
+        f"ECKeyParameters {show(self.ecCrv)} {self.ecX} {self.ecY} {_hidden(self.ecD)}"
+    )
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __asPublicKey__(self) -> Maybe[ECKeyParameters] =
+        Just(self._replace(ecD=nothing))
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        ("kty", "EC"),
+        ("crv", self.ecCrv),
+        ("x", sizedIntegerText(size, self.ecX)),
+        ("y", sizedIntegerText(size, self.ecY)),
+        *_optional("d", self.ecD.__fmap__(sizedIntegerText$(size))),
+    ]) where:
+        size = _coordinate_bytes(self.ecCrv)
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, ECKeyParameters] =
+        _A.withObject("EC", _ec, v)
+
+
+def _hidden(secret: Maybe) -> str = "Nothing" if secret == nothing else "(Just <secret>)"
+
+
+def _optional(name: str, x: Maybe[str]) -> (str; str)[] =
+    maybe([], s => [(name, s)], x)
+
+
+def _required[A](
+    o: T.Mapping[str, _A.Value],
+    name: str,
+    parser: _A.Value -> Either[str, A],
+) -> Either[str, A] =
+    parser(o[name]) if name in o else Left(f'key "{name}" not found')
+
+
+def _maybe[A](
+    o: T.Mapping[str, _A.Value],
+    name: str,
+    parser: _A.Value -> Either[str, A],
+) -> Either[str, Maybe[A]] =
+    (
+        Right(nothing)
+        if name not in o or o[name] == _A.Null()
+        else parser(o[name]).__fmap__(Just)
+    )
+
+
+def _of_type(o: T.Mapping[str, _A.Value], kty: str) -> Either[str, str] =
+    Right(kty) if o.get("kty") == _A.String(kty) else Left(f"not a key of type {kty}")
+
+
+@do
+async def _ec(o: T.Mapping[str, _A.Value]) -> Either[str, ECKeyParameters]:
+    await _of_type(o, "EC")
+    crv = await _required(o, "crv", _A.parseJSON$(Crv))
+    size = _coordinate_bytes(crv)
+    x = await _required(o, "x", sizedInteger$(size))
+    y = await _required(o, "y", sizedInteger$(size))
+    d = await _maybe(o, "d", sizedInteger$(size))
+    return (
+        Right(ECKeyParameters(crv, x, y, d))
+        if isPointValid(curve(crv), _ECC.Point(x, y))
+        else Left("point is not on specified curve")
+    )
+
+
+def point(key: ECKeyParameters) -> _ECC.AnyPoint =
+    """point :: ECKeyParameters -> Point"""
+    _ECC.Point(key.ecX, key.ecY)
+
+
+def ecPrivateKey(key: ECKeyParameters) -> Either[Error, int] =
+    """ecPrivateKey :: (MonadError e m, AsError e) => ECKeyParameters -> m Integer"""
+    maybe(Left(KeyMismatch("Not an EC private key")), Right, key.ecD)
+
+
+# RSA:
+
+
+data RSAPrivateKeyOthElem(rOth: int, dOth: int, tOth: int):
+    """
+    data RSAPrivateKeyOthElem = RSAPrivateKeyOthElem {rOth, dOth, tOth :: Base64Integer}
+    """
+
+    def __show__(self) -> str = "RSAPrivateKeyOthElem <secret>"
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        ("r", integerText(self.rOth)),
+        ("d", integerText(self.dOth)),
+        ("t", integerText(self.tOth)),
+    ])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, RSAPrivateKeyOthElem] =
+        _A.withObject("oth", _other_prime, v)
+
+
+@do
+async def _other_prime(o: T.Mapping[str, _A.Value]) -> Either[str, RSAPrivateKeyOthElem]:
+    r = await _required(o, "r", integer)
+    d = await _required(o, "d", integer)
+    t = await _required(o, "t", integer)
+    return Right(RSAPrivateKeyOthElem(r, d, t))
+
+
+data RSAPrivateKeyOptionalParameters(
+    rsaP: int,
+    rsaQ: int,
+    rsaDp: int,
+    rsaDq: int,
+    rsaQi: int,
+    rsaOth: Maybe[RSAPrivateKeyOthElem[]] = nothing,
+):
+    """
+    data RSAPrivateKeyOptionalParameters = RSAPrivateKeyOptionalParameters {rsaP, rsaQ, rsaDp, rsaDq, rsaQi :: Base64Integer, rsaOth :: Maybe (NonEmpty RSAPrivateKeyOthElem)}
+    -- the primes, and what's made from them, which make using the key quicker
+    """
+
+    def __show__(self) -> str = "RSAPrivateKeyOptionalParameters <secret>"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+data RSAPrivateKeyParameters(
+    rsaD: int,
+    rsaOptionalParameters: Maybe[RSAPrivateKeyOptionalParameters] = nothing,
+):
+    """
+    data RSAPrivateKeyParameters = RSAPrivateKeyParameters {rsaD :: Base64Integer, rsaOptionalParameters :: Maybe RSAPrivateKeyOptionalParameters}
+    """
+
+    def __show__(self) -> str = "RSAPrivateKeyParameters <secret>"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+_PRIMES = ("p", "q", "dp", "dq", "qi")
+
+
+def _primes(optional: RSAPrivateKeyOptionalParameters) -> int[] =
+    """p, q, dP, dQ, and qInv"""
+    T.cast(type int[], tuple(optional)[:5])
+
+
+case def _private_pairs:
+    type(private: RSAPrivateKeyParameters) -> (str; T.Any)[]
+    case(RSAPrivateKeyParameters(d, Nothing())) = [("d", integerText(d))]
+    case(RSAPrivateKeyParameters(d, Just(optional))) = [
+        ("d", integerText(d)),
+        *zip(_PRIMES, map(integerText, _primes(optional))),
+        *maybe([], oth => [("oth", oth)], optional.rsaOth),
+    ]
+
+
+data RSAKeyParameters(
+    rsaN: int,
+    rsaE: int,
+    rsaPrivateKeyParameters: Maybe[RSAPrivateKeyParameters] = nothing,
+):
+    """
+    data RSAKeyParameters
+    """
+
+    def __asPublicKey__(self) -> Maybe[RSAKeyParameters] =
+        Just(self._replace(rsaPrivateKeyParameters=nothing))
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        ("kty", "RSA"),
+        ("n", integerText(self.rsaN)),
+        ("e", integerText(self.rsaE)),
+        *maybe([], _private_pairs, self.rsaPrivateKeyParameters),
+    ])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, RSAKeyParameters] =
+        _A.withObject("RSA", _rsa, v)
+
+
+@do
+async def _rsa(o: T.Mapping[str, _A.Value]) -> Either[str, RSAKeyParameters]:
+    await _of_type(o, "RSA")
+    n = await _required(o, "n", integer)
+    e = await _required(o, "e", integer)
+    private = await _maybe(o, "d", const(_rsa_private(o)))
+    return Right(RSAKeyParameters(n, e, private))
+
+
+@do
+async def _rsa_private(
+    o: T.Mapping[str, _A.Value],
+) -> Either[str, RSAPrivateKeyParameters]:
+    d = await _required(o, "d", integer)
+    if not any(name in o for name in (*_PRIMES, "oth")):
+        return Right(RSAPrivateKeyParameters(d))
+    p = await _required(o, "p", integer)
+    q = await _required(o, "q", integer)
+    dp = await _required(o, "dp", integer)
+    dq = await _required(o, "dq", integer)
+    qi = await _required(o, "qi", integer)
+    oth = await _A.fieldMaybe(o, "oth", type RSAPrivateKeyOthElem[])
+    return Right(RSAPrivateKeyParameters(
+        d, Just(RSAPrivateKeyOptionalParameters(p, q, dp, dq, qi, oth))
+    ))
+
+
+def toRSAPublicKeyParameters(key: _RSATypes.PublicKey) -> RSAKeyParameters =
+    """toRSAPublicKeyParameters :: PublicKey -> RSAKeyParameters"""
+    RSAKeyParameters(key.public_n, key.public_e)
+
+
+def toRSAKeyParameters(key: _RSATypes.PrivateKey) -> RSAKeyParameters =
+    """toRSAKeyParameters :: PrivateKey -> RSAKeyParameters"""
+    RSAKeyParameters(
+        key.private_pub.public_n,
+        key.private_pub.public_e,
+        Just(RSAPrivateKeyParameters(key.private_d, Just(
+            RSAPrivateKeyOptionalParameters(
+                key.private_p, key.private_q, key.private_dP, key.private_dQ,
+                key.private_qinv,
+            )
+        ))),
+    )
+
+
+def rsaPublicKey(key: RSAKeyParameters) -> _RSATypes.PublicKey =
+    """rsaPublicKey :: RSAKeyParameters -> PublicKey"""
+    _RSATypes.PublicKey((key.rsaN.bit_length() + 7) // 8, key.rsaN, key.rsaE)
+
+
+case def rsaPrivateKey:
+    """rsaPrivateKey :: (MonadError e m, AsError e) => RSAKeyParameters -> m PrivateKey"""
+    type(key: RSAKeyParameters) -> Either[Error, _RSATypes.PrivateKey]
+    case(RSAKeyParameters(_, _, Nothing())) = Left(KeyMismatch("not an RSA private key"))
+    case(RSAKeyParameters(n, _, _) if n < 2**2040) = Left(KeySizeTooSmall())
+    case(RSAKeyParameters(_, _, Just(RSAPrivateKeyParameters(d, Nothing()))) as key) =
+        Right(_RSATypes.PrivateKey(rsaPublicKey(key), d, 0, 0, 0, 0, 0))
+    case(
+        RSAKeyParameters(_, _, Just(RSAPrivateKeyParameters(d, Just(optional)))) as key,
+    ) =
+        (
+            Right(_RSATypes.PrivateKey(rsaPublicKey(key), d, *_primes(optional)))
+            if optional.rsaOth == nothing
+            else Left(OtherPrimesNotSupported())
+        )
+
+
+# Secrets that both sides know:
+
+
+data OctKeyParameters(octK: ScrubbedBytes):
+    """
+    newtype OctKeyParameters = OctKeyParameters Base64Octets
+    """
+
+    def __asPublicKey__(self) -> Maybe[OctKeyParameters] = nothing
+
+    def __toJSON__(self) -> _A.Value =
+        _A.object([("kty", "oct"), ("k", base64url(self.octK))])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, OctKeyParameters] =
+        _A.withObject("symmetric key", _oct, v)
+
+
+@do
+async def _oct(o: T.Mapping[str, _A.Value]) -> Either[str, OctKeyParameters]:
+    await _of_type(o, "oct")
+    k = await _required(o, "k", octets)
+    return Right(OctKeyParameters(ScrubbedBytes(k)))
+
+
+# RFC 8037's curves:
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union OKPCrv:
+    """
+    data OKPCrv = Ed25519 | Ed448 | X25519 | X448
+    """
+    data Ed25519()
+    data Ed448()
+    data X25519()
+    data X448()
+
+
+union OKPKeyParameters:
+    """
+    data OKPKeyParameters
+        = Ed25519Key PublicKey (Maybe SecretKey) | Ed448Key … | X25519Key … | X448Key …
+    -- the Ed ones are for signing, and the X ones for agreeing on a secret
+    """
+
+    data Ed25519Key(
+        ed25519_public: _Ed25519.PublicKey,
+        ed25519_secret: Maybe[_Ed25519.SecretKey] = nothing,
+    )
+
+    data Ed448Key(
+        ed448_public: _Ed448.PublicKey,
+        ed448_secret: Maybe[_Ed448.SecretKey] = nothing,
+    )
+
+    data X25519Key(
+        x25519_public: _Curve25519.PublicKey,
+        x25519_secret: Maybe[_Curve25519.SecretKey] = nothing,
+    )
+
+    data X448Key(
+        x448_public: _Curve448.PublicKey,
+        x448_secret: Maybe[_Curve448.SecretKey] = nothing,
+    )
+
+    with:
+        def __show__(self) -> str = (
+            f"{type(self).__name__[:-3]} {show(self[0])} {_hidden(self[1])}"
+        )
+
+        def __repr__(self) -> str = self.__show__()
+
+        def __asPublicKey__(self) -> Maybe[OKPKeyParameters] =
+            Just(T.cast(T.Any, type(self))(self[0]))
+
+        def __toJSON__(self) -> _A.Value = _A.object([
+            ("kty", "OKP"),
+            ("crv", type(self).__name__[:-3]),
+            ("x", base64url(self[0])),
+            *_optional("d", T.cast(Maybe[bytes], self[1]).__fmap__(base64url)),
+        ])
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, OKPKeyParameters] =
+            _A.withObject("OKP", _okp, v)
+
+
+def _checked[A](
+    read: bytes -> CryptoFailable[A],
+    v: _A.Value,
+) -> Either[str, A] =
+    octets(v).__bind__(b => onCryptoFailure(
+        err => Left(type(err).__name__), Right, read(b)
+    ))
+
+
+#: each kind of key, and what reads its public and secret parts
+_OKP: T.Mapping[str, (T.Any; T.Any; T.Any)] = frozendict({
+    "Ed25519": (Ed25519Key, _Ed25519.publicKey, _Ed25519.secretKey),
+    "Ed448": (Ed448Key, _Ed448.publicKey, _Ed448.secretKey),
+    "X25519": (X25519Key, _Curve25519.publicKey, _Curve25519.secretKey),
+    "X448": (X448Key, _Curve448.publicKey, _Curve448.secretKey),
+})
+
+
+@do
+async def _okp(o: T.Mapping[str, _A.Value]) -> Either[str, OKPKeyParameters]:
+    await _of_type(o, "OKP")
+    crv = await _A.field(o, "crv", str)
+    if crv not in _OKP:
+        return Left("unrecognised OKP key subtype")
+    key, public, secret = _OKP[crv]
+    x = await _required(o, "x", _checked$(public))
+    d = await _maybe(o, "d", _checked$(secret))
+    return Right(key(x, d))
+
+
+# Any of these:
+
+
+union KeyMaterial:
+    """
+    data KeyMaterial
+        = ECKeyMaterial ECKeyParameters
+        | RSAKeyMaterial RSAKeyParameters
+        | OctKeyMaterial OctKeyParameters
+        | OKPKeyMaterial OKPKeyParameters
+    """
+    data ECKeyMaterial(ec: ECKeyParameters)
+    data RSAKeyMaterial(rsa: RSAKeyParameters)
+    data OctKeyMaterial(\oct: OctKeyParameters)
+    data OKPKeyMaterial(okp: OKPKeyParameters)
+
+    with:
+        def __asPublicKey__(self) -> Maybe[KeyMaterial] = T.cast(
+            T.Any, self[0]
+        ).__asPublicKey__().__fmap__(type(self))
+
+        def __toJSON__(self) -> _A.Value = T.cast(T.Any, self[0]).__toJSON__()
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, KeyMaterial] =
+            _A.withObject("KeyMaterial", _material, v)
+
+
+case def _material_of:
+    type(kty: _A.Value, v: _A.Value) -> Either[str, KeyMaterial]
+    case(_A.String("EC"), v) = ECKeyParameters.__parseJSON__(v).__fmap__(ECKeyMaterial)
+    case(_A.String("RSA"), v) =
+        RSAKeyParameters.__parseJSON__(v).__fmap__(RSAKeyMaterial)
+    case(_A.String("oct"), v) =
+        OctKeyParameters.__parseJSON__(v).__fmap__(OctKeyMaterial)
+    case(_A.String("OKP"), v) =
+        _A.withObject("OKP", _okp, v).__fmap__(OKPKeyMaterial)
+    case(other, _) = Left(f'unsupported "kty": {show(other)}')
+
+
+def _material(o: T.Mapping[str, _A.Value]) -> Either[str, KeyMaterial] = (
+    _material_of(o["kty"], _A.Object(o))
+    if "kty" in o
+    else Left('missing "kty" parameter')
+)
+
+
+def asPublicKey[A](key: A) -> Maybe[A] =
+    """
+    asPublicKey :: AsPublicKey k => Getter k (Maybe k)
+    -- without what has to be kept secret, which for a secret is nothing at
+    --  all. It's the key's method __asPublicKey__
+    """
+    T.cast(T.Any, key).__asPublicKey__()
+
+
+# New keys:
+
+
+union KeyMaterialGenParam:
+    """
+    data KeyMaterialGenParam
+        = ECGenParam Crv
+        | RSAGenParam Int     -- how many bytes, at least 256
+        | OctGenParam Int     -- how many bytes
+        | OKPGenParam OKPCrv
+    """
+    data ECGenParam(crv: Crv)
+    data RSAGenParam(rsa_size: int)
+    data OctGenParam(oct_size: int)
+    data OKPGenParam(okp: OKPCrv)
+
+
+@do
+async def genEC(crv: Crv) -> IO[ECKeyParameters]:
+    """genEC :: MonadRandom m => Crv -> m ECKeyParameters"""
+    public, private = await _Generate.generate(curve(crv))
+    return pure(_ec_parameters(crv, public.public_q, Just(private.private_d)))
+
+
+case def _ec_parameters:
+    type(crv: Crv, q: _ECC.AnyPoint, d: Maybe[int]) -> ECKeyParameters
+    case(crv, _ECC.Point(x, y), d) = ECKeyParameters(crv, x, y, d)
+    case(_, _ECC.PointO(), _):
+        raise ValueError("a key can't be the point at infinity")
+
+
+def genRSA(size: int) -> IO[RSAKeyParameters] =
+    """genRSA :: MonadRandom m => Int -> m RSAKeyParameters"""
+    _RSA.generate(size, 65537).__fmap__(.[1] ..> toRSAKeyParameters)
+
+
+case def genOKP:
+    """genOKP :: MonadRandom m => OKPCrv -> m OKPKeyParameters"""
+    type(crv: OKPCrv) -> IO[OKPKeyParameters]
+    case(Ed25519()) = _Ed25519.generateSecretKey().__fmap__(_okp_pair$(Ed25519()))
+    case(Ed448()) = _Ed448.generateSecretKey().__fmap__(_okp_pair$(Ed448()))
+    case(X25519()) = _Curve25519.generateSecretKey().__fmap__(_okp_pair$(X25519()))
+    case(X448()) = _Curve448.generateSecretKey().__fmap__(_okp_pair$(X448()))
+
+
+case def _okp_pair:
+    """Both parts of a key, from the secret one."""
+    type(crv: OKPCrv, secret: T.Any) -> OKPKeyParameters
+    case(Ed25519(), k) = Ed25519Key(_Ed25519.toPublic(k), Just(k))
+    case(Ed448(), k) = Ed448Key(_Ed448.toPublic(k), Just(k))
+    case(X25519(), k) = X25519Key(_Curve25519.toPublic(k), Just(k))
+    case(X448(), k) = X448Key(_Curve448.toPublic(k), Just(k))
+
+
+case def genKeyMaterial:
+    """genKeyMaterial :: MonadRandom m => KeyMaterialGenParam -> m KeyMaterial"""
+    type(param: KeyMaterialGenParam) -> IO[KeyMaterial]
+    case(ECGenParam(crv)) = genEC(crv).__fmap__(ECKeyMaterial)
+    case(RSAGenParam(size)) = genRSA(size).__fmap__(RSAKeyMaterial)
+    case(OctGenParam(size)) =
+        getRandomBytes(size).__fmap__(
+            ScrubbedBytes ..> OctKeyParameters ..> OctKeyMaterial
+        )
+    case(OKPGenParam(crv)) = genOKP(crv).__fmap__(OKPKeyMaterial)
+
+
+# Keys from certificates and PEM files:
+
+
+_CRVS = {_curve_name(crv()): crv for crv in _CRV_NAMES}
+
+
+def ecParametersFromX509(
+    name: _ECC.CurveName,
+    b: bytes,
+) -> Either[Error, ECKeyParameters] =
+    """ecParametersFromX509 :: (MonadError e m, AsError e) => PubKeyEC -> m ECKeyParameters"""
+    _crv_of(name).__bind__(crv => _from_point(crv, decodePoint(curve(crv), b)))
+
+
+case def _from_point:
+    type(
+        crv: Crv,
+        point: CryptoFailable[_ECC.AnyPoint],
+    ) -> Either[Error, ECKeyParameters]
+    case(crv, CryptoPassed(q)) = Right(_ec_parameters(crv, q, nothing))
+    case(_, CryptoFailed(_)) = Left(KeyMismatch("Invalid EC point"))
+
+
+def ecParametersFromX509Priv(
+    name: _ECC.CurveName,
+    d: int,
+) -> Either[Error, ECKeyParameters] =
+    """ecParametersFromX509Priv :: (MonadError e m, AsError e) => PrivKeyEC -> m ECKeyParameters"""
+    _crv_of(name).__fmap__(
+        crv => _ec_parameters(crv, pointBaseMul(curve(crv), d), Just(d))
+    )
+
+
+def _crv_of(name: _ECC.CurveName) -> Either[Error, Crv] =
+    Right(_CRVS[name]()) if name in _CRVS else Left(KeyMismatch("Unsupported curve"))
+
+
+# Signatures:
+
+
+_EC_ALGS = {P_256: ES256(), P_384: ES384(), P_521: ES512(), Secp256k1: ES256K()}
+
+
+def curveAlgorithm(crv: Crv) -> Alg =
+    """The one algorithm that a curve is used with."""
+    _EC_ALGS[type(crv)]
+
+
+case def _hash_of:
+    type(alg: Alg) -> HashAlgorithm
+    case(alg if alg `isinstance` (HS256, RS256, PS256, ES256, ES256K)) = SHA256()
+    case(alg if alg `isinstance` (HS384, RS384, PS384, ES384)) = SHA384()
+    case(_) = SHA512()
+
+
+_HMAC, _PKCS, _WITH_PSS = (
+    (HS256, HS384, HS512), (RS256, RS384, RS512), (PS256, PS384, PS512)
+)
+
+
+case def _key_type:
+    type(key: KeyMaterial) -> str
+    case(ECKeyMaterial(key)) = f"ECDSA ({show(key.ecCrv)})"
+    case(RSAKeyMaterial(_)) = "RSA"
+    case(OctKeyMaterial(_)) = "symmetric"
+    case(OKPKeyMaterial(_)) = "OKP"
+
+
+def _mismatched(alg: Alg, key: KeyMaterial) -> Error =
+    AlgorithmMismatch(f"{show(alg)} cannot be used with {_key_type(key)} key")
+
+
+case def _hmac:
+    type(alg: Alg, key: OctKeyParameters, message: bytes) -> Either[Error, bytes]
+    case(alg, OctKeyParameters(k), message) = (
+        Left(KeySizeTooSmall())
+        if len(k) < hashDigestSize(hash_)
+        else Right(bytes(hmac(hash_, k, message)))
+    ) where:
+        hash_ = _hash_of(alg)
+
+
+def _rsa_signed(result: Either[_RSATypes.Error, bytes]) -> JOSE[bytes]:
+    match result:
+        case Right(signature):
+            return JOSE.__pure__(signature)
+        case Left(err):
+            return failing(RSAError(err))
+
+
+@do
+async def _sign_ec(
+    key: ECKeyParameters,
+    hash_: HashAlgorithm,
+    message: bytes,
+) -> JOSE[bytes]:
+    d = await hoistEither(
+        maybe(Left(KeyMismatch("not an EC private key")), Right, key.ecD)
+    )
+    signature = await liftIO(
+        _ECDSA.sign(_ECDSA.PrivateKey(curve(key.ecCrv), d), hash_, message)
+    )
+    size = _coordinate_bytes(key.ecCrv)
+    return pure(
+        signature.sign_r.to_bytes(size, "big") + signature.sign_s.to_bytes(size, "big")
+    )
+
+
+@do
+async def _sign_rsa(alg: Alg, key: RSAKeyParameters, message: bytes) -> JOSE[bytes]:
+    private = await hoistEither(rsaPrivateKey(key))
+    return liftIO(
+        _PKCS15.signSafer(Just(_hash_of(alg)), private, message)
+        if alg `isinstance` _PKCS
+        else _PSS.signSafer(_PSS.defaultPSSParams(_hash_of(alg)), private, message)
+    ) `bind` _rsa_signed
+
+
+case def _sign_okp:
+    type(key: OKPKeyParameters, message: bytes) -> Either[Error, bytes]
+    case(Ed25519Key(public, Just(secret)), message) =
+        Right(bytes(_Ed25519.sign(secret, public, message)))
+    case(Ed448Key(public, Just(secret)), message) =
+        Right(bytes(_Ed448.sign(secret, public, message)))
+    case(key, _ if key `isinstance` (Ed25519Key, Ed448Key)) =
+        Left(KeyMismatch("not a private key"))
+    case(_, _) = Left(KeyMismatch("not an EdDSA key"))
+
+
+case def sign:
+    """
+    sign :: (MonadRandom m, MonadError e m, AsError e) => Alg -> KeyMaterial -> ByteString -> m ByteString
+    """
+    type(alg: Alg, key: KeyMaterial, message: bytes) -> JOSE[bytes]
+    case(Unsecured(), _, _) = JOSE.__pure__(b"")
+    case(alg, ECKeyMaterial(key), message if alg == curveAlgorithm(key.ecCrv)) =
+        _sign_ec(key, _hash_of(alg), message)
+    case(alg `isinstance` (_PKCS + _WITH_PSS), RSAKeyMaterial(key), message) =
+        _sign_rsa(alg, key, message)
+    case(alg `isinstance` _HMAC, OctKeyMaterial(key), message) =
+        hoistEither(_hmac(alg, key, message))
+    case(EdDSA(), OKPKeyMaterial(key), message) = hoistEither(_sign_okp(key, message))
+    case(alg, key, _) = failing(_mismatched(alg, key))
+
+
+def _verify_ec(
+    key: ECKeyParameters,
+    hash_: HashAlgorithm,
+    message: bytes,
+    signature: bytes,
+) -> bool =
+    (
+        len(signature) == 2 * size
+        and _ECDSA.verify(
+            hash_,
+            _ECDSA.PublicKey(curve(key.ecCrv), point(key)),
+            _ECDSA.Signature(
+                int.from_bytes(signature[:size], "big"),
+                int.from_bytes(signature[size:], "big"),
+            ),
+            message,
+        )
+    ) where:
+        size = _coordinate_bytes(key.ecCrv)
+
+
+case def _verify_okp:
+    type(key: OKPKeyParameters, message: bytes, signature: bytes) -> Either[Error, bool]
+    case(Ed25519Key(public, _), message, signature) =
+        fromCryptoFailable(_Ed25519.signature(signature)).__fmap__(
+            _Ed25519.verify$(public, message)
+        )
+    case(Ed448Key(public, _), message, signature) =
+        fromCryptoFailable(_Ed448.signature(signature)).__fmap__(
+            _Ed448.verify$(public, message)
+        )
+    case(_, _, _) = Left(AlgorithmMismatch("not an EdDSA key"))
+
+
+case def verify:
+    """
+    verify :: (MonadError e m, AsError e) => Alg -> KeyMaterial -> ByteString -> ByteString -> m Bool
+    -- whether the last is a signature of the message before it
+    """
+    type(
+        alg: Alg,
+        key: KeyMaterial,
+        message: bytes,
+        signature: bytes,
+    ) -> Either[Error, bool]
+    case(Unsecured(), _, _, signature) = Right(signature == b"")
+    case(alg, ECKeyMaterial(key), message, signature
+         if alg == curveAlgorithm(key.ecCrv)) =
+        Right(_verify_ec(key, _hash_of(alg), message, signature))
+    case(alg `isinstance` _PKCS, RSAKeyMaterial(key), message, signature) =
+        Right(_PKCS15.verify(Just(_hash_of(alg)), rsaPublicKey(key), message, signature))
+    case(alg `isinstance` _WITH_PSS, RSAKeyMaterial(key), message, signature) =
+        Right(_PSS.verify(
+            _PSS.defaultPSSParams(_hash_of(alg)), rsaPublicKey(key), message, signature,
+        ))
+    case(alg `isinstance` _HMAC, OctKeyMaterial(key), message, signature) =
+        _hmac(alg, key, message).__fmap__(constEq$(signature))
+    case(EdDSA(), OKPKeyMaterial(key), message, signature) =
+        _verify_okp(key, message, signature)
+    case(alg, key, _, _) = Left(_mismatched(alg, key))
+
+
+__all__ = [
+    "Crv",
+    "P_256",
+    "P_384",
+    "P_521",
+    "Secp256k1",
+    "curve",
+    "ECKeyParameters",
+    "point",
+    "ecPrivateKey",
+    "RSAPrivateKeyOthElem",
+    "RSAPrivateKeyOptionalParameters",
+    "RSAPrivateKeyParameters",
+    "RSAKeyParameters",
+    "toRSAPublicKeyParameters",
+    "toRSAKeyParameters",
+    "rsaPublicKey",
+    "rsaPrivateKey",
+    "OctKeyParameters",
+    "OKPCrv",
+    "Ed25519",
+    "Ed448",
+    "X25519",
+    "X448",
+    "OKPKeyParameters",
+    "Ed25519Key",
+    "Ed448Key",
+    "X25519Key",
+    "X448Key",
+    "KeyMaterial",
+    "ECKeyMaterial",
+    "RSAKeyMaterial",
+    "OctKeyMaterial",
+    "OKPKeyMaterial",
+    "asPublicKey",
+    "KeyMaterialGenParam",
+    "ECGenParam",
+    "RSAGenParam",
+    "OctGenParam",
+    "OKPGenParam",
+    "genEC",
+    "genRSA",
+    "genOKP",
+    "genKeyMaterial",
+    "ecParametersFromX509",
+    "ecParametersFromX509Priv",
+    "curveAlgorithm",
+    "sign",
+    "verify",
+]

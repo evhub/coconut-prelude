@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58ab7a13
+# __coconut_hash__ = 0x55b48ef6
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Control/Lens/Reified.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -143,6 +143,9 @@ class Lens(_coconut.NamedTuple("Lens", [("runLens", '_Type.Lens')]), Wrapper):  
         __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runLens,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #23 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #23 (line in Coconut source)
+        __iter_getitem__ = None  #23 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runLens',))  #23 (line in Coconut source)
 
 class IndexedLens(_coconut.NamedTuple("IndexedLens", [("runIndexedLens", '_Type.IndexedLens')]), Wrapper):  #27 (line in Coconut source)
@@ -169,6 +172,9 @@ class IndexedLens(_coconut.NamedTuple("IndexedLens", [("runIndexedLens", '_Type.
         __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runIndexedLens,) = _coconut.data_field_getters(1)  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #27 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #27 (line in Coconut source)
+        __iter_getitem__ = None  #27 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIndexedLens',))  #27 (line in Coconut source)
 
 class Traversal(_coconut.NamedTuple("Traversal", [("runTraversal", '_Type.Traversal')]), Wrapper):  #31 (line in Coconut source)
@@ -195,6 +201,9 @@ class Traversal(_coconut.NamedTuple("Traversal", [("runTraversal", '_Type.Traver
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runTraversal,) = _coconut.data_field_getters(1)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #31 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #31 (line in Coconut source)
+        __iter_getitem__ = None  #31 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runTraversal',))  #31 (line in Coconut source)
 
 class IndexedTraversal(_coconut.NamedTuple("IndexedTraversal", [("runIndexedTraversal", '_Type.IndexedTraversal')]), Wrapper):  #35 (line in Coconut source)
@@ -221,6 +230,9 @@ class IndexedTraversal(_coconut.NamedTuple("IndexedTraversal", [("runIndexedTrav
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runIndexedTraversal,) = _coconut.data_field_getters(1)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #35 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #35 (line in Coconut source)
+        __iter_getitem__ = None  #35 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIndexedTraversal',))  #35 (line in Coconut source)
 
 class Setter(_coconut.NamedTuple("Setter", [("runSetter", '_Type.Setter')]), Wrapper):  #39 (line in Coconut source)
@@ -247,6 +259,9 @@ class Setter(_coconut.NamedTuple("Setter", [("runSetter", '_Type.Setter')]), Wra
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runSetter,) = _coconut.data_field_getters(1)  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #39 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #39 (line in Coconut source)
+        __iter_getitem__ = None  #39 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runSetter',))  #39 (line in Coconut source)
 
 class IndexedSetter(_coconut.NamedTuple("IndexedSetter", [("runIndexedSetter", '_Type.IndexedSetter')]), Wrapper):  #43 (line in Coconut source)
@@ -273,6 +288,9 @@ class IndexedSetter(_coconut.NamedTuple("IndexedSetter", [("runIndexedSetter", '
         __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runIndexedSetter,) = _coconut.data_field_getters(1)  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #43 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #43 (line in Coconut source)
+        __iter_getitem__ = None  #43 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIndexedSetter',))  #43 (line in Coconut source)
 
 class Iso(_coconut.NamedTuple("Iso", [("runIso", '_Type.Iso')]), Wrapper):  #47 (line in Coconut source)
@@ -299,6 +317,9 @@ class Iso(_coconut.NamedTuple("Iso", [("runIso", '_Type.Iso')]), Wrapper):  #47 
         __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runIso,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #47 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #47 (line in Coconut source)
+        __iter_getitem__ = None  #47 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIso',))  #47 (line in Coconut source)
 
 class Prism(_coconut.NamedTuple("Prism", [("runPrism", '_Type.Prism')]), Wrapper):  #51 (line in Coconut source)
@@ -325,6 +346,9 @@ class Prism(_coconut.NamedTuple("Prism", [("runPrism", '_Type.Prism')]), Wrapper
         __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runPrism,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #51 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #51 (line in Coconut source)
+        __iter_getitem__ = None  #51 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runPrism',))  #51 (line in Coconut source)
 
 class Getter(_coconut.NamedTuple("Getter", [("runGetter", '_Type.Getter')]), Wrapper):  #55 (line in Coconut source)
@@ -353,6 +377,9 @@ class Getter(_coconut.NamedTuple("Getter", [("runGetter", '_Type.Getter')]), Wra
         __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runGetter,) = _coconut.data_field_getters(1)  #55 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #55 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #55 (line in Coconut source)
+        __iter_getitem__ = None  #55 (line in Coconut source)
 
     @classmethod  #61 (line in Coconut source)
     def __pure__(cls, x: T.Any) -> Getter:  #62 (line in Coconut source)
@@ -410,6 +437,9 @@ class IndexedGetter(_coconut.NamedTuple("IndexedGetter", [("runIndexedGetter", '
         __replace__ = _coconut.data_copy_replace  #84 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runIndexedGetter,) = _coconut.data_field_getters(1)  #84 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #84 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #84 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #84 (line in Coconut source)
+        __iter_getitem__ = None  #84 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IndexedGetter:  #87 (line in Coconut source)
         def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #87 (line in Coconut source)
@@ -479,6 +509,9 @@ class Fold(_coconut.NamedTuple("Fold", [("runFold", '_Type.Fold')]), Wrapper):  
         __replace__ = _coconut.data_copy_replace  #92 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runFold,) = _coconut.data_field_getters(1)  #92 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #92 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #92 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #92 (line in Coconut source)
+        __iter_getitem__ = None  #92 (line in Coconut source)
 
     @classmethod  #99 (line in Coconut source)
     def __pure__(cls, x: T.Any) -> Fold:  #100 (line in Coconut source)
@@ -550,6 +583,9 @@ class IndexedFold(_coconut.NamedTuple("IndexedFold", [("runIndexedFold", '_Type.
         __replace__ = _coconut.data_copy_replace  #129 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runIndexedFold,) = _coconut.data_field_getters(1)  #129 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #129 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #129 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #129 (line in Coconut source)
+        __iter_getitem__ = None  #129 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> IndexedFold:  #134 (line in Coconut source)
         return IndexedFold(  #134 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c23fb97
+# __coconut_hash__ = 0x8307ccaa
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Ersatz/Bits.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -288,6 +288,9 @@ class Bits(_coconut.NamedTuple("Bits", [("getBits", '_coconut.typing.Sequence[Bi
         __replace__ = _coconut.data_copy_replace  #91 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getBits,) = _coconut.data_field_getters(1)  #91 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #91 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #91 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #91 (line in Coconut source)
+        __iter_getitem__ = None  #91 (line in Coconut source)
 
     def __bits__(self) -> Bits:  #97 (line in Coconut source)
         return self  #97 (line in Coconut source)
@@ -434,6 +437,9 @@ class Bit1(_coconut.NamedTuple("Bit1", [("b0", 'Bit')]), Word):  #165 (line in C
         __replace__ = _coconut.data_copy_replace  #165 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b0,) = _coconut.data_field_getters(1)  #165 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #165 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #165 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #165 (line in Coconut source)
+        __iter_getitem__ = None  #165 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b0',))  #165 (line in Coconut source)
 class Bit2(_coconut.NamedTuple("Bit2", [("b1", 'Bit'), ("b0", 'Bit')]), Word):  #166 (line in Coconut source)
     __slots__ = ()  #166 (line in Coconut source)
@@ -457,6 +463,9 @@ class Bit2(_coconut.NamedTuple("Bit2", [("b1", 'Bit'), ("b0", 'Bit')]), Word):  
         __replace__ = _coconut.data_copy_replace  #166 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b1, b0,) = _coconut.data_field_getters(2)  #166 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #166 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #166 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #166 (line in Coconut source)
+        __iter_getitem__ = None  #166 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b1', 'b0'))  #166 (line in Coconut source)
 class Bit3(_coconut.NamedTuple("Bit3", [("b2", 'Bit'), ("b1", 'Bit'), ("b0", 'Bit')]), Word):  #167 (line in Coconut source)
     __slots__ = ()  #167 (line in Coconut source)
@@ -481,6 +490,9 @@ class Bit3(_coconut.NamedTuple("Bit3", [("b2", 'Bit'), ("b1", 'Bit'), ("b0", 'Bi
         __replace__ = _coconut.data_copy_replace  #167 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b2, b1, b0,) = _coconut.data_field_getters(3)  #167 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #167 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #167 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #167 (line in Coconut source)
+        __iter_getitem__ = None  #167 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b2', 'b1', 'b0'))  #167 (line in Coconut source)
 class Bit4(_coconut.NamedTuple("Bit4", [("b3", 'Bit'), ("b2", 'Bit'), ("b1", 'Bit'), ("b0", 'Bit')]), Word):  #168 (line in Coconut source)
     __slots__ = ()  #168 (line in Coconut source)
@@ -506,6 +518,9 @@ class Bit4(_coconut.NamedTuple("Bit4", [("b3", 'Bit'), ("b2", 'Bit'), ("b1", 'Bi
         __replace__ = _coconut.data_copy_replace  #168 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b3, b2, b1, b0,) = _coconut.data_field_getters(4)  #168 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #168 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #168 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #168 (line in Coconut source)
+        __iter_getitem__ = None  #168 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b3', 'b2', 'b1', 'b0'))  #168 (line in Coconut source)
 class Bit5(_coconut.NamedTuple("Bit5", [("b4", 'Bit'), ("b3", 'Bit'), ("b2", 'Bit'), ("b1", 'Bit'), ("b0", 'Bit')]), Word):  #169 (line in Coconut source)
     __slots__ = ()  #169 (line in Coconut source)
@@ -532,6 +547,9 @@ class Bit5(_coconut.NamedTuple("Bit5", [("b4", 'Bit'), ("b3", 'Bit'), ("b2", 'Bi
         __replace__ = _coconut.data_copy_replace  #169 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b4, b3, b2, b1, b0,) = _coconut.data_field_getters(5)  #169 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #169 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #169 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #169 (line in Coconut source)
+        __iter_getitem__ = None  #169 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b4', 'b3', 'b2', 'b1', 'b0'))  #169 (line in Coconut source)
 class Bit6(_coconut.NamedTuple("Bit6", [("b5", 'Bit'), ("b4", 'Bit'), ("b3", 'Bit'), ("b2", 'Bit'), ("b1", 'Bit'), ("b0", 'Bit')]), Word):  #170 (line in Coconut source)
     __slots__ = ()  #170 (line in Coconut source)
@@ -559,6 +577,9 @@ class Bit6(_coconut.NamedTuple("Bit6", [("b5", 'Bit'), ("b4", 'Bit'), ("b3", 'Bi
         __replace__ = _coconut.data_copy_replace  #170 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b5, b4, b3, b2, b1, b0,) = _coconut.data_field_getters(6)  #170 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #170 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #170 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #170 (line in Coconut source)
+        __iter_getitem__ = None  #170 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b5', 'b4', 'b3', 'b2', 'b1', 'b0'))  #170 (line in Coconut source)
 class Bit7(_coconut.NamedTuple("Bit7", [("b6", 'Bit'), ("b5", 'Bit'), ("b4", 'Bit'), ("b3", 'Bit'), ("b2", 'Bit'), ("b1", 'Bit'), ("b0", 'Bit')]), Word):  #171 (line in Coconut source)
     __slots__ = ()  #171 (line in Coconut source)
@@ -587,6 +608,9 @@ class Bit7(_coconut.NamedTuple("Bit7", [("b6", 'Bit'), ("b5", 'Bit'), ("b4", 'Bi
         __replace__ = _coconut.data_copy_replace  #171 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b6, b5, b4, b3, b2, b1, b0,) = _coconut.data_field_getters(7)  #171 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #171 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #171 (line in Coconut source)
+        __iter_getitem__ = None  #171 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b6', 'b5', 'b4', 'b3', 'b2', 'b1', 'b0'))  #171 (line in Coconut source)
 
 
@@ -619,6 +643,9 @@ class Bit8(_coconut.NamedTuple("Bit8", [("b7", 'Bit'), ("b6", 'Bit'), ("b5", 'Bi
         __replace__ = _coconut.data_copy_replace  #174 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (b7, b6, b5, b4, b3, b2, b1, b0,) = _coconut.data_field_getters(8)  #174 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #174 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #174 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #174 (line in Coconut source)
+        __iter_getitem__ = None  #174 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('b7', 'b6', 'b5', 'b4', 'b3', 'b2', 'b1', 'b0'))  #174 (line in Coconut source)
 
 

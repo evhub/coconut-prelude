@@ -1,0 +1,15 @@
+"""
+Crypto.JOSE (the jose package): signed messages and keys as JSON, as RFC 7515,
+7517, 7518, 7638, and 8037 describe them. Crypto.JWT, on these, has the tokens
+that most programs want.
+"""
+
+# (both are imported before anything is re-exported, since a type such as JWK
+# has the same name as its module)
+import prelude.Crypto.JOSE.JWK.Store as _Store
+import prelude.Crypto.JOSE.JWS as _JWS
+from prelude.Crypto.JOSE.JWK.Store import *  # NOQA (re-exported)
+from prelude.Crypto.JOSE.JWS import *  # NOQA (re-exported)
+
+
+__all__ = [*_JWS.__all__, *_Store.__all__]

@@ -1,0 +1,239 @@
+"""
+Text.Pandoc.Arbitrary: random documents, and parts of them, for QuickCheck.
+Import this for arbitrary(Pandoc), arbitrary(Inline), and so on.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.foldable import mapM
+from prelude.base.instances import instance
+from prelude.base.types import Just, nothing
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    choose,
+    elements,
+    frequency,
+    Gen,
+    listOf,
+    listOf1,
+    resize,
+    suchThat,
+    vectorOf,
+)
+from prelude.Text.Pandoc.Builder import (
+    Blocks,
+    Inlines,
+    setAuthors,
+    setDate,
+    setTitle,
+)
+from prelude.Text.Pandoc.Definition import *  # NOQA (this is about all of it)
+
+
+type _Weighted[A] = T.List[(int; Gen[A])]
+
+
+def _make(constructor: T.Any, *fields: Gen[T.Any]) -> Gen[T.Any] =
+    """Something whose fields are from these."""
+    mapM(ident, fields).__fmap__(xs => constructor(*xs))
+
+
+_string: Gen[str] = resize(8, listOf(frequency([
+    (9, elements([chr(i) for i in range(32, 128)])),
+    (1, elements([chr(i) for i in range(128, 10000)])),
+]))).__fmap__("".join)
+
+_attr: Gen[Attr] = _make(
+    (,),
+    elements(["", "loc"]),
+    elements([[], ["haskell"], ["c", "numberLines"]]),
+    elements([[], [("start", "22")], [("a", "11"), ("b_2", "a b c")]]),
+)
+
+_target: Gen[Target] = _make((,), _string, _string)
+
+
+def _lists(x: Gen[T.Any]) -> Gen[T.List[T.Any]] = listOf1(x).__fmap__(list)
+
+
+def _some(n: int, x: Gen[T.Any]) -> Gen[T.List[T.Any]] =
+    """Up to n of something."""
+    choose((0, n)).__bind__(k => vectorOf(k, x)).__fmap__(list)
+
+
+def _inline_list(n: int) -> Gen[T.List[Inline]] =
+    suchThat(_lists(_inline(n)), xs => xs[0] not in (Space(), SoftBreak()))
+
+
+def _inline(n: int) -> Gen[T.Any]:
+    """Text that's nested this deeply at most."""
+    flat: _Weighted[T.Any] = [
+        (60, _make(Str, _string)),
+        (40, pure(Space())),
+        (10, pure(SoftBreak())),
+        (10, pure(LineBreak())),
+        (10, _make(Code, _attr, _string)),
+        (5, elements([
+            RawInline(Format("html"), '<a id="eek">'),
+            RawInline(Format("latex"), "\\my{command}"),
+        ])),
+    ]
+    if n <= 1:
+        return frequency(flat)
+    inside = _inline_list(n - 1)
+    nested: _Weighted[T.Any] = [
+        *((10, _make(constructor, inside)) for constructor in (
+            Emph, Underline, Strong, Strikeout, Superscript, Subscript, SmallCaps
+        )),
+        (10, _make(Span, _attr, inside)),
+        (10, _make(Quoted, arbitrary(QuoteType), inside)),
+        (10, _make(Math, arbitrary(MathType), _string)),
+        (10, _make(Link, _attr, inside, _target)),
+        (10, _make(Image, _attr, inside, _target)),
+        (2, _make(Cite, arbitrary(type Citation[]), _inline_list(1))),
+        (2, _make(Note, resize(3, _lists(_block(n - 1))))),
+    ]
+    return frequency([*flat, *nested])
+
+
+def _list_attributes() -> Gen[ListAttributes] = _make(
+    (,),
+    suchThat(arbitrary(int), (.>0)),
+    arbitrary(ListNumberStyle),
+    arbitrary(ListNumberDelim),
+)
+
+
+def _block(n: int) -> Gen[T.Any]:
+    """A block that's nested this deeply at most."""
+    line = _inline_list(n - 1)
+    flat: _Weighted[T.Any] = [
+        (10, _make(Plain, line)),
+        (15, _make(Para, line)),
+        (5, _make(CodeBlock, _attr, _string)),
+        (3, _make(LineBlock, _lists(line))),
+        (2, elements([
+            RawBlock(Format("html"), "<div>\n*&amp;*\n</div>"),
+            RawBlock(Format("latex"), "\\begin[opt]{env}\nhi\n{\\end{env}"),
+        ])),
+        (5, _make(Header, choose((1, 6)), pure(nullAttr), line)),
+        (2, pure(HorizontalRule())),
+    ]
+    if n <= 0:
+        return frequency(flat)
+    inside = _lists(_block(n - 1))
+    nested: _Weighted[T.Any] = [
+        (5, _make(BlockQuote, inside)),
+        (5, _make(OrderedList, _list_attributes(), _lists(inside))),
+        (5, _make(BulletList, _lists(inside))),
+        (5, _make(DefinitionList, _lists(_make((,), line, _lists(inside))))),
+        (5, _make(Div, _attr, inside)),
+        (2, _table(n - 1)),
+        (2, _make(Figure, _attr, _caption(n - 1), inside)),
+    ]
+    return frequency([*flat, *nested])
+
+
+def _caption(n: int) -> Gen[T.Any] = _make(
+    Caption,
+    frequency([(1, pure(nothing)), (3, _inline_list(1).__fmap__(Just))]),
+    _some(2, _block(n)),
+)
+
+
+def _table(n: int) -> Gen[T.Any] = choose((1, 6)).__bind__(columns => _make(
+    Table,
+    _attr,
+    _caption(n),
+    vectorOf(columns, _make(
+        (,),
+        arbitrary(Alignment),
+        elements([ColWidthDefault(), ColWidth(1 / 3), ColWidth(0.25)]),
+    )).__fmap__(list),
+    _table_head(n),
+    _some(2, _table_body(n)),
+    _table_foot(n),
+))
+
+
+def _cell(n: int) -> Gen[T.Any] = _make(
+    Cell,
+    _attr,
+    arbitrary(Alignment),
+    choose((1, 2)).__fmap__(RowSpan),
+    choose((1, 2)).__fmap__(ColSpan),
+    _some(2, _block(n)),
+)
+
+
+def _row(n: int) -> Gen[T.Any] = _make(Row, _attr, _some(5, _cell(n)))
+
+
+def _table_head(n: int) -> Gen[T.Any] = _make(TableHead, _attr, _some(5, _row(n)))
+
+
+def _table_body(n: int) -> Gen[T.Any] = _make(
+    TableBody,
+    _attr,
+    choose((0, 5)).__fmap__(RowHeadColumns),
+    _some(2, _row(n)),
+    _some(5, _row(n)),
+)
+
+
+def _table_foot(n: int) -> Gen[T.Any] = _make(TableFoot, _attr, _some(5, _row(n)))
+
+
+def _citation() -> Gen[T.Any] = _make(
+    Citation,
+    listOf(elements("abcdefghijklmnopqrstuvwxyz0123456789_")).__fmap__("".join),
+    _inline_list(1),
+    _inline_list(1),
+    arbitrary(CitationMode),
+    arbitrary(int),
+    arbitrary(int),
+)
+
+
+def _meta() -> Gen[T.Any] = _make(
+    (title, authors, date) => (
+        Pandoc(nullMeta, [])
+        |> setDate$(date)
+        |> setAuthors$(list(filter(.unMany, authors)))
+        |> setTitle$(title)
+        |> .meta
+    ),
+    arbitrary(Inlines),
+    listOf(arbitrary(Inlines)),
+    arbitrary(Inlines),
+)
+
+
+def _arbitrary(tp: T.Any, gen: () -> Gen[T.Any]) -> None:
+    """Declare how a type's random values are made."""
+
+    @instance(tp)
+    class _Instance:
+        @staticmethod
+        def __arbitrary__(*_args: T.Any) -> Gen[T.Any] = gen()
+
+
+_arbitrary(Inline, => resize(3, _inline(2)))
+_arbitrary(Block, => resize(3, _block(2)))
+_arbitrary(Inlines, => listOf(arbitrary(Inline)).__fmap__(list ..> Inlines))
+_arbitrary(Blocks, => listOf(arbitrary(Block)).__fmap__(list ..> Blocks))
+_arbitrary(Caption, => resize(3, _caption(2)))
+_arbitrary(Cell, => resize(3, _cell(2)))
+_arbitrary(Row, => resize(3, _row(2)))
+_arbitrary(TableHead, => resize(3, _table_head(2)))
+_arbitrary(TableBody, => resize(3, _table_body(2)))
+_arbitrary(TableFoot, => resize(3, _table_foot(2)))
+_arbitrary(Citation, _citation)
+_arbitrary(Meta, _meta)
+_arbitrary(Pandoc, => resize(8, _make(
+    Pandoc, arbitrary(Meta), arbitrary(Blocks).__fmap__(.unMany)
+)))
+
+
+__all__ = []

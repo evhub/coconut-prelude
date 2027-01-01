@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe4e00371
+# __coconut_hash__ = 0x67bf9087
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Composition.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -151,6 +151,9 @@ class Procompose(_coconut.NamedTuple("Procompose", [("outer", 'T.Any'), ("inner"
         __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (outer, inner,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #22 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #22 (line in Coconut source)
+        __iter_getitem__ = None  #22 (line in Coconut source)
 
     def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Procompose:  #28 (line in Coconut source)
         return Procompose(  #28 (line in Coconut source)
@@ -293,6 +296,9 @@ class Rift(_coconut.NamedTuple("Rift", [("runRift", '_coconut.typing.Callable[[T
         __replace__ = _coconut.data_copy_replace  #120 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runRift,) = _coconut.data_field_getters(1)  #120 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #120 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #120 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #120 (line in Coconut source)
+        __iter_getitem__ = None  #120 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Rift:  #126 (line in Coconut source)
         return Rift(lambda p: lmap(f, self.runRift(lmap(g, p))))  #127 (line in Coconut source)

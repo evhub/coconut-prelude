@@ -1,0 +1,377 @@
+"""
+Codec.Xlsx.Types.Drawing (the xlsx package): pictures and charts on a sheet,
+each anchored somewhere.
+
+    Drawing([
+        simpleAnchorXY((1, 1), cmSize2D(8, 5), picture(1, FileInfo("cat.png", "image/png", png))),
+        simpleAnchorXY((1, 12), cmSize2D(12, 8), graphic(2, chart)),
+    ])
+
+Haskell's PicNonVisual and GraphNonVisual are what's in them, a
+NonVisualDrawingProperties.
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Drawing.Chart import ChartSpace
+from prelude.Codec.Xlsx.Types.Drawing.Common import (
+    Coordinate, LineProperties, NoFill, Point2D, PositiveSize2D, ShapeProperties,
+    Transform2D, UnqCoordinate,
+)
+from prelude.Codec.Xlsx.Types.Internal import (
+    NAMESPACES,
+    Attribute,
+    Child,
+    Content,
+    Element,
+    Invalid,
+    Part,
+    attributes_of,
+    child,
+    children,
+    document,
+    elements_of,
+    in_element,
+    is_named,
+    in_element_or,
+    maybe_in_element,
+    tag,
+)
+
+
+data FileInfo(filename: str, contentType: str, contents: bytes):
+    """
+    data FileInfo
+    -- a picture, in PNG or any other format that spreadsheets know
+    """
+
+
+# Where things are:
+
+
+data Marker(
+    col: T.Annotated[int, Content("xdr:col")],
+    colOff: T.Annotated[Coordinate, Content("xdr:colOff")],
+    row: T.Annotated[int, Content("xdr:row")],
+    rowOff: T.Annotated[Coordinate, Content("xdr:rowOff")],
+) from Part:
+    """
+    data Marker
+    -- a place in a cell, whose column and row are counted from 0
+    """
+
+
+def unqMarker(col: (int; int), row: (int; int)) -> Marker =
+    """
+    unqMarker :: (Int, Int) -> (Int, Int) -> Marker
+    -- from a column and how far into it, and a row and how far into it
+    """
+    Marker(col[0], UnqCoordinate(col[1]), row[0], UnqCoordinate(row[1]))
+
+
+#: data EditAs = EditAsTwoCell | EditAsOneCell | EditAsAbsolute
+type EditAs = T.Literal["twoCell", "oneCell", "absolute"]
+
+
+data AbsoluteAnchor(
+    pos: T.Annotated[Point2D, Child("xdr:pos")],
+    ext: T.Annotated[PositiveSize2D, Child("xdr:ext")],
+) from Part:
+    """AbsoluteAnchor :: Point2D -> PositiveSize2D -> Anchoring"""
+
+
+data OneCellAnchor(
+    from_: T.Annotated[Marker, Child("xdr:from")],
+    ext: T.Annotated[PositiveSize2D, Child("xdr:ext")],
+) from Part:
+    """OneCellAnchor :: Marker -> PositiveSize2D -> Anchoring"""
+
+
+data TwoCellAnchor(
+    from_: T.Annotated[Marker, Child("xdr:from")],
+    to: T.Annotated[Marker, Child("xdr:to")],
+    editAs: T.Annotated[EditAs, Attribute(always=True)] = "twoCell",
+) from Part:
+    """TwoCellAnchor :: Marker -> Marker -> EditAs -> Anchoring"""
+
+
+#: data Anchoring = AbsoluteAnchor { .. } | OneCellAnchor { .. } | TwoCellAnchor { .. }
+type Anchoring = AbsoluteAnchor | OneCellAnchor | TwoCellAnchor
+
+_ANCHORINGS: T.Dict[str, T.Any] = {
+    "xdr:absoluteAnchor": AbsoluteAnchor,
+    "xdr:oneCellAnchor": OneCellAnchor,
+    "xdr:twoCellAnchor": TwoCellAnchor,
+}
+
+
+# What's there:
+
+
+data NonVisualDrawingProperties(
+    id: int,
+    name: str,
+    description: T.Annotated[str?, Attribute("descr")] = None,
+    hidden: bool = False,
+    title: str? = None,
+) from Part:
+    """
+    data NonVisualDrawingProperties
+    -- each thing in a drawing has an id of its own (a DrawingElementId)
+    """
+
+
+#: data FillMode = FillTile | FillStretch
+type FillMode = T.Literal["tile", "stretch"]
+
+
+data BlipFillProperties[A](imageInfo: A? = None, fillMode: FillMode? = None):
+    """
+    data BlipFillProperties a
+    """
+
+
+data Picture[P](
+    nonVisual: NonVisualDrawingProperties,
+    blipFill: BlipFillProperties[P],
+    shapeProperties: ShapeProperties,
+    macro: str? = None,
+    published: bool = False,
+):
+    """Picture :: .. -> DrawingObject p g"""
+
+
+data Graphic[G](
+    nonVisual: NonVisualDrawingProperties,
+    chartSpace: G,
+    transform: Transform2D = Transform2D(),
+):
+    """Graphic :: GraphNonVisual -> g -> Transform2D -> DrawingObject p g"""
+
+
+#: data DrawingObject p g = Picture { .. } | Graphic { .. }
+type DrawingObject[P, G] = Picture[P] | Graphic[G]
+
+
+data ClientData(
+    locksWithSheet: T.Annotated[bool, Attribute("fLocksWithSheet")] = True,
+    printsWithSheet: T.Annotated[bool, Attribute("fPrintsWithSheet")] = True,
+) from Part:
+    """data ClientData"""
+
+
+data Anchor[P, G](
+    anchoring: Anchoring,
+    object: DrawingObject[P, G],
+    clientData: ClientData = ClientData(),
+):
+    """data Anchor p g"""
+
+
+data Drawing[P = FileInfo, G = ChartSpace](anchors: Anchor[P, G][]):
+    """
+    data GenericDrawing p g = Drawing { _xdrAnchors :: [Anchor p g] }
+    type Drawing = GenericDrawing FileInfo ChartSpace
+    """
+
+
+def picture(i: int, file: FileInfo) -> Picture[FileInfo] =
+    """
+    picture :: DrawingElementId -> FileInfo -> DrawingObject FileInfo c
+    """
+    Picture(
+        NonVisualDrawingProperties(i, file.filename),
+        BlipFillProperties(file, "stretch"),
+        ShapeProperties(
+            geometry="rect", fill=NoFill(), outline=LineProperties(NoFill())
+        ),
+    )
+
+
+def graphic(i: int, chart: ChartSpace) -> Graphic[ChartSpace] =
+    """A chart's Graphic, with a name made from its number (not in Haskell)."""
+    Graphic(NonVisualDrawingProperties(i, f"Chart {i}"), chart)
+
+
+def extractPictures(drawing: Drawing) -> T.List[(Anchoring; FileInfo)] =
+    """
+    extractPictures :: Drawing -> [(Anchoring, FileInfo)]
+    """
+    [
+        (
+            anchor.anchoring,
+            anchor.object.blipFill.imageInfo,
+        ) for anchor in drawing.anchors
+        if anchor.object `isinstance` Picture
+        and anchor.object.blipFill.imageInfo is not None
+    ]
+
+
+def simpleAnchorXY[P, G](
+    place: (int; int),
+    size: PositiveSize2D,
+    obj: DrawingObject[P, G],
+) -> Anchor[P, G] =
+    """
+    simpleAnchorXY :: (Int, Int) -> PositiveSize2D -> DrawingObject p g -> Anchor p g
+    -- in the corner of a cell, whose column and row are counted from 0
+    """
+    Anchor(OneCellAnchor(unqMarker((place[0], 0), (place[1], 0)), size), obj)
+
+
+# As XML, where pictures and charts are the ids of their files:
+
+
+case def _object_element:
+    type(obj: DrawingObject[str, str]) -> str
+    case(Picture(nonVisual, blipFill, shape, macro, published)) = tag(
+        "xdr:pic",
+        {"macro": macro, "fPublished": published or None},
+        tag(
+            "xdr:nvPicPr", {}, nonVisual.__toXML__("xdr:cNvPr"), tag("xdr:cNvPicPr", {})
+        ),
+        tag(
+            "xdr:blipFill",
+            {},
+            "" if blipFill.imageInfo is None
+            else tag("a:blip", {"r:embed": blipFill.imageInfo}),
+            "" if blipFill.fillMode is None else tag("a:" + blipFill.fillMode, {}),
+        ),
+        shape.__toXML__("xdr:spPr"),
+    )
+    case(Graphic(nonVisual, ref, transform)) = tag(
+        "xdr:graphicFrame",
+        {},
+        tag(
+            "xdr:nvGraphicFramePr",
+            {},
+            nonVisual.__toXML__("xdr:cNvPr"),
+            tag("xdr:cNvGraphicFramePr", {}),
+        ),
+        transform.__toXML__("xdr:xfrm"),
+        tag(
+            "a:graphic",
+            {},
+            tag(
+                "a:graphicData",
+                {"uri": NAMESPACES["c"]},
+                tag("c:chart", {"r:id": ref}),
+            ),
+        ),
+    )
+
+
+def _anchor_element(anchor: Anchor[str, str]) -> str =
+    tag(
+        next(
+            name for name, tp in _ANCHORINGS.items() if anchor.anchoring `isinstance` tp
+        ),
+        attributes_of(anchor.anchoring),
+        elements_of(anchor.anchoring),
+        _object_element(anchor.object),
+        anchor.clientData.__toXML__("xdr:clientData"),
+    )
+
+
+def drawingToDocument(drawing: Drawing[str, str]) -> bytes =
+    """
+    toDocument :: UnresolvedDrawing -> Document
+    """
+    document("xdr a r c", "xdr:wsDr", {}, *map(_anchor_element, drawing.anchors))
+
+
+def _inside(element: Element, *names: str) -> Element:
+    found = children(element, *names)
+    if not found:
+        raise Invalid(f"no {names[-1]}")
+    return found[0]
+
+
+def _read_picture(element: Element) -> Picture[str] =
+    Picture(
+        NonVisualDrawingProperties.__fromXML__(
+            _inside(element, "xdr:nvPicPr", "xdr:cNvPr")
+        ),
+        BlipFillProperties(
+            next((
+                found for blip in children(fill, "a:blip")
+                for found in (maybe_in_element(blip, "r:embed", str),) if found
+            ), None),
+            (
+                "stretch" if child(fill, "a:stretch") is not None
+                else "tile" if child(fill, "a:tile") is not None
+                else None
+            ),
+        ),
+        ShapeProperties.__fromXML__(_inside(element, "xdr:spPr")),
+        maybe_in_element(element, "macro", str),
+        in_element_or(element, "fPublished", bool, False),
+    ) where:
+        fill = _inside(element, "xdr:blipFill")
+
+
+def _read_graphic(element: Element) -> Graphic[str] =
+    Graphic(
+        NonVisualDrawingProperties.__fromXML__(
+            _inside(element, "xdr:nvGraphicFramePr", "xdr:cNvPr")
+        ),
+        in_element(
+            _inside(element, "a:graphic", "a:graphicData", "c:chart"), "r:id", str
+        ),
+        Transform2D.__fromXML__(_inside(element, "xdr:xfrm")),
+    )
+
+
+def _read_anchor(anchoring: T.Any, element: Element) -> Anchor[str, str]$[]:
+    # (only one with something that's known here is kept: others are shapes and groups)
+    data_element = child(element, "xdr:clientData")
+    client_data = (
+        ClientData() if data_element is None else ClientData.__fromXML__(data_element)
+    )
+    return [
+        Anchor(anchoring.__fromXML__(element), read(el), client_data)
+        for el in element
+        for name, read in (
+            ("xdr:pic", _read_picture),
+            ("xdr:graphicFrame", _read_graphic),
+        )
+        if el `is_named` name
+    ]
+
+
+def drawingFromElement(element: Element) -> Drawing[str, str] =
+    """
+    fromCursor :: Cursor -> [UnresolvedDrawing]
+    """
+    Drawing([
+        anchor for el in element
+        for name, tp in _ANCHORINGS.items() if el `is_named` name
+        for anchor in _read_anchor(tp, el)
+    ])
+
+
+__all__ = [
+    "FileInfo",
+    "Marker",
+    "unqMarker",
+    "EditAs",
+    "AbsoluteAnchor",
+    "OneCellAnchor",
+    "TwoCellAnchor",
+    "Anchoring",
+    "NonVisualDrawingProperties",
+    "FillMode",
+    "BlipFillProperties",
+    "Picture",
+    "Graphic",
+    "DrawingObject",
+    "ClientData",
+    "Anchor",
+    "Drawing",
+    "picture",
+    "graphic",
+    "extractPictures",
+    "simpleAnchorXY",
+    "drawingToDocument",
+    "drawingFromElement",
+]

@@ -1,0 +1,92 @@
+"""
+Crypto.PubKey.ECC.DH (the crypton package): a secret that two people can both
+work out, from their own number and the other's point, while nobody who sees
+the points can.
+
+    getShared(curve, mine, calculatePublic(curve, theirs)) == getShared(
+        curve, theirs, calculatePublic(curve, mine)
+    )
+"""
+
+from prelude.base.io import IO
+from prelude.Crypto.Error import (
+    CryptoError_PointCoordinatesInvalid,
+    CryptoError_PointSubgroupInvalid,
+    CryptoError_ScalarMultiplicationInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+    throwCryptoError,
+)
+from prelude.Crypto.PubKey.ECC.Prim import (
+    isPointInSubgroup,
+    isPointValid,
+    pointBaseMul,
+    pointMul,
+    scalarGenerate,
+)
+from prelude.Crypto.PubKey.ECC.Types import (
+    Curve,
+    curveSizeBits,
+    Point,
+    PrivateNumber,
+    PublicPoint,
+)
+from prelude.Data.ByteArray import ScrubbedBytes
+
+
+data SharedKey(getSharedKey: ScrubbedBytes):
+    """
+    newtype SharedKey = SharedKey ScrubbedBytes
+    -- to be hashed (Crypto.KDF.HKDF), rather than used as it is
+    """
+
+    def __bytes__(self) -> bytes = bytes(self.getSharedKey)
+
+
+def generatePrivate(curve: Curve) -> IO[PrivateNumber] =
+    """generatePrivate :: MonadRandom m => Curve -> m PrivateNumber"""
+    scalarGenerate(curve)
+
+
+def calculatePublic(curve: Curve, d: PrivateNumber) -> PublicPoint =
+    """calculatePublic :: Curve -> PrivateNumber -> PublicPoint"""
+    pointBaseMul(curve, d)
+
+
+def getShared(curve: Curve, d: PrivateNumber, q: PublicPoint) -> SharedKey =
+    """
+    getShared :: Curve -> PrivateNumber -> PublicPoint -> SharedKey
+    -- an error if q isn't a point that can be used
+    """
+    throwCryptoError(tryGetShared(curve, d, q))
+
+
+def tryGetShared(
+    curve: Curve,
+    d: PrivateNumber,
+    q: PublicPoint,
+) -> CryptoFailable[SharedKey]:
+    """
+    tryGetShared :: Curve -> PrivateNumber -> PublicPoint -> CryptoFailable SharedKey
+    """
+    if not isPointValid(curve, q):
+        return CryptoFailed(CryptoError_PointCoordinatesInvalid())
+    if not isPointInSubgroup(curve, q):
+        return CryptoFailed(CryptoError_PointSubgroupInvalid())
+    match pointMul(curve, d, q):
+        case Point(x, _):
+            return CryptoPassed(SharedKey(ScrubbedBytes(
+                x.to_bytes((curveSizeBits(curve) + 7) // 8, "big")
+            )))
+        case _:
+            return CryptoFailed(CryptoError_ScalarMultiplicationInvalid())
+
+
+__all__ = [
+    "SharedKey",
+    "generatePrivate",
+    "calculatePublic",
+    "getShared",
+    "tryGetShared",
+]

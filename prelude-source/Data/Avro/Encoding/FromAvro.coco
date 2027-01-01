@@ -1,0 +1,628 @@
+"""
+Data.Avro.Encoding.FromAvro (the avro package): values from Avro's bytes. They're
+first read with a ReadSchema, as a Value, which fromAvro then makes a type from.
+
+A type of your own can be read in another way with a static method __fromAvro__,
+which is given a Value (and the type's arguments, if it's generic). It can raise a
+SchemaError:
+
+    data Celsius(degrees: float):
+        @staticmethod
+        def __fromAvro__(value: Value) -> Celsius = Celsius(readAvro(float, value))
+"""
+
+import collections.abc as _abc
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+from io import BytesIO as _BytesIO
+from struct import unpack as _unpack
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.Avro.HasAvroSchema import schemaFor
+from prelude.Data.Avro.Internal.Logical import from_bytes, from_raw
+from prelude.Data.Avro.Internal.Names import (
+    fields_of, has_fields, is_enum, name_of, owner_of, plain, symbols_of, variants_of,
+)
+import prelude.Data.Avro.Schema.ReadSchema as _R
+from prelude.Data.Avro.Schema.ReadSchema import ReadSchema, extractBindings, fromSchema
+import prelude.Data.Avro.Schema.Schema as _S
+from prelude.Data.Avro.Schema.Schema import (
+    DefaultValue, LogicalType, SchemaError, TypeName,
+)
+import prelude.Data.Fixed as _Fixed
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, UTCTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, timeToTimeOfDay
+import prelude.Data.UUID as _UUID
+from prelude.typevars import TypeForm
+from prelude.util import field_defaults, type_parts
+
+
+union Value:
+    """
+    data Value
+    -- what was read, with the schemas that say what it means
+    """
+    data Null()
+    data Boolean(value: bool)
+    data Int(schema: ReadSchema, value: int)
+    data Long(schema: ReadSchema, value: int)
+    data Float(schema: ReadSchema, value: float)
+    data Double(schema: ReadSchema, value: float)
+    data Bytes(schema: ReadSchema, value: bytes)
+    data String(schema: ReadSchema, value: str)
+    data Array(values: T.List[Value])
+    data Map(items: T.Mapping[str, Value])
+    data Record(schema: ReadSchema, values: T.List[Value])
+    data Union(schema: ReadSchema, index: int, value: Value)
+    data Fixed(schema: ReadSchema, value: bytes)
+    data Enum(schema: ReadSchema, index: int, symbol: str)
+
+
+class FromAvro(T.Protocol):
+    """
+    class FromAvro a where fromAvro :: Value -> Either String a
+    -- overridden by __fromAvro__
+    """
+    @staticmethod
+    def __fromAvro__(value: Value, /) -> T.Any: ...
+
+
+case def describeValue:
+    """
+    describeValue :: Value -> String
+    """
+    type(value: Value) -> str
+    case(Null()) = "null"
+    case(Array(xs)) = f"an array of {len(xs)}"
+    case(Map(xs)) = f"a map of {len(xs)}"
+    case(Record(schema, _)) = f"the record {T.cast(T.Any, schema).name}"
+    case(Union(_, _, x)) = f"{describeValue(x)} (in a union)"
+    case(Enum(schema, _, symbol)) = (
+        f"{symbol} from the enum {T.cast(T.Any, schema).name}"
+    )
+    case(Fixed(schema, _)) = f"the fixed {T.cast(T.Any, schema).name}"
+    case(x) = f"the {type(x).__name__.lower()} {T.cast(T.Any, x).value!r}"
+
+
+# Reading bytes:
+
+
+type Reader[A] = _BytesIO -> A
+
+
+def exactly(size: int, source: _BytesIO) -> bytes:
+    """Some bytes, if there are as many."""
+    bs = source.read(size) if size >= 0 else b""
+    if len(bs) != size:
+        raise SchemaError("not enough bytes" if size >= 0 else f"a length of {size}")
+    return bs
+
+
+def get_long(source: _BytesIO) -> int:
+    """A number in groups of seven bits, whose lowest one is the sign."""
+    n = _groups(0, 0, source)
+    return n >> 1 ^ -(n & 1)
+
+
+def _groups(before: int, shift: int, source: _BytesIO) -> int:
+    byte = exactly(1, source)[0]
+    if byte < 128:
+        return before | byte << shift
+    if shift >= 63:
+        raise SchemaError("a number that's too long")
+    return _groups(before | (byte & 127) << shift, shift + 7, source)
+
+
+def get_bytes(source: _BytesIO) -> bytes = exactly(get_long(source), source)
+
+
+def get_string(source: _BytesIO) -> str:
+    try:
+        return get_bytes(source).decode("utf-8")
+    except UnicodeDecodeError as problem:
+        raise SchemaError(f"a string that isn't UTF-8: {problem}") from None
+
+
+def get_blocks[A](item: Reader[A], source: _BytesIO) -> T.List[A] =
+    """An array's or a map's elements, which come in blocks that end with an empty one."""
+    [item(source) for size in iter(() => _block_size(source), 0) for _ in range(size)]
+
+
+def _block_size(source: _BytesIO) -> int:
+    size = get_long(source)
+    if size < 0:
+        # (then it's followed by how many bytes there are, to skip them)
+        get_long(source)
+    return abs(size)
+
+
+_FLOATS: T.Dict[_R.NumberSource, Reader[float]] = {
+    "int": get_long ..> float,
+    "long": get_long ..> float,
+    "float": exactly$(4) ..> _unpack$("<f") ..> .[0],
+    "double": exactly$(8) ..> _unpack$("<d") ..> .[0],
+}
+
+
+def getValue(schema: ReadSchema) -> Reader[Value] =
+    """
+    getValue :: ReadSchema -> Get Value
+    -- here it's a function of an io.BytesIO, and raises a SchemaError
+    """
+    _reader_of(extractBindings(schema), schema)
+
+
+def _reader_of(
+    env: T.Mapping[TypeName, ReadSchema],
+    schema: ReadSchema,
+) -> Reader[Value]:
+    match schema:
+        case _R.Null():
+            return const(Null())
+        case _R.Boolean():
+            return exactly$(1) ..> .__ne__(b"\0") ..> Boolean
+        case _R.Int(_):
+            return get_long ..> Int$(schema)
+        case _R.Long(_, _):
+            return get_long ..> Long$(schema)
+        case _R.Float(source):
+            return _FLOATS[source] ..> Float$(schema)
+        case _R.Double(source):
+            return _FLOATS[source] ..> Double$(schema)
+        case _R.Bytes(_):
+            return get_bytes ..> Bytes$(schema)
+        case _R.String(_):
+            return get_string ..> String$(schema)
+        case _R.Fixed(_, size, _, _):
+            return exactly$(size) ..> Fixed$(schema)
+        case _R.Array(item):
+            return get_blocks$(_reader_of(env, item)) ..> Array
+        case _R.Map(values):
+            value = _reader_of(env, values)
+            return get_blocks$(s => (get_string(s), value(s))) ..> frozendict ..> Map
+        case _R.NamedType(name):
+            if name not in env:
+                raise SchemaError(f"there's no type called {name}")
+            # (not until it's needed, since it can be inside of itself)
+            later = memoize(1)(() => _reader_of(env, env[name]))
+            return s => later()(s)
+        case _R.Enum(name, symbols, _):
+            return get_long ..> (i => Enum(schema, i, _nth(name, symbols, i)))
+        case _R.Union(options):
+            readers = [(i, _reader_of(env, option)) for i, option in options]
+            return s => _get_option(schema, readers, s)
+        case _R.FreeUnion(i, ty):
+            return _reader_of(env, ty) ..> Union$(schema, i)
+        case _R.Record(_, fields, _):
+            return _get_record$(
+                schema,
+                [(field.fldStatus, _reader_of(env, field.fldType)) for field in fields],
+                _positions(fields),
+            )
+
+
+def _nth[A](what: T.Any, xs: A[], i: int) -> A:
+    if not 0 <= i < len(xs):
+        raise SchemaError(f"{what} doesn't have a number {i}")
+    return xs[i]
+
+
+def _get_option(
+    schema: ReadSchema,
+    readers: (int; Reader[Value])[],
+    source: _BytesIO,
+) -> Value =
+    Union(schema, i, read(source)) where:
+        i, read = _nth("a union", readers, get_long(source))
+
+
+def _positions(fields: _R.ReadField[]) -> T.List[int] =
+    """Where each of the reader's fields is among those that are read."""
+    (
+        order
+        |> filter$((>=)$(?, 0) <.. .[0])
+        |> sorted
+        |> map$(.[1])
+        |> list
+    ) where:
+        order = [(_position(field.fldStatus), i) for i, field in enumerate(fields)]
+
+
+case def _position:
+    type(status: _R.FieldStatus) -> int
+    case(_R.AsIs(i)) = i
+    case(_R.Defaulted(i, _)) = i
+    case(_R.Ignored()) = -1
+
+
+def _get_record(
+    schema: ReadSchema,
+    readers: (_R.FieldStatus; Reader[Value])[],
+    positions: int[],
+    source: _BytesIO,
+) -> Value =
+    Record(schema, [read[i] for i in positions]) where:
+        read = [
+            default_value(status.default) if status `isinstance` _R.Defaulted
+            else reader(source)
+            for status, reader in readers
+        ]
+
+
+case def default_value:
+    """
+    convertValue :: DefaultValue -> Value
+    """
+    type(default: DefaultValue) -> Value
+    case(_S.DNull()) = Null()
+    case(_S.DBoolean(x)) = Boolean(x)
+    case(_S.DInt(s, x)) = Int(fromSchema(s), x)
+    case(_S.DLong(s, x)) = Long(fromSchema(s), x)
+    case(_S.DFloat(s, x)) = Float(fromSchema(s), x)
+    case(_S.DDouble(s, x)) = Double(fromSchema(s), x)
+    case(_S.DBytes(s, x)) = Bytes(fromSchema(s), x)
+    case(_S.DString(s, x)) = String(fromSchema(s), x)
+    case(_S.DFixed(s, x)) = Fixed(fromSchema(s), x)
+    case(_S.DEnum(s, i, x)) = Enum(fromSchema(s), i, x)
+    case(_S.DArray(xs)) = Array([*map(default_value, xs)])
+    case(_S.DMap(xs)) = Map(fd{key: default_value(x) for key, x in xs.items()})
+    case(_S.DUnion(options, s, x)) = Union(
+        fromSchema(_S.Union(options)), [*options].index(s), default_value(x)
+    )
+    case(_S.DRecord(s, xs)) =
+        Record(
+            fromSchema(s), [default_value(xs[field.fldName]) for field in fields]
+        ) where:
+            fields = T.cast(T.Any, s).fields
+
+
+# Types from values:
+
+
+def fromAvro[A](tp: TypeForm[A], value: Value) -> Either[str, A]:
+    """
+    fromAvro :: FromAvro a => Value -> Either String a
+    -- T.Any gives whatever Python has that's most like it, such as a dict for a
+    --  record
+    """
+    try:
+        return Right(readAvro(tp, value))
+    except SchemaError as problem:
+        return Left(str(problem))
+
+
+def readAvro[A](tp: TypeForm[A], value: Value) -> A =
+    """What fromAvro gives, or a SchemaError."""
+    _maker(tp)(value)
+
+
+def _cannot(tp: T.Any, value: Value) -> T.NoReturn:
+    raise SchemaError(
+        f"expected {getattr(type_parts(tp)[0], '__name__', tp)}, but got {describeValue(value)}"
+    )
+
+
+case def logical_type:
+    """What a value's schema says that it means."""
+    type(schema: ReadSchema) -> LogicalType?
+    case(_R.Int(logical)) = logical
+    case(_R.Long(_, logical)) = logical
+    case(_R.Bytes(logical)) = logical
+    case(_R.String(logical)) = logical
+    case(_R.Fixed(_, _, logical, _)) = logical
+    case(_) = None
+
+
+case def toPlain:
+    """A value as Python has it, where a record is a dict, and an enum a str."""
+    type(value: Value) -> T.Any
+    case(Null()) = None
+    case(Boolean(x)) = x
+    case(Array(xs)) = [toPlain(x) for x in xs]
+    case(Map(xs)) = {key: toPlain(x) for key, x in xs.items()}
+    case(x `isinstance` Record) =
+        {name: toPlain(y) for name, y in zip(_field_names(x), x.values)}
+    case(Union(_, _, x)) = toPlain(x)
+    case(Enum(_, _, symbol)) = symbol
+    case(x) = _meant(x)
+
+
+def _meant(x: T.Any) -> T.Any = from_raw(logical_type(x.schema), x.value)
+
+
+def _field_names(record: T.Any) -> T.List[str] =
+    """The names of a record's fields, in the order of its values."""
+    [record.schema.fields[i].fldName for i in _positions(record.schema.fields)]
+
+
+type Maker = Value -> T.Any
+
+
+def _is_class(origin: T.Any, classes: T.Any) -> bool =
+    origin `isinstance` type and origin `issubclass` classes
+
+
+def _arg(args: T.Any[], i: int) -> T.Any = args[i] if i < len(args) else T.Any
+
+
+@memoize(None)
+def _maker(tp: T.Any) -> Maker:
+    """How to make a type from values."""
+    origin, args = type_parts(plain(tp))
+    return _maker_from(tp, origin, args)
+
+
+case def _maker_from:
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...]) -> Maker
+    case(_, origin, args if origin `defines` "__fromAvro__") =
+        value => method(origin, "__fromAvro__")(value, *args)
+    case(_, origin, _ if origin in (T.Any, object)) = toPlain
+    case(
+        tp,
+        origin,
+        args,
+        if origin in (None, type(None)) or origin is tuple and not args
+    ) =
+        _when(tp, (Null,), const(None if origin is not tuple else ()))
+    case(tp, ==bool, _) = _when(tp, (Boolean,), .value)
+    case(tp, origin, _ if origin is int or origin `_is_class` FixedInt) =
+        _when(tp, (Int, Long), .value ..> _in_range$(tp, origin))
+    case(tp, ==float, _) = _when(tp, (Double, Float, Long, Int), .value ..> float)
+    case(tp, ==str, _) = _when(tp, (String, Bytes, Enum), _as_text)
+    case(tp, ==bytes, _) = _when(tp, (Bytes, Fixed, String), x => _as_bytes(x.value))
+    case(tp, origin, _ if origin in (Day, DiffTime, UTCTime, LocalTime, _UUID.UUID)) =
+        value => _meant_as(tp, origin, value)
+    case(tp, ==TimeOfDay, _) =
+        value => timeToTimeOfDay(_meant_as(tp, DiffTime, value))
+    case(
+        tp,
+        origin,
+        _,
+        if origin in (_Fraction, _Decimal) or origin `_is_class` _Fixed.Fixed
+    ) =
+        _when(tp, (Int, Long, Bytes, Fixed), _decimal$(tp, origin))
+    case(_, origin, args if origin in (Maybe, Just)) =
+        value => nothing if _without_union(value) `isinstance` Null else Just(
+            _maker(_arg(args, 0))(_without_union(value))
+        )
+    case(_, ==Identity, args) = (
+        value => Identity(_maker(_arg(args, 0))(_without_union(value)))
+    )
+    case(tp, ==Either, args) = value => _either(tp, args, value)
+    case(tp, ==T.Union, args) = value => _any_of(tp, args, value)
+    case(tp, origin, args if origin `_is_class` _abc.Mapping) =
+        _when(
+            tp, (Map,), .items ..> (xs => fd{key: make(x) for key, x in xs.items()})
+        ) where:
+            make = _maker(_arg(args, 1))
+    case(tp, origin, _ if is_enum(origin)) = _when(
+        tp, (Enum, String), _enum$(tp, origin)
+    )
+    case(tp, origin, args if variants_of(origin) and owner_of(origin) is origin) =
+        value => _variant(tp, origin, args, value)
+    case(_, origin, args if origin `_is_class` Wrapper) =
+        value => origin(_maker(fields_of(origin, args)[0].tp)(value))
+    case(tp, origin, args if origin `isinstance` type and has_fields(origin)) =
+        value => _record(tp, origin, args, value)
+    case(tp, ==tuple, (item, ==(...))) = _when(tp, (Array,), _many$(tuple, item))
+    case(tp, ==NonEmpty, args) = _when(tp, (Array,), _many$(_non_empty, _arg(args, 0)))
+    case(tp, origin, args if origin `_is_class` Seq) =
+        _when(tp, (Array,), _many$(xs => Seq(*xs), _arg(args, 0)))
+    case(tp, origin, args if origin `_is_class` _abc.Set) =
+        _when(tp, (Array,), _many$(frozenset, _arg(args, 0)))
+    case(
+        tp,
+        origin,
+        args,
+        if origin `_is_class` _abc.Iterable or origin is _abc.Iterable
+    ) =
+        _when(tp, (Array,), _many$(ident, _arg(args, 0)))
+    case(_, origin, _) = noInstance("FromAvro", origin)
+
+
+def _without_union(value: Value) -> Value = (
+    value.value if value `isinstance` Union else value
+)
+
+
+def _when(tp: T.Any, kinds: T.Tuple[type, ...], make: T.Any -> T.Any) -> Maker =
+    """Something from a value that's one of some kinds of them."""
+    def (value) => _made(tp, kinds, make, value, _without_union(value))
+
+
+def _made(
+    tp: T.Any,
+    kinds: T.Any,
+    make: T.Any -> T.Any,
+    value: Value,
+    inner: Value,
+) -> T.Any =
+    make(inner) if inner `isinstance` kinds else _cannot(tp, value)
+
+
+def _in_range(tp: T.Any, cls: T.Any, n: int) -> T.Any:
+    x = cls(n)
+    if x != n:
+        raise SchemaError(f"{n} doesn't fit into {getattr(cls, '__name__', tp)}")
+    return x
+
+
+def _as_text(x: T.Any) -> str:
+    try:
+        return (
+            x.symbol if x `isinstance` Enum
+            else x.value if x `isinstance` String
+            else x.value.decode("utf-8")
+        )
+    except UnicodeDecodeError as problem:
+        raise SchemaError(str(problem)) from None
+
+
+def _as_bytes(x: str | bytes) -> bytes = x if x `isinstance` bytes else x.encode("utf-8")
+
+
+def _meant_as(tp: T.Any, cls: type, value: Value) -> T.Any:
+    """What a logical type gives, if it's of a class."""
+    meant = toPlain(value)
+    return meant if meant `isinstance` cls else _cannot(tp, value)
+
+
+def _decimal(tp: T.Any, cls: T.Any, x: T.Any) -> T.Any =
+    match logical_type(x.schema):
+        case _S.Decimal(_, scale) = (
+            _Decimal(n).scaleb(-scale)
+            if cls is _Decimal
+            else cls(_Fraction(n, 10**scale))
+        )
+        # (a number without a scale is in units of the type's own)
+        case None if cls `_is_class` _Fixed.Fixed = cls.MkFixed(n)
+        case _ = _cannot(tp, x)
+    where:
+        n = from_bytes(x.value)
+
+
+def _either(tp: T.Any, args: T.Any[], value: Value) -> T.Any =
+    match value:
+        case Union(_, 0, x) = Left(_maker(_arg(args, 0))(x))
+        case Union(_, 1, x) = Right(_maker(_arg(args, 1))(x))
+        case _ = _cannot(tp, value)
+
+
+def _any_of(tp: T.Any, args: T.Any[], value: Value) -> T.Any:
+    """
+    What one of some types makes of a value: the one whose schema is most like its
+    own, or else the first that can.
+    """
+    inner = _without_union(value)
+    alike = [arg for arg in args if _kind(inner) in _kinds_of(arg)]
+    tried = [
+        result
+        for arg in (*alike, *args)
+        for result in (safe_call(_maker(arg), inner),)
+        if result
+    ]
+    return tried[0].result if tried else _cannot(tp, value)
+
+
+def _kind(value: Value) -> T.Any =
+    """What tells a value from others: its name, or its logical type, or its kind."""
+    (
+        T.cast(T.Any, value.schema).name if value `isinstance` (Record, Enum, Fixed)
+        else type(value).__name__ if value `isinstance` (Null, Boolean, Array, Map)
+        else (type(value).__name__, logical_type(T.cast(T.Any, value).schema))
+    )
+
+
+@memoize(None)
+def _kinds_of(tp: T.Any) -> T.Tuple[T.Any, ...] =
+    tuple(
+        option.name if option `isinstance` (_S.Record, _S.Enum, _S.Fixed)
+        else type(option).__name__ if option `isinstance` (
+            _S.Null, _S.Boolean, _S.Array, _S.Map
+        )
+        else (type(option).__name__, _S.logicalTypeOf(option))
+        for option in options
+    ) where:
+        schema = schemaFor(tp)
+        options = schema.options if schema `isinstance` _S.Union else (schema,)
+
+
+def _enum(tp: T.Any, cls: T.Any, x: T.Any) -> T.Any:
+    symbol = x.symbol if x `isinstance` Enum else x.value
+    symbols = symbols_of(cls)
+    return (
+        variants_of(cls)[symbols.index(symbol)]()
+        if symbol in symbols
+        else _cannot(tp, x)
+    )
+
+
+def _variant(
+    tp: T.Any,
+    union_of: T.Any,
+    args: T.Tuple[T.Any, ...],
+    value: Value,
+) -> T.Any:
+    """A union's constructor, by the name of the record."""
+    inner = _without_union(value)
+    name = T.cast(T.Any, inner.schema).name if inner `isinstance` Record else None
+    found = [con for con in variants_of(union_of) if name_of(con, args) == name]
+    return _record(tp, found[0], args, inner, union_of) if found else _cannot(tp, value)
+
+
+def _record(
+    tp: T.Any,
+    cls: T.Any,
+    args: T.Tuple[T.Any, ...],
+    value: Value,
+    owner: T.Any = None,
+) -> T.Any:
+    """A data type from a record, by the names of its fields."""
+    inner = _without_union(value)
+    if not inner `isinstance` Record:
+        _cannot(tp, value)
+    values = dict(zip(_field_names(inner), inner.values))
+    fields = fields_of(cls, args, owner ?? owner_of(cls))
+    missing = [
+        field.name for field in fields
+        if field.name not in values and field.attribute not in field_defaults(cls)
+    ]
+    if missing:
+        raise SchemaError(f"{describeValue(inner)} doesn't have {', '.join(missing)}")
+    return cls(**{
+        field.attribute: _maker(field.tp)(values[field.name])
+        for field in fields if field.name in values
+    })
+
+
+def _many(back: T.List[T.Any] -> T.Any, tp: T.Any, x: T.Any) -> T.Any =
+    back([make(item) for item in x.values]) where:
+        make = _maker(tp)
+
+
+def _non_empty(xs: T.List[T.Any]) -> NonEmpty[T.Any]:
+    if not xs:
+        raise SchemaError("expected at least one element")
+    return NonEmpty(xs[0], xs[1:])
+
+
+__all__ = [
+    "Value",
+    "Null",
+    "Boolean",
+    "Int",
+    "Long",
+    "Float",
+    "Double",
+    "Bytes",
+    "String",
+    "Array",
+    "Map",
+    "Record",
+    "Union",
+    "Fixed",
+    "Enum",
+    "FromAvro",
+    "describeValue",
+    "Reader",
+    "exactly",
+    "get_long",
+    "get_bytes",
+    "get_string",
+    "get_blocks",
+    "getValue",
+    "default_value",
+    "fromAvro",
+    "readAvro",
+    "logical_type",
+    "toPlain",
+    "Maker",
+]

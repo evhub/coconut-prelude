@@ -1,0 +1,198 @@
+"""
+Text.Pandoc.MetaFields: the fields of a document's metadata, in the order that
+they were added in. They're frozendicts, which keep that order already. Import
+this qualified:
+    import prelude.Text.Pandoc.MetaFields as MF
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.types import Just, Maybe, Nothing, nothing
+
+
+#: type MetaFields a -- a mapping from Text to a
+type MetaFields[A] = T.Mapping[str, A]
+
+
+#: empty :: MetaFields a
+empty: T.Any = frozendict()
+
+
+def singleton[A](key: str, x: A) -> MetaFields[A] =
+    """singleton :: Text -> a -> MetaFields a"""
+    frozendict({key: x})
+
+
+def fromList[A](items: (str; A)$[]) -> MetaFields[A] =
+    """fromList :: [(Text, a)] -> MetaFields a"""
+    frozendict(items)
+
+
+def null(fields: MetaFields[T.Any]) -> bool =
+    """null :: MetaFields a -> Bool"""
+    not fields
+
+
+def size(fields: MetaFields[T.Any]) -> int =
+    """size :: MetaFields a -> Int"""
+    len(fields)
+
+
+def member(key: str, fields: MetaFields[T.Any]) -> bool =
+    """member :: Text -> MetaFields a -> Bool"""
+    key in fields
+
+
+def lookup[A](key: str, fields: MetaFields[A]) -> Maybe[A] =
+    """lookup :: Text -> MetaFields a -> Maybe a"""
+    Just(fields[key]) if key in fields else nothing
+
+
+def findWithDefault[A](default: A, key: str, fields: MetaFields[A]) -> A =
+    """findWithDefault :: a -> Text -> MetaFields a -> a"""
+    fields.get(key, default)
+
+
+def insert[A](key: str, x: A, fields: MetaFields[A]) -> MetaFields[A] =
+    """
+    insert :: Text -> a -> MetaFields a -> MetaFields a
+    -- a field that's there already keeps its place
+    """
+    frozendict({**fields, key: x})
+
+
+def insertWith[A](
+    func: (A, A) -> A,
+    key: str,
+    x: A,
+    fields: MetaFields[A],
+) -> MetaFields[A] =
+    """
+    insertWith :: (a -> a -> a) -> Text -> a -> MetaFields a -> MetaFields a
+    -- func gets the new value first, and then the old one
+    """
+    insert(key, func(x, fields[key]) if key in fields else x, fields)
+
+
+def delete[A](key: str, fields: MetaFields[A]) -> MetaFields[A] =
+    """delete :: Text -> MetaFields a -> MetaFields a"""
+    frozendict({k: x for k, x in fields.items() if k != key})
+
+
+def adjust[A](func: A -> A, key: str, fields: MetaFields[A]) -> MetaFields[A] =
+    """adjust :: (a -> a) -> Text -> MetaFields a -> MetaFields a"""
+    insert(key, func(fields[key]), fields) if key in fields else fields
+
+
+def alter[A](
+    func: Maybe[A] -> Maybe[A],
+    key: str,
+    fields: MetaFields[A],
+) -> MetaFields[A]:
+    """
+    alter :: (Maybe a -> Maybe a) -> Text -> MetaFields a -> MetaFields a
+    -- add, change, or delete a field
+    """
+    match func(lookup(key, fields)):
+        case Just(x):
+            return insert(key, x, fields)
+        case Nothing():
+            return delete(key, fields)
+
+
+def union[A](fields: MetaFields[A], others: MetaFields[A]) -> MetaFields[A] =
+    """
+    union :: MetaFields a -> MetaFields a -> MetaFields a
+    -- the first's value, where a field is in both
+    """
+    unionWith((x, _) => x, fields, others)
+
+
+def unionWith[A](
+    func: (A, A) -> A,
+    fields: MetaFields[A],
+    others: MetaFields[A],
+) -> MetaFields[A] =
+    """unionWith :: (a -> a -> a) -> MetaFields a -> MetaFields a -> MetaFields a"""
+    frozendict({
+        **fields,
+        **{k: func(fields[k], x) if k in fields else x for k, x in others.items()},
+    })
+
+
+def mapWithKey[A, B](func: (str, A) -> B, fields: MetaFields[A]) -> MetaFields[B] =
+    """mapWithKey :: (Text -> a -> b) -> MetaFields a -> MetaFields b"""
+    frozendict({k: func(k, x) for k, x in fields.items()})
+
+
+def traverseWithKey[A](func: (str, A) -> T.Any, fields: MetaFields[A]) -> T.Any =
+    """
+    traverseWithKey :: Applicative f =>
+                       (Text -> a -> f b) -> MetaFields a -> f (MetaFields b)
+    """
+    reduce(
+        (acc, item) => liftA2(
+            T.cast(T.Any, (done, x) => insert(item[0], x, done)), acc, func(*item)
+        ),
+        fields.items(),
+        pure(empty),
+    )
+
+
+def foldrWithKey[A, B](func: (str, A, B) -> B, z: B, fields: MetaFields[A]) -> B =
+    """foldrWithKey :: (Text -> a -> b -> b) -> b -> MetaFields a -> b"""
+    reduce((acc, item) => func(*item, acc), reversed(tuple(fields.items())), z)
+
+
+def \filter[A](pred: A -> bool, fields: MetaFields[A]) -> MetaFields[A] =
+    """filter :: (a -> Bool) -> MetaFields a -> MetaFields a"""
+    filterWithKey((_, x) => pred(x), fields)
+
+
+def filterWithKey[A](pred: (str, A) -> bool, fields: MetaFields[A]) -> MetaFields[A] =
+    """filterWithKey :: (Text -> a -> Bool) -> MetaFields a -> MetaFields a"""
+    frozendict({k: x for k, x in fields.items() if pred(k, x)})
+
+
+def toList[A](fields: MetaFields[A]) -> T.List[(str; A)] =
+    """toList :: MetaFields a -> [(Text, a)]"""
+    list(fields.items())
+
+
+def keys(fields: MetaFields[T.Any]) -> T.List[str] =
+    """keys :: MetaFields a -> [Text]"""
+    list(fields)
+
+
+def elems[A](fields: MetaFields[A]) -> T.List[A] =
+    """elems :: MetaFields a -> [a]"""
+    list(fields.values())
+
+
+__all__ = [
+    "MetaFields",
+    "empty",
+    "singleton",
+    "fromList",
+    "null",
+    "size",
+    "member",
+    "lookup",
+    "findWithDefault",
+    "insert",
+    "insertWith",
+    "delete",
+    "adjust",
+    "alter",
+    "union",
+    "unionWith",
+    "mapWithKey",
+    "traverseWithKey",
+    "foldrWithKey",
+    "filter",
+    "filterWithKey",
+    "toList",
+    "keys",
+    "elems",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed04ac0c
+# __coconut_hash__ = 0x1da00186
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_polysemy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -277,6 +277,9 @@ class ReadTTY(_coconut.collections.namedtuple("ReadTTY", ()), Teletype[str]):  #
         __repr__ = _coconut.data_fields_repr  #164 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #164 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #164 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #164 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #164 (line in Coconut source)
+        __iter_getitem__ = None  #164 (line in Coconut source)
 
 class WriteTTY(_coconut.NamedTuple("WriteTTY", [("line", 'str')]), Teletype[Unit]):  #165 (line in Coconut source)
     __slots__ = ()  #165 (line in Coconut source)
@@ -299,6 +302,9 @@ class WriteTTY(_coconut.NamedTuple("WriteTTY", [("line", 'str')]), Teletype[Unit
         __replace__ = _coconut.data_copy_replace  #165 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (line,) = _coconut.data_field_getters(1)  #165 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #165 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #165 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #165 (line in Coconut source)
+        __iter_getitem__ = None  #165 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('line',))  #165 (line in Coconut source)
 
 
@@ -1244,6 +1250,9 @@ class Twofold(_coconut.NamedTuple("Twofold", [("action", 'Action[T.Any]'), ("fun
         __replace__ = _coconut.data_copy_replace  #843 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action, func,) = _coconut.data_field_getters(2)  #843 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #843 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #843 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #843 (line in Coconut source)
+        __iter_getitem__ = None  #843 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action', 'func'))  #843 (line in Coconut source)
 
 
@@ -1287,6 +1296,9 @@ class E1(_coconut.collections.namedtuple("E1", ()), E[int]):  #867 (line in Coco
         __repr__ = _coconut.data_fields_repr  #867 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #867 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #867 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #867 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #867 (line in Coconut source)
+        __iter_getitem__ = None  #867 (line in Coconut source)
 
 class E2(_coconut.collections.namedtuple("E2", ()), E[int]):  #868 (line in Coconut source)
     __slots__ = ()  #868 (line in Coconut source)
@@ -1307,6 +1319,9 @@ class E2(_coconut.collections.namedtuple("E2", ()), E[int]):  #868 (line in Coco
         __repr__ = _coconut.data_fields_repr  #868 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #868 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #868 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #868 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #868 (line in Coconut source)
+        __iter_getitem__ = None  #868 (line in Coconut source)
 
 class F(_coconut.collections.namedtuple("F", ()), Effect[int]):  #869 (line in Coconut source)
     __slots__ = ()  #869 (line in Coconut source)
@@ -1327,6 +1342,9 @@ class F(_coconut.collections.namedtuple("F", ()), Effect[int]):  #869 (line in C
         __repr__ = _coconut.data_fields_repr  #869 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #869 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #869 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #869 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #869 (line in Coconut source)
+        __iter_getitem__ = None  #869 (line in Coconut source)
 
 
 
@@ -1439,6 +1457,9 @@ class Inc(_coconut.NamedTuple("Inc", [("action", 'Action[T.Any]')]), HO[T.Any]):
         __replace__ = _coconut.data_copy_replace  #900 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #900 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #900 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #900 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #900 (line in Coconut source)
+        __iter_getitem__ = None  #900 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #900 (line in Coconut source)
 class Ret(_coconut.collections.namedtuple("Ret", ()), HO[int]):  #901 (line in Coconut source)
     __slots__ = ()  #901 (line in Coconut source)
@@ -1459,6 +1480,9 @@ class Ret(_coconut.collections.namedtuple("Ret", ()), HO[int]):  #901 (line in C
         __repr__ = _coconut.data_fields_repr  #901 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #901 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #901 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #901 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #901 (line in Coconut source)
+        __iter_getitem__ = None  #901 (line in Coconut source)
 
 
 
@@ -1549,6 +1573,9 @@ class Esc(_coconut.collections.namedtuple("Esc", ()), Effect[int]):  #914 (line 
         __repr__ = _coconut.data_fields_repr  #914 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #914 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #914 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #914 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #914 (line in Coconut source)
+        __iter_getitem__ = None  #914 (line in Coconut source)
 
 class Indirect(_coconut.collections.namedtuple("Indirect", ()), Effect[int]):  #915 (line in Coconut source)
     __slots__ = ()  #915 (line in Coconut source)
@@ -1569,6 +1596,9 @@ class Indirect(_coconut.collections.namedtuple("Indirect", ()), Effect[int]):  #
         __repr__ = _coconut.data_fields_repr  #915 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #915 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #915 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #915 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #915 (line in Coconut source)
+        __iter_getitem__ = None  #915 (line in Coconut source)
 
 
 

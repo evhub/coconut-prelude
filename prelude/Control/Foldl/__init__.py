@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4403105e
+# __coconut_hash__ = 0xda21ef0a
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Control/Foldl/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -207,6 +207,9 @@ class Fold(_coconut_data_fields_Fold[_coconut_typevar_A_0, _coconut_typevar_B_0]
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (step, begin, done,) = _coconut.data_field_getters(3)  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #39 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #39 (line in Coconut source)
+        __iter_getitem__ = None  #39 (line in Coconut source)
 
     def __fmap__(  #50 (line in Coconut source)
         self, func: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_C_0]) -> Fold[_coconut_typevar_A_0, _coconut_typevar_C_0]:  #51 (line in Coconut source)
@@ -373,6 +376,9 @@ class FoldM(_coconut_data_fields_FoldM[_coconut_typevar_A_1, _coconut_typevar_B_
         __replace__ = _coconut.data_copy_replace  #81 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (step, begin, done,) = _coconut.data_field_getters(3)  #81 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #81 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #81 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #81 (line in Coconut source)
+        __iter_getitem__ = None  #81 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_B_1], T.Any]) -> FoldM[_coconut_typevar_A_1, T.Any]:  #90 (line in Coconut source)
         return FoldM(self.step, self.begin, lambda x: (fmap)(func, self.done(x)))  #91 (line in Coconut source)
@@ -1787,6 +1793,9 @@ class EndoM(_coconut.NamedTuple("EndoM", [("appEndoM", '_coconut.typing.Callable
         __replace__ = _coconut.data_copy_replace  #659 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (appEndoM,) = _coconut.data_field_getters(1)  #659 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #659 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #659 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #659 (line in Coconut source)
+        __iter_getitem__ = None  #659 (line in Coconut source)
 
     def __mappend__(self, other: EndoM) -> EndoM:  #664 (line in Coconut source)
         return EndoM(  #664 (line in Coconut source)

@@ -1,0 +1,98 @@
+"""
+Crypto.JOSE.Types (the jose package): bytes and numbers as JSON, in base 64.
+"""
+
+from prelude.base.foldable import sequenceA
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+import prelude.Data.Aeson as _A
+from prelude.Data.ByteArray import ByteArrayAccess
+from prelude.Data.ByteArray.Encoding import (
+    Base64,
+    Base64URLUnpadded,
+    convertFromBase,
+    convertToBase,
+)
+
+
+def base64url(b: ByteArrayAccess) -> str =
+    """
+    base64url :: Prism' s1 s2
+    -- this way, and fromBase64url the other way
+    """
+    convertToBase(Base64URLUnpadded(), b).decode()
+
+
+def fromBase64url(s: str) -> Maybe[bytes]:
+    """Nothing if it has padding, for example."""
+    if not s.isascii():
+        return nothing
+    match convertFromBase(Base64URLUnpadded(), s.encode()):
+        case Right(b):
+            return Just(b)
+        case _:
+            return nothing
+
+
+# In JSON, where each of these reads a field's value:
+
+
+def octets(v: _A.Value) -> Either[str, bytes] =
+    """Base64Octets."""
+    _A.withText("base64url", _octets, v)
+
+
+def _octets(s: str) -> Either[str, bytes]:
+    match fromBase64url(s):
+        case Just(b):
+            return Right(b)
+        case _:
+            return Left("not valid base64url")
+
+
+def integer(v: _A.Value) -> Either[str, int] =
+    """Base64Integer."""
+    octets(v).__fmap__(int.from_bytes$(?, "big"))
+
+
+def sizedInteger(size: int, v: _A.Value) -> Either[str, int] =
+    """SizedBase64Integer, which has to be this many bytes."""
+    octets(v).__bind__(b => (
+        Right(int.from_bytes(b, "big"))
+        if len(b) == size
+        else Left(f"expected {size} octets, found {len(b)}")
+    ))
+
+
+def integerText(n: int) -> str = base64url(
+    n.to_bytes(max(1, (n.bit_length() + 7) // 8), "big")
+)
+
+
+def sizedIntegerText(size: int, n: int) -> str = base64url(n.to_bytes(size, "big"))
+
+
+def certificateText(certificate: bytes) -> str =
+    """Base64X509, which is in plain base 64."""
+    convertToBase(Base64(), certificate).decode()
+
+
+def certificates(v: _A.Value) -> Either[str, bytes[]] =
+    """At least one certificate."""
+    _A.parseJSON(type str[], v).__bind__(texts => (
+        sequenceA([convertFromBase(Base64(), text.encode()) for text in texts])
+        if texts
+        else Left("no certificates")
+    ))
+
+
+__all__ = [
+    "base64url",
+    "fromBase64url",
+    "octets",
+    "integer",
+    "sizedInteger",
+    "integerText",
+    "sizedIntegerText",
+    "certificateText",
+    "certificates",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b74a648
+# __coconut_hash__ = 0xc5eb3b3f
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Diagrams/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -204,6 +204,9 @@ class LineWidth(_coconut.NamedTuple("LineWidth", [("getLineWidth", 'float')]), I
         __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getLineWidth,) = _coconut.data_field_getters(1)  #62 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #62 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #62 (line in Coconut source)
+        __iter_getitem__ = None  #62 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLineWidth',))  #62 (line in Coconut source)
 
 def getLineWidth(width: LineWidth) -> float:  #68 (line in Coconut source)
@@ -329,6 +332,9 @@ class Dashing(_coconut.NamedTuple("Dashing", [("lengths", 'T.Tuple[float, ...]')
         __replace__ = _coconut.data_copy_replace  #130 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (lengths, offset,) = _coconut.data_field_getters(2)  #130 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #130 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #130 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #130 (line in Coconut source)
+        __iter_getitem__ = None  #130 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('lengths', 'offset'))  #130 (line in Coconut source)
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #136 (line in Coconut source)
@@ -858,6 +864,9 @@ class LineMiterLimit(_coconut.NamedTuple("LineMiterLimit", [("getLineMiterLimit"
         __replace__ = _coconut.data_copy_replace  #308 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getLineMiterLimit,) = _coconut.data_field_getters(1)  #308 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #308 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #308 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #308 (line in Coconut source)
+        __iter_getitem__ = None  #308 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLineMiterLimit',))  #308 (line in Coconut source)
 
 class _Cap(_coconut.NamedTuple("_Cap", [("cap", 'LineCap')]), Innermost):  #317 (line in Coconut source)
@@ -881,6 +890,9 @@ class _Cap(_coconut.NamedTuple("_Cap", [("cap", 'LineCap')]), Innermost):  #317 
         __replace__ = _coconut.data_copy_replace  #317 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (cap,) = _coconut.data_field_getters(1)  #317 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #317 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #317 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #317 (line in Coconut source)
+        __iter_getitem__ = None  #317 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cap',))  #317 (line in Coconut source)
 
 
@@ -905,6 +917,9 @@ class _Join(_coconut.NamedTuple("_Join", [("join", 'LineJoin')]), Innermost):  #
         __replace__ = _coconut.data_copy_replace  #320 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (join,) = _coconut.data_field_getters(1)  #320 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #320 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #320 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #320 (line in Coconut source)
+        __iter_getitem__ = None  #320 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('join',))  #320 (line in Coconut source)
 
 

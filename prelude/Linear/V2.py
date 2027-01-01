@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbbb39ab7
+# __coconut_hash__ = 0xf63f1d5b
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Linear/V2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -156,6 +156,9 @@ class V2(_coconut_data_fields_V2[_coconut_typevar_A_0], Vector[_coconut_typevar_
         __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #14 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #14 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #14 (line in Coconut source)
+        __iter_getitem__ = None  #14 (line in Coconut source)
 
     @_coconut_tco  #19 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> V2[_coconut_typevar_B_0]:  #19 (line in Coconut source)

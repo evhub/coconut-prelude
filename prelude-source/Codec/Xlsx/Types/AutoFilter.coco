@@ -1,0 +1,248 @@
+"""
+Codec.Xlsx.Types.AutoFilter (the xlsx package): which rows of a range are
+shown, by what's in its columns.
+
+    AutoFilter("A1:C20", {1: CustomFiltersAnd(
+        CustomFilter("greaterThan", "3"), CustomFilter("lessThan", "10"))})
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Common import CellRef
+from prelude.Codec.Xlsx.Types.ConditionalFormatting import IconSetType
+from prelude.Codec.Xlsx.Types.Internal import (
+    Attribute,
+    Element,
+    Invalid,
+    Part,
+    children,
+    in_element,
+    is_named,
+    in_element_or,
+    maybe_in_element,
+    tag,
+    understood,
+)
+
+type CustomFilterOperator = T.Literal[
+    "equal",
+    "greaterThan",
+    "greaterThanOrEqual",
+    "lessThan",
+    "lessThanOrEqual",
+    "notEqual",
+]
+type DynFilterType = T.Literal[
+    "aboveAverage", "belowAverage", "lastMonth", "lastQuarter", "lastWeek", "lastYear",
+    "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12",
+    "nextMonth", "nextQuarter", "nextWeek", "nextYear", "null", "Q1", "Q2", "Q3", "Q4",
+    "thisMonth", "thisQuarter", "thisWeek", "thisYear", "today", "tomorrow",
+    "yearToDate", "yesterday",
+]
+
+
+union FilterCriterion:
+    """
+    data FilterCriterion = FilterValue Text | FilterDateGroup DateGroup
+    -- FilterDateGroup(2024, 2) is any time in February (Haskell's
+    -- DateGroupByMonth), and it can go on with a day, an hour, a minute, and
+    -- a second
+    """
+    data FilterValue(value: str)
+    data FilterDateGroup(*parts: int)
+
+
+data CustomFilter(
+    operator: T.Annotated[CustomFilterOperator, Attribute(always=True)],
+    val: str,
+) from Part:
+    """data CustomFilter"""
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> CustomFilter = cls(
+        in_element_or(element, "operator", CustomFilterOperator, "equal"),
+        in_element(element, "val", str),
+    )
+
+
+data EdgeFilterOptions(
+    val: float,
+    percent: bool = False,
+    filterVal: float? = None,
+) from Part:
+    """
+    data EdgeFilterOptions
+    -- how many, and whether that's in percent
+    """
+
+
+data ColorFilterOptions(cellColor: bool = True, dxfId: int? = None) from Part:
+    """
+    data ColorFilterOptions
+    -- cellColor is whether it's the cell's own color, not its text's
+    """
+
+
+data DynFilterOptions(
+    type: DynFilterType,
+    val: float? = None,
+    maxVal: float? = None,
+) from Part:
+    """data DynFilterOptions"""
+
+
+union FilterColumn:
+    """
+    data FilterColumn
+    -- blank is Haskell's FilterByBlank: whether empty cells are shown
+    """
+    data Filters(criteria: FilterCriterion[], blank: bool = False)
+    data ColorFilter(options: ColorFilterOptions)
+    data ACustomFilter(filter: CustomFilter)
+    data CustomFiltersOr(first: CustomFilter, second: CustomFilter)
+    data CustomFiltersAnd(first: CustomFilter, second: CustomFilter)
+    data DynamicFilter(options: DynFilterOptions)
+    data IconFilter(iconSet: IconSetType, iconId: int? = None)
+    data BottomNFilter(options: EdgeFilterOptions)
+    data TopNFilter(options: EdgeFilterOptions)
+
+
+_DATE_PARTS = ("year", "month", "day", "hour", "minute", "second")
+
+
+case def _criterion:
+    type(x: FilterCriterion) -> str
+    case(FilterValue(s)) = tag("filter", {"val": s})
+    case(FilterDateGroup(*parts)) = tag(
+        "dateGroupItem",
+        {
+            "dateTimeGrouping": _DATE_PARTS[len(parts) - 1],
+            **dict(zip(_DATE_PARTS, parts)),
+        },
+    )
+
+
+case def _filter:
+    type(x: FilterColumn) -> str
+    case(Filters(criteria, blank)) = tag(
+        "filters", {"blank": blank or None}, *map(_criterion, criteria)
+    )
+    case(ColorFilter(options)) = options.__toXML__("colorFilter")
+    case(ACustomFilter(x)) = tag("customFilters", {}, x.__toXML__("customFilter"))
+    case(CustomFiltersOr(x, y)) = tag(
+        "customFilters", {}, x.__toXML__("customFilter"), y.__toXML__("customFilter")
+    )
+    case(CustomFiltersAnd(x, y)) = tag(
+        "customFilters",
+        {"and": True},
+        x.__toXML__("customFilter"),
+        y.__toXML__("customFilter"),
+    )
+    case(DynamicFilter(options)) = options.__toXML__("dynamicFilter")
+    case(IconFilter(icons, i)) = tag("iconFilter", {"iconSet": icons, "iconId": i})
+    case(BottomNFilter(options)) = options.__toXML__("top10", {"top": False})
+    case(TopNFilter(options)) = options.__toXML__("top10", {"top": True})
+
+
+def _read_criterion(element: Element) -> FilterCriterion:
+    if element `is_named` "filter":
+        return FilterValue(in_element(element, "val", str))
+    grouping = in_element(element, "dateTimeGrouping", str)
+    if grouping not in _DATE_PARTS:
+        raise Invalid(f"unexpected dateTimeGrouping {grouping}")
+    return FilterDateGroup(*[
+        in_element(element, part, int)
+        for part in _DATE_PARTS[: _DATE_PARTS.index(grouping) + 1]
+    ])
+
+
+def _read_custom(element: Element) -> FilterColumn:
+    match understood(CustomFilter.__fromXML__, children(element, "customFilter")):
+        case [x]:
+            return ACustomFilter(x)
+        case [x, y]:
+            is_and = in_element_or(element, "and", bool, False)
+            return CustomFiltersAnd(x, y) if is_and else CustomFiltersOr(x, y)
+        case _:
+            raise Invalid("bad custom filter")
+
+
+def _read_top(element: Element) -> FilterColumn =
+    (TopNFilter if in_element_or(element, "top", bool, True) else BottomNFilter)(
+        EdgeFilterOptions.__fromXML__(element)
+    )
+
+
+_READERS: T.Dict[str, (Element -> FilterColumn)] = {
+    "filters": el => Filters(
+        understood(_read_criterion, el), in_element_or(el, "blank", bool, False)
+    ),
+    "colorFilter": ColorFilterOptions.__fromXML__ ..> ColorFilter,
+    "customFilters": _read_custom,
+    "dynamicFilter": DynFilterOptions.__fromXML__ ..> DynamicFilter,
+    "iconFilter": el => IconFilter(
+        in_element(el, "iconSet", IconSetType), maybe_in_element(el, "iconId", int)
+    ),
+    "top10": _read_top,
+}
+
+
+def _read_column(element: Element) -> (int; FilterColumn):
+    found = [
+        read(el)
+        for el in element
+        for name, read in _READERS.items()
+        if el `is_named` name
+    ]
+    if not found:
+        raise Invalid("no filter that's understood")
+    return in_element(element, "colId", int), found[0]
+
+
+data AutoFilter(
+    ref: CellRef? = None,
+    filterColumns: T.Mapping[int, FilterColumn] = frozendict(),
+):
+    """
+    data AutoFilter
+    -- the columns are counted from 0, from the left of the range
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {"ref": self.ref},
+        *[
+            tag("filterColumn", {"colId": i}, _filter(x))
+            for i, x in sorted(self.filterColumns.items(), key=.[0])
+        ],
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> AutoFilter = cls(
+        maybe_in_element(element, "ref", str),
+        frozendict(understood(_read_column, children(element, "filterColumn"))),
+    )
+
+
+__all__ = [
+    "CustomFilterOperator",
+    "DynFilterType",
+    "FilterCriterion",
+    "FilterValue",
+    "FilterDateGroup",
+    "CustomFilter",
+    "EdgeFilterOptions",
+    "ColorFilterOptions",
+    "DynFilterOptions",
+    "FilterColumn",
+    "Filters",
+    "ColorFilter",
+    "ACustomFilter",
+    "CustomFiltersOr",
+    "CustomFiltersAnd",
+    "DynamicFilter",
+    "IconFilter",
+    "BottomNFilter",
+    "TopNFilter",
+    "AutoFilter",
+]

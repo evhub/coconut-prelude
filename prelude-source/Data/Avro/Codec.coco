@@ -1,0 +1,55 @@
+"""
+Data.Avro.Codec (the avro package): how a container's blocks are compressed.
+"""
+
+import bz2 as _bz2
+import lzma as _lzma
+import zlib as _zlib
+
+from prelude.base.types import Either, Left, Right
+
+
+data Codec(
+    codecName: str,
+    codecDecompress: bytes -> bytes,
+    codecCompress: bytes -> bytes,
+):
+    """
+    data Codec
+    -- codecDecompress can raise any error
+    """
+
+
+def _deflate(bs: bytes) -> bytes =
+    compressor.compress(bs) + compressor.flush() where:
+        compressor = _zlib.compressobj(wbits=-15)
+
+
+nullCodec: Codec = Codec("null", ident, ident)
+deflateCodec: Codec = Codec(
+    "deflate",
+    _zlib.decompress$(?, wbits=-15),
+    _deflate,
+)
+# (these two are in the specification, but not in Haskell's package)
+bzip2Codec: Codec = Codec("bzip2", _bz2.decompress, _bz2.compress)
+xzCodec: Codec = Codec("xz", _lzma.decompress, _lzma.compress)
+
+
+def parseCodec(name: str) -> Either[str, Codec] =
+    """
+    parseCodec :: Monad m => Maybe ByteString -> m Codec
+    """
+    found[0] if found else Left(f"there's no codec called {name!r}") where:
+        codecs = (nullCodec, deflateCodec, bzip2Codec, xzCodec)
+        found = [Right(codec) for codec in codecs if codec.codecName == name]
+
+
+__all__ = [
+    "Codec",
+    "nullCodec",
+    "deflateCodec",
+    "bzip2Codec",
+    "xzCodec",
+    "parseCodec",
+]

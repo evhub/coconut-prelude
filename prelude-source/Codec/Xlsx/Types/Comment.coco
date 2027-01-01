@@ -1,0 +1,15 @@
+"""
+Codec.Xlsx.Types.Comment (the xlsx package): a comment on a cell.
+"""
+
+from prelude.Codec.Xlsx.Types.RichText import RichTextRun
+
+
+data Comment(text: str | RichTextRun[], author: str = "", visible: bool = True):
+    """
+    data Comment
+    -- its text can have parts that look different (Haskell's XlsxRichText)
+    """
+
+
+__all__ = ["Comment"]

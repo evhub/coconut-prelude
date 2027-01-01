@@ -1,0 +1,146 @@
+"""
+Crypto.Error (the crypton package): what can be wrong with a key, a signature,
+or a point.
+
+    publicKey(b"short") == CryptoFailed(CryptoError_PublicKeySizeInvalid())
+"""
+
+from prelude.base.classes import Monadic
+from prelude.base.deriving import deriving, Enum
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+
+
+@deriving(Enum)
+union CryptoError:
+    """
+    data CryptoError = CryptoError_KeySizeInvalid | …
+    """
+    data CryptoError_KeySizeInvalid()
+    data CryptoError_IvSizeInvalid()
+    data CryptoError_SeedSizeInvalid()
+    data CryptoError_AEADModeNotSupported()
+    data CryptoError_SecretKeySizeInvalid()
+    data CryptoError_SecretKeyStructureInvalid()
+    data CryptoError_PublicKeySizeInvalid()
+    data CryptoError_SharedSecretSizeInvalid()
+    data CryptoError_EcScalarOutOfBounds()
+    data CryptoError_PointSizeInvalid()
+    data CryptoError_PointFormatInvalid()
+    data CryptoError_PointFormatUnsupported()
+    data CryptoError_PointCoordinatesInvalid()
+    data CryptoError_ScalarMultiplicationInvalid()
+    data CryptoError_MacKeyInvalid()
+    data CryptoError_AuthenticationTagSizeInvalid()
+    data CryptoError_PrimeSizeInvalid()
+    data CryptoError_SaltTooSmall()
+    data CryptoError_OutputLengthTooSmall()
+    data CryptoError_OutputLengthTooBig()
+    data CryptoError_ParameterInvalid()
+    data CryptoError_PointSubgroupInvalid()
+    data CryptoError_PublicKeyStructureInvalid()
+
+
+class CryptoException(ValueError):
+    """What throwCryptoError raises, which has the CryptoError."""
+
+    def __init__(self, error: CryptoError) -> None:
+        super().__init__(type(error).__name__)
+        self.error = error  # NOQA (an exception's fields)
+
+
+union CryptoFailable[A] from Monadic[A]:
+    """
+    data CryptoFailable a = CryptoPassed a | CryptoFailed CryptoError
+    """
+    data CryptoPassed(x: A)
+    data CryptoFailed(error: CryptoError)
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> CryptoFailable[B]
+            case(CryptoPassed(x), func) = CryptoPassed(func(x))
+            case(CryptoFailed(error), _) = CryptoFailed(error)
+
+        case def __bind__[B]:
+            type(self, func: A -> CryptoFailable[B]) -> CryptoFailable[B]
+            case(CryptoPassed(x), func) = func(x)
+            case(CryptoFailed(error), _) = CryptoFailed(error)
+
+        @staticmethod
+        def __pure__[B](x: B) -> CryptoFailable[B] = CryptoPassed(x)
+
+
+case def throwCryptoError[A]:
+    """
+    throwCryptoError :: CryptoFailable a -> a
+    """
+    type(result: CryptoFailable[A]) -> A
+    case(CryptoPassed(x)) = x
+    case(CryptoFailed(error)):
+        raise CryptoException(error)
+
+
+def throwCryptoErrorIO[A](result: CryptoFailable[A]) -> IO[A] =
+    """throwCryptoErrorIO :: CryptoFailable a -> IO a"""
+    IO(() => throwCryptoError(result))
+
+
+case def onCryptoFailure[A, B]:
+    """
+    onCryptoFailure :: (CryptoError -> r) -> (a -> r) -> CryptoFailable a -> r
+    """
+    type(
+        on_error: CryptoError -> B,
+        on_success: A -> B,
+        result: CryptoFailable[A],
+    ) -> B
+    case(_, on_success, CryptoPassed(x)) = on_success(x)
+    case(on_error, _, CryptoFailed(error)) = on_error(error)
+
+
+def eitherCryptoError[A](result: CryptoFailable[A]) -> Either[CryptoError, A] =
+    """eitherCryptoError :: CryptoFailable a -> Either CryptoError a"""
+    onCryptoFailure(Left, Right, result)
+
+
+def maybeCryptoError[A](result: CryptoFailable[A]) -> Maybe[A] =
+    """maybeCryptoError :: CryptoFailable a -> Maybe a"""
+    onCryptoFailure(const(nothing), Just, result)
+
+
+__all__ = [
+    "CryptoError",
+    "CryptoError_KeySizeInvalid",
+    "CryptoError_IvSizeInvalid",
+    "CryptoError_SeedSizeInvalid",
+    "CryptoError_AEADModeNotSupported",
+    "CryptoError_SecretKeySizeInvalid",
+    "CryptoError_SecretKeyStructureInvalid",
+    "CryptoError_PublicKeySizeInvalid",
+    "CryptoError_SharedSecretSizeInvalid",
+    "CryptoError_EcScalarOutOfBounds",
+    "CryptoError_PointSizeInvalid",
+    "CryptoError_PointFormatInvalid",
+    "CryptoError_PointFormatUnsupported",
+    "CryptoError_PointCoordinatesInvalid",
+    "CryptoError_ScalarMultiplicationInvalid",
+    "CryptoError_MacKeyInvalid",
+    "CryptoError_AuthenticationTagSizeInvalid",
+    "CryptoError_PrimeSizeInvalid",
+    "CryptoError_SaltTooSmall",
+    "CryptoError_OutputLengthTooSmall",
+    "CryptoError_OutputLengthTooBig",
+    "CryptoError_ParameterInvalid",
+    "CryptoError_PointSubgroupInvalid",
+    "CryptoError_PublicKeyStructureInvalid",
+    "CryptoException",
+    "CryptoFailable",
+    "CryptoPassed",
+    "CryptoFailed",
+    "throwCryptoError",
+    "throwCryptoErrorIO",
+    "onCryptoFailure",
+    "eitherCryptoError",
+    "maybeCryptoError",
+]

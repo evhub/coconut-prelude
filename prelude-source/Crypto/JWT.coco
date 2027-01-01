@@ -1,0 +1,421 @@
+"""
+Crypto.JWT (the jose package): JSON web tokens, with any kind of key, and
+everything that they claim checked.
+
+    @do
+    async def login(key: JWK, name: str) -> JOSE[str]:
+        now = await liftIO(getCurrentTime)
+        header = await makeJWSHeader(key)
+        token = await signClaims(key, header, ClaimsSet(
+            claimSub=stringOrUri(name),
+            claimAud=Just(Audience([stringOrUri("https://example.com").x])),
+            claimExp=Just(NumericDate(addUTCTime(nominalDay, now))),
+        ))
+        return pure(encodeCompact(token))
+
+    settings = defaultJWTValidationSettings((. == stringOrUri("https://example.com").x))
+
+    @do
+    async def who(key: JWK, token: str) -> JOSE[ClaimsSet]:
+        jwt = await decodeCompact(SignedJWT, token)
+        return verifyClaims(settings, key, jwt)
+
+    unIO(runJOSE(who(key, token)))    # Right(the claims), or Left(JWTExpired()), …
+
+The key can also be a JWKSet, such as a server of identities publishes, or
+anything else that Crypto.JOSE.JWK.Store describes. (Web.JWT, the jwt package,
+is simpler, but only knows HS256 and RS256, and leaves the claims to you.)
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Crypto.JOSE import *  # NOQA (re-exported)
+import prelude.Crypto.JOSE as _JOSE
+import prelude.Data.Aeson as _A
+from prelude.Data.ByteArray import convert
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Scientific import Scientific, unsafeFromRational
+from prelude.Data.Time.Clock import (
+    addUTCTime,
+    getCurrentTime,
+    NominalDiffTime,
+    posixSecondsToUTCTime,
+    secondsToNominalDiffTime,
+    UTCTime,
+    utcTimeToPOSIXSeconds,
+)
+from prelude.Network.URI import parseURI, URI, uriToString
+from prelude.typevars import TypeForm
+
+
+# Claims:
+
+
+union StringOrURI:
+    """
+    data StringOrURI = Arbitrary Text | OrURI URI
+    -- text with a colon in it has to be a URI: stringOrUri makes either
+    """
+    data Arbitrary(text: str)
+    data OrURI(uri: URI)
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(stringOrUriText(self))
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, StringOrURI] =
+            _A.withText("StringOrURI", _string_or_uri, v)
+
+
+def _string_or_uri(s: str) -> Either[str, StringOrURI] =
+    maybe(Left("failed to parse StringOrURI"), Right, stringOrUri(s))
+
+
+def stringOrUri(s: str) -> Maybe[StringOrURI] =
+    """
+    stringOrUri :: (Cons s s Char Char, AsEmpty s) => Prism' s StringOrURI
+    -- this way, and stringOrUriText the other way
+    """
+    parseURI(s).__fmap__(OrURI) if ":" in s else Just(Arbitrary(s))
+
+
+case def stringOrUriText:
+    """What stringOrUri makes it from."""
+    type(s: StringOrURI) -> str
+    case(Arbitrary(text)) = text
+    case(OrURI(uri)) = uriToString(ident, uri)("")
+
+
+data NumericDate(time: UTCTime):
+    """newtype NumericDate = NumericDate UTCTime"""
+
+    def __toJSON__(self) -> _A.Value = _A.Number(
+        seconds.numerator if seconds.denominator == 1 else unsafeFromRational(seconds)
+    ) where:
+        seconds = Fraction(utcTimeToPOSIXSeconds(self.time).seconds())
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, NumericDate] =
+        _A.withScientific("NumericDate", _date, v)
+
+
+def _date(n: int | float | Scientific) -> Either[str, NumericDate]:
+    # (a number such as 1e999999999 would take forever to write out)
+    large = (
+        n.base10Exponent > 12 if n `isinstance` Scientific else not abs(n) < 10**12
+    )
+    return (
+        Left("NumericDate too far from now")
+        if large
+        else Right(NumericDate(
+            posixSecondsToUTCTime(secondsToNominalDiffTime(Fraction(n)))
+        ))
+    )
+
+
+data Audience(audience: StringOrURI[]):
+    """newtype Audience = Audience [StringOrURI]"""
+
+    def __toJSON__(self) -> _A.Value =
+        _A.toJSON(self.audience[0] if len(self.audience) == 1 else list(self.audience))
+
+    @staticmethod
+    case def __parseJSON__:
+        type(v: _A.Value) -> Either[str, Audience]
+        case(_A.Array(_) as v) =
+            _A.parseJSON(type StringOrURI[], v).__fmap__(Audience)
+        case(v) = _A.parseJSON(StringOrURI, v).__fmap__(s => Audience([s]))
+
+
+data ClaimsSet(
+    claimIss: Maybe[StringOrURI] = nothing,
+    claimSub: Maybe[StringOrURI] = nothing,
+    claimAud: Maybe[Audience] = nothing,
+    claimExp: Maybe[NumericDate] = nothing,
+    claimNbf: Maybe[NumericDate] = nothing,
+    claimIat: Maybe[NumericDate] = nothing,
+    claimJti: Maybe[str] = nothing,
+    unregisteredClaims: T.Mapping[str, _A.Value] = frozendict(),
+):
+    """
+    data ClaimsSet
+    -- who made it, who it's about, who it's for, when it expires, when it
+    --  starts to be valid, when it was made, which one it is, and any others
+
+    A type of your own can be what a token claims, if its JSON has the claims
+    that are checked, which its method __claimsSet__ gives:
+        data Member(claims: ClaimsSet, admin: bool):
+            def __claimsSet__(self) -> ClaimsSet = self.claims
+    """
+    __record_syntax__ = True
+
+    def __claimsSet__(self) -> ClaimsSet = self
+
+    def __toJSON__(self) -> _A.Value = _A.Object(frozendict({
+        **{
+            name: _A.toJSON(x.x)
+            for name, x in _registered(self)
+            if x `isinstance` Just
+        },
+        **{k: v for k, v in self.unregisteredClaims.items() if k not in _REGISTERED},
+    }))
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, ClaimsSet] =
+        _A.withObject("JWT Claims Set", _claims, v)
+
+
+_REGISTERED = ("aud", "exp", "iat", "iss", "jti", "nbf", "sub")
+
+
+def _registered(claims: ClaimsSet) -> (str; Maybe[T.Any])[] = [
+    ("aud", claims.claimAud),
+    ("exp", claims.claimExp),
+    ("iat", claims.claimIat),
+    ("iss", claims.claimIss),
+    ("jti", claims.claimJti),
+    ("nbf", claims.claimNbf),
+    ("sub", claims.claimSub),
+]
+
+
+@do
+async def _claims(o: T.Mapping[str, _A.Value]) -> Either[str, ClaimsSet]:
+    iss = await _A.fieldMaybe(o, "iss", StringOrURI)
+    sub = await _A.fieldMaybe(o, "sub", StringOrURI)
+    aud = await _A.fieldMaybe(o, "aud", Audience)
+    exp = await _A.fieldMaybe(o, "exp", NumericDate)
+    nbf = await _A.fieldMaybe(o, "nbf", NumericDate)
+    iat = await _A.fieldMaybe(o, "iat", NumericDate)
+    jti = await _A.fieldMaybe(o, "jti", str)
+    return Right(ClaimsSet(iss, sub, aud, exp, nbf, iat, jti, frozendict({
+        k: v for k, v in o.items() if k not in _REGISTERED
+    })))
+
+
+#: emptyClaimsSet :: ClaimsSet
+emptyClaimsSet: ClaimsSet = ClaimsSet()
+
+
+def addClaim(name: str, value: T.Any, claims: ClaimsSet) -> ClaimsSet =
+    """addClaim :: Text -> Value -> ClaimsSet -> ClaimsSet"""
+    claims._replace(unregisteredClaims=frozendict({
+        **claims.unregisteredClaims, name: _A.toJSON(value),
+    }))
+
+
+# Checking them:
+
+
+data JWTValidationSettings(
+    audiencePredicate: StringOrURI -> bool,
+    issuerPredicate: StringOrURI -> bool = const(True),
+    allowedSkew: NominalDiffTime = secondsToNominalDiffTime(0),
+    checkIssuedAt: bool = True,
+    validationSettings: ValidationSettings = defaultValidationSettings,
+):
+    """
+    data JWTValidationSettings
+    -- who the token may be for, and from; how wrong clocks may be; whether one
+    --  can be from the future; and which algorithms it may be signed with
+    """
+
+
+def defaultJWTValidationSettings(
+    audience: StringOrURI -> bool,
+) -> JWTValidationSettings =
+    """
+    defaultJWTValidationSettings :: (StringOrURI -> Bool) -> JWTValidationSettings
+    -- with a function that says whether an audience is you
+    """
+    JWTValidationSettings(audience)
+
+
+def validateClaimsSetAt(
+    settings: JWTValidationSettings,
+    now: UTCTime,
+    claims: ClaimsSet,
+) -> Either[JWTError, ClaimsSet]:
+    """
+    validateClaimsSet, at a time of your choice
+    """
+    skew = abs(settings.allowedSkew)
+    # (claims that aren't there aren't wrong)
+    wrong = [
+        err
+        for ok, err in (
+            (
+                _all(claims.claimExp, d => now < addUTCTime(skew, d.time)),
+                JWTExpired(),
+            ),
+            (
+                not settings.checkIssuedAt
+                or _all(claims.claimIat, d => d.time <= addUTCTime(skew, now)),
+                JWTIssuedAtFuture(),
+            ),
+            (
+                _all(claims.claimNbf, d => now >= addUTCTime(-skew, d.time)),
+                JWTNotYetValid(),
+            ),
+            (_all(claims.claimIss, settings.issuerPredicate), JWTNotInIssuer()),
+            (
+                _all(
+                    claims.claimAud,
+                    aud => any(map(settings.audiencePredicate, aud.audience)),
+                ),
+                JWTNotInAudience(),
+            ),
+        )
+        if not ok
+    ]
+    return Left(wrong[0]) if wrong else Right(claims)
+
+
+def _all[A](x: Maybe[A], pred: A -> bool) -> bool = maybe(True, pred, x)
+
+
+@do
+async def validateClaimsSet(
+    settings: JWTValidationSettings,
+    claims: ClaimsSet,
+) -> JOSE[ClaimsSet]:
+    """
+    validateClaimsSet :: (MonadTime m, …) => a -> ClaimsSet -> m ClaimsSet
+    -- the claims, if they're right for now
+    """
+    now = await liftIO(getCurrentTime)
+    return hoistEither(validateClaimsSetAt(settings, now, claims))
+
+
+# Tokens:
+
+
+#: type SignedJWT = SignedJWTWithHeader JWSHeader
+SignedJWT = CompactJWS
+
+
+def _read[A](tp: TypeForm[A], b: bytes) -> JOSE[A]:
+    match _A.eitherDecode(tp, b):
+        case Right(x):
+            return JOSE.__pure__(x)
+        case Left(message):
+            return failing(JWTClaimsSetDecodeError(message))
+
+
+def unsafeGetJWTPayload[A](tp: TypeForm[A], jwt: CompactJWS) -> JOSE[A] =
+    """
+    unsafeGetJWTPayload :: (FromJSON payload, AsJWTError e, MonadError e m) => SignedJWT -> m payload
+    -- without checking anything, so anyone can have made it up
+    """
+    _read(tp, jwt.payload)
+
+
+def unsafeGetJWTClaimsSet(jwt: CompactJWS) -> JOSE[ClaimsSet] =
+    """
+    unsafeGetJWTClaimsSet :: (AsJWTError e, MonadError e m) => SignedJWT -> m ClaimsSet
+    """
+    unsafeGetJWTPayload(ClaimsSet, jwt)
+
+
+@do
+async def verifyJWTAt[A](
+    tp: TypeForm[A],
+    settings: JWTValidationSettings,
+    store: T.Any,
+    now: UTCTime,
+    jwt: CompactJWS,
+) -> JOSE[A]:
+    """
+    verifyJWTAt :: (…) => a -> k -> UTCTime -> SignedJWTWithHeader h -> m payload
+    """
+    payload = await verifyJWSWithPayload(
+        _read$(tp), settings.validationSettings, store, jwt
+    )
+    await hoistEither(
+        validateClaimsSetAt(settings, now, T.cast(T.Any, payload).__claimsSet__())
+    )
+    return JOSE.__pure__(payload)
+
+
+@do
+async def verifyJWT[A](
+    tp: TypeForm[A],
+    settings: JWTValidationSettings,
+    store: T.Any,
+    jwt: CompactJWS,
+) -> JOSE[A]:
+    """
+    verifyJWT :: (…) => a -> k -> SignedJWTWithHeader h -> m payload
+    -- what it says, as a tp, if it's signed and its claims are right
+    """
+    now = await liftIO(getCurrentTime)
+    return verifyJWTAt(tp, settings, store, now, jwt)
+
+
+def verifyClaims(
+    settings: JWTValidationSettings,
+    store: T.Any,
+    jwt: CompactJWS,
+) -> JOSE[ClaimsSet] =
+    """
+    verifyClaims :: (…) => a -> k -> SignedJWTWithHeader h -> m ClaimsSet
+    """
+    verifyJWT(ClaimsSet, settings, store, jwt)
+
+
+def verifyClaimsAt(
+    settings: JWTValidationSettings,
+    store: T.Any,
+    now: UTCTime,
+    jwt: CompactJWS,
+) -> JOSE[ClaimsSet] =
+    """
+    verifyClaimsAt :: (…) => a -> k -> UTCTime -> SignedJWTWithHeader h -> m ClaimsSet
+    """
+    verifyJWTAt(ClaimsSet, settings, store, now, jwt)
+
+
+def signJWT(key: JWK, header: JWSHeader, payload: T.Any) -> JOSE[CompactJWS] =
+    """
+    signJWT :: (…, ToJSON payload) => JWK -> h RequiredProtection -> payload -> m (SignedJWTWithHeader h)
+    """
+    signJWS(convert(_A.encode(payload)), Identity((header, key)))
+
+
+def signClaims(key: JWK, header: JWSHeader, claims: ClaimsSet) -> JOSE[CompactJWS] =
+    """
+    signClaims :: (…) => JWK -> h RequiredProtection -> ClaimsSet -> m (SignedJWTWithHeader h)
+    """
+    signJWT(key, header, claims)
+
+
+__all__ = [
+    *_JOSE.__all__,
+    "StringOrURI",
+    "Arbitrary",
+    "OrURI",
+    "stringOrUri",
+    "stringOrUriText",
+    "NumericDate",
+    "Audience",
+    "ClaimsSet",
+    "emptyClaimsSet",
+    "addClaim",
+    "JWTValidationSettings",
+    "defaultJWTValidationSettings",
+    "validateClaimsSetAt",
+    "validateClaimsSet",
+    "SignedJWT",
+    "unsafeGetJWTPayload",
+    "unsafeGetJWTClaimsSet",
+    "verifyJWTAt",
+    "verifyJWT",
+    "verifyClaims",
+    "verifyClaimsAt",
+    "signJWT",
+    "signClaims",
+]

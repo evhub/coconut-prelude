@@ -1,0 +1,783 @@
+"""
+Text.Pandoc.Definition: what a document is, for Pandoc, as its parts are in the
+JSON that it reads and writes ("pandoc -t json"), or in its "native" format,
+which is what show gives and read takes:
+    from prelude import show
+    from prelude.Text.Pandoc.Definition import *
+    show(Para([Str("Hi"), Space(), Emph([Str("there")])])) == (
+        'Para [Str "Hi",Space,Emph [Str "there"]]'
+    )
+"""
+
+import json as _json
+import typing as T
+from collections.abc import Mapping as _Mapping
+from itertools import repeat
+
+from prelude.base.classes import mappend
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.instances import instance
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, nothing, Right
+from prelude.Data.Aeson import fromJSON, Value
+from prelude.Data.Aeson.Path import formatRelativePath, Index, Key
+from prelude.Data.Version import makeVersion, Version
+from prelude.Text.Pandoc.Internal import (
+    constructorsOf,
+    DataOf,
+    fieldsOf,
+    FieldsOf,
+    ListOf,
+    MaybeOf,
+    Other,
+    Shape,
+    shapeOf,
+    TupleOf,
+)
+from prelude.Text.Pandoc.MetaFields import MetaFields
+from prelude.util import _union_of
+
+
+# The smaller parts:
+
+
+def _json_by_position[A](tp: A) -> A:
+    """
+    A decorator for types whose JSON is an object with the constructor's name
+    and contents, {"t": "Str", "c": "text"}, or only the contents if there's just
+    one constructor, which are a list if there are several.
+    """
+
+    @instance(tp)
+    class _Derived:
+        def __toJSON__(self) -> T.Any = _written(self)
+
+        @classmethod
+        def __parseJSON__(
+            cls,
+            v: Value,
+            *_: T.Any,
+        ) -> Either[str, T.Any] = _parsed(cls, v)
+
+    return tp
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union ListNumberStyle:
+    """
+    data ListNumberStyle
+      = DefaultStyle | Example | Decimal | LowerRoman | UpperRoman | LowerAlpha | UpperAlpha
+    """
+    data DefaultStyle()
+    data Example()
+    data Decimal()
+    data LowerRoman()
+    data UpperRoman()
+    data LowerAlpha()
+    data UpperAlpha()
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union ListNumberDelim:
+    """data ListNumberDelim = DefaultDelim | Period | OneParen | TwoParens"""
+    data DefaultDelim()
+    data Period()
+    data OneParen()
+    data TwoParens()
+
+
+#: type ListAttributes = (Int, ListNumberStyle, ListNumberDelim)
+type ListAttributes = (int; ListNumberStyle; ListNumberDelim)
+
+#: type Attr = (Text, [Text], [(Text, Text)]) -- an identifier, classes, and others
+type Attr = (str; str[]; (str; str)[])
+
+#: nullAttr :: Attr
+nullAttr: Attr = ("", [], [])
+
+#: type Target = (Text, Text) -- a URL and a title
+type Target = (str; str)
+
+
+class _Newtype(int):
+    """An int that's shown and read with the name of its type, as Haskell's newtypes are."""
+    _fields = ("n",)
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10, showString(type(self).__name__ + " ") .. showsPrec(11, int(self))
+    )
+
+
+@deriving(Read)
+class RowHeadColumns(_Newtype):
+    """
+    newtype RowHeadColumns = RowHeadColumns Int
+    -- how many columns are the heads of their rows. This, RowSpan, and ColSpan
+    --  are ints too
+    """
+
+
+@deriving(Read)
+class RowSpan(_Newtype):
+    """newtype RowSpan = RowSpan Int -- how many rows a cell takes up"""
+
+
+@deriving(Read)
+class ColSpan(_Newtype):
+    """newtype ColSpan = ColSpan Int -- how many columns a cell takes up"""
+
+
+@_json_by_position
+@deriving(Read)
+data Format(name: str):
+    """
+    newtype Format = Format Text
+    -- the format of something raw, such as "html", whatever the case of its letters
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Format and self.name.casefold() == other.name.casefold()
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.name.casefold())
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union Alignment:
+    """data Alignment = AlignLeft | AlignRight | AlignCenter | AlignDefault"""
+    data AlignLeft()
+    data AlignRight()
+    data AlignCenter()
+    data AlignDefault()
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union AnyColWidth:
+    """
+    data ColWidth = ColWidth Double | ColWidthDefault
+    -- the part of the line's width that a column takes up. (A type can't have
+    --  the same name as one of its constructors here.)
+    """
+    data ColWidth(width: float)
+    data ColWidthDefault()
+
+
+#: type ColSpec = (Alignment, ColWidth)
+type ColSpec = (Alignment; AnyColWidth)
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union QuoteType:
+    """data QuoteType = SingleQuote | DoubleQuote"""
+    data SingleQuote()
+    data DoubleQuote()
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union MathType:
+    """data MathType = DisplayMath | InlineMath"""
+    data DisplayMath()
+    data InlineMath()
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union CitationMode:
+    """data CitationMode = AuthorInText | SuppressAuthor | NormalCitation"""
+    data AuthorInText()
+    data SuppressAuthor()
+    data NormalCitation()
+
+
+# Text and what it's in:
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data Citation(
+    citationId: str,
+    citationPrefix: Inline[],
+    citationSuffix: Inline[],
+    citationMode: CitationMode,
+    citationNoteNum: int,
+    citationHash: int,
+):
+    """
+    data Citation = Citation
+      { citationId :: Text
+      , citationPrefix :: [Inline]
+      , citationSuffix :: [Inline]
+      , citationMode :: CitationMode
+      , citationNoteNum :: Int
+      , citationHash :: Int }
+    """
+    __record_syntax__ = True
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union Inline:
+    """
+    data Inline
+      = Str Text | Emph [Inline] | Underline [Inline] | Strong [Inline]
+      | Strikeout [Inline] | Superscript [Inline] | Subscript [Inline]
+      | SmallCaps [Inline] | Quoted QuoteType [Inline] | Cite [Citation] [Inline]
+      | Code Attr Text | Space | SoftBreak | LineBreak | Math MathType Text
+      | RawInline Format Text | Link Attr [Inline] Target | Image Attr [Inline] Target
+      | Note [Block] | Span Attr [Inline]
+    """
+    data Str(text: str)
+    data Emph(inlines: Inline[])
+    data Underline(inlines: Inline[])
+    data Strong(inlines: Inline[])
+    data Strikeout(inlines: Inline[])
+    data Superscript(inlines: Inline[])
+    data Subscript(inlines: Inline[])
+    data SmallCaps(inlines: Inline[])
+    data Quoted(quoteType: QuoteType, inlines: Inline[])
+    data Cite(citations: Citation[], inlines: Inline[])
+    data Code(attr: Attr, text: str)
+    data Space()
+    data SoftBreak()
+    data LineBreak()
+    data Math(mathType: MathType, text: str)
+    data RawInline(form: Format, text: str)
+    data Link(attr: Attr, inlines: Inline[], target: Target)
+    data Image(attr: Attr, inlines: Inline[], target: Target)
+    data Note(blocks: Block[])
+    data Span(attr: Attr, inlines: Inline[])
+
+
+#: type ShortCaption = [Inline]
+type ShortCaption = Inline[]
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data Caption(shortCaption: Maybe[ShortCaption], blocks: Block[]):
+    """data Caption = Caption (Maybe ShortCaption) [Block]"""
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data Cell(
+    attr: Attr,
+    alignment: Alignment,
+    rowSpan: RowSpan,
+    colSpan: ColSpan,
+    blocks: Block[],
+):
+    """data Cell = Cell Attr Alignment RowSpan ColSpan [Block]"""
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data Row(attr: Attr, cells: Cell[]):
+    """data Row = Row Attr [Cell]"""
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data TableHead(attr: Attr, rows: Row[]):
+    """data TableHead = TableHead Attr [Row]"""
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data TableBody(
+    attr: Attr,
+    rowHeadColumns: RowHeadColumns,
+    headRows: Row[],
+    rows: Row[],
+):
+    """
+    data TableBody = TableBody Attr RowHeadColumns [Row] [Row]
+    -- with rows that are heads of this part of the table before the others
+    """
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data TableFoot(attr: Attr, rows: Row[]):
+    """data TableFoot = TableFoot Attr [Row]"""
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union Block:
+    """
+    data Block
+      = Plain [Inline] | Para [Inline] | LineBlock [[Inline]] | CodeBlock Attr Text
+      | RawBlock Format Text | BlockQuote [Block] | OrderedList ListAttributes [[Block]]
+      | BulletList [[Block]] | DefinitionList [([Inline], [[Block]])]
+      | Header Int Attr [Inline] | HorizontalRule
+      | Table Attr Caption [ColSpec] TableHead [TableBody] TableFoot
+      | Figure Attr Caption [Block] | Div Attr [Block]
+    """
+    data Plain(inlines: Inline[])
+    data Para(inlines: Inline[])
+    data LineBlock(lines: Inline[][])
+    data CodeBlock(attr: Attr, text: str)
+    data RawBlock(form: Format, text: str)
+    data BlockQuote(blocks: Block[])
+    data OrderedList(attributes: ListAttributes, items: Block[][])
+    data BulletList(items: Block[][])
+    data DefinitionList(definitions: (Inline[]; Block[][])[])
+    data Header(level: int, attr: Attr, inlines: Inline[])
+    data HorizontalRule()
+
+    data Table(
+        attr: Attr,
+        caption: Caption,
+        columns: ColSpec[],
+        tableHead: TableHead,
+        bodies: TableBody[],
+        tableFoot: TableFoot,
+    )
+
+    data Figure(attr: Attr, caption: Caption, blocks: Block[])
+    data Div(attr: Attr, blocks: Block[])
+
+
+# Documents:
+
+
+@_json_by_position
+@deriving(Ord, Read)
+union MetaValue:
+    """
+    data MetaValue
+      = MetaMap (MetaFields MetaValue) | MetaList [MetaValue] | MetaBool Bool
+      | MetaString Text | MetaInlines [Inline] | MetaBlocks [Block]
+    """
+    data MetaMap(fields: MetaFields[MetaValue])
+    data MetaList(items: MetaValue[])
+    data MetaBool(b: bool)
+    data MetaString(text: str)
+    data MetaInlines(inlines: Inline[])
+    data MetaBlocks(blocks: Block[])
+
+
+@_json_by_position
+@deriving(Ord, Read)
+data Meta(unMeta: MetaFields[MetaValue]):
+    """
+    newtype Meta = Meta { unMeta :: MetaFields MetaValue }
+    -- with (<>), a field that's in both has the value from the second
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Meta) -> Meta =
+        Meta(frozendict({**self.unMeta, **other.unMeta}))
+
+    @staticmethod
+    def __mempty__() -> Meta = Meta(frozendict())
+
+
+@deriving(Ord, Read)
+data Pandoc(meta: Meta, blocks: Block[]):
+    """data Pandoc = Pandoc Meta [Block]"""
+
+    def __mappend__(self, other: Pandoc) -> Pandoc =
+        Pandoc(mappend(self.meta, other.meta), [*self.blocks, *other.blocks])
+
+    @staticmethod
+    def __mempty__() -> Pandoc = Pandoc(nullMeta, [])
+
+    def __toJSON__(self) -> T.Any = _json.loads(encodePandoc(self))
+
+    @staticmethod
+    def __parseJSON__(v: Value, *_: T.Any) -> Either[str, Pandoc] =
+        _either(=> _read_document(T.cast(T.Any, fromJSON(T.Any, v)).x))
+
+
+#: nullMeta :: Meta
+nullMeta: Meta = Meta(frozendict())
+
+
+def isNullMeta(meta: Meta) -> bool =
+    """isNullMeta :: Meta -> Bool"""
+    not meta.unMeta
+
+
+def lookupMeta(key: str, meta: Meta) -> Maybe[MetaValue] =
+    """lookupMeta :: Text -> Meta -> Maybe MetaValue"""
+    Just(meta.unMeta[key]) if key in meta.unMeta else nothing
+
+
+case def _as_inlines:
+    """What's in a field of the metadata that should be a line of text."""
+    type(val: MetaValue) -> Maybe[Inline[]]
+    case(MetaString(s)) = Just([Str(s)])
+    case(MetaInlines(inlines)) = Just(inlines)
+    case(MetaBlocks([Plain(inlines)] | [Para(inlines)])) = Just(inlines)
+    case(_) = nothing
+
+
+def _line(key: str, meta: Meta) -> Inline[]:
+    match lookupMeta(key, meta).__bind__(_as_inlines):
+        case Just(inlines):
+            return inlines
+        case Nothing():
+            return []
+
+
+def docTitle(meta: Meta) -> Inline[] =
+    """docTitle :: Meta -> [Inline]"""
+    _line("title", meta)
+
+
+def docDate(meta: Meta) -> Inline[] =
+    """docDate :: Meta -> [Inline]"""
+    _line("date", meta)
+
+
+def docAuthors(meta: Meta) -> Inline[][]:
+    """docAuthors :: Meta -> [[Inline]]"""
+    match lookupMeta("author", meta):
+        case Just(MetaList(items)):
+            return [
+                found.x for found in map(_as_inlines, items) if found `isinstance` Just
+            ]
+        case Just(MetaString(_) | MetaInlines(_) as val):
+            return [T.cast(T.Any, _as_inlines(val)).x]
+        case _:
+            return []
+
+
+def SimpleFigure(attr: Attr, caption: Inline[], target: Target) -> Block =
+    """
+    pattern SimpleFigure :: Attr -> [Inline] -> Target -> Block
+    -- an image with a caption, as figures were before Figure
+    """
+    Para([Image(attr, caption, (target[0], "fig:" + target[1]))])
+
+
+case def matchSimpleFigure:
+    """
+    pattern SimpleFigure :: Attr -> [Inline] -> Target -> Block
+    -- the other way: what's in such a figure, if it's one
+    """
+    type(block: Block) -> Maybe[(Attr; Inline[]; Target)]
+    case(Para([Image(attr, caption, (source, title))]) if title.startswith("fig:")) =
+        Just((attr, caption, (source, title.removeprefix("fig:"))))
+    case(_) = nothing
+
+
+# JSON (as functions for each type, each of which is only worked out once):
+
+
+class _Invalid(ValueError):
+    """JSON that isn't right, and the path to where that is."""
+
+    def __init__(self, message: str, path: str = "") -> None:
+        super().__init__(message)
+        self.path = path  # NOQA (this is where it's defined)
+
+
+def _step(step: int | str) -> str = formatRelativePath([
+    Index(step) if step `isinstance` int else Key(step)
+])
+
+
+def _read_at(step: int | str, tp: T.Any, v: T.Any) -> T.Any:
+    """Read part of something, where step is the way to it."""
+    try:
+        return _reader(tp)(v)
+    except _Invalid as err:
+        raise _Invalid(str(err), _step(step) + err.path) from None
+
+
+def _expect(ok: bool, wanted: str, v: T.Any) -> None:
+    if not ok:
+        raise _Invalid(f"expected {wanted}, but found {_json.dumps(v)[:40]}")
+
+
+def _read_each(tps: T.Any$[], vs: T.Any) -> T.List[T.Any] =
+    [_read_at(i, tp, v) for i, (tp, v) in enumerate(zip(tps, vs))]
+
+
+def _read_all(tps: T.Tuple[T.Any, ...], vs: T.Any) -> T.List[T.Any]:
+    _expect(vs `isinstance` list and len(vs) == len(tps), f"a list of {len(tps)}", vs)
+    return _read_each(tps, vs)
+
+
+def _read_list(tp: T.Any, vs: T.Any) -> T.List[T.Any]:
+    _expect(vs `isinstance` list, "a list", vs)
+    return _read_each(repeat(tp), vs)
+
+
+def _read_fields(tp: T.Any, v: T.Any) -> T.Any:
+    """A mapping, which can also be a list of keys and values."""
+    _expect(v `isinstance` (dict, list), "an object", v)
+    items = v.items() if v `isinstance` dict else _read_list(type (str; T.Any), v)
+    return frozendict({k: _read_at(k, tp, x) for k, x in items})
+
+
+def _read_contents(constructor: T.Any, v: T.Any) -> T.Any:
+    """The fields of a constructor, by themselves if there's only one."""
+    match fieldsOf(constructor):
+        case ():
+            return constructor()
+        case (tp,):
+            return constructor(_reader(tp)(v))
+        case tps:
+            return constructor(*_read_all(tps, v))
+
+
+def _read_tagged(constructors: T.Dict[str, T.Any], v: T.Any) -> T.Any:
+    _expect(v `isinstance` dict and "t" in v, "an object with a \"t\"", v)
+    _expect(v["t"] in constructors, "one of " + ", ".join(constructors), v["t"])
+    try:
+        return _read_contents(constructors[v["t"]], v.get("c"))
+    except _Invalid as err:
+        raise _Invalid(str(err), ".c" + err.path) from None
+
+
+def _read_record(cls: T.Any, v: T.Any) -> T.Any:
+    _expect(
+        v `isinstance` dict and v.keys() >= set(cls._fields),
+        "an object with " + ", ".join(cls._fields),
+        v,
+    )
+    return cls(*(
+        _read_at(name, tp, v[name])
+        for name, tp in zip(cls._fields, fieldsOf(cls))
+    ))
+
+
+def _read_simple(tp: T.Any, v: T.Any) -> T.Any:
+    wanted = int if issubclass(tp, int) else (int, float) if tp is float else tp
+    _expect(
+        v `isinstance` wanted and (tp is bool or not v `isinstance` bool), tp.__name__, v
+    )
+    return tp(v)
+
+
+@memoize(None)
+case def _reader:
+    """The function that makes something of a type from plain JSON."""
+    type(tp: T.Any) -> (T.Any -> T.Any)
+    case(tp if tp is T.Any) = ident
+    case(tp if tp in (Citation, _Document)) = _read_record$(tp)
+    case(tp) = _reader_of(shapeOf(tp))
+
+
+case def _reader_of:
+    type(shape: Shape) -> (T.Any -> T.Any)
+    case(ListOf(elem)) = _read_list$(elem)
+    case(TupleOf(elems)) = _read_all$(elems) ..> tuple
+    case(MaybeOf(elem)) = v => nothing if v is None else Just(_reader(elem)(v))
+    case(FieldsOf(elem)) = _read_fields$(elem)
+    case(DataOf(cls) if len(constructorsOf(cls)) == 1) = _read_contents$(cls)
+    case(DataOf(cls)) = _read_tagged$(constructorsOf(cls))
+    case(Other(tp)) = _read_simple$(tp)
+
+
+def _write_contents(x: T.Any) -> T.Any =
+    written[0] if len(written) == 1 else written where:
+        written = [_written(field) for field in tuple.__iter__(x)]
+
+
+def _write_tagged(x: T.Any) -> T.Dict[str, T.Any] =
+    {"t": type(x).__name__, **({"c": _write_contents(x)} if x._fields else {})}
+
+
+@memoize(None)
+case def _writer:
+    """The function that makes plain JSON of things of a type."""
+    type(cls: T.Any) -> (T.Any -> T.Any)
+    case(cls if cls in (Citation, _Document)) =
+        x => {k: _written(v) for k, v in zip(x._fields, tuple.__iter__(x))}
+    case(cls if issubclass(cls, _Newtype)) = int
+    case(cls if issubclass(cls, (str, int, float))) = ident
+    case(cls if issubclass(cls, Nothing)) = const(None)
+    case(cls if issubclass(cls, Just)) = x => _written(x.x)
+    case(cls if issubclass(cls, _Mapping)) =
+        x => {k: _written(v) for k, v in x.items()}
+    case(cls if not cls `hasattr` "_fields") = x => [_written(v) for v in x]
+    case(cls) = _write_contents if _union_of(cls) is None else _write_tagged
+
+
+def _written(x: T.Any) -> T.Any = _writer(type(x))(x)
+
+
+def _either(read: () -> T.Any) -> Either[str, T.Any]:
+    """The result of reading some JSON, or what's wrong with it and where."""
+    try:
+        return Right(read())
+    except _Invalid as err:
+        return Left(f"Error in ${err.path}: {err}" if err.path else str(err))
+
+
+def _parsed(tp: T.Any, v: Value) -> Either[str, T.Any] =
+    _either(=> _reader(tp)(T.cast(T.Any, fromJSON(T.Any, v)).x))
+
+
+data _Document(meta: Meta, blocks: Block[])
+
+
+#: pandocTypesVersion :: Version
+#: -- the version of pandoc-types that this is, which documents' JSON has
+pandocTypesVersion: Version = makeVersion([1, 24])
+
+
+def _read_document(v: T.Any) -> Pandoc:
+    """A document, unless it's from a version of pandoc-types with other parts."""
+    _expect(v `isinstance` dict, "an object", v)
+    version = v.get("pandoc-api-version")
+    if version is None:
+        raise _Invalid("JSON missing pandoc-api-version.")
+    if version[:2] not in ([1, 23], [1, 24]):
+        raise _Invalid(
+            "Incompatible API versions: encoded with "
+            + f"{version} but attempted to decode with {pandocTypesVersion.versionBranch}."
+        )
+    return Pandoc(*_read_record(_Document, v))
+
+
+def encodePandoc(doc: Pandoc, version: Version = pandocTypesVersion) -> bytes =
+    """
+    encode :: Pandoc -> ByteString
+    -- Aeson's encode works too, but this is faster. A pandoc only reads documents
+    --  from its own version of pandoc-types, which can be given.
+    """
+    _json.dumps({
+        "pandoc-api-version": list(version.versionBranch),
+        "meta": _written(doc.meta),
+        "blocks": _written(doc.blocks),
+    }, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def decodeVersioned(text: bytes | str) -> Either[str, (Version; Pandoc)]:
+    """A document, and the version of pandoc-types that it's from."""
+    try:
+        v = _json.loads(text)
+    except ValueError as err:
+        return Left(str(err))
+    return _either(=> _read_document(v)).__fmap__(
+        doc => (makeVersion(v["pandoc-api-version"]), doc)
+    )
+
+
+def decodePandoc(text: bytes | str) -> Either[str, Pandoc] =
+    """
+    decodePandoc :: ByteString -> Either String Pandoc
+    """
+    decodeVersioned(text).__fmap__(.[1])
+
+
+__all__ = [
+    "ListNumberStyle",
+    "DefaultStyle",
+    "Example",
+    "Decimal",
+    "LowerRoman",
+    "UpperRoman",
+    "LowerAlpha",
+    "UpperAlpha",
+    "ListNumberDelim",
+    "DefaultDelim",
+    "Period",
+    "OneParen",
+    "TwoParens",
+    "ListAttributes",
+    "Attr",
+    "nullAttr",
+    "Target",
+    "RowHeadColumns",
+    "RowSpan",
+    "ColSpan",
+    "Format",
+    "Alignment",
+    "AlignLeft",
+    "AlignRight",
+    "AlignCenter",
+    "AlignDefault",
+    "AnyColWidth",
+    "ColWidth",
+    "ColWidthDefault",
+    "ColSpec",
+    "QuoteType",
+    "SingleQuote",
+    "DoubleQuote",
+    "MathType",
+    "DisplayMath",
+    "InlineMath",
+    "CitationMode",
+    "AuthorInText",
+    "SuppressAuthor",
+    "NormalCitation",
+    "Citation",
+    "Inline",
+    "Str",
+    "Emph",
+    "Underline",
+    "Strong",
+    "Strikeout",
+    "Superscript",
+    "Subscript",
+    "SmallCaps",
+    "Quoted",
+    "Cite",
+    "Code",
+    "Space",
+    "SoftBreak",
+    "LineBreak",
+    "Math",
+    "RawInline",
+    "Link",
+    "Image",
+    "Note",
+    "Span",
+    "ShortCaption",
+    "Caption",
+    "Cell",
+    "Row",
+    "TableHead",
+    "TableBody",
+    "TableFoot",
+    "Block",
+    "Plain",
+    "Para",
+    "LineBlock",
+    "CodeBlock",
+    "RawBlock",
+    "BlockQuote",
+    "OrderedList",
+    "BulletList",
+    "DefinitionList",
+    "Header",
+    "HorizontalRule",
+    "Table",
+    "Figure",
+    "Div",
+    "MetaValue",
+    "MetaMap",
+    "MetaList",
+    "MetaBool",
+    "MetaString",
+    "MetaInlines",
+    "MetaBlocks",
+    "Meta",
+    "Pandoc",
+    "nullMeta",
+    "isNullMeta",
+    "lookupMeta",
+    "docTitle",
+    "docDate",
+    "docAuthors",
+    "SimpleFigure",
+    "matchSimpleFigure",
+    "pandocTypesVersion",
+    "encodePandoc",
+    "decodeVersioned",
+    "decodePandoc",
+]

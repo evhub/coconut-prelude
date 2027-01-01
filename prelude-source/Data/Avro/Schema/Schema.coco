@@ -1,0 +1,1099 @@
+"""
+Data.Avro.Schema.Schema (the avro package): Avro's schemas, which say what some
+bytes are. They're written in JSON:
+
+    from prelude.Data.Aeson import eitherDecode, encode
+    from prelude.Data.Avro.Schema.Schema import Schema, parseSchema
+
+    eitherDecode(Schema, b'["null", {"type": "int", "logicalType": "date"}]')
+    # Right(Union((Null(), Int(Date()))))
+
+or made from the union's constructors. A record, an enum, and a fixed are only
+written out where they first appear, and a NamedType stands for one of those
+everywhere else, also inside of itself.
+"""
+
+import typing as T
+from json import JSONDecodeError as _JSONDecodeError, loads as _loads
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.Aeson import Value, fromJSON
+
+type Json = T.Any
+
+
+class SchemaError(ValueError):
+    """What's wrong with a schema, or with a value that doesn't fit one."""
+
+
+@deriving(Ord)
+data TypeName(baseName: str, namespace: T.Tuple[str, ...] = ()):
+    """
+    data TypeName = TN { baseName :: Text, namespace :: [Text] }
+    -- parseFullname("com.example.Person") is TypeName("Person", ("com", "example"))
+    """
+
+    def __str__(self) -> str = renderFullname(self)
+
+    def __showsPrec__(self, _d: int, s: str) -> str =
+        f'"{renderFullname(self)}"{s}'
+
+    @staticmethod
+    def __fromString__(s: str) -> TypeName = parseFullname(s)
+
+
+def renderFullname(name: TypeName) -> str =
+    """
+    renderFullname :: TypeName -> Text
+    renderFullname(parseFullname("com.example.Person")) == "com.example.Person"
+    """
+    ".".join((*name.namespace, name.baseName))
+
+
+def parseFullname(name: str) -> TypeName =
+    """
+    parseFullname :: Text -> TypeName
+    """
+    TypeName(last, _parts(rest)) where:
+        rest, _, last = name.rpartition(".")
+
+
+def _parts(namespace: str) -> T.Tuple[str, ...] = tuple(
+    filter(None, namespace.split("."))
+)
+
+
+def in_namespace_of(context: TypeName?, name: str, namespace: str? = None) -> TypeName =
+    """A name as it's written in a schema, inside of something with a name."""
+    (
+        parseFullname(name) if "." in name
+        else TypeName(name, _parts(namespace)) if namespace is not None
+        else TypeName(name, context.namespace if context is not None else ())
+    )
+
+
+def _rendered(context: TypeName?, name: TypeName) -> str =
+    """A name as it has to be written there."""
+    (
+        name.baseName if name.namespace == (() if context is None else context.namespace)
+        else renderFullname(name) if name.namespace
+        # (this is how to say that there's no namespace)
+        else "." + name.baseName
+    )
+
+
+type Order = T.Literal["ascending", "descending", "ignore"]
+
+
+@deriving(Ord)
+union LogicalType:
+    """
+    data LogicalType
+    -- what the numbers, bytes, or text of a schema mean. Haskell's package has
+    --  one of these for each of the schemas that can have one:
+    --    Int     Decimal, Date, TimeMillis
+    --    Long    Decimal, TimeMicros, TimestampMillis, TimestampMicros,
+    --            LocalTimestampMillis, LocalTimestampMicros
+    --    Bytes   Decimal
+    --    String  UUID
+    --    Fixed   Decimal, Duration
+    """
+    data Decimal(precision: int, scale: int = 0)
+    data Date()
+    data TimeMillis()
+    data TimeMicros()
+    data TimestampMillis()
+    data TimestampMicros()
+    data LocalTimestampMillis()
+    data LocalTimestampMicros()
+    data UUID()
+    data Duration()
+
+
+_LOGICAL: T.Dict[str, (LogicalType; str)] = {
+    "date": (Date(), "int"),
+    "time-millis": (TimeMillis(), "int"),
+    "time-micros": (TimeMicros(), "long"),
+    "timestamp-millis": (TimestampMillis(), "long"),
+    "timestamp-micros": (TimestampMicros(), "long"),
+    "local-timestamp-millis": (LocalTimestampMillis(), "long"),
+    "local-timestamp-micros": (LocalTimestampMicros(), "long"),
+    "uuid": (UUID(), "string"),
+    "duration": (Duration(), "fixed"),
+}
+_LOGICAL_NAMES = {logical: name for name, (logical, _) in _LOGICAL.items()}
+
+
+@deriving(Ord)
+union Schema:
+    """
+    data Schema
+    -- two records, enums, or fixeds are equal if everything but their docs and
+    --  aliases is
+    """
+    data Null()
+    data Boolean()
+    data Int(logicalTypeI: LogicalType? = None)
+    data Long(logicalTypeL: LogicalType? = None)
+    data Float()
+    data Double()
+    data Bytes(logicalTypeB: LogicalType? = None)
+    data String(logicalTypeS: LogicalType? = None)
+    data Array(item: Schema)
+    data Map(values: Schema)
+    data NamedType(name: TypeName)
+
+    data Record(
+        name: TypeName,
+        fields: T.Tuple[Field, ...],
+        aliases: TypeName[] = (),
+        doc: str? = None,
+    )
+
+    data Enum(
+        name: TypeName,
+        symbols: T.Tuple[str, ...],
+        aliases: TypeName[] = (),
+        doc: str? = None,
+        # (which symbol to read instead of ones that aren't known)
+        defaultSymbol: str? = None,
+    )
+
+    data Union(options: T.Tuple[Schema, ...])
+
+    data Fixed(
+        name: TypeName,
+        size: int,
+        logicalTypeF: LogicalType? = None,
+        aliases: TypeName[] = (),
+    )
+
+    with:
+        def __eq__(self, other: object) -> bool =
+            type(self) is type(other) and _compared(self) == _compared(other)
+
+        def __hash__(self) -> int = hash((type(self).__name__, _compared(self)))
+
+        def __toJSON__(self) -> Json = schemaToJSON(None, self)
+
+        @staticmethod
+        def __parseJSON__(v: Value, *_args: T.Any) -> Either[str, Schema] =
+            parseSchemaJSON(None, v)
+
+
+def _compared(schema: T.Any) -> T.Tuple[T.Any, ...] =
+    """What has to be the same in equal schemas."""
+    match schema:
+        case Record(name, fields, _, _) = (name, tuple(fields))
+        case Enum(name, symbols, _, _, _) = (name, tuple(symbols))
+        case Fixed(name, size, logical, _) = (name, size, logical)
+        case Union(options) = (tuple(options),)
+        case _ = tuple(getattr(schema, name) for name in schema._fields)
+
+
+@deriving(Ord)
+data Field(
+    fldName: str,
+    fldType: Schema,
+    fldDefault: DefaultValue? = None,
+    fldAliases: T.Tuple[str, ...] = (),
+    fldDoc: str? = None,
+    fldOrder: Order = "ascending",
+):
+    """
+    data Field
+    -- one of a record's fields
+    """
+
+
+@deriving(Ord)
+union DefaultValue:
+    """
+    data DefaultValue
+    -- a value with its schema, which JSON can be read as
+    """
+    data DNull()
+    data DBoolean(value: bool)
+    data DInt(schema: Schema, value: int)
+    data DLong(schema: Schema, value: int)
+    data DFloat(schema: Schema, value: float)
+    data DDouble(schema: Schema, value: float)
+    data DBytes(schema: Schema, value: bytes)
+    data DString(schema: Schema, value: str)
+    data DArray(values: T.Tuple[DefaultValue, ...])
+    data DMap(items: T.Mapping[str, DefaultValue])
+    data DRecord(schema: Schema, items: T.Mapping[str, DefaultValue])
+    data DUnion(options: T.Tuple[Schema, ...], schema: Schema, value: DefaultValue)
+    data DFixed(schema: Schema, value: bytes)
+    data DEnum(schema: Schema, index: int, symbol: str)
+
+    with:
+        def __toJSON__(self) -> Json = _default_to_json(self)
+
+
+def mkEnum(
+    name: TypeName,
+    aliases: TypeName[],
+    doc: str?,
+    symbols: str$[],
+) -> Schema =
+    """
+    mkEnum :: TypeName -> [TypeName] -> Maybe Text -> [Text] -> Schema
+    """
+    Enum(name, tuple(symbols), aliases, doc)
+
+
+def mkUnion(options: Schema$[]) -> Schema =
+    """
+    mkUnion :: NonEmpty Schema -> Schema
+    """
+    Union(tuple(options))
+
+
+case def typeName:
+    """
+    typeName :: Schema -> Text
+    -- what a schema is called among the options of a union
+    """
+    type(schema: Schema) -> str
+    case(Union(options)) = typeName(options[0])
+    case(Record(name, _, _, _)) = renderFullname(name)
+    case(Enum(name, _, _, _, _)) = renderFullname(name)
+    case(NamedType(name)) = renderFullname(name)
+    case(Fixed(name, _, logical, _)) =
+        renderFullname(name) if logical is None else _logical_name(logical)
+    case(schema) = (
+        type(schema).__name__.lower() if logical is None else _logical_name(logical)
+    ) where:
+        logical = logicalTypeOf(schema)
+
+
+def _logical_name(logical: LogicalType) -> str =
+    match logical:
+        case Decimal(precision, scale) = f"decimal({precision},{scale})"
+        case _ = _LOGICAL_NAMES[logical]
+
+
+case def logicalTypeOf:
+    """What a schema's numbers, bytes, or text mean, if it says so."""
+    type(schema: Schema) -> LogicalType?
+    case(Int(logical)) = logical
+    case(Long(logical)) = logical
+    case(Bytes(logical)) = logical
+    case(String(logical)) = logical
+    case(Fixed(_, _, logical, _)) = logical
+    case(_) = None
+
+
+case def typeAliases:
+    """
+    typeAliases :: Schema -> [TypeName]
+    """
+    type(schema: Schema) -> TypeName[]
+    case(Record(_, _, aliases, _)) = aliases
+    case(Enum(_, _, aliases, _, _)) = aliases
+    case(Fixed(_, _, _, aliases)) = aliases
+    case(_) = ()
+
+
+# Schemas in JSON:
+
+
+_PRIMITIVE: T.Dict[str, Schema] = {
+    "null": Null(),
+    "boolean": Boolean(),
+    "int": Int(),
+    "long": Long(),
+    "float": Float(),
+    "double": Double(),
+    "bytes": Bytes(),
+    "string": String(),
+}
+
+
+def parseSchemaJSON(context: TypeName?, v: Value) -> Either[str, Schema] =
+    """
+    parseSchemaJSON :: Maybe TypeName -> Value -> Parser Schema
+    -- the name is that of what the schema is in, whose namespace names without
+    --  one are in
+    """
+    attempt(() => _checked(_parse_schema(context, plain_json(v))))
+
+
+def parseSchema(source: str | bytes) -> Either[str, Schema] =
+    """A schema from the text of an .avsc file."""
+    attempt(() => _checked(_parse_schema(None, _loads(source))))
+
+
+def attempt[A](act: () -> A) -> Either[str, A]:
+    try:
+        return Right(act())
+    except (SchemaError, _JSONDecodeError, UnicodeDecodeError) as problem:
+        return Left(str(problem))
+
+
+def _checked(schema: Schema) -> Schema =
+    """With its fields' defaults, which can be of types that are named later."""
+    _with_defaults(resolved$(extractBindings(schema)), schema)
+
+
+data _Unread(json: Json):
+    """A default that hasn't been looked at yet."""
+
+
+def _get(o: T.Dict[str, Json], key: str, tp: T.Any, what: str) -> T.Any:
+    if key not in o:
+        raise SchemaError(f"{what} has no {key!r}")
+    return _of_type(o[key], key, tp, what)
+
+
+def _maybe_get(
+    o: T.Dict[str, Json],
+    key: str,
+    tp: T.Any,
+    default: T.Any = None,
+) -> T.Any =
+    default if o.get(key) is None else _of_type(o[key], key, tp, "a schema")
+
+
+def _of_type(x: T.Any, key: str, tp: T.Any, what: str) -> T.Any:
+    if not x `isinstance` tp or x `isinstance` bool:
+        raise SchemaError(f"{key!r} of {what} can't be {x!r}")
+    return x
+
+
+case def _parse_schema:
+    type(context: TypeName?, v: Json) -> T.Any
+    case(context, name `isinstance` str) = (
+        _PRIMITIVE[name] if name in _PRIMITIVE
+        else _with_logical(_PRIMITIVE[_LOGICAL[name][1]], _LOGICAL[name][0])
+        if name in _LOGICAL and name != "duration"
+        else NamedType(in_namespace_of(context, name))
+    )
+    case(context, options `isinstance` list):
+        if not options:
+            raise SchemaError("a union needs at least one type")
+        return Union(tuple(_parse_schema(context, option) for option in options))
+    case(context, o `isinstance` dict) =
+        _with_logical(plain, _parse_logical(o, plain)) where:
+            plain = _parse_object(context, _get(o, "type", object, "a schema"), o)
+    case(_, v):
+        raise SchemaError(f"{v!r} isn't a schema")
+
+
+case def _parse_object:
+    """What an object's type and its other keys say, but for a logical type."""
+    type(context: TypeName?, kind: Json, o: T.Dict[str, Json]) -> T.Any
+    case(context, "array", o) = Array(
+        _parse_schema(context, _get(o, "items", object, "an array"))
+    )
+    case(context, "map", o) = Map(
+        _parse_schema(context, _get(o, "values", object, "a map"))
+    )
+    case(context, "record", o) =
+        Record(
+            name,
+            tuple(
+                _parse_field(name, field)
+                for field in _get(o, "fields", list, f"the record {name}")
+            ),
+            _parse_aliases(name, o),
+            _maybe_get(o, "doc", str),
+        ) where:
+            name = _name_of(context, o, "a record")
+    case(context, "enum", o) =
+        Enum(
+            name,
+            tuple(_get(o, "symbols", list, f"the enum {name}")),
+            _parse_aliases(name, o),
+            _maybe_get(o, "doc", str),
+            _maybe_get(o, "default", str),
+        ) where:
+            name = _name_of(context, o, "an enum")
+    case(context, "fixed", o) =
+        Fixed(
+            name,
+            _get(o, "size", int, f"the fixed {name}"),
+            None,
+            _parse_aliases(name, o),
+        ) where:
+            name = _name_of(context, o, "a fixed")
+    case(context, kind, _) = _parse_schema(context, kind)
+
+
+def _name_of(context: TypeName?, o: T.Dict[str, Json], what: str) -> TypeName =
+    in_namespace_of(context, _get(o, "name", str, what), _maybe_get(o, "namespace", str))
+
+
+def _parse_aliases(name: TypeName, o: T.Dict[str, Json]) -> T.Tuple[TypeName, ...] =
+    tuple(in_namespace_of(name, alias) for alias in _maybe_get(o, "aliases", list, []))
+
+
+def _parse_field(record: TypeName, o: Json) -> Field:
+    if not o `isinstance` dict:
+        raise SchemaError(f"{o!r} isn't a field (of {record})")
+    return Field(
+        _get(o, "name", str, f"a field of {record}"),
+        _parse_schema(record, _get(o, "type", object, f"a field of {record}")),
+        T.cast(T.Any, _Unread(o["default"])) if "default" in o else None,
+        tuple(_maybe_get(o, "aliases", list, [])),
+        _maybe_get(o, "doc", str),
+        _parse_order(_maybe_get(o, "order", str, "ascending")),
+    )
+
+
+case def _parse_order:
+    type(order: str) -> Order
+    case("ascending") = "ascending"
+    case("descending") = "descending"
+    case("ignore") = "ignore"
+    case(order):
+        raise SchemaError(f"there's no order called {order!r}")
+
+
+def _parse_logical(o: T.Dict[str, Json], schema: Schema) -> LogicalType? =
+    """
+    What an object says that its type means. As the specification has it, one
+    that isn't known, or can't be of that type, is ignored.
+    """
+    match name:
+        case "decimal" if kind in ("int", "long", "bytes", "fixed") and (
+            o.get("precision") `isinstance` int
+        ) = Decimal(o["precision"], _maybe_get(o, "scale", int, 0))
+        case _ `isinstance` str if name in _LOGICAL and _LOGICAL[name][1] == kind = (
+            _LOGICAL[name][0]
+        )
+        case _ = None
+    where:
+        name = o.get("logicalType")
+        kind = type(schema).__name__.lower()
+
+
+case def _with_logical:
+    type(schema: T.Any, logical: LogicalType?) -> T.Any
+    case(schema, None) = schema
+    case(Fixed(name, size, _, aliases), logical) = Fixed(name, size, logical, aliases)
+    case(schema, logical) = type(schema)(logical)
+
+
+def schemaToJSON(context: TypeName?, schema: Schema) -> Json =
+    """
+    schemaToJSON :: Maybe TypeName -> Schema -> Value
+    -- what parseSchemaJSON reads, without what's the same if it's left out
+    """
+    match schema:
+        case Array(item) = {"type": "array", "items": schemaToJSON(context, item)}
+        case Map(values) = {"type": "map", "values": schemaToJSON(context, values)}
+        case NamedType(name) = _rendered(context, name)
+        case Union(options) = [schemaToJSON(context, option) for option in options]
+        case Record(name, fields, aliases, doc) = {
+            **_named("record", context, name, aliases, doc),
+            "fields": [_field_to_json(name, field) for field in fields],
+        }
+        case Enum(name, symbols, aliases, doc, default) = {
+            **_named("enum", context, name, aliases, doc),
+            "symbols": [*symbols],
+            **({} if default is None else {"default": default}),
+        }
+        case Fixed(name, size, logical, aliases) = {
+            **_named("fixed", context, name, aliases, None),
+            "size": size,
+            **_logical_to_json(logical),
+        }
+        case _ = kind if meaning is None else {"type": kind, **_logical_to_json(meaning)}
+    where:
+        kind = type(schema).__name__.lower()
+        meaning = logicalTypeOf(schema)
+
+
+def _named(
+    kind: str,
+    context: TypeName?,
+    name: TypeName,
+    aliases: TypeName[],
+    doc: str?,
+) -> T.Dict[str, Json] =
+    {
+        "type": kind,
+        "name": _rendered(context, name),
+        **({} if doc is None else {"doc": doc}),
+        **(
+            {"aliases": [_rendered(name, alias) for alias in aliases]} if aliases else {}
+        ),
+    }
+
+
+case def _logical_to_json:
+    type(logical: LogicalType?) -> T.Dict[str, Json]
+    case(None) = {}
+    case(Decimal(precision, scale)) = {
+        "logicalType": "decimal", "precision": precision, "scale": scale,
+    }
+    case(logical) = {"logicalType": _LOGICAL_NAMES[logical]}
+
+
+def _field_to_json(record: TypeName, field: Field) -> Json =
+    {
+        "name": field.fldName,
+        **({} if field.fldDoc is None else {"doc": field.fldDoc}),
+        "type": schemaToJSON(record, field.fldType),
+        **({} if default is None else {
+            # (it's the first type of a union that the default is for)
+            "default": _default_to_json(
+                default.value if default `isinstance` DUnion else default
+            )
+        }),
+        **({} if field.fldOrder == "ascending" else {"order": field.fldOrder}),
+        **({"aliases": [*field.fldAliases]} if field.fldAliases else {}),
+    } where:
+        default = field.fldDefault
+
+
+# Values in JSON:
+
+
+def _default_to_json(value: T.Any) -> Json =
+    match value:
+        case DNull() = None
+        case DBytes(_, bs) = serializeBytes(bs)
+        case DFixed(_, bs) = serializeBytes(bs)
+        case DArray(values) = [_default_to_json(x) for x in values]
+        case DMap(items) = {key: _default_to_json(x) for key, x in items.items()}
+        case DRecord(_, items) = {key: _default_to_json(x) for key, x in items.items()}
+        case DEnum(_, _, symbol) = symbol
+        case DUnion(_, _, DNull()) = None
+        case DUnion(_, schema, x) = {option_name(schema): _default_to_json(x)}
+        case _ = value.value
+
+
+def option_name(schema: Schema) -> str =
+    """What's before a value in a union, which is never the name of a logical type."""
+    (
+        renderFullname(schema.name)
+        if schema `isinstance` (Record, Enum, Fixed, NamedType)
+        else type(schema).__name__.lower()
+    )
+
+
+# what names stand for, and that as a function, which raises a SchemaError:
+type Bindings = T.Mapping[TypeName, Schema]
+type Resolve = TypeName -> Schema
+# what reads a value for a union's options:
+type InUnion = (Resolve, T.Tuple[Schema, ...], Json) -> DefaultValue
+
+
+def plain_json(v: Value) -> Json =
+    """Aeson's JSON as Python has it."""
+    T.cast(T.Any, fromJSON(T.Any, v)).x
+
+
+def _mismatch(schema: Schema, v: Json) -> T.NoReturn:
+    raise SchemaError(f"expected a value of the type {typeName(schema)}, but got {v!r}")
+
+
+def parse_value(
+    in_union: InUnion,
+    env: Resolve,
+    schema: Schema,
+    v: Json,
+) -> DefaultValue =
+    """A value from JSON, which is for a given schema. Haskell's is parseAvroJSON."""
+    match schema:
+        case NamedType(name) = parse_value(in_union, env, env(name), v)
+        case Union(options) = in_union(env, options, v)
+        case Null() if v is None = DNull()
+        case Boolean() if v `isinstance` bool = DBoolean(v)
+        case Int(_) if is_number = DInt(schema, _whole(schema, number, 32))
+        case Long(_) if is_number = DLong(schema, _whole(schema, number, 64))
+        case Float() if is_number = DFloat(schema, float(number))
+        case Double() if is_number = DDouble(schema, float(number))
+        case String(_) if v `isinstance` str = DString(schema, v)
+        case Bytes(_) if v `isinstance` str = DBytes(schema, _bytes_in(v))
+        case Fixed(_, size, _, _) if v `isinstance` str and len(v) == size = DFixed(
+            schema, _bytes_in(v)
+        )
+        case Enum(_, symbols, _, _, _) if v `isinstance` str and v in symbols = DEnum(
+            schema, [*symbols].index(v), v
+        )
+        case Array(item) if v `isinstance` list = DArray(
+            tuple(parse_value(in_union, env, item, x) for x in v)
+        )
+        case Map(values) if v `isinstance` dict = DMap(
+            fd{key: parse_value(in_union, env, values, x) for key, x in v.items()}
+        )
+        case Record(_, fields, _, _) if v `isinstance` dict = DRecord(
+            schema, fd{field.fldName: of_field(field, v) for field in fields}
+        )
+        case _ = _mismatch(schema, v)
+    where:
+        is_number = v `isinstance` (int, float) and not v `isinstance` bool
+        number = T.cast(float, v)
+
+        def of_field(field: Field, v: T.Any) -> DefaultValue:
+            if field.fldName in v:
+                return parse_value(in_union, env, field.fldType, v[field.fldName])
+            if field.fldDefault is None:
+                raise SchemaError(
+                    f"the field {field.fldName!r} is missing, and has no default"
+                )
+            return (
+                # (it may be in the same schema, and not have been read yet)
+                parse_value(_first_option, env, field.fldType, field.fldDefault.json)
+                if field.fldDefault `isinstance` _Unread
+                else field.fldDefault
+            )
+
+
+def _whole(schema: Schema, n: int | float, bits: int) -> int = (
+    int(n)
+    if float(n).is_integer() and -2 ** (bits - 1) <= n < 2 ** (bits - 1)
+    else _mismatch(schema, n)
+)
+
+
+def _bytes_in(s: str) -> bytes:
+    try:
+        return s.encode("latin-1")
+    except UnicodeEncodeError:
+        raise SchemaError(f"{s!r} has characters that don't stand for bytes") from None
+
+
+def parseBytes(s: str) -> Either[str, bytes] =
+    """
+    parseBytes :: Text -> Result ByteString
+    -- bytes as they're written in JSON, where each is the character of its number
+    """
+    attempt(() => _bytes_in(s))
+
+
+def serializeBytes(bs: bytes) -> str =
+    """
+    serializeBytes :: ByteString -> Text
+    """
+    bs.decode("latin-1")
+
+
+def resolved(env: Bindings, name: TypeName) -> Schema:
+    """What a NamedType stands for."""
+    if name not in env:
+        raise SchemaError(f"there's no type called {name}")
+    return env[name]
+
+
+def _first_option(env: Resolve, options: T.Tuple[Schema, ...], v: Json) -> DefaultValue:
+    """
+    A default in a union is of its first type, without saying so. (Newer versions of
+    the specification allow any of them.)
+    """
+
+    def as_option(option: Schema) -> DefaultValue =
+        DUnion(options, option, parse_value(_first_option, env, option, v))
+
+    tried = [attempt(as_option$(option)) for option in options]
+    worked = [result.x for result in tried if result `isinstance` Right]
+    return worked[0] if worked else _mismatch(options[0], v)
+
+
+def parseFieldDefault(
+    env: TypeName -> Maybe[Schema],
+    schema: Schema,
+    v: Value,
+) -> Either[str, DefaultValue] =
+    """
+    parseFieldDefault :: (TypeName -> Maybe Schema) -> Schema -> Value -> Result DefaultValue
+    """
+    attempt(() => parse_value(_first_option, known, schema, plain_json(v))) where:
+        def known(name: TypeName) -> Schema =
+            match env(name):
+                case Just(found) = found
+                case _ = resolved({}, name)
+
+
+def _with_defaults(env: Resolve, schema: Schema) -> Schema =
+    map_fields(
+        field => (
+            field._replace(fldDefault=parse_value(
+                _first_option, env, field.fldType, field.fldDefault.json
+            ))
+            if field.fldDefault `isinstance` _Unread
+            else field
+        ),
+        schema,
+    )
+
+
+case def map_fields:
+    """Changes the fields of all of the records in a schema."""
+    type(func: Field -> Field, schema: Schema) -> Schema
+    case(func, Array(item)) = Array(map_fields(func, item))
+    case(func, Map(values)) = Map(map_fields(func, values))
+    case(func, Union(options)) = Union(tuple(map(map_fields$(func), options)))
+    case(func, Record(name, fields, aliases, doc)) = Record(
+        name,
+        tuple(
+            func(field)._replace(fldType=map_fields(func, field.fldType))
+            for field in fields
+        ),
+        aliases,
+        doc,
+    )
+    case(_, schema) = schema
+
+
+# Names:
+
+
+case def _inside:
+    """The schemas that are right inside of one."""
+    type(schema: Schema) -> T.Tuple[Schema, ...]
+    case(Array(item)) = (item,)
+    case(Map(values)) = (values,)
+    case(Union(options)) = tuple(options)
+    case(Record(_, fields, _, _)) = tuple(field.fldType for field in fields)
+    case(_) = ()
+
+
+def extractBindings(schema: Schema) -> Bindings =
+    """
+    extractBindings :: Schema -> HashMap TypeName Schema
+    -- everything in a schema that has a name, by all of its names
+    """
+    frozendict(_bindings(schema))
+
+
+def _bindings(schema: Schema) -> T.Dict[TypeName, Schema] =
+    # (the first one with a name wins)
+    reduce(
+        (found, inner) => {**_bindings(inner), **found},
+        _inside(schema),
+        {
+            name: schema for name in (schema.name, *schema.aliases)
+        } if schema `isinstance` (Record, Enum, Fixed) else {},
+    )
+
+
+def buildTypeEnvironment[A](
+    failure: TypeName -> A,
+    schema: Schema,
+) -> TypeName -> Schema | A =
+    """
+    buildTypeEnvironment :: Applicative m => (TypeName -> m Schema) -> Schema -> TypeName -> m Schema
+    """
+    name => env[name] if name in env else failure(name) where:
+        env = extractBindings(schema)
+
+
+def subdefinition(schema: Schema, name: str) -> Maybe[Schema] =
+    """
+    subdefinition :: Schema -> Text -> Maybe Schema
+    -- what has a name in a schema
+    """
+    Just(env[key]) if key in env else nothing where:
+        env = extractBindings(schema)
+        key = parseFullname(name)
+
+
+def overlay(schema: Schema, supplement: Schema) -> Schema =
+    """
+    overlay :: Schema -> Schema -> Schema
+    -- a schema with what its names stand for in another one
+    """
+    _rebound(extractBindings(supplement), schema)
+
+
+case def _rebound:
+    type(env: Bindings, schema: Schema) -> Schema
+    case(env, NamedType(name)) = env.get(name, NamedType(name))
+    case(env, Array(item)) = Array(_rebound(env, item))
+    case(env, Map(values)) = Map(_rebound(env, values))
+    case(env, Union(options)) = Union(tuple(map(_rebound$(env), options)))
+    case(env, Record(name, fields, aliases, doc)) = Record(
+        name,
+        tuple(field._replace(fldType=_rebound(env, field.fldType)) for field in fields),
+        aliases,
+        doc,
+    )
+    case(_, schema) = schema
+
+
+def expandNamedTypes(schema: Schema) -> Schema =
+    """
+    expandNamedTypes :: Schema -> Schema
+    -- with what its names stand for instead of them, except inside of that
+    """
+    _expanded(frozenset(), extractBindings(schema), schema)
+
+
+case def _expanded:
+    type(around: T.AbstractSet[TypeName], env: Bindings, schema: Schema) -> Schema
+    case(around, env, NamedType(name)) = (
+        NamedType(name) if name in around or name not in env
+        else _expanded(around, env, env[name])
+    )
+    case(around, env, Array(item)) = Array(_expanded(around, env, item))
+    case(around, env, Map(values)) = Map(_expanded(around, env, values))
+    case(around, env, Union(options)) = Union(
+        tuple(map(_expanded$(around, env), options))
+    )
+    case(around, env, Record(name, fields, aliases, doc)) =
+        Record(
+            name,
+            tuple(
+                field._replace(fldType=_expanded(inner, env, field.fldType))
+                for field in fields
+            ),
+            aliases,
+            doc,
+        ) where:
+            inner = around | {name, *aliases}
+    case(_, _, schema) = schema
+
+
+def normNamedTypes(env: Bindings, schema: Schema) -> Schema =
+    """
+    normSchema :: Schema -> State (HashMap TypeName Schema) Schema
+    -- with each of its names in full where it's first, and only there
+    """
+    _normed(env, frozenset(), schema)[1]
+
+
+case def _normed:
+    """A schema, and which names there have been up to the end of it."""
+    type(
+        env: Bindings,
+        seen: T.AbstractSet[TypeName],
+        schema: Schema,
+    ) -> (T.AbstractSet[TypeName]; Schema)
+    case(env, seen, schema `isinstance` (Record, Enum, Fixed) if schema.name in seen) =
+        (seen, NamedType(schema.name))
+    case(
+        env,
+        seen,
+        NamedType(name),
+        if name in env and T.cast(T.Any, env[name]).name not in seen
+    ) =
+        _normed(env, seen, env[name])
+    case(env, seen, Array(item)):
+        after, normed = _normed(env, seen, item)
+        return after, Array(normed)
+    case(env, seen, Map(values)):
+        after, normed = _normed(env, seen, values)
+        return after, Map(normed)
+    case(env, seen, Union(options)):
+        after, normed = _all_normed(env, seen, options)
+        return after, Union(normed)
+    case(env, seen, schema `isinstance` Record):
+        after, normed = _all_normed(
+            env, seen | {schema.name}, [field.fldType for field in schema.fields]
+        )
+        return after, schema._replace(fields=tuple(
+            field._replace(fldType=tp) for field, tp in zip(schema.fields, normed)
+        ))
+    case(_, seen, schema `isinstance` (Enum, Fixed)) = (seen | {schema.name}, schema)
+    case(_, seen, schema) = (seen, schema)
+
+
+def _all_normed(
+    env: Bindings,
+    seen: T.AbstractSet[TypeName],
+    schemas: Schema[],
+) -> (T.AbstractSet[TypeName]; T.Tuple[Schema, ...]) =
+    (steps[-1][0], tuple(normed for _, normed in steps[1:])) where:
+        steps: T.List[T.Any] = list(
+            scan((done, schema) => _normed(env, done[0], schema), schemas, (seen, None))
+        )
+
+
+case def matches:
+    """
+    matches :: Schema -> Schema -> Bool
+    -- whether two schemas have the same shape, as far as names go
+    """
+    type(a: Schema, b: Schema) -> bool
+    case(NamedType(name), b) = renderFullname(name) == typeName(b)
+    case(a, NamedType(name)) = typeName(a) == renderFullname(name)
+    case(Array(a), Array(b)) = matches(a, b)
+    case(Map(a), Map(b)) = matches(a, b)
+    case(Record(a, fields_a, _, _), Record(b, fields_b, _, _)) =
+        a == b and len(fields_a) == len(fields_b) and all(
+            matches(x.fldType, y.fldType) for x, y in zip(fields_a, fields_b)
+        )
+    case(Union(a), Union(b)) = len(a) == len(b) and all(map(matches, a, b))
+    case(a, b) = a == b
+
+
+# Checks:
+
+
+def validateSchema(schema: Schema) -> Either[str, Schema] =
+    """
+    validateSchema :: Schema -> Parser ()
+    -- whether a schema follows the specification's rules, which Haskell's
+    --  doesn't look at yet: names that are allowed and there only once, unions
+    --  whose types can be told apart, and names that stand for something
+    """
+    Left("; ".join(problems)) if problems else Right(schema) where:
+        everything = [*_all_inside(schema)]
+        names = [x.name for x in everything if x `isinstance` (Record, Enum, Fixed)]
+        problems = [
+            *(
+                f"{name} is defined {len(same)} times"
+                for name, same in collectby(ident, names).items() if len(same) > 1
+            ),
+            *(
+                f"there's no type called {x.name}" for x in everything
+                if x `isinstance` NamedType and x.name not in extractBindings(schema)
+            ),
+            *(problem for x in everything for problem in _problems(x)),
+        ]
+
+
+def _all_inside(schema: Schema) -> T.Iterator[Schema]:
+    yield schema
+    yield from flatten(map(_all_inside, _inside(schema)))
+
+
+def _repeated(xs: T.Any$[]) -> T.List[T.Any] =
+    [x for x, same in collectby(ident, xs).items() if len(same) > 1]
+
+
+def _is_name(s: str) -> bool = s.isascii() and s.isidentifier()
+
+
+def _problems(schema: Schema) -> T.List[str] =
+    """What's wrong with a schema itself."""
+    [
+        f"{name} isn't a name" for name in (
+            renderFullname(schema.name).split(".")
+            if schema `isinstance` (Record, Enum, Fixed) else ()
+        ) if not _is_name(name)
+    ] + _problems_inside(schema) + _logical_problems(schema)
+
+
+case def _problems_inside:
+    type(schema: Schema) -> T.List[str]
+    case(Record(name, fields, _, _)) = _problems_of_names(name, "fields", [
+        field.fldName for field in fields
+    ])
+    case(Enum(name, symbols, _, _, default)) = [
+        *_problems_of_names(name, "symbols", symbols),
+        *([] if default is None or default in symbols else [
+            f"{name}'s default, {default!r}, isn't one of its symbols"
+        ]),
+    ]
+    case(Union(options)) = [
+        *([] if options else ["a union has no types"]),
+        *(["a union is right inside of another one"] if any(
+            option `isinstance` Union for option in options
+        ) else []),
+        *(
+            f"a union has the type {name} twice"
+            for name in _repeated(map(option_name, options))
+        ),
+    ]
+    case(_) = []
+
+
+def _problems_of_names(owner: TypeName, kind: str, names: str[]) -> T.List[str] =
+    [
+        *(f"{name!r} isn't a name (in {owner})" for name in names if not _is_name(name)),
+        *(f"{owner} has two {kind} called {name}" for name in _repeated(names)),
+    ]
+
+
+def _logical_problems(schema: Schema) -> T.List[str] =
+    """What's wrong with a decimal's digits, or a duration's size."""
+    match (logicalTypeOf(schema), schema):
+        case (Decimal(precision, scale), _) if (
+            not 0 <= scale <= precision or precision == 0
+        ) =
+            [f"decimal({precision},{scale}) isn't possible"]
+        case (Decimal(precision, _), Fixed(name, size, _, _)) if (
+            10**precision > 2 ** (8 * size - 1)
+        ) = [f"{name}'s {size} bytes are too few for {precision} digits"]
+        case (Duration(), Fixed(name, size, _, _)) if size != 12 =
+            [f"{name} is a duration, so it needs 12 bytes, not {size}"]
+        case _ = []
+
+
+__all__ = [
+    "Json",
+    "SchemaError",
+    "TypeName",
+    "renderFullname",
+    "parseFullname",
+    "in_namespace_of",
+    "Order",
+    "LogicalType",
+    "Decimal",
+    "Date",
+    "TimeMillis",
+    "TimeMicros",
+    "TimestampMillis",
+    "TimestampMicros",
+    "LocalTimestampMillis",
+    "LocalTimestampMicros",
+    "UUID",
+    "Duration",
+    "Schema",
+    "Null",
+    "Boolean",
+    "Int",
+    "Long",
+    "Float",
+    "Double",
+    "Bytes",
+    "String",
+    "Array",
+    "Map",
+    "NamedType",
+    "Record",
+    "Enum",
+    "Union",
+    "Fixed",
+    "Field",
+    "DefaultValue",
+    "DNull",
+    "DBoolean",
+    "DInt",
+    "DLong",
+    "DFloat",
+    "DDouble",
+    "DBytes",
+    "DString",
+    "DArray",
+    "DMap",
+    "DRecord",
+    "DUnion",
+    "DFixed",
+    "DEnum",
+    "mkEnum",
+    "mkUnion",
+    "typeName",
+    "logicalTypeOf",
+    "typeAliases",
+    "parseSchemaJSON",
+    "parseSchema",
+    "attempt",
+    "schemaToJSON",
+    "option_name",
+    "Bindings",
+    "Resolve",
+    "InUnion",
+    "plain_json",
+    "parse_value",
+    "parseBytes",
+    "serializeBytes",
+    "resolved",
+    "parseFieldDefault",
+    "map_fields",
+    "extractBindings",
+    "buildTypeEnvironment",
+    "subdefinition",
+    "overlay",
+    "expandNamedTypes",
+    "normNamedTypes",
+    "matches",
+    "validateSchema",
+]

@@ -1,0 +1,277 @@
+"""Tests for Crypto.PubKey.ECC, the Edwards and Montgomery curves, and their X.509."""
+
+import base64
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, maybe
+from prelude.Crypto.Error import *  # NOQA (all of it is tested)
+from prelude.Crypto.Hash import hashWith
+from prelude.Crypto.Hash.Algorithms import SHA256
+from prelude.Crypto.PubKey import Curve448, Curve25519, Ed448, Ed25519
+from prelude.Crypto.PubKey.ECC import ECDSA
+from prelude.Crypto.PubKey.ECC.DH import calculatePublic, generatePrivate, getShared
+from prelude.Crypto.PubKey.ECC.Generate import generate, generateQ
+from prelude.Crypto.PubKey.ECC.Prim import *  # NOQA (all of it is tested)
+from prelude.Crypto.PubKey.ECC.Types import *  # NOQA (all of it is tested)
+from prelude.Data.X509 import *  # NOQA (all of it is tested)
+from prelude.Data.X509.Memory import readKeyFileFromMemory, readPubKeyFileFromMemory
+from prelude.tests.helpers import raised
+
+
+# (test_rsa has P-256; the larger binary curves work in the same way, but slowly)
+_CURVES = [SEC_p192k1(), SEC_p256k1(), SEC_p521r1(), SEC_t113r1(), SEC_t163k1()]
+
+
+@pytest.mark.parametrize("name", _CURVES, ids=show)
+def test_points(name):
+    curve = getCurveByName(name)
+    g, n = T.cast(Point, common_curve(curve).ecc_g), common_curve(curve).ecc_n
+    assert isPointValid(curve, g) and isPointInSubgroup(curve, g)
+    assert not isPointValid(curve, g._replace(x=g.x ^ 1))
+    sums = list(scan((p, _) => pointAdd(curve, p, g), range(8), PointO()))
+    assert sums == [pointMul(curve, k, g) for k in range(9)]
+    assert pointDouble(curve, g) == sums[2]
+    assert pointMul(curve, n, g) == PointO()
+    assert pointMul(curve, n - 1, g) == pointMul(curve, -1, g) == pointNegate(curve, g)
+    assert pointAdd(curve, g, pointNegate(curve, g)) == PointO()
+    assert pointAddTwoMuls(curve, 3, g, 4, sums[1]) == sums[7]
+    assert all(
+        decodePoint(curve, encode(curve, p)) == CryptoPassed(p)
+        for p in sums[1:]
+        for encode in (encodePoint, encodePointCompressed)
+    )
+
+
+@pytest.mark.parametrize("name", _CURVES, ids=show)
+def test_signatures(name):
+    curve = getCurveByName(name)
+    public, private = unIO(generate(curve))
+    signed = unIO(ECDSA.signExtendedDigest(private, hashWith(SHA256(), b"hi")))
+    assert ECDSA.verify(SHA256(), public, signed.signature, b"hi")
+    assert not ECDSA.verify(SHA256(), public, signed.signature, b"ho")
+    assert ECDSA.recover(SHA256(), curve, signed, b"hi") == Just(public)
+    n = common_curve(curve).ecc_n
+    assert not any(
+        ECDSA.verify(SHA256(), public, ECDSA.Signature(r, s), b"hi")
+        for r, s in ((0, 1), (1, 0), (n, 1), (1, n))
+    )
+    other = unIO(generatePrivate(curve))
+    assert getShared(curve, other, public.public_q) == (
+        getShared(curve, private.private_d, calculatePublic(curve, other))
+    )
+
+
+_P256 = getCurveByName(SEC_p256r1())
+_KEY = ECDSA.PrivateKey(
+    _P256, 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721
+)
+
+
+def test_deterministic():
+    """RFC 6979, A.2.5"""
+    digest = hashWith(SHA256(), b"sample")
+    assert ECDSA.deterministicNonce(SHA256(), _KEY, digest, Just) == (
+        0xA6E3C57DD01ABE90086538398355DD4C3B17AA873382B0F24D6129493D8AAD60
+    )
+    signature = ECDSA.deterministicNonce(
+        SHA256(), _KEY, digest, ECDSA.signDigestWith$(?, _KEY, digest)
+    )
+    assert signature.sign_r == (
+        0xEFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716
+    )
+    # (of s and -s, the smaller, as in Haskell, which isn't what's in the RFC)
+    n = common_curve(_P256).ecc_n
+    s = 0xF7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8
+    assert signature.sign_s == min(s, n - s)
+    public = ECDSA.PublicKey(_P256, generateQ(_P256, _KEY.private_d))
+    assert ECDSA.verifyDigest(public, signature, digest)
+    assert ECDSA.verifyDigest(public, signature._replace(sign_s=s), digest)
+    assert str(_KEY.private_d) not in show(_KEY) + repr(_KEY)
+
+
+def test_bad_points():
+    curve, g = _P256, T.cast(Point, common_curve(_P256).ecc_g)
+    text = encodePoint(curve, g)
+    assert [
+        decodePoint(curve, b) `isinstance` CryptoFailed
+        for b in (b"", b"\x00", b"\x05" + text[1:], text[:-1], text[:-1] + b"\x00")
+    ] == [True] * 5
+    assert raised(=> getShared(curve, 5, g._replace(x=g.x ^ 1))) `isinstance` (
+        CryptoException
+    )
+
+
+def test_failures():
+    bad: CryptoFailable[T.Any] = Ed25519.publicKey(b"short")
+    assert bad == CryptoFailed(CryptoError_PublicKeySizeInvalid())
+    assert eitherCryptoError(bad) == Left(CryptoError_PublicKeySizeInvalid())
+    assert (
+        onCryptoFailure(show, const("fine"), bad) == "CryptoError_PublicKeySizeInvalid"
+    )
+    assert raised(=> throwCryptoError(bad)) `isinstance` CryptoException
+    assert raised(=> unIO(throwCryptoErrorIO(bad))) `isinstance` CryptoException
+    assert maybe(0, len, maybeCryptoError(Ed25519.publicKey(bytes(32)))) == 32
+
+
+# Edwards curves:
+
+
+_ED25519 = bytes.fromhex(
+    "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb"
+)
+
+
+_SIGNED = [
+    # RFC 8032's second example
+    (
+        Ed25519,
+        _ED25519,
+        b"\x72",
+        "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+        "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+        + "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00",
+    ),
+    # OpenSSL's
+    (
+        Ed448,
+        bytes(range(57)),
+        b"hello",
+        "18d0a70e42a742dfb561279893385061d7b4dad8f6feed4791eaab66b2f4a4f02fc09462a8bfb184"
+        + "2d0bac60e8a1b3e55ba2407f33226f3800",
+        "74f867f4a5fe3173c2f7f89ceafeffe9c1094a43c12b2c6f6f9209b81ff68414c5f4ccd4285ac071"
+        + "9d84bce2c80ad72da76f233cb2fe4d2200fa8b608a616f7e5a35fa5cdd17470014b526943dfd55"
+        + "d618dccc7d41d32a9ac687a3fcee88b8cbf527f8e6d0dd5e834fe6c85e8f47e7f22900",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "curve, secret, message, public, signature", _SIGNED, ids=["Ed25519", "Ed448"]
+)
+def test_edwards(curve, secret, message, public, signature):
+    key = throwCryptoError(curve.secretKey(secret))
+    pub = curve.toPublic(key)
+    signed = curve.sign(key, pub, message)
+    assert (bytes(pub).hex(), bytes(signed).hex()) == (public, signature)
+    assert curve.verify(pub, message, signed)
+    assert not curve.verify(pub, message + b"!", signed)
+    assert not any(
+        curve.verify(pub, message, throwCryptoError(curve.signature(b)))
+        for b in (bytes(len(signed)), b"\xff" * len(signed))
+    )
+    assert secret.hex() not in show(key) + repr(key) + str(key)
+    new = unIO(curve.generateSecretKey())
+    mine = curve.toPublic(new)
+    assert curve.verify(mine, b"", curve.sign(new, mine, b""))
+    # a key's signature can't be made with another's public key, which would
+    # give the secret away
+    assert curve.sign(new, pub, b"") == curve.sign(new, mine, b"")
+
+
+_SHARED = [
+    (
+        Curve25519,
+        32,
+        "358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd166254",
+        "9663aa1da97e848a914a436d04163dfbb89178f107f1b5b77ed3854203382854",
+    ),
+    (
+        Curve448,
+        56,
+        "0ed67b03d17aeb25a19d66518441e746220d612819248cbf65a7d05d1513ff15032bad4a001434ae"
+        + "f7354ebcc4f9ed6708e484ea8bb645a9",
+        "a0d671860a4edfa81ba07bd639e3952857b3c23d3707a57a8388eb846f8280e621776a93074dfc07"
+        + "6e7a8a3ffe038609a582b8e0f2327b84",
+    ),
+]
+
+
+@pytest.mark.parametrize("curve, size, public, shared", _SHARED, ids=["X25519", "X448"])
+def test_montgomery(curve, size, public, shared):
+    """As OpenSSL has them."""
+    a = throwCryptoError(curve.secretKey(bytes(range(size))))
+    b = throwCryptoError(curve.secretKey(bytes(range(size, 2 * size))))
+    assert bytes(curve.toPublic(b)).hex() == public
+    assert bytes(curve.dh(curve.toPublic(b), a)).hex() == shared
+    assert curve.dh(curve.toPublic(a), b) == curve.dh(curve.toPublic(b), a)
+    new = unIO(curve.generateSecretKey())
+    assert len(bytes(new)) == size and new != a
+
+
+# Keys in files, which OpenSSL made:
+
+
+def _pem(name: str, text: str) -> bytes =
+    f"-----BEGIN {name}-----\n{text}\n-----END {name}-----\n".encode()
+
+
+_FILES = [
+    (
+        "MC4CAQAwBQYDK2VwBCIEIEzNCJso/5banbbDRuwRTg9bijGfNaumJNqM9u1PuKb7",
+        "MCowBQYDK2VwAyEAPUAXw+hDiVqStwqnTRt+vJyYLM8uxJaMwM1V8Sr0Zgw=",
+        PrivKeyEd25519(throwCryptoError(Ed25519.secretKey(_ED25519))),
+        k => PubKeyEd25519(Ed25519.toPublic(k)),
+    ),
+    (
+        "MEcCAQAwBQYDK2VxBDsEOQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSor"
+        + "LC0uLzAxMjM0NTY3OA==",
+        "MEMwBQYDK2VxAzoAGNCnDkKnQt+1YSeYkzhQYde02tj2/u1HkeqrZrL0pPAvwJRiqL+xhC0LrGDoobPl"
+        + "W6JAfzMibzgA",
+        PrivKeyEd448(throwCryptoError(Ed448.secretKey(bytes(range(57))))),
+        k => PubKeyEd448(Ed448.toPublic(k)),
+    ),
+    (
+        "MC4CAQAwBQYDK2VuBCIEIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f",
+        "MCowBQYDK2VuAyEAj0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8=",
+        PrivKeyX25519(throwCryptoError(Curve25519.secretKey(bytes(range(32))))),
+        k => PubKeyX25519(Curve25519.toPublic(k)),
+    ),
+    (
+        "MEYCAQAwBQYDK2VvBDoEOAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSor"
+        + "LC0uLzAxMjM0NTY3",
+        "MEIwBQYDK2VvAzkAPG/R0Clg4NnpMwj8ZXNhQcMNsweXf4G3sQmW5R5T9XPlyGYhIF/0kSCdO3zXkzQo"
+        + "F3uk3vrhTcE=",
+        PrivKeyX448(throwCryptoError(Curve448.secretKey(bytes(range(56))))),
+        k => PubKeyX448(Curve448.toPublic(k)),
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "private, public, key, to_public", _FILES, ids=["Ed25519", "Ed448", "X25519", "X448"]
+)
+def test_key_files(private, public, key, to_public):
+    assert readKeyFileFromMemory(_pem("PRIVATE KEY", private)) == [key]
+    assert readPubKeyFileFromMemory(_pem("PUBLIC KEY", public)) == [to_public(key[0])]
+
+
+_SEC1 = (
+    "MIGkAgEBBDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAq1SpjOsfCtKgBwYFK4EEACKh"
+    + "ZANiAATYoX5VuOL0e8Np/ZYWaVzic9zk4weDCmX1pKmqiWfJh67qetNlZ3oTv9ZcP+WmaTm9xTVCxSE6UTRd"
+    + "uoIgq7I8cWWaTYULO7r/jQNb0IpZ6zIJnJapBJ5NfUNc9nVxO8g="
+)
+
+_CERTIFICATE = base64.b64decode(
+    "MIIBFjCByaADAgECAgEBMAUGAytlcDAPMQ0wCwYDVQQDDAR0ZXN0MB4XDTIwMDEwMTAwMDAwMFoXDTQwMDEwMTAw"
+    + "MDAwMFowDzENMAsGA1UEAwwEdGVzdDB2MBAGByqGSM49AgEGBSuBBAAiA2IABNihflW44vR7w2n9lhZpXOJz"
+    + "3OTjB4MKZfWkqaqJZ8mHrup602VnehO/1lw/5aZpOb3FNULFITpRNF26giCrsjxxZZpNhQs7uv+NA1vQilnr"
+    + "MgmclqkEnk19Q1z2dXE7yDAFBgMrZXADQQDeBOFxXEZDrqENbrvxmncfQtuE59u5GF4HMAkcLOPnEhl901Jb"
+    + "v1+Ujctvx0mskGjiqSyoaJ1JcaJ+3I+iKKYM"
+)
+
+
+def test_curve_files():
+    d = 12345678901234567890
+    assert readKeyFileFromMemory(_pem("EC PRIVATE KEY", _SEC1)) == [
+        PrivKeyEC(SEC_p384r1(), d)
+    ]
+    curve = getCurveByName(SEC_p384r1())
+    assert certPubKey(_CERTIFICATE) == (
+        PubKeyEC(SEC_p384r1(), encodePoint(curve, generateQ(curve, d)))
+    )
+    assert raised(=> certPubKey(_CERTIFICATE[:99])) `isinstance` ValueError
+    assert str(d) not in show(PrivKeyEC(SEC_p384r1(), d))

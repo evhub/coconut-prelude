@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff924ce0
+# __coconut_hash__ = 0x9de62890
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Mapping.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -272,6 +272,9 @@ class CofreeMapping(_coconut.NamedTuple("CofreeMapping", [("runCofreeMapping", '
         __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runCofreeMapping,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #51 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #51 (line in Coconut source)
+        __iter_getitem__ = None  #51 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeMapping:  #56 (line in Coconut source)
         return CofreeMapping(dimap(_coconut_partial(fmap, f), _coconut_partial(fmap, g), self.runCofreeMapping))  #57 (line in Coconut source)
@@ -331,6 +334,9 @@ class FreeMapping(_coconut.NamedTuple("FreeMapping", [("after", '_coconut.typing
         __replace__ = _coconut.data_copy_replace  #78 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #78 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #78 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #78 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #78 (line in Coconut source)
+        __iter_getitem__ = None  #78 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeMapping:  #87 (line in Coconut source)
         return FreeMapping(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #88 (line in Coconut source)

@@ -1,0 +1,398 @@
+"""
+Commonmark.Pandoc: Markdown to Pandoc's documents (the commonmark-pandoc
+package). Parse to Cm, rather than Html:
+    from prelude import Left, Right
+    from prelude.Commonmark import commonmark
+    from prelude.Commonmark.Pandoc import Cm
+    from prelude.Text.Pandoc.Builder import doc, encodePandoc
+    match commonmark(Cm, "a.md", "Hi *there*"):
+        case Right(found):
+            print(encodePandoc(doc(found.unCm)))
+        case Left(err):
+            print(err)
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.types import maybe
+from prelude.Commonmark.Entity import lookupEntity
+from prelude.Commonmark.Extensions.Alerts import alertName, AlertType
+from prelude.Commonmark.Extensions.PipeTable import (
+    CenterAlignedCol,
+    ColAlignment,
+    DefaultAlignedCol,
+    LeftAlignedCol,
+    RightAlignedCol,
+)
+from prelude.Commonmark.Types import (
+    Attribute,
+    Attributes,
+    ListSpacing,
+    ListType,
+    prettyRange,
+    SourceRange,
+    TightList,
+)
+import prelude.Commonmark.Types as _C
+import prelude.Text.Pandoc.Builder as _B
+from prelude.Text.Pandoc.Builder import *  # NOQA (this makes all of it)
+from prelude.Text.Pandoc.Walk import query, walk
+
+
+_list_styles: T.Dict[T.Any, ListNumberStyle] = {
+    _C.Decimal(): Decimal(),
+    _C.UpperAlpha(): UpperAlpha(),
+    _C.LowerAlpha(): LowerAlpha(),
+    _C.UpperRoman(): UpperRoman(),
+    _C.LowerRoman(): LowerRoman(),
+}
+
+_list_delimiters: T.Dict[T.Any, ListNumberDelim] = {
+    _C.Period(): Period(), _C.OneParen(): OneParen(), _C.TwoParens(): TwoParens()
+}
+
+_alignments: T.Dict[ColAlignment, Alignment] = {
+    LeftAlignedCol(): AlignLeft(),
+    CenterAlignedCol(): AlignCenter(),
+    RightAlignedCol(): AlignRight(),
+    DefaultAlignedCol(): AlignDefault(),
+}
+
+
+class Cm:
+    """
+    newtype Cm b a = Cm { unCm :: a }
+    -- the Inlines or Blocks of (part of) a document. Parsing to RangedCm
+    --  instead also gives where each thing is in the source, as attributes
+    --  (Haskell has Cm () a and Cm SourceRange a)
+    """
+
+    def __init__(self, unCm: T.Any) -> None:
+        self.unCm: T.Any = unCm  # NOQA (this is where it's defined)
+
+    def __eq__(self, other: T.Any) -> bool = (
+        type(self) is type(other) and self.unCm == other.unCm
+    )
+
+    def __hash__(self) -> int = hash(repr(self))
+
+    def __repr__(self) -> str = f"{type(self).__name__}({self.unCm!r})"
+
+    def __fmap__(self, func: T.Any -> T.Any) -> T.Any = type(self)(func(self.unCm))
+
+    def __mappend__(self, other: Cm) -> T.Any =
+        type(self)(mappend(self.unCm, other.unCm))
+
+    @classmethod
+    def __mempty__(cls) -> T.Any = cls(mempty)
+
+    def __toPlainText__(self) -> str = _plain_text(toList(self.unCm))
+
+    def __addAttributes__(self, attributes: Attributes) -> T.Any =
+        self.__fmap__(_add_attributes$(attributes))
+
+    # IsInline:
+
+    @classmethod
+    def __lineBreak__(cls) -> T.Any = cls(_B.linebreak)
+
+    @classmethod
+    def __softBreak__(cls) -> T.Any = cls(_B.softbreak)
+
+    @classmethod
+    def __inlineText__(cls, text: str) -> T.Any = cls(_B.text(text))
+
+    @classmethod
+    def __escapedChar__(cls, char: str) -> T.Any = cls(_B.str_(char))
+
+    @classmethod
+    def __entity__(cls, text: str) -> T.Any =
+        cls(_B.text(maybe(text, ident, lookupEntity(text[1:]))))
+
+    @classmethod
+    def __code__(cls, text: str) -> T.Any = cls(_B.code(text))
+
+    @classmethod
+    def __rawInline__(cls, form: _C.Format, text: str) -> T.Any =
+        cls(_B.rawInline(form.name, text))
+
+    def __emph__(self) -> T.Any = self.__fmap__(_B.emph)
+
+    def __strong__(self) -> T.Any = self.__fmap__(_B.strong)
+
+    def __link__(self, target: str, title: str) -> T.Any =
+        self.__fmap__(_B.link$(target, title))
+
+    def __image__(self, source: str, title: str) -> T.Any =
+        self.__fmap__(_B.image$(source, title))
+
+    # IsBlock:
+
+    @classmethod
+    def __paragraph__(cls, inlines: Cm) -> T.Any = cls(_B.para(inlines.unCm))
+
+    @classmethod
+    def __plain__(cls, inlines: Cm) -> T.Any = cls(_B.plain(inlines.unCm))
+
+    @classmethod
+    def __thematicBreak__(cls) -> T.Any = cls(_B.horizontalRule)
+
+    def __blockQuote__(self) -> T.Any = self.__fmap__(_B.blockQuote)
+
+    @classmethod
+    def __codeBlock__(cls, info: str, text: str) -> T.Any =
+        cls(_B.codeBlockWith(("", lang, []), text.removesuffix("\n"))) where:
+            lang = info.split()[:1] if info[:1].strip() else []
+
+    @classmethod
+    def __heading__(cls, level: int, inlines: Cm) -> T.Any =
+        cls(_B.header(level, inlines.unCm))
+
+    @classmethod
+    def __rawBlock__(cls, form: _C.Format, text: str) -> T.Any =
+        cls(_B.rawBlock(form.name, text))
+
+    @classmethod
+    def __referenceLinkDefinition__(cls, _name: str, _target: (str; str)) -> T.Any =
+        cls(mempty)
+
+    @classmethod
+    def __listOf__(
+        cls,
+        listType: ListType,
+        spacing: ListSpacing,
+        items: T.List[Cm],
+    ) -> T.Any =
+        cls(_list_of(listType, [_spaced(spacing, item.unCm) for item in items]))
+
+    # Extensions:
+
+    @classmethod
+    def __inlineMath__(cls, text: str) -> T.Any = cls(_B.math(text))
+
+    @classmethod
+    def __displayMath__(cls, text: str) -> T.Any = cls(_B.displayMath(text))
+
+    def __singleQuoted__(self) -> T.Any = self.__fmap__(_B.singleQuoted)
+
+    def __doubleQuoted__(self) -> T.Any = self.__fmap__(_B.doubleQuoted)
+
+    @classmethod
+    def __emoji__(cls, name: str, text: str) -> T.Any =
+        cls(_B.spanWith(("", ["emoji"], [("data-emoji", name)]), text))
+
+    def __wikilink__(self, url: str) -> T.Any =
+        self.__fmap__(_B.linkWith$(("", ["wikilink"], []), url, ""))
+
+    @classmethod
+    def __pipeTable__(
+        cls,
+        alignments: T.List[ColAlignment],
+        headers: T.List[Cm],
+        rows: T.List[T.List[Cm]],
+    ) -> T.Any =
+        cls(_B.table(
+            _B.emptyCaption,
+            [(_alignments[al], ColWidthDefault()) for al in alignments],
+            TableHead(nullAttr, [_row(headers)] if headers else []),
+            [TableBody(nullAttr, RowHeadColumns(0), [], list(map(_row, rows)))],
+            TableFoot(nullAttr, []),
+        ))
+
+    @classmethod
+    def __definitionList__(
+        cls,
+        _spacing: ListSpacing,
+        items: T.List[(Cm; T.List[Cm])],
+    ) -> T.Any =
+        cls(_B.definitionList([
+            (term.unCm, [x.unCm for x in meanings]) for term, meanings in items
+        ]))
+
+    def __alert__(self, kind: AlertType) -> T.Any =
+        self.__fmap__(contents => _B.divWith(
+            ("", [name.lower()], []),
+            _B.divWith(("", ["title"], []), _B.para(_B.str_(name))) + contents,
+        )) where:
+            name = alertName(kind)
+
+    @classmethod
+    def __taskList__(
+        cls,
+        _list_type: ListType,
+        spacing: ListSpacing,
+        items: T.List[(bool; Cm)],
+    ) -> T.Any =
+        cls(_B.bulletList([
+            Blocks(
+                _checked(
+                    Str("☒" if checked else "☐"), toList(_spaced(spacing, item.unCm))
+                )
+            )
+            for checked, item in items
+        ]))
+
+    def __div___(self) -> T.Any = self.__fmap__(_B.divWith$(nullAttr))
+
+    def __strikethrough__(self) -> T.Any = self.__fmap__(_B.strikeout)
+
+    def __superscript__(self) -> T.Any = self.__fmap__(_B.superscript)
+
+    def __subscript__(self) -> T.Any = self.__fmap__(_B.subscript)
+
+    def __spanWith__(self, attributes: Attributes) -> T.Any =
+        self.__fmap__(_B.spanWith$(_added(attributes, nullAttr)))
+
+    # (what a footnote says is where it's referred to, in a document of Pandoc's)
+
+    def __footnote__(self, _number: int, _name: str) -> T.Any = type(self)(mempty)
+
+    @classmethod
+    def __footnoteList__(cls, _notes: T.List[Cm]) -> T.Any = cls(mempty)
+
+    def __footnoteRef__(self, _number: str, _name: str) -> T.Any =
+        self.__fmap__(walk$(Inline, _without_note) ..> _B.note)
+
+
+class RangedCm(Cm):
+    """
+    type RangedCm = Cm SourceRange
+    -- to parse to: a document with where each thing is in the source, in
+    --  "data-pos" attributes
+    """
+
+    @staticmethod
+    def __ranged__(positions: SourceRange, x: RangedCm) -> RangedCm =
+        x.__addAttributes__((("data-pos", prettyRange(positions)),))
+
+
+# Lists and tables:
+
+
+case def _as_plain:
+    type(block: Block) -> Block
+    case(Para(xs)) = Plain(xs)
+    case(x) = x
+
+
+def _spaced(spacing: ListSpacing, item: T.Any) -> Blocks =
+    """An item of a list, whose paragraphs are only plain text in a tight list."""
+    Blocks(list(
+        map(_as_plain, toList(item)) if spacing == TightList() else toList(item)
+    ))
+
+
+case def _list_of:
+    type(listType: ListType, items: T.List[Blocks]) -> Blocks
+    case(_C.BulletList(_), items) = _B.bulletList(items)
+    case(_C.OrderedList(start, enumerator, delimiter), items) = _B.orderedListWith(
+        (start, _list_styles[enumerator], _list_delimiters[delimiter]), items
+    )
+
+
+def _row(cells: T.List[Cm]) -> Row =
+    Row(nullAttr, [_B.simpleCell(_B.plain(x.unCm)) for x in cells])
+
+
+case def _checked:
+    """An item of a list of tasks, with its box at the beginning of its text."""
+    type(box: Inline, blocks: Block[]) -> Block[]
+    case(box, [Plain(xs)] + rest) = [Plain([box, Space(), *xs]), *rest]
+    case(box, [Para(xs)] + rest) = [Para([box, Space(), *xs]), *rest]
+    case(box, [Div(attr, [Plain(_) | Para(_)] + _ as xs)] + rest if _is_wrapper(attr)) =
+        [Div(attr, _checked(box, xs)), *rest]
+    case(box, blocks) = [Plain([box]), *blocks]
+
+
+# Attributes:
+
+
+def _is_wrapper(attr: Attr) -> bool = ("wrapper", "1") in attr[2]
+
+
+case def _with_attribute:
+    """An Attr with another attribute, unless it has it already (a class is added)."""
+    type(attr: Attr, attribute: Attribute) -> Attr
+    case((_, classes, others), ("id", name)) = (name, classes, others)
+    case((name, classes, others), ("class", added)) = (
+        name, classes if added in classes else [*added.split(), *classes], others
+    )
+    case((name, classes, others), (key, val)) = (
+        name,
+        classes,
+        others if any(k == key for k, _ in others) else [(key, val), *others],
+    )
+
+
+case def _added:
+    """An Attr with more attributes."""
+    type(attributes: Attributes, attr: Attr) -> Attr
+    # (what's around something is at the same place)
+    case((("data-pos", _),), attr if _is_wrapper(attr)) = attr
+    case(attributes, attr) = reduce(_with_attribute, reversed(attributes), attr)
+
+
+_wrapper: Attribute = ("wrapper", "1")
+
+
+case def _add_to:
+    """Add attributes to something, or to what wrap puts around it if it can't have any."""
+    type(
+        attributes: Attributes,
+        kinds: T.Any,
+        wrap: (Attr, T.List[T.Any]) -> T.Any,
+        x: T.Any,
+    ) -> T.Any
+    case(attributes, kinds, _, x `isinstance` kinds) =
+        x._replace(attr=_added(attributes, x.attr))
+    case(attributes, _, wrap, x) = wrap(_added((_wrapper, *attributes), nullAttr), [x])
+
+
+case def _add_attributes:
+    type(attributes: Attributes, x: T.Any) -> T.Any
+    case(attributes, Blocks(xs)) = Blocks(
+        [_add_to(attributes, (Header, CodeBlock, Table, Div), Div, x) for x in xs]
+    )
+    case(attributes, Inlines(xs)) = Inlines(
+        [_add_to(attributes, (Link, Image, Span, Code), Span, x) for x in xs]
+    )
+    case(_, x) = x
+
+
+# Plain text:
+
+
+case def _without_note:
+    type(x: Inline) -> Inline
+    case(Note(_)) = Str("")
+    case(x) = x
+
+
+case def _simple:
+    """Without what toPlainText has something else for: notes, quotes, and emoji."""
+    type(x: Inline) -> Inline
+    case(Note(_)) = Str("")
+    case(Quoted(SingleQuote(), xs)) = Span(nullAttr, [Str("‘"), *xs, Str("’")])
+    case(Quoted(DoubleQuote(), xs)) = Span(nullAttr, [Str("“"), *xs, Str("”")])
+    case(Span(("", ["emoji"], [("data-emoji", name)]), _)) = Str(f":{name}:")
+    case(x) = x
+
+
+case def _own_text:
+    """The text that's directly in something."""
+    type(x: Inline) -> str
+    case(Space() | SoftBreak() | LineBreak()) = " "
+    case(Str(s)) = s
+    case(Code(_, s)) = s
+    case(Math(_, s)) = s
+    case(RawInline(form, s) if form == Format("html") and s.startswith("<br")) = " "
+    case(_) = ""
+
+
+def _plain_text(xs: T.Any) -> str = "".join(
+    query(Inline, x => [_own_text(x)], walk(Inline, _simple, xs)) if xs else []
+)
+
+
+__all__ = ["Cm", "RangedCm"]

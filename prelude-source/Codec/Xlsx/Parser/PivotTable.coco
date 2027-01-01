@@ -1,0 +1,123 @@
+"""
+Reading pivot tables, and the caches of what they're made from.
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types import (
+    CellDouble, CellText, CellValue, ConsolidateFunction, DataField, DataPosition,
+    FieldPosition, FieldSortType, PivotFieldInfo, PivotTable, PositionedField,
+)
+from prelude.Codec.Xlsx.Types.Internal import (
+    Element, Invalid, child, children, in_element, is_named, in_element_or, understood,
+)
+from prelude.Codec.Xlsx.Writer.PivotTable import CacheField
+
+
+data Cache(sheet: str, ref: str, fields: CacheField[]):
+    """Where a pivot table's data is from, and the values of its fields."""
+
+
+def _item(element: Element) -> CellValue:
+    if element `is_named` "s":
+        return CellText(in_element(element, "v", str))
+    if element `is_named` "n":
+        return CellDouble(in_element(element, "v", float))
+    raise Invalid("not an item that's understood")
+
+
+def cache_from(element: Element, records: Element?) -> Cache:
+    """A cache, with the values that are only in its records."""
+    sources = children(element, "cacheSource", "worksheetSource")
+    if not sources:
+        raise Invalid("a pivot table that isn't from a sheet")
+    rows = [list(row) for row in ([] if records is None else children(records, "r"))]
+
+    def field(n: int, el: Element) -> CacheField =
+        CacheField(in_element(el, "name", str), shared if shared else list(dict.fromkeys(
+            understood(_item, [row[n] for row in rows if n < len(row)])
+        ))) where:
+            shared = understood(_item, [
+                item for items in children(el, "sharedItems") for item in items
+            ])
+
+    return Cache(
+        in_element(sources[0], "sheet", str),
+        in_element(sources[0], "ref", str),
+        [
+            field(n, el)
+            for n, el in enumerate(children(element, "cacheFields", "cacheField"))
+        ],
+    )
+
+
+def pivot_table_from(caches: T.Mapping[int, Cache], element: Element) -> PivotTable:
+    """
+    parsePivotTable :: (CacheId -> Maybe (Text, Range, [CacheField])) -> ByteString -> Maybe PivotTable
+    """
+    cache = caches.get(in_element(element, "cacheId", int))
+    location = child(element, "location")
+    if cache is None or location is None:
+        raise Invalid("no source" if cache is None else "no location")
+
+    def name_of(el: Element, attribute: str) -> str:
+        n = in_element(el, attribute, int)
+        if not 0 <= n < len(cache.fields):
+            raise Invalid(f"no field {n}")
+        return cache.fields[n].name
+
+    def position(el: Element) -> PositionedField = (
+        DataPosition()
+        if in_element(el, "x", int) == -2
+        else FieldPosition(name_of(el, "x"))
+    )
+
+    def field(n: int, el: Element) -> PivotFieldInfo:
+        source = cache.fields[n] if n < len(cache.fields) else None
+        hidden = [
+            in_element(item, "x", int) for item in children(el, "items", "item")
+            if in_element_or(item, "h", bool, False)
+        ]
+        return PivotFieldInfo(
+            None if source is None else source.name,
+            in_element_or(el, "outline", bool, True),
+            in_element_or(el, "sortType", FieldSortType, "manual"),
+            [] if source is None else [
+                x for i, x in enumerate(source.items) if i in hidden
+            ],
+        )
+
+    def data_field(el: Element) -> DataField = DataField(
+        name_of(el, "fld"),
+        in_element_or(el, "name", str, ""),
+        in_element_or(el, "subtotal", ConsolidateFunction, "sum"),
+    )
+
+    def flag(name: str, default: bool) -> bool =
+        in_element_or(element, name, bool, default)
+
+    return PivotTable(
+        name=in_element(element, "name", str),
+        srcSheet=cache.sheet,
+        srcRef=cache.ref,
+        location=in_element(location, "ref", str),
+        fields=[
+            field(n, el)
+            for n, el in enumerate(children(element, "pivotFields", "pivotField"))
+        ],
+        rowFields=understood(position, children(element, "rowFields", "field")),
+        columnFields=understood(position, children(element, "colFields", "field")),
+        dataFields=understood(data_field, children(element, "dataFields", "dataField")),
+        dataCaption=in_element(element, "dataCaption", str),
+        rowGrandTotals=flag("rowGrandTotals", True),
+        columnGrandTotals=flag("colGrandTotals", True),
+        outline=flag("outline", False),
+        outlineData=flag("outlineData", False),
+    )
+
+
+__all__ = [
+    "Cache",
+    "cache_from",
+    "pivot_table_from",
+]

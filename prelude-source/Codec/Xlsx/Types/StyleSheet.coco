@@ -1,0 +1,397 @@
+"""
+Codec.Xlsx.Types.StyleSheet (the xlsx package): how cells can look. A cell's
+style is a position in a StyleSheet's cellXfs, which has positions in its
+fonts, fills, and borders. Codec.Xlsx.Formatted makes one from the formats of
+cells, which is easier.
+
+What's Nothing in Haskell is None, and a field's name doesn't start with its
+type's: _cellXfFontId is fontId. Names such as "thin", a LineStyle, are
+strings, without the type's name that Haskell's constructors start with.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Codec.Xlsx.Types.Internal import (
+    NONE,
+    Attribute,
+    Child,
+    Codes,
+    Each,
+    Element,
+    Part,
+    Value,
+    children,
+    code_in,
+    listed,
+    tag,
+    understood,
+)
+from prelude.util import unalias
+
+type CellHorizontalAlignment = T.Literal[
+    "center",
+    "centerContinuous",
+    "distributed",
+    "fill",
+    "general",
+    "justify",
+    "left",
+    "right",
+]
+type CellVerticalAlignment = T.Literal[
+    "bottom", "center", "distributed", "justify", "top"
+]
+type FontFamily = T.Annotated[
+    T.Literal["notApplicable", "roman", "swiss", "modern", "script", "decorative"],
+    Codes({
+        "notApplicable": "0", "roman": "1", "swiss": "2",
+        "modern": "3", "script": "4", "decorative": "5",
+    }),
+]
+type FontScheme = T.Literal["major", "minor", "none"]
+type FontUnderline = T.Literal[
+    "single", "double", "singleAccounting", "doubleAccounting", "none"
+]
+type FontVerticalAlignment = T.Literal["baseline", "subscript", "superscript"]
+type LineStyle = T.Literal[
+    "dashDot", "dashDotDot", "dashed", "dotted", "double", "hair", "medium",
+    "mediumDashDot", "mediumDashDotDot", "mediumDashed", "none", "slantDashDot",
+    "thick", "thin",
+]
+type PatternType = T.Literal[
+    "darkDown", "darkGray", "darkGrid", "darkHorizontal", "darkTrellis", "darkUp",
+    "darkVertical", "gray0625", "gray125", "lightDown", "lightGray", "lightGrid",
+    "lightHorizontal", "lightTrellis", "lightUp", "lightVertical", "mediumGray",
+    "none", "solid",
+]
+type ReadingOrder = T.Annotated[
+    T.Literal["contextDependent", "leftToRight", "rightToLeft"],
+    Codes({"contextDependent": "0", "leftToRight": "1", "rightToLeft": "2"}),
+]
+#: type FormatCode = Text
+type FormatCode = str
+
+
+@deriving(Ord)
+data Color(
+    auto: bool? = None,
+    rgb: str? = None,
+    theme: int? = None,
+    tint: float? = None,
+) from Part:
+    """
+    data Color
+    -- rgb starts with how opaque it is, as in "FFFF0000" for red (Haskell's
+    -- colorARGB); auto is colorAutomatic
+    """
+
+
+@deriving(Ord)
+data Font(
+    name: T.Annotated[str?, Value()] = None,
+    charset: T.Annotated[int?, Value()] = None,
+    family: T.Annotated[FontFamily?, Value()] = None,
+    bold: T.Annotated[bool?, Value("b")] = None,
+    italic: T.Annotated[bool?, Value("i")] = None,
+    strikeThrough: T.Annotated[bool?, Value("strike")] = None,
+    outline: T.Annotated[bool?, Value()] = None,
+    shadow: T.Annotated[bool?, Value()] = None,
+    condense: T.Annotated[bool?, Value()] = None,
+    extend: T.Annotated[bool?, Value()] = None,
+    color: Color? = None,
+    size: T.Annotated[float?, Value("sz")] = None,
+    underline: T.Annotated[FontUnderline?, Value("u", missing="single")] = None,
+    vertAlign: T.Annotated[FontVerticalAlignment?, Value()] = None,
+    scheme: T.Annotated[FontScheme?, Value()] = None,
+) from Part:
+    """data Font"""
+
+
+@deriving(Ord)
+data FillPattern(
+    patternType: PatternType? = None,
+    fgColor: Color? = None,
+    bgColor: Color? = None,
+) from Part:
+    """
+    data FillPattern
+    -- a solid one is filled with its fgColor
+    """
+
+
+@deriving(Ord)
+data Fill(pattern: T.Annotated[FillPattern?, Child("patternFill")] = None) from Part:
+    """data Fill"""
+
+
+@deriving(Ord)
+data BorderStyle(
+    line: T.Annotated[LineStyle?, Attribute("style")] = None,
+    color: Color? = None,
+) from Part:
+    """data BorderStyle"""
+
+
+@deriving(Ord)
+data Border(
+    diagonalUp: bool? = None,
+    diagonalDown: bool? = None,
+    outline: bool? = None,
+    start: BorderStyle? = None,
+    end: BorderStyle? = None,
+    left: BorderStyle? = None,
+    right: BorderStyle? = None,
+    top: BorderStyle? = None,
+    bottom: BorderStyle? = None,
+    diagonal: BorderStyle? = None,
+    vertical: BorderStyle? = None,
+    horizontal: BorderStyle? = None,
+) from Part:
+    """data Border"""
+
+
+@deriving(Ord)
+data Alignment(
+    horizontal: CellHorizontalAlignment? = None,
+    vertical: CellVerticalAlignment? = None,
+    textRotation: int? = None,
+    wrapText: bool? = None,
+    relativeIndent: int? = None,
+    indent: int? = None,
+    justifyLastLine: bool? = None,
+    shrinkToFit: bool? = None,
+    readingOrder: ReadingOrder? = None,
+) from Part:
+    """data Alignment"""
+
+
+@deriving(Ord)
+data Protection(locked: bool? = None, hidden: bool? = None) from Part:
+    """
+    data Protection
+    -- what can't be done with a cell if its sheet is protected
+    """
+
+
+@deriving(Ord)
+data CellXf(
+    numFmtId: int? = None,
+    fontId: int? = None,
+    fillId: int? = None,
+    borderId: int? = None,
+    id: T.Annotated[int?, Attribute("xfId")] = None,
+    quotePrefix: bool? = None,
+    pivotButton: bool? = None,
+    applyNumberFormat: bool? = None,
+    applyFont: bool? = None,
+    applyFill: bool? = None,
+    applyBorder: bool? = None,
+    applyAlignment: bool? = None,
+    applyProtection: bool? = None,
+    alignment: Alignment? = None,
+    protection: Protection? = None,
+) from Part:
+    """data CellXf"""
+
+
+@deriving(Ord)
+data NumFmt(
+    id: T.Annotated[int, Attribute("numFmtId")],
+    code: T.Annotated[str, Attribute("formatCode")],
+) from Part:
+    """data NumFmt"""
+
+
+@deriving(Ord)
+data Dxf(
+    font: Font? = None,
+    numFmt: NumFmt? = None,
+    fill: Fill? = None,
+    alignment: Alignment? = None,
+    border: Border? = None,
+    protection: Protection? = None,
+) from Part:
+    """
+    data Dxf
+    -- what conditional formatting changes of a cell's format
+    """
+
+
+data StyleSheet(
+    fonts: T.Annotated[Font[], Each("font", "fonts", counted=True)] = NONE,
+    fills: T.Annotated[Fill[], Each("fill", "fills", counted=True)] = NONE,
+    borders: T.Annotated[Border[], Each("border", "borders", counted=True)] = NONE,
+    cellXfs: T.Annotated[CellXf[], Each("xf", "cellXfs", counted=True)] = NONE,
+    dxfs: T.Annotated[Dxf[], Each("dxf", "dxfs", counted=True)] = NONE,
+    numFmts: T.Mapping[int, FormatCode] = frozendict(),
+) from Part:
+    """data StyleSheet"""
+
+    def __toXML__(
+        self,
+        name: str,
+        attributes: T.Mapping[str, T.Any] = frozendict(),
+        *_: T.Any,
+    ) -> str = tag(
+        name,
+        attributes,
+        listed(
+            "numFmts",
+            [
+                NumFmt(i, code).__toXML__("numFmt")
+                for i, code in sorted(self.numFmts.items())
+            ],
+            True,
+        ),
+        *[
+            listed(field, [x.__toXML__(one) for x in getattr(self, field)], True)
+            for field, one in _LISTS
+        ],
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> StyleSheet = cls(
+        *[
+            understood(tp.__fromXML__, children(element, field, one))
+            for (field, one), tp in zip(_LISTS, (Font, Fill, Border, CellXf, Dxf))
+        ],
+        numFmts=frozendict(
+            understood(
+                NumFmt.__fromXML__ ..> (fmt => (fmt.id, fmt.code)),
+                children(element, "numFmts", "numFmt"),
+            )
+        ),
+    )
+
+
+_LISTS = [
+    ("fonts", "font"), ("fills", "fill"), ("borders", "border"),
+    ("cellXfs", "xf"), ("dxfs", "dxf"),
+]
+
+
+def mkNumFmtPair(fmt: NumFmt) -> (int; FormatCode) =
+    """
+    mkNumFmtPair :: NumFmt -> (Int, FormatCode)
+    """
+    (fmt.id, fmt.code)
+
+
+# How numbers are written:
+
+
+#: data ImpliedNumberFormat = NfGeneral | NfZero | ...
+type ImpliedNumberFormat = T.Literal[
+    "general", "zero", "2Decimal", "max3Decimal", "thousandSeparator2Decimal",
+    "percent", "percent2Decimal", "exponent2Decimal", "singleSpacedFraction",
+    "doubleSpacedFraction", "mmDdYy", "dMmmYy", "dMmm", "mmmYy", "hMm12Hr",
+    "hMmSs12Hr", "hMm", "hMmSs", "mdyHMm", "thousandsNegativeParens",
+    "thousandsNegativeRed", "thousands2DecimalNegativeParens",
+    "thousands2DecimalNegativeRed", "mmSs", "optHMmSs", "mmSs1Decimal",
+    "exponent1Decimal", "textPlaceHolder",
+]
+
+_STANDARD: T.Dict[str, int] = dict(zip(
+    T.get_args(unalias(ImpliedNumberFormat)),
+    (*range(0, 5), *range(9, 23), *range(37, 41), *range(45, 50)),
+))
+
+
+@deriving(Ord)
+union NumberFormat:
+    """
+    data NumberFormat = StdNumberFormat ImpliedNumberFormat | UserNumberFormat FormatCode
+    -- StdNumberFormat("percent"), or a number for one that has no name here
+    -- (Haskell's NfOtherImplied), and UserNumberFormat("0.0##")
+    """
+    data StdNumberFormat(implied: ImpliedNumberFormat | int)
+    data UserNumberFormat(code: FormatCode)
+
+
+def fmtDecimals(k: int) -> NumberFormat =
+    """
+    fmtDecimals :: Int -> NumberFormat
+    -- up to k decimals
+    """
+    UserNumberFormat("0." + "#" * k)
+
+
+def fmtDecimalsZeroes(k: int) -> NumberFormat =
+    """
+    fmtDecimalsZeroes :: Int -> NumberFormat
+    -- always k decimals
+    """
+    UserNumberFormat("0." + "0" * k)
+
+
+#: firstUserNumFmtId :: Int
+firstUserNumFmtId = 164
+
+
+case def stdNumberFormatId:
+    """
+    stdNumberFormatId :: ImpliedNumberFormat -> Int
+    """
+    type(implied: ImpliedNumberFormat | int) -> int
+    case(i `isinstance` int) = i
+    case(name) = code_in(_STANDARD, name)
+
+
+def idToStdNumberFormat(i: int) -> Maybe[ImpliedNumberFormat | int] =
+    """
+    idToStdNumberFormat :: Int -> Maybe ImpliedNumberFormat
+    """
+    (
+        nothing if i >= firstUserNumFmtId
+        else Just({n: name for name, n in _STANDARD.items()}.get(i, i))
+    ) |> T.cast$(T.Any)
+
+
+#: minimalStyleSheet :: StyleSheet
+minimalStyleSheet = StyleSheet(
+    fonts=[Font(family="swiss", size=11)],
+    fills=[Fill(FillPattern("none")), Fill(FillPattern("gray125"))],
+    borders=[Border(
+        top=BorderStyle(), bottom=BorderStyle(), left=BorderStyle(), right=BorderStyle()
+    )],
+    cellXfs=[CellXf(fontId=0, fillId=0, borderId=0)],
+)
+
+
+__all__ = [
+    "CellHorizontalAlignment",
+    "CellVerticalAlignment",
+    "FontFamily",
+    "FontScheme",
+    "FontUnderline",
+    "FontVerticalAlignment",
+    "LineStyle",
+    "PatternType",
+    "ReadingOrder",
+    "FormatCode",
+    "Color",
+    "Font",
+    "FillPattern",
+    "Fill",
+    "BorderStyle",
+    "Border",
+    "Alignment",
+    "Protection",
+    "CellXf",
+    "NumFmt",
+    "Dxf",
+    "StyleSheet",
+    "mkNumFmtPair",
+    "ImpliedNumberFormat",
+    "NumberFormat",
+    "StdNumberFormat",
+    "UserNumberFormat",
+    "fmtDecimals",
+    "fmtDecimalsZeroes",
+    "firstUserNumFmtId",
+    "stdNumberFormatId",
+    "idToStdNumberFormat",
+    "minimalStyleSheet",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x861f87a8
+# __coconut_hash__ = 0x6537d1d4
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Witch/Encoding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -142,6 +142,9 @@ class ISO_8859_1(_coconut.NamedTuple("ISO_8859_1", [("unTagged", 'bytes')]), Wra
         __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #20 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #20 (line in Coconut source)
+        __iter_getitem__ = None  #20 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #20 (line in Coconut source)
 
 @deriving(Ord, Read)  #24 (line in Coconut source)
@@ -169,6 +172,9 @@ class UTF_8(_coconut.NamedTuple("UTF_8", [("unTagged", 'bytes')]), Wrapper):  #2
         __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #25 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #25 (line in Coconut source)
+        __iter_getitem__ = None  #25 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #25 (line in Coconut source)
 
 @deriving(Ord, Read)  #29 (line in Coconut source)
@@ -196,6 +202,9 @@ class UTF_16LE(_coconut.NamedTuple("UTF_16LE", [("unTagged", 'bytes')]), Wrapper
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #30 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #30 (line in Coconut source)
+        __iter_getitem__ = None  #30 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #30 (line in Coconut source)
 
 @deriving(Ord, Read)  #34 (line in Coconut source)
@@ -223,6 +232,9 @@ class UTF_16BE(_coconut.NamedTuple("UTF_16BE", [("unTagged", 'bytes')]), Wrapper
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #35 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #35 (line in Coconut source)
+        __iter_getitem__ = None  #35 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #35 (line in Coconut source)
 
 @deriving(Ord, Read)  #39 (line in Coconut source)
@@ -250,6 +262,9 @@ class UTF_32LE(_coconut.NamedTuple("UTF_32LE", [("unTagged", 'bytes')]), Wrapper
         __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #40 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #40 (line in Coconut source)
+        __iter_getitem__ = None  #40 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #40 (line in Coconut source)
 
 @deriving(Ord, Read)  #44 (line in Coconut source)
@@ -277,6 +292,9 @@ class UTF_32BE(_coconut.NamedTuple("UTF_32BE", [("unTagged", 'bytes')]), Wrapper
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #45 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #45 (line in Coconut source)
+        __iter_getitem__ = None  #45 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #45 (line in Coconut source)
 
 @_coconut_tco  #49 (line in Coconut source)

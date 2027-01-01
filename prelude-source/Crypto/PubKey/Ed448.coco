@@ -1,0 +1,182 @@
+"""
+Crypto.PubKey.Ed448 (the crypton package): signatures with EdDSA (RFC 8032),
+whose keys are larger than Ed25519's, and harder to break
+
+    key = await generateSecretKey()
+    signature = sign(key, toPublic(key), message)
+    verify(toPublic(key), message, signature)
+
+This module is meant to be imported qualified.
+"""
+
+import hashlib as _hashlib
+
+from prelude.base.io import IO
+from prelude.base.types import Just
+from prelude.Crypto.Error import (
+    CryptoError_PublicKeySizeInvalid,
+    CryptoError_SecretKeyStructureInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Crypto.PubKey.Keys import EdwardsCurve, Opaque
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.ByteArray import ByteArrayAccess, convert, ScrubbedBytes
+
+
+class PublicKey(Opaque):
+    """Bytes that anyone can know."""
+
+
+class SecretKey(ScrubbedBytes):
+    """Bytes that aren't shown."""
+
+
+class Signature(Opaque):
+    """A number of bytes, of which each message has its own."""
+
+
+#: publicKeySize :: Int
+publicKeySize = 57
+
+#: secretKeySize :: Int
+secretKeySize = 57
+
+#: signatureSize :: Int
+signatureSize = 114
+
+
+def publicKey(b: ByteArrayAccess) -> CryptoFailable[PublicKey] =
+    """publicKey :: ByteArrayAccess ba => ba -> CryptoFailable PublicKey"""
+    (
+        CryptoPassed(PublicKey(convert(b)))
+        if len(convert(b)) == publicKeySize
+        else CryptoFailed(CryptoError_PublicKeySizeInvalid())
+    )
+
+
+def secretKey(b: ByteArrayAccess) -> CryptoFailable[SecretKey] =
+    """secretKey :: ByteArrayAccess ba => ba -> CryptoFailable SecretKey"""
+    (
+        CryptoPassed(SecretKey(convert(b)))
+        if len(convert(b)) == secretKeySize
+        else CryptoFailed(CryptoError_SecretKeyStructureInvalid())
+    )
+
+
+def signature(b: ByteArrayAccess) -> CryptoFailable[Signature] =
+    """signature :: ByteArrayAccess ba => ba -> CryptoFailable Signature"""
+    (
+        CryptoPassed(Signature(convert(b)))
+        if len(convert(b)) == signatureSize
+        else CryptoFailed(CryptoError_SecretKeyStructureInvalid())
+    )
+
+
+_curve = EdwardsCurve(
+    p=2**448 - 2**224 - 1,
+    a=1,
+    d=2**448 - 2**224 - 1 - 39081,
+    order=2**446
+    - 13818066809895115352007386748515426880336692474882178609894547503885,
+    size=57,
+    base=(
+        0x4f1970c66bed0ded221d15a622bf36da9e146570470f1767ea6de324a3d3a46412ae1af72ab66511433b80e18b00938e2626a82bc70cc05e,
+        0x693f46716eb6bc248876203756c9c7624bea73736ca3984087789c1e05a0c2d73ad3ff1ce67c39c4fdbd132c4ed7c8ad9808795bf230fa14,
+        1,
+    ),
+)
+
+_PREFIX = b"SigEd448\0\0"
+
+
+def _hash(b: bytes) -> bytes = _hashlib.shake_256(b).digest(114)
+
+
+def _clamped(n: int) -> int = n & ((1 << 447) - 4) | 1 << 447
+
+
+def _split(key: SecretKey) -> (int; bytes):
+    """The number that signs, and what makes numbers that nobody can guess."""
+    b = _hash(key)
+    return (_clamped(int.from_bytes(b[:publicKeySize], "little")), b[publicKeySize:])
+
+
+def toPublic(key: SecretKey) -> PublicKey =
+    """toPublic :: SecretKey -> PublicKey"""
+    PublicKey(_curve.encode(_curve.times(_split(key)[0], _curve.base)))
+
+
+def _number(b: bytes) -> int = (
+    int.from_bytes(_hash(_PREFIX + b), "little") % _curve.order
+)
+
+
+def sign(key: SecretKey, public: PublicKey, message: ByteArrayAccess) -> Signature:
+    """
+    sign :: ByteArrayAccess ba => SecretKey -> PublicKey -> ba -> Signature
+    -- the public key is worked out again, since a wrong one would give the
+    --  secret key away. unsafeSign takes your word for it
+    """
+    return unsafeSign(key, toPublic(key), message)
+
+
+def unsafeSign(
+    key: SecretKey,
+    public: PublicKey,
+    message: ByteArrayAccess,
+) -> Signature:
+    """
+    unsafeSign :: ByteArrayAccess ba => SecretKey -> PublicKey -> ba -> Signature
+    """
+    data = convert(message)
+    secret, prefix = _split(key)
+    r = _number(prefix + data)
+    point = _curve.encode(_curve.times(r + _curve.order, _curve.base))
+    s = (r + _number(point + public + data) * secret) % _curve.order
+    return Signature(point + s.to_bytes(publicKeySize, "little"))
+
+
+def verify(
+    public: PublicKey,
+    message: ByteArrayAccess,
+    signature: Signature,
+) -> bool:
+    """
+    verify :: ByteArrayAccess ba => PublicKey -> ba -> Signature -> Bool
+    """
+    first = signature[:publicKeySize]
+    s = int.from_bytes(signature[publicKeySize:], "little")
+    match _curve.decode(public):
+        case Just(key) if s < _curve.order:
+            k = _number(first + public + convert(message))
+            # (the point that it has to be, as bytes, without having to decode first)
+            return _curve.encode(_curve.minus(
+                _curve.times(s, _curve.base), _curve.times(k, key)
+            )) == first
+        case _:
+            return False
+
+
+def generateSecretKey() -> IO[SecretKey] =
+    """generateSecretKey :: MonadRandom m => m SecretKey"""
+    getRandomBytes(secretKeySize).__fmap__(SecretKey)
+
+
+__all__ = [
+    "PublicKey",
+    "SecretKey",
+    "Signature",
+    "publicKeySize",
+    "secretKeySize",
+    "signatureSize",
+    "publicKey",
+    "secretKey",
+    "signature",
+    "toPublic",
+    "sign",
+    "unsafeSign",
+    "verify",
+    "generateSecretKey",
+]

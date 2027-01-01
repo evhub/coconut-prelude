@@ -1,0 +1,528 @@
+"""
+How the types of Codec.Xlsx are written as XML, and read from it, which mostly
+follows from their annotations. In
+
+    data Pane(
+        xSplit: float? = None,
+        state: PaneState? = None,
+        ...
+    ) from Part
+
+the fields are attributes with the same names, and a field that isn't a number
+or a string, but another Part (or a list of them), is an element inside. What
+isn't like that says so:
+
+    bold: T.Annotated[bool?, Value("b")] = None     # <b val="1"/>
+    title: T.Annotated[str?, Content("t")] = None   # <t>…</t>
+    color: T.Annotated[Color?, Child("fgColor")] = None
+    fonts: T.Annotated[Font[], Each("font", inside="fonts")] = NONE
+
+Something that's the same as its field's default isn't written. Elements are
+written as strings, and read from those of Python's ElementTree.
+"""
+
+import re as _re
+import typing as T
+from xml.etree import ElementTree as _ET
+
+from prelude.base.instances import defines, method
+from prelude.base.types import error
+from prelude.typevars import TypeForm
+from prelude.util import field_defaults, field_types, type_parts, unalias
+
+type Element = _ET.Element
+
+#: the default of a field that's a list (one that's read is a list too, so that they're equal)
+NONE: T.List[T.Any] = []
+
+_OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006/"
+_DRAWING = "http://schemas.openxmlformats.org/drawingml/2006/"
+_PACKAGE = "http://schemas.openxmlformats.org/package/2006/"
+
+#: what each prefix stands for, in the names that are given to the functions here
+NAMESPACES: T.Dict[str, str] = {
+    "": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "r": _OFFICE + "relationships",
+    "vt": _OFFICE + "docPropsVTypes",
+    "app": _OFFICE + "extended-properties",
+    "custom": _OFFICE + "custom-properties",
+    "a": _DRAWING + "main",
+    "c": _DRAWING + "chart",
+    "xdr": _DRAWING + "spreadsheetDrawing",
+    "rel": _PACKAGE + "relationships",
+    "ct": _PACKAGE + "content-types",
+    "cp": _PACKAGE + "metadata/core-properties",
+    "dc": "http://purl.org/dc/elements/1.1/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "v": "urn:schemas-microsoft-com:vml",
+    "x": "urn:schemas-microsoft-com:office:excel",
+}
+
+
+class Invalid(Exception):
+    """Something in a file that isn't what it should be."""
+
+
+# Writing:
+
+
+def escaped(s: str) -> str = (
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+)
+
+
+_IN_ATTRIBUTES = {
+    ord('"'): "&quot;",
+    ord("\n"): "&#10;",
+    ord("\r"): "&#13;",
+    ord("\t"): "&#9;",
+}
+
+
+def attribute(name: str, x: T.Any) -> str = (
+    f' {name}="{escaped(to_text(x)).translate(_IN_ATTRIBUTES)}"'
+)
+
+
+def tag(name: str, attributes: T.Mapping[str, T.Any], *children: str) -> str =
+    """An element, whose attributes that are None are left out."""
+    f"<{name}{written}>{inside}</{name}>" if inside else f"<{name}{written}/>" where:
+        inside = "".join(children)
+        written = "".join([
+            attribute(key, x) for key, x in attributes.items() if x is not None
+        ])
+
+
+def value(name: str, x: T.Any) -> str = tag(name, {"val": x})
+
+
+def listed(name: str, children: str[], counted: bool = False) -> str =
+    """An element with others in it, or nothing if there are none."""
+    "" if not children else tag(
+        name, {"count": len(children)} if counted else {}, *children
+    )
+
+
+def rendered(element: str) -> bytes =
+    """The file whose root is this element."""
+    ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + element).encode()
+
+
+def document(
+    prefixes: str,
+    name: str,
+    attributes: T.Mapping[str, T.Any],
+    *children: str,
+) -> bytes =
+    """A whole file, in which the prefixes (with a space between them) are used."""
+    rendered(tag(name, {**names, **attributes}, *children)) where:
+        # (names with no prefix are in the first one's namespace, if it's followed by a =)
+        names = {
+            "xmlns" if prefix.endswith("=") else f"xmlns:{prefix}": (
+                NAMESPACES[prefix.rstrip("=")]
+            )
+            for prefix in prefixes.split(" ")
+        }
+
+
+# (characters that XML can't have are written by their numbers, as in _x0007_, and so is
+#  a _ that would look like the start of one of those)
+_UNWRITABLE = _re.compile(
+    "_(?=x[0-9A-Fa-f]{4}_)|[\x00-\x08\x0b-\x1f\ufffe\uffff\ud800-\udfff]"
+)
+_BY_NUMBER = _re.compile("_x([0-9A-Fa-f]{4})_")
+
+
+def text_element(name: str, s: str) -> str =
+    """An element with some of a cell's text, of which nothing is lost."""
+    tag(
+        name,
+        {"xml:space": "preserve" if s != s.strip() or "\n" in s else None},
+        escaped(_UNWRITABLE.sub(found => f"_x{ord(found[0]):04X}_", s)),
+    )
+
+
+def text_in(element: Element) -> str =
+    """The text that text_element wrote."""
+    _BY_NUMBER.sub(found => chr(int(found[1], 16)), element.text or "")
+
+
+# Reading:
+
+
+@memoize(None)
+def qualified(name: str) -> str =
+    """A name as ElementTree has it: qualified("a:blip") is "{http://…/main}blip"."""
+    f"{{{NAMESPACES[prefix]}}}{local}" where:
+        prefix, _, local = name.rpartition(":")
+
+
+def child(element: Element, name: str) -> Element? = element.find(qualified(name))
+
+
+def children(element: Element, *names: str) -> T.List[Element] =
+    """The elements that are reached by going through these names."""
+    reduce(
+        (above, name) => [x for el in above for x in el.findall(qualified(name))],
+        names,
+        [element],
+    )
+
+
+def is_named(element: Element, name: str) -> bool = element.tag == qualified(name)
+
+
+def in_element[A](element: Element, name: str, tp: TypeForm[A]) -> A =
+    """An attribute, which has to be there."""
+    found if found is not None else _missing(name) where:
+        found: T.Any = maybe_in_element(element, name, tp)
+
+
+def maybe_in_element[A](
+    element: Element,
+    name: str,
+    tp: TypeForm[A],
+) -> A? =
+    """An attribute, if it's there."""
+    None if s is None else from_text(tp, s) where:
+        s = element.get(qualified(name) if ":" in name else name)
+
+
+def in_element_or[A](element: Element, name: str, tp: TypeForm[A], default: A) -> A =
+    """An attribute, or else the default."""
+    default if found is None else found where:
+        found = maybe_in_element(element, name, tp)
+
+
+def _missing(name: str) -> T.Any:
+    raise Invalid(f"no {name}")
+
+
+def understood[A](read: Element -> A, elements: Element$[]) -> T.List[A]:
+    """What's made of the elements, without any that aren't understood."""
+
+    def one(element: Element) -> T.List[A]:
+        try:
+            return [read(element)]
+        except Invalid:
+            return []
+
+    return [x for element in elements for x in one(element)]
+
+
+def read_as(tp: T.Any) -> (Element -> T.Any) = method(tp, "__fromXML__")
+
+
+# Text in attributes:
+
+
+class Codes:
+    """What the strings of a T.Literal type are in a file, if it's something else."""
+
+    def __init__(self, codes: T.Dict[str, str]) -> None:
+        self.codes = codes
+
+
+def codes_of(tp: T.Any) -> T.Dict[str, str] =
+    """The codes of a type that has them."""
+    unalias(tp, True).__metadata__[0].codes
+
+
+def code_in[A](codes: T.Mapping[str, A], name: str) -> A:
+    """What something with this name is written as."""
+    if name not in codes:
+        error(f"{name!r} isn't one of {', '.join(codes)}")
+    return codes[name]
+
+
+case def to_text:
+    type(x: T.Any) -> str
+    case(x `isinstance` str) = x
+    case(x `isinstance` bool) = "1" if x else "0"
+    case(x `isinstance` float) = (
+        str(int(x)) if x.is_integer() and abs(x) < 1e15 else repr(x)
+    )
+    case(x `isinstance` tuple) = " ".join(x)
+    case(x) = str(x)
+
+
+_BOOLS = {"1": True, "true": True, "on": True, "0": False, "false": False, "off": False}
+
+
+def _looked_up(what: str, table: T.Mapping[str, T.Any], s: str) -> T.Any:
+    found = table.get(s)
+    if found is None:
+        raise Invalid(f"{s!r} isn't {what}")
+    return found
+
+
+def _number(tp: type, s: str) -> T.Any:
+    try:
+        return tp(s)
+    except ValueError as err:
+        raise Invalid(f"{s!r} isn't a number") from err
+
+
+# (each type has a function from its text, and maybe one to it)
+@memoize(None)
+def _text_codec(tp: T.Any) -> (str -> T.Any; (T.Any -> str)):
+    origin, args = type_parts(tp)
+    if unalias(tp, True) `hasattr` "__metadata__":
+        codes = codes_of(tp)
+        names = {code: name for name, code in codes.items()}
+        return _looked_up$(f"one of {', '.join(names)}", names), code_in$(codes)
+    if origin is T.Union:
+        return _text_codec(next(arg for arg in args if arg is not type(None)))
+    if origin is T.Literal:
+        return (
+            _looked_up$(f"one of {', '.join(args)}", {arg: arg for arg in args}), ident
+        )
+    if origin is bool:
+        return _looked_up$("true or false", _BOOLS), to_text
+    if origin in (int, float):
+        return _number$(origin), to_text
+    if origin is tuple:
+        return (s => tuple(s.split())), to_text
+    if origin is str:
+        return ident, ident
+    return method(origin, "__fromText__"), .__toText__()
+
+
+def from_text[A](tp: TypeForm[A], s: str) -> A = _text_codec(tp)[0](s)
+
+
+# Parts:
+
+
+data Attribute(name: str = "", always: bool = False):
+    """A field that's an attribute, and whether it's written if it's the default."""
+
+
+data Value(name: str = "", missing: T.Any = None):
+    """A field that's in an element's attribute val, and what it is if that's not there."""
+
+
+data Content(name: str = ""):
+    """A field that's the text in an element, or in one inside of others ("c:tx/c:f")."""
+
+
+data Child(name: str = ""):
+    """A field that's a Part, in an element with another name."""
+
+
+data Each(
+    name: str = "",
+    inside: str? = None,
+    counted: bool = False,
+    numbered: str[] = (),
+):
+    """
+    A list of Parts, which might all be inside of another element. Each starts
+    with an element for each of the names in numbered, which say its position.
+    """
+
+
+type _How = Attribute | Value | Content | Child | Each
+
+
+data _Field(name: str, how: _How, tp: T.Any, default: T.Any, is_needed: bool)
+
+
+def _without_none(tp: T.Any) -> T.Any =
+    others[0] if origin is T.Union and len(others) == 1 else tp where:
+        origin, args = type_parts(tp)
+        others = [arg for arg in args if arg is not type(None)]
+
+
+def _field(
+    name: str,
+    hint: T.Any,
+    defaults: T.Mapping[str, T.Any],
+    prefix: str,
+) -> _Field:
+    """What's known of a field from its annotation."""
+    given: T.Any = [
+        x for x in getattr(hint, "__metadata__", ())
+        if x `isinstance` (Attribute, Value, Content, Child, Each)
+    ]
+    plain = _without_none(T.get_args(hint)[0] if given else hint)
+    origin, args = type_parts(plain)
+    is_list = origin `isinstance` type and issubclass(origin, T.Sequence) and (
+        not issubclass(origin, (str, tuple))
+    )
+    inner = args[0] if is_list else plain
+    how: T.Any = (
+        given[0] if given
+        else Each() if is_list
+        else Child() if type_parts(inner)[0] `defines` "__toXML__"
+        else Attribute()
+    )
+    named = how if how.name else how._replace(
+        name=name if how `isinstance` Attribute else prefix + name
+    )
+    return _Field(name, named, inner, defaults.get(name), name not in defaults)
+
+
+@memoize(None)
+def _fields(cls: T.Any) -> T.List[_Field] =
+    [
+        _field(name, hint, field_defaults(cls), cls._prefix)
+        for name, hint in field_types(cls, annotated=True).items()
+    ]
+
+
+def _attributes_of(part: T.Any, field: _Field) -> (str; str)$[]:
+    """A field's attribute, if it is one."""
+    x = getattr(part, field.name)
+    if (
+        not field.how `isinstance` Attribute
+        or x is None
+        or x == field.default and not field.how.always and not field.is_needed
+    ):
+        return []
+    return [(field.how.name, _text_codec(field.tp)[1](x))]
+
+
+case def _element_of:
+    """A field's element, if it is one."""
+    type(how: _How, x: T.Any, tp: T.Any) -> str
+    case(Attribute(_, _), _, _) = ""
+    case(_, None, _) = ""
+    case(Value(name, _), x, tp) = value(name, _text_codec(tp)[1](x))
+    case(Content(name), x, tp) = reduce(
+        (inner, outer) => tag(outer, {}, inner),
+        reversed(name.split("/")),
+        escaped(_text_codec(tp)[1](x)),
+    )
+    case(Child(name), x, _) = method(x, "__toXML__")(name)
+    case(Each(name, inside, counted, ()), xs, _) =
+        "".join(elements) if inside is None else listed(inside, elements, counted) where:
+            elements = [method(x, "__toXML__")(name) for x in xs]
+    case(Each(name, _, _, numbered), xs, _) = "".join([
+        x.__toXML__(name, before="".join([value(number, i) for number in numbered]))
+        for i, x in enumerate(xs)
+    ])
+
+
+case def _read_field:
+    """A field's value, or None if it isn't there."""
+    type(how: _How, element: Element, tp: T.Any) -> T.Any
+    case(Attribute(name, _), element, tp) = maybe_in_element(element, name, tp)
+    case(Value(name, missing), element, tp) =
+        None if inside is None else in_element_or(
+            inside, "val", tp, True if tp is bool else missing
+        ) where:
+            inside = child(element, name)
+    case(Content(name), element, tp) =
+        from_text(tp, found[0].text or "") if found else None where:
+            found = children(element, *name.split("/"))
+    case(Child(name), element, tp) =
+        None if inside is None else read_as(tp)(inside) where:
+            inside = child(element, name)
+    case(Each(name, inside, _, _), element, tp) = understood(
+        read_as(tp), children(element, *([] if inside is None else [inside]), name)
+    )
+
+
+class Part:
+    """
+    A type that's an element, whose fields are its attributes and what's in it,
+    in their order. The names of those elements start with _prefix.
+    """
+    _prefix: T.ClassVar[str] = ""
+
+    def __toXML__(
+        self,
+        name: str,
+        attributes: T.Mapping[str, T.Any] = frozendict(),
+        before: str = "",
+        after: str = "",
+    ) -> str =
+        """It as an element, with anything else that belongs in it."""
+        tag(
+            name, {**attributes, **attributes_of(self)}, before, elements_of(self), after
+        )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> T.Any = cls(**fields_in(cls, element))
+
+
+def attributes_of(part: Part) -> T.Dict[str, str] =
+    """Those of a part's fields that are attributes."""
+    dict([x for field in _fields(type(part)) for x in _attributes_of(part, field)])
+
+
+def elements_of(part: Part, names: str$[]? = None) -> str =
+    """A part's fields that are elements (or those of them with these names)."""
+    "".join([
+        _element_of(field.how, getattr(part, field.name), field.tp)
+        for field in _fields(type(part))
+        if names is None or field.name in names
+    ])
+
+
+def fields_in(
+    cls: T.Any,
+    element: Element,
+    attributes: Element? = None,
+) -> T.Dict[str, T.Any] =
+    """A part's fields, whose attributes may be another element's."""
+    {field.name: read(field) for field in _fields(cls)} where:
+        outside = element if attributes is None else attributes
+
+        def read(field: _Field) -> T.Any:
+            is_outside = field.how `isinstance` Attribute
+            found = _read_field(field.how, outside if is_outside else element, field.tp)
+            return (
+                found if found is not None
+                else field.default if not field.is_needed
+                else _missing(field.how.name)
+            )
+
+
+# Relationships between files:
+
+
+def relation_type(name: str) -> str = NAMESPACES["r"] + "/" + name
+
+
+__all__ = [
+    "Element",
+    "NONE",
+    "NAMESPACES",
+    "Invalid",
+    "escaped",
+    "attribute",
+    "tag",
+    "value",
+    "listed",
+    "rendered",
+    "document",
+    "text_element",
+    "text_in",
+    "qualified",
+    "child",
+    "children",
+    "is_named",
+    "in_element",
+    "maybe_in_element",
+    "in_element_or",
+    "understood",
+    "read_as",
+    "Codes",
+    "codes_of",
+    "code_in",
+    "to_text",
+    "from_text",
+    "Attribute",
+    "Value",
+    "Content",
+    "Child",
+    "Each",
+    "Part",
+    "attributes_of",
+    "elements_of",
+    "fields_in",
+    "relation_type",
+]

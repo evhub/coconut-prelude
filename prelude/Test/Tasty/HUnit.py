@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9cf780a
+# __coconut_hash__ = 0xea3c353
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Test/Tasty/HUnit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -348,6 +348,9 @@ class TestCase(_coconut.NamedTuple("TestCase", [("assertion", 'IO[str]')]), IsTe
         __replace__ = _coconut.data_copy_replace  #138 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (assertion,) = _coconut.data_field_getters(1)  #138 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #138 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #138 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #138 (line in Coconut source)
+        __iter_getitem__ = None  #138 (line in Coconut source)
 
     @_coconut_tco  #144 (line in Coconut source)
     def __run__(self, options: OptionSet, report: _coconut.typing.Callable[[Progress], IO[T.Any]]) -> IO[Result]:  #144 (line in Coconut source)
@@ -414,6 +417,9 @@ class TestCaseSteps(_coconut.NamedTuple("TestCaseSteps", [("assertion", '_coconu
         __replace__ = _coconut.data_copy_replace  #168 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (assertion,) = _coconut.data_field_getters(1)  #168 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #168 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #168 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #168 (line in Coconut source)
+        __iter_getitem__ = None  #168 (line in Coconut source)
 
     @do  #173 (line in Coconut source)
     @_coconut_lazy_annotated_method  #174 (line in Coconut source)

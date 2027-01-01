@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2cb81f2b
+# __coconut_hash__ = 0xa04fccd
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1146,6 +1146,9 @@ class Pure(_coconut.collections.namedtuple("Pure", ('val',)), Polymorphic):  #25
         __replace__ = _coconut.data_copy_replace  #255 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (val,) = _coconut.data_field_getters(1)  #255 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #255 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #255 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #255 (line in Coconut source)
+        __iter_getitem__ = None  #255 (line in Coconut source)
 
     @_coconut_tco  #261 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #261 (line in Coconut source)
@@ -1197,6 +1200,9 @@ class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #27
         __replace__ = _coconut.data_copy_replace  #278 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (msg,) = _coconut.data_field_getters(1)  #278 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #278 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #278 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #278 (line in Coconut source)
+        __iter_getitem__ = None  #278 (line in Coconut source)
 
     @_coconut_tco  #284 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #284 (line in Coconut source)
@@ -1251,6 +1257,9 @@ class Deferred(_coconut.collections.namedtuple("Deferred", ('inner', 'op')), Pol
         __replace__ = _coconut.data_copy_replace  #299 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (inner, op,) = _coconut.data_field_getters(2)  #299 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #299 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #299 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #299 (line in Coconut source)
+        __iter_getitem__ = None  #299 (line in Coconut source)
 
     @_coconut_tco  #306 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #306 (line in Coconut source)
@@ -1301,6 +1310,9 @@ class DeferredBind(_coconut.collections.namedtuple("DeferredBind", ('inner', 'fu
         __replace__ = _coconut.data_copy_replace  #319 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (inner, func,) = _coconut.data_field_getters(2)  #319 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #319 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #319 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #319 (line in Coconut source)
+        __iter_getitem__ = None  #319 (line in Coconut source)
 
     @_coconut_tco  #325 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #325 (line in Coconut source)
@@ -1370,6 +1382,9 @@ class ByType(_coconut.collections.namedtuple("ByType", ('name', 'at')), Polymorp
         __replace__ = _coconut.data_copy_replace  #358 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, at,) = _coconut.data_field_getters(2)  #358 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #358 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #358 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #358 (line in Coconut source)
+        __iter_getitem__ = None  #358 (line in Coconut source)
 
     @_coconut_tco  #364 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #364 (line in Coconut source)
@@ -1415,6 +1430,9 @@ class Lift(_coconut.collections.namedtuple("Lift", ('m',)), Polymorphic):  #376 
         __replace__ = _coconut.data_copy_replace  #376 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (m,) = _coconut.data_field_getters(1)  #376 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #376 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #376 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #376 (line in Coconut source)
+        __iter_getitem__ = None  #376 (line in Coconut source)
 
     @_coconut_tco  #382 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #382 (line in Coconut source)
@@ -1462,6 +1480,9 @@ class LiftIO(_coconut.collections.namedtuple("LiftIO", ('io',)), Polymorphic):  
         __replace__ = _coconut.data_copy_replace  #397 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (io,) = _coconut.data_field_getters(1)  #397 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #397 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #397 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #397 (line in Coconut source)
+        __iter_getitem__ = None  #397 (line in Coconut source)
 
     @_coconut_tco  #403 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #403 (line in Coconut source)
@@ -1531,6 +1552,9 @@ class Mempty(_coconut.collections.namedtuple("Mempty", ()), Polymorphic):  #435 
         _asdict = _coconut.data_fields_asdict  #435 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #435 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #435 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #435 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #435 (line in Coconut source)
+        __iter_getitem__ = None  #435 (line in Coconut source)
 
     @_coconut_tco  #441 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #441 (line in Coconut source)
@@ -1571,6 +1595,9 @@ class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #449 (l
         _asdict = _coconut.data_fields_asdict  #449 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #449 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #449 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #449 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #449 (line in Coconut source)
+        __iter_getitem__ = None  #449 (line in Coconut source)
 
     @_coconut_tco  #455 (line in Coconut source)
     def resolve_as(self, example: T.Any) -> T.Any:  #455 (line in Coconut source)

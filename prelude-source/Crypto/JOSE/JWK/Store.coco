@@ -1,0 +1,35 @@
+"""
+Crypto.JOSE.JWK.Store (the jose package): where the keys that check a signature
+come from: a JWK, a JWKSet, or a type of your own, which finds them by what the
+signature's header says:
+
+    data Keys(byName: T.Mapping[str, JWK]):
+        def __getVerificationKeys__(self, header, payload) -> JOSE[JWK[]]:
+            match header.kid:
+                case Just(HeaderParam(_, name)) if name in self.byName:
+                    return JOSE.__pure__([self.byName[name]])
+                case _:
+                    return JOSE.__pure__([])
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+from prelude.Crypto.JOSE.Error import JOSE
+from prelude.Crypto.JOSE.JWK import JWK, JWKSet
+
+
+case def getVerificationKeys:
+    """
+    getVerificationKeys :: VerificationKeyStore m h s a => h -> s -> a -> m [JWK]
+    """
+    type(header: T.Any, payload: T.Any, store: T.Any) -> JOSE[JWK[]]
+    case(_, _, key `isinstance` JWK) = JOSE.__pure__([key])
+    case(_, _, JWKSet(keys)) = JOSE.__pure__(keys)
+    case(header, payload, store) =
+        method(store, "__getVerificationKeys__")(header, payload)
+
+
+__all__ = [
+    "getVerificationKeys",
+]

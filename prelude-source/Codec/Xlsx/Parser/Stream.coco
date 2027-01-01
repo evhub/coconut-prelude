@@ -1,0 +1,352 @@
+"""
+Codec.Xlsx.Parser.Stream (the xlsx package): reading a large sheet one row at a
+time, without ever having all of it in memory (apart from the strings that its
+cells share).
+
+    @do
+    async def numbers() -> XlsxM[Unit]:
+        sheet = await makeIndexFromName("Numbers")
+        return readSheet(sheet.x, item => print(item.row.cellRow))
+
+    runXlsxM("big.xlsx", numbers())
+
+The cells have their styles, values, and formulas, but no comments, which are
+in another file.
+"""
+
+import typing as T
+import zipfile as _zipfile
+from xml.etree import ElementTree as _ET
+
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Codec.Xlsx.Parser import (
+    InvalidFile, InvalidZipArchive, MissingFile, Relations, relations_from,
+    relations_path, row_from, shared_strings_from,
+)
+from prelude.Codec.Xlsx.Types import Cell, CellValue, SheetState
+from prelude.Codec.Xlsx.Types.Internal import (
+    Element, Invalid, children, in_element, is_named, in_element_or,
+)
+from prelude.Control.Exception import bracket
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Data.Maybe import listToMaybe
+
+_WORKBOOK = "xl/workbook.xml"
+
+
+data Row(rowIndex: int, cellRow: T.Mapping[int, Cell]):
+    """
+    data Row
+    -- a row's number, and its cells by their columns' numbers
+    """
+
+
+data SheetItem(sheetIndex: int, row: Row):
+    """data SheetItem"""
+
+
+data SheetIndex(sheetId: int):
+    """
+    newtype SheetIndex
+    -- makeIndex or makeIndexFromName makes one
+    """
+
+
+data SheetIdentifier(refId: str, sheetId: int):
+    """data SheetIdentifier"""
+
+
+data SheetInfo(name: str, relId: str, sheetId: int, sheetIndex: int, state: SheetState):
+    """data SheetInfo"""
+
+
+data WorkbookInfo(sheets: SheetInfo[]):
+    """data WorkbookInfo"""
+
+
+# (what's read from the file is only read once, when it's needed)
+data _File(
+    archive: _zipfile.ZipFile,
+    info: () -> WorkbookInfo,
+    relations: () -> Relations,
+    shared: () -> T.List[CellValue],
+)
+
+
+data XlsxM[A](unXlsxM: ReaderT[_File, IO, A]) from MonadNewtype[A]:
+    """
+    newtype XlsxM a
+    -- an action on an open workbook; liftIO puts an IO action into one
+    """
+
+
+def _parsed[A](path: str, read: () -> A) -> A:
+    try:
+        return read()
+    except (_ET.ParseError, Invalid) as err:
+        raise InvalidFile(path, str(err)) from err
+
+
+def _root(archive: _zipfile.ZipFile, path: str) -> Element? = (
+    None if path not in archive.namelist()
+    else _parsed(path, () => _ET.fromstring(archive.read(path)))
+)
+
+
+def _sheet_info(i: int, element: Element) -> SheetInfo = SheetInfo(
+    in_element(element, "name", str),
+    in_element(element, "r:id", str),
+    in_element(element, "sheetId", int),
+    i,
+    in_element_or(element, "state", SheetState, "visible"),
+)
+
+
+def _workbook_info(archive: _zipfile.ZipFile) -> WorkbookInfo:
+    root = _root(archive, _WORKBOOK)
+    if root is None:
+        raise MissingFile(_WORKBOOK)
+    return _parsed(_WORKBOOK, () => WorkbookInfo([
+        _sheet_info(i, el) for i, el in enumerate(children(root, "sheets", "sheet"))
+    ]))
+
+
+def _opened(path: str) -> _File:
+    try:
+        archive = _zipfile.ZipFile(path)
+    except _zipfile.BadZipFile as err:
+        raise InvalidZipArchive(str(err)) from err
+    return _File(
+        archive,
+        memoize(None)(() => _workbook_info(archive)),
+        memoize(None)(() => _parsed(_WORKBOOK, () => (
+            relations_from(_WORKBOOK, _root(archive, relations_path(_WORKBOOK)))
+        ))),
+        memoize(None)(() => _parsed("xl/sharedStrings.xml", () => (
+            shared_strings_from(_root(archive, "xl/sharedStrings.xml"))
+        ))),
+    )
+
+
+def runXlsxM[A](path: str, act: XlsxM[A]) -> IO[A] =
+    """
+    runXlsxM :: MonadIO m => FilePath -> XlsxM a -> m a
+    """
+    bracket(
+        IO(_opened$(path)),
+        file => IO(() => file.archive.close()),
+        file => runReaderT(XlsxM.resolve(act).unXlsxM, file),
+    )
+
+
+def _with_file[A](func: _File -> IO[A]) -> XlsxM[A] = XlsxM(ReaderT(func))
+
+
+#: getWorkbookInfo :: XlsxM WorkbookInfo
+getWorkbookInfo: XlsxM[WorkbookInfo] = _with_file(file => IO(file.info))
+
+#: getOrParseSharedStringss :: XlsxM (Vector Text)
+#: -- the strings that cells share, which can also be CellRich here
+getOrParseSharedStringss: XlsxM[T.List[CellValue]] = _with_file(file => IO(file.shared))
+
+
+# Rows:
+
+
+data _Reading(rows: Element?, number: int, found: Row?):
+    """The element that rows are in, the last row's number, and the row that was just read."""
+
+
+def _on_event(shared: CellValue[], before: _Reading, event: (str; Element)) -> _Reading:
+    kind, element = event
+    if kind == "start":
+        return before._replace(
+            rows=element if element `is_named` "sheetData" else before.rows, found=None
+        )
+    if before.rows is None or not element `is_named` "row":
+        return before._replace(found=None)
+    number, _, cells = row_from(shared, before.number, element)
+    before.rows.clear()  # NOQA (so that what has been read isn't kept)
+    return _Reading(
+        before.rows,
+        number,
+        Row(number, frozendict({read.place[1]: read.cell for read in cells})),
+    )
+
+
+def _rows(shared: CellValue[], contents: T.IO[bytes]) -> Row$[] =
+    """The rows that aren't empty, each of them read when it's asked for."""
+    (
+        _ET.iterparse(contents, events=("start", "end"))
+        |> scan$(_on_event$(shared), ?, _Reading(None, 0, None))
+        |> map$(.found)
+        |> filter$(row => row is not None and len(row.cellRow) > 0)
+        |> T.cast$(T.Any)
+    )
+
+
+# (mapM_ would read all of them first)
+def _each(inner: Row -> IO[T.Any], rows: T.Iterator[Row]) -> IO[Unit] =
+    IO(() => next(rows, None)).__bind__(row => (
+        IO.__pure__(()) if row is None else inner(row).__bind__(_ => _each(inner, rows))
+    ))
+
+
+def _in_sheet[A](
+    identifier: SheetIdentifier,
+    use: (T.List[CellValue], T.IO[bytes]) -> IO[A],
+) -> XlsxM[Maybe[A]]:
+    """Does something with a sheet's file, if there is one."""
+
+    def go(file: _File) -> T.Any:
+        _, path = file.relations().files.get(identifier.refId, ("", ""))
+        if path not in file.archive.namelist():
+            return IO(() => nothing)
+        return bracket(
+            IO(() => file.archive.open(path)),
+            contents => IO(contents.close),
+            contents => use(file.shared(), contents).__fmap__(Just),
+        )
+
+    return _with_file(file => IO(() => file).__bind__(go))
+
+
+def readSheetIdentifier(
+    identifier: SheetIdentifier,
+    inner: Row -> IO[T.Any],
+) -> XlsxM[bool] =
+    """
+    readSheetIdentifier :: SheetIdentifier -> (Row -> IO ()) -> XlsxM Bool
+    """
+    _in_sheet(
+        identifier, (shared, contents) => _each(inner, iter(_rows(shared, contents)))
+    ).__fmap__(.__ne__(nothing))
+
+
+def readSheet(index: SheetIndex, inner: SheetItem -> IO[T.Any]) -> XlsxM[bool] =
+    """
+    readSheet :: SheetIndex -> (SheetItem -> IO ()) -> XlsxM Bool
+    -- does something with each row that isn't empty; the result is whether
+    -- there is such a sheet
+    """
+    makeIdentifierFromId(index.sheetId).__bind__(found => (
+        readSheetIdentifier(found.x, row => inner(SheetItem(index.sheetId, row)))
+        if found `isinstance` Just
+        else XlsxM.over(pure(False))
+    ))
+
+
+def collectItems(index: SheetIndex) -> XlsxM[T.List[SheetItem]] =
+    """
+    collectItems :: SheetIndex -> XlsxM [SheetItem]
+    -- all of its rows at once
+    """
+    makeIdentifierFromId(index.sheetId).__bind__(found => (
+        _in_sheet(found.x, (shared, contents) => IO(() => [
+            SheetItem(index.sheetId, row) for row in _rows(shared, contents)
+        ])).__fmap__(maybe$([], ident))
+        if found `isinstance` Just
+        else XlsxM.over(pure([]))
+    ))
+
+
+def countRowsInSheet(index: SheetIndex) -> XlsxM[Maybe[int]] =
+    """
+    countRowsInSheet :: SheetIndex -> XlsxM (Maybe Int)
+    """
+    makeIdentifierFromId(index.sheetId).__bind__(found => (
+        _in_sheet(found.x, (_, contents) => IO(() => _count_rows(contents)))
+        if found `isinstance` Just
+        else XlsxM.over(pure(nothing))
+    ))
+
+
+def _count_rows(contents: T.IO[bytes]) -> int = (
+    _ET.iterparse(contents, events=("end",))
+    |> map$(event => _is_row(event[1]))
+    |> sum
+)
+
+
+def _is_row(element: Element) -> bool:
+    if not element `is_named` "row":
+        return False
+    element.clear()  # NOQA (so that what has been counted isn't kept)
+    return True
+
+
+# Sheets:
+
+
+def makeIndex(sheetId: int) -> SheetIndex =
+    """
+    makeIndex :: Int -> SheetIndex
+    -- from a sheet's sheetId, which is in its SheetInfo
+    """
+    SheetIndex(sheetId)
+
+
+def getSheetIdentifier(info: SheetInfo) -> SheetIdentifier =
+    """
+    getSheetIdentifier :: SheetInfo -> SheetIdentifier
+    """
+    SheetIdentifier(info.relId, info.sheetId)
+
+
+def _find_sheet(matches: SheetInfo -> bool) -> XlsxM[Maybe[SheetIdentifier]] =
+    getWorkbookInfo.__fmap__(info => (
+        info.sheets
+        |> filter$(matches)
+        |> map$(getSheetIdentifier)
+        |> listToMaybe
+    ))
+
+
+def makeIdentifierFromName(name: str) -> XlsxM[Maybe[SheetIdentifier]] =
+    """
+    makeIdentifierFromName :: Text -> XlsxM (Maybe SheetIdentifier)
+    """
+    _find_sheet(info => info.name.lower() == name.lower())
+
+
+def makeIdentifierFromId(sheetId: int) -> XlsxM[Maybe[SheetIdentifier]] =
+    """
+    makeIdentifierFromId :: Int -> XlsxM (Maybe SheetIdentifier)
+    """
+    _find_sheet(info => info.sheetId == sheetId)
+
+
+def makeIndexFromName(name: str) -> XlsxM[Maybe[SheetIndex]] =
+    """
+    makeIndexFromName :: Text -> XlsxM (Maybe SheetIndex)
+    -- (it doesn't matter which letters are capital)
+    """
+    makeIdentifierFromName(name).__fmap__(
+        .__fmap__(identifier => SheetIndex(identifier.sheetId))
+    )
+
+
+__all__ = [
+    "Row",
+    "SheetItem",
+    "SheetIndex",
+    "SheetIdentifier",
+    "SheetInfo",
+    "WorkbookInfo",
+    "XlsxM",
+    "runXlsxM",
+    "getWorkbookInfo",
+    "getOrParseSharedStringss",
+    "readSheetIdentifier",
+    "readSheet",
+    "collectItems",
+    "countRowsInSheet",
+    "makeIndex",
+    "getSheetIdentifier",
+    "makeIdentifierFromName",
+    "makeIdentifierFromId",
+    "makeIndexFromName",
+]

@@ -1,0 +1,76 @@
+"""
+Crypto.JOSE.JWA.JWS (the jose package): algorithms of signatures.
+"""
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.types import Either, Left, Right
+import prelude.Data.Aeson as _A
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Alg:
+    """
+    data Alg
+        = HS256 | HS384 | HS512     -- HMAC, with a secret that both sides know
+        | RS256 | RS384 | RS512     -- RSA
+        | ES256 | ES384 | ES512     -- elliptic curves (P-256, P-384, and P-521)
+        | ES256K                    -- secp256k1
+        | PS256 | PS384 | PS512     -- RSA, with PSS
+        | None                      -- no signature at all (here, Unsecured)
+        | EdDSA                     -- Ed25519 and Ed448
+    """
+    data HS256()
+    data HS384()
+    data HS512()
+    data RS256()
+    data RS384()
+    data RS512()
+    data ES256()
+    data ES384()
+    data ES512()
+    data ES256K()
+    data PS256()
+    data PS384()
+    data PS512()
+    data Unsecured()
+    data EdDSA()
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(
+            "none" if self == Unsecured() else type(self).__name__
+        )
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, Alg] =
+            _A.withText("Alg", _named, v)
+
+
+def _named(name: str) -> Either[str, Alg]:
+    found = [alg for alg in _ALGS if alg.__toJSON__() == _A.String(name)]
+    return Right(found[0]) if found else Left(f"unrecognised value: {name}")
+
+
+_ALGS: Alg[] = [
+    HS256(), HS384(), HS512(), RS256(), RS384(), RS512(), ES256(), ES384(), ES512(),
+    ES256K(), PS256(), PS384(), PS512(), Unsecured(), EdDSA(),
+]
+
+
+__all__ = [
+    "Alg",
+    "HS256",
+    "HS384",
+    "HS512",
+    "RS256",
+    "RS384",
+    "RS512",
+    "ES256",
+    "ES384",
+    "ES512",
+    "ES256K",
+    "PS256",
+    "PS384",
+    "PS512",
+    "Unsecured",
+    "EdDSA",
+]

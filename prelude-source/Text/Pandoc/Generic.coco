@@ -1,0 +1,40 @@
+"""
+Text.Pandoc.Generic: changing and collecting things, as Text.Pandoc.Walk does
+(walk and query are bottomUp and queryWith), or from the outside in.
+"""
+
+import typing as T
+
+from prelude.Text.Pandoc.Internal import layer, shapeOf, typeOf
+from prelude.Text.Pandoc.Walk import _has, query, walk, walkM
+from prelude.typevars import TypeForm
+
+
+#: bottomUp :: (Data a, Data b) => (a -> a) -> b -> b
+bottomUp = walk
+
+#: bottomUpM :: (Monad m, Data a, Data b) => (a -> m a) -> b -> m b
+bottomUpM = walkM
+
+#: queryWith :: (Data a, Monoid b, Data c) => (a -> b) -> c -> b
+queryWith = query
+
+
+def _top_down(wanted: T.Any, func: T.Any -> T.Any, tp: T.Any, x: T.Any) -> T.Any:
+    if not _has(tp, wanted):
+        return x
+    parts, whole = layer(
+        shapeOf(tp), func(x) if shapeOf(tp) == shapeOf(wanted) else x
+    )
+    return whole([_top_down(wanted, func, part, y) for part, y in parts])
+
+
+def topDown[A, B](tp: TypeForm[A], func: A -> A, x: B) -> B =
+    """
+    topDown :: (Data a, Data b) => (a -> a) -> b -> b
+    -- like bottomUp, but what func gives is then gone into
+    """
+    _top_down(tp, T.cast(T.Any, func), typeOf(x, tp), x)
+
+
+__all__ = ["bottomUp", "topDown", "bottomUpM", "queryWith"]

@@ -1,0 +1,24 @@
+"""
+Proto3.Wire.Types (the proto3-wire package): what Encode and Decode share.
+"""
+
+import typing as T
+
+
+type FieldNumber = int
+
+type WireType = T.Literal["Varint", "Fixed32", "Fixed64", "LengthDelimited"]
+
+
+def fieldNumber(n: int) -> FieldNumber =
+    """
+    fieldNumber :: Word64 -> FieldNumber
+    """
+    n
+
+
+__all__ = [
+    "FieldNumber",
+    "WireType",
+    "fieldNumber",
+]

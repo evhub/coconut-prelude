@@ -1,0 +1,912 @@
+"""
+Proto3.Suite.Class (the proto3-suite package): data types as the messages of Protocol
+Buffers:
+
+    data Person(name: str, id: int32, email: str?, friends: Person[])
+
+    fromByteString(Person, toLazyByteString(ada)) == Right(ada)
+
+- Fields are numbered from 1, in their order, unless ProtoField says otherwise, and are
+  what .proto files call int64, double, string, bytes, and bool, if they're int, float,
+  str, bytes, and bool. Proto3.Suite.Types has the others.
+- A list is a repeated field, which is packed if it's of numbers, and a mapping a map.
+- `str?` is an optional field, which knows whether it was sent. Others have the
+  default of their type if they weren't.
+- A union whose constructors have no fields is an enum. In `Suit | int`, a number that
+  isn't a constructor's stays a number, and it's an error for just `Suit`.
+- A union whose constructors have one field each is a oneof, whose constructors' fields
+  are numbered as if they were the message's: `contact: Contact?`.
+- UTCTime and NominalDiffTime are google.protobuf's Timestamp and Duration.
+"""
+
+from base64 import b64decode as _b64decode
+import collections.abc as _abc
+from math import copysign as _copysign
+from struct import error as _struct_error, pack as _pack
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.Int import FixedInt
+import prelude.Data.Int as _Int
+import prelude.Data.Word as _Word
+from prelude.Data.Time.Clock import (
+    NominalDiffTime, UTCTime, posixSecondsToUTCTime, utcTimeToPOSIXSeconds,
+)
+from prelude.Proto3.Suite.DotProto.AST import (
+    Bool,
+    BoolLit,
+    Bytes,
+    DotProtoDefinition,
+    DotProtoEnum,
+    DotProtoEnumField,
+    DotProtoField,
+    DotProtoMessage,
+    DotProtoMessageField,
+    DotProtoMessageOneOf,
+    DotProtoOption,
+    DotProtoPrimType,
+    Double,
+    Fixed32,
+    Fixed64,
+    Float,
+    Int32,
+    Int64,
+    Map,
+    Named,
+    Optional,
+    Prim,
+    Repeated,
+    SFixed32,
+    SFixed64,
+    SInt32,
+    SInt64,
+    Single,
+    String,
+    UInt32,
+    UInt64,
+    identifier,
+)
+from prelude.Proto3.Suite.Types import ProtoField, Wrapper
+from prelude.Proto3.Wire.Class import fromProtoEnum, toProtoEnumMay
+import prelude.Proto3.Wire.Decode as _Decode
+from prelude.Proto3.Wire.Decode import (
+    BinaryError,
+    EmbeddedError,
+    LengthDelimitedField,
+    ParseError,
+    ParsedField,
+    wire_fields,
+)
+from prelude.Proto3.Wire.Encode import (
+    byteString, fieldHeader, in_range, varint, zigZagEncode,
+)
+from prelude.Proto3.Wire.Types import FieldNumber, WireType
+from prelude.typevars import TypeForm
+from prelude.util import _union_of, _union_variants, field_types, type_parts, unalias
+
+
+class Message(T.Protocol):
+    """
+    class Message a where
+      encodeMessage :: FieldNumber -> a -> MessageBuilder
+      decodeMessage :: FieldNumber -> Parser RawMessage a
+    -- overridden by __encodeMessage__, which gives a message's bytes, and a static
+    --  __decodeMessage__, which reads them, and can raise a ParseError
+    """
+    def __encodeMessage__(self) -> bytes: ...
+    @staticmethod
+    def __decodeMessage__(bs: bytes, /) -> T.Any: ...
+
+
+# Names:
+
+
+data _Naming(
+    name: str? = None,
+    symbols: T.Tuple[str, ...]? = None,
+    values: T.Tuple[int, ...]? = None,
+    comment: str = "",
+)
+
+
+def protoNamed[C](
+    name: str? = None,
+    symbols: str$[]? = None,
+    values: int$[]? = None,
+    comment: str = "",
+) -> C -> C:
+    """
+    A decorator that says what a message or an enum is called in a .proto file, and
+    an enum's symbols and their numbers, if they're not its constructors' names and
+    positions:
+
+        @protoNamed("Color", symbols=["RED", "BLUE"], values=[0, 5])
+        union Color:
+            data Red()
+            data Blue()
+    """
+    naming = _Naming(
+        name,
+        None if symbols is None else tuple(symbols),
+        None if values is None else tuple(values),
+        comment,
+    )
+
+    def decorate(cls: C) -> C:
+        T.cast(T.Any, cls).__protoNaming__ = naming  # NOQA (as a decorator does)
+        return cls
+
+    return decorate
+
+
+def _naming(cls: T.Any) -> _Naming = vars(cls).get("__protoNaming__") ?? _Naming()
+
+
+def nameOf(tp: T.Any) -> str =
+    """
+    nameOf :: Named a => Proxy a -> String
+    """
+    _naming(cls).name ?? cls.__name__ where:
+        cls = type_parts(tp)[0]
+
+
+def _variants(tp: T.Any) -> T.Tuple[T.Any, ...] =
+    _union_variants(_union_of(tp) ?? tp) if tp `isinstance` type else ()
+
+
+def is_enum(tp: T.Any) -> bool =
+    bool(variants) and not any(x._fields for x in variants) where:
+        variants = _variants(tp)
+
+
+def enumerate_(tp: T.Any) -> T.List[(str; int)] =
+    """
+    enumerate :: Finite a => Proxy a -> [(String, Int32)]
+    """
+    list(zip(
+        naming.symbols ?? [x.__name__ for x in variants],
+        naming.values ?? (
+            [fromProtoEnum(x()) for x in variants] if variants[0] `defines` "__fromProtoEnum__"
+            else range(len(variants))
+        ),
+    )) where:
+        variants = _variants(tp)
+        naming = _naming(tp)
+
+
+@memoize(None)
+def _enum_values(tp: T.Any) -> (T.Mapping[T.Any, int]; T.Mapping[int, T.Any]) =
+    """An enum's numbers by its constructors, and its values by their numbers."""
+    (dict(pairs), {n: con() for con, n in reversed(pairs)}) where:
+        pairs = [(con, n) for con, (_, n) in zip(_variants(tp), enumerate_(tp))]
+
+
+case def enum_number:
+    """The number of an enum's value, or of one that's only a number."""
+    type(tp: T.Any, x: T.Any) -> int
+    case(_, x `isinstance` int) = int(x)
+    case(tp, x if x `defines` "__fromProtoEnum__") = fromProtoEnum(x)
+    case(tp, x) = _enum_values(tp)[0][type(x)]
+
+
+case def enum_from:
+    """An enum's value, if it has the number."""
+    type(tp: T.Any, n: int) -> Maybe[T.Any]
+    case(tp, n if tp `defines` "__toProtoEnumMay__") = toProtoEnumMay(tp, n)
+    case(tp, n) = Just(known[n]) if n in known else nothing where:
+        known = _enum_values(tp)[1]
+
+
+# What fields are:
+
+
+union Kind:
+    """What a field has one or more of."""
+    data Scalar(prim: DotProtoPrimType, cls: T.Any)
+    data EnumKind(tp: T.Any, is_open: bool)
+    data MessageKind(tp: T.Any)
+    data WrapperKind(inner: Kind)
+    data TimestampKind()
+    data DurationKind()
+
+
+union Shape:
+    """How many of them there are."""
+    data One(kind: Kind)
+    data Perhaps(kind: Kind, wraps: bool)
+    data Many(kind: Kind, packed: bool, back: T.Any -> T.Any)
+    data Table(key: Kind, value: Kind)
+    data Alternatives(options: T.Tuple[(T.Any; Spec), ...], wraps: bool)
+
+
+data Spec(
+    attribute: str,
+    name: str,
+    number: FieldNumber,
+    shape: Shape,
+    info: ProtoField,
+):
+    """One of a message's fields."""
+
+
+def _split(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]):
+    """A type, and everything that T.Annotated adds to it, also inside of an alias."""
+    bare = unalias(tp, True)
+    extras = getattr(bare, "__metadata__", ())
+    if not extras:
+        return bare, ()
+    inner, more = _split(bare.__origin__)
+    return inner, (*extras, *more)
+
+
+_CLASSES: T.Dict[T.Any, DotProtoPrimType] = {
+    bool: Bool(),
+    int: Int64(),
+    float: Double(),
+    str: String(),
+    bytes: Bytes(),
+    _Int.Int32: Int32(),
+    _Int.Int64: Int64(),
+    _Word.Word32: UInt32(),
+    _Word.Word64: UInt64(),
+}
+_NONE: T.Tuple[T.Any, ...] = (None, type(None))
+
+
+def is_a(tp: T.Any, cls: T.Any) -> bool =
+    """Whether it's a class, and one of some kind."""
+    tp `isinstance` type and tp `issubclass` cls
+
+
+def _kind_of(tp: T.Any, outer: T.Tuple[T.Any, ...] = ()) -> Kind:
+    """What one value of a field is."""
+    bare, inner = _split(tp)
+    extras = (*outer, *inner)
+    origin, args = type_parts(bare)
+    wrapped = any(x `isinstance` Wrapper for x in extras)
+    if wrapped and origin is T.Union:  # (as in `StringValue[]`, where there's no None)
+        return _kind_of([arg for arg in args if arg not in _NONE][0], extras)
+    prims = [x for x in extras if x `isinstance` DotProtoPrimType]
+    plain = T.cast(Kind, (
+        Scalar(prims[0], origin) if prims
+        else Scalar(_CLASSES[origin], origin) if origin in _CLASSES
+        else TimestampKind() if origin is UTCTime
+        else DurationKind() if origin is NominalDiffTime
+        else EnumKind(origin, False) if is_enum(origin)
+        else _open_enum(args) if origin is T.Union
+        else MessageKind(bare) if _is_message(origin)
+        else noInstance("MessageField", origin)
+    ))
+    return WrapperKind(plain) if wrapped else plain
+
+
+def _is_message(origin: T.Any) -> bool =
+    origin `isinstance` type and (
+        origin `defines` "__decodeMessage__" or origin `hasattr` "_fields"
+        or origin `hasattr` "__dataclass_fields__"
+    )
+
+
+def _open_enum(args: T.Any[]) -> Kind =
+    EnumKind(enums[0], True) if len(enums) == 1 and len(args) == 2 and int in args else (
+        noInstance("MessageField", T.Union)
+    ) where:
+        enums = [arg for arg in args if is_enum(arg)]
+
+
+def _is_oneof(origin: T.Any) -> bool =
+    """Whether it's a union whose constructors have a field each."""
+    bool(variants) and _union_of(origin) in (None, origin) and all(
+        len(x._fields) == 1 for x in variants
+    ) where:
+        variants = _variants(origin)
+
+
+def _shape(number: int, tp: T.Any, outer: T.Tuple[T.Any, ...] = ()) -> Shape:
+    """What a field is, from its type."""
+    bare, inner = _split(tp)
+    extras = (*outer, *inner)
+    origin, args = type_parts(bare)
+    infos = [x for x in extras if x `isinstance` ProtoField]
+    if origin is T.Union and any(arg in _NONE for arg in args):
+        rest = [arg for arg in args if arg not in _NONE]
+        return _optional(
+            number, rest[0] if len(rest) == 1 else T.Union[tuple(rest)], extras, False
+        )
+    if origin in (Maybe, Just):
+        return _optional(number, args[0], extras, True)
+    if _is_oneof(origin):
+        return Alternatives(_alternatives(number, origin), False)
+    if origin `is_a` _abc.Mapping:
+        return Table(_kind_of(args[0]), _kind_of(args[1]))
+    if _is_repeated(origin):
+        kind = _kind_of(args[0] if args else T.Any, tuple(
+            x for x in extras if x `isinstance` DotProtoPrimType
+        ))
+        given = infos[0].packed if infos else None
+        return Many(
+            kind,
+            _can_pack(kind) and (given ?? True),
+            origin if origin in (tuple, frozenset) else list,
+        )
+    return One(_kind_of(bare, extras))
+
+
+def _optional(
+    number: int,
+    tp: T.Any,
+    extras: T.Tuple[T.Any, ...],
+    wraps: bool,
+) -> Shape =
+    match _shape(number, tp, extras):
+        case One(kind) = Perhaps(kind, wraps)
+        case Alternatives(options, _) = Alternatives(options, wraps)
+        case _ = noInstance("MessageField", tp)
+
+
+def _is_repeated(origin: T.Any) -> bool =
+    origin `is_a` _abc.Iterable and (
+        not origin `issubclass` (str, bytes)
+        and (origin is tuple or not origin `hasattr` "_fields")
+    )
+
+
+case def _can_pack:
+    type(kind: Kind) -> bool
+    case(Scalar(prim, _)) = not prim `isinstance` (String, Bytes)
+    case(EnumKind(_, _)) = True
+    case(_) = False
+
+
+def _alternatives(number: int, union_of: T.Any) -> T.Tuple[(T.Any; Spec), ...] =
+    tuple(specs) where:
+        cons = _variants(union_of)
+        numbers = _numbered(number, [_info(_only_type(con, union_of)) for con in cons])
+        specs = [
+            (con, _spec(con._fields[0], n, _only_type(con, union_of)))
+            for con, n in zip(cons, numbers)
+        ]
+
+
+def _only_type(con: T.Any, union_of: T.Any) -> T.Any =
+    """The type of a constructor's field."""
+    next(iter(field_types(con, (), union_of, annotated=True).values()))
+
+
+def _info(tp: T.Any) -> ProtoField =
+    ([x for x in _split(tp)[1] if x `isinstance` ProtoField] or [ProtoField()])[0]
+
+
+def _numbered(start: int, infos: ProtoField[]) -> T.List[int] =
+    """The fields' numbers, which go on from the last one that's given."""
+    list(scan((n, info) => info.number ?? n + 1, infos, start - 1))[1:]
+
+
+def _spec(attribute: str, number: int, tp: T.Any) -> Spec =
+    Spec(attribute, info.name ?? attribute, number, _shape(number, tp), info) where:
+        info = _info(tp)
+
+
+@memoize(None)
+def specs_of(tp: T.Any) -> T.List[Spec]:
+    """A message's fields."""
+    origin, args = type_parts(tp)
+    fields = field_types(origin, args, annotated=True) if origin._fields else {}
+
+    def go_on(before: (int; Spec?), field: (str; T.Any)) -> (int; Spec?):
+        """A field, and the number that's next."""
+        attribute, field_type = field
+        spec = _spec(attribute, _info(field_type).number ?? before[0], field_type)
+        last = max(
+            (x.number for _, x in spec.shape.options)
+            if spec.shape `isinstance` Alternatives else (spec.number,)
+        )
+        return last + 1, spec
+
+    return [
+        spec for _, spec in scan(go_on, fields.items(), (1, None)) if spec is not None
+    ]
+
+
+# Defaults:
+
+
+def def_[A](tp: TypeForm[A]) -> A =
+    """
+    def :: HasDefault a => a
+    -- what a field is if it wasn't sent: 0, "", None, [], or a message of those
+    """
+    default_of(_shape(1, tp))
+
+
+case def default_of:
+    type(shape: Shape) -> T.Any
+    case(One(kind)) = default_value(kind)
+    case(Perhaps(_, wraps)) = nothing if wraps else None
+    case(Many(_, _, back)) = back(())
+    case(Table(_, _)) = frozendict()
+    case(Alternatives(_, wraps)) = nothing if wraps else None
+
+
+case def default_value:
+    """The default of one value."""
+    type(kind: Kind) -> T.Any
+    case(Scalar(_, cls)) = cls()
+    case(EnumKind(tp, is_open)) =
+        match enum_from(tp, 0):
+            case Just(x) = x
+            case Nothing() if is_open = 0
+            case Nothing() = _variants(tp)[0]()
+    case(MessageKind(tp)) = _message_from(tp, [])
+    case(WrapperKind(inner)) = default_value(inner)
+    case(TimestampKind()) = posixSecondsToUTCTime(NominalDiffTime(0))
+    case(DurationKind()) = NominalDiffTime(0)
+
+
+def isDefault(x: T.Any) -> bool =
+    """
+    isDefault :: HasDefault a => a -> Bool
+    """
+    _is_zero(x) if x `isinstance` (float, int) else x == def_(type(x))
+
+
+def _is_zero(x: T.Any) -> bool =
+    """Whether it's 0 or False, and not -0.0."""
+    not x and not (x `isinstance` float and _copysign(1, x) < 0)
+
+
+case def omitted:
+    """Whether a value isn't written, because it's its field's default."""
+    type(kind: Kind, x: T.Any) -> bool
+    case(Scalar(_, _), x `isinstance` (int, float)) = _is_zero(x)
+    case(Scalar(_, _), x) = not x
+    case(EnumKind(tp, _), x) = enum_number(tp, x) == 0
+    case(_, _) = False
+
+
+# Writing:
+
+
+_KIND_OF_VALUE: T.Dict[type, WireType] = {
+    Fixed32: "Fixed32", SFixed32: "Fixed32", Float: "Fixed32",
+    Fixed64: "Fixed64", SFixed64: "Fixed64", Double: "Fixed64",
+    String: "LengthDelimited", Bytes: "LengthDelimited",
+}
+_LAYOUTS: T.Dict[type, str] = {
+    Fixed32: "<I",
+    SFixed32: "<i",
+    Float: "<f",
+    Fixed64: "<Q",
+    SFixed64: "<q",
+    Double: "<d",
+}
+# (how many bits each has, and whether there's a sign)
+INTEGERS: T.Dict[type, (int; bool)] = {
+    Int32: (32, True), Int64: (64, True), UInt32: (32, False), UInt64: (64, False),
+    SInt32: (32, True), SInt64: (64, True), Fixed32: (32, False), Fixed64: (64, False),
+    SFixed32: (32, True), SFixed64: (64, True),
+}
+
+
+def put_scalar(prim: DotProtoPrimType, x: T.Any) -> bytes:
+    """A value without the field's number."""
+    match prim:
+        case String():
+            return _with_length(x.encode("utf-8"))
+        case Bytes():
+            return _with_length(bytes(x))
+        case Bool():
+            return b"\1" if x else b"\0"
+        case SInt32() or SInt64():
+            return varint(zigZagEncode(in_range(*INTEGERS[type(prim)], x)))
+        case Int32() or Int64() or UInt32() or UInt64():
+            return varint(in_range(*INTEGERS[type(prim)], x))
+        case _:
+            try:
+                return _pack(_LAYOUTS[type(prim)], x)
+            except _struct_error:
+                raise OverflowError(
+                    f"{x!r} isn't a {type(prim).__name__.lower()}"
+                ) from None
+
+
+def _with_length(bs: bytes) -> bytes = varint(len(bs)) + bs
+
+
+case def _put:
+    """One value with its field's number."""
+    type(kind: Kind, number: int, x: T.Any) -> bytes
+    case(Scalar(prim, _), number, x) =
+        fieldHeader(number, _KIND_OF_VALUE.get(type(prim), "Varint")) + put_scalar(
+            prim, x
+        )
+    case(EnumKind(tp, _), number, x) =
+        fieldHeader(number, "Varint") + varint(in_range(32, True, enum_number(tp, x)))
+    case(MessageKind(tp), number, x) = byteString(number, _message_bytes(tp, x))
+    case(WrapperKind(inner), number, x) = byteString(
+        number, b"" if omitted(inner, x) else _put(inner, 1, x)
+    )
+    case(TimestampKind(), number, x) =
+        byteString(
+            number,
+            _seconds_and_nanos(utcTimeToPOSIXSeconds(x).picoseconds // 1000, True),
+        )
+    case(DurationKind(), number, x) =
+        byteString(number, _seconds_and_nanos(x.picoseconds // 1000, False))
+
+
+_SECOND = 10**9
+
+
+def _seconds_and_nanos(nanos: int, floors: bool) -> bytes =
+    """A time's seconds, and the rest, which has the same sign unless it's a moment."""
+    b"".join([
+        b"" if n == 0 else _put(Scalar(prim, int), i, n)
+        for i, prim, n in (
+            (1, Int64(), seconds),
+            (2, Int32(), nanos - seconds * _SECOND),
+        )
+    ]) where:
+        seconds = nanos // _SECOND if floors or nanos >= 0 else -(-nanos // _SECOND)
+
+
+def _put_field(spec: Spec, x: T.Any) -> bytes:
+    """A field's value, whichever shape it has."""
+    match spec.shape:
+        case One(kind):
+            return b"" if omitted(kind, x) else _put(kind, spec.number, x)
+        case Perhaps(kind, wraps):
+            return b"" if x is None or x `isinstance` Nothing else _put(
+                kind, spec.number, x.x if wraps else x
+            )
+        case Many(kind, packed, _):
+            values = list(toList(x))
+            return (
+                b"" if not values
+                else byteString(
+                    spec.number, b"".join([_put_packed(kind, y) for y in values])
+                )
+                if packed
+                else b"".join([_put(kind, spec.number, y) for y in values])
+            )
+        case Table(key, value):
+            return b"".join([
+                byteString(spec.number, _put(key, 1, k) + _put(value, 2, v))
+                for k, v in x.items()
+            ])
+        case Alternatives(options, wraps):
+            return b"" if x is None or x `isinstance` Nothing else _put_option(
+                options, x.x if wraps else x
+            )
+
+
+case def _put_packed:
+    type(kind: Kind, x: T.Any) -> bytes
+    case(EnumKind(tp, _), x) = varint(in_range(32, True, enum_number(tp, x)))
+    case(kind, x) = put_scalar(T.cast(T.Any, kind).prim, x)
+
+
+def option_of(options: T.Tuple[(T.Any; Spec), ...], x: T.Any) -> Spec =
+    """The field that a oneof's constructor is."""
+    [spec for con, spec in options if type(x) is con][0]
+
+
+def _put_option(options: T.Tuple[(T.Any; Spec), ...], x: T.Any) -> bytes =
+    """(It's written even if it's a default, since that says which one it is.)"""
+    _put(kind, spec.number, x[0]) where:
+        spec = option_of(options, x)
+        kind = T.cast(T.Any, spec.shape).kind
+
+
+case def _message_bytes:
+    type(tp: T.Any, x: T.Any) -> bytes
+    case(_, x if x `defines` "__encodeMessage__") = method(x, "__encodeMessage__")()
+    case(tp, x) = b"".join([
+        _put_field(spec, getattr(x, spec.attribute)) for spec in specs_of(tp)
+    ])
+
+
+def toLazyByteString(x: T.Any, tp: T.Any = None) -> bytes =
+    """
+    toLazyByteString :: Message a => a -> ByteString
+    -- a generic type's arguments have to be given, in the type
+    """
+    _message_bytes(tp ?? type(x), x)
+
+
+# Reading:
+
+
+_FIXED: T.Dict[type, ParsedField -> T.Any] = {
+    Fixed32: _Decode.fixed32.reads, SFixed32: _Decode.sfixed32.reads,
+    Fixed64: _Decode.fixed64.reads, SFixed64: _Decode.sfixed64.reads,
+    Float: _Decode.\float.reads, Double: _Decode.double.reads,
+    Int32: _Decode.int32.reads, Int64: _Decode.int64.reads,
+    UInt32: _Decode.uint32.reads, UInt64: _Decode.uint64.reads,
+    SInt32: _Decode.sint32.reads, SInt64: _Decode.sint64.reads,
+    Bool: _Decode.\bool.reads,
+    String: _Decode.text.reads,
+    Bytes: _Decode.byteString.reads,
+}
+
+
+case def _get:
+    """One value."""
+    type(kind: Kind, field: ParsedField) -> T.Any
+    case(Scalar(prim, cls), field) =
+        cls(value) if cls `is_a` FixedInt else value where:
+            value = _FIXED[type(prim)](field)
+    case(EnumKind(tp, is_open), field) = _enum_value(
+        tp, is_open, _Decode.int32.reads(field)
+    )
+    case(MessageKind(tp), field) = _embedded(
+        _message_from$(tp), _Decode.from_bytes(field)
+    )
+    case(WrapperKind(inner), field) = _embedded(
+        fields => _get(inner, fields[-1][1]) if fields else default_value(inner),
+        _Decode.from_bytes(field),
+    )
+    case(TimestampKind(), field) = posixSecondsToUTCTime(_time_from(field))
+    case(DurationKind(), field) = _time_from(field)
+
+
+def _enum_value(tp: T.Any, is_open: bool, n: int) -> T.Any:
+    match enum_from(tp, n):
+        case Just(x):
+            return x
+        case Nothing():
+            if is_open:
+                return n
+            raise BinaryError(f"{nameOf(tp)} has nothing with the number {n}")
+
+
+def _embedded[A](reads: T.List[(int; ParsedField)] -> A, bs: bytes) -> A:
+    try:
+        return reads(list(wire_fields(bs)))
+    except ParseError as problem:
+        raise EmbeddedError("Failed to parse embedded message", problem) from problem
+
+
+def _time_from(field: ParsedField) -> NominalDiffTime =
+    NominalDiffTime((seconds * _SECOND + nanos) * 1000) where:
+        parts: T.Dict[int, T.Any] = dict(_embedded(ident, _Decode.from_bytes(field)))
+        seconds = _Decode.int64.reads(parts[1]) if 1 in parts else 0
+        nanos = _Decode.int32.reads(parts[2]) if 2 in parts else 0
+
+
+def _many(kind: Kind, field: ParsedField) -> T.List[T.Any] =
+    """
+    A repeated field's values: one, or as many as there are if it's packed, whatever its
+    schema says.
+    """
+    match (kind, field):
+        case (Scalar(prim, _), LengthDelimitedField(bs)) if _can_pack(kind) = [
+            _get(kind, x)
+            for x in _unpacked(_KIND_OF_VALUE.get(type(prim), "Varint"), bs)
+        ]
+        case (EnumKind(_, _), LengthDelimitedField(bs)) = [
+            _get(kind, x) for x in _unpacked("Varint", bs)
+        ]
+        case _ = [_get(kind, field)]
+
+
+def _unpacked(wire_type: WireType, bs: bytes) -> T.List[ParsedField]:
+    """Each of a packed field's values, as if it had a field of its own."""
+    match wire_type:
+        case "Varint":
+            return [_Decode.VarintField(n) for n in _Decode.unpacked_varints(bs)]
+        case "Fixed32":
+            return [_Decode.Fixed32Field(x) for x in _pieces(4, bs)]
+        case _:
+            return [_Decode.Fixed64Field(x) for x in _pieces(8, bs)]
+
+
+def _pieces(size: int, bs: bytes) -> T.List[bytes]:
+    if len(bs) % size:
+        raise BinaryError("a packed field with a part of a number")
+    return [bs[i : i + size] for i in range(0, len(bs), size)]
+
+
+case def _together:
+    """All of a field's values as one: the last, or a message that's made from all of them."""
+    type(kind: Kind, fields: T.List[ParsedField]) -> ParsedField
+    case(Scalar(_, _), fields) = fields[-1]
+    case(EnumKind(_, _), fields) = fields[-1]
+    case(_, [field]) = field
+    case(_, fields) = LengthDelimitedField(b"".join(map(_Decode.from_bytes, fields)))
+
+
+def _get_field(
+    spec: Spec,
+    all_fields: T.List[(int; ParsedField)],
+    by_number: T.Mapping[int, T.Any],
+) -> T.Any =
+    match spec.shape:
+        case Alternatives(options, wraps) = _get_option(options, wraps, all_fields)
+        case shape if spec.number not in by_number = default_of(shape)
+        case One(kind) = _get(kind, _together(kind, by_number[spec.number]))
+        case Perhaps(kind, wraps) = (Just if wraps else ident)(
+            _get(kind, _together(kind, by_number[spec.number]))
+        )
+        case Many(kind, _, back) = back([
+            x for field in by_number[spec.number] for x in _many(kind, field)
+        ])
+        case Table(key, value) = frozendict([
+            _embedded(_entry$(key, value), _Decode.from_bytes(field))
+            for field in by_number[spec.number]
+        ])
+
+
+def _entry(
+    key: Kind,
+    value: Kind,
+    fields: T.List[(int; ParsedField)],
+) -> (T.Any; T.Any) =
+    (found(1, key), found(2, value)) where:
+        parts = dict(fields)
+        found = (i, kind) => _get(kind, parts[i]) if i in parts else default_value(kind)
+
+
+def _get_option(
+    options: T.Tuple[(T.Any; Spec), ...],
+    wraps: bool,
+    fields: T.List[(int; ParsedField)],
+) -> T.Any:
+    """Whichever of a oneof's fields is the last one."""
+    by_number = {
+        spec.number: (con, T.cast(T.Any, spec.shape).kind) for con, spec in options
+    }
+    there = [(n, field) for n, field in fields if n in by_number]
+    if not there:
+        return nothing if wraps else None
+    last = there[-1][0]
+    con, kind = by_number[last]
+    made = con(_get(kind, _together(kind, [field for n, field in there if n == last])))
+    return Just(made) if wraps else made
+
+
+def _message_from(tp: T.Any, fields: T.List[(int; ParsedField)]) -> T.Any:
+    origin = type_parts(tp)[0]
+    if origin `defines` "__decodeMessage__":
+        return method(origin, "__decodeMessage__")(
+            b"".join([_raw(*field) for field in fields])
+        )
+    by_number = collectby(.[0], fields, value_func=.[1])
+    return origin(**{
+        spec.attribute: _get_field(spec, fields, by_number) for spec in specs_of(tp)
+    })
+
+
+case def _raw:
+    """A field's bytes again."""
+    type(number: int, field: ParsedField) -> bytes
+    case(number, _Decode.VarintField(n)) = fieldHeader(number, "Varint") + varint(n)
+    case(number, _Decode.Fixed32Field(bs)) = fieldHeader(number, "Fixed32") + bs
+    case(number, _Decode.Fixed64Field(bs)) = fieldHeader(number, "Fixed64") + bs
+    case(number, _Decode.LengthDelimitedField(bs)) = byteString(number, bs)
+
+
+def fromByteString[A](tp: TypeForm[A], bs: bytes) -> Either[ParseError, A]:
+    """
+    fromByteString :: Message a => ByteString -> Either ParseError a
+    """
+    try:
+        return Right(_message_from(tp, list(wire_fields(bs))))
+    except ParseError as problem:
+        return Left(problem)
+
+
+def fromB64[A](tp: TypeForm[A], bs: bytes) -> Either[ParseError, A] =
+    """
+    fromB64 :: Message a => ByteString -> Either ParseError a
+    """
+    fromByteString(tp, _b64decode(bs + b"=" * (-len(bs) % 4)))
+
+
+# .proto files:
+
+
+case def _prim_type:
+    """What a value's type is called."""
+    type(kind: Kind) -> DotProtoPrimType
+    case(Scalar(prim, _)) = prim
+    case(EnumKind(tp, _)) = Named(identifier(nameOf(tp)))
+    case(MessageKind(tp)) = Named(identifier(nameOf(tp)))
+    case(TimestampKind()) = Named(identifier("google.protobuf.Timestamp"))
+    case(DurationKind()) = Named(identifier("google.protobuf.Duration"))
+    case(WrapperKind(inner)) = Named(identifier(f"google.protobuf.{name}Value")) where:
+        name = type(_prim_type(inner)).__name__
+
+
+case def _dot_proto_type:
+    type(shape: Shape) -> T.Any
+    case(Perhaps(Scalar(prim, _), _)) = Optional(prim)
+    case(Perhaps(EnumKind(tp, _), _)) = Optional(_prim_type(EnumKind(tp, True)))
+    case(Many(kind, _, _)) = Repeated(_prim_type(kind))
+    case(Table(key, value)) = Map(_prim_type(key), _prim_type(value))
+    case(shape) = Prim(_prim_type(T.cast(T.Any, shape).kind))
+
+
+def _dot_proto_field(spec: Spec) -> DotProtoField =
+    DotProtoField(
+        spec.number,
+        _dot_proto_type(spec.shape),
+        Single(spec.name),
+        options,
+        spec.info.comment,
+    ) where:
+        options = (
+            DotProtoOption(Single("packed"), BoolLit(False)),
+        ) if spec.shape `isinstance` Many and _can_pack(spec.shape.kind) and (
+            not spec.shape.packed
+        ) else ()
+
+
+def message(tp: T.Any) -> DotProtoDefinition =
+    """
+    message :: (Message a, Named a) => Proxy a -> DotProtoDefinition
+    """
+    DotProtoMessage(_naming(origin).comment, identifier(nameOf(tp)), tuple(
+        DotProtoMessageOneOf(
+            Single(spec.name),
+            tuple(_dot_proto_field(option) for _, option in spec.shape.options),
+        ) if spec.shape `isinstance` Alternatives
+        else DotProtoMessageField(_dot_proto_field(spec))
+        for spec in specs_of(tp)
+    )) where:
+        origin = type_parts(tp)[0]
+
+
+def enum(tp: T.Any) -> DotProtoDefinition =
+    """
+    enum :: (Finite e, Named e) => Proxy e -> DotProtoDefinition
+    """
+    DotProtoEnum(_naming(tp).comment, identifier(nameOf(tp)), tuple(
+        DotProtoEnumField(Single(name), n) for name, n in enumerate_(tp)
+    ))
+
+
+def definitions(tp: T.Any) -> T.List[DotProtoDefinition] =
+    """A message, and every other message and enum that it needs."""
+    [enum(x) if is_enum(x) else message(x) for x in _needed((), tp)]
+
+
+def _needed(before: T.Tuple[T.Any, ...], tp: T.Any) -> T.Tuple[T.Any, ...] =
+    before if tp in before else reduce(
+        _needed, () if is_enum(tp) else _inside(tp), (*before, tp)
+    )
+
+
+def _inside(tp: T.Any) -> T.List[T.Any] =
+    [x for spec in specs_of(tp) for x in _types_in(spec.shape)]
+
+
+case def _types_in:
+    type(shape: Shape) -> T.List[T.Any]
+    case(Alternatives(options, _)) = [
+        x for _, spec in options for x in _types_in(spec.shape)
+    ]
+    case(Table(_, value)) = _types_in(One(value))
+    case(shape) =
+        match T.cast(T.Any, shape).kind:
+            case EnumKind(tp, _) = [tp]
+            case MessageKind(tp) = [tp]
+            case _ = []
+
+
+__all__ = [
+    "Message",
+    "protoNamed",
+    "nameOf",
+    "enumerate_",
+    "def_",
+    "isDefault",
+    "toLazyByteString",
+    "fromByteString",
+    "fromB64",
+    "message",
+    "enum",
+    "definitions",
+]

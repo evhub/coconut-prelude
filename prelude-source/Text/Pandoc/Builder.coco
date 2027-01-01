@@ -1,0 +1,741 @@
+"""
+Text.Pandoc.Builder: functions that make documents, from text that can be added
+up, and that lists and headers can be made of:
+    from prelude.Text.Pandoc.Builder import *
+    page = setTitle("My title", doc(
+        header(1, "Hello")
+        + para("This is " + emph("quite") + " easy")
+        + bulletList(["one", para("two")])
+    ))
+Any str is text, whose spaces are Spaces, and newlines SoftBreaks; and text can
+be wherever blocks are needed, as plain text.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+from itertools import groupby as _groupby
+
+from prelude.base.classes import Mempty
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import Maybe, nothing
+from prelude.Text.Pandoc.Definition import *  # NOQA (re-exported)
+from prelude.Text.Pandoc import Definition as _Definition
+
+
+type AnyInlines = Inlines | str
+
+type AnyBlocks = Blocks | Inlines | str
+
+
+@deriving(Ord, Read)
+data Inlines(unMany: Inline[] = []):
+    """
+    type Inlines = Many Inline
+    -- text, that (<>) or + joins to more of it: two Spaces in a row become one,
+    --  and two Strs, or two of Emph, Strong, …, are joined. A str can be added
+    --  to one too
+    """
+
+    def __mappend__(self, other: AnyInlines) -> Inlines =
+        Inlines([*xs[:-1], *_meld(xs[-1:], ys[:1]), *ys[1:]]) where:
+            xs = self.unMany
+            ys = _inlines(other)
+
+    @staticmethod
+    def __mempty__() -> Inlines = Inlines([])
+
+    def __add__(self, other: AnyInlines) -> Inlines = self.__mappend__(other)
+
+    def __radd__(self, other: AnyInlines) -> Inlines = text(other).__mappend__(self)
+
+
+@deriving(Ord, Read)
+data Blocks(unMany: Block[] = []):
+    """
+    type Blocks = Many Block
+    -- blocks, that (<>) or + puts before others
+    """
+
+    def __mappend__(self, other: AnyBlocks) -> Blocks =
+        Blocks([*self.unMany, *_blocks(other)])
+
+    @staticmethod
+    def __mempty__() -> Blocks = Blocks([])
+
+    def __add__(self, other: AnyBlocks) -> Blocks = self.__mappend__(other)
+
+    def __radd__(self, other: AnyBlocks) -> Blocks = Blocks(_blocks(other)).__mappend__(
+        self
+    )
+
+
+_joined: T.Any = (Emph, Underline, Strong, Subscript, Superscript, Strikeout)
+
+
+case def _meld:
+    """What the end of some text and the beginning of more become."""
+    type(xs: Inline[], ys: Inline[]) -> Inline[]
+    case([Str(s)], [Str(t)]) = [Str(s + t)]
+    case([Space()], [Space() | SoftBreak() | LineBreak()] as ys) = ys
+    case([SoftBreak()], [SoftBreak() | LineBreak()] as ys) = ys
+    case([SoftBreak() | LineBreak()] as xs, [Space()]) = xs
+    case([LineBreak()] as xs, [SoftBreak()]) = xs
+    case([x], [y] if x `isinstance` _joined and type(x) is type(y)) =
+        [
+            T.cast(T.Any, type(x))(
+                Inlines(x.inlines).__mappend__(Inlines(y.inlines)).unMany
+            )
+        ]
+    case(xs, ys) = [*xs, *ys]
+
+
+case def _inlines:
+    type(x: T.Any) -> Inline[]
+    case(x `isinstance` str) = text(x).unMany
+    case(Inlines(xs)) = xs
+    case(_ `isinstance` Mempty) = []
+
+
+case def _blocks:
+    type(x: T.Any) -> Block[]
+    case(Blocks(xs)) = xs
+    case(x) = plain(x).unMany
+
+
+case def singleton:
+    """singleton :: a -> Many a"""
+    type(x: Inline) -> Inlines
+    type(x: Block) -> Blocks
+    case(x `isinstance` Inline) = Inlines([x])
+    case(x) = Blocks([x])
+
+
+case def fromList:
+    """
+    fromList :: [a] -> Many a
+    -- of Inlines or Blocks (or Inlines if there's nothing in the list; Blocks([])
+    --  is an empty Blocks)
+    """
+    type(xs: Inline[]) -> Inlines
+    type(xs: Block[]) -> Blocks
+    case(xs if all(x `isinstance` Inline for x in xs)) = T.cast(T.Any, Inlines)(list(xs))
+    case(xs) = T.cast(T.Any, Blocks)(list(xs))
+
+
+case def toList:
+    """toList :: Many a -> [a]"""
+    type(x: AnyInlines) -> Inline[]
+    type(x: Blocks) -> Block[]
+    case(Blocks(xs)) = xs
+    case(x) = _inlines(x)
+
+
+def isNull(x: AnyInlines | Blocks) -> bool =
+    """isNull :: Many a -> Bool"""
+    not toList(x)
+
+
+def trimInlines(x: AnyInlines) -> Inlines =
+    """
+    trimInlines :: Inlines -> Inlines
+    -- without any Spaces and SoftBreaks around it
+    """
+    (
+        _inlines(x)
+        |> dropwhile$(_is_space)
+        |> list
+        |> reversed
+        |> dropwhile$(_is_space)
+        |> list
+        |> reversed
+        |> list
+        |> Inlines
+    )
+
+
+def _is_space(x: Inline) -> bool = x in (Space(), SoftBreak())
+
+
+# Documents:
+
+
+def doc(x: AnyBlocks) -> Pandoc =
+    """
+    doc :: Blocks -> Pandoc
+    -- a document with nothing but its blocks
+    """
+    Pandoc(nullMeta, _blocks(x))
+
+
+case def toMetaValue:
+    """
+    toMetaValue :: ToMetaValue a => a -> MetaValue
+    -- of a bool, a str (as it is), Inlines, Blocks, a list, or a mapping
+    """
+    type(x: T.Any) -> MetaValue
+    case(x `isinstance` MetaValue) = x
+    case(Inlines(xs)) = MetaInlines(xs)
+    case(Blocks(xs)) = MetaBlocks(xs)
+    case(x `isinstance` bool) = MetaBool(x)
+    case(x `isinstance` str) = MetaString(x)
+    case(x `isinstance` _Mapping) = MetaMap(frozendict({
+        k: toMetaValue(v) for k, v in x.items()
+    }))
+    case(x `isinstance` (list, tuple)) = MetaList(list(map(toMetaValue, x)))
+
+
+case def setMeta:
+    """setMeta :: (HasMeta a, ToMetaValue b) => Text -> b -> a -> a"""
+    type(key: str, val: T.Any, x: Meta) -> Meta
+    type(key: str, val: T.Any, x: Pandoc) -> Pandoc
+    case(key, val, Meta(fields)) = Meta(frozendict({**fields, key: toMetaValue(val)}))
+    case(key, val, Pandoc(meta, blocks)) = Pandoc(setMeta(key, val, meta), blocks)
+
+
+case def deleteMeta:
+    """deleteMeta :: HasMeta a => Text -> a -> a"""
+    type(key: str, x: Meta) -> Meta
+    type(key: str, x: Pandoc) -> Pandoc
+    case(key, Meta(fields)) = Meta(frozendict({
+        k: v for k, v in fields.items() if k != key
+    }))
+    case(key, Pandoc(meta, blocks)) = Pandoc(deleteMeta(key, meta), blocks)
+
+
+def setTitle(title: AnyInlines, page: Pandoc) -> Pandoc =
+    """setTitle :: Inlines -> Pandoc -> Pandoc"""
+    setMeta("title", MetaInlines(_inlines(title)), page)
+
+
+def setAuthors(authors: AnyInlines$[], page: Pandoc) -> Pandoc =
+    """setAuthors :: [Inlines] -> Pandoc -> Pandoc"""
+    setMeta("author", [MetaInlines(_inlines(author)) for author in authors], page)
+
+
+def setDate(date: AnyInlines, page: Pandoc) -> Pandoc =
+    """setDate :: Inlines -> Pandoc -> Pandoc"""
+    setMeta("date", MetaInlines(_inlines(date)), page)
+
+
+# Text:
+
+
+case def _word:
+    type(s: str) -> Inline
+    case(s if s.strip(" \r\n\t")) = Str(s)
+    case(s if "\n" in s or "\r" in s) = SoftBreak()
+    case(_) = Space()
+
+
+case def text:
+    """
+    text :: Text -> Inlines
+    -- words, with Spaces between them, or SoftBreaks for spaces with a newline
+    """
+    type(s: AnyInlines) -> Inlines
+    case(s `isinstance` str) = Inlines([
+        _word("".join(chars)) for _, chars in _groupby(s, (. in " \r\n\t"))
+    ])
+    case(s) = s
+
+
+def str_(s: str) -> Inlines =
+    """
+    str :: Text -> Inlines
+    -- this text, in one piece
+    """
+    Inlines([Str(s)])
+
+
+def emph(x: AnyInlines) -> Inlines =
+    """emph :: Inlines -> Inlines"""
+    Inlines([Emph(_inlines(x))])
+
+
+def underline(x: AnyInlines) -> Inlines =
+    """underline :: Inlines -> Inlines"""
+    Inlines([Underline(_inlines(x))])
+
+
+def strong(x: AnyInlines) -> Inlines =
+    """strong :: Inlines -> Inlines"""
+    Inlines([Strong(_inlines(x))])
+
+
+def strikeout(x: AnyInlines) -> Inlines =
+    """strikeout :: Inlines -> Inlines"""
+    Inlines([Strikeout(_inlines(x))])
+
+
+def superscript(x: AnyInlines) -> Inlines =
+    """superscript :: Inlines -> Inlines"""
+    Inlines([Superscript(_inlines(x))])
+
+
+def subscript(x: AnyInlines) -> Inlines =
+    """subscript :: Inlines -> Inlines"""
+    Inlines([Subscript(_inlines(x))])
+
+
+def smallcaps(x: AnyInlines) -> Inlines =
+    """smallcaps :: Inlines -> Inlines"""
+    Inlines([SmallCaps(_inlines(x))])
+
+
+def singleQuoted(x: AnyInlines) -> Inlines =
+    """singleQuoted :: Inlines -> Inlines"""
+    Inlines([Quoted(SingleQuote(), _inlines(x))])
+
+
+def doubleQuoted(x: AnyInlines) -> Inlines =
+    """doubleQuoted :: Inlines -> Inlines"""
+    Inlines([Quoted(DoubleQuote(), _inlines(x))])
+
+
+def cite(citations: Citation[], x: AnyInlines) -> Inlines =
+    """cite :: [Citation] -> Inlines -> Inlines"""
+    Inlines([Cite(citations, _inlines(x))])
+
+
+def codeWith(attr: Attr, s: str) -> Inlines =
+    """codeWith :: Attr -> Text -> Inlines"""
+    Inlines([Code(attr, s)])
+
+
+def code(s: str) -> Inlines =
+    """code :: Text -> Inlines"""
+    codeWith(nullAttr, s)
+
+
+#: space :: Inlines
+space: Inlines = Inlines([Space()])
+
+#: softbreak :: Inlines
+softbreak: Inlines = Inlines([SoftBreak()])
+
+#: linebreak :: Inlines
+linebreak: Inlines = Inlines([LineBreak()])
+
+
+def math(s: str) -> Inlines =
+    """math :: Text -> Inlines -- TeX, in a line of text"""
+    Inlines([Math(InlineMath(), s)])
+
+
+def displayMath(s: str) -> Inlines =
+    """displayMath :: Text -> Inlines"""
+    Inlines([Math(DisplayMath(), s)])
+
+
+def rawInline(form: str, s: str) -> Inlines =
+    """rawInline :: Text -> Text -> Inlines"""
+    Inlines([RawInline(Format(form), s)])
+
+
+def link(url: str, title: str, x: AnyInlines) -> Inlines =
+    """link :: Text -> Text -> Inlines -> Inlines"""
+    linkWith(nullAttr, url, title, x)
+
+
+def linkWith(attr: Attr, url: str, title: str, x: AnyInlines) -> Inlines =
+    """linkWith :: Attr -> Text -> Text -> Inlines -> Inlines"""
+    Inlines([Link(attr, _inlines(x), (url, title))])
+
+
+def image(url: str, title: str, x: AnyInlines) -> Inlines =
+    """image :: Text -> Text -> Inlines -> Inlines -- x is what to say in its place"""
+    imageWith(nullAttr, url, title, x)
+
+
+def imageWith(attr: Attr, url: str, title: str, x: AnyInlines) -> Inlines =
+    """imageWith :: Attr -> Text -> Text -> Inlines -> Inlines"""
+    Inlines([Image(attr, _inlines(x), (url, title))])
+
+
+def note(x: AnyBlocks) -> Inlines =
+    """note :: Blocks -> Inlines -- a footnote"""
+    Inlines([Note(_blocks(x))])
+
+
+def spanWith(attr: Attr, x: AnyInlines) -> Inlines =
+    """spanWith :: Attr -> Inlines -> Inlines"""
+    Inlines([Span(attr, _inlines(x))])
+
+
+# Blocks:
+
+
+def para(x: AnyInlines) -> Blocks =
+    """para :: Inlines -> Blocks"""
+    Blocks([Para(_inlines(x))])
+
+
+def plain(x: AnyInlines) -> Blocks =
+    """plain :: Inlines -> Blocks -- text that isn't a paragraph"""
+    Blocks([Plain(xs)] if xs else []) where:
+        xs = _inlines(x)
+
+
+def lineBlock(rows: AnyInlines$[]) -> Blocks =
+    """lineBlock :: [Inlines] -> Blocks -- lines that stay lines"""
+    Blocks([LineBlock(list(map(_inlines, rows)))])
+
+
+def codeBlockWith(attr: Attr, s: str) -> Blocks =
+    """codeBlockWith :: Attr -> Text -> Blocks"""
+    Blocks([CodeBlock(attr, s)])
+
+
+def codeBlock(s: str) -> Blocks =
+    """codeBlock :: Text -> Blocks"""
+    codeBlockWith(nullAttr, s)
+
+
+def rawBlock(form: str, s: str) -> Blocks =
+    """rawBlock :: Text -> Text -> Blocks"""
+    Blocks([RawBlock(Format(form), s)])
+
+
+def blockQuote(x: AnyBlocks) -> Blocks =
+    """blockQuote :: Blocks -> Blocks"""
+    Blocks([BlockQuote(_blocks(x))])
+
+
+def orderedListWith(attributes: ListAttributes, items: AnyBlocks$[]) -> Blocks =
+    """orderedListWith :: ListAttributes -> [Blocks] -> Blocks"""
+    Blocks([OrderedList(attributes, list(map(_blocks, items)))])
+
+
+def orderedList(items: AnyBlocks$[]) -> Blocks =
+    """orderedList :: [Blocks] -> Blocks"""
+    orderedListWith((1, DefaultStyle(), DefaultDelim()), items)
+
+
+def bulletList(items: AnyBlocks$[]) -> Blocks =
+    """bulletList :: [Blocks] -> Blocks"""
+    Blocks([BulletList(list(map(_blocks, items)))])
+
+
+def definitionList(items: (AnyInlines; AnyBlocks$[])$[]) -> Blocks =
+    """definitionList :: [(Inlines, [Blocks])] -> Blocks"""
+    Blocks([DefinitionList([
+        (_inlines(term), list(map(_blocks, meanings))) for term, meanings in items
+    ])])
+
+
+def header(level: int, x: AnyInlines) -> Blocks =
+    """header :: Int -> Inlines -> Blocks"""
+    headerWith(nullAttr, level, x)
+
+
+def headerWith(attr: Attr, level: int, x: AnyInlines) -> Blocks =
+    """headerWith :: Attr -> Int -> Inlines -> Blocks"""
+    Blocks([Header(level, attr, _inlines(x))])
+
+
+#: horizontalRule :: Blocks
+horizontalRule: Blocks = Blocks([HorizontalRule()])
+
+
+def divWith(attr: Attr, x: AnyBlocks) -> Blocks =
+    """divWith :: Attr -> Blocks -> Blocks"""
+    Blocks([Div(attr, _blocks(x))])
+
+
+# Figures and tables:
+
+
+def caption(short: Maybe[ShortCaption], x: AnyBlocks) -> Caption =
+    """caption :: Maybe ShortCaption -> Blocks -> Caption"""
+    Caption(short, _blocks(x))
+
+
+def simpleCaption(x: AnyBlocks) -> Caption =
+    """simpleCaption :: Blocks -> Caption"""
+    caption(nothing, x)
+
+
+#: emptyCaption :: Caption
+emptyCaption: Caption = Caption(nothing, [])
+
+
+def figure(capt: Caption, x: AnyBlocks) -> Blocks =
+    """figure :: Caption -> Blocks -> Blocks"""
+    figureWith(nullAttr, capt, x)
+
+
+def figureWith(attr: Attr, capt: Caption, x: AnyBlocks) -> Blocks =
+    """figureWith :: Attr -> Caption -> Blocks -> Blocks"""
+    Blocks([Figure(attr, capt, _blocks(x))])
+
+
+def simpleFigure(title: AnyInlines, url: str, hover: str) -> Blocks =
+    """simpleFigure :: Inlines -> Text -> Text -> Blocks -- an image with a caption"""
+    simpleFigureWith(nullAttr, title, url, hover)
+
+
+def simpleFigureWith(attr: Attr, title: AnyInlines, url: str, hover: str) -> Blocks =
+    """simpleFigureWith :: Attr -> Inlines -> Text -> Text -> Blocks"""
+    figure(simpleCaption(plain(title)), plain(imageWith(attr, url, hover, "")))
+
+
+def cellWith(
+    attr: Attr,
+    alignment: Alignment,
+    height: int,
+    width: int,
+    x: AnyBlocks,
+) -> Cell =
+    """cellWith :: Attr -> Alignment -> RowSpan -> ColSpan -> Blocks -> Cell"""
+    Cell(attr, alignment, RowSpan(height), ColSpan(width), _blocks(x))
+
+
+def cell(alignment: Alignment, height: int, width: int, x: AnyBlocks) -> Cell =
+    """cell :: Alignment -> RowSpan -> ColSpan -> Blocks -> Cell"""
+    cellWith(nullAttr, alignment, height, width, x)
+
+
+def simpleCell(x: AnyBlocks) -> Cell =
+    """simpleCell :: Blocks -> Cell"""
+    cell(AlignDefault(), 1, 1, x)
+
+
+#: emptyCell :: Cell
+emptyCell: Cell = simpleCell(Blocks([]))
+
+
+def table(
+    capt: Caption,
+    columns: ColSpec[],
+    tableHead: TableHead,
+    bodies: TableBody[],
+    tableFoot: TableFoot,
+) -> Blocks =
+    """table :: Caption -> [ColSpec] -> TableHead -> [TableBody] -> TableFoot -> Blocks"""
+    tableWith(nullAttr, capt, columns, tableHead, bodies, tableFoot)
+
+
+def tableWith(
+    attr: Attr,
+    capt: Caption,
+    columns: ColSpec[],
+    tableHead: TableHead,
+    bodies: TableBody[],
+    tableFoot: TableFoot,
+) -> Blocks =
+    """
+    tableWith :: Attr -> Caption -> [ColSpec] -> TableHead -> [TableBody] -> TableFoot -> Blocks
+    -- with its rows all made as wide as its columns
+    """
+    Blocks([Table(
+        attr,
+        capt,
+        columns,
+        normalizeTableHead(len(columns), tableHead),
+        list(map(normalizeTableBody$(len(columns)), bodies)),
+        normalizeTableFoot(len(columns), tableFoot),
+    )])
+
+
+def simpleTable(headers: AnyBlocks[], rows: AnyBlocks[][]) -> Blocks =
+    """
+    simpleTable :: [Blocks] -> [[Blocks]] -> Blocks
+    -- a table of rows, without a head if there are no headers
+    """
+    table(
+        emptyCaption,
+        [(AlignDefault(), ColWidthDefault())] * max(map(len, [headers, *rows])),
+        TableHead(nullAttr, [_simple_row(headers)] if headers else []),
+        [TableBody(nullAttr, RowHeadColumns(0), [], list(map(_simple_row, rows)))],
+        TableFoot(nullAttr, []),
+    )
+
+
+def _simple_row(cells: AnyBlocks[]) -> Row = Row(nullAttr, list(map(simpleCell, cells)))
+
+
+case def normalizeTableHead:
+    """
+    normalizeTableHead :: Int -> TableHead -> TableHead
+    -- for a table with this many columns, as the next two are: cells that don't
+    --  fit are cut, and missing ones added
+    """
+    type(width: int, tableHead: TableHead) -> TableHead
+    case(width, TableHead(attr, rows)) = TableHead(attr, _normal_rows(width, 0, rows))
+
+
+case def normalizeTableBody:
+    """normalizeTableBody :: Int -> TableBody -> TableBody"""
+    type(width: int, body: TableBody) -> TableBody
+    case(width, TableBody(attr, heads, headRows, rows)) =
+        TableBody(
+            attr,
+            RowHeadColumns(heads_wide),
+            _normal_rows(width, 0, headRows),
+            _normal_rows(width, heads_wide, rows),
+        ) where:
+            heads_wide = max(0, min(width, heads))
+
+
+case def normalizeTableFoot:
+    """normalizeTableFoot :: Int -> TableFoot -> TableFoot"""
+    type(width: int, tableFoot: TableFoot) -> TableFoot
+    case(width, TableFoot(attr, rows)) = TableFoot(attr, _normal_rows(width, 0, rows))
+
+
+def _normal_rows(width: int, heads: int, rows: Row[]) -> Row[] =
+    """Rows that are this wide, where no cell of the first columns goes beyond those."""
+    scan(
+        (last, row) => _normal_row(last[0], row),
+        clipRows(rows),
+        (([RowSpan(1)] * heads, [RowSpan(1)] * (width - heads)), Row(nullAttr, [])),
+    )$[1:] |> map$(.[1]) |> list
+
+
+def _normal_row(
+    hangs: (RowSpan[]; RowSpan[]),
+    row: Row,
+) -> ((RowSpan[]; RowSpan[]); Row) =
+    """A row, below cells that hang this far into it and the rows after it."""
+    (
+        (head_hang, body_hang), Row(row.attr, [*head, *body])
+    ) where:
+        padded = [*row.cells, *([emptyCell] * (len(hangs[0]) + len(hangs[1])))]
+        head_hang, head, others = placeRowSection(hangs[0], padded)
+        body_hang, body, _ = placeRowSection(hangs[1], others)
+
+
+def placeRowSection(
+    hang: RowSpan[],
+    cells: Cell[],
+) -> (RowSpan[]; Cell[]; Cell[]) =
+    """
+    placeRowSection :: [RowSpan] -> [Cell] -> ([RowSpan], [Cell], [Cell])
+    -- put cells below a row, each of whose columns goes on for this many rows
+    --  (1 if it ends there). It gives the same for the next row, the cells that
+    --  went here, made narrow enough, and those that are left
+    """
+    _place(hang, cells, (), ())
+
+
+case def _place:
+    type(
+        hang: RowSpan[],
+        cells: Cell[],
+        new_hang: RowSpan[],
+        placed: Cell[],
+    ) -> (RowSpan[]; Cell[]; Cell[])
+    case([h] + hang, cells, new_hang, placed if h > 1) =
+        _place(hang, cells, (*new_hang, RowSpan(h - 1)), placed)
+    case([_] + _ as hang, [c] + cells, new_hang, placed) =
+        _place(
+            hang[width:],
+            cells,
+            (*new_hang, *([c.rowSpan] * width)),
+            (*placed, T.cast(T.Any, c)._replace(colSpan=ColSpan(width))),
+        ) where:
+            room = (
+                hang
+                |> takewhile$(.==1)
+                |> list
+                |> len
+            )
+            width = min(room, max(1, c.colSpan))
+    case(_, cells, new_hang, placed) = (list(new_hang), list(placed), cells)
+
+
+def clipRows(rows: Row[]) -> Row[] =
+    """
+    clipRows :: [Row] -> [Row]
+    -- with cells that don't go beyond the last row
+    """
+    [
+        T.cast(T.Any, row)._replace(cells=[
+            T.cast(T.Any, c)._replace(
+                rowSpan=RowSpan(min(len(rows) - i, max(1, c.rowSpan)))
+            )
+            for c in row.cells
+        ])
+        for i, row in enumerate(rows)
+    ]
+
+
+__all__ = [
+    *_Definition.__all__,
+    "AnyInlines",
+    "AnyBlocks",
+    "Inlines",
+    "Blocks",
+    "singleton",
+    "fromList",
+    "toList",
+    "isNull",
+    "trimInlines",
+    "doc",
+    "toMetaValue",
+    "setMeta",
+    "deleteMeta",
+    "setTitle",
+    "setAuthors",
+    "setDate",
+    "text",
+    "str_",
+    "emph",
+    "underline",
+    "strong",
+    "strikeout",
+    "superscript",
+    "subscript",
+    "smallcaps",
+    "singleQuoted",
+    "doubleQuoted",
+    "cite",
+    "codeWith",
+    "code",
+    "space",
+    "softbreak",
+    "linebreak",
+    "math",
+    "displayMath",
+    "rawInline",
+    "link",
+    "linkWith",
+    "image",
+    "imageWith",
+    "note",
+    "spanWith",
+    "para",
+    "plain",
+    "lineBlock",
+    "codeBlockWith",
+    "codeBlock",
+    "rawBlock",
+    "blockQuote",
+    "orderedListWith",
+    "orderedList",
+    "bulletList",
+    "definitionList",
+    "header",
+    "headerWith",
+    "horizontalRule",
+    "divWith",
+    "caption",
+    "simpleCaption",
+    "emptyCaption",
+    "figure",
+    "figureWith",
+    "simpleFigure",
+    "simpleFigureWith",
+    "cellWith",
+    "cell",
+    "simpleCell",
+    "emptyCell",
+    "table",
+    "tableWith",
+    "simpleTable",
+    "normalizeTableHead",
+    "normalizeTableBody",
+    "normalizeTableFoot",
+    "placeRowSection",
+    "clipRows",
+]

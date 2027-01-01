@@ -1,0 +1,572 @@
+"""
+Tests for Text.DocTemplates, with doctemplates' own examples.
+"""
+
+import json
+import typing as T
+
+import pytest
+
+from prelude import Just, Left, nothing, Right, show, unIO
+from prelude.Data.Aeson import decode, encode, toJSON
+from prelude.Text.DocLayout import hsep, render
+from prelude.Text.DocTemplates import *  # NOQA (all of it is tested)
+from prelude.Text.DocTemplates.Internal import Empty
+from prelude.Text.Read import readMaybe
+
+
+# (the values, a template, and what it makes)
+_examples = {
+    "nest": ({'foo': 1, 'baz': ['a', 'b'], 'bim': {'zub': 'sim'}, 'sup': 'a multiline\nstring'}, r"""    $sup$
+   $sup$
+
+   $^$$sup$
+
+$bim.zub$ $^$$sup$
+
+$bim.zub$ $^$$foo$
+          bar $sup$
+
+$for(baz)$
+1. $^$Hello
+   $if(it)$
+     $it$
+   $endif$
+$endfor$
+
+  $^$hey $sup$
+  hey $sup$
+
+  hey $sup$
+
+  hey
+  $if(foo)$
+
+  $foo$
+  $endif$
+  hey
+""", r"""    a multiline
+    string
+   a multiline
+   string
+
+   a multiline
+   string
+
+sim a multiline
+    string
+
+sim 1
+    bar a multiline
+    string
+
+1. Hello
+     a
+1. Hello
+     b
+
+  hey a multiline
+  string
+  hey a multiline
+  string
+
+  hey a multiline
+  string
+
+  hey
+
+  1
+  hey
+"""),
+    "pipes": ({'foo': 1,
+    'bar': None,
+    'baz': ['a', 'b'],
+    'bim': {'Zub': 'Sim'},
+    'sup': [{'biz': 'qux'}, {'sax': 2}],
+    'items': ['one with\na line break', 'two', 'three with\na line break'],
+    'hasblanks': 'hello\n\n',
+    'hasblanksmap': {'a': 'hello\n\n', 'b': 'there\n\n'},
+    'digits': [1, 5, 20]}, r"""$bar/length$
+$baz/length$
+$bim.Zub/length$
+$bim/length$
+$sup/length$
+
+$baz/uppercase[, ]$
+
+$for(baz)$
+$it$
+$it/uppercase$
+$baz$
+$baz/uppercase$
+$endfor$
+
+$for(bim/pairs)$
+$it.key$: $it.value$
+$bim.key$: $bim.value/lowercase$
+$endfor$
+
+$for(baz/pairs)$
+$it.key/roman/uppercase/right 4$. $it.value$
+$endfor$
+
+$items/pairs/reverse:enum()$
+
+($hasblanks/chomp$)
+
+$for(hasblanksmap/chomp/pairs/uppercase)$
+$it.key$ ($it.value$)
+$endfor$
+
+$digits/roman[ ]$
+
+$for(bim/uppercase)$
+$it.Zub$
+$endfor$
+
+$digits/first$
+$digits/last$
+$for(digits/rest)$
+$it$
+$endfor$
+$for(digits/allbutlast)$
+$it$
+$endfor$
+$foo/first$
+""", r"""0
+2
+3
+1
+2
+
+A, B
+
+a
+A
+a
+A
+b
+B
+b
+B
+
+Zub: Sim
+Zub: sim
+
+   I. a
+  II. b
+
+C.  three with
+    a line break
+B.  two
+A.  one with
+    a line break
+
+
+(hello)
+
+A (HELLO)
+B (THERE)
+
+i v xx
+
+SIM
+
+1
+20
+5
+20
+1
+5
+1
+"""),
+    "partials": ({'employee': [{'name': {'first': 'John', 'last': 'Doe'}},
+              {'name': {'first': 'Omar', 'last': 'Smith'}, 'salary': '30000'},
+              {'name': {'first': 'Sara', 'last': 'Chen'}, 'salary': '60000'}]}, r"""$for(employee)$
+$it:name()$
+$endfor$
+
+$employee:name()[, ]$
+
+$employee:name()$
+
+$employee:name.tex()[; ]$
+
+---
+  $boilerplate()$
+---
+$partial_foo()$
+""", r"""(John) Doe
+(Omar) Smith
+(Sara) Chen
+
+(John) Doe, (Omar) Smith, (Sara) Chen
+
+(John) Doe(Omar) Smith(Sara) Chen
+
+\name{John}{Doe}; \name{Omar}{Smith}; \name{Sara}{Chen}
+
+---
+  BOILERPLATE
+  HERE
+---
+Hello
+"""),
+    "pad": ({'sup': 'a multiline\nstring',
+    'baz': ['a\nb', 'b\nc\nd'],
+    'employee': [{'name': {'first': 'John', 'last': 'Doe'}},
+                 {'name': {'first': 'Omar', 'last': 'Smith'}, 'salary': '30000'},
+                 {'name': {'first': 'Sara', 'last': 'Chen'}, 'salary': '60000'}]}, r"""$sup/right 15$$sup/center 15$$sup/left 15$
+
+$for(baz/pairs)$
+$it.key/alpha/right 4$. $^$$it.value$
+$endfor$
+
++------+-----------+
+$for(baz/pairs)$
+$it.key/right 4 "| " " | "$$it.value/left 10 "" "|"$
++------+-----------+
+$endfor$
+
+|------------|------------|
+$for(employee)$
+$it.name.first/uppercase/left 10 "| "$$it.salary/right 10 " | " " |"$
+$endfor$
+|------------|------------|
+
+""", r"""    a multiline  a multiline  a multiline
+         string    string     string
+
+   a. a
+      b
+   b. b
+      c
+      d
+
++------+-----------+
+|    1 | a         |
+|      | b         |
++------+-----------+
+|    2 | b         |
+|      | c         |
+|      | d         |
++------+-----------+
+
+|------------|------------|
+| JOHN       |            |
+| OMAR       |      30000 |
+| SARA       |      60000 |
+|------------|------------|
+"""),
+    "comments": ({'foo': 3}, r"""$-- a comment
+$--${foo} more comment
+$$-- not a comment
+a$-- comment
+""", r"""$-- not a comment
+a
+"""),
+    "conditionals": ({'foo': 1,
+    'bar': None,
+    'baz': ['a', 'b'],
+    'bim': {'zub': 'sim'},
+    'sup': [{'biz': 'qux'}, {'sax': ''}]}, r"""${if(sup.sax)}
+XXX
+${else}
+YYY
+${endif}
+${if(bar)}
+BAR
+${endif}
+${if(bar)}BAR${endif}
+${if(foo)}
+FOO
+${endif}
+${if(baz)}
+BAZ
+${endif}
+${if(bim)}
+BIM
+${endif}
+${if(sup)}
+SUP
+${endif}
+""", r"""YYY
+
+FOO
+BAZ
+BIM
+SUP
+"""),
+    "indent": ({'foo': 'FOO1\nFOO2', 'bar': ['LINE1\n LINE2', 'LINE3\n LINE4']}, r"""$if(foo)$
+   $foo$
+$endif$
+$for(bar)$
+  $bar$
+$endfor$
+
+- $foo$
+  $foo$ -
+  $if(foo)$$foo$$endif$
+""", r"""   FOO1
+   FOO2
+  LINE1
+   LINE2
+  LINE3
+   LINE4
+
+- FOO1
+FOO2
+  FOO1
+FOO2 -
+  FOO1
+FOO2
+"""),
+    "nested-loop": ({'pages': [{'subpages': [{'slug': 'subpage-1'}, {'slug': 'subpage-2'}],
+            'slug': 'page-1'},
+           {'subpages': [{'slug': 'subpage-1'}, {'slug': 'subpage-2'}],
+            'slug': 'page-2'}]}, r"""$-- see #15
+$for(pages)$
+/$pages.slug$
+$for(pages.subpages)$
+  /$pages.slug$/$pages.subpages.slug$
+$endfor$
+$endfor$
+""", r"""/page-1
+  /page-1/subpage-1
+  /page-1/subpage-2
+/page-2
+  /page-2/subpage-1
+  /page-2/subpage-2
+"""),
+    "loop-in-object": ({'worksite': {'name': 'canyon',
+              'workers': [{'name': {'first': 'John', 'last': 'Doe'}},
+                          {'name': {'first': 'Omar', 'last': 'Smith'},
+                           'salary': '30000'},
+                          {'name': {'first': 'Sara', 'last': 'Chen'},
+                           'salary': '60000'}]}}, r"""${ for(worksite.workers) }
+${it.name.last}, ${it.name.first}
+${ endfor }
+""", r"""Doe, John
+Smith, Omar
+Chen, Sara
+"""),
+    "loop-in-partial": ({}, r"""$loop1()$
+
+""", r"""(loop)
+"""),
+    "space-in-loop": ({'employee': [{'name': {'first': 'John', 'last': 'Doe'}},
+              {'name': {'first': 'Omar', 'last': 'Smith'}, 'salary': '30000'},
+              {'name': {'first': 'Sara', 'last': 'Chen'}, 'salary': '60000'}]}, r"""$for(employee)$
+$employee.name.first$
+
+$endfor$
+---
+$for(nonexistent)$
+
+$endfor$
+---
+""", r"""John
+
+Omar
+
+Sara
+
+---
+---
+"""),
+    "final-newline": ({'employee': [{'name': 'John\n'}, {'name': 'Sara\n\n'}, {'name': 'Omar'}]}, r"""$for(employee)$
+$employee.name$
+$ endfor $
+""", r"""John
+Sara
+
+Omar
+"""),
+    "basic-with-braces": ({'employee': [{'name': {'first': 'John', 'last': 'Doe'}},
+              {'name': {'first': 'Omar', 'last': 'Smith'}, 'salary': '30000'},
+              {'name': {'first': 'Sara', 'last': 'Chen'}, 'salary': '60000'}]}, r"""${ for(employee) }
+Hi, ${employee.name.first}. ${ if(employee.salary) }You make $$${ employee.salary }.${ else }No salary data.${ endif }
+${ endfor }
+""", r"""Hi, John. No salary data.
+Hi, Omar. You make $30000.
+Hi, Sara. You make $60000.
+"""),
+    "elseif": ({'foo': 1,
+    'bar': None,
+    'baz': ['a', 'b'],
+    'bim': {'zub': 'sim'},
+    'sup': [{'biz': 'qux'}, {'sax': ''}]}, r"""$if(sup.sax)$
+XXX
+$elseif(baz)$
+YYY
+$else$
+ZZZ
+$endif$
+
+$if(sup.sax)$
+XXX
+$elseif(baz.nonexist)$
+YYY
+$elseif(sup.sax)$
+ZZZ
+$else$
+WWW
+$endif$
+""", r"""YYY
+
+WWW
+"""),
+    "numbers": ({'m': 5, 'n': 7.3}, r"""$m$ and $n$
+""", r"""5 and 7.3
+"""),
+}
+
+# the templates that those include
+_partials = {
+    "bad.txt": 'partial\n$with syntax error\n',
+    "boilerplate.txt": 'BOILERPLATE\nHERE\n\n',
+    "enum.txt": '$it.key/alpha/uppercase$.  $^$$it.value$\n\n',
+    "inparens.txt": '($it$)\n',
+    "loop1.txt": '$loop2()$\n',
+    "loop2.txt": '$loop1()$\n',
+    "name.tex": '\\name{$it.name.first$}{$it.name.last$}\n',
+    "name.txt": '$it.name.first:inparens()$ $it.name.last$\n',
+    "partial_foo.txt": 'Hello\n$if(foo)$\n$foo$\n$endif$\n',
+}
+
+
+def _compiled(text: str, path: str = "") -> T.Any =
+    compileTemplateWith(name => _partials[name.split("/")[-1]], path, text)
+
+
+def _render(text: str, values: T.Any, limit: T.Any = nothing) -> str =
+    render(limit, renderTemplate(_compiled(text).x, values))
+
+
+@pytest.mark.parametrize("name", _examples)
+def test_examples(name):
+    values, template, expected = _examples[name]
+    assert render(
+        nothing, renderTemplate(_compiled(template, f"test/{name}.txt").x, values)
+    ) == expected
+
+
+def test_files(tmp_path):
+    consume(
+        (tmp_path / name).write_text(text, encoding="utf-8")
+        for name, text in _partials.items()
+    )
+    path = str(tmp_path / "main.txt")
+    people = {"who": [{"name": {"first": "J\u00f6n", "last": "Doe"}}]}
+    found: T.Any = unIO(applyTemplate(path, "$who:name()$", people))
+    assert render(nothing, found.x) == "(J\u00f6n) Doe"
+    (tmp_path / "main.txt").write_text("$who:name.tex()$", encoding="utf-8")
+    template: T.Any = unIO(compileTemplateFile(path))
+    assert render(nothing, renderTemplate(template.x, people)) == "\\name{J\u00f6n}{Doe}"
+    assert unIO(getPartial(path)) == "$who:name.tex()$"
+
+
+def test_errors():
+    cases = [
+        (
+            "",
+            "$if(x$and$endif$",
+            "(line 1, column 6):\nunexpected \"$\"\nexpecting \".\", \"/\" or \")\"",
+        ),
+        (
+            "foobar.txt",
+            "$sep$",
+            "\"foobar.txt\" (line 1, column 5):\nunexpected \"$\"\n"
+            + "expecting letter or digit or \"()\"",
+        ),
+        (
+            "foobar.txt",
+            "$foo/nope$",
+            "\"foobar.txt\" (line 1, column 10):\nunexpected \"$\"\n"
+            + "expecting letter, letter or digit or \"()\"\nUnknown pipe nope",
+        ),
+        (
+            "foobar.txt",
+            "$foo/left$",
+            "\"foobar.txt\" (line 1, column 10):\nunexpected \"$\"\n"
+            + "expecting letter, integer parameter for pipe, letter or digit or \"()\"",
+        ),
+        (
+            "foobar.txt",
+            "$foo/left a$",
+            "\"foobar.txt\" (line 1, column 11):\nunexpected \"a\"\n"
+            + "expecting integer parameter for pipe",
+        ),
+        (
+            "test/foobar.txt",
+            "$bad()$",
+            "\"test/bad.txt\" (line 2, column 7):\nunexpected \"s\"\nexpecting \"$\"",
+        ),
+    ]
+    assert [_compiled(text, path) for path, text, _ in cases] == [
+        Left(message) for _, _, message in cases
+    ]
+
+
+def test_breaking():
+    assert _render(
+        "not breakable and$~$ this is breakable\nok? $foo$$~$", {"foo": "42"}, Just(10)
+    ) == "not breakable and\nthis is\nbreakable\nok? 42"
+    words = hsep("hello this is a test of the wrapping".split())
+    assert _render("$foo/nowrap$\n$foo$", {"foo": words}, Just(10)) == (
+        "hello this is a test of the wrapping\nhello this\nis a test\nof the\nwrapping"
+    )
+
+
+def test_pipes():
+    numbers = {"one": 1, "twentysix": 26, "twentyseven": 27, "zero": 0}
+    assert _render(
+        "$one/alpha$ $twentysix/alpha$ $twentyseven/alpha$ $zero/alpha$", numbers
+    ) == "a z a 0"
+    assert _render("$x/reverse$ $x/length$ $y/reverse[,]$", {"x": "abc", "y": [1, 2]}) == (
+        "cba 3 2,1"
+    )
+    assert _render("$n/roman$ $m/roman$", {"n": 3999, "m": 4000}) == "mmmcmxcix 4000"
+
+
+def test_getVariables():
+    cases = [
+        ("$b$$a$$if(foo.bar)$$b$$else$$baz$$endif$", ["b", "a", "foo.bar", "baz"]),
+        (
+            "$for(employee)$$employee.name$: $it.salary$ $company$"
+            + "$sep$$separator$$endfor$",
+            ["employee", "company", "separator"],
+        ),
+        ("$items[, ]$", ["items"]),
+        ("$for(a)$$for(a.b)$$it$$a.c$$x$$endfor$$endfor$", ["a", "x"]),
+        ("$it$", ["it"]),
+    ]
+    assert [getVariables(_compiled(text).x) for text, _ in cases] == [
+        names for _, names in cases
+    ]
+
+
+def test_contexts():
+    context = toContext({"s": "x", "xs": ["a", "b"], "b": True, "none": None, "n": 1.5})
+    assert lookupContext(str, "s", context) == Just("x")
+    assert lookupContext(type str[], "xs", context) == Just(["a", "b"])
+    assert lookupContext(type str[], "s", context) == Just(["x"])
+    assert lookupContext(str, "b", context) == nothing
+    assert lookupContext(str, "missing", context) == nothing
+    assert fromVal(type str[], ListVal([BoolVal(True)])) == nothing
+    assert json.loads(encode(context)) == {
+        "s": "x", "xs": ["a", "b"], "b": True, "none": None, "n": "1.5"
+    }
+    assert decode(Context, encode(context)) == Just(context)
+    assert toVal(toJSON([1.0, "a"])) == toVal([1, "a"])
+    assert toContext("x") == Context({})
+    more = Context({"s": toVal("y"), "z": NullVal()}).__mappend__(context)
+    assert lookupContext(str, "s", more) == Just("y")
+
+
+def test_templates():
+    assert _compiled("$-- hi") == Right(Empty())
+    template = _compiled("a $if(x)$b$endif$ $y.z/left 3$").x
+    assert readMaybe(show(template), Template) == Just(template)
+    long = "".join(f"$x${i}" for i in range(3000))
+    assert _render(long, {"x": "-"}) == "".join(f"-{i}" for i in range(3000))

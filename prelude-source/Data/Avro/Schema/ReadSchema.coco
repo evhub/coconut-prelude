@@ -1,0 +1,164 @@
+"""
+Data.Avro.Schema.ReadSchema (the avro package): schemas that say how to read
+what was written with another one, which deconflict makes from both. They're
+meant to be imported qualified:
+
+    from prelude.Data.Avro.Schema import ReadSchema as R
+
+(Python can't find `import prelude.Data.Avro.Schema.ReadSchema as R`, because Data.Avro
+also has a type called Schema.)
+"""
+
+import typing as T
+
+from prelude.Data.Avro.Schema.Schema import DefaultValue, Field, LogicalType, TypeName
+import prelude.Data.Avro.Schema.Schema as _S
+
+# what a number was written as:
+type NumberSource = T.Literal["int", "long", "float", "double"]
+
+
+union FieldStatus:
+    """
+    data FieldStatus
+    -- what to do with a field: give it a position in the reader's record, read
+    --  over it, or use a default, since it wasn't written
+    """
+    data AsIs(index: int)
+    data Ignored()
+    data Defaulted(index: int, default: DefaultValue)
+
+
+union ReadSchema:
+    """
+    data ReadSchema
+    -- a Schema, with what each number was written as, and which field or option
+    --  of the reader's schema each of the writer's is. A FreeUnion is something
+    --  that wasn't written as a union, but is read as one
+    """
+    data Null()
+    data Boolean()
+    data Int(logicalTypeI: LogicalType? = None)
+    data Long(longReadFrom: NumberSource = "long", logicalTypeL: LogicalType? = None)
+    data Float(floatReadFrom: NumberSource = "float")
+    data Double(doubleReadFrom: NumberSource = "double")
+    data Bytes(logicalTypeB: LogicalType? = None)
+    data String(logicalTypeS: LogicalType? = None)
+    data Array(item: ReadSchema)
+    data Map(values: ReadSchema)
+    data NamedType(name: TypeName)
+
+    data Record(
+        name: TypeName,
+        fields: T.Tuple[ReadField, ...],
+        aliases: TypeName[] = (),
+    )
+
+    data Enum(name: TypeName, symbols: T.Tuple[str, ...], aliases: TypeName[] = ())
+    data Union(options: T.Tuple[(int; ReadSchema), ...])
+
+    data Fixed(
+        name: TypeName,
+        size: int,
+        logicalTypeF: LogicalType? = None,
+        aliases: TypeName[] = (),
+    )
+
+    data FreeUnion(pos: int, ty: ReadSchema)
+
+
+data ReadField(
+    fldName: str,
+    fldType: ReadSchema,
+    fldStatus: FieldStatus,
+    fldDefault: DefaultValue? = None,
+):
+    """
+    data ReadField
+    """
+
+
+def fromSchema(schema: _S.Schema) -> ReadSchema =
+    """
+    fromSchema :: Schema -> ReadSchema
+    -- to read what was written with the same schema
+    """
+    match schema:
+        case _S.Null() = Null()
+        case _S.Boolean() = Boolean()
+        case _S.Int(logical) = Int(logical)
+        case _S.Long(logical) = Long("long", logical)
+        case _S.Float() = Float()
+        case _S.Double() = Double()
+        case _S.Bytes(logical) = Bytes(logical)
+        case _S.String(logical) = String(logical)
+        case _S.Array(item) = Array(fromSchema(item))
+        case _S.Map(values) = Map(fromSchema(values))
+        case _S.NamedType(name) = NamedType(name)
+        case _S.Record(name, fields, aliases, _) = Record(
+            name, tuple(fromField(AsIs(i), x) for i, x in enumerate(fields)), aliases
+        )
+        case _S.Enum(name, symbols, aliases, _, _) = Enum(name, symbols, aliases)
+        case _S.Union(options) = Union(tuple(enumerate(map(fromSchema, options))))
+        case _S.Fixed(name, size, logical, aliases) = Fixed(name, size, logical, aliases)
+
+
+def fromField(status: FieldStatus, field: Field) -> ReadField =
+    """
+    fromField :: FieldStatus -> Field -> ReadField
+    """
+    ReadField(field.fldName, fromSchema(field.fldType), status, field.fldDefault)
+
+
+case def _inside:
+    """The schemas that are right inside of one."""
+    type(schema: ReadSchema) -> T.Tuple[ReadSchema, ...]
+    case(Array(item)) = (item,)
+    case(Map(values)) = (values,)
+    case(Union(options)) = tuple(option for _, option in options)
+    case(Record(_, fields, _)) = tuple(field.fldType for field in fields)
+    case(FreeUnion(_, ty)) = (ty,)
+    case(_) = ()
+
+
+def extractBindings(schema: ReadSchema) -> T.Mapping[TypeName, ReadSchema] =
+    """
+    extractBindings :: ReadSchema -> HashMap TypeName ReadSchema
+    """
+    frozendict(reduce(
+        (found, inner) => {**extractBindings(inner), **found},
+        _inside(schema),
+        {
+            name: schema for name in (schema.name, *schema.aliases)
+        } if schema `isinstance` (Record, Enum, Fixed) else {},
+    ))
+
+
+__all__ = [
+    "NumberSource",
+    "FieldStatus",
+    "AsIs",
+    "Ignored",
+    "Defaulted",
+    "ReadSchema",
+    "Null",
+    "Boolean",
+    "Int",
+    "Long",
+    "Float",
+    "Double",
+    "Bytes",
+    "String",
+    "Array",
+    "Map",
+    "NamedType",
+    "Record",
+    "Enum",
+    "Union",
+    "Fixed",
+    "FreeUnion",
+    "ReadField",
+    "fromSchema",
+    "fromField",
+    "extractBindings",
+]

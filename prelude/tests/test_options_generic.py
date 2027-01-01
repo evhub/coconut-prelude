@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5a8064f7
+# __coconut_hash__ = 0xd97aaa58
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_options_generic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -155,7 +155,7 @@ class Example(_coconut.NamedTuple("Example", [("foo", 'int'), ("bar", 'float')])
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('foo', 'bar'))  #21 (line in Coconut source)
 
 
-class Documented(_coconut.NamedTuple("Documented", [("foo", 'T.Annotated[int, Help("Documentation for the foo flag"), Short("f")]'), ("bar", 'T.Annotated[float, Help("Documentation for the bar flag")]'), ("baz", 'T.Annotated[int, Help("Another"), Default("7")]')])):  #24 (line in Coconut source)
+class Documented(_coconut.NamedTuple("Documented", [("foo", '_coconut.typing.Union[T.Annotated[int, Help("Documentation for the foo flag"), Short("f")]]'), ("bar", '_coconut.typing.Union[T.Annotated[float, Help("Documentation for the bar flag")]]'), ("baz", '_coconut.typing.Union[T.Annotated[int, Help("Another"), Default("7")]]')])):  #24 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
     _coconut_is_data = True  #24 (line in Coconut source)
     __match_args__ = ('foo', 'bar', 'baz')  #24 (line in Coconut source)
@@ -389,7 +389,7 @@ if TYPE_CHECKING:  #56 (line in Coconut source)
         def target(self) -> 'T.Annotated[_coconut_typevar_A_0, Positional()]':  #56 (line in Coconut source)
             raise _coconut.NotImplementedError()  #56 (line in Coconut source)
 else:  #56 (line in Coconut source)
-    class _coconut_data_fields_Build(_coconut.NamedTuple("Build", [("common", 'Common'), ("target", 'T.Annotated[_coconut_typevar_A_0, Positional()]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #56 (line in Coconut source)
+    class _coconut_data_fields_Build(_coconut.NamedTuple("Build", [("common", 'Common'), ("target", '_coconut.typing.Union[T.Annotated[_coconut_typevar_A_0, Positional()]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #56 (line in Coconut source)
         __slots__ = ()  #56 (line in Coconut source)
 class Build(_coconut_union_Tool[_coconut_typevar_A_0], _coconut_data_fields_Build[_coconut_typevar_A_0], _coconut.union_variant):  #56 (line in Coconut source)
     __slots__ = ()  #56 (line in Coconut source)
@@ -456,7 +456,7 @@ else:  #55 (line in Coconut source)
     _coconut_union_Tool.__union__ = _coconut_union_Tool  #55 (line in Coconut source)
     Tool = _coconut_union_Tool  #55 (line in Coconut source)
 
-class Defaults(_coconut.NamedTuple("Defaults", [("on", 'bool'), ("xs", 'T.List[int]'), ("port", '_coconut.typing.Optional[int]'), ("mode", 'Maybe[str]'), ("more", 'T.Annotated[T.List[int], Default("3")]')])):  #60 (line in Coconut source)
+class Defaults(_coconut.NamedTuple("Defaults", [("on", 'bool'), ("xs", 'T.List[int]'), ("port", '_coconut.typing.Optional[int]'), ("mode", 'Maybe[str]'), ("more", '_coconut.typing.Union[T.Annotated[T.List[int], Default("3")]]')])):  #60 (line in Coconut source)
     __slots__ = ()  #60 (line in Coconut source)
     _coconut_is_data = True  #60 (line in Coconut source)
     __match_args__ = ('on', 'xs', 'port', 'mode', 'more')  #60 (line in Coconut source)

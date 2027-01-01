@@ -1,0 +1,485 @@
+"""
+Tests for Text.Pandoc (pandoc-types) and Commonmark.Pandoc (commonmark-pandoc).
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+import typing as T
+from pathlib import Path
+
+import pytest
+
+from prelude import IO, Just, Left, mappend, Nothing, nothing, Right, show, unIO
+from prelude.Commonmark import commonmark, commonmarkWith, defaultSyntaxSpec
+from prelude.Commonmark.Extensions import (
+    alertSpec,
+    attributesSpec,
+    definitionListSpec,
+    emojiSpec,
+    fencedDivSpec,
+    footnoteSpec,
+    mathSpec,
+    pipeTableSpec,
+    smartPunctuationSpec,
+    strikethroughSpec,
+    taskListSpec,
+)
+from prelude.Commonmark.Pandoc import Cm, RangedCm
+from prelude.Commonmark.Types import toPlainText
+from prelude.Data.Aeson import eitherDecode, encode
+from prelude.Data.Version import makeVersion
+from prelude.Test.QuickCheck import (
+    arbitrary, forAll, isSuccess, quickCheckWithResult, stdArgs
+)
+import prelude.Text.Pandoc.Arbitrary
+from prelude.Text.Pandoc.Builder import *  # NOQA (all of it is tested)
+from prelude.Text.Pandoc.Generic import bottomUp, queryWith, topDown
+import prelude.Text.Pandoc.MetaFields as MF
+from prelude.Text.Pandoc.Walk import query, walk, walkM
+from prelude.Text.Read import readMaybe
+
+assert prelude.Text.Pandoc.Arbitrary
+
+
+def _holds(tp: T.Any, prop: T.Any -> bool) -> bool = isSuccess(unIO(
+    quickCheckWithResult(stdArgs._replace(maxSuccess=50), forAll(arbitrary(tp), prop))
+))
+
+
+def _blocks(tp: T.Any, markdown: str, *specs: T.Any) -> Block[] =
+    toList(found.x.unCm) where:
+        found: T.Any = commonmarkWith(
+            tp, reduce(mappend, [*specs, defaultSyntaxSpec]), "", markdown
+        )
+
+
+# Documents and their JSON:
+
+
+def test_json_properties():
+    assert _holds(Pandoc, doc => decodePandoc(encodePandoc(doc)) == Right(doc))
+    assert _holds(Pandoc, doc => eitherDecode(Pandoc, encode(doc)) == Right(doc))
+    assert _holds(Block, block => readMaybe(show(block), Block) == Just(block))
+
+
+def _table() -> Block =
+    toList(simpleTable(["h"], [["a"]]))[0]
+
+
+_examples: T.List[(T.Any; T.Any; str)] = [
+    (Inline, Space(), '{"t":"Space"}'),
+    (Inline, Str("hi"), '{"t":"Str","c":"hi"}'),
+    (Inline, Math(InlineMath(), "x"), '{"t":"Math","c":[{"t":"InlineMath"},"x"]}'),
+    (Inline, RawInline(Format("tex"), "x"), '{"t":"RawInline","c":["tex","x"]}'),
+    (
+        Inline,
+        Link(("i", ["c"], [("k", "v")]), [Str("x")], ("u", "t")),
+        '{"t":"Link","c":[["i",["c"],[["k","v"]]],[{"t":"Str","c":"x"}],["u","t"]]}',
+    ),
+    (
+        Inline,
+        Cite([Citation("id", [], [Space()], NormalCitation(), 1, 2)], []),
+        '{"t":"Cite","c":[[{"citationId":"id","citationPrefix":[],"citationSuffix":'
+        + '[{"t":"Space"}],"citationMode":{"t":"NormalCitation"},"citationNoteNum":1,'
+        + '"citationHash":2}],[]]}',
+    ),
+    (
+        Block,
+        OrderedList((1, Decimal(), Period()), [[], [HorizontalRule()]]),
+        '{"t":"OrderedList","c":[[1,{"t":"Decimal"},{"t":"Period"}],[[],[{"t":"HorizontalRule"}]]]}',
+    ),
+    (
+        Block,
+        _table(),
+        '{"t":"Table","c":[["",[],[]],[null,[]],[[{"t":"AlignDefault"},'
+        + '{"t":"ColWidthDefault"}]],[["",[],[]],[[["",[],[]],[[["",[],[]],'
+        + '{"t":"AlignDefault"},1,1,[{"t":"Plain","c":[{"t":"Str","c":"h"}]}]]]]]],'
+        + '[[["",[],[]],0,[],[[["",[],[]],[[["",[],[]],{"t":"AlignDefault"},1,1,'
+        + '[{"t":"Plain","c":[{"t":"Str","c":"a"}]}]]]]]]],[["",[],[]],[]]]}',
+    ),
+    (
+        Block,
+        Figure(nullAttr, Caption(Just([Str("s")]), []), []),
+        '{"t":"Figure","c":[["",[],[]],[[{"t":"Str","c":"s"}],[]],[]]}',
+    ),
+    (AnyColWidth, ColWidth(0.5), '{"t":"ColWidth","c":0.5}'),
+    (
+        MetaValue,
+        MetaMap({"a": MetaBool(True)}),
+        '{"t":"MetaMap","c":{"a":{"t":"MetaBool","c":true}}}',
+    ),
+    (Meta, Meta({"b": MetaString("x"), "a": MetaList([])}),
+     '{"b":{"t":"MetaString","c":"x"},"a":{"t":"MetaList","c":[]}}'),
+]
+
+
+@pytest.mark.parametrize("i", range(len(_examples)))
+def test_json_examples(i):
+    tp, x, text_ = _examples[i]
+    assert json.loads(encode(x)) == json.loads(text_)
+    assert eitherDecode(tp, text_) == Right(x)
+    assert readMaybe(show(x), tp) == Just(x)
+
+
+def test_versions():
+    page = doc(para("x"))
+    other = makeVersion([1, 23, 1])
+    assert json.loads(encodePandoc(page)) == {
+        "pandoc-api-version": [1, 24],
+        "meta": {},
+        "blocks": [{"t": "Para", "c": [{"t": "Str", "c": "x"}]}],
+    }
+    assert decodeVersioned(encodePandoc(page, other)) == Right((other, page))
+    assert decodePandoc('{"pandoc-api-version":[1,21],"meta":{},"blocks":[]}') == Left(
+        "Incompatible API versions: encoded with [1, 21] but attempted to decode with [1, 24]."
+    )
+    assert decodePandoc('{"meta":{},"blocks":[]}') == Left(
+        "JSON missing pandoc-api-version."
+    )
+    assert decodePandoc('{"pandoc-api-version":[1,24],"meta":{},"blocks":[{"t":"Para","c":[3]}]}') == Left(
+        "Error in $.blocks[0].c[0]: expected an object with a \"t\", but found 3"
+    )
+    assert decodePandoc("x") `isinstance` Left
+    # (fields can also be a list, and keep their order)
+    assert (decodePandoc(
+        '{"pandoc-api-version":[1,24],"meta":[["b",{"t":"MetaBool","c":true}],["a",{"t":"MetaList","c":[]}]],"blocks":[]}'
+    ) |> T.cast$(T.Any)).x.meta.unMeta |> list == ["b", "a"]
+
+
+def test_show():
+    assert show(Cell(nullAttr, AlignLeft(), RowSpan(1), ColSpan(2), [])) == (
+        'Cell ("",[],[]) AlignLeft (RowSpan 1) (ColSpan 2) []'
+    )
+    assert show([(AlignLeft(), ColWidth(0.25))]) == "[(AlignLeft,ColWidth 0.25)]"
+    assert show(Meta({"b": MetaBool(True), "a": MetaString("x")})) == (
+        'Meta {unMeta = fromList [("a",MetaString "x"),("b",MetaBool True)]}'
+    )
+    assert Format("HTML") == Format("html") != Format("tex")
+    assert len({Format("HTML"), Format("html")}) == 1
+
+
+def test_read_is_linear():
+    """Space, Str, and others are constructors of several types, at every level."""
+    nested = reduce((x, _) => Emph([x, Space(), Str("a")]), range(40), Space())
+    assert readMaybe(show(nested), Inline) == Just(nested)
+
+
+def test_metadata():
+    page = (
+        doc("text")
+        |> setTitle$("A " + emph("title"))
+        |> setAuthors$(["Me", "You"])
+        |> setDate$("today")
+        |> setMeta$("n", {"b": True, "xs": ["a", para("p")]})
+    )
+    assert docTitle(page.meta) == [Str("A"), Space(), Emph([Str("title")])]
+    assert docAuthors(page.meta) == [[Str("Me")], [Str("You")]]
+    assert docDate(page.meta) == [Str("today")]
+    assert lookupMeta("n", page.meta) == Just(MetaMap({
+        "b": MetaBool(True),
+        "xs": MetaList([MetaString("a"), MetaBlocks([Para([Str("p")])])]),
+    }))
+    assert docTitle(deleteMeta("title", page).meta) == []
+    assert isNullMeta(nullMeta) and not isNullMeta(page.meta)
+    both = mappend(page, doc("more"))
+    assert both.meta == page.meta
+    assert both.blocks == [Plain([Str("text")]), Plain([Str("more")])]
+
+
+def test_fields():
+    xs = MF.fromList([("b", 1), ("a", 2)])
+    assert MF.toList(MF.insert("b", 3, xs)) == [("b", 3), ("a", 2)]
+    assert MF.toList(MF.insertWith((+), "a", 3, xs)) == [("b", 1), ("a", 5)]
+    assert MF.toList(MF.delete("b", xs)) == [("a", 2)]
+    assert MF.toList(MF.adjust((.*2), "a", xs)) == [("b", 1), ("a", 4)]
+    assert MF.alter(const(nothing), "a", xs) == MF.singleton("b", 1)
+    assert MF.lookup("c", MF.alter(const(Just(0)), "c", xs)) == Just(0)
+    assert MF.toList(MF.union(xs, {"a": 0, "c": 0})) == [("b", 1), ("a", 2), ("c", 0)]
+    assert MF.unionWith((+), xs, xs) == {"b": 2, "a": 4}
+    assert MF.foldrWithKey((k, x, acc) => k + str(x) + acc, "", xs) == "b1a2"
+    assert MF.filter((.>1), xs) == {"a": 2}
+    assert MF.traverseWithKey((k, x) => Just(k * x), xs) == Just({"b": "b", "a": "aa"})
+    assert MF.findWithDefault(9, "z", xs) == 9
+    assert (MF.size(xs), MF.null(xs), MF.member("a", xs)) == (2, False, True)
+    assert (MF.keys(xs), MF.elems(xs)) == (["b", "a"], [1, 2])
+
+
+# Walking:
+
+
+case def _upper:
+    type(x: Inline) -> Inline
+    case(Str(s)) = Str(s.upper())
+    case(Emph(xs)) = Strong(xs)
+    case(x) = x
+
+
+case def _strs:
+    type(x: Inline) -> T.List[str]
+    case(Str(s)) = [s]
+    case(_) = []
+
+
+def test_walk():
+    page = setTitle("t", doc(
+        para("a " + emph("b") + note("c"))
+        + bulletList(["d", "e"])
+        + simpleTable(["f"], [["g"]])
+    ))
+    changed = walk(Inline, _upper, page)
+    assert query(Inline, _strs, changed) == list("TABCDEFG")
+    assert queryWith(Inline, _strs, page) == list("tabcdefg")
+    assert query(Block, _ => 1, type Block[] `T.cast` []) |> show == "mempty"
+    assert walk(Inline, _upper, Emph([Str("x")])) == Strong([Str("X")])
+    assert walk(Inline, _upper, [Str("x")]) == [Str("X")]
+    assert walk(Inline, _upper, str_("x")) == str_("X")
+    assert walk(type Inline[], xs => xs[1:], page.blocks[0]) == Para(
+        [Space(), Emph([]), Note([Plain([])])]
+    )
+    assert walk(type Block[], xs => [*xs, HorizontalRule()], doc("x")).blocks == [
+        Plain([Str("x")]), HorizontalRule()
+    ]
+    assert unIO(walkM(Inline, IO .. const .. _upper, page)) == changed
+    assert walkM(Block, const(Nothing()), page) == Nothing()
+    assert walk(MetaValue, const(MetaBool(True)), page.meta) == Meta({
+        "title": MetaBool(True)
+    })
+    assert walk(Meta, const(nullMeta), page) == Pandoc(nullMeta, page.blocks)
+
+
+def test_walk_properties():
+    assert _holds(Pandoc, doc => walk(Inline, ident, doc) == doc)
+    assert _holds(Pandoc, doc => walk(type Block[], ident, doc) == doc)
+    assert _holds(
+        Pandoc, doc => query(Inline, _strs, walk(Inline, _upper, doc))
+        == [s.upper() for s in query(Inline, _strs, doc)]
+        or not query(Inline, _strs, doc)
+    )
+
+
+def test_directions():
+    case def unwrap:
+        type(x: Inline) -> Inline
+        case(Emph([x])) = x
+        case(x) = x
+
+    nested = Emph([Emph([Emph([Str("x"), Str("y")])])])
+    assert bottomUp(Inline, unwrap, nested) == Emph([Str("x"), Str("y")])
+    assert topDown(Inline, unwrap, nested) == Emph([Emph([Str("x"), Str("y")])])
+
+
+# Building:
+
+
+def test_inlines():
+    assert text("a  b\n c") == Inlines([
+        Str("a"), Space(), Str("b"), SoftBreak(), Str("c")
+    ])
+    assert "a" + str_("b") + "c " + " d" == Inlines([Str("abc"), Space(), Str("d")])
+    assert emph("a") + emph(" b") + strong("c") == Inlines([
+        Emph([Str("a"), Space(), Str("b")]), Strong([Str("c")])
+    ])
+    breaks = [space, softbreak, linebreak]
+    assert [toList(a + b) for a in breaks for b in breaks] == [
+        [Space()], [SoftBreak()], [LineBreak()],
+        [SoftBreak()], [SoftBreak()], [LineBreak()],
+        [LineBreak()], [LineBreak()], [LineBreak(), LineBreak()],
+    ]
+    assert trimInlines(" a b \n") == text("a b")
+    assert isNull(plain("")) and not isNull(para(""))
+    assert singleton(Str("a")) == fromList([Str("a")]) == text("a")
+    assert singleton(HorizontalRule()) == horizontalRule
+    assert _holds(Inlines, xs => xs + Inlines([]) == xs == Inlines([]) + xs)
+
+
+def test_tables():
+    def named(name: str, height: int, width: int) -> Cell =
+        cellWith((name, [], []), AlignDefault(), height, width, "")
+
+    def rows(*cells: T.Any) -> Row[] = [Row(nullAttr, list(row)) for row in cells]
+    heads = rows(
+        [named("a", 1, 1), named("b", 3, 2)], [named("c", 2, 2), named("d", 1, 1)]
+    )
+    final = rows([named("a", 1, 1), named("b", 2, 2)], [named("c", 1, 1)])
+    body = TableBody(
+        nullAttr,
+        RowHeadColumns(1),
+        rows([], [named("g", -7, 0), named("h", 4, 1)]),
+        rows([named("e", 4, 3), named("f", 4, 3)], [], [emptyCell]),
+    )
+    final_body = TableBody(
+        nullAttr,
+        RowHeadColumns(1),
+        rows([emptyCell] * 3, [named("g", 1, 1), named("h", 1, 1), emptyCell]),
+        rows([named("e", 3, 1), named("f", 3, 2)], [], []),
+    )
+    columns = [(AlignDefault(), ColWidthDefault())] * 3
+    made = table(
+        emptyCaption,
+        columns,
+        TableHead(nullAttr, heads),
+        [body],
+        TableFoot(nullAttr, heads),
+    )
+    assert made == singleton(Table(
+        nullAttr,
+        emptyCaption,
+        columns,
+        TableHead(nullAttr, final),
+        [final_body],
+        TableFoot(nullAttr, final),
+    ))
+    assert _holds(TableBody, x => (
+        normalizeTableBody(4, normalizeTableBody(4, x)) == normalizeTableBody(4, x)
+    ))
+    assert _holds(TableHead, x => (
+        [sum(c.colSpan for c in row.cells) for row in normalizeTableHead(4, x).rows[:1]]
+        == [4] * len(x.rows[:1])
+    ))
+
+
+def test_figures():
+    assert simpleFigure("c", "u", "t") == singleton(Figure(
+        nullAttr,
+        Caption(nothing, [Plain([Str("c")])]),
+        [Plain([Image(nullAttr, [], ("u", "t"))])],
+    ))
+    old = SimpleFigure(nullAttr, [Str("c")], ("u", "t"))
+    assert old == Para([Image(nullAttr, [Str("c")], ("u", "fig:t"))])
+    assert matchSimpleFigure(old) == Just((nullAttr, [Str("c")], ("u", "t")))
+    assert matchSimpleFigure(Para([])) == nothing
+
+
+# Filters:
+
+
+_filter = """
+import prelude
+from prelude.Text.Pandoc.JSON import *
+
+def change(form):
+    return lambda x: (
+        [Str(x.text), Str(form.x.name)] if isinstance(x, Str)
+        else [] if isinstance(x, Space)
+        else prelude.IO(lambda: Strong(x.inlines)) if isinstance(x, Emph)
+        else x
+    )
+
+prelude.unIO(toJSONFilterWith(Inline, change))
+"""
+
+
+def test_filter():
+    version = makeVersion([1, 23, 1])
+    page = doc(para("a " + emph("b c")))
+    done = subprocess.run(
+        [sys.executable, "-c", _filter, "html"],
+        input=encodePandoc(page, version),
+        stdout=subprocess.PIPE,
+        check=True,
+        cwd=str(Path(__file__).resolve().parent.parent.parent),
+    )
+    assert decodeVersioned(done.stdout) == Right((version, doc(Blocks([Para([
+        Str("a"), Str("html"), Strong([Str("b"), Str("html"), Str("c"), Str("html")])
+    ])]))))
+
+
+# Markdown:
+
+
+def test_commonmark():
+    assert _blocks(Cm, "# Hi *there*\n\n1) a\n2) b\n\n> `c` &amp;\n\n```py x\nd\n```\n") == [
+        Header(1, nullAttr, [Str("Hi"), Space(), Emph([Str("there")])]),
+        OrderedList(
+            (1, Decimal(), OneParen()), [[Plain([Str("a")])], [Plain([Str("b")])]]
+        ),
+        BlockQuote([Para([Code(nullAttr, "c"), Space(), Str("&")])]),
+        CodeBlock(("", ["py"], []), "d"),
+    ]
+    assert _blocks(Cm, "") == []
+    assert _blocks(Cm, "- a\n\n- b\n") == [
+        BulletList([[Para([Str("a")])], [Para([Str("b")])]])
+    ]
+    assert _blocks(Cm, "<b>\n\n![x](y 'z')<i>") == [
+        RawBlock(Format("html"), "<b>\n"),
+        Para(
+            [Image(nullAttr, [Str("x")], ("y", "z")), RawInline(Format("html"), "<i>")]
+        ),
+    ]
+
+
+def test_commonmark_extensions():
+    assert _blocks(Cm, 'x[^1] "~~y~~" $z$ :smile:\n\n[^1]: n\n', *(
+        footnoteSpec, smartPunctuationSpec, strikethroughSpec, mathSpec, emojiSpec
+    )) == [Para([
+        Str("x"), Note([Para([Str("n")])]), Space(),
+        Quoted(DoubleQuote(), [Strikeout([Str("y")])]), Space(),
+        Math(InlineMath(), "z"), Space(),
+        Span(("", ["emoji"], [("data-emoji", "smile")]), [Str("😄")]),
+    ])]
+    assert _blocks(Cm, "|a|b|\n|-:|-|\n|1|2|\n", pipeTableSpec) == toList(table(
+        emptyCaption,
+        [(AlignRight(), ColWidthDefault()), (AlignDefault(), ColWidthDefault())],
+        TableHead(nullAttr, [Row(nullAttr, [simpleCell("a"), simpleCell("b")])]),
+        [TableBody(nullAttr, RowHeadColumns(0), [], [
+            Row(nullAttr, [simpleCell("1"), simpleCell("2")])
+        ])],
+        TableFoot(nullAttr, []),
+    ))
+    assert _blocks(Cm, "- [x] a\n- [ ] b\n", taskListSpec) == [BulletList([
+        [Plain([Str("☒"), Space(), Str("a")])], [Plain([Str("☐"), Space(), Str("b")])]
+    ])]
+    assert _blocks(Cm, "a\n: b\n", definitionListSpec) == [
+        DefinitionList([([Str("a")], [[Plain([Str("b")])]])])
+    ]
+    assert _blocks(Cm, "> [!TIP]\n> x\n", alertSpec) == [Div(("", ["tip"], []), [
+        Div(("", ["title"], []), [Para([Str("Tip")])]), Para([Str("x")])
+    ])]
+    assert _blocks(
+        Cm, "::: {.a #b}\n# c {k=v}\n\n{.d}\ne\n:::\n", fencedDivSpec, attributesSpec
+    ) == [Div(("b", ["a"], []), [
+        Header(1, ("", [], [("k", "v")]), [Str("c")]),
+        Div(("", ["d"], [("wrapper", "1")]), [Para([Str("e")])]),
+    ])]
+
+
+def test_ranges():
+    assert _blocks(RangedCm, "*a*\n") == [Div(
+        ("", [], [("wrapper", "1"), ("data-pos", "1:1-2:1")]),
+        [Para([Span(
+            ("", [], [("wrapper", "1"), ("data-pos", "1:1-1:4")]), [Emph([Span(
+                ("", [], [("wrapper", "1"), ("data-pos", "1:2-1:3")]), [Str("a")]
+            )])]
+        )])],
+    )]
+
+
+def test_plain_text():
+    found: T.Any = commonmarkWith(
+        Cm,
+        mappend(smartPunctuationSpec, mappend(emojiSpec, defaultSyntaxSpec)),
+        "",
+        "'a' **b** `c` :smile:",
+    )
+    assert toPlainText(found.x) == "‘a’ b c :smile:"
+
+
+@pytest.mark.skipif(shutil.which("pandoc") is None, reason="there's no pandoc here")
+def test_with_pandoc():
+    """What pandoc itself reads and writes is the same."""
+    source = "# Hi *x*\n\n1. a `b`\n\n   > c\n\n[l](u 't') <!-- x -->\n\n***\n"
+
+    def pandoc(given: bytes, *args: str) -> bytes =
+        subprocess.run(
+            ["pandoc", *args], input=given, stdout=subprocess.PIPE, check=True
+        ).stdout
+
+    found: T.Any = commonmark(Cm, "", source)
+    version, page = T.cast(
+        T.Any, decodeVersioned(pandoc(source.encode(), "-f", "commonmark", "-t", "json"))
+    ).x
+    assert doc(found.x.unCm) == page
+    native = pandoc(encodePandoc(page, version), "-f", "json", "-t", "native")
+    assert readMaybe(native.decode(), type Block[]) == Just(page.blocks)

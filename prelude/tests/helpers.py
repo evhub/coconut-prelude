@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfe9c0b40
+# __coconut_hash__ = 0xabba2e07
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/helpers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -85,55 +85,79 @@ if not TYPE_CHECKING:
 
 # Compiled Coconut: -----------------------------------------------------------
 
+if not TYPE_CHECKING and _coconut_sys.version_info < (3, 11):
+    BaseExceptionGroup, ExceptionGroup = _coconut.BaseExceptionGroup, _coconut.ExceptionGroup
 
 
 import os  #3 (line in Coconut source)
-if TYPE_CHECKING:  #4 (line in Coconut source)
-    import typing as T  #4 (line in Coconut source)
-else:  #4 (line in Coconut source)
-    try:  #4 (line in Coconut source)
-        T = _coconut.typing  #4 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #4 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #4 (line in Coconut source)
+import sys  #4 (line in Coconut source)
+from types import ModuleType  #5 (line in Coconut source)
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
-import pytest  #6 (line in Coconut source)
+import coconut.api  #8 (line in Coconut source)
+from coconut.command import Command  #9 (line in Coconut source)
+import pytest  #10 (line in Coconut source)
 
 
-def raised(thunk: _coconut.typing.Callable[[], T.Any]) -> _coconut.typing.Optional[BaseException]:  #9 (line in Coconut source)
+def raised(thunk: _coconut.typing.Callable[[], T.Any]) -> _coconut.typing.Optional[BaseException]:  #13 (line in Coconut source)
     """
     The exception that calling thunk raises (even one, like SystemExit,
     that isn't an Exception), or None if it returns.
-    """  #13 (line in Coconut source)
-    try:  #14 (line in Coconut source)
-        thunk()  #15 (line in Coconut source)
-    except BaseException as err:  #16 (line in Coconut source)
-        return err  #17 (line in Coconut source)
-    return None  #18 (line in Coconut source)
+    """  #17 (line in Coconut source)
+    try:  #18 (line in Coconut source)
+        thunk()  #19 (line in Coconut source)
+    except BaseException as err:  #20 (line in Coconut source)
+        return err  #21 (line in Coconut source)
+    return None  #22 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(raised)  #9 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(raised)  #13 (line in Coconut source)
 
 
-@_coconut_tco  #21 (line in Coconut source)
-def posix(path: str) -> str:  #21 (line in Coconut source)
-    """A path with /s, wherever the tests run."""  #22 (line in Coconut source)
-    return _coconut_tail_call_of(path.replace)(os.sep, "/")  #23 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def posix(path: str) -> str:  #25 (line in Coconut source)
+    """A path with /s, wherever the tests run."""  #26 (line in Coconut source)
+    return _coconut_tail_call_of(path.replace)(os.sep, "/")  #27 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(posix)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posix)  #25 (line in Coconut source)
 
 
-@_coconut_tco  #26 (line in Coconut source)
-def native(path: str) -> str:  #26 (line in Coconut source)
-    """A path with this system's separators, from one with /s."""  #27 (line in Coconut source)
-    return _coconut_tail_call_of(path.replace)("/", os.sep)  #28 (line in Coconut source)
+@_coconut_tco  #30 (line in Coconut source)
+def native(path: str) -> str:  #30 (line in Coconut source)
+    """A path with this system's separators, from one with /s."""  #31 (line in Coconut source)
+    return _coconut_tail_call_of(path.replace)("/", os.sep)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(native)  #26 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(native)  #30 (line in Coconut source)
 
 
-needs_posix_paths = pytest.mark.skipif(  #31 (line in Coconut source)
-    os.name == "nt",  #32 (line in Coconut source)
-    reason="these are POSIX's paths, which mean something else on Windows")  #33 (line in Coconut source)
-needs_sh = pytest.mark.skipif(  #35 (line in Coconut source)
-    os.name == "nt", reason="the commands are written for sh, which Windows doesn't have")  #36 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def compiled(  #35 (line in Coconut source)
+    monkeypatch: T.Any,  #36 (line in Coconut source)
+    code: str,  #37 (line in Coconut source)
+    name: str="generated"  #38 (line in Coconut source)
+    ) -> T.Dict[str, T.Any]:  #39 (line in Coconut source)
+    """What a module of strict Coconut defines."""  #40 (line in Coconut source)
+    state = Command()  #41 (line in Coconut source)
+    coconut.api.setup(target="sys", strict=True, state=state)  #42 (line in Coconut source)
+    made = ModuleType(name)  #43 (line in Coconut source)
+    monkeypatch.setitem(sys.modules, name, made)  #44 (line in Coconut source)
+    exec(coconut.api.parse(code, "sys", state=state), vars(made))  # NOQA (what it's for)  #45 (line in Coconut source)
+    return _coconut_tail_call_of(vars)(made)  #46 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compiled)  #35 (line in Coconut source)
+
+
+needs_posix_paths = pytest.mark.skipif(  #49 (line in Coconut source)
+    os.name == "nt",  #50 (line in Coconut source)
+    reason="these are POSIX's paths, which mean something else on Windows")  #51 (line in Coconut source)
+needs_sh = pytest.mark.skipif(  #53 (line in Coconut source)
+    os.name == "nt", reason="the commands are written for sh, which Windows doesn't have")  #54 (line in Coconut source)

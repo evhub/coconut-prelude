@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef0493de
+# __coconut_hash__ = 0xc11e739f
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Acid/Common.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -384,6 +384,9 @@ class Update(_coconut_data_fields_Update[_coconut_typevar_S_0, _coconut_typevar_
         __replace__ = _coconut.data_copy_replace  #118 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unUpdate, event,) = _coconut.data_field_getters(2)  #118 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #118 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #118 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #118 (line in Coconut source)
+        __iter_getitem__ = None  #118 (line in Coconut source)
     def __new__(cls, unUpdate: State[_coconut_typevar_S_0, _coconut_typevar_A_1], event: _coconut.typing.Optional[Event]=None):  #118 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (unUpdate, event))  #118 (line in Coconut source)
     if not TYPE_CHECKING:  #118 (line in Coconut source)
@@ -435,6 +438,9 @@ class Query(_coconut_data_fields_Query[_coconut_typevar_S_1, _coconut_typevar_A_
         __replace__ = _coconut.data_copy_replace  #127 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unQuery, event,) = _coconut.data_field_getters(2)  #127 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #127 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #127 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #127 (line in Coconut source)
+        __iter_getitem__ = None  #127 (line in Coconut source)
     def __new__(cls, unQuery: Reader[_coconut_typevar_S_1, _coconut_typevar_A_2], event: _coconut.typing.Optional[Event]=None):  #127 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (unQuery, event))  #127 (line in Coconut source)
     if not TYPE_CHECKING:  #127 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6dbbf83c
+# __coconut_hash__ = 0x895aa70f
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Servant/API/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -227,6 +227,9 @@ class Several(_coconut_data_fields_Several[_coconut_typevar_S_1, _coconut_typeva
         __replace__ = _coconut.data_copy_replace  #65 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (apis,) = _coconut.data_field_getters(1)  #65 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #65 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #65 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #65 (line in Coconut source)
+        __iter_getitem__ = None  #65 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('apis',))  #65 (line in Coconut source)
 
 _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #73 (line in Coconut source)
@@ -276,6 +279,9 @@ class Under(_coconut_data_fields_Under[_coconut_typevar_S_2, _coconut_typevar_C_
         __replace__ = _coconut.data_copy_replace  #73 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path, api,) = _coconut.data_field_getters(2)  #73 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #73 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #73 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #73 (line in Coconut source)
+        __iter_getitem__ = None  #73 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path', 'api'))  #73 (line in Coconut source)
 
 _coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #83 (line in Coconut source)
@@ -413,6 +419,9 @@ class Steps(_coconut_data_fields_Steps[_coconut_typevar_S_4, _coconut_typevar_C_
         __replace__ = _coconut.data_copy_replace  #147 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (parts,) = _coconut.data_field_getters(1)  #147 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #147 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #147 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #147 (line in Coconut source)
+        __iter_getitem__ = None  #147 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parts',))  #147 (line in Coconut source)
 
 if TYPE_CHECKING:  #151 (line in Coconut source)
@@ -536,6 +545,9 @@ class CaptureOf(_coconut_data_fields_CaptureOf[_coconut_typevar_S_5, _coconut_ty
         __replace__ = _coconut.data_copy_replace  #159 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (mods, captureName, captureType,) = _coconut.data_field_getters(3)  #159 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #159 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #159 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #159 (line in Coconut source)
+        __iter_getitem__ = None  #159 (line in Coconut source)
     linkArgs = 1  #168 (line in Coconut source)
 
 
@@ -630,6 +642,9 @@ class CaptureAll(_coconut_data_fields_CaptureAll[_coconut_typevar_A_7],  #200 (l
         __replace__ = _coconut.data_copy_replace  #200 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (captureName, captureType,) = _coconut.data_field_getters(2)  #200 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #200 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #200 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #200 (line in Coconut source)
+        __iter_getitem__ = None  #200 (line in Coconut source)
     linkArgs = 1  #208 (line in Coconut source)
 
 
@@ -685,6 +700,9 @@ class QueryParamOf(_coconut_data_fields_QueryParamOf[_coconut_typevar_S_6, _coco
         __replace__ = _coconut.data_copy_replace  #211 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (mods, paramName, paramType,) = _coconut.data_field_getters(3)  #211 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #211 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #211 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #211 (line in Coconut source)
+        __iter_getitem__ = None  #211 (line in Coconut source)
     linkArgs = 1  #220 (line in Coconut source)
 
 
@@ -802,6 +820,9 @@ class QueryParams(_coconut_data_fields_QueryParams[_coconut_typevar_A_13],  #267
         __replace__ = _coconut.data_copy_replace  #267 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (paramName, paramType,) = _coconut.data_field_getters(2)  #267 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #267 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #267 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #267 (line in Coconut source)
+        __iter_getitem__ = None  #267 (line in Coconut source)
     linkArgs = 1  #275 (line in Coconut source)
 
 
@@ -832,6 +853,9 @@ class QueryFlag(_coconut.NamedTuple("QueryFlag", [("paramName", 'str')]), Combin
         __replace__ = _coconut.data_copy_replace  #278 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (paramName,) = _coconut.data_field_getters(1)  #278 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #278 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #278 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #278 (line in Coconut source)
+        __iter_getitem__ = None  #278 (line in Coconut source)
     linkArgs = 1  #283 (line in Coconut source)
 
 
@@ -862,6 +886,9 @@ class QueryString(_coconut.collections.namedtuple("QueryString", ()), Combinator
         __repr__ = _coconut.data_fields_repr  #286 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #286 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #286 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #286 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #286 (line in Coconut source)
+        __iter_getitem__ = None  #286 (line in Coconut source)
 
 _coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #293 (line in Coconut source)
 _coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #293 (line in Coconut source)
@@ -915,6 +942,9 @@ class HeaderOf(_coconut_data_fields_HeaderOf[_coconut_typevar_S_7, _coconut_type
         __replace__ = _coconut.data_copy_replace  #293 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (mods, headerName, headerType,) = _coconut.data_field_getters(3)  #293 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #293 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #293 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #293 (line in Coconut source)
+        __iter_getitem__ = None  #293 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mods', 'headerName', 'headerType'))  #293 (line in Coconut source)
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #304 (line in Coconut source)
@@ -1009,6 +1039,9 @@ class Host(_coconut.NamedTuple("Host", [("hostName", 'str')]), Combinator[T.Tupl
         __replace__ = _coconut.data_copy_replace  #347 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (hostName,) = _coconut.data_field_getters(1)  #347 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #347 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #347 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #347 (line in Coconut source)
+        __iter_getitem__ = None  #347 (line in Coconut source)
     serverArgs = 0  #352 (line in Coconut source)
     clientArgs = 0  #353 (line in Coconut source)
 
@@ -1067,6 +1100,9 @@ class ReqBodyOf(_coconut_data_fields_ReqBodyOf[_coconut_typevar_S_8, _coconut_ty
         __replace__ = _coconut.data_copy_replace  #356 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (mods, contentTypes, bodyType,) = _coconut.data_field_getters(3)  #356 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #356 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #356 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #356 (line in Coconut source)
+        __iter_getitem__ = None  #356 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('mods', 'contentTypes', 'bodyType'))  #356 (line in Coconut source)
 
 if TYPE_CHECKING:  #367 (line in Coconut source)
@@ -1169,6 +1205,9 @@ class RemoteHost(_coconut.collections.namedtuple("RemoteHost", ()), Combinator[T
         __repr__ = _coconut.data_fields_repr  #397 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #397 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #397 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #397 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #397 (line in Coconut source)
+        __iter_getitem__ = None  #397 (line in Coconut source)
     clientArgs = 0  #402 (line in Coconut source)
 
 
@@ -1195,6 +1234,9 @@ class IsSecure(_coconut.collections.namedtuple("IsSecure", ()), Combinator[T.Tup
         __repr__ = _coconut.data_fields_repr  #405 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #405 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #405 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #405 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #405 (line in Coconut source)
+        __iter_getitem__ = None  #405 (line in Coconut source)
     clientArgs = 0  #410 (line in Coconut source)
 
 
@@ -1221,6 +1263,9 @@ class HttpVersion(_coconut.collections.namedtuple("HttpVersion", ()), Combinator
         __repr__ = _coconut.data_fields_repr  #413 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #413 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #413 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #413 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #413 (line in Coconut source)
+        __iter_getitem__ = None  #413 (line in Coconut source)
     clientArgs = 0  #418 (line in Coconut source)
 
 
@@ -1247,6 +1292,9 @@ class Vault(_coconut.collections.namedtuple("Vault", ()), Combinator[T.Tuple[_Va
         __repr__ = _coconut.data_fields_repr  #421 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #421 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #421 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #421 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #421 (line in Coconut source)
+        __iter_getitem__ = None  #421 (line in Coconut source)
     clientArgs = 0  #426 (line in Coconut source)
 
 
@@ -1288,6 +1336,9 @@ class WithResource(_coconut_data_fields_WithResource[_coconut_typevar_A_22], Com
         __replace__ = _coconut.data_copy_replace  #429 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (resourceType,) = _coconut.data_field_getters(1)  #429 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #429 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #429 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #429 (line in Coconut source)
+        __iter_getitem__ = None  #429 (line in Coconut source)
     clientArgs = 0  #435 (line in Coconut source)
 
 
@@ -1318,6 +1369,9 @@ class Summary(_coconut.NamedTuple("Summary", [("description", 'str')]), Combinat
         __replace__ = _coconut.data_copy_replace  #438 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (description,) = _coconut.data_field_getters(1)  #438 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #438 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #438 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #438 (line in Coconut source)
+        __iter_getitem__ = None  #438 (line in Coconut source)
     serverArgs = 0  #443 (line in Coconut source)
     clientArgs = 0  #444 (line in Coconut source)
 
@@ -1350,6 +1404,9 @@ class Description(_coconut.NamedTuple("Description", [("description", 'str')]), 
         __replace__ = _coconut.data_copy_replace  #447 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (description,) = _coconut.data_field_getters(1)  #447 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #447 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #447 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #447 (line in Coconut source)
+        __iter_getitem__ = None  #447 (line in Coconut source)
     serverArgs = 0  #453 (line in Coconut source)
     clientArgs = 0  #454 (line in Coconut source)
 
@@ -1382,6 +1439,9 @@ class OperationId(_coconut.NamedTuple("OperationId", [("operationId", 'str')]), 
         __replace__ = _coconut.data_copy_replace  #457 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (operationId,) = _coconut.data_field_getters(1)  #457 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #457 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #457 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #457 (line in Coconut source)
+        __iter_getitem__ = None  #457 (line in Coconut source)
     serverArgs = 0  #463 (line in Coconut source)
     clientArgs = 0  #464 (line in Coconut source)
 
@@ -1426,6 +1486,9 @@ class Fragment(_coconut_data_fields_Fragment[_coconut_typevar_A_23], Combinator[
         __replace__ = _coconut.data_copy_replace  #467 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fragmentType,) = _coconut.data_field_getters(1)  #467 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #467 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #467 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #467 (line in Coconut source)
+        __iter_getitem__ = None  #467 (line in Coconut source)
     serverArgs = 0  #473 (line in Coconut source)
     clientArgs = 0  #474 (line in Coconut source)
     linkArgs = 1  #475 (line in Coconut source)
@@ -1459,6 +1522,9 @@ class WithNamedContext(_coconut.NamedTuple("WithNamedContext", [("contextName", 
         __replace__ = _coconut.data_copy_replace  #478 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (contextName,) = _coconut.data_field_getters(1)  #478 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #478 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #478 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #478 (line in Coconut source)
+        __iter_getitem__ = None  #478 (line in Coconut source)
     serverArgs = 0  #484 (line in Coconut source)
     clientArgs = 0  #485 (line in Coconut source)
 
@@ -1548,6 +1614,9 @@ class BasicAuth(_coconut_data_fields_BasicAuth[_coconut_typevar_A_24],  #499 (li
         __replace__ = _coconut.data_copy_replace  #499 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (realm, userType,) = _coconut.data_field_getters(2)  #499 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #499 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #499 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #499 (line in Coconut source)
+        __iter_getitem__ = None  #499 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('realm', 'userType'))  #499 (line in Coconut source)
 
 _coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #510 (line in Coconut source)
@@ -1645,6 +1714,9 @@ class AuthProtect(_coconut_data_fields_AuthProtect[_coconut_typevar_A_26],  #517
         __replace__ = _coconut.data_copy_replace  #517 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (tag, userType,) = _coconut.data_field_getters(2)  #517 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #517 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #517 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #517 (line in Coconut source)
+        __iter_getitem__ = None  #517 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tag', 'userType'))  #517 (line in Coconut source)
 
 _coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #531 (line in Coconut source)
@@ -1703,6 +1775,9 @@ class Verb(_coconut_data_fields_Verb[_coconut_typevar_A_27],  #531 (line in Coco
         __replace__ = _coconut.data_copy_replace  #531 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (method, status, contentTypes, result,) = _coconut.data_field_getters(4)  #531 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #531 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #531 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #531 (line in Coconut source)
+        __iter_getitem__ = None  #531 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('method', 'status', 'contentTypes', 'result'))  #531 (line in Coconut source)
 
 _coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #549 (line in Coconut source)
@@ -1862,6 +1937,9 @@ class NoContentVerb(_coconut.NamedTuple("NoContentVerb", [("method", 'StdMethod'
         __replace__ = _coconut.data_copy_replace  #600 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (method,) = _coconut.data_field_getters(1)  #600 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #600 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #600 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #600 (line in Coconut source)
+        __iter_getitem__ = None  #600 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('method',))  #600 (line in Coconut source)
 
 GetNoContent = NoContentVerb(GET())  #608 (line in Coconut source)
@@ -1952,6 +2030,9 @@ class UVerb(_coconut.NamedTuple("UVerb", [("method", 'StdMethod'), ("contentType
         __replace__ = _coconut.data_copy_replace  #626 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (method, contentTypes, results,) = _coconut.data_field_getters(3)  #626 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #626 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #626 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #626 (line in Coconut source)
+        __iter_getitem__ = None  #626 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('method', 'contentTypes', 'results'))  #626 (line in Coconut source)
 
 class Raw(_coconut.collections.namedtuple("Raw", ()), Api[Application, T.Callable[[T.Any,], ClientM[Response[bytes]]]]):  #639 (line in Coconut source)
@@ -1980,6 +2061,9 @@ class Raw(_coconut.collections.namedtuple("Raw", ()), Api[Application, T.Callabl
         __repr__ = _coconut.data_fields_repr  #639 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #639 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #639 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #639 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #639 (line in Coconut source)
+        __iter_getitem__ = None  #639 (line in Coconut source)
 
 class EmptyAPI(_coconut.collections.namedtuple("EmptyAPI", ()), Api[T.Any, T.Any]):  #647 (line in Coconut source)
     """
@@ -2006,6 +2090,9 @@ class EmptyAPI(_coconut.collections.namedtuple("EmptyAPI", ()), Api[T.Any, T.Any
         __repr__ = _coconut.data_fields_repr  #647 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #647 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #647 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #647 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #647 (line in Coconut source)
+        __iter_getitem__ = None  #647 (line in Coconut source)
 
 class NamedRoutes(_coconut.NamedTuple("NamedRoutes", [("routes", 'T.Any')]), Api[T.Any, T.Any]):  #654 (line in Coconut source)
     """
@@ -2046,6 +2133,9 @@ class NamedRoutes(_coconut.NamedTuple("NamedRoutes", [("routes", 'T.Any')]), Api
         __replace__ = _coconut.data_copy_replace  #654 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (routes,) = _coconut.data_field_getters(1)  #654 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #654 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #654 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #654 (line in Coconut source)
+        __iter_getitem__ = None  #654 (line in Coconut source)
 
     def named(self) -> T.Dict[str, Api[T.Any, T.Any]]:  #673 (line in Coconut source)
         """The routes, by name, in the order that they were written in."""  #674 (line in Coconut source)
@@ -2118,6 +2208,9 @@ class StreamOf(_coconut_data_fields_StreamOf[_coconut_typevar_A_30],  #681 (line
         __replace__ = _coconut.data_copy_replace  #681 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (method, status, framing, contentType, result,) = _coconut.data_field_getters(5)  #681 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #681 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #681 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #681 (line in Coconut source)
+        __iter_getitem__ = None  #681 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('method', 'status', 'framing', 'contentType', 'result'))  #681 (line in Coconut source)
 
 _coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #693 (line in Coconut source)
@@ -2228,6 +2321,9 @@ class StreamBody(_coconut_data_fields_StreamBody[_coconut_typevar_A_34],  #731 (
         __replace__ = _coconut.data_copy_replace  #731 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (framing, contentType, bodyType,) = _coconut.data_field_getters(3)  #731 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #731 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #731 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #731 (line in Coconut source)
+        __iter_getitem__ = None  #731 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('framing', 'contentType', 'bodyType'))  #731 (line in Coconut source)
 
 class Route(_coconut.NamedTuple("Route", [("parts", 'T.Tuple[T.Any, ...]'), ("endpoint", 'Api[T.Any, T.Any]'), ("handle", '_coconut.typing.Callable[[T.Any, T.Tuple[T.Any, ...]], T.Any]')])):  #747 (line in Coconut source)

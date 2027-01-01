@@ -1,0 +1,75 @@
+"""
+Codec.Xlsx.Types.SheetViews (the xlsx package): how a sheet is shown: how
+large, which rows and columns stay where they are, and what's selected.
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Common import CellRef, SqRef
+from prelude.Codec.Xlsx.Types.Internal import NONE, Attribute, Part
+
+type SheetViewType = T.Literal["normal", "pageBreakPreview", "pageLayout"]
+type PaneType = T.Literal["bottomLeft", "bottomRight", "topLeft", "topRight"]
+type PaneState = T.Literal["frozen", "frozenSplit", "split"]
+
+
+data Pane(
+    xSplit: float? = None,
+    ySplit: float? = None,
+    topLeftCell: CellRef? = None,
+    activePane: PaneType? = None,
+    state: PaneState? = None,
+) from Part:
+    """
+    data Pane
+    -- Pane(ySplit=1, topLeftCell="A2", activePane="bottomLeft", state="frozen")
+    -- keeps the first row where it is
+    """
+
+
+data Selection(
+    pane: PaneType? = None,
+    activeCell: CellRef? = None,
+    activeCellId: int? = None,
+    sqref: SqRef? = None,
+) from Part:
+    """data Selection"""
+
+
+data SheetView(
+    windowProtection: bool? = None,
+    showFormulas: bool? = None,
+    showGridLines: bool? = None,
+    showRowColHeaders: bool? = None,
+    showZeros: bool? = None,
+    rightToLeft: bool? = None,
+    tabSelected: bool? = None,
+    showRuler: bool? = None,
+    showOutlineSymbols: bool? = None,
+    defaultGridColor: bool? = None,
+    showWhiteSpace: bool? = None,
+    view: SheetViewType? = None,
+    topLeftCell: CellRef? = None,
+    colorId: int? = None,
+    zoomScale: int? = None,
+    zoomScaleNormal: int? = None,
+    zoomScaleSheetLayoutView: int? = None,
+    zoomScalePageLayoutView: int? = None,
+    workbookViewId: T.Annotated[int, Attribute(always=True)] = 0,
+    pane: Pane? = None,
+    selection: Selection[] = NONE,
+) from Part:
+    """
+    data SheetView
+    -- view is Haskell's sheetViewType
+    """
+
+
+__all__ = [
+    "SheetViewType",
+    "PaneType",
+    "PaneState",
+    "Pane",
+    "Selection",
+    "SheetView",
+]

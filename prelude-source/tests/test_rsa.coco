@@ -18,6 +18,9 @@ from prelude.Crypto.Hash.Algorithms import (
     SHA512,
     SHAKE128,
 )
+from prelude.Crypto.PubKey.ECC.Generate import generateQ
+from prelude.Crypto.PubKey.ECC.Prim import encodePoint
+from prelude.Crypto.PubKey.ECC.Types import getCurveByName, SEC_p256r1
 from prelude.Crypto.PubKey.MaskGenFunction import mgf1
 from prelude.Crypto.PubKey.RSA import (
     Error,
@@ -42,7 +45,7 @@ from prelude.Crypto.PubKey.RSA.Types import (
 import prelude.Crypto.PubKey.RSA.OAEP as OAEP
 import prelude.Crypto.PubKey.RSA.PKCS15 as PKCS15
 import prelude.Crypto.PubKey.RSA.PSS as PSS
-from prelude.Data.X509 import PrivKeyRSA, PubKeyRSA, PubKeyUnknown
+from prelude.Data.X509 import PrivKeyEC, PrivKeyRSA, PubKeyEC, PubKeyRSA
 from prelude.Data.X509.Memory import readKeyFileFromMemory, readPubKeyFileFromMemory
 from prelude.tests.helpers import raised
 
@@ -239,9 +242,11 @@ def test_pem():
 
 
 def test_other_pem():
-    [PubKeyUnknown(oid, bits)] = readPubKeyFileFromMemory(ec_public)
-    assert (oid, len(bits)) == ((1, 2, 840, 10045, 2, 1), 65)
-    assert readKeyFileFromMemory(ec_private) == []
+    [PubKeyEC(name, point)] = readPubKeyFileFromMemory(ec_public)
+    [PrivKeyEC(other, d)] = readKeyFileFromMemory(ec_private)
+    assert name == other == SEC_p256r1()
+    curve = getCurveByName(name)
+    assert point == encodePoint(curve, generateQ(curve, d))
     assert readKeyFileFromMemory(encrypted) == []
     assert readKeyFileFromMemory(b"nothing") == []
     assert (
@@ -249,7 +254,7 @@ def test_other_pem():
     )
     assert (
         len(readKeyFileFromMemory(ec_private + rsa_private + encrypted + pkcs8_private))
-        == 2
+        == 3
     )
     # one that was cut off, and one that isn't a key at all
     assert readKeyFileFromMemory(_pem("RSA PRIVATE KEY", "\nMIIBOgIBAAJBAOoo\n")) == []

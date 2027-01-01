@@ -1,0 +1,85 @@
+"""
+Codec.Xlsx.Types.Cell (the xlsx package): what's in a cell.
+
+    Cell(value=CellDouble(3), formula=simpleCellFormula("A1+A2"))
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Comment import Comment
+from prelude.Codec.Xlsx.Types.Common import CellRef, CellValue, Formula
+
+#: newtype SharedFormulaIndex = SharedFormulaIndex Int
+type SharedFormulaIndex = int
+
+
+union FormulaExpression:
+    """
+    data FormulaExpression = NormalFormula Formula | SharedFormula SharedFormulaIndex
+    """
+    data NormalFormula(formula: Formula)
+    data SharedFormula(index: SharedFormulaIndex)
+
+
+data CellFormula(
+    expression: FormulaExpression,
+    assignsToName: bool = False,
+    calculate: bool = False,
+):
+    """
+    data CellFormula
+    -- calculate is whether it has to be worked out whenever anything changes
+    """
+
+
+data SharedFormulaOptions(ref: CellRef, expression: Formula):
+    """
+    data SharedFormulaOptions
+    -- a formula for a whole range, which changes from cell to cell as it would
+    -- if it was copied
+    """
+
+
+def simpleCellFormula(formula: Formula) -> CellFormula =
+    """
+    simpleCellFormula :: Text -> CellFormula
+    """
+    CellFormula(NormalFormula(formula))
+
+
+def sharedFormulaByIndex(i: SharedFormulaIndex) -> CellFormula =
+    """
+    sharedFormulaByIndex :: SharedFormulaIndex -> CellFormula
+    """
+    CellFormula(SharedFormula(i))
+
+
+data Cell(
+    style: int? = None,
+    value: CellValue? = None,
+    comment: Comment? = None,
+    formula: CellFormula? = None,
+):
+    """
+    data Cell
+    -- its style is a position in the StyleSheet's cellXfs, and its value, if it
+    -- has a formula, the result of the last time that was worked out
+    """
+
+
+#: type CellMap = Map (RowIndex, ColumnIndex) Cell
+type CellMap = T.Mapping[(int; int), Cell]
+
+
+__all__ = [
+    "SharedFormulaIndex",
+    "FormulaExpression",
+    "NormalFormula",
+    "SharedFormula",
+    "CellFormula",
+    "SharedFormulaOptions",
+    "simpleCellFormula",
+    "sharedFormulaByIndex",
+    "Cell",
+    "CellMap",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1f7f3daf
+# __coconut_hash__ = 0x21d7f867
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Katip/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -216,6 +216,9 @@ class Namespace(_coconut.NamedTuple("Namespace", [("unNamespace", '_coconut.typi
         __replace__ = _coconut.data_copy_replace  #71 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unNamespace,) = _coconut.data_field_getters(1)  #71 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #71 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #71 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #71 (line in Coconut source)
+        __iter_getitem__ = None  #71 (line in Coconut source)
     if not TYPE_CHECKING:  #71 (line in Coconut source)
         def __new__(cls, unNamespace: _coconut.typing.Sequence[str]=()):  #71 (line in Coconut source)
             return _coconut.tuple.__new__(cls, (unNamespace,))  #71 (line in Coconut source)
@@ -1606,6 +1609,9 @@ class SimpleLogPayload(_coconut.NamedTuple("SimpleLogPayload", [("unSimpleLogPay
         __replace__ = _coconut.data_copy_replace  #455 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unSimpleLogPayload,) = _coconut.data_field_getters(1)  #455 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #455 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #455 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #455 (line in Coconut source)
+        __iter_getitem__ = None  #455 (line in Coconut source)
     def __new__(cls, unSimpleLogPayload: T.Mapping[str, T.Any]=_coconut_frozendict()):  #455 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (unSimpleLogPayload,))  #455 (line in Coconut source)
     if not TYPE_CHECKING:  #455 (line in Coconut source)
@@ -2410,6 +2416,9 @@ class KatipT(_coconut_data_fields_KatipT[_coconut_typevar_M_0, _coconut_typevar_
         __replace__ = _coconut.data_copy_replace  #757 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unKatipT,) = _coconut.data_field_getters(1)  #757 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #757 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #757 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #757 (line in Coconut source)
+        __iter_getitem__ = None  #757 (line in Coconut source)
 
     @staticmethod  #763 (line in Coconut source)
     def __getLogEnv__() -> KatipT:  #764 (line in Coconut source)

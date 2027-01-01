@@ -1,0 +1,27 @@
+"""Crypto.PubKey.ECC.Generate (the crypton package): new keys for ECDSA."""
+
+from prelude.base.io import IO
+from prelude.Crypto.PubKey.ECC.ECDSA import PrivateKey, PublicKey
+from prelude.Crypto.PubKey.ECC.Prim import pointBaseMul, scalarGenerate
+from prelude.Crypto.PubKey.ECC.Types import AnyPoint, Curve
+
+
+def generateQ(curve: Curve, d: int) -> AnyPoint =
+    """
+    generateQ :: Curve -> Integer -> Point
+    -- a private number's public point
+    """
+    pointBaseMul(curve, d)
+
+
+def generate(curve: Curve) -> IO[(PublicKey; PrivateKey)] =
+    """generate :: MonadRandom m => Curve -> m (PublicKey, PrivateKey)"""
+    scalarGenerate(curve).__fmap__(
+        d => (PublicKey(curve, generateQ(curve, d)), PrivateKey(curve, d))
+    )
+
+
+__all__ = [
+    "generateQ",
+    "generate",
+]

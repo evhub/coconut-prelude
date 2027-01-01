@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev133', '39', True)
+_coconut_header_info = ('3.4.0-post_dev135', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -795,6 +795,19 @@ class _coconut:
         method = _coconut.next_data_method(self, "__rmul__", _coconut.data_rmul)
         return _coconut.NotImplemented if method is None else method(other)
     @staticmethod
+    def unannotate_match(func):
+        """Remove the annotations of the parameters that the given pattern-matching function matches its patterns against, which are only for type checkers."""
+        if _coconut_sys.version_info >= (3, 14):
+            if func.__annotate__ is not None:
+                _coconut_annotate_match(func)
+        elif _coconut.getattr(func, "__annotations__", None):
+            func.__annotations__ = {"return": func.__annotations__["return"]} if "return" in func.__annotations__ else {}
+    def data_reversed(self):
+        """The __reversed__ of a data type with base classes, which goes through its own __len__ and __getitem__, as reversed does for a data type without any, rather than being the one that they define, if any."""
+        return (self[i] for i in _coconut.range(_coconut.len(self) - 1, -1, -1))
+    data_reversed._coconut_is_derived = True
+    data_reversed = staticmethod(data_reversed)
+    @staticmethod
     def data_fields_make(cls, iterable, _new=tuple.__new__, _tuple=tuple, _len=len):
         """The _make of a data type, which counts the fields it gets without going through its __len__ (which namedtuple's goes through)."""
         fields = _tuple(iterable)
@@ -820,6 +833,13 @@ class _coconut:
     def data_fields_repr(self):
         """The __repr__ of a data type, which gets its fields without going through its __len__ and __iter__ (which namedtuple's goes through on PyPy 2)."""
         return self.__class__.__name__ + "(" + ", ".join(_coconut.map("%s=%r".__mod__, _coconut.zip(self._fields, _coconut.tuple.__iter__(self)))) + ")"
+    @staticmethod
+    def runtime_checkable(cls):
+        """What the class that an &: makes is decorated with, which is typing.runtime_checkable if all of the protocols that it's an intersection of are runtime-checkable, since inheriting from protocols that are isn't enough (isinstance gives a DeprecationWarning on Python 3.15+, and will raise a TypeError on 3.20+), and otherwise does nothing (but type checkers always see it as typing.runtime_checkable)."""
+        for base in cls.__bases__:
+            if base is not _coconut.typing.Protocol and _coconut.getattr(base, "_is_protocol", False) and not base.__dict__.get("_is_runtime_protocol"):
+                return cls
+        return _coconut.typing.runtime_checkable(cls) if _coconut.getattr(cls, "_is_protocol", False) else cls
     unpacked_items = tuple
     @staticmethod
     def unpacked_mapping(mapping):
@@ -1070,19 +1090,69 @@ class _coconut_baseclass:
         return getitem(index)
     def __bool__(self):
         return True
-def _coconut_partial_parts(self):
-    keywords = self.keywords
-    parts = [self.__class__, self.func, _coconut.len(self.args)]
-    parts += self.args
-    if keywords:
-        for k in _coconut.sorted(keywords):
-            parts += (k, keywords[k])
-    return parts
-_coconut_partial._coconut_parts = _coconut_partial_parts
-_coconut_partial.__eq__ = _coconut_baseclass.__dict__["__eq__"]
-_coconut_partial.__hash__ = _coconut_baseclass.__dict__["__hash__"]
+_coconut_plain_types = _coconut.frozenset(_coconut_type(obj) for obj in (1, 1 << 64, 1.0, 1j, "", b"", _coconut_py_str(""), _coconut.len))
+_coconut_max_hashed_parts = 1000
+def _coconut_func_eq(self, other):
+    """Whether two functions made by Coconut are the same function, comparing without recursion or calling any __eq__ that isn't Python's own."""
+    if self is other:
+        return True
+    get_parts = _coconut_same_parts.get(_coconut_type(self))
+    if get_parts is None or _coconut_type(self) is not _coconut_type(other):
+        return _coconut.NotImplemented
+    try:
+        seen = {}
+        pending = [(get_parts(self), get_parts(other))]
+        while pending:
+            parts, other_parts = pending.pop()
+            if _coconut.len(parts) != _coconut.len(other_parts):
+                return False
+            for part, other_part in _coconut.zip(parts, other_parts):
+                cls = _coconut_type(part)
+                if cls is not _coconut_type(other_part):
+                    return False
+                if cls in _coconut_plain_types:
+                    if not (part is other_part or part == other_part) or (not part or cls is _coconut.complex) and _coconut.repr(part) != _coconut.repr(other_part):
+                        return False
+                    continue
+                if part is other_part:
+                    continue
+                get_parts = _coconut_same_parts.get(cls)
+                if get_parts is None:
+                    return False
+                ids = (_coconut.id(part), _coconut.id(other_part))
+                if ids not in seen:
+                    seen[ids] = (part, other_part)
+                    pending.append((get_parts(part), get_parts(other_part)))
+        return True
+    except _coconut.Exception:
+        return False
+def _coconut_func_hash(self):
+    """The hash that goes with _coconut_func_eq."""
+    if _coconut_type(self) not in _coconut_same_parts:
+        return _coconut.object.__hash__(self)
+    hashed = []
+    pending = [self]
+    for obj in pending:
+        hashed.append(_coconut.id(_coconut_type(obj)))
+        for part in _coconut_same_parts[_coconut_type(obj)](obj)[:_coconut_max_hashed_parts]:
+            cls = _coconut_type(part)
+            if cls is _coconut_type(_coconut.len):
+                hashed += (part.__name__, _coconut.id(_coconut.getattr(part, "__self__", None)))
+            elif cls in _coconut_plain_types:
+                hashed.append(part)
+            elif cls in _coconut_same_parts:
+                pending.append(part)
+            else:
+                hashed.append(_coconut.id(part))
+        if _coconut.len(hashed) > _coconut_max_hashed_parts or _coconut.len(pending) > _coconut_max_hashed_parts:
+            break
+    return _coconut.hash(_coconut.tuple(hashed))
+_coconut_partial.__eq__ = _coconut_func_eq
+_coconut_partial.__hash__ = _coconut_func_hash
 class _coconut_base_callable(_coconut_baseclass):
     __slots__ = ()
+    __eq__ = _coconut_func_eq
+    __hash__ = _coconut_func_hash
     def __get__(self, obj, objtype=None):
         if obj is None:
             return self
@@ -1987,11 +2057,6 @@ class _coconut_attritemgetter(_coconut_base_callable):
         return "." + (self.attr or "") + "".join(("$" if is_iter else "") + "[" + _coconut.repr(item) + "]" for is_iter, item in self.is_iter_and_items)
     def __reduce__(self):
         return (self.__class__, (self.attr,) + self.is_iter_and_items)
-    def _coconut_parts(self):
-        parts = [self.__class__, self.attr]
-        for is_iter_and_item in self.is_iter_and_items:
-            parts += is_iter_and_item
-        return parts
 class _coconut_compostion_baseclass(_coconut_base_callable):
     def __init__(self, func, *func_infos):
         self._coconut_set_funcs(func, func_infos)
@@ -2019,11 +2084,6 @@ class _coconut_compostion_baseclass(_coconut_base_callable):
                 yield f_info
     def __reduce__(self):
         return (self.__class__, (self._coconut_func,) + self._coconut_func_infos)
-    def _coconut_parts(self):
-        parts = [self.__class__, self._coconut_func]
-        for func_info in self._coconut_func_infos:
-            parts += func_info
-        return parts
 class _coconut_base_compose(_coconut_compostion_baseclass):
     __slots__ = ()
     def __init__(self, func, *func_infos):
@@ -2241,10 +2301,12 @@ def _coconut_assert(cond, msg=None):
     """Assert operator (assert). Asserts condition with optional message."""
     if not cond:
         assert False, msg if msg is not None else "(assert) got falsey value " + _coconut.repr(cond)
-def _coconut_eager_thunk(thunk):
-    """Evaluate thunk now if it doesn't raise NameError (used for iterator chain operands that are just names)."""
+def _coconut_eager_thunk(thunk, class_vars=()):
+    """Evaluate thunk now if it doesn't raise NameError (used for iterator chain operands that are just names). class_vars are the
+    variables of the class body that it's in, if any, which it can't see."""
     try:
-        value = thunk()
+        name = (thunk.__code__.co_names + thunk.__code__.co_freevars)[0] if class_vars else None
+        value = class_vars[name] if name in class_vars else thunk()
     except _coconut.NameError:
         return thunk
     return lambda: value
@@ -2559,17 +2621,6 @@ class _coconut_updater(_coconut_base_callable):
         )
     def __reduce__(self):
         return (self.__class__, self.updates)
-    def _coconut_parts(self):
-        parts = [self.__class__]
-        for path, op, value in self.updates:
-            parts.append(_coconut.len(path))
-            for step in path:
-                if _coconut.isinstance(step, _coconut.list):
-                    parts += (True, step[0])
-                else:
-                    parts += (False, step)
-            parts += (op, value)
-        return parts
 _coconut_accumulate_takes_func = _coconut_sys.version_info >= (3, 3)
 _coconut_accumulate_takes_initial = _coconut_sys.version_info >= (3, 8)
 class scan(_coconut_has_iter):
@@ -4449,6 +4500,7 @@ class _coconut_base_pattern_func(_coconut_base_callable):
     def __reduce__(self):
         return _coconut_name_to_pickle_by(self) or (self.__class__, _coconut.tuple(self.patterns))
 def _coconut_mark_as_match(base_func):
+    _coconut.unannotate_match(base_func)
     base_func._coconut_is_match = True
     return base_func
 _coconut_mark_new_as_match = _coconut_mark_as_match
@@ -4469,9 +4521,8 @@ def _coconut_match_params(all_params, annotations=None, closure=None, classdict=
     if annotations is None:
         signature = _coconut_lazy_signature(params_tuple)
         def mark(base_func):
-            base_func._coconut_is_match = True
             base_func.__signature__ = signature
-            return base_func
+            return _coconut_mark_as_match(base_func)
         _coconut_match_params_decorators[all_params] = mark
     else:
         def mark(base_func):
@@ -4481,7 +4532,7 @@ def _coconut_match_params(all_params, annotations=None, closure=None, classdict=
             return base_func
     return mark
 _coconut_new_match_params = _coconut_match_params
-def _coconut_annotate_match(func, annotations, closure, classdict):
+def _coconut_annotate_match(func, annotations=(), closure=None, classdict=None):
     """Replace the annotations of the parameters of a pattern-matching function (see _coconut_match_params)."""
     def get_annotations(func_annotations):
         new_annotations = _coconut.dict(annotations)
@@ -5039,16 +5090,6 @@ class _coconut_complex_partial(_coconut_base_callable):
             _coconut_self._other_args = None
     def __reduce__(self):
         return (self.__class__, (self.func, self._argdict, self._arglen, self._pos_kwargs) + self._stargs, {"keywords": self.keywords})
-    def _coconut_parts(self):
-        argdict, keywords = self._argdict, self.keywords
-        parts = [self.__class__, self.func, self._arglen, self._pos_kwargs, _coconut.len(argdict), _coconut.len(self._stargs)]
-        for i in (_coconut.sorted(argdict) if _coconut.len(argdict) > 1 else argdict):
-            parts += (i, argdict[i])
-        parts += self._stargs
-        if keywords:
-            for k in _coconut.sorted(keywords):
-                parts += (k, keywords[k])
-        return parts
     @property
     def args(self):
         return _coconut.tuple(self._argdict.get(i) for i in _coconut.range(self._arglen)) + self._stargs
@@ -5171,13 +5212,21 @@ def _coconut_parallel_starmap(map_cls, function, iterable, **kwargs):
     return starmap(function, iterable, map_using=_coconut_partial(map_cls, **kwargs))
 starmap.using_processes = staticmethod(_coconut_partial(_coconut_parallel_starmap, process_map))
 starmap.using_threads = staticmethod(_coconut_partial(_coconut_parallel_starmap, thread_map))
+def _coconut_multiset_operand(other, _coconut=_coconut):
+    """Make a Counter with each item once out of any set that isn't a Counter, keep Counters and mappings, and give NotImplemented for anything else."""
+    if _coconut.isinstance(other, _coconut.collections.Counter):
+        return other
+    if _coconut.isinstance(other, _coconut.abc.Set):
+        return _coconut.collections.Counter(other)
+    return other if _coconut.isinstance(other, _coconut.abc.Mapping) else _coconut.NotImplemented
 class multiset(_coconut.collections.Counter, _coconut_shared_builtin):
     __slots__ = ()
-    _coconut_shared_as = "multiset:1"
+    _coconut_shared_as = "multiset:2"
     __doc__ = """multiset is a version of set that counts the number of times each element is added.
 
     Subclass of collections.Counter that additionally implements the full Set and MutableSet
-    interfaces (and is registered as a collections.abc.MutableSet)."""
+    interfaces (and is registered as a collections.abc.MutableSet). Set operations with other
+    sets treat them as having each of their items once."""
     def add(self, item):
         """Add an element to a multiset."""
         self[item] += 1
@@ -5196,12 +5245,39 @@ class multiset(_coconut.collections.Counter, _coconut_shared_builtin):
     def discard(self, item):
         """Remove an element from a multiset if it is a member."""
         return self.remove(item, allow_missing=True)
+    def pop(self, *args):
+        """With no arguments, remove and return one occurrence of some element of a multiset (raising a KeyError if it's empty).
+        With arguments, the same as Counter.pop(item[, default])."""
+        if args:
+            return _coconut.super(multiset, self).pop(*args)
+        not_there = []
+        try:
+            while self:
+                item, item_count = self.popitem()
+                if item_count > 0:
+                    if item_count > 1:
+                        self[item] = item_count - 1
+                    return item
+                not_there.append((item, item_count))
+        finally:
+            for item, item_count in _coconut.reversed(not_there):
+                self[item] = item_count
+        raise _coconut.KeyError("pop from an empty multiset")
     def isdisjoint(self, other):
-        """Return True if two multisets have a null intersection."""
-        return not self & other
+        """Return True if a multiset has no elements in common with another iterable."""
+        if _coconut.isinstance(other, _coconut.collections.Counter):
+            return not self & other
+        for item in other:
+            if self[item] > 0:
+                return False
+        return True
     def __xor__(self, other):
-        return self - other | other - self
+        other = _coconut_multiset_operand(other)
+        return other if other is _coconut.NotImplemented else self - other | other - self
     def __ixor__(self, other):
+        other = _coconut_multiset_operand(other)
+        if other is _coconut.NotImplemented:
+            return other
         right = other - self
         self -= other
         self |= right
@@ -5215,22 +5291,65 @@ class multiset(_coconut.collections.Counter, _coconut_shared_builtin):
         return result
     def __fmap__(self, func):
         return self.__class__(_coconut.dict((func(obj), num) for obj, num in self.items()))
+    def __rand__(self, other):
+        return _coconut.NotImplemented if _coconut.isinstance(other, _coconut.collections.Counter) or not _coconut.isinstance(other, _coconut.abc.Set) else self.__class__(other) & self
+    def __rsub__(self, other):
+        return _coconut.NotImplemented if _coconut.isinstance(other, _coconut.collections.Counter) or not _coconut.isinstance(other, _coconut.abc.Set) else self.__class__(other) - self
+    def __rxor__(self, other):
+        return _coconut.NotImplemented if _coconut.isinstance(other, _coconut.collections.Counter) or not _coconut.isinstance(other, _coconut.abc.Set) else self.__class__(other) ^ self
+    def __ror__(self, other):
+        if _coconut.isinstance(other, _coconut.collections.Counter):
+            return _coconut.NotImplemented
+        if _coconut.isinstance(other, _coconut.abc.Set):
+            return self.__class__(other) | self
+        dict_ror = _coconut.getattr(_coconut.super(multiset, self), "__ror__", None)
+        return _coconut.NotImplemented if dict_ror is None else dict_ror(other)
     def __add__(self, other):
         out = self.copy()
         out += other
         return out
     def __and__(self, other):
+        if not _coconut.isinstance(other, _coconut.collections.Counter):
+            other = _coconut_multiset_operand(other)
+            if other is _coconut.NotImplemented:
+                return other
         out = self.copy()
         out &= other
         return out
     def __or__(self, other):
+        if not _coconut.isinstance(other, _coconut.collections.Counter):
+            other = _coconut_multiset_operand(other)
+            if other is _coconut.NotImplemented:
+                return other
         out = self.copy()
         out |= other
         return out
     def __sub__(self, other):
+        if not _coconut.isinstance(other, _coconut.collections.Counter):
+            other = _coconut_multiset_operand(other)
+            if other is _coconut.NotImplemented:
+                return other
         out = self.copy()
         out -= other
         return out
+    def __iand__(self, other):
+        if not _coconut.isinstance(other, _coconut.collections.Counter):
+            other = _coconut_multiset_operand(other)
+            if other is _coconut.NotImplemented:
+                return other
+        return _coconut.super(multiset, self).__iand__(other)
+    def __ior__(self, other):
+        if not _coconut.isinstance(other, _coconut.collections.Counter):
+            other = _coconut_multiset_operand(other)
+            if other is _coconut.NotImplemented:
+                return other
+        return _coconut.super(multiset, self).__ior__(other)
+    def __isub__(self, other):
+        if not _coconut.isinstance(other, _coconut.collections.Counter):
+            other = _coconut_multiset_operand(other)
+            if other is _coconut.NotImplemented:
+                return other
+        return _coconut.super(multiset, self).__isub__(other)
     def __pos__(self):
         return self.__class__(_coconut.super(multiset, self).__pos__())
     def __neg__(self):
@@ -5254,6 +5373,7 @@ class multiset(_coconut.collections.Counter, _coconut_shared_builtin):
             return True
         __ne__ = _coconut.object.__ne__
         def __le__(self, other):
+            other = _coconut_multiset_operand(other)
             if not _coconut.isinstance(other, _coconut.collections.Counter):
                 return _coconut.NotImplemented
             for k, v in self.items():
@@ -5264,6 +5384,7 @@ class multiset(_coconut.collections.Counter, _coconut_shared_builtin):
                     return False
             return True
         def __lt__(self, other):
+            other = _coconut_multiset_operand(other)
             if not _coconut.isinstance(other, _coconut.collections.Counter):
                 return _coconut.NotImplemented
             found_diff = False
@@ -5276,6 +5397,23 @@ class multiset(_coconut.collections.Counter, _coconut_shared_builtin):
                     return False
                 found_diff = found_diff or self[k] != v
             return found_diff
+        def __ge__(self, other):
+            if not _coconut.isinstance(other, (_coconut.collections.Counter, _coconut.abc.Set)):
+                return _coconut.NotImplemented
+            return (other if _coconut.isinstance(other, multiset) else multiset(other)).__le__(self)
+        def __gt__(self, other):
+            if not _coconut.isinstance(other, (_coconut.collections.Counter, _coconut.abc.Set)):
+                return _coconut.NotImplemented
+            return (other if _coconut.isinstance(other, multiset) else multiset(other)).__lt__(self)
+    else:
+        def __le__(self, other):
+            return _coconut.super(multiset, self).__le__(other if _coconut.isinstance(other, _coconut.collections.Counter) else _coconut_multiset_operand(other))
+        def __lt__(self, other):
+            return _coconut.super(multiset, self).__lt__(other if _coconut.isinstance(other, _coconut.collections.Counter) else _coconut_multiset_operand(other))
+        def __ge__(self, other):
+            return _coconut.super(multiset, self).__ge__(other if _coconut.isinstance(other, _coconut.collections.Counter) else _coconut_multiset_operand(other))
+        def __gt__(self, other):
+            return _coconut.super(multiset, self).__gt__(other if _coconut.isinstance(other, _coconut.collections.Counter) else _coconut_multiset_operand(other))
 _coconut.abc.MutableSet.register(multiset)
 if _coconut_sys.version_info < (3, 15):
     class frozendict(_coconut_shared_builtin):
@@ -5464,11 +5602,11 @@ def _coconut_data_reduce(self):
         reduced = (_coconut_base_makedata, (cls, _coconut.tuple(_coconut.tuple.__iter__(self))))
     return reduced + (state,) if state else reduced
 def _coconut_user_defines(cls, name):
-    """Whether the data type cls gets the method name from somewhere other than tuple and object, rather than from them or from derive_data_methods."""
+    """Whether the data type cls gets the method name from somewhere other than tuple and object, rather than from them or from derive_data_methods (or not having one, which is what None means for __iter_getitem__)."""
     for base in cls.__mro__:
         base_dict = _coconut.vars(base)
         if name in base_dict:
-            return base is not _coconut.tuple and base is not _coconut.object and not _coconut.getattr(base_dict[name], "_coconut_is_derived", False)
+            return base is not _coconut.tuple and base is not _coconut.object and not _coconut.getattr(base_dict[name], "_coconut_is_derived", False) and not (name == "__iter_getitem__" and base_dict[name] is None)
     return False
 def derive_data_methods(cls):
     """Class decorator for data types that derives the comparison and sequence methods that a data type doesn't define from the ones that it does, so that they're consistent with each other, rather than coming from the tuple of its fields.
@@ -6093,7 +6231,19 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
     that may or may not be an error, similar to Haskell's Either.
 
     Effectively equivalent to:
+        NOT_GIVEN = sentinel("NOT_GIVEN")
+
         data Expected[T, E <: BaseException = BaseException](result: T? = None, error: E? = None):
+            def __new__(cls, result: T? | NOT_GIVEN = NOT_GIVEN, error: E? = None):
+                if result is NOT_GIVEN and error is None:
+                    raise TypeError("Expected must have either a result or an error")
+                if result is not NOT_GIVEN and error is not None:
+                    raise TypeError("Expected cannot have both a result and an error")
+                return makedata(cls, None if result is NOT_GIVEN else result, error)
+            def __repr__(self) -> str:
+                if self.result is None and self.error is not None:
+                    return f"{self.__class__.__name__}(error={self.error!r})"
+                return super().__repr__()
             def __bool__(self) -> bool:
                 return self.error is None
             def __fmap__[U](self, func: T -> U) -> Expected[U, E]:
@@ -6133,7 +6283,12 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
                 return self.result
             def or_else[U, F <: BaseException](self, func: E -> Expected[U, F]) -> Expected[T | U, F]:
                 """Return self if no error, otherwise return the result of evaluating func on the error."""
-                return self if self else func(self.error)
+                if self:
+                    return self
+                got = func(self.error)
+                if not got `isinstance` Expected:
+                    raise TypeError("Expected.or_else() requires a function that returns an Expected")
+                return got
             def result_or_else[U](self, func: E -> U) -> T | U:
                 """Return the result if it exists, otherwise return the result of evaluating func on the error."""
                 return self.result if self else func(self.error)
@@ -6150,6 +6305,8 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
     _coconut_is_data = True
     __match_args__ = ("result", "error")
     _coconut_data_defaults = {0: None, 1: None}
+    _field_defaults = {"result": None, "error": None}
+    __annotations__ = {"result": "_coconut.typing.Any", "error": "_coconut.typing.Optional[BaseException]"}
     if not _coconut.hasattr(_coconut.tuple, "__class_getitem__"):
         # (so that Expected[...] works in annotations that are evaluated at runtime, as it does on Python 3.9+)
         def __class_getitem__(cls, item):
@@ -6161,12 +6318,14 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
     _make = _coconut.classmethod(_coconut.data_fields_make)
     _replace = _coconut.data_fields_replace
     _asdict = _coconut.data_fields_asdict
+    __replace__ = _coconut.data_copy_replace
+    __reduce__ = _coconut_data_reduce
     if _coconut.namedtuple_fields_use_overrides:
         result, error = _coconut.data_field_getters(2)
     def __eq__(self, other):
-        return (self.__class__ is other.__class__ or self.__class__ is Expected and _coconut_type(other).__dict__.get("_coconut_shared_as") == "Expected:1") and _coconut.tuple.__eq__(self, other)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) or self.__class__ is Expected and _coconut_type(other).__dict__.get("_coconut_shared_as") == "Expected:1" else False
     def __hash__(self):
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash("Expected" if self.__class__ is Expected else self.__class__)
+        return _coconut_fields_hash(self) ^ _coconut.hash("Expected" if self.__class__ is Expected else self.__class__)
     def __new__(cls, result=_coconut_sentinel, error=None):
         if result is not _coconut_sentinel and error is not None:
             raise _coconut.TypeError("Expected cannot have both a result and an error")
@@ -6175,12 +6334,10 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
         if result is _coconut_sentinel:
             result = None
         return _coconut.tuple.__new__(cls, (result, error))
-    def __getnewargs__(self):
-        return (self.result,) if self.error is None else (_coconut_sentinel, self.error)
     def __repr__(self):
-        if self.error is None:
-            return "%s(result=%r, error=None)" % (self.__class__.__name__, self.result)
-        return "%s(error=%r)" % (self.__class__.__name__, self.error)
+        if self.result is None and self.error is not None:
+            return "%s(error=%r)" % (self.__class__.__name__, self.error)
+        return "%s(result=%r, error=%r)" % (self.__class__.__name__, self.result, self.error)
     def __bool__(self):
         return self.error is None
     def __fmap__(self, func):
@@ -6245,6 +6402,7 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
         call .expect_error() first to explicitly declare what errors you are okay silencing.
         """
         return self.result if self else default
+    _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), string_annotations=True, data_fields=("result", "error"))
 class flip(_coconut_base_callable):
     """Given a function, return a new function with inverse argument order.
     If nargs is passed, only the first nargs arguments are reversed."""
@@ -6289,14 +6447,6 @@ class _coconut_lifted(_coconut_base_callable):
         self.func_kwargs = func_kwargs
     def __reduce__(self):
         return (self.__class__, (self.apart, self.func, self.func_args, self.func_kwargs))
-    def _coconut_parts(self):
-        func_kwargs = self.func_kwargs
-        parts = [self.__class__, self.apart, self.func, _coconut.len(self.func_args)]
-        parts += self.func_args
-        if func_kwargs:
-            for k in _coconut.sorted(func_kwargs):
-                parts += (k, func_kwargs[k])
-        return parts
     def __call__(_coconut_self, *args, **kwargs):
         func_kwargs = _coconut_self.func_kwargs
         if _coconut_self.apart:
@@ -6360,6 +6510,39 @@ class lift_apart(lift):
     lift_apart also supports a shortcut form such that lift_apart(f, *func_args, **func_kwargs) is equivalent to lift_apart(f)(*func_args, **func_kwargs).
     """
     _apart = True
+def _coconut_complex_partial_parts(obj):
+    argdict = obj._argdict
+    parts = [obj.func, obj._arglen, _coconut.len(argdict), _coconut.len(obj._pos_kwargs), _coconut.len(obj._stargs)]
+    for i in _coconut.sorted(argdict):
+        parts += (i, argdict[i])
+    parts += obj._pos_kwargs
+    parts += obj._stargs
+    parts += obj.keywords.items()
+    return parts
+def _coconut_composition_parts(obj):
+    parts = [obj._coconut_func]
+    for func_info in obj._coconut_func_infos:
+        parts += func_info
+    return parts
+_coconut_same_parts = {
+    _coconut.tuple: lambda obj: obj,
+    _coconut.frozenset: _coconut.tuple,
+    _coconut.slice: lambda obj: (obj.start, obj.stop, obj.step),
+    _coconut.range: lambda obj: (obj.start, obj.stop, obj.step),
+    frozendict: lambda obj: _coconut.tuple(obj.items()),
+    _coconut_MethodType: lambda obj: (obj.__func__, obj.__self__, _coconut.getattr(obj, "im_class", None)),
+    _coconut_partial: lambda obj: (obj.func, _coconut.len(obj.args)) + obj.args + _coconut.tuple(obj.keywords.items()),
+    _coconut_complex_partial: _coconut_complex_partial_parts,
+    _coconut_attritemgetter: lambda obj: (obj.attr, obj.is_iter_and_items),
+    _coconut_updater: lambda obj: _coconut.tuple((_coconut.tuple((True, step[0]) if _coconut.isinstance(step, _coconut.list) else step for step in path), op, value) for path, op, value in obj.updates),
+    _coconut_base_compose: _coconut_composition_parts,
+    _coconut_async_compose: _coconut_composition_parts,
+    flip: lambda obj: (obj.func, obj.nargs),
+    const: lambda obj: (obj.value,),
+    lift: lambda obj: (obj.func,),
+    lift_apart: lambda obj: (obj.func,),
+    _coconut_lifted: lambda obj: (obj.apart, obj.func, obj.func_args, _coconut.tuple(obj.func_kwargs.items())),
+}
 if _coconut_sys.version_info >= (3, 4):
     # (what Python's errors call these, as in "unsupported operand type(s) for +: 'partial' and 'int'")
     _coconut_partial.__name__ = _coconut_complex_partial.__name__ = "partial"

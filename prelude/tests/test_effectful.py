@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4eaad50f
+# __coconut_hash__ = 0x2a9a9534
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_effectful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -224,6 +224,9 @@ class ReadFile(_coconut.NamedTuple("ReadFile", [("path", 'str')]), FileSystem[st
         __replace__ = _coconut.data_copy_replace  #92 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #92 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #92 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #92 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #92 (line in Coconut source)
+        __iter_getitem__ = None  #92 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #92 (line in Coconut source)
 
 
@@ -249,6 +252,9 @@ class WriteFile(_coconut.NamedTuple("WriteFile", [("path", 'str'), ("contents", 
         __replace__ = _coconut.data_copy_replace  #95 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path, contents,) = _coconut.data_field_getters(2)  #95 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #95 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #95 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #95 (line in Coconut source)
+        __iter_getitem__ = None  #95 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path', 'contents'))  #95 (line in Coconut source)
 
 
@@ -489,6 +495,9 @@ class Profile(_coconut_data_fields_Profile[_coconut_typevar_A_2], Profiling[_coc
         __replace__ = _coconut.data_copy_replace  #216 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (label, action,) = _coconut.data_field_getters(2)  #216 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #216 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #216 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #216 (line in Coconut source)
+        __iter_getitem__ = None  #216 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('label', 'action'))  #216 (line in Coconut source)
 
 
@@ -816,6 +825,9 @@ class Line(_coconut.NamedTuple("Line", [("text", 'str')]), Write[Unit]):  #466 (
         __replace__ = _coconut.data_copy_replace  #466 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #466 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #466 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #466 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #466 (line in Coconut source)
+        __iter_getitem__ = None  #466 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #466 (line in Coconut source)
 
 

@@ -1,0 +1,334 @@
+"""
+Codec.Xlsx.Formatted (the xlsx package): cells with the formats that they
+should have, from which a StyleSheet is made.
+
+    bold = Format(font=Font(bold=True))
+    formatWorkbook(
+        [("Sheet1", {(1, 1): FormattedCell(Cell(value=CellText("Total")), bold, colSpan=2)})],
+        minimalStyleSheet,
+    )
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Codec.Xlsx.Types import (
+    Alignment, Border, Cell, CellMap, CellRef, CellXf, CfRule, Condition,
+    ConditionalFormatting, Dxf, Fill, Font, NumberFormat, Protection, Range, SqRef,
+    StdNumberFormat, StyleSheet, UserNumberFormat, Worksheet, Xlsx, firstUserNumFmtId,
+    fromRange, idToStdNumberFormat, mkRange, renderStyleSheet, stdNumberFormatId,
+)
+
+type _Place = (int; int)
+
+
+data Format(
+    alignment: Alignment? = None,
+    border: Border? = None,
+    fill: Fill? = None,
+    font: Font? = None,
+    numberFormat: NumberFormat? = None,
+    protection: Protection? = None,
+    pivotButton: bool? = None,
+    quotePrefix: bool? = None,
+):
+    """data Format"""
+
+
+data FormattedCell(
+    cell: Cell = Cell(),
+    \format: Format = Format(),
+    colSpan: int = 1,
+    rowSpan: int = 1,
+):
+    """
+    data FormattedCell
+    -- colSpan and rowSpan are how many columns and rows it takes up
+    """
+
+
+data FormattedCondFmt(
+    condition: Condition,
+    dxf: Dxf,
+    priority: int = 1,
+    stopIfTrue: bool? = None,
+):
+    """data FormattedCondFmt"""
+
+
+data Formatted(cellMap: CellMap, styleSheet: StyleSheet, merges: Range[]):
+    """data Formatted"""
+
+
+data CondFormatted(
+    styleSheet: StyleSheet,
+    formattings: T.Mapping[SqRef, ConditionalFormatting],
+):
+    """data CondFormatted"""
+
+
+# Making a style sheet:
+
+
+def _with_others[A](known: A[], wanted: A?$[]) -> T.List[A] =
+    """What a style sheet has already, and after that, whatever else is needed."""
+    [*known, *[x for x in dict.fromkeys(wanted) if x is not None and x not in known]]
+
+
+def _positions[A](xs: A[]) -> T.Dict[A, int] =
+    """The first position of each."""
+    {x: i for i, x in reversed(list(enumerate(xs)))}
+
+
+case def _border_at:
+    """The part of a merged cell's border that's in one of the cells that it's made of."""
+    type(border: Border?, place: _Place, start: _Place, end: _Place) -> Border
+    case(None, _, _, _) = Border()
+    case(border, (row, column), (top, left), (bottom, right)) = Border(
+        top=border.top if row == top else None,
+        bottom=border.bottom if row == bottom else None,
+        left=border.left if column == left else None,
+        right=border.right if column == right else None,
+    )
+
+
+def _block(
+    start: _Place,
+    formatted_cell: FormattedCell,
+) -> T.List[(_Place; Cell; Format)]:
+    """A cell, and the empty ones that it covers."""
+    end = (start[0] + formatted_cell.rowSpan - 1, start[1] + formatted_cell.colSpan - 1)
+    border = formatted_cell.format.border
+    return [
+        (start, formatted_cell.cell, formatted_cell.format) if place == start
+        else (place, Cell(), Format(border=_border_at(border, place, start, end)))
+        for place in cartesian_product(
+            range(start[0], end[0] + 1), range(start[1], end[1] + 1)
+        )
+    ]
+
+
+def _with_formats(
+    cells: (_Place; Cell; Format)[],
+    sheet: StyleSheet,
+) -> (T.List[(_Place; Cell)]; StyleSheet):
+    """The cells with their styles, and the sheet that those are in."""
+    formats = list(dict.fromkeys(x for _, _, x in cells))
+    borders = _with_others(sheet.borders, [x.border for x in formats])
+    fills = _with_others(sheet.fills, [x.fill for x in formats])
+    fonts = _with_others(sheet.fonts, [x.font for x in formats])
+    codes = _with_others(
+        list(sheet.numFmts.values()),
+        [
+            x.numberFormat.code for x in formats
+            if x.numberFormat `isinstance` UserNumberFormat
+        ],
+    )
+    first = max([firstUserNumFmtId, *[i + 1 for i in sheet.numFmts]])
+    new_codes = dict(enumerate(codes[len(sheet.numFmts) :], first))
+    numbers = {
+        **{code: i for i, code in new_codes.items()},
+        **{code: i for i, code in sheet.numFmts.items()},
+    }
+
+    def number_id(number: NumberFormat?) -> int? = (
+        None if number is None
+        else numbers[number.code] if number `isinstance` UserNumberFormat
+        else stdNumberFormatId(T.cast(StdNumberFormat, number).implied)
+    )
+
+    def position(known: T.Dict[T.Any, int], x: T.Any) -> int? =
+        None if x is None else known[x]
+
+    border_ids, fill_ids, font_ids = map(_positions, (borders, fills, fonts))
+
+    def style(x: Format) -> CellXf = CellXf(
+        numFmtId=number_id(x.numberFormat),
+        fontId=position(font_ids, x.font),
+        fillId=position(fill_ids, x.fill),
+        borderId=position(border_ids, x.border),
+        quotePrefix=x.quotePrefix,
+        pivotButton=x.pivotButton,
+        applyNumberFormat=_applied(x.numberFormat),
+        applyFont=_applied(x.font),
+        applyFill=_applied(x.fill),
+        applyBorder=_applied(x.border),
+        applyAlignment=_applied(x.alignment),
+        applyProtection=_applied(x.protection),
+        alignment=x.alignment,
+        protection=x.protection,
+    )
+
+    styles = {x: style(x) for x in formats if x != Format()}
+    cell_styles = _with_others(sheet.cellXfs, list(styles.values()))
+    style_ids = _positions(cell_styles)
+    return (
+        [
+            (place, cell._replace(style=(
+                style_ids[styles[x]] if x in styles else None
+            )))
+            for place, cell, x in cells
+        ],
+        sheet._replace(
+            borders=borders,
+            fills=fills,
+            fonts=fonts,
+            cellXfs=cell_styles,
+            numFmts=frozendict({**sheet.numFmts, **new_codes}),
+        ),
+    )
+
+
+def _applied(x: T.Any) -> bool? = None if x is None else True
+
+
+def _merges(cells: T.Mapping[_Place, FormattedCell]) -> T.List[Range] =
+    [
+        mkRange((row, column), (row + cell.rowSpan - 1, column + cell.colSpan - 1))
+        for (row, column), cell in sorted(cells.items(), key=.[0])
+        if cell.rowSpan > 1 or cell.colSpan > 1
+    ]
+
+
+def _blocks(cells: T.Mapping[_Place, FormattedCell]) -> T.List[(_Place; Cell; Format)] =
+    [
+        x for place, cell in sorted(cells.items(), key=.[0]) for x in _block(place, cell)
+    ]
+
+
+def formatted(cells: T.Mapping[_Place, FormattedCell], sheet: StyleSheet) -> Formatted =
+    """
+    formatted :: Map (RowIndex, ColumnIndex) FormattedCell -> StyleSheet -> Formatted
+    -- cells with their formats added to a style sheet
+    """
+    Formatted(frozendict(dict(styled)), styles, _merges(cells)) where:
+        styled, styles = _with_formats(_blocks(cells), sheet)
+
+
+def formatWorkbook(
+    sheets: (str; T.Mapping[_Place, FormattedCell])[],
+    initial: StyleSheet,
+) -> Xlsx =
+    """
+    formatWorkbook :: [(Text, Map (RowIndex, ColumnIndex) FormattedCell)] -> StyleSheet -> Xlsx
+    """
+    Xlsx(
+        [
+            (
+                name,
+                Worksheet(
+                    cells=frozendict(dict(styled[end - len(block) : end])),
+                    merges=_merges(cells),
+                ),
+            )
+            for (name, cells), block, end in zip(sheets, blocks, ends)
+        ],
+        renderStyleSheet(styles),
+    ) where:
+        blocks = [_blocks(cells) for _, cells in sheets]
+        ends = list(scan((+), [len(block) for block in blocks]))
+        styled, styles = _with_formats([x for block in blocks for x in block], initial)
+
+
+# The other way:
+
+
+def toFormattedCells(
+    cells: CellMap,
+    merges: Range[],
+    sheet: StyleSheet,
+) -> T.Mapping[_Place, FormattedCell]:
+    """
+    toFormattedCells :: CellMap -> [Range] -> StyleSheet -> Map (RowIndex, ColumnIndex) FormattedCell
+    """
+
+    def at[A](xs: A[], i: int?) -> A? =
+        xs[i] if i is not None and 0 <= i < len(xs) else None
+
+    def number_format(i: int?) -> NumberFormat? = (
+        None if i is None
+        else StdNumberFormat(known.x) if known `isinstance` Just
+        else UserNumberFormat(sheet.numFmts[i]) if i in sheet.numFmts
+        else None
+    ) where:
+        known = idToStdNumberFormat(i ?? 0)
+
+    def format_of(style: CellXf?) -> Format =
+        Format() if style is None else Format(
+            style.alignment if style.applyAlignment else None,
+            at(sheet.borders, style.borderId) if style.applyBorder else None,
+            at(sheet.fills, style.fillId) if style.applyFill else None,
+            at(sheet.fonts, style.fontId) if style.applyFont else None,
+            number_format(style.numFmtId) if style.applyNumberFormat else None,
+            style.protection,
+            style.pivotButton,
+            style.quotePrefix,
+        )
+
+    ranges = [
+        found.x
+        for ref in merges
+        for found in (fromRange(ref),)
+        if found `isinstance` Just
+    ]
+    covered = {
+        place for (top, left), (bottom, right) in ranges
+        for place in cartesian_product(range(top, bottom + 1), range(left, right + 1))
+        if place != (top, left)
+    }
+    plain = {
+        place: FormattedCell(
+            cell._replace(style=None), format_of(at(sheet.cellXfs, cell.style))
+        )
+        for place, cell in cells.items() if place not in covered
+    }
+    return frozendict({
+        **plain,
+        **{
+            start: plain.get(start, FormattedCell())._replace(
+                colSpan=end[1] - start[1] + 1, rowSpan=end[0] - start[0] + 1
+            )
+            for start, end in ranges
+        },
+    })
+
+
+def conditionallyFormatted(
+    cells: T.Mapping[CellRef, FormattedCondFmt[]],
+    sheet: StyleSheet,
+) -> CondFormatted:
+    """
+    conditionallyFormatted :: Map CellRef [FormattedCondFmt] -> StyleSheet -> CondFormatted
+    -- with the places that have the same formats together
+    """
+    formats = _with_others(
+        sheet.dxfs,
+        [condition.dxf for conditions in cells.values() for condition in conditions],
+    )
+    ids = _positions(formats)
+    rules = [
+        (ref, tuple([
+            CfRule(x.condition, ids[x.dxf], x.priority, x.stopIfTrue) for x in conditions
+        ]))
+        for ref, conditions in cells.items()
+    ]
+    return CondFormatted(
+        sheet._replace(dxfs=formats),
+        frozendict({
+            tuple(refs): list(same)
+            for same, refs in collectby(.[1], rules, .[0]).items()
+        }),
+    )
+
+
+__all__ = [
+    "Format",
+    "FormattedCell",
+    "FormattedCondFmt",
+    "Formatted",
+    "CondFormatted",
+    "formatted",
+    "formatWorkbook",
+    "toFormattedCells",
+    "conditionallyFormatted",
+]

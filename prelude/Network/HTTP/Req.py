@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4100cd7
+# __coconut_hash__ = 0xb5317a68
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Network/HTTP/Req.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1122,6 +1122,9 @@ class NoReqBody(_coconut.collections.namedtuple("NoReqBody", ()), HttpBody):  #5
         __repr__ = _coconut.data_fields_repr  #543 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #543 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #543 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #543 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #543 (line in Coconut source)
+        __iter_getitem__ = None  #543 (line in Coconut source)
 
     @_coconut_tco  #547 (line in Coconut source)
     def getRequestBody(self) -> L.RequestBody:  #547 (line in Coconut source)
@@ -1155,6 +1158,9 @@ class ReqBodyJson(_coconut.NamedTuple("ReqBodyJson", [("value", 'T.Any')]), Http
         __replace__ = _coconut.data_copy_replace  #550 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #550 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #550 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #550 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #550 (line in Coconut source)
+        __iter_getitem__ = None  #550 (line in Coconut source)
 
     @_coconut_tco  #554 (line in Coconut source)
     def getRequestBody(self) -> L.RequestBody:  #554 (line in Coconut source)
@@ -1195,6 +1201,9 @@ class ReqBodyFile(_coconut.NamedTuple("ReqBodyFile", [("path", 'str')]), HttpBod
         __replace__ = _coconut.data_copy_replace  #561 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #561 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #561 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #561 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #561 (line in Coconut source)
+        __iter_getitem__ = None  #561 (line in Coconut source)
 
     @_coconut_tco  #566 (line in Coconut source)
     def getRequestBody(self) -> L.RequestBody:  #566 (line in Coconut source)
@@ -1228,6 +1237,9 @@ class ReqBodyBs(_coconut.NamedTuple("ReqBodyBs", [("contents", 'bytes')]), HttpB
         __replace__ = _coconut.data_copy_replace  #569 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (contents,) = _coconut.data_field_getters(1)  #569 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #569 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #569 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #569 (line in Coconut source)
+        __iter_getitem__ = None  #569 (line in Coconut source)
 
     @_coconut_tco  #573 (line in Coconut source)
     def getRequestBody(self) -> L.RequestBody:  #573 (line in Coconut source)
@@ -1261,6 +1273,9 @@ class ReqBodyLbs(_coconut.NamedTuple("ReqBodyLbs", [("contents", 'bytes')]), Htt
         __replace__ = _coconut.data_copy_replace  #576 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (contents,) = _coconut.data_field_getters(1)  #576 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #576 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #576 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #576 (line in Coconut source)
+        __iter_getitem__ = None  #576 (line in Coconut source)
 
     @_coconut_tco  #580 (line in Coconut source)
     def getRequestBody(self) -> L.RequestBody:  #580 (line in Coconut source)
@@ -1296,6 +1311,9 @@ class ReqBodyUrlEnc(_coconut.NamedTuple("ReqBodyUrlEnc", [("params", 'T.Any')]),
         __replace__ = _coconut.data_copy_replace  #583 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (params,) = _coconut.data_field_getters(1)  #583 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #583 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #583 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #583 (line in Coconut source)
+        __iter_getitem__ = None  #583 (line in Coconut source)
 
     @_coconut_tco  #589 (line in Coconut source)
     def getRequestBody(self) -> L.RequestBody:  #589 (line in Coconut source)
@@ -1411,6 +1429,9 @@ class ReqBodyMultipart(_coconut.NamedTuple("ReqBodyMultipart", [("boundary", 'by
         __replace__ = _coconut.data_copy_replace  #607 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (boundary, body,) = _coconut.data_field_getters(2)  #607 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #607 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #607 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #607 (line in Coconut source)
+        __iter_getitem__ = None  #607 (line in Coconut source)
 
     def getRequestBody(self) -> L.RequestBody:  #612 (line in Coconut source)
         return self.body  #612 (line in Coconut source)
@@ -2053,6 +2074,9 @@ class Req(_coconut_data_fields_Req[_coconut_typevar_A_5], MonadNewtype[_coconut_
         __replace__ = _coconut.data_copy_replace  #837 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unReq,) = _coconut.data_field_getters(1)  #837 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #837 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #837 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #837 (line in Coconut source)
+        __iter_getitem__ = None  #837 (line in Coconut source)
 
     @staticmethod  #844 (line in Coconut source)
     @_coconut_tco  #845 (line in Coconut source)

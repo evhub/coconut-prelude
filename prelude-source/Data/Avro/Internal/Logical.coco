@@ -1,0 +1,108 @@
+"""
+Data.Avro.Internal.Logical (the avro package): between the numbers, bytes, and
+text that are written and what a schema's logical type says that they mean.
+"""
+
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Data.Avro.Schema.Schema import (
+    Date, Decimal, LocalTimestampMicros, LocalTimestampMillis, LogicalType, SchemaError,
+    TimeMicros, TimeMillis, TimestampMicros, TimestampMillis, UUID,
+)
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import (
+    DiffTime, NominalDiffTime, UTCTime, posixSecondsToUTCTime, utcTimeToPOSIXSeconds,
+)
+from prelude.Data.Time.LocalTime import (
+    LocalTime, TimeOfDay, localTimeToUTC, timeOfDayToTime, utc, utcToLocalTime,
+)
+import prelude.Data.UUID as _UUID
+
+_EPOCH = 40587  # (1970-01-01 as a Day)
+_MILLI = 10**9  # (in picoseconds)
+_MICRO = 10**6
+
+
+def _posix(t: UTCTime) -> int = utcTimeToPOSIXSeconds(t).picoseconds
+
+
+def _from_posix(picoseconds: int) -> UTCTime =
+    posixSecondsToUTCTime(NominalDiffTime(picoseconds))
+
+
+data Raw(value: int | bytes | str):
+    """Something that's already what's written, whatever its schema means by it."""
+
+
+case def to_raw:
+    """
+    What's written for something with a logical type. What already is that, such as
+    an int for a date, is left as it is.
+    """
+    type(logical: LogicalType?, x: T.Any) -> T.Any
+    case(_, Raw(x)) = x
+    case(None, x) = x
+    case(Date(), Day(n)) = n - _EPOCH
+    case(TimeMillis(), t `isinstance` DiffTime) = t.picoseconds // _MILLI
+    case(TimeMicros(), t `isinstance` DiffTime) = t.picoseconds // _MICRO
+    case(logical, t `isinstance` TimeOfDay) = to_raw(logical, timeOfDayToTime(t))
+    case(TimestampMillis(), t `isinstance` UTCTime) = _posix(t) // _MILLI
+    case(TimestampMicros(), t `isinstance` UTCTime) = _posix(t) // _MICRO
+    case(LocalTimestampMillis(), t `isinstance` LocalTime) =
+        _posix(localTimeToUTC(utc, t)) // _MILLI
+    case(LocalTimestampMicros(), t `isinstance` LocalTime) =
+        _posix(localTimeToUTC(utc, t)) // _MICRO
+    case(UUID(), x `isinstance` _UUID.UUID) = _UUID.toString(x)
+    case(Decimal(precision, scale), x `isinstance` (int, _Fraction, _Decimal)):
+        unscaled = _Fraction(x) * 10**scale
+        if unscaled.denominator != 1 or abs(unscaled) >= 10**precision:
+            raise SchemaError(f"{x} isn't a decimal({precision},{scale})")
+        return int(unscaled)
+    case(_, x) = x
+
+
+case def from_raw:
+    """What something means, in the type that's most like its logical type."""
+    type(logical: LogicalType?, x: T.Any) -> T.Any
+    case(Date(), n) = Day(n + _EPOCH)
+    case(TimeMillis(), n) = DiffTime(n * _MILLI)
+    case(TimeMicros(), n) = DiffTime(n * _MICRO)
+    case(TimestampMillis(), n) = _from_posix(n * _MILLI)
+    case(TimestampMicros(), n) = _from_posix(n * _MICRO)
+    case(LocalTimestampMillis(), n) = utcToLocalTime(utc, _from_posix(n * _MILLI))
+    case(LocalTimestampMicros(), n) = utcToLocalTime(utc, _from_posix(n * _MICRO))
+    case(UUID(), s):
+        match _UUID.fromString(s):
+            case Just(found):
+                return found
+            case _:
+                raise SchemaError(f"{s!r} isn't a UUID")
+    case(Decimal(_, scale), x) = _Decimal(from_bytes(x)).scaleb(-scale)
+    case(_, x) = x
+
+
+case def from_bytes:
+    """A decimal's digits, which are two's complement if they're bytes."""
+    type(x: int | bytes) -> int
+    case(x `isinstance` bytes) = int.from_bytes(x, "big", signed=True)
+    case(x) = x
+
+
+def to_bytes(n: int, size: int? = None) -> bytes:
+    """A decimal's digits in as few bytes as they fit into, or in this many."""
+    needed = (n if n >= 0 else ~n).bit_length() // 8 + 1
+    if size is not None and needed > size:
+        raise SchemaError(f"{n} doesn't fit into {size} bytes")
+    return n.to_bytes(needed if size is None else size, "big", signed=True)
+
+
+__all__ = [
+    "Raw",
+    "to_raw",
+    "from_raw",
+    "from_bytes",
+    "to_bytes",
+]

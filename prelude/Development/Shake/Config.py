@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62d9e564
+# __coconut_hash__ = 0x5b26b571
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Development/Shake/Config.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -355,6 +355,9 @@ class ConfigQ(_coconut.NamedTuple("ConfigQ", [("name", 'str')]), RuleResult[Mayb
         __replace__ = _coconut.data_copy_replace  #71 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #71 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #71 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #71 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #71 (line in Coconut source)
+        __iter_getitem__ = None  #71 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #71 (line in Coconut source)
 
 class ConfigKeysQ(_coconut.collections.namedtuple("ConfigKeysQ", ()), RuleResult[T.List[str]]):  #75 (line in Coconut source)
@@ -379,6 +382,9 @@ class ConfigKeysQ(_coconut.collections.namedtuple("ConfigKeysQ", ()), RuleResult
         __repr__ = _coconut.data_fields_repr  #75 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #75 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #75 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #75 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #75 (line in Coconut source)
+        __iter_getitem__ = None  #75 (line in Coconut source)
 
 @_coconut_tco  #79 (line in Coconut source)
 def _using(get: _coconut.typing.Callable[[], Action[frozendict[str, str]]]) -> Rules[Unit]:  #79 (line in Coconut source)

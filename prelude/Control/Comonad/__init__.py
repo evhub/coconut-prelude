@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48b6c0c4
+# __coconut_hash__ = 0x5402b845
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Control/Comonad/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -598,6 +598,9 @@ class Cokleisli(_coconut.NamedTuple("Cokleisli", [("runCokleisli", '_coconut.typ
         __replace__ = _coconut.data_copy_replace  #182 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runCokleisli,) = _coconut.data_field_getters(1)  #182 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #182 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #182 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #182 (line in Coconut source)
+        __iter_getitem__ = None  #182 (line in Coconut source)
 
     @staticmethod  #189 (line in Coconut source)
     def __arr__(func: _coconut.typing.Callable[[T.Any], T.Any]) -> Cokleisli:  #190 (line in Coconut source)

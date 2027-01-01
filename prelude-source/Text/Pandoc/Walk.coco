@@ -1,0 +1,93 @@
+"""
+Text.Pandoc.Walk: changing or collecting everything of one type in a document.
+In Haskell, the type of the function says what of, and here it's an argument:
+    from prelude.Text.Pandoc.Definition import Block, Header, Inline, Link, Pandoc, Para
+
+    case def behead:
+        type(block: Block) -> Block
+        case(Header(n, _, xs) if n >= 2) = Para([Emph(xs)])
+        case(x) = x
+
+    case def urls:
+        type(inline: Inline) -> T.List[str]
+        case(Link(_, _, (url, _))) = [url]
+        case(_) = []
+
+    walk(Block, behead, doc)   # the document, with small headers as text
+    query(Inline, urls, doc)   # all of its links
+The type can be Inline, Block, a list of either (type Inline[], for what a run
+of text, or a list of blocks, is next to), Meta, MetaValue, or any other type
+in Text.Pandoc.Definition; and what's walked can be any of those.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, mconcat, pure, \fmap
+from prelude.base.foldable import mapM
+from prelude.Text.Pandoc.Internal import layer, shapeOf, typeOf, within
+from prelude.typevars import TypeForm
+
+
+def _has(tp: T.Any, wanted: T.Any) -> bool = shapeOf(wanted) in within(tp)
+
+
+def _walk(wanted: T.Any, func: T.Any -> T.Any, tp: T.Any, x: T.Any) -> T.Any:
+    if not _has(tp, wanted):
+        return x
+    parts, whole = layer(shapeOf(tp), x)
+    walked = whole([_walk(wanted, func, part, y) for part, y in parts])
+    return func(walked) if shapeOf(tp) == shapeOf(wanted) else walked
+
+
+def walk[A, B](tp: TypeForm[A], func: A -> A, x: B) -> B =
+    """
+    walk :: Walkable a b => (a -> a) -> b -> b
+    -- x, with everything of the type tp in it changed by func, which gets each
+    --  of them after what's in it has been changed
+    """
+    _walk(tp, T.cast(T.Any, func), typeOf(x, tp), x)
+
+
+def _walkM(wanted: T.Any, func: T.Any -> T.Any, tp: T.Any, x: T.Any) -> T.Any:
+    if not _has(tp, wanted):
+        return pure(x)
+    parts, whole = layer(shapeOf(tp), x)
+    walked = \fmap(whole, mapM(part => _walkM(wanted, func, *part), list(parts)))
+    return bind(walked, func) if shapeOf(tp) == shapeOf(wanted) else walked
+
+
+def walkM[A](tp: TypeForm[A], func: A -> T.Any, x: T.Any) -> T.Any =
+    """
+    walkM :: (Walkable a b, Monad m) => (a -> m a) -> b -> m b
+    -- like walk, with a function that gives actions, which are done in order
+    """
+    _walkM(tp, T.cast(T.Any, func), typeOf(x, tp), x)
+
+
+def _found(wanted: T.Any, tp: T.Any, x: T.Any) -> T.Any$[]:
+    """Everything of a type in something, with what's outside before what's inside."""
+    if not _has(tp, wanted):
+        return ()
+    parts, _ = layer(shapeOf(tp), x)
+    inside = flatten([_found(wanted, part, y) for part, y in parts])
+    return (x,) :: inside if shapeOf(tp) == shapeOf(wanted) else inside
+
+
+def query[A, C](tp: TypeForm[A], func: A -> C, x: T.Any) -> C =
+    """
+    query :: (Walkable a b, Monoid c) => (a -> c) -> b -> c
+    -- what func gives for everything of the type tp in x, put together with
+    --  (<>): a list, a str, or any other Monoid (and mempty if there's none)
+    """
+    (
+        _found(tp, typeOf(x, tp), x)
+        |> map$(T.cast(T.Any, func))
+        |> mconcat
+    )
+
+
+__all__ = [
+    "walk",
+    "walkM",
+    "query",
+]

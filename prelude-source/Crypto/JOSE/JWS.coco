@@ -1,0 +1,523 @@
+"""
+Crypto.JOSE.JWS (the jose package): signed messages (RFC 7515).
+
+    @do
+    async def signed(key: JWK) -> JOSE[CompactJWS]:
+        header = await makeJWSHeader(key)
+        return signJWS(b"message", Identity((header, key)))
+
+    @do
+    async def message(key: JWK, text: str) -> JOSE[bytes]:
+        jws = await decodeCompact(CompactJWS, text)
+        return verifyJWS_(key, jws)
+
+A CompactJWS is text that fits in a URL, a FlattenedJWS is JSON, and a
+GeneralJWS is JSON with any number of signatures.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.types import either, Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Crypto.JOSE.Compact import *  # NOQA (re-exported)
+import prelude.Crypto.JOSE.Compact as _Compact
+from prelude.Crypto.JOSE.Error import *  # NOQA (re-exported)
+import prelude.Crypto.JOSE.Error as _Error
+from prelude.Crypto.JOSE.Header import *  # NOQA (re-exported)
+import prelude.Crypto.JOSE.Header as _Header
+from prelude.Crypto.JOSE.JWA.JWS import *  # NOQA (re-exported)
+import prelude.Crypto.JOSE.JWA.JWS as _Algs
+from prelude.Crypto.JOSE.JWK import *  # NOQA (re-exported)
+import prelude.Crypto.JOSE.JWK as _JWK
+from prelude.Crypto.JOSE.JWK.Store import getVerificationKeys
+from prelude.Crypto.JOSE.Types import (
+    base64url,
+    certificates,
+    certificateText,
+    fromBase64url,
+    octets,
+)
+import prelude.Data.Aeson as _A
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+from prelude.Data.Functor.Identity import Identity
+
+
+type _Param[A] = Maybe[HeaderParam[A]]
+
+
+data JWSHeader(
+    alg: HeaderParam[Alg],
+    jku: _Param[str] = nothing,
+    jwk: _Param[JWK] = nothing,
+    kid: _Param[str] = nothing,
+    x5u: _Param[str] = nothing,
+    x5c: _Param[SignedCertificate[]] = nothing,
+    x5t: _Param[bytes] = nothing,
+    x5tS256: _Param[bytes] = nothing,
+    typ: _Param[str] = nothing,
+    cty: _Param[str] = nothing,
+    crit: Maybe[str[]] = nothing,
+):
+    """
+    data JWSHeader p
+    -- the algorithm; where the key is (jku, jwk, kid, x5u, x5c, x5t, x5tS256),
+    --  which nobody should believe who doesn't know the key already; what kind
+    --  of thing the JWS and its message are; and what has to be understood
+    """
+    __record_syntax__ = True
+
+
+_RESERVED = (
+    "alg", "jku", "jwk", "x5u", "x5t", "x5t#S256", "x5c", "kid", "typ", "cty", "crit",
+)
+
+
+def newJWSHeader(protection: Protection, alg: Alg) -> JWSHeader =
+    """newJWSHeader :: (p, Alg) -> JWSHeader p"""
+    JWSHeader(HeaderParam(protection, alg))
+
+
+def newJWSHeaderProtected(alg: Alg) -> JWSHeader =
+    """
+    newJWSHeaderProtected :: ProtectionSupport p => Alg -> JWSHeader p
+    -- with RequiredProtection, as a CompactJWS needs
+    """
+    newJWSHeader(RequiredProtection(), alg)
+
+
+def _all_in[A](protection: Protection, x: Maybe[A]) -> _Param[A] =
+    x.__fmap__(y => HeaderParam(protection, y))
+
+
+def makeJWSHeader(
+    key: JWK,
+    protection: Protection = RequiredProtection(),
+) -> JOSE[JWSHeader] =
+    """
+    makeJWSHeader :: (MonadError e m, AsError e, ProtectionSupport p) => JWK -> m (JWSHeader p)
+    -- with the best algorithm that the key can be used with, and what the key
+    --  says about itself
+    """
+    hoistEither(bestJWSAlg(key).__fmap__(alg => JWSHeader(
+        HeaderParam(protection, alg),
+        kid=_all_in(protection, key.jwkKid),
+        x5u=_all_in(protection, key.jwkX5u),
+        x5c=_all_in(protection, key.jwkX5c),
+        x5t=_all_in(protection, key.jwkX5t),
+        x5tS256=_all_in(protection, key.jwkX5tS256),
+    )))
+
+
+def params(header: JWSHeader) -> (bool; (str; _A.Value))[] =
+    """
+    params :: (HasParams a, ProtectionSupport p) => a p -> [(Bool, Pair)]
+    -- and whether each is protected
+    """
+    [
+        (isProtected(header.alg), ("alg", header.alg.param.__toJSON__())),
+        *[
+            (isProtected(x.x), (name, _A.toJSON(written(x.x.param))))
+            for name, x, written in _optional_params(header)
+            if x `isinstance` Just
+        ],
+        *maybe([], names => [(True, ("crit", _A.toJSON(list(names))))], header.crit),
+    ]
+
+
+def _optional_params(header: JWSHeader) -> (str; _Param[T.Any]; T.Any -> T.Any)[] = [
+    ("jku", header.jku, ident),
+    ("jwk", header.jwk, ident),
+    ("kid", header.kid, ident),
+    ("x5u", header.x5u, ident),
+    ("x5c", header.x5c, map$(certificateText) ..> list),
+    ("x5t", header.x5t, base64url),
+    ("x5t#S256", header.x5tS256, base64url),
+    ("typ", header.typ, ident),
+    ("cty", header.cty, ident),
+]
+
+
+_text = _A.parseJSON$(str)
+
+
+@do
+async def parseParams(headers: Headers) -> Either[str, JWSHeader]:
+    """
+    parseParams :: (HasParams a, ProtectionSupport p) => Maybe Object -> Maybe Object -> Parser (a p)
+    """
+    alg = await headerRequired(_A.parseJSON$(Alg), "alg", headers)
+    jku = await headerOptional(_text, "jku", headers)
+    jwk = await headerOptional(JWK.__parseJSON__, "jwk", headers)
+    kid = await headerOptional(_text, "kid", headers)
+    x5u = await headerOptional(_text, "x5u", headers)
+    x5c = await headerOptional(certificates, "x5c", headers)
+    x5t = await headerOptional(octets, "x5t", headers)
+    x5tS256 = await headerOptional(octets, "x5t#S256", headers)
+    typ = await headerOptional(_text, "typ", headers)
+    cty = await headerOptional(_text, "cty", headers)
+    names = await headerOptionalProtected(_A.parseJSON$(type str[]), "crit", headers)
+    crit = await parseCrit(_RESERVED, (), headers, names)
+    return Right(JWSHeader(alg, jku, jwk, kid, x5u, x5c, x5t, x5tS256, typ, cty, crit))
+
+
+# Signatures:
+
+
+data Signature(raw: Maybe[str], header: JWSHeader, signature: bytes):
+    """
+    data Signature p a
+    -- with its protected header as it was written, if it was parsed
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Signature and tuple(self)[1:] == tuple(
+            T.cast(Signature, other)
+        )[1:]
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.signature)
+
+
+def rawProtectedHeader(signature: Signature) -> str:
+    """
+    rawProtectedHeader :: (HasParams a, ProtectionSupport p) => Signature p a -> ByteString
+    -- in base 64, as it was written if it was parsed, since that's what was
+    --  signed
+    """
+    match signature.raw:
+        case Just(text):
+            return text
+        case _:
+            protected = [pair for ok, pair in params(signature.header) if ok]
+            return base64url(_A.encode(_A.object(protected))) if protected else ""
+
+
+def _pairs(signature: Signature) -> (str; T.Any)[] = [
+    *([("protected", protected)] if protected else []),
+    *([("header", _A.object(unprotected))] if unprotected else []),
+    ("signature", base64url(signature.signature)),
+] where:
+    protected = rawProtectedHeader(signature)
+    unprotected = [pair for ok, pair in params(signature.header) if not ok]
+
+
+@do
+async def _parse_signature(
+    support: Protection,
+    o: T.Mapping[str, _A.Value],
+) -> Either[str, Signature]:
+    raw = await _A.fieldMaybe(o, "protected", str)
+    protected = await maybe(Right(frozendict()), _decoded, raw)
+    unprotected = await _A.explicitParseFieldMaybe(
+        _A.withObject$("header", Right), o, "header"
+    )
+    header = await parseParams(
+        Headers(protected, maybe(frozendict(), ident, unprotected), support)
+    )
+    signature = await _A.explicitParseField(octets, o, "signature")
+    return Right(Signature(Just(maybe("", ident, raw)), header, signature))
+
+
+def _decoded(text: str) -> Either[str, T.Mapping[str, _A.Value]]:
+    match fromBase64url(text):
+        case Just(b):
+            return _A.eitherDecode(_A.Value, b).__bind__(_A.withObject$("header", Right))
+        case _:
+            return Left("base64url-encoded header params: not valid base64url")
+
+
+def signingInput(signature: Signature, payload: bytes) -> bytes =
+    """signingInput :: … => Signature p a -> Base64Octets -> ByteString"""
+    f"{rawProtectedHeader(signature)}.{base64url(payload)}".encode()
+
+
+# Signed messages:
+
+
+data GeneralJWS(payload: bytes, signatures: Signature[]):
+    """
+    type GeneralJWS = JWS [] OptionalProtection
+    -- with any number of signatures. The payload isn't to be believed until
+    --  it's verified: verifyJWS gives it back
+    """
+
+    def __signatures__(self) -> Signature[] = self.signatures
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        ("payload", base64url(self.payload)),
+        *(
+            _pairs(self.signatures[0])
+            if len(self.signatures) == 1
+            else [("signatures", [_A.object(_pairs(s)) for s in self.signatures])]
+        ),
+    ])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, GeneralJWS] =
+        _A.withObject("JWS JSON serialization", _general, v)
+
+
+@do
+async def _general(o: T.Mapping[str, _A.Value]) -> Either[str, GeneralJWS]:
+    payload = await _A.explicitParseField(octets, o, "payload")
+    signatures = await (
+        _A.field(o, "signatures", T.List[_A.Value]).__bind__(mapM$(
+            _A.withObject$("signature", _parse_signature$(Protected()))
+        ))
+        if "signatures" in o
+        else _parse_signature(Protected(), o).__fmap__(s => [s])
+    )
+    return Right(GeneralJWS(payload, signatures))
+
+
+data FlattenedJWS(payload: bytes, signature: Signature):
+    """
+    type FlattenedJWS = JWS Identity OptionalProtection
+    """
+
+    def __signatures__(self) -> Signature[] = [self.signature]
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        ("payload", base64url(self.payload)), *_pairs(self.signature),
+    ])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, FlattenedJWS] = _A.withObject(
+        "Flattened JWS JSON serialization",
+        _flattened$(FlattenedJWS, Protected()),
+        v,
+    )
+
+
+data CompactJWS(payload: bytes, signature: Signature):
+    """
+    type CompactJWS = JWS Identity RequiredProtection
+    """
+
+    def __signatures__(self) -> Signature[] = [self.signature]
+
+    def __toJSON__(self) -> _A.Value = _A.object([
+        ("payload", base64url(self.payload)), *_pairs(self.signature),
+    ])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, CompactJWS] = _A.withObject(
+        "Flattened JWS JSON serialization",
+        _flattened$(CompactJWS, RequiredProtection()),
+        v,
+    )
+
+    def __toCompact__(self) -> str[] = [
+        rawProtectedHeader(self.signature),
+        base64url(self.payload),
+        base64url(self.signature.signature),
+    ]
+
+    @staticmethod
+    def __fromCompact__(parts: bytes[]) -> JOSE[CompactJWS] =
+        _from_compact(parts)
+
+
+@do
+async def _flattened[A](
+    constructor: (bytes, Signature) -> A,
+    support: Protection,
+    o: T.Mapping[str, _A.Value],
+) -> Either[str, A]:
+    if "signatures" in o:
+        return Left('"signatures" member MUST NOT be present')
+    payload = await _A.explicitParseField(octets, o, "payload")
+    signature = await _parse_signature(support, o)
+    return Right(constructor(payload, signature))
+
+
+case def _from_compact:
+    type(parts: bytes[]) -> JOSE[CompactJWS]
+    case([header, payload, signature]):
+        try:
+            texts = [part.decode() for part in (header, payload, signature)]
+        except UnicodeDecodeError as err:
+            return failing(CompactDecodeFailure(CompactInvalidText(
+                CompactTextError(0, str(err))
+            )))
+        return either(
+            JSONDecodeError ..> failing,
+            JOSE.__pure__,
+            CompactJWS.__parseJSON__(_A.object(
+                zip(("protected", "payload", "signature"), texts)
+            )),
+        )
+    case(parts) = failing(CompactDecodeFailure(CompactInvalidNumberOfParts(
+        InvalidNumberOfParts(3, len(parts))
+    )))
+
+
+#: any of the three
+type JWS = GeneralJWS | FlattenedJWS | CompactJWS
+
+
+def signatures(jws: JWS) -> Signature[] =
+    """signatures :: Foldable t => Fold (JWS t p a) (Signature p a)"""
+    jws.__signatures__()
+
+
+case def signJWS:
+    """
+    signJWS :: (…) => s -> t (a p, JWK) -> m (JWS t p a)
+    -- a GeneralJWS for a list of pairs of a header and a key, and for an
+    --  Identity with one pair, a CompactJWS if the header's protection is
+    --  RequiredProtection, or else a FlattenedJWS
+    """
+    type(payload: ByteArrayAccess, keys: Identity[(JWSHeader; JWK)]) -> JOSE[T.Any]
+    type(payload: ByteArrayAccess, keys: (JWSHeader; JWK)[]) -> JOSE[GeneralJWS]
+    case(payload, Identity((header, key))) =
+        _signature(convert(payload), header, key).__fmap__((
+            CompactJWS
+            if header.alg.protection == RequiredProtection()
+            else FlattenedJWS
+        )$(convert(payload)))
+    case(payload, keys) =
+        JOSE.resolve(
+            mapM(pair => _signature(convert(payload), *pair), list(keys))
+        ).__fmap__(GeneralJWS$(convert(payload)))
+
+
+def _signature(payload: bytes, header: JWSHeader, key: JWK) -> JOSE[Signature] =
+    sign(
+        header.alg.param,
+        key.jwkMaterial,
+        signingInput(Signature(nothing, header, b""), payload),
+    ).__fmap__(Signature$(nothing, header))
+
+
+# Checking them:
+
+
+union ValidationPolicy:
+    """
+    data ValidationPolicy = AnyValidated | AllValidated
+    -- how many of the signatures have to be right, of those with an algorithm
+    --  that's allowed
+    """
+    data AnyValidated()
+    data AllValidated()
+
+
+data ValidationSettings(
+    algorithms: T.AbstractSet[Alg],
+    validationPolicy: ValidationPolicy,
+):
+    """
+    data ValidationSettings
+    """
+
+
+#: defaultValidationSettings :: ValidationSettings
+#: -- every algorithm but Unsecured, and every signature has to be right
+defaultValidationSettings: ValidationSettings = ValidationSettings(
+    frozenset([
+        HS256(), HS384(), HS512(), RS256(), RS384(), RS512(), ES256(), ES384(), ES512(),
+        PS256(), PS384(), PS512(), EdDSA(), ES256K(),
+    ]),
+    AllValidated(),
+)
+
+
+def verifyJWS(settings: ValidationSettings, store: T.Any, jws: JWS) -> JOSE[bytes] =
+    """
+    verifyJWS :: (…) => a -> k -> JWS t p h -> m s
+    -- the message, if it's signed with the key, or one of the store's keys
+    """
+    verifyJWSWithPayload(JOSE.__pure__, settings, store, jws)
+
+
+def verifyJWS_(store: T.Any, jws: JWS) -> JOSE[bytes] =
+    """
+    verifyJWS' :: (…) => k -> JWS t p h -> m s
+    -- with the default settings
+    """
+    verifyJWS(defaultValidationSettings, store, jws)
+
+
+@do
+async def verifyJWSWithPayload[A](
+    read: bytes -> JOSE[A],
+    settings: ValidationSettings,
+    store: T.Any,
+    jws: JWS,
+) -> JOSE[A]:
+    """
+    verifyJWSWithPayload :: (…) => (s -> m payload) -> a -> k -> JWS t p h -> m payload
+    -- with the message read by a function first, for a store that finds keys
+    --  by what it says
+    """
+    payload = await read(jws.payload)
+    results = await JOSE.resolve(mapM(
+        _validated$(store, payload, jws.payload),
+        [s for s in signatures(jws) if s.header.alg.param in settings.algorithms],
+    ))
+    match (settings.validationPolicy, results):
+        case (AnyValidated(), _) if not any(results):
+            return failing(JWSNoValidSignatures())
+        case (AllValidated(), _) if not results:
+            return failing(JWSNoSignatures())
+        case (AllValidated(), _) if not all(results):
+            return failing(JWSInvalidSignature())
+        case _:
+            return JOSE.__pure__(payload)
+
+
+@do
+async def _validated(
+    store: T.Any,
+    payload: T.Any,
+    message: bytes,
+    signature: Signature,
+) -> JOSE[bool]:
+    keys = await getVerificationKeys(signature.header, payload, store)
+    alg = signature.header.alg.param
+
+    def valid(material: KeyMaterial) -> bool = verify(
+        alg, material, signingInput(signature, message), signature.signature
+    ) == Right(True)
+
+    if alg == Unsecured():
+        return pure(signature.signature == b"")
+    return pure(any(valid(key.jwkMaterial) for key in keys)) if keys else failing(
+        NoUsableKeys()
+    )
+
+
+__all__ = [
+    *_Compact.__all__,
+    *_Error.__all__,
+    *_Header.__all__,
+    *_Algs.__all__,
+    *_JWK.__all__,
+    "JWSHeader",
+    "newJWSHeader",
+    "newJWSHeaderProtected",
+    "makeJWSHeader",
+    "params",
+    "parseParams",
+    "Signature",
+    "rawProtectedHeader",
+    "signingInput",
+    "GeneralJWS",
+    "FlattenedJWS",
+    "CompactJWS",
+    "JWS",
+    "signatures",
+    "signJWS",
+    "ValidationPolicy",
+    "AnyValidated",
+    "AllValidated",
+    "ValidationSettings",
+    "defaultValidationSettings",
+    "verifyJWS",
+    "verifyJWS_",
+    "verifyJWSWithPayload",
+]

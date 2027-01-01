@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa13204f0
+# __coconut_hash__ = 0x4f72f34f
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Data/Functor/Contravariant/Compose.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -138,6 +138,9 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
         __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getCompose,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #14 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #14 (line in Coconut source)
+        __iter_getitem__ = None  #14 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Compose:  #21 (line in Coconut source)
         return Compose(  #21 (line in Coconut source)
@@ -172,6 +175,9 @@ class ComposeFC(_coconut.collections.namedtuple("ComposeFC", ('getComposeFC',)),
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getComposeFC,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #26 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #26 (line in Coconut source)
+        __iter_getitem__ = None  #26 (line in Coconut source)
 
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeFC:  #32 (line in Coconut source)
         return ComposeFC(  #32 (line in Coconut source)
@@ -229,6 +235,9 @@ class ComposeCF(_coconut.collections.namedtuple("ComposeCF", ('getComposeCF',)),
         __replace__ = _coconut.data_copy_replace  #53 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getComposeCF,) = _coconut.data_field_getters(1)  #53 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #53 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #53 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #53 (line in Coconut source)
+        __iter_getitem__ = None  #53 (line in Coconut source)
 
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> ComposeCF:  #59 (line in Coconut source)
         return ComposeCF(contramap(_coconut_partial(fmap, func), self.getComposeCF))  #60 (line in Coconut source)

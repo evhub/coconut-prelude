@@ -1,0 +1,97 @@
+"""
+Codec.Xlsx.Types.PageSetup (the xlsx package): how a sheet is printed.
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Internal import Codes, Part
+
+type CellComments = T.Literal["asDisplayed", "atEnd", "none"]
+type PrintErrors = T.Literal["blank", "dash", "displayed", "NA"]
+type Orientation = T.Literal["default", "landscape", "portrait"]
+type PageOrder = T.Literal["downThenOver", "overThenDown"]
+#: data PaperSize = PaperA2 | PaperA3 | ...
+type PaperSize = T.Annotated[
+    T.Literal[
+        "letter", "letterSmall", "tabloid", "ledger", "legal", "statement", "executive",
+        "A3", "A4", "A4Small", "A5", "B4", "B5", "folio", "quarto", "standard10_14",
+        "standard11_17", "note", "envelope9", "envelope10", "envelope11", "envelope12",
+        "envelope14", "C", "D", "E", "envelopeDL", "envelopeC5", "envelopeC3",
+        "envelopeC4", "envelopeC6", "envelopeC65", "envelopeB4", "envelopeB5",
+        "envelopeB6", "envelopeItaly", "envelopeMonarch", "envelope6_3_4",
+        "fanfoldUsStandard", "fanfoldGermanStandard", "fanfoldGermanLegal", "isoB4",
+        "japaneseDoublePostcard", "standard9_11", "standard10_11", "standard15_11",
+        "envelopeInvite", "letterExtra", "legalExtra", "tabloidExtra", "A4Extra",
+        "letterTransverse", "A4Transverse", "letterExtraTransverse", "superA",
+        "superB", "letterPlus", "A4Plus", "A5Transverse", "jisB5Transverse",
+        "A3Extra", "A5Extra", "isoB5Extra", "A2", "A3Transverse", "A3ExtraTransverse",
+    ],
+    Codes({
+        "letter": "1", "letterSmall": "2", "tabloid": "3", "ledger": "4", "legal": "5",
+        "statement": "6", "executive": "7", "A3": "8", "A4": "9", "A4Small": "10",
+        "A5": "11", "B4": "12", "B5": "13", "folio": "14", "quarto": "15",
+        "standard10_14": "16", "standard11_17": "17", "note": "18", "envelope9": "19",
+        "envelope10": "20", "envelope11": "21", "envelope12": "22", "envelope14": "23",
+        "C": "24", "D": "25", "E": "26", "envelopeDL": "27", "envelopeC5": "28",
+        "envelopeC3": "29", "envelopeC4": "30", "envelopeC6": "31", "envelopeC65": "32",
+        "envelopeB4": "33",
+        "envelopeB5": "34",
+        "envelopeB6": "35",
+        "envelopeItaly": "36",
+        "envelopeMonarch": "37", "envelope6_3_4": "38", "fanfoldUsStandard": "39",
+        "fanfoldGermanStandard": "40", "fanfoldGermanLegal": "41", "isoB4": "42",
+        "japaneseDoublePostcard": "43", "standard9_11": "44", "standard10_11": "45",
+        "standard15_11": "46", "envelopeInvite": "47", "letterExtra": "50",
+        "legalExtra": "51",
+        "tabloidExtra": "52",
+        "A4Extra": "53",
+        "letterTransverse": "54",
+        "A4Transverse": "55",
+        "letterExtraTransverse": "56",
+        "superA": "57",
+        "superB": "58",
+        "letterPlus": "59",
+        "A4Plus": "60",
+        "A5Transverse": "61",
+        "jisB5Transverse": "62",
+        "A3Extra": "63", "A5Extra": "64", "isoB5Extra": "65", "A2": "66",
+        "A3Transverse": "67", "A3ExtraTransverse": "68",
+    }),
+]
+
+
+data PageSetup(
+    paperSize: PaperSize? = None,
+    paperHeight: str? = None,
+    paperWidth: str? = None,
+    scale: int? = None,
+    firstPageNumber: int? = None,
+    fitToWidth: int? = None,
+    fitToHeight: int? = None,
+    pageOrder: PageOrder? = None,
+    orientation: Orientation? = None,
+    usePrinterDefaults: bool? = None,
+    blackAndWhite: bool? = None,
+    draft: bool? = None,
+    cellComments: CellComments? = None,
+    useFirstPageNumber: bool? = None,
+    errors: PrintErrors? = None,
+    horizontalDpi: int? = None,
+    verticalDpi: int? = None,
+    copies: int? = None,
+    id: str? = None,
+) from Part:
+    """
+    data PageSetup
+    -- paperHeight and paperWidth are like "297mm"
+    """
+
+
+__all__ = [
+    "CellComments",
+    "PrintErrors",
+    "Orientation",
+    "PageOrder",
+    "PaperSize",
+    "PageSetup",
+]

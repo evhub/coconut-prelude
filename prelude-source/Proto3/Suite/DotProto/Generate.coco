@@ -1,0 +1,576 @@
+"""
+Proto3.Suite.DotProto.Generate (the proto3-suite package): types from .proto files.
+Haskell's compile-proto-file writes modules of them, and so does this:
+
+    compileDotProtoFile(CompileArgs(["protos"], "shop/order.proto", "src"))
+
+reads protos/shop/order.proto, and writes src/Shop/Order.coco. For
+
+    message Order {
+      string item = 1;
+      optional sint32 amount = 3;
+      State state = 4;
+      enum State { OPEN = 0; SENT = 1; }
+    }
+
+that has
+
+    @protoNamed(symbols=("OPEN", "SENT"), values=(0, 1))
+    union Order_State:
+        data Order_StateOPEN()
+        data Order_StateSENT()
+
+
+    data Order(
+        item: str = "",
+        amount: T.Annotated[sint32?, ProtoField(3)] = None,
+        state: Enumerated[Order_State] = Order_StateOPEN(),
+    )
+
+A oneof is a union too, whose constructors are called after the message, the oneof,
+and the field. A service is a record of functions from requests to IO actions, where
+streams are iterables.
+"""
+
+from pathlib import Path as _Path, PurePosixPath as _PurePosixPath
+import re as _re
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.source import declared, safe_name
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Proto3.Suite.DotProto.AST import (
+    BoolLit,
+    DotProto,
+    DotProtoDefinition,
+    DotProtoEnum,
+    DotProtoEnumField,
+    DotProtoField,
+    DotProtoIdentifier,
+    DotProtoMessage,
+    DotProtoMessageDefinition,
+    DotProtoMessageField,
+    DotProtoMessageOneOf,
+    DotProtoMessagePart,
+    DotProtoOption,
+    DotProtoPrimType,
+    DotProtoService,
+    DotProtoServiceRPCMethod,
+    DotProtoType,
+    Map,
+    Named,
+    Optional,
+    Prim,
+    Repeated,
+    StringLit,
+    identifierText,
+)
+from prelude.Proto3.Suite.DotProto.Parsing import parseProtoWithFile
+from prelude.Proto3.Suite.DotProto.Rendering import renderType
+from prelude.Text.Megaparsec import errorBundlePretty
+
+
+data CompileArgs(
+    includeDir: T.List[str],
+    inputProto: str,
+    outputDir: str,
+    modulePrefix: str = "",
+):
+    """
+    data CompileArgs
+    -- where .proto files are looked for, which one to compile, and where its module
+    --  goes. Modules import each other as modulePrefix + "Shop.Order"
+    """
+
+
+class CompileError(Exception):
+    """
+    data CompileError
+    """
+
+
+# Names:
+
+
+def moduleName(path: str) -> str =
+    """A file's module: Shop.OrderItem for shop/order_item.proto."""
+    ".".join(map(typeLikeName, _PurePosixPath(path).with_suffix("").parts))
+
+
+def typeLikeName(name: str) -> str =
+    """
+    typeLikeName :: String -> String
+    -- as FooBar, for foo_bar
+    """
+    "".join(part[:1].upper() + part[1:] for part in _re.split("[^a-zA-Z0-9]+", name))
+
+
+data _Entry(name: str, module: str, first: str?):
+    """
+    What a message or an enum is called, in which module (none for the one that's
+    being written), and an enum's first value.
+    """
+
+
+type _Names = T.Mapping[str, _Entry]
+
+
+_BUILT_IN: _Names = {
+    f"google.protobuf.{name}": _Entry(as_, module, None)
+    for module, names in (
+        (
+            "prelude.Data.Time.Clock",
+            (("Timestamp", "UTCTime"), ("Duration", "NominalDiffTime")),
+        ),
+        ("prelude.Proto3.Suite.Types", tuple((x, x) for x in (
+            "DoubleValue", "FloatValue", "Int64Value", "UInt64Value", "Int32Value",
+            "UInt32Value", "BoolValue", "StringValue", "BytesValue", "Empty", "Any",
+        ))),
+    )
+    for name, as_ in names
+}
+
+
+def _package(proto: DotProto) -> str =
+    "" if proto.protoPackage is None else identifierText(proto.protoPackage)
+
+
+def _join(*parts: str) -> str = ".".join([part for part in parts if part])
+
+
+def _names_in(module: str, proto: DotProto) -> _Names =
+    dict(
+        flatten(_entries(module, _package(proto), "", x) for x in proto.protoDefinitions)
+    )
+
+
+case def _entries:
+    """The full names of a definition and of what's inside."""
+    type(
+        module: str,
+        scope: str,
+        parent: str,
+        definition: DotProtoDefinition,
+    ) -> T.List[(str; _Entry)]
+    case(module, scope, parent, DotProtoEnum(_, name, parts)) =
+        [
+            (
+                _join(scope, identifierText(name)),
+                _Entry(mine, module, _values(mine, parts)[0][0]),
+            )
+        ] where:
+            mine = _nested(parent, name)
+    case(module, scope, parent, DotProtoMessage(_, name, parts)) =
+        [
+            (inside, _Entry(mine, module, None)),
+            *flatten(
+                _entries(module, inside, mine, x.definition)
+                for x in parts if x `isinstance` DotProtoMessageDefinition
+            ),
+        ] where:
+            inside = _join(scope, identifierText(name))
+            mine = _nested(parent, name)
+    case(_, _, _, DotProtoService(_, _, _)) = []
+
+
+def _nested(parent: str, name: DotProtoIdentifier) -> str =
+    """
+    nestedTypeName :: DotProtoIdentifier -> String -> m String
+    """
+    f"{parent}_{mine}" if parent else mine where:
+        mine = typeLikeName(identifierText(name))
+
+
+def _values(enum: str, parts: T.Any$[]) -> T.List[(str; str; int)]:
+    """An enum's constructors, symbols, and numbers."""
+    found = [
+        (enum + symbol, symbol, part.value)
+        for part in parts if part `isinstance` DotProtoEnumField
+        for symbol in [identifierText(part.name)]
+    ]
+    if not found or found[0][2] != 0:
+        raise CompileError(f"{enum}'s first value has to be there, and to be 0")
+    return found
+
+
+def _resolve(names: _Names, scope: str, name: DotProtoIdentifier) -> _Entry:
+    """What a name means, which is looked for from the inside to the outside."""
+    text = identifierText(name)
+    parts = scope.split(".")
+    candidates = [text[1:]] if text.startswith(".") else [
+        _join(*parts[:n], text) for n in range(len(parts), -1, -1)
+    ]
+    found = [names[x] for x in candidates if x in names]
+    if not found:
+        raise CompileError(f"there's no {text} in {scope or 'the file'}")
+    return found[0]
+
+
+# Types:
+
+
+_PRIMITIVES: T.Dict[str, (str; str)] = {
+    "int64": ("int", "0"), "double": ("float", "0.0"), "float": ("float32", "0.0"),
+    "bool": ("bool", "False"), "string": ("str", '""'), "bytes": ("bytes", 'b""'),
+}
+
+
+data _Scope(names: _Names, full: str, mine: str):
+    """What can be used, and where: a message's full name, and the name of its type."""
+
+
+case def _prim:
+    """What a value's type is called, and what its default is."""
+    type(scope: _Scope, tp: DotProtoPrimType) -> (str; str)
+    case(scope, Named(name)) = (
+        (entry.name, "None") if _is_wrapper(entry)
+        else (f"{entry.name}?", "None") if entry.first is None
+        else (f"Enumerated[{entry.name}]", f"{entry.first}()")
+    ) where:
+        entry = _resolve(scope.names, scope.full, name)
+    case(_, tp) = _PRIMITIVES.get(renderType(tp), (renderType(tp), "0"))
+
+
+def _is_wrapper(entry: _Entry) -> bool =
+    """Whether it's one of google.protobuf's types that can be None already."""
+    entry.module == "prelude.Proto3.Suite.Types" and entry.name.endswith("Value")
+
+
+def _bare(scope: _Scope, tp: DotProtoPrimType) -> str = _prim(scope, tp)[0].rstrip("?")
+
+
+case def _type:
+    type(scope: _Scope, tp: DotProtoType) -> (str; str)
+    case(scope, Prim(tp)) = _prim(scope, tp)
+    case(scope, Optional(tp)) = (_bare(scope, tp) + "?", "None")
+    case(scope, Repeated(tp)) = (_bare(scope, tp) + "[]", "[]")
+    case(scope, Map(key, value)) =
+        (f"T.Mapping[{_bare(scope, key)}, {_bare(scope, value)}]", "frozendict()")
+
+
+def _annotated(
+    tp: str,
+    number: int?,
+    name: str,
+    field: DotProtoField,
+) -> str =
+    """A type, with what it doesn't say about its field."""
+    f"T.Annotated[{tp}, ProtoField({', '.join(infos)})]" if infos else tp where:
+        original = identifierText(field.dotProtoFieldName)
+        infos = [
+            *(
+                []
+                if number == field.dotProtoFieldNumber
+                else [str(field.dotProtoFieldNumber)]
+            ),
+            *([] if name == original else [f"name={original!r}"]),
+            *(
+                f"jsonName={option.dotProtoOptionValue.string!r}"
+                for option in field.dotProtoFieldOptions
+                if _is_option("json_name", option)
+                and option.dotProtoOptionValue `isinstance` StringLit
+            ),
+            *(
+                "packed=False" for option in field.dotProtoFieldOptions
+                if _is_option("packed", option)
+                and option.dotProtoOptionValue == BoolLit(False)
+            ),
+        ]
+
+
+def _is_option(name: str, option: DotProtoOption) -> bool =
+    identifierText(option.dotProtoOptionIdentifier) == name
+
+
+# Definitions:
+
+
+case def _definitions:
+    """A definition's code, after that of everything inside of it."""
+    type(
+        names: _Names,
+        scope: str,
+        parent: str,
+        definition: DotProtoDefinition,
+    ) -> T.List[str]
+    case(_, _, parent, DotProtoEnum(comment, name, parts)) =
+        ["\n".join([
+            f"@protoNamed({', '.join(arguments)})",
+            f"union {declared(mine)}:",
+            *_docstring(comment),
+            *(f"    data {con}()" for con, _, _ in values),
+        ])] where:
+            mine = _nested(parent, name)
+            original = identifierText(name)
+            values = _values(mine, parts)
+            arguments = [
+                *([f'"{original}"'] if mine != original and not parent else []),
+                f"symbols={_tuple([f'"{symbol}"' for _, symbol, _ in values])}",
+                f"values={_tuple([str(n) for _, _, n in values])}",
+            ]
+    case(names, scope, parent, DotProtoMessage(comment, name, parts)) =
+        [
+            *flatten(
+                _definitions(names, inside.full, inside.mine, part.definition)
+                for part in parts if part `isinstance` DotProtoMessageDefinition
+            ),
+            *(
+                _one_of(inside, part) for part in parts
+                if part `isinstance` DotProtoMessageOneOf and part.fields
+            ),
+            _message(inside, original, parent, comment, parts),
+        ] where:
+            original = identifierText(name)
+            inside = _Scope(names, _join(scope, original), _nested(parent, name))
+    case(names, scope, _, DotProtoService(comment, name, parts)) =
+        ["\n".join([
+            f"data {declared(typeLikeName(identifierText(name)))}(",
+            *(
+                "    " + _method(_Scope(names, scope, ""), part.method)
+                for part in parts if part `isinstance` DotProtoServiceRPCMethod
+            ),
+            ")" + (":" if comment else ""),
+            *_docstring(comment),
+        ])]
+
+
+def _tuple(items: str[]) -> str = f"({', '.join(items)}{',' if len(items) == 1 else ''})"
+
+
+def _docstring(comment: str) -> T.List[str] =
+    [f"    {comment.strip()!r}"] if comment.strip() else []
+
+
+def _method(scope: _Scope, method: T.Any) -> str =
+    f"{declared(name)}: {request} -> IO[{response}]," where:
+        name = safe_name(identifierText(method.rpcMethodName))
+        called = (tp, streaming) => (
+            _resolve(scope.names, scope.full, tp).name + ("$[]" if streaming else "")
+        )
+        request = called(method.rpcMethodRequestType, method.rpcMethodRequestStreaming)
+        response = called(
+            method.rpcMethodResponseType, method.rpcMethodResponseStreaming
+        )
+
+
+def _fields_of(part: DotProtoMessagePart) -> T.Tuple[DotProtoField, ...] =
+    match part:
+        case DotProtoMessageField(field) = (field,)
+        case DotProtoMessageOneOf(_, fields) = fields
+        case _ = ()
+
+
+def _one_of(scope: _Scope, part: DotProtoMessageOneOf) -> str =
+    "\n".join([f"union {declared(mine)}:", *(
+        f"    data {con}({declared(name)}: {tp})"
+        for con, name, tp in map(option, enumerate(part.fields))
+    )]) where:
+        mine = scope.mine + typeLikeName(identifierText(part.name))
+        first = part.fields[0].dotProtoFieldNumber
+
+        def option(numbered: (int; DotProtoField)) -> (str; str; str):
+            i, field = numbered
+            original = identifierText(field.dotProtoFieldName)
+            name = safe_name(original)
+            expected = part.fields[i - 1].dotProtoFieldNumber + 1 if i else first
+            tp = _type(scope, field.dotProtoFieldType)[0].rstrip("?")
+            return (
+                mine + typeLikeName(original),
+                name,
+                _annotated(tp, expected, name, field),
+            )
+
+
+def _message(
+    scope: _Scope,
+    original: str,
+    parent: str,
+    comment: str,
+    parts: T.Tuple[DotProtoMessagePart, ...],
+) -> str =
+    "\n".join([
+        *([] if parent or scope.mine == original else [f'@protoNamed("{original}")']),
+        *(
+            [f"data {declared(scope.mine)}(", *fields, ")" + end] if fields
+            else [f"data {declared(scope.mine)}(){end}"]
+        ),
+        *_docstring(comment),
+    ]) where:
+        end = ":" if comment.strip() else ""
+        there = [part for part in parts if _fields_of(part)]
+        # (the number that each part would have, after the one before it)
+        expected = scan(
+            (_, part) => max(x.dotProtoFieldNumber for x in _fields_of(part)) + 1,
+            there,
+            1,
+        )
+        fields = ["    " + _field(scope, n, part) for n, part in zip(expected, there)]
+
+
+case def _field:
+    type(scope: _Scope, expected: int, part: DotProtoMessagePart) -> str
+    case(scope, expected, DotProtoMessageOneOf(oneof_name, options)) =
+        f"{declared(name)}: {annotated} = None," where:
+            original = identifierText(oneof_name)
+            name = safe_name(original)
+            tp = f"{scope.mine}{typeLikeName(original)}?"
+            annotated = _annotated(tp, expected, name, options[0]._replace(
+                dotProtoFieldName=oneof_name, dotProtoFieldOptions=()
+            ))
+    case(scope, expected, part) =
+        f"{declared(name)}: {_annotated(tp, expected, name, field)} = {default}," where:
+            (field,) = _fields_of(part)
+            name = safe_name(identifierText(field.dotProtoFieldName))
+            tp, default = _type(scope, field.dotProtoFieldType)
+
+
+# Modules:
+
+
+def renderModule(names: _Names, path: str, proto: DotProto) -> str =
+    """A file's module, from what the names in it mean."""
+    "\n\n\n".join([
+        "\n".join([f'"""Types from {path}."""', "", *_imports(names, body)]),
+        *definitions,
+    ]) + "\n" where:
+        package = _package(proto)
+        in_order = sorted(
+            proto.protoDefinitions,
+            key=x => (not x `isinstance` DotProtoEnum, x `isinstance` DotProtoService),
+        )
+        definitions = [
+            *flatten(_definitions(names, package, "", x) for x in in_order)
+        ]
+        body = "\n".join(definitions)
+
+
+def _imports(names: _Names, body: str) -> T.List[str] =
+    [
+        *(["import typing as T", ""] if "T." in body else []),
+        *(
+            _import(module, sorted(frozenset(used)))
+            for module, used in sorted(by_module.items())
+        ),
+    ] where:
+        is_used = name => _re.search(
+            rf"(?<![\w.\"]){_re.escape(name)}\b", body
+        ) is not None
+        elsewhere = [
+            (module, name)
+            for module, name in (
+                *_ALWAYS,
+                *((x.module, y) for x in names.values() for y in (x.name, x.first) if y),
+            )
+            if module and is_used(name)
+        ]
+        by_module = collectby(.[0], elsewhere, value_func=.[1])
+
+
+def _import(module: str, names: T.List[str]) -> str =
+    f"from {module} import {', '.join(names)}" if len(names) < 5 else (
+        "\n".join([f"from {module} import (", *(f"    {name}," for name in names), ")"])
+    )
+
+
+_ALWAYS: T.Tuple[(str; str), ...] = (
+    ("prelude.base.io", "IO"),
+    ("prelude.Proto3.Suite.Class", "protoNamed"),
+    *(("prelude.Proto3.Suite.Types", name) for name in (
+        "ProtoField", "Enumerated", "float32", "int32", "uint32", "uint64", "sint32",
+        "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64",
+    )),
+)
+
+
+def compileDotProto(path: str, proto: DotProto) -> str =
+    """
+    renderHsModuleForDotProto :: DotProto -> m String
+    -- of a file that needs no others, apart from google.protobuf's. What's wrong is a
+    --  CompileError
+    """
+    renderModule({**_BUILT_IN, **_names_in("", proto)}, path, proto)
+
+
+def compileDotProtoFile(args: CompileArgs) -> IO[Either[CompileError, Unit]] =
+    """
+    compileDotProtoFile :: CompileArgs -> IO (Either CompileError ())
+    -- only the one file, as Haskell's: each file that it imports is compiled on its own
+    """
+    IO(() => _compile(args))
+
+
+def compileDotProtoFileOrDie(args: CompileArgs) -> IO[Unit] =
+    """
+    compileDotProtoFileOrDie :: CompileArgs -> IO ()
+    """
+    compileDotProtoFile(args).__fmap__(_or_raise)
+
+
+case def _or_raise:
+    type(result: Either[CompileError, Unit]) -> Unit
+    case(Right(x)) = x
+    case(Left(problem)):
+        raise problem
+
+
+def _compile(args: CompileArgs) -> Either[CompileError, Unit]:
+    try:
+        proto = _read(args, args.inputProto)
+        names = {
+            **_BUILT_IN,
+            **_imported(args, f{args.inputProto}, proto, False),
+            **_names_in("", proto),
+        }
+        text = renderModule(names, args.inputProto, proto)
+    except CompileError as problem:
+        return Left(problem)
+    parts = moduleName(args.inputProto).split(".")
+    folder = _Path(args.outputDir).joinpath(*parts[:-1])
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{parts[-1]}.coco").write_text(text, encoding="utf-8")
+    return Right(())
+
+
+def _read(args: CompileArgs, path: str) -> DotProto:
+    files = [
+        file for x in args.includeDir for file in [_Path(x) / path] if file.is_file()
+    ]
+    if not files:
+        raise CompileError(f"can't find {path} in {', '.join(args.includeDir)}")
+    match parseProtoWithFile(path, files[0].read_text(encoding="utf-8")):
+        case Right(proto):
+            return proto
+        case Left(problem):
+            raise CompileError(errorBundlePretty(problem))
+
+
+def _imported(
+    args: CompileArgs,
+    seen: T.FrozenSet[str],
+    proto: DotProto,
+    only_public: bool,
+) -> _Names =
+    """The names that a file's imports bring, and what those import publicly."""
+    dict(flatten(names_from(x.dotProtoImportPath) for x in proto.protoImports if (
+        x.dotProtoImportPath not in seen
+        and not x.dotProtoImportPath.startswith("google/protobuf/")
+        and (x.dotProtoImportQualifier == "public" or not only_public)
+    ))) where:
+        def names_from(path: str) -> T.Any:
+            other = _read(args, path)
+            return {
+                **_imported(args, seen | f{path}, other, True),
+                **_names_in(args.modulePrefix + moduleName(path), other),
+            }.items()
+
+
+__all__ = [
+    "CompileArgs",
+    "CompileError",
+    "moduleName",
+    "typeLikeName",
+    "renderModule",
+    "compileDotProto",
+    "compileDotProtoFile",
+    "compileDotProtoFileOrDie",
+]

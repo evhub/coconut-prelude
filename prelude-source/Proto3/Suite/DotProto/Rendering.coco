@@ -1,0 +1,263 @@
+"""
+Proto3.Suite.DotProto.Rendering (the proto3-suite package): .proto files as text.
+"""
+
+import typing as T
+
+from prelude.Proto3.Suite.DotProto.AST import (
+    Aggregate,
+    BoolLit,
+    DotProto,
+    DotProtoDefinition,
+    DotProtoEnum,
+    DotProtoEnumField,
+    DotProtoEnumOption,
+    DotProtoEnumPart,
+    DotProtoEnumReserved,
+    DotProtoField,
+    DotProtoIdentifier,
+    DotProtoImport,
+    DotProtoMessage,
+    DotProtoMessageDefinition,
+    DotProtoMessageField,
+    DotProtoMessageOneOf,
+    DotProtoMessageOption,
+    DotProtoMessagePart,
+    DotProtoMessageReserved,
+    DotProtoOption,
+    DotProtoPrimType,
+    DotProtoReservedField,
+    DotProtoService,
+    DotProtoServiceOption,
+    DotProtoServicePart,
+    DotProtoServiceRPCMethod,
+    DotProtoType,
+    DotProtoValue,
+    FieldRange,
+    FloatLit,
+    Identifier,
+    IntLit,
+    Map,
+    Named,
+    Optional,
+    Prim,
+    RPCMethod,
+    Repeated,
+    ReservedIdentifier,
+    SingleField,
+    StringLit,
+    Single,
+    identifierText,
+)
+from prelude.Proto3.Wire.Types import FieldNumber
+
+
+data RenderingOptions(
+    roSelectorName: (DotProtoIdentifier, DotProtoIdentifier, FieldNumber) -> str = (
+        (_message, field, _n) => identifierText(field)
+    ),
+    roEnumMemberName: (DotProtoIdentifier, DotProtoIdentifier) -> str = (
+        (_enum, member) => identifierText(member)
+    ),
+):
+    """
+    data RenderingOptions
+    -- what fields and the members of enums are called, from the name that they're in
+    """
+
+
+defRenderingOptions: RenderingOptions = RenderingOptions()
+
+
+def toProtoFile(options: RenderingOptions, proto: DotProto) -> str =
+    """
+    toProtoFile :: RenderingOptions -> DotProto -> String
+    """
+    "\n".join([
+        'syntax = "proto3";',
+        *([] if proto.protoPackage is None else [
+            f"package {identifierText(proto.protoPackage)};"
+        ]),
+        *map(_import, proto.protoImports),
+        *map(_option, proto.protoOptions),
+        *flatten(map(_definition$(options), proto.protoDefinitions)),
+    ]) + "\n"
+
+
+def toProtoFileDef(proto: DotProto) -> str =
+    """
+    toProtoFileDef :: DotProto -> String
+    """
+    toProtoFile(defRenderingOptions, proto)
+
+
+def packageFromDefs(package: str, definitions: DotProtoDefinition$[]) -> DotProto =
+    """
+    packageFromDefs :: String -> [DotProtoDefinition] -> DotProto
+    """
+    DotProto(protoPackage=Single(package), protoDefinitions=tuple(definitions))
+
+
+case def renderType:
+    """A type as it's written."""
+    type(tp: DotProtoType | DotProtoPrimType) -> str
+    case(Named(name)) = identifierText(name)
+    case(Prim(tp)) = renderType(tp)
+    case(Optional(tp)) = f"optional {renderType(tp)}"
+    case(Repeated(tp)) = f"repeated {renderType(tp)}"
+    case(Map(key, value)) = f"map<{renderType(key)}, {renderType(value)}>"
+    case(tp) = type(tp).__name__.lower()
+
+
+case def renderValue:
+    """An option's value as it's written."""
+    type(value: DotProtoValue) -> str
+    case(Identifier(name)) = identifierText(name)
+    case(StringLit(s)) = _quoted(s)
+    case(BoolLit(x)) = str(x).lower()
+    case(IntLit(n)) = str(n)
+    case(FloatLit(x)) = repr(x)
+    case(Aggregate(text)) = f"{{{text}}}"
+
+
+_ESCAPED: T.Dict[str, str] = {"\n": "\\n", "\\": "\\\\", "\0": "\\x00", '"': '\\"'}
+
+
+def _quoted(s: str) -> str = f'"{"".join([_ESCAPED.get(c, c) for c in s])}"'
+
+
+case def _import:
+    type(x: DotProtoImport) -> str
+    case(DotProtoImport(kind, path)) =
+        " ".join(["import", *([kind] if kind else []), _quoted(path)]) + ";"
+
+
+def _assigned(option: DotProtoOption) -> str =
+    f"{identifierText(name)} = {renderValue(value)}" where:
+        name, value = option
+
+
+def _option(option: DotProtoOption) -> str = f"option {_assigned(option)};"
+
+
+def _annotation(options: DotProtoOption[]) -> str =
+    f" [{', '.join(map(_assigned, options))}]" if options else ""
+
+
+def _comment(comment: str) -> T.List[str] =
+    [f"// {line}".rstrip() for line in comment.splitlines()]
+
+
+def _indented(lines: str$[]) -> T.List[str] = ["  " + line for line in lines]
+
+
+def _block(comment: str, header: str, body: str$[]) -> T.List[str] =
+    [*_comment(comment), header + " {", *_indented(body), "}"]
+
+
+case def _definition:
+    type(options: RenderingOptions, definition: DotProtoDefinition) -> T.List[str]
+    case(options, DotProtoMessage(comment, name, parts)) = _block(
+        comment,
+        f"message {identifierText(name)}",
+        flatten(map(_message_part$(options, name), parts)),
+    )
+    case(options, DotProtoEnum(comment, name, parts)) = _block(
+        comment, f"enum {identifierText(name)}", map(_enum_part$(options, name), parts)
+    )
+    case(_, DotProtoService(comment, name, parts)) = _block(
+        comment, f"service {identifierText(name)}", flatten(map(_service_part, parts))
+    )
+
+
+case def _message_part:
+    type(
+        options: RenderingOptions,
+        message: DotProtoIdentifier,
+        part: DotProtoMessagePart,
+    ) -> T.List[str]
+    case(options, message, DotProtoMessageField(field)) = _field(options, message, field)
+    case(options, _, DotProtoMessageDefinition(definition)) = _definition(
+        options, definition
+    )
+    case(_, _, DotProtoMessageReserved(fields)) = [_reserved(fields)]
+    case(_, _, DotProtoMessageOption(option)) = [_option(option)]
+    case(options, message, DotProtoMessageOneOf(name, fields)) = _block(
+        "",
+        f"oneof {identifierText(name)}",
+        flatten(map(_field$(options, message), fields)),
+    )
+
+
+def _field(
+    options: RenderingOptions,
+    message: DotProtoIdentifier,
+    field: DotProtoField,
+) -> T.List[str] =
+    [
+        f"{renderType(tp)} {options.roSelectorName(message, name, number)} = {number}"
+        + f"{_annotation(field_options)};",
+        *_indented(_comment(comment)),
+    ] where:
+        number, tp, name, field_options, comment = field
+
+
+case def _reserved_field:
+    type(field: DotProtoReservedField) -> str
+    case(SingleField(n)) = str(n)
+    case(FieldRange(start, end)) = f"{start} to {end}"
+    case(ReservedIdentifier(name)) = _quoted(name)
+
+
+def _reserved(fields: DotProtoReservedField[]) -> str =
+    f"reserved {', '.join(map(_reserved_field, fields))};"
+
+
+case def _enum_part:
+    type(
+        options: RenderingOptions,
+        enum: DotProtoIdentifier,
+        part: DotProtoEnumPart,
+    ) -> str
+    case(options, enum, DotProtoEnumField(name, value, field_options)) =
+        f"{options.roEnumMemberName(enum, name)} = {value}{_annotation(field_options)};"
+    case(_, _, DotProtoEnumReserved(fields)) = _reserved(fields)
+    case(_, _, DotProtoEnumOption(option)) = _option(option)
+
+
+case def _service_part:
+    type(part: DotProtoServicePart) -> T.List[str]
+    case(DotProtoServiceOption(option)) = [_option(option)]
+    case(DotProtoServiceRPCMethod(method)) = _method(method)
+
+
+case def _method:
+    type(method: RPCMethod) -> T.List[str]
+    case(
+        RPCMethod(
+            name, request, request_streaming, response, response_streaming, options
+        ),
+    ) =
+        (
+            [header + " {", *_indented(map(_option, options)), "}"]
+            if options
+            else [header + ";"]
+        ) where:
+            streamed = (streaming, tp) => (
+                "stream " if streaming else ""
+            ) + identifierText(tp)
+            header = (
+                f"rpc {identifierText(name)} ({streamed(request_streaming, request)})"
+                + f" returns ({streamed(response_streaming, response)})"
+            )
+
+
+__all__ = [
+    "RenderingOptions",
+    "defRenderingOptions",
+    "toProtoFile",
+    "toProtoFileDef",
+    "packageFromDefs",
+    "renderType",
+    "renderValue",
+]

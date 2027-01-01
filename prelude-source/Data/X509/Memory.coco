@@ -11,91 +11,15 @@ import base64 as _base64
 import re as _re
 
 from prelude.base.types import Just, Maybe, nothing
-from prelude.Crypto.PubKey.RSA.Types import PrivateKey, PublicKey
 from prelude.Data.Maybe import catMaybes
-from prelude.Data.X509 import PrivKey, PrivKeyRSA, PubKey, PubKeyRSA, PubKeyUnknown
-
-
-# ASN.1, in its DER encoding:
-
-
-#: a tag and its contents, which are more of them if it's a sequence
-type _Node = (int; bytes)
-
-_INTEGER, _BITS, _OCTETS, _OID, _SEQUENCE = 0x02, 0x03, 0x04, 0x06, 0x30
-
-
-def _nodes(data: bytes) -> _Node[]:
-    """All of the things that are one after another."""
-    if not data:
-        return ()
-    tag, short = data[0], data[1]
-    # (a length that doesn't fit in 7 bits comes after how long it is itself)
-    start = 2 + (short & 0x7f if short & 0x80 else 0)
-    size = int.from_bytes(data[2:start], "big") if short & 0x80 else short
-    if start + size > len(data) or short == 0x80:
-        raise ValueError("a key that was cut off")
-    return ((tag, data[start : start + size]), *_nodes(data[start + size :]))
-
-
-def _items(data: bytes) -> _Node[]:
-    """What's in the sequence that something is."""
-    match _nodes(data):
-        case ((==_SEQUENCE, contents),):
-            return _nodes(contents)
-        case _:
-            raise ValueError("a key that isn't a sequence")
-
-
-def _integers(nodes: _Node[]) -> int[] = [
-    int.from_bytes(contents, "big", signed=True)
-    for tag, contents in nodes
-    if tag == _INTEGER
-]
-
-
-def _oid(contents: bytes) -> int[]:
-    """The numbers of an object identifier, which are in base 128, with a bit set on every digit but the last."""
-    numbers = [
-        reduce((n, digit) => n * 128 + (digit & 0x7f), part, 0)
-        for part in _re.findall(rb"[\x80-\xff]*[\x00-\x7f]", contents, _re.S)
-    ]
-    first = min(numbers[0] // 40, 2)
-    return (first, numbers[0] - 40 * first, *numbers[1:])
-
-
-_RSA = (1, 2, 840, 113549, 1, 1, 1)
-
-
-# Keys:
-
-
-def _rsa_public(data: bytes) -> PublicKey:
-    n, e = _integers(_items(data))
-    return PublicKey((n.bit_length() + 7) // 8, n, e)
-
-
-def _rsa_private(data: bytes) -> PrivateKey:
-    _, n, e, d, p, q, dp, dq, qinv = _integers(_items(data))
-    return PrivateKey(PublicKey((n.bit_length() + 7) // 8, n, e), d, p, q, dp, dq, qinv)
-
-
-def _any_public(data: bytes) -> PubKey:
-    (_, algorithm), (_, bits) = _items(data)
-    oid = _oid(_nodes(algorithm)[0][1])
-    # (its first byte is how many bits at the end aren't used)
-    return (
-        PubKeyRSA(_rsa_public(bits[1:])) if oid == _RSA else PubKeyUnknown(oid, bits[1:])
-    )
-
-
-def _any_private(data: bytes) -> Maybe[PrivKey]:
-    _, (_, algorithm), (_, key), *_ = _items(data)
-    return (
-        Just(PrivKeyRSA(_rsa_private(key)))
-        if _oid(_nodes(algorithm)[0][1]) == _RSA
-        else nothing
-    )
+from prelude.Data.X509 import PrivKey, PrivKeyRSA, PubKey, PubKeyRSA
+from prelude.Data.X509.Internal import (
+    any_private,
+    any_public,
+    ec_private,
+    rsa_private,
+    rsa_public,
+)
 
 
 # PEM:
@@ -113,15 +37,16 @@ def _sections(pem: bytes) -> (str; bytes)[]:
 
 case def _private:
     type(name: str, data: bytes) -> Maybe[PrivKey]
-    case("RSA PRIVATE KEY", data) = Just(PrivKeyRSA(_rsa_private(data)))
-    case("PRIVATE KEY", data) = _any_private(data)
+    case("RSA PRIVATE KEY", data) = Just(PrivKeyRSA(rsa_private(data)))
+    case("EC PRIVATE KEY", data) = Just(ec_private(data))
+    case("PRIVATE KEY", data) = any_private(data)
     case(_, _) = nothing
 
 
 case def _public:
     type(name: str, data: bytes) -> Maybe[PubKey]
-    case("RSA PUBLIC KEY", data) = Just(PubKeyRSA(_rsa_public(data)))
-    case("PUBLIC KEY", data) = Just(_any_public(data))
+    case("RSA PUBLIC KEY", data) = Just(PubKeyRSA(rsa_public(data)))
+    case("PUBLIC KEY", data) = Just(any_public(data))
     case(_, _) = nothing
 
 
@@ -129,7 +54,7 @@ def _each[A](read: (str, bytes) -> Maybe[A], pem: bytes) -> A[]:
     def one(section: (str; bytes)) -> Maybe[A]:
         try:
             return read(*section)
-        except (ValueError, IndexError):
+        except (ValueError, IndexError, KeyError):
             return nothing
 
     return [*catMaybes(map(one, _sections(pem)))]

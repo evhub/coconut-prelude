@@ -1,0 +1,519 @@
+"""
+Codec.Xlsx.Types.ConditionalFormatting (the xlsx package): formats of cells
+that depend on what's in them.
+
+    CfRule(CellIs(OpGreaterThan("100")), dxfId=0)
+    CfRule(ColorScale2(CfvMin(), Color(rgb="FFFFFFFF"), CfvMax(), Color(rgb="FFFF0000")))
+
+Haskell's MinCfValue and MaxCfValue are a CfValue, or else CfvMin() or CfvMax().
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Common import Formula
+from prelude.Codec.Xlsx.Types.Internal import (
+    Codes,
+    Element,
+    Invalid,
+    child,
+    children,
+    escaped,
+    in_element,
+    in_element_or,
+    maybe_in_element,
+    tag,
+)
+from prelude.Codec.Xlsx.Types.StyleSheet import Color
+
+type TimePeriod = T.Literal[
+    "last7Days", "lastMonth", "lastWeek", "nextMonth", "nextWeek", "thisMonth",
+    "thisWeek", "today", "tomorrow", "yesterday",
+]
+#: data Inclusion = Inclusive | Exclusive
+type Inclusion = T.Annotated[
+    T.Literal["inclusive", "exclusive"], Codes({"inclusive": "1", "exclusive": "0"})
+]
+#: newtype NStdDev = NStdDev Int
+type NStdDev = int
+#: data IconSetType = IconSet3Arrows | ...
+type IconSetType = T.Literal[
+    "3Arrows", "3ArrowsGray", "3Flags", "3Signs", "3Symbols", "3Symbols2",
+    "3TrafficLights1", "3TrafficLights2", "4Arrows", "4ArrowsGray", "4Rating",
+    "4RedToBlack", "4TrafficLights", "5Arrows", "5ArrowsGray", "5Quarters", "5Rating",
+]
+
+
+union OperatorExpression:
+    """
+    data OperatorExpression
+    """
+    data OpBeginsWith(formula: Formula)
+    data OpBetween(low: Formula, high: Formula)
+    data OpContainsText(formula: Formula)
+    data OpEndsWith(formula: Formula)
+    data OpEqual(formula: Formula)
+    data OpGreaterThan(formula: Formula)
+    data OpGreaterThanOrEqual(formula: Formula)
+    data OpLessThan(formula: Formula)
+    data OpLessThanOrEqual(formula: Formula)
+    data OpNotBetween(low: Formula, high: Formula)
+    data OpNotContains(formula: Formula)
+    data OpNotEqual(formula: Formula)
+
+
+_OPERATORS: T.Dict[str, T.Any] = {
+    "beginsWith": OpBeginsWith,
+    "between": OpBetween,
+    "containsText": OpContainsText,
+    "endsWith": OpEndsWith,
+    "equal": OpEqual,
+    "greaterThan": OpGreaterThan,
+    "greaterThanOrEqual": OpGreaterThanOrEqual,
+    "lessThan": OpLessThan,
+    "lessThanOrEqual": OpLessThanOrEqual,
+    "notBetween": OpNotBetween,
+    "notContains": OpNotContains,
+    "notEqual": OpNotEqual,
+}
+
+
+union AnyCfValue:
+    """
+    data CfValue = CfValue Double | CfPercent Double | CfPercentile Double | CfFormula Formula
+    """
+    data CfValue(number: float)
+    data CfPercent(number: float)
+    data CfPercentile(number: float)
+    data CfFormula(formula: Formula)
+    data CfvMin()
+    data CfvMax()
+
+
+data IconSetOptions(
+    iconSet: IconSetType = "3TrafficLights1",
+    values: AnyCfValue[] = (CfPercent(0), CfPercent(33.33), CfPercent(66.67)),
+    reverse: bool = False,
+    showValue: bool = True,
+):
+    """
+    data IconSetOptions
+    -- values are where each icon starts
+    """
+
+
+data DataBarOptions(
+    color: Color,
+    maxLength: int = 90,
+    minLength: int = 10,
+    showValue: bool = True,
+    minimum: AnyCfValue = CfvMin(),
+    maximum: AnyCfValue = CfvMax(),
+):
+    """data DataBarOptions"""
+
+
+union Condition:
+    """
+    data Condition
+    """
+    data AboveAverage(inclusion: Inclusion = "exclusive", stdDev: NStdDev? = None)
+    data BeginsWith(text: str)
+    data BelowAverage(inclusion: Inclusion = "exclusive", stdDev: NStdDev? = None)
+    data BottomNPercent(n: int)
+    data BottomNValues(n: int)
+    data CellIs(expression: OperatorExpression)
+
+    data ColorScale2(
+        minimum: AnyCfValue,
+        minColor: Color,
+        maximum: AnyCfValue,
+        maxColor: Color,
+    )
+
+    data ColorScale3(
+        minimum: AnyCfValue,
+        minColor: Color,
+        middle: AnyCfValue,
+        middleColor: Color,
+        maximum: AnyCfValue,
+        maxColor: Color,
+    )
+
+    data ContainsBlanks()
+    data ContainsErrors()
+    data ContainsText(text: str)
+    data DataBar(options: DataBarOptions)
+    data DoesNotContainErrors()
+    data DoesNotContainBlanks()
+    data DoesNotContainText(text: str)
+    data DuplicateValues()
+    data EndsWith(text: str)
+    data Expression(formula: Formula)
+    data IconSet(options: IconSetOptions)
+    data InTimePeriod(period: TimePeriod)
+    data TopNPercent(n: int)
+    data TopNValues(n: int)
+    data UniqueValues()
+
+
+#: defaultDboMaxLength :: Int
+defaultDboMaxLength = 90
+#: defaultDboMinLength :: Int
+defaultDboMinLength = 10
+
+
+def dataBarWithColor(color: Color) -> Condition =
+    """
+    dataBarWithColor :: Color -> Condition
+    """
+    DataBar(DataBarOptions(color))
+
+
+# Values:
+
+
+case def _cfvo:
+    type(x: AnyCfValue) -> str
+    case(CfValue(x)) = tag("cfvo", {"type": "num", "val": x})
+    case(CfPercent(x)) = tag("cfvo", {"type": "percent", "val": x})
+    case(CfPercentile(x)) = tag("cfvo", {"type": "percentile", "val": x})
+    case(CfFormula(x)) = tag("cfvo", {"type": "formula", "val": x})
+    case(CfvMin()) = tag("cfvo", {"type": "min"})
+    case(CfvMax()) = tag("cfvo", {"type": "max"})
+
+
+def _read_cfvo(element: Element) -> AnyCfValue:
+    match in_element(element, "type", str):
+        case "num":
+            return CfValue(in_element(element, "val", float))
+        case "percent":
+            return CfPercent(in_element(element, "val", float))
+        case "percentile":
+            return CfPercentile(in_element(element, "val", float))
+        case "formula":
+            return CfFormula(in_element(element, "val", str))
+        case "min":
+            return CfvMin()
+        case "max":
+            return CfvMax()
+        case other:
+            raise Invalid(f"unexpected type of value {other}")
+
+
+# Conditions:
+
+
+type _Written = (str; T.Dict[str, T.Any]; str[])
+
+_TEXTS: T.Dict[str, T.Any] = {
+    "beginsWith": BeginsWith,
+    "containsText": ContainsText,
+    "endsWith": EndsWith,
+    "notContainsText": DoesNotContainText,
+}
+_PLAIN: T.Dict[str, T.Any] = {
+    "containsBlanks": ContainsBlanks,
+    "containsErrors": ContainsErrors,
+    "duplicateValues": DuplicateValues,
+    "notContainsBlanks": DoesNotContainBlanks,
+    "notContainsErrors": DoesNotContainErrors,
+    "uniqueValues": UniqueValues,
+}
+
+
+def _formula(formula: Formula) -> str = tag("formula", {}, escaped(formula))
+
+
+def _color(color: Color) -> str = color.__toXML__("color")
+
+
+def _name_of(constructors: T.Dict[str, T.Any], x: T.Any) -> str =
+    next(name for name, tp in constructors.items() if x `isinstance` tp)
+
+
+def _average(above: bool, inclusion: str, deviations: int?) -> _Written = (
+    "aboveAverage",
+    {
+        "aboveAverage": None if above else False,
+        "equalAverage": True if inclusion == "inclusive" else None,
+        "stdDev": deviations,
+    },
+    [],
+)
+
+
+case def _written:
+    """A condition's type, its attributes, and what's in it."""
+    type(x: Condition) -> _Written
+    case(AboveAverage(inclusion, n)) = _average(True, inclusion, n)
+    case(BelowAverage(inclusion, n)) = _average(False, inclusion, n)
+    case(BottomNPercent(n)) = ("top10", {"bottom": True, "rank": n, "percent": True}, [])
+    case(BottomNValues(n)) = ("top10", {"bottom": True, "rank": n}, [])
+    case(TopNPercent(n)) = ("top10", {"rank": n, "percent": True}, [])
+    case(TopNValues(n)) = ("top10", {"rank": n}, [])
+    case(CellIs(x)) = (
+        "cellIs",
+        {"operator": _name_of(_OPERATORS, x)},
+        [_formula(f) for f in T.cast(T.Any, x)],
+    )
+    case(ColorScale2(a, color_a, b, color_b)) = (
+        "colorScale",
+        {},
+        [tag("colorScale", {}, _cfvo(a), _cfvo(b), _color(color_a), _color(color_b))],
+    )
+    case(ColorScale3(a, color_a, b, color_b, c, color_c)) = (
+        "colorScale",
+        {},
+        [
+            tag(
+                "colorScale",
+                {},
+                *map(_cfvo, (a, b, c)),
+                *map(_color, (color_a, color_b, color_c)),
+            )
+        ],
+    )
+    case(DataBar(options)) = (
+        "dataBar",
+        {},
+        [tag(
+            "dataBar",
+            {
+                "maxLength": options.maxLength,
+                "minLength": options.minLength,
+                "showValue": None if options.showValue else False,
+            },
+            _cfvo(options.minimum),
+            _cfvo(options.maximum),
+            _color(options.color),
+        )],
+    )
+    case(Expression(f)) = ("expression", {}, [_formula(f)])
+    case(InTimePeriod(period)) = ("timePeriod", {"timePeriod": period}, [])
+    case(IconSet(options)) = (
+        "iconSet",
+        {},
+        [tag(
+            "iconSet",
+            {
+                "iconSet": options.iconSet,
+                "reverse": options.reverse or None,
+                "showValue": None if options.showValue else False,
+            },
+            *map(_cfvo, options.values),
+        )],
+    )
+    case(x if x `isinstance` tuple(_TEXTS.values())) = (
+        _name_of(_TEXTS, x), {"text": T.cast(T.Any, x).text}, []
+    )
+    case(x) = (_name_of(_PLAIN, x), {}, [])
+
+
+def _read_average(element: Element) -> Condition =
+    (AboveAverage if is_above else BelowAverage)(
+        in_element_or(element, "equalAverage", Inclusion, "exclusive"),
+        maybe_in_element(element, "stdDev", int),
+    ) where:
+        is_above = in_element_or(element, "aboveAverage", bool, True)
+
+
+def _read_top(element: Element) -> Condition =
+    constructor(in_element(element, "rank", int)) where:
+        is_bottom = in_element_or(element, "bottom", bool, False)
+        is_percent = in_element_or(element, "percent", bool, False)
+        constructor = (
+            (BottomNPercent if is_percent else BottomNValues)
+            if is_bottom
+            else (TopNPercent if is_percent else TopNValues)
+        )
+
+
+def _formulas(element: Element) -> T.List[Formula] =
+    [x.text or "" for x in children(element, "formula")]
+
+
+def _read_comparison(element: Element) -> Condition:
+    operator = in_element(element, "operator", str)
+    formulas = _formulas(element)
+    needed = 2 if operator in ("between", "notBetween") else 1
+    if operator not in _OPERATORS or len(formulas) != needed:
+        raise Invalid(f"bad condition with operator {operator}")
+    return CellIs(_OPERATORS[operator](*formulas))
+
+
+def _read_expression(element: Element) -> Condition:
+    formulas = _formulas(element)
+    if not formulas:
+        raise Invalid("no formula")
+    return Expression(formulas[0])
+
+
+def _read_scale(element: Element) -> Condition:
+    values = [_read_cfvo(el) for el in children(element, "colorScale", "cfvo")]
+    colors = [Color.__fromXML__(el) for el in children(element, "colorScale", "color")]
+    match [*zip(values, colors)] if len(values) == len(colors) else []:
+        case [(a, color_a), (b, color_b)]:
+            return ColorScale2(a, color_a, b, color_b)
+        case [(a, color_a), (b, color_b), (c, color_c)]:
+            return ColorScale3(a, color_a, b, color_b, c, color_c)
+        case _:
+            raise Invalid("bad color scale")
+
+
+def _inside(name: str, element: Element) -> Element:
+    found = child(element, name)
+    if found is None:
+        raise Invalid(f"no {name}")
+    return found
+
+
+def _read_bar(element: Element) -> Condition:
+    bar = _inside("dataBar", element)
+    values = map(_read_cfvo, children(bar, "cfvo")) |> list
+    if len(values) != 2:
+        raise Invalid("bad data bar")
+    return DataBar(
+        DataBarOptions(
+            Color.__fromXML__(_inside("color", bar)),
+            in_element_or(bar, "maxLength", int, defaultDboMaxLength),
+            in_element_or(bar, "minLength", int, defaultDboMinLength),
+            in_element_or(bar, "showValue", bool, True),
+            *values,
+        )
+    )
+
+
+def _read_icons(element: Element) -> Condition =
+    IconSet(
+        IconSetOptions(
+            in_element_or(icons, "iconSet", IconSetType, "3TrafficLights1"),
+            map(_read_cfvo, children(icons, "cfvo")) |> list,
+            in_element_or(icons, "reverse", bool, False),
+            in_element_or(icons, "showValue", bool, True),
+        )
+    ) where:
+        icons = _inside("iconSet", element)
+
+
+_READERS: T.Dict[str, (Element -> Condition)] = {
+    "aboveAverage": _read_average,
+    "cellIs": _read_comparison,
+    "colorScale": _read_scale,
+    "dataBar": _read_bar,
+    "expression": _read_expression,
+    "iconSet": _read_icons,
+    "timePeriod": element => InTimePeriod(in_element(element, "timePeriod", TimePeriod)),
+    "top10": _read_top,
+}
+
+
+def _read_condition(element: Element) -> Condition:
+    name = in_element(element, "type", str)
+    if name in _PLAIN:
+        return _PLAIN[name]()
+    if name in _TEXTS:
+        return _TEXTS[name](in_element(element, "text", str))
+    if name in _READERS:
+        return _READERS[name](element)
+    raise Invalid(f"unexpected type of conditional formatting {name}")
+
+
+data CfRule(
+    condition: Condition,
+    dxfId: int? = None,
+    priority: int = 1,
+    stopIfTrue: bool? = None,
+):
+    """
+    data CfRule
+    -- dxfId is the position of a Dxf in the StyleSheet; rules are tried in the
+    -- order of their priority, from 1 on
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str =
+        tag(
+            name,
+            {
+                "type": kind,
+                "dxfId": self.dxfId,
+                "priority": self.priority,
+                "stopIfTrue": self.stopIfTrue,
+                **attributes,
+            },
+            *inside,
+        ) where:
+            kind, attributes, inside = _written(self.condition)
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> CfRule = cls(
+        _read_condition(element),
+        maybe_in_element(element, "dxfId", int),
+        in_element(element, "priority", int),
+        maybe_in_element(element, "stopIfTrue", bool),
+    )
+
+
+#: type ConditionalFormatting = [CfRule]
+type ConditionalFormatting = CfRule[]
+#: topCfPriority :: Int
+topCfPriority = 1
+
+
+__all__ = [
+    "TimePeriod",
+    "Inclusion",
+    "NStdDev",
+    "IconSetType",
+    "OperatorExpression",
+    "OpBeginsWith",
+    "OpBetween",
+    "OpContainsText",
+    "OpEndsWith",
+    "OpEqual",
+    "OpGreaterThan",
+    "OpGreaterThanOrEqual",
+    "OpLessThan",
+    "OpLessThanOrEqual",
+    "OpNotBetween",
+    "OpNotContains",
+    "OpNotEqual",
+    "AnyCfValue",
+    "CfValue",
+    "CfPercent",
+    "CfPercentile",
+    "CfFormula",
+    "CfvMin",
+    "CfvMax",
+    "IconSetOptions",
+    "DataBarOptions",
+    "Condition",
+    "AboveAverage",
+    "BeginsWith",
+    "BelowAverage",
+    "BottomNPercent",
+    "BottomNValues",
+    "CellIs",
+    "ColorScale2",
+    "ColorScale3",
+    "ContainsBlanks",
+    "ContainsErrors",
+    "ContainsText",
+    "DataBar",
+    "DoesNotContainErrors",
+    "DoesNotContainBlanks",
+    "DoesNotContainText",
+    "DuplicateValues",
+    "EndsWith",
+    "Expression",
+    "IconSet",
+    "InTimePeriod",
+    "TopNPercent",
+    "TopNValues",
+    "UniqueValues",
+    "defaultDboMaxLength",
+    "defaultDboMinLength",
+    "dataBarWithColor",
+    "CfRule",
+    "ConditionalFormatting",
+    "topCfPriority",
+]

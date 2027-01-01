@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x780b2212
+# __coconut_hash__ = 0x4c727007
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_statistics.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -357,6 +357,9 @@ def test_your_own_distribution():  #226 (line in Coconut source)
             __repr__ = _coconut.data_fields_repr  #228 (line in Coconut source)
             __replace__ = _coconut.data_copy_replace  #228 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #228 (line in Coconut source)
+            __reduce_ex__ = _coconut.object.__reduce_ex__  #228 (line in Coconut source)
+            __reversed__ = _coconut.data_reversed  #228 (line in Coconut source)
+            __iter_getitem__ = None  #228 (line in Coconut source)
 
         def __cumulative__(self, x):  #229 (line in Coconut source)
             return min(1.0, max(0.0, x))**2  #229 (line in Coconut source)
@@ -390,6 +393,9 @@ def test_your_own_distribution():  #226 (line in Coconut source)
             __replace__ = _coconut.data_copy_replace  #233 (line in Coconut source)
             if _coconut.namedtuple_fields_use_overrides: (p,) = _coconut.data_field_getters(1)  #233 (line in Coconut source)
             __reduce__ = _coconut_data_reduce  #233 (line in Coconut source)
+            __reduce_ex__ = _coconut.object.__reduce_ex__  #233 (line in Coconut source)
+            __reversed__ = _coconut.data_reversed  #233 (line in Coconut source)
+            __iter_getitem__ = None  #233 (line in Coconut source)
 
         def __probability__(self, k):  #234 (line in Coconut source)
             return [1 - self.p, self.p][k] if k in (0, 1) else 0.0  #234 (line in Coconut source)

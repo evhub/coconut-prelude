@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4889453b
+# __coconut_hash__ = 0xa3267808
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Control/Monad/Operational.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -204,6 +204,9 @@ class ProgramT(_coconut_data_fields_ProgramT[_coconut_typevar_I_0, _coconut_type
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #45 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #45 (line in Coconut source)
+        __iter_getitem__ = None  #45 (line in Coconut source)
 
     @staticmethod  #50 (line in Coconut source)
     def __pure__(x: _coconut_typevar_B_0) -> ProgramT[T.Any, T.Any, _coconut_typevar_B_0]:  #51 (line in Coconut source)
@@ -388,6 +391,9 @@ class Return(_coconut_union_ProgramViewT[_coconut_typevar_I_2, _coconut_typevar_
         __replace__ = _coconut.data_copy_replace  #81 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #81 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #81 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #81 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #81 (line in Coconut source)
+        __iter_getitem__ = None  #81 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #81 (line in Coconut source)
 if TYPE_CHECKING:  #82 (line in Coconut source)
     class _coconut_data_fields_Then(_coconut.typing.Tuple['_coconut_typevar_I_2', '_coconut.typing.Callable[[T.Any], ProgramT[_coconut_typevar_I_2, _coconut_typevar_M_1, _coconut_typevar_A_2]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_I_2, _coconut_typevar_M_1, _coconut_typevar_A_2]):  #82 (line in Coconut source)
@@ -425,6 +431,9 @@ class Then(_coconut_union_ProgramViewT[_coconut_typevar_I_2, _coconut_typevar_M_
         __replace__ = _coconut.data_copy_replace  #82 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (instr, cont,) = _coconut.data_field_getters(2)  #82 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #82 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #82 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #82 (line in Coconut source)
+        __iter_getitem__ = None  #82 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('instr', 'cont'))  #82 (line in Coconut source)
 
 if TYPE_CHECKING:  #74 (line in Coconut source)

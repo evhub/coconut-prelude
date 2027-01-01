@@ -1,0 +1,116 @@
+"""
+Crypto.PubKey.Keys: what Curve25519, Curve448, Ed25519, and Ed448 share: keys
+that are bytes, and points on their curves.
+
+How long arithmetic takes depends on the numbers, as Python's ints do, so
+someone who can time many signatures exactly might learn something about a key.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+class Opaque(bytes):
+    """Bytes that are shown in hexadecimal."""
+
+    def __show__(self) -> str = self.hex()
+
+    def __repr__(self) -> str = self.__show__()
+
+
+def montgomeryLadder(p: int, a24: int, bits: int, k: int, u: int) -> int:
+    """The u of k times a point, which is given by its u (RFC 7748)."""
+
+    def step(state: (int; int; int; int), t: int) -> (int; int; int; int):
+        x2, z2, x3, z3 = state if k >> t & 1 == 0 else (*state[2:], *state[:2])
+        a, b, c, d = x2 + z2, x2 - z2, x3 + z3, x3 - z3
+        aa, bb, da, cb = a * a % p, b * b % p, d * a % p, c * b % p
+        e = aa - bb
+        double = (aa * bb % p, e * (aa + a24 * e) % p)
+        total = ((da + cb) ** 2 % p, u * (da - cb) ** 2 % p)
+        return (*double, *total) if k >> t & 1 == 0 else (*total, *double)
+
+    x, z, _, _ = reduce(step, range(bits - 1, -1, -1), (1, 0, u % p, 1))
+    return x * pow(z, p - 2, p) % p
+
+
+#: x / z and y / z
+type EdwardsPoint = (int; int; int)
+
+
+data EdwardsCurve(
+    p: int,
+    a: int,
+    d: int,
+    order: int,
+    size: int,
+    base: EdwardsPoint,
+):
+    """
+    ax² + y² = 1 + dx²y², in the numbers modulo p, with how many multiples of
+    the base there are, and how many bytes a point has.
+    """
+
+    def plus(self, one: EdwardsPoint, other: EdwardsPoint) -> EdwardsPoint:
+        p = self.p
+        (x1, y1, z1), (x2, y2, z2) = one, other
+        a, c, d = z1 * z2 % p, x1 * x2 % p, y1 * y2 % p
+        b, e = a * a % p, self.d * c * d % p
+        f, g = b - e, b + e
+        return (
+            a * f * ((x1 + y1) * (x2 + y2) - c - d) % p,
+            a * g * (d - self.a * c) % p,
+            f * g % p,
+        )
+
+    def double(self, point: EdwardsPoint) -> EdwardsPoint:
+        p = self.p
+        x, y, z = point
+        c, d = x * x % p, y * y % p
+        e = self.a * c
+        f = e + d
+        j = f - 2 * z * z
+        return (((x + y) ** 2 - c - d) * j % p, f * (e - d) % p, f * j % p)
+
+    def times(self, n: int, point: EdwardsPoint) -> EdwardsPoint =
+        reduce(
+            (acc, bit) => (
+                self.double(acc)
+                if bit == "0"
+                else self.plus(self.double(acc), point)
+            ),
+            f"{n:b}",
+            (0, 1, 1),
+        )
+
+    def minus(self, one: EdwardsPoint, other: EdwardsPoint) -> EdwardsPoint =
+        self.plus(one, (-x % self.p, y, z)) where:
+            x, y, z = other
+
+    def encode(self, point: EdwardsPoint) -> bytes:
+        """Its y, with the last bit of x."""
+        inverse = pow(point[2], -1, self.p)
+        x, y = point[0] * inverse % self.p, point[1] * inverse % self.p
+        return (y | (x & 1) << (8 * self.size - 1)).to_bytes(self.size, "little")
+
+    def decode(self, b: bytes) -> Maybe[EdwardsPoint]:
+        p = self.p
+        n = int.from_bytes(b, "little")
+        sign, y = n >> (8 * self.size - 1), n & (1 << 8 * self.size - 1) - 1
+        if y >= p:
+            return nothing
+        square = (y * y - 1) * pow(self.d * y * y - self.a, -1, p) % p
+        # (one of these is a root if p % 8 is 5, and the first if p % 4 is 3)
+        root = pow(square, (p + 3) // 8 if p % 8 == 5 else (p + 1) // 4, p)
+        other = root * pow(2, (p - 1) // 4, p) % p
+        x = root if root * root % p == square else other
+        if x * x % p != square or (x == 0 and sign == 1):
+            return nothing
+        return Just((x if x & 1 == sign else p - x, y, 1))
+
+
+__all__ = [
+    "Opaque",
+    "montgomeryLadder",
+    "EdwardsPoint",
+    "EdwardsCurve",
+]

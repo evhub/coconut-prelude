@@ -1,0 +1,34 @@
+"""
+Crypto.JOSE.Compact (the jose package): parts of base 64 with dots between them.
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+from prelude.Crypto.JOSE.Error import JOSE
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+from prelude.typevars import TypeForm
+
+
+def decodeCompact[A](tp: TypeForm[A], token: str | ByteArrayAccess) -> JOSE[A] =
+    """
+    decodeCompact :: (FromCompact a, AsError e, MonadError e m) => ByteString -> m a
+    -- by tp's static method __fromCompact__
+    """
+    method(tp, "__fromCompact__")(
+        (token.encode() if token `isinstance` str else convert(token)).split(b".")
+    )
+
+
+def encodeCompact(x: T.Any) -> str =
+    """
+    encodeCompact :: ToCompact a => a -> ByteString
+    -- by x's method __toCompact__
+    """
+    ".".join(method(x, "__toCompact__")())
+
+
+__all__ = [
+    "decodeCompact",
+    "encodeCompact",
+]

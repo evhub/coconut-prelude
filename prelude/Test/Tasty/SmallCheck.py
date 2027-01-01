@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa319a5b8
+# __coconut_hash__ = 0x954cdfce
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Test/Tasty/SmallCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -170,6 +170,9 @@ class SmallCheckDepth(_coconut.NamedTuple("SmallCheckDepth", [("getDepth", 'int'
         __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getDepth,) = _coconut.data_field_getters(1)  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #52 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #52 (line in Coconut source)
+        __iter_getitem__ = None  #52 (line in Coconut source)
     __optionName__ = "smallcheck-depth"  #56 (line in Coconut source)
     __optionHelp__ = "Depth to use for smallcheck tests"  #57 (line in Coconut source)
 
@@ -225,6 +228,9 @@ class SmallCheckMaxCount(_coconut.NamedTuple("SmallCheckMaxCount", [("getMaxCoun
         __replace__ = _coconut.data_copy_replace  #75 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMaxCount,) = _coconut.data_field_getters(1)  #75 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #75 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #75 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #75 (line in Coconut source)
+        __iter_getitem__ = None  #75 (line in Coconut source)
     __optionName__ = "smallcheck-max-count"  #79 (line in Coconut source)
     __optionHelp__ = "Maximum smallcheck test count"  #80 (line in Coconut source)
 
@@ -278,6 +284,9 @@ class SC(_coconut.NamedTuple("SC", [("prop", 'T.Any')]), IsTest):  #98 (line in 
         __replace__ = _coconut.data_copy_replace  #98 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (prop,) = _coconut.data_field_getters(1)  #98 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #98 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #98 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #98 (line in Coconut source)
+        __iter_getitem__ = None  #98 (line in Coconut source)
     __testOptions__ = [Option(SmallCheckDepth), Option(SmallCheckMaxCount)]  #103 (line in Coconut source)
 
     @_coconut_tco  #105 (line in Coconut source)

@@ -1,0 +1,403 @@
+"""
+Crypto.JOSE.JWK (the jose package): keys as JSON (RFC 7517).
+
+    key = await genJWK(ECGenParam(P_256()))
+    encode(key)                    # with its secret part
+    encode(asPublicKey(key).x)     # for everyone
+    eitherDecode(JWK, text)
+
+A secret that both sides know is fromOctets(b"…"), of at least 32 random bytes.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right, Unit
+from prelude.Crypto.Hash import Digest, hashWith
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm
+from prelude.Crypto.JOSE.Error import (
+    AlgorithmMismatch,
+    Error,
+    KeyMismatch,
+    KeySizeTooSmall,
+)
+import prelude.Crypto.JOSE.JWA.JWE as _JWE
+import prelude.Crypto.JOSE.JWA.JWK as _JWK
+from prelude.Crypto.JOSE.JWA.JWK import *  # NOQA (re-exported)
+from prelude.Crypto.JOSE.JWA.JWS import *  # NOQA (every algorithm is looked for)
+from prelude.Crypto.JOSE.Types import base64url, certificates, certificateText, octets
+import prelude.Crypto.PubKey.Curve448 as _Curve448
+import prelude.Crypto.PubKey.Curve25519 as _Curve25519
+import prelude.Crypto.PubKey.Ed448 as _Ed448
+import prelude.Crypto.PubKey.Ed25519 as _Ed25519
+from prelude.Crypto.PubKey.RSA.Types import PrivateKey, PublicKey
+import prelude.Data.Aeson as _A
+from prelude.Data.ByteArray import ByteArrayAccess, convert, ScrubbedBytes
+from prelude.Data.X509 import *  # NOQA (every kind of key is converted)
+
+
+union JWKAlg:
+    """
+    data JWKAlg = JWSAlg Alg | JWEAlg Alg
+    """
+    data JWSAlg(jws: Alg)
+    data JWEAlg(jwe: _JWE.Alg)
+
+    with:
+        def __toJSON__(self) -> _A.Value = T.cast(T.Any, self[0]).__toJSON__()
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, JWKAlg] = (
+            signing.__fmap__(JWSAlg)
+            if signing `isinstance` Right
+            else _A.parseJSON(_JWE.Alg, v).__fmap__(JWEAlg)
+        ) where:
+            signing = _A.parseJSON(Alg, v)
+
+
+union KeyUse:
+    """data KeyUse = Sig | Enc"""
+    data Sig()
+    data Enc()
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(type(self).__name__.lower())
+
+        @staticmethod
+        case def __parseJSON__:
+            type(v: _A.Value) -> Either[str, KeyUse]
+            case(_A.String("sig")) = Right(Sig())
+            case(_A.String("enc")) = Right(Enc())
+            case(_) = Left("unrecognised value")
+
+
+_KEY_OPS = {
+    "sign": => Sign(), "verify": => Verify(), "encrypt": => Encrypt(),
+    "decrypt": => Decrypt(), "wrapKey": => WrapKey(), "unwrapKey": => UnwrapKey(),
+    "deriveKey": => DeriveKey(), "deriveBits": => DeriveBits(),
+}
+
+
+union KeyOp:
+    """
+    data KeyOp = Sign | Verify | Encrypt | Decrypt | WrapKey | UnwrapKey | DeriveKey | DeriveBits
+    """
+    data Sign()
+    data Verify()
+    data Encrypt()
+    data Decrypt()
+    data WrapKey()
+    data UnwrapKey()
+    data DeriveKey()
+    data DeriveBits()
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(name[0].lower() + name[1:]) where:
+            name = type(self).__name__
+
+        @staticmethod
+        case def __parseJSON__:
+            type(v: _A.Value) -> Either[str, KeyOp]
+            case(_A.String(name) if name in _KEY_OPS) = Right(_KEY_OPS[name]())
+            case(_) = Left("unrecognised value")
+
+
+data JWK(
+    jwkMaterial: KeyMaterial,
+    jwkUse: Maybe[KeyUse] = nothing,
+    jwkKeyOps: Maybe[KeyOp[]] = nothing,
+    jwkAlg: Maybe[JWKAlg] = nothing,
+    jwkKid: Maybe[str] = nothing,
+    jwkX5u: Maybe[str] = nothing,
+    jwkX5c: Maybe[SignedCertificate[]] = nothing,
+    jwkX5t: Maybe[bytes] = nothing,
+    jwkX5tS256: Maybe[bytes] = nothing,
+):
+    """
+    data JWK = JWK {
+        jwkMaterial :: KeyMaterial
+      , jwkUse :: Maybe KeyUse, jwkKeyOps :: Maybe [KeyOp], jwkAlg :: Maybe JWKAlg   -- what it's for
+      , jwkKid :: Maybe Text                                   -- which key it is
+      , jwkX5u :: Maybe URI, jwkX5c :: Maybe (NonEmpty SignedCertificate)
+      , jwkX5t :: Maybe Base64SHA1, jwkX5tS256 :: Maybe Base64SHA256   -- its certificate
+    }
+    -- change one with key._replace(jwkKid=Just("2027-01")), or setJWKX5c
+    """
+    __record_syntax__ = True
+
+    def __asPublicKey__(self) -> Maybe[JWK] =
+        asPublicKey(self.jwkMaterial).__fmap__(
+            material => self._replace(jwkMaterial=material)
+        )
+
+    def __toJSON__(self) -> _A.Value = _A.Object(frozendict({
+        **T.cast(_A.Object, self.jwkMaterial.__toJSON__()).items,
+        **{name: _A.toJSON(x.x) for name, x in _others(self) if x `isinstance` Just},
+    }))
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, JWK] = _A.withObject("JWK", _jwk, v)
+
+
+def _others(key: JWK) -> (str; Maybe[T.Any])[] = [
+    ("use", key.jwkUse),
+    ("key_ops", key.jwkKeyOps),
+    ("alg", key.jwkAlg),
+    ("kid", key.jwkKid),
+    ("x5u", key.jwkX5u),
+    ("x5c", key.jwkX5c.__fmap__(map$(certificateText) ..> list)),
+    ("x5t", key.jwkX5t.__fmap__(base64url)),
+    ("x5t#S256", key.jwkX5tS256.__fmap__(base64url)),
+]
+
+
+@do
+async def _jwk(o: T.Mapping[str, _A.Value]) -> Either[str, JWK]:
+    material = await _A.parseJSON(KeyMaterial, _A.Object(o))
+    use = await _A.fieldMaybe(o, "use", KeyUse)
+    ops = await _A.fieldMaybe(o, "key_ops", type KeyOp[])
+    alg = await _A.fieldMaybe(o, "alg", JWKAlg)
+    kid = await _A.fieldMaybe(o, "kid", str)
+    x5u = await _A.fieldMaybe(o, "x5u", str)
+    x5c = await _A.explicitParseFieldMaybe(certificates, o, "x5c")
+    x5t = await _A.explicitParseFieldMaybe(octets, o, "x5t")
+    x5tS256 = await _A.explicitParseFieldMaybe(octets, o, "x5t#S256")
+    key = JWK(material, use, ops, alg, kid, x5u, x5c, x5t, x5tS256)
+    return (
+        Right(key)
+        if maybe(True, certs => _matches(key, certs[0]), x5c)
+        else Left('X.509 cert in "x5c" param does not match key')
+    )
+
+
+def _matches(key: JWK, certificate: SignedCertificate) -> bool:
+    match fromX509Certificate(certificate):
+        case Right(other):
+            return asPublicKey(key.jwkMaterial) == asPublicKey(other.jwkMaterial)
+        case _:
+            return False
+
+
+def setJWKX5c(certs: Maybe[SignedCertificate[]], key: JWK) -> Maybe[JWK] =
+    """
+    setJWKX5c :: Maybe (NonEmpty SignedCertificate) -> JWK -> Maybe JWK
+    -- Nothing if the first isn't a certificate of this key
+    """
+    (
+        Just(key._replace(jwkX5c=certs))
+        if maybe(True, cs => _matches(key, cs[0]), certs)
+        else nothing
+    )
+
+
+# Making keys:
+
+
+def fromKeyMaterial(material: KeyMaterial) -> JWK =
+    """fromKeyMaterial :: KeyMaterial -> JWK"""
+    JWK(material)
+
+
+def genJWK(param: KeyMaterialGenParam) -> IO[JWK] =
+    """
+    genJWK :: MonadRandom m => KeyMaterialGenParam -> m JWK
+    """
+    genKeyMaterial(param).__fmap__(JWK)
+
+
+def fromRSA(key: PrivateKey) -> JWK =
+    """fromRSA :: PrivateKey -> JWK"""
+    JWK(RSAKeyMaterial(toRSAKeyParameters(key)))
+
+
+def fromRSAPublic(key: PublicKey) -> JWK =
+    """fromRSAPublic :: PublicKey -> JWK"""
+    JWK(RSAKeyMaterial(toRSAPublicKeyParameters(key)))
+
+
+def fromOctets(b: ByteArrayAccess) -> JWK =
+    """
+    fromOctets :: Cons s s Word8 Word8 => s -> JWK
+    -- a secret that both sides know
+    """
+    JWK(OctKeyMaterial(OctKeyParameters(ScrubbedBytes(convert(b)))))
+
+
+case def fromX509PubKey:
+    """
+    fromX509PubKey :: (AsError e, MonadError e m) => PubKey -> m JWK
+    -- from one that readPubKeyFileFromMemory gives
+    """
+    type(key: PubKey) -> Either[Error, JWK]
+    case(PubKeyRSA(k)) = Right(fromRSAPublic(k))
+    case(PubKeyEC(name, b)) = (
+        ecParametersFromX509(name, b).__fmap__(ECKeyMaterial ..> JWK)
+    )
+    case(PubKeyX25519(k)) = Right(JWK(OKPKeyMaterial(X25519Key(k))))
+    case(PubKeyX448(k)) = Right(JWK(OKPKeyMaterial(X448Key(k))))
+    case(PubKeyEd25519(k)) = Right(JWK(OKPKeyMaterial(Ed25519Key(k))))
+    case(PubKeyEd448(k)) = Right(JWK(OKPKeyMaterial(Ed448Key(k))))
+    case(PubKeyUnknown(_, _)) = Left(KeyMismatch("X.509 key type not supported"))
+
+
+case def fromX509PrivKey:
+    """
+    fromX509PrivKey :: (AsError e, MonadError e m) => PrivKey -> m JWK
+    -- from one that readKeyFileFromMemory gives
+    """
+    type(key: PrivKey) -> Either[Error, JWK]
+    case(PrivKeyRSA(k)) = Right(fromRSA(k))
+    case(PrivKeyEC(name, d)) =
+        ecParametersFromX509Priv(name, d).__fmap__(ECKeyMaterial ..> JWK)
+    case(PrivKeyX25519(k)) =
+        Right(JWK(OKPKeyMaterial(X25519Key(_Curve25519.toPublic(k), Just(k)))))
+    case(PrivKeyX448(k)) =
+        Right(JWK(OKPKeyMaterial(X448Key(_Curve448.toPublic(k), Just(k)))))
+    case(PrivKeyEd25519(k)) =
+        Right(JWK(OKPKeyMaterial(Ed25519Key(_Ed25519.toPublic(k), Just(k)))))
+    case(PrivKeyEd448(k)) =
+        Right(JWK(OKPKeyMaterial(Ed448Key(_Ed448.toPublic(k), Just(k)))))
+
+
+def fromX509Certificate(certificate: SignedCertificate) -> Either[Error, JWK]:
+    """
+    fromX509Certificate :: (AsError e, MonadError e m) => SignedCertificate -> m JWK
+    -- a certificate's key, whoever signed the certificate
+    """
+    try:
+        key = certPubKey(certificate)
+    except ValueError:
+        return Left(KeyMismatch("not an X.509 certificate"))
+    return fromX509PubKey(key).__fmap__(._replace(jwkX5c=Just([certificate])))
+
+
+# Several keys:
+
+
+data JWKSet(keys: JWK[]):
+    """
+    newtype JWKSet = JWKSet [JWK]
+    -- such as a server publishes, in its /.well-known/jwks.json
+    """
+
+    def __mappend__(self, other: JWKSet) -> JWKSet = JWKSet([*self.keys, *other.keys])
+
+    @staticmethod
+    def __mempty__() -> JWKSet = JWKSet([])
+
+    def __toJSON__(self) -> _A.Value = _A.object([("keys", list(self.keys))])
+
+    @staticmethod
+    def __parseJSON__(v: _A.Value) -> Either[str, JWKSet] =
+        _A.withObject(
+            "JWKSet", o => _A.field(o, "keys", type JWK[]).__fmap__(JWKSet), v
+        )
+
+
+# Which algorithm to use:
+
+
+case def checkJWK:
+    """
+    checkJWK :: (MonadError e m, AsError e) => JWK -> m ()
+    -- whether it's large enough
+    """
+    type(key: JWK) -> Either[Error, Unit]
+    case(JWK(RSAKeyMaterial(k)) if k.rsaN < 2**2040) = Left(KeySizeTooSmall())
+    case(JWK(OctKeyMaterial(OctKeyParameters(k))) if len(k) < 32) = Left(
+        KeySizeTooSmall()
+    )
+    case(_) = Right(())
+
+
+case def _algorithms_for:
+    """What a key can sign with, the best first."""
+    type(key: KeyMaterial) -> Either[Error, Alg[]]
+    case(ECKeyMaterial(k)) = Right([curveAlgorithm(k.ecCrv)])
+    case(RSAKeyMaterial(k)) = (
+        Left(KeySizeTooSmall())
+        if k.rsaN < 2**2040
+        else Right([PS512(), PS384(), PS256(), RS512(), RS384(), RS256()])
+    )
+    case(OctKeyMaterial(OctKeyParameters(k))) = (
+        Left(KeySizeTooSmall())
+        if len(k) < 32
+        else Right([
+            alg
+            for alg, size in ((HS512(), 64), (HS384(), 48), (HS256(), 32))
+            if len(k) >= size
+        ])
+    )
+    case(OKPKeyMaterial(k) if k `isinstance` (Ed25519Key, Ed448Key)) = Right([EdDSA()])
+    case(OKPKeyMaterial(k)) =
+        Left(KeyMismatch(f"Cannot sign with {type(k).__name__[:-3]} key"))
+
+
+def _choose(key: JWK, allowed: Alg -> bool) -> Either[Error, Alg] =
+    _algorithms_for(key.jwkMaterial).__bind__(algs => (
+        Right(next(iter(possible)))
+        if (possible := [alg for alg in algs if allowed(alg)])
+        else Left(AlgorithmMismatch("Algorithm negotation failed"))
+    ))
+
+
+def bestJWSAlg(key: JWK) -> Either[Error, Alg] =
+    """bestJWSAlg :: (MonadError e m, AsError e) => JWK -> m Alg"""
+    _choose(key, const(True))
+
+
+def negotiateJWSAlg(key: JWK, allowed: Alg[]) -> Either[Error, Alg] =
+    """
+    negotiateJWSAlg :: (MonadError e m, AsError e) => JWK -> NonEmpty Alg -> m Alg
+    -- the best one that the other side knows too
+    """
+    _choose(key, (. in allowed))
+
+
+def thumbprint(alg: HashAlgorithm, key: JWK) -> Digest =
+    """
+    thumbprint :: HashAlgorithm a => Getter JWK (Digest a)
+    -- a name for a key, which everyone works out in the same way (RFC 7638)
+    """
+    hashWith(alg, _A.encode(_A.object([
+        (name, fields[name])
+        for name in ("crv", "e", "k", "kty", "n", "x", "y")
+        if name in fields
+    ]))) where:
+        fields = T.cast(_A.Object, key.jwkMaterial.__toJSON__()).items
+
+
+__all__ = [
+    *_JWK.__all__,
+    "JWKAlg",
+    "JWSAlg",
+    "JWEAlg",
+    "KeyUse",
+    "Sig",
+    "Enc",
+    "KeyOp",
+    "Sign",
+    "Verify",
+    "Encrypt",
+    "Decrypt",
+    "WrapKey",
+    "UnwrapKey",
+    "DeriveKey",
+    "DeriveBits",
+    "JWK",
+    "setJWKX5c",
+    "fromKeyMaterial",
+    "genJWK",
+    "fromRSA",
+    "fromRSAPublic",
+    "fromOctets",
+    "fromX509PubKey",
+    "fromX509PrivKey",
+    "fromX509Certificate",
+    "JWKSet",
+    "checkJWK",
+    "bestJWSAlg",
+    "negotiateJWSAlg",
+    "thumbprint",
+]

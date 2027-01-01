@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5e288bc
+# __coconut_hash__ = 0x90c9306c
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Algebra/Graph/Label.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -436,6 +436,9 @@ class Distance(_coconut_data_fields_Distance[_coconut_typevar_A_6], _Amount, _co
         __replace__ = _coconut.data_copy_replace  #169 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (amount,) = _coconut.data_field_getters(1)  #169 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #169 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #169 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #169 (line in Coconut source)
+        __iter_getitem__ = None  #169 (line in Coconut source)
     _infinity = "distance infinite"  #173 (line in Coconut source)
 
     def __lt__(self, other: tuple) -> bool:  #175 (line in Coconut source)
@@ -530,6 +533,9 @@ class Capacity(_coconut_data_fields_Capacity[_coconut_typevar_A_9], _Amount, _co
         __replace__ = _coconut.data_copy_replace  #203 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (amount,) = _coconut.data_field_getters(1)  #203 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #203 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #203 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #203 (line in Coconut source)
+        __iter_getitem__ = None  #203 (line in Coconut source)
     _infinity = "capacity infinite"  #207 (line in Coconut source)
 
     def __lt__(self, other: tuple) -> bool:  #209 (line in Coconut source)
@@ -622,6 +628,9 @@ class Count(_coconut_data_fields_Count[_coconut_typevar_A_12], _Amount, _coconut
         __replace__ = _coconut.data_copy_replace  #235 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (amount,) = _coconut.data_field_getters(1)  #235 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #235 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #235 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #235 (line in Coconut source)
+        __iter_getitem__ = None  #235 (line in Coconut source)
     _infinity = "count infinite"  #239 (line in Coconut source)
 
     def __lt__(self, other: tuple) -> bool:  #241 (line in Coconut source)
@@ -718,6 +727,9 @@ class Minimum(_coconut_data_fields_Minimum[_coconut_typevar_A_15], _Semiring, _c
         __replace__ = _coconut.data_copy_replace  #269 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (found,) = _coconut.data_field_getters(1)  #269 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #269 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #269 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #269 (line in Coconut source)
+        __iter_getitem__ = None  #269 (line in Coconut source)
 
     @_coconut_tco  # type: ignore  #273 (line in Coconut source)
     def __show__(self) -> str:  # type: ignore  #273 (line in Coconut source)
@@ -828,6 +840,9 @@ class PowerSet(_coconut_data_fields_PowerSet[_coconut_typevar_A_18], Newtype, _S
         __replace__ = _coconut.data_copy_replace  #316 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getPowerSet,) = _coconut.data_field_getters(1)  #316 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #316 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #316 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #316 (line in Coconut source)
+        __iter_getitem__ = None  #316 (line in Coconut source)
 
     def __mappend__(self, other: T.Any) -> PowerSet[_coconut_typevar_A_18]:  #322 (line in Coconut source)
         return PowerSet(  #322 (line in Coconut source)
@@ -1755,6 +1770,9 @@ class Optimum(_coconut_data_fields_Optimum[_coconut_typevar_O_0, _coconut_typeva
         __replace__ = _coconut.data_copy_replace  #430 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getOptimum, getArgument,) = _coconut.data_field_getters(2)  #430 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #430 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #430 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #430 (line in Coconut source)
+        __iter_getitem__ = None  #430 (line in Coconut source)
     __record_syntax__ = True  #437 (line in Coconut source)
 
     @_coconut_tco  #439 (line in Coconut source)

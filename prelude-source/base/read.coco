@@ -250,6 +250,34 @@ def _from_list(items: T.List[T.Any]) -> T.Any:
     return found
 
 
+class _Choice:
+    """
+    What a constructor's name could be, if several types have one with that
+    name. Keeping these together where they are, rather than reading everything
+    around them once for each, is what makes reading take linear time.
+    """
+
+    def __init__(self, options: T.List[T.Any]) -> None:
+        self.options = options  # NOQA (this is where it's defined)
+
+
+class _Ambiguous(ValueError):
+    """More than one of the options of a _Choice fits."""
+
+
+def _ambiguous() -> T.Never:
+    raise _Ambiguous("Prelude.read: ambiguous parse")
+
+
+def _chosen(results: T.Any[]) -> T.Any[] =
+    """Put together those of some parses that end at the same place."""
+    [
+        (xs[0] if len(xs) == 1 else _Choice(xs), ends[0][1])
+        for ends in collectby(.[1] ..> len, results).values()
+        for xs in ([x for x, _ in ends],)
+    ] if len(results) > 1 else results
+
+
 case def _plain:
     """What was read, with ordinary dicts and sets."""
     type(x: T.Any) -> T.Any
@@ -257,11 +285,38 @@ case def _plain:
     case(x `isinstance` _ListedSet) = set(map(_plain, x))
     case(x `isinstance` list) = [_plain(y) for y in x]
     case(x if type(x) is tuple) = tuple(map(_plain, x))
+    case(_ `isinstance` _Choice) = _ambiguous()
     case(
         x `isinstance` tuple,
         if x `hasattr` "_fields"
     ) = type(x)(*map(_plain, tuple.__iter__(x)))
     case(x) = x
+
+
+case def _expanded:
+    """Everything that something with _Choices in it could be."""
+    type(x: T.Any) -> T.List[T.Any]
+    case(x `isinstance` _Choice) = [y for option in x.options for y in _expanded(option)]
+    case(
+        x `isinstance` (_ListedDict, _ListedSet),
+    ) = [_from_list(items) for items in _expanded(x.listed)]
+    case(x `isinstance` list) = list(map(list, cartesian_product(*map(_expanded, x))))
+    case(x if type(x) is tuple) = list(map(tuple, cartesian_product(*map(_expanded, x))))
+    case(x `isinstance` tuple if x `hasattr` "_fields") = [
+        type(x)(*ys) for ys in cartesian_product(*map(_expanded, tuple.__iter__(x)))
+    ]
+    case(x) = [x]
+
+
+case def _has_choice:
+    """Whether there's a _Choice in something that was read."""
+    type(x: T.Any) -> bool
+    case(_ `isinstance` _Choice) = True
+    case(x `isinstance` (_ListedDict, _ListedSet)) = any(map(_has_choice, x.listed))
+    case(x `isinstance` (list, tuple)) = any(
+        _has_choice(y) for y in (tuple.__iter__(x) if x `isinstance` tuple else x)
+    )
+    case(_) = False
 
 
 case def _read_items:
@@ -365,7 +420,7 @@ case def _read_token:
         (float(token.lower().replace("infinity", "inf")), rest)
     ]
     case(d, token, rest) = next(filter(bool, (
-        [r for con in cons for r in _read_constructor(d, con, rest)]
+        _chosen([r for con in cons for r in _read_constructor(d, con, rest)])
         for cons in _constructors_named(token)
     )), [])
 
@@ -400,15 +455,7 @@ case def _read_operators:
 
 def _reads_prec(d: int, s: str) -> (T.Any; str)[] =
     """readsPrec, whose dicts and sets still know the lists that they were read from."""
-    (
-        [r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)]
-        or [
-            (x, v)
-            for t in _after(["("], s)
-            for x, u in _reads_prec(0, t)
-            for v in _after([")"], u)
-        ]
-    )
+    [r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)]
 
 
 def readsPrec(d: int, s: str) -> (T.Any; str)[] =
@@ -416,11 +463,11 @@ def readsPrec(d: int, s: str) -> (T.Any; str)[] =
     readsPrec :: Read a => Int -> ReadS a
     -- d is the operator precedence of the enclosing context (0-11)
     """
-    (
-        [(_plain(x), t) for x, t in _reads_prec(d, s)]
-        if "fromList" in s
-        else _reads_prec(d, s)
-    )
+    [
+        (_plain(y) if "fromList" in s else y, t)
+        for x, t in _reads_prec(d, s)
+        for y in (_expanded(x) if _has_choice(x) else (x,))
+    ]
 
 
 def reads(s: str) -> (T.Any; str)[] =
@@ -467,7 +514,7 @@ def _mismatch(x: T.Any, typ: T.Any) -> T.Never:
 def _convert(x: T.Any, typ: T.Any) -> T.Any:
     """What was read as x, as a typ."""
     if typ is None:
-        return _plain(x)
+        return _choose(x.options, typ) if x `isinstance` _Choice else _plain(x)
     origin, args = type_parts(typ)
     return _convert_to(x, origin, args, typ)
 
@@ -479,6 +526,7 @@ def _is_kind(origin: T.Any, kinds: T.Any) -> bool =
 case def _convert_to:
     """_convert, for a type with this origin and these arguments."""
     type(x: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], typ: T.Any) -> T.Any
+    case(x `isinstance` _Choice, _, _, typ) = _choose(x.options, typ)
     case(x, ==T.Any, _, _) = _plain(x)
     case(
         x `isinstance` (_ListedDict, _ListedSet),
@@ -545,12 +593,12 @@ case def _convert_to:
     case(x, ==tuple, args, typ if type(x) is tuple and args and args[-1] is not ...) =
         tuple(map(_convert, x, args)) if len(x) == len(args) else _mismatch(x, typ)
     case(
-        x `isinstance` list,
+        x,
         origin,
         (elem,),
         _,
-        if _is_kind(list, origin)
-    ) = [_convert(y, elem) for y in x]
+        if type(x) in (list, tuple) and _is_kind(type(x), origin)
+    ) = type(x)(_convert(y, elem) for y in x)
     # (the items of a set of pairs look like those of a dict)
     case(
         x `isinstance` (_ListedDict, _ListedSet),
@@ -578,9 +626,18 @@ case def _convert_to:
         typ,
         if not getattr(origin, "_is_protocol", False)
     ) =
-        x if x `isinstance` origin else _mismatch(x, typ)
+        _plain(x) if x `isinstance` origin else _mismatch(x, typ)
     # a type variable, or something else that a value can't be checked against
     case(x, _, _, _) = _plain(x)
+
+
+def _choose(options: T.List[T.Any], typ: T.Any) -> T.Any:
+    """The one of the options that fits a type."""
+    results = [safe_call(_convert, x, typ) for x in options]
+    found = [r.result for r in results if r]
+    if len(found) > 1 or any(r.error `isinstance` _Ambiguous for r in results):
+        _ambiguous()
+    return found[0] if found else _mismatch(options[0], typ)
 
 
 def _convert_to_any(x: T.Any, types: T.Tuple[T.Any, ...], typ: T.Any) -> T.Any:
@@ -653,9 +710,7 @@ case def read[A]:
 
 def _only(xs: T.List[T.Any]) -> T.Any:
     """The one of several parses that's of the type that was asked for."""
-    if len(xs) != 1:
-        raise ValueError("Prelude.read: ambiguous parse")
-    return xs[0]
+    return xs[0] if len(xs) == 1 else _ambiguous()
 
 
 __all__ = [

@@ -1,0 +1,61 @@
+"""
+Writing Coconut's source: names for the fields of types that are generated from schemas
+(Data.Avro.Deriving, Proto3.Suite.DotProto.Generate).
+"""
+
+import builtins as _builtins
+import keyword as _keyword
+import typing as T
+
+
+def safe_name(name: str) -> str =
+    """A name for a field, which can't be a keyword or start with an underscore."""
+    shown + "_" if _keyword.iskeyword(shown) or shown in _RESERVED else shown where:
+        shown = name.lstrip("_") or "field"
+
+
+_RESERVED: T.FrozenSet[str] = f{"where", "addpattern", "operator", "then", "copyclosure"}
+_SHADOWED: T.FrozenSet[str] = frozenset(dir(_builtins)) | f{
+    "data",
+    "match",
+    "case",
+    "cases",
+    "type",
+    "count",
+    "reduce",
+    "takewhile",
+    "dropwhile",
+    "tee",
+    "parallel_map",
+    "process_map",
+    "thread_map",
+    "multiset",
+    "recursive_iterator",
+    "consume",
+    "fmap", "scan", "call", "const", "flip", "of", "ident", "lift", "flatten", "cycle",
+    "reiterable",
+    "makedata",
+    "collectby",
+    "mapreduce",
+    "windowsof",
+    "groupsof",
+    "starmap",
+    "zip_longest",
+    "cartesian_product",
+    "memoize",
+    "override",
+    "iterate",
+    "unfold",
+    "fix",
+}
+
+
+def declared(name: str) -> str =
+    """A name as it's written where it's defined, if it's also one of Coconut's."""
+    "\\" + name if name in _SHADOWED else name
+
+
+__all__ = [
+    "safe_name",
+    "declared",
+]

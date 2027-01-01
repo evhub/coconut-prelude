@@ -1,0 +1,404 @@
+"""
+Data.Avro.Encoding.ToAvro (the avro package): values as Avro's bytes, given the
+schema to write them with. A data type is a record, by the names of its fields,
+and so is any mapping that has them.
+
+A type of your own can be written in another way with __toAvro__, which gives
+something that can be written with the schema instead:
+
+    data Celsius(degrees: float):
+        def __toAvro__(self, _schema: Schema) -> float = self.degrees
+"""
+
+import collections.abc as _abc
+from struct import error as _struct_error, pack as _pack
+import typing as T
+
+from prelude.base.classes import Polymorphic
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Left, Nothing, Right
+from prelude.Data.Avro.Internal.Logical import Raw, to_bytes, to_raw
+from prelude.Data.Avro.Internal.Names import (
+    fields_of, has_fields, is_enum, name_of, owner_of, symbols_of, variants_of,
+)
+from prelude.Data.Avro.Schema.Schema import (
+    Array,
+    Boolean,
+    Bytes,
+    DArray,
+    DEnum,
+    DMap,
+    DNull,
+    DRecord,
+    DUnion,
+    Double,
+    Enum,
+    Fixed,
+    Float,
+    Int,
+    Long,
+    Map,
+    NamedType,
+    Null,
+    Record,
+    Resolve,
+    Schema,
+    SchemaError,
+    String,
+    Union,
+    extractBindings,
+    logicalTypeOf,
+    resolved,
+    typeName,
+)
+from prelude.Data.Functor.Identity import Identity
+
+
+class ToAvro(T.Protocol):
+    """
+    class ToAvro a where toAvro :: Schema -> a -> Builder
+    -- overridden by __toAvro__
+    """
+    def __toAvro__(self, schema: Schema, /) -> T.Any: ...
+
+
+def toAvro(schema: Schema, x: T.Any) -> bytes =
+    """
+    toAvro :: ToAvro a => Schema -> a -> Builder
+    -- raises a SchemaError if it's not what the schema says
+    """
+    writer(schema)(x)
+
+
+def writer(schema: Schema) -> T.Any -> bytes =
+    """Writes any number of values with the same schema."""
+    _writer_of(_resolver(schema), schema)
+
+
+def _resolver(schema: Schema) -> Resolve = memoize(None)(
+    resolved$(extractBindings(schema))
+)
+
+
+def record(schema: Schema, fields: T.Mapping[str, T.Any] | (str; T.Any)[]) -> bytes =
+    """
+    record :: Schema -> [(Text, Encoder)] -> Builder
+    -- a record from its fields' names and values
+    """
+    toAvro(schema, dict(fields))
+
+
+# Numbers:
+
+
+case def put_long:
+    """A number in groups of seven bits, whose lowest one is the sign."""
+    type(n: int) -> bytes
+    case(n if -64 <= n < 64) = bytes((n * 2 if n >= 0 else -2 * n - 1,))
+    case(n) = _groups(b"", n * 2 if n >= 0 else -2 * n - 1)
+
+
+def _groups(before: bytes, n: int) -> bytes = (
+    before + bytes((n,)) if n < 128
+    else _groups(before + bytes((n & 127 | 128,)), n >> 7)
+)
+
+
+def _whole_number(schema: Schema, bits: int, x: T.Any) -> bytes:
+    if not x `isinstance` int or x `isinstance` bool:
+        _cannot(schema, x)
+    if not -2 ** (bits - 1) <= x < 2 ** (bits - 1):
+        raise SchemaError(f"{x} doesn't fit into the type {typeName(schema)}")
+    return put_long(x)
+
+
+def _real_number(schema: Schema, x: T.Any) -> bytes:
+    try:
+        return _pack("<f" if schema `isinstance` Float else "<d", x)
+    except (_struct_error, OverflowError):
+        _cannot(schema, x)
+
+
+def _cannot(schema: Schema, x: T.Any) -> T.NoReturn:
+    raise SchemaError(f"can't write {x!r} as {typeName(schema)}")
+
+
+def _with_length(bs: bytes) -> bytes = put_long(len(bs)) + bs
+
+
+# Everything:
+
+
+def _writer_of(env: Resolve, schema: Schema) -> T.Any -> bytes:
+    """How to write things with a schema."""
+    write = _plain_writer(env, schema)
+    return x => write(_simplified(schema, x))
+
+
+case def _simplified:
+    """What stands for something, if that's something else."""
+    type(schema: Schema, x: T.Any) -> T.Any
+    case(schema, x if x `defines` "__toAvro__") =
+        _simplified(schema, method(x, "__toAvro__")(schema))
+    case(schema, x `isinstance` Wrapper if not x `isinstance` Identity) =
+        _simplified(schema, x.unwrap())
+    case(_, x) = x
+
+
+def _plain_writer(env: Resolve, schema: Schema) -> T.Any -> bytes:
+    match schema:
+        case Null():
+            return x => b"" if _is_null(x) else _cannot(schema, x)
+        case Boolean():
+            return x => bytes((x,)) if x `isinstance` bool else _cannot(schema, x)
+        case Int(logical):
+            return to_raw$(logical) ..> _whole_number$(schema, 32)
+        case Long(logical):
+            return to_raw$(logical) ..> _whole_number$(schema, 64)
+        case Float() or Double():
+            return _real_number$(schema)
+        case String(_) or Bytes(_):
+            return _bytes_of$(schema, None) ..> _with_length
+        case Fixed(_, size, _, _):
+            return _bytes_of$(schema, size)
+        case Enum(_, _, _, _, _):
+            return x => put_long(_symbol_index(schema, x))
+        case Array(item):
+            return _array$(schema, _writer_of(env, item))
+        case Map(values):
+            return _map$(schema, _writer_of(env, values))
+        case NamedType(name):
+            # (not until it's needed, since it can be inside of itself)
+            return x => _named_writer(env, name)(x)
+        case Union(options):
+            return _option$(
+                env, options, [_writer_of(env, option) for option in options]
+            )
+        case Record(_, fields, _, _):
+            return _record$(
+                schema,
+                [(field, _writer_of(env, field.fldType)) for field in fields],
+            )
+
+
+@memoize(1024)
+def _named_writer(env: Resolve, name: T.Any) -> T.Any -> bytes = _writer_of(
+    env, env(name)
+)
+
+
+def _is_null(x: T.Any) -> bool =
+    x is None or x `isinstance` Nothing or type(x) is tuple and not x
+
+
+def _bytes_of(schema: T.Any, size: int?, x: T.Any) -> bytes:
+    raw = to_raw(logicalTypeOf(schema), x)
+    bs = (
+        raw if raw `isinstance` bytes
+        else bytes(raw) if raw `isinstance` (bytearray, memoryview)
+        else raw.encode("utf-8") if raw `isinstance` str
+        else to_bytes(raw, size) if raw `isinstance` int and not raw `isinstance` bool and (
+            logicalTypeOf(schema) is not None
+        )
+        else _cannot(schema, x)
+    )
+    if size is not None and len(bs) != size:
+        raise SchemaError(f"{typeName(schema)} has {size} bytes, not {len(bs)}")
+    return bs
+
+
+def _symbol_index(schema: T.Any, x: T.Any) -> int = (
+    [*schema.symbols].index(symbol)
+    if symbol in schema.symbols
+    else _cannot(schema, x)
+) where:
+    symbol = symbol_of(x)
+
+
+def symbol_of(x: T.Any) -> str? =
+    """What a value of an enum is called."""
+    (
+        x if x `isinstance` str
+        else symbols_of(type(x))[variants_of(type(x)).index(type(x))] if is_enum(type(x))
+        else None
+    )
+
+
+def _is_listed(x: T.Any) -> bool =
+    """Whether it's an Avro array."""
+    (
+        x `isinstance` _abc.Iterable
+        and not x `isinstance` (str, bytes, _abc.Mapping, Just, Nothing, Left, Right)
+        and not has_fields(type(x))
+    )
+
+
+def _array(schema: Schema, write: T.Any -> bytes, xs: T.Any) -> bytes:
+    if not _is_listed(xs):
+        _cannot(schema, xs)
+    written = [write(x) for x in toList(xs)]
+    return put_long(len(written)) + b"".join(written) + b"\0" if written else b"\0"
+
+
+def _map(schema: Schema, write: T.Any -> bytes, xs: T.Any) -> bytes:
+    if not xs `isinstance` _abc.Mapping:
+        _cannot(schema, xs)
+    return (
+        put_long(len(xs)) + b"".join([
+            _with_length(str(key).encode("utf-8")) + write(x) for key, x in xs.items()
+        ]) + b"\0"
+        if xs else b"\0"
+    )
+
+
+def _record(schema: T.Any, fields: (T.Any; T.Any -> bytes)[], x: T.Any) -> bytes:
+    values = values_of(schema, x)
+
+    def of_field(field: T.Any, write: T.Any -> bytes) -> bytes:
+        if field.fldName in values:
+            return write(values[field.fldName])
+        if field.fldDefault is None:
+            raise SchemaError(
+                f"{x!r} has no field {field.fldName!r}, which {schema.name} needs"
+            )
+        return write(_default_value(field.fldDefault))
+
+    return b"".join([of_field(field, write) for field, write in fields])
+
+
+def _default_value(default: T.Any) -> T.Any =
+    """Something that's written as a default is."""
+    match default:
+        case DNull() = None
+        case DArray(values) = [_default_value(x) for x in values]
+        case DMap(items) = {key: _default_value(x) for key, x in items.items()}
+        case DRecord(_, items) = {key: _default_value(x) for key, x in items.items()}
+        case DUnion(options, schema, x) = InOption(
+            [*options].index(schema), _default_value(x)
+        )
+        case DEnum(_, _, symbol) = symbol
+        case _ = (
+            Raw(default.value) if default.value `isinstance` int
+            and not default.value `isinstance` bool else default.value
+        )
+
+
+def values_of(schema: Schema, x: T.Any) -> T.Mapping[str, T.Any] =
+    """A record's fields, by their names in the schema."""
+    (
+        x if x `isinstance` _abc.Mapping
+        else {field.name: getattr(x, field.attribute) for field in fields_of(type(x))}
+        if has_fields(type(x))
+        else _cannot(schema, x)
+    )
+
+
+# Unions:
+
+
+data InOption(index: int, value: T.Any):
+    """
+    data EitherN
+    -- a value, and which option of a union it's for, by its position. That's only
+    --  needed if more than one of them could have it, such as int and long
+    """
+
+
+def _option(
+    env: Resolve,
+    options: Schema[],
+    writers: (T.Any -> bytes)[],
+    x: T.Any,
+) -> bytes =
+    put_long(i) + writers[i](value) where:
+        i, value = option_for(env, options, x)
+
+
+case def option_for:
+    """Which of a union's options something is, and what to write for that one."""
+    type(env: Resolve, options: Schema[], x: T.Any) -> (int; T.Any)
+    case(_, _, InOption(i, x)) = (i, x)
+    case(_, options, Left(x) if len(options) == 2) = (0, x)
+    case(_, options, Right(x) if len(options) == 2) = (1, x)
+    case(_, options, x `isinstance` Identity if len(options) == 1) = (0, x.unwrap())
+    case(env, options, Just(x)):
+        i, value = option_for(env, options, x)
+        return (i, value)
+    case(env, options, x):
+        fitting = [
+            i for is_exact in (True, False) for i, option in enumerate(options)
+            if _fits(env, is_exact, option, _simplified(option, x))
+        ]
+        if not fitting:
+            raise SchemaError(
+                f"{x!r} isn't any of {', '.join(map(typeName, options))}"
+            )
+        return (fitting[0], x)
+
+
+def _fits(env: Resolve, is_exact: bool, schema: Schema, x: T.Any) -> bool =
+    """Whether something looks like what a schema is for, by its type."""
+    match schema:
+        case NamedType(name) = _fits(env, is_exact, env(name), x)
+        case Null() = _is_null(x)
+        case Boolean() = x `isinstance` bool
+        case Int(logical) = _is_whole(32, to_raw(logical, x)) and is_meant(logical)
+        case Long(logical) = _is_whole(64, to_raw(logical, x)) and is_meant(logical)
+        case Float() or Double() = x `isinstance` float or not is_exact and (
+            x `isinstance` int and not x `isinstance` bool
+        )
+        case String(logical) = to_raw(logical, x) `isinstance` str and is_meant(logical)
+        case Bytes(logical) = (
+            x `isinstance` bytes
+            or logical is not None
+            and to_raw(logical, x) `isinstance` int
+        )
+        case Fixed(_, size, logical, _) = (
+            x `isinstance` bytes and len(x) == size
+            or logical is not None and to_raw(logical, x) `isinstance` int
+        )
+        case Enum(name, symbols, _, _, _) = symbol_of(x) in symbols and (
+            not is_exact or not x `isinstance` str and name == name_of(owner_of(type(x)))
+        )
+        case Array(_) = _is_listed(x) and not _is_null(x)
+        case Map(_) = x `isinstance` _abc.Mapping
+        case Record(name, fields, _, _) = (
+            {field.fldName for field in fields if field.fldDefault is None} <= set(x) <= {
+                field.fldName for field in fields
+            }
+            if x `isinstance` _abc.Mapping
+            else has_fields(type(x)) and not x `isinstance` Polymorphic and (
+                name.baseName == name_of(type(x)).baseName if is_exact
+                else {field.name for field in fields_of(type(x))} == {
+                    field.fldName for field in fields
+                }
+            )
+        )
+        case Union(_) = False
+    where:
+        # (a date, for example, is better for a schema that says that it's one)
+        is_meant = logical => not is_exact or (to_raw(logical, x) is not x) == (
+            logical is not None
+        )
+
+
+def _is_whole(bits: int, x: T.Any) -> bool = (
+    x `isinstance` int
+    and not x `isinstance` bool
+    and -2 ** (bits - 1) <= x < 2 ** (bits - 1)
+)
+
+
+__all__ = [
+    "ToAvro",
+    "toAvro",
+    "writer",
+    "record",
+    "put_long",
+    "symbol_of",
+    "values_of",
+    "InOption",
+    "option_for",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbdb76c55
+# __coconut_hash__ = 0xba35ddd0
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Polysemy/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -710,6 +710,9 @@ class Sem(_coconut_data_fields_Sem[_coconut_typevar_A_0], Monadic[_coconut_typev
         __replace__ = _coconut.data_copy_replace  #170 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (node,) = _coconut.data_field_getters(1)  #170 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #170 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #170 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #170 (line in Coconut source)
+        __iter_getitem__ = None  #170 (line in Coconut source)
 
     @staticmethod  #177 (line in Coconut source)
     def __pure__(x: _coconut_typevar_B_0) -> Sem[_coconut_typevar_B_0]:  #178 (line in Coconut source)
@@ -949,6 +952,9 @@ class Embed(_coconut_data_fields_Embed[_coconut_typevar_A_4], Effect[_coconut_ty
         __replace__ = _coconut.data_copy_replace  #308 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unEmbed,) = _coconut.data_field_getters(1)  #308 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #308 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #308 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #308 (line in Coconut source)
+        __iter_getitem__ = None  #308 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unEmbed',))  #308 (line in Coconut source)
 
 @_coconut_tco  #316 (line in Coconut source)
@@ -1696,6 +1702,9 @@ class GetInitialState(_coconut.collections.namedtuple("GetInitialState", ()), Ta
         __repr__ = _coconut.data_fields_repr  #633 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #633 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #633 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #633 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #633 (line in Coconut source)
+        __iter_getitem__ = None  #633 (line in Coconut source)
 
 class HoistInterpretation(_coconut.NamedTuple("HoistInterpretation", [("func", '_coconut.typing.Callable[[T.Any], _Action]')]), Tactics[T.Any]):  #637 (line in Coconut source)
     """HoistInterpretation :: (a -> n b) -> Tactics f n r m (f a -> Sem r (f b))"""  #638 (line in Coconut source)
@@ -1721,6 +1730,9 @@ class HoistInterpretation(_coconut.NamedTuple("HoistInterpretation", [("func", '
         __replace__ = _coconut.data_copy_replace  #637 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #637 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #637 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #637 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #637 (line in Coconut source)
+        __iter_getitem__ = None  #637 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func',))  #637 (line in Coconut source)
 
 class HoistInterpretationH(_coconut.NamedTuple("HoistInterpretationH", [("func", '_coconut.typing.Callable[[T.Any], _Action]'), ("state", 'T.Any')]), Tactics[T.Any]):  #641 (line in Coconut source)
@@ -1748,6 +1760,9 @@ class HoistInterpretationH(_coconut.NamedTuple("HoistInterpretationH", [("func",
         __replace__ = _coconut.data_copy_replace  #641 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (func, state,) = _coconut.data_field_getters(2)  #641 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #641 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #641 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #641 (line in Coconut source)
+        __iter_getitem__ = None  #641 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'state'))  #641 (line in Coconut source)
 
 class Inspector(_coconut.NamedTuple("Inspector", [("inspect", '_coconut.typing.Callable[[T.Any], Maybe[T.Any]]')])):  #645 (line in Coconut source)
@@ -1802,6 +1817,9 @@ class GetInspector(_coconut.collections.namedtuple("GetInspector", ()), Tactics[
         __repr__ = _coconut.data_fields_repr  #652 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #652 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #652 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #652 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #652 (line in Coconut source)
+        __iter_getitem__ = None  #652 (line in Coconut source)
 
 getInitialStateT: Sem[T.Any] = send(GetInitialState())  #657 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #657 (line in Coconut source)

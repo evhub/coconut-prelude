@@ -1,0 +1,107 @@
+"""
+Crypto.PubKey.Curve25519 (the crypton package): X25519, which two people who
+know each other's public keys get the same secret from (RFC 7748).
+
+    dh(toPublic(theirs), mine) == dh(toPublic(mine), theirs)
+
+This module is meant to be imported qualified.
+"""
+
+from prelude.base.io import IO
+from prelude.Crypto.Error import (
+    CryptoError_PublicKeySizeInvalid,
+    CryptoError_SecretKeySizeInvalid,
+    CryptoError_SharedSecretSizeInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Crypto.PubKey.Keys import montgomeryLadder, Opaque
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.ByteArray import ByteArrayAccess, convert, ScrubbedBytes
+
+
+class PublicKey(Opaque):
+    """Bytes that anyone can know."""
+
+
+class SecretKey(ScrubbedBytes):
+    """Bytes that aren't shown."""
+
+
+class DhSecret(ScrubbedBytes):
+    """
+    newtype DhSecret = DhSecret ScrubbedBytes
+    -- to be hashed (Crypto.KDF.HKDF), rather than used as it is
+    """
+
+
+def publicKey(b: ByteArrayAccess) -> CryptoFailable[PublicKey] =
+    """publicKey :: ByteArrayAccess bs => bs -> CryptoFailable PublicKey"""
+    (
+        CryptoPassed(PublicKey(convert(b)))
+        if len(convert(b)) == 32
+        else CryptoFailed(CryptoError_PublicKeySizeInvalid())
+    )
+
+
+def secretKey(b: ByteArrayAccess) -> CryptoFailable[SecretKey] =
+    """secretKey :: ByteArrayAccess bs => bs -> CryptoFailable SecretKey"""
+    (
+        CryptoPassed(SecretKey(convert(b)))
+        if len(convert(b)) == 32
+        else CryptoFailed(CryptoError_SecretKeySizeInvalid())
+    )
+
+
+def dhSecret(b: ByteArrayAccess) -> CryptoFailable[DhSecret] =
+    """dhSecret :: ByteArrayAccess b => b -> CryptoFailable DhSecret"""
+    (
+        CryptoPassed(DhSecret(convert(b)))
+        if len(convert(b)) == 32
+        else CryptoFailed(CryptoError_SharedSecretSizeInvalid())
+    )
+
+
+_P = 2**255 - 19
+
+
+def _times(key: SecretKey, u: bytes) -> bytes:
+    """A key's multiple of a point, which is given by its u."""
+    n = int.from_bytes(key, "little")
+    scalar = n & ((1 << 254) - 8) | 1 << 254
+    return montgomeryLadder(
+        _P, 121665, 255, scalar, int.from_bytes(u, "little") & (1 << 255) - 1
+    ).to_bytes(32, "little")
+
+
+def dh(public: PublicKey, secret: SecretKey) -> DhSecret =
+    """
+    dh :: PublicKey -> SecretKey -> DhSecret
+    -- someone who sends a bad public key can make it all zeros, which some
+    --  protocols have to check for
+    """
+    DhSecret(_times(secret, public))
+
+
+def toPublic(key: SecretKey) -> PublicKey =
+    """toPublic :: SecretKey -> PublicKey"""
+    PublicKey(_times(key, bytes([9]) + bytes(31)))
+
+
+def generateSecretKey() -> IO[SecretKey] =
+    """generateSecretKey :: MonadRandom m => m SecretKey"""
+    getRandomBytes(32).__fmap__(SecretKey)
+
+
+__all__ = [
+    "PublicKey",
+    "SecretKey",
+    "DhSecret",
+    "publicKey",
+    "secretKey",
+    "dhSecret",
+    "dh",
+    "toPublic",
+    "generateSecretKey",
+]

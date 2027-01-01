@@ -1,0 +1,227 @@
+"""
+Data.Avro (the avro package): Apache Avro, whose values are written in few bytes,
+with a schema that says what they are, and can be read with a newer or older one.
+
+    data Person(name: str, age: int, email: str? = None)
+
+    ada = Person("Ada", 36)
+    decodeValue(Person, encodeValue(ada)) == Right(ada)
+
+A container is a file of many values that has their schema in it:
+
+    contents = unIO(encodeContainer(deflateCodec, [[ada, Person("Bo", 7)]]))
+    list(decodeContainer(Person, contents)) == [Right(ada), Right(Person("Bo", 7))]
+    list(decodeContainerWithEmbeddedSchema(T.Any, contents))[1]
+    # Right({"name": "Bo", "age": 7, "email": None})
+
+A type's schema is made from its annotations (see Data.Avro.HasAvroSchema), where
+Haskell makes types from schemas; Data.Avro.Deriving writes the code of those.
+"""
+
+from io import BytesIO as _BytesIO
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Avro.Codec import Codec, bzip2Codec, deflateCodec, nullCodec, xzCodec
+from prelude.Data.Avro.Encoding.FromAvro import FromAvro, fromAvro, getValue, readAvro
+from prelude.Data.Avro.Encoding.ToAvro import InOption, ToAvro, toAvro, writer
+from prelude.Data.Avro.HasAvroSchema import HasAvroSchema, schemaFor, schemaOf
+from prelude.Data.Avro.Internal.Container import (
+    decodeRawBlocks, extractContainerValues, extractContainerValuesBytes, newSyncBytes,
+    packContainerBlocksWithSync,
+)
+from prelude.Data.Avro.Internal.Names import FieldInfo, avroNamed
+from prelude.Data.Avro.Schema.Deconflict import deconflict
+from prelude.Data.Avro.Schema.ReadSchema import ReadSchema, fromSchema
+import prelude.Data.Avro.Schema.Schema as _Schema
+from prelude.Data.Avro.Schema.Schema import *  # NOQA (re-exported)
+from prelude.Data.Avro.Schema.Schema import Schema, SchemaError
+from prelude.typevars import TypeForm
+
+
+def readSchemaFromSchema(schema: Schema) -> ReadSchema =
+    """
+    readSchemaFromSchema :: Schema -> ReadSchema
+    -- to read what was written with the same schema
+    """
+    fromSchema(schema)
+
+
+def encodeValueWithSchema(schema: Schema, x: T.Any) -> bytes =
+    """
+    encodeValueWithSchema :: ToAvro a => Schema -> a -> ByteString
+    """
+    toAvro(schema, x)
+
+
+def encodeValue(x: T.Any) -> bytes =
+    """
+    encodeValue :: (HasAvroSchema a, ToAvro a) => a -> ByteString
+    """
+    toAvro(schemaOf(x), x)
+
+
+def decodeValueWithSchema[A](
+    tp: TypeForm[A],
+    schema: ReadSchema,
+    contents: bytes,
+) -> Either[str, A]:
+    """
+    decodeValueWithSchema :: FromAvro a => ReadSchema -> ByteString -> Either String a
+    """
+    try:
+        return Right(readAvro(tp, getValue(schema)(_BytesIO(contents))))
+    except SchemaError as problem:
+        return Left(str(problem))
+
+
+def decodeValue[A](tp: TypeForm[A], contents: bytes) -> Either[str, A] =
+    """
+    decodeValue :: (HasAvroSchema a, FromAvro a) => ByteString -> Either String a
+    -- something that was written with the type's own schema. If it may have been
+    --  another one, use deconflict and decodeValueWithSchema
+    """
+    decodeValueWithSchema(tp, fromSchema(schemaFor(tp)), contents)
+
+
+# Containers:
+
+
+def encodeContainer(codec: Codec, blocks: T.Any[]$[]) -> IO[bytes]:
+    """
+    encodeContainer :: (HasAvroSchema a, ToAvro a) => Codec -> [[a]] -> IO ByteString
+    -- the schema is that of the first value, so that there has to be one
+    """
+    listed = list(blocks)
+    match list(flatten(listed))[:1]:
+        case [first]:
+            return encodeContainerWithSchema(codec, schemaOf(first), listed)
+        case _:
+            raise SchemaError(
+                "encodeContainer needs a value; use encodeContainerWithSchema"
+            )
+
+
+def encodeContainerWithSchema(
+    codec: Codec,
+    schema: Schema,
+    blocks: T.Any[]$[],
+) -> IO[bytes] =
+    """
+    encodeContainerWithSchema :: ToAvro a => Codec -> Schema -> [[a]] -> IO ByteString
+    """
+    newSyncBytes.__fmap__(encodeContainerWithSync$(codec, schema, ?, blocks))
+
+
+def encodeContainerWithSync(
+    codec: Codec,
+    schema: Schema,
+    sync: bytes,
+    blocks: T.Any[]$[],
+) -> bytes =
+    """
+    encodeContainerWithSync :: ToAvro a => Codec -> Schema -> ByteString -> [[a]] -> ByteString
+    """
+    packContainerBlocksWithSync(codec, schema, sync, map(packed, blocks)) where:
+        write = writer(schema)
+        packed = (xs) => (len(xs), b"".join([write(x) for x in xs]))
+
+
+type Results[A] = T.Iterator[Either[str, A]]
+
+
+def decodeContainer[A](tp: TypeForm[A], contents: bytes) -> Results[A] =
+    """
+    decodeContainer :: (HasAvroSchema a, FromAvro a) => ByteString -> [Either String a]
+    -- a container's values, with the type's schema as the reader's. They end with the
+    --  first thing that's wrong, if there is one
+    """
+    decodeContainerWithReaderSchema(tp, schemaFor(tp), contents)
+
+
+def decodeContainerWithEmbeddedSchema[A](
+    tp: TypeForm[A],
+    contents: bytes,
+) -> Results[A] =
+    """
+    decodeContainerWithEmbeddedSchema :: FromAvro a => ByteString -> [Either String a]
+    -- with only the schema that's in the container. T.Any reads anything
+    """
+    _decoded(tp, fromSchema ..> Right, contents)
+
+
+def decodeContainerWithReaderSchema[A](
+    tp: TypeForm[A],
+    schema: Schema,
+    contents: bytes,
+) -> Results[A] =
+    """
+    decodeContainerWithReaderSchema :: FromAvro a => Schema -> ByteString -> [Either String a]
+    """
+    _decoded(tp, deconflict$(?, schema), contents)
+
+
+def _decoded[A](
+    tp: TypeForm[A],
+    choose: Schema -> Either[str, ReadSchema],
+    contents: bytes,
+) -> Results[A]:
+    match extractContainerValues(
+        choose, schema => getValue(schema) ..> readAvro$(tp), contents
+    ):
+        case Right((_, values)):
+            return values
+        case Left(problem):
+            return iter([Left(problem)])
+
+
+def decodeContainerValuesBytes[A](
+    tp: TypeForm[A],
+    schema: Schema,
+    contents: bytes,
+) -> Either[str, (Schema; Results[(A; bytes)])] =
+    """
+    decodeContainerValuesBytes :: FromAvro a => Schema -> ByteString -> Either String (Schema, [Either String (a, ByteString)])
+    -- a container's schema, and its values with each one's bytes
+    """
+    extractContainerValuesBytes(
+        deconflict$(?, schema), inner => getValue(inner) ..> readAvro$(tp), contents
+    )
+
+
+__all__ = [
+    *_Schema.__all__,
+    "FromAvro",
+    "fromAvro",
+    "ToAvro",
+    "toAvro",
+    "InOption",
+    "HasAvroSchema",
+    "schemaFor",
+    "schemaOf",
+    "avroNamed",
+    "FieldInfo",
+    "Codec",
+    "nullCodec",
+    "deflateCodec",
+    "bzip2Codec",
+    "xzCodec",
+    "ReadSchema",
+    "deconflict",
+    "readSchemaFromSchema",
+    "encodeValue",
+    "encodeValueWithSchema",
+    "decodeValue",
+    "decodeValueWithSchema",
+    "newSyncBytes",
+    "Results",
+    "encodeContainer",
+    "encodeContainerWithSchema",
+    "encodeContainerWithSync",
+    "decodeContainer",
+    "decodeContainerWithEmbeddedSchema",
+    "decodeContainerWithReaderSchema",
+    "decodeContainerValuesBytes",
+    "decodeRawBlocks",
+]

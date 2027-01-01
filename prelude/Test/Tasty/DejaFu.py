@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86897617
+# __coconut_hash__ = 0x2d51943a
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Test/Tasty/DejaFu.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -194,6 +194,9 @@ class MemoryModel(_coconut.NamedTuple("MemoryModel", [("getMemType", 'MemType')]
         __replace__ = _coconut.data_copy_replace  #72 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMemType,) = _coconut.data_field_getters(1)  #72 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #72 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #72 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #72 (line in Coconut source)
+        __iter_getitem__ = None  #72 (line in Coconut source)
     __optionName__ = "memory-model"  #76 (line in Coconut source)
     __optionHelp__ = (  #77 (line in Coconut source)
         'The memory model to use. This should be one of "sc", "tso", or "pso".')  #78 (line in Coconut source)
@@ -242,6 +245,9 @@ class ExecutionWay(_coconut.NamedTuple("ExecutionWay", [("getWay", 'Way')]), IsO
         __replace__ = _coconut.data_copy_replace  #92 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getWay,) = _coconut.data_field_getters(1)  #92 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #92 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #92 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #92 (line in Coconut source)
+        __iter_getitem__ = None  #92 (line in Coconut source)
     __optionName__ = "way"  #96 (line in Coconut source)
     __optionHelp__ = (  #97 (line in Coconut source)
         'The execution method to use. This should be one of "systematically" or "randomly".')  #98 (line in Coconut source)
@@ -304,6 +310,9 @@ class ConcTest(_coconut.NamedTuple("ConcTest", [("settings", '_coconut.typing.Op
         __replace__ = _coconut.data_copy_replace  #119 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (settings, pred, program,) = _coconut.data_field_getters(3)  #119 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #119 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #119 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #119 (line in Coconut source)
+        __iter_getitem__ = None  #119 (line in Coconut source)
     __testOptions__ = [Option(MemoryModel), Option(ExecutionWay)]  #125 (line in Coconut source)
 
     @_coconut_tco  #127 (line in Coconut source)
@@ -349,6 +358,9 @@ class PropTest(_coconut.NamedTuple("PropTest", [("seeds", 'int'), ("values", 'in
         __replace__ = _coconut.data_copy_replace  #141 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (seeds, values, prop, seed_type,) = _coconut.data_field_getters(4)  #141 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #141 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #141 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #141 (line in Coconut source)
+        __iter_getitem__ = None  #141 (line in Coconut source)
 
     @_coconut_tco  #144 (line in Coconut source)
     def __run__(  #144 (line in Coconut source)

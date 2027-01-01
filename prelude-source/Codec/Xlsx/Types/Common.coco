@@ -1,0 +1,413 @@
+"""
+Codec.Xlsx.Types.Common (the xlsx package): places in a sheet, the values of
+cells, and dates, which are numbers in a spreadsheet.
+
+A place is a pair of its row and its column, which both start with 1, and a
+CellRef is how it's written: singleCellRef((2, 3)) is "C2", and mkRange((2, 3),
+(4, 5)) is "C2:E4". In this package, what's only some text in Haskell (CellRef,
+Range, Formula, ...) is a str, and types whose constructors are names in the
+file are those names: "thin" is Haskell's LineStyleThin, and "#N/A" its ErrorNA.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.base.deriving import Ord, deriving
+from prelude.Codec.Xlsx.Types.RichText import RichTextRun
+from prelude.Data.Time import (
+    Day, UTCTime, addDays, diffDays, fromGregorian, picosecondsToDiffTime,
+)
+
+#: newtype RowIndex = RowIndex { unRowIndex :: Int }
+type RowIndex = int
+#: newtype ColumnIndex = ColumnIndex { unColumnIndex :: Int }
+type ColumnIndex = int
+#: newtype CellRef = CellRef { unCellRef :: Text }
+type CellRef = str
+#: type Range = CellRef
+type Range = str
+#: newtype SqRef = SqRef [CellRef]
+type SqRef = T.Tuple[CellRef, ...]
+#: newtype Formula = Formula { unFormula :: Text }
+type Formula = str
+
+
+@deriving(Ord)
+union RowCoord:
+    """
+    data RowCoord = RowAbs RowIndex | RowRel RowIndex
+    -- whether it stays the same (with a $) when a formula is copied somewhere else
+    """
+    data RowAbs(index: int)
+    data RowRel(index: int)
+
+
+@deriving(Ord)
+union ColumnCoord:
+    """
+    data ColumnCoord = ColumnAbs ColumnIndex | ColumnRel ColumnIndex
+    """
+    data ColumnAbs(index: int)
+    data ColumnRel(index: int)
+
+
+type CellCoord = (RowCoord; ColumnCoord)
+type RangeCoord = (CellCoord; CellCoord)
+
+#: data ErrorType = ErrorDiv0 | ErrorNA | ...
+type ErrorType = T.Literal[
+    "#DIV/0!", "#N/A", "#NAME?", "#NULL!", "#NUM!", "#REF!", "#VALUE!"
+]
+
+
+@deriving(Ord)
+union CellValue:
+    """
+    data CellValue = CellText Text | CellDouble Double | CellBool Bool
+                   | CellRich [RichTextRun] | CellError ErrorType
+    """
+    data CellText(text: str)
+    data CellDouble(number: float)
+    data CellBool(value: bool)
+    data CellRich(runs: RichTextRun[])
+    data CellError(error: ErrorType)
+
+
+union DateBase:
+    """
+    data DateBase = DateBase1900 | DateBase1904
+    -- the day that dates are counted from
+    """
+    data DateBase1900()
+    data DateBase1904()
+
+
+# Columns and rows:
+
+
+def columnIndexToText(column: ColumnIndex) -> str =
+    """
+    columnIndexToText :: ColumnIndex -> Text
+    -- columnIndexToText(28) == "AB"
+    """
+    "" if column <= 0 else (
+        columnIndexToText((column - 1) // 26) + chr(ord("A") + (column - 1) % 26)
+    )
+
+
+def textToColumnIndex(name: str) -> ColumnIndex =
+    """
+    textToColumnIndex :: Text -> ColumnIndex
+    """
+    reduce((i, c) => i * 26 + ord(c) - ord("A") + 1, name, 0)
+
+
+#: int2col :: ColumnIndex -> Text
+int2col = columnIndexToText
+#: col2int :: Text -> ColumnIndex
+col2int = textToColumnIndex
+
+
+def rowIndexToText(row: RowIndex) -> str =
+    """
+    rowIndexToText :: RowIndex -> Text
+    """
+    str(row)
+
+
+case def coord2col:
+    """
+    coord2col :: ColumnCoord -> Text
+    """
+    type(coord: ColumnCoord) -> str
+    case(ColumnAbs(i)) = "$" + columnIndexToText(i)
+    case(ColumnRel(i)) = columnIndexToText(i)
+
+
+case def coord2row:
+    """
+    coord2row :: RowCoord -> Text
+    """
+    type(coord: RowCoord) -> str
+    case(RowAbs(i)) = f"${i}"
+    case(RowRel(i)) = str(i)
+
+
+def col2coord(s: str) -> ColumnCoord =
+    """
+    col2coord :: Text -> ColumnCoord
+    """
+    (ColumnAbs if s.startswith("$") else ColumnRel)(textToColumnIndex(s.lstrip("$")))
+
+
+def row2coord(s: str) -> RowCoord =
+    """
+    row2coord :: Text -> RowCoord
+    """
+    (RowAbs if s.startswith("$") else RowRel)(int(s.lstrip("$")))
+
+
+def mapBoth[A, B](func: A -> B, pair: (A; A)) -> (B; B) =
+    """
+    mapBoth :: (a -> b) -> (a, a) -> (b, b)
+    """
+    (func(pair[0]), func(pair[1]))
+
+
+# Places:
+
+
+def singleCellRef(place: (RowIndex; ColumnIndex)) -> CellRef =
+    """
+    singleCellRef :: (RowIndex, ColumnIndex) -> CellRef
+    """
+    f"{columnIndexToText(place[1])}{place[0]}"
+
+
+def singleCellRef_(coord: CellCoord) -> CellRef =
+    """
+    singleCellRef' :: CellCoord -> CellRef
+    """
+    coord2col(coord[1]) + coord2row(coord[0])
+
+
+_PLACE = _re.compile(r"(\$?)([A-Z]+)(\$?)([0-9]+)")
+
+
+def _without_sheet(ref: str) -> Maybe[str] =
+    Just(parts[-1]) if len(parts) <= 2 else nothing where:
+        parts = ref.split("!")
+
+
+def _coord(ref: str) -> Maybe[CellCoord] =
+    nothing if found is None else Just((
+        (RowAbs if found[3] else RowRel)(int(found[4])),
+        (ColumnAbs if found[1] else ColumnRel)(textToColumnIndex(found[2])),
+    )) where:
+        found = _PLACE.fullmatch(ref)
+
+
+def _place(coord: CellCoord) -> (RowIndex; ColumnIndex) = (
+    coord[0].index,
+    coord[1].index,
+)
+
+
+def fromSingleCellRef_(ref: CellRef) -> Maybe[CellCoord] =
+    """
+    fromSingleCellRef' :: CellRef -> Maybe CellCoord
+    """
+    _without_sheet(ref).__bind__(_coord)
+
+
+def fromSingleCellRef(ref: CellRef) -> Maybe[(RowIndex; ColumnIndex)] =
+    """
+    fromSingleCellRef :: CellRef -> Maybe (RowIndex, ColumnIndex)
+    """
+    fromSingleCellRef_(ref).__fmap__(_place)
+
+
+def fromSingleCellRefNoting(ref: CellRef) -> (RowIndex; ColumnIndex) =
+    """
+    fromSingleCellRefNoting :: CellRef -> (RowIndex, ColumnIndex)
+    -- an error if it isn't one
+    """
+    found.x if found `isinstance` Just else error(f"Bad cell reference '{ref}'") where:
+        found = fromSingleCellRef(ref)
+
+
+def escapeRefSheetName(name: str) -> str =
+    """
+    escapeRefSheetName :: Text -> Text
+    """
+    "'" + name.replace("'", "''") + "'"
+
+
+def unEscapeRefSheetName(name: str) -> str =
+    """
+    unEscapeRefSheetName :: Text -> Text
+    """
+    inner.replace("''", "'") where:
+        is_quoted = len(name) >= 2 and name[0] == name[-1] == "'"
+        inner = name[1:-1] if is_quoted else name
+
+
+def _in_sheet[A](read: str -> Maybe[A], ref: str) -> Maybe[(str; A)] = (
+    read(place).__fmap__((,)$(unEscapeRefSheetName(name)))
+    if bang and "!" not in place
+    else nothing
+) where:
+    name, bang, place = ref.partition("!")
+
+
+def mkForeignSingleCellRef(sheet: str, coord: CellCoord) -> CellRef =
+    """
+    mkForeignSingleCellRef :: Text -> CellCoord -> CellRef
+    -- a place in another sheet
+    """
+    f"{escapeRefSheetName(sheet)}!{singleCellRef_(coord)}"
+
+
+def fromForeignSingleCellRef(ref: CellRef) -> Maybe[(str; CellCoord)] =
+    """
+    fromForeignSingleCellRef :: CellRef -> Maybe (Text, CellCoord)
+    """
+    _in_sheet(_coord, ref)
+
+
+def mkRange(start: (RowIndex; ColumnIndex), end: (RowIndex; ColumnIndex)) -> Range =
+    """
+    mkRange :: (RowIndex, ColumnIndex) -> (RowIndex, ColumnIndex) -> Range
+    -- from its first place to its last one
+    """
+    f"{singleCellRef(start)}:{singleCellRef(end)}"
+
+
+def mkRange_(start: CellCoord, end: CellCoord) -> Range =
+    """
+    mkRange' :: (RowCoord, ColumnCoord) -> (RowCoord, ColumnCoord) -> Range
+    """
+    f"{singleCellRef_(start)}:{singleCellRef_(end)}"
+
+
+def mkForeignRange(sheet: str, start: CellCoord, end: CellCoord) -> Range =
+    """
+    mkForeignRange :: Text -> CellCoord -> CellCoord -> Range
+    """
+    f"{escapeRefSheetName(sheet)}!{mkRange_(start, end)}"
+
+
+def _range(ref: str) -> Maybe[RangeCoord] = (
+    _coord(start).__bind__(a => _coord(end).__fmap__(b => (a, b)))
+    if colon
+    else nothing
+) where:
+    start, colon, end = ref.partition(":")
+
+
+def fromRange_(ref: Range) -> Maybe[RangeCoord] =
+    """
+    fromRange' :: Range -> Maybe RangeCoord
+    """
+    _without_sheet(ref).__bind__(_range)
+
+
+def fromRange(ref: Range) -> Maybe[((RowIndex; ColumnIndex); (RowIndex; ColumnIndex))] =
+    """
+    fromRange :: Range -> Maybe ((RowIndex, ColumnIndex), (RowIndex, ColumnIndex))
+    """
+    fromRange_(ref).__fmap__(mapBoth$(_place))
+
+
+def fromForeignRange(ref: Range) -> Maybe[(str; RangeCoord)] =
+    """
+    fromForeignRange :: Range -> Maybe (Text, RangeCoord)
+    """
+    _in_sheet(_range, ref)
+
+
+def mkSheetName(name: str) -> Maybe[str] =
+    """
+    mkSheetName :: Text -> Maybe SheetName
+    -- the name, if a sheet can have it
+    """
+    (
+        Just(name)
+        if 1 <= len(name) <= 31
+        and not set(name) & set("\0\3:\\*?/[]")
+        and name[0] != "'" != name[-1]
+        else nothing
+    )
+
+
+# Dates:
+
+
+case def _base_date:
+    type(base: DateBase) -> Day
+    case(DateBase1900()) = fromGregorian(1899, 12, 30)
+    case(DateBase1904()) = fromGregorian(1904, 1, 1)
+
+
+_DAY = 24 * 60 * 60
+
+
+def dateFromNumber(base: DateBase, x: float) -> UTCTime =
+    """
+    dateFromNumber :: RealFrac t => DateBase -> t -> UTCTime
+    -- (1900 has a 29th of February in spreadsheets, which is day 60; it's
+    -- the 1st of March here)
+    """
+    UTCTime(
+        addDays(days, _base_date(base)),
+        picosecondsToDiffTime(round((fixed - days) * _DAY * 10**12)),
+    ) where:
+        early = base == DateBase1900()
+        fixed = x + 1 if early and x < 60 else 61 if early and x < 61 else x
+        days = int(fixed // 1)
+
+
+def dateToNumber(base: DateBase, time: UTCTime) -> float =
+    """
+    dateToNumber :: Fractional a => DateBase -> UTCTime -> a
+    """
+    days - is_early + float(time.utctDayTime) / _DAY where:
+        days = diffDays(time.utctDay, _base_date(base))
+        is_early = base == DateBase1900() and time.utctDay < fromGregorian(1900, 3, 1)
+
+
+__all__ = [
+    "RowIndex",
+    "ColumnIndex",
+    "CellRef",
+    "Range",
+    "SqRef",
+    "Formula",
+    "RowCoord",
+    "RowAbs",
+    "RowRel",
+    "ColumnCoord",
+    "ColumnAbs",
+    "ColumnRel",
+    "CellCoord",
+    "RangeCoord",
+    "ErrorType",
+    "CellValue",
+    "CellText",
+    "CellDouble",
+    "CellBool",
+    "CellRich",
+    "CellError",
+    "DateBase",
+    "DateBase1900",
+    "DateBase1904",
+    "columnIndexToText",
+    "textToColumnIndex",
+    "int2col",
+    "col2int",
+    "rowIndexToText",
+    "coord2col",
+    "coord2row",
+    "col2coord",
+    "row2coord",
+    "mapBoth",
+    "singleCellRef",
+    "singleCellRef_",
+    "fromSingleCellRef_",
+    "fromSingleCellRef",
+    "fromSingleCellRefNoting",
+    "escapeRefSheetName",
+    "unEscapeRefSheetName",
+    "mkForeignSingleCellRef",
+    "fromForeignSingleCellRef",
+    "mkRange",
+    "mkRange_",
+    "mkForeignRange",
+    "fromRange_",
+    "fromRange",
+    "fromForeignRange",
+    "mkSheetName",
+    "dateFromNumber",
+    "dateToNumber",
+]

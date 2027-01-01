@@ -1,0 +1,393 @@
+"""
+Codec.Xlsx.Writer.Stream (the xlsx package): writing a large workbook as it's
+made, from streams of rows.
+
+    rows = yieldMany([Row(1, {1: Cell(value=CellText("a"))}), ...])
+    runConduitRes(writeXlsx(defaultSettings, rows) .| sinkFile("big.xlsx"))
+
+The strings in the cells are collected first, which goes through the rows once
+more. If that can't be done, or would take too much memory,
+writeXlsxWithSharedStrings is given them: strings that aren't among those
+(frozendict() if there are none) are written in their cells.
+"""
+
+import struct as _struct
+import typing as T
+import zlib as _zlib
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Codec.Xlsx.Parser.Stream import Row
+from prelude.Codec.Xlsx.Types import (
+    CellText, ColumnsProperties, RowProperties, SheetState, SheetView, emptyStyles,
+)
+from prelude.Codec.Xlsx.Types.Internal import NAMESPACES, document, listed, tag
+from prelude.Codec.Xlsx.Writer import (
+    cell_element, content_types_document, relationships, row_element,
+    shared_strings_document,
+)
+from prelude.Data.Conduit import ConduitT, await_, fuse, fuseUpstream, yield_
+from prelude.Data.Conduit.Combinators import \map as mapC, sinkNull, yieldMany
+
+type Rows = ConduitT[T.Any, Row, T.Any]
+type Bytes[R] = ConduitT[T.Any, bytes, R]
+
+
+data SheetWriteSettings(
+    sheetView: SheetView[] = (),
+    columnProperties: ColumnsProperties[] = (),
+    rowProperties: T.Mapping[int, RowProperties] = frozendict(),
+    styles: bytes = emptyStyles,
+):
+    """
+    data SheetWriteSettings
+    -- the same for every sheet
+    """
+
+
+#: defaultSettings :: SheetWriteSettings
+defaultSettings = SheetWriteSettings()
+
+
+# Shared strings:
+
+
+def _texts(row: Row) -> T.List[str] =
+    [
+        cell.value.text
+        for cell in row.cellRow.values()
+        if cell.value `isinstance` CellText
+    ]
+
+
+@do
+async def _collect(
+    strings: T.Dict[str, int]?,
+) -> ConduitT[Row, (str; int), T.Mapping[str, int]]:
+    """Each string as it's found, and in the end, all of them."""
+    row = await await_
+    # (the dict is made after the first row, so that each run has one of its own)
+    known: T.Dict[str, int] = {} if strings is None else strings
+    if row `isinstance` Just:
+        texts = [x for x in dict.fromkeys(_texts(row.x)) if x not in known]
+        new = list(zip(texts, count(len(known))))
+        known.update(new)  # NOQA (only this run of it has them)
+        await yieldMany(new)
+        return _collect(known)
+    return pure(frozendict(known))
+
+
+#: sharedStringsStream :: Monad m => ConduitT Row (Text, Int) m (Map Text Int)
+#: -- each string with its number, the first time that it's in a cell
+sharedStringsStream: ConduitT[Row, (str; int), T.Mapping[str, int]] = _collect(None)
+
+#: sharedStrings :: Monad m => ConduitT Row b m (Map Text Int)
+sharedStrings: ConduitT[Row, T.Any, T.Mapping[str, int]] = fuseUpstream(
+    sharedStringsStream, sinkNull
+)
+
+
+# Files:
+
+
+data _Written(name: bytes, crc: int, size: int, packed: int, start: int):
+    """A file that's in the archive already."""
+
+
+# (what comes before a file's contents, when how large they are isn't known yet)
+_FLAGS = 0x808
+_DATE = 0x21
+
+
+@do
+async def _compressed(compressor: T.Any, file: _Written) -> Bytes[_Written]:
+    """Compresses what comes in, and counts it."""
+    chunk: Maybe[bytes] = await await_
+    bs = chunk.x if chunk `isinstance` Just else b""
+    packed = compressor.compress(bs) if chunk `isinstance` Just else compressor.flush()
+    counted = file._replace(
+        crc=_zlib.crc32(bs, file.crc),
+        size=file.size + len(bs),
+        packed=file.packed + len(packed),
+    )
+    if packed:
+        await yield_(packed)
+    return _compressed(compressor, counted) if chunk `isinstance` Just else pure(counted)
+
+
+@do
+async def _file(name: str, contents: Bytes[T.Any], start: int) -> Bytes[(_Written; int)]:
+    """A file, and where the next one starts."""
+    encoded = name.encode()
+    await yield_(
+        _struct.pack(
+            "<4s5H3L2H", b"PK\3\4", 20, _FLAGS, 8, 0, _DATE, 0, 0, 0, len(encoded), 0
+        ) + encoded
+    )
+    compressor = _zlib.compressobj(-1, _zlib.DEFLATED, -15)
+    file: _Written = await fuse(
+        contents, _compressed(compressor, _Written(encoded, 0, 0, 0, start))
+    )
+    await yield_(_struct.pack("<4s3L", b"PK\7\10", file.crc, file.packed, file.size))
+    return pure((file, start + 30 + len(encoded) + file.packed + 16))
+
+
+def _directory(files: T.List[_Written], start: int) -> bytes:
+    """The end of the archive, which says where its files are."""
+    entries = b"".join([
+        _struct.pack(
+            "<4s6H3L5H2L",
+            b"PK\1\2", 20, 20, _FLAGS, 8, 0, _DATE,
+            file.crc, file.packed, file.size,
+            len(file.name), 0, 0, 0, 0, 0, file.start,
+        ) + file.name
+        for file in files
+    ])
+    return entries + _struct.pack(
+        "<4s4H2LH", b"PK\5\6", 0, 0, len(files), len(files), len(entries), start, 0
+    )
+
+
+@do
+async def _archive(
+    files: (str; Bytes[T.Any])[],
+    done: T.List[_Written],
+    start: int,
+) -> Bytes[int]:
+    """Every file, and then how large it all is."""
+    match files:
+        case [(name, contents)] + rest:
+            file, next_start = await _file(name, contents, start)
+            return _archive(rest, [*done, file], next_start)
+        case _:
+            directory = _directory(done, start)
+            await yield_(directory)
+            return pure(start + len(directory))
+
+
+# Sheets:
+
+
+@do
+async def _sheet(
+    settings: SheetWriteSettings,
+    shared: T.Mapping[str, int],
+    rows: Rows,
+) -> Bytes[Unit]:
+    views = [view.__toXML__("sheetView") for view in settings.sheetView]
+    columns = [x.__toXML__("col") for x in settings.columnProperties]
+    await yield_(
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'.encode()
+        + f'<worksheet xmlns="{NAMESPACES[""]}">'.encode()
+        + (
+            listed("sheetViews", views) + listed("cols", columns) + "<sheetData>"
+        ).encode()
+    )
+    await fuse(rows, mapC(_row$(settings, shared) ..> .encode()))
+    return yield_(b"</sheetData></worksheet>")
+
+
+def _row(settings: SheetWriteSettings, shared: T.Mapping[str, int], row: Row) -> str =
+    row_element(
+        row.rowIndex,
+        settings.rowProperties.get(row.rowIndex, RowProperties()),
+        *[
+            cell_element(row.rowIndex, column, cell, shared)
+            for column, cell in sorted(row.cellRow.items(), key=.[0])
+            if cell.value is not None
+            or cell.style is not None
+            or cell.formula is not None
+        ],
+    )
+
+
+data WriteXlsxConfig(
+    writeSettings: SheetWriteSettings = defaultSettings,
+    sharedStringsMap: T.Mapping[str, int]? = None,
+    infosAndConduits: ((str; SheetState); Rows)[] = (),
+):
+    """
+    data WriteXlsxConfig m
+    """
+
+
+#: defWriteXlsxConfig :: WriteXlsxConfig m
+defWriteXlsxConfig = WriteXlsxConfig()
+
+
+def setWriteSettings(
+    settings: SheetWriteSettings,
+    config: WriteXlsxConfig,
+) -> WriteXlsxConfig =
+    """
+    setWriteSettings :: SheetWriteSettings -> WriteXlsxConfig m -> WriteXlsxConfig m
+    """
+    config._replace(writeSettings=settings)
+
+
+def setSharedStringsMap(
+    strings: T.Mapping[str, int]?,
+    config: WriteXlsxConfig,
+) -> WriteXlsxConfig =
+    """
+    setSharedStringsMap :: Maybe (Map Text Int) -> WriteXlsxConfig m -> WriteXlsxConfig m
+    """
+    config._replace(sharedStringsMap=strings)
+
+
+def setNameInfosAndConduits(
+    sheets: ((str; SheetState); Rows)[],
+    config: WriteXlsxConfig,
+) -> WriteXlsxConfig =
+    """
+    setNameInfosAndConduits :: [((Text, SheetState), ConduitT () Row m ())] -> WriteXlsxConfig m -> WriteXlsxConfig m
+    """
+    config._replace(infosAndConduits=sheets)
+
+
+def setNamesAndConduits(
+    sheets: (str; Rows)[],
+    config: WriteXlsxConfig,
+) -> WriteXlsxConfig =
+    """
+    setNamesAndConduits :: [(Text, ConduitT () Row m ())] -> WriteXlsxConfig m -> WriteXlsxConfig m
+    """
+    config._replace(
+        infosAndConduits=[((name, "visible"), rows) for name, rows in sheets]
+    )
+
+
+def _paths(config: WriteXlsxConfig) -> T.List[str] =
+    [f"xl/worksheets/sheet{i}.xml" for i, _ in enumerate(config.infosAndConduits, 1)]
+
+
+def _small_files(
+    config: WriteXlsxConfig,
+    strings: T.Mapping[str, int],
+) -> T.List[(str; bytes)]:
+    """Everything apart from the sheets."""
+    sml = "application/vnd.openxmlformats-officedocument.spreadsheetml."
+    relations = "application/vnd.openxmlformats-package.relationships+xml"
+    sheets = [
+        tag("sheet", {
+            "name": name, "sheetId": i,
+            "state": None if state == "visible" else state, "r:id": f"rId{i + 2}",
+        })
+        for i, ((name, state), _) in enumerate(config.infosAndConduits, 1)
+    ]
+    return [
+        ("[Content_Types].xml", content_types_document([
+            ("xl/workbook.xml", sml + "sheet.main+xml"),
+            ("xl/sharedStrings.xml", sml + "sharedStrings+xml"),
+            ("xl/styles.xml", sml + "styles+xml"),
+            *[(path, sml + "worksheet+xml") for path in _paths(config)],
+            ("xl/_rels/workbook.xml.rels", relations),
+            ("_rels/.rels", relations),
+        ])),
+        ("_rels/.rels", relationships([("rId1", "officeDocument", "xl/workbook.xml")])),
+        ("xl/workbook.xml", document("= r", "workbook", {}, listed("sheets", sheets))),
+        ("xl/_rels/workbook.xml.rels", relationships([
+            ("rId1", "sharedStrings", "sharedStrings.xml"),
+            ("rId2", "styles", "styles.xml"),
+            *[
+                (f"rId{i}", "worksheet", path[len("xl/") :])
+                for i, path in enumerate(_paths(config), 3)
+            ],
+        ])),
+        ("xl/styles.xml", config.writeSettings.styles),
+        ("xl/sharedStrings.xml", shared_strings_document(
+            sorted(strings.keys(), key=strings.__getitem__)
+        )),
+    ]
+
+
+@do
+async def _one_after_another(streams: Rows[]) -> Rows:
+    match streams:
+        case [rows] + rest:
+            await rows
+            return _one_after_another(rest)
+        case _:
+            return pure(())
+
+
+@do
+async def writeXlsxWithConfig(config: WriteXlsxConfig) -> Bytes[int]:
+    """
+    writeXlsxWithConfig :: (MonadThrow m, PrimMonad m) => WriteXlsxConfig m -> ConduitT () ByteString m Word64
+    """
+    given = config.sharedStringsMap
+    strings: T.Mapping[str, int] = await (
+        fuse(
+            _one_after_another([rows for _, rows in config.infosAndConduits]),
+            sharedStrings,
+        )
+        if given is None
+        else pure(given)
+    )
+    return _archive(
+        [
+            *[
+                (name, yield_(contents))
+                for name, contents in _small_files(config, strings)
+            ],
+            *[
+                (path, _sheet(config.writeSettings, strings, rows))
+                for path, (_, rows) in zip(_paths(config), config.infosAndConduits)
+            ],
+        ],
+        [],
+        0,
+    )
+
+
+def writeXlsx(settings: SheetWriteSettings, rows: Rows) -> Bytes[int] =
+    """
+    writeXlsx :: (MonadThrow m, PrimMonad m) => SheetWriteSettings -> ConduitT () Row m () -> ConduitT () ByteString m Word64
+    -- with one sheet; the result is how large the file is
+    """
+    writeXlsxMultipleSheets(settings, [("Sheet1", rows)])
+
+
+def writeXlsxMultipleSheets(
+    settings: SheetWriteSettings,
+    sheets: (str; Rows)[],
+) -> Bytes[int] =
+    """
+    writeXlsxMultipleSheets :: (MonadThrow m, PrimMonad m) => SheetWriteSettings -> [(Text, ConduitT () Row m ())] -> ConduitT () ByteString m Word64
+    """
+    writeXlsxWithConfig(setNamesAndConduits(sheets, WriteXlsxConfig(settings)))
+
+
+def writeXlsxWithSharedStrings(
+    settings: SheetWriteSettings,
+    strings: T.Mapping[str, int],
+    sheets: (str; Rows)[],
+) -> Bytes[int] =
+    """
+    writeXlsxWithSharedStrings :: (MonadThrow m, PrimMonad m) => SheetWriteSettings -> Map Text Int -> [(Text, ConduitT () Row m ())] -> ConduitT () ByteString m Word64
+    """
+    writeXlsxWithConfig(
+        setNamesAndConduits(sheets, WriteXlsxConfig(settings, strings))
+    )
+
+
+__all__ = [
+    "Rows",
+    "Bytes",
+    "SheetWriteSettings",
+    "defaultSettings",
+    "sharedStringsStream",
+    "sharedStrings",
+    "WriteXlsxConfig",
+    "defWriteXlsxConfig",
+    "setWriteSettings",
+    "setSharedStringsMap",
+    "setNameInfosAndConduits",
+    "setNamesAndConduits",
+    "writeXlsxWithConfig",
+    "writeXlsx",
+    "writeXlsxMultipleSheets",
+    "writeXlsxWithSharedStrings",
+]

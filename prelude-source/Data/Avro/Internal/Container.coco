@@ -1,0 +1,220 @@
+"""
+Data.Avro.Internal.Container (the avro package): files that hold many values, in
+blocks that can be compressed, with their schema before them.
+"""
+
+from io import BytesIO as _BytesIO
+from os import urandom as _urandom
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Aeson import encode
+from prelude.Data.Avro.Codec import Codec, parseCodec
+from prelude.Data.Avro.Encoding.FromAvro import (
+    exactly, get_blocks, get_bytes, get_long, get_string,
+)
+from prelude.Data.Avro.Encoding.ToAvro import put_long, toAvro
+from prelude.Data.Avro.Schema.ReadSchema import ReadSchema
+from prelude.Data.Avro.Schema.Schema import Bytes, Map, Schema, SchemaError, parseSchema
+
+nrSyncBytes: int = 16
+_MAGIC = b"Obj\x01"
+
+
+data ContainerHeader(syncBytes: bytes, codec: Codec, containedSchema: Schema):
+    """
+    data ContainerHeader
+    """
+
+
+# newSyncBytes :: IO ByteString
+# -- random bytes, which are after each block of a container
+newSyncBytes: IO[bytes] = IO(() => _urandom(nrSyncBytes))
+
+
+def right[A](result: Either[str, A]) -> A:
+    match result:
+        case Right(x):
+            return x
+        case Left(problem):
+            raise SchemaError(problem)
+
+
+def getContainerHeader(source: _BytesIO) -> ContainerHeader:
+    """
+    getContainerHeader :: Get ContainerHeader
+    """
+    if source.read(len(_MAGIC)) != _MAGIC:
+        raise SchemaError("this isn't a container of Avro's")
+    metadata = dict(get_blocks(s => (get_string(s), get_bytes(s)), source))
+    sync = exactly(nrSyncBytes, source)
+    if "avro.schema" not in metadata:
+        raise SchemaError("this container has no schema")
+    return ContainerHeader(
+        sync,
+        right(parseCodec(metadata.get("avro.codec", b"null").decode("latin-1"))),
+        right(parseSchema(metadata["avro.schema"])),
+    )
+
+
+def _get_block(header: ContainerHeader, source: _BytesIO) -> (int; bytes):
+    size = get_long(source)
+    compressed = get_bytes(source)
+    if exactly(nrSyncBytes, source) != header.syncBytes:
+        raise SchemaError("a block doesn't end with the container's sync bytes")
+    try:
+        return size, header.codec.codecDecompress(compressed)
+    except Exception as problem:
+        raise SchemaError(f"can't decompress a block: {problem}") from problem
+
+
+def _until_wrong[A](items: T.Iterator[A]) -> T.Iterator[Either[str, A]]:
+    """Each item, and then what's wrong, if something is."""
+    try:
+        yield from map(Right, items)
+    except SchemaError as problem:
+        yield Left(str(problem))
+
+
+def _blocks(header: ContainerHeader, source: _BytesIO) -> T.Iterator[(int; bytes)] =
+    """All of the blocks, up to the end of the file."""
+    map(
+        _ => _get_block(header, source),
+        iter(() => source.tell() < len(source.getbuffer()), False),
+    )
+
+
+def decodeRawBlocks(
+    contents: bytes,
+) -> Either[str, (Schema; T.Iterator[Either[str, (int; bytes)]])]:
+    """
+    decodeRawBlocks :: ByteString -> Either String (Schema, [Either String (Int, ByteString)])
+    -- how many values there are in each block, and their bytes
+    """
+    source = _BytesIO(contents)
+    try:
+        header = getContainerHeader(source)
+    except SchemaError as problem:
+        return Left(str(problem))
+    return Right((header.containedSchema, _until_wrong(_blocks(header, source))))
+
+
+def extractContainerValues[A](
+    deconflict: Schema -> Either[str, ReadSchema],
+    get: ReadSchema -> _BytesIO -> A,
+    contents: bytes,
+) -> Either[str, (Schema; T.Iterator[Either[str, A]])]:
+    """
+    extractContainerValues :: (Schema -> Either String schema) -> (schema -> Get a) -> ByteString -> Either String (Schema, [Either String a])
+    -- the values up to the first one that's wrong, and what's wrong with it
+    """
+    source = _BytesIO(contents)
+    try:
+        header = getContainerHeader(source)
+        read = get(right(deconflict(header.containedSchema)))
+    except SchemaError as problem:
+        return Left(str(problem))
+
+    def values_in(size: int, block: bytes) -> T.Iterator[A]:
+        inside = _BytesIO(block)
+        yield from (read(inside) for _ in range(size))
+
+    return Right((
+        header.containedSchema,
+        _until_wrong(iter(flatten(
+            values_in(*block) for block in _blocks(header, source)
+        ))),
+    ))
+
+
+def extractContainerValuesBytes[A](
+    deconflict: Schema -> Either[str, ReadSchema],
+    get: ReadSchema -> _BytesIO -> A,
+    contents: bytes,
+) -> Either[str, (Schema; T.Iterator[Either[str, (A; bytes)]])] =
+    """
+    extractContainerValuesBytes :: (Schema -> Either String schema) -> (schema -> Get a) -> ByteString -> Either String (Schema, [Either String (a, ByteString)])
+    -- each value with its bytes
+    """
+    extractContainerValues(deconflict, schema => _with_bytes$(get(schema)), contents)
+
+
+def _with_bytes[A](read: _BytesIO -> A, source: _BytesIO) -> (A; bytes):
+    start = source.tell()
+    x = read(source)
+    return x, source.getvalue()[start : source.tell()]
+
+
+def containerHeaderWithSync(codec: Codec, schema: Schema, sync: bytes) -> bytes =
+    """
+    containerHeaderWithSync :: Codec -> Schema -> ByteString -> Builder
+    """
+    _MAGIC + toAvro(Map(Bytes()), {
+        "avro.schema": encode(schema), "avro.codec": codec.codecName.encode("ascii"),
+    }) + sync
+
+
+def packContainerBlocksWithSync(
+    codec: Codec,
+    schema: Schema,
+    sync: bytes,
+    blocks: (int; bytes)$[],
+) -> bytes =
+    """
+    packContainerBlocksWithSync :: Codec -> Schema -> ByteString -> [(Int, ByteString)] -> ByteString
+    """
+    containerHeaderWithSync(codec, schema, sync) + b"".join([
+        put_long(size) + put_long(len(compressed)) + compressed + sync
+        for size, block in blocks
+        for compressed in (codec.codecCompress(block),)
+    ])
+
+
+def packContainerBlocks(
+    codec: Codec,
+    schema: Schema,
+    blocks: (int; bytes)$[],
+) -> IO[bytes] =
+    """
+    packContainerBlocks :: Codec -> Schema -> [(Int, ByteString)] -> IO ByteString
+    """
+    newSyncBytes.__fmap__(packContainerBlocksWithSync$(codec, schema, ?, blocks))
+
+
+def packContainerValuesWithSync(
+    codec: Codec,
+    schema: Schema,
+    sync: bytes,
+    blocks: bytes[]$[],
+) -> bytes =
+    """
+    packContainerValuesWithSync :: Codec -> Schema -> ByteString -> [[ByteString]] -> ByteString
+    -- of values that have been written already
+    """
+    packContainerBlocksWithSync(
+        codec, schema, sync, ((len(values), b"".join(values)) for values in blocks)
+    )
+
+
+def packContainerValues(codec: Codec, schema: Schema, blocks: bytes[]$[]) -> IO[bytes] =
+    """
+    packContainerValues :: Codec -> Schema -> [[ByteString]] -> IO ByteString
+    """
+    newSyncBytes.__fmap__(packContainerValuesWithSync$(codec, schema, ?, blocks))
+
+
+__all__ = [
+    "nrSyncBytes",
+    "ContainerHeader",
+    "newSyncBytes",
+    "getContainerHeader",
+    "decodeRawBlocks",
+    "extractContainerValues",
+    "extractContainerValuesBytes",
+    "containerHeaderWithSync",
+    "packContainerBlocksWithSync",
+    "packContainerBlocks",
+    "packContainerValuesWithSync",
+    "packContainerValues",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45326b68
+# __coconut_hash__ = 0x51e0cbd9
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Choice.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -397,6 +397,9 @@ class TambaraSum(_coconut.NamedTuple("TambaraSum", [("runTambaraSum", 'T.Any')])
         __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runTambaraSum,) = _coconut.data_field_getters(1)  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #43 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #43 (line in Coconut source)
+        __iter_getitem__ = None  #43 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> TambaraSum:  #49 (line in Coconut source)
         return TambaraSum(dimap(_on_left(f), _on_left(g), self.runTambaraSum))  #50 (line in Coconut source)
@@ -484,6 +487,9 @@ class PastroSum(_coconut.NamedTuple("PastroSum", [("after", '_coconut.typing.Cal
         __replace__ = _coconut.data_copy_replace  #87 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #87 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #87 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #87 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #87 (line in Coconut source)
+        __iter_getitem__ = None  #87 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> PastroSum:  #93 (line in Coconut source)
         return PastroSum(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #94 (line in Coconut source)
@@ -557,6 +563,9 @@ class CotambaraSum(_coconut.NamedTuple("CotambaraSum", [("nat", '_coconut.typing
         __replace__ = _coconut.data_copy_replace  #126 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (nat, inner,) = _coconut.data_field_getters(2)  #126 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #126 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #126 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #126 (line in Coconut source)
+        __iter_getitem__ = None  #126 (line in Coconut source)
 
     def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CotambaraSum:  #132 (line in Coconut source)
         return CotambaraSum(  #132 (line in Coconut source)
@@ -630,6 +639,9 @@ class CopastroSum(_coconut.NamedTuple("CopastroSum", [("runCopastroSum", '_cocon
         __replace__ = _coconut.data_copy_replace  #162 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runCopastroSum,) = _coconut.data_field_getters(1)  #162 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #162 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #162 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #162 (line in Coconut source)
+        __iter_getitem__ = None  #162 (line in Coconut source)
 
     def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> CopastroSum:  #170 (line in Coconut source)
         return CopastroSum(  #170 (line in Coconut source)

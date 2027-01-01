@@ -1,0 +1,454 @@
+"""
+Proto3.Suite.DotProto.Parsing (the proto3-suite package): reading .proto files.
+Comments are left out, as they are in Haskell.
+"""
+
+from pathlib import Path as _Path
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.operators import operator *>, operator <*, operator <|>
+from prelude.base.types import Either, Just, Unit
+from prelude.Proto3.Suite.DotProto.AST import (
+    Aggregate,
+    Anonymous,
+    Bool,
+    BoolLit,
+    Bytes,
+    DotProto,
+    DotProtoDefinition,
+    DotProtoEnum,
+    DotProtoEnumField,
+    DotProtoEnumOption,
+    DotProtoEnumPart,
+    DotProtoEnumReserved,
+    DotProtoField,
+    DotProtoIdentifier,
+    DotProtoImport,
+    DotProtoMessage,
+    DotProtoMessageDefinition,
+    DotProtoMessageField,
+    DotProtoMessageOneOf,
+    DotProtoMessageOption,
+    DotProtoMessagePart,
+    DotProtoMessageReserved,
+    DotProtoOption,
+    DotProtoPrimType,
+    DotProtoReservedField,
+    DotProtoService,
+    DotProtoServiceOption,
+    DotProtoServicePart,
+    DotProtoServiceRPCMethod,
+    DotProtoType,
+    DotProtoValue,
+    Double,
+    FieldRange,
+    Fixed32,
+    Fixed64,
+    Float,
+    FloatLit,
+    Identifier,
+    Int32,
+    Int64,
+    IntLit,
+    Map,
+    Named,
+    Optional,
+    Prim,
+    Qualified,
+    RPCMethod,
+    Repeated,
+    ReservedIdentifier,
+    SFixed32,
+    SFixed64,
+    SInt32,
+    SInt64,
+    Single,
+    SingleField,
+    String,
+    StringLit,
+    UInt32,
+    UInt64,
+    identifier,
+    identifierText,
+)
+from prelude.Text.Megaparsec import (
+    Parsec,
+    between,
+    choice,
+    count_,
+    eof,
+    lazy,
+    many,
+    notFollowedBy,
+    match_,
+    option,
+    parse,
+    satisfy,
+    sepBy1,
+    takeWhile1P,
+    takeWhileP,
+    try_,
+    operator <?>,
+)
+from prelude.Text.Megaparsec.Char import char, string
+import prelude.Text.Megaparsec.Char.Lexer as Lexer
+from prelude.Text.Megaparsec.Error import ParseErrorBundle
+
+
+_spaces: Parsec[Unit] = Lexer.space(
+    takeWhile1P(Just("white space"), .isspace()).__fmap__(const(())),
+    Lexer.skipLineComment("//"),
+    Lexer.skipBlockComment("/*", "*/"),
+)
+
+
+def _token[A](p: Parsec[A]) -> Parsec[A] = Lexer.lexeme(_spaces, p)
+
+
+def _symbol(s: str) -> Parsec[str] = Lexer.symbol(_spaces, s)
+
+
+_WORD = c => c.isalnum() or c == "_"
+
+
+def _keyword(word: str) -> Parsec[str] =
+    """A word, and not only the start of a longer one."""
+    _token(try_(string(word) <* notFollowedBy(satisfy(_WORD))))
+
+
+def _braces[A](p: Parsec[A]) -> Parsec[A] = between(_symbol("{"), _symbol("}"), p)
+
+
+def _comma_sep[A](p: Parsec[A]) -> Parsec[T.List[A]] = sepBy1(p, _symbol(","))
+
+
+_semi: Parsec[str] = _symbol(";")
+
+
+# Names:
+
+
+_identifier_name: Parsec[str] = satisfy(c => c.isalpha() or c == "_").__bind__(
+    first => takeWhileP(Just("letter"), _WORD).__fmap__((first+.))
+) <?> "identifier"
+
+_single: Parsec[DotProtoIdentifier] = _token(_identifier_name).__fmap__(Single)
+_dotted: Parsec[DotProtoIdentifier] = sepBy1(_identifier_name, char(".")).__fmap__(
+    names => identifier(".".join(names))
+)
+_identifier: Parsec[DotProtoIdentifier] = _token(_dotted)
+# (a name that starts with a dot is the whole name, which is kept with its dot)
+_type_name: Parsec[DotProtoIdentifier] = _token(
+    (char(".") *> _dotted).__fmap__(name => identifier("." + identifierText(name)))
+    <|> _dotted
+)
+
+
+# Values:
+
+
+_ESCAPES: T.Dict[str, str] = {
+    "a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v",
+    "\\": "\\", "'": "'", '"': '"', "?": "?",
+}
+
+
+def _escaped(base: int, first: str, most: int) -> Parsec[str] =
+    """A character by its number."""
+    count_(1, most, satisfy(c => c in "0123456789abcdefABCDEF"[: base if base == 8 else None])).__fmap__(
+        digits => chr(int(first + "".join(digits), base))
+    )
+
+
+def _string_in(quote: str) -> Parsec[str] =
+    between(char(quote), char(quote), many(
+        takeWhile1P(Just("character"), c => c not in "\0\n\\" + quote)
+        <|> (char("\\") *> (
+            (char("x") <|> char("X")) *> _escaped(16, "", 2)
+            <|> _escaped(8, "", 3)
+            <|> satisfy(c => c in _ESCAPES).__fmap__(c => _ESCAPES[c])
+        ))
+    )).__fmap__("".join)
+
+
+_plain_string: Parsec[str] = _token(_string_in('"') <|> _string_in("'")) <?> "string"
+
+# (a string can be in pieces)
+_string: Parsec[str] = _plain_string.__bind__(
+    first => many(_plain_string).__fmap__(rest => "".join([first, *rest]))
+)
+
+_integer: Parsec[int] = _token(Lexer.signed(_spaces, (
+    try_(char("0") *> (char("x") <|> char("X"))) *> Lexer.hexadecimal
+    <|> try_(
+        char("0") *> takeWhile1P(Just("octal digit"), c => c in "01234567")
+    ).__fmap__(int$(?, 8))
+    <|> Lexer.decimal
+)) <* notFollowedBy(satisfy(_WORD))) <?> "integer"
+
+_float: Parsec[float] = _token(
+    Lexer.signed(_spaces, Lexer.\float) <* notFollowedBy(satisfy(_WORD))
+)
+
+
+def _inside_braces() -> Parsec[str] =
+    """What's between braces, as it is, with the braces and strings that are in it."""
+    many(
+        takeWhile1P(Just("character"), c => c not in "{}\"'")
+        <|> match_(_string_in('"') <|> _string_in("'")).__fmap__(.[0])
+        <|> between(char("{"), char("}"), lazy(_inside_braces)).__fmap__(s => f"{{{s}}}")
+    ).__fmap__("".join)
+
+
+_value: Parsec[DotProtoValue] = choice([
+    _keyword("true").__fmap__(const(BoolLit(True))),
+    _keyword("false").__fmap__(const(BoolLit(False))),
+    _string.__fmap__(StringLit),
+    try_(_float).__fmap__(FloatLit),
+    _integer.__fmap__(IntLit),
+    _token(between(char("{"), char("}"), _inside_braces())).__fmap__(Aggregate),
+    _identifier.__fmap__(Identifier),
+]) <?> "value"
+
+
+# Options:
+
+
+_in_parens: Parsec[DotProtoIdentifier] = between(_symbol("("), char(")"), _type_name)
+
+#: pOptionId :: ProtoParser DotProtoIdentifier
+#: -- name, name.of.it, (a.custom.one), or (a.custom.one).name
+pOptionId: Parsec[DotProtoIdentifier] = _token(
+    _in_parens.__bind__(
+        name => (char(".") *> _dotted).__fmap__(Qualified$(name)) <|> pure(
+            Qualified(name, Anonymous())
+        )
+    )
+    <|> _dotted
+)
+
+_assignment: Parsec[DotProtoOption] = pOptionId.__bind__(
+    name => (_symbol("=") *> _value).__fmap__(DotProtoOption$(name))
+)
+_option: Parsec[DotProtoOption] = _keyword("option") *> _assignment <* _semi
+_field_options: Parsec[T.List[DotProtoOption]] = option(
+    [], between(_symbol("["), _symbol("]"), _comma_sep(_assignment))
+)
+
+
+# What messages, enums, and services have in them:
+
+
+_PRIMITIVES: T.Dict[str, DotProtoPrimType] = {
+    type(tp).__name__.lower(): tp for tp in (
+        Int32(), Int64(), SInt32(), SInt64(), UInt32(), UInt64(), Fixed32(), Fixed64(),
+        SFixed32(), SFixed64(), String(), Bytes(), Bool(), Float(), Double(),
+    )
+}
+
+_prim_type: Parsec[DotProtoPrimType] = _type_name.__fmap__(
+    name => _PRIMITIVES.get(identifierText(name)) ?? Named(name)
+) <?> "type"
+
+
+@do
+async def _map_type() -> Parsec[DotProtoType]:
+    await try_(_keyword("map") <* _symbol("<"))
+    key = await _prim_type
+    await _symbol(",")
+    value = await _prim_type
+    await _symbol(">")
+    return pure(Map(key, value))
+
+
+_field_type: Parsec[DotProtoType] = (
+    _map_type()
+    <|> (_keyword("optional") *> _prim_type.__fmap__(Optional))
+    <|> (_keyword("repeated") *> _prim_type.__fmap__(Repeated))
+    <|> _prim_type.__fmap__(Prim)
+)
+
+
+@do
+async def _field(tp_parser: Parsec[DotProtoType]) -> Parsec[DotProtoField]:
+    tp = await tp_parser
+    name = await _single
+    await _symbol("=")
+    number = await _integer
+    options = await _field_options
+    await _semi
+    return pure(DotProtoField(number, tp, name, tuple(options)))
+
+
+def _reserved(largest: int) -> Parsec[T.Tuple[DotProtoReservedField, ...]] =
+    _keyword("reserved") *> (
+        _comma_sep(_integer.__bind__(_range))
+        <|> _comma_sep(_string.__fmap__(ReservedIdentifier))
+    ).__fmap__(tuple) <* _semi where:
+        end = _integer <|> _keyword("max").__fmap__(const(largest))
+        _range = n => (
+            (_keyword("to") *> end).__fmap__(FieldRange$(n)) <|> pure(SingleField(n))
+        )
+
+
+def _parts[A](part: Parsec[A]) -> Parsec[T.Tuple[A, ...]] =
+    """Everything between braces, without the semicolons that are on their own."""
+    _braces(many(_semi) *> many(part <* many(_semi))).__fmap__(tuple)
+
+
+_enum_part: Parsec[DotProtoEnumPart] = (
+    _reserved(2**31 - 1).__fmap__(DotProtoEnumReserved)
+    <|> _option.__fmap__(DotProtoEnumOption)
+    <|> _enum_field()
+) where:
+    @do
+    async def _enum_field() -> Parsec[DotProtoEnumPart]:
+        name = await _single
+        await _symbol("=")
+        value = await _integer
+        options = await _field_options
+        await _semi
+        return pure(DotProtoEnumField(name, value, tuple(options)))
+
+
+@do
+async def _one_of() -> Parsec[DotProtoMessagePart]:
+    await _keyword("oneof")
+    name = await _single
+    parts = await _parts(
+        _option.__fmap__(const(None)) <|> _field(_prim_type.__fmap__(Prim))
+    )
+    return pure(DotProtoMessageOneOf(name, tuple(x for x in parts if x is not None)))
+
+
+_message_part: Parsec[DotProtoMessagePart] = (
+    _reserved(2**29 - 1).__fmap__(DotProtoMessageReserved)
+    <|> _option.__fmap__(DotProtoMessageOption)
+    <|> _one_of()
+    <|> lazy(() => _message).__fmap__(DotProtoMessageDefinition)
+    <|> lazy(() => _enum).__fmap__(DotProtoMessageDefinition)
+    <|> _field(_field_type).__fmap__(DotProtoMessageField)
+)
+
+
+@do
+async def _method() -> Parsec[DotProtoServicePart]:
+    await _keyword("rpc")
+    name = await _single
+    request_streaming, request = await _message_type
+    await _keyword("returns")
+    response_streaming, response = await _message_type
+    options = await (_parts(_option) <|> _semi.__fmap__(const(())))
+    return pure(DotProtoServiceRPCMethod(RPCMethod(
+        name, request, request_streaming, response, response_streaming, options
+    )))
+
+
+_message_type: Parsec[(bool; DotProtoIdentifier)] = between(
+    _symbol("("),
+    _symbol(")"),
+    (_keyword("stream") *> _type_name).__fmap__((,)$(True))
+    <|> _type_name.__fmap__((,)$(False)),
+)
+
+_service_part: Parsec[DotProtoServicePart] = (
+    _option.__fmap__(DotProtoServiceOption) <|> _method()
+)
+
+
+def _definition(
+    word: str,
+    part: Parsec[T.Any],
+    make: (str, DotProtoIdentifier, T.Any) -> DotProtoDefinition,
+) -> Parsec[DotProtoDefinition] =
+    (_keyword(word) *> _single).__bind__(name => _parts(part).__fmap__(make$("", name)))
+
+
+_message: Parsec[DotProtoDefinition] = _definition(
+    "message", _message_part, DotProtoMessage
+)
+_enum: Parsec[DotProtoDefinition] = _definition("enum", _enum_part, DotProtoEnum)
+_service: Parsec[DotProtoDefinition] = _definition(
+    "service", _service_part, DotProtoService
+)
+
+
+# Files:
+
+
+_syntax: Parsec[T.Any] = (
+    _keyword("syntax")
+    *> _symbol("=")
+    *> (_symbol("'proto3'") <|> _symbol('"proto3"'))
+    <* _semi
+)
+
+_import: Parsec[DotProtoImport] = _keyword("import") *> option(
+    "", _keyword("weak") <|> _keyword("public")
+).__bind__(
+    kind => _string.__fmap__(DotProtoImport$(T.cast(T.Any, kind)))
+) <* _semi
+
+_package: Parsec[DotProtoIdentifier] = _keyword("package") *> _identifier <* _semi
+
+# (new options for options, which are read over)
+_extend: Parsec[None] = _keyword("extend") *> _type_name *> _parts(_message_part).__fmap__(
+    const(None)
+)
+
+_statement: Parsec[T.Any] = (
+    _import
+    <|> _package
+    <|> _option
+    <|> _extend
+    <|> _message
+    <|> _enum
+    <|> _service
+)
+
+
+#: topLevel :: Path -> ProtoParser DotProto
+topLevel: Parsec[DotProto] = (
+    _spaces *> _syntax *> many(_semi) *> many(_statement <* many(_semi)) <* eof
+).__fmap__(_sorted) where:
+    def _sorted(statements: T.Any[]) -> DotProto =
+        DotProto(
+            tuple(x for x in statements if x `isinstance` DotProtoImport),
+            tuple(x for x in statements if x `isinstance` DotProtoOption),
+            packages[0] if packages else None,
+            tuple(x for x in statements if x `isinstance` DotProtoDefinition),
+        ) where:
+            packages = [x for x in statements if x `isinstance` DotProtoIdentifier]
+
+
+def parseProto(s: str) -> Either[ParseErrorBundle, DotProto] =
+    """
+    parseProto :: Path -> String -> Either ParseError DotProto
+    """
+    parseProtoWithFile("", s)
+
+
+def parseProtoWithFile(path: str, s: str) -> Either[ParseErrorBundle, DotProto] =
+    """
+    parseProtoWithFile :: Path -> String -> String -> Either ParseError DotProto
+    """
+    parse(topLevel, path, s)
+
+
+def parseProtoFile(path: str) -> IO[Either[ParseErrorBundle, DotProto]] =
+    """
+    parseProtoFile :: MonadIO m => Path -> FilePath -> m (Either ParseError DotProto)
+    """
+    IO(() => _Path(path).read_text(encoding="utf-8")).__fmap__(parseProtoWithFile$(path))
+
+
+__all__ = [
+    "pOptionId",
+    "topLevel",
+    "parseProto",
+    "parseProtoWithFile",
+    "parseProtoFile",
+]

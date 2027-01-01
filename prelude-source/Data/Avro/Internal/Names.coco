@@ -1,0 +1,208 @@
+"""
+Data.Avro.Internal.Names (the avro package): what data types, their fields, and
+their constructors are called in a schema.
+"""
+
+import typing as T
+
+from prelude.Data.Avro.Schema.Schema import (
+    Enum,
+    Order,
+    Schema,
+    SchemaError,
+    TypeName,
+    extractBindings,
+    normNamedTypes,
+    parseFullname,
+    typeName,
+)
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.util import (
+    _union_of, _union_variants, field_names, field_types, type_parts,
+    unalias,
+)
+
+
+data FieldInfo(
+    name: str? = None,
+    aliases: T.Tuple[str, ...] = (),
+    doc: str? = None,
+    order: Order = "ascending",
+):
+    """
+    What a field is called in a schema, if it's not what it's called here, and what else
+    a schema says of it:
+
+        data Person(fullName: T.Annotated[str, FieldInfo("full-name", aliases=("name",))])
+    """
+
+
+data _Naming(
+    name: TypeName?,
+    aliases: T.Tuple[str, ...],
+    doc: str?,
+    symbols: T.Tuple[str, ...]?,
+    schema: Schema? = None,
+)
+
+
+def avroNamed[C](
+    name: str? = None,
+    aliases: str$[] = (),
+    doc: str? = None,
+    symbols: str$[]? = None,
+    schema: Schema? = None,
+) -> C -> C:
+    """
+    A decorator that says what a data type or a union is called in its schema. That's
+    its own name if it doesn't say, without a namespace:
+
+        @avroNamed("com.example.Person", aliases=["Human"], doc="Someone.")
+        data Person(name: str)
+
+    An enum's symbols are the names of its union's constructors, unless they're given.
+    If there's a schema, the type has the one that has its name in that, instead of one
+    from its annotations.
+    """
+    found = None if schema is None else definition_in(schema, name ?? typeName(schema))
+    naming = _Naming(
+        None if name is None else parseFullname(name),
+        tuple(aliases),
+        doc,
+        (
+            tuple(symbols) if symbols is not None
+            else found.symbols if found `isinstance` Enum
+            else None
+        ),
+        found,
+    )
+
+    def decorate(cls: C) -> C:
+        T.cast(T.Any, cls).__avroNaming__ = naming  # NOQA (as a decorator does)
+        return cls
+
+    return decorate
+
+
+def definition_in(schema: Schema, name: str) -> Schema =
+    """What something with a name is, with whatever that needs inside of it."""
+    normNamedTypes(known, known[key]) if key in known else _no_definition(name) where:
+        known = extractBindings(schema)
+        key = parseFullname(name)
+
+
+def _no_definition(name: str) -> T.NoReturn:
+    raise SchemaError(f"there's nothing called {name} in the schema")
+
+
+def naming_of(cls: T.Any) -> _Naming =
+    """What's been said of a class itself (and not of the union that it's in)."""
+    vars(cls).get("__avroNaming__") ?? _Naming(None, (), None, None)
+
+
+# what has fields, but is a list anyway:
+LISTS: T.Tuple[type, ...] = (NonEmpty, Seq)
+
+
+def has_fields(tp: T.Any) -> bool =
+    """Whether something's a data type (or a dataclass), and not a list."""
+    (
+        (tp `hasattr` "_fields" or tp `hasattr` "__dataclass_fields__")
+        and not tp `issubclass` LISTS
+    )
+
+
+def owner_of(cls: T.Any) -> T.Any =
+    """The union that a constructor is in, or else the type itself."""
+    _union_of(cls) ?? cls
+
+
+def variants_of(cls: T.Any) -> T.Tuple[T.Any, ...] =
+    """A union's constructors, given it or one of them."""
+    _union_variants(owner_of(cls))
+
+
+def is_enum(cls: T.Any) -> bool =
+    """Whether it's a union (or in one) whose constructors have no fields."""
+    bool(variants) and not any(x._fields for x in variants) where:
+        variants = variants_of(cls)
+
+
+def symbols_of(cls: T.Any) -> T.Tuple[str, ...] =
+    """The symbols of a union's constructors, in their order."""
+    naming_of(owner_of(cls)).symbols ?? tuple(
+        x.__name__ for x in variants_of(cls)
+    )
+
+
+def name_of(cls: T.Any, args: T.Any[] = ()) -> TypeName:
+    """
+    What a data type is called. One that's in a union is in the same namespace, and
+    a generic one's arguments are in its name.
+    """
+    given = naming_of(cls).name
+    union_of = _union_of(cls)
+    name = (
+        given if given is not None
+        else TypeName(
+            cls.__name__, () if union_of in (None, cls) else name_of(union_of).namespace
+        )
+    )
+    return name._replace(
+        baseName="_".join((name.baseName, *map(_argument_name, args)))
+    )
+
+
+def _argument_name(tp: T.Any) -> str =
+    "_".join((getattr(origin, "__name__", "any"), *map(_argument_name, args))) where:
+        origin, args = type_parts(tp)
+
+
+data FieldOf(attribute: str, name: str, tp: T.Any, info: FieldInfo):
+    """One of a data type's fields: what it's called here and in the schema, and its type."""
+
+
+@memoize(None)
+def fields_of(
+    cls: T.Any,
+    args: T.Tuple[T.Any, ...] = (),
+    owner: T.Any = None,
+) -> T.List[FieldOf]:
+    """A data type's fields."""
+
+    def field(attribute: str, tp: T.Any) -> FieldOf =
+        FieldOf(attribute, info.name ?? attribute, tp, info) where:
+            info = (
+                [x for x in extras_of(tp) if x `isinstance` FieldInfo] or [FieldInfo()]
+            )[0]
+
+    return [*map(field, *zip(*field_types(cls, args, owner, annotated=True).items()))] if (
+        field_names(cls)
+    ) else []
+
+
+def extras_of(tp: T.Any) -> T.Tuple[T.Any, ...] =
+    """What T.Annotated adds to a type."""
+    getattr(unalias(tp, True), "__metadata__", ())
+
+
+def plain(tp: T.Any) -> T.Any =
+    """A type without what T.Annotated adds."""
+    unalias(tp) if extras_of(tp) else tp
+
+
+__all__ = [
+    "FieldInfo",
+    "avroNamed",
+    "naming_of",
+    "owner_of",
+    "variants_of",
+    "is_enum",
+    "symbols_of",
+    "name_of",
+    "FieldOf",
+    "fields_of",
+    "extras_of",
+    "plain",
+]

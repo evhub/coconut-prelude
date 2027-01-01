@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87e432f7
+# __coconut_hash__ = 0xa9a57589
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Katip/Monadic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -165,6 +165,9 @@ class LogContexts(_coconut.NamedTuple("LogContexts", [("unLogContexts", 'T.Tuple
         __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unLogContexts,) = _coconut.data_field_getters(1)  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #42 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #42 (line in Coconut source)
+        __iter_getitem__ = None  #42 (line in Coconut source)
     def __new__(cls, unLogContexts: T.Tuple[T.Any, ...]=()):  #42 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (unLogContexts,))  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
@@ -455,6 +458,9 @@ class KatipContextT(_coconut_data_fields_KatipContextT[_coconut_typevar_M_0, _co
         __replace__ = _coconut.data_copy_replace  #199 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unKatipContextT,) = _coconut.data_field_getters(1)  #199 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #199 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #199 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #199 (line in Coconut source)
+        __iter_getitem__ = None  #199 (line in Coconut source)
 
     def _changed(self, **changes: _coconut.typing.Callable[[T.Any], T.Any]) -> KatipContextT[_coconut_typevar_M_0, _coconut_typevar_A_0]:  #207 (line in Coconut source)
         """With some parts of the state changed by functions."""  #208 (line in Coconut source)
@@ -556,6 +562,9 @@ class NoLoggingT(_coconut_data_fields_NoLoggingT[_coconut_typevar_M_1, _coconut_
         __replace__ = _coconut.data_copy_replace  #252 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unNoLoggingT,) = _coconut.data_field_getters(1)  #252 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #252 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #252 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #252 (line in Coconut source)
+        __iter_getitem__ = None  #252 (line in Coconut source)
 
     @staticmethod  #258 (line in Coconut source)
     @_coconut_tco  #259 (line in Coconut source)

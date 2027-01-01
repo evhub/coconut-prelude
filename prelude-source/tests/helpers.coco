@@ -1,8 +1,12 @@
 """Helpers shared by the tests."""
 
 import os
+import sys
+from types import ModuleType
 import typing as T
 
+import coconut.api
+from coconut.command import Command
 import pytest
 
 
@@ -26,6 +30,20 @@ def posix(path: str) -> str =
 def native(path: str) -> str =
     """A path with this system's separators, from one with /s."""
     path.replace("/", os.sep)
+
+
+def compiled(
+    monkeypatch: T.Any,
+    code: str,
+    name: str = "generated",
+) -> T.Dict[str, T.Any]:
+    """What a module of strict Coconut defines."""
+    state = Command()
+    coconut.api.setup(target="sys", strict=True, state=state)
+    made = ModuleType(name)
+    monkeypatch.setitem(sys.modules, name, made)
+    exec(coconut.api.parse(code, "sys", state=state), vars(made))  # NOQA (what it's for)
+    return vars(made)
 
 
 needs_posix_paths = pytest.mark.skipif(

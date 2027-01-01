@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x44ab0524
+# __coconut_hash__ = 0x606a22e3
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Test/Tasty/Bench.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -272,6 +272,9 @@ class RelStDev(_coconut.NamedTuple("RelStDev", [("relStDev", 'float')]), IsOptio
         __replace__ = _coconut.data_copy_replace  #131 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (relStDev,) = _coconut.data_field_getters(1)  #131 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #131 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #131 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #131 (line in Coconut source)
+        __iter_getitem__ = None  #131 (line in Coconut source)
     __optionName__ = "stdev"  #137 (line in Coconut source)
     __optionHelp__ = (  #138 (line in Coconut source)
         "Target relative standard deviation of measurements in percents (5 by default). Large values correspond to"  #139 (line in Coconut source)
@@ -317,6 +320,9 @@ class FailIfSlower(_coconut.NamedTuple("FailIfSlower", [("bound", 'float')]), Is
         __replace__ = _coconut.data_copy_replace  #151 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (bound,) = _coconut.data_field_getters(1)  #151 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #151 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #151 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #151 (line in Coconut source)
+        __iter_getitem__ = None  #151 (line in Coconut source)
     __optionName__ = "fail-if-slower"  #156 (line in Coconut source)
     __optionHelp__ = (  #157 (line in Coconut source)
         "Upper bound of acceptable slow down in percents. If a benchmark is unacceptably slower than baseline"  #158 (line in Coconut source)
@@ -363,6 +369,9 @@ class FailIfFaster(_coconut.NamedTuple("FailIfFaster", [("bound", 'float')]), Is
         __replace__ = _coconut.data_copy_replace  #171 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (bound,) = _coconut.data_field_getters(1)  #171 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #171 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #171 (line in Coconut source)
+        __iter_getitem__ = None  #171 (line in Coconut source)
     __optionName__ = "fail-if-faster"  #176 (line in Coconut source)
     __optionHelp__ = (  #177 (line in Coconut source)
         "Upper bound of acceptable speed up in percents. If a benchmark is unacceptably faster than baseline"  #178 (line in Coconut source)
@@ -435,6 +444,9 @@ class CpuTime(_coconut_union_TimeMode, _coconut.collections.namedtuple("CpuTime"
         __repr__ = _coconut.data_fields_repr  #196 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #196 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #196 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #196 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #196 (line in Coconut source)
+        __iter_getitem__ = None  #196 (line in Coconut source)
 
 class WallTime(_coconut_union_TimeMode, _coconut.collections.namedtuple("WallTime", ()), _coconut.union_variant, IsOption):  #197 (line in Coconut source)
     __slots__ = ()  #197 (line in Coconut source)
@@ -455,6 +467,9 @@ class WallTime(_coconut_union_TimeMode, _coconut.collections.namedtuple("WallTim
         __repr__ = _coconut.data_fields_repr  #197 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #197 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #197 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #197 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #197 (line in Coconut source)
+        __iter_getitem__ = None  #197 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #191 (line in Coconut source)
@@ -489,6 +504,9 @@ class CsvPath(_coconut.NamedTuple("CsvPath", [("path", 'Maybe[str]')]), IsOption
         __replace__ = _coconut.data_copy_replace  #216 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #216 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #216 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #216 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #216 (line in Coconut source)
+        __iter_getitem__ = None  #216 (line in Coconut source)
     __optionName__ = "csv"  #221 (line in Coconut source)
     __optionHelp__ = "File to write results in CSV format"  #222 (line in Coconut source)
 
@@ -530,6 +548,9 @@ class SvgPath(_coconut.NamedTuple("SvgPath", [("path", 'Maybe[str]')]), IsOption
         __replace__ = _coconut.data_copy_replace  #231 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #231 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #231 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #231 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #231 (line in Coconut source)
+        __iter_getitem__ = None  #231 (line in Coconut source)
     __optionName__ = "svg"  #235 (line in Coconut source)
     __optionHelp__ = "File to plot results in SVG format"  #236 (line in Coconut source)
 
@@ -571,6 +592,9 @@ class BaselinePath(_coconut.NamedTuple("BaselinePath", [("path", 'Maybe[str]')])
         __replace__ = _coconut.data_copy_replace  #245 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #245 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #245 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #245 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #245 (line in Coconut source)
+        __iter_getitem__ = None  #245 (line in Coconut source)
     __optionName__ = "baseline"  #249 (line in Coconut source)
     __optionHelp__ = "File with baseline results in CSV format to compare against"  #250 (line in Coconut source)
 
@@ -737,6 +761,9 @@ class Benchmarkable(_coconut.NamedTuple("Benchmarkable", [("unBenchmarkable", '_
         __replace__ = _coconut.data_copy_replace  #285 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unBenchmarkable,) = _coconut.data_field_getters(1)  #285 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #285 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #285 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #285 (line in Coconut source)
+        __iter_getitem__ = None  #285 (line in Coconut source)
     __testOptions__ = [  #290 (line in Coconut source)
         Option(RelStDev), Option(FailIfSlower), Option(FailIfFaster), Option(TimeMode)]  #291 (line in Coconut source)
 

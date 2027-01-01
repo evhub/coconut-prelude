@@ -1,0 +1,473 @@
+"""
+Crypto.PubKey.ECC.Prim (the crypton package): arithmetic with points on
+elliptic curves.
+
+How long these take depends on the numbers, as Python's ints do, so someone who
+can time many of them exactly might learn something about a secret one.
+"""
+
+import secrets as _secrets
+
+from prelude.base.io import IO
+from prelude.base.types import error, Just, Maybe, Nothing, nothing
+from prelude.Crypto.Error import (
+    CryptoError_PointCoordinatesInvalid,
+    CryptoError_PointFormatInvalid,
+    CryptoError_PointSizeInvalid,
+    CryptoError_PointSubgroupInvalid,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Crypto.PubKey.ECC.Types import (
+    AnyPoint,
+    common_curve,
+    Curve,
+    CurveBinary,
+    CurveF2m,
+    CurveFP,
+    CurvePrime,
+    curveSizeBits,
+    Point,
+    PointO,
+    PrivateNumber,
+)
+from prelude.Data.ByteArray import ByteArrayAccess, convert
+
+
+# Polynomials over the field of two elements, whose coefficients are an int's bits:
+
+
+@memoize
+def _tail(fx: int) -> int[] =
+    """The powers in a polynomial, apart from the largest."""
+    [i for i in range(fx.bit_length() - 1) if fx >> i & 1]
+
+
+def _reduced(fx: int, x: int) -> int:
+    """By replacing the largest power with the others, for all of x that's too large at once."""
+    m = fx.bit_length() - 1
+    high = x >> m
+    return x if high == 0 else _reduced(
+        fx, reduce((acc, i) => acc ^ high << i, _tail(fx), x & (1 << m) - 1)
+    )
+
+
+_PARITIES = str.maketrans("0123456789abcdef", "01" * 8)
+
+
+def _spread(x: int) -> int =
+    """With 12 bits for each of x's, so that multiplying two of them doesn't carry into the next."""
+    int(f"{x:b}".translate({48: "000", 49: "001"}), 16)
+
+
+def _times(fx: int, x: int, y: int) -> int:
+    sums = f"{_spread(x) * _spread(y):x}"
+    # (each sum's last digit is all that tells whether it's odd)
+    return _reduced(fx, int(sums[::-1][::3][::-1].translate(_PARITIES), 2))
+
+
+def _square(fx: int, x: int) -> int =
+    # (each bit goes twice as far)
+    _reduced(fx, int(f"{x:b}", 4))
+
+
+case def _inverse:
+    """By the extended Euclidean algorithm; x mustn't be 0."""
+    type(u: int, v: int, g1: int, g2: int) -> int
+    case(1, _, g1, _) = g1
+    case(u, v, g1, g2 if u.bit_length() < v.bit_length()) = _inverse(v, u, g2, g1)
+    case(u, v, g1, g2) = _inverse(u ^ (v << by), v, g1 ^ (g2 << by), g2) where:
+        by = u.bit_length() - v.bit_length()
+
+
+def _over(fx: int, y: int, x: int) -> int =
+    _times(fx, y, _reduced(fx, _inverse(x, fx, 1, 0)))
+
+
+def _repeatedly(times: int, func: int -> int, x: int) -> int = reduce(
+    (y, _) => func(y), range(times), x
+)
+
+
+# Numbers modulo the number of points:
+
+
+def scalarGenerate(curve: Curve) -> IO[PrivateNumber] =
+    """
+    scalarGenerate :: MonadRandom randomly => Curve -> randomly PrivateNumber
+    -- at least 1
+    """
+    IO(() => _secrets.randbelow(common_curve(curve).ecc_n - 1) + 1)
+
+
+def scalarInverse(curve: Curve, k: int) -> Maybe[int] =
+    """scalarInverse :: Curve -> Integer -> Maybe Integer"""
+    nothing if k % n == 0 else Just(pow(k, -1, n)) where:
+        n = common_curve(curve).ecc_n
+
+
+def scalarAdd(curve: Curve, a: int, b: int) -> int =
+    """scalarAdd :: Curve -> Integer -> Integer -> Integer"""
+    (a + b) % common_curve(curve).ecc_n
+
+
+def scalarMul(curve: Curve, a: int, b: int) -> int =
+    """scalarMul :: Curve -> Integer -> Integer -> Integer"""
+    (a * b) % common_curve(curve).ecc_n
+
+
+# Points:
+
+
+case def pointNegate:
+    """pointNegate :: Curve -> Point -> Point"""
+    type(curve: Curve, p: AnyPoint) -> AnyPoint
+    case(_, PointO()) = PointO()
+    case(CurveFP(CurvePrime(m, _)), Point(x, y)) = Point(x, -y % m)
+    case(CurveF2m(_), Point(x, y)) = Point(x, x ^ y)
+
+
+case def pointAdd:
+    """pointAdd :: Curve -> Point -> Point -> Point"""
+    type(curve: Curve, p: AnyPoint, q: AnyPoint) -> AnyPoint
+    case(_, PointO(), q) = q
+    case(_, p, PointO()) = p
+    case(curve, p, q if p == q) = pointDouble(curve, p)
+    case(_, Point(x, _), Point(==x, _)) = PointO()
+    case(CurveFP(CurvePrime(m, _)), Point(xp, yp), Point(xq, yq)):
+        s = (yp - yq) * pow(xp - xq, -1, m) % m
+        x = (s * s - xp - xq) % m
+        return Point(x, (s * (xp - x) - yp) % m)
+    case(CurveF2m(CurveBinary(fx, common)), Point(xp, yp), Point(xq, yq)):
+        s = _over(fx, yp ^ yq, xp ^ xq)
+        x = _square(fx, s) ^ s ^ xp ^ xq ^ common.ecc_a
+        return Point(x, _times(fx, s, xp ^ x) ^ x ^ yp)
+
+
+case def pointDouble:
+    """pointDouble :: Curve -> Point -> Point"""
+    type(curve: Curve, p: AnyPoint) -> AnyPoint
+    case(_, PointO()) = PointO()
+    case(CurveFP(_), Point(_, 0)) = PointO()
+    case(CurveFP(CurvePrime(m, common)), Point(xp, yp)):
+        s = (3 * xp * xp + common.ecc_a) * pow(2 * yp, -1, m) % m
+        x = (s * s - 2 * xp) % m
+        return Point(x, (s * (xp - x) - yp) % m)
+    case(CurveF2m(_), Point(0, _)) = PointO()
+    case(CurveF2m(CurveBinary(fx, common)), Point(xp, yp)):
+        s = xp ^ _over(fx, yp, xp)
+        x = _square(fx, s) ^ s ^ common.ecc_a
+        return Point(x, _square(fx, xp) ^ _times(fx, x, s ^ 1))
+
+
+type _Jacobian = (int; int; int)
+
+
+def _jacobian_double(m: int, a: int, p: _Jacobian) -> _Jacobian:
+    x, y, z = p
+    yy, zz = y * y % m, z * z % m
+    delta = 4 * x * yy % m
+    s = (3 * x * x + a * zz * zz) % m
+    new = (s * s - 2 * delta) % m
+    return (new, (s * (delta - new) - 8 * yy * yy) % m, 2 * y * z % m)
+
+
+def _jacobian_add(m: int, a: int, p: _Jacobian, q: _Jacobian) -> _Jacobian:
+    """A point whose z isn't 0, and one whose z is 1."""
+    (x, y, z), (xq, yq, _) = p, q
+    zz = z * z % m
+    h, r = (xq * zz - x) % m, (yq * zz * z - y) % m
+    if h == 0:
+        return _jacobian_double(m, a, p) if r == 0 else (1, 1, 0)
+    hh = h * h % m
+    hhh, xhh = hh * h % m, x * hh % m
+    new = (r * r - hhh - 2 * xhh) % m
+    return (new, (r * (xhh - new) - y * hhh) % m, h * z % m)
+
+
+case def pointMul:
+    """
+    pointMul :: Curve -> Integer -> Point -> Point
+    """
+    type(curve: Curve, n: int, p: AnyPoint) -> AnyPoint
+    case(_, _, PointO()) = PointO()
+    case(_, 0, _) = PointO()
+    case(curve, n, p if n < 0) = pointMul(curve, -n, pointNegate(curve, p))
+    case(CurveFP(CurvePrime(m, common)), n, Point(x, y)):
+        # (points as X/Z² and Y/Z³ only have to be divided once, at the end)
+        first = (x, y, 1)
+
+        def step(acc: _Jacobian, bit: str) -> _Jacobian:
+            double = _jacobian_double(m, common.ecc_a, acc)
+            return (
+                double if bit == "0"
+                else first if double[2] == 0
+                else _jacobian_add(m, common.ecc_a, double, first)
+            )
+
+        xn, yn, zn = reduce(step, f"{n:b}", (1, 1, 0))
+        if zn == 0:
+            return PointO()
+        inverse = pow(zn, -1, m)
+        return Point(xn * inverse**2 % m, yn * inverse**3 % m)
+    case(curve, n, p):
+        def step(acc: AnyPoint, bit: str) -> AnyPoint =
+            double if bit == "0" else pointAdd(curve, double, p) where:
+                double = pointDouble(curve, acc)
+
+        return reduce(step, f"{n:b}", PointO())
+
+
+def pointBaseMul(curve: Curve, n: int) -> AnyPoint =
+    """pointBaseMul :: Curve -> Integer -> Point"""
+    pointMul(curve, n, common_curve(curve).ecc_g)
+
+
+def pointAddTwoMuls(
+    curve: Curve,
+    n: int,
+    p: AnyPoint,
+    k: int,
+    q: AnyPoint,
+) -> AnyPoint =
+    """
+    pointAddTwoMuls :: Curve -> Integer -> Point -> Integer -> Point -> Point
+    -- n * p + k * q
+    """
+    pointAdd(curve, pointMul(curve, n, p), pointMul(curve, k, q))
+
+
+def isPointAtInfinity(p: AnyPoint) -> bool =
+    """isPointAtInfinity :: Point -> Bool"""
+    p == PointO()
+
+
+case def isPointValid:
+    """
+    isPointValid :: Curve -> Point -> Bool
+    -- whether it's on the curve
+    """
+    type(curve: Curve, p: AnyPoint) -> bool
+    case(_, PointO()) = True
+    case(CurveFP(CurvePrime(m, common)), Point(x, y)) = (
+        0 <= x < m
+        and 0 <= y < m
+        and (y * y - x**3 - common.ecc_a * x - common.ecc_b) % m == 0
+    )
+    case(CurveF2m(CurveBinary(fx, common)), Point(x, y)) = (
+        _in_field(fx, x)
+        and _in_field(fx, y)
+        and _times(fx, _times(fx, x ^ common.ecc_a, x) ^ y, x)
+        ^ common.ecc_b
+        ^ _square(fx, y) == 0
+    )
+
+
+def _in_field(fx: int, x: int) -> bool = x >= 0 and x.bit_length() < fx.bit_length()
+
+
+def isPointInSubgroup(curve: Curve, p: AnyPoint) -> bool =
+    """
+    isPointInSubgroup :: Curve -> Point -> Bool
+    -- whether it's a multiple of the curve's ecc_g
+    """
+    (
+        common.ecc_h == 1
+        or pointMul(curve, common.ecc_n, p) == PointO()
+    ) where:
+        common = common_curve(curve)
+
+
+# Points as bytes:
+
+
+case def _parity:
+    """Which of the two points with the same x it is."""
+    type(curve: Curve, x: int, y: int) -> Maybe[bool]
+    case(CurveFP(CurvePrime(m, _)), x, y) =
+        Just(y % 2 == 1) if 0 <= x < m and 0 <= y < m else nothing
+    case(CurveF2m(CurveBinary(fx, _)), x, y
+         if not (_in_field(fx, x) and _in_field(fx, y))) = nothing
+    case(CurveF2m(_), 0, _) = Just(False)
+    case(CurveF2m(CurveBinary(fx, _)), x, y) = Just(_over(fx, y, x) % 2 == 1)
+
+
+def _sqrt_mod(n: int, p: int) -> Maybe[int]:
+    """A square root modulo a prime, by Tonelli and Shanks' algorithm."""
+    if n % p == 0:
+        return Just(0)
+    if pow(n, (p - 1) // 2, p) != 1:
+        return nothing
+    twos = ((p - 1) & -(p - 1)).bit_length() - 1
+    odd = (p - 1) >> twos
+    if twos == 1:
+        return Just(pow(n, (p + 1) // 4, p))
+    nonresidue = (
+        2
+        |> count
+        |> filter$(z => pow(z, (p - 1) // 2, p) == p - 1)
+        |> iter
+        |> next
+    )
+
+    def go(left: int, c: int, t: int, r: int) -> int:
+        if t == 1:
+            return r
+        powers = iterate(x => x * x % p, t)
+        i = next(j for j, x in enumerate(powers) if x == 1)
+        b = pow(c, 1 << (left - i - 1), p)
+        return go(i, b * b % p, t * b * b % p, r * b % p)
+
+    return Just(go(
+        twos, pow(nonresidue, odd, p), pow(n, odd, p), pow(n, (odd + 1) // 2, p)
+    ))
+
+
+case def _other_half:
+    """The y of an x, if there's one, with a parity."""
+    type(curve: Curve, x: int, odd: bool) -> Maybe[int]
+    case(CurveFP(CurvePrime(m, common)), x, odd):
+        match (
+            _sqrt_mod(x**3 + common.ecc_a * x + common.ecc_b, m)
+            if 0 <= x < m
+            else nothing
+        ):
+            case Just(0):
+                return nothing if odd else Just(0)
+            case Just(y):
+                return Just(y if y % 2 == odd else m - y)
+            case Nothing():
+                return nothing
+    case(CurveF2m(CurveBinary(fx, _)), x, _ if not _in_field(fx, x)) = nothing
+    case(CurveF2m(CurveBinary(fx, common)), 0, odd) = (
+        nothing
+        if odd
+        else Just(_repeatedly(fx.bit_length() - 2, _square$(fx), common.ecc_b))
+    )
+    case(CurveF2m(CurveBinary(fx, common)), x, odd):
+        wanted = x ^ common.ecc_a ^ _over(fx, common.ecc_b, _square(fx, x))
+        # (z² + z is what's wanted, for the half-trace of it, since the field has an odd degree)
+        z = reduce(
+            (acc, _) => _square(fx, _square(fx, acc)) ^ wanted,
+            range((fx.bit_length() - 2) // 2),
+            wanted,
+        )
+        return (
+            Just(_times(fx, x, z if z % 2 == odd else z ^ 1))
+            if _square(fx, z) ^ z == wanted
+            else nothing
+        )
+
+
+case def pointDecompose:
+    """
+    pointDecompose :: Curve -> Point -> Maybe (Integer, Integer, Bool)
+    -- how often the number of points goes into x, what's left, and the parity
+    --  of y
+    """
+    type(curve: Curve, p: AnyPoint) -> Maybe[(int; int; bool)]
+    case(_, PointO()) = nothing
+    case(curve, Point(x, y)) =
+        _parity(curve, x, y).__fmap__(
+            odd => (*divmod(x, common_curve(curve).ecc_n), odd)
+        )
+
+
+def pointCompose(
+    curve: Curve,
+    index: int,
+    residue: int,
+    parity: bool,
+) -> Maybe[AnyPoint] =
+    """pointCompose :: Curve -> Integer -> Integer -> Bool -> Maybe Point"""
+    _other_half(curve, x, parity).__fmap__(Point$(x)) where:
+        x = residue + index * common_curve(curve).ecc_n
+
+
+def _coordinate_size(curve: Curve) -> int = (curveSizeBits(curve) + 7) // 8
+
+
+case def encodePoint:
+    """
+    encodePoint :: ByteArray bs => Curve -> Point -> bs
+    """
+    type(curve: Curve, p: AnyPoint) -> bytes
+    case(_, PointO()) =
+        error("encodePoint: cannot serialize point at infinity")
+    case(curve, Point(x, y)) =
+        b"\x04" + x.to_bytes(size, "big") + y.to_bytes(size, "big") where:
+            size = _coordinate_size(curve)
+
+
+case def encodePointCompressed:
+    """
+    encodePointCompressed :: ByteArray bs => Curve -> Point -> bs
+    -- only its x, and which of two points it is
+    """
+    type(curve: Curve, p: AnyPoint) -> bytes
+    case(_, PointO()) =
+        error("encodePointCompressed: cannot serialize point at infinity")
+    case(curve, Point(x, y)):
+        match _parity(curve, x, y):
+            case Just(odd):
+                return (b"\x03" if odd else b"\x02") + x.to_bytes(
+                    _coordinate_size(curve), "big"
+                )
+            case Nothing():
+                return error("encodePointCompressed: invalid point coordinates")
+
+
+def _checked(curve: Curve, p: AnyPoint) -> CryptoFailable[AnyPoint] = (
+    CryptoFailed(CryptoError_PointCoordinatesInvalid())
+    if not isPointValid(curve, p)
+    else CryptoFailed(CryptoError_PointSubgroupInvalid())
+    if not isPointInSubgroup(curve, p)
+    else CryptoPassed(p)
+)
+
+
+def decodePoint(curve: Curve, b: ByteArrayAccess) -> CryptoFailable[AnyPoint]:
+    """
+    decodePoint :: ByteArrayAccess bs => Curve -> bs -> CryptoFailable Point
+    -- of either kind
+    """
+    data, size = convert(b), _coordinate_size(curve)
+    x = int.from_bytes(data[1 : 1 + size], "big")
+    match (data[:1], len(data)):
+        case (b"", _):
+            return CryptoFailed(CryptoError_PointSizeInvalid())
+        case (b"\x04", n) if n == 1 + 2 * size:
+            return _checked(curve, Point(x, int.from_bytes(data[1 + size :], "big")))
+        case (b"\x02" or b"\x03", n) if n == 1 + size:
+            match _other_half(curve, x, data[0] == 3):
+                case Just(y):
+                    return _checked(curve, Point(x, y))
+                case Nothing():
+                    return CryptoFailed(CryptoError_PointCoordinatesInvalid())
+        case (b"\x02" or b"\x03" or b"\x04", _):
+            return CryptoFailed(CryptoError_PointSizeInvalid())
+        case _:
+            return CryptoFailed(CryptoError_PointFormatInvalid())
+
+
+__all__ = [
+    "scalarGenerate",
+    "scalarInverse",
+    "scalarAdd",
+    "scalarMul",
+    "pointNegate",
+    "pointAdd",
+    "pointDouble",
+    "pointMul",
+    "pointBaseMul",
+    "pointAddTwoMuls",
+    "isPointAtInfinity",
+    "isPointValid",
+    "isPointInSubgroup",
+    "pointDecompose",
+    "pointCompose",
+    "encodePoint",
+    "encodePointCompressed",
+    "decodePoint",
+]

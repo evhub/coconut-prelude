@@ -1,0 +1,705 @@
+"""
+Codec.Xlsx.Writer (the xlsx package): a workbook as a file.
+
+    unIO(writeFile("people.xlsx", fromXlsx(time, xlsx)))  # (Data.ByteString's)
+"""
+
+import typing as T
+import posixpath as _posixpath
+
+from prelude.base.types import error
+import prelude.Codec.Archive.Zip as _Zip
+from prelude.Codec.Xlsx.Types import (
+    AutomaticHeight,
+    Cell,
+    CellBool,
+    CellDouble,
+    CellError,
+    CellRich,
+    CellText,
+    CellValue,
+    CellFormula,
+    ChartSpace,
+    Comment,
+    CustomHeight,
+    DateBase1904,
+    Drawing,
+    Graphic,
+    NormalFormula,
+    RichTextRun,
+    RowProperties,
+    SharedFormula,
+    SharedFormulaOptions,
+    Variant,
+    Worksheet,
+    Xlsx,
+    fromSingleCellRefNoting,
+    singleCellRef,
+    toRows,
+    chartSpaceToDocument,
+    drawingToDocument,
+    tableToDocument,
+    variantToElement,
+)
+from prelude.Codec.Xlsx.Types.Internal import (
+    NAMESPACES, document, escaped, listed, relation_type, tag, text_element, to_text,
+)
+from prelude.Codec.Xlsx.Writer.PivotTable import renderPivotTableFiles
+from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
+from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+
+
+data _File(path: str, contentType: str, relation: str, contents: bytes):
+    """A file in the archive, and what the files that it belongs to call it."""
+
+
+def _sml(name: str) -> str =
+    f"application/vnd.openxmlformats-officedocument.spreadsheetml.{name}+xml"
+
+
+_RELATIONSHIPS = "application/vnd.openxmlformats-package.relationships+xml"
+_OFFICE = "application/vnd.openxmlformats-officedocument."
+
+
+def relationships(inside: (str; str; str)$[]) -> bytes =
+    """The ids of files, what they are, and where they are."""
+    document(
+        "rel=",
+        "Relationships",
+        {},
+        *[
+            tag("Relationship", {
+                "Id": i,
+                "Type": kind if ":" in kind else relation_type(kind),
+                "Target": target,
+            })
+            for i, kind, target in inside
+        ],
+    )
+
+
+def _relations_of(path: str, files: (str; _File)[]) -> T.List[_File] =
+    """The file that says which others a file has, if it has any."""
+    [] if not files else [_File(
+        f"{folder}/_rels/{name}.rels",
+        _RELATIONSHIPS,
+        "relationships",
+        relationships(
+            (i, file.relation, _posixpath.relpath(file.path, folder))
+            for i, file in files
+        ),
+    )] where:
+        folder, name = _posixpath.split(path)
+
+
+def _numbered(files: _File[], start: int = 1) -> T.List[(str; _File)] =
+    [(f"rId{i}", file) for i, file in enumerate(files, start)]
+
+
+# Cells:
+
+
+type _Shared = T.Mapping[str | (RichTextRun; ...), int]
+
+
+case def _shared_key:
+    """What's in the shared strings for a value, if it is there."""
+    type(x: CellValue?) -> T.Any
+    case(CellText(s)) = s
+    case(CellRich(runs)) = tuple(runs)
+    case(_) = None
+
+
+def _shared_strings(sheets: Worksheet$[]) -> _Shared =
+    """A number for each string."""
+    {key: i for i, key in enumerate(dict.fromkeys(
+        key for sheet in sheets for _, row in toRows(sheet.cells) for _, cell in row
+        for key in (_shared_key(cell.value),) if key is not None
+    ))}
+
+
+def shared_strings_document(strings: (str | (RichTextRun; ...))$[]) -> bytes =
+    document("=", "sst", {}, *[
+        tag("si", {}, text_element("t", x) if x `isinstance` str else (
+            "".join([run.__toXML__("r") for run in x])
+        ))
+        for x in strings
+    ])
+
+
+case def value_text:
+    """The type of a value in a cell, and its text."""
+    type(x: CellValue, shared: T.Mapping[T.Any, int]) -> (str?; str)
+    case(CellDouble(x), _) = (None, to_text(float(x)))
+    case(CellBool(x), _) = ("b", to_text(x))
+    case(CellError(x), _) = ("e", to_text(x))
+    case(x, shared) = (
+        ("s", str(shared[key])) if key in shared
+        else ("str", key) if key `isinstance` str
+        else error("rich text has to be in the shared strings")
+    ) where:
+        key = _shared_key(x)
+
+
+case def _formula_element:
+    """A cell's formula, with everything about a shared one if it's the first with it."""
+    type(
+        formula: CellFormula?,
+        options: T.Mapping[int, SharedFormulaOptions],
+    ) -> str
+    case(None, _) = ""
+    case(CellFormula(expression, names, calculate), options) =
+        tag(
+            "f",
+            {"bx": names or None, "ca": calculate or None, **attributes},
+            escaped(text),
+        ) where:
+            attributes, text = _formula_parts(expression, options)
+
+
+case def _formula_parts:
+    type(
+        expression: T.Any,
+        options: T.Mapping[int, SharedFormulaOptions],
+    ) -> (T.Dict[str, T.Any]; str)
+    case(NormalFormula(text), _) = ({}, text)
+    case(SharedFormula(i), options if i in options) =
+        ({"t": "shared", "ref": options[i].ref, "si": i}, options[i].expression)
+    case(SharedFormula(i), _) = ({"t": "shared", "si": i}, "")
+
+
+def cell_element(
+    row: int,
+    column: int,
+    cell: Cell,
+    shared: T.Mapping[T.Any, int],
+    options: T.Mapping[int, SharedFormulaOptions] = frozendict(),
+) -> str:
+    kind, text = (None, None) if cell.value is None else value_text(cell.value, shared)
+    return tag(
+        "c",
+        {"r": singleCellRef((row, column)), "s": cell.style, "t": kind},
+        _formula_element(cell.formula, options),
+        "" if text is None else text_element("v", text),
+    )
+
+
+case def _height:
+    type(x: T.Any) -> T.Dict[str, T.Any]
+    case(CustomHeight(x)) = {"ht": x, "customHeight": True}
+    case(AutomaticHeight(x)) = {"ht": x}
+    case(_) = {}
+
+
+def row_element(row: int, properties: RowProperties, *cells: str) -> str = tag(
+    "row",
+    {
+        "r": row,
+        "s": properties.style,
+        "customFormat": None if properties.style is None else True,
+        "hidden": properties.hidden or None,
+        **_height(properties.height),
+    },
+    *cells,
+)
+
+
+def _sheet_data(sheet: Worksheet, shared: _Shared) -> str:
+    """All of the rows that have anything in them, or any properties."""
+    cells = dict(toRows(sheet.cells))
+    # (the first cell with each shared formula has its text)
+    first = {
+        cell.formula.expression.index: (row, column)
+        for row, inside in reversed(list(cells.items())) for column, cell in reversed(
+            inside
+        )
+        if cell.formula is not None
+        and cell.formula.expression `isinstance` SharedFormula
+    }
+
+    def options_at(place: (int; int)) -> T.Dict[int, SharedFormulaOptions] =
+        {
+            i: options
+            for i, options in sheet.sharedFormulas.items()
+            if first.get(i) == place
+        }
+
+    return tag("sheetData", {}, *[
+        row_element(
+            row,
+            sheet.rowPropertiesMap.get(row, RowProperties()),
+            *[
+                cell_element(
+                    row,
+                    column,
+                    cell,
+                    shared,
+                    options_at(
+                        (row, column)
+                    ) if cell.formula is not None else frozendict(),
+                )
+                for column, cell in cells.get(row, [])
+                # (a comment is somewhere else)
+                if cell._replace(comment=None) != Cell()
+            ],
+        )
+        for row in sorted({*cells, *sheet.rowPropertiesMap})
+    ])
+
+
+# Comments:
+
+
+def _comments_document(comments: T.Mapping[str, Comment]) -> bytes:
+    authors = list(dict.fromkeys(comment.author for comment in comments.values()))
+    return document(
+        "=",
+        "comments",
+        {},
+        tag("authors", {}, *[text_element("author", author) for author in authors]),
+        tag("commentList", {}, *[
+            tag(
+                "comment",
+                {"ref": ref, "authorId": authors.index(comment.author)},
+                tag("text", {}, text_element("t", comment.text) if comment.text `isinstance` str else (
+                    "".join([run.__toXML__("r") for run in comment.text])
+                )),
+            )
+            for ref, comment in comments.items()
+        ]),
+    )
+
+
+def _comment_shape(ref: str, comment: Comment) -> str:
+    """The box that a comment is in, which is the only place that says if it's visible."""
+    row, column = fromSingleCellRefNoting(ref)
+    anchor = (column, 15, max(row - 2, 0), 10, column + 2, 15, row + 3, 4)
+    hidden = "" if comment.visible else ";visibility:hidden"
+    return tag(
+        "v:shape",
+        {
+            "id": f"comment{ref}",
+            "type": "#balloon",
+            "style": "position:absolute;width:auto" + hidden,
+            "fillcolor": "#ffffe1",
+            "o:insetmode": "auto",
+        },
+        tag("v:fill", {"color2": "#ffffe1"}),
+        tag("v:shadow", {"color": "black", "obscured": "t"}),
+        tag("v:path", {"o:connecttype": "none"}),
+        tag("v:textbox", {"style": "mso-direction-alt:auto"}),
+        tag(
+            "x:ClientData",
+            {"ObjectType": "Note"},
+            tag("x:MoveWithCells", {}),
+            tag("x:SizeWithCells", {}),
+            tag("x:Anchor", {}, ", ".join(map(str, anchor))),
+            tag("x:AutoFill", {}, "False"),
+            tag("x:Row", {}, str(row - 1)),
+            tag("x:Column", {}, str(column - 1)),
+            "" if not comment.visible else tag("x:Visible", {}),
+        ),
+    )
+
+
+def _comment_shapes(comments: T.Mapping[str, Comment]) -> bytes =
+    tag(
+        "xml",
+        {
+            "xmlns:v": NAMESPACES["v"],
+            "xmlns:o": "urn:schemas-microsoft-com:office:office",
+            "xmlns:x": NAMESPACES["x"],
+        },
+        tag(
+            "v:shapetype",
+            {
+                "id": "balloon", "coordsize": "21600,21600", "o:spt": 202,
+                "path": "m,l,21600r21600,l21600,xe",
+            },
+            tag("v:stroke", {"joinstyle": "miter"}),
+            tag("v:path", {"gradientshapeok": "t", "o:connecttype": "rect"}),
+        ),
+        *[_comment_shape(ref, comment) for ref, comment in comments.items()],
+    ).encode()
+
+
+def _comment_files(n: int, sheet: Worksheet) -> T.List[_File]:
+    comments = {
+        singleCellRef(place): cell.comment for place, cell in sorted(
+            sheet.cells.items(), key=.[0]
+        )
+        if cell.comment is not None
+    }
+    return [] if not comments else [
+        _File(
+            f"xl/comments{n}.xml",
+            _sml("comments"),
+            "comments",
+            _comments_document(comments),
+        ),
+        _File(
+            f"xl/drawings/vmlDrawing{n}.vml",
+            _OFFICE + "vmlDrawing",
+            "vmlDrawing",
+            _comment_shapes(comments),
+        ),
+    ]
+
+
+# Drawings:
+
+
+def _drawing_files(n: int, drawing: Drawing) -> T.List[_File]:
+    """A drawing's file, and then what it needs."""
+    path = f"xl/drawings/drawing{n}.xml"
+
+    def file_of(i: int, obj: T.Any) -> _File?:
+        if obj `isinstance` Graphic:
+            return _File(
+                f"xl/charts/chart{n}_{i}.xml",
+                _OFFICE + "drawingml.chart+xml",
+                "chart",
+                chartSpaceToDocument(T.cast(ChartSpace, obj.chartSpace)),
+            )
+        image = obj.blipFill.imageInfo
+        return None if image is None else _File(
+            f"xl/media/{image.filename}", image.contentType, "image", image.contents
+        )
+
+    def with_ref(ref: str, obj: T.Any, file: _File?) -> T.Any = (
+        obj._replace(chartSpace=ref) if obj `isinstance` Graphic
+        else obj if file is None
+        else obj._replace(blipFill=obj.blipFill._replace(imageInfo=ref))
+    )
+
+    files = [file_of(i, anchor.object) for i, anchor in enumerate(drawing.anchors, 1)]
+    anchors: T.List[T.Any] = [
+        T.cast(T.Any, anchor)._replace(object=with_ref(f"rId{i}", anchor.object, file))
+        for i, (anchor, file) in enumerate(zip(drawing.anchors, files), 1)
+    ]
+    needed = [(f"rId{i}", file) for i, file in enumerate(files, 1) if file is not None]
+    return [
+        _File(
+            path, _OFFICE + "drawing+xml", "drawing", drawingToDocument(Drawing(anchors))
+        ),
+        *_relations_of(path, needed),
+        *[file for _, file in needed],
+    ]
+
+
+# Sheets:
+
+
+def _ids_of(name: str, files: (str; _File)$[]) -> T.List[str] =
+    [i for i, file in files if file.relation == name]
+
+
+def _sheet_files(
+    n: int,
+    sheet: Worksheet,
+    shared: _Shared,
+    pivots: T.List[_File],
+    first_table: int,
+) -> T.List[_File]:
+    """A sheet's file, and then those that it needs."""
+    path = f"xl/worksheets/sheet{n}.xml"
+    drawing = [] if sheet.drawing is None else _drawing_files(n, sheet.drawing)
+    referenced = _numbered([
+        *_comment_files(n, sheet),
+        *drawing[:1],
+        *pivots,
+        *[
+            _File(
+                f"xl/tables/table{i}.xml",
+                _sml("table"),
+                "table",
+                tableToDocument(table, i),
+            )
+            for i, table in enumerate(sheet.tables, first_table)
+        ],
+    ])
+
+    def optional(name: str, part: T.Any) -> str = (
+        "" if part is None else part.__toXML__(name)
+    )
+
+    contents = document(
+        "= r",
+        "worksheet",
+        {},
+        *([] if sheet.sheetViews is None else [
+            listed(
+                "sheetViews", [view.__toXML__("sheetView") for view in sheet.sheetViews]
+            )
+        ]),
+        listed(
+            "cols", [columns.__toXML__("col") for columns in sheet.columnsProperties]
+        ),
+        _sheet_data(sheet, shared),
+        optional("sheetProtection", sheet.protection),
+        optional("autoFilter", sheet.autoFilter),
+        listed(
+            "mergeCells", [tag("mergeCell", {"ref": ref}) for ref in sheet.merges], True
+        ),
+        *[
+            tag(
+                "conditionalFormatting",
+                {"sqref": ref},
+                *[rule.__toXML__("cfRule") for rule in rules],
+            )
+            for ref, rules in sheet.conditionalFormattings.items()
+        ],
+        listed(
+            "dataValidations",
+            [
+                validation.__toXML__("dataValidation", {"sqref": ref})
+                for ref, validation in sheet.dataValidations.items()
+            ],
+            True,
+        ),
+        optional("pageSetup", sheet.pageSetup),
+        *[tag("drawing", {"r:id": i}) for i in _ids_of("drawing", referenced)],
+        *[tag("legacyDrawing", {"r:id": i}) for i in _ids_of("vmlDrawing", referenced)],
+        listed(
+            "tableParts",
+            [tag("tablePart", {"r:id": i}) for i in _ids_of("table", referenced)],
+            True,
+        ),
+    )
+    return [
+        _File(path, _sml("worksheet"), "worksheet", contents),
+        *_relations_of(path, referenced),
+        *[file for _, file in referenced],
+        *drawing[1:],
+    ]
+
+
+# Pivot tables:
+
+
+def _pivot_files(xlsx: Xlsx) -> T.List[T.List[(_File; _File; T.List[_File])]]:
+    """
+    For each sheet and each of its pivot tables, its file, the one of its cache
+    (whose number is its position), and others that they need.
+    """
+    sheets = dict(xlsx.sheets)
+    starts = scan((+), [len(sheet.pivotTables) for _, sheet in xlsx.sheets], 1)
+
+    def files_of(
+        i: int,
+        sheet: Worksheet,
+        table: T.Any,
+    ) -> (_File; _File; T.List[_File]):
+        files = renderPivotTableFiles(sheets.get(table.srcSheet, sheet).cells, i, table)
+        records = _File(
+            f"xl/pivotCache/pivotCacheRecords{i}.xml",
+            _sml("pivotCacheRecords"),
+            "pivotCacheRecords",
+            files.cacheRecords,
+        )
+        cache = _File(
+            f"xl/pivotCache/pivotCacheDefinition{i}.xml",
+            _sml("pivotCacheDefinition"),
+            "pivotCacheDefinition",
+            files.cacheDefinition,
+        )
+        file = _File(
+            f"xl/pivotTables/pivotTable{i}.xml",
+            _sml("pivotTable"),
+            "pivotTable",
+            files.table,
+        )
+        return file, cache, [
+            *_relations_of(file.path, [("rId1", cache)]),
+            *_relations_of(cache.path, [("rId1", records)]),
+            records,
+        ]
+
+    return [
+        [files_of(i, sheet, table) for i, table in enumerate(sheet.pivotTables, start)]
+        for start, (_, sheet) in zip(starts, xlsx.sheets)
+    ]
+
+
+# Everything:
+
+
+def _core_document(time: float | NominalDiffTime) -> bytes =
+    document(
+        "cp dc dcterms xsi",
+        "cp:coreProperties",
+        {},
+        tag("dc:creator", {}, "xlsxwriter"),
+        tag("cp:lastModifiedBy", {}, "xlsxwriter"),
+        tag("dcterms:created", {"xsi:type": "dcterms:W3CDTF"}, created),
+    ) where:
+        seconds = secondsToNominalDiffTime(float(time))
+        created = formatTime(defaultTimeLocale, "%FT%TZ", posixSecondsToUTCTime(seconds))
+
+
+def _app_document(names: str[]) -> bytes =
+    document(
+        "app= vt",
+        "Properties",
+        {},
+        tag("TotalTime", {}, "0"),
+        tag(
+            "HeadingPairs",
+            {},
+            tag(
+                "vt:vector",
+                {"size": 2, "baseType": "variant"},
+                tag("vt:variant", {}, tag("vt:lpstr", {}, "Worksheets")),
+                tag("vt:variant", {}, tag("vt:i4", {}, str(len(names)))),
+            ),
+        ),
+        tag(
+            "TitlesOfParts",
+            {},
+            tag(
+                "vt:vector",
+                {"size": len(names), "baseType": "lpstr"},
+                *[tag("vt:lpstr", {}, escaped(name)) for name in names],
+            ),
+        ),
+    )
+
+
+def _custom_document(properties: T.Mapping[str, Variant]) -> bytes =
+    document("custom= vt", "Properties", {}, *[
+        tag(
+            "property",
+            {"fmtid": "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}", "pid": i, "name": name},
+            variantToElement(x),
+        )
+        for i, (name, x) in enumerate(sorted(properties.items()), 2)
+    ])
+
+
+def content_types_document(files: (str; str)$[]) -> bytes =
+    """The paths of files, and what's in them."""
+    document("ct=", "Types", {}, *[
+        tag("Override", {"PartName": "/" + path, "ContentType": kind})
+        for path, kind in files
+    ])
+
+
+def _workbook_files(xlsx: Xlsx) -> T.List[_File]:
+    """The workbook's file, and then those that it needs."""
+    path = "xl/workbook.xml"
+    shared = _shared_strings(sheet for _, sheet in xlsx.sheets)
+    pivots = _pivot_files(xlsx)
+    first_tables = scan((+), [len(sheet.tables) for _, sheet in xlsx.sheets], 1)
+    sheets = [
+        _sheet_files(n, sheet, shared, [table for table, _, _ in tables], first_table)
+        for n, ((_, sheet), tables, first_table) in enumerate(
+            zip(xlsx.sheets, pivots, first_tables), 1
+        )
+    ]
+    caches = [cache for tables in pivots for _, cache, _ in tables]
+    referenced = _numbered([
+        _File(
+            "xl/sharedStrings.xml",
+            _sml("sharedStrings"),
+            "sharedStrings",
+            shared_strings_document(shared),
+        ),
+        _File("xl/styles.xml", _sml("styles"), "styles", xlsx.styles),
+        *[files[0] for files in sheets],
+        *caches,
+    ])
+    contents = document(
+        "= r",
+        "workbook",
+        {},
+        tag("workbookPr", {"date1904": xlsx.dateBase == DateBase1904() or None}),
+        tag("bookViews", {}, tag("workbookView", {})),
+        tag("sheets", {}, *[
+            tag("sheet", {
+                "name": name,
+                "sheetId": n,
+                "state": None if sheet.state == "visible" else sheet.state,
+                "r:id": i,
+            })
+            for n, ((name, sheet), i) in enumerate(
+                zip(xlsx.sheets, _ids_of("worksheet", referenced)), 1
+            )
+        ]),
+        listed("definedNames", [
+            tag("definedName", {"name": name, "localSheetId": sheet}, escaped(text))
+            for name, sheet, text in xlsx.definedNames
+        ]),
+        listed("pivotCaches", [
+            tag("pivotCache", {"cacheId": n, "r:id": i})
+            for n, i in enumerate(_ids_of("pivotCacheDefinition", referenced), 1)
+        ]),
+    )
+    return [
+        _File(path, _sml("sheet.main"), "officeDocument", contents),
+        *_relations_of(path, referenced),
+        *[file for _, file in referenced],
+        *[file for files in sheets for file in files[1:]],
+        *[file for tables in pivots for _, _, others in tables for file in others],
+    ]
+
+
+def fromXlsx(time: float | NominalDiffTime, xlsx: Xlsx) -> bytes:
+    """
+    fromXlsx :: POSIXTime -> Xlsx -> ByteString
+    -- the time is when the workbook was made (getPOSIXTime, or seconds)
+    """
+    workbook = _workbook_files(xlsx)
+    documents = [
+        workbook[0],
+        _File(
+            "docProps/core.xml",
+            "application/vnd.openxmlformats-package.core-properties+xml",
+            NAMESPACES["rel"] + "/metadata/core-properties",
+            _core_document(time),
+        ),
+        _File(
+            "docProps/app.xml",
+            _OFFICE + "extended-properties+xml",
+            "extended-properties",
+            _app_document([name for name, _ in xlsx.sheets]),
+        ),
+        *([] if not xlsx.customProperties else [
+            _File(
+                "docProps/custom.xml",
+                _OFFICE + "custom-properties+xml",
+                "custom-properties",
+                _custom_document(xlsx.customProperties),
+            )
+        ]),
+    ]
+    # (pictures that are in several places have the same path)
+    files = {file.path: file for file in (*documents, *workbook[1:])}
+    entries = [
+        (
+            "[Content_Types].xml",
+            content_types_document((path, file.contentType) for path, file in [
+                ("_rels/.rels", _File("", _RELATIONSHIPS, "", b"")), *files.items()
+            ]),
+        ),
+        (
+            "_rels/.rels",
+            relationships(
+                (i, file.relation, file.path) for i, file in _numbered(documents)
+            ),
+        ),
+        *[(path, file.contents) for path, file in files.items()],
+    ]
+    return _Zip.fromArchive(
+        _Zip.Archive(
+            [
+                _Zip.toEntry(path, round(float(time)), contents)
+                for path, contents in entries
+            ]
+        )
+    )
+
+
+__all__ = [
+    "fromXlsx",
+]

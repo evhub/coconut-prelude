@@ -1,0 +1,387 @@
+"""
+Codec.Xlsx.Types.Drawing.Chart (the xlsx package): charts of what's in cells,
+which are given as formulas.
+
+    ChartSpace(
+        title=ChartTitle(TextBody([TextParagraph([TextRun("Sales")])])),
+        charts=[BarChart("col", [BarSeries(
+            "Sheet1!$B$1", ShapeProperties(fill=solidRgb("257DE0")), val="Sheet1!$B$2:$B$9"
+        )])],
+    )
+
+The fields of Haskell's Series come first in each kind of series. Give each of
+them a color, as here: Excel has some to choose from, but other programs may
+not show a series without one.
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Common import Formula
+from prelude.Codec.Xlsx.Types.Drawing.Common import (
+    LineProperties, ShapeProperties, TextBody, solidRgb,
+)
+from prelude.Codec.Xlsx.Types.Internal import (
+    NONE,
+    Child,
+    Codes,
+    Content,
+    Each,
+    Element,
+    Invalid,
+    Part,
+    Value,
+    child,
+    children,
+    document,
+    elements_of,
+    is_named,
+    in_element_or,
+    tag,
+    value,
+)
+
+type DispBlanksAs = T.Literal["gap", "span", "zero"]
+type LegendPos = T.Annotated[
+    T.Literal["bottom", "left", "right", "top", "topRight"],
+    Codes({"bottom": "b", "left": "l", "right": "r", "top": "t", "topRight": "tr"}),
+]
+type ChartGrouping = T.Literal["percentStacked", "stacked", "standard"]
+type BarChartGrouping = T.Literal["clustered", "percentStacked", "stacked", "standard"]
+#: data BarDirection = DirectionBar | DirectionColumn
+type BarDirection = T.Literal["bar", "col"]
+type ScatterStyle = T.Literal[
+    "none", "line", "lineMarker", "marker", "smooth", "smoothMarker"
+]
+type DataMarkerSymbol = T.Literal[
+    "circle", "dash", "diamond", "dot", "none", "picture", "plus", "square", "star",
+    "triangle", "x", "auto",
+]
+type TickMark = T.Literal["cross", "in", "none", "out"]
+
+
+data ChartTitle(body: T.Annotated[TextBody?, Child("c:rich")] = None) from Part:
+    """
+    newtype ChartTitle = ChartTitle (Maybe TextBody)
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {},
+        "" if self.body is None else tag("c:tx", {}, self.body.__toXML__("c:rich")),
+        value("c:overlay", False),
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> ChartTitle = cls(
+        TextBody.__fromXML__(found[0]) if found else None
+    ) where:
+        found = children(element, "c:tx", "c:rich")
+
+
+data Legend(
+    pos: T.Annotated[LegendPos?, Value("c:legendPos")] = None,
+    overlay: T.Annotated[bool?, Value("c:overlay")] = None,
+) from Part:
+    """data Legend"""
+
+
+data DataMarker(
+    symbol: T.Annotated[DataMarkerSymbol?, Value("c:symbol")] = None,
+    size: T.Annotated[int?, Value("c:size")] = None,
+) from Part:
+    """data DataMarker"""
+
+
+data DataLblProps(
+    showLegendKey: T.Annotated[bool, Value("c:showLegendKey")] = False,
+    showVal: T.Annotated[bool, Value("c:showVal")] = False,
+    showCatName: T.Annotated[bool, Value("c:showCatName")] = False,
+    showSerName: T.Annotated[bool, Value("c:showSerName")] = False,
+    showPercent: T.Annotated[bool, Value("c:showPercent")] = False,
+) from Part:
+    """data DataLblProps"""
+
+
+data DataPoint(
+    marker: T.Annotated[DataMarker?, Child("c:marker")] = None,
+    shapeProperties: T.Annotated[ShapeProperties?, Child("c:spPr")] = None,
+) from Part:
+    """data DataPoint"""
+
+
+# Series:
+
+type _Title = T.Annotated[Formula?, Content("c:tx/c:strRef/c:f")]
+type _Shape = T.Annotated[ShapeProperties?, Child("c:spPr")]
+type _Marker = T.Annotated[DataMarker?, Child("c:marker")]
+type _Labels = T.Annotated[DataLblProps?, Child("c:dLbls")]
+type _Values = T.Annotated[Formula?, Content("c:val/c:numRef/c:f")]
+type _Smooth = T.Annotated[bool?, Value("c:smooth")]
+
+
+data LineSeries(
+    tx: _Title = None,
+    shapeProperties: _Shape = None,
+    marker: _Marker = None,
+    dataLblProps: _Labels = None,
+    val: _Values = None,
+    smooth: _Smooth = None,
+) from Part:
+    """data LineSeries"""
+
+
+data AreaSeries(
+    tx: _Title = None,
+    shapeProperties: _Shape = None,
+    dataLblProps: _Labels = None,
+    val: _Values = None,
+) from Part:
+    """data AreaSeries"""
+
+
+data BarSeries(
+    tx: _Title = None,
+    shapeProperties: _Shape = None,
+    dataLblProps: _Labels = None,
+    val: _Values = None,
+) from Part:
+    """data BarSeries"""
+
+
+data PieSeries(
+    tx: _Title = None,
+    shapeProperties: _Shape = None,
+    dataPoints: T.Annotated[DataPoint[], Each("c:dPt", numbered=("c:idx",))] = NONE,
+    dataLblProps: _Labels = None,
+    val: _Values = None,
+) from Part:
+    """data PieSeries"""
+
+
+data ScatterSeries(
+    tx: _Title = None,
+    shapeProperties: _Shape = None,
+    marker: _Marker = None,
+    dataLblProps: _Labels = None,
+    xVal: T.Annotated[Formula?, Content("c:xVal/c:numRef/c:f")] = None,
+    yVal: T.Annotated[Formula?, Content("c:yVal/c:numRef/c:f")] = None,
+    smooth: _Smooth = None,
+) from Part:
+    """data ScatterSeries"""
+
+
+# Charts:
+
+_SERIES = Each("c:ser", numbered=("c:idx", "c:order"))
+
+
+data LineChart(
+    grouping: T.Annotated[ChartGrouping, Value("c:grouping")],
+    series: T.Annotated[LineSeries[], _SERIES],
+    marker: T.Annotated[bool?, Value("c:marker")] = None,
+    smooth: _Smooth = None,
+) from Part:
+    """LineChart :: .. -> Chart"""
+
+
+data AreaChart(
+    series: T.Annotated[AreaSeries[], _SERIES],
+    grouping: T.Annotated[ChartGrouping?, Value("c:grouping")] = None,
+) from Part:
+    """AreaChart :: .. -> Chart"""
+
+
+data BarChart(
+    direction: T.Annotated[BarDirection, Value("c:barDir")],
+    series: T.Annotated[BarSeries[], _SERIES],
+    grouping: T.Annotated[
+        BarChartGrouping?, Value("c:grouping", missing="clustered")
+    ] = None,
+) from Part:
+    """BarChart :: .. -> Chart"""
+
+
+data PieChart(series: T.Annotated[PieSeries[], _SERIES]) from Part:
+    """PieChart :: .. -> Chart"""
+
+
+data ScatterChart(
+    style: T.Annotated[ScatterStyle, Value("c:scatterStyle", missing="marker")],
+    series: T.Annotated[ScatterSeries[], _SERIES],
+) from Part:
+    """ScatterChart :: .. -> Chart"""
+
+
+#: data Chart = LineChart { .. } | AreaChart { .. } | BarChart { .. } | PieChart { .. } | ScatterChart { .. }
+type Chart = LineChart | AreaChart | BarChart | PieChart | ScatterChart
+
+
+_CHARTS: T.Dict[str, T.Any] = {
+    "c:lineChart": LineChart,
+    "c:areaChart": AreaChart,
+    "c:barChart": BarChart,
+    "c:pieChart": PieChart,
+    "c:scatterChart": ScatterChart,
+}
+
+_GRAY_LINES = ShapeProperties(outline=LineProperties(solidRgb("b3b3b3"))).__toXML__(
+    "c:spPr"
+)
+
+
+def _axis(
+    name: str,
+    place: str,
+    i: int,
+    crossed: int,
+    lines: str,
+    after: str,
+) -> str = tag(
+    name,
+    {},
+    value("c:axId", i),
+    tag("c:scaling", {}),
+    value("c:delete", False),
+    value("c:axPos", place),
+    lines,
+    value("c:majorTickMark", "none"),
+    value("c:minorTickMark", "none"),
+    _GRAY_LINES,
+    value("c:crossAx", crossed),
+    after,
+)
+
+
+def _value_axis(place: str, i: int, crossed: int) -> str =
+    _axis("c:valAx", place, i, crossed, tag("c:majorGridlines", {}, _GRAY_LINES), "")
+
+
+def _axes(chart: Chart, i: int) -> T.List[str] =
+    """A chart's axes, whose numbers start with this one."""
+    [] if chart `isinstance` PieChart else [
+        _value_axis("b", i, i + 1) if chart `isinstance` ScatterChart
+        else _axis("c:catAx", "b", i, i + 1, "", value("c:auto", True)),
+        _value_axis("l", i + 1, i),
+    ]
+
+
+def _chart_element(chart: Chart, i: int) -> str =
+    tag(
+        next(name for name, tp in _CHARTS.items() if chart `isinstance` tp),
+        {},
+        *[elements_of(chart, [name]) for name in ("style", "direction", "grouping")],
+        # (each slice of a pie is another color, unless its DataPoint says otherwise)
+        value("c:varyColors", chart `isinstance` PieChart),
+        elements_of(chart, ["series"]),
+        elements_of(chart, ["marker", "smooth"]),
+        *[value("c:axId", i + n) for n, _ in enumerate(_axes(chart, i))],
+    )
+
+
+data ChartSpace(
+    title: T.Annotated[ChartTitle?, Child("c:title")] = None,
+    charts: Chart[] = NONE,
+    legend: T.Annotated[Legend?, Child("c:legend")] = None,
+    plotVisOnly: T.Annotated[bool?, Value("c:plotVisOnly")] = None,
+    dispBlanksAs: T.Annotated[DispBlanksAs?, Value("c:dispBlanksAs")] = None,
+):
+    """
+    data ChartSpace
+    -- its charts are drawn in the same place
+    """
+
+
+def chartSpaceToDocument(space: ChartSpace) -> bytes =
+    """
+    toDocument :: ChartSpace -> Document
+    """
+    document(
+        "c a",
+        "c:chartSpace",
+        {},
+        value("c:roundedCorners", False),
+        tag(
+            "c:chart",
+            {},
+            "" if space.title is None else space.title.__toXML__("c:title"),
+            value("c:autoTitleDeleted", False),
+            tag(
+                "c:plotArea",
+                {},
+                *[_chart_element(chart, i) for i, chart in numbered],
+                *[axis for i, chart in numbered for axis in _axes(chart, i)],
+            ),
+            "" if space.legend is None else space.legend.__toXML__("c:legend"),
+            "" if space.plotVisOnly is None else value(
+                "c:plotVisOnly", space.plotVisOnly
+            ),
+            "" if space.dispBlanksAs is None
+            else value("c:dispBlanksAs", space.dispBlanksAs),
+        ),
+        ShapeProperties(fill=solidRgb("ffffff")).__toXML__("c:spPr"),
+    ) where:
+        # (a chart has at most two axes)
+        numbered = [(2 * i + 1, chart) for i, chart in enumerate(space.charts)]
+
+
+def chartSpaceFromElement(element: Element) -> ChartSpace:
+    """
+    fromCursor :: Cursor -> [ChartSpace]
+    """
+    chart = child(element, "c:chart")
+    if chart is None:
+        raise Invalid("no chart")
+    parts = {
+        name: child(chart, "c:" + name)
+        for name in ("title", "legend", "plotVisOnly", "dispBlanksAs")
+    }
+    return ChartSpace(
+        None if parts["title"] is None else ChartTitle.__fromXML__(parts["title"]),
+        [
+            tp.__fromXML__(el)
+            for area in children(chart, "c:plotArea")
+            for el in area
+            for name, tp in _CHARTS.items()
+            if el `is_named` name
+        ],
+        None if parts["legend"] is None else Legend.__fromXML__(parts["legend"]),
+        (
+            None if parts["plotVisOnly"] is None
+            else in_element_or(parts["plotVisOnly"], "val", bool, True)
+        ),
+        (
+            None if parts["dispBlanksAs"] is None
+            else in_element_or(parts["dispBlanksAs"], "val", DispBlanksAs, "zero")
+        ),
+    )
+
+
+__all__ = [
+    "DispBlanksAs",
+    "LegendPos",
+    "ChartGrouping",
+    "BarChartGrouping",
+    "BarDirection",
+    "ScatterStyle",
+    "DataMarkerSymbol",
+    "TickMark",
+    "ChartTitle",
+    "Legend",
+    "DataMarker",
+    "DataLblProps",
+    "DataPoint",
+    "LineSeries",
+    "AreaSeries",
+    "BarSeries",
+    "PieSeries",
+    "ScatterSeries",
+    "LineChart",
+    "AreaChart",
+    "BarChart",
+    "PieChart",
+    "ScatterChart",
+    "Chart",
+    "ChartSpace",
+    "chartSpaceToDocument",
+    "chartSpaceFromElement",
+]

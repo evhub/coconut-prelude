@@ -1,0 +1,213 @@
+"""
+Data.X509.Internal: keys in DER, for Data.X509 and Data.X509.Memory.
+"""
+
+import re as _re
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Crypto.Error import throwCryptoError
+from prelude.Crypto.PubKey import Curve448, Curve25519, Ed448, Ed25519
+from prelude.Crypto.PubKey.ECC.Types import *  # NOQA (every curve is in a table)
+from prelude.Crypto.PubKey.RSA.Types import PrivateKey, PublicKey
+from prelude.Data.X509 import (
+    PrivKey,
+    PrivKeyEC,
+    PrivKeyEd448,
+    PrivKeyEd25519,
+    PrivKeyRSA,
+    PrivKeyX448,
+    PrivKeyX25519,
+    PubKey,
+    PubKeyEC,
+    PubKeyEd448,
+    PubKeyEd25519,
+    PubKeyRSA,
+    PubKeyUnknown,
+    PubKeyX448,
+    PubKeyX25519,
+)
+
+
+# ASN.1, in its DER encoding:
+
+
+#: a tag and its contents, which are more of them if it's a sequence
+type _Node = (int; bytes)
+
+_INTEGER, _BITS, _OCTETS, _OID, _SEQUENCE = 0x02, 0x03, 0x04, 0x06, 0x30
+
+
+def _nodes(data: bytes) -> _Node[]:
+    """All of the things that are one after another."""
+    if not data:
+        return ()
+    tag, short = data[0], data[1]
+    # (a length that doesn't fit in 7 bits comes after how long it is itself)
+    start = 2 + (short & 0x7f if short & 0x80 else 0)
+    size = int.from_bytes(data[2:start], "big") if short & 0x80 else short
+    if start + size > len(data) or short == 0x80:
+        raise ValueError("a key that was cut off")
+    return ((tag, data[start : start + size]), *_nodes(data[start + size :]))
+
+
+def _items(data: bytes) -> _Node[]:
+    """What's in the sequence that something is."""
+    match _nodes(data):
+        case ((==_SEQUENCE, contents),):
+            return _nodes(contents)
+        case _:
+            raise ValueError("a key that isn't a sequence")
+
+
+def _integers(nodes: _Node[]) -> int[] = [
+    int.from_bytes(contents, "big", signed=True)
+    for tag, contents in nodes
+    if tag == _INTEGER
+]
+
+
+def _oid(contents: bytes) -> int[]:
+    """The numbers of an object identifier, which are in base 128, with a bit set on every digit but the last."""
+    numbers = [
+        reduce((n, digit) => n * 128 + (digit & 0x7f), part, 0)
+        for part in _re.findall(rb"[\x80-\xff]*[\x00-\x7f]", contents, _re.S)
+    ]
+    first = min(numbers[0] // 40, 2)
+    return (first, numbers[0] - 40 * first, *numbers[1:])
+
+
+_RSA = (1, 2, 840, 113549, 1, 1, 1)
+_EC = (1, 2, 840, 10045, 2, 1)
+_X25519, _X448, _ED25519, _ED448 = ((1, 3, 101, n) for n in range(110, 114))
+
+_CURVES = {
+    (1, 3, 132, 0, 6): SEC_p112r1,
+    (1, 3, 132, 0, 7): SEC_p112r2,
+    (1, 3, 132, 0, 28): SEC_p128r1,
+    (1, 3, 132, 0, 29): SEC_p128r2,
+    (1, 3, 132, 0, 9): SEC_p160k1,
+    (1, 3, 132, 0, 8): SEC_p160r1,
+    (1, 3, 132, 0, 30): SEC_p160r2,
+    (1, 3, 132, 0, 31): SEC_p192k1,
+    (1, 2, 840, 10045, 3, 1, 1): SEC_p192r1,
+    (1, 3, 132, 0, 32): SEC_p224k1,
+    (1, 3, 132, 0, 33): SEC_p224r1,
+    (1, 3, 132, 0, 10): SEC_p256k1,
+    (1, 2, 840, 10045, 3, 1, 7): SEC_p256r1,
+    (1, 3, 132, 0, 34): SEC_p384r1,
+    (1, 3, 132, 0, 35): SEC_p521r1,
+    (1, 3, 132, 0, 4): SEC_t113r1,
+    (1, 3, 132, 0, 5): SEC_t113r2,
+    (1, 3, 132, 0, 22): SEC_t131r1,
+    (1, 3, 132, 0, 23): SEC_t131r2,
+    (1, 3, 132, 0, 1): SEC_t163k1,
+    (1, 3, 132, 0, 2): SEC_t163r1,
+    (1, 3, 132, 0, 15): SEC_t163r2,
+    (1, 3, 132, 0, 24): SEC_t193r1,
+    (1, 3, 132, 0, 25): SEC_t193r2,
+    (1, 3, 132, 0, 26): SEC_t233k1,
+    (1, 3, 132, 0, 27): SEC_t233r1,
+    (1, 3, 132, 0, 3): SEC_t239k1,
+    (1, 3, 132, 0, 16): SEC_t283k1,
+    (1, 3, 132, 0, 17): SEC_t283r1,
+    (1, 3, 132, 0, 36): SEC_t409k1,
+    (1, 3, 132, 0, 37): SEC_t409r1,
+    (1, 3, 132, 0, 38): SEC_t571k1,
+    (1, 3, 132, 0, 39): SEC_t571r1,
+}
+
+
+# Keys:
+
+
+def rsa_public(data: bytes) -> PublicKey:
+    n, e = _integers(_items(data))
+    return PublicKey((n.bit_length() + 7) // 8, n, e)
+
+
+def rsa_private(data: bytes) -> PrivateKey:
+    _, n, e, d, p, q, dp, dq, qinv = _integers(_items(data))
+    return PrivateKey(PublicKey((n.bit_length() + 7) // 8, n, e), d, p, q, dp, dq, qinv)
+
+
+def _curve(oid: bytes) -> CurveName = _CURVES[_oid(oid)]()
+
+
+case def _public_of:
+    """A key, by its algorithm and what comes after that."""
+    type(oid: int[], parameters: _Node[], bits: bytes) -> PubKey
+    case(==_RSA, _, bits) = PubKeyRSA(rsa_public(bits))
+    case(==_EC, [(==_OID, name)], bits if _oid(name) in _CURVES) =
+        PubKeyEC(_curve(name), bits)
+    case(==_X25519, _, bits) = PubKeyX25519(throwCryptoError(Curve25519.publicKey(bits)))
+    case(==_X448, _, bits) = PubKeyX448(throwCryptoError(Curve448.publicKey(bits)))
+    case(==_ED25519, _, bits) = PubKeyEd25519(throwCryptoError(Ed25519.publicKey(bits)))
+    case(==_ED448, _, bits) = PubKeyEd448(throwCryptoError(Ed448.publicKey(bits)))
+    case(oid, _, bits) = PubKeyUnknown(oid, bits)
+
+
+def any_public(data: bytes) -> PubKey =
+    """SubjectPublicKeyInfo."""
+    _public_info(_items(data))
+
+
+def _public_info(info: _Node[]) -> PubKey:
+    (_, algorithm), (_, bits) = info
+    (_, oid), *parameters = _nodes(algorithm)
+    # (its first byte is how many bits at the end aren't used)
+    return _public_of(_oid(oid), parameters, bits[1:])
+
+
+def _ec_private(name: bytes, data: bytes) -> PrivKey:
+    _, (_, d), *_ = _items(data)
+    return PrivKeyEC(_curve(name), int.from_bytes(d, "big"))
+
+
+def ec_private(data: bytes) -> PrivKey:
+    """ECPrivateKey, when it says itself which curve it's for."""
+    [name, *_] = [
+        _nodes(contents)[0][1] for tag, contents in _items(data) if tag == 0xa0
+    ]
+    return _ec_private(name, data)
+
+
+case def _private_of:
+    type(oid: int[], parameters: _Node[], key: bytes) -> Maybe[PrivKey]
+    case(==_RSA, _, key) = Just(PrivKeyRSA(rsa_private(key)))
+    case(==_EC, [(==_OID, name)], key) = Just(_ec_private(name, key))
+    # (these are in bytes of their own, inside of the key's bytes)
+    case(==_X25519, _, key) =
+        Just(PrivKeyX25519(throwCryptoError(Curve25519.secretKey(_nodes(key)[0][1]))))
+    case(==_X448, _, key) =
+        Just(PrivKeyX448(throwCryptoError(Curve448.secretKey(_nodes(key)[0][1]))))
+    case(==_ED25519, _, key) =
+        Just(PrivKeyEd25519(throwCryptoError(Ed25519.secretKey(_nodes(key)[0][1]))))
+    case(==_ED448, _, key) =
+        Just(PrivKeyEd448(throwCryptoError(Ed448.secretKey(_nodes(key)[0][1]))))
+    case(_, _, _) = nothing
+
+
+def any_private(data: bytes) -> Maybe[PrivKey]:
+    """PrivateKeyInfo."""
+    _, (_, algorithm), (_, key), *_ = _items(data)
+    (_, oid), *parameters = _nodes(algorithm)
+    return _private_of(_oid(oid), parameters, key)
+
+
+def certificate_key(data: bytes) -> PubKey:
+    """The key that a certificate is about."""
+    (_, signed), *_ = _items(data)
+    # (a version, which may be left out, is before the serial number, and the
+    # key is after the algorithm, issuer, dates, and subject that follow that)
+    fields = [(tag, contents) for tag, contents in _nodes(signed) if tag != 0xa0]
+    return _public_info(_nodes(fields[5][1]))
+
+
+__all__ = [
+    "rsa_public",
+    "rsa_private",
+    "any_public",
+    "any_private",
+    "ec_private",
+    "certificate_key",
+]

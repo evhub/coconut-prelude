@@ -1,0 +1,62 @@
+"""
+Codec.Xlsx.Types.Protection (the xlsx package): what can't be done to a sheet.
+It's only meant against mistakes: nothing is encrypted.
+
+    noSheetProtection._replace(sheet=True, sort=True)
+    fullSheetProtection._replace(password=legacyPassword("please"))
+"""
+
+from prelude.Codec.Xlsx.Types.Internal import Part
+
+#: newtype LegacyPassword = LegacyPassword Text
+type LegacyPassword = str
+
+
+data SheetProtection(
+    password: LegacyPassword? = None,
+    sheet: bool = False,
+    autoFilter: bool = True,
+    deleteColumns: bool = True,
+    deleteRows: bool = True,
+    formatCells: bool = True,
+    formatColumns: bool = True,
+    formatRows: bool = True,
+    insertColumns: bool = True,
+    insertHyperlinks: bool = True,
+    insertRows: bool = True,
+    objects: bool = False,
+    pivotTables: bool = True,
+    scenarios: bool = False,
+    selectLockedCells: bool = False,
+    selectUnlockedCells: bool = False,
+    sort: bool = True,
+) from Part:
+    """
+    data SheetProtection
+    -- sheet is whether it's protected at all, and the others what can't be done
+    """
+
+
+#: noSheetProtection :: SheetProtection
+noSheetProtection = SheetProtection(None, *[False] * 16)
+#: fullSheetProtection :: SheetProtection
+fullSheetProtection = SheetProtection(None, *[True] * 16)
+
+
+def legacyPassword(password: str) -> LegacyPassword =
+    """
+    legacyPassword :: Text -> LegacyPassword
+    -- what's kept of a password, which is hardly anything
+    """
+    f"{rotated(hashed) ^ len(password) ^ 0xCE4B:x}" where:
+        def rotated(x: int) -> int = x >> 14 & 1 | x << 1 & 0x7FFF
+        hashed = reduce((acc, c) => ord(c) ^ rotated(acc), reversed(password), 0)
+
+
+__all__ = [
+    "LegacyPassword",
+    "SheetProtection",
+    "noSheetProtection",
+    "fullSheetProtection",
+    "legacyPassword",
+]

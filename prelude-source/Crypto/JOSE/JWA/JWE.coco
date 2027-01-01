@@ -1,0 +1,88 @@
+"""
+Crypto.JOSE.JWA.JWE (the jose package): the names of algorithms of encryption,
+which a key can say that it's for. (As in Haskell, encryption itself isn't
+here.)
+"""
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.types import Either, Left, Right
+import prelude.Data.Aeson as _A
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Alg:
+    """
+    data Alg = RSA1_5 | RSA_OAEP | RSA_OAEP_256 | A128KW | …
+    """
+    data RSA1_5()
+    data RSA_OAEP()
+    data RSA_OAEP_256()
+    data A128KW()
+    data A192KW()
+    data A256KW()
+    data Dir()
+    data ECDH_ES()
+    data ECDH_ES_A128KW()
+    data ECDH_ES_A192KW()
+    data ECDH_ES_A256KW()
+    data A128GCMKW()
+    data A192GCMKW()
+    data A256GCMKW()
+    data PBES2_HS256_A128KW()
+    data PBES2_HS384_A192KW()
+    data PBES2_HS512_A256KW()
+
+    with:
+        def __toJSON__(self) -> _A.Value = _A.String(_NAMES[type(self)])
+
+        @staticmethod
+        def __parseJSON__(v: _A.Value) -> Either[str, Alg] =
+            _A.withText("Alg", _named, v)
+
+
+_NAMES = {
+    RSA1_5: "RSA1_5",
+    RSA_OAEP: "RSA-OAEP",
+    RSA_OAEP_256: "RSA-OAEP-256",
+    A128KW: "A128KW",
+    A192KW: "A192KW",
+    A256KW: "A256KW",
+    Dir: "dir",
+    ECDH_ES: "ECDH-ES",
+    ECDH_ES_A128KW: "ECDH-ES+A128KW",
+    ECDH_ES_A192KW: "ECDH-ES+A192KW",
+    ECDH_ES_A256KW: "ECDH-ES+A256KW",
+    A128GCMKW: "A128GCMKW",
+    A192GCMKW: "A192GCMKW",
+    A256GCMKW: "A256GCMKW",
+    PBES2_HS256_A128KW: "PBES2-HS256+A128KW",
+    PBES2_HS384_A192KW: "PBES2-HS384+A192KW",
+    PBES2_HS512_A256KW: "PBES2-HS512+A256KW",
+}
+
+
+def _named(name: str) -> Either[str, Alg]:
+    found = [alg() for alg, other in _NAMES.items() if name == other]
+    return Right(found[0]) if found else Left(f"unrecognised value: {name}")
+
+
+__all__ = [
+    "Alg",
+    "RSA1_5",
+    "RSA_OAEP",
+    "RSA_OAEP_256",
+    "A128KW",
+    "A192KW",
+    "A256KW",
+    "Dir",
+    "ECDH_ES",
+    "ECDH_ES_A128KW",
+    "ECDH_ES_A192KW",
+    "ECDH_ES_A256KW",
+    "A128GCMKW",
+    "A192GCMKW",
+    "A256GCMKW",
+    "PBES2_HS256_A128KW",
+    "PBES2_HS384_A192KW",
+    "PBES2_HS512_A256KW",
+]

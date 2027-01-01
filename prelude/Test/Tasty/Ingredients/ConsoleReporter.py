@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ed9ea2
+# __coconut_hash__ = 0x7d64a13c
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/ConsoleReporter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -209,6 +209,9 @@ class Quiet(_coconut.NamedTuple("Quiet", [("isQuiet", 'bool')]), IsOption):  #70
         __replace__ = _coconut.data_copy_replace  #70 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (isQuiet,) = _coconut.data_field_getters(1)  #70 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #70 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #70 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #70 (line in Coconut source)
+        __iter_getitem__ = None  #70 (line in Coconut source)
     __optionName__ = "quiet"  #74 (line in Coconut source)
     __optionHelp__ = "Do not produce any output; indicate success only by the exit code"  #75 (line in Coconut source)
 
@@ -258,6 +261,9 @@ class HideSuccesses(_coconut.NamedTuple("HideSuccesses", [("isHiding", 'bool')])
         __replace__ = _coconut.data_copy_replace  #88 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (isHiding,) = _coconut.data_field_getters(1)  #88 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #88 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #88 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #88 (line in Coconut source)
+        __iter_getitem__ = None  #88 (line in Coconut source)
     __optionName__ = "hide-successes"  #92 (line in Coconut source)
     __optionHelp__ = "Do not print tests that passed successfully"  #93 (line in Coconut source)
 
@@ -309,6 +315,9 @@ class MinDurationToReport(_coconut.NamedTuple("MinDurationToReport", [("minDurat
         __replace__ = _coconut.data_copy_replace  #108 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (minDurationMicros,) = _coconut.data_field_getters(1)  #108 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #108 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #108 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #108 (line in Coconut source)
+        __iter_getitem__ = None  #108 (line in Coconut source)
     __optionName__ = "min-duration-to-report"  #112 (line in Coconut source)
     __optionHelp__ = (  #113 (line in Coconut source)
         "The minimum amount of time a test can take before tasty prints timing information"  #114 (line in Coconut source)
@@ -399,6 +408,9 @@ class Never(_coconut_union_UseColor, _coconut.collections.namedtuple("Never", ()
         __repr__ = _coconut.data_fields_repr  #136 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #136 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #136 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #136 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #136 (line in Coconut source)
+        __iter_getitem__ = None  #136 (line in Coconut source)
 
 class Always(_coconut_union_UseColor, _coconut.collections.namedtuple("Always", ()), _coconut.union_variant, IsOption):  #137 (line in Coconut source)
     __slots__ = ()  #137 (line in Coconut source)
@@ -419,6 +431,9 @@ class Always(_coconut_union_UseColor, _coconut.collections.namedtuple("Always", 
         __repr__ = _coconut.data_fields_repr  #137 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #137 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #137 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #137 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #137 (line in Coconut source)
+        __iter_getitem__ = None  #137 (line in Coconut source)
 
 class Auto(_coconut_union_UseColor, _coconut.collections.namedtuple("Auto", ()), _coconut.union_variant, IsOption):  #138 (line in Coconut source)
     __slots__ = ()  #138 (line in Coconut source)
@@ -439,6 +454,9 @@ class Auto(_coconut_union_UseColor, _coconut.collections.namedtuple("Auto", ()),
         __repr__ = _coconut.data_fields_repr  #138 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #138 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #138 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #138 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #138 (line in Coconut source)
+        __iter_getitem__ = None  #138 (line in Coconut source)
 
 if TYPE_CHECKING:  #131 (line in Coconut source)
     UseColor: _coconut.typing.TypeAlias = Never | Always | Auto  #131 (line in Coconut source)
@@ -527,6 +545,9 @@ class AnsiTricks(_coconut.NamedTuple("AnsiTricks", [("getAnsiTricks", 'bool')]),
         __replace__ = _coconut.data_copy_replace  #179 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAnsiTricks,) = _coconut.data_field_getters(1)  #179 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #179 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #179 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #179 (line in Coconut source)
+        __iter_getitem__ = None  #179 (line in Coconut source)
     __optionName__ = "ansi-tricks"  #183 (line in Coconut source)
     __optionHelp__ = (  #184 (line in Coconut source)
         "Enable various ANSI terminal tricks. Can be set to 'true' or 'false'.")  #185 (line in Coconut source)

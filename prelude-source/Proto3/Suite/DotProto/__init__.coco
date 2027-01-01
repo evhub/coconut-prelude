@@ -1,0 +1,21 @@
+"""
+Proto3.Suite.DotProto (the proto3-suite package): .proto files, as values. Its names are
+those of types in many other modules (String, Map, Optional), so it's meant to be
+imported qualified.
+
+- Parsing reads them, Rendering writes them, and AST has what's in them.
+- Generate makes Coconut's types from them; Proto3.Suite.Class makes them from types.
+"""
+
+import prelude.Proto3.Suite.DotProto.AST as _AST
+import prelude.Proto3.Suite.DotProto.Parsing as _Parsing
+import prelude.Proto3.Suite.DotProto.Rendering as _Rendering
+from prelude.Proto3.Suite.DotProto.AST import *  # NOQA (re-exported)
+from prelude.Proto3.Suite.DotProto.Parsing import *  # NOQA (re-exported)
+from prelude.Proto3.Suite.DotProto.Rendering import *  # NOQA (re-exported)
+
+__all__ = [
+    *_AST.__all__,
+    *_Parsing.__all__,
+    *_Rendering.__all__,
+]

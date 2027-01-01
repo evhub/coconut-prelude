@@ -1,0 +1,219 @@
+"""
+Text.DocLayout.ANSIFont: fonts of a terminal, and the escape sequences that
+switch to them.
+"""
+
+from prelude.base.deriving import deriving, Enum, Ord, Read
+from prelude.base.enum import fromEnum
+from prelude.base.types import Just, Maybe, Nothing, nothing
+
+
+@deriving(Ord, Read)
+union Weight:
+    """data Weight = Normal | Bold"""
+    data Normal()
+    data Bold()
+
+
+@deriving(Ord, Read)
+union Shape:
+    """data Shape = Roman | Italic"""
+    data Roman()
+    data Italic()
+
+
+@deriving(Ord, Read, Enum)
+union Color8:
+    """data Color8 = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White"""
+    data Black()
+    data Red()
+    data Green()
+    data Yellow()
+    data Blue()
+    data Magenta()
+    data Cyan()
+    data White()
+
+
+@deriving(Ord, Read)
+union Underline:
+    """data Underline = ULNone | ULSingle | ULDouble | ULCurly"""
+    data ULNone()
+    data ULSingle()
+    data ULDouble()
+    data ULCurly()
+
+
+@deriving(Ord, Read)
+union Strikeout:
+    """data Strikeout = Unstruck | Struck"""
+    data Unstruck()
+    data Struck()
+
+
+@deriving(Ord, Read)
+union Foreground:
+    """data Foreground = FGDefault | FG Color8"""
+    data FGDefault()
+    data FG(color: Color8)
+
+
+@deriving(Ord, Read)
+union Background:
+    """data Background = BGDefault | BG Color8"""
+    data BGDefault()
+    data BG(color: Color8)
+
+
+@deriving(Ord, Read)
+data Font(
+    ftWeight: Weight,
+    ftShape: Shape,
+    ftUnderline: Underline,
+    ftStrikeout: Strikeout,
+    ftForeground: Foreground,
+    ftBackground: Background,
+    ftLink: Maybe[str],
+):
+    """
+    data Font = Font
+      { ftWeight :: Weight
+      , ftShape :: Shape
+      , ftUnderline :: Underline
+      , ftStrikeout :: Strikeout
+      , ftForeground :: Foreground
+      , ftBackground :: Background
+      , ftLink :: Maybe Text }
+    """
+    __record_syntax__ = True
+
+
+#: baseFont :: Font
+baseFont = Font(
+    Normal(), Roman(), ULNone(), Unstruck(), FGDefault(), BGDefault(), nothing
+)
+
+
+@deriving(Ord, Read)
+union StyleReq:
+    """
+    data StyleReq
+      = RWeight Weight | RShape Shape | RForeground Foreground
+      | RBackground Background | RUnderline Underline | RStrikeout Strikeout
+    -- one thing to change about a font
+    """
+    data RWeight(weight: Weight)
+    data RShape(shape: Shape)
+    data RForeground(foreground: Foreground)
+    data RBackground(background: Background)
+    data RUnderline(underline: Underline)
+    data RStrikeout(strikeout: Strikeout)
+
+
+operator ~>
+
+
+case def (~>):
+    """
+    (~>) :: Font -> StyleReq -> Font
+    """
+    type(font: Font, style: StyleReq) -> Font
+    case(font, RWeight(x)) = font._replace(ftWeight=x)
+    case(font, RShape(x)) = font._replace(ftShape=x)
+    case(font, RForeground(x)) = font._replace(ftForeground=x)
+    case(font, RBackground(x)) = font._replace(ftBackground=x)
+    case(font, RUnderline(x)) = font._replace(ftUnderline=x)
+    case(font, RStrikeout(x)) = font._replace(ftStrikeout=x)
+
+
+case def _sgr:
+    """The number that switches to part of a font."""
+    type(part: (
+        Weight | Shape | Foreground | Background | Underline | Strikeout
+    )) -> str
+    case(Normal()) = "22"
+    case(Bold()) = "1"
+    case(Roman()) = "23"
+    case(Italic()) = "3"
+    case(FGDefault()) = "39"
+    case(FG(color)) = str(30 + fromEnum(color))
+    case(BGDefault()) = "49"
+    case(BG(color)) = str(40 + fromEnum(color))
+    case(ULNone()) = "24"
+    case(ULSingle()) = "4"
+    case(ULDouble()) = "21"
+    case(ULCurly()) = "4:3"
+    case(Unstruck()) = "29"
+    case(Struck()) = "9"
+
+
+def renderFont(font: Font) -> str =
+    """
+    renderFont :: (Semigroup a, IsString a) => Font -> a
+    -- the escape sequence that switches to a font
+    """
+    "\033[0m" if font == baseFont else "".join(
+        f"\033[{_sgr(part)}m" for part in (
+            font.ftWeight,
+            font.ftShape,
+            font.ftForeground,
+            font.ftBackground,
+            font.ftUnderline,
+            font.ftStrikeout,
+        )
+    )
+
+
+case def renderOSC8:
+    """
+    renderOSC8 :: (Semigroup a, IsString a) => Maybe a -> a
+    -- the escape sequence that starts a link, or that ends one
+    """
+    type(link: Maybe[str]) -> str
+    case(Nothing()) = "\033]8;;\033\\"
+    case(Just(link)) = f"\033]8;;{link}\033\\"
+
+
+__all__ = [
+    (~>).__name__,
+    "Weight",
+    "Normal",
+    "Bold",
+    "Shape",
+    "Roman",
+    "Italic",
+    "Color8",
+    "Black",
+    "Red",
+    "Green",
+    "Yellow",
+    "Blue",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Underline",
+    "ULNone",
+    "ULSingle",
+    "ULDouble",
+    "ULCurly",
+    "Strikeout",
+    "Unstruck",
+    "Struck",
+    "Foreground",
+    "FGDefault",
+    "FG",
+    "Background",
+    "BGDefault",
+    "BG",
+    "Font",
+    "baseFont",
+    "StyleReq",
+    "RWeight",
+    "RShape",
+    "RForeground",
+    "RBackground",
+    "RUnderline",
+    "RStrikeout",
+    "renderFont",
+    "renderOSC8",
+]

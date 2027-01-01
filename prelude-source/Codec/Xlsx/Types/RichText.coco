@@ -1,0 +1,93 @@
+"""
+Codec.Xlsx.Types.RichText (the xlsx package): text in a cell of which parts
+look different.
+
+    CellRich([RichTextRun("Very "), RichTextRun("bold", RunProperties(bold=True))])
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.Codec.Xlsx.Types.Internal import (
+    Content, Element, Part, Value, child, children, tag, text_element, text_in,
+)
+from prelude.Codec.Xlsx.Types.StyleSheet import (
+    Color, FontFamily, FontScheme, FontUnderline, FontVerticalAlignment,
+)
+
+
+@deriving(Ord)
+data RunProperties(
+    font: T.Annotated[str?, Value("rFont")] = None,
+    charset: T.Annotated[int?, Value()] = None,
+    fontFamily: T.Annotated[FontFamily?, Value("family")] = None,
+    bold: T.Annotated[bool?, Value("b")] = None,
+    italic: T.Annotated[bool?, Value("i")] = None,
+    strikeThrough: T.Annotated[bool?, Value("strike")] = None,
+    outline: T.Annotated[bool?, Value()] = None,
+    shadow: T.Annotated[bool?, Value()] = None,
+    condense: T.Annotated[bool?, Value()] = None,
+    extend: T.Annotated[bool?, Value()] = None,
+    color: Color? = None,
+    size: T.Annotated[float?, Value("sz")] = None,
+    underline: T.Annotated[FontUnderline?, Value("u", missing="single")] = None,
+    vertAlign: T.Annotated[FontVerticalAlignment?, Value()] = None,
+    scheme: T.Annotated[FontScheme?, Value()] = None,
+) from Part:
+    """
+    data RunProperties
+    -- a Monoid, in which what the second one says goes before the first
+    """
+
+    def __mappend__(self, other: RunProperties) -> RunProperties =
+        RunProperties(
+            *T.cast(T.Any, [a if b is None else b for a, b in zip(self, other)])
+        )
+
+    @staticmethod
+    def __mempty__() -> RunProperties = RunProperties()
+
+
+@deriving(Ord)
+data RichTextRun(
+    text: T.Annotated[str, Content("t")],
+    properties: RunProperties? = None,
+) from Part:
+    """
+    data RichTextRun
+    """
+
+    # (its properties have to come first)
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {},
+        "" if self.properties is None else self.properties.__toXML__("rPr"),
+        text_element("t", self.text),
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> RichTextRun = cls(
+        "".join(map(text_in, children(element, "t"))),
+        None if found is None else RunProperties.__fromXML__(found),
+    ) where:
+        found = child(element, "rPr")
+
+
+def applyRunProperties(properties: RunProperties, run: RichTextRun) -> RichTextRun =
+    """
+    applyRunProperties :: RunProperties -> RichTextRun -> RichTextRun
+    -- those that the run has already go before these
+    """
+    run._replace(
+        properties=(
+            properties if run.properties is None
+            else properties.__mappend__(run.properties)
+        ),
+    )
+
+
+__all__ = [
+    "RunProperties",
+    "RichTextRun",
+    "applyRunProperties",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x272cafb9
+# __coconut_hash__ = 0x325d1601
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -143,6 +143,9 @@ class NumThreads(_coconut.NamedTuple("NumThreads", [("getNumThreads", 'int')]), 
         __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getNumThreads,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #20 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #20 (line in Coconut source)
+        __iter_getitem__ = None  #20 (line in Coconut source)
     __optionName__ = "num-threads"  #26 (line in Coconut source)
     __optionHelp__ = "Number of threads to use for tests execution"  #27 (line in Coconut source)
 
@@ -257,6 +260,9 @@ class TimeoutAfter(_coconut_union_Timeout, _coconut.NamedTuple("TimeoutAfter", [
         __replace__ = _coconut.data_copy_replace  #58 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (micros, shown,) = _coconut.data_field_getters(2)  #58 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #58 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #58 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #58 (line in Coconut source)
+        __iter_getitem__ = None  #58 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('micros', 'shown'))  #58 (line in Coconut source)
 class NoTimeout(_coconut_union_Timeout, _coconut.collections.namedtuple("NoTimeout", ()), _coconut.union_variant, IsOption):  #59 (line in Coconut source)
     __slots__ = ()  #59 (line in Coconut source)
@@ -277,6 +283,9 @@ class NoTimeout(_coconut_union_Timeout, _coconut.collections.namedtuple("NoTimeo
         __repr__ = _coconut.data_fields_repr  #59 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #59 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #59 (line in Coconut source)
+        __iter_getitem__ = None  #59 (line in Coconut source)
 
 if TYPE_CHECKING:  #51 (line in Coconut source)
     Timeout: _coconut.typing.TypeAlias = TimeoutAfter | NoTimeout  #51 (line in Coconut source)
@@ -339,6 +348,9 @@ class HideProgress(_coconut.NamedTuple("HideProgress", [("getHideProgress", 'boo
         __replace__ = _coconut.data_copy_replace  #100 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getHideProgress,) = _coconut.data_field_getters(1)  #100 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #100 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #100 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #100 (line in Coconut source)
+        __iter_getitem__ = None  #100 (line in Coconut source)
     __optionName__ = "hide-progress"  #104 (line in Coconut source)
     __optionHelp__ = "Do not show progress"  #105 (line in Coconut source)
 

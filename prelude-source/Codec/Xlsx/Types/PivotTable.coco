@@ -1,0 +1,84 @@
+"""
+Codec.Xlsx.Types.PivotTable (the xlsx package): tables that summarize what's in
+a range of cells, whose first row has the names of its fields.
+
+    PivotTable(
+        "Sales", srcSheet="Data", srcRef="A1:C100", location="A3:D20",
+        fields=[PivotFieldInfo("Year"), PivotFieldInfo("Shop"), PivotFieldInfo("Sum")],
+        rowFields=[FieldPosition("Shop")], columnFields=[FieldPosition("Year")],
+        dataFields=[DataField("Sum", "Sum of sales")],
+    )
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Common import CellRef, CellValue, Range
+from prelude.Codec.Xlsx.Types.Internal import NONE, Codes
+
+type FieldSortType = T.Literal["manual", "ascending", "descending"]
+#: newtype PivotFieldName = PivotFieldName Text
+type PivotFieldName = str
+type ConsolidateFunction = T.Annotated[
+    T.Literal[
+        "average", "count", "countNums", "maximum", "minimum", "product", "stdDev",
+        "stdDevP", "sum", "variance", "varP",
+    ],
+    Codes({
+        "average": "average", "count": "count", "countNums": "countNums",
+        "maximum": "max", "minimum": "min", "product": "product", "stdDev": "stdDev",
+        "stdDevP": "stdDevp", "sum": "sum", "variance": "var", "varP": "varp",
+    }),
+]
+
+
+data PivotFieldInfo(
+    name: PivotFieldName?,
+    outline: bool = True,
+    sortType: FieldSortType = "manual",
+    hiddenItems: CellValue[] = NONE,
+):
+    """data PivotFieldInfo"""
+
+
+union PositionedField:
+    """
+    data PositionedField = DataPosition | FieldPosition PivotFieldName
+    -- DataPosition is where the names of the dataFields are, if there are several
+    """
+    data DataPosition()
+    data FieldPosition(name: PivotFieldName)
+
+
+data DataField(field: PivotFieldName, name: str, function: ConsolidateFunction = "sum"):
+    """data DataField"""
+
+
+data PivotTable(
+    name: str,
+    srcSheet: str,
+    srcRef: Range,
+    location: CellRef,
+    fields: PivotFieldInfo[],
+    rowFields: PositionedField[] = NONE,
+    columnFields: PositionedField[] = NONE,
+    dataFields: DataField[] = NONE,
+    dataCaption: str = "Values",
+    rowGrandTotals: bool = True,
+    columnGrandTotals: bool = True,
+    outline: bool = False,
+    outlineData: bool = False,
+):
+    """data PivotTable"""
+
+
+__all__ = [
+    "FieldSortType",
+    "PivotFieldName",
+    "ConsolidateFunction",
+    "PivotFieldInfo",
+    "PositionedField",
+    "DataPosition",
+    "FieldPosition",
+    "DataField",
+    "PivotTable",
+]

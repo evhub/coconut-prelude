@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3071324e
+# __coconut_hash__ = 0x7660b628
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Euterpea/Music.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -200,6 +200,9 @@ class PitchClass(_coconut.NamedTuple("PitchClass", [("name", 'str'), ("number", 
         __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, number,) = _coconut.data_field_getters(2)  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #50 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #50 (line in Coconut source)
+        __iter_getitem__ = None  #50 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'number'))  #50 (line in Coconut source)
 
 Cff: PitchClass = PitchClass("Cff", 0)  #57 (line in Coconut source)
@@ -309,6 +312,9 @@ class Mode(_coconut.NamedTuple("Mode", [("name", 'str'), ("number", 'int')]), _N
         __replace__ = _coconut.data_copy_replace  #100 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, number,) = _coconut.data_field_getters(2)  #100 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #100 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #100 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #100 (line in Coconut source)
+        __iter_getitem__ = None  #100 (line in Coconut source)
     __custom__ = "CustomMode"  #104 (line in Coconut source)
 
 
@@ -367,6 +373,9 @@ class InstrumentName(_coconut.NamedTuple("InstrumentName", [("name", 'str'), ("n
         __replace__ = _coconut.data_copy_replace  #121 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, number,) = _coconut.data_field_getters(2)  #121 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #121 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #121 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #121 (line in Coconut source)
+        __iter_getitem__ = None  #121 (line in Coconut source)
     __custom__ = "CustomInstrument"  #126 (line in Coconut source)
 
 
@@ -703,6 +712,9 @@ class StdLoudness(_coconut.NamedTuple("StdLoudness", [("name", 'str'), ("number"
         __replace__ = _coconut.data_copy_replace  #300 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, number,) = _coconut.data_field_getters(2)  #300 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #300 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #300 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #300 (line in Coconut source)
+        __iter_getitem__ = None  #300 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'number'))  #300 (line in Coconut source)
 
 PPP: StdLoudness = StdLoudness("PPP", 0)  #306 (line in Coconut source)
@@ -752,6 +764,9 @@ class NoteHead(_coconut.NamedTuple("NoteHead", [("name", 'str'), ("number", 'int
         __replace__ = _coconut.data_copy_replace  #317 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, number,) = _coconut.data_field_getters(2)  #317 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #317 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #317 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #317 (line in Coconut source)
+        __iter_getitem__ = None  #317 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'number'))  #317 (line in Coconut source)
 
 DiamondHead: NoteHead = NoteHead("DiamondHead", 0)  #323 (line in Coconut source)
@@ -4489,6 +4504,9 @@ class PercussionSound(_coconut.NamedTuple("PercussionSound", [("name", 'str'), (
         __replace__ = _coconut.data_copy_replace  #1177 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, number,) = _coconut.data_field_getters(2)  #1177 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #1177 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #1177 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #1177 (line in Coconut source)
+        __iter_getitem__ = None  #1177 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'number'))  #1177 (line in Coconut source)
 
 AcousticBassDrum: PercussionSound = PercussionSound("AcousticBassDrum", 0)  #1183 (line in Coconut source)

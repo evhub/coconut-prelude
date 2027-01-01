@@ -1,0 +1,279 @@
+"""
+Proto3.Suite.DotProto.AST (the proto3-suite package): what's in a .proto file.
+"""
+
+import typing as T
+
+from prelude.Proto3.Wire.Types import FieldNumber
+
+
+union DotProtoIdentifier:
+    """
+    data DotProtoIdentifier
+    """
+    data Single(name: str)
+    data Dots(path: T.Tuple[str, ...])
+    data Qualified(qualifier: DotProtoIdentifier, identifier: DotProtoIdentifier)
+    data Anonymous()
+
+
+union DotProtoValue:
+    """
+    data DotProtoValue
+    -- Aggregate isn't Haskell's: it's what's between the braces of a value with fields,
+    --  as google.api.http has them, which is kept as it is
+    """
+    data Identifier(identifier: DotProtoIdentifier)
+    data StringLit(string: str)
+    data IntLit(int_: int)
+    data FloatLit(float_: float)
+    data BoolLit(bool_: bool)
+    data Aggregate(text: str)
+
+
+data DotProtoOption(
+    dotProtoOptionIdentifier: DotProtoIdentifier,
+    dotProtoOptionValue: DotProtoValue,
+):
+    """
+    data DotProtoOption
+    """
+
+
+type DotProtoImportQualifier = T.Literal["public", "weak", ""]
+
+
+data DotProtoImport(
+    dotProtoImportQualifier: DotProtoImportQualifier,
+    dotProtoImportPath: str,
+):
+    """
+    data DotProtoImport
+    """
+
+
+union DotProtoPrimType:
+    """
+    data DotProtoPrimType
+    """
+    data Int32()
+    data Int64()
+    data SInt32()
+    data SInt64()
+    data UInt32()
+    data UInt64()
+    data Fixed32()
+    data Fixed64()
+    data SFixed32()
+    data SFixed64()
+    data String()
+    data Bytes()
+    data Bool()
+    data Float()
+    data Double()
+    data Named(name: DotProtoIdentifier)
+
+
+union DotProtoType:
+    """
+    data DotProtoType
+    """
+    data Prim(type_: DotProtoPrimType)
+    data Optional(type_: DotProtoPrimType)
+    data Repeated(type_: DotProtoPrimType)
+    data Map(key: DotProtoPrimType, value: DotProtoPrimType)
+
+
+data DotProtoField(
+    dotProtoFieldNumber: FieldNumber,
+    dotProtoFieldType: DotProtoType,
+    dotProtoFieldName: DotProtoIdentifier,
+    dotProtoFieldOptions: T.Tuple[DotProtoOption, ...] = (),
+    dotProtoFieldComment: str = "",
+):
+    """
+    data DotProtoField
+    """
+
+
+union DotProtoReservedField:
+    """
+    data DotProtoReservedField
+    """
+    data SingleField(number: int)
+    data FieldRange(start: int, end: int)
+    data ReservedIdentifier(name: str)
+
+
+union DotProtoEnumPart:
+    """
+    data DotProtoEnumPart
+    """
+
+    data DotProtoEnumField(
+        name: DotProtoIdentifier,
+        value: int,
+        options: T.Tuple[DotProtoOption, ...] = (),
+    )
+
+    data DotProtoEnumOption(option: DotProtoOption)
+    data DotProtoEnumReserved(fields: T.Tuple[DotProtoReservedField, ...])
+
+
+data RPCMethod(
+    rpcMethodName: DotProtoIdentifier,
+    rpcMethodRequestType: DotProtoIdentifier,
+    rpcMethodRequestStreaming: bool,
+    rpcMethodResponseType: DotProtoIdentifier,
+    rpcMethodResponseStreaming: bool,
+    rpcMethodOptions: T.Tuple[DotProtoOption, ...] = (),
+):
+    """
+    data RPCMethod
+    -- whether there's a stream of requests or of responses is a bool here
+    """
+
+
+union DotProtoServicePart:
+    """
+    data DotProtoServicePart
+    """
+    data DotProtoServiceRPCMethod(method: RPCMethod)
+    data DotProtoServiceOption(option: DotProtoOption)
+
+
+union DotProtoMessagePart:
+    """
+    data DotProtoMessagePart
+    """
+    data DotProtoMessageField(field: DotProtoField)
+
+    data DotProtoMessageOneOf(
+        name: DotProtoIdentifier,
+        fields: T.Tuple[DotProtoField, ...],
+    )
+
+    data DotProtoMessageDefinition(definition: DotProtoDefinition)
+    data DotProtoMessageReserved(reserved: T.Tuple[DotProtoReservedField, ...])
+    data DotProtoMessageOption(option: DotProtoOption)
+
+
+union DotProtoDefinition:
+    """
+    data DotProtoDefinition
+    -- each with a comment, and its name
+    """
+
+    data DotProtoMessage(
+        comment: str,
+        name: DotProtoIdentifier,
+        parts: T.Tuple[DotProtoMessagePart, ...],
+    )
+
+    data DotProtoEnum(
+        comment: str,
+        name: DotProtoIdentifier,
+        parts: T.Tuple[DotProtoEnumPart, ...],
+    )
+
+    data DotProtoService(
+        comment: str,
+        name: DotProtoIdentifier,
+        parts: T.Tuple[DotProtoServicePart, ...],
+    )
+
+
+data DotProto(
+    protoImports: T.Tuple[DotProtoImport, ...] = (),
+    protoOptions: T.Tuple[DotProtoOption, ...] = (),
+    protoPackage: DotProtoIdentifier? = None,
+    protoDefinitions: T.Tuple[DotProtoDefinition, ...] = (),
+):
+    """
+    data DotProto
+    """
+
+
+def identifier(name: str) -> DotProtoIdentifier =
+    """A name, which can have dots in it."""
+    Dots(parts) if len(parts) > 1 else Single(name) where:
+        parts = tuple(name.split("."))
+
+
+case def identifierText:
+    """A name as it's written."""
+    type(name: DotProtoIdentifier) -> str
+    case(Single(name)) = name
+    case(Dots(path)) = ".".join(path)
+    case(Qualified(qualifier, Anonymous())) = f"({identifierText(qualifier)})"
+    case(Qualified(qualifier, name)) = (
+        f"({identifierText(qualifier)}).{identifierText(name)}"
+    )
+    case(Anonymous()) = ""
+
+
+__all__ = [
+    "DotProtoIdentifier",
+    "Single",
+    "Dots",
+    "Qualified",
+    "Anonymous",
+    "DotProtoValue",
+    "Identifier",
+    "StringLit",
+    "IntLit",
+    "FloatLit",
+    "BoolLit",
+    "Aggregate",
+    "DotProtoOption",
+    "DotProtoImportQualifier",
+    "DotProtoImport",
+    "DotProtoPrimType",
+    "Int32",
+    "Int64",
+    "SInt32",
+    "SInt64",
+    "UInt32",
+    "UInt64",
+    "Fixed32",
+    "Fixed64",
+    "SFixed32",
+    "SFixed64",
+    "String",
+    "Bytes",
+    "Bool",
+    "Float",
+    "Double",
+    "Named",
+    "DotProtoType",
+    "Prim",
+    "Optional",
+    "Repeated",
+    "Map",
+    "DotProtoField",
+    "DotProtoReservedField",
+    "SingleField",
+    "FieldRange",
+    "ReservedIdentifier",
+    "DotProtoEnumPart",
+    "DotProtoEnumField",
+    "DotProtoEnumOption",
+    "DotProtoEnumReserved",
+    "RPCMethod",
+    "DotProtoServicePart",
+    "DotProtoServiceRPCMethod",
+    "DotProtoServiceOption",
+    "DotProtoMessagePart",
+    "DotProtoMessageField",
+    "DotProtoMessageOneOf",
+    "DotProtoMessageDefinition",
+    "DotProtoMessageReserved",
+    "DotProtoMessageOption",
+    "DotProtoDefinition",
+    "DotProtoMessage",
+    "DotProtoEnum",
+    "DotProtoService",
+    "DotProto",
+    "identifier",
+    "identifierText",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdd7fb496
+# __coconut_hash__ = 0x6828fa2a
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Test/Tasty/QuickCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -175,6 +175,9 @@ class QuickCheckTests(_coconut.NamedTuple("QuickCheckTests", [("getTests", 'int'
         __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getTests,) = _coconut.data_field_getters(1)  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #52 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #52 (line in Coconut source)
+        __iter_getitem__ = None  #52 (line in Coconut source)
     __optionName__ = "quickcheck-tests"  #56 (line in Coconut source)
     __optionHelp__ = "Number of test cases for QuickCheck to generate. Underscores accepted: e.g. 10_000_000"  #57 (line in Coconut source)
 
@@ -301,6 +304,9 @@ class QuickCheckReplayNone(_coconut_union_QuickCheckReplay, _coconut.collections
         __repr__ = _coconut.data_fields_repr  #83 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #83 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #83 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #83 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #83 (line in Coconut source)
+        __iter_getitem__ = None  #83 (line in Coconut source)
 
 class QuickCheckReplayLegacy(_coconut_union_QuickCheckReplay, _coconut.NamedTuple("QuickCheckReplayLegacy", [("seed", 'int')]), _coconut.union_variant, IsOption):  #84 (line in Coconut source)
     __slots__ = ()  #84 (line in Coconut source)
@@ -323,6 +329,9 @@ class QuickCheckReplayLegacy(_coconut_union_QuickCheckReplay, _coconut.NamedTupl
         __replace__ = _coconut.data_copy_replace  #84 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (seed,) = _coconut.data_field_getters(1)  #84 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #84 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #84 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #84 (line in Coconut source)
+        __iter_getitem__ = None  #84 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('seed',))  #84 (line in Coconut source)
 class ReplayCase(_coconut_union_QuickCheckReplay, _coconut.NamedTuple("ReplayCase", [("seed", 'int'), ("size", 'int')]), _coconut.union_variant, IsOption):  #85 (line in Coconut source)
     __slots__ = ()  #85 (line in Coconut source)
@@ -346,6 +355,9 @@ class ReplayCase(_coconut_union_QuickCheckReplay, _coconut.NamedTuple("ReplayCas
         __replace__ = _coconut.data_copy_replace  #85 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (seed, size,) = _coconut.data_field_getters(2)  #85 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #85 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #85 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #85 (line in Coconut source)
+        __iter_getitem__ = None  #85 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('seed', 'size'))  #85 (line in Coconut source)
 if TYPE_CHECKING:  #74 (line in Coconut source)
     QuickCheckReplay: _coconut.typing.TypeAlias = QuickCheckReplayNone | QuickCheckReplayLegacy | ReplayCase  #74 (line in Coconut source)
@@ -378,6 +390,9 @@ class QuickCheckShowReplay(_coconut.NamedTuple("QuickCheckShowReplay", [("isShow
         __replace__ = _coconut.data_copy_replace  #107 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (isShowing,) = _coconut.data_field_getters(1)  #107 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #107 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #107 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #107 (line in Coconut source)
+        __iter_getitem__ = None  #107 (line in Coconut source)
     __optionName__ = "quickcheck-show-replay"  #111 (line in Coconut source)
     __optionHelp__ = "Show a replay token for replaying tests"  #112 (line in Coconut source)
 
@@ -420,6 +435,9 @@ class QuickCheckMaxSize(_coconut.NamedTuple("QuickCheckMaxSize", [("getMaxSize",
         __replace__ = _coconut.data_copy_replace  #124 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMaxSize,) = _coconut.data_field_getters(1)  #124 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #124 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #124 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #124 (line in Coconut source)
+        __iter_getitem__ = None  #124 (line in Coconut source)
     __optionName__ = "quickcheck-max-size"  #128 (line in Coconut source)
     __optionHelp__ = "Size of the biggest test cases quickcheck generates"  #129 (line in Coconut source)
 
@@ -477,6 +495,9 @@ class QuickCheckMaxRatio(_coconut.NamedTuple("QuickCheckMaxRatio", [("getMaxRati
         __replace__ = _coconut.data_copy_replace  #149 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMaxRatio,) = _coconut.data_field_getters(1)  #149 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #149 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #149 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #149 (line in Coconut source)
+        __iter_getitem__ = None  #149 (line in Coconut source)
     __optionName__ = "quickcheck-max-ratio"  #153 (line in Coconut source)
     __optionHelp__ = (  #154 (line in Coconut source)
         "Maximum number of discarded tests per successful test before giving up")  #155 (line in Coconut source)
@@ -535,6 +556,9 @@ class QuickCheckVerbose(_coconut.NamedTuple("QuickCheckVerbose", [("isVerbose", 
         __replace__ = _coconut.data_copy_replace  #177 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (isVerbose,) = _coconut.data_field_getters(1)  #177 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #177 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #177 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #177 (line in Coconut source)
+        __iter_getitem__ = None  #177 (line in Coconut source)
     __optionName__ = "quickcheck-verbose"  #181 (line in Coconut source)
     __optionHelp__ = "Show the generated test cases"  #182 (line in Coconut source)
 
@@ -583,6 +607,9 @@ class QuickCheckMaxShrinks(_coconut.NamedTuple("QuickCheckMaxShrinks", [("getMax
         __replace__ = _coconut.data_copy_replace  #197 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMaxShrinks,) = _coconut.data_field_getters(1)  #197 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #197 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #197 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #197 (line in Coconut source)
+        __iter_getitem__ = None  #197 (line in Coconut source)
     __optionName__ = "quickcheck-shrinks"  #201 (line in Coconut source)
     __optionHelp__ = "Number of shrinks allowed before QuickCheck will fail a test"  #202 (line in Coconut source)
 
@@ -826,6 +853,9 @@ class QC(_coconut.NamedTuple("QC", [("prop", 'T.Any')]), IsTest):  #253 (line in
         __replace__ = _coconut.data_copy_replace  #253 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (prop,) = _coconut.data_field_getters(1)  #253 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #253 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #253 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #253 (line in Coconut source)
+        __iter_getitem__ = None  #253 (line in Coconut source)
     __testOptions__ = [  #257 (line in Coconut source)
         Option(QuickCheckTests),  #258 (line in Coconut source)
         Option(QuickCheckReplay),  #259 (line in Coconut source)

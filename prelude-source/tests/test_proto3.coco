@@ -1,0 +1,901 @@
+"""Tests of Protocol Buffers (Proto3.Wire and Proto3.Suite)."""
+
+import json
+import typing as T
+
+import pytest
+
+from prelude.base.classes import liftA2
+from prelude.base.io import unIO
+from prelude.base.types import Just, Left, Maybe, Right, nothing
+from prelude.Data.Int import Int32 as IntOf32
+from prelude.Data.Time.Clock import NominalDiffTime, UTCTime, posixSecondsToUTCTime
+import prelude.Proto3.Suite.DotProto as D
+from prelude.Proto3.Suite.DotProto.Generate import (
+    CompileArgs,
+    CompileError,
+    compileDotProto,
+    compileDotProtoFile,
+    compileDotProtoFileOrDie,
+    moduleName,
+    typeLikeName,
+)
+import prelude.Proto3.Suite.JSONPB as J
+from prelude.Proto3.Suite import *  # NOQA (all of it is tested)
+from prelude.Proto3.Wire.Class import toProtoEnumMay
+import prelude.Proto3.Wire.Decode as Decode
+import prelude.Proto3.Wire.Encode as Encode
+from prelude.Test.QuickCheck import isSuccess, quickCheckResult
+from prelude.tests.helpers import compiled, raised
+
+
+# Proto3.Wire:
+
+
+_ENCODED: T.List[(str; bytes; bytes)] = [
+    # (from the documentation of Haskell's)
+    ("int32", Encode.int32(1, 42), b"\b*"),
+    ("int64", Encode.int64(1, -42), b"\b\xd6\xff\xff\xff\xff\xff\xff\xff\xff\x01"),
+    ("uint32", Encode.uint32(1, 42), b"\b*"),
+    ("sint32", Encode.sint32(1, -42), b"\bS"),
+    ("sint32 max", Encode.sint32(1, 2**31 - 1), b"\b\xfe\xff\xff\xff\x0f"),
+    ("sint32 min", Encode.sint32(1, -(2**31)), b"\b\xff\xff\xff\xff\x0f"),
+    ("sint64 min", Encode.sint64(1, -(2**63)), b"\b" + b"\xff" * 9 + b"\x01"),
+    ("fixed32", Encode.fixed32(1, 42), b"\r*\0\0\0"),
+    ("fixed64", Encode.fixed64(1, 42), b"\t*\0\0\0\0\0\0\0"),
+    ("sfixed32", Encode.sfixed32(1, -2), b"\r\xfe\xff\xff\xff"),
+    ("sfixed64", Encode.sfixed64(1, -42), b"\t\xd6\xff\xff\xff\xff\xff\xff\xff"),
+    ("float", Encode.\float(1, 3.14), b"\r\xc3\xf5H@"),
+    ("double", Encode.double(1, 3.14), b"\t\x1f\x85\xebQ\xb8\x1e\t@"),
+    ("bool", Encode.\bool(1, True), b"\b\x01"),
+    ("text", Encode.text(1, "testing"), b"\n\atesting"),
+    ("nothing", Encode.bytesIfNonempty(1, b""), b""),
+    ("embedded", Encode.embedded(1, b""), b"\n\0"),
+    ("nothing embedded", Encode.embeddedIfNonempty(1, b""), b""),
+    (
+        "two embedded",
+        Encode.embedded(
+            1, Encode.text(1, "this message") + Encode.text(2, " is embedded")
+        ),
+        b"\n\x1c\n\fthis message\x12\f is embedded",
+    ),
+    (
+        "two in a list",
+        Encode.repeatedMessageBuilder([Encode.\bool(1, True), Encode.int32(2, 42)]),
+        b"\b\x01\x10*",
+    ),
+    ("packed", Encode.packedVarints(1, [42, -42]), b"\n\v*\xd6" + b"\xff" * 8 + b"\x01"),
+    (
+        "packed zigzags",
+        Encode.packedZigZags(1, [-42, 2**31 - 1, -(2**31)]),
+        b"\n\vS\xfe\xff\xff\xff\x0f\xff\xff\xff\xff\x0f",
+    ),
+    ("packed bools", Encode.packedBools(1, [True, False]), b"\n\x02\x01\0"),
+    ("packed fixed32", Encode.packedFixed32(1, [1, 2]), b"\n\b\x01\0\0\0\x02\0\0\0"),
+    ("packed fixed64", Encode.packedFixed64(1, [1]), b"\n\b\x01\0\0\0\0\0\0\0"),
+    ("packed sfixed32", Encode.packedSFixed32(1, [-2]), b"\n\x04\xfe\xff\xff\xff"),
+    ("packed sfixed64", Encode.packedSFixed64(1, [-2]), b"\n\b\xfe" + b"\xff" * 7),
+    ("packed floats", Encode.packedFloats(1, [1, 2]), b"\n\b\0\0\x80?\0\0\0@"),
+    ("packed doubles", Encode.packedDoubles(1, [2]), b"\n\b\0\0\0\0\0\0\0@"),
+]
+
+
+@pytest.mark.parametrize("name, got, expected", _ENCODED)
+def test_encode(name, got, expected) -> None:
+    assert got == expected
+
+
+def test_encode_checks_ranges() -> None:
+    thunks: T.List[() -> T.Any] = [
+        () => Encode.int32(1, 2**31),
+        () => Encode.uint32(1, -1),
+        () => Encode.fixed64(1, 2**64),
+        () => Encode.sint64(1, 2**63),
+    ]
+    assert [type(raised(thunk)) for thunk in thunks] == [OverflowError] * 4
+
+
+data EchoResponse(message: str, id: int)
+
+
+def test_decode() -> None:
+    parser = liftA2(
+        EchoResponse,
+        Decode.one(Decode.text, "") `Decode.at` 1,
+        Decode.one(Decode.uint64, 0) `Decode.at` 2,
+    )
+    echoed = Encode.text(1, "hi") + Encode.uint64(2, 7)
+    assert Decode.parse(parser, echoed) == Right(EchoResponse("hi", 7))
+    assert Decode.parse(parser, b"") == Right(EchoResponse("", 0))
+    # the last one counts:
+    assert Decode.parse(parser, echoed + Encode.uint64(2, 8)) == Right(
+        EchoResponse("hi", 8)
+    )
+    assert Decode.decodeWire(echoed) == Right([
+        (1, Decode.LengthDelimitedField(b"hi")), (2, Decode.VarintField(7)),
+    ])
+
+
+def _decoded(parser: T.Any, bs: bytes) -> T.Any = Decode.parse(parser `Decode.at` 1, bs)
+
+
+def test_decode_fields() -> None:
+    many = Encode.int32(1, 1) + Encode.int32(1, -2)
+    assert _decoded(Decode.repeated(Decode.int32), many) == Right([1, -2])
+    assert _decoded(Decode.optional(Decode.int32), many) == Right(Just(-2))
+    assert _decoded(Decode.optional(Decode.int32), b"") == Right(nothing)
+    packed = Encode.packedVarints(1, [3, 270])
+    assert _decoded(Decode.one(Decode.packedVarints, []), packed) == Right([3, 270])
+    floats = Encode.packedFloats(1, [0.5])
+    assert _decoded(Decode.one(Decode.packedFloats, []), floats) == Right([0.5])
+    inner = Decode.one(Decode.int32, 0) `Decode.at` 1
+    twice = Encode.embedded(1, Encode.int32(1, 3)) + Encode.embedded(
+        1, Encode.int32(2, 5)
+    )
+    assert _decoded(Decode.embedded(inner), twice) == Right(Just(3))
+    assert _decoded(Decode.repeated(Decode.embedded_(inner)), twice) == Right([3, 0])
+    options = Decode.oneof(nothing, [
+        (1, Decode.optional(Decode.text)), (2, Decode.optional(Decode.text)),
+    ])
+    assert Decode.parse(options, Encode.text(2, "b")) == Right(Just("b"))
+    assert Decode.parse(options, b"") == Right(nothing)
+
+
+def test_decode_errors() -> None:
+    wrong = _decoded(Decode.one(Decode.text, ""), Encode.int32(1, 3))
+    assert wrong == Left(Decode.WireTypeError(
+        "Wrong wiretype. Expected bytes but got VarintField(value=3)"
+    ))
+    bad = [b"\b", b"\n\x05ab", b"\r\0", b"\b" + b"\xff" * 10 + b"\x01", b"\x0b", b"\0\0"]
+    assert [
+        type(
+            T.cast(T.Any, Decode.parse(Decode.one(Decode.int32, 0) `Decode.at` 9, bs)).x
+        )
+        for bs in bad
+    ] == [Decode.BinaryError] * len(bad)
+    inside = _decoded(
+        Decode.embedded(Decode.one(Decode.text, "") `Decode.at` 1),
+        Encode.embedded(1, Encode.int32(1, 3)),
+    )
+    assert "embedded message: Wrong wiretype" in str(T.cast(T.Any, inside).x)
+    assert "UTF-8" in str(T.cast(T.Any, _decoded(
+        Decode.one(Decode.text, ""), Encode.byteString(1, b"\xff")
+    )).x)
+
+
+def test_fold_fields() -> None:
+    total = Decode.foldFields(
+        fd{1: (Decode.int32, (n, acc) => n + acc)},
+        0,
+        [
+            (1, Decode.VarintField(2)),
+            (5, Decode.VarintField(9)),
+            (1, Decode.VarintField(3)),
+        ],
+    )
+    assert total == Right(5)
+
+
+# Messages:
+
+
+union Suit:
+    data Hearts()
+    data Spades()
+    data Clubs()
+
+
+@protoNamed("gap", symbols=["NONE", "THREE"], values=[0, 3])
+union Gap:
+    data Gap0()
+    data Gap3()
+
+
+data Inner(name: str, level: sint32, kids: Inner[])
+
+
+union Contact:
+    data Email(email: str)
+    data Who(who: Inner)
+    data Number(number: int)
+
+
+data Everything(
+    a: int32,
+    b: int,
+    c: uint32,
+    d: uint64,
+    e: sint32,
+    f: sint64,
+    g: fixed32,
+    h: fixed64,
+    i: sfixed32,
+    j: sfixed64,
+    k: float32,
+    l: float,
+    m: bool,
+    n: str,
+    o: bytes,
+    p: Suit,
+    q: int32?,
+    r: sint64[],
+    s: str[],
+    t: T.Annotated[int32[], ProtoField(packed=False)],
+    u: Suit[],
+    v: T.Mapping[str, Inner],
+    w: Inner?,
+    x: Contact?,
+    y: UTCTime?,
+    z: NominalDiffTime?,
+    aa: StringValue,
+    bb: Int32Value,
+    cc: float32[],
+    dd: T.Mapping[int32, Suit],
+)
+
+
+def moment(nanos: int) -> UTCTime = posixSecondsToUTCTime(NominalDiffTime(nanos * 1000))
+
+
+_FULL = Everything(
+    -1,
+    2**40,
+    3,
+    2**64 - 1,
+    -5,
+    -6,
+    7,
+    8,
+    -9,
+    -10,
+    0.1,
+    12.5,
+    True,
+    "né",
+    b"\xff\0",
+    Spades(),
+    0, [-1, 1], ["", "a"], [1, -1], [Clubs(), Hearts()], {"k": Inner("", 0, [])},
+    Inner("w", -3, [Inner("x", 0, [])]), Who(Inner("me", 1, [])),
+    moment(1709209800500000000), NominalDiffTime(-1500000000 * 1000), "", 5, [1.5, -0.0],
+    {0: Spades()},
+)
+# (made by Google's implementation, of the same message)
+_FULL_BYTES = bytes.fromhex(
+    "08ffffffffffffffffff0110808080808020180320ffffffffffffffffff012809300b3d07000000"
+    + "4108000000000000004df7ffffff51f6ffffffffffffff5dcdcccc3d610000000000002940680172"
+    + "036ec3a97a02ff0080010188010092010201029a01009a010161a00101a001ffffffffffffffffff"
+    + "01aa01020200b201050a016b1200ba010a0a017710051a030a0178ca01060a026d651002da010c08"
+    + "c8f181af061080cab5ee01e2011608ffffffffffffffffff011080b6ca91feffffffff01ea0100f2"
+    + "01020805fa01080000c03f0000008082020408001001"
+)
+_FULL_JSON = r"""{
+ "a": -1,
+ "b": "1099511627776",
+ "c": 3,
+ "d": "18446744073709551615",
+ "e": -5,
+ "f": "-6",
+ "g": 7,
+ "h": "8",
+ "i": -9,
+ "j": "-10",
+ "k": 0.1,
+ "l": 12.5,
+ "m": true,
+ "n": "né",
+ "o": "/wA=",
+ "p": "Spades",
+ "q": 0,
+ "r": [
+  "-1",
+  "1"
+ ],
+ "s": [
+  "",
+  "a"
+ ],
+ "t": [
+  1,
+  -1
+ ],
+ "u": [
+  "Clubs",
+  "Hearts"
+ ],
+ "v": {
+  "k": {}
+ },
+ "w": {
+  "name": "w",
+  "level": -3,
+  "kids": [
+   {
+    "name": "x"
+   }
+  ]
+ },
+ "who": {
+  "name": "me",
+  "level": 1
+ },
+ "y": "2024-02-29T12:30:00.500Z",
+ "z": "-1.500s",
+ "aa": "",
+ "bb": 5,
+ "cc": [
+  1.5,
+  -0.0
+ ],
+ "dd": {
+  "0": "Spades"
+ }
+}"""
+
+
+def test_everything() -> None:
+    assert toLazyByteString(_FULL) == _FULL_BYTES
+    back = T.cast(Everything, T.cast(T.Any, fromByteString(Everything, _FULL_BYTES)).x)
+    assert back.k != 0.1 and abs(back.k - 0.1) < 1e-7
+    assert back._replace(k=0.1) == _FULL
+
+
+def test_defaults() -> None:
+    zero = def_(Everything)
+    assert toLazyByteString(zero) == b""
+    assert fromByteString(Everything, b"") == Right(zero)
+    assert (zero.a, zero.n, zero.p, zero.q, zero.r, zero.v) == (
+        0,
+        "",
+        Hearts(),
+        None,
+        [],
+        {},
+    )
+    assert zero.x is None and zero.aa is None
+    assert [isDefault(x) for x in (0, 1, "", -0.0, False, b"a")] == [
+        True, False, True, False, True, False,
+    ]
+    # what was sent although it's a default is still there, if it's optional:
+    sent = zero._replace(q=0, w=Inner("", 0, []), x=Number(0))
+    assert fromByteString(Everything, toLazyByteString(sent)) == Right(sent)
+
+
+data Trivial(trivialField: int32)
+data MultipleFields(a: float, b: float32, c: int32, d: int, e: str, f: bool)
+data SignedInts(a: sint32, b: sint64)
+
+
+data Nested_(
+    name: str,
+    n: int32,
+    packed: int32[],
+    unpacked: T.Annotated[int32[], ProtoField(packed=False)],
+)
+
+
+data WithNesting(nested: Nested_?)
+data WithNestingRepeated(nested: Nested_[])
+
+
+union SomeEnum:
+    data ENUM1()
+    data ENUM2()
+    data ENUM3()
+
+
+data WithEnum(enum_: SomeEnum)
+data WithRepetition(xs: int32[])
+data WithRepeatedSigned(a: sint32[], b: sint64[])
+data WithBytes(a: bytes, b: bytes[])
+
+
+_GOLDEN: T.List[(T.Any; str)] = [
+    (Trivial(123), "087b"),
+    (Trivial(-1), "08ffffffffffffffffff01"),
+    (
+        MultipleFields(1.23, -0.5, 123, 1234567890, "Hello, world!", True),
+        "09ae47e17a14aef33f15000000bf187b20d285d8cc042a0d48656c6c6f2c20776f726c64213001",
+    ),
+    (SignedInts(-42, -84), "085310a701"),
+    (WithNesting(Nested_("123abc", 123456, [], [])), "0a0c0a0631323361626310c0c407"),
+    (WithEnum(ENUM1()), ""),
+    (WithEnum(ENUM2()), "0801"),
+    (WithRepetition([1, 2, 3, 4, 5]), "0a050102030405"),
+    (WithBytes(b"abc", [b"abc", b"123"]), "0a0361626312036162631203313233"),
+    (
+        WithNestingRepeated([
+            Nested_("123abc", 123456, [1, 2, 3, 4], [5, 6, 7, 8]),
+            Nested_("abc123", 654321, [0, 9, 8, 7], [6, 5, 4, 3]),
+        ]),
+        "0a1a0a0631323361626310c0c4071a04010203042005200620072008"
+        + "0a1a0a0661626331323310f1f7271a04000908072006200520042003",
+    ),
+    (
+        WithRepeatedSigned(
+            [
+                0,
+                -1,
+                1,
+                -2,
+                2,
+                2**30 - 1,
+                -(2**30),
+                2**30,
+                -(2**30) - 1,
+                2**31 - 1,
+                -(2**31),
+            ],
+            [
+                0,
+                -1,
+                1,
+                -2,
+                2,
+                2**62 - 1,
+                -(2**62),
+                2**62,
+                -(2**62) - 1,
+                2**63 - 1,
+                -(2**63),
+            ],
+        ),
+        "0a230001020304feffffff07ffffffff0780808080088180808008feffffff0fffffffff0f"
+        + "123f0001020304feffffffffffffff7fffffffffffffffff7f8080808080808080800181808080"
+        + "808080808001feffffffffffffffff01ffffffffffffffffff01",
+    ),
+]
+
+
+@pytest.mark.parametrize("x, encoded", _GOLDEN)
+def test_golden(x, encoded) -> None:
+    """Haskell's files, and its types, from its tests."""
+    assert toLazyByteString(x) == bytes.fromhex(encoded)
+    assert fromByteString(type(x), bytes.fromhex(encoded)) == Right(x)
+
+
+data Small(
+    a: sint64,
+    b: str,
+    c: int[],
+    d: Maybe[bool],
+    e: T.Dict[str, float],
+    f: IntOf32,
+    g: Gap,
+)
+
+
+def test_round_trips() -> None:
+    def there_and_back(x: Small) -> bool =
+        fromByteString(Small, toLazyByteString(x)) == Right(x) and (
+            J.eitherDecode(Small, J.encode(J.jsonPBOptions, x)) == Right(x)
+        )
+
+    assert unIO(quickCheckResult(there_and_back)) |> isSuccess
+
+
+def test_other_writers() -> None:
+    """What's allowed, although nothing here writes it."""
+    # packed or not, whatever the type says, and in several pieces:
+    pieces = (
+        Encode.packedVarints(3, [1, 2])
+        + Encode.int64(3, 3)
+        + Encode.packedVarints(3, [4])
+    )
+    assert T.cast(T.Any, fromByteString(Nested_, pieces)).x.packed == [1, 2, 3, 4]
+    # fields that aren't known, and in another order:
+    more = Encode.text(99, "?") + Encode.int32(2, 5) + Encode.text(1, "a")
+    assert fromByteString(Nested_, more) == Right(Nested_("a", 5, [], []))
+    # a message in two pieces is merged:
+    twice = Encode.embedded(1, Encode.text(1, "a")) + Encode.embedded(
+        1, Encode.int32(2, 5)
+    )
+    assert fromByteString(WithNesting, twice) == Right(
+        WithNesting(Nested_("a", 5, [], []))
+    )
+    # the last of a oneof counts:
+    both = Encode.int64(26, 1) + Encode.text(24, "a@b")
+    assert T.cast(T.Any, fromByteString(Everything, both)).x.x == Email("a@b")
+    # an entry without its value:
+    entry = Encode.embedded(5, Encode.text(1, "k"))
+    assert T.cast(T.Any, fromByteString(Small, entry)).x.e == {"k": 0.0}
+
+
+def test_enums() -> None:
+    data Open(suit: Enumerated[Suit], suits: Enumerated[Suit][])
+
+    five = Encode.int32(1, 5) + Encode.packedVarints(2, [1, 7])
+    assert fromByteString(Open, five) == Right(Open(5, [Spades(), 7]))
+    assert toLazyByteString(Open(5, [Spades(), 7])) == five
+    closed = fromByteString(WithEnum, Encode.int32(1, 5))
+    assert "SomeEnum has nothing with the number 5" in str(T.cast(T.Any, closed).x)
+    assert enumerate_(Gap) == [("NONE", 0), ("THREE", 3)]
+    assert enumerate_(Suit) == [("Hearts", 0), ("Spades", 1), ("Clubs", 2)]
+    assert nameOf(Gap) == "gap"
+    assert toProtoEnumMay(bool, 1) == Just(True)
+
+
+def test_own_instances() -> None:
+    data Hex(digits: str):
+        def __encodeMessage__(self) -> bytes = Encode.byteString(
+            1, bytes.fromhex(self.digits)
+        )
+
+        @staticmethod
+        def __decodeMessage__(bs: bytes) -> Hex =
+            Hex(T.cast(T.Any, _decoded(Decode.one(Decode.byteString, b""), bs)).x.hex())
+
+        def __toJSONPB__(self, options: J.Options) -> str = self.digits
+
+        @staticmethod
+        def __parseJSONPB__(v: str) -> Hex = Hex(v)
+
+    data Holder(hex_: Hex, more: Hex[])
+
+    x = Holder(Hex("ff00"), [Hex("01")])
+    assert toLazyByteString(x) == b"\n\x04\n\x02\xff\0\x12\x03\n\x01\x01"
+    assert fromByteString(Holder, toLazyByteString(x)) == Right(x)
+    assert J.encode(J.jsonPBOptions, x) == b'{"hex":"ff00","more":["01"]}'
+    assert J.eitherDecode(Holder, J.encode(J.jsonPBOptions, x)) == Right(x)
+
+
+def test_mistakes() -> None:
+    data Unwritable(x: complex)
+
+    assert "MessageField" in str(raised(() => toLazyByteString(Unwritable(1j))))
+    assert raised(() => toLazyByteString(Trivial(2**31))) `isinstance` OverflowError
+    assert raised(() => toLazyByteString(def_(Everything)._replace(g=-1))) `isinstance` (
+        OverflowError
+    )
+    assert fromByteString(Trivial, b"\n\0") == Left(Decode.WireTypeError(
+        "Wrong wiretype. Expected varint but got LengthDelimitedField(value=b'')"
+    ))
+    assert fromB64(Trivial, b"CHs") == Right(Trivial(123))
+
+
+# JSON:
+
+
+def test_json() -> None:
+    assert json.loads(J.encode(J.jsonPBOptions, _FULL)) == json.loads(_FULL_JSON)
+    assert J.eitherDecode(Everything, _FULL_JSON) == Right(_FULL)
+
+
+data Names(
+    first_name: str,
+    lastName_: T.Annotated[str, ProtoField(name="LAST")],
+    pick: Contact?,
+)
+
+
+def test_json_options() -> None:
+    x = Names("Ada", "", Email("a@b"))
+    assert json.loads(J.encode(J.jsonPBOptions, x)) == {
+        "firstName": "Ada",
+        "email": "a@b",
+    }
+    assert json.loads(J.encode(J.defaultOptions, x)) == {
+        "firstName": "Ada", "LAST": "", "pick": {"email": "a@b"},
+    }
+    kept = J.Options(True, False, True)
+    assert json.loads(J.encode(kept, x)) == {
+        "first_name": "Ada",
+        "LAST": "",
+        "email": "a@b",
+    }
+    assert [
+        J.eitherDecode(Names, J.encode(options, x))
+        for options in (J.jsonPBOptions, J.defaultOptions, kept)
+    ] == [Right(x)] * 3
+
+
+def _read(tp: T.Any, v: T.Any) -> T.Any = J.eitherDecode(tp, json.dumps(v))
+
+
+def test_json_reading() -> None:
+    base = def_(Everything)
+    accepted: T.List[(T.Dict[str, T.Any]; T.Dict[str, T.Any])] = [
+        (
+            {"a": "5", "b": 6, "d": "7", "l": "1e3", "k": 3},
+            dict(a=5, b=6, d=7, l=1000.0, k=3.0),
+        ),
+        ({"a": 5.0, "o": "_-8", "p": 1}, dict(a=5, o=b"\xff\xef", p=Spades())),
+        ({"l": "-Infinity", "r": None, "p": None}, dict(l=float("-inf"))),
+        (
+            {"y": "2024-02-29T14:30:00.5+02:00", "z": "-1.5s"},
+            dict(y=moment(1709209800500000000), z=NominalDiffTime(-1500000000 * 1000)),
+        ),
+    ]
+    assert [_read(Everything, given) for given, _ in accepted] == [
+        Right(base._replace(**expected)) for _, expected in accepted
+    ]
+    rejected: T.List[(T.Any; str)] = [
+        ([], "expected an object for Everything, but got []"),
+        ({"a": 1.5}, "a: expected an integer, but got 1.5"),
+        ({"a": 2**31}, "a: 2147483648 doesn't fit into 32 bits"),
+        ({"a": True}, "a: expected a number, but got True"),
+        ({"m": 1}, "m: expected true or false, but got 1"),
+        ({"s": ["a", 1]}, "s: [1]: expected a string, but got 1"),
+        (
+            {"w": {"kids": [{"name": 1}]}},
+            "w: kids: [0]: name: expected a string, but got 1",
+        ),
+        (
+            {"p": "Diamonds"},
+            "p: expected one of Hearts, Spades, Clubs, but got 'Diamonds'",
+        ),
+        ({"o": "%"}, "o: expected a string in base 64, but got '%'"),
+        (
+            {"y": "today"},
+            "y: expected a moment such as 2024-02-29T12:30:00.5Z, but got 'today'",
+        ),
+        ({"z": 1}, "z: expected a duration such as 1.5s, but got 1"),
+        ({"v": []}, "v: expected an object, but got []"),
+        ({"r": {}}, "r: expected an array, but got {}"),
+    ]
+    assert [_read(Everything, given) for given, _ in rejected] == [
+        Left(problem) for _, problem in rejected
+    ]
+
+
+# .proto files:
+
+
+_PROTO = r"""syntax = "proto3";
+package shop.v1;
+import public "google/protobuf/any.proto";
+option java_package = "com.\x41\102c" "def\n";
+option optimize_for = SPEED;
+message Extra {
+  int32 n = 1;
+}
+message Outer {
+  option deprecated = true;
+  reserved 2, 9 to 11, 40 to 536870911;
+  reserved "foo", "bar";
+  message Nested {
+    enum E {
+      option allow_alias = true;
+      A = 0;
+      B = 1;
+      C = 1;
+      D = -5;
+    }
+    E e = 1 [deprecated = true, (my_opt) = "x]"];
+  }
+  Nested n = 1;
+  .shop.v1.Outer.Nested m = 3;
+  map<string, Nested.E> messages = 4;
+  repeated Nested optional_thing = 5;
+  optional string string = 6;
+  oneof pick {
+    string a = 7 [(extra) = {n: 3 s: "}"}];
+    .google.protobuf.Any b = 8;
+  }
+  int32 message = 12 [(extra).n = 3, json_name = "said"];
+  repeated int32 from = 14 [packed = false];
+}
+enum Neg {
+  reserved 5 to 2147483647;
+  Z = 0;
+}
+service Shop {
+  option deprecated = false;
+  rpc Go (stream Outer) returns (Extra);
+  rpc Og (Outer) returns (stream Extra) {
+    option idempotency_level = 1.5;
+  }
+}
+"""
+
+
+def proto(s: str) -> D.DotProto:
+    match D.parseProto(s):
+        case Right(x):
+            return x
+        case Left(problem):
+            raise AssertionError(str(problem))
+
+
+def test_parsing() -> None:
+    parsed = proto(_PROTO)
+    assert D.toProtoFileDef(parsed) == _PROTO.replace(
+        r'"com.\x41\102c" "def\n"', r'"com.ABcdef\n"'
+    )
+    assert parsed.protoPackage == D.Dots(("shop", "v1"))
+    assert parsed.protoImports == (
+        D.DotProtoImport("public", "google/protobuf/any.proto"),
+    )
+    assert parsed.protoDefinitions[0] == D.DotProtoMessage("", D.Single("Extra"), (
+        D.DotProtoMessageField(D.DotProtoField(1, D.Prim(D.Int32()), D.Single("n"))),
+    ))
+    loose = """/* a comment */ syntax = 'proto3'; // another
+    ;; message /* here */ A{;int32 a=0x1;;oneof b { } } extend google.protobuf.FieldOptions {
+    string my_opt = 50001; } ;"""
+    assert D.toProtoFileDef(proto(loose)) == """syntax = "proto3";
+message A {
+  int32 a = 1;
+  oneof b {
+  }
+}
+"""
+
+
+def test_parse_errors() -> None:
+    wrong = [
+        "message A {}",
+        'syntax = "proto2";',
+        'syntax = "proto3"; message A { int32 a; }',
+        'syntax = "proto3"; message A { int32 a = 1x; }',
+        'syntax = "proto3"; message A { int32 a = 1;',
+        'syntax = "proto3"; messageA {}',
+        'syntax = "proto3"; option a = "\n";',
+    ]
+    assert all(D.parseProto(s) `isinstance` Left for s in wrong)
+
+
+def test_rendering_options() -> None:
+    options = D.RenderingOptions(
+        roSelectorName=(message_name, name, number) => f"{D.identifierText(name)}_{number}",
+        roEnumMemberName=(enum_name, name) => (
+            f"{D.identifierText(enum_name)}_{D.identifierText(name)}"
+        ),
+    )
+    defs = [message(Trivial), enum(Suit)]
+    assert D.toProtoFile(options, D.packageFromDefs("p", defs)) == """syntax = "proto3";
+package p;
+message Trivial {
+  int32 trivialField_1 = 1;
+}
+enum Suit {
+  Suit_Hearts = 0;
+  Suit_Spades = 1;
+  Suit_Clubs = 2;
+}
+"""
+
+
+@protoNamed("order", comment="What someone\nwants.")
+data Order(
+    itemName: T.Annotated[
+        str, ProtoField(3, name="item_name", comment="as on the shelf")
+    ],
+    amounts: T.Annotated[sint32[], ProtoField(packed=False)],
+    to: Contact?,
+    when: UTCTime,
+    gap: Gap?,
+    note: StringValue,
+    prices: T.Mapping[str, float32],
+)
+
+
+def test_definitions() -> None:
+    assert D.toProtoFileDef(D.packageFromDefs("p", definitions(Order))) == """syntax = "proto3";
+package p;
+// What someone
+// wants.
+message order {
+  string item_name = 3;
+    // as on the shelf
+  repeated sint32 amounts = 4 [packed = false];
+  oneof to {
+    string email = 5;
+    Inner who = 6;
+    int64 number = 7;
+  }
+  google.protobuf.Timestamp when = 8;
+  optional gap gap = 9;
+  google.protobuf.StringValue note = 10;
+  map<string, float> prices = 11;
+}
+message Inner {
+  string name = 1;
+  sint32 level = 2;
+  repeated Inner kids = 3;
+}
+enum gap {
+  NONE = 0;
+  THREE = 3;
+}
+"""
+
+
+def test_generate(monkeypatch) -> None:
+    code = compileDotProto("shop.proto", proto(_PROTO))
+    assert """
+data Outer(
+    n: Outer_Nested? = None,
+    m: T.Annotated[Outer_Nested?, ProtoField(3)] = None,
+    messages: T.Mapping[str, Enumerated[Outer_Nested_E]] = frozendict(),
+    optional_thing: Outer_Nested[] = [],
+    string: str? = None,
+    pick: OuterPick? = None,
+    message: T.Annotated[int32, ProtoField(12, jsonName='said')] = 0,
+    from_: T.Annotated[int32[], ProtoField(14, name='from', packed=False)] = [],
+)
+""" in code
+    assert """
+data Shop(
+    Go: Outer$[] -> IO[Extra],
+    Og: Outer -> IO[Extra$[]],
+)
+""" in code
+    made = compiled(monkeypatch, code)
+    Outer = made["Outer"]
+    assert enumerate_(made["Outer_Nested_E"]) == [
+        ("A", 0),
+        ("B", 1),
+        ("C", 1),
+        ("D", -5),
+    ]
+    x = Outer(
+        m=made["Outer_Nested"](made["Outer_Nested_ED"]()),
+        messages={"k": made["Outer_Nested_EB"](), "l": 9},
+        pick=made["OuterPickB"](Any("t", b"v")),
+        message=3,
+        from_=[1, 2],
+    )
+    assert fromByteString(Outer, toLazyByteString(x)) == Right(x)
+    assert Outer() == def_(Outer)
+    assert json.loads(J.encode(J.jsonPBOptions, x))["said"] == 3
+    # (the types say what the file did, apart from names that were nested)
+    assert "  oneof pick {\n    string a = 7;\n    Any b = 8;\n  }\n" in D.toProtoFileDef(
+        D.packageFromDefs("p", definitions(Outer))
+    )
+
+
+def test_generate_files(monkeypatch, tmp_path) -> None:
+    (tmp_path / "in" / "a_b").mkdir(parents=True)
+    write = (path, text) => (tmp_path / "in" / path).write_text(
+        'syntax = "proto3";' + text
+    )
+    write("a_b/far.proto", "package a.far; message Far { int32 x = 1; }")
+    write(
+        "near.proto", 'package a; import public "a_b/far.proto"; enum List { NONE = 0; }'
+    )
+    write("main.proto", """package a.b;
+        import "near.proto"; import "google/protobuf/timestamp.proto";
+        message Main { far.Far far = 1; repeated List lists = 2; optional int64 n = 3;
+            google.protobuf.Timestamp at = 4; google.protobuf.BoolValue sure = 5; }""")
+    out = tmp_path / "out"
+    args = path => CompileArgs([str(tmp_path / "in")], path, str(out), "gen.")
+    assert [
+        unIO(compileDotProtoFile(args(path)))
+        for path in ("a_b/far.proto", "near.proto", "main.proto")
+    ] == [Right(())] * 3
+    main = (out / "Main.coco").read_text(encoding="utf-8")
+    assert main == '''"""Types from main.proto."""
+
+from gen.AB.Far import Far
+from gen.Near import List
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Proto3.Suite.Types import BoolValue, Enumerated
+
+
+data Main(
+    far: Far? = None,
+    lists: Enumerated[List][] = [],
+    n: int? = None,
+    at: UTCTime? = None,
+    sure: BoolValue = None,
+)
+'''
+    consume(
+        compiled(monkeypatch, (out / path).read_text(encoding="utf-8"), name)
+        for path, name in (("AB/Far.coco", "gen.AB.Far"), ("Near.coco", "gen.Near"))
+    )
+    Main = compiled(monkeypatch, main)["Main"]
+    x = Main(n=3, at=moment(5), sure=False)
+    assert fromByteString(Main, toLazyByteString(x)) == Right(x)
+
+
+def test_generate_errors(tmp_path) -> None:
+    go = text => raised(() => compileDotProto("x", proto('syntax = "proto3"; ' + text)))
+    assert str(go("message A { B b = 1; }")) == "there's no B in A"
+    assert "first value" in str(go("enum A { B = 1; }"))
+    args = CompileArgs([str(tmp_path)], "none.proto", str(tmp_path))
+    assert "can't find none.proto" in str(
+        T.cast(T.Any, unIO(compileDotProtoFile(args))).x
+    )
+    assert raised(() => unIO(compileDotProtoFileOrDie(args))) `isinstance` CompileError
+    assert moduleName("foo/bar_baz.proto") == "Foo.BarBaz"
+    assert typeLikeName("fooBar") == "FooBar"

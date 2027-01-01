@@ -1,0 +1,81 @@
+"""
+Text.Pandoc.JSON: filters, programs that change a document on its way through
+pandoc. With this in behead.coco, and a first line of #!/usr/bin/env coconut-run,
+"pandoc --filter ./behead.coco" makes small headers into text:
+    from prelude import unIO
+    from prelude.Text.Pandoc.JSON import *
+
+    case def behead:
+        type(block: Block) -> Block
+        case(Header(n, _, xs) if n >= 2) = Para([Emph(xs)])
+        case(x) = x
+
+    if __name__ == "__main__":
+        toJSONFilter(Block, behead) |> unIO
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import either, error, Just, Maybe, nothing, Unit
+from prelude.Data.ByteString import getContents, putStr
+from prelude.System.Environment import getArgs
+from prelude.Text.Pandoc.Definition import *  # NOQA (re-exported)
+from prelude.Text.Pandoc import Definition as _Definition
+from prelude.Text.Pandoc.Walk import walkM
+from prelude.typevars import TypeForm
+
+
+def _as_action(x: T.Any) -> T.Any = x if x `isinstance` Monadic else pure(x)
+
+
+def _each(func: T.Any -> T.Any, done: T.List[T.Any], xs: T.Any[]) -> T.Any =
+    """Replace each of xs by what func gives, or by everything in it if it's a list."""
+    pure(done) if not xs else _as_action(func(xs[0])).__bind__(y => _each(
+        func, [*done, *(y if y `isinstance` list else [y])], xs[1:]
+    ))
+
+
+def _filtered(tp: T.Any, func: T.Any -> T.Any, doc: Pandoc) -> T.Any =
+    """A document, after a filter (everything of these two types is in a list)."""
+    (
+        walkM(T.cast(T.Any, T.Sequence)[tp], _each$(func, []), doc) if tp in (
+            Inline,
+            Block,
+        ) else
+        walkM(tp, func ..> _as_action, doc)
+    )
+
+
+@do
+async def toJSONFilterWith[A](
+    tp: TypeForm[A],
+    func: Maybe[Format] -> (A -> T.Any),
+) -> IO[Unit]:
+    """
+    toJSONFilter :: (Walkable a Pandoc, MonadIO m) => (Maybe Format -> a -> b) -> m ()
+    -- a filter that depends on the format that's being written, which pandoc
+    --  gives it as an argument
+    """
+    args = await getArgs
+    given = await getContents
+    version, doc = either(error, ident, decodeVersioned(given))
+    form = Just(Format(args[0])) if args else nothing
+    changed = await _filtered(tp, T.cast(T.Any, func(form)), doc)
+    # (pandoc only reads a document from its own version of pandoc-types)
+    return putStr(encodePandoc(changed, version))
+
+
+def toJSONFilter[A](tp: TypeForm[A], func: A -> T.Any) -> IO[Unit] =
+    """
+    toJSONFilter :: (Walkable a Pandoc, MonadIO m) => (a -> b) -> m ()
+    -- where tp is the type that func takes, and b can be a, [a] (to replace
+    --  something by any number of others), m a, or m [a]. It reads a document's
+    --  JSON from stdin, and writes the document after func has changed it
+    """
+    toJSONFilterWith(tp, const(func))
+
+
+__all__ = [*_Definition.__all__, "toJSONFilter", "toJSONFilterWith"]

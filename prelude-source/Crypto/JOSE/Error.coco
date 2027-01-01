@@ -1,0 +1,158 @@
+"""
+Crypto.JOSE.Error (the jose package): what can go wrong, and the monad that it
+goes wrong in.
+
+    result = unIO(runJOSE(verifyClaims(settings, key, token)))
+    # Right(claims), or Left(JWTExpired()), for example
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, either, Left, Right
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT
+from prelude.Crypto.Error import (
+    CryptoError as _CryptoError,
+    CryptoFailable,
+    CryptoFailed,
+    CryptoPassed,
+)
+from prelude.Crypto.PubKey.RSA.Types import Error as _RSAError
+
+
+data InvalidNumberOfParts(expectedParts: int, actualParts: int):
+    """data InvalidNumberOfParts = InvalidNumberOfParts Natural Natural"""
+
+    def __show__(self) -> str = (
+        f"Expected {self.expectedParts} parts; got {self.actualParts}"
+    )
+
+
+data CompactTextError(part: int, reason: str):
+    """data CompactTextError = CompactTextError Natural UnicodeException"""
+
+    def __show__(self) -> str = f"Invalid text at part {self.part}: {self.reason}"
+
+
+union CompactDecodeError:
+    """
+    data CompactDecodeError = CompactInvalidNumberOfParts InvalidNumberOfParts | CompactInvalidText CompactTextError
+    """
+    data CompactInvalidNumberOfParts(parts: InvalidNumberOfParts)
+    data CompactInvalidText(text: CompactTextError)
+
+
+union Error:
+    """
+    data Error
+        = AlgorithmNotImplemented
+        | AlgorithmMismatch String    -- that algorithm can't be used with that key
+        | KeyMismatch Text            -- the wrong kind of key
+        | KeySizeTooSmall
+        | OtherPrimesNotSupported     -- an RSA key with more than two primes
+        | RSAError RSA.Error
+        | CryptoError CryptoError     -- here, CryptoFailure
+        | CompactDecodeError …        -- here, CompactDecodeFailure
+        | JSONDecodeError String
+        | NoUsableKeys
+        | JWSCritUnprotected
+        | JWSNoValidSignatures
+        | JWSInvalidSignature
+        | JWSNoSignatures
+    """
+    data AlgorithmNotImplemented()
+    data AlgorithmMismatch(message: str)
+    data KeyMismatch(message: str)
+    data KeySizeTooSmall()
+    data OtherPrimesNotSupported()
+    data RSAError(rsa: _RSAError)
+    data CryptoFailure(crypto: _CryptoError)
+    data CompactDecodeFailure(compact: CompactDecodeError)
+    data JSONDecodeError(message: str)
+    data NoUsableKeys()
+    data JWSCritUnprotected()
+    data JWSNoValidSignatures()
+    data JWSInvalidSignature()
+    data JWSNoSignatures()
+
+
+union JWTError:
+    """
+    data JWTError = JWTClaimsSetDecodeError String | JWTExpired | …
+    -- an Error is thrown as it is, without Haskell's JWSError around it
+    """
+    data JWTClaimsSetDecodeError(message: str)
+    data JWTExpired()
+    data JWTNotYetValid()
+    data JWTNotInIssuer()
+    data JWTNotInAudience()
+    data JWTIssuedAtFuture()
+
+
+data JOSE[A](unJOSE: ExceptT[Error | JWTError, IO, A]) from MonadNewtype[A]:
+    """
+    newtype JOSE e m a
+    -- a program that can go wrong, with throwError, and that liftIO works in
+    """
+
+
+def runJOSE[A](m: JOSE[A]) -> IO[Either[Error | JWTError, A]] =
+    """
+    runJOSE :: JOSE e m a -> m (Either e a)
+    """
+    runExceptT(JOSE.resolve(m).unJOSE)
+
+
+def failing[A](err: Error | JWTError) -> JOSE[A] =
+    """throwing :: MonadError e m => … -> m a"""
+    JOSE.over(throwError(err))
+
+
+def hoistEither[A](result: Either[T.Any, A]) -> JOSE[A] =
+    """liftEither :: MonadError e m => Either e a -> m a"""
+    either(failing, JOSE.__pure__, result)
+
+
+case def fromCryptoFailable[A]:
+    """What Crypto.Error's functions give, with an Error of this package."""
+    type(result: CryptoFailable[A]) -> Either[Error, A]
+    case(CryptoPassed(x)) = Right(x)
+    case(CryptoFailed(error)) = Left(CryptoFailure(error))
+
+
+__all__ = [
+    "InvalidNumberOfParts",
+    "CompactTextError",
+    "CompactDecodeError",
+    "CompactInvalidNumberOfParts",
+    "CompactInvalidText",
+    "Error",
+    "AlgorithmNotImplemented",
+    "AlgorithmMismatch",
+    "KeyMismatch",
+    "KeySizeTooSmall",
+    "OtherPrimesNotSupported",
+    "RSAError",
+    "CryptoFailure",
+    "CompactDecodeFailure",
+    "JSONDecodeError",
+    "NoUsableKeys",
+    "JWSCritUnprotected",
+    "JWSNoValidSignatures",
+    "JWSInvalidSignature",
+    "JWSNoSignatures",
+    "JWTError",
+    "JWTClaimsSetDecodeError",
+    "JWTExpired",
+    "JWTNotYetValid",
+    "JWTNotInIssuer",
+    "JWTNotInAudience",
+    "JWTIssuedAtFuture",
+    "JOSE",
+    "runJOSE",
+    "failing",
+    "hoistEither",
+    "fromCryptoFailable",
+]

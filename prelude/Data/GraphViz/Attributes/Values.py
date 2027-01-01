@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f21ce6a
+# __coconut_hash__ = 0xd83cf8df
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Data/GraphViz/Attributes/Values.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -272,6 +272,9 @@ class Point(_coconut.NamedTuple("Point", [("xCoord", 'float'), ("yCoord", 'float
         __replace__ = _coconut.data_copy_replace  #120 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (xCoord, yCoord, zCoord, forcePos,) = _coconut.data_field_getters(4)  #120 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #120 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #120 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #120 (line in Coconut source)
+        __iter_getitem__ = None  #120 (line in Coconut source)
     def __new__(cls,  #120 (line in Coconut source)
         xCoord: float,  #121 (line in Coconut source)
         yCoord: float,  #122 (line in Coconut source)
@@ -436,6 +439,9 @@ class Rect(_coconut.NamedTuple("Rect", [("lowerLeft", 'Point'), ("upperRight", '
         __replace__ = _coconut.data_copy_replace  #176 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (lowerLeft, upperRight,) = _coconut.data_field_getters(2)  #176 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #176 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #176 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #176 (line in Coconut source)
+        __iter_getitem__ = None  #176 (line in Coconut source)
 
     @_coconut_tco  #181 (line in Coconut source)
     def __unqtDot__(self) -> DotCode:  #181 (line in Coconut source)
@@ -777,6 +783,9 @@ class Spline(_coconut.NamedTuple("Spline", [("endPoint", 'Maybe[Point]'), ("star
         __replace__ = _coconut.data_copy_replace  #265 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (endPoint, startPoint, splinePoints,) = _coconut.data_field_getters(3)  #265 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #265 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #265 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #265 (line in Coconut source)
+        __iter_getitem__ = None  #265 (line in Coconut source)
 
     @_coconut_tco  #275 (line in Coconut source)
     def __unqtDot__(self) -> DotCode:  #275 (line in Coconut source)
@@ -1032,6 +1041,9 @@ class VP(_coconut.NamedTuple("VP", [("wVal", 'float'), ("hVal", 'float'), ("zVal
         __replace__ = _coconut.data_copy_replace  #339 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (wVal, hVal, zVal, focus,) = _coconut.data_field_getters(4)  #339 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #339 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #339 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #339 (line in Coconut source)
+        __iter_getitem__ = None  #339 (line in Coconut source)
     def __new__(cls,  #339 (line in Coconut source)
         wVal: float,  #340 (line in Coconut source)
         hVal: float,  #341 (line in Coconut source)

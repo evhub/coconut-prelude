@@ -1,0 +1,243 @@
+"""
+A trip's expenses as a spreadsheet (Codec.Xlsx), with what everybody has paid
+added up by formulas and drawn in a chart:
+
+    python -m prelude.examples.expenses trip.csv trip.xlsx
+
+where trip.csv has the columns day, who, what, and amount. Once it's been
+looked through, corrected, and added to in Excel or LibreOffice, this tells
+who has to pay whom for everyone to have paid the same:
+
+    python -m prelude.examples.expenses trip.xlsx
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Codec.Xlsx import (
+    Anchor,
+    BarChart,
+    BarSeries,
+    Cell,
+    CellDouble,
+    CellText,
+    ChartSpace,
+    Color,
+    ColumnsProperties,
+    DataLblProps,
+    Drawing,
+    Fill,
+    FillPattern,
+    Font,
+    OneCellAnchor,
+    Pane,
+    ShapeProperties,
+    SheetView,
+    UserNumberFormat,
+    Xlsx,
+    atSheet,
+    cmSize2D,
+    dateFromNumber,
+    dateToNumber,
+    fromXlsx,
+    graphic,
+    minimalStyleSheet,
+    simpleCellFormula,
+    solidRgb,
+    toRows,
+    toXlsx,
+    unqMarker,
+    wsColumnsProperties,
+    wsDrawing,
+    wsSheetViews,
+)
+from prelude.Codec.Xlsx.Formatted import Format, FormattedCell, formatWorkbook
+from prelude.Control.Lens import operator %~, operator .~, operator ?~
+from prelude.Control.Lens import mapped
+import prelude.Data.ByteString as B
+import prelude.Data.Csv as C
+from prelude.Data.List import nub
+import prelude.Data.Map as Map
+from prelude.Data.Time import (
+    Day,
+    UTCTime,
+    defaultTimeLocale,
+    parseTimeM,
+    secondsToDiffTime,
+)
+from prelude.Data.Time.Clock.POSIX import getPOSIXTime
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+from prelude.Text.Printf import printfString
+
+
+data Expense(day: Day, who: str, what: str, amount: float)
+
+
+# From a file with commas in it:
+
+
+data Line(day: str, who: str, what: str, amount: float)
+
+
+def expenses_in(csv: bytes) -> Either[str, T.List[Expense]] =
+    """The expenses in a CSV file, or what's wrong with it."""
+    C.decodeByName(Line, csv).__bind__(found => mapM(expense_in, found[1]))
+
+
+def expense_in(line: Line) -> Either[str, Expense] =
+    maybe(
+        Left(f"{line.day!r} isn't a day, such as 2027-01-31"),
+        day => Right(Expense(day, line.who, line.what, line.amount)),
+        parseTimeM(Day, True, defaultTimeLocale, "%Y-%m-%d", line.day),
+    )
+
+
+# To a workbook:
+
+heading = Format(
+    font=Font(bold=True, color=Color(rgb="FFFFFFFF")),
+    fill=Fill(FillPattern("solid", fgColor=Color(rgb="FF305496"))),
+)
+money = Format(numberFormat=UserNumberFormat("#,##0.00"))
+date = Format(numberFormat=UserNumberFormat("yyyy-mm-dd"))
+
+
+def table(
+    headings: str[],
+    rows: FormattedCell[][],
+) -> Map.Map[(int; int), FormattedCell] =
+    frozendict({
+        (i, j): cell
+        for i, row in enumerate([[text_cell(x, heading) for x in headings], *rows], 1)
+        for j, cell in enumerate(row, 1)
+    })
+
+
+def text_cell(text: str, format_: Format = Format()) -> FormattedCell =
+    FormattedCell(Cell(value=CellText(text)), format_)
+
+
+def workbook(expenses: Expense[]) -> Xlsx:
+    people = nub([x.who for x in expenses])
+    lines = [
+        [
+            FormattedCell(Cell(value=CellDouble(day_number(x.day))), date),
+            text_cell(x.who),
+            text_cell(x.what),
+            FormattedCell(Cell(value=CellDouble(x.amount)), money),
+        ] for x in expenses
+    ]
+    # (all of the two columns, so that what's added later counts too)
+    sums = [
+        [text_cell(who), FormattedCell(Cell(formula=simpleCellFormula(
+            f"SUMIF(Expenses!B:B,A{i},Expenses!D:D)"
+        )), money)] for i, who in enumerate(people, 2)
+    ]
+    # (a bar for each of them, with their name above it)
+    chart = ChartSpace(charts=[BarChart("col", [
+        BarSeries(
+            f"Paid!$A${i}", ShapeProperties(fill=solidRgb("257DE0")),
+            DataLblProps(showSerName=True), f"Paid!$B${i}:$B${i}",
+        ) for i, _ in enumerate(people, 2)
+    ])])
+    return (
+        formatWorkbook([
+            ("Expenses", table(["Day", "Who", "What", "Amount"], lines)),
+            ("Paid", table(["Who", "Paid"], sums)),
+        ], minimalStyleSheet)
+        |> (atSheet("Expenses") .. mapped) %~ (
+            # (the first row stays where it is when the others are scrolled)
+            (
+                wsSheetViews
+                ?~ [SheetView(pane=Pane(ySplit=1, topLeftCell="A2", state="frozen"))]
+            )
+            ..> (wsColumnsProperties .~ [
+                ColumnsProperties(1, 2, 12), ColumnsProperties(3, 3, 30),
+            ])
+        )
+        |> (atSheet("Paid") .. mapped .. wsDrawing) ?~ Drawing([
+            Anchor(
+                OneCellAnchor(unqMarker((3, 0), (0, 0)), cmSize2D(12, 8)),
+                graphic(1, chart),
+            )
+        ])
+    )
+
+
+def day_number(day: Day) -> float = dateToNumber(
+    Xlsx().dateBase, UTCTime(day, secondsToDiffTime(0))
+)
+
+
+# And back:
+
+
+def expenses_from(xlsx: Xlsx) -> T.List[Expense] =
+    """The rows of the first sheet that have everything."""
+    [
+        Expense(
+            dateFromNumber(xlsx.dateBase, day.number).utctDay,
+            who.text,
+            what.text,
+            amount.number,
+        )
+        for _, cells in toRows(xlsx.sheets[0][1].cells)
+        for day, who, what, amount in [
+            [dict(cells).get(i, Cell()).value for i in range(1, 5)]
+        ]
+        if day `isinstance` CellDouble and who `isinstance` CellText
+        and what `isinstance` CellText and amount `isinstance` CellDouble
+    ]
+
+
+def payments(expenses: Expense[]) -> T.List[(str; str; float)]:
+    """Who has to pay whom how much, with the fewest payments that are easy to find."""
+    paid = Map.fromListWith((+), [(x.who, round(x.amount * 100)) for x in expenses])
+    share = sum(paid.values()) / max(1, len(paid))
+    return settle([(round(cents - share), who) for who, cents in paid.items()])
+
+
+case def settle:
+    """The one who owes the most pays the one who's owed the most, and so on."""
+    type(balances: (int; str)[]) -> T.List[(str; str; float)]
+    case([] or [_]) = []
+    case(balances):
+        (least, payer), *others, (most, receiver) = sorted(balances)
+        cents = min(-least, most)
+        if cents <= 0:
+            return []
+        rest = [(least + cents, payer), *others, (most - cents, receiver)]
+        return [(payer, receiver, cents / 100), *settle([x for x in rest if x[0] != 0])]
+
+
+# The program:
+
+
+@do
+async def make(csv: str, xlsx: str) -> IO[Unit]:
+    match expenses_in(await B.readFile(csv)):
+        case Left(problem):
+            return die(f"{csv}: {problem}")
+        case Right(expenses):
+            now = await getPOSIXTime
+            return B.writeFile(xlsx, fromXlsx(now, workbook(expenses)))
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case [xlsx]:
+            contents = await B.readFile(xlsx)
+            return mapM_(
+                payment => putStrLn(printfString("%s pays %s %.2f", *payment)),
+                payments(expenses_from(toXlsx(contents))),
+            )
+        case [csv, xlsx]:
+            return make(csv, xlsx)
+        case _:
+            return die("usage: expenses CSV XLSX, or expenses XLSX")
+
+
+if __name__ == "__main__":
+    unIO(main())

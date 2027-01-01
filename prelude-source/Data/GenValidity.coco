@@ -1,0 +1,123 @@
+"""
+Data.GenValidity: random values that are valid, by Data.Validity, and properties
+that functions make valid ones (the genvalidity, genvalidity-property, and
+genvalidity-hspec packages):
+    quickCheck(producesValid(negate, int))
+    quickCheck(forAllValid(Shift, shift => shift.end > shift.start))
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Nothing
+from prelude.Data.Validity import isInvalid, isValid, prettyValidate
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    counterexample,
+    forAllShrink,
+    Gen,
+    listOf,
+    Property,
+    shrink,
+    suchThat,
+)
+from prelude.typevars import TypeForm
+
+
+def genValid[A](tp: TypeForm[A]) -> Gen[A] =
+    """
+    genValid :: GenValid a => Gen a
+    -- arbitrary values of a type, without those that aren't valid
+    """
+    suchThat(arbitrary(tp), isValid)
+
+
+def genInvalid[A](tp: TypeForm[A]) -> Gen[A] =
+    """genInvalid :: GenInvalid a => Gen a"""
+    suchThat(arbitrary(tp), isInvalid)
+
+
+def shrinkValid[A](tp: TypeForm[A], x: A) -> A$[] =
+    """
+    shrinkValid :: GenValid a => a -> [a]
+    """
+    filter(isValid, shrink(tp, x))
+
+
+def genValids[A](tp: TypeForm[A]) -> Gen[T.List[A]] =
+    """genValid :: GenValid a => Gen [a]"""
+    listOf(genValid(tp)).__fmap__(list)
+
+
+def forAllValid[A](tp: TypeForm[A], func: A -> T.Any) -> Property =
+    """
+    forAllValid :: (Show a, GenValid a, Testable prop) => (a -> prop) -> Property
+    """
+    forAllShrink(genValid(tp), shrinkValid$(tp), func)
+
+
+def _valid_result(x: T.Any) -> T.Any:
+    """That something is valid, or else what's wrong with it."""
+    match prettyValidate(x):
+        case Left(message):
+            return counterexample(message, False)
+        case _:
+            return True
+
+
+def shouldBeValid(x: T.Any) -> T.Any =
+    """
+    shouldBeValid :: (Show a, Validity a) => a -> Expectation
+    -- as a property, which says what's wrong with x
+    """
+    _valid_result(x)
+
+
+def producesValid[A](func: A -> T.Any, tp: TypeForm[A]) -> Property =
+    """
+    producesValid :: (Show a, Show b, GenValid a, Validity b) => (a -> b) -> Property
+    -- that func gives something valid for anything valid of type tp
+    """
+    forAllValid(tp, func ..> _valid_result)
+
+
+def producesValid2[A, B](
+    func: (A, B) -> T.Any,
+    tp: TypeForm[A],
+    other: TypeForm[B],
+) -> Property =
+    """producesValid2 :: … => (a -> b -> c) -> Property"""
+    forAllValid(tp, x => producesValid(func$(x), other))
+
+
+def producesValid3[A, B, C](
+    func: (A, B, C) -> T.Any,
+    tp: TypeForm[A],
+    other: TypeForm[B],
+    third: TypeForm[C],
+) -> Property =
+    """producesValid3 :: … => (a -> b -> c -> d) -> Property"""
+    forAllValid(tp, x => producesValid2(func$(x), other, third))
+
+
+def validIfSucceeds[A](func: A -> T.Any, tp: TypeForm[A]) -> Property =
+    """
+    validIfSucceeds :: … => (a -> f b) -> Property
+    -- that func gives something valid, unless it gives Nothing or a Left
+    """
+    forAllValid(
+        tp, func ..> (y => y `isinstance` (Nothing, Left) or _valid_result(y))
+    )
+
+
+__all__ = [
+    "genValid",
+    "genInvalid",
+    "shrinkValid",
+    "genValids",
+    "forAllValid",
+    "shouldBeValid",
+    "producesValid",
+    "producesValid2",
+    "producesValid3",
+    "validIfSucceeds",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5557387
+# __coconut_hash__ = 0x594497b1
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_base_modules.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -608,36 +608,44 @@ if TYPE_CHECKING:  #432 (line in Coconut source)
 else:  #432 (line in Coconut source)
     _Mixed = _coconut_type_alias('_Mixed', '(_coconut.typing.Tuple[int, Sum[int]])', _coconut.globals())  #432 (line in Coconut source)
 
+if TYPE_CHECKING:  #433 (line in Coconut source)
+    _Noted = _coconut.TypeAliasType("_Noted", 'T.Annotated[Sum[int], "a note"]')  # type: _coconut.typing.TypeAlias  #433 (line in Coconut source)
+else:  #433 (line in Coconut source)
+    _Noted = _coconut_type_alias('_Noted', 'T.Annotated[Sum[int], "a note"]', _coconut.globals())  #433 (line in Coconut source)
 
 
-def test_type_aliases_as_types() -> None:  #435 (line in Coconut source)
-    from prelude.util import unalias  #436 (line in Coconut source)
-    from prelude.util import type_parts  #436 (line in Coconut source)
-    from prelude.Data.Coerce import coerce  #437 (line in Coconut source)
-    from prelude.Data.Typeable import typeRep  #438 (line in Coconut source)
-    from prelude.Data.Typeable import cast  #438 (line in Coconut source)
-    from prelude.System.Random import random  #439 (line in Coconut source)
-    from prelude.System.Random import mkStdGen  #439 (line in Coconut source)
-    from prelude.Data.Aeson import decode  #440 (line in Coconut source)
 
-    def inc(x: int) -> int:  #442 (line in Coconut source)
-        return x + 1  #442 (line in Coconut source)
+def test_type_aliases_as_types() -> None:  #436 (line in Coconut source)
+    from prelude.util import unalias  #437 (line in Coconut source)
+    from prelude.util import type_parts  #437 (line in Coconut source)
+    from prelude.Data.Coerce import coerce  #438 (line in Coconut source)
+    from prelude.Data.Typeable import typeRep  #439 (line in Coconut source)
+    from prelude.Data.Typeable import cast  #439 (line in Coconut source)
+    from prelude.System.Random import random  #440 (line in Coconut source)
+    from prelude.System.Random import mkStdGen  #440 (line in Coconut source)
+    from prelude.Data.Aeson import decode  #441 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #442 (line in Coconut source)
+    def inc(x: int) -> int:  #443 (line in Coconut source)
+        return x + 1  #443 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(inc, None, lambda: {"int": lambda: int})  #443 (line in Coconut source)
 
 
-    assert unalias(_Pair[int]) == T.Tuple[int, int] and unalias(int) is int  #444 (line in Coconut source)
-    assert type_parts(Maybe[int]) == (Maybe, (int,))  #445 (line in Coconut source)
-    assert coerce(_Mixed, (1, 2)) == (1, Sum(2))  #446 (line in Coconut source)
-    assert coerce(_Pair[Sum[int]], (1, 2)) == (Sum(1), Sum(2))  #447 (line in Coconut source)
-    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[int], Sum[int]]  #448 (line in Coconut source)
-    assert coerce(_coconut.Annotated['_coconut.typing.Callable[[int], Sum[int]]', _coconut_type_expr_1], inc)(1) == Sum(2)  #448 (line in Coconut source)
-    assert show(typeRep(_Mixed)) == "(Integer,Sum Integer)"  #449 (line in Coconut source)
-    _coconut_type_expr_2 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[int], Sum[int]]  #450 (line in Coconut source)
-    assert show(typeRep(_coconut.Annotated['_coconut.typing.Callable[[int], Sum[int]]', _coconut_type_expr_2])) == "Integer -> Sum Integer"  #450 (line in Coconut source)
-    assert cast(_Pair[int], (1, 2)) == Just((1, 2))  #451 (line in Coconut source)
-    assert (isinstance)(random(_Pair[bool], mkStdGen(1))[0], tuple)  #452 (line in Coconut source)
-    assert decode(Maybe[int], "3") == Just(Just(3))  #453 (line in Coconut source)
-    assert decode(_Pair[int], "[1,2]") == Just((1, 2))  #454 (line in Coconut source)
+    assert unalias(_Pair[int]) == T.Tuple[int, int] and unalias(int) is int  #445 (line in Coconut source)
+    assert type_parts(Maybe[int]) == (Maybe, (int,))  #446 (line in Coconut source)
+    assert unalias(_Noted) == Sum[int] and unalias(_Noted, True).__metadata__ == (  #447 (line in Coconut source)
+        "a note",)  #448 (line in Coconut source)
+    assert coerce(_Noted, 1) == Sum(1) and decode(_Noted, "1") == Just(Sum(1))  #450 (line in Coconut source)
+    assert coerce(_Mixed, (1, 2)) == (1, Sum(2))  #451 (line in Coconut source)
+    assert coerce(_Pair[Sum[int]], (1, 2)) == (Sum(1), Sum(2))  #452 (line in Coconut source)
+    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[int], Sum[int]]  #453 (line in Coconut source)
+    assert coerce(_coconut.Annotated['_coconut.typing.Callable[[int], Sum[int]]', _coconut_type_expr_1], inc)(1) == Sum(2)  #453 (line in Coconut source)
+    assert show(typeRep(_Mixed)) == "(Integer,Sum Integer)"  #454 (line in Coconut source)
+    _coconut_type_expr_2 = lambda: not TYPE_CHECKING and _coconut.typing.Callable[[int], Sum[int]]  #455 (line in Coconut source)
+    assert show(typeRep(_coconut.Annotated['_coconut.typing.Callable[[int], Sum[int]]', _coconut_type_expr_2])) == "Integer -> Sum Integer"  #455 (line in Coconut source)
+    assert cast(_Pair[int], (1, 2)) == Just((1, 2))  #456 (line in Coconut source)
+    assert (isinstance)(random(_Pair[bool], mkStdGen(1))[0], tuple)  #457 (line in Coconut source)
+    assert decode(Maybe[int], "3") == Just(Just(3))  #458 (line in Coconut source)
+    assert decode(_Pair[int], "[1,2]") == Just((1, 2))  #459 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_aliases_as_types)  #435 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_aliases_as_types)  #436 (line in Coconut source)

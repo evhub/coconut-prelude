@@ -1,0 +1,61 @@
+"""
+Text.DocLayout.Attributed: text with the font and the link that each part of it
+has.
+"""
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import Maybe, nothing
+from prelude.Text.DocLayout.ANSIFont import baseFont, Font
+
+
+#: type Link = Maybe Text
+type Link = Maybe[str]
+
+
+@deriving(Ord, Read)
+data Attr(link: Link, font: Font, text: str):
+    """data Attr a = Attr Link Font a"""
+
+    def __mappend__(self, other: Attr) -> Attr =
+        Attr(self.link, self.font, self.text + other.text)
+
+    @staticmethod
+    def __mempty__() -> Attr = Attr(nothing, baseFont, "")
+
+
+@deriving(Ord, Read)
+data Attributed(attrs: Attr[]):
+    """
+    newtype Attributed a = Attributed (Seq (Attr a))
+    -- a sequence of strings with font attributes
+    """
+
+    def __mappend__(self, other: Attributed) -> Attributed =
+        Attributed((*self.attrs, *other.attrs))
+
+    @staticmethod
+    def __mempty__() -> Attributed = Attributed(())
+
+    def __fmap__(self, func: str -> str) -> Attributed =
+        Attributed(tuple(attr._replace(text=func(attr.text)) for attr in self.attrs))
+
+    def __str__(self) -> str = "".join(attr.text for attr in self.attrs)
+
+
+def fromList(attrs: Attr$[]) -> Attributed =
+    """fromList :: [Attr a] -> Attributed a"""
+    Attributed(tuple(attrs))
+
+
+def singleton(attr: Attr) -> Attributed =
+    """singleton :: Attr a -> Attributed a"""
+    Attributed((attr,))
+
+
+__all__ = [
+    "Link",
+    "Attr",
+    "Attributed",
+    "fromList",
+    "singleton",
+]

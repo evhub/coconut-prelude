@@ -1,0 +1,493 @@
+"""
+Proto3.Suite.JSONPB (the proto3-suite package): the JSON that Protocol Buffers have
+for messages, which isn't Data.Aeson's for the same types: numbers of 64 bits are
+strings there, bytes are in base 64, and an enum is the name of its symbol.
+
+    encode(jsonPBOptions, person)
+    eitherDecode(Person, bs)
+
+Fields are called what they're called in other languages (`fullName` for full_name),
+which Haskell's aren't, unless `optPreserveFieldNames`. Both can be read.
+"""
+
+from base64 import b64decode as _b64decode, b64encode as _b64encode
+import binascii as _binascii
+from datetime import (
+    datetime as _datetime,
+    timedelta as _timedelta,
+    timezone as _timezone,
+)
+from math import isfinite as _isfinite, isnan as _isnan
+import re as _re
+from struct import pack as _pack, unpack as _unpack
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Left, Nothing, Right, nothing
+import prelude.Data.Aeson as _Aeson
+from prelude.Data.Aeson import Value, fromJSON, toJSON
+from prelude.Data.Int import FixedInt
+from prelude.Data.Time.Clock import (
+    NominalDiffTime, UTCTime, posixSecondsToUTCTime, utcTimeToPOSIXSeconds,
+)
+from prelude.Proto3.Suite.Class import (
+    Alternatives,
+    DurationKind,
+    EnumKind,
+    INTEGERS,
+    Kind,
+    Many,
+    MessageKind,
+    One,
+    Perhaps,
+    Scalar,
+    Spec,
+    Table,
+    TimestampKind,
+    WrapperKind,
+    default_of,
+    enum_from,
+    enum_number,
+    enumerate_,
+    is_a,
+    nameOf,
+    omitted,
+    option_of,
+    specs_of,
+)
+from prelude.Proto3.Suite.DotProto.AST import (
+    Bool,
+    Bytes,
+    DotProtoPrimType,
+    Double,
+    Fixed64,
+    Float,
+    Int64,
+    SFixed64,
+    SInt64,
+    String,
+    UInt64,
+)
+from prelude.Proto3.Wire.Encode import in_range
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+class ToJSONPB(T.Protocol):
+    """
+    class ToJSONPB a where
+      toJSONPB :: a -> Options -> Value
+    -- overridden by __toJSONPB__, which can also give what JSON is in Python
+    """
+    def __toJSONPB__(self, options: Options, /) -> T.Any: ...
+
+
+class FromJSONPB(T.Protocol):
+    """
+    class FromJSONPB a where
+      parseJSONPB :: Value -> Parser a
+    -- overridden by a static __parseJSONPB__, which gets what JSON is in Python, and
+    --  raises a ValueError if it's wrong
+    """
+    @staticmethod
+    def __parseJSONPB__(v: T.Any, /) -> T.Any: ...
+
+
+data Options(
+    optEmitDefaultValuedFields: bool,
+    optEmitNamedOneof: bool,
+    optPreserveFieldNames: bool = False,
+):
+    """
+    data Options
+    -- whether fields are there although they're 0, "", False, or empty; whether a
+    --  oneof is an object of its own, in a field with the oneof's name, which no other
+    --  language does; and whether fields are called what a .proto file calls them
+    """
+
+
+#: defaultOptions :: Options
+#: -- with the fields' defaults, and oneofs with names
+defaultOptions: Options = Options(True, True)
+
+#: jsonPBOptions :: Options
+#: -- as other languages do it
+jsonPBOptions: Options = Options(False, False)
+
+
+def toJSONPB(x: T.Any, options: Options, tp: T.Any = None) -> Value =
+    """
+    toJSONPB :: ToJSONPB a => a -> Options -> Value
+    """
+    toJSON(_message_to(options, tp ?? type(x), x))
+
+
+def toAesonValue(x: T.Any) -> Value =
+    """
+    toAesonValue :: ToJSONPB a => a -> Value
+    """
+    toJSONPB(x, defaultOptions)
+
+
+def encode(options: Options, x: T.Any, tp: T.Any = None) -> bytes =
+    """
+    encode :: ToJSONPB a => Options -> a -> ByteString
+    """
+    _Aeson.encode(toJSONPB(x, options, tp))
+
+
+def parseJSONPB[A](tp: TypeForm[A], v: Value) -> Either[str, A]:
+    """
+    parseJSONPB :: FromJSONPB a => Value -> Parser a
+    """
+    try:
+        return Right(_message_from(tp, T.cast(T.Any, fromJSON(T.Any, v)).x))
+    except ValueError as problem:
+        return Left(str(problem))
+
+
+def eitherDecode[A](tp: TypeForm[A], bs: bytes | str) -> Either[str, A] =
+    """
+    eitherDecode :: FromJSONPB a => ByteString -> Either String a
+    """
+    _Aeson.eitherDecode(T.Any, bs).__bind__(v => parseJSONPB(tp, toJSON(v)))
+
+
+# Names:
+
+
+def jsonName(spec: Spec) -> str =
+    """What a field is called in JSON: its name without underscores, in camel case."""
+    spec.info.jsonName ?? _re.sub("_+(.?)", m => m[1].upper(), spec.name)
+
+
+def _key(options: Options, spec: Spec) -> str =
+    spec.name if options.optPreserveFieldNames else jsonName(spec)
+
+
+# Writing:
+
+
+case def _message_to:
+    type(options: Options, tp: T.Any, x: T.Any) -> T.Any
+    case(options, _, x if x `defines` "__toJSONPB__") = (
+        method(x, "__toJSONPB__")(options)
+    )
+    case(options, tp, x) = dict(flatten(
+        _field_to(options, spec, getattr(x, spec.attribute)) for spec in specs_of(tp)
+    ))
+
+
+def _field_to(options: Options, spec: Spec, x: T.Any) -> T.List[(str; T.Any)]:
+    """A field as an object's, or nothing if it isn't there."""
+    key = _key(options, spec)
+    emits = options.optEmitDefaultValuedFields
+    match spec.shape:
+        case One(kind):
+            return (
+                []
+                if omitted(kind, x) and not emits
+                else [(key, _value_to(options, kind, x))]
+            )
+        case Perhaps(kind, wraps):
+            return [] if x is None or x `isinstance` Nothing else [
+                (key, _value_to(options, kind, x.x if wraps else x))
+            ]
+        case Many(kind, _, _):
+            values = [_value_to(options, kind, y) for y in toList(x)]
+            return [(key, values)] if values or emits else []
+        case Table(key_kind, kind):
+            entries = {
+                _map_key(key_kind, _value_to(options, key_kind, k)): _value_to(
+                    options, kind, v
+                )
+                for k, v in x.items()
+            }
+            return [(key, entries)] if entries or emits else []
+        case Alternatives(specs, wraps):
+            if x is None or x `isinstance` Nothing:
+                return []
+            bare = x.x if wraps else x
+            option = option_of(specs, bare)
+            pair = (
+                _key(options, option),
+                _value_to(options, T.cast(T.Any, option.shape).kind, bare[0]),
+            )
+            return [(key, dict([pair]))] if options.optEmitNamedOneof else [pair]
+
+
+def _map_key(kind: Kind, v: T.Any) -> str =
+    ("true" if v else "false") if v `isinstance` bool else str(v)
+
+
+_AS_STRINGS = (Int64, UInt64, SInt64, Fixed64, SFixed64)
+
+
+case def _value_to:
+    type(options: Options, kind: Kind, x: T.Any) -> T.Any
+    case(_, Scalar(prim, _), x) = _scalar_to(prim, x)
+    case(_, EnumKind(tp, _), x) = (
+        {m: name for name, m in reversed(enumerate_(tp))}.get(n, n)
+    ) where:
+        n = enum_number(tp, x)
+    case(options, MessageKind(tp), x) = _message_to(options, tp, x)
+    case(options, WrapperKind(inner), x) = _value_to(options, inner, x)
+    case(_, TimestampKind(), x) = _moment(utcTimeToPOSIXSeconds(x).picoseconds // 1000)
+    case(_, DurationKind(), x) = _duration(x.picoseconds // 1000)
+
+
+case def _scalar_to:
+    type(prim: DotProtoPrimType, x: T.Any) -> T.Any
+    case(Bytes(), x) = _b64encode(x).decode("ascii")
+    case(Bool(), x) = bool(x)
+    case(Double(), x) = _number(x)
+    case(Float(), x) = _number(_shortest(x) if _isfinite(x) else x)
+    case(String(), x) = str(x)
+    case(prim, x if prim `isinstance` _AS_STRINGS) = str(int(x))
+    case(_, x) = int(x)
+
+
+def _number(x: float) -> T.Any = (
+    x if _isfinite(x)
+    else "NaN" if _isnan(x)
+    else "Infinity" if x > 0
+    else "-Infinity"
+)
+
+
+def _shortest(x: float) -> float =
+    """The number with the fewest digits that's the same one in 32 bits."""
+    next(
+        y for y in (float(f"{x:.{n}g}") for n in range(6, 10)) if single(y) == single(x)
+    ) where:
+        single = _unpack$("<f") <.. _pack$("<f")
+
+
+_SECOND = 10**9
+_EPOCH = _datetime(1970, 1, 1, tzinfo=_timezone.utc)
+
+
+def _fraction(nanos: int) -> str =
+    """The part of a second after its point, as 3, 6, or 9 digits if there is one."""
+    (
+        "" if nanos == 0
+        else f".{nanos // 10**6:03}" if nanos % 10**6 == 0
+        else f".{nanos // 10**3:06}" if nanos % 10**3 == 0
+        else f".{nanos:09}"
+    )
+
+
+def _moment(nanos: int) -> str =
+    f"{when.replace(tzinfo=None).isoformat()}{_fraction(nanos % _SECOND)}Z" where:
+        when = _EPOCH + _timedelta(seconds=nanos // _SECOND)
+
+
+def _duration(nanos: int) -> str =
+    f"{'-' if nanos < 0 else ''}{abs(nanos) // _SECOND}{_fraction(abs(nanos) % _SECOND)}s"
+
+
+# Reading:
+
+
+def _wrong(expected: str, v: T.Any) -> T.NoReturn:
+    raise ValueError(f"expected {expected}, but got {v!r}")
+
+
+def _within[A](where_: str, thunk: () -> A) -> A:
+    """Says where a mistake is."""
+    try:
+        return thunk()
+    except ValueError as problem:
+        raise ValueError(f"{where_}: {problem}") from None
+
+
+def _message_from(tp: T.Any, v: T.Any) -> T.Any:
+    origin = type_parts(tp)[0]
+    if origin `defines` "__parseJSONPB__":
+        return method(origin, "__parseJSONPB__")(v)
+    if not v `isinstance` dict:
+        return _wrong(f"an object for {nameOf(tp)}", v)
+    return origin(**{
+        spec.attribute: _field_from(spec, v) for spec in specs_of(tp)
+    })
+
+
+def _find(spec: Spec, fields: T.Dict[str, T.Any]) -> T.Any =
+    """A field's value, by either of its names."""
+    fields.get(jsonName(spec)) ?? fields.get(spec.name)
+
+
+def _field_from(spec: Spec, fields: T.Dict[str, T.Any]) -> T.Any:
+    v = _find(spec, fields)
+    match spec.shape:
+        case Alternatives(options, wraps):
+            return _option_from(options, wraps, v if v `isinstance` dict else fields)
+        case shape if v is None:
+            return default_of(shape)
+        case shape:
+            return _within(spec.name, () => _shape_from(shape, v))
+
+
+case def _shape_from:
+    type(shape: T.Any, v: T.Any) -> T.Any
+    case(One(kind), v) = _value_from(kind, v)
+    case(Perhaps(kind, wraps), v) = (
+        Just(_value_from(kind, v)) if wraps else _value_from(kind, v)
+    )
+    case(Many(kind, _, back), v `isinstance` list) = back([
+        _within(f"[{i}]", _value_from$(kind, x)) for i, x in enumerate(v)
+    ])
+    case(Table(key, kind), v `isinstance` dict) = frozendict({
+        _key_from(key, k): _within(f"[{k!r}]", _value_from$(kind, x))
+        for k, x in v.items()
+    })
+    case(Many(_, _, _), v) = _wrong("an array", v)
+    case(_, v) = _wrong("an object", v)
+
+
+def _option_from(
+    options: T.Tuple[(T.Any; Spec), ...],
+    wraps: bool,
+    fields: T.Dict[str, T.Any],
+) -> T.Any:
+    there = [
+        con(_within(spec.name, _value_from$(T.cast(T.Any, spec.shape).kind, v)))
+        for con, spec in options
+        for v in [_find(spec, fields)]
+        if v is not None
+    ]
+    if not there:
+        return nothing if wraps else None
+    return Just(there[0]) if wraps else there[0]
+
+
+case def _key_from:
+    type(kind: Kind, key: str) -> T.Any
+    case(Scalar(Bool(), _), "true") = True
+    case(Scalar(Bool(), _), "false") = False
+    case(Scalar(Bool(), _), key) = _wrong("true or false", key)
+    case(kind, key) = _value_from(kind, key)
+
+
+case def _value_from:
+    type(kind: Kind, v: T.Any) -> T.Any
+    case(Scalar(prim, cls), v) =
+        cls(x) if cls `is_a` FixedInt else x where:
+            x = _scalar_from(prim, v)
+    case(EnumKind(tp, is_open), v) = _enum_value(tp, is_open, v)
+    case(MessageKind(tp), v) = _message_from(tp, v)
+    case(WrapperKind(inner), v) = _value_from(inner, v)
+    case(TimestampKind(), v) = _moment_from(v)
+    case(DurationKind(), v) = _duration_from(v)
+
+
+def _enum_value(tp: T.Any, is_open: bool, v: T.Any) -> T.Any:
+    names = dict(enumerate_(tp))
+    n = names.get(v) if v `isinstance` str else _integer(v)
+    if n is None:
+        return _wrong(f"one of {', '.join(names)}", v)
+    match enum_from(tp, n):
+        case Just(x):
+            return x
+        case Nothing():
+            return n if is_open else _wrong(f"a number of {nameOf(tp)}", v)
+
+
+_INFINITE: T.Dict[str, float] = {
+    "NaN": float("nan"), "Infinity": float("inf"), "-Infinity": float("-inf"),
+}
+
+
+case def _scalar_from:
+    type(prim: DotProtoPrimType, v: T.Any) -> T.Any
+    case(String(), v `isinstance` str) = v
+    case(String(), v) = _wrong("a string", v)
+    case(Bool(), v `isinstance` bool) = v
+    case(Bool(), v) = _wrong("true or false", v)
+    case(Bytes(), v `isinstance` str) = _from_base64(v)
+    case(Bytes(), v) = _wrong("a string in base 64", v)
+    case(prim, v if prim `isinstance` (Double, Float)) = _float(v)
+    case(prim, v) = _in_range(prim, _integer(v))
+
+
+def _in_range(prim: DotProtoPrimType, n: int) -> int:
+    try:
+        return in_range(*INTEGERS[type(prim)], n)
+    except OverflowError as problem:
+        raise ValueError(str(problem)) from None
+
+
+def _from_base64(s: str) -> bytes:
+    """(Both alphabets are fine, and nothing has to be at the end.)"""
+    plain = s.rstrip("=").replace("-", "+").replace("_", "/")
+    try:
+        return _b64decode(plain + "=" * (-len(plain) % 4), validate=True)
+    except _binascii.Error:
+        return _wrong("a string in base 64", s)
+
+
+def _float(v: T.Any) -> float:
+    if v `isinstance` bool or not v `isinstance` (int, float, str):
+        return _wrong("a number", v)
+    if v in _INFINITE:
+        return _INFINITE[T.cast(str, v)]
+    if v `isinstance` str and not _re.fullmatch(r"-?[0-9.]+([eE][-+]?[0-9]+)?", v):
+        return _wrong("a number", v)
+    return float(v)
+
+
+def _integer(v: T.Any) -> int:
+    """An integer, which can be in a string, and can have a point with only zeros after it."""
+    if v `isinstance` str and _re.fullmatch("-?[0-9]+", v):
+        return int(v)
+    x = _float(v)
+    return int(x) if _isfinite(x) and x == int(x) else _wrong("an integer", v)
+
+
+_MOMENT = _re.compile(
+    r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?(Z|[+-]\d\d:\d\d)", _re.ASCII
+)
+
+
+def _moment_from(v: T.Any) -> UTCTime:
+    found = _MOMENT.fullmatch(v) if v `isinstance` str else None
+    if found is None:
+        return _wrong("a moment such as 2024-02-29T12:30:00.5Z", v)
+    when, fraction, zone = found.groups()
+    passed = _datetime.fromisoformat(when + ("+00:00" if zone == "Z" else zone)) - _EPOCH
+    seconds = passed.days * 86400 + passed.seconds
+    return posixSecondsToUTCTime(
+        NominalDiffTime((seconds * _SECOND + _nanos(fraction)) * 1000)
+    )
+
+
+def _nanos(fraction: str?) -> int = int((fraction ?? "").ljust(9, "0"))
+
+
+def _duration_from(v: T.Any) -> NominalDiffTime:
+    found = (
+        _re.fullmatch(r"(-?)([0-9]+)(?:\.([0-9]{1,9}))?s", v)
+        if v `isinstance` str
+        else None
+    )
+    if found is None:
+        return _wrong("a duration such as 1.5s", v)
+    sign, seconds, fraction = found.groups()
+    nanos = int(seconds) * _SECOND + _nanos(fraction)
+    return NominalDiffTime((-nanos if sign else nanos) * 1000)
+
+
+__all__ = [
+    "ToJSONPB",
+    "FromJSONPB",
+    "Options",
+    "defaultOptions",
+    "jsonPBOptions",
+    "toJSONPB",
+    "toAesonValue",
+    "encode",
+    "parseJSONPB",
+    "eitherDecode",
+    "jsonName",
+]

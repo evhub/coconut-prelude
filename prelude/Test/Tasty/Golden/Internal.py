@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef66f62c
+# __coconut_hash__ = 0x855b0941
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Golden/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -158,6 +158,9 @@ class AcceptTests(_coconut.NamedTuple("AcceptTests", [("accepted", 'bool')]), Is
         __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (accepted,) = _coconut.data_field_getters(1)  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #27 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #27 (line in Coconut source)
+        __iter_getitem__ = None  #27 (line in Coconut source)
     __optionName__ = "accept"  #32 (line in Coconut source)
     __optionHelp__ = "Accept current results of golden tests"  #33 (line in Coconut source)
 
@@ -208,6 +211,9 @@ class NoCreateFile(_coconut.NamedTuple("NoCreateFile", [("forbidden", 'bool')]),
         __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (forbidden,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #47 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #47 (line in Coconut source)
+        __iter_getitem__ = None  #47 (line in Coconut source)
     __optionName__ = "no-create"  #52 (line in Coconut source)
     __optionHelp__ = "Error when golden file does not exist"  #53 (line in Coconut source)
 
@@ -259,6 +265,9 @@ class SizeCutoff(_coconut.NamedTuple("SizeCutoff", [("getSizeCutoff", 'int')]), 
         __replace__ = _coconut.data_copy_replace  #69 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getSizeCutoff,) = _coconut.data_field_getters(1)  #69 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #69 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #69 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #69 (line in Coconut source)
+        __iter_getitem__ = None  #69 (line in Coconut source)
     __optionName__ = "size-cutoff"  #74 (line in Coconut source)
     __optionHelp__ = "hide golden test output if it's larger than n bytes"  #75 (line in Coconut source)
 
@@ -353,6 +362,9 @@ class Never(_coconut_union_DeleteOutputFile, _coconut.collections.namedtuple("Ne
         __repr__ = _coconut.data_fields_repr  #98 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #98 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #98 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #98 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #98 (line in Coconut source)
+        __iter_getitem__ = None  #98 (line in Coconut source)
 
 class OnPass(_coconut_union_DeleteOutputFile, _coconut.collections.namedtuple("OnPass", ()), _coconut.union_variant, IsOption):  #99 (line in Coconut source)
     __slots__ = ()  #99 (line in Coconut source)
@@ -373,6 +385,9 @@ class OnPass(_coconut_union_DeleteOutputFile, _coconut.collections.namedtuple("O
         __repr__ = _coconut.data_fields_repr  #99 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #99 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #99 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #99 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #99 (line in Coconut source)
+        __iter_getitem__ = None  #99 (line in Coconut source)
 
 class Always(_coconut_union_DeleteOutputFile, _coconut.collections.namedtuple("Always", ()), _coconut.union_variant, IsOption):  #100 (line in Coconut source)
     __slots__ = ()  #100 (line in Coconut source)
@@ -393,6 +408,9 @@ class Always(_coconut_union_DeleteOutputFile, _coconut.collections.namedtuple("A
         __repr__ = _coconut.data_fields_repr  #100 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #100 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #100 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #100 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #100 (line in Coconut source)
+        __iter_getitem__ = None  #100 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #93 (line in Coconut source)
@@ -463,6 +481,9 @@ class Golden(_coconut_data_fields_Golden[_coconut_typevar_A_0],  #128 (line in C
         __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (golden, tested, compared, update, delete,) = _coconut.data_field_getters(5)  #128 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #128 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #128 (line in Coconut source)
+        __iter_getitem__ = None  #128 (line in Coconut source)
     __testOptions__ = (  #141 (line in Coconut source)
         Option(AcceptTests),  #142 (line in Coconut source)
         Option(NoCreateFile),  #143 (line in Coconut source)

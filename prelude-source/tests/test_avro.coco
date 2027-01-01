@@ -1,0 +1,733 @@
+from decimal import Decimal as Dec
+import json
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.Aeson import encode, toJSON
+from prelude.Data.Avro import *  # NOQA (all of it is tested)
+from prelude.Data.Avro.Deriving import (
+    Custom,
+    DeriveOptions,
+    HandleNamespaces,
+    deriveAvro,
+    deriveAvroWithOptions_,
+    deriveAvro_,
+    makeSchemaFrom,
+    makeSchemaFromText,
+    mkPrefixedFieldName,
+)
+from prelude.Data.Avro.Encoding.FromAvro import Value, readAvro
+from prelude.Data.Avro.Encoding.ToAvro import put_long, record
+from prelude.Data.Avro.JSON import decodeAvroJSON
+from prelude.Data.Avro.Schema import ReadSchema as R
+from prelude.Data.Fixed import Centi
+from prelude.Data.Int import Int8, Int32
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Sum
+from prelude.Data.Time.Calendar import Day, fromGregorian
+from prelude.Data.Time.Clock import DiffTime, UTCTime, secondsToDiffTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay
+import prelude.Data.UUID as U
+from prelude.Test.QuickCheck import quickCheckResult, isSuccess
+from prelude.tests.helpers import compiled, raised
+
+
+data Person(name: str, age: int, email: str? = None)
+
+
+union Suit:
+    data Hearts()
+    data Spades()
+
+
+union Shape:
+    data Circle(radius: float)
+    data Square(side: float, suit: Suit = Spades())
+
+
+data Node(value: int, next: Node?)
+
+data Pair[A, B](left: A, right: B)
+
+type Two = T.Annotated[bytes, Fixed(TypeName("Two", ()), 2)]
+type Price = T.Annotated[Dec, Bytes(Decimal(9, 2))]
+type Small = T.Annotated[int, Int()]
+
+
+data Everything(
+    shape: Shape,
+    shapes: Shape[],
+    day: Day,
+    at: UTCTime,
+    local: LocalTime,
+    delay: DiffTime,
+    clock: TimeOfDay,
+    ident_: U.UUID,
+    either: Either[int, str],
+    maybe: Maybe[int],
+    counts: T.Dict[str, int],
+    node: Node,
+    raw: bytes,
+    two: Two,
+    some: int | str | None,
+    price: Price,
+    cents: Centi,
+    total: Sum[int],
+    few: Int8,
+    small: Small,
+    tags: T.FrozenSet[str],
+    first: NonEmpty[int],
+    pair: Pair[int, str],
+    suit: Suit,
+    other: Suit = Hearts(),
+)
+
+
+ada = Person("Ada", 36)
+today = fromGregorian(2027, 1, 1)
+everything = Everything(
+    Circle(1.5),
+    [Square(2.0), Circle(3.0)],
+    today,
+    UTCTime(today, secondsToDiffTime(5)),
+    LocalTime(today, TimeOfDay(12, 30, 5)),
+    secondsToDiffTime(7),
+    TimeOfDay(1, 2, 3),
+    U.fromWords64(1, 2),
+    Right("x"),
+    Just(3),
+    {"a": 1},
+    Node(1, Node(2, None)),
+    b"raw",
+    b"ab",
+    "u",
+    Dec("12.34"),
+    Centi(5),
+    Sum(4),
+    Int8(-3),
+    70_000,
+    f{"a", "b"},
+    NonEmpty(1, [2]),
+    Pair(1, "b"),
+    Hearts(),
+)
+
+
+def parsed(x: T.Any) -> Schema = makeSchemaFromText(json.dumps(x))
+
+
+def rec(name: str, /, **fields: T.Any) -> T.Dict[str, T.Any] =
+    """A record's schema as JSON."""
+    {
+        "type": "record", "name": name,
+        "fields": [
+            {
+                "name": key,
+                **(x if x `isinstance` dict and "default" in x else {"type": x}),
+            }
+            for key, x in fields.items()
+        ],
+    }
+
+
+def through(tp: T.Any, writer: Schema, reader: Schema, x: T.Any) -> T.Any:
+    """Something written with one schema, and read with another."""
+    match deconflict(writer, reader):
+        case Right(schema):
+            return decodeValueWithSchema(tp, schema, encodeValueWithSchema(writer, x))
+        case problem:
+            return problem
+
+
+# Bytes:
+
+
+def test_numbers() -> None:
+    cases: T.List[(int; bytes)] = [
+        (0, b"\0"),
+        (-1, b"\1"),
+        (1, b"\2"),
+        (-64, b"\x7f"),
+        (64, b"\x80\1"),
+        (-65, b"\x81\1"),
+        (2**63 - 1, b"\xfe" + b"\xff" * 8 + b"\1"), (-2**63, b"\xff" * 9 + b"\1"),
+    ]
+    assert [put_long(n) for n, _ in cases] == [bs for _, bs in cases]
+    assert [decodeValue(int, bs) for _, bs in cases] == [Right(n) for n, _ in cases]
+    assert encodeValueWithSchema(Float(), 1.5) == b"\0\0\xc0?"
+    assert encodeValueWithSchema(Double(), 2) == b"\0\0\0\0\0\0\0@"
+
+
+def test_simple_values() -> None:
+    assert encodeValue("foo") == b"\x06foo"
+    assert encodeValue(True) == b"\1"
+    assert encodeValue(None) == b""
+    assert encodeValue([3, 27]) == b"\x04\x06\x36\0"
+    assert encodeValueWithSchema(Map(Long()), {"a": 1}) == b"\x02\x02a\x02\0"
+    # (the specification's example of a record)
+    schema = parsed(rec("test", a="long", b="string"))
+    assert encodeValueWithSchema(schema, {"a": 27, "b": "foo"}) == b"\x36\x06foo"
+    assert record(schema, [("a", 27), ("b", "foo")]) == b"\x36\x06foo"
+
+
+def test_data_types() -> None:
+    assert encodeValue(ada) == b"\x06AdaH\0"
+    assert decodeValue(Person, encodeValue(ada)) == Right(ada)
+    assert decodeValue(Everything, encodeValue(everything)) == Right(everything)
+    assert decodeValue(type Shape[], encodeValue([Square(1.0, Hearts())])) == Right(
+        [Square(1.0, Hearts())]
+    )
+
+
+def test_random_people() -> None:
+    def round_trips(x: Person) -> bool = decodeValue(Person, encodeValue(x)) == Right(x)
+
+    def shapes(x: Shape) -> bool =
+        decodeValueWithSchema(
+            Shape,
+            readSchemaFromSchema(schemaFor(Shape)),
+            encodeValueWithSchema(schemaFor(Shape), x),
+        ) == Right(x)
+
+    assert isSuccess(unIO(quickCheckResult(round_trips)))
+    assert isSuccess(unIO(quickCheckResult(shapes)))
+
+
+def test_blocks_with_sizes() -> None:
+    # (a block whose count is negative has its size in bytes after it)
+    assert decodeValue(type int[], b"\x03\x04\x06\x36\x02\x02\0") == Right([3, 27, 1])
+
+
+def test_what_cant_be_written() -> None:
+    cases: T.List[(Schema; T.Any)] = [
+        (Int(), 2**31), (Int(), "a"), (Int(), True), (Long(), 2**63), (Null(), 1),
+        (String(), 1), (Boolean(), 1), (Array(Int()), {}), (Map(Int()), []),
+        (Fixed(TypeName("F", ()), 2), b"abc"), (parsed(rec("R", a="int")), {"b": 1}),
+        (Union((Null(), Int())), "a"), (Bytes(Decimal(3, 1)), Dec("1.23")),
+        (Bytes(Decimal(3, 1)), Dec("123")), (schemaFor(Suit), "Clubs"), (Double(), "a"),
+    ]
+    assert [type(raised(() => encodeValueWithSchema(s, x))) for s, x in cases] == (
+        [SchemaError] * len(cases)
+    )
+
+
+def test_what_cant_be_read() -> None:
+    cases: T.List[(T.Any; bytes)] = [
+        (int, b""),
+        (int, b"\xff" * 11),
+        (str, b"\x06ab"),
+        (str, b"\x02\xff"),
+        (str, b"\x01"),
+        (Person, b"\x06Ada"), (type int?, b"\x04\x02"),
+    ]
+    assert all([decodeValue(tp, bs) `isinstance` Left for tp, bs in cases])
+    assert decodeValueWithSchema(str, R.Int(), b"\2") == Left(
+        "expected str, but got the int 1"
+    )
+    assert decodeValueWithSchema(Int8, R.Int(), b"\x80\2") == Left(
+        "128 doesn't fit into Int8"
+    )
+
+
+# Schemas:
+
+
+def test_schemas_of_types() -> None:
+    assert json.loads(encode(schemaFor(Person))) == {
+        "type": "record", "name": "Person", "fields": [
+            {"name": "name", "type": "string"}, {"name": "age", "type": "long"},
+            {"name": "email", "type": ["null", "string"], "default": None},
+        ],
+    }
+    assert schemaFor(type int[]) == Array(Long())
+    assert schemaFor(type T.Dict[str, Int32]) == Map(Int())
+    assert schemaFor(Node) == parsed(rec("Node", value="long", next=["null", "Node"]))
+    assert typeName(schemaFor(type Pair[int, str])) == "Pair_int_str"
+    assert schemaFor(type Either[int, str]) == Union((Long(), String()))
+    assert schemaOf([ada]) == Array(schemaFor(Person))
+    assert schemaOf(Hearts()) == schemaFor(Suit)
+    assert makeSchemaFromText(encode(schemaFor(Everything))) == schemaFor(Everything)
+    assert validateSchema(schemaFor(Everything)) == Right(schemaFor(Everything))
+
+
+@avroNamed("com.example.Human", aliases=["Person", "org.Man"], doc="Someone.")
+data Human(
+    fullName: T.Annotated[
+        str, FieldInfo("full-name", aliases=("name",), doc="Both of them.")
+    ],
+    at: T.Annotated[int, FieldInfo(order="ignore")] = 3,
+)
+
+
+@avroNamed("com.example.Answer", symbols=["YES", "NO"])
+union Answer:
+    data Yes()
+    data No()
+
+
+def test_names() -> None:
+    assert json.loads(encode(schemaFor(Human))) == {
+        "type": "record", "name": "com.example.Human", "doc": "Someone.",
+        "aliases": ["Person", "org.Man"],
+        "fields": [
+            {
+                "name": "full-name",
+                "aliases": ["name"],
+                "doc": "Both of them.",
+                "type": "string",
+            },
+            {"name": "at", "order": "ignore", "type": "long", "default": 3},
+        ],
+    }
+    assert decodeValue(Human, encodeValue(Human("Ada", 1))) == Right(Human("Ada", 1))
+    assert schemaFor(Answer) == Enum(
+        TypeName("Answer", ("com", "example")), ("YES", "NO")
+    )
+    assert decodeValue(Answer, encodeValue(No())) == Right(No())
+
+
+data Celsius(degrees: float):
+    @staticmethod
+    def __avroSchema__() -> Schema = Int()
+    def __toAvro__(self, _schema: Schema) -> int = round(self.degrees * 10)
+    @staticmethod
+    def __fromAvro__(value: Value) -> Celsius = Celsius(readAvro(int, value) / 10)
+
+
+def test_own_instances() -> None:
+    assert encodeValue(Celsius(21.5)) == encodeValueWithSchema(Int(), 215)
+    assert decodeValue(Celsius, encodeValue(Celsius(21.5))) == Right(Celsius(21.5))
+    assert decodeValue(type Celsius?, encodeValueWithSchema(
+        schemaFor(type Celsius?), Celsius(1.0)
+    )) == Right(Celsius(1.0))
+
+
+_NAMESPACED: T.Dict[str, T.Any] = {
+    "type": "record",
+    "name": "com.example.Foo",
+    "aliases": ["FooBar", "com.example.not.Bar"],
+    "fields": [
+        {"name": "bar", "type": {
+            "type": "record", "name": "Bar", "aliases": ["Bar2", "com.example.not.Foo"],
+            "fields": [
+                {"name": "baz", "type": {
+                    "type": "record", "name": "com.example.baz.Baz",
+                    "aliases": ["com.example.Bazzy"],
+                    "fields": [
+                        {"name": "baz", "type": "Baz"},
+                        {"name": "bazzy", "type": "com.example.Bazzy"},
+                    ],
+                }},
+                {"name": "bazzy", "type": "Bazzy"},
+            ],
+        }},
+        {"name": "baz", "type": "com.example.baz.Baz"},
+    ],
+}
+
+
+def test_namespaces() -> None:
+    schema = parsed(_NAMESPACED)
+    same = parsed({**_NAMESPACED, "name": "Foo", "namespace": "com.example"})
+    ignored = parsed({**_NAMESPACED, "namespace": "should.be.ignored"})
+    assert [same, ignored] == [schema, schema]
+    assert sorted(map(renderFullname, extractBindings(schema))) == [
+        "com.example.Bar", "com.example.Bar2", "com.example.Bazzy", "com.example.Foo",
+        "com.example.FooBar", "com.example.baz.Baz", "com.example.not.Bar",
+        "com.example.not.Foo",
+    ]
+    assert parsed(json.loads(encode(schema))) == schema
+    assert renderFullname(TypeName("FooType", ())) == "FooType"
+    assert parseFullname("a.b.C") == TypeName("C", ("a", "b"))
+    null_namespace = parsed(
+        {**rec("Foo", bar="Bar", baz="com.example.Baz"), "namespace": ""}
+    )
+    assert json.loads(encode(null_namespace))["fields"][1]["type"] == "com.example.Baz"
+    assert typeName(null_namespace) == "Foo"
+
+
+def test_defaults() -> None:
+    fixed = {"type": "fixed", "name": "FixedTag", "size": 3}
+    schema: T.Any = parsed(rec(
+        "MaybeTest",
+        tag={"type": ["null", "string"], "default": None},
+        fixedTag={"type": fixed, "default": "\0\x2a\xff"},
+        bytesTag={"type": "bytes", "default": "\0\x25\xff"},
+    ))
+    assert [field.fldDefault for field in schema.fields] == [
+        DUnion((Null(), String()), Null(), DNull()),
+        DFixed(parsed(fixed), b"\0\x2a\xff"),
+        DBytes(Bytes(), b"\0\x25\xff"),
+    ]
+    written = json.loads(encode(schema))
+    assert [field["default"] for field in written["fields"]] == [
+        None,
+        "\0\x2a\xff",
+        "\0\x25\xff",
+    ]
+    # (defaults are written for what isn't there)
+    assert decodeValueWithSchema(
+        T.Any, readSchemaFromSchema(schema), encodeValueWithSchema(schema, {})
+    ) == Right({"tag": None, "fixedTag": b"\0\x2a\xff", "bytesTag": b"\0\x25\xff"})
+    assert parseSchema(json.dumps(
+        rec("R", a={"type": "int", "default": "a"})
+    )) `isinstance` Left
+
+
+def test_overlay() -> None:
+    primitives = parsed(rec("p.foo", a=rec("bar", x="int"), b={
+        "type": "enum", "name": "kind", "symbols": ["A"],
+    }))
+    composite = parsed(
+        rec("composite", one="p.bar", many={"type": "array", "items": "p.kind"})
+    )
+    expected = parsed(rec(
+        "composite", one=rec("p.bar", x="int"),
+        many={
+            "type": "array",
+            "items": {"type": "enum", "name": "p.kind", "symbols": ["A"]},
+        },
+    ))
+    assert matches(overlay(composite, primitives), expected)
+    assert not matches(composite, primitives)
+    assert subdefinition(primitives, "p.bar") == Just(parsed(rec("p.bar", x="int")))
+    assert subdefinition(primitives, "p.nothing") == nothing
+
+
+def test_validation() -> None:
+    def problems(x: T.Any) -> str =
+        match validateSchema(parsed(x)):
+            case Left(problem) = problem
+            case _ = ""
+
+    enum = {"type": "enum", "name": "E", "symbols": ["A"]}
+    cases: T.List[(T.Any; str)] = [
+        (rec("foo-bar"), "foo-bar isn't a name"),
+        (rec("R", **{"a-b": "int"}), "'a-b' isn't a name (in R)"),
+        (rec("R", a=rec("S"), b=rec("S")), "S is defined 2 times"),
+        (rec("R", a="S"), "there's no type called S"),
+        (["int", "int"], "a union has the type int twice"),
+        ([enum, "null"], ""),
+        ({**enum, "default": "B"}, "E's default, 'B', isn't one of its symbols"),
+        (
+            {"type": "bytes", "logicalType": "decimal", "precision": 2, "scale": 3},
+            "decimal(2,3) isn't possible",
+        ),
+        (
+            {
+                "type": "fixed",
+                "name": "F",
+                "size": 1,
+                "logicalType": "decimal",
+                "precision": 3,
+            },
+            "F's 1 bytes are too few for 3 digits",
+        ),
+    ]
+    assert [problems(x) for x, _ in cases] == [problem for _, problem in cases]
+
+
+def test_what_isnt_a_schema() -> None:
+    cases: T.Any[] = [
+        3, {"type": "record"}, {"type": "enum", "name": "E"}, {"type": "array"},
+        {"type": "fixed", "name": "F", "size": "a"}, {},
+    ]
+    assert all([parseSchema(json.dumps(x)) `isinstance` Left for x in cases])
+    assert parseSchema("{") `isinstance` Left
+
+
+# Reading with another schema:
+
+
+def test_numbers_become_larger() -> None:
+    kinds: T.List[Schema] = [Int(), Long(), Float(), Double()]
+    assert [
+        [through(T.Any, w, r, 3) for r in kinds[i:]] for i, w in enumerate(kinds)
+    ] == [[Right(3)] * (4 - i) for i in range(4)]
+    assert all([
+        deconflict(w, r) `isinstance` Left
+        for i, w in enumerate(kinds)
+        for r in kinds[:i]
+    ])
+    assert through(str, Bytes(), String(), b"a") == Right("a")
+    assert through(bytes, String(), Bytes(), "a") == Right(b"a")
+    assert through(UTCTime, Int(), Long(TimestampMillis()), 5000) == Right(
+        UTCTime(fromGregorian(1970, 1, 1), secondsToDiffTime(5))
+    )
+
+
+def test_records_change() -> None:
+    old = parsed(
+        rec(
+            "Foo",
+            name="string",
+            gone=["null", {"type": "array", "items": "int"}],
+            n="int",
+        )
+    )
+    new = parsed(rec(
+        "Foo",
+        n="long",
+        more={"type": rec("Moo", a="int", b="long"), "default": {"b": 2, "a": 42}},
+        label={"type": "string", "aliases": ["name"], "default": "?"},
+        rate={"type": "double", "default": 42.2},
+    ))
+    assert through(T.Any, old, new, {"name": "x", "gone": [1, 2], "n": 5}) == Right(
+        {"n": 5, "more": {"a": 42, "b": 2}, "label": "x", "rate": 42.2}
+    )
+    assert through(T.Any, old, parsed(rec("Foo", other="int")), {}) == Left(
+        "the field 'other' wasn't written, and has no default"
+    )
+    assert deconflict(old, parsed(rec("Bar", n="int"))) `isinstance` Left
+    renamed = parsed({**rec("Bar", n="int"), "aliases": ["Foo"]})
+    assert through(T.Any, old, renamed, {"name": "x", "gone": None, "n": 5}) == Right(
+        {"n": 5}
+    )
+
+
+def test_unions_change() -> None:
+    assert through(T.Any, Int(), Union((Null(), Int())), 3) == Right(3)
+    assert through(T.Any, Int(), Union((Null(), Long())), 3) == Right(3)
+    options = Union((Int(), String(), Null()))
+    other = Union((String(), Null(), Double()))
+    assert [through(T.Any, options, other, x) for x in (1, "a", None)] == [
+        Right(1.0), Right("a"), Right(None),
+    ]
+    assert deconflict(options, Union((Null(), Int()))) `isinstance` Left
+    assert through(type Either[int, str], String(), Union((Int(), String())), "a") == Right(
+        Right("a")
+    )
+
+
+def test_enums_change() -> None:
+    old = parsed({"type": "enum", "name": "E", "symbols": ["A", "B", "C"]})
+    new = {"type": "enum", "name": "E", "symbols": ["C", "A", "X"]}
+    assert deconflict(old, parsed(new)) `isinstance` Left
+    with_default = parsed({**new, "default": "X"})
+    assert [through(str, old, with_default, x) for x in "ABC"] == [
+        Right("A"), Right("X"), Right("C"),
+    ]
+
+
+def test_names_inside_of_themselves_change() -> None:
+    def tree(**more: T.Any) -> Schema =
+        parsed(rec("Foo", **{"in": [rec("Bar", a="int", **more), rec("Baz", c="Foo")]}))
+
+    old = tree()
+    new = tree(b={"type": ["null", "string"], "default": None})
+    value = {"in": {"c": {"in": {"c": {"in": {"a": 12}}}}}}
+    assert through(T.Any, old, new, value) == Right(
+        {"in": {"c": {"in": {"c": {"in": {"a": 12, "b": None}}}}}}
+    )
+    assert through(T.Any, new, old, value) == Right(value)
+
+
+def test_names_that_are_used_again_change() -> None:
+    def outer(**more: T.Any) -> Schema =
+        parsed(
+            rec(
+                "Outer",
+                name="string",
+                inner=rec("Inner", id="int", **more),
+                other="Inner",
+            )
+        )
+
+    new = outer(smell={"type": ["null", "string"], "default": None})
+    assert through(T.Any, outer(), new, {
+        "name": "Peone", "inner": {"id": 3}, "other": {"id": 5},
+    }) == Right({
+        "name": "Peone",
+        "inner": {"id": 3, "smell": None},
+        "other": {"id": 5, "smell": None},
+    })
+
+
+# Unions:
+
+
+def test_options() -> None:
+    schema = Union((Int(), Long(), String(), Float(), Array(Int()), Map(Int())))
+    cases: T.List[(T.Any; int)] = [
+        (1, 0),
+        (2**40, 1),
+        ("a", 2),
+        (1.5, 3),
+        ([1], 4),
+        ({"a": 1}, 5),
+        (InOption(1, 1), 1),
+        (InOption(3, 1), 3),
+    ]
+    assert [encodeValueWithSchema(schema, x)[0] // 2 for x, _ in cases] == [
+        i for _, i in cases
+    ]
+    same = schemaFor(type Either[str, str])
+    assert same == Union((String(),))
+    dates = Union((Long(), Int(Date())))
+    assert encodeValueWithSchema(dates, fromGregorian(1970, 1, 2)) == b"\x02\x02"
+
+
+def test_records_of_a_union() -> None:
+    schema = parsed(
+        [rec("Foo", stuff="string"), rec("NotFoo", stuff="string"), rec("Bar", x="int")]
+    )
+    data = [{"x": 1}, {"stuff": "a"}]
+    assert [encodeValueWithSchema(schema, x)[0] // 2 for x in data] == [2, 0]
+
+
+# JSON:
+
+
+def test_json() -> None:
+    schema = parsed(rec(
+        "a.R",
+        n=["null", "int", "string"],
+        r=["null", rec("S", x="bytes")],
+        xs={"type": "array", "items": "S"},
+    ))
+    given = {"n": {"string": "a"}, "r": {"a.S": {"x": "\xff"}}, "xs": [{"x": ""}]}
+    match decodeAvroJSON(schema, toJSON(given)):
+        case Right(value):
+            assert json.loads(encode(value)) == given
+        case Left(problem):
+            pytest.fail(problem)
+    assert decodeAvroJSON(schema, toJSON({**given, "n": "a"})) `isinstance` Left
+    assert decodeAvroJSON(schema, toJSON({**given, "n": {"float": 1}})) `isinstance` Left
+    assert decodeAvroJSON(schema, toJSON({"n": None})) `isinstance` Left
+
+
+# Containers:
+
+
+@pytest.mark.parametrize(
+    "codec", [nullCodec, deflateCodec, bzip2Codec, xzCodec], ids=.codecName
+)
+def test_containers(codec: Codec) -> None:
+    people = [Person(str(i), i, None if i % 2 else "a@b") for i in range(50)]
+    contents = unIO(encodeContainer(codec, [people[:20], people[20:]]))
+    assert list(decodeContainer(Person, contents)) == [*map(Right, people)]
+    assert list(decodeContainerWithEmbeddedSchema(T.Any, contents))[1] == Right(
+        {"name": "1", "age": 1, "email": None}
+    )
+    schema, blocks = T.cast(T.Any, decodeRawBlocks(contents)).x
+    assert schema == schemaFor(Person)
+    assert [(type(x), T.cast(T.Any, x).x[0]) for x in blocks] == [
+        (Right, 20),
+        (Right, 30),
+    ]
+    _, values = T.cast(
+        T.Any, decodeContainerValuesBytes(Person, schemaFor(Person), contents)
+    ).x
+    assert next(values) == Right((people[0], encodeValue(people[0])))
+
+
+def test_containers_with_mistakes() -> None:
+    contents = encodeContainerWithSync(nullCodec, Long(), b"s" * 16, [[1, 2], [3]])
+    assert list(decodeContainer(int, contents)) == [Right(1), Right(2), Right(3)]
+    *good, bad = decodeContainer(int, contents[:-1] + b"!")
+    assert (good, bad) == (
+        [Right(1), Right(2)], Left("a block doesn't end with the container's sync bytes")
+    )
+    assert list(decodeContainer(int, b"abc")) == [
+        Left("this isn't a container of Avro's")
+    ]
+    assert list(decodeContainer(str, contents)) == [Left("long can't be read as string")]
+    assert list(decodeContainer(int, encodeContainerWithSync(
+        nullCodec, Long(), b"s" * 16, []
+    ))) == []
+    assert raised(() => encodeContainer(nullCodec, [])) `isinstance` SchemaError
+
+
+def test_reading_a_container_as_something_else() -> None:
+    contents = encodeContainerWithSync(
+        deflateCodec, schemaFor(Person), b"s" * 16, [[ada]]
+    )
+    reader = parsed(
+        rec("Person", age="double", tall={"type": "boolean", "default": False})
+    )
+    assert list(decodeContainerWithReaderSchema(T.Any, reader, contents)) == [
+        Right({"age": 36.0, "tall": False})
+    ]
+
+
+# Deriving:
+
+
+_SHOP: T.Dict[str, T.Any] = {
+    "namespace": "com.shop",
+    "doc": "What someone \"wants\".",
+    **rec(
+        "Order",
+        id={"type": "string", "logicalType": "uuid"},
+        count="int",
+        color={"type": "enum", "name": "Color", "symbols": ["red", "blue"]},
+        price={"type": "bytes", "logicalType": "decimal", "precision": 9, "scale": 2},
+        at={"type": "long", "logicalType": "timestamp-millis"},
+        code={"type": "fixed", "name": "Code", "size": 2},
+        lines={
+            "type": "array",
+            "items": ["null", rec("Line", item="string", part_of=["null", "Line"])],
+        },
+        second={"type": "Color", "default": "blue"},
+        note={"type": ["null", "string"], "default": None},
+        lambda_={"type": "double", "default": 1.5},
+    ),
+}
+
+
+def test_deriving(monkeypatch) -> None:
+    schema = parsed(_SHOP)
+    code = deriveAvro_(schema)
+    assert """
+@avroNamed("com.shop.Order", schema=schema_)
+data Order(
+    \\id: UUID,
+    \\count: int,
+    color: Color,
+    price: Decimal,
+    at: UTCTime,
+    code: Code,
+    lines: Line?[],
+    second: Color = ColorBlue(),
+    note: str? = None,
+    lambda_: float = 1.5,
+):
+    \"\"\"What someone \\"wants\\".\"\"\"
+""" in code
+    made = compiled(monkeypatch, code)
+    Order, Line = made["Order"], made["Line"]
+    order = Order(
+        U.fromWords64(1, 2), 3, made["ColorRed"](), Dec("1.50"),
+        UTCTime(today, secondsToDiffTime(0)), b"ab", [Line("a", Line("b", None)), None],
+    )
+    assert schemaFor(Order) == schema
+    assert decodeValue(Order, encodeValue(order)) == Right(order)
+    assert encodeValue(order) == encodeValueWithSchema(schema, order)
+
+
+def test_derive_options(monkeypatch, tmp_path) -> None:
+    schema = parsed(rec("a.b.person", firstName="string"))
+    prefixed = deriveAvroWithOptions_(
+        DeriveOptions(mkPrefixedFieldName, HandleNamespaces()), schema
+    )
+    assert 'data A_B_Person(\n    a_B_PersonFirstName: T.Annotated[str, FieldInfo("firstName")],' in (
+        prefixed
+    )
+    made = compiled(monkeypatch, prefixed)["A_B_Person"]("Ada")
+    assert decodeValue(type(made), encodeValue(made)) == Right(made)
+    custom = deriveAvroWithOptions_(
+        DeriveOptions(
+            namespaceBehavior=Custom((name, namespace) => name.title() + namespace[0])
+        ),
+        schema,
+    )
+    assert "data Persona(" in custom
+    path = str(tmp_path / "person.avsc")
+    (tmp_path / "person.avsc").write_text(
+        json.dumps(rec("R", a=rec("S", x="int"), b="S"))
+    )
+    assert "data S(" in unIO(deriveAvro(path))
+    assert unIO(makeSchemaFrom(path, "S")) == parsed(rec("S", x="int"))

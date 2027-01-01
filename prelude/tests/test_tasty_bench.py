@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae84df52
+# __coconut_hash__ = 0xc2da96a6
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_tasty_bench.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -128,7 +128,7 @@ def run_main(capsys: T.Any, benchmarks: _coconut.typing.Sequence[Benchmark], *ar
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_main)  #19 (line in Coconut source)
 
 
-fast, slow = B.bench("fast", B.nf(fibo, 3)), B.bench("slow", B.nf(fibo, 14))  #24 (line in Coconut source)
+fast, slow = B.bench("fast", B.nf(fibo, 3)), B.bench("slow", B.nf(fibo, 18))  #24 (line in Coconut source)
 time = r"[\d.]+ +[nμm]?s ± +[\d.]+ [nμmp]?s"  #25 (line in Coconut source)
 
 

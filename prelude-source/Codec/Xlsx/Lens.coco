@@ -1,0 +1,188 @@
+"""
+Codec.Xlsx.Lens (the xlsx package): lenses for what's in a workbook.
+
+    xlsx ^? ixSheet("People") .. ixCellXY((1, 2)) .. cellValue .. _Just
+    Xlsx() |> atSheet("People") ?~ sheet
+    sheet |> cellValueAt((1, 2)) ?~ CellText("Ada")
+"""
+
+from prelude.base.types import Just, maybe, nothing
+from prelude.Codec.Xlsx.Types import Cell, ColumnIndex, RowIndex
+from prelude.Control.Lens.At import at, ix
+from prelude.Control.Lens.Iso import iso, non
+from prelude.Control.Lens.Lens import field, lens
+from prelude.Control.Lens.Type import Lens, Traversal
+
+
+def _optional(name: str) -> Lens =
+    """A field that's None if there isn't one, as a Maybe."""
+    lens(
+        s => Just(x) if (x := getattr(s, name)) is not None else nothing,
+        (s, x) => s._replace(**{name: maybe(None, ident, x)}),
+    )
+
+
+#: xlSheets :: Lens' Xlsx [(Text, Worksheet)]
+xlSheets: Lens = field("sheets")
+#: xlStyles :: Lens' Xlsx Styles
+xlStyles: Lens = field("styles")
+#: xlDefinedNames :: Lens' Xlsx DefinedNames
+xlDefinedNames: Lens = field("definedNames")
+#: xlCustomProperties :: Lens' Xlsx (Map Text Variant)
+xlCustomProperties: Lens = field("customProperties")
+#: xlDateBase :: Lens' Xlsx DateBase
+xlDateBase: Lens = field("dateBase")
+
+#: wsColumnsProperties :: Lens' Worksheet [ColumnsProperties]
+wsColumnsProperties: Lens = field("columnsProperties")
+#: wsRowPropertiesMap :: Lens' Worksheet (Map RowIndex RowProperties)
+wsRowPropertiesMap: Lens = field("rowPropertiesMap")
+#: wsCells :: Lens' Worksheet CellMap
+wsCells: Lens = field("cells")
+#: wsDrawing :: Lens' Worksheet (Maybe Drawing)
+wsDrawing: Lens = _optional("drawing")
+#: wsMerges :: Lens' Worksheet [Range]
+wsMerges: Lens = field("merges")
+#: wsSheetViews :: Lens' Worksheet (Maybe [SheetView])
+wsSheetViews: Lens = _optional("sheetViews")
+#: wsPageSetup :: Lens' Worksheet (Maybe PageSetup)
+wsPageSetup: Lens = _optional("pageSetup")
+#: wsConditionalFormattings :: Lens' Worksheet (Map SqRef ConditionalFormatting)
+wsConditionalFormattings: Lens = field("conditionalFormattings")
+#: wsDataValidations :: Lens' Worksheet (Map SqRef DataValidation)
+wsDataValidations: Lens = field("dataValidations")
+#: wsPivotTables :: Lens' Worksheet [PivotTable]
+wsPivotTables: Lens = field("pivotTables")
+#: wsAutoFilter :: Lens' Worksheet (Maybe AutoFilter)
+wsAutoFilter: Lens = _optional("autoFilter")
+#: wsTables :: Lens' Worksheet [Table]
+wsTables: Lens = field("tables")
+#: wsProtection :: Lens' Worksheet (Maybe SheetProtection)
+wsProtection: Lens = _optional("protection")
+#: wsSharedFormulas :: Lens' Worksheet (Map SharedFormulaIndex SharedFormulaOptions)
+wsSharedFormulas: Lens = field("sharedFormulas")
+#: wsState :: Lens' Worksheet SheetState
+wsState: Lens = field("state")
+
+#: cellStyle :: Lens' Cell (Maybe Int)
+cellStyle: Lens = _optional("style")
+#: cellValue :: Lens' Cell (Maybe CellValue)
+cellValue: Lens = _optional("value")
+#: cellComment :: Lens' Cell (Maybe Comment)
+cellComment: Lens = _optional("comment")
+#: cellFormula :: Lens' Cell (Maybe CellFormula)
+cellFormula: Lens = _optional("formula")
+
+
+# Sheets, by their names:
+
+
+# (sheets are in an order, and dicts keep it)
+_by_name = iso(dict, .items() ..> list)
+
+
+def ixSheet(name: str) -> Traversal =
+    """
+    ixSheet :: Text -> Traversal' Xlsx Worksheet
+    """
+    xlSheets .. _by_name .. ix(name)
+
+
+def atSheet(name: str) -> Lens =
+    """
+    atSheet :: Text -> Lens' Xlsx (Maybe Worksheet)
+    -- a new sheet goes after the others
+    """
+    xlSheets .. _by_name .. at(name)
+
+
+# Cells, by their places:
+
+
+def ixCellRC(place: (RowIndex; ColumnIndex)) -> Traversal =
+    """
+    ixCellRC :: (RowIndex, ColumnIndex) -> Traversal' Worksheet Cell
+    """
+    wsCells .. ix(place)
+
+
+def ixCellXY(place: (ColumnIndex; RowIndex)) -> Traversal =
+    """
+    ixCellXY :: (ColumnIndex, RowIndex) -> Traversal' Worksheet Cell
+    """
+    ixCellRC((place[1], place[0]))
+
+
+def atCellRC(place: (RowIndex; ColumnIndex)) -> Lens =
+    """
+    atCellRC :: (RowIndex, ColumnIndex) -> Lens' Worksheet (Maybe Cell)
+    """
+    wsCells .. at(place)
+
+
+def atCellXY(place: (ColumnIndex; RowIndex)) -> Lens =
+    """
+    atCellXY :: (ColumnIndex, RowIndex) -> Lens' Worksheet (Maybe Cell)
+    """
+    atCellRC((place[1], place[0]))
+
+
+def cellValueAtRC(place: (RowIndex; ColumnIndex)) -> Lens =
+    """
+    cellValueAtRC :: (RowIndex, ColumnIndex) -> Lens' Worksheet (Maybe CellValue)
+    """
+    atCellRC(place) .. non(Cell()) .. cellValue
+
+
+def cellValueAtXY(place: (ColumnIndex; RowIndex)) -> Lens =
+    """
+    cellValueAtXY :: (ColumnIndex, RowIndex) -> Lens' Worksheet (Maybe CellValue)
+    """
+    cellValueAtRC((place[1], place[0]))
+
+
+#: ixCell :: (RowIndex, ColumnIndex) -> Traversal' Worksheet Cell
+ixCell = ixCellRC
+#: atCell :: (RowIndex, ColumnIndex) -> Lens' Worksheet (Maybe Cell)
+atCell = atCellRC
+#: cellValueAt :: (RowIndex, ColumnIndex) -> Lens' Worksheet (Maybe CellValue)
+cellValueAt = cellValueAtRC
+
+
+__all__ = [
+    "xlSheets",
+    "xlStyles",
+    "xlDefinedNames",
+    "xlCustomProperties",
+    "xlDateBase",
+    "wsColumnsProperties",
+    "wsRowPropertiesMap",
+    "wsCells",
+    "wsDrawing",
+    "wsMerges",
+    "wsSheetViews",
+    "wsPageSetup",
+    "wsConditionalFormattings",
+    "wsDataValidations",
+    "wsPivotTables",
+    "wsAutoFilter",
+    "wsTables",
+    "wsProtection",
+    "wsSharedFormulas",
+    "wsState",
+    "cellStyle",
+    "cellValue",
+    "cellComment",
+    "cellFormula",
+    "ixSheet",
+    "atSheet",
+    "ixCellRC",
+    "ixCellXY",
+    "atCellRC",
+    "atCellXY",
+    "cellValueAtRC",
+    "cellValueAtXY",
+    "ixCell",
+    "atCell",
+    "cellValueAt",
+]

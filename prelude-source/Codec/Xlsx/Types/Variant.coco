@@ -1,0 +1,76 @@
+"""
+Codec.Xlsx.Types.Variant (the xlsx package): what a workbook's own properties
+can be.
+"""
+
+import base64 as _base64
+import binascii as _binascii
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Internal import (
+    Element, Invalid, escaped, from_text, is_named, tag, to_text,
+)
+
+
+union Variant:
+    """
+    data Variant = VtBlob ByteString | VtBool Bool | VtDecimal Double
+                 | VtLpwstr Text | VtInt Int
+    """
+    data VtBlob(value: bytes)
+    data VtBool(value: bool)
+    data VtDecimal(value: float)
+    data VtLpwstr(value: str)
+    data VtInt(value: int)
+
+
+case def variantToElement:
+    """
+    variantToElement :: Variant -> Element
+    """
+    type(x: Variant) -> str
+    case(VtBlob(x)) = tag("vt:blob", {}, _base64.b64encode(x).decode())
+    case(VtBool(x)) = tag("vt:bool", {}, "true" if x else "false")
+    case(VtDecimal(x)) = tag("vt:decimal", {}, to_text(x))
+    case(VtLpwstr(x)) = tag("vt:lpwstr", {}, escaped(x))
+    case(VtInt(x)) = tag("vt:int", {}, str(x))
+
+
+def _decoded(s: str) -> bytes:
+    try:
+        return _base64.b64decode(s)
+    except _binascii.Error as err:
+        raise Invalid("bad base64") from err
+
+
+_READERS: T.List[(str; (str -> Variant))] = [
+    ("lpwstr", VtLpwstr),
+    ("bool", from_text$(bool) ..> VtBool),
+    ("int", from_text$(int) ..> VtInt),
+    ("i4", from_text$(int) ..> VtInt),
+    ("decimal", from_text$(float) ..> VtDecimal),
+    ("r8", from_text$(float) ..> VtDecimal),
+    ("blob", _decoded ..> VtBlob),
+]
+
+
+def variantFromElement(element: Element) -> Variant:
+    """
+    variantFromNode :: Node -> [Variant]
+    """
+    found = [read for name, read in _READERS if element `is_named` ("vt:" + name)]
+    if not found:
+        raise Invalid(f"unexpected {element.tag}")
+    return found[0](element.text or "")
+
+
+__all__ = [
+    "Variant",
+    "VtBlob",
+    "VtBool",
+    "VtDecimal",
+    "VtLpwstr",
+    "VtInt",
+    "variantToElement",
+    "variantFromElement",
+]

@@ -6,6 +6,8 @@ import typing as T
 from fractions import Fraction
 
 from prelude import Either, Just, Left, Maybe, nothing, read, show
+from prelude.Graphics.UI.Threepenny.Canvas import TextAlign
+from prelude.Text.DocTemplates.Internal import Alignment, Centered, LeftAligned
 from prelude.Text.Read import readEither, readMaybe
 from prelude.base.deriving import deriving, Read
 from prelude.tests.helpers import raised
@@ -85,3 +87,13 @@ def test_tuples_of_any_length() -> None:
     assert show(read("MkSolo 1", T.Tuple[float, ...])) == "MkSolo 1.0"
     assert read("MkSolo (MkSolo 1)", T.Tuple[T.Tuple[int], ...]) == ((1,),)
     assert readMaybe("MkSolo 1", int) == nothing
+
+
+def test_names_of_several_types() -> None:
+    """The type decides which LeftAligned it is, in a tuple as in a list."""
+    assert read("LeftAligned", TextAlign) != read("LeftAligned", Alignment)
+    assert [
+        read(s, type Alignment[])
+        for s in ("[LeftAligned]", "MkSolo LeftAligned", "(Centered,LeftAligned)")
+    ] == [[LeftAligned()], (LeftAligned(),), (Centered(), LeftAligned())]
+    assert raised(=> read("[LeftAligned]", object)) `isinstance` ValueError

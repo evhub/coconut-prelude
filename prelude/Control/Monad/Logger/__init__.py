@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf618bc1
+# __coconut_hash__ = 0xde715b21
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Control/Monad/Logger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -807,6 +807,9 @@ class LoggingT(_coconut_data_fields_LoggingT[_coconut_typevar_M_0, _coconut_type
         __replace__ = _coconut.data_copy_replace  #230 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (reader,) = _coconut.data_field_getters(1)  #230 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #230 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #230 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #230 (line in Coconut source)
+        __iter_getitem__ = None  #230 (line in Coconut source)
 
     @staticmethod  #238 (line in Coconut source)
     @_coconut_tco  #239 (line in Coconut source)
@@ -1035,6 +1038,9 @@ class NoLoggingT(_coconut_data_fields_NoLoggingT[_coconut_typevar_M_1, _coconut_
         __replace__ = _coconut.data_copy_replace  #371 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (logging,) = _coconut.data_field_getters(1)  #371 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #371 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #371 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #371 (line in Coconut source)
+        __iter_getitem__ = None  #371 (line in Coconut source)
 
     @staticmethod  #377 (line in Coconut source)
     @_coconut_tco  #378 (line in Coconut source)
@@ -1157,6 +1163,9 @@ class WriterLoggingT(_coconut_data_fields_WriterLoggingT[_coconut_typevar_M_2, _
         __replace__ = _coconut.data_copy_replace  #432 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (writer,) = _coconut.data_field_getters(1)  #432 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #432 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #432 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #432 (line in Coconut source)
+        __iter_getitem__ = None  #432 (line in Coconut source)
 
     @staticmethod  #438 (line in Coconut source)
     def __monadLoggerLog__(  #439 (line in Coconut source)

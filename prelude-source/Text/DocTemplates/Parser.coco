@@ -1,0 +1,550 @@
+"""
+Text.DocTemplates.Parser: templates from text.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, nothing, Right, Unit
+from prelude.Control.Monad import when
+from prelude.System.FilePath import replaceBaseName, replaceFileName, takeExtension
+from prelude.Text.DocLayout import BreakingSpace, hcat, literal
+from prelude.Text.DocTemplates.Internal import (
+    Alignment,
+    AllButLast,
+    Block,
+    Border,
+    Centered,
+    Chomp,
+    Conditional,
+    Empty,
+    FirstItem,
+    Interpolate,
+    Iterate,
+    LastItem,
+    LeftAligned,
+    Literal,
+    Nested,
+    NoWrap,
+    Partial,
+    Pipe,
+    Rest,
+    Reverse,
+    RightAligned,
+    Template,
+    ToAlpha,
+    ToLength,
+    ToLowercase,
+    ToPairs,
+    ToRoman,
+    ToUppercase,
+    Variable,
+)
+from prelude.Text.Parsec import (
+    anyChar,
+    char,
+    choice,
+    digit,
+    eof,
+    getInput,
+    getPosition,
+    getState,
+    incSourceColumn,
+    initialPos,
+    lazy,
+    letter,
+    lookAhead,
+    many,
+    many1,
+    modifyState,
+    noneOf,
+    notFollowedBy,
+    oneOf,
+    option,
+    optional,
+    Parsec,
+    parserFail,
+    parserZero,
+    putState,
+    runParser,
+    satisfy,
+    setInput,
+    setPosition,
+    skipMany,
+    SourcePos,
+    space,
+    string,
+    try_,
+    alphaNum,
+    operator <?>,
+)
+from prelude.base.operators import operator <*, operator *>, operator <|>, operator <$
+
+
+data _State(
+    getPartial: str -> str,
+    templatePath: str,
+    partialNesting: int,
+    breakingSpaces: bool,
+    firstNonspace: SourcePos,
+    nestedCol: Maybe[int],
+    insideDirective: bool,
+):
+    """
+    What the parser keeps track of: how to read a partial, the file that it's
+    in and how many partials that's inside of, whether spaces are breakable,
+    where the line's text starts, and the column that lines are nested at.
+    """
+
+
+def _update(**changes: T.Any) -> Parsec[Unit] = modifyState(._replace(**changes))
+
+
+def compileTemplateWith(
+    getPartial: str -> str,
+    path: str,
+    template: str,
+) -> Either[str, Template]:
+    """
+    Compile a template, where getPartial(path) is the text of the partial in
+    that file, which is next to the template's path. Haskell's compileTemplate
+    gets them from a TemplateMonad; with const("") for getPartial, this is what
+    it does in Identity.
+    """
+    start = _State(getPartial, path, 1, False, initialPos(path), nothing, False)
+    match runParser(_template <* eof, start, path, template):
+        case Left(err):
+            return Left(str(err))
+        case Right(result):
+            return Right(result)
+
+
+def _require(cond: bool) -> Parsec[Unit] = pure(()) if cond else parserZero
+
+
+_blank = satisfy(. in " \t")
+_line_ending = string("\n") <|> try_(string("\r\n")) <|> string("\r")
+_newline_or_eof = (() <$ _line_ending) <|> eof
+
+
+@lazy
+@do
+async def _comment() -> Parsec[Unit]:
+    pos = await getPosition
+    await try_(string("$--"))
+    await skipMany(satisfy(.!="\n"))
+    return when(pos.sourceColumn == 1, _newline_or_eof)
+
+
+@lazy
+def _template() -> Parsec[Template] = (
+    skipMany(_comment)
+    *> many(choice([_literal, _newline, _directive, _escape]) <* skipMany(_comment))
+).__fmap__(parts => mconcat([*parts, Empty()]))
+
+
+# Text:
+
+
+@lazy
+@do
+async def _end_of_line() -> Parsec[str]:
+    """
+    The end of a line, and the spaces that the next one is nested by. (Going
+    back to before a column that isn't reached ends what was nested there.)
+    """
+    ending = await _line_ending
+    state = await getState
+    match state.nestedCol:
+        case Just(column):
+            await skipMany(
+                getPosition.__bind__(pos => _require(pos.sourceColumn < column))
+                *> _blank
+            )
+            pos = await getPosition
+            await _require(state.insideDirective or pos.sourceColumn >= column)
+        case Nothing():
+            pass
+    return pure(ending)
+
+
+_blank_line = try_(_line_ending <* lookAhead(_newline_or_eof)).__fmap__(
+    literal ..> Literal
+)
+
+
+@lazy
+@do
+async def _newline_() -> Parsec[Template]:
+    ending = await try_(_end_of_line)
+    spaces = await many(_blank)
+    pos = await getPosition
+    await _update(firstNonspace=pos)
+    state = await getState
+    return pure(Literal(
+        BreakingSpace() if state.breakingSpaces else literal(ending + "".join(spaces))
+    ))
+
+
+_newline = try_(_newline_)
+
+
+@lazy
+@do
+async def _literal() -> Parsec[Template]:
+    text = "".join(await many1(satisfy(. not in "$\n\r")))
+    pos = await getPosition
+    if not text.strip(" \t") and pos.sourceLine == 1:
+        await _update(firstNonspace=pos)
+    state = await getState
+    return pure(Literal(_breakable(text) if state.breakingSpaces else literal(text)))
+
+
+def _breakable(text: str) -> T.Any = hcat(
+    BreakingSpace() if is_space else "".join(cs)
+    for is_space, cs in _runs(text)
+)
+
+
+def _runs(text: str) -> (bool; str[])$[] =
+    """Whether each run of characters is space."""
+    from itertools import groupby
+    groupby(text, (. in " \n\r\t")) |> map$(run => (run[0], tuple(run[1])))
+
+
+_escape = (
+    Literal(literal("$")) <$ try_(
+        string("$$")
+        *> getPosition.__bind__(pos => setPosition(incSourceColumn(pos, -1)))
+    )
+)
+
+
+# Directives, which are between $ and $, or between ${ and }:
+
+
+_close_dollar = () <$ char("$")
+_close_brace = () <$ try_(char("}"))
+
+#: what opens a directive, which gives a parser of what closes it
+_open: Parsec[Parsec[Unit]] = (
+    (_close_dollar <$ try_(char("$") <* notFollowedBy(oneOf("${"))))
+    <|> (_close_brace <$ try_(string("${") <* notFollowedBy(char("}"))))
+)
+
+
+def _enclosed[A](parser: Parsec[A]) -> Parsec[A]:
+    @lazy
+    @do
+    async def enclosed() -> Parsec[A]:
+        close = await _open
+        await skipMany(_blank)
+        result = await parser
+        await skipMany(_blank)
+        await close
+        return pure(result)
+
+    return try_(enclosed)
+
+
+def _keyword(word: str) -> Parsec[str] = _enclosed(string(word))
+
+
+def _of_variable(word: str) -> Parsec[Variable] =
+    """A directive with a variable in parentheses, such as $if(variable)$."""
+    _enclosed(try_(string(word)) *> (char("(") *> _variable <* char(")")))
+
+
+def _inside(parser: Parsec[Template]) -> Parsec[Template]:
+    @do
+    async def inside() -> Parsec[Template]:
+        state = await getState
+        await _update(insideDirective=True)
+        result = await parser
+        await _update(insideDirective=state.insideDirective)
+        return pure(result)
+
+    return lazy(inside)
+
+
+@lazy
+@do
+async def _skip_end_of_line() -> Parsec[bool]:
+    """The end of a line, after which what's in a directive starts (True)."""
+    await try_(_end_of_line)
+    pos = await lookAhead(skipMany(_blank) *> getPosition)
+    await _update(firstNonspace=pos)
+    return pure(True)
+
+
+_multiline = option(False, _skip_end_of_line)
+
+
+def _finish(multiline: bool) -> Parsec[Unit] = when(
+    multiline, optional(_skip_end_of_line)
+)
+
+
+@lazy
+def _conditional() -> Parsec[Template] =
+    _of_variable("if").__bind__(variable => _inside(_branches(variable, _end_if)))
+
+
+def _end_if(multiline: bool) -> Parsec[Unit] = _keyword("endif") *> _finish(multiline)
+
+
+@do
+async def _branches(
+    variable: Variable,
+    finish: bool -> Parsec[Unit],
+) -> Parsec[Template]:
+    multiline = await _multiline
+    if_true = await _template
+    if_false = await option(Empty(), _else(multiline) <|> _else_if)
+    await finish(multiline)
+    return pure(Conditional(variable, if_true, if_false))
+
+
+def _else(multiline: bool) -> Parsec[Template] =
+    _keyword("else") *> _finish(multiline) *> _template
+
+
+# (an elseif has no endif of its own)
+@lazy
+def _else_if() -> Parsec[Template] = _of_variable("elseif").__bind__(
+    variable => _branches(variable, const(pure(())))
+)
+
+
+@lazy
+def _loop() -> Parsec[Template] =
+    _of_variable("for").__bind__(variable => _inside(_iterations(variable)))
+
+
+@do
+async def _iterations(variable: Variable) -> Parsec[Template]:
+    multiline = await _multiline
+    contents = await _template
+    separator = await option(Empty(), _keyword("sep") *> _finish(multiline) *> _template)
+    await _keyword("endfor")
+    await _finish(multiline)
+    return pure(Iterate(variable, contents, separator))
+
+
+@lazy
+@do
+async def _toggle_breaking() -> Parsec[Template]:
+    await _enclosed(char("~"))
+    await modifyState(st => st._replace(breakingSpaces=not st.breakingSpaces))
+    return pure(Empty())
+
+
+@lazy
+@do
+async def _nested() -> Parsec[Template]:
+    pos = await getPosition
+    await _enclosed(char("^"))
+    state = await getState
+    await _update(nestedCol=Just(pos.sourceColumn))
+    first = await _template
+    rest = await many(try_(_after_blank_lines))
+    await _update(nestedCol=state.nestedCol)
+    return pure(Nested(mconcat([first, *rest])))
+
+
+@lazy
+@do
+async def _after_blank_lines() -> Parsec[Template]:
+    blanks = await many1(_blank_line)
+    after = await _template
+    return pure(mconcat([*blanks, after]))
+
+
+@lazy
+@do
+async def _interpolated() -> Parsec[Template]:
+    pos = await getPosition
+    close, variable = await try_(_open.__bind__(close =>
+        (skipMany(_blank) *> _variable <* notFollowedBy(char("("))).__fmap__((,)$(close))
+    ))
+    result = await choice([
+        char(":") *> _partial_name.__bind__(_partial$(Just(variable))),
+        _separator.__fmap__(
+            sep => Iterate(variable, Interpolate(Variable(("it",), ())), sep)
+        ),
+        pure(Interpolate(variable)),
+    ])
+    await skipMany(_blank)
+    await close
+    return _nested_if_alone(False, pos, result)
+
+
+@lazy
+@do
+async def _bare_partial() -> Parsec[Template]:
+    pos = await getPosition
+    close, name = await try_(_open.__bind__(close =>
+        (skipMany(_blank) *> _partial_name).__fmap__((,)$(close))
+    ))
+    result = await _partial(nothing, name)
+    await skipMany(_blank)
+    await close
+    return _nested_if_alone(True, pos, result)
+
+
+@do
+async def _nested_if_alone(
+    skip_newline: bool,
+    pos: SourcePos,
+    template: Template,
+) -> Parsec[Template]:
+    """A variable or a partial, which is nested if it has a line to itself."""
+    state = await getState
+    starts = state.firstNonspace == pos
+    ends = await option(False, True <$ lookAhead(_newline_or_eof))
+    await when(skip_newline and starts, optional(_skip_end_of_line))
+    column = pos.sourceColumn
+    already = (
+        template `isinstance` Nested or column == 1 or state.nestedCol == Just(column)
+    )
+    return pure(Nested(template) if starts and ends and not already else template)
+
+
+# Partials:
+
+
+_partial_name = try_(
+    many1(alphaNum <|> oneOf("_-./\\")) <* string("()")
+).__fmap__("".join)
+
+
+@do
+async def _partial(variable: Maybe[Variable], name: str) -> Parsec[Template]:
+    state = await getState
+    separator = await option(Empty(), _separator)
+    path = (replaceFileName if takeExtension(name) else replaceBaseName)(
+        state.templatePath, name
+    )
+    contents = (
+        pure(Literal(literal("(loop)"))) if state.partialNesting > 50 else
+        _contents_of(state, path)
+    )
+    template = await contents
+    await putState(state)
+    pipes = await many(_pipe)
+    whole = Partial(tuple(pipes), template)
+    match variable:
+        case Just(var):
+            return pure(Iterate(var, whole, separator))
+        case Nothing():
+            return pure(whole)
+
+
+@do
+async def _contents_of(state: _State, path: str) -> Parsec[Template]:
+    """A partial, parsed in place of the input, which is put back after it."""
+    text = state.getPartial(path)
+    rest = await getInput
+    pos = await getPosition
+    await setInput(text[:-1] if text.endswith("\n") else text)
+    await setPosition(initialPos(path))
+    await _update(partialNesting=state.partialNesting + 1, nestedCol=nothing)
+    template = await _template
+    await eof
+    await setInput(rest)
+    await setPosition(pos)
+    return pure(template)
+
+
+_separator = (
+    (char("[") *> many(satisfy(.!="]")) <* char("]"))
+    .__fmap__("".join ..> literal ..> Literal)
+)
+
+
+# Variables and pipes:
+
+
+_reserved = ("if", "else", "endif", "elseif", "for", "endfor", "sep", "it")
+
+
+@lazy
+@do
+async def _identifier() -> Parsec[str]:
+    first = await letter
+    rest = await many(satisfy(c => c.isalnum() or c in "_-"))
+    name = first + "".join(rest)
+    await _require(name not in _reserved)
+    return pure(name)
+
+
+@lazy
+@do
+async def _variable() -> Parsec[Variable]:
+    first = await (try_(_identifier) <|> try_(string("it")))
+    rest = await many(char(".") *> try_(_identifier))
+    pipes = await many(_pipe)
+    return pure(Variable((first, *rest), tuple(pipes)))
+
+
+_pipes = {
+    "uppercase": ToUppercase(),
+    "lowercase": ToLowercase(),
+    "pairs": ToPairs(),
+    "length": ToLength(),
+    "alpha": ToAlpha(),
+    "roman": ToRoman(),
+    "reverse": Reverse(),
+    "first": FirstItem(),
+    "rest": Rest(),
+    "last": LastItem(),
+    "allbutlast": AllButLast(),
+    "chomp": Chomp(),
+    "nowrap": NoWrap(),
+}
+
+_alignments = {"left": LeftAligned(), "right": RightAligned(), "center": Centered()}
+
+
+@lazy
+@do
+async def _pipe() -> Parsec[Pipe]:
+    await char("/")
+    name = "".join(await many1(letter))
+    await notFollowedBy(letter)
+    if name in _pipes:
+        return pure(_pipes[name])
+    if name in _alignments:
+        return _block(_alignments[name])
+    return parserFail(f"Unknown pipe {name}")
+
+
+_width: Parsec[int] = (
+    try_(many1(space) *> many1(digit)).__fmap__("".join ..> int)
+    <?> "integer parameter for pipe"
+)
+
+_border: Parsec[str] = (
+    char('"')
+    *> many(noneOf('"\\') <|> (char("\\") *> anyChar))
+    <* char('"')
+    <* skipMany(space)
+).__fmap__("".join)
+
+
+@do
+async def _block(alignment: Alignment) -> Parsec[Pipe]:
+    width = await _width
+    await skipMany(space)
+    left = await option("", _border)
+    right = await option("", _border)
+    return pure(Block(alignment, width, Border(left, right)))
+
+
+_directive = choice([
+    _conditional, _loop, _toggle_breaking, _nested, _interpolated, _bare_partial
+])
+
+
+__all__ = ["compileTemplateWith"]

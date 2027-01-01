@@ -1,0 +1,344 @@
+"""
+Data.Avro.Deriving (the avro package): data types from schemas. Haskell makes them
+while it compiles; here, deriveAvro writes their code, for a file of their own:
+
+    putStr =<<< deriveAvro("person.avsc")
+
+For a schema of a person with a name, an age, and maybe an email address, that's
+
+    import typing as T
+
+    from prelude.Data.Avro import avroNamed
+    from prelude.Data.Avro.Deriving import makeSchemaFromText
+
+    schema_: T.Any = makeSchemaFromText(r\'\'\'{"type": "record", ...}\'\'\')
+
+
+    @avroNamed("com.example.Person", schema=schema_)
+    data Person(
+        name: str,
+        age: int,
+        email: str? = None,
+    )
+
+which can be read and written as is, with the same schema.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.io import IO, readFile
+from prelude.base.source import declared, safe_name
+from prelude.Data.Aeson import encode
+from prelude.Data.Avro.Internal.Container import right
+from prelude.Data.Avro.Internal.Names import definition_in
+from prelude.Data.Avro.Schema.Schema import (
+    Array, Boolean, DArray, DBoolean, DEnum, DNull, DString, DUnion, Date, Decimal,
+    DefaultValue, Double, Enum, Field, Fixed, Float, Int, LocalTimestampMicros,
+    LocalTimestampMillis, Long, Map, NamedType, Null, Record, Schema, String, TimeMicros,
+    TimeMillis, TimestampMicros, TimestampMillis, TypeName, UUID, Union,
+    logicalTypeOf, parseSchema, renderFullname,
+)
+
+
+union NamespaceBehavior:
+    """
+    data NamespaceBehavior
+    -- what a type called com.example.Foo is called here: Foo, or Com_example_Foo,
+    --  or what a function makes of its name and its namespace
+    """
+    data IgnoreNamespaces()
+    data HandleNamespaces()
+    data Custom(func: (str, str[]) -> str)
+
+
+def mkPrefixedFieldName(prefix: str, field: Field) -> str =
+    """
+    mkPrefixedFieldName :: Text -> Field -> Text
+    -- with its type's name, as personName. (Haskell needs that, since fields are
+    --  functions there)
+    """
+    prefix[:1].lower() + prefix[1:] + field.fldName[:1].upper() + field.fldName[1:]
+
+
+def mkAsIsFieldName(_prefix: str, field: Field) -> str =
+    """
+    mkAsIsFieldName :: Text -> Field -> Text
+    """
+    field.fldName
+
+
+data DeriveOptions(
+    fieldNameBuilder: (str, Field) -> str = mkAsIsFieldName,
+    namespaceBehavior: NamespaceBehavior = IgnoreNamespaces(),
+):
+    """
+    data DeriveOptions
+    """
+
+
+defaultDeriveOptions: DeriveOptions = DeriveOptions()
+
+
+# Schemas:
+
+
+def makeSchemaFromText(text: str | bytes) -> Schema =
+    """
+    makeSchemaFromByteString :: ByteString -> Q Exp
+    -- raises a SchemaError if it's not a schema
+    """
+    right(parseSchema(text))
+
+
+def makeSchema(path: str) -> IO[Schema] =
+    """
+    makeSchema :: FilePath -> Q Exp
+    """
+    readFile(path).__fmap__(makeSchemaFromText)
+
+
+def makeSchemaFrom(path: str, name: str) -> IO[Schema] =
+    """
+    makeSchemaFrom :: FilePath -> Text -> Q Exp
+    -- something that's inside of a file's schema, by its name
+    """
+    makeSchema(path).__fmap__(definition_in$(?, name))
+
+
+# Code:
+
+
+def deriveAvro(path: str) -> IO[str] =
+    """
+    deriveAvro :: FilePath -> Q [Dec]
+    """
+    deriveAvroWithOptions(defaultDeriveOptions, path)
+
+
+def deriveAvroWithOptions(options: DeriveOptions, path: str) -> IO[str] =
+    """
+    deriveAvroWithOptions :: DeriveOptions -> FilePath -> Q [Dec]
+    """
+    makeSchema(path).__fmap__(deriveAvroWithOptions_$(options))
+
+
+def deriveAvro_(schema: Schema) -> str =
+    """
+    deriveAvro' :: Schema -> Q [Dec]
+    """
+    deriveAvroWithOptions_(defaultDeriveOptions, schema)
+
+
+def deriveAvroWithOptions_(options: DeriveOptions, schema: Schema) -> str =
+    """
+    deriveAvroWithOptions' :: DeriveOptions -> Schema -> Q [Dec]
+    """
+    "\n\n\n".join([
+        "\n".join(['"""Types from an Avro schema."""', "", *_imports(body)]).rstrip(),
+        f"schema_: T.Any = makeSchemaFromText(r'''{_raw(encode(schema).decode('utf-8'))}''')",
+        *definitions,
+    ]) + "\n" where:
+        definitions = [_definition(options, x) for x in _in_order(schema)]
+        body = "\n".join(definitions)
+
+
+def _raw(text: str) -> str =
+    """JSON that can be between three single quotes."""
+    text.replace("'", "\\u0027")
+
+
+def _imports(body: str) -> T.List[str] =
+    [
+        *(["from decimal import Decimal"] if _is_used("Decimal") else []),
+        "import typing as T",
+        "",
+        "from prelude.Data.Avro import " + ", ".join(
+            [*(["FieldInfo"] if _is_used("FieldInfo") else []), "avroNamed"]
+        ),
+        "from prelude.Data.Avro.Deriving import makeSchemaFromText",
+        *(["from prelude.Data.Time.Calendar import Day"] if _is_used("Day") else []),
+        *([f"from prelude.Data.Time.Clock import {', '.join(clock)}"] if clock else []),
+        *(
+            ["from prelude.Data.Time.LocalTime import LocalTime"]
+            if _is_used("LocalTime")
+            else []
+        ),
+        *(["from prelude.Data.UUID import UUID"] if _is_used("UUID") else []),
+    ] where:
+        _is_used = name => _re.search(rf"\b{name}\b", body) is not None
+        clock = [*filter(_is_used, ("DiffTime", "UTCTime"))]
+
+
+def _inside(schema: Schema) -> T.Tuple[Schema, ...] =
+    match schema:
+        case Array(item) = (item,)
+        case Map(values) = (values,)
+        case Union(options) = options
+        case Record(_, fields, _, _) = tuple(field.fldType for field in fields)
+        case _ = ()
+
+
+def _in_order(schema: Schema) -> T.List[T.Any] =
+    """Everything with a name, after what it needs as far as that's possible."""
+    [
+        *flatten(map(_in_order, _inside(schema))),
+        *([schema] if schema `isinstance` (Record, Enum, Fixed) else []),
+    ]
+
+
+def _type_name(options: DeriveOptions, name: TypeName) -> str =
+    match options.namespaceBehavior:
+        case IgnoreNamespaces() = _capital(name.baseName)
+        case HandleNamespaces() = (
+            "_".join(map(_capital, (*name.namespace, name.baseName)))
+        )
+        case Custom(func) = func(name.baseName, name.namespace)
+
+
+def _capital(name: str) -> str = name[:1].upper() + name[1:]
+
+
+def _definition(options: DeriveOptions, schema: Record | Enum | Fixed) -> str:
+    name = _type_name(options, schema.name)
+    named = f'@avroNamed("{renderFullname(schema.name)}", schema=schema_)'
+    match schema:
+        case Fixed(_, size, _, _):
+            return f"type {name} = {_type(options, None, schema)}  # ({size} bytes)"
+        case Enum(_, symbols, _, doc, _):
+            return "\n".join([
+                named,
+                f"union {name}:",
+                *_docstring(doc),
+                *(f"    data {name}{_capital(symbol)}()" for symbol in symbols),
+            ])
+        case Record(_, fields, _, doc):
+            return "\n".join([
+                named,
+                f"data {name}(" + ("" if fields else ")") + (
+                    ":" if doc and not fields else ""
+                ),
+                *_fields(options, name, fields),
+                *([")" + (":" if doc else "")] if fields else []),
+                *_docstring(doc),
+            ])
+
+
+def _docstring(doc: str?) -> T.List[str] =
+    [f'    """{_escaped(doc)}"""'] if doc else []
+
+
+def _escaped(doc: str) -> str =
+    doc.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _fields(options: DeriveOptions, prefix: str, fields: Field[]) -> T.List[str] =
+    """A record's fields, of which only the last ones can have defaults."""
+    [
+        f"    {declared(name)}: {_field_type(options, name, field)}"
+        + (f" = {default}," if i >= first else ",")
+        for i, (name, field, default) in enumerate(zip(names, fields, defaults))
+    ] where:
+        names = [safe_name(options.fieldNameBuilder(prefix, field)) for field in fields]
+        defaults = [
+            None if field.fldDefault is None else _literal(options, field.fldDefault)
+            for field in fields
+        ]
+        first = max((i + 1 for i, x in enumerate(defaults) if x is None), default=0)
+
+
+def _field_type(options: DeriveOptions, name: str, field: Field) -> str = (
+    tp
+    if name == field.fldName
+    else f'T.Annotated[{tp}, FieldInfo("{field.fldName}")]'
+) where:
+    tp = _type(options, field.fldType, field.fldType)
+
+
+def _type(options: DeriveOptions, _whole: T.Any, schema: Schema) -> str =
+    """A schema's type."""
+    match schema:
+        case NamedType(name) = _type_name(options, name)
+        case Record(name, _, _, _) = _type_name(options, name)
+        case Enum(name, _, _, _, _) = _type_name(options, name)
+        case Fixed(name, _, _, _) if _whole is not None = _type_name(options, name)
+        case Null() = "None"
+        case Boolean() = "bool"
+        case Float() or Double() = "float"
+        case Array(item) = f"{_bracketed(_type(options, item, item))}[]"
+        case Map(values) = f"T.Mapping[str, {_type(options, values, values)}]"
+        case Union(inner) = _one_of(list(dict.fromkeys(
+            _type(options, option, option) for option in _null_last(inner)
+        )))
+        case _ = _LOGICAL.get(type(logicalTypeOf(schema)), "") or (
+            "int" if schema `isinstance` (Int, Long)
+            else "str" if schema `isinstance` String
+            else "bytes"
+        )
+
+
+_LOGICAL: T.Dict[T.Any, str] = {
+    Decimal: "Decimal",
+    Date: "Day",
+    TimeMillis: "DiffTime",
+    TimeMicros: "DiffTime",
+    TimestampMillis: "UTCTime",
+    TimestampMicros: "UTCTime",
+    LocalTimestampMillis: "LocalTime",
+    LocalTimestampMicros: "LocalTime",
+    UUID: "UUID",
+}
+
+
+def _null_last(options: Schema[]) -> T.List[Schema] =
+    sorted(options, key=.__eq__(Null()))
+
+
+case def _one_of:
+    type(tps: T.List[str]) -> str
+    case([tp, "None"]) = f"{tp}?"
+    case(tps) = " | ".join(tps)
+
+
+def _bracketed(tp: str) -> str = f"({tp})" if "|" in tp else tp
+
+
+def _literal(options: DeriveOptions, default: DefaultValue) -> str? =
+    """A default as code, if it's something simple."""
+    match default:
+        case DNull() = "None"
+        case DBoolean(x) = repr(x)
+        case DString(String(None), x) = repr(x)
+        case DEnum(schema, _, symbol) = (
+            f"{_type_name(options, T.cast(T.Any, schema).name)}{_capital(symbol)}()"
+        )
+        case DArray(()) = "()"
+        case DUnion(_, _, x) = _literal(options, x)
+        case _ = _number(T.cast(T.Any, default))
+
+
+def _number(default: T.Any) -> str? =
+    repr(default.value) if (
+        type(default) `hasattr` "value"
+        and default.value `isinstance` (int, float)
+        and logicalTypeOf(default.schema) is None
+    ) else None
+
+
+__all__ = [
+    "NamespaceBehavior",
+    "IgnoreNamespaces",
+    "HandleNamespaces",
+    "Custom",
+    "mkPrefixedFieldName",
+    "mkAsIsFieldName",
+    "DeriveOptions",
+    "defaultDeriveOptions",
+    "makeSchemaFromText",
+    "makeSchema",
+    "makeSchemaFrom",
+    "deriveAvro",
+    "deriveAvroWithOptions",
+    "deriveAvro_",
+    "deriveAvroWithOptions_",
+]

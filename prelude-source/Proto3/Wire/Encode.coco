@@ -1,0 +1,359 @@
+"""
+Proto3.Wire.Encode (the proto3-wire package): messages in the format of Protocol
+Buffers, as bytes that are put together with `<>` or `+`. It's meant to be
+imported qualified:
+
+    import prelude.Proto3.Wire.Encode as Encode
+
+    Encode.text(1, "testing") + Encode.uint64(2, 42)
+
+The numbers of fields should be in order, which isn't checked.
+"""
+
+import builtins as _builtins
+from struct import pack as _pack
+import typing as T
+
+from prelude.Proto3.Wire.Class import fromProtoEnum
+from prelude.Proto3.Wire.Types import FieldNumber, WireType
+
+# (Haskell's is built from its end, so that the length of what's inside is known
+# before it's written)
+type MessageBuilder = bytes
+
+
+def toLazyByteString(message: MessageBuilder) -> bytes =
+    """
+    toLazyByteString :: MessageBuilder -> ByteString
+    """
+    message
+
+
+def unsafeFromByteString(bs: bytes) -> MessageBuilder =
+    """
+    unsafeFromByteString :: ByteString -> MessageBuilder
+    -- it has to be a message, or some of its fields
+    """
+    bs
+
+
+def messageLength(message: MessageBuilder) -> int =
+    """
+    messageLength :: MessageBuilder -> Word
+    """
+    len(message)
+
+
+# Numbers:
+
+
+case def varint:
+    """A number of up to 64 bits in groups of seven of them, the lowest ones first."""
+    type(n: int) -> bytes
+    case(n if 0 <= n < 128) = bytes((n,))
+    case(n) = _groups(b"", int(n) & 0xffff_ffff_ffff_ffff)
+
+
+def _groups(before: bytes, n: int) -> bytes = (
+    before + bytes((n,)) if n < 128
+    else _groups(before + bytes((n & 127 | 128,)), n >> 7)
+)
+
+
+def zigZagEncode(n: int) -> int =
+    """
+    zigZagEncode :: (Num a, FiniteBits a) => a -> a
+    -- small numbers from small ones, also if they're negative
+    """
+    n * 2 if n >= 0 else -2 * n - 1
+
+
+_WIRE_TYPES: T.Dict[WireType, int] = {
+    "Varint": 0, "Fixed64": 1, "LengthDelimited": 2, "Fixed32": 5,
+}
+
+
+def fieldHeader(num: FieldNumber, wire_type: WireType) -> MessageBuilder =
+    """
+    fieldHeader :: FieldNumber -> WireType -> MessageBuilder
+    -- what's before each field's value
+    """
+    varint(num << 3 | _WIRE_TYPES[wire_type])
+
+
+def in_range(bits: int, signed: _builtins.bool, n: int) -> int:
+    """A number as an int, if it has at most so many bits."""
+    low = -(1 << (bits - 1)) if signed else 0
+    if not low <= n < low + (1 << bits):
+        raise OverflowError(f"{n} doesn't fit into {bits} bits")
+    return int(n)
+
+
+def _varint_field(
+    bits: int,
+    signed: _builtins.bool,
+    num: FieldNumber,
+    n: int,
+) -> MessageBuilder =
+    fieldHeader(num, "Varint") + varint(in_range(bits, signed, n))
+
+
+def _zigzag_field(bits: int, num: FieldNumber, n: int) -> MessageBuilder =
+    fieldHeader(num, "Varint") + varint(zigZagEncode(in_range(bits, True, n)))
+
+
+def int32(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    int32 :: FieldNumber -> Int32 -> MessageBuilder
+    -- a negative one takes ten bytes, which sint32's don't
+    """
+    _varint_field(32, True, num, n)
+
+
+def int64(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    int64 :: FieldNumber -> Int64 -> MessageBuilder
+    """
+    _varint_field(64, True, num, n)
+
+
+def uint32(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    uint32 :: FieldNumber -> Word32 -> MessageBuilder
+    """
+    _varint_field(32, False, num, n)
+
+
+def uint64(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    uint64 :: FieldNumber -> Word64 -> MessageBuilder
+    """
+    _varint_field(64, False, num, n)
+
+
+def sint32(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    sint32 :: FieldNumber -> Int32 -> MessageBuilder
+    """
+    _zigzag_field(32, num, n)
+
+
+def sint64(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    sint64 :: FieldNumber -> Int64 -> MessageBuilder
+    """
+    _zigzag_field(64, num, n)
+
+
+def fixed32(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    fixed32 :: FieldNumber -> Word32 -> MessageBuilder
+    """
+    fieldHeader(num, "Fixed32") + _pack("<I", in_range(32, False, n))
+
+
+def fixed64(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    fixed64 :: FieldNumber -> Word64 -> MessageBuilder
+    """
+    fieldHeader(num, "Fixed64") + _pack("<Q", in_range(64, False, n))
+
+
+def sfixed32(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    sfixed32 :: FieldNumber -> Int32 -> MessageBuilder
+    """
+    fieldHeader(num, "Fixed32") + _pack("<i", in_range(32, True, n))
+
+
+def sfixed64(num: FieldNumber, n: int) -> MessageBuilder =
+    """
+    sfixed64 :: FieldNumber -> Int64 -> MessageBuilder
+    """
+    fieldHeader(num, "Fixed64") + _pack("<q", in_range(64, True, n))
+
+
+def \float(num: FieldNumber, x: T.Any) -> MessageBuilder =
+    """
+    float :: FieldNumber -> Float -> MessageBuilder
+    """
+    fieldHeader(num, "Fixed32") + _pack("<f", x)
+
+
+def double(num: FieldNumber, x: T.Any) -> MessageBuilder =
+    """
+    double :: FieldNumber -> Double -> MessageBuilder
+    """
+    fieldHeader(num, "Fixed64") + _pack("<d", x)
+
+
+def enum(num: FieldNumber, x: T.Any) -> MessageBuilder =
+    """
+    enum :: ProtoEnum e => FieldNumber -> e -> MessageBuilder
+    """
+    int32(num, fromProtoEnum(x))
+
+
+def \bool(num: FieldNumber, x: T.Any) -> MessageBuilder =
+    """
+    bool :: FieldNumber -> Bool -> MessageBuilder
+    """
+    fieldHeader(num, "Varint") + (b"\1" if x else b"\0")
+
+
+# Bytes:
+
+
+def byteString(num: FieldNumber, bs: T.Any) -> MessageBuilder =
+    """
+    byteString :: FieldNumber -> ByteString -> MessageBuilder
+    """
+    fieldHeader(num, "LengthDelimited") + varint(len(bs)) + bs
+
+
+def bytesIfNonempty(num: FieldNumber, bs: T.Any) -> MessageBuilder =
+    """
+    bytesIfNonempty :: FieldNumber -> BuildR -> MessageBuilder
+    """
+    byteString(num, bs) if bs else b""
+
+
+def text(num: FieldNumber, s: str) -> MessageBuilder =
+    """
+    text :: FieldNumber -> Text -> MessageBuilder
+    """
+    byteString(num, s.encode("utf-8"))
+
+
+def embedded(num: FieldNumber, message: MessageBuilder) -> MessageBuilder =
+    """
+    embedded :: FieldNumber -> MessageBuilder -> MessageBuilder
+    -- a message inside of another one
+    """
+    byteString(num, message)
+
+
+def embeddedIfNonempty(num: FieldNumber, message: MessageBuilder) -> MessageBuilder =
+    """
+    embeddedIfNonempty :: FieldNumber -> MessageBuilder -> MessageBuilder
+    """
+    bytesIfNonempty(num, message)
+
+
+def repeatedMessageBuilder(messages: MessageBuilder$[]) -> MessageBuilder =
+    """
+    repeatedMessageBuilder :: ToRepeated c MessageBuilder => c -> MessageBuilder
+    """
+    b"".join(messages)
+
+
+# Many in one field:
+
+
+def _packed(each: T.Any -> bytes, num: FieldNumber, xs: T.Any$[]) -> MessageBuilder =
+    byteString(num, b"".join([each(x) for x in xs]))
+
+
+def packedVarints(num: FieldNumber, ns: int$[]) -> MessageBuilder =
+    """
+    packedVarints :: Foldable f => FieldNumber -> f Word64 -> MessageBuilder
+    -- also of negative numbers, as int32 and int64 have them
+    """
+    _packed(varint, num, ns)
+
+
+def packedZigZags(num: FieldNumber, ns: int$[]) -> MessageBuilder =
+    """
+    packedSInt64R :: ToRepeated c Int64 => FieldNumber -> c -> MessageBuilder
+    """
+    _packed(zigZagEncode ..> varint, num, ns)
+
+
+def packedBools(num: FieldNumber, xs: T.Any$[]) -> MessageBuilder =
+    """
+    packedBoolsR :: ToRepeated c Bool => FieldNumber -> c -> MessageBuilder
+    """
+    _packed(x => b"\1" if x else b"\0", num, xs)
+
+
+def packedFixed32(num: FieldNumber, ns: int$[]) -> MessageBuilder =
+    """
+    packedFixed32 :: Foldable f => FieldNumber -> f Word32 -> MessageBuilder
+    """
+    _packed(_pack$("<I"), num, ns)
+
+
+def packedFixed64(num: FieldNumber, ns: int$[]) -> MessageBuilder =
+    """
+    packedFixed64 :: Foldable f => FieldNumber -> f Word64 -> MessageBuilder
+    """
+    _packed(_pack$("<Q"), num, ns)
+
+
+def packedSFixed32(num: FieldNumber, ns: int$[]) -> MessageBuilder =
+    """
+    packedSFixed32R :: ToRepeated c Int32 => FieldNumber -> c -> MessageBuilder
+    """
+    _packed(_pack$("<i"), num, ns)
+
+
+def packedSFixed64(num: FieldNumber, ns: int$[]) -> MessageBuilder =
+    """
+    packedSFixed64R :: ToRepeated c Int64 => FieldNumber -> c -> MessageBuilder
+    """
+    _packed(_pack$("<q"), num, ns)
+
+
+def packedFloats(num: FieldNumber, xs: T.Any$[]) -> MessageBuilder =
+    """
+    packedFloats :: Foldable f => FieldNumber -> f Float -> MessageBuilder
+    """
+    _packed(_pack$("<f"), num, xs)
+
+
+def packedDoubles(num: FieldNumber, xs: T.Any$[]) -> MessageBuilder =
+    """
+    packedDoubles :: Foldable f => FieldNumber -> f Double -> MessageBuilder
+    """
+    _packed(_pack$("<d"), num, xs)
+
+
+__all__ = [
+    "MessageBuilder",
+    "toLazyByteString",
+    "unsafeFromByteString",
+    "messageLength",
+    "varint",
+    "zigZagEncode",
+    "fieldHeader",
+    "in_range",
+    "int32",
+    "int64",
+    "uint32",
+    "uint64",
+    "sint32",
+    "sint64",
+    "fixed32",
+    "fixed64",
+    "sfixed32",
+    "sfixed64",
+    "float",
+    "double",
+    "enum",
+    "bool",
+    "byteString",
+    "bytesIfNonempty",
+    "text",
+    "embedded",
+    "embeddedIfNonempty",
+    "repeatedMessageBuilder",
+    "packedVarints",
+    "packedZigZags",
+    "packedBools",
+    "packedFixed32",
+    "packedFixed64",
+    "packedSFixed32",
+    "packedSFixed64",
+    "packedFloats",
+    "packedDoubles",
+]

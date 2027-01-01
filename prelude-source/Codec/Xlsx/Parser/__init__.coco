@@ -1,0 +1,610 @@
+"""
+Codec.Xlsx.Parser (the xlsx package): a workbook from a file.
+
+    match toXlsxEither(contents):
+        case Right(xlsx): ...
+        case Left(MissingFile(path)): ...
+
+Anything in the file that the types have no place for, such as the shapes in a
+drawing, is left out.
+"""
+
+import posixpath as _posixpath
+import typing as T
+from xml.etree import ElementTree as _ET
+
+from prelude.base.types import Either, Just, Left, Right
+import prelude.Codec.Archive.Zip as _Zip
+from prelude.Codec.Xlsx.Parser.PivotTable import Cache, cache_from, pivot_table_from
+from prelude.Codec.Xlsx.Types import (
+    AutoFilter,
+    AutomaticHeight,
+    Cell,
+    CellBool,
+    CellDouble,
+    CellError,
+    CellFormula,
+    CellRich,
+    CellText,
+    CellValue,
+    CfRule,
+    ColumnsProperties,
+    Comment,
+    CustomHeight,
+    DataValidation,
+    DateBase1900,
+    DateBase1904,
+    Drawing,
+    ErrorType,
+    FileInfo,
+    NormalFormula,
+    PageSetup,
+    Picture,
+    RichTextRun,
+    RowProperties,
+    SharedFormula,
+    SharedFormulaOptions,
+    SheetProtection,
+    SheetState,
+    SheetView,
+    Table,
+    Worksheet,
+    Xlsx,
+    chartSpaceFromElement,
+    drawingFromElement,
+    fromSingleCellRef,
+    singleCellRef,
+    variantFromElement,
+)
+from prelude.Codec.Xlsx.Types.Internal import (
+    Element,
+    Invalid,
+    child,
+    children,
+    from_text,
+    in_element,
+    in_element_or,
+    maybe_in_element,
+    relation_type,
+    text_in,
+    understood,
+)
+
+
+class ParseError(Exception):
+    """
+    data ParseError
+    -- why a file isn't a workbook
+    """
+
+    def __eq__(self, other: object) -> bool =
+        type(self) is type(other) and self.args == T.cast(ParseError, other).args
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+class InvalidZipArchive(ParseError):
+    """InvalidZipArchive :: String -> ParseError"""
+
+
+class MissingFile(ParseError):
+    """MissingFile :: FilePath -> ParseError"""
+
+
+class InvalidFile(ParseError):
+    """InvalidFile :: FilePath -> Text -> ParseError"""
+
+
+class InvalidRef(ParseError):
+    """
+    InvalidRef :: FilePath -> RefId -> ParseError
+    -- a file has an id for another one that isn't there
+    """
+
+
+class InconsistentXlsx(ParseError):
+    """InconsistentXlsx :: Text -> ParseError"""
+
+
+# Files:
+
+
+def _entry(archive: _Zip.Archive, path: str) -> bytes?:
+    match _Zip.findEntryByPath(path, archive):
+        case Just(entry):
+            return _Zip.fromEntry(entry)
+        case _:
+            return None
+
+
+def _contents(archive: _Zip.Archive, path: str) -> bytes:
+    found = _entry(archive, path)
+    if found is None:
+        raise MissingFile(path)
+    return found
+
+
+def _parsed(path: str, contents: bytes) -> Element:
+    try:
+        return _ET.fromstring(contents)
+    except _ET.ParseError as err:
+        raise InvalidFile(path, str(err)) from err
+
+
+def _root(archive: _Zip.Archive, path: str) -> Element = _parsed(
+    path, _contents(archive, path)
+)
+
+
+def _maybe_root(archive: _Zip.Archive, path: str) -> Element? =
+    None if found is None else _parsed(path, found) where:
+        found = _entry(archive, path)
+
+
+def _reading[A](path: str, read: () -> A) -> A:
+    """What's read from a file, for an error that says which one it was."""
+    try:
+        return read()
+    except Invalid as err:
+        raise InvalidFile(path, str(err)) from err
+
+
+data Relations(path: str, files: T.Mapping[str, (str; str)]):
+    """The ids of the files that the one at a path needs: what they are, and where."""
+
+    def at(self, i: str) -> str:
+        if i not in self.files:
+            raise InvalidRef(self.path, i)
+        return self.files[i][1]
+
+    def of_type(self, name: str) -> T.List[str] =
+        [target for kind, target in self.files.values() if kind == relation_type(name)]
+
+
+def relations_from(path: str, root: Element?) -> Relations =
+    Relations(path, frozendict({} if root is None else {
+        in_element(el, "Id", str): (
+            in_element(el, "Type", str),
+            _posixpath.normpath(
+                _posixpath.join(
+                    "/", _posixpath.dirname(path), in_element(el, "Target", str)
+                )
+            ).lstrip("/"),
+        )
+        for el in children(root, "rel:Relationship")
+    }))
+
+
+def relations_path(path: str) -> str =
+    _posixpath.join(folder, "_rels", name + ".rels") where:
+        folder, name = _posixpath.split(path)
+
+
+def _relations(archive: _Zip.Archive, path: str) -> Relations =
+    _reading(
+        path, () => relations_from(path, _maybe_root(archive, relations_path(path)))
+    )
+
+
+# Cells:
+
+
+def rich_or_plain(element: Element) -> str | T.List[RichTextRun] =
+    """The text of a shared string, a cell, or a comment."""
+    [RichTextRun.__fromXML__(run) for run in runs] if runs else (
+        "".join(map(text_in, children(element, "t")))
+    ) where:
+        runs = children(element, "r")
+
+
+def text_value(text: str | T.List[RichTextRun]) -> CellValue =
+    CellText(text) if text `isinstance` str else CellRich(text)
+
+
+def _value(shared: CellValue[], cell: Element) -> CellValue?:
+    """What's in a cell."""
+    kind = cell.get("t", "n")
+    if kind == "inlineStr":
+        inside = child(cell, "is")
+        return None if inside is None else text_value(rich_or_plain(inside))
+    element = child(cell, "v")
+    if element is None:
+        return None
+    text = text_in(element)
+    match kind:
+        case "str" | "d":
+            return CellText(text)
+        case "s":
+            i = from_text(int, text)
+            if not 0 <= i < len(shared):
+                raise Invalid(f"bad shared string index {i}")
+            return shared[i]
+        case "n":
+            return CellDouble(from_text(float, text)) if text.strip() else None
+        case "b":
+            return CellBool(from_text(bool, text))
+        case "e":
+            return CellError(from_text(ErrorType, text))
+        case _:
+            raise Invalid(f"unexpected cell type {kind}")
+
+
+def _formula(element: Element) -> (CellFormula?; T.Dict[int, SharedFormulaOptions]):
+    """A cell's formula, and the whole of a shared one if it's there."""
+    kind = element.get("t", "normal")
+    text = element.text or ""
+    names = in_element_or(element, "bx", bool, False)
+    calculate = in_element_or(element, "ca", bool, False)
+    if kind != "shared":
+        # (an array's formula is the same in its first cell, and a table's isn't a formula)
+        return CellFormula(NormalFormula(text), names, calculate) if text else None, {}
+    i = in_element(element, "si", int)
+    ref = element.get("ref")
+    return CellFormula(SharedFormula(i), names, calculate), (
+        {} if ref is None else {i: SharedFormulaOptions(ref, text)}
+    )
+
+
+def _place(ref: str?, before: (int; int)) -> (int; int):
+    """A cell's place, which is the next one if it doesn't say so."""
+    if ref is None:
+        return before[0], before[1] + 1
+    match fromSingleCellRef(ref):
+        case Just(place):
+            return place
+        case _:
+            raise Invalid(f"bad cell reference {ref}")
+
+
+data ReadCell(
+    place: (int; int),
+    cell: Cell,
+    shared: T.Mapping[int, SharedFormulaOptions],
+)
+
+
+def row_from(
+    shared: CellValue[],
+    before: int,
+    row: Element,
+) -> (int; RowProperties; T.List[ReadCell]):
+    """A row's number (the next one, if it doesn't say so), and what's in it."""
+    number = in_element_or(row, "r", int, before + 1)
+    height = maybe_in_element(row, "ht", float)
+    is_custom = in_element_or(row, "customHeight", bool, False)
+
+    def read(last: ReadCell?, element: Element) -> ReadCell:
+        formula = child(element, "f")
+        known, options = (None, {}) if formula is None else _formula(formula)
+        return ReadCell(
+            _place(element.get("r"), (number, 0) if last is None else last.place),
+            Cell(
+                maybe_in_element(element, "s", int),
+                _value(shared, element),
+                None,
+                known,
+            ),
+            options,
+        )
+
+    return (
+        number,
+        RowProperties(
+            (
+                None if height is None
+                else CustomHeight(height) if is_custom
+                else AutomaticHeight(height)
+            ),
+            maybe_in_element(row, "s", int),
+            in_element_or(row, "hidden", bool, False),
+        ),
+        [
+            cell for cell in scan(read, children(row, "c"), None) if cell is not None
+        ],
+    )
+
+
+# Comments:
+
+
+def _hidden_comments(shapes: Element) -> T.List[str]:
+    """The places of comments whose boxes aren't shown."""
+
+    def place(shape: Element) -> str:
+        row, column = [
+            next(iter(children(shape, "x:ClientData", name)), None)
+            for name in ("x:Row", "x:Column")
+        ]
+        return singleCellRef((_number(row) + 1, _number(column) + 1))
+
+    return understood(place, [
+        shape for shape in children(shapes, "v:shape")
+        if "visibility:hidden" in shape.get("style", "").replace(" ", "").split(";")
+    ])
+
+
+def _number(element: Element?) -> int = from_text(int, element?.text or "0")
+
+
+def _comments(comments: Element, shapes: Element?) -> T.Dict[(int; int), Comment]:
+    authors = [text_in(author) for author in children(comments, "authors", "author")]
+    hidden = [] if shapes is None else _hidden_comments(shapes)
+
+    def read(element: Element) -> ((int; int); Comment):
+        ref = in_element(element, "ref", str)
+        author = in_element_or(element, "authorId", int, -1)
+        inside = child(element, "text")
+        return _place(ref, (0, 0)), Comment(
+            "" if inside is None else rich_or_plain(inside),
+            authors[author] if 0 <= author < len(authors) else "",
+            (
+                ref not in hidden
+                and element.get("visible", "true").lower() not in ("0", "false")
+            ),
+        )
+
+    return dict([read(el) for el in children(comments, "commentList", "comment")])
+
+
+# Drawings:
+
+
+def _content_type(types: Element, path: str) -> str:
+    found = [
+        in_element(el, "ContentType", str)
+        for el in children(types, "ct:Override")
+        if el.get("PartName", "").lstrip("/").lower() == path.lower()
+    ] + [
+        in_element(el, "ContentType", str)
+        for el in children(types, "ct:Default")
+        if path.lower().endswith("." + el.get("Extension", "").lower())
+    ]
+    if not found:
+        raise InvalidFile(path, "Missing content type")
+    return found[0]
+
+
+def _drawing(archive: _Zip.Archive, types: Element, path: str) -> Drawing:
+    relations = _relations(archive, path)
+
+    def file(ref: str) -> FileInfo =
+        FileInfo(
+            target[len("xl/media/") :] if target.startswith("xl/media/") else target,
+            _content_type(types, target),
+            _contents(archive, target),
+        ) where:
+            target = relations.at(ref)
+
+    def chart(ref: str) -> T.Any =
+        _reading(target, () => chartSpaceFromElement(_root(archive, target))) where:
+            target = relations.at(ref)
+
+    def resolved(obj: T.Any) -> T.Any = (
+        obj._replace(chartSpace=chart(obj.chartSpace)) if not obj `isinstance` Picture
+        else obj if obj.blipFill.imageInfo is None
+        else obj._replace(
+            blipFill=obj.blipFill._replace(imageInfo=file(obj.blipFill.imageInfo))
+        )
+    )
+
+    unresolved = _reading(path, () => drawingFromElement(_root(archive, path)))
+    return Drawing([
+        T.cast(T.Any, anchor)._replace(object=resolved(anchor.object))
+        for anchor in unresolved.anchors
+    ])
+
+
+# Sheets:
+
+
+def _pairs(element: Element, read: Element -> T.Any) -> ((str; ...); T.Any) =
+    (in_element(element, "sqref", T.Tuple[str, ...]), read(element))
+
+
+data _Book(
+    archive: _Zip.Archive,
+    shared: CellValue[],
+    types: Element,
+    caches: T.Mapping[int, Cache],
+)
+
+
+def _sheet(book: _Book, path: str, state: SheetState) -> Worksheet:
+    root = _root(book.archive, path)
+    relations = _relations(book.archive, path)
+    rows = list(scan(
+        (before, row) => row_from(book.shared, before[0], row),
+        children(root, "sheetData", "row"),
+        (0, RowProperties(), T.cast(T.List[ReadCell], [])),
+    ))
+    comment_files = relations.of_type("comments")
+    shapes = [
+        _maybe_root(book.archive, relations.at(in_element(el, "r:id", str)))
+        for el in children(root, "legacyDrawing")
+    ] if comment_files else []
+    comments = {
+        place: comment
+        for file in comment_files
+        for found in (_maybe_root(book.archive, file),) if found is not None
+        for place, comment in _comments(found, shapes[0] if shapes else None).items()
+    }
+    cells = {read.place: read.cell for _, _, inside in rows for read in inside}
+
+    def optional[A](name: str, read: Element -> A) -> A? =
+        None if element is None else read(element) where:
+            element = child(root, name)
+
+    return Worksheet(
+        columnsProperties=understood(
+            ColumnsProperties.__fromXML__, children(root, "cols", "col")
+        ),
+        rowPropertiesMap=frozendict({
+            number: properties for number, properties, _ in rows
+            if properties != RowProperties()
+        }),
+        cells=frozendict({
+            **cells,
+            **{
+                place: cells.get(place, Cell())._replace(comment=comment)
+                for place, comment in comments.items()
+            },
+        }),
+        drawing=optional(
+            "drawing",
+            el => _drawing(
+                book.archive, book.types, relations.at(in_element(el, "r:id", str))
+            ),
+        ),
+        merges=[
+            in_element(el, "ref", str)
+            for el in children(root, "mergeCells", "mergeCell")
+        ],
+        sheetViews=understood(
+            SheetView.__fromXML__, children(root, "sheetViews", "sheetView")
+        ) or None,
+        pageSetup=optional("pageSetup", PageSetup.__fromXML__),
+        conditionalFormattings=frozendict(understood(
+            _pairs$(?, el => understood(CfRule.__fromXML__, children(el, "cfRule"))),
+            children(root, "conditionalFormatting"),
+        )),
+        dataValidations=frozendict(understood(
+            _pairs$(?, DataValidation.__fromXML__),
+            children(root, "dataValidations", "dataValidation"),
+        )),
+        pivotTables=[
+            pivot_table_from(book.caches, _root(book.archive, file))
+            for file in relations.of_type("pivotTable")
+        ],
+        autoFilter=optional("autoFilter", AutoFilter.__fromXML__),
+        tables=[
+            Table.__fromXML__(
+                _root(book.archive, relations.at(in_element(el, "r:id", str)))
+            )
+            for el in children(root, "tableParts", "tablePart")
+        ],
+        protection=optional("sheetProtection", SheetProtection.__fromXML__),
+        sharedFormulas=frozendict({
+            i: options for _, _, inside in rows for read in inside
+            for i, options in read.shared.items()
+        }),
+        state=state,
+    )
+
+
+# Everything:
+
+
+_WORKBOOK = "xl/workbook.xml"
+
+
+def _cache(archive: _Zip.Archive, path: str) -> Cache:
+    root = _root(archive, path)
+    records = maybe_in_element(root, "r:id", str)
+    return _reading(path, () => cache_from(
+        root,
+        None if records is None else _root(
+            archive, _relations(archive, path).at(records)
+        ),
+    ))
+
+
+def shared_strings_from(root: Element?) -> T.List[CellValue] =
+    [] if root is None else [
+        text_value(rich_or_plain(el)) for el in children(root, "si")
+    ]
+
+
+def _workbook(archive: _Zip.Archive) -> Xlsx:
+    root = _root(archive, _WORKBOOK)
+    relations = _relations(archive, _WORKBOOK)
+    custom = _maybe_root(archive, "docProps/custom.xml")
+    book = _Book(
+        archive,
+        _reading(
+            "xl/sharedStrings.xml",
+            () => shared_strings_from(_maybe_root(archive, "xl/sharedStrings.xml")),
+        ),
+        _root(archive, "[Content_Types].xml"),
+        frozendict({
+            in_element(el, "cacheId", int): (
+                _cache(archive, relations.at(in_element(el, "r:id", str)))
+            )
+            for el in children(root, "pivotCaches", "pivotCache")
+        }),
+    )
+
+    def sheet(element: Element) -> (str; Worksheet):
+        path = relations.at(in_element(element, "r:id", str))
+        state: SheetState = in_element_or(element, "state", SheetState, "visible")
+        return (
+            in_element(element, "name", str),
+            _reading(path, () => _sheet(book, path, state)),
+        )
+
+    return Xlsx(
+        [sheet(el) for el in children(root, "sheets", "sheet")],
+        _entry(archive, "xl/styles.xml") ?? b"",
+        [
+            (in_element(el, "name", str), el.get("localSheetId"), el.text or "")
+            for el in children(root, "definedNames", "definedName")
+        ],
+        frozendict({} if custom is None else dict(understood(
+            el => (in_element(el, "name", str), variantFromElement(el[0])),
+            [el for el in children(custom, "custom:property") if len(el)],
+        ))),
+        (
+            DateBase1904()
+            if any(
+                in_element_or(el, "date1904", bool, False)
+                for el in children(root, "workbookPr")
+            )
+            else DateBase1900()
+        ),
+    )
+
+
+def toXlsxEither(contents: bytes) -> Either[ParseError, Xlsx]:
+    """
+    toXlsxEither :: ByteString -> Either ParseError Xlsx
+    """
+    match _Zip.toArchiveOrFail(contents):
+        case Left(message):
+            return Left(InvalidZipArchive(message))
+        case Right(archive):
+            try:
+                return Right(_reading(_WORKBOOK, () => _workbook(archive)))
+            except ParseError as err:
+                return Left(err)
+
+
+def toXlsx(contents: bytes) -> Xlsx:
+    """
+    toXlsx :: ByteString -> Xlsx
+    -- a ParseError if it isn't one
+    """
+    match toXlsxEither(contents):
+        case Left(err):
+            raise err
+        case Right(xlsx):
+            return xlsx
+
+
+#: toXlsxFast :: ByteString -> Xlsx
+#: -- (Haskell's other parser; here, there's only one)
+toXlsxFast = toXlsx
+#: toXlsxEitherFast :: ByteString -> Either ParseError Xlsx
+toXlsxEitherFast = toXlsxEither
+
+
+__all__ = [
+    "toXlsx",
+    "toXlsxEither",
+    "toXlsxFast",
+    "toXlsxEitherFast",
+    "ParseError",
+    "InvalidZipArchive",
+    "MissingFile",
+    "InvalidFile",
+    "InvalidRef",
+    "InconsistentXlsx",
+]

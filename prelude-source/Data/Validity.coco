@@ -1,0 +1,308 @@
+"""
+Data.Validity: what makes a value of a type valid, as a method of the type, and
+what exactly is wrong with one that isn't (the validity package):
+    data Shift(start: int, end: int):
+        def __validity__(self) -> Validation = mconcat([
+            genericValidate(self),
+            declare("The start is before the end", self.start < self.end),
+        ])
+    prettyValidate(Shift(9, 5)) == Left(
+        "Violated: The start is before the end"
+    )
+What's in a list, a tuple, a Maybe, a mapping, or the fields of another data
+type is looked at too. Data.GenValidity makes random valid values.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Set as _Set
+from math import isinf, isnan
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, error, Just, Left, Maybe, nothing, Right
+from prelude.base.show import show
+
+
+@deriving(Ord, Read)
+union ValidationChain:
+    """
+    data ValidationChain = Violated String | Location String ValidationChain
+    -- something that's wrong, in the places that it's in
+    """
+    data Violated(message: str)
+    data Location(place: str, chain: ValidationChain)
+
+
+@deriving(Ord, Read)
+data Validation(unValidation: ValidationChain[]):
+    """
+    newtype Validation = Validation { unValidation :: [ValidationChain] }
+    -- everything that's wrong with something
+    """
+
+    def __mappend__(self, other: Validation) -> Validation =
+        Validation([*self.unValidation, *other.unValidation])
+
+    @staticmethod
+    def __mempty__() -> Validation = Validation([])
+
+
+#: valid :: Validation
+valid: Validation = Validation([])
+
+
+case def validate:
+    """
+    validate :: Validity a => a -> Validation
+    -- by __validity__(self), or else that of everything in x
+    """
+    type(x: T.Any) -> Validation
+    case(x if x `defines` "__validity__") = method(x, "__validity__")()
+    case(x) = genericValidate(x)
+
+
+case def genericValidate:
+    """
+    genericValidate :: (Generic a, GValidity (Rep a)) => a -> Validation
+    -- validate for x's own parts, for a __validity__ to begin with
+    """
+    type(x: T.Any) -> Validation
+    case(x `isinstance` Just) = delve("The 'Just'", x.x)
+    case(x `isinstance` Left) = delve("The 'Left'", x.x)
+    case(x `isinstance` Right) = delve("The 'Right'", x.x)
+    case(x `isinstance` tuple if x `hasattr` "_fields") =
+        decorate(type(x).__name__, _all(
+            map(delve, T.cast(T.Any, x)._fields, tuple.__iter__(x))
+        ))
+    case(x `isinstance` tuple if len(x) in _tuples) =
+        _all(
+            delve(f"The {nth} element of the {_tuples[len(x)]}", y)
+            for nth, y in zip(_ordinals, x)
+        )
+    case(x `isinstance` _Mapping) =
+        _all(
+            delve("The key " + show(k), k).__mappend__(
+                delve("The value of " + show(k), y)
+            )
+            for k, y in x.items()
+        )
+    case(x `isinstance` _Set) = _all(delve("The element " + show(y), y) for y in x)
+    case(x `isinstance` (list, tuple)) = decorateList(x, validate)
+    case(_) = valid
+
+
+_ordinals = ("first", "second", "third", "fourth", "fifth", "sixth")
+
+_tuples = {2: "tuple", 3: "triple", 4: "quadruple", 5: "quintuple", 6: "sextuple"}
+
+
+def _all(xs: Validation$[]) -> Validation =
+    Validation(list(flatten(x.unValidation for x in xs)))
+
+
+def trivialValidation(_x: T.Any) -> Validation =
+    """trivialValidation :: a -> Validation"""
+    valid
+
+
+def check(ok: bool, message: str) -> Validation =
+    """check :: Bool -> String -> Validation"""
+    valid if ok else Validation([Violated(message)])
+
+
+def declare(message: str, ok: bool) -> Validation =
+    """
+    declare :: String -> Bool -> Validation
+    -- what should be so, and whether it is
+    """
+    check(ok, message)
+
+
+def invalid(message: str) -> Validation =
+    """invalid :: String -> Validation"""
+    check(False, message)
+
+
+def annotate(x: T.Any, place: str) -> Validation =
+    """annotate :: Validity a => a -> String -> Validation"""
+    decorate(place, validate(x))
+
+
+def delve(place: str, x: T.Any) -> Validation =
+    """
+    delve :: Validity a => String -> a -> Validation
+    -- everything that's wrong with x, which is at a place with this name
+    """
+    decorate(place, validate(x))
+
+
+def decorate(place: str, validation: Validation) -> Validation =
+    """decorate :: String -> Validation -> Validation"""
+    Validation(list(map(Location$(place), validation.unValidation)))
+
+
+def decorateList[A](xs: A$[], func: A -> Validation) -> Validation =
+    """decorateList :: [a] -> (a -> Validation) -> Validation"""
+    _all(
+        decorate(f"The element at index {i} in the list", func(x))
+        for i, x in enumerate(xs)
+    )
+
+
+def decorateString(s: str, func: str -> Validation) -> Validation =
+    """decorateString :: String -> (Char -> Validation) -> Validation"""
+    decorateList(s, func)
+
+
+# Checks for some types:
+
+
+def isUtf16SurrogateCodePoint(c: str) -> bool =
+    """isUtf16SurrogateCodePoint :: Char -> Bool"""
+    "\ud800" <= c <= "\udfff"
+
+
+def validateCharNotUtf16SurrogateCodePoint(c: str) -> Validation =
+    """validateCharNotUtf16SurrogateCodePoint :: Char -> Validation"""
+    declare(
+        "The character is not a UTF16 surrogate codepoint",
+        not isUtf16SurrogateCodePoint(c),
+    )
+
+
+def isLineSeparator(c: str) -> bool =
+    """isLineSeparator :: Char -> Bool"""
+    c in ("\n", "\r")
+
+
+def validateCharNotLineSeparator(c: str) -> Validation =
+    """validateCharNotLineSeparator :: Char -> Validation"""
+    declare("The character is not a line separator", not isLineSeparator(c))
+
+
+def isSingleLine(s: str) -> bool =
+    """isSingleLine :: String -> Bool"""
+    not any(map(isLineSeparator, s))
+
+
+def validateStringSingleLine(s: str) -> Validation =
+    """validateStringSingleLine :: String -> Validation"""
+    decorateString(s, validateCharNotLineSeparator)
+
+
+def validateNotNaN(x: float) -> Validation =
+    """validateNotNaN :: RealFloat a => a -> Validation"""
+    declare("The RealFloat is not NaN.", not isnan(x))
+
+
+def validateNotInfinite(x: float) -> Validation =
+    """validateNotInfinite :: RealFloat a => a -> Validation"""
+    declare("The RealFloat is not infinite.", not isinf(x))
+
+
+# Results:
+
+
+def isValid(x: T.Any) -> bool =
+    """isValid :: Validity a => a -> Bool"""
+    validationIsValid(validate(x))
+
+
+def isInvalid(x: T.Any) -> bool =
+    """isInvalid :: Validity a => a -> Bool"""
+    not isValid(x)
+
+
+def constructValid[A](x: A) -> Maybe[A] =
+    """constructValid :: Validity a => a -> Maybe a"""
+    Just(x) if isValid(x) else nothing
+
+
+def constructValidUnsafe[A](x: A) -> A =
+    """
+    constructValidUnsafe :: (Show a, Validity a) => a -> a
+    -- x, or an error if it isn't valid
+    """
+    x if isValid(x) else error(show(x) + " is not valid")
+
+
+def checkValidity[A](x: A) -> Either[ValidationChain[], A] =
+    """checkValidity :: Validity a => a -> Either [ValidationChain] a"""
+    Left(wrong) if wrong else Right(x) where:
+        wrong = validate(x).unValidation
+
+
+def validationIsValid(validation: Validation) -> bool =
+    """validationIsValid :: Validation -> Bool"""
+    not validation.unValidation
+
+
+def prettyValidate[A](x: A) -> Either[str, A]:
+    """
+    prettyValidate :: Validity a => a -> Either String a
+    -- x, or what's wrong with it, for someone to read
+    """
+    match prettyValidation(validate(x)):
+        case Just(message):
+            return Left(message)
+        case _:
+            return Right(x)
+
+
+def prettyValidation(validation: Validation) -> Maybe[str] =
+    """
+    prettyValidation :: Validation -> Maybe String
+    -- a line for each place, further in than the one that it's in
+    """
+    (
+        Just("\n".join(map(_pretty_chain, validation.unValidation)))
+        if validation.unValidation
+        else nothing
+    )
+
+
+case def _chain_lines:
+    type(chain: ValidationChain) -> T.Tuple[str, ...]
+    case(Violated(message)) = ("Violated: " + message,)
+    case(Location(place, chain)) = (place, *_chain_lines(chain))
+
+
+def _pretty_chain(chain: ValidationChain) -> str = "\n".join(
+    " " * i + "\\ " + line if i else line for i, line in enumerate(_chain_lines(chain))
+)
+
+
+__all__ = [
+    "ValidationChain",
+    "Violated",
+    "Location",
+    "Validation",
+    "valid",
+    "validate",
+    "genericValidate",
+    "trivialValidation",
+    "check",
+    "declare",
+    "invalid",
+    "annotate",
+    "delve",
+    "decorate",
+    "decorateList",
+    "decorateString",
+    "isUtf16SurrogateCodePoint",
+    "validateCharNotUtf16SurrogateCodePoint",
+    "isLineSeparator",
+    "validateCharNotLineSeparator",
+    "isSingleLine",
+    "validateStringSingleLine",
+    "validateNotNaN",
+    "validateNotInfinite",
+    "isValid",
+    "isInvalid",
+    "constructValid",
+    "constructValidUnsafe",
+    "checkValidity",
+    "validationIsValid",
+    "prettyValidate",
+    "prettyValidation",
+]

@@ -1,0 +1,318 @@
+"""
+Tests for Text.DocLayout, most of them doclayout's own.
+"""
+
+import pytest
+
+from prelude import Just, nothing, operator <>, show
+from prelude.Text.DocLayout import *  # NOQA (all of it is tested)
+from prelude.Text.DocLayout import operator <+>, operator $$, operator $+$
+from prelude.Text.DocLayout.ANSIFont import (
+    Font,
+    renderFont,
+    renderOSC8,
+    RWeight,
+    baseFont,
+)
+from prelude.Text.DocLayout.ANSIFont import Bold, operator ~>
+from prelude.Text.DocLayout.Attributed import Attr, Attributed
+from prelude.Text.Read import readMaybe
+
+
+def _table() -> Doc = (
+    row("aa", "bb", "cc") $$ row("----", "----", "----") $$ row("dd", "ee", "ff")
+) where:
+    def row(x: str, y: str, z: str) -> Doc = hcat([
+        rblock(4, x), lblock(3, " | "), cblock(4, y), lblock(3, " | "), lblock(4, z)
+    ])
+
+
+def _lines(*lines: str) -> Attributed[] = [
+    Attributed([Attr(nothing, baseFont, line)]) for line in lines
+]
+
+
+_cases = [
+    ("lblock with chop", nothing, lblock(4, text("hi there")), "hi t\nhere"),
+    ("chop from the left", nothing, lblock(3, text("abcdefg")), "abc\ndef\ng"),
+    ("chop and combining", nothing, lblock(2, text("ab\u0302cd")), "ab\u0302\ncd"),
+    ("lblock with blank line", nothing, Block(5, _lines("a", "", "b")), "a\nb"),
+    ("nesting doesn't wrap", Just(10), nest(3, text("abcdefghi")), "   abcdefghi"),
+    ("simple vcat", Just(10), vcat(map(chomp, ["aaa", "bbb", "ccc"])), "aaa\nbbb\nccc"),
+    (
+        "vcat with chomp",
+        Just(10),
+        chomp("aaa") $$ chomp("bbb") $$ chomp("ccc"),
+        "aaa\nbbb\nccc",
+    ),
+    ("too long", Just(4), "hello" <+> "there", "hello\nthere"),
+    ("cr", Just(60), text("hello") <> cr <> "there", "hello\nthere"),
+    ("x $$ cr", nothing, "x" $$ cr, "x\n"),
+    (
+        "wrapping",
+        Just(10),
+        hsep(["hello", "there", "this", "is", "a", "test"]),
+        "hello\nthere this\nis a test",
+    ),
+    (
+        "boxes that wrap",
+        Just(50),
+        lblock(3, "aa") <> lblock(3, "bb") <> lblock(3, "aa" <+> "bbbb"),
+        "aa bb aa\n      bbb\n      b",
+    ),
+    (
+        "prefixed paragraphs",
+        Just(80),
+        prefixed(
+            "> ", ("foo" <+> "bar") <> cr <> "baz" <> blankline <> ("bim" <+> "bam")
+        ),
+        "> foo bar\n> baz\n>\n> bim bam",
+    ),
+    ("prefixed hsep", nothing, prefixed("> ", hsep(["a", "b", "c"])), "> a b c"),
+    ("nest", nothing, nest(4, "aa\n\nbb\ncc"), "    aa\n\n    bb\n    cc"),
+    (
+        "hang",
+        nothing,
+        (
+            hang(4, "  - ", chomp("aa\n\nbb\ncc") <> cr)
+            <> hang(4, "  - ", chomp("dd\n") <> cr)
+        ),
+        "  - aa\n\n    bb\n    cc\n  - dd\n",
+    ),
+    (
+        "align with box",
+        nothing,
+        text("aa") <> lblock(2, "bb" $$ "cc") <> "dd",
+        "aabb\n  ccdd",
+    ),
+    ("centered", nothing, text("aa") <> cblock(4, "bb" $$ "cc"), "aa bb\n   cc"),
+    ("blanks at beginning", nothing, blanklines(2) <> "aa", "\naa"),
+    ("blanks at end", nothing, text("aa") <> blanklines(2), "aa\n"),
+    (
+        "several blanks at end",
+        nothing,
+        text("aa") <> cr <> blanklines(2) <> blanklines(0),
+        "aa\n",
+    ),
+    (
+        "nested blanks at end",
+        nothing,
+        nest(
+            2, nest(3, text("aa") <> blankline) <> cr <> blanklines(2)
+        ) <> blanklines(2),
+        "     aa\n",
+    ),
+    (
+        "blanks around cr",
+        nothing,
+        text("aa") <> blankline <> cr <> blankline <> "bb",
+        "aa\n\nbb",
+    ),
+    (
+        "hanging wrap",
+        Just(8),
+        vcat(
+            [hang(2, "- ", chomp(hcat(["aaaaa", space, "bbb"]))), hang(2, "- ", "aoeu")]
+        ),
+        "- aaaaa\n  bbb\n- aoeu",
+    ),
+    (
+        "wrap and blank line",
+        Just(8),
+        hcat(["aaaaa", space, "bbbbb", blankline, "ccccc"]),
+        "aaaaa\nbbbbb\n\nccccc",
+    ),
+    ("chomp 1", nothing, chomp(hcat([hcat(["aa", space]), blankline])) <> "bb", "aabb"),
+    ("chomp 2", nothing, chomp(text("aa") <> space) <> "bb", "aabb"),
+    ("chomp 3", nothing, chomp("aa"), "aa"),
+    ("chomp nested", nothing, chomp(nest(3, text("aa") <> blankline)), "   aa"),
+    (
+        "chomp box",
+        nothing,
+        text("aa") <> cr <> chomp(lblock(2, text("aa") <> blankline) <> blankline),
+        "aa\naa",
+    ),
+    ("empty and $$", nothing, "aa" $$ empty $$ "bb", "aa\nbb"),
+    (
+        "table",
+        nothing,
+        _table(),
+        "  aa |  bb  | cc\n---- | ---- | ----\n  dd |  ee  | ff",
+    ),
+    (
+        "several components",
+        Just(10),
+        hcat(["aa", space, "bbbbb", "ccccc"]),
+        "aa\nbbbbbccccc",
+    ),
+    (
+        "nested and wrapped",
+        Just(10),
+        nest(5, hsep(["hi", "there", "my", "friend"])) <> cr,
+        "     hi\n     there\n     my\n     friend\n",
+    ),
+    ("aligned and wrapped", nothing, cblock(7, "hi" <+> "there"), "  hi\n there"),
+    (
+        "afterBreak",
+        Just(2),
+        "hi" <+> hcat([afterBreak("!"), afterBreak("?"), "x", afterBreak("?")]),
+        "hi\n!x",
+    ),
+    (
+        "breaks and nest",
+        Just(5),
+        hcat(["[", nest(1, "aaaaaaaaa" $$ "bbbbbbb"), "]"]),
+        "[aaaaaaaaa\n bbbbbbb]",
+    ),
+    ("empty nest", nothing, "aa" $$ nest(3, empty) $$ "bb", "aa\nbb"),
+    ("hsep with empty", nothing, hsep(["a", empty, "b"]), "a b"),
+    ("<+> with empty", nothing, "a" <+> empty <+> "b", "a b"),
+    ("vcat's end", nothing, vcat(["aa", "bb"]) <> "cc", "aa\nbbcc"),
+    ("vcat of none", nothing, vcat([]), ""),
+    (
+        "nestle",
+        nothing,
+        nestle(blanklines(2) $$ "aa" $$ (blanklines(2) <> cr)),
+        "aa\n",
+    ),
+    ("prefixed box", nothing, prefixed("> ", cblock(4, "aa" $$ "bb")), ">  aa\n>  bb"),
+    ("space after empty", nothing, hcat([empty, space, "x"]), "x"),
+    ("hang empty", nothing, hang(5, nowrap("xxx"), empty), "xxx"),
+    (
+        "beforeNonBlank",
+        nothing,
+        (beforeNonBlank("!!") <> " ab") $$ (beforeNonBlank("!!") <> "a b"),
+        " ab\n!!a b",
+    ),
+    (
+        "vfill",
+        nothing,
+        hcat([
+            vfill("|"), cblock(5, "a" $$ "bbb" $$ "ccccc"), lblock(3, "dd"), vfill("+")
+        ]),
+        "|  a  dd +\n| bbb    +\n|ccccc   +",
+    ),
+    (
+        "vfill 2",
+        nothing,
+        hcat([
+            vfill("| "),
+            cblock(5, "a" $$ "bbb"),
+            vfill(" | "),
+            lblock(2, "dd" $$ "ee" $$ "ff"),
+            vfill(" |"),
+        ]),
+        "|   a   | dd |\n|  bbb  | ee |\n|       | ff |",
+    ),
+    ("combining at start", nothing, hcat(["\u0366", space, "a"]), "\u0366 a"),
+    (
+        "newline after cr",
+        nothing,
+        hcat([literal("a"), cr, literal("\nb"), cr, literal("c")]),
+        "a\n\nb\nc",
+    ),
+    (
+        "nowrap in a style",
+        Just(4),
+        nowrap(bold(hcat(["aa", space, "bb"]))),
+        "aa bb",
+    ),
+    (
+        "nowrap around prefixed",
+        Just(4),
+        nowrap(prefixed("> ", hcat(["aa", space, "bb"]))),
+        "> aa bb",
+    ),
+    (
+        "breaking in a style",
+        Just(5),
+        "hi" <+> fg(blue, "mom" <+> "and" <+> "dad"),
+        "hi\nmom\nand\ndad",
+    ),
+    ("flush", nothing, nest(4, "a" $$ flush("b") $$ "c"), "    a\nb\n    c"),
+    ("vsep", nothing, vsep(["a", empty, "b"]) $+$ "c", "a\n\nb\n\nc"),
+    (
+        "brackets",
+        nothing,
+        hcat(map(f => f("x"), [braces, brackets, parens, quotes, doubleQuotes])),
+        "{x}[x](x)'x'\"x\"",
+    ),
+]
+
+
+@pytest.mark.parametrize("limit, doc, expected", [
+    pytest.param(limit, doc, expected, id=name) for name, limit, doc, expected in _cases
+])
+def test_render(limit, doc, expected):
+    assert render(limit, doc) == expected
+
+
+def test_offsets():
+    thing = hcat(["**", "thisIsGoingToBeTooLongAnyway", "**"])
+    assert offset(nest(3, thing) <> blankline) == 35
+    assert offset(text("hello") <> nest(2, "world")) == 10
+    assert offset(text("aa") <> nest(2, hcat(["bb", cr, "cc"]))) == 4
+    assert (offset("a" <+> "bcd"), minOffset("a" <+> "bcd")) == (5, 3)
+    assert offset(hcat([beforeNonBlank("!!"), "a"])) == 3
+    assert offset(hcat([beforeNonBlank("!!"), cr])) == 0
+    assert updateColumn(hcat(["ab", cr, "c"]), 7) == 1
+    assert updateColumn("ab", 7) == 9
+    assert height("a" $$ "b" $$ "c") == 3
+
+
+def test_ansi():
+    assert renderANSI(nothing, bold("hi")) == (
+        "\x1b[1m\x1b[23m\x1b[39m\x1b[49m\x1b[24m\x1b[29mhi\x1b[0m\x1b]8;;\x1b\\"
+    )
+    assert "\x1b[1m" in renderANSI(nothing, lblock(4, bold(text("hi there"))))
+    linked = renderANSI(
+        nothing, hcat(["see ", link("http://x.y", hcat(["a", link("z", "b")]))])
+    )
+    assert linked == "see \x1b]8;;http://x.y\x1b\\ab\x1b[0m\x1b]8;;\x1b\\"
+    assert renderFont(baseFont ~> RWeight(Bold())).startswith("\x1b[1m")
+    assert renderOSC8(nothing) == "\x1b]8;;\x1b\\"
+    styled = italic(underlined(strikeout(bg(red, fg(green, "x")))))
+    assert "\x1b[3m\x1b[32m\x1b[41m\x1b[4m\x1b[9mx" in renderANSI(nothing, styled)
+
+
+def test_lengths():
+    cases = [
+        ("This is going to be too long anyway", 35),
+        ("Circle\u25EFCircle", 13),
+        ("*a", 2),
+        ("*\uFE0F\u20E3a", 3),
+        ("\u231A", 2),
+        ("\u00A9\uFE0F", 2),
+        ("\u00A9", 1),
+        ("\U0001F170\uFE0F\U0001F1E6\U0001F1E8", 4),
+        ("\U0001F590\U0001F3FF", 2),
+        ("1\U0001F3FF", 3),
+        ("\U0001F468\u200D\u2764\uFE0F\u200D\U0001F468", 2),
+        ("", 0),
+    ]
+    assert [realLength(s) for s, _ in cases] == [n for _, n in cases]
+    assert realLengthWideContext("\u5706\u25EF\u5706") == 6
+    assert list(map(charWidth, "a\u5706\u0301")) == [1, 2, 0]
+    assert (isZWJ("\u200D"), isEmojiVariation("\uFE0E"), isSkinToneModifier("a")) == (
+        True, True, False
+    )
+
+
+def test_deep():
+    """Docs of many parts don't overflow the stack, however they were joined."""
+    left = reduce((<>), ["a" <+> ""] * 5000, empty)
+    assert render(nothing, left) == "a" * 5000
+    words = hsep(["ab"] * 5000)
+    assert render(Just(5), words) == "\n".join(["ab ab"] * 2500)
+    assert render(Just(5), chomp(nowrap(words) <> cr)) == " ".join(["ab"] * 5000)
+    assert offset(words) == 14999
+
+
+def test_instances():
+    doc = bold("a" <+> "b")
+    assert show(doc) == (
+        "Styled (RWeight Bold) (Concat (Text 1 \"a\") (Concat BreakingSpace (Text 1 \"b\")))"
+    )
+    assert readMaybe(show(doc), Doc) == Just(doc)
+    assert readMaybe(show(baseFont), Font) == Just(baseFont)
+    assert isEmpty(empty <> "") and not isEmpty(space)

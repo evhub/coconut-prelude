@@ -1,0 +1,204 @@
+"""
+Data.Avro.Schema.Deconflict (the avro package): reading what was written with
+another version of a schema.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+import prelude.Data.Avro.Schema.ReadSchema as _R
+from prelude.Data.Avro.Schema.ReadSchema import (
+    AsIs, Defaulted, Ignored, ReadField, ReadSchema, fromField, fromSchema,
+)
+from prelude.Data.Avro.Schema.Schema import (
+    Array,
+    Boolean,
+    Bytes,
+    Double,
+    Enum,
+    Field,
+    Fixed,
+    Float,
+    Int,
+    Long,
+    Map,
+    NamedType,
+    Null,
+    Record,
+    Resolve,
+    Schema,
+    SchemaError,
+    String,
+    TypeName,
+    Union,
+    extractBindings,
+    renderFullname,
+    resolved,
+    typeAliases,
+    typeName,
+)
+
+
+def deconflict(writer: Schema, reader: Schema) -> Either[str, ReadSchema]:
+    """
+    deconflict :: Schema -> Schema -> Either String ReadSchema
+    -- how to read what was written with the first schema as the second one.
+    --  Numbers can become larger types, bytes and strings each other, and
+    --  anything an option of a union; fields are found by their names or
+    --  aliases, and those that weren't written need a default
+    """
+    try:
+        return Right(
+            fromSchema(reader) if writer == reader else _between(
+                frozenset(),
+                resolved$(extractBindings(writer)),
+                resolved$(extractBindings(reader)),
+                writer,
+                reader,
+            )
+        )
+    except SchemaError as problem:
+        return Left(str(problem))
+
+
+_WIDER: T.Dict[type, T.Tuple[T.Any, ...]] = {
+    Int: (Long, Float, Double), Long: (Float, Double), Float: (Double,),
+}
+
+
+def _between(
+    around: T.AbstractSet[TypeName],
+    of_writer: Resolve,
+    of_reader: Resolve,
+    writer: Schema,
+    reader: Schema,
+) -> ReadSchema =
+    match (writer, reader):
+        # (something that's inside of itself is already being looked at)
+        case (_, NamedType(name)) if name in around = _R.NamedType(name)
+        case (NamedType(name), _) = onwards(of_writer(name), reader)
+        case (_, NamedType(name)) = onwards(writer, of_reader(name))
+        case (Null(), Null()) = _R.Null()
+        case (Boolean(), Boolean()) = _R.Boolean()
+        case (Int(_), Int(logical)) = _R.Int(logical)
+        case (Long(_), Long(logical)) = _R.Long("long", logical)
+        case (Float(), Float()) = _R.Float()
+        case (Double(), Double()) = _R.Double()
+        case (_, Long(logical)) if is_wider = _R.Long("int", logical)
+        case (_, Float()) if is_wider = _R.Float(_source(writer))
+        case (_, Double()) if is_wider = _R.Double(_source(writer))
+        case (_, Bytes(logical)) if is_text = _R.Bytes(logical)
+        case (_, String(logical)) if is_text = _R.String(logical)
+        case (Array(w), Array(r)) = _R.Array(onwards(w, r))
+        case (Map(w), Map(r)) = _R.Map(onwards(w, r))
+        case (Enum(_, symbols, _, _, _), Enum(name, _, _, _, _)) if same_name = _R.Enum(
+            name, tuple(map(_symbol_in$(reader), symbols)), aliases
+        )
+        case (
+            Fixed(_, size, _, _), Fixed(name, ==size, logical, _)
+        ) if same_name = _R.Fixed(name, size, logical, aliases)
+        case (Record(_, ws, _, _), Record(name, rs, _, _)) if same_name = _R.Record(
+            name,
+            _fields(_between$(around | {name}, of_writer, of_reader), ws, rs),
+            aliases,
+        )
+        case (Union(ws), Union(rs)) = _R.Union(tuple(map(_option$(onwards, rs), ws)))
+        case (_, Union(rs)) = _R.FreeUnion(*_option(onwards, rs, writer))
+        case _ = _cannot(f"{typeName(writer)} can't be read as {typeName(reader)}")
+    where:
+        onwards = _between$(around, of_writer, of_reader)
+        is_wider = type(reader) in _WIDER.get(type(writer), ())
+        is_text = writer `isinstance` (Bytes, String)
+        aliases = (*typeAliases(writer), *typeAliases(reader))
+        same_name = typeName(writer) in _names(reader)
+
+
+def _cannot(problem: str) -> T.NoReturn:
+    raise SchemaError(problem)
+
+
+case def _source:
+    type(schema: Schema) -> _R.NumberSource
+    case(Int(_)) = "int"
+    case(Long(_)) = "long"
+    case(_) = "float"
+
+
+def _names(schema: Schema) -> T.List[str] =
+    [typeName(schema), *map(renderFullname, typeAliases(schema))]
+
+
+def _symbol_in(reader: T.Any, symbol: str) -> str =
+    """What the reader's enum has for one of the writer's symbols."""
+    (
+        symbol if symbol in reader.symbols
+        else reader.defaultSymbol if reader.defaultSymbol is not None
+        else _cannot(f"{reader.name} doesn't have the symbol {symbol}, or a default")
+    )
+
+
+def _option(
+    onwards: (Schema, Schema) -> ReadSchema,
+    options: Schema[],
+    writer: Schema,
+) -> (int; ReadSchema):
+    """
+    Which of the reader's options something is: the one with its name, or else
+    the first one that it can be read as.
+    """
+    by_name = [
+        i for i, option in enumerate(options) if typeName(writer) in _names(option)
+    ]
+    tried = [
+        (i, result.result)
+        for i in by_name or range(len(options))
+        for result in (safe_call(onwards, writer, options[i]),)
+        if result
+    ]
+    return T.cast(T.Any, tried[0]) if tried else _cannot(
+        f"the union of {', '.join(map(typeName, options))} doesn't have {typeName(writer)}"
+    )
+
+
+def _fields(
+    onwards: (Schema, Schema) -> ReadSchema,
+    writers: Field[],
+    readers: Field[],
+) -> T.Tuple[ReadField, ...] =
+    """What to do with each of the fields that were written, and then with the others."""
+    (
+        *map(written, writers),
+        *(missing(i, r) for i, r in enumerate(readers) if i not in found),
+    ) where:
+        places = [_find(w, readers) for w in writers]
+        found = {i for i in places if i is not None}
+
+        def written(w: Field) -> ReadField = (
+            fromField(Ignored(), w)._replace(fldDefault=None) if i is None
+            else ReadField(
+                readers[i].fldName, onwards(w.fldType, readers[i].fldType), AsIs(i),
+                readers[i].fldDefault,
+            )
+        ) where:
+            i = _find(w, readers)
+
+        def missing(i: int, r: Field) -> ReadField = (
+            _cannot(f"the field {r.fldName!r} wasn't written, and has no default")
+            if r.fldDefault is None
+            else fromField(Defaulted(i, r.fldDefault), r)
+        )
+
+
+def _find(writer: Field, readers: Field[]) -> int? =
+    """The position of a field, by its name, or else by any of its names."""
+    (by_name or by_alias or [None])[0] where:
+        names = {writer.fldName, *writer.fldAliases}
+        by_name = [i for i, r in enumerate(readers) if r.fldName == writer.fldName]
+        by_alias = [
+            i for i, r in enumerate(readers) if names & {r.fldName, *r.fldAliases}
+        ]
+
+
+__all__ = [
+    "deconflict",
+]

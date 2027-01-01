@@ -1,0 +1,81 @@
+"""
+Codec.Xlsx.Types.Table (the xlsx package): tables, which have names, as do
+their columns.
+"""
+
+from prelude.Codec.Xlsx.Types.AutoFilter import AutoFilter
+from prelude.Codec.Xlsx.Types.Common import CellRef
+from prelude.Codec.Xlsx.Types.Internal import (
+    Element,
+    children,
+    document,
+    child,
+    in_element,
+    listed,
+    maybe_in_element,
+    tag,
+    understood,
+)
+
+
+data TableColumn(name: str):
+    """data TableColumn"""
+
+
+data Table(
+    displayName: str,
+    ref: CellRef,
+    columns: TableColumn[],
+    name: str? = None,
+    autoFilter: AutoFilter? = None,
+):
+    """
+    data Table
+    -- its columns' names have to be what's in the first row of its range
+    """
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> Table = cls(
+        in_element(element, "displayName", str),
+        in_element(element, "ref", str),
+        understood(
+            in_element$(?, "name", str) ..> TableColumn,
+            children(element, "tableColumns", "tableColumn"),
+        ),
+        maybe_in_element(element, "name", str),
+        None if found is None else AutoFilter.__fromXML__(found),
+    ) where:
+        found = child(element, "autoFilter")
+
+
+def tableToDocument(table: Table, i: int) -> bytes =
+    """
+    tableToDocument :: Table -> Int -> Document
+    -- a table's file, given its number
+    """
+    document(
+        "=",
+        "table",
+        {
+            "id": i,
+            "name": table.name,
+            "displayName": table.displayName,
+            "ref": table.ref,
+        },
+        "" if table.autoFilter is None else table.autoFilter.__toXML__("autoFilter"),
+        listed(
+            "tableColumns",
+            [
+                tag("tableColumn", {"id": n, "name": column.name})
+                for n, column in enumerate(table.columns, 1)
+            ],
+            counted=True,
+        ),
+    )
+
+
+__all__ = [
+    "TableColumn",
+    "Table",
+    "tableToDocument",
+]

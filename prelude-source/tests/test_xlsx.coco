@@ -1,0 +1,769 @@
+import io as _io
+import zipfile as _zipfile
+import typing as T
+import pytest
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Codec.Xlsx import *  # NOQA (all of it is tested)
+from prelude.Codec.Xlsx.Formatted import *  # NOQA (all of it is tested)
+from prelude.Codec.Xlsx.Parser.Stream import (
+    Row, SheetItem, XlsxM, collectItems, countRowsInSheet, getWorkbookInfo, makeIndex,
+    makeIndexFromName, readSheet, runXlsxM,
+)
+from prelude.Codec.Xlsx.Writer.Stream import (
+    SheetWriteSettings, WriteXlsxConfig, defaultSettings, setNameInfosAndConduits,
+    sharedStrings, sharedStringsStream, writeXlsx, writeXlsxMultipleSheets,
+    writeXlsxWithConfig, writeXlsxWithSharedStrings,
+)
+from prelude.Control.Lens import operator ?~, operator .~, operator ^?, operator ^., view
+from prelude.Data.Conduit import fuseBoth, runConduit, operator .|
+from prelude.Data.Conduit.Combinators import fold, sinkList, yieldMany
+from prelude.Data.Time import UTCTime, fromGregorian, secondsToDiffTime
+from prelude.tests.helpers import raised
+
+
+def through(xlsx: Xlsx) -> Xlsx = toXlsx(fromXlsx(0, xlsx))
+
+
+def sheet_through(sheet: Worksheet) -> Worksheet =
+    through(Xlsx([("Sheet1", sheet)])).sheets[0][1]
+
+
+def parts(contents: bytes) -> T.Dict[str, str] =
+    {
+        info.filename: archive.read(info).decode("utf-8", "replace")
+        for info in archive.infolist()
+    } where:
+        archive = _zipfile.ZipFile(_io.BytesIO(contents))
+
+
+def cells(*rows: T.List[T.Any]) -> CellMap =
+    frozendict({
+        (i, j): Cell(value=CellText(x) if x `isinstance` str else CellDouble(x))
+        for i, row in enumerate(rows, 1) for j, x in enumerate(row, 1)
+        if x is not None
+    })
+
+
+# Places:
+
+
+def test_columns():
+    assert [columnIndexToText(i) for i in (1, 26, 27, 52, 702, 703)] == [
+        "A",
+        "Z",
+        "AA",
+        "AZ",
+        "ZZ",
+        "AAA",
+    ]
+    assert [textToColumnIndex(columnIndexToText(i)) for i in range(1, 2000)] == list(
+        range(1, 2000)
+    )
+
+
+def test_references():
+    assert singleCellRef((2, 4)) == "D2"
+    assert singleCellRef_((RowAbs(2), ColumnRel(4))) == "D$2"
+    assert fromSingleCellRef("D2") == Just((2, 4))
+    assert fromSingleCellRef_("$D$2") == Just((RowAbs(2), ColumnAbs(4)))
+    assert [fromSingleCellRef(s) for s in ("", "D", "2", "2D", "D2:E3")] == [nothing] * 5
+    assert mkRange((2, 4), (6, 8)) == "D2:H6"
+    assert mkRange((2, 4), (2, 4)) == "D2:D2"
+    assert fromRange("D2:H6") == Just(((2, 4), (6, 8)))
+    assert fromRange("D2") == nothing
+    place = (RowRel(1), ColumnRel(2))
+    assert mkForeignSingleCellRef("My sheet", place) == "'My sheet'!B1"
+    assert fromForeignSingleCellRef("'It''s'!B1") == Just(("It's", place))
+    assert mkForeignRange("Other", place, place) == "'Other'!B1:B1"
+    assert fromForeignRange("'O'!A1:B2") == Just(
+        ("O", ((RowRel(1), ColumnRel(1)), (RowRel(2), ColumnRel(2))))
+    )
+
+
+def test_dates():
+    def day(y: int, m: int, d: int, hours: int = 0) -> UTCTime =
+        UTCTime(fromGregorian(y, m, d), secondsToDiffTime(hours * 3600))
+
+    noon = day(2021, 3, 4, 12)
+    assert dateToNumber(DateBase1900(), noon) == 44259.5
+    assert dateFromNumber(DateBase1900(), 44259.5) == noon
+    assert dateFromNumber(DateBase1904(), dateToNumber(DateBase1904(), noon)) == noon
+    # (Excel thinks that there was a 29 February 1900)
+    assert dateToNumber(DateBase1900(), day(1900, 2, 28)) == 59
+    assert dateToNumber(DateBase1900(), day(1900, 3, 1)) == 61
+
+
+# Cells:
+
+
+def test_cell_values():
+    values = [
+        CellText("just a text, fließen, русский <> и & \"in quotes\""),
+        CellText(""),
+        CellText("  spaces\n\tand lines\r\n "),
+        CellText("_x0041_ and \x01"),
+        CellDouble(42.4567),
+        CellDouble(123456789012345),
+        CellDouble(1e-300),
+        CellDouble(-0.5),
+        CellBool(True), CellBool(False), CellError("#DIV/0!"), CellError("#N/A"),
+        CellRich([
+            RichTextRun("Just "),
+            RichTextRun("example", RunProperties(
+                bold=True, italic=True, size=10, font="Arial", fontFamily="swiss",
+                color=Color(rgb="FF000080"), underline="double", vertAlign="superscript",
+            )),
+        ]),
+    ]
+    sheet = Worksheet(
+        cells=frozendict({(1, i): Cell(value=x) for i, x in enumerate(values, 1)})
+    )
+    got = sheet_through(sheet)
+    assert [got.cells[1, i].value for i, _ in enumerate(values, 1)] == values
+
+
+def test_formulas():
+    sheet = Worksheet(
+        cells=frozendict({
+            (1, 1): Cell(value=CellDouble(1)),
+            (2, 1): Cell(formula=simpleCellFormula("A1+1<>3"), value=CellBool(True)),
+            (3, 1): Cell(formula=simpleCellFormula("1/0"), value=CellError("#DIV/0!")),
+            (4, 1): Cell(formula=simpleCellFormula('A1&"x"'), value=CellText("1x")),
+            (5, 1): Cell(formula=sharedFormulaByIndex(0)),
+            (5, 2): Cell(formula=sharedFormulaByIndex(0)),
+            (6, 1): Cell(formula=CellFormula(NormalFormula("NOW()"), calculate=True)),
+        }),
+        sharedFormulas=frozendict({0: SharedFormulaOptions("A5:B5", "A1")}),
+    )
+    assert sheet_through(sheet) == sheet
+
+
+def test_comments():
+    sheet = Worksheet(cells=frozendict({
+        (2, 4): Cell(
+            value=CellText("value"), comment=Comment("simple comment", "bob", True)
+        ),
+        (10, 7): Cell(comment=Comment(
+            [RichTextRun("Look ma!", RunProperties(bold=True)), RichTextRun(" Blue")],
+            "alice",
+            False,
+        )),
+        (11, 4): Cell(comment=Comment("another", "bob", True)),
+    }))
+    assert sheet_through(sheet) == sheet
+
+
+def test_rows():
+    table = cells(["a", "b"], ["c"])
+    assert toRows(table) == [
+        (1, [(1, Cell(value=CellText("a"))), (2, Cell(value=CellText("b")))]),
+        (2, [(1, Cell(value=CellText("c")))]),
+    ]
+    assert fromRows(toRows(table)) == table
+
+
+# Sheets:
+
+
+def test_sheet_options():
+    sheet = Worksheet(
+        columnsProperties=[
+            ColumnsProperties(1, 10, 15, 1),
+            ColumnsProperties(11, 11, hidden=True),
+        ],
+        rowPropertiesMap=frozendict({
+            1: RowProperties(CustomHeight(50), 3),
+            4: RowProperties(AutomaticHeight(12.5), hidden=True),
+        }),
+        cells=cells(["a", 1], ["b", 2]),
+        merges=["A1:B1", "B2:E10"],
+        sheetViews=[
+            SheetView(rightToLeft=True, topLeftCell="B5"),
+            SheetView(
+                view="pageBreakPreview", workbookViewId=5,
+                pane=Pane(1, 2, "B3", "bottomRight", "frozen"),
+                selection=[
+                    Selection(activeCell="C2", pane="bottomRight"),
+                    Selection(activeCellId=1, sqref=("A3:A10", "B1:G3")),
+                ],
+            ),
+        ],
+        pageSetup=PageSetup(
+            blackAndWhite=True, copies=2, errors="dash", orientation="landscape"
+        ),
+        conditionalFormattings=frozendict({
+            ("A1:B3",): [
+                CfRule(ContainsBlanks(), 1),
+                CfRule(ContainsText("foo"), 2, 3, True),
+                CfRule(CellIs(OpBetween("A1", "B10")), 3),
+                CfRule(CellIs(OpNotEqual("7")), 3),
+            ],
+            ("C1:C10", "E1"): [
+                CfRule(x, 3) for x in (
+                    ContainsErrors(), DoesNotContainErrors(), DoesNotContainBlanks(),
+                    DoesNotContainText("x"),
+                    BeginsWith("b"),
+                    EndsWith("e"),
+                    Expression("A1>2"),
+                    AboveAverage("inclusive", 2), BelowAverage("exclusive"),
+                    BottomNPercent(5), BottomNValues(6), TopNPercent(7), TopNValues(8),
+                    DuplicateValues(), UniqueValues(), InTimePeriod("lastWeek"),
+                )
+            ],
+            ("D1",): [
+                CfRule(
+                    ColorScale2(
+                        CfvMin(), Color(rgb="FFFF0000"), CfPercent(50), Color(theme=2)
+                    )
+                ),
+                CfRule(ColorScale3(
+                    CfValue(1), Color(rgb="FFFF0000"), CfPercentile(40), Color(theme=2),
+                    CfvMax(), Color(rgb="FF00FF00"),
+                )),
+                CfRule(dataBarWithColor(Color(rgb="FF0000FF"))),
+                CfRule(
+                    IconSet(
+                        IconSetOptions(
+                            "5Arrows", [CfPercent(x) for x in (0, 20, 40, 60, 80)]
+                        )
+                    )
+                ),
+            ],
+        }),
+        autoFilter=AutoFilter("A1:E10", frozendict({
+            1: Filters([FilterValue("a"), FilterValue("ZZZ")], True),
+            2: CustomFiltersAnd(
+                CustomFilter("greaterThanOrEqual", "0"), CustomFilter("lessThan", "42")
+            ),
+            3: TopNFilter(EdgeFilterOptions(5)),
+            4: ACustomFilter(CustomFilter("equal", "x")),
+        })),
+        tables=[
+            Table(
+                "Table1",
+                "A1:B2",
+                [TableColumn("a"), TableColumn("1")],
+                "Table1",
+                AutoFilter("A1:B2"),
+            )
+        ],
+        protection=fullSheetProtection._replace(
+            scenarios=False, password=legacyPassword("hard password")
+        ),
+        state="hidden",
+    )
+    got = sheet_through(sheet)
+    assert (
+        [name for name in sheet._fields if getattr(got, name) != getattr(sheet, name)]
+        == []
+    )
+
+
+def test_data_validations():
+    kinds = [
+        ValidationTypeNone(),
+        ValidationTypeCustom("A1>1"),
+        ValidationTypeDate(ValGreaterThan("1")),
+        ValidationTypeDecimal(ValBetween("1", "2.5")),
+        ValidationTypeList(ListExpression(["aaaa", "bbbb", "cccc"])),
+        ValidationTypeList(RangeExpression("'Other sheet'!A1:B3")),
+        ValidationTypeTextLength(ValNotEqual("5")),
+        ValidationTypeTime(ValNotBetween("0", "0.5")),
+        ValidationTypeWhole(ValLessThanOrEqual("IF(A1, 1, 2)")),
+    ]
+    sheet = Worksheet(dataValidations=frozendict({
+        (f"A{i}",): DataValidation(
+            kind, allowBlank=True, error="wrong", errorStyle="warning", errorTitle="t",
+            prompt="say", promptTitle="p", showInputMessage=True,
+        ) for i, kind in enumerate(kinds, 1)
+    }))
+    assert sheet_through(sheet) == sheet
+
+
+def test_legacy_password():
+    # (what Excel has for it too)
+    assert legacyPassword("hard password") == "f351"
+
+
+# Drawings:
+
+
+def line_chart() -> ChartSpace:
+    def shape(color: str) -> ShapeProperties =
+        ShapeProperties(
+            fill=solidRgb(color), outline=LineProperties(solidRgb(color), 28800)
+        )
+
+    return ChartSpace(
+        title=ChartTitle(
+            TextBody(
+                [
+                    TextParagraph(
+                        [TextRun("Line chart title", TextCharacterProperties(True))]
+                    )
+                ]
+            )
+        ),
+        charts=[
+            LineChart("standard", [
+                LineSeries(
+                    "$A$1",
+                    shape("0000FF"),
+                    DataMarker("none"),
+                    DataLblProps(showVal=True),
+                    "$B$1:$D$1",
+                    False,
+                ),
+                LineSeries(
+                    "$A$2",
+                    shape("FF0000"),
+                    DataMarker("square", 7),
+                    None,
+                    "$B$2:$D$2",
+                    True,
+                ),
+            ], False, False),
+        ],
+        legend=Legend("bottom", False),
+        dispBlanksAs="gap",
+    )
+
+
+def test_drawings():
+    sheet = Worksheet(drawing=Drawing([
+        Anchor(
+            TwoCellAnchor(
+                unqMarker((0, 0), (0, 0)), unqMarker((12, 1), (3, 4)), "absolute"
+            ),
+            picture(1, FileInfo("dummy.png", "image/png", b"fake contents")),
+            ClientData(False),
+        ),
+        Anchor(
+            OneCellAnchor(
+                Marker(1, UnqCoordinate(5), 2, UniversalMeasure("cm", 1.5)),
+                cmSize2D(4, 3),
+            ),
+            graphic(2, line_chart()),
+        ),
+        Anchor(
+            AbsoluteAnchor(unqPoint2D(100, 200), positiveSize2D(300, 400)),
+            picture(3, FileInfo("dummy.png", "image/png", b"fake contents")),
+        ),
+    ]))
+    got = sheet_through(sheet)
+    assert got == sheet
+    assert got.drawing is not None
+    assert [file.filename for _, file in extractPictures(got.drawing)] == [
+        "dummy.png",
+        "dummy.png",
+    ]
+
+
+def test_charts():
+    props = ShapeProperties(fill=solidRgb("000088"))
+    charts: Chart[] = [
+        AreaChart([AreaSeries("$A$1", props, None, "$B$1:$D$1")], "stacked"),
+        BarChart("col", [BarSeries("$A$1", props, None, "$B$1:$D$1")], "clustered"),
+        PieChart(
+            [
+                PieSeries(
+                    "$A$1",
+                    props,
+                    [DataPoint(DataMarker("none"), props)],
+                    None,
+                    "$B$1:$D$1",
+                )
+            ]
+        ),
+        ScatterChart("marker", [
+            ScatterSeries(
+                "$A$2", props, DataMarker("square"), None, "$B$1:$D$1", "$B$2:$D$2", None
+            ),
+        ]),
+        *line_chart().charts,
+    ]
+    assert [
+        chartSpaceFromElement(
+            _element(chartSpaceToDocument(ChartSpace(charts=[x])))
+        ).charts
+        for x in charts
+    ] == [[x] for x in charts]
+
+
+def _element(contents: bytes) -> T.Any =
+    _ET.fromstring(contents) where:
+        from xml.etree import ElementTree as _ET
+
+
+# Pivot tables:
+
+
+def pivot_cells() -> CellMap =
+    cells(
+        ["Color", "Year", "Price", "Count"],
+        ["green", 2012, 12.23, 17],
+        ["white", 2011, 73.99, 21],
+        ["red", 2012, 10.19, 172],
+        ["white", 2012, 34.99, 49],
+    )
+
+
+def test_pivot_tables():
+    table = PivotTable(
+        name="PivotTable1", srcSheet="Source", srcRef="A1:D5", location="A3:D12",
+        fields=[
+            PivotFieldInfo("Color", False, "ascending", [CellText("green")]),
+            PivotFieldInfo("Year"),
+            PivotFieldInfo("Price", False),
+            PivotFieldInfo("Count", False),
+        ],
+        rowFields=[FieldPosition("Color"), DataPosition()],
+        columnFields=[FieldPosition("Year")],
+        dataFields=[
+            DataField("Price", "Sum of field Price"),
+            DataField("Count", "Most", "maximum"),
+        ],
+        columnGrandTotals=False,
+    )
+    xlsx = Xlsx(
+        [
+            ("Source", Worksheet(cells=pivot_cells())),
+            ("P", Worksheet(pivotTables=[table])),
+        ]
+    )
+    assert through(xlsx) == xlsx
+    definition = parts(fromXlsx(0, xlsx))["xl/pivotTables/pivotTable1.xml"]
+    assert '<item x="1"/><item x="2"/><item t="default"/>' in definition
+
+
+# Workbooks:
+
+
+def test_workbook():
+    xlsx = Xlsx(
+        sheets=[
+            ("List", Worksheet(cells=cells(["a"]))),
+            ("It's & <2>", Worksheet(state="veryHidden")),
+        ],
+        styles=renderStyleSheet(minimalStyleSheet),
+        definedNames=[("SampleName", None, "A10:A20"), ("Local", "0", "List!$A$1")],
+        customProperties=frozendict({
+            "some_prop": VtInt(42), "text": VtLpwstr("a <b>"), "bool": VtBool(False),
+            "decimal": VtDecimal(1.234), "blob": VtBlob(b"\0\1\2"),
+        }),
+        dateBase=DateBase1904(),
+    )
+    assert through(xlsx) == xlsx
+
+
+def test_style_sheet():
+    sheet = minimalStyleSheet._replace(
+        dxfs=[
+            Dxf(font=Font(bold=True, size=12)),
+            Dxf(fill=Fill(FillPattern(bgColor=Color(rgb="FFFF0000")))),
+            Dxf(
+                numFmt=NumFmt(164, "0.000"), alignment=Alignment("center", wrapText=True)
+            ),
+        ],
+        numFmts=frozendict({164: "0.000"}),
+        borders=[
+            *minimalStyleSheet.borders,
+            Border(
+                diagonalUp=True,
+                left=BorderStyle("thin", Color(theme=1)),
+                bottom=BorderStyle("double"),
+            ),
+        ],
+        cellXfs=[
+            *minimalStyleSheet.cellXfs,
+            CellXf(
+                applyNumberFormat=True, numFmtId=164, protection=Protection(locked=False)
+            ),
+        ],
+    )
+    assert parseStyleSheet(renderStyleSheet(sheet)) == Right(sheet)
+    assert parseStyleSheet(b"<nope/>") `isinstance` Left
+
+
+def test_errors():
+    good = fromXlsx(0, Xlsx([("A", Worksheet(cells=cells(["a"])))]))
+
+    def changed(name: str, func: bytes -> bytes?) -> bytes:
+        out = _io.BytesIO()
+        with _zipfile.ZipFile(_io.BytesIO(good)) as old, _zipfile.ZipFile(
+            out, "w"
+        ) as new:
+            consume(
+                new.writestr(x, contents) for x in old.namelist()
+                if (
+                    (contents := func(old.read(x)) if x == name else old.read(x))
+                    is not None
+                )
+            )
+        return out.getvalue()
+
+    def problem(contents: bytes) -> T.Any = (
+        toXlsxEither(contents).x
+        |> T.cast$(T.Any)
+        |> type
+    )
+
+    assert problem(b"nope") is InvalidZipArchive
+    assert toXlsxEither(changed("xl/workbook.xml", _ => None)) == Left(
+        MissingFile("xl/workbook.xml")
+    )
+    assert (
+        problem(changed("xl/worksheets/sheet1.xml", .replace(b"<sheetData>", b"<")))
+        is InvalidFile
+    )
+    assert raised(() => toXlsx(b"nope")) `isinstance` InvalidZipArchive
+
+
+def test_content_types():
+    contents = fromXlsx(0, Xlsx([("A", Worksheet(cells=cells(["a"])))]))
+    files = parts(contents)
+    assert all(
+        name in ("[Content_Types].xml",) or f'PartName="/{name}"' in files[
+            "[Content_Types].xml"
+        ]
+        for name in files
+    )
+
+
+# Formatting:
+
+
+def test_formatted():
+    bold = Format(font=Font(bold=True))
+    percent = Format(numberFormat=StdNumberFormat("percent"))
+    exact = Format(numberFormat=fmtDecimalsZeroes(4))
+    table = {
+        (1, 1): FormattedCell(Cell(value=CellText("Title")), bold, colSpan=2),
+        (2, 1): FormattedCell(Cell(value=CellDouble(0.5)), percent),
+        (2, 2): FormattedCell(Cell(value=CellDouble(0.25)), exact),
+        (3, 1): FormattedCell(Cell(value=CellDouble(1)), percent),
+    }
+    result = formatted(table, minimalStyleSheet)
+    assert result.merges == ["A1:B1"]
+    style = (place) => T.cast(int, result.cellMap[place].style)
+    assert style((2, 1)) == style((3, 1)) != style((2, 2))
+    xfs = result.styleSheet.cellXfs
+    assert xfs[style((1, 1))].fontId == len(result.styleSheet.fonts) - 1
+    assert list(result.styleSheet.numFmts.values()) == ["0.0000"]
+    back = toFormattedCells(result.cellMap, result.merges, result.styleSheet)
+    assert back[1, 1].colSpan == 2
+    assert back[2, 1].format.numberFormat == StdNumberFormat("percent")
+    assert back[2, 2].format.numberFormat == exact.numberFormat
+    assert formatted(back, minimalStyleSheet).cellMap == result.cellMap
+
+
+def test_conditionally_formatted():
+    red = Dxf(font=Font(color=Color(rgb="FFFF0000")))
+    result = conditionallyFormatted({
+        "A1:A5": [
+            FormattedCondFmt(ContainsErrors(), red),
+            FormattedCondFmt(ContainsBlanks(), Dxf()),
+        ],
+        "B1": [FormattedCondFmt(UniqueValues(), red)],
+    }, minimalStyleSheet)
+    assert list(result.styleSheet.dxfs) == [red, Dxf()]
+    assert result.formattings[("B1",)] == [CfRule(UniqueValues(), 0)]
+
+
+def test_format_workbook():
+    xlsx = formatWorkbook([
+        (
+            "One",
+            {
+                (1, 1): FormattedCell(
+                    Cell(value=CellDouble(1)), Format(font=Font(bold=True))
+                )
+            },
+        ),
+        (
+            "Two",
+            {
+                (1, 1): FormattedCell(
+                    Cell(value=CellDouble(1)), Format(font=Font(italic=True))
+                )
+            },
+        ),
+    ], minimalStyleSheet)
+    styles = [sheet.cells[1, 1].style for _, sheet in xlsx.sheets]
+    assert len(set(styles)) == 2
+    assert through(xlsx) == xlsx
+
+
+# Lenses:
+
+
+def test_lenses():
+    made = (
+        Xlsx()
+        |> atSheet("S") ?~ Worksheet()
+        |> (ixSheet("S") .. cellValueAt((1, 2))) ?~ CellDouble(42)
+        |> (ixSheet("S") .. cellValueAtXY((1, 2))) ?~ CellText("x")
+        |> atSheet("T") ?~ Worksheet()
+        |> (ixSheet("S") .. wsPageSetup) ?~ PageSetup(copies=2)
+    )
+    assert [name for name, _ in made.sheets] == ["S", "T"]
+    sheet = made.sheets[0][1]
+    assert sheet.cells == cells([None, 42], ["x"])
+    assert sheet.pageSetup == PageSetup(copies=2)
+    assert made ^? (ixSheet("S") .. ixCellXY((2, 1)) .. cellValue) == Just(
+        Just(CellDouble(42))
+    )
+    assert made ^? (ixSheet("None") .. wsCells) == nothing
+    assert view(cellValueAtRC((9, 9)), sheet) == nothing
+    assert (made |> atSheet("S") .~ nothing).sheets == [("T", Worksheet())]
+    assert (sheet |> cellValueAtRC((1, 2)) .~ nothing).cells == cells([], ["x"])
+    assert sheet ^. wsDrawing == nothing
+
+
+# Streams:
+
+
+@pytest.fixture
+def book(tmp_path: T.Any) -> str:
+    path = str(tmp_path / "book.xlsx")
+    first = Worksheet(cells=cells(["a", "b"], ["a", None, 3], [], [0.1 + 0.2]))
+    xlsx = Xlsx(
+        [
+            ("Sheet1", first),
+            ("my Sheet 2", Worksheet(cells=cells(["c"]), state="hidden")),
+        ]
+    )
+    with open(path, "wb") as file:
+        file.write(fromXlsx(0, xlsx))
+    return path
+
+
+def test_stream_read(book):
+    @do
+    async def act() -> XlsxM[T.Any]:
+        info = await getWorkbookInfo
+        index: T.Any = await makeIndexFromName("SHEET1")
+        items = await collectItems(index.x)
+        rows = await countRowsInSheet(index.x)
+        missing = await makeIndexFromName("Nope")
+        none = await readSheet(makeIndex(77), (_ => pure(())))
+        return pure((info, items, rows, missing, none))
+
+    info, items, rows, missing, none = runXlsxM(book, act()) |> unIO
+    assert [(x.name, x.sheetId, x.state) for x in info.sheets] == [
+        ("Sheet1", 1, "visible"), ("my Sheet 2", 2, "hidden"),
+    ]
+    with open(book, "rb") as file:
+        sheet = toXlsx(file.read()).sheets[0][1]
+    assert items == [
+        SheetItem(1, Row(i, frozendict(inside))) for i, inside in toRows(sheet.cells)
+    ]
+    assert (rows, missing, none) == (Just(3), nothing, False)
+
+
+def test_stream_callback(book):
+    seen: T.List[int] = []
+
+    def note(item: SheetItem) -> IO[None] =
+        IO(() => seen.append(item.row.rowIndex))  # NOQA (checks the order)
+
+    assert unIO(runXlsxM(book, readSheet(makeIndex(1), note))) is True
+    assert seen == [1, 2, 4]
+    # only as far as what it does lets it
+    assert raised(() => unIO(runXlsxM(
+        book,
+        readSheet(
+            makeIndex(1),
+            item => note(item) if item.row.rowIndex < 2 else IO(() => 1 / 0),
+        ),
+    ))) `isinstance` ZeroDivisionError
+    assert seen == [1, 2, 4, 1]
+
+
+def test_stream_errors(tmp_path):
+    path = tmp_path / "bad.xlsx"
+    path.write_bytes(b"nope")
+    assert (
+        raised(() => unIO(runXlsxM(str(path), getWorkbookInfo)))
+        `isinstance` InvalidZipArchive
+    )
+
+
+def big() -> T.List[Row] =
+    [
+        Row(i, {
+            1: Cell(value=CellText("the same")), 2: Cell(value=CellText(f"text {i}")),
+            3: Cell(value=CellDouble(i / 3)), 5: Cell(value=CellBool(i % 2 == 0)),
+        }) for i in range(1, 513)
+    ]
+
+
+def written(stream: T.Any) -> bytes = runConduit(stream .| fold) |> unIO
+
+
+def rows_of(contents: bytes, i: int = 0) -> T.List[Row] =
+    [Row(n, dict(inside)) for n, inside in toRows(toXlsx(contents).sheets[i][1].cells)]
+
+
+def test_stream_write():
+    size, contents = unIO(
+        runConduit(fuseBoth(writeXlsx(defaultSettings, yieldMany(big())), fold))
+    )
+    assert rows_of(contents) == big()
+    assert size == len(contents)
+    assert _zipfile.ZipFile(_io.BytesIO(contents)).testzip() is None
+    assert parts(contents)["xl/sharedStrings.xml"].count("the same") == 1
+    # the same conduit can run again
+    again = writeXlsx(defaultSettings, yieldMany(big()))
+    assert written(again) == written(again) == contents
+
+
+def test_stream_shared_strings():
+    strings = yieldMany(big()[:2]) .| sharedStrings
+    assert unIO(runConduit(strings)) == {"the same": 0, "text 1": 1, "text 2": 2}
+    assert unIO(runConduit(yieldMany(big()[:2]) .| sharedStringsStream .| sinkList)) == [
+        ("the same", 0), ("text 1", 1), ("text 2", 2),
+    ]
+    given = writeXlsxWithSharedStrings(
+        defaultSettings, {"the same": 0}, [("S", yieldMany(big()[:2]))]
+    ) |> written
+    assert rows_of(given) == big()[:2]
+    assert "text 1" not in parts(given)["xl/sharedStrings.xml"]
+
+
+def test_stream_settings():
+    settings = SheetWriteSettings(
+        [SheetView(showGridLines=False)], [ColumnsProperties(1, 2, 30)],
+        {1: RowProperties(CustomHeight(20))}, renderStyleSheet(minimalStyleSheet),
+    )
+    got = toXlsx(written(writeXlsxMultipleSheets(settings, [
+        ("A", yieldMany(big()[:1])), ("B", yieldMany(big()[:3])),
+    ])))
+    assert [name for name, _ in got.sheets] == ["A", "B"]
+    assert got.styles == settings.styles
+    assert [
+        (sheet.sheetViews, sheet.columnsProperties, sheet.rowPropertiesMap)
+        for _, sheet in got.sheets
+    ] == [(settings.sheetView, settings.columnProperties, settings.rowProperties)] * 2
+    config = setNameInfosAndConduits(
+        [(("H", "hidden"), yieldMany([]))], WriteXlsxConfig()
+    )
+    assert (
+        [sheet.state for _, sheet in toXlsx(written(writeXlsxWithConfig(config))).sheets]
+        == ["hidden"]
+    )
+
+
+def test_stream_through(book):
+    @do
+    async def copy() -> XlsxM[bytes]:
+        items = await collectItems(makeIndex(1))
+        stream = writeXlsx(defaultSettings, yieldMany([item.row for item in items]))
+        return liftIO(runConduit(stream .| fold))
+
+    with open(book, "rb") as file:
+        assert rows_of(unIO(runXlsxM(book, copy()))) == rows_of(file.read())

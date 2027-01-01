@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6e984e3
+# __coconut_hash__ = 0x2346cee4
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -165,6 +165,9 @@ class SelectT(_coconut_data_fields_SelectT[_coconut_typevar_R_0, _coconut_typeva
         __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #23 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #23 (line in Coconut source)
+        __iter_getitem__ = None  #23 (line in Coconut source)
 
     @staticmethod  #29 (line in Coconut source)
     def __pure__(x: _coconut_typevar_B_0) -> SelectT[T.Any, T.Any, _coconut_typevar_B_0]:  #30 (line in Coconut source)

@@ -1,0 +1,575 @@
+"""
+Text.DocTemplates.Internal: what templates and the values that fill them are,
+and how templates are rendered.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import mconcat
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    String,
+    toJSON,
+    Value,
+)
+from prelude.Data.List import intersperse, nub
+from prelude.Text.DocLayout import (
+    CarriageReturn as _CarriageReturn,
+    cblock,
+    chomp,
+    Concat as _ConcatDoc,
+    Doc,
+    empty,
+    hcat,
+    isEmpty,
+    lblock,
+    literal,
+    nest,
+    NewLine as _NewLine,
+    nowrap,
+    rblock,
+    render,
+    updateColumn,
+    vfill,
+    _leaves,
+)
+from prelude.Text.Numeral.Roman import toRoman as _to_roman
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+# Templates:
+
+
+@deriving(Ord, Read)
+union Alignment:
+    """data Alignment = LeftAligned | Centered | RightAligned"""
+    data LeftAligned()
+    data Centered()
+    data RightAligned()
+
+
+@deriving(Ord, Read)
+data Border(borderLeft: str, borderRight: str):
+    """data Border = Border { borderLeft :: Text, borderRight :: Text }"""
+    __record_syntax__ = True
+
+
+@deriving(Ord, Read)
+union Pipe:
+    """
+    data Pipe
+      = ToPairs | ToUppercase | ToLowercase | ToLength | Reverse | FirstItem
+      | LastItem | Rest | AllButLast | Chomp | ToAlpha | ToRoman | NoWrap
+      | Block Alignment Int Border
+    """
+    data ToPairs()
+    data ToUppercase()
+    data ToLowercase()
+    data ToLength()
+    data Reverse()
+    data FirstItem()
+    data LastItem()
+    data Rest()
+    data AllButLast()
+    data Chomp()
+    data ToAlpha()
+    data ToRoman()
+    data NoWrap()
+    data Block(alignment: Alignment, width: int, border: Border)
+
+
+@deriving(Ord, Read)
+data Variable(varParts: str[], varPipes: Pipe[]):
+    """
+    data Variable = Variable { varParts :: [Text], varPipes :: [Pipe] }
+    -- such as employee.name/uppercase
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Variable) -> Variable = Variable(
+        (*self.varParts, *other.varParts), (*self.varPipes, *other.varPipes)
+    )
+
+    @staticmethod
+    def __mempty__() -> Variable = Variable((), ())
+
+
+@deriving(Ord, Read)
+union Template:
+    """
+    data Template a
+      = Interpolate Variable
+      | Conditional Variable (Template a) (Template a)
+      | Iterate Variable (Template a) (Template a)  -- and what goes between
+      | Nested (Template a)
+      | Partial [Pipe] (Template a)
+      | Literal (Doc a)
+      | Concat (Template a) (Template a)
+      | Empty
+    """
+    data Interpolate(variable: Variable)
+    data Conditional(variable: Variable, if_true: Template, if_false: Template)
+    data Iterate(variable: Variable, contents: Template, separator: Template)
+    data Nested(contents: Template)
+    data Partial(pipes: Pipe[], contents: Template)
+    data Literal(doc: Doc)
+    data Concat(before: Template, after: Template)
+    data Empty()
+    with:
+        def __mappend__(self, other: Template) -> Template = (
+            self if other `isinstance` Empty else
+            other if self `isinstance` Empty else
+            Concat(self, other)
+        )
+
+        @staticmethod
+        def __mempty__() -> Template = Empty()
+
+
+# What fills them:
+
+
+@deriving(Ord, Read)
+union Val:
+    """
+    data Val a
+      = SimpleVal (Doc a) | ListVal [Val a] | MapVal (Context a) | BoolVal Bool | NullVal
+    """
+    data SimpleVal(doc: Doc)
+    data ListVal(vals: Val[])
+    data MapVal(context: Context)
+    data BoolVal(b: bool)
+    data NullVal()
+    with:
+        def __toJSON__(self) -> T.Any:
+            match self:
+                case SimpleVal(doc):
+                    return render(nothing, doc)
+                case ListVal(vals):
+                    return list(vals)
+                case MapVal(context):
+                    return context
+                case BoolVal(b):
+                    return b
+                case NullVal():
+                    return None
+
+        @staticmethod
+        def __parseJSON__(v: Value, *_: T.Any) -> Either[str, Val] = Right(toVal(v))
+
+
+@deriving(Ord, Read)
+data Context(unContext: T.Mapping[str, Val]):
+    """
+    newtype Context a = Context { unContext :: InsOrdHashMap Text (Val a) }
+    -- with (<>), what's in the first goes before what's in the second
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Context) -> Context =
+        Context(frozendict({**other.unContext, **self.unContext}))
+
+    @staticmethod
+    def __mempty__() -> Context = Context(frozendict())
+
+    def __toJSON__(self) -> T.Any = dict(self.unContext)
+
+    @staticmethod
+    def __parseJSON__(v: Value, *_: T.Any) -> Either[str, Context] =
+        val = toVal(v)
+        (Right(val.context) if val `isinstance` MapVal else Left("Expecting MapVal"))
+
+
+case def toVal:
+    """
+    toVal :: ToContext a b => b -> Val a
+    -- what a template sees of a value: a string, a Doc, a number, a bool, None,
+    --  a list or mapping of them, or anything that can be turned into JSON
+    """
+    type(x: T.Any) -> Val
+    case(x `isinstance` Val) = x
+    case(x `isinstance` Context) = MapVal(x)
+    case(x `isinstance` Doc) = SimpleVal(x)
+    case(x `isinstance` str) = SimpleVal(literal(x))
+    case(x `isinstance` bool) = BoolVal(x)
+    case(None) = NullVal()
+    case(x if x `defines` "__toVal__") = method(x, "__toVal__")()
+    case(Object(items)) = toVal(items)
+    case(Array(elems)) = toVal(list(elems))
+    case(String(s)) = toVal(s)
+    case(Number(n)) = toVal(str(int(n) if n == int(n) else n))
+    case(Bool(b)) = BoolVal(b)
+    case(Null()) = NullVal()
+    case(x `isinstance` _Mapping) =
+        MapVal(Context(frozendict({str(k): toVal(v) for k, v in x.items()})))
+    case(x `isinstance` list) = ListVal(tuple(map(toVal, x)))
+    case(x) = toVal(toJSON(x))
+
+
+def toContext(x: T.Any) -> Context:
+    """
+    toContext :: ToContext a b => b -> Context a
+    -- what the variables of a template are, from a mapping or a data type that
+    --  can be turned into JSON (anything else has none)
+    """
+    match toVal(x):
+        case MapVal(context):
+            return context
+        case _:
+            return Context(frozendict())
+
+
+case def _from_val:
+    type(tp: T.Any, val: Val) -> Maybe[T.Any]
+    case(tp, val if tp is Val) = Just(val)
+    case(tp, SimpleVal(doc) if tp is Doc) = Just(doc)
+    case(tp, SimpleVal(doc) if tp is str) = Just(render(nothing, doc))
+    case(tp, val if type_parts(tp)[1] != ()) =
+        elem = type_parts(tp)[1][0]
+        vals = val.vals if val `isinstance` ListVal else (val,)
+        found = [_from_val(elem, v) for v in vals]
+        (
+            Just([m.x for m in found if m `isinstance` Just])
+            if all(m `isinstance` Just for m in found) else nothing
+        )
+    case(_, _) = nothing
+
+
+def fromVal[A](tp: TypeForm[A], val: Val) -> Maybe[A] =
+    """
+    fromVal :: FromContext a b => Val a -> Maybe b
+    -- a Val as the type given: str, Doc, Val, or a list of one of those
+    """
+    _from_val(tp, val)
+
+
+def lookupContext[A](tp: TypeForm[A], name: str, context: Context) -> Maybe[A] =
+    """
+    lookupContext :: FromContext a b => Text -> Context a -> Maybe b
+    """
+    nothing if name not in context.unContext else _from_val(tp, context.unContext[name])
+
+
+# Pipes:
+
+
+def _rendered(doc: Doc) -> str = render(nothing, doc)
+
+
+case def _map_docs:
+    type(func: Doc -> Doc, val: Val) -> Val
+    case(func, SimpleVal(doc)) = SimpleVal(func(doc))
+    case(func, ListVal(vals)) = ListVal(tuple(map(_map_docs$(func), vals)))
+    case(func, MapVal(Context(items))) = MapVal(Context(
+        frozendict({k: _map_docs(func, v) for k, v in items.items()})
+    ))
+    case(_, val) = val
+
+
+def _number(doc: Doc) -> Maybe[int] =
+    Just(int(s)) if s.isascii() and s.isdigit() else nothing where:
+        s = _rendered(doc)
+
+
+def _alpha(doc: Doc) -> Doc:
+    match _number(doc):
+        case Just(n) if n > 0:
+            return literal("abcdefghijklmnopqrstuvwxyz"[(n - 1) % 26])
+        case _:
+            return doc
+
+
+def _roman(doc: Doc) -> Doc:
+    match _number(doc):
+        case Just(n) if n < 4000:
+            return literal(_to_roman(n).lower()) if n else empty
+        case _:
+            return doc
+
+
+def _pair(key: str, val: Val) -> Val = MapVal(Context(frozendict({
+    "key": SimpleVal(literal(key)), "value": val,
+})))
+
+
+_columns = {
+    LeftAligned(): lblock, Centered(): cblock, RightAligned(): rblock,
+}
+
+
+case def applyPipe:
+    """
+    applyPipe :: TemplateTarget a => Pipe -> Val a -> Val a
+    """
+    type(pipe: Pipe, val: Val) -> Val
+    case(ToLength(), SimpleVal(doc)) = toVal(len(_rendered(doc)))
+    case(ToLength(), MapVal(Context(items))) = toVal(len(items))
+    case(ToLength(), ListVal(vals)) = toVal(len(vals))
+    case(ToLength(), _) = toVal(0)
+    case(ToUppercase(), val) = _map_docs(.__fmap__(str.upper), val)
+    case(ToLowercase(), val) = _map_docs(.__fmap__(str.lower), val)
+    case(ToPairs(), MapVal(Context(items))) =
+        ListVal(tuple(_pair(k, v) for k, v in items.items()))
+    case(ToPairs(), ListVal(vals)) =
+        ListVal(tuple(_pair(str(i), v) for i, v in enumerate(vals, 1)))
+    case(FirstItem(), ListVal(vals) if len(vals) > 0) = vals[0]
+    case(LastItem(), ListVal(vals) if len(vals) > 0) = vals[-1]
+    case(Rest(), ListVal(vals)) = ListVal(vals[1:])
+    case(AllButLast(), ListVal(vals)) = ListVal(vals[:-1])
+    case(Reverse(), ListVal(vals)) = ListVal(vals[::-1])
+    case(Reverse(), SimpleVal(doc)) = toVal(_rendered(doc)[::-1])
+    case(Chomp(), val) = _map_docs(chomp, val)
+    case(ToAlpha(), val) = _map_docs(_alpha, val)
+    case(ToRoman(), val) = _map_docs(_roman, val)
+    case(NoWrap(), val) = _map_docs(nowrap, val)
+    case(pipe `isinstance` Block, NullVal()) = applyPipe(pipe, SimpleVal(empty))
+    case(Block(alignment, width, Border(left, right)), SimpleVal(doc)) = SimpleVal(hcat((
+        vfill(left) if left else empty,
+        _columns[alignment](width, doc),
+        vfill(right) if right else empty,
+    )))
+    case(_, val) = val
+
+
+def applyPipes(pipes: Pipe[], val: Val) -> Val =
+    """applyPipes :: TemplateTarget a => [Pipe] -> Val a -> Val a"""
+    reduce((v, pipe) => applyPipe(pipe, v), pipes, val)
+
+
+# Variables:
+
+
+case def multiLookup:
+    """multiLookup :: TemplateTarget a => [Text] -> Val a -> Val a"""
+    type(parts: str[], val: Val) -> Val
+    case((), val) = val
+    case([], val) = val
+    case([part, *parts], MapVal(Context(items)) if part in items) =
+        multiLookup(tuple(parts), items[part])
+    case(_, _) = NullVal()
+
+
+def _value_of(variable: Variable, context: Context) -> Val = applyPipes(
+    variable.varPipes, multiLookup(variable.varParts, MapVal(context))
+)
+
+
+data Resolved(isTrue: bool, docs: Doc[]):
+    """
+    data Resolved a = Resolved Bool [Doc a]
+    -- whether a variable counts as true, and what it's shown as
+    """
+
+    def __mappend__(self, other: Resolved) -> Resolved =
+        Resolved(self.isTrue or other.isTrue, (*self.docs, *other.docs))
+
+    @staticmethod
+    def __mempty__() -> Resolved = Resolved(False, ())
+
+
+case def _resolved:
+    type(val: Val) -> Resolved
+    case(ListVal(vals)) = mconcat((Resolved(False, ()), *map(_resolved, vals)))
+    case(SimpleVal(doc)) =
+        Resolved(False, ()) if isEmpty(doc) else Resolved(True, (_without_newline(doc),))
+    case(BoolVal(False)) = Resolved(False, (literal("false"),))
+    case(NullVal()) = Resolved(False, ())
+    case(_) = Resolved(True, (literal("true"),))
+
+
+def resolveVariable(variable: Variable, context: Context) -> Resolved =
+    """resolveVariable :: TemplateTarget a => Variable -> Context a -> Resolved a"""
+    _resolved(_value_of(variable, context))
+
+
+def _without_newline(doc: Doc) -> Doc:
+    """A Doc without a newline at its end, if there is one."""
+    parts = tuple(_leaves(_ConcatDoc, doc))
+    return (
+        hcat(parts[:-1]) if parts[-1] `isinstance` (_NewLine, _CarriageReturn) else doc
+    )
+
+
+case def _with_value:
+    """Some variables, after giving one that's there already another value."""
+    type(items: T.Mapping[str, Val], parts: str[], val: Val) -> T.Mapping[str, Val]
+    case(items, [part, *parts], val if part in items) =
+        old = items[part]
+        new = (
+            val if not parts else
+            MapVal(Context(_with_value(old.context.unContext, tuple(parts), val)))
+            if old `isinstance` MapVal else
+            old
+        )
+        frozendict({**items, part: new})
+    case(items, _, _) = items
+
+
+def _iterations(variable: Variable, context: Context) -> Context[]:
+    """What the variables are each time around a loop over one of them."""
+    val = _value_of(variable, context)
+    vals = (
+        ()
+        if val `isinstance` NullVal
+        else val.vals
+        if val `isinstance` ListVal
+        else (val,)
+    )
+    return [
+        Context(_with_value({**context.unContext, "it": v}, variable.varParts, v))
+        for v in vals
+    ]
+
+
+# Rendering:
+
+
+def _pieces(template: Template) -> T.Iterator[Template] = _leaves(Concat, template)
+
+
+# (each gives a template that's been filled in, which starts at a column, and the
+# column that it ends at, as that's how far what's nested goes in)
+
+
+case def _fill_piece:
+    type(context: Context, template: Template, column: int) -> (Doc; int)
+    case(_, Literal(doc), column) = doc, updateColumn(doc, column)
+    case(context, Interpolate(variable), column) =
+        doc = hcat(resolveVariable(variable, context).docs)
+        (doc, updateColumn(doc, column))
+    case(context, Conditional(variable, if_true, if_false), column) = _fill(
+        context,
+        if_true if resolveVariable(variable, context).isTrue else if_false,
+        column,
+    )
+    case(context, Iterate(variable, contents, separator), column) =
+        looped, after = _each((ctx, col) => _fill(ctx, contents, col), (
+            _iterations(variable, context)
+        ), column)
+        between, end = _fill(context, separator, after)
+        (hcat(intersperse(between, looped)), end)
+    case(context, Nested(contents), column) =
+        doc, end = _fill(context, contents, column)
+        (nest(column, doc), end)
+    case(context, Partial(pipes, contents), column) =
+        doc, end = _fill(context, contents, column)
+        piped = applyPipes(pipes, SimpleVal(doc))
+        (piped.doc if piped `isinstance` SimpleVal else empty, end)
+    case(context, template `isinstance` Concat, column) = _fill(
+        context, template, column
+    )
+    case(_, _, column) = empty, column
+
+
+def _each[A](fill: (A, int) -> (Doc; int), xs: A$[], column: int) -> (Doc[]; int) =
+    """Fill something in for each of xs, each of which starts where the last ends."""
+    reduce(add, xs, ((), column)) where:
+        def add(acc: (Doc[]; int), x: A) -> (Doc[]; int) =
+            doc, end = fill(x, acc[1])
+            ((*acc[0], doc), end)
+
+
+def _fill(context: Context, template: Template, column: int) -> (Doc; int) =
+    hcat(docs), end where:
+        docs, end = _each(_fill_piece$(context), _pieces(template), column)
+
+
+def renderTemplate(template: Template, values: T.Any) -> Doc =
+    """
+    renderTemplate :: (TemplateTarget a, ToContext a b) => Template a -> b -> Doc a
+    """
+    _fill(toContext(values), template, 0)[0]
+
+
+case def _variables:
+    type(template: Template) -> T.Tuple[str, ...]$[]
+    case(Interpolate(variable)) = [tuple(variable.varParts)]
+    case(Conditional(variable, if_true, if_false)) =
+        [tuple(variable.varParts)] :: _variables(if_true) :: _variables(if_false)
+    case(Iterate(variable, contents, separator)) = (
+        (parts,)
+        :: (v for v in _variables(contents) if v[: len(parts)] != parts and v[0] != "it")
+        :: _variables(separator)
+    ) where:
+        parts = tuple(variable.varParts)
+    case(Nested(contents) | Partial(_, contents)) = _variables(contents)
+    case(template `isinstance` Concat) = (
+        _pieces(template)
+        |> map$(_variables)
+        |> flatten
+    )
+    case(_) = ()
+
+
+def getVariables(template: Template) -> T.List[str] =
+    """
+    getVariables :: Template a -> [Text]
+    -- the variables that a template uses, without those of its loops
+    """
+    (
+        _variables(template)
+        |> map$(".".join)
+        |> nub
+        |> list
+    )
+
+
+__all__ = [
+    "Alignment",
+    "LeftAligned",
+    "Centered",
+    "RightAligned",
+    "Border",
+    "Pipe",
+    "ToPairs",
+    "ToUppercase",
+    "ToLowercase",
+    "ToLength",
+    "Reverse",
+    "FirstItem",
+    "LastItem",
+    "Rest",
+    "AllButLast",
+    "Chomp",
+    "ToAlpha",
+    "ToRoman",
+    "NoWrap",
+    "Block",
+    "Variable",
+    "Template",
+    "Interpolate",
+    "Conditional",
+    "Iterate",
+    "Nested",
+    "Partial",
+    "Literal",
+    "Concat",
+    "Empty",
+    "Val",
+    "SimpleVal",
+    "ListVal",
+    "MapVal",
+    "BoolVal",
+    "NullVal",
+    "Context",
+    "toVal",
+    "toContext",
+    "fromVal",
+    "lookupContext",
+    "applyPipe",
+    "applyPipes",
+    "multiLookup",
+    "Resolved",
+    "resolveVariable",
+    "renderTemplate",
+    "getVariables",
+]

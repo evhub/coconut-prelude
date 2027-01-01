@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7995d368
+# __coconut_hash__ = 0x1b4a0241
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../../prelude-source/Development/Shake/Internal/Rules/Directory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -154,6 +154,9 @@ class DoesFileExistQ(_coconut.NamedTuple("DoesFileExistQ", [("path", 'str')]), R
         __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #32 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #32 (line in Coconut source)
+        __iter_getitem__ = None  #32 (line in Coconut source)
 
     def __show__(self) -> str:  #33 (line in Coconut source)
         return f"doesFileExist {self.path}"  #33 (line in Coconut source)
@@ -183,6 +186,9 @@ class DoesDirectoryExistQ(_coconut.NamedTuple("DoesDirectoryExistQ", [("path", '
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #36 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #36 (line in Coconut source)
+        __iter_getitem__ = None  #36 (line in Coconut source)
 
     def __show__(self) -> str:  #37 (line in Coconut source)
         return f"doesDirectoryExist {self.path}"  #37 (line in Coconut source)
@@ -212,6 +218,9 @@ class GetEnvQ(_coconut.NamedTuple("GetEnvQ", [("name", 'str')]), RuleResult[Mayb
         __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #40 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #40 (line in Coconut source)
+        __iter_getitem__ = None  #40 (line in Coconut source)
 
     def __show__(self) -> str:  #41 (line in Coconut source)
         return f"getEnv {self.name}"  #41 (line in Coconut source)
@@ -241,6 +250,9 @@ class GetDirectoryContentsQ(_coconut.NamedTuple("GetDirectoryContentsQ", [("path
         __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #44 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #44 (line in Coconut source)
+        __iter_getitem__ = None  #44 (line in Coconut source)
 
     def __show__(self) -> str:  #45 (line in Coconut source)
         return f"getDirectoryContents {self.path}"  #45 (line in Coconut source)
@@ -272,6 +284,9 @@ class GetDirectoryFilesQ(_coconut.NamedTuple("GetDirectoryFilesQ", [("path", 'st
         __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path, patterns,) = _coconut.data_field_getters(2)  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #48 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #48 (line in Coconut source)
+        __iter_getitem__ = None  #48 (line in Coconut source)
 
     def __show__(self) -> str:  #52 (line in Coconut source)
         return (f"getDirectoryFiles {self.path} [{' '.join(self.patterns)}]")  #53 (line in Coconut source)
@@ -301,6 +316,9 @@ class GetDirectoryDirsQ(_coconut.NamedTuple("GetDirectoryDirsQ", [("path", 'str'
         __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #57 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #57 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #57 (line in Coconut source)
+        __iter_getitem__ = None  #57 (line in Coconut source)
 
     def __show__(self) -> str:  #58 (line in Coconut source)
         return f"getDirectoryDirs {self.path}"  #58 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf16982b
+# __coconut_hash__ = 0xdb911682
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Monoid/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -170,6 +170,9 @@ class Sum(_coconut_data_fields_Sum[_coconut_typevar_A_0], Newtype, _coconut.typi
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getSum,) = _coconut.data_field_getters(1)  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #33 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #33 (line in Coconut source)
+        __iter_getitem__ = None  #33 (line in Coconut source)
 
     @_coconut_tco  # type: ignore  #38 (line in Coconut source)
     def __mappend__(self, other: Sum[_coconut_typevar_A_0]) -> Sum[_coconut_typevar_A_0]:  # type: ignore  #38 (line in Coconut source)
@@ -223,6 +226,9 @@ class Product(_coconut_data_fields_Product[_coconut_typevar_A_1], Newtype, _coco
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getProduct,) = _coconut.data_field_getters(1)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #45 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #45 (line in Coconut source)
+        __iter_getitem__ = None  #45 (line in Coconut source)
 
     @_coconut_tco  # type: ignore  #50 (line in Coconut source)
     def __mappend__(self, other: Product[_coconut_typevar_A_1]) -> Product[_coconut_typevar_A_1]:  # type: ignore  #50 (line in Coconut source)
@@ -277,6 +283,9 @@ class Min(_coconut_data_fields_Min[_coconut_typevar_A_2], Newtype, _coconut.typi
         __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMin,) = _coconut.data_field_getters(1)  #57 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #57 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #57 (line in Coconut source)
+        __iter_getitem__ = None  #57 (line in Coconut source)
 
     def __mappend__(self, other: Min[_coconut_typevar_A_2]) -> Min[_coconut_typevar_A_2]:  #63 (line in Coconut source)
         return self if self.getMin <= other.getMin else other  # type: ignore  #64 (line in Coconut source)
@@ -329,6 +338,9 @@ class Max(_coconut_data_fields_Max[_coconut_typevar_A_3], Newtype, _coconut.typi
         __replace__ = _coconut.data_copy_replace  #70 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getMax,) = _coconut.data_field_getters(1)  #70 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #70 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #70 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #70 (line in Coconut source)
+        __iter_getitem__ = None  #70 (line in Coconut source)
 
     def __mappend__(self, other: Max[_coconut_typevar_A_3]) -> Max[_coconut_typevar_A_3]:  #76 (line in Coconut source)
         return self if self.getMax >= other.getMax else other  # type: ignore  #77 (line in Coconut source)
@@ -371,6 +383,9 @@ class Any(_coconut.NamedTuple("Any", [("getAny", 'bool')]), Newtype):  #86 (line
         __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAny,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #86 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #86 (line in Coconut source)
+        __iter_getitem__ = None  #86 (line in Coconut source)
 
     @_coconut_tco  #91 (line in Coconut source)
     def __mappend__(self, other: Any) -> Any:  #91 (line in Coconut source)
@@ -412,6 +427,9 @@ class All(_coconut.NamedTuple("All", [("getAll", 'bool')]), Newtype):  #98 (line
         __replace__ = _coconut.data_copy_replace  #98 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAll,) = _coconut.data_field_getters(1)  #98 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #98 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #98 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #98 (line in Coconut source)
+        __iter_getitem__ = None  #98 (line in Coconut source)
 
     @_coconut_tco  #103 (line in Coconut source)
     def __mappend__(self, other: All) -> All:  #103 (line in Coconut source)
@@ -469,6 +487,9 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_4], Newtype, _coconut.
         __replace__ = _coconut.data_copy_replace  #113 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getFirst,) = _coconut.data_field_getters(1)  #113 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #113 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #113 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #113 (line in Coconut source)
+        __iter_getitem__ = None  #113 (line in Coconut source)
 
     def __mappend__(self, other: First[_coconut_typevar_A_4]) -> First[_coconut_typevar_A_4]:  #119 (line in Coconut source)
         return self if (isinstance)(self.getFirst, Just) else other  #120 (line in Coconut source)
@@ -562,6 +583,9 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_5], Newtype, _coconut.ty
         __replace__ = _coconut.data_copy_replace  #142 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getLast,) = _coconut.data_field_getters(1)  #142 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #142 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #142 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #142 (line in Coconut source)
+        __iter_getitem__ = None  #142 (line in Coconut source)
 
     def __mappend__(self, other: Last[_coconut_typevar_A_5]) -> Last[_coconut_typevar_A_5]:  #148 (line in Coconut source)
         return other if (isinstance)(other.getLast, Just) else self  #149 (line in Coconut source)
@@ -657,6 +681,9 @@ class Endo(_coconut_data_fields_Endo[_coconut_typevar_A_6], Newtype, _coconut.ty
         __replace__ = _coconut.data_copy_replace  #173 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (appEndo,) = _coconut.data_field_getters(1)  #173 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #173 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #173 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #173 (line in Coconut source)
+        __iter_getitem__ = None  #173 (line in Coconut source)
 
     def __mappend__(self, other: Endo[_coconut_typevar_A_6]) -> Endo[_coconut_typevar_A_6]:  #179 (line in Coconut source)
         return Endo(  #179 (line in Coconut source)
@@ -715,6 +742,9 @@ class Dual(_coconut_data_fields_Dual[_coconut_typevar_A_7], Newtype, _coconut.ty
         __replace__ = _coconut.data_copy_replace  #190 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getDual,) = _coconut.data_field_getters(1)  #190 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #190 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #190 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #190 (line in Coconut source)
+        __iter_getitem__ = None  #190 (line in Coconut source)
 
     @_coconut_tco  #196 (line in Coconut source)
     def __mappend__(self, other: Dual[_coconut_typevar_A_7]) -> Dual[_coconut_typevar_A_7]:  #196 (line in Coconut source)
@@ -820,6 +850,9 @@ class Ap(_coconut.NamedTuple("Ap", [("getAp", 'T.Any')]), _InFunctor, LiftedNum)
         __replace__ = _coconut.data_copy_replace  #239 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAp,) = _coconut.data_field_getters(1)  #239 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #239 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #239 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #239 (line in Coconut source)
+        __iter_getitem__ = None  #239 (line in Coconut source)
 
     def __mappend__(self, other: Ap) -> Ap:  #247 (line in Coconut source)
         return Ap(liftA2(mappend, self.getAp, other.getAp))  #247 (line in Coconut source)
@@ -859,6 +892,9 @@ class Alt(_coconut.NamedTuple("Alt", [("getAlt", 'T.Any')]), _InFunctor):  #253 
         __replace__ = _coconut.data_copy_replace  #253 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAlt,) = _coconut.data_field_getters(1)  #253 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #253 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #253 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #253 (line in Coconut source)
+        __iter_getitem__ = None  #253 (line in Coconut source)
 
     def __mappend__(self, other: Alt) -> Alt:  #259 (line in Coconut source)
         return Alt(alt(self.getAlt, other.getAlt))  #259 (line in Coconut source)

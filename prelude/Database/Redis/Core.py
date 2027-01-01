@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbe002a58
+# __coconut_hash__ = 0x2231b834
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Database/Redis/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -725,6 +725,9 @@ class Redis(_coconut_data_fields_Redis[_coconut_typevar_A_0], MonadNewtype[_coco
         __replace__ = _coconut.data_copy_replace  #128 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (program,) = _coconut.data_field_getters(1)  #128 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #128 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #128 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #128 (line in Coconut source)
+        __iter_getitem__ = None  #128 (line in Coconut source)
 
     @_coconut_tco  #134 (line in Coconut source)
     def unwrap(self) -> T.Any:  #134 (line in Coconut source)
@@ -1040,6 +1043,9 @@ class Queued(_coconut_data_fields_Queued[_coconut_typevar_A_7], Monadic[_coconut
         __replace__ = _coconut.data_copy_replace  #251 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (func,) = _coconut.data_field_getters(1)  #251 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #251 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #251 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #251 (line in Coconut source)
+        __iter_getitem__ = None  #251 (line in Coconut source)
 
     @staticmethod  #257 (line in Coconut source)
     def __pure__(x: T.Any) -> T.Any:  #258 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa9446600
+# __coconut_hash__ = 0x86805328
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Data/Scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -192,6 +192,9 @@ class Scientific(_coconut_data_fields_Scientific, ExactNumber):  # type: ignore 
         __replace__ = _coconut.data_copy_replace  # type: ignore  #66 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (coefficient, base10Exponent,) = _coconut.data_field_getters(2)  # type: ignore  #66 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  # type: ignore  #66 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  # type: ignore  #66 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  # type: ignore  #66 (line in Coconut source)
+        __iter_getitem__ = None  # type: ignore  #66 (line in Coconut source)
     def __new__(cls, coefficient: int, base10Exponent: int=0):  # type: ignore  #66 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (coefficient, base10Exponent))  # type: ignore  #66 (line in Coconut source)
     if not TYPE_CHECKING:  # type: ignore  #66 (line in Coconut source)

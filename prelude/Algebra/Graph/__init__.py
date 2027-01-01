@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef5707ad
+# __coconut_hash__ = 0xc8b641ed
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Algebra/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -239,6 +239,9 @@ class Empty(_coconut_union_Graph[_coconut_typevar_A_0], _coconut.collections.nam
         __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #44 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #44 (line in Coconut source)
+        __iter_getitem__ = None  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #45 (line in Coconut source)
     class _coconut_data_fields_Vertex(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #45 (line in Coconut source)
@@ -267,6 +270,9 @@ class Vertex(_coconut_union_Graph[_coconut_typevar_A_0], _coconut_data_fields_Ve
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #45 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #45 (line in Coconut source)
+        __iter_getitem__ = None  #45 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #45 (line in Coconut source)
 if TYPE_CHECKING:  #46 (line in Coconut source)
     class _coconut_data_fields_Overlay(_coconut.typing.Tuple['Graph[_coconut_typevar_A_0]', 'Graph[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #46 (line in Coconut source)
@@ -299,6 +305,9 @@ class Overlay(_coconut_union_Graph[_coconut_typevar_A_0], _coconut_data_fields_O
         __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (first, second,) = _coconut.data_field_getters(2)  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #46 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #46 (line in Coconut source)
+        __iter_getitem__ = None  #46 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('first', 'second'))  #46 (line in Coconut source)
 if TYPE_CHECKING:  #47 (line in Coconut source)
     class _coconut_data_fields_Connect(_coconut.typing.Tuple['Graph[_coconut_typevar_A_0]', 'Graph[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #47 (line in Coconut source)
@@ -331,6 +340,9 @@ class Connect(_coconut_union_Graph[_coconut_typevar_A_0], _coconut_data_fields_C
         __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (first, second,) = _coconut.data_field_getters(2)  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #47 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #47 (line in Coconut source)
+        __iter_getitem__ = None  #47 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('first', 'second'))  #47 (line in Coconut source)
 
 if TYPE_CHECKING:  #40 (line in Coconut source)

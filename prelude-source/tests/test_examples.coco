@@ -34,6 +34,7 @@ from prelude.examples import (
     counting,
     drawing,
     essays,
+    expenses,
     fleet,
     guestbook,
     imports,
@@ -49,9 +50,10 @@ from prelude.examples import (
     todo,
     weather,
 )
+from prelude.Codec.Xlsx import simpleCellFormula, toXlsx
 from prelude.Euterpea import renderSF
 from prelude.examples.report import main as report_main
-from prelude.Data.Time import fromGregorian
+from prelude.Data.Time import fromGregorian, showGregorian
 from prelude.Database.Persist.Sqlite import runSqlite
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.FRP.Yampa import deltaEncode, embed
@@ -326,6 +328,29 @@ def _seen(directory: str, session: T.Any) -> str =
     unIO(guestbook.withGuestbook(directory, acid => (
         guestbook.application(acid) `bind` W.runWaiSession$(session `seqM` W.get("/"))
     ))).simpleBody.decode()
+
+
+def test_expenses(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    lines = [
+        "day,who,what,amount", "2027-01-03,Ann,Train,90", "2027-01-03,Bo,Lunch,24.50",
+        "2027-01-04,Cleo,Hotel,210", "2027-01-05,Ann,Skis,60.5",
+    ]
+    (tmp_path / "trip.csv").write_text("\n".join(lines), encoding="utf-8")
+    csv, xlsx = str(tmp_path / "trip.csv"), str(tmp_path / "trip.xlsx")
+    unIO(withArgs([csv, xlsx], expenses.main()))
+    unIO(withArgs([xlsx], expenses.main()))
+    assert capsys.readouterr().out == "Bo pays Cleo 81.67\nBo pays Ann 22.16\n"
+    book = toXlsx((tmp_path / "trip.xlsx").read_bytes())
+    assert [
+        f"{showGregorian(x.day)},{x.who},{x.what},{x.amount:g}"
+        for x in expenses.expenses_from(book)
+    ] == ["2027-01-03,Ann,Train,90", "2027-01-03,Bo,Lunch,24.5", *lines[3:]]
+    assert book.sheets[1][1].cells[3, 2].formula == simpleCellFormula(
+        "SUMIF(Expenses!B:B,A3,Expenses!D:D)"
+    )
+    assert expenses.expenses_in(b"day,who,what,amount\nsoon,a,b,1") == Left(
+        "'soon' isn't a day, such as 2027-01-31"
+    )
 
 
 def test_guestbook(tmp_path: T.Any) -> None:

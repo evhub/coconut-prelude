@@ -1,0 +1,450 @@
+"""
+Proto3.Wire.Decode (the proto3-wire package): messages from the bytes of Protocol
+Buffers. It's meant to be imported qualified:
+
+    import prelude.Proto3.Wire.Decode as Decode
+
+    parser = liftA2(
+        EchoResponse,
+        Decode.one(Decode.text, "") `Decode.at` 1,
+        Decode.one(Decode.uint64, 0) `Decode.at` 2,
+    )
+    Decode.parse(parser, bs)
+"""
+
+import builtins as _builtins
+from struct import unpack as _unpack
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.Data.Bifunctor import first
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Proto3.Wire.Class import toProtoEnumMay
+from prelude.Proto3.Wire.Types import FieldNumber
+
+
+union ParsedField:
+    """
+    data ParsedField
+    -- a field's value, which says how many bytes it has, but not what they mean
+    """
+    data VarintField(value: int)
+    data Fixed32Field(value: bytes)
+    data Fixed64Field(value: bytes)
+    data LengthDelimitedField(value: bytes)
+
+
+type RawPrimitive = ParsedField
+type RawField = T.List[RawPrimitive]
+type RawMessage = T.Mapping[int, RawField]
+
+
+# What can go wrong:
+
+
+class ParseError(Exception):
+    """
+    data ParseError
+    """
+
+    def __eq__(self, other: object) -> _builtins.bool =
+        type(self) is type(other) and self.args == T.cast(ParseError, other).args
+
+    def __hash__(self) -> int = hash((type(self), str(self)))
+
+
+class WireTypeError(ParseError):
+    """A field has another kind of value than it should."""
+
+
+class BinaryError(ParseError):
+    """The bytes don't make sense."""
+
+
+class EmbeddedError(ParseError):
+    """
+    Something's wrong inside of an embedded message.
+    """
+    def __str__(self) -> str = ": ".join(str(x) for x in self.args if x is not None)
+
+
+# Reading bytes:
+
+
+def get_varint(bs: bytes, pos: int) -> (int; int) =
+    """A number at a position, and the position after it."""
+    _groups(bs, pos, 0, 0)
+
+
+def _groups(bs: bytes, pos: int, shift: int, before: int) -> (int; int):
+    if pos >= len(bs):
+        raise BinaryError("the bytes end inside of a number")
+    if shift > 63:
+        raise BinaryError("a number that's too long")
+    byte = bs[pos]
+    if byte < 128:
+        return (before | byte << shift) & 0xffff_ffff_ffff_ffff, pos + 1
+    return _groups(bs, pos + 1, shift + 7, before | (byte & 127) << shift)
+
+
+def zigZagDecode(n: int) -> int =
+    """
+    zigZagDecode :: (Num a, Bits a) => a -> a
+    """
+    n >> 1 ^ -(n & 1)
+
+
+def _fields_from(bs: bytes, pos: int) -> ((int; ParsedField); int)?:
+    """The next field, and the position after it."""
+    if pos == len(bs):
+        return None
+    header, start = get_varint(bs, pos)
+    num = header >> 3
+    if num == 0:
+        raise BinaryError("a field has the number 0")
+    match header & 7:
+        case 0:
+            n, end = get_varint(bs, start)
+            return (num, VarintField(n)), end
+        case 1:
+            return (num, Fixed64Field(_exactly(bs, start, 8))), start + 8
+        case 2:
+            size, inside = get_varint(bs, start)
+            return (num, LengthDelimitedField(_exactly(bs, inside, size))), inside + size
+        case 5:
+            return (num, Fixed32Field(_exactly(bs, start, 4))), start + 4
+        case kind:
+            raise BinaryError(f"there's no wire type {kind}")
+
+
+def _exactly(bs: bytes, start: int, size: int) -> bytes:
+    if start + size > len(bs):
+        raise BinaryError("not enough bytes")
+    return bs[start : start + size]
+
+
+def wire_fields(bs: bytes) -> T.Iterator[(int; ParsedField)] =
+    """A message's fields, in their order."""
+    iter(unfold(_fields_from$(bs), 0))
+
+
+def raw_message(bs: bytes) -> RawMessage =
+    """All of the values of each field."""
+    collectby(.[0], wire_fields(bs), value_func=.[1])
+
+
+def _caught[A](thunk: () -> A) -> Either[ParseError, A]:
+    try:
+        return Right(thunk())
+    except ParseError as problem:
+        return Left(problem)
+
+
+def decodeWire(bs: bytes) -> Either[str, T.List[(FieldNumber; ParsedField)]] =
+    """
+    decodeWire :: ByteString -> Either String [(FieldNumber, ParsedField)]
+    """
+    first(str, _caught(() => list(wire_fields(bs))))
+
+
+def decodeWireMessage(bs: bytes) -> Either[str, RawMessage] =
+    """
+    decodeWireMessage :: ByteString -> Either String RawMessage
+    """
+    first(str, _caught(() => raw_message(bs)))
+
+
+# Parsers:
+
+
+data Parser[I, A](reads: I -> A) from Monadic[A]:
+    """
+    newtype Parser input a = Parser { runParser :: input -> Either ParseError a }
+    -- here its function raises a ParseError instead
+    """
+    def __fmap__[B](self, func: A -> B) -> Parser[I, B] = Parser(self.reads ..> func)
+
+    @staticmethod
+    def __pure__[B](x: B) -> Parser[T.Any, B] = Parser(const(x))
+
+    def __bind__[B](self, func: A -> Parser[I, B]) -> Parser[I, B] =
+        Parser(given => func(self.reads(given)).reads(given))
+
+
+def runParser[I, A](parser: Parser[I, A], given: I) -> Either[ParseError, A] =
+    """
+    runParser :: Parser input a -> input -> Either ParseError a
+    """
+    _caught(() => parser.reads(given))
+
+
+def parse[A](parser: Parser[RawMessage, A], bs: bytes) -> Either[ParseError, A] =
+    """
+    parse :: Parser RawMessage a -> ByteString -> Either ParseError a
+    """
+    _caught(() => parser.reads(raw_message(bs)))
+
+
+def foldFields[S](
+    parsers: T.Mapping[int, (Parser[RawPrimitive, T.Any]; (T.Any, S) -> S)],
+    start: S,
+    fields: (FieldNumber; ParsedField)$[],
+) -> Either[ParseError, S] =
+    """
+    foldFields :: IntMap (Parser RawPrimitive a, a -> acc -> acc) -> acc -> [(FieldNumber, ParsedField)] -> Either ParseError acc
+    -- goes through a message's fields in their order, without those that it has no
+    --  parser for
+    """
+    _caught(() => reduce(step, fields, start)) where:
+        def step(acc: S, field: (int; ParsedField)) -> S:
+            if field[0] not in parsers:
+                return acc
+            parser, func = parsers[field[0]]
+            return func(parser.reads(field[1]), acc)
+
+
+# Values:
+
+
+def wrong_type(expected: str, field: ParsedField) -> T.NoReturn:
+    raise WireTypeError(f"Wrong wiretype. Expected {expected} but got {field}")
+
+
+case def from_varint:
+    type(field: RawPrimitive) -> int
+    case(VarintField(n)) = n
+    case(field) = wrong_type("varint", field)
+
+
+case def from_bytes:
+    type(field: RawPrimitive) -> bytes
+    case(LengthDelimitedField(bs)) = bs
+    case(field) = wrong_type("bytes", field)
+
+
+def from_fixed32(layout: str, field: RawPrimitive) -> T.Any =
+    _unpack(layout, field.value)[0] if field `isinstance` Fixed32Field else (
+        wrong_type("fixed32", field)
+    )
+
+
+def from_fixed64(layout: str, field: RawPrimitive) -> T.Any =
+    _unpack(layout, field.value)[0] if field `isinstance` Fixed64Field else (
+        wrong_type("fixed64", field)
+    )
+
+
+def as_text(bs: bytes) -> str:
+    try:
+        return bs.decode("utf-8")
+    except UnicodeDecodeError as problem:
+        raise BinaryError(f"Failed to decode UTF-8: {problem}") from None
+
+
+def as_signed(bits: int, n: int) -> int =
+    """The lowest bits of a number, of which the first is the sign."""
+    (n + half) % (2 * half) - half where:
+        half = 1 << (bits - 1)
+
+
+def as_unsigned(bits: int, n: int) -> int = n % (1 << bits)
+
+
+int32: Parser[RawPrimitive, int] = Parser(from_varint ..> as_signed$(32))
+int64: Parser[RawPrimitive, int] = Parser(from_varint ..> as_signed$(64))
+uint32: Parser[RawPrimitive, int] = Parser(from_varint ..> as_unsigned$(32))
+uint64: Parser[RawPrimitive, int] = Parser(from_varint)
+sint32: Parser[RawPrimitive, int] = Parser(
+    from_varint ..> as_unsigned$(32) ..> zigZagDecode
+)
+sint64: Parser[RawPrimitive, int] = Parser(from_varint ..> zigZagDecode)
+fixed32: Parser[RawPrimitive, int] = Parser(from_fixed32$("<I"))
+fixed64: Parser[RawPrimitive, int] = Parser(from_fixed64$("<Q"))
+sfixed32: Parser[RawPrimitive, int] = Parser(from_fixed32$("<i"))
+sfixed64: Parser[RawPrimitive, int] = Parser(from_fixed64$("<q"))
+\float: Parser[RawPrimitive, T.Any] = Parser(from_fixed32$("<f"))
+double: Parser[RawPrimitive, T.Any] = Parser(from_fixed64$("<d"))
+\bool: Parser[RawPrimitive, T.Any] = Parser(from_varint ..> (.!=0))
+byteString: Parser[RawPrimitive, T.Any] = Parser(from_bytes)
+text: Parser[RawPrimitive, str] = Parser(from_bytes ..> as_text)
+
+
+def enum(tp: T.Any) -> Parser[RawPrimitive, Either[int, T.Any]] =
+    """
+    enum :: ProtoEnum e => Parser RawPrimitive (Either Int32 e)
+    -- of a type, or a number that it doesn't have
+    """
+    int32.__fmap__(n => maybe_right(n, toProtoEnumMay(tp, n)))
+
+
+def maybe_right[A, B](x: A, found: Maybe[B]) -> Either[A, B] =
+    match found:
+        case Just(y) = Right(y)
+        case Nothing() = Left(x)
+
+
+# Many in one field:
+
+
+def unpacked_varints(bs: bytes) -> T.List[int] =
+    list(unfold(pos => None if pos == len(bs) else get_varint(bs, pos), 0))
+
+
+def unpacked_fixed(size: int, kind: str, bs: bytes) -> T.List[T.Any]:
+    if len(bs) % size:
+        raise BinaryError("a packed field with a part of a number")
+    return list(_unpack(f"<{len(bs) // size}{kind}", bs))
+
+
+packedVarints: Parser[RawPrimitive, T.List[int]] = Parser(
+    from_bytes ..> unpacked_varints
+)
+packedFixed32: Parser[RawPrimitive, T.List[int]] = Parser(
+    from_bytes ..> unpacked_fixed$(4, "I")
+)
+packedFixed64: Parser[RawPrimitive, T.List[int]] = Parser(
+    from_bytes ..> unpacked_fixed$(8, "Q")
+)
+packedFloats: Parser[RawPrimitive, T.List[T.Any]] = Parser(
+    from_bytes ..> unpacked_fixed$(4, "f")
+)
+packedDoubles: Parser[RawPrimitive, T.List[T.Any]] = Parser(
+    from_bytes ..> unpacked_fixed$(8, "d")
+)
+
+
+# Fields:
+
+
+def at[A](parser: Parser[RawField, A], num: FieldNumber) -> Parser[RawMessage, A] =
+    """
+    at :: Parser RawField a -> FieldNumber -> Parser RawMessage a
+    """
+    Parser(message => parser.reads(message.get(num, [])))
+
+
+def one[A](parser: Parser[RawPrimitive, A], default: A) -> Parser[RawField, A] =
+    """
+    one :: Parser RawPrimitive a -> a -> Parser RawField a
+    -- the last of a field's values, or a default
+    """
+    Parser(field => parser.reads(field[-1]) if field else default)
+
+
+def optional[A](parser: Parser[RawPrimitive, A]) -> Parser[RawField, Maybe[A]] =
+    """
+    optional :: Parser RawPrimitive a -> Parser RawField (Maybe a)
+    """
+    Parser(field => Just(parser.reads(field[-1])) if field else nothing)
+
+
+def repeated[A](parser: Parser[RawPrimitive, A]) -> Parser[RawField, T.List[A]] =
+    """
+    repeated :: Parser RawPrimitive a -> Parser RawField [a]
+    """
+    Parser(field => [parser.reads(x) for x in field])
+
+
+def embedded[A](parser: Parser[RawMessage, A]) -> Parser[RawField, Maybe[A]] =
+    """
+    embedded :: Parser RawMessage a -> Parser RawField (Maybe a)
+    -- a message in a field. If the field is there more than once, all of them
+    --  together are the message
+    """
+    Parser(field => (
+        Just(_embedded(parser.reads, b"".join(map(from_bytes, field))))
+        if field
+        else nothing
+    ))
+
+
+def embedded_[A](parser: Parser[RawMessage, A]) -> Parser[RawPrimitive, A] =
+    """
+    embedded' :: Parser RawMessage a -> Parser RawPrimitive a
+    -- for a field of many messages: repeated(embedded_(parser))
+    """
+    Parser(from_bytes ..> _embedded$(parser.reads))
+
+
+def _embedded[A](reads: RawMessage -> A, bs: bytes) -> A:
+    try:
+        return reads(raw_message(bs))
+    except ParseError as problem:
+        raise EmbeddedError("Failed to parse embedded message", problem) from problem
+
+
+def oneof[A](
+    default: A,
+    parsers: (FieldNumber; Parser[RawField, A])[],
+) -> Parser[RawMessage, A] =
+    """
+    oneof :: a -> [(FieldNumber, Parser RawField a)] -> Parser RawMessage a
+    -- the first of some fields that's there
+    """
+    Parser(message => (
+        [parser.reads(message[num]) for num, parser in parsers if num in message][:1]
+        or [default]
+    )[0])
+
+
+__all__ = [
+    "ParsedField",
+    "VarintField",
+    "Fixed32Field",
+    "Fixed64Field",
+    "LengthDelimitedField",
+    "RawPrimitive",
+    "RawField",
+    "RawMessage",
+    "ParseError",
+    "WireTypeError",
+    "BinaryError",
+    "EmbeddedError",
+    "get_varint",
+    "zigZagDecode",
+    "wire_fields",
+    "raw_message",
+    "decodeWire",
+    "decodeWireMessage",
+    "Parser",
+    "runParser",
+    "parse",
+    "foldFields",
+    "wrong_type",
+    "from_varint",
+    "from_bytes",
+    "from_fixed32",
+    "from_fixed64",
+    "as_text",
+    "as_signed",
+    "as_unsigned",
+    "int32",
+    "int64",
+    "uint32",
+    "uint64",
+    "sint32",
+    "sint64",
+    "fixed32",
+    "fixed64",
+    "sfixed32",
+    "sfixed64",
+    "double",
+    "byteString",
+    "text",
+    "enum",
+    "maybe_right",
+    "unpacked_varints",
+    "unpacked_fixed",
+    "packedVarints",
+    "packedFixed32",
+    "packedFixed64",
+    "packedFloats",
+    "packedDoubles",
+    "at",
+    "one",
+    "optional",
+    "repeated",
+    "embedded",
+    "embedded_",
+    "oneof",
+]

@@ -1,0 +1,338 @@
+"""
+Crypto.PubKey.ECC.ECDSA (the crypton package): signatures with elliptic curves.
+
+    public, private = await generate(getCurveByName(SEC_p256r1()))
+    signature = await sign(private, SHA256(), message)
+    verify(SHA256(), public, signature, message)
+
+This module is meant to be imported qualified.
+"""
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Read
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Monad import guard
+from prelude.Crypto.Hash import Digest, hashWith
+from prelude.Crypto.Hash.Algorithms import HashAlgorithm, hashDigestSize
+from prelude.Crypto.MAC.HMAC import hmac
+from prelude.Crypto.PubKey.ECC.Prim import (
+    isPointAtInfinity,
+    isPointInSubgroup,
+    pointAddTwoMuls,
+    pointBaseMul,
+    pointCompose,
+    pointDecompose,
+    scalarAdd,
+    scalarInverse,
+    scalarMul,
+)
+from prelude.Crypto.PubKey.ECC.Types import (
+    common_curve,
+    Curve,
+    Point,
+    PointO,
+    PrivateNumber,
+    PublicPoint,
+)
+from prelude.Crypto.Random import getRandomBytes
+from prelude.Data.ByteArray import ByteArrayAccess
+
+
+@deriving(Read)
+data Signature(sign_r: int, sign_s: int):
+    """
+    data Signature = Signature {sign_r :: Integer, sign_s :: Integer}
+    """
+    __record_syntax__ = True
+
+
+@deriving(Read)
+data ExtendedSignature(index: int, parity: bool, signature: Signature):  # NOQA (Haskell's name for it)
+    """
+    data ExtendedSignature = ExtendedSignature {index :: Integer, parity :: Bool, signature :: Signature}
+    -- one that the public key can be found from
+    """
+    __record_syntax__ = True
+
+
+data PrivateKey(private_curve: Curve, private_d: PrivateNumber):
+    """
+    data PrivateKey = PrivateKey {private_curve :: Curve, private_d :: PrivateNumber}
+    """
+
+    def __show__(
+        self,
+    ) -> str = f"PrivateKey {{private_curve = {show(self.private_curve)}, private_d = <secret>}}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+@deriving(Read)
+data PublicKey(public_curve: Curve, public_q: PublicPoint):
+    """
+    data PublicKey = PublicKey {public_curve :: Curve, public_q :: PublicPoint}
+    """
+    __record_syntax__ = True
+
+
+data KeyPair(curve: Curve, point: PublicPoint, number: PrivateNumber):
+    """
+    data KeyPair = KeyPair Curve PublicPoint PrivateNumber
+    """
+
+    def __show__(self) -> str = (
+        f"KeyPair ({show(self.curve)}) ({show(self.point)}) <secret>"
+    )
+
+    def __repr__(self) -> str = self.__show__()
+
+
+def toPublicKey(pair: KeyPair) -> PublicKey =
+    """toPublicKey :: KeyPair -> PublicKey"""
+    PublicKey(pair.curve, pair.point)
+
+
+def toPrivateKey(pair: KeyPair) -> PrivateKey =
+    """toPrivateKey :: KeyPair -> PrivateKey"""
+    PrivateKey(pair.curve, pair.number)
+
+
+def _number(digest: Digest, n: int) -> int =
+    """A digest's first bits, as many as n has."""
+    int.from_bytes(digest.digest, "big") >> max(
+        0, len(digest.digest) * 8 - n.bit_length()
+    )
+
+
+# Signing:
+
+
+def signExtendedDigestWith(
+    k: int,
+    key: PrivateKey,
+    digest: Digest,
+) -> Maybe[ExtendedSignature]:
+    """
+    signExtendedDigestWith :: HashAlgorithm hash => Integer -> PrivateKey -> Digest hash -> Maybe ExtendedSignature
+    -- with a number that must be secret, and never be used again: two
+    --  signatures with the same one give away the private key
+    """
+    curve, n = key.private_curve, common_curve(key.private_curve).ecc_n
+    # (more of the same multiple, so that how long it takes doesn't tell how large k is)
+    longer = k + n if (k + n).bit_length() > n.bit_length() else k + 2 * n
+    match (
+        pointDecompose(curve, pointBaseMul(curve, longer)), scalarInverse(curve, k)
+    ):
+        case (Just((index, r, parity)), Just(inverse)):
+            s = scalarMul(curve, inverse, scalarAdd(
+                curve, _number(digest, n), scalarMul(curve, r, key.private_d)
+            ))
+            return (
+                nothing
+                if r == 0 or s == 0
+                else Just(ExtendedSignature(index, parity, Signature(r, s)))
+                if s <= n >> 1
+                else Just(ExtendedSignature(index, not parity, Signature(r, n - s)))
+            )
+        case _:
+            return nothing
+
+
+def signDigestWith(k: int, key: PrivateKey, digest: Digest) -> Maybe[Signature] =
+    """
+    signDigestWith :: HashAlgorithm hash => Integer -> PrivateKey -> Digest hash -> Maybe Signature
+    """
+    signExtendedDigestWith(k, key, digest).__fmap__(.signature)
+
+
+def signWith(
+    k: int,
+    key: PrivateKey,
+    alg: HashAlgorithm,
+    message: ByteArrayAccess,
+) -> Maybe[Signature] =
+    """
+    signWith :: (ByteArrayAccess msg, HashAlgorithm hash) => Integer -> PrivateKey -> hash -> msg -> Maybe Signature
+    """
+    signDigestWith(k, key, hashWith(alg, message))
+
+
+def _nonce[A](
+    alg: HashAlgorithm,
+    key: PrivateKey,
+    digest: Digest,
+    extra: bytes,
+    func: int -> Maybe[A],
+) -> A:
+    """func's first answer for RFC 6979's numbers, which can't be told from random ones without the key."""
+    n = common_curve(key.private_curve).ecc_n
+    bits, size = n.bit_length(), (n.bit_length() + 7) // 8
+    seed = (
+        key.private_d.to_bytes(size, "big")
+        + (_number(digest, n) % n).to_bytes(size, "big")
+        + extra
+    )
+
+    def mac(k: bytes, message: bytes) -> bytes = bytes(hmac(alg, k, message))
+
+    def rekeyed(k: bytes, v: bytes, message: bytes) -> (bytes; bytes) =
+        (new, mac(new, v)) where:
+            new = mac(k, v + message)
+
+    def go(k: bytes, v: bytes) -> A:
+        # (as many blocks as it takes to have enough bytes)
+        enough = list(iterate(mac$(k), v)$[1 : 1 - -size // len(v)])
+        candidate = int.from_bytes(b"".join(enough)[:size], "big") >> (8 * size - bits)
+        match func(candidate) if 0 < candidate < n else nothing:
+            case Just(answer):
+                return answer
+            case Nothing():
+                return go(*rekeyed(k, enough[-1], b"\0"))
+
+    length = hashDigestSize(alg)
+    return go(
+        *rekeyed(*rekeyed(bytes(length), b"\x01" * length, b"\0" + seed), b"\x01" + seed)
+    )
+
+
+def deterministicNonce[A](
+    alg: HashAlgorithm,
+    key: PrivateKey,
+    digest: Digest,
+    func: int -> Maybe[A],
+) -> A =
+    """
+    deterministicNonce :: (HashAlgorithm hashDRG, HashAlgorithm hashDigest) => hashDRG -> PrivateKey -> Digest hashDigest -> (Integer -> Maybe a) -> a
+    -- func's first Just, for numbers that are always the same for the same key
+    --  and digest (RFC 6979), for signDigestWith$(?, key, digest)
+    """
+    _nonce(alg, key, digest, b"", func)
+
+
+@do
+async def signExtendedDigest(
+    key: PrivateKey,
+    digest: Digest,
+) -> IO[ExtendedSignature]:
+    """
+    signExtendedDigest :: (HashAlgorithm hash, MonadRandom m) => PrivateKey -> Digest hash -> m ExtendedSignature
+    """
+    extra = await getRandomBytes(32)
+    return pure(_nonce(
+        digest.algorithm, key, digest, extra, signExtendedDigestWith$(?, key, digest)
+    ))
+
+
+def signDigest(key: PrivateKey, digest: Digest) -> IO[Signature] =
+    """
+    signDigest :: (HashAlgorithm hash, MonadRandom m) => PrivateKey -> Digest hash -> m Signature
+    """
+    signExtendedDigest(key, digest).__fmap__(.signature)
+
+
+def sign(
+    key: PrivateKey,
+    alg: HashAlgorithm,
+    message: ByteArrayAccess,
+) -> IO[Signature] =
+    """
+    sign :: (ByteArrayAccess msg, HashAlgorithm hash, MonadRandom m) => PrivateKey -> hash -> msg -> m Signature
+    """
+    signDigest(key, hashWith(alg, message))
+
+
+# Checking:
+
+
+case def verifyDigest:
+    """
+    verifyDigest :: HashAlgorithm hash => PublicKey -> Signature -> Digest hash -> Bool
+    """
+    type(key: PublicKey, signature: Signature, digest: Digest) -> bool
+    case(PublicKey(_, PointO()), _, _) = False
+    case(PublicKey(curve, q), Signature(r, s), digest):
+        common = common_curve(curve)
+        n = common.ecc_n
+        if not (0 < r < n and 0 < s < n):
+            return False
+        w = pow(s, -1, n)
+        match pointAddTwoMuls(
+            curve, _number(digest, n) * w % n, common.ecc_g, r * w % n, q
+        ):
+            case Point(x, _):
+                return x % n == r
+            case _:
+                return False
+
+
+def verify(
+    alg: HashAlgorithm,
+    key: PublicKey,
+    signature: Signature,
+    message: ByteArrayAccess,
+) -> bool =
+    """
+    verify :: (ByteArrayAccess msg, HashAlgorithm hash) => hash -> PublicKey -> Signature -> msg -> Bool
+    """
+    verifyDigest(key, signature, hashWith(alg, message))
+
+
+@do
+async def recoverDigest(
+    curve: Curve,
+    signature: ExtendedSignature,
+    digest: Digest,
+) -> Maybe[PublicKey]:
+    """
+    recoverDigest :: HashAlgorithm hash => Curve -> ExtendedSignature -> Digest hash -> Maybe PublicKey
+    -- the key that it was signed with
+    """
+    ExtendedSignature(index, parity, Signature(r, s)) = signature
+    common = common_curve(curve)
+    n = common.ecc_n
+    await guard(0 < r < n and 0 < s < n and index >= 0)
+    w = await scalarInverse(curve, r)
+    c = await pointCompose(curve, index, r, parity)
+    await guard(isPointInSubgroup(curve, c))
+    q = pointAddTwoMuls(
+        curve, s * w % n, c, -_number(digest, n) * w % n, common.ecc_g
+    )
+    await guard(not isPointAtInfinity(q))
+    return pure(PublicKey(curve, q))
+
+
+def recover(
+    alg: HashAlgorithm,
+    curve: Curve,
+    signature: ExtendedSignature,
+    message: ByteArrayAccess,
+) -> Maybe[PublicKey] =
+    """
+    recover :: (ByteArrayAccess msg, HashAlgorithm hash) => hash -> Curve -> ExtendedSignature -> msg -> Maybe PublicKey
+    """
+    recoverDigest(curve, signature, hashWith(alg, message))
+
+
+__all__ = [
+    "Signature",
+    "ExtendedSignature",
+    "PrivateKey",
+    "PublicKey",
+    "KeyPair",
+    "toPublicKey",
+    "toPrivateKey",
+    "signExtendedDigestWith",
+    "signDigestWith",
+    "signWith",
+    "deterministicNonce",
+    "signExtendedDigest",
+    "signDigest",
+    "sign",
+    "verifyDigest",
+    "verify",
+    "recoverDigest",
+    "recover",
+]

@@ -1,0 +1,94 @@
+"""
+Tests for Data.Validity and Data.GenValidity.
+"""
+
+import typing as T
+
+from prelude import Just, Left, mappend, mconcat, nothing, Right, show, unIO
+from prelude.Data.GenValidity import *  # NOQA (all of it is tested)
+from prelude.Data.Validity import *  # NOQA (all of it is tested)
+from prelude.Test.QuickCheck import isSuccess, quickCheckWithResult, stdArgs
+from prelude.tests.helpers import raised
+
+
+data Shift(start: int, end: int):
+    def __validity__(self) -> Validation = mconcat([
+        genericValidate(self),
+        declare("The start is before the end", self.start < self.end),
+    ])
+
+
+data Team(name: str, shifts: T.List[Shift])
+
+
+_bad = Shift(9, 5)
+
+
+def _passes(prop: T.Any) -> bool = isSuccess(unIO(
+    quickCheckWithResult(stdArgs._replace(chatty=False), prop)
+))
+
+
+def test_validate():
+    assert validate(Shift(1, 2)) == valid
+    assert validate(_bad) == invalid("The start is before the end")
+    assert validate((1, _bad)) == Validation([Location(
+        "The second element of the tuple", Violated("The start is before the end")
+    )])
+    assert [isValid(x) for x in (
+        1,
+        "a",
+        nothing,
+        Just(_bad),
+        Right(_bad),
+        Left(1),
+        [_bad],
+        {"a": _bad},
+        {_bad},
+        (),
+    )] == [True, True, True, False, False, True, False, False, False, True]
+    assert prettyValidate(Team("a", [Shift(1, 2), _bad])) == Left(
+        "Team\n \\ shifts\n  \\ The element at index 1 in the list\n"
+        + "   \\ Violated: The start is before the end"
+    )
+    assert prettyValidate(3) == Right(3)
+    assert prettyValidation(mappend(invalid("a"), invalid("b"))) == Just(
+        "Violated: a\nViolated: b"
+    )
+
+
+def test_construct():
+    assert constructValid(_bad) == nothing
+    assert constructValid(Shift(1, 2)) == Just(Shift(1, 2)) == Just(
+        constructValidUnsafe(Shift(1, 2))
+    )
+    assert "Shift 9 5 is not valid" in str(raised(=> constructValidUnsafe(_bad)))
+    assert checkValidity(1) == Right(1)
+    assert checkValidity(_bad) == Left([Violated("The start is before the end")])
+    assert trivialValidation(_bad) == valid == check(True, "x")
+    assert show(annotate(_bad, "x")) == (
+        'Validation [Location "x" (Violated "The start is before the end")]'
+    )
+
+
+def test_checks():
+    assert not isSingleLine("a\nb") and isSingleLine("ab")
+    assert prettyValidation(validateStringSingleLine("a\n")) == Just(
+        "The element at index 1 in the list\n \\ Violated: The character is not a line separator"
+    )
+    assert validationIsValid(validateNotNaN(1.0))
+    assert not validationIsValid(validateNotNaN(float("nan")))
+    assert not validationIsValid(validateNotInfinite(float("-inf")))
+    assert isUtf16SurrogateCodePoint("\ud800") and not isUtf16SurrogateCodePoint("a")
+    assert validateCharNotUtf16SurrogateCodePoint("a") == valid
+
+
+def test_properties():
+    assert _passes(forAllValid(Shift, x => x.start < x.end))
+    assert _passes(producesValid(x => Shift(x.start - 1, x.end), Shift))
+    assert not _passes(producesValid(x => Shift(x.end, x.start), Shift))
+    assert _passes(
+        producesValid2((x, y) => Shift(x.start, max(x.end, y.end)), Shift, Shift)
+    )
+    assert _passes(validIfSucceeds(constructValid, T.cast(T.Any, Shift)))
+    assert all(isValid(x) for x in shrinkValid(Shift, Shift(3, 20)))

@@ -1,0 +1,51 @@
+"""
+Proto3.Wire.Class (the proto3-wire package): enums as numbers.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe
+from prelude.Safe import toEnumMay
+from prelude.base.enum import fromEnum
+
+
+class ProtoEnum(T.Protocol):
+    """
+    class ProtoEnum a where
+      toProtoEnumMay :: Int32 -> Maybe a
+      fromProtoEnum :: a -> Int32
+    -- overridden by __toProtoEnumMay__ (which is static) and __fromProtoEnum__; an
+    --  enumeration's numbers are its constructors' positions otherwise
+    """
+    @staticmethod
+    def __toProtoEnumMay__(n: int, /) -> Maybe[T.Any]: ...
+    def __fromProtoEnum__(self) -> int: ...
+
+
+case def toProtoEnumMay:
+    """
+    toProtoEnumMay :: ProtoEnum a => Int32 -> Maybe a
+    -- of a type
+    """
+    type(tp: T.Any, n: int) -> Maybe[T.Any]
+    case(tp, n if tp `defines` "__toProtoEnumMay__") = (
+        method(tp, "__toProtoEnumMay__")(n)
+    )
+    case(tp, n) = toEnumMay(n, tp)
+
+
+case def fromProtoEnum:
+    """
+    fromProtoEnum :: ProtoEnum a => a -> Int32
+    """
+    type(x: T.Any) -> int
+    case(x if x `defines` "__fromProtoEnum__") = method(x, "__fromProtoEnum__")()
+    case(x) = fromEnum(x)
+
+
+__all__ = [
+    "ProtoEnum",
+    "toProtoEnumMay",
+    "fromProtoEnum",
+]

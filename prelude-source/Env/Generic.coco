@@ -115,7 +115,7 @@ def field[A](tp: TypeForm[A], name: str, mod: Mod = mempty) -> Parser[A] =
 
 
 def _field(tp: T.Any, name: str, mod: T.Any, default: Maybe[T.Any]) -> Parser[T.Any]:
-    bare = unalias(tp)
+    bare = unalias(tp, True)
     if T.get_origin(bare) is T.Annotated:
         helps = [
             \help(note.text) for note in bare.__metadata__ if note `isinstance` Help

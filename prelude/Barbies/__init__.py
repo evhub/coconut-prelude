@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6cfe527f
+# __coconut_hash__ = 0x82ca768d
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/Barbies/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -219,6 +219,9 @@ class Container(_coconut.NamedTuple("Container", [("getContainer", 'T.Any')]), W
         __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getContainer,) = _coconut.data_field_getters(1)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #103 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #103 (line in Coconut source)
+        __iter_getitem__ = None  #103 (line in Coconut source)
 
     def __fmap__(self, func: T.Any) -> Container:  #110 (line in Coconut source)
         return Container(  #110 (line in Coconut source)
@@ -277,6 +280,9 @@ class ErrorContainer(_coconut.NamedTuple("ErrorContainer", [("getErrorContainer"
         __replace__ = _coconut.data_copy_replace  #134 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getErrorContainer,) = _coconut.data_field_getters(1)  #134 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #134 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #134 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #134 (line in Coconut source)
+        __iter_getitem__ = None  #134 (line in Coconut source)
 
     def __fmap__(self, func: T.Any) -> ErrorContainer:  #140 (line in Coconut source)
         return ErrorContainer(  #140 (line in Coconut source)
@@ -323,6 +329,9 @@ class Barbie(_coconut.NamedTuple("Barbie", [("getBarbie", 'T.Any')]), Wrapper): 
         __replace__ = _coconut.data_copy_replace  #153 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getBarbie,) = _coconut.data_field_getters(1)  #153 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #153 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #153 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #153 (line in Coconut source)
+        __iter_getitem__ = None  #153 (line in Coconut source)
 
     def __mappend__(self, other: Barbie) -> Barbie:  #159 (line in Coconut source)
         return Barbie(  #159 (line in Coconut source)

@@ -1,0 +1,102 @@
+"""
+Proto3.Suite.Types (the proto3-suite package): the types of fields that Python has no
+type of its own for. Each of them is an int, a float, or the like, with the name that
+it has in a .proto file:
+
+    data Measurement(sensor: uint32, offset: sint64, value: float32)
+"""
+
+import builtins as _builtins
+import typing as T
+
+import prelude.Proto3.Suite.DotProto.AST as _AST
+from prelude.Proto3.Wire.Types import FieldNumber
+
+
+data ProtoField(
+    number: FieldNumber? = None,
+    name: str? = None,
+    jsonName: str? = None,
+    packed: _builtins.bool? = None,
+    comment: str = "",
+):
+    """
+    What a .proto file says of a field, if it's not what its type and its position say:
+
+        data Person(
+            fullName: T.Annotated[str, ProtoField(3, name="full_name")],
+            scores: T.Annotated[sint32[], ProtoField(packed=False)],
+        )
+
+    A field without a number has the one after the field before it.
+    """
+
+
+data Wrapper():
+    """For a value in a message of its own, as google.protobuf.StringValue."""
+
+
+type int32 = T.Annotated[int, _AST.Int32()]
+type int64 = T.Annotated[int, _AST.Int64()]
+type uint32 = T.Annotated[int, _AST.UInt32()]
+type uint64 = T.Annotated[int, _AST.UInt64()]
+type sint32 = T.Annotated[int, _AST.SInt32()]
+type sint64 = T.Annotated[int, _AST.SInt64()]
+type fixed32 = T.Annotated[int, _AST.Fixed32()]
+type fixed64 = T.Annotated[int, _AST.Fixed64()]
+type sfixed32 = T.Annotated[int, _AST.SFixed32()]
+type sfixed64 = T.Annotated[int, _AST.SFixed64()]
+# (.proto files call these two float and double)
+type float32 = T.Annotated[float, _AST.Float()]
+type double = float
+
+# An enum, or a number that it doesn't have (yet):
+type Enumerated[E] = E | int
+
+type DoubleValue = T.Annotated[float?, Wrapper()]
+type FloatValue = T.Annotated[float?, Wrapper(), _AST.Float()]
+type Int64Value = T.Annotated[int?, Wrapper()]
+type UInt64Value = T.Annotated[int?, Wrapper(), _AST.UInt64()]
+type Int32Value = T.Annotated[int?, Wrapper(), _AST.Int32()]
+type UInt32Value = T.Annotated[int?, Wrapper(), _AST.UInt32()]
+type BoolValue = T.Annotated[_builtins.bool?, Wrapper()]
+type StringValue = T.Annotated[str?, Wrapper()]
+type BytesValue = T.Annotated[_builtins.bytes?, Wrapper()]
+
+
+data Any(type_url: str = "", value: _builtins.bytes = b""):
+    """google.protobuf.Any: a message with the name of its type."""
+
+
+data Empty():
+    """google.protobuf.Empty"""
+
+
+__all__ = [
+    "ProtoField",
+    "Wrapper",
+    "int32",
+    "int64",
+    "uint32",
+    "uint64",
+    "sint32",
+    "sint64",
+    "fixed32",
+    "fixed64",
+    "sfixed32",
+    "sfixed64",
+    "float32",
+    "double",
+    "Enumerated",
+    "DoubleValue",
+    "FloatValue",
+    "Int64Value",
+    "UInt64Value",
+    "Int32Value",
+    "UInt32Value",
+    "BoolValue",
+    "StringValue",
+    "BytesValue",
+    "Any",
+    "Empty",
+]

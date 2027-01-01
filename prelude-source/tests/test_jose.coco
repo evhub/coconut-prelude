@@ -1,0 +1,564 @@
+"""Tests for Crypto.JOSE and Crypto.JWT, with the RFCs' own examples."""
+
+import base64
+import typing as T
+
+import pytest
+
+from prelude.base.classes import mappend
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import either, Either, Just, Left, maybe, nothing, Right
+from prelude.Crypto.Hash.Algorithms import SHA256
+from prelude.Crypto.JOSE.Types import base64url
+from prelude.Crypto.JWT import *  # NOQA (all of it is tested)
+import prelude.Data.Aeson as A
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Time import fromGregorian
+from prelude.Data.Time.Clock import (
+    addUTCTime,
+    getCurrentTime,
+    nominalDay,
+    secondsToDiffTime,
+    secondsToNominalDiffTime,
+    UTCTime,
+)
+
+
+_KEYS = (
+    '{"keys":[{"kty":"EC","crv":"P-256","x":"MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4"'
+    + ',"y":"4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM","d":"870MB6gfuTJ4HtUnUvYMyJpr5eUZ'
+    + 'NP4Bk43bVdj3eAE","use":"enc","kid":"1"},{"kty":"RSA","n":"0vx7agoebGcQSuuPiLJXZptN9n'
+    + 'ndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3ok'
+    + 'njhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAt'
+    + 'aSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4'
+    + 'lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw","e":"AQAB","d":"X4'
+    + 'cTteJY_gn4FYPsXB8rdXix5vwsg1FLN5E3EaG6RJoVH-HLLKD9M7dx5oo7GURknchnrRweUkC7hT5fJLM0Wb'
+    + 'FAKNLWY2vv7B6NqXSzUvxT0_YSfqijwp3RTzlBaCxWp4doFk5N2o8Gy_nHNKroADIkJ46pRUohsXywbReAdY'
+    + 'aMwFs9tv8d_cPVY3i07a3t8MN6TNwm0dSawm9v47UiCl3Sk5ZiG7xojPLu4sbg1U2jx4IBTNBznbJSzFHK66'
+    + 'jT8bgkuqsk0GjskDJk19Z4qwjwbsnn4j2WBii3RL-Us2lGVkY8fkFzme1z0HbIkfz0Y6mqnOYtqc0X4jfcKo'
+    + 'AC8Q","p":"83i-7IvMGXoMXCskv73TKr8637FiO7Z27zv8oj6pbWUQyLPQBQxtPVnwD20R-60eTDmD2ujnM'
+    + 't5PoqMrm8RfmNhVWDtjjMmCMjOpSXicFHj7XOuVIYQyqVWlWEh6dN36GVZYk93N8Bc9vY41xy8B9RzzOGVQz'
+    + 'XvNEvn7O0nVbfs","q":"3dfOR9cuYq-0S-mkFLzgItgMEfFzB2q3hWehMuG0oCuqnb3vobLyumqjVZQO1dI'
+    + 'rdwgTnCdpYzBcOfW5r370AFXjiWft_NGEiovonizhKpo9VVS78TzFgxkIdrecRezsZ-1kYd_s1qDbxtkDEgf'
+    + 'AITAG9LUnADun4vIcb6yelxk","dp":"G4sPXkc6Ya9y8oJW9_ILj4xuppu0lzi_H7VTkS8xj5SdX3coE0oi'
+    + 'mYwxIi2emTAue0UOa5dpgFGyBJ4c8tQ2VF402XRugKDTP8akYhFo5tAA77Qe_NmtuYZc3C3m3I24G2GvR5sS'
+    + 'DxUyAN2zq8Lfn9EUms6rY3Ob8YeiKkTiBj0","dq":"s9lAH9fggBsoFR8Oac2R_E2gw282rT2kGOAhvIllE'
+    + 'TE1efrA6huUUvMfBcMpn8lqeW6vzznYY5SSQF7pMdC_agI3nG8Ibp1BUb0JUiraRNqUfLhcQb_d9GF4Dh7e7'
+    + '4WbRsobRonujTYN1xCaP6TO61jvWrX-L18txXw494Q_cgk","qi":"GyM_p6JrXySiz1toFgKbWV-JdI3jQ4'
+    + 'ypu9rbMWx3rQJBfmt0FoYzgUIZEVFEcOqwemRN81zoDAaa-Bk0KWNGDjJHZDdDmFhW3AN7lI-puxk_mHZGJ1'
+    + '1rxyR8O55XLSe3SPmRfKwZI6yU24ZxvQKFYItdldUKGzO6Ia6zTKhAVRU","alg":"RS256","kid":"2011'
+    + '-04-29"}]}'
+)
+
+_CERTIFICATE = (
+    'MIIDQjCCAiqgAwIBAgIGATz/FuLiMA0GCSqGSIb3DQEBBQUAMGIxCzAJBgNVBAYTAlVTMQswCQYDVQQIEwJD'
+    + 'TzEPMA0GA1UEBxMGRGVudmVyMRwwGgYDVQQKExNQaW5nIElkZW50aXR5IENvcnAuMRcwFQYDVQQDEw5Ccmlh'
+    + 'biBDYW1wYmVsbDAeFw0xMzAyMjEyMzI5MTVaFw0xODA4MTQyMjI5MTVaMGIxCzAJBgNVBAYTAlVTMQswCQYD'
+    + 'VQQIEwJDTzEPMA0GA1UEBxMGRGVudmVyMRwwGgYDVQQKExNQaW5nIElkZW50aXR5IENvcnAuMRcwFQYDVQQD'
+    + 'Ew5CcmlhbiBDYW1wYmVsbDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAL64zn8/QnHYMeZ0Lnco'
+    + 'XaEde1fiLm1jHjmQsF/449IYALM9if6amFtPDy2yvz3YlRij66s5gyLCyO7ANuVRJx1NbgizcAblIgjtdf/u'
+    + '3WG7K+IiZhtELto/A7Fck9Ws6SQvzRvOE8uSirYbgmj6He4iO8NCyvaK0jIQRMMGQwsU1quGmFgHIXPLfnpn'
+    + 'fajr1rVTAwtgV5LEZ4Iel+W1GC8ugMhyr4/p1MtcIM42EA8BzE6ZQqC7VPqPvEjZ2dbZkaBhPbiZAS3YeYBR'
+    + 'DWm1p1OZtWamT3cEvqqPpnjL1XyW+oyVVkaZdklLQp2Btgt9qr21m42f4wTw+Xrp6rCKNb0CAwEAATANBgkq'
+    + 'hkiG9w0BAQUFAAOCAQEAh8zGlfSlcI0o3rYDPBB07aXNswb4ECNIKG0CETTUxmXl9KUL+9gGlqCz5iWLOgWs'
+    + 'nrcKcY0vXPG9J1r9AqBNTqNgHq2G03X09266X5CpOe1zFo+Owb1zxtp3PehFdfQJ610CDLEaS9V9Rqp17hCy'
+    + 'ybEpOGVwe8fnk+fbEL2Bo3UPGrpsHzUoaGpDftmWssZkhpBJKVMJyf/RuP2SmmaIzmnw9JiSlYhzo4tpzd5r'
+    + 'FXhjRbg4zW9C+2qok+2+qDM1iJ684gPHMIY8aLWrdgQTxkumGmTqgawR+N5MDtdPTEQ0XfIBc2cJEUyMTY5M'
+    + 'PvACWpkA6SdS4xSvdXK3IVfOWA=='
+)
+
+_CERTIFIED = (
+    '{"kty":"RSA","use":"sig","kid":"1b94c","n":"vrjOfz9Ccdgx5nQudyhdoR17V-IubWMeOZCwX_jj'
+    + '0hgAsz2J_pqYW08PLbK_PdiVGKPrqzmDIsLI7sA25VEnHU1uCLNwBuUiCO11_-7dYbsr4iJmG0Qu2j8DsVyT'
+    + '1azpJC_NG84Ty5KKthuCaPod7iI7w0LK9orSMhBEwwZDCxTWq4aYWAchc8t-emd9qOvWtVMDC2BXksRngh6X'
+    + '5bUYLy6AyHKvj-nUy1wgzjYQDwHMTplCoLtU-o-8SNnZ1tmRoGE9uJkBLdh5gFENabWnU5m1ZqZPdwS-qo-m'
+    + 'eMvVfJb6jJVWRpl2SUtCnYG2C32qvbWbjZ_jBPD5eunqsIo1vQ","e":"AQAB"}'
+)
+
+_RSA = (
+    '{"kty":"RSA","n":"ofgWCuLjybRlzo0tZWJjNiuSfb4p4fAkd_wWJcyQoTbji9k0l8W26mPddxHmfHQp-V'
+    + 'aw-4qPCJrcS2mJPMEzP1Pt0Bm4d4QlL-yRT-SFd2lZS-pCgNMsD1W_YpRPEwOWvG6b32690r2jZ47soMZo9w'
+    + 'Gzjb_7OMg0LOL-bSf63kpaSHSXndS5z5rexMdbBYUsLA9e-KXBdQOS-UTo7WTBEMa2R2CapHg665xsmtdVMT'
+    + 'BQY4uDZlxvb3qCo5ZwKh9kG4LT6_I5IhlJH7aGhyxXFvUK-DWNmoudF8NAco9_h9iaGNj8q2ethFkMLs91kz'
+    + 'k2PAcDTW9gb54h4FRWyuXpoQ","e":"AQAB","d":"Eq5xpGnNCivDflJsRQBXHx1hdR1k6Ulwe2JZD50LpX'
+    + 'yWPEAeP88vLNO97IjlA7_GQ5sLKMgvfTeXZx9SE-7YwVol2NXOoAJe46sui395IW_GO-pWJ1O0BkTGoVEn2b'
+    + 'KVRUCgu-GjBVaYLU6f3l9kJfFNS3E0QbVdxzubSu3Mkqzjkn439X0M_V51gfpRLI9JYanrC4D4qAdGcopV_0'
+    + 'ZHHzQlBjudU2QvXt4ehNYTCBr6XCLQUShb1juUO1ZdiYoFaFQT5Tw8bGUl_x_jTj3ccPDVZFD9pIuhLhBOne'
+    + 'ufuBiB4cS98l2SR_RQyGWSeWjnczT0QU91p1DhOVRuOopznQ"}'
+)
+
+_SMALL_RSA = (
+    '{"qi":"qYMpiKTOyFktv0Z3pQbig1RNA1xH35HMtjwISviC_bGo2zvzrYztBC_RzWsw3Nwsc32n65HIdpNba'
+    + 'u1UhB3EwQ","p":"3ovj_M4MMJamOtjhtjswZhhwSYBiK6f2TjIEWiji-XV9SRcoyJsnp5flpeXVTEXS_PgL'
+    + 'mjtUi2MLGAvXLlTtyQ","n":"yy1luWS19u8F-9eAdJ2iwCvuFrjOKuj1YBeNegPZpMJ9mhi8YISQLg-FTFR'
+    + 'J68FzMeZM0liJq9mm-tNfPsNFxU7VM_sha2jWuJI32u3W5m7myTb8vNjHAd8acvuIRJ3hoJpJtSc1XBHHHIU'
+    + 'K6lXNepHwQMjSCWtTY2wjRMKvYBU","q":"6bgjSNOcMzZMh64q66kIU68_U6wHwdbSFyLLtwVORsEYPhQUj'
+    + 'WEoO7thY9j7m5NLRWgumoPIdDlLhOOnEf_V7Q","d":"Mordhkv-VCpLs8V9KAVayjFjbfWVG-mNuNTDFfpF'
+    + 'Nw5GzoGewufXMg4cW8uQA_zAmkYvEBiETuK6_iR8yhErlqMwFA4mdS4Yq0OqOPd9rCalUOoJf8cV1W5scsWX'
+    + 'mL-xX_TmnGnIpjYcDJw6Zw0KP7hvHKPTPUriY2Zb--LLhaE","dp":"EgxgUglX3bzqAE3EiGXmd_E1chCSZ'
+    + 'Z36kL7nsXQtbDPGFF5ndVV38tST0E-Ca-whv1hSgJCdO6ytoqabLeu_WQ","e":"AQAB","dq":"3gLqkY1h'
+    + 'vUwBGomZf85LeKLp9uNdYwZa_1swRCSoHJHkI2QTudDm1QbEFoLRTxF12PKEAobYbX7Xe958n550aQ","kty'
+    + '":"RSA"}'
+)
+
+_EC = (
+    '{"kty":"EC","crv":"P-256","x":"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU","y":"x_F'
+    + 'EzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0","d":"jpsQnnGQmL-YBIffH1136cspYG6-0iY7X1fCE'
+    + '9-E9LI"}'
+)
+
+_TWO = (
+    '{"payload":"eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNv'
+    + 'bS9pc19yb290Ijp0cnVlfQ","signatures":[{"protected":"eyJhbGciOiJSUzI1NiJ9","header":{'
+    + '"kid":"2010-12-29"},"signature":"cC4hiUPoj9Eetdgtv3hF80EGrhuB__dzERat0XF9g2VtQgr9PJb'
+    + 'u3XOiZj5RZmh7AAuHIm4Bh-0Qc_lF5YKt_O8W2Fp5jujGbds9uJdbF9CUAr7t1dnZcAcQjbKBYNX4BAynRFd'
+    + 'iuB--f_nZLgrnbyTyWzO75vRK5h6xBArLIARNPvkSjtQBMHlb1L07Qe7K0GarZRmB_eSN9383LcOLn6_dO--'
+    + 'xi12jzDwusC-eOkHWEsqtFZESc6BfI7noOPqvhJ1phCnvWh6IeYI2w9QOYEUipUTI8np6LbgGY9Fs98rqVt5'
+    + 'AXLIhWkWywlVmtVrBp0igcN_IoypGlUPQGe77Rw"},{"protected":"eyJhbGciOiJFUzI1NiJ9","heade'
+    + 'r":{"kid":"e9bc097a-ce51-4036-9562-d2ade882db0d"},"signature":"DtEhU3ljbEg8L38VWAfUA'
+    + 'qOyKAM6-Xx-F4GawxaepmXFCgfTjDxw5djxLa8ISlSApmWQxfKTUJqPP3-Kg6NU1Q"}]}'
+)
+
+
+def _utc(y: int, m: int, d: int, h: int = 0, mi: int = 0, s: int = 0) -> UTCTime =
+    UTCTime(fromGregorian(y, m, d), secondsToDiffTime(h * 3600 + mi * 60 + s))
+
+
+def _run[X](m: JOSE[X]) -> Either[T.Any, X] = unIO(runJOSE(m))
+
+
+def _key(text: str) -> JWK = T.cast(T.Any, A.eitherDecode(JWK, text)).x
+
+
+_OCT = (
+    '{"kty":"oct","k":"AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4h'
+    + 'cgUuTwjAzZr1Z9CAow"}'
+)
+
+_ED = (
+    '{"kty":"OKP","crv":"Ed25519","d":"nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",'
+    + '"x":"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"}'
+)
+
+_BODY = (
+    "eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFt"
+    + "cGxlLmNvbS9pc19yb290Ijp0cnVlfQ"
+)
+
+#: the tokens in RFC 7515's appendices
+_HS256 = f"eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9.{_BODY}.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+_ES256 = (
+    f"eyJhbGciOiJFUzI1NiJ9.{_BODY}."
+    + "DtEhU3ljbEg8L38VWAfUAqOyKAM6-Xx-F4GawxaepmXFCgfTjDxw5djxLa8ISlSApmWQxfKTUJqPP3-Kg6NU1Q"
+)
+_RS256 = (
+    f"eyJhbGciOiJSUzI1NiJ9.{_BODY}."
+    + "cC4hiUPoj9Eetdgtv3hF80EGrhuB__dzERat0XF9g2VtQgr9PJbu3XOiZj5RZmh7AAuHIm4Bh-0Qc_lF5YKt"
+    + "_O8W2Fp5jujGbds9uJdbF9CUAr7t1dnZcAcQjbKBYNX4BAynRFdiuB--f_nZLgrnbyTyWzO75vRK5h6xBArL"
+    + "IARNPvkSjtQBMHlb1L07Qe7K0GarZRmB_eSN9383LcOLn6_dO--xi12jzDwusC-eOkHWEsqtFZESc6BfI7no"
+    + "OPqvhJ1phCnvWh6IeYI2w9QOYEUipUTI8np6LbgGY9Fs98rqVt5AXLIhWkWywlVmtVrBp0igcN_IoypGlUPQ"
+    + "Ge77Rw"
+)
+_NONE = f"eyJhbGciOiJub25lIn0.{_BODY}."
+
+
+# Keys:
+
+
+@pytest.mark.parametrize("text", [_RSA, _EC, _OCT, _ED, _CERTIFIED])
+def test_keys_round_trip(text):
+    key = _key(text)
+    assert A.eitherDecode(JWK, A.encode(key)) == Right(key)
+    assert A.decode(A.Value, A.encode(key)) == A.decode(A.Value, text)
+
+
+def test_key_sets():
+    keys = T.cast(T.Any, A.eitherDecode(JWKSet, _KEYS)).x
+    assert [(key.jwkKid, key.jwkUse, key.jwkAlg) for key in keys.keys] == [
+        (Just("1"), Just(Enc()), nothing),
+        (Just("2011-04-29"), nothing, Just(JWSAlg(RS256()))),
+    ]
+    assert A.decode(A.Value, A.encode(keys)) == A.decode(A.Value, _KEYS)
+    assert mappend(keys, JWKSet([])) == keys
+
+
+def _material(text: str) -> T.Any = _key(text).jwkMaterial
+
+
+def test_secrets_are_hidden():
+    shown = [show(_key(text)) + repr(_key(text)) for text in (_RSA, _EC, _ED, _OCT)]
+    assert not any(
+        str(secret) in text
+        for text in shown
+        for secret in (
+            _material(_EC).ec.ecD.x,
+            _material(_RSA).rsa.rsaPrivateKeyParameters.x.rsaD,
+            _material(_ED).okp.ed25519_secret.x.hex(),
+            _material(_OCT).\oct.octK.hex(),
+        )
+    )
+    public = asPublicKey(_key(_RSA))
+    assert public.__fmap__(key => "d" in T.cast(A.Object, A.toJSON(key)).items) == Just(
+        False
+    )
+    assert asPublicKey(_key(_OCT)) == nothing
+
+
+def test_bad_keys():
+    def reason(text: str) -> str = T.cast(T.Any, A.eitherDecode(JWK, text)).x
+
+    assert "missing" in reason("{}")
+    assert "unsupported" in reason('{"kty":"XYZ"}')
+    assert "not on specified curve" in reason(_EC.replace('"x":"f8', '"x":"f9'))
+    assert "octets" in reason('{"kty":"EC","crv":"P-256","x":"AA","y":"AA"}')
+    assert "base64url" in reason('{"kty":"oct","k":"AA=="}')
+    assert "unrecognised" in reason('{"kty":"OKP","crv":"Ed1","x":"AA"}')
+    assert "PublicKeySizeInvalid" in reason('{"kty":"OKP","crv":"X25519","x":"AA"}')
+
+
+def test_thumbprints():
+    _, key = T.cast(T.Any, A.eitherDecode(JWKSet, _KEYS)).x.keys
+    assert base64url(thumbprint(SHA256(), key)) == (
+        "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+    )
+    assert base64url(thumbprint(SHA256(), _key(_ED))) == (
+        "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k"
+    )
+
+
+def test_certificates():
+    certificate, key = base64.b64decode(_CERTIFICATE), _key(_CERTIFIED)
+    with_x5c = key._replace(jwkX5c=Just([certificate]))
+    assert setJWKX5c(Just([certificate]), key) == Just(with_x5c)
+    assert setJWKX5c(nothing, with_x5c) == Just(key)
+    assert setJWKX5c(Just([certificate]), _key(_RSA)) == nothing
+    assert A.eitherDecode(JWK, A.encode(with_x5c)) == Right(with_x5c)
+    assert A.eitherDecode(
+        JWK, A.encode(_key(_RSA)._replace(jwkX5c=Just([certificate])))
+    ) `isinstance` Left
+    assert fromX509Certificate(b"nothing") `isinstance` Left
+
+
+def test_algorithms():
+    assert [bestJWSAlg(_key(text)) for text in (_RSA, _EC, _OCT, _ED)] == [
+        Right(PS512()), Right(ES256()), Right(HS512()), Right(EdDSA()),
+    ]
+    assert negotiateJWSAlg(_key(_RSA), [RS256(), ES256()]) == Right(RS256())
+    assert negotiateJWSAlg(_key(_EC), [RS256()]) `isinstance` Left
+    assert bestJWSAlg(_key(_SMALL_RSA)) == Left(KeySizeTooSmall())
+    assert checkJWK(fromOctets(b"short")) == Left(KeySizeTooSmall())
+    assert checkJWK(_key(_OCT)) == Right(())
+
+
+# Signatures:
+
+
+@pytest.mark.parametrize(
+    "token, key", [(_HS256, _OCT), (_RS256, _RSA), (_ES256, _EC)],
+)
+def test_examples(token, key):
+    jws = _run(decodeCompact(CompactJWS, token)).x
+    assert encodeCompact(jws) == token
+    assert _run(verifyJWS_(_key(key), jws)) == Right(jws.payload)
+    assert _run(verifyJWS_(JWKSet([_key(_ED), _key(key)]), jws)) == Right(jws.payload)
+    assert _run(verifyJWS_(_key(_ED), jws)) == Left(JWSInvalidSignature())
+    assert _run(verifyJWS_(JWKSet([]), jws)) == Left(NoUsableKeys())
+    changed = jws._replace(payload=jws.payload + b" ")
+    assert _run(verifyJWS_(_key(key), changed)) == Left(JWSInvalidSignature())
+    # (an algorithm that isn't allowed doesn't count)
+    none = defaultValidationSettings._replace(algorithms=frozenset())
+    assert _run(verifyJWS(none, _key(key), jws)) == Left(JWSNoSignatures())
+
+
+def test_same_signatures():
+    message = f"eyJhbGciOiJSUzI1NiJ9.{_BODY}".encode()
+    assert _run(sign(RS256(), _key(_RSA).jwkMaterial, message)).__fmap__(base64url) == (
+        Right(_RS256.split(".")[2])
+    )
+    ed_message = b"eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc"
+    assert _run(sign(EdDSA(), _key(_ED).jwkMaterial, ed_message)).__fmap__(.hex()) == Right(
+        "860c98d2297f3060a33f42739672d61b53cf3adefed3d3c672f320dc021b411e"
+        + "9d59b8628dc351e248b88b29468e0e41855b0fb7d83bb15be902bfccb8cd0a02"
+    )
+
+
+def test_unsecured():
+    jws = _run(decodeCompact(CompactJWS, _NONE)).x
+    assert jws == _run(signJWS(
+        jws.payload, Identity((newJWSHeaderProtected(Unsecured()), _key(_OCT)))
+    )).x
+    assert _run(verifyJWS_(_key(_OCT), jws)) == Left(JWSNoSignatures())
+    settings = ValidationSettings(frozenset([Unsecured()]), AllValidated())
+    assert _run(verifyJWS(settings, JWKSet([]), jws)) == Right(jws.payload)
+
+
+_PARAMS = [
+    *[ECGenParam(crv) for crv in (P_256(), P_384(), P_521(), Secp256k1())],
+    *[OKPGenParam(crv) for crv in (Ed25519(), Ed448())],
+    OctGenParam(32),
+    OctGenParam(64),
+]
+
+
+@pytest.mark.parametrize("param", _PARAMS, ids=show)
+def test_new_keys(param):
+    key = unIO(genJWK(param))
+    header = _run(makeJWSHeader(key)).x
+    jws = _run(signJWS(b"hi", Identity((header, key)))).x
+    public = T.cast(T.Any, asPublicKey(key) |> maybe$(key, ident))
+    again = A.eitherDecode(JWK, A.encode(public)).x
+    assert _run(verifyJWS_(again, jws)) == Right(b"hi")
+    other = unIO(genJWK(param))
+    assert _run(verifyJWS_(other, jws)) == Left(JWSInvalidSignature())
+
+
+def test_agreement_keys():
+    keys = [unIO(genJWK(OKPGenParam(crv))) for crv in (X25519(), X448())]
+    assert [A.eitherDecode(JWK, A.encode(key)) for key in keys] == list(map(Right, keys))
+    assert all(bestJWSAlg(key) `isinstance` Left for key in keys)
+    assert all(
+        _run(signJWS(b"", [(newJWSHeaderProtected(EdDSA()), key)])) `isinstance` Left
+        for key in keys
+    )
+
+
+def test_wrong_keys():
+    def signed(alg: Alg, key: str) -> T.Any = _run(signJWS(
+        b"", Identity((newJWSHeaderProtected(alg), _key(key)))
+    ))
+
+    assert signed(RS256(), _SMALL_RSA) == Left(KeySizeTooSmall())
+    assert signed(HS256(), _RSA) == Left(AlgorithmMismatch(
+        "HS256 cannot be used with RSA key"
+    ))
+    assert signed(ES384(), _EC) == Left(AlgorithmMismatch(
+        "ES384 cannot be used with ECDSA (P_256) key"
+    ))
+    public = A.encode(T.cast(T.Any, asPublicKey(_key(_EC))).x).decode()
+    assert signed(ES256(), public) == Left(KeyMismatch("not an EC private key"))
+
+
+def test_json():
+    general = T.cast(T.Any, A.eitherDecode(GeneralJWS, _TWO)).x
+    assert [s.header.kid.x.param for s in general.signatures] == [
+        "2010-12-29", "e9bc097a-ce51-4036-9562-d2ade882db0d",
+    ]
+    assert A.decode(A.Value, A.encode(general)) == A.decode(A.Value, _TWO)
+    both, one = JWKSet([_key(_RSA), _key(_EC)]), _key(_EC)
+    assert _run(verifyJWS_(both, general)) == Right(general.payload)
+    assert _run(verifyJWS_(one, general)) == Left(JWSInvalidSignature())
+    any_of = defaultValidationSettings._replace(validationPolicy=AnyValidated())
+    assert _run(verifyJWS(any_of, one, general)) == Right(general.payload)
+    assert _run(verifyJWS(any_of, _key(_OCT), general)) == Left(JWSNoValidSignatures())
+
+    flat = A.encode(general._replace(signatures=[general.signatures[1]]))
+    flattened = T.cast(T.Any, A.eitherDecode(FlattenedJWS, flat)).x
+    assert A.encode(flattened) == flat
+    assert _run(verifyJWS_(one, flattened)) == Right(general.payload)
+    assert A.eitherDecode(GeneralJWS, flat) == (
+        Right(general._replace(signatures=[general.signatures[1]]))
+    )
+    assert A.eitherDecode(FlattenedJWS, _TWO) `isinstance` Left
+    # (which can't have a header that isn't protected)
+    assert "not supported" in T.cast(T.Any, A.eitherDecode(CompactJWS, flat)).x
+
+
+def _header(text: str) -> T.Any =
+    A.eitherDecode(
+        FlattenedJWS, '{"payload":"","signature":"",' + text + "}"
+    ).__fmap__(.signature.header)
+
+
+def _protected(text: str) -> str = f'"protected":"{base64url(text.encode())}"'
+
+
+def test_headers():
+    assert _header('"header":{"alg":"none"}') == Right(
+        JWSHeader(newHeaderParamUnprotected(Unsecured()))
+    )
+    assert "duplicate" in _header(
+        _protected('{"kid":""}') + ',"header":{"alg":"none","kid":""}'
+    ).x
+    assert "missing required" in _header('"header":{}').x
+    alg = ',"header":{"alg":"none"}'
+    assert "reserved" in _header(_protected('{"crit":["kid"],"kid":""}') + alg).x
+    assert "not understood" in _header(_protected('{"crit":["foo"],"foo":""}') + alg).x
+    assert "empty" in _header(_protected('{"crit":[]}') + alg).x
+    assert "must be protected" in _header('"header":{"alg":"none","crit":["foo"]}').x
+    # padding isn't allowed
+    assert A.eitherDecode(FlattenedJWS, '{"payload":"AA=="}') `isinstance` Left
+
+
+def test_raw_headers():
+    # a header is signed as it was written, not as it would be written again
+    text = '{"kid":"0",  "alg":"HS256"}'
+    message = f"{base64url(text.encode())}.{base64url(b'hi')}".encode()
+    signature = _run(sign(HS256(), _key(_OCT).jwkMaterial, message)).x
+    token = f"{message.decode()}.{base64url(signature)}"
+    jws = _run(decodeCompact(CompactJWS, token)).x
+    assert encodeCompact(jws) == token
+    assert _run(verifyJWS_(_key(_OCT), jws)) == Right(b"hi")
+
+
+def test_compact_errors():
+    assert _run(decodeCompact(CompactJWS, "a.b")) == Left(CompactDecodeFailure(
+        CompactInvalidNumberOfParts(InvalidNumberOfParts(3, 2))
+    ))
+    assert _run(decodeCompact(CompactJWS, b"\xff..")) `isinstance` Left
+    assert _run(decodeCompact(CompactJWS, "!.a.b")).x `isinstance` JSONDecodeError
+
+
+data Named(keys: T.Mapping[str, JWK]):
+    def __getVerificationKeys__(self, header: JWSHeader, payload: bytes) -> JOSE[JWK[]]:
+        match header.kid:
+            case Just(HeaderParam(_, name)) if name in self.keys:
+                return JOSE.__pure__([self.keys[name]])
+            case _:
+                return JOSE.__pure__([])
+
+
+def test_store():
+    key = _key(_EC)._replace(jwkKid=Just("mine"))
+    store = Named(frozendict(mine=key, other=_key(_RSA)))
+    jws = _run(signJWS(b"x", Identity((_run(makeJWSHeader(key)).x, key)))).x
+    assert jws.signature.header.kid == Just(HeaderParam(RequiredProtection(), "mine"))
+    assert _run(verifyJWS_(store, jws)) == Right(b"x")
+    assert _run(verifyJWS_(Named(frozendict()), jws)) == Left(NoUsableKeys())
+
+
+# Tokens:
+
+
+_CLAIMS = addClaim("http://example.com/is_root", True, ClaimsSet(
+    claimIss=stringOrUri("joe"), claimExp=Just(NumericDate(_utc(2011, 3, 22, 18, 43))),
+))
+
+_ANYONE = defaultJWTValidationSettings(const(True))
+
+
+data Root(claims: ClaimsSet, root: bool):
+    def __claimsSet__(self) -> ClaimsSet = self.claims
+
+    @staticmethod
+    def __parseJSON__(v: A.Value) -> T.Any =
+        ClaimsSet.__parseJSON__(v).__fmap__(claims => Root(
+            claims,
+            claims.unregisteredClaims["http://example.com/is_root"] == A.Bool(True),
+        ))
+
+
+def test_tokens():
+    key = _key(_OCT)
+    jwt = _run(decodeCompact(SignedJWT, _HS256)).x
+    early, late = _utc(2010, 1, 1), _utc(2012, 1, 1)
+    assert _run(verifyClaimsAt(_ANYONE, key, early, jwt)) == Right(_CLAIMS)
+    assert _run(verifyJWTAt(Root, _ANYONE, key, early, jwt)) == Right(
+        Root(_CLAIMS, True)
+    )
+    assert _run(verifyClaimsAt(_ANYONE, key, late, jwt)) == Left(JWTExpired())
+    assert _run(verifyClaims(_ANYONE, key, jwt)) == Left(JWTExpired())
+    # (the signature comes first)
+    assert _run(verifyClaimsAt(_ANYONE, _key(_EC), late, jwt)) == Left(
+        JWSInvalidSignature()
+    )
+    assert _run(unsafeGetJWTClaimsSet(jwt)) == Right(_CLAIMS)
+    no_claims = _run(signJWT(key, newJWSHeaderProtected(HS256()), "text")).x
+    assert _run(verifyClaims(_ANYONE, key, no_claims)).x `isinstance` (
+        JWTClaimsSetDecodeError
+    )
+
+
+@do
+async def _round_trip(key: JWK, claims: ClaimsSet) -> JOSE[ClaimsSet]:
+    header = await makeJWSHeader(key)
+    token = await signClaims(key, header, claims)
+    jwt = await decodeCompact(SignedJWT, encodeCompact(token))
+    return verifyClaims(_ANYONE, key, jwt)
+
+
+def test_sign_claims():
+    now = unIO(getCurrentTime)
+    claims = ClaimsSet(
+        stringOrUri("https://example.com/"),
+        stringOrUri("me"),
+        Just(Audience([Arbitrary("a"), Arbitrary("b")])),
+        Just(NumericDate(addUTCTime(nominalDay, now))),
+        Just(NumericDate(now)),
+        Just(NumericDate(now)),
+        Just("1"),
+        frozendict(more=A.toJSON([1, 2])),
+    )
+    assert _run(_round_trip(_key(_EC), claims)) == Right(claims)
+
+
+def _validate(
+    claims: ClaimsSet,
+    now: UTCTime,
+    settings: JWTValidationSettings = _ANYONE,
+) -> T.Any = validateClaimsSetAt(settings, now, claims) |> either$(ident, const("ok"))
+
+
+def test_times():
+    def skewed(seconds: int) -> JWTValidationSettings =
+        _ANYONE._replace(allowedSkew=secondsToNominalDiffTime(seconds))
+
+    at = _utc(2011, 3, 22, 18, 43)
+    after, before = addUTCTime(1, at), addUTCTime(-2, at)
+    exp = ClaimsSet(claimExp=Just(NumericDate(at)))
+    assert [_validate(exp, t) for t in (before, at, after)] == [
+        "ok", JWTExpired(), JWTExpired(),
+    ]
+    assert [_validate(exp, after, skewed(n)) for n in (1, 2, 3, -2)] == [
+        JWTExpired(), "ok", "ok", "ok",
+    ]
+    nbf = ClaimsSet(claimNbf=Just(NumericDate(at)))
+    assert [_validate(nbf, t) for t in (before, at, after)] == [
+        JWTNotYetValid(), "ok", "ok",
+    ]
+    assert [_validate(nbf, before, skewed(n)) for n in (1, 2, -2)] == [
+        JWTNotYetValid(), "ok", "ok",
+    ]
+    iat = ClaimsSet(claimIat=Just(NumericDate(at)))
+    assert [_validate(iat, t) for t in (before, at, after)] == [
+        JWTIssuedAtFuture(), "ok", "ok",
+    ]
+    assert _validate(iat, before, _ANYONE._replace(checkIssuedAt=False)) == "ok"
+    assert _validate(iat, before, skewed(2)) == "ok"
+
+
+def test_people():
+    now, baz = _utc(2001, 1, 1), Arbitrary("baz")
+    me = defaultJWTValidationSettings((.==baz))
+
+    def aud(*names: str) -> ClaimsSet =
+        ClaimsSet(claimAud=Just(Audience(list(map(Arbitrary, names)))))
+
+    assert [_validate(aud(*names), now, me) for names in (
+        ("foo", "bar"), ("foo", "baz"), (),
+    )] == [JWTNotInAudience(), "ok", JWTNotInAudience()]
+    from_baz = _ANYONE._replace(issuerPredicate=(.==baz))
+    assert [
+        _validate(ClaimsSet(claimIss=stringOrUri(name)), now, from_baz)
+        for name in ("baz", "bar")
+    ] == ["ok", JWTNotInIssuer()]
+    assert _validate(emptyClaimsSet, now, from_baz) == "ok"
+    assert A.encode(aud("foo")) == b'{"aud":"foo"}'
+    assert A.decode(ClaimsSet, b'{"aud":"foo"}') == Just(aud("foo"))
+
+
+def test_claim_json():
+    assert A.decode(StringOrURI, '"foo"') == Just(Arbitrary("foo"))
+    assert A.decode(StringOrURI, '"http://example.com"').__fmap__(stringOrUriText) == (
+        Just("http://example.com")
+    )
+    assert [A.decode(StringOrURI, s) for s in ('":"', "1")] == [nothing] * 2
+    assert A.decode(NumericDate, "0") == Just(NumericDate(_utc(1970, 1, 1)))
+    assert A.decode(NumericDate, "1382245921.5") == Just(
+        NumericDate(addUTCTime(0.5, _utc(2013, 10, 20, 5, 12, 1)))
+    )
+    assert A.encode(NumericDate(_utc(2013, 10, 20, 5, 12, 1))) == b"1382245921"
+    assert [A.decode(NumericDate, s) for s in ('"x"', "1e99", "1e999999999")] == (
+        [nothing] * 3
+    )

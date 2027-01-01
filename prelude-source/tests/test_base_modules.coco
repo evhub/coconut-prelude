@@ -430,6 +430,7 @@ def test_category_and_fail() -> None:
 
 type _Pair[A] = (A; A)
 type _Mixed = (int; Sum[int])
+type _Noted = T.Annotated[Sum[int], "a note"]
 
 
 def test_type_aliases_as_types() -> None:
@@ -443,6 +444,10 @@ def test_type_aliases_as_types() -> None:
 
     assert unalias(_Pair[int]) == T.Tuple[int, int] and unalias(int) is int
     assert type_parts(Maybe[int]) == (Maybe, (int,))
+    assert unalias(_Noted) == Sum[int] and unalias(_Noted, True).__metadata__ == (
+        "a note",
+    )
+    assert coerce(_Noted, 1) == Sum(1) and decode(_Noted, "1") == Just(Sum(1))
     assert coerce(_Mixed, (1, 2)) == (1, Sum(2))
     assert coerce(_Pair[Sum[int]], (1, 2)) == (Sum(1), Sum(2))
     assert coerce(type int -> Sum[int], inc)(1) == Sum(2)

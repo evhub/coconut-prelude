@@ -1,32 +1,82 @@
 """
 Data.X509 (from the crypton-x509 package): keys, as other programs write them.
-Only RSA keys are here, not certificates: Python's ssl module, which
-Network.HTTP.Client uses, takes care of those.
+Certificates themselves aren't here, apart from certPubKey, which finds the key
+of one: Python's ssl module, which Network.HTTP.Client uses, takes care of
+checking them.
 """
 
+import prelude.Crypto.PubKey.Curve448 as _Curve448
+import prelude.Crypto.PubKey.Curve25519 as _Curve25519
+import prelude.Crypto.PubKey.Ed448 as _Ed448
+import prelude.Crypto.PubKey.Ed25519 as _Ed25519
+from prelude.Crypto.PubKey.ECC.Types import CurveName
 from prelude.Crypto.PubKey.RSA.Types import PrivateKey, PublicKey
 
 
 union PubKey:
     """
-    data PubKey = PubKeyRSA PublicKey | PubKeyUnknown OID ByteString
-    -- another kind of key has its algorithm's number, such as (1, 2, 840, 10045, 2, 1)
+    data PubKey = PubKeyRSA PublicKey | PubKeyEC … | PubKeyUnknown OID ByteString
+    -- an elliptic curve's name and a point as bytes, for decodePoint. Another
+    --  kind of key has its algorithm's number, such as (1, 2, 840, 10040, 4, 1)
     """
     data PubKeyRSA(rsa: PublicKey)
+    data PubKeyEC(pubkeyEC_name: CurveName, pubkeyEC_pub: bytes)
+    data PubKeyX25519(x25519: _Curve25519.PublicKey)
+    data PubKeyX448(x448: _Curve448.PublicKey)
+    data PubKeyEd25519(ed25519: _Ed25519.PublicKey)
+    data PubKeyEd448(ed448: _Ed448.PublicKey)
     data PubKeyUnknown(oid: int[], bits: bytes)
 
 
 union PrivKey:
     """
-    data PrivKey = PrivKeyRSA PrivateKey
+    data PrivKey = PrivKeyRSA PrivateKey | PrivKeyEC … | PrivKeyX25519 SecretKey | …
     """
     data PrivKeyRSA(rsa: PrivateKey)
+    data PrivKeyEC(privkeyEC_name: CurveName, privkeyEC_priv: int)
+    data PrivKeyX25519(x25519: _Curve25519.SecretKey)
+    data PrivKeyX448(x448: _Curve448.SecretKey)
+    data PrivKeyEd25519(ed25519: _Ed25519.SecretKey)
+    data PrivKeyEd448(ed448: _Ed448.SecretKey)
+
+    with:
+        def __show__(self) -> str = f"{type(self).__name__} <secret>"
+
+        def __repr__(self) -> str = self.__show__()
+
+
+#: a certificate, as the bytes of its DER encoding
+type SignedCertificate = bytes
+
+
+def certPubKey(certificate: SignedCertificate) -> PubKey:
+    """
+    certPubKey :: Certificate -> PubKey
+    -- a ValueError if it isn't a certificate
+    """
+    from prelude.Data.X509.Internal import certificate_key
+    try:
+        return certificate_key(certificate)
+    except (IndexError, KeyError) as err:
+        raise ValueError("not a certificate") from err
 
 
 __all__ = [
     "PubKey",
     "PubKeyRSA",
+    "PubKeyEC",
+    "PubKeyX25519",
+    "PubKeyX448",
+    "PubKeyEd25519",
+    "PubKeyEd448",
     "PubKeyUnknown",
     "PrivKey",
     "PrivKeyRSA",
+    "PrivKeyEC",
+    "PrivKeyX25519",
+    "PrivKeyX448",
+    "PrivKeyEd25519",
+    "PrivKeyEd448",
+    "SignedCertificate",
+    "certPubKey",
 ]

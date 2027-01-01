@@ -1,0 +1,1045 @@
+"""
+Text.DocLayout (the doclayout package): a prettyprinter for text that's made to
+be wrapped, such as Markdown, with blocks that go next to each other. Pandoc's
+writers and templates are made with it:
+    from prelude import operator <>, nothing, Just
+    from prelude.Text.DocLayout import operator <+>, hang, hsep, prefixed, render, text
+    words = hsep(["hello", "there", "this", "is", "a", "test"])
+    render(Just(10), words) == "hello\\nthere this\\nis a test"
+    render(nothing, prefixed("> ", text("foo") <+> "bar")) == "> foo bar"
+    render(Just(12), hang(2, "- ", words)) == "- hello\\n  there this\\n  is a test"
+Wherever a Doc goes, a string can too, as with Haskell's OverloadedStrings.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.foldable import maximum
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Text.DocLayout.ANSIFont import (
+    baseFont,
+    BG,
+    Black,
+    Blue,
+    Bold,
+    Color8,
+    Cyan,
+    FG,
+    Font,
+    Green,
+    Italic,
+    Magenta,
+    RBackground,
+    Red,
+    renderFont,
+    renderOSC8,
+    RForeground,
+    RShape,
+    RStrikeout,
+    RUnderline,
+    RWeight,
+    Struck,
+    StyleReq,
+    ULSingle,
+    White,
+    Yellow,
+    operator ~>,
+)
+from prelude.Text.DocLayout.Attributed import (
+    Attr,
+    Attributed,
+    fromList as _fromList,
+    Link,
+    singleton as _singleton,
+)
+from prelude.Text.DocLayout.Width import (
+    charWidth,
+    isEmojiVariation,
+    isSkinToneModifier,
+    isZWJ,
+    realLength,
+    realLengthNarrowContext,
+    realLengthWideContext,
+)
+
+
+@deriving(Ord, Read)
+union Doc:
+    """
+    data Doc a
+      = Text Int a                    -- text, and how wide it is
+      | Block Int [Attributed a]      -- lines, in a column that wide
+      | VFill Int a                   -- text that's repeated on each line of the
+                                      --  blocks next to it
+      | CookedText Int (Attributed a) -- text that's been laid out already
+      | Prefixed Text (Doc a)         -- each line with something before it
+      | BeforeNonBlank (Doc a)        -- only there if what's next isn't blank
+      | Flush (Doc a)                 -- without the prefixes around it
+      | BreakingSpace                 -- a space, or the end of a line
+      | AfterBreak Text               -- only there at the start of a line
+      | CarriageReturn                -- a newline, unless a line has just started
+      | NewLine
+      | BlankLines Int                -- at least that many blank lines
+      | Concat (Doc a) (Doc a)
+      | Styled StyleReq (Doc a)
+      | Linked Text (Doc a)
+      | Empty
+    """
+    data Text(width: int, text: str)
+    data Block(width: int, lines: Attributed[])
+    data VFill(width: int, text: str)
+    data CookedText(width: int, cooked: Attributed)
+    data Prefixed(prefix: str, doc: Doc)
+    data BeforeNonBlank(doc: Doc)
+    data Flush(doc: Doc)
+    data BreakingSpace()
+    data AfterBreak(text: str)
+    data CarriageReturn()
+    data NewLine()
+    data BlankLines(lines: int)
+    data Concat(before: Doc, after: Doc)
+    data Styled(style: StyleReq, doc: Doc)
+    data Linked(target: str, doc: Doc)
+    data Empty()
+    with:
+        def __mappend__(self, other: Doc | str) -> Doc = _join(self, _doc(other))
+
+        @staticmethod
+        def __mempty__() -> Doc = Empty()
+
+        # (it's only ever a functor from text to text)
+        def __fmap__(self, func: str -> str) -> Doc = _map_parts(_map_text$(func), self)
+
+        def __add__(self, other: T.Any) -> Doc = _join(self, _doc(other))  # type: ignore[override]
+
+        def __radd__(self, other: T.Any) -> Doc = _join(_doc(other), self)
+
+
+case def _join:
+    type(x: Doc, y: Doc) -> Doc
+    case(x, Empty()) = x
+    case(Empty(), y) = y
+    case(x, y) = Concat(x, y)
+
+
+case def _doc:
+    """Something that's a Doc, or a string that stands for one."""
+    type(x: Doc | str) -> Doc
+    case(x `isinstance` str) = literal(x)
+    case(x) = x
+
+
+# Making docs:
+
+
+#: empty :: Doc a
+empty: Doc = Empty()
+
+#: space :: Doc a -- a space that a line can be broken at
+space: Doc = BreakingSpace()
+
+#: cr :: Doc a -- a newline, unless a line has just started
+cr: Doc = CarriageReturn()
+
+#: blankline :: Doc a -- at least one blank line, unless it's the start or end
+blankline: Doc = BlankLines(1)
+
+
+def blanklines(n: int) -> Doc =
+    """
+    blanklines :: Int -> Doc a
+    -- at least n blank lines
+    """
+    BlankLines(n)
+
+
+def literal(s: str) -> Doc =
+    """
+    literal :: HasChars a => a -> Doc a
+    -- text whose spaces lines aren't broken at
+    """
+    reduce(
+        (acc, line) => _join(Concat(acc, NewLine()), _line(line)),
+        rest,
+        _line(first),
+    ) where:
+        first, *rest = s.split("\n")
+
+
+def _line(s: str) -> Doc = Text(realLength(s), s) if s else Empty()
+
+
+#: text :: HasChars a => String -> Doc a
+text = literal
+
+
+def char(c: str) -> Doc =
+    """char :: HasChars a => Char -> Doc a"""
+    literal(c)
+
+
+def isEmpty(doc: Doc | str) -> bool =
+    """isEmpty :: Doc a -> Bool"""
+    _doc(doc) `isinstance` Empty
+
+
+def prefixed(prefix: str, doc: Doc | str) -> Doc =
+    """
+    prefixed :: IsString a => String -> Doc a -> Doc a
+    -- doc, with prefix at the start of each of its lines (without the spaces
+    --  at the end of prefix, on a line that's blank)
+    """
+    Empty() if isEmpty(doc) else Prefixed(prefix, _doc(doc))
+
+
+def flush(doc: Doc | str) -> Doc =
+    """
+    flush :: Doc a -> Doc a
+    -- doc, flush against the left margin
+    """
+    Empty() if isEmpty(doc) else Flush(_doc(doc))
+
+
+def nest(indent: int, doc: Doc | str) -> Doc =
+    """
+    nest :: IsString a => Int -> Doc a -> Doc a
+    -- doc, with its lines indented by that many more spaces
+    """
+    prefixed(" " * indent, doc)
+
+
+def hang(indent: int, start: Doc | str, doc: Doc | str) -> Doc =
+    """
+    hang :: IsString a => Int -> Doc a -> Doc a -> Doc a
+    -- start and then doc, whose other lines are indented, as in a list's item
+    """
+    _join(_doc(start), nest(indent, doc))
+
+
+def beforeNonBlank(doc: Doc | str) -> Doc =
+    """
+    beforeNonBlank :: Doc a -> Doc a
+    -- doc, unless what comes next is blank
+    """
+    BeforeNonBlank(_doc(doc))
+
+
+def afterBreak(s: str) -> Doc =
+    """
+    afterBreak :: Text -> Doc a
+    -- s, if it's at the start of a line
+    """
+    AfterBreak(s)
+
+
+# Joining docs (in loops rather than by recursion, as a document can have
+# thousands of parts):
+
+
+def _leaves[D](joined: T.Any, tree: D, rest: T.Any = None) -> T.Iterator[D]:
+    """
+    The parts that something was joined from, in order, where joined is a data
+    type with the two things that it joined, and rest is a stack of more parts.
+    """
+    if tree `isinstance` joined:
+        before, after = T.cast(T.Any, tree)
+        return _leaves(joined, before, (after, rest))
+    return iter((tree,) :: (() if rest is None else _leaves(joined, *rest)))
+
+
+def _parts(doc: Doc) -> T.Iterator[Doc] = _leaves(Concat, doc)
+
+
+def _joined(docs: Doc$[]) -> Doc = (
+    docs
+    |> tuple
+    |> reversed
+    |> reduce$((acc, doc) => _join(doc, acc), ?, empty)
+)
+
+
+def hcat(docs: (Doc | str)$[]) -> Doc =
+    """hcat :: [Doc a] -> Doc a"""
+    _joined(map(_doc, docs))
+
+
+operator <+>
+operator $$
+operator $+$
+
+
+def _between(between: Doc, x: Doc, y: Doc) -> Doc =
+    y if isEmpty(x) else x if isEmpty(y) else Concat(x, Concat(between, y))
+
+
+def (x: Doc | str) <+> (y: Doc | str) -> Doc =
+    """
+    (<+>) :: Doc a -> Doc a -> Doc a
+    -- x and y with a space between them that a line can be broken at, unless
+    --  one of them is empty
+    """
+    _between(space, _doc(x), _doc(y))
+
+
+def (x: Doc | str) $$ (y: Doc | str) -> Doc =
+    """
+    ($$) :: Doc a -> Doc a -> Doc a
+    -- x above y
+    """
+    _between(cr, _doc(x), _doc(y))
+
+
+def (x: Doc | str) $+$ (y: Doc | str) -> Doc =
+    """
+    ($+$) :: Doc a -> Doc a -> Doc a
+    -- x above y, with a blank line between them
+    """
+    _between(blankline, _doc(x), _doc(y))
+
+
+def _separated(between: Doc, docs: (Doc | str)$[]) -> Doc = (
+    docs
+    |> map$(_doc)
+    |> tuple
+    |> reversed
+    |> reduce$((acc, doc) => _between(between, doc, acc), ?, empty)
+)
+
+
+def hsep(docs: (Doc | str)$[]) -> Doc =
+    """hsep :: [Doc a] -> Doc a -- joined with (<+>)"""
+    _separated(space, docs)
+
+
+def vcat(docs: (Doc | str)$[]) -> Doc =
+    """vcat :: [Doc a] -> Doc a -- joined with ($$)"""
+    _separated(cr, docs)
+
+
+def vsep(docs: (Doc | str)$[]) -> Doc =
+    """vsep :: [Doc a] -> Doc a -- joined with ($+$)"""
+    _separated(blankline, docs)
+
+
+def _is_break(doc: Doc) -> bool = doc `isinstance` (BlankLines, NewLine, CarriageReturn)
+
+
+def nestle(doc: Doc | str) -> Doc =
+    """
+    nestle :: Doc a -> Doc a
+    -- doc without the blank lines at its start
+    """
+    _joined(kept or parts[-1:] |> filter$(. `isinstance` CarriageReturn)) where:
+        parts = tuple(_parts(_doc(doc)))
+        kept = (
+            parts
+            |> dropwhile$(_is_break)
+            |> tuple
+        )
+
+
+def chomp(doc: Doc | str) -> Doc =
+    """
+    chomp :: Doc a -> Doc a
+    -- doc without the blank space at its end
+    """
+    _chomped(tuple(_parts(_doc(doc))))
+
+
+case def _chomped:
+    type(parts: Doc[]) -> Doc
+    case(()) = Empty()
+    case((*before, last)) =
+        end = _chomped_part(last)
+        _chomped(tuple(before)) if isEmpty(end) else _joined((*before, end))
+
+
+case def _chomped_part:
+    type(part: Doc) -> Doc
+    case(Prefixed(prefix, doc)) = Prefixed(prefix, chomp(doc))
+    case(BreakingSpace()) = Empty()
+    case(part) = Empty() if _is_break(part) else part
+
+
+case def _map_parts:
+    """Change the smallest parts of a Doc, each by itself."""
+    type(func: Doc -> Doc, doc: Doc) -> Doc
+    case(func, doc `isinstance` Concat) = _joined(map(_map_parts$(func), _parts(doc)))
+    case(func, Styled(style, doc)) = Styled(style, _map_parts(func, doc))
+    case(func, Linked(target, doc)) = Linked(target, _map_parts(func, doc))
+    case(func, Prefixed(prefix, doc)) = Prefixed(prefix, _map_parts(func, doc))
+    case(func, BeforeNonBlank(doc)) = BeforeNonBlank(_map_parts(func, doc))
+    case(func, Flush(doc)) = Flush(_map_parts(func, doc))
+    case(func, doc) = func(doc)
+
+
+def nowrap(doc: Doc | str) -> Doc =
+    """
+    nowrap :: IsString a => Doc a -> Doc a
+    -- doc, without breaking lines at its spaces
+    """
+    _map_parts(part => Text(1, " ") if part == space else part, _doc(doc))
+
+
+case def _map_text:
+    """Change the text of a part of a Doc (but not how wide it's taken to be)."""
+    type(func: str -> str, part: Doc) -> Doc
+    case(func, Text(n, s)) = Text(n, func(s))
+    case(func, VFill(n, s)) = VFill(n, func(s))
+    case(func, Block(n, lines)) = Block(n, [line.__fmap__(func) for line in lines])
+    case(func, CookedText(n, s)) = CookedText(n, s.__fmap__(func))
+    case(_, part) = part
+
+
+def inside(start: Doc | str, end: Doc | str, contents: Doc | str) -> Doc =
+    """
+    inside :: Doc a -> Doc a -> Doc a -> Doc a
+    -- contents between start and end
+    """
+    hcat((start, contents, end))
+
+
+#: braces, brackets, parens, quotes, doubleQuotes :: HasChars a => Doc a -> Doc a
+braces = inside$("{", "}")
+brackets = inside$("[", "]")
+parens = inside$("(", ")")
+quotes = inside$("'", "'")
+doubleQuotes = inside$('"', '"')
+
+
+# Styles:
+
+
+def _styled(style: StyleReq, doc: Doc | str) -> Doc =
+    Empty() if isEmpty(doc) else Styled(style, _doc(doc))
+
+
+#: bold, italic, underlined, strikeout :: HasChars a => Doc a -> Doc a
+bold = _styled$(RWeight(Bold()))
+italic = _styled$(RShape(Italic()))
+underlined = _styled$(RUnderline(ULSingle()))
+strikeout = _styled$(RStrikeout(Struck()))
+
+#: type Color = Color8
+type Color = Color8
+
+#: black, red, green, yellow, blue, magenta, cyan, white :: Color
+black: Color8 = Black()
+red: Color8 = Red()
+green: Color8 = Green()
+yellow: Color8 = Yellow()
+blue: Color8 = Blue()
+magenta: Color8 = Magenta()
+cyan: Color8 = Cyan()
+white: Color8 = White()
+
+
+def fg(color: Color8, doc: Doc | str) -> Doc =
+    """
+    fg :: HasChars a => Color -> Doc a -> Doc a
+    -- doc in a color
+    """
+    _styled(RForeground(FG(color)), doc)
+
+
+def bg(color: Color8, doc: Doc | str) -> Doc =
+    """
+    bg :: HasChars a => Color -> Doc a -> Doc a
+    -- doc on a background of a color
+    """
+    _styled(RBackground(BG(color)), doc)
+
+
+def link(target: str, doc: Doc | str) -> Doc =
+    """link :: HasChars a => Text -> Doc a -> Doc a"""
+    Linked(target, _doc(doc))
+
+
+# Measuring docs:
+
+
+def _offset(
+    break_when: int -> bool,
+    prefix: int,
+    longest: int,
+    column: int,
+    docs: (Doc; T.Any)?,
+) -> (int; int):
+    """
+    How long the longest line of a stack of docs is, apart from the last, and
+    what column they end at.
+    """
+    if docs is None:
+        return longest, column
+    doc, rest = docs
+    after = _offset$(break_when, prefix)
+    match doc:
+        case Text(n, _) | Block(n, _) | VFill(n, _) | CookedText(n, _):
+            return after(longest, column + n, rest)
+        case Styled(_, inner) | Linked(_, inner):
+            return after(longest, column, (inner, rest))
+        case CarriageReturn() | NewLine() | BlankLines(_):
+            return after(max(longest, column), prefix, rest)
+        case Prefixed(more, inner):
+            indent = prefix + realLength(more)
+            start = indent if column <= prefix else column
+            return after(
+                *_offset(break_when, indent, longest, start, (inner, None)), rest
+            )
+        case Flush(inner):
+            return after(*_offset(break_when, 0, longest, column, (inner, None)), rest)
+        case BreakingSpace():
+            return (
+                after(max(longest, column), prefix, rest) if break_when(column)
+                else after(longest, column + 1, rest)
+            )
+        case AfterBreak(s):
+            return after(
+                longest, column + (realLength(s) if column == prefix else 0), rest
+            )
+        case Concat(before, later):
+            return after(longest, column, (before, (later, rest)))
+        case BeforeNonBlank(inner):
+            shown = rest is not None and _is_non_blank(rest[0])
+            return after(longest, column, (inner, rest) if shown else rest)
+        case Empty():
+            return after(longest, column, rest)
+
+
+case def _is_non_blank:
+    type(doc: Doc) -> bool
+    case(Text(_, _)) = True
+    case(BeforeNonBlank(doc)) = _is_non_blank(doc)
+    case(Flush(doc)) = _is_non_blank(doc)
+    case(Concat(doc, _)) = _is_non_blank(doc)
+    case(_) = False
+
+
+def offset(doc: Doc | str) -> int =
+    """
+    offset :: (IsString a, HasChars a) => Doc a -> Int
+    -- how wide doc is, if no line is broken at a space
+    """
+    max(_offset(const(False), 0, 0, 0, (_doc(doc), None)))
+
+
+def minOffset(doc: Doc | str) -> int =
+    """
+    minOffset :: HasChars a => Doc a -> Int
+    -- how wide doc is, if lines are broken at every space
+    """
+    max(_offset((.>0), 0, 0, 0, (_doc(doc), None)))
+
+
+def updateColumn(doc: Doc | str, column: int) -> int =
+    """
+    updateColumn :: HasChars a => Doc a -> Int -> Int
+    -- the column that doc ends at, if it starts at that one
+    """
+    _offset(const(False), 0, 0, column, (_doc(doc), None))[1]
+
+
+def height(doc: Doc | str) -> int =
+    """
+    height :: HasChars a => Doc a -> Int
+    -- how many lines doc has, if it isn't wrapped
+    """
+    len(render(nothing, doc).split("\n"))
+
+
+# Blocks:
+
+
+def _split_lines(text: Attributed) -> Attributed[] = _split_attrs(text.attrs, (), ())
+
+
+case def _split_attrs:
+    type(attrs: Attr[], line: Attr[], lines: Attributed[]) -> Attributed[]
+    case((), line, lines) = (*lines, Attributed(line))
+    case((attr, *attrs), line, lines) =
+        first, *rest = (attr._replace(text=s) for s in attr.text.split("\n"))
+        (
+            _split_attrs(tuple(attrs), (*line, first), lines) if not rest else
+            _split_attrs(
+                tuple(attrs),
+                (rest[-1],),
+                (*lines, Attributed((*line, first)), *map(_singleton, rest[:-1])),
+            )
+        )
+
+
+def _chop_line(width: int, line: Attributed) -> Attributed[]:
+    """A line in pieces that are no wider than width, if its characters aren't."""
+    if realLength(str(line)) <= width:
+        return (line,)
+
+    def add(
+        acc: (int; Attr[]; Attributed[]),
+        item: (Attr; str),
+    ) -> (int; Attr[]; Attributed[]):
+        column, pieces, lines = acc
+        attr, c = item
+        wide = charWidth(c)
+        piece = attr._replace(text=c)
+        if column + wide > width and column > 0:
+            return wide, (piece,), (*lines, _merged(pieces))
+        return column + wide, (*pieces, piece), lines
+
+    _, last, lines = reduce(
+        add, ((attr, c) for attr in line.attrs for c in attr.text), (0, (), ())
+    )
+    return (*lines, _merged(last))
+
+
+def _merged(pieces: Attr[]) -> Attributed =
+    """Characters, with those that have the same font and link put together."""
+    _fromList(reduce(add, pieces, ())) where:
+        case def add:
+            type(acc: Attr[], piece: Attr) -> Attr[]
+            case((*before, last), piece if (
+                last.font == piece.font and last.link == piece.link
+            )) = (*before, last._replace(text=last.text + piece.text))
+            case(acc, piece) = (*acc, piece)
+
+
+def _block(filler: Attributed -> Attributed, width: int, doc: Doc | str) -> Doc:
+    if width < 1 and not isEmpty(doc):
+        return _block(filler, 1, doc)
+    lines = _split_lines(_fromList(_output(Just(width), _doc(doc))))
+    used = lines[:-1] if not str(lines[-1]) else lines
+    return Block(
+        width, used |> map$(_chop_line$(width)) |> flatten |> map$(filler) |> tuple
+    )
+
+
+def _spaces(n: int) -> Attributed = _singleton(Attr(nothing, baseFont, " " * max(0, n)))
+
+
+def _indented(n: int, line: Attributed) -> Attributed =
+    _spaces(n).__mappend__(line) if n > 0 else line
+
+
+def lblock(width: int, doc: Doc | str) -> Doc =
+    """
+    lblock :: HasChars a => Int -> Doc a -> Doc a
+    -- doc in a column of that width, on the left of it
+    """
+    _block(ident, width, doc)
+
+
+def rblock(width: int, doc: Doc | str) -> Doc =
+    """
+    rblock :: HasChars a => Int -> Doc a -> Doc a
+    -- doc on the right of a column
+    """
+    _block(line => _indented(width - realLength(str(line)), line), width, doc)
+
+
+def cblock(width: int, doc: Doc | str) -> Doc =
+    """
+    cblock :: HasChars a => Int -> Doc a -> Doc a
+    -- doc in the center of a column
+    """
+    _block(line => _indented((width - realLength(str(line))) // 2, line), width, doc)
+
+
+def vfill(s: str) -> Doc =
+    """
+    vfill :: HasChars a => a -> Doc a
+    -- s, on each line of the blocks next to it, as the borders of a table are
+    """
+    VFill(realLength(s), s)
+
+
+# Rendering: a Doc is first made into a tuple of items, with marks where styles
+# and links start and end, and then each item is laid out in turn.
+
+
+data _Group(kind: str, prefix: str, items: T.Any)
+data _StyleOpen(style: StyleReq)
+data _StyleClose()
+data _LinkOpen(target: str)
+data _LinkClose()
+
+type _Item = Doc | _Group | _StyleOpen | _StyleClose | _LinkOpen | _LinkClose
+
+
+def _flat(doc: Doc, linked: bool = False) -> _Item[] = tuple(flatten(
+    _flat_part(part, linked) for part in _parts(doc)
+))
+
+
+case def _flat_part:
+    """A part of a Doc as items, where linked is whether it's inside of a link."""
+    type(part: Doc, linked: bool) -> _Item[]
+    case(Empty(), _) = ()
+    case(Prefixed(prefix, doc), linked) = _group("prefixed", prefix, _flat(doc, linked))
+    case(BeforeNonBlank(doc), linked) = _group("before", "", _flat(doc, linked))
+    case(Flush(doc), linked) = _group("flush", "", _flat(doc, linked))
+    case(AfterBreak(s), linked) = _group("after", "", _flat(literal(s), linked))
+    case(Styled(style, doc), linked) =
+        (_StyleOpen(style), *_flat(doc, linked), _StyleClose())
+    case(Linked(_, doc), True) = _flat(doc, True)
+    case(Linked(target, doc), _) = (_LinkOpen(target), *_flat(doc, True), _LinkClose())
+    case(part, _) = (part,)
+
+
+def _group(kind: str, prefix: str, items: _Item[]) -> _Item[] =
+    (_Group(kind, prefix, items),) if items else ()
+
+
+case def _merge_breaks:
+    """What a break is, together with the one after it, if that's one break."""
+    type(x: T.Any, y: T.Any) -> Maybe[Doc]
+    case(BlankLines(m), BlankLines(n)) = Just(BlankLines(max(m, n)))
+    case(x `isinstance` BlankLines, y if _is_breakable(y)) = Just(x)
+    case(x `isinstance` NewLine, y `isinstance` (BreakingSpace, CarriageReturn)) = Just(
+        x
+    )
+    case(x `isinstance` CarriageReturn, y `isinstance` (BreakingSpace, CarriageReturn)) =
+        Just(x)
+    case(x, y `isinstance` BlankLines if _is_breakable(x)) = Just(y)
+    case(_ `isinstance` BreakingSpace, y if _is_breakable(y)) = Just(y)
+    case(_, _) = nothing
+
+
+def _normalized(items: _Item[]) -> _Item[]:
+    """Items without breaks that others make unnecessary."""
+
+    def add(acc: T.Any, item: _Item) -> T.Any:
+        """(acc is a linked list, backwards)"""
+        if acc is None:
+            return (item, None)
+        match _merge_breaks(acc[0], item):
+            case Just(merged):
+                return (merged, acc[1])
+            case Nothing():
+                return (item, acc)
+
+    backwards = reduce(add, items, None)
+    last = (
+        None if backwards is None else
+        backwards[1] if backwards[0] `isinstance` BreakingSpace else
+        (CarriageReturn(), backwards[1]) if _is_break(backwards[0]) else
+        backwards
+    )
+    return _unlinked(last)
+
+
+def _unlinked(linked: T.Any) -> T.Tuple[T.Any, ...] =
+    """A linked list that was built backwards, as a tuple."""
+    (
+        linked
+        |> iterate$(.[1])
+        |> takewhile$(node => node is not None)
+        |> map$(.[0])
+        |> tuple
+    )[::-1]
+
+
+def _is_breakable(item: T.Any) -> bool =
+    item `isinstance` (BreakingSpace, CarriageReturn, NewLine, BlankLines)
+
+
+def _is_mark(item: T.Any) -> bool =
+    item `isinstance` (_StyleOpen, _StyleClose, _LinkOpen, _LinkClose)
+
+
+case def _starts_blank:
+    type(item: T.Any) -> bool
+    case(Text(_, s)) = _blank_start(s)
+    case(CookedText(_, s)) = _blank_start(str(s))
+    case(Block(n, lines)) = n > 0 and all(_blank_start(str(line)) for line in lines)
+    case(VFill(n, s)) = n > 0 and _blank_start(s)
+    case(_Group(_, _, items)) = _starts_blank(items[0])
+    case(_) = True
+
+
+def _blank_start(s: str) -> bool = s[:1].isspace()
+
+
+case def _item_width:
+    type(item: T.Any) -> int
+    case(Text(n, _) | Block(n, _) | VFill(n, _) | CookedText(n, _)) = n
+    case(_) = 0
+
+
+def _width_to_break(items: _Item[], i: int, total: int = 0) -> int =
+    """How wide the items from the ith are, up to where a line could be broken."""
+    (
+        total if i == len(items) or _is_breakable(items[i]) else
+        _width_to_break(items, i + 1, total + _item_width(items[i]))
+    )
+
+
+data _State(
+    output: T.Any,
+    column: int,
+    newlines: int,
+    fonts: Font[],
+    target: Link,
+    prefix: str,
+    use_prefix: bool,
+):
+    """
+    What's been laid out so far (a linked list, backwards), the column that's
+    been reached and how many newlines come just before it, and what's around
+    the next item.
+    """
+    def font(self) -> Font = self.fonts[-1] if self.fonts else baseFont
+
+    def line_prefix(self) -> str = self.prefix if self.use_prefix else ""
+
+
+def _plain(s: str) -> Attr = Attr(nothing, baseFont, s)
+
+
+def _newline(st: _State) -> _State:
+    before = st.line_prefix().rstrip() if st.column == 0 else ""
+    output = (_plain(before), st.output) if before else st.output
+    return st._replace(
+        output=(_plain("\n"), output), column=0, newlines=st.newlines + 1
+    )
+
+
+def _newlines(st: _State, n: int) -> _State = (
+    st |> iterate$(_newline) |> .$[max(0, n)]
+)
+
+
+def _put(st: _State, width: int, attrs: Attr[], styled: bool) -> _State:
+    """Put text on the line, after the prefix if it's the first to be there."""
+    prefix = st.line_prefix()
+    starts = st.column == 0 and (prefix != "" or styled)
+    pieces = (_plain(prefix), *attrs) if starts else attrs
+    return st._replace(
+        output=reduce((acc, attr) => (attr, acc), pieces, st.output),
+        column=st.column + width + (realLength(st.prefix) if starts else 0),
+        newlines=0,
+    )
+
+
+def _put_text(st: _State, width: int, s: str) -> _State =
+    _put(st, width, (Attr(st.target, st.font(), s),), st.font() != baseFont)
+
+
+def _lay_out(limit: Maybe[int], items: _Item[], i: int, st: _State) -> _State:
+    """Lay out the items from the ith (in one match, as it's an interpreter's loop)."""
+    if i == len(items):
+        return st
+    go = _lay_out$(limit, items)
+    match items[i]:
+        case Text(n, s):
+            return go(i + 1, _put_text(st, n, s))
+        case CookedText(n, Attributed(attrs)):
+            return go(i + 1, _put(st, n, attrs, False))
+        case BreakingSpace():
+            after = next((j for j in range(i, len(items)) if (
+                not items[j] `isinstance` BreakingSpace
+            )), len(items))
+            wanted = st.column + 1 + _width_to_break(items, after)
+            return go(
+                after,
+                _newline(st) if limit `isinstance` Just and wanted > limit.x else
+                _put_text(st, 1, " ") if st.column > 0 else
+                st,
+            )
+        case CarriageReturn():
+            return go(i + 1, st if st.newlines > 0 else _newline(st))
+        case NewLine():
+            return go(i + 1, _newline(st))
+        case BlankLines(n):
+            return go(i + 1, _newlines(st, 1 + n - st.newlines))
+        case _StyleOpen(style):
+            return go(i + 1, st._replace(fonts=(*st.fonts, st.font() ~> style)))
+        case _StyleClose():
+            return go(i + 1, st._replace(fonts=st.fonts[:-1]))
+        case _LinkOpen(target):
+            return go(i + 1, st._replace(target=Just(target)))
+        case _LinkClose():
+            return go(i + 1, st._replace(target=nothing))
+        case _Group("after", _, inner):
+            return go(i + 1, _lay_out(limit, inner, 0, st) if st.newlines > 0 else st)
+        case _Group("before", _, inner):
+            following = next(
+                (item for item in items[i + 1 :] if not _is_mark(item)), None
+            )
+            shown = following is not None and not _starts_blank(following)
+            return go(i + 1, _lay_out(limit, _normalized(inner), 0, st) if shown else st)
+        case _Group(_, prefix, inner) as group:
+            # (one that's flush has no prefix, and uses none)
+            changed = st._replace(
+                prefix=st.prefix + prefix,
+                use_prefix=st.use_prefix and group.kind != "flush",
+            )
+            done = _lay_out(limit, _normalized(inner), 0, changed)
+            return go(
+                i + 1, done._replace(prefix=st.prefix, use_prefix=st.use_prefix)
+            )
+        case _:
+            blocks = tuple(takewhile((. `isinstance` (Block, VFill)), items[i:]))
+            lines = (
+                _beside(st, blocks)
+                |> filter$(str)
+                |> map$(line => CookedText(realLength(str(line)), line))
+                |> _intersperse$(CarriageReturn())
+            )
+            over = max(0, st.column - realLength(st.prefix))
+            filled = _lay_out(
+                limit, lines, 0, st._replace(prefix=st.prefix + " " * over)
+            )
+            return go(i + len(blocks), filled._replace(prefix=st.prefix))
+
+
+def _intersperse(between: T.Any, xs: T.Any$[]) -> T.Tuple[T.Any, ...] = (
+    xs
+    |> map$((,)$(between))
+    |> flatten
+    |> .$[1:]
+    |> tuple
+)
+
+
+def _beside(st: _State, blocks: T.Any[]) -> Attributed[]:
+    """The lines of blocks that are next to each other."""
+    tall = maximum([len(b.lines) if b `isinstance` Block else 1 for b in blocks])
+
+    case def lines:
+        type(block: T.Any) -> Attributed[]
+        case(Block(_, ls)) = (*ls, *([_fromList(())] * (tall - len(ls))))
+        case(block) = [_singleton(Attr(st.target, st.font(), block.text))] * tall
+
+    def merge(x: (int; Attributed[]), y: (int; Attributed[])) -> (int; Attributed[]) = (
+        x[0] + y[0],
+        [
+            left.__mappend__(_spaces(x[0] - realLength(str(left)))).__mappend__(right)
+            for left, right in zip(x[1], y[1])
+        ],
+    )
+
+    return reduce(merge, [(b.width, lines(b)) for b in blocks])[1]
+
+
+def _output(limit: Maybe[int], doc: Doc) -> T.Tuple[Attr, ...] =
+    _unlinked(_lay_out(limit, _normalized(_flat(doc)), 0, start).output) where:
+        start = _State(None, 0, 2, (), nothing, "", True)
+
+
+def render(limit: Maybe[int], doc: Doc | str) -> str =
+    """
+    render :: HasChars a => Maybe Int -> Doc a -> a
+    -- doc as text, with lines broken at spaces so that they're no longer than
+    --  the limit, if there is one
+    """
+    "".join(attr.text for attr in _output(limit, _doc(doc)))
+
+
+#: renderPlain :: HasChars a => Maybe Int -> Doc a -> a
+renderPlain = render
+
+
+def renderANSI(limit: Maybe[int], doc: Doc | str) -> str:
+    """
+    renderANSI :: HasChars a => Maybe Int -> Doc a -> Text
+    -- doc as text for a terminal, with its styles and links
+    """
+
+    def add(acc: (Link; Font; T.Any), attr: Attr) -> (Link; Font; T.Any):
+        target, font, out = acc
+        switch = (
+            (renderFont(attr.font) if attr.font != font else "")
+            + (renderOSC8(attr.link) if attr.link != target else "")
+        )
+        return attr.link, attr.font, (switch + attr.text, out)
+
+    _, _, pieces = reduce(
+        add, filter(.text, _output(limit, _doc(doc))), (nothing, baseFont, None)
+    )
+    return "".join(_unlinked(pieces)) + renderFont(baseFont) + renderOSC8(nothing)
+
+
+__all__ = [
+    (<+>).__name__,
+    ($$).__name__,
+    ($+$).__name__,
+    "charWidth",
+    "realLength",
+    "realLengthNarrowContext",
+    "realLengthWideContext",
+    "isSkinToneModifier",
+    "isEmojiVariation",
+    "isZWJ",
+    "Attributed",
+    "Doc",
+    "Text",
+    "Block",
+    "VFill",
+    "CookedText",
+    "Prefixed",
+    "BeforeNonBlank",
+    "Flush",
+    "BreakingSpace",
+    "AfterBreak",
+    "CarriageReturn",
+    "NewLine",
+    "BlankLines",
+    "Concat",
+    "Styled",
+    "Linked",
+    "Empty",
+    "empty",
+    "space",
+    "cr",
+    "blankline",
+    "blanklines",
+    "literal",
+    "text",
+    "char",
+    "isEmpty",
+    "prefixed",
+    "flush",
+    "nest",
+    "hang",
+    "beforeNonBlank",
+    "afterBreak",
+    "hcat",
+    "hsep",
+    "vcat",
+    "vsep",
+    "nestle",
+    "chomp",
+    "nowrap",
+    "inside",
+    "braces",
+    "brackets",
+    "parens",
+    "quotes",
+    "doubleQuotes",
+    "bold",
+    "italic",
+    "underlined",
+    "strikeout",
+    "Color",
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "white",
+    "fg",
+    "bg",
+    "link",
+    "offset",
+    "minOffset",
+    "updateColumn",
+    "height",
+    "lblock",
+    "rblock",
+    "cblock",
+    "vfill",
+    "render",
+    "renderPlain",
+    "renderANSI",
+]

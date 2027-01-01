@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x30c482ff
+# __coconut_hash__ = 0x53955f87
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -451,6 +451,9 @@ class Box(_coconut_data_fields_Box[_coconut_typevar_A_0], Monadic[_coconut_typev
         __replace__ = _coconut.data_copy_replace  #216 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #216 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #216 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #216 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #216 (line in Coconut source)
+        __iter_getitem__ = None  #216 (line in Coconut source)
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Box[_coconut_typevar_B_0]:  #217 (line in Coconut source)
         return Box(func(self.value))  #217 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x917163f
+# __coconut_hash__ = 0x80430967
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/X509/Memory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -100,325 +100,217 @@ import re as _re  #11 (line in Coconut source)
 from prelude.base.types import Just  #13 (line in Coconut source)
 from prelude.base.types import Maybe  #13 (line in Coconut source)
 from prelude.base.types import nothing  #13 (line in Coconut source)
-from prelude.Crypto.PubKey.RSA.Types import PrivateKey  #14 (line in Coconut source)
-from prelude.Crypto.PubKey.RSA.Types import PublicKey  #14 (line in Coconut source)
-from prelude.Data.Maybe import catMaybes  #15 (line in Coconut source)
-from prelude.Data.X509 import PrivKey  #16 (line in Coconut source)
-from prelude.Data.X509 import PrivKeyRSA  #16 (line in Coconut source)
-from prelude.Data.X509 import PubKey  #16 (line in Coconut source)
-from prelude.Data.X509 import PubKeyRSA  #16 (line in Coconut source)
-from prelude.Data.X509 import PubKeyUnknown  #16 (line in Coconut source)
-
-
-# ASN.1, in its DER encoding:
-
-
-#: a tag and its contents, which are more of them if it's a sequence
-if TYPE_CHECKING:  #23 (line in Coconut source)
-    _Node = _coconut.TypeAliasType("_Node", '(_coconut.typing.Tuple[int, bytes])')  # type: _coconut.typing.TypeAlias  #23 (line in Coconut source)
-else:  #23 (line in Coconut source)
-    _Node = _coconut_type_alias('_Node', '(_coconut.typing.Tuple[int, bytes])', _coconut.globals())  #23 (line in Coconut source)
-
-
-_INTEGER, _BITS, _OCTETS, _OID, _SEQUENCE = 0x02, 0x03, 0x04, 0x06, 0x30  #25 (line in Coconut source)
-
-
-def _nodes(data: bytes) -> _coconut.typing.Sequence[_Node]:  #28 (line in Coconut source)
-    """All of the things that are one after another."""  #29 (line in Coconut source)
-    if not data:  #30 (line in Coconut source)
-        return ()  #31 (line in Coconut source)
-    tag, short = data[0], data[1]  #32 (line in Coconut source)
-    # (a length that doesn't fit in 7 bits comes after how long it is itself)
-    start = 2 + (short & 0x7f if short & 0x80 else 0)  #34 (line in Coconut source)
-    size = int.from_bytes(data[2:start], "big") if short & 0x80 else short  #35 (line in Coconut source)
-    if start + size > len(data) or short == 0x80:  #36 (line in Coconut source)
-        raise ValueError("a key that was cut off")  #37 (line in Coconut source)
-    return ((tag, data[start:start + size]), *_nodes(data[start + size:]))  #38 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nodes)  #28 (line in Coconut source)
-
-
-@_coconut_tco  #41 (line in Coconut source)
-def _items(data: bytes) -> _coconut.typing.Sequence[_Node]:  #41 (line in Coconut source)
-    """What's in the sequence that something is."""  #42 (line in Coconut source)
-    _coconut_case_match_to_0 = _nodes(data)  #43 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #44 (line in Coconut source)
-    if TYPE_CHECKING:  #44 (line in Coconut source)
-        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #44 (line in Coconut source)
-        _coconut_match_set_name_contents = _coconut_sentinel  #44 (line in Coconut source)
-        contents = _coconut_sentinel  #44 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #44 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #44 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2) and (_coconut_match_temp_0[0] == _SEQUENCE):  #44 (line in Coconut source)
-            _coconut_match_set_name_contents = _coconut_match_temp_0[1]  #44 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #44 (line in Coconut source)
-    if _coconut_case_match_check_0:  #44 (line in Coconut source)
-        contents = _coconut_match_set_name_contents  #44 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #44 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ((==_SEQUENCE, contents),)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #44 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #44 (line in Coconut source)
-        return _coconut_tail_call_of(_nodes)(contents)  #45 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #46 (line in Coconut source)
-        raise ValueError("a key that isn't a sequence")  #47 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_items)  #41 (line in Coconut source)
-
-
-def _integers(nodes: _coconut.typing.Sequence[_Node]) -> _coconut.typing.Sequence[int]:  #50 (line in Coconut source)
-    return [int.from_bytes(contents, "big", signed=True)  #51 (line in Coconut source)
-        for tag, contents in nodes  #52 (line in Coconut source)
-        if tag == _INTEGER]  #53 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_integers)  #50 (line in Coconut source)
-
-
-def _oid(contents: bytes) -> _coconut.typing.Sequence[int]:  #57 (line in Coconut source)
-    """The numbers of an object identifier, which are in base 128, with a bit set on every digit but the last."""  #58 (line in Coconut source)
-    numbers = [  #59 (line in Coconut source)
-        reduce(lambda n, digit: n * 128 + (digit & 0x7f), part, 0)  #60 (line in Coconut source)
-        for part in _re.findall(br"[\x80-\xff]*[\x00-\x7f]", contents, _re.S)]  #61 (line in Coconut source)
-    first = min(numbers[0] // 40, 2)  #63 (line in Coconut source)
-    return (first, numbers[0] - 40 * first, *numbers[1:])  #64 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_oid)  #57 (line in Coconut source)
-
-
-_RSA = (1, 2, 840, 113549, 1, 1, 1)  #67 (line in Coconut source)
-
-
-# Keys:
-
-
-@_coconut_tco  #73 (line in Coconut source)
-def _rsa_public(data: bytes) -> PublicKey:  #73 (line in Coconut source)
-    n, e = _integers(_items(data))  #74 (line in Coconut source)
-    return _coconut_tail_call_of(PublicKey)((n.bit_length() + 7) // 8, n, e)  #75 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rsa_public)  #73 (line in Coconut source)
-
-
-@_coconut_tco  #78 (line in Coconut source)
-def _rsa_private(data: bytes) -> PrivateKey:  #78 (line in Coconut source)
-    _, n, e, d, p, q, dp, dq, qinv = _integers(_items(data))  #79 (line in Coconut source)
-    return _coconut_tail_call_of(PrivateKey)(PublicKey((n.bit_length() + 7) // 8, n, e), d, p, q, dp, dq, qinv)  #80 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rsa_private)  #78 (line in Coconut source)
-
-
-@_coconut_tco  #83 (line in Coconut source)
-def _any_public(data: bytes) -> PubKey:  #83 (line in Coconut source)
-    (_, algorithm), (_, bits) = _items(data)  #84 (line in Coconut source)
-    oid = _oid(_nodes(algorithm)[0][1])  #85 (line in Coconut source)
-    # (its first byte is how many bits at the end aren't used)
-    if oid == _RSA:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(PubKeyRSA)(_rsa_public(bits[1:]))  #88 (line in Coconut source)
-    return _coconut_tail_call_of(PubKeyUnknown)(oid, bits[1:])  #88 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_any_public)  #83 (line in Coconut source)
-
-
-@_coconut_tco  #92 (line in Coconut source)
-def _any_private(data: bytes) -> Maybe[PrivKey]:  #92 (line in Coconut source)
-    _, (_, algorithm), (_, key), *_ = _items(data)  #93 (line in Coconut source)
-    if _oid(_nodes(algorithm)[0][1]) == _RSA:  #96 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(PrivKeyRSA(_rsa_private(key)))  #95 (line in Coconut source)
-    return nothing  #97 (line in Coconut source)
+from prelude.Data.Maybe import catMaybes  #14 (line in Coconut source)
+from prelude.Data.X509 import PrivKey  #15 (line in Coconut source)
+from prelude.Data.X509 import PrivKeyRSA  #15 (line in Coconut source)
+from prelude.Data.X509 import PubKey  #15 (line in Coconut source)
+from prelude.Data.X509 import PubKeyRSA  #15 (line in Coconut source)
+from prelude.Data.X509.Internal import any_private  #16 (line in Coconut source)
+from prelude.Data.X509.Internal import any_public  #16 (line in Coconut source)
+from prelude.Data.X509.Internal import ec_private  #16 (line in Coconut source)
+from prelude.Data.X509.Internal import rsa_private  #16 (line in Coconut source)
+from prelude.Data.X509.Internal import rsa_public  #16 (line in Coconut source)
 
 
 # PEM:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_any_private)  #92 (line in Coconut source)
+def _sections(pem: bytes) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[str, bytes])]:  #28 (line in Coconut source)
+    """The name of each section, and what's in it, without the ones that are encrypted (which start with headers)."""  #29 (line in Coconut source)
+    return [  #30 (line in Coconut source)
+        (name.decode(), _base64.b64decode(body))  #31 (line in Coconut source)
+        for name, body in _re.findall(  #32 (line in Coconut source)
+            br"-----BEGIN ([A-Z0-9 ]+)-----\s([^-:]*)-----END \1-----", pem)]  #33 (line in Coconut source)
 
 
-def _sections(pem: bytes) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[str, bytes])]:  #104 (line in Coconut source)
-    """The name of each section, and what's in it, without the ones that are encrypted (which start with headers)."""  #105 (line in Coconut source)
-    return [  #106 (line in Coconut source)
-        (name.decode(), _base64.b64decode(body))  #107 (line in Coconut source)
-        for name, body in _re.findall(  #108 (line in Coconut source)
-            br"-----BEGIN ([A-Z0-9 ]+)-----\s([^-:]*)-----END \1-----", pem)]  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sections)  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sections)  #104 (line in Coconut source)
+if TYPE_CHECKING:  #38 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def _private(name: str, data: bytes) -> Maybe[PrivKey]:  #38 (line in Coconut source)
+
+        if name == "RSA PRIVATE KEY":  #40 (line in Coconut source)
+            return Just(PrivKeyRSA(rsa_private(data)))  #40 (line in Coconut source)
+        if name == "EC PRIVATE KEY":  #41 (line in Coconut source)
+            return Just(ec_private(data))  #41 (line in Coconut source)
+        if name == "PRIVATE KEY":  #42 (line in Coconut source)
+            return any_private(data)  #42 (line in Coconut source)
+        return nothing  #43 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #114 (line in Coconut source)
-    @_coconut_tco  #114 (line in Coconut source)
-    def _private(name: str, data: bytes) -> Maybe[PrivKey]:  #114 (line in Coconut source)
+else:  #38 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    @_coconut_match_params('1 name, data', {"name": 'str', "data": 'bytes', "return": 'Maybe[PrivKey]'})  #38 (line in Coconut source)
+    def _private(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #38 (line in Coconut source)
 
-        if name == "RSA PRIVATE KEY":  #116 (line in Coconut source)
-            return Just(PrivKeyRSA(_rsa_private(data)))  #116 (line in Coconut source)
-        if name == "PRIVATE KEY":  #117 (line in Coconut source)
-            return _any_private(data)  #117 (line in Coconut source)
-        return nothing  #118 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #38 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #38 (line in Coconut source)
 
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #38 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #38 (line in Coconut source)
+        if not _coconut_match_check_0:  #40 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #40 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #40 (line in Coconut source)
+                if _coconut_match_args[0] == "RSA PRIVATE KEY":  #40 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #40 (line in Coconut source)
+                    _coconut_match_set_name_data = _coconut_match_temp_0  #40 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #40 (line in Coconut source)
+                        _coconut_match_check_0 = True  #40 (line in Coconut source)
+            if _coconut_match_check_0:  #40 (line in Coconut source)
+                data = _coconut_match_set_name_data  #40 (line in Coconut source)
 
-else:  #114 (line in Coconut source)
-    @_coconut_tco  #114 (line in Coconut source)
-    @_coconut_match_params('1 name, data', {"name": 'str', "data": 'bytes', "return": 'Maybe[PrivKey]'})  #114 (line in Coconut source)
-    def _private(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #114 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(PrivKeyRSA(rsa_private(data)))  #40 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #114 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #114 (line in Coconut source)
+        if not _coconut_match_check_0:  #41 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #41 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #41 (line in Coconut source)
+                if _coconut_match_args[0] == "EC PRIVATE KEY":  #41 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #41 (line in Coconut source)
+                    _coconut_match_set_name_data = _coconut_match_temp_1  #41 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #41 (line in Coconut source)
+                        _coconut_match_check_0 = True  #41 (line in Coconut source)
+            if _coconut_match_check_0:  #41 (line in Coconut source)
+                data = _coconut_match_set_name_data  #41 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #114 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #114 (line in Coconut source)
-        if not _coconut_match_check_0:  #116 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #116 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #116 (line in Coconut source)
-                if _coconut_match_args[0] == "RSA PRIVATE KEY":  #116 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #116 (line in Coconut source)
-                    _coconut_match_set_name_data = _coconut_match_temp_1  #116 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #116 (line in Coconut source)
-                        _coconut_match_check_0 = True  #116 (line in Coconut source)
-            if _coconut_match_check_0:  #116 (line in Coconut source)
-                data = _coconut_match_set_name_data  #116 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(ec_private(data))  #41 (line in Coconut source)
 
-                return _coconut_tail_call_of(Just)(PrivKeyRSA(_rsa_private(data)))  #116 (line in Coconut source)
+        if not _coconut_match_check_0:  #42 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #42 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #42 (line in Coconut source)
+                if _coconut_match_args[0] == "PRIVATE KEY":  #42 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #42 (line in Coconut source)
+                    _coconut_match_set_name_data = _coconut_match_temp_2  #42 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #42 (line in Coconut source)
+                        _coconut_match_check_0 = True  #42 (line in Coconut source)
+            if _coconut_match_check_0:  #42 (line in Coconut source)
+                data = _coconut_match_set_name_data  #42 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #117 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #117 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #117 (line in Coconut source)
-                if _coconut_match_args[0] == "PRIVATE KEY":  #117 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #117 (line in Coconut source)
-                    _coconut_match_set_name_data = _coconut_match_temp_2  #117 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #117 (line in Coconut source)
-                        _coconut_match_check_0 = True  #117 (line in Coconut source)
-            if _coconut_match_check_0:  #117 (line in Coconut source)
-                data = _coconut_match_set_name_data  #117 (line in Coconut source)
+                return _coconut_tail_call_of(any_private)(data)  #42 (line in Coconut source)
 
-                return _coconut_tail_call_of(_any_private)(data)  #117 (line in Coconut source)
+        if not _coconut_match_check_0:  #43 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #43 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #43 (line in Coconut source)
+                if not _coconut_match_kwargs:  #43 (line in Coconut source)
+                    _coconut_match_check_0 = True  #43 (line in Coconut source)
+            if _coconut_match_check_0:  #43 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #118 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #118 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #118 (line in Coconut source)
-                if not _coconut_match_kwargs:  #118 (line in Coconut source)
-                    _coconut_match_check_0 = True  #118 (line in Coconut source)
-            if _coconut_match_check_0:  #118 (line in Coconut source)
-
-                return nothing  #118 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #114 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _private', _coconut_match_args, _coconut_match_kwargs)  #114 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    def _public(name: str, data: bytes) -> Maybe[PubKey]:  #121 (line in Coconut source)
-
-        if name == "RSA PUBLIC KEY":  #123 (line in Coconut source)
-            return Just(PubKeyRSA(_rsa_public(data)))  #123 (line in Coconut source)
-        if name == "PUBLIC KEY":  #124 (line in Coconut source)
-            return Just(_any_public(data))  #124 (line in Coconut source)
-        return nothing  #125 (line in Coconut source)
-
-
-else:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    @_coconut_match_params('1 name, data', {"name": 'str', "data": 'bytes', "return": 'Maybe[PubKey]'})  #121 (line in Coconut source)
-    def _public(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #121 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #121 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #121 (line in Coconut source)
-        if not _coconut_match_check_1:  #123 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #123 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #123 (line in Coconut source)
-                if _coconut_match_args[0] == "RSA PUBLIC KEY":  #123 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #123 (line in Coconut source)
-                    _coconut_match_set_name_data = _coconut_match_temp_3  #123 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #123 (line in Coconut source)
-                        _coconut_match_check_1 = True  #123 (line in Coconut source)
-            if _coconut_match_check_1:  #123 (line in Coconut source)
-                data = _coconut_match_set_name_data  #123 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(PubKeyRSA(_rsa_public(data)))  #123 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #124 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #124 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #124 (line in Coconut source)
-                if _coconut_match_args[0] == "PUBLIC KEY":  #124 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #124 (line in Coconut source)
-                    _coconut_match_set_name_data = _coconut_match_temp_4  #124 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #124 (line in Coconut source)
-                        _coconut_match_check_1 = True  #124 (line in Coconut source)
-            if _coconut_match_check_1:  #124 (line in Coconut source)
-                data = _coconut_match_set_name_data  #124 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(_any_public(data))  #124 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #125 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #125 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #125 (line in Coconut source)
-                if not _coconut_match_kwargs:  #125 (line in Coconut source)
-                    _coconut_match_check_1 = True  #125 (line in Coconut source)
-            if _coconut_match_check_1:  #125 (line in Coconut source)
-
-                return nothing  #125 (line in Coconut source)
+                return nothing  #43 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #121 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _public', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #38 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _private', _coconut_match_args, _coconut_match_kwargs)  #38 (line in Coconut source)
 
 
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #128 (line in Coconut source)
+if TYPE_CHECKING:  #46 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def _public(name: str, data: bytes) -> Maybe[PubKey]:  #46 (line in Coconut source)
 
-def _each(read: _coconut.typing.Callable[[str, bytes], Maybe[_coconut_typevar_A_0]], pem: bytes) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #128 (line in Coconut source)
-    def one(section: (_coconut.typing.Tuple[str, bytes])) -> Maybe[_coconut_typevar_A_0]:  #129 (line in Coconut source)
-        try:  #130 (line in Coconut source)
-            return read(*section)  #131 (line in Coconut source)
-        except (ValueError, IndexError):  #132 (line in Coconut source)
-            return nothing  #133 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one, None, lambda: {"_coconut": lambda: _coconut, "str": lambda: str, "bytes": lambda: bytes, "Maybe": lambda: Maybe, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #129 (line in Coconut source)
-
-
-    return [*catMaybes(map(one, _sections(pem))),]  #135 (line in Coconut source)
+        if name == "RSA PUBLIC KEY":  #48 (line in Coconut source)
+            return Just(PubKeyRSA(rsa_public(data)))  #48 (line in Coconut source)
+        if name == "PUBLIC KEY":  #49 (line in Coconut source)
+            return Just(any_public(data))  #49 (line in Coconut source)
+        return nothing  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #128 (line in Coconut source)
+else:  #46 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    @_coconut_match_params('1 name, data', {"name": 'str', "data": 'bytes', "return": 'Maybe[PubKey]'})  #46 (line in Coconut source)
+    def _public(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #46 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #46 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #46 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #46 (line in Coconut source)
+        if not _coconut_match_check_1:  #48 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #48 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #48 (line in Coconut source)
+                if _coconut_match_args[0] == "RSA PUBLIC KEY":  #48 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #48 (line in Coconut source)
+                    _coconut_match_set_name_data = _coconut_match_temp_3  #48 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                        _coconut_match_check_1 = True  #48 (line in Coconut source)
+            if _coconut_match_check_1:  #48 (line in Coconut source)
+                data = _coconut_match_set_name_data  #48 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(PubKeyRSA(rsa_public(data)))  #48 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #49 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("data" in _coconut_match_kwargs)):  #49 (line in Coconut source)
+                if _coconut_match_args[0] == "PUBLIC KEY":  #49 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("data")  #49 (line in Coconut source)
+                    _coconut_match_set_name_data = _coconut_match_temp_4  #49 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                        _coconut_match_check_1 = True  #49 (line in Coconut source)
+            if _coconut_match_check_1:  #49 (line in Coconut source)
+                data = _coconut_match_set_name_data  #49 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(any_public(data))  #49 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #50 (line in Coconut source)
+                if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                    _coconut_match_check_1 = True  #50 (line in Coconut source)
+            if _coconut_match_check_1:  #50 (line in Coconut source)
+
+                return nothing  #50 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def readKeyFileFromMemory(pem: bytes) -> _coconut.typing.Sequence[PrivKey]:  #138 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #46 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _public', _coconut_match_args, _coconut_match_kwargs)  #46 (line in Coconut source)
+
+
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #53 (line in Coconut source)
+
+def _each(read: _coconut.typing.Callable[[str, bytes], Maybe[_coconut_typevar_A_0]], pem: bytes) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #53 (line in Coconut source)
+    def one(section: (_coconut.typing.Tuple[str, bytes])) -> Maybe[_coconut_typevar_A_0]:  #54 (line in Coconut source)
+        try:  #55 (line in Coconut source)
+            return read(*section)  #56 (line in Coconut source)
+        except (ValueError, IndexError, KeyError):  #57 (line in Coconut source)
+            return nothing  #58 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one, None, lambda: {"_coconut": lambda: _coconut, "str": lambda: str, "bytes": lambda: bytes, "Maybe": lambda: Maybe, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #54 (line in Coconut source)
+
+
+    return [*catMaybes(map(one, _sections(pem))),]  #60 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #53 (line in Coconut source)
+
+
+@_coconut_tco  #63 (line in Coconut source)
+def readKeyFileFromMemory(pem: bytes) -> _coconut.typing.Sequence[PrivKey]:  #63 (line in Coconut source)
     """
     readKeyFileFromMemory :: ByteString -> [PrivKey]
     -- every private key that can be read
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(_each)(_private, pem)  #143 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    return _coconut_tail_call_of(_each)(_private, pem)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readKeyFileFromMemory)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readKeyFileFromMemory)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def readPubKeyFileFromMemory(pem: bytes) -> _coconut.typing.Sequence[PubKey]:  #146 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def readPubKeyFileFromMemory(pem: bytes) -> _coconut.typing.Sequence[PubKey]:  #71 (line in Coconut source)
     """
     readPubKeyFileFromMemory :: ByteString -> [PubKey]
     -- every public key that can be read
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(_each)(_public, pem)  #151 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(_each)(_public, pem)  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPubKeyFileFromMemory)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readPubKeyFileFromMemory)  #71 (line in Coconut source)
 
 
-__all__ = [  #154 (line in Coconut source)
-    "readKeyFileFromMemory",  #155 (line in Coconut source)
-    "readPubKeyFileFromMemory"]  #156 (line in Coconut source)
+__all__ = [  #79 (line in Coconut source)
+    "readKeyFileFromMemory",  #80 (line in Coconut source)
+    "readPubKeyFileFromMemory"]  #81 (line in Coconut source)

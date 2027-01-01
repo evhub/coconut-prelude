@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27ceecf7
+# __coconut_hash__ = 0x67ed0c5e
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/examples/blog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -213,6 +213,9 @@ class PostIds(_coconut.collections.namedtuple("PostIds", ()), BlogReq[_coconut.A
         __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #46 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #46 (line in Coconut source)
+        __iter_getitem__ = None  #46 (line in Coconut source)
 
 class InfoOf(_coconut.NamedTuple("InfoOf", [("post", 'int')]), BlogReq[Info]):  #47 (line in Coconut source)
     __slots__ = ()  #47 (line in Coconut source)
@@ -235,6 +238,9 @@ class InfoOf(_coconut.NamedTuple("InfoOf", [("post", 'int')]), BlogReq[Info]):  
         __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (post,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #47 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #47 (line in Coconut source)
+        __iter_getitem__ = None  #47 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('post',))  #47 (line in Coconut source)
 class BodyOf(_coconut.NamedTuple("BodyOf", [("post", 'int')]), BlogReq[str]):  #48 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
@@ -257,6 +263,9 @@ class BodyOf(_coconut.NamedTuple("BodyOf", [("post", 'int')]), BlogReq[str]):  #
         __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (post,) = _coconut.data_field_getters(1)  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #48 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #48 (line in Coconut source)
+        __iter_getitem__ = None  #48 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('post',))  #48 (line in Coconut source)
 class ViewsOf(_coconut.NamedTuple("ViewsOf", [("post", 'int')]), BlogReq[int]):  #49 (line in Coconut source)
     __slots__ = ()  #49 (line in Coconut source)
@@ -279,6 +288,9 @@ class ViewsOf(_coconut.NamedTuple("ViewsOf", [("post", 'int')]), BlogReq[int]): 
         __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (post,) = _coconut.data_field_getters(1)  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #49 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #49 (line in Coconut source)
+        __iter_getitem__ = None  #49 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('post',))  #49 (line in Coconut source)
 
 

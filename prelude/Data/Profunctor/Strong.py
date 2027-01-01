@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf431a18a
+# __coconut_hash__ = 0xee4529fa
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Strong.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -180,6 +180,9 @@ class Tambara(_coconut.NamedTuple("Tambara", [("runTambara", 'T.Any')]), Rmapped
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runTambara,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #30 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #30 (line in Coconut source)
+        __iter_getitem__ = None  #30 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Tambara:  #36 (line in Coconut source)
         return Tambara(dimap(_on_first(f), _on_first(g), self.runTambara))  #37 (line in Coconut source)
@@ -548,6 +551,9 @@ class Pastro(_coconut.NamedTuple("Pastro", [("after", '_coconut.typing.Callable[
         __replace__ = _coconut.data_copy_replace  #99 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #99 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #99 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #99 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #99 (line in Coconut source)
+        __iter_getitem__ = None  #99 (line in Coconut source)
 
     def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Pastro:  #105 (line in Coconut source)
         return Pastro(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #106 (line in Coconut source)
@@ -767,6 +773,9 @@ class Cotambara(_coconut.NamedTuple("Cotambara", [("nat", '_coconut.typing.Calla
         __replace__ = _coconut.data_copy_replace  #152 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (nat, inner,) = _coconut.data_field_getters(2)  #152 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #152 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #152 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #152 (line in Coconut source)
+        __iter_getitem__ = None  #152 (line in Coconut source)
 
     def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Cotambara:  #158 (line in Coconut source)
         return Cotambara(  #158 (line in Coconut source)
@@ -837,6 +846,9 @@ class Copastro(_coconut.NamedTuple("Copastro", [("runCopastro", '_coconut.typing
         __replace__ = _coconut.data_copy_replace  #185 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runCopastro,) = _coconut.data_field_getters(1)  #185 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #185 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #185 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #185 (line in Coconut source)
+        __iter_getitem__ = None  #185 (line in Coconut source)
 
     def __within__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Copastro:  #191 (line in Coconut source)
         return Copastro(  #191 (line in Coconut source)

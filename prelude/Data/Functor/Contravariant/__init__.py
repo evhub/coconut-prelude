@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x466f080f
+# __coconut_hash__ = 0x130010f9
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../../prelude-source/Data/Functor/Contravariant/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -195,6 +195,9 @@ class Predicate(_coconut.NamedTuple("Predicate", [("getPredicate", '_coconut.typ
         __replace__ = _coconut.data_copy_replace  #60 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getPredicate,) = _coconut.data_field_getters(1)  #60 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #60 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #60 (line in Coconut source)
+        __iter_getitem__ = None  #60 (line in Coconut source)
 
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Predicate:  #66 (line in Coconut source)
         return Predicate(  #66 (line in Coconut source)
@@ -245,6 +248,9 @@ class Comparison(_coconut.NamedTuple("Comparison", [("getComparison", '_coconut.
         __replace__ = _coconut.data_copy_replace  #79 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getComparison,) = _coconut.data_field_getters(1)  #79 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #79 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #79 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #79 (line in Coconut source)
+        __iter_getitem__ = None  #79 (line in Coconut source)
 
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Comparison:  #86 (line in Coconut source)
         return Comparison(lambda x, y: self.getComparison(func(x), func(y)))  #87 (line in Coconut source)
@@ -294,6 +300,9 @@ class Equivalence(_coconut.NamedTuple("Equivalence", [("getEquivalence", '_cocon
         __replace__ = _coconut.data_copy_replace  #100 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getEquivalence,) = _coconut.data_field_getters(1)  #100 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #100 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #100 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #100 (line in Coconut source)
+        __iter_getitem__ = None  #100 (line in Coconut source)
 
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Equivalence:  #106 (line in Coconut source)
         return Equivalence(lambda x, y: self.getEquivalence(func(x), func(y)))  #107 (line in Coconut source)
@@ -341,6 +350,9 @@ class Op(_coconut.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[T.Any],
         __replace__ = _coconut.data_copy_replace  #118 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #118 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #118 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #118 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #118 (line in Coconut source)
+        __iter_getitem__ = None  #118 (line in Coconut source)
 
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Op:  #123 (line in Coconut source)
         return Op(_coconut_base_compose(func, (self.getOp, 0, False)))  #123 (line in Coconut source)

@@ -1,0 +1,171 @@
+"""
+Crypto.JOSE.Header (the jose package): the parts of a header, each of which
+either is protected, so that it can't be changed without the key, or isn't.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+import prelude.Data.Aeson as _A
+
+
+union Protection:
+    """
+    data OptionalProtection = Protected | Unprotected
+    data RequiredProtection = RequiredProtection
+    -- the last is for signatures with one header, where everything is protected
+    """
+    data Protected()
+    data Unprotected()
+    data RequiredProtection()
+
+
+data HeaderParam[A](protection: Protection, param: A):
+    """
+    data HeaderParam p a = HeaderParam p a
+    """
+
+    def __fmap__[B](self, func: A -> B) -> HeaderParam[B] =
+        HeaderParam(self.protection, func(self.param))
+
+
+def isProtected(param: HeaderParam) -> bool =
+    """isProtected :: ProtectionSupport p => Getter (HeaderParam p a) Bool"""
+    param.protection != Unprotected()
+
+
+def newHeaderParamProtected[A](x: A) -> HeaderParam[A] =
+    """newHeaderParamProtected :: a -> HeaderParam OptionalProtection a"""
+    HeaderParam(Protected(), x)
+
+
+def newHeaderParamUnprotected[A](x: A) -> HeaderParam[A] =
+    """newHeaderParamUnprotected :: a -> HeaderParam OptionalProtection a"""
+    HeaderParam(Unprotected(), x)
+
+
+type _Object = T.Mapping[str, _A.Value]
+
+
+data Headers(protected: _Object, unprotected: _Object, support: Protection):
+    """
+    What's parsed into a header: its two parts, and what its parameters'
+    protection is if they're in the first. Nothing can be in the second if
+    that's RequiredProtection.
+    """
+
+
+def headerOptional[A](
+    parser: _A.Value -> Either[str, A],
+    name: str,
+    headers: Headers,
+) -> Either[str, Maybe[HeaderParam[A]]]:
+    """
+    headerOptional' :: ProtectionSupport p => (Value -> Parser a) -> Text -> Maybe Object -> Maybe Object -> Parser (Maybe (HeaderParam p a))
+    """
+    match (name in headers.protected, name in headers.unprotected):
+        case (True, True):
+            return Left(f'duplicate header "{name}"')
+        case (True, False):
+            return parser(headers.protected[name]).__fmap__(
+                HeaderParam$(headers.support) ..> Just
+            )
+        case (False, True) if headers.support == RequiredProtection():
+            return Left("unprotected header not supported")
+        case (False, True):
+            return parser(headers.unprotected[name]).__fmap__(
+                HeaderParam$(Unprotected()) ..> Just
+            )
+        case _:
+            return Right(nothing)
+
+
+def headerRequired[A](
+    parser: _A.Value -> Either[str, A],
+    name: str,
+    headers: Headers,
+) -> Either[str, HeaderParam[A]]:
+    """
+    headerRequired :: (FromJSON a, ProtectionSupport p) => Text -> Maybe Object -> Maybe Object -> Parser (HeaderParam p a)
+    """
+    match headerOptional(parser, name, headers):
+        case Right(Just(param)):
+            return Right(param)
+        case Left(message):
+            return Left(message)
+        case _:
+            return Left(f'missing required header "{name}"')
+
+
+def headerOptionalProtected[A](
+    parser: _A.Value -> Either[str, A],
+    name: str,
+    headers: Headers,
+) -> Either[str, Maybe[A]]:
+    """
+    headerOptionalProtected :: FromJSON a => Text -> Maybe Object -> Maybe Object -> Parser (Maybe a)
+    """
+    match (name in headers.protected, name in headers.unprotected):
+        case (True, True):
+            return Left(f'duplicate header "{name}"')
+        case (_, True):
+            return Left(f'header must be protected: "{name}"')
+        case (True, _):
+            return parser(headers.protected[name]).__fmap__(Just)
+        case _:
+            return Right(nothing)
+
+
+def parseCrit(
+    reserved: str[],
+    extensions: str[],
+    headers: Headers,
+    crit: Maybe[str[]],
+) -> Either[str, Maybe[str[]]]:
+    """
+    parseCrit :: … => t0 Text -> t1 Text -> Object -> t2 (t3 Text) -> m (t2 (t3 Text))
+    -- the parameters that whoever reads the header has to understand, which
+    --  nothing is said to do here but the extensions
+    """
+    match crit:
+        case Just(names):
+            wrong = [
+                reason
+                for name in names
+                for reason, bad in (
+                    ("crit key is reserved", name in reserved),
+                    ("crit key is not understood", name not in extensions),
+                    (
+                        "crit key is not present in headers",
+                        name not in headers.protected and name not in headers.unprotected,
+                    ),
+                )
+                if bad
+            ]
+            return (
+                Left("crit can't be empty")
+                if not names
+                else Left(wrong[0])
+                if wrong
+                else Right(crit)
+            )
+        case _:
+            return Right(crit)
+
+
+__all__ = [
+    "Protection",
+
+    "RequiredProtection",
+    "Protected",
+    "Unprotected",
+    "HeaderParam",
+    "isProtected",
+    "newHeaderParamProtected",
+    "newHeaderParamUnprotected",
+    "Headers",
+    "headerOptional",
+    "headerRequired",
+    "headerOptionalProtected",
+    "parseCrit",
+]

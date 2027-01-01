@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5ea34ec2
+# __coconut_hash__ = 0x2ca116b1
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../prelude-source/tests/test_katip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -192,6 +192,9 @@ class App(_coconut_data_fields_App[_coconut_typevar_A_0], MonadNewtype[_coconut_
         __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unApp,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #41 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #41 (line in Coconut source)
+        __iter_getitem__ = None  #41 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unApp',))  #41 (line in Coconut source)
 
 
@@ -305,6 +308,9 @@ class Eval(_coconut_data_fields_Eval[_coconut_typevar_A_1], MonadNewtype[_coconu
         __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unEval,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #86 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #86 (line in Coconut source)
+        __iter_getitem__ = None  #86 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unEval',))  #86 (line in Coconut source)
 
 
@@ -372,6 +378,9 @@ class Search(_coconut_data_fields_Search[_coconut_typevar_A_2], MonadNewtype[_co
         __replace__ = _coconut.data_copy_replace  #112 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (found,) = _coconut.data_field_getters(1)  #112 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #112 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #112 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #112 (line in Coconut source)
+        __iter_getitem__ = None  #112 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('found',))  #112 (line in Coconut source)
 
 
@@ -418,6 +427,9 @@ class Counter(_coconut_data_fields_Counter[_coconut_typevar_A_3], MonadNewtype[_
         __replace__ = _coconut.data_copy_replace  #122 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #122 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #122 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #122 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #122 (line in Coconut source)
+        __iter_getitem__ = None  #122 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #122 (line in Coconut source)
 
 
@@ -470,6 +482,9 @@ class Supply(_coconut_data_fields_Supply[_coconut_typevar_M_0, _coconut_typevar_
         __replace__ = _coconut.data_copy_replace  #135 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unSupply,) = _coconut.data_field_getters(1)  #135 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #135 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #135 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #135 (line in Coconut source)
+        __iter_getitem__ = None  #135 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unSupply',))  #135 (line in Coconut source)
 
 fresh: T.Any = Supply(StateT(lambda n: pure((n, n + 1))))  #137 (line in Coconut source)
@@ -854,6 +869,9 @@ class Service(_coconut_data_fields_Service[_coconut_typevar_A_5], MonadNewtype[_
         __replace__ = _coconut.data_copy_replace  #409 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unService,) = _coconut.data_field_getters(1)  #409 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #409 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #409 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #409 (line in Coconut source)
+        __iter_getitem__ = None  #409 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unService',))  #409 (line in Coconut source)
 
 

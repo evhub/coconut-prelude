@@ -1,0 +1,212 @@
+"""
+Codec.Xlsx.Types (the xlsx package): a workbook, its sheets, and everything in
+them.
+
+    sheet = Worksheet(cells=frozendict({
+        (1, 1): Cell(value=CellText("Ada")),
+        (1, 2): Cell(value=CellDouble(1815)),
+    }))
+    Xlsx([("People", sheet)])
+
+Places are (row, column), from (1, 1) on. Fields don't start with their type's
+name (_wsCells is cells), and the ones that are Nothing in Haskell are None.
+Codec.Xlsx.Lens has lenses with Haskell's names.
+"""
+
+import typing as T
+from itertools import groupby as _groupby
+from xml.etree import ElementTree as _ET
+
+from prelude.base.types import Either, Left, Right
+import prelude.Codec.Xlsx.Types.AutoFilter as _AutoFilter
+import prelude.Codec.Xlsx.Types.Cell as _Cell
+import prelude.Codec.Xlsx.Types.Comment as _Comment
+import prelude.Codec.Xlsx.Types.Common as _Common
+import prelude.Codec.Xlsx.Types.ConditionalFormatting as _ConditionalFormatting
+import prelude.Codec.Xlsx.Types.DataValidation as _DataValidation
+import prelude.Codec.Xlsx.Types.Drawing as _Drawing
+import prelude.Codec.Xlsx.Types.Drawing.Chart as _Chart
+import prelude.Codec.Xlsx.Types.Drawing.Common as _DrawingCommon
+import prelude.Codec.Xlsx.Types.PageSetup as _PageSetup
+import prelude.Codec.Xlsx.Types.PivotTable as _PivotTable
+import prelude.Codec.Xlsx.Types.Protection as _Protection
+import prelude.Codec.Xlsx.Types.RichText as _RichText
+import prelude.Codec.Xlsx.Types.SheetViews as _SheetViews
+import prelude.Codec.Xlsx.Types.StyleSheet as _StyleSheet
+import prelude.Codec.Xlsx.Types.Table as _Table
+import prelude.Codec.Xlsx.Types.Variant as _Variant
+from prelude.Codec.Xlsx.Types.AutoFilter import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Cell import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Comment import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Common import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.ConditionalFormatting import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.DataValidation import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Drawing import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Drawing.Chart import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Drawing.Common import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Internal import (
+    NAMESPACES, NONE, Element, Invalid, Part, document, is_named, rendered,
+)
+from prelude.Codec.Xlsx.Types.PageSetup import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.PivotTable import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Protection import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.RichText import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.SheetViews import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.StyleSheet import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Table import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Types.Variant import *  # NOQA (re-exported)
+
+
+union RowHeight:
+    """
+    data RowHeight = CustomHeight Double | AutomaticHeight Double
+    -- in points, and whether someone chose it
+    """
+    data CustomHeight(height: float)
+    data AutomaticHeight(height: float)
+
+
+data RowProperties(height: RowHeight? = None, style: int? = None, hidden: bool = False):
+    """
+    data RowProperties = RowProps { rowHeight, rowStyle, rowHidden }
+    """
+
+
+data ColumnsProperties(
+    min: int,
+    max: int,
+    width: float? = None,
+    style: int? = None,
+    hidden: bool = False,
+    collapsed: bool = False,
+    bestFit: bool = False,
+) from Part:
+    """
+    data ColumnsProperties
+    -- of the columns from min to max, whose width is in characters
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = Part.__toXML__(
+        self, name, {"customWidth": None if self.width is None else True}
+    )
+
+
+type SheetState = T.Literal["visible", "hidden", "veryHidden"]
+
+
+data Worksheet(
+    columnsProperties: ColumnsProperties[] = NONE,
+    rowPropertiesMap: T.Mapping[RowIndex, RowProperties] = frozendict(),
+    cells: CellMap = frozendict(),
+    drawing: Drawing? = None,
+    merges: Range[] = NONE,
+    sheetViews: SheetView[]? = None,
+    pageSetup: PageSetup? = None,
+    conditionalFormattings: T.Mapping[SqRef, ConditionalFormatting] = frozendict(),
+    dataValidations: T.Mapping[SqRef, DataValidation] = frozendict(),
+    pivotTables: PivotTable[] = NONE,
+    autoFilter: AutoFilter? = None,
+    tables: Table[] = NONE,
+    protection: SheetProtection? = None,
+    sharedFormulas: T.Mapping[SharedFormulaIndex, SharedFormulaOptions] = frozendict(),
+    state: SheetState = "visible",
+):
+    """
+    data Worksheet
+    """
+
+
+#: emptyStyles :: Styles
+emptyStyles = document("=", "styleSheet", {})
+
+
+#: newtype DefinedNames = DefinedNames [(Text, Maybe Text, Text)]
+#: -- each name, the position of the sheet that it's for, if it's only for one,
+#: -- and what it stands for
+type DefinedNames = (str; str?; str)[]
+
+
+data Xlsx(
+    sheets: (str; Worksheet)[] = NONE,
+    styles: bytes = emptyStyles,
+    definedNames: DefinedNames = NONE,
+    customProperties: T.Mapping[str, Variant] = frozendict(),
+    dateBase: DateBase = DateBase1900(),
+):
+    """
+    data Xlsx
+    -- a workbook; its styles are what renderStyleSheet makes of a StyleSheet
+    -- (Haskell's Styles)
+    """
+
+
+def renderStyleSheet(sheet: StyleSheet) -> bytes =
+    """
+    renderStyleSheet :: StyleSheet -> Styles
+    """
+    rendered(sheet.__toXML__("styleSheet", {"xmlns": NAMESPACES[""]}))
+
+
+def parseStyleSheet(styles: bytes) -> Either[Exception, StyleSheet]:
+    """
+    parseStyleSheet :: Styles -> Either SomeException StyleSheet
+    """
+    try:
+        root: Element = _ET.fromstring(styles)
+        if not root `is_named` "styleSheet":
+            raise Invalid("not a style sheet")
+        return Right(StyleSheet.__fromXML__(root))
+    except (_ET.ParseError, Invalid) as err:
+        return Left(err)
+
+
+def toRows(cells: CellMap) -> T.List[(RowIndex; T.List[(ColumnIndex; Cell)])] =
+    """
+    toRows :: CellMap -> [(RowIndex, [(ColumnIndex, Cell)])]
+    """
+    [
+        (row, [(column, cell) for (_, column), cell in inside])
+        for row, inside in _groupby(sorted(cells.items(), key=.[0]), x => x[0][0])
+    ]
+
+
+def fromRows(rows: (RowIndex; (ColumnIndex; Cell)$[])$[]) -> CellMap =
+    """
+    fromRows :: [(RowIndex, [(ColumnIndex, Cell)])] -> CellMap
+    """
+    frozendict({(row, column): cell for row, cells in rows for column, cell in cells})
+
+
+__all__ = [
+    *_AutoFilter.__all__,
+    *_Cell.__all__,
+    *_Comment.__all__,
+    *_Common.__all__,
+    *_ConditionalFormatting.__all__,
+    *_DataValidation.__all__,
+    *_Drawing.__all__,
+    *_Chart.__all__,
+    *_DrawingCommon.__all__,
+    *_PageSetup.__all__,
+    *_PivotTable.__all__,
+    *_Protection.__all__,
+    *_RichText.__all__,
+    *_SheetViews.__all__,
+    *_StyleSheet.__all__,
+    *_Table.__all__,
+    *_Variant.__all__,
+    "RowHeight",
+    "CustomHeight",
+    "AutomaticHeight",
+    "RowProperties",
+    "ColumnsProperties",
+    "SheetState",
+    "Worksheet",
+    "emptyStyles",
+    "DefinedNames",
+    "Xlsx",
+    "renderStyleSheet",
+    "parseStyleSheet",
+    "toRows",
+    "fromRows",
+]

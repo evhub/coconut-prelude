@@ -192,7 +192,7 @@ case def _annotated:
 
 def _resolved(field: _Field) -> _Field:
     """A field whose type has no annotations left."""
-    tp = unalias(field.tp)
+    tp = unalias(field.tp, True)
     return (
         _resolved(reduce(_annotated, tp.__metadata__, field._replace(tp=tp.__origin__)))
         if T.get_origin(tp) is T.Annotated

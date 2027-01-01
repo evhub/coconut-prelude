@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x806c5a3f
+# __coconut_hash__ = 0xb39d3eff
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Data/Monoid/Action.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -519,6 +519,9 @@ class Regular(_coconut_data_fields_Regular[_coconut_typevar_M_0], Wrapper, _coco
         __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getRegular,) = _coconut.data_field_getters(1)  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #49 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #49 (line in Coconut source)
+        __iter_getitem__ = None  #49 (line in Coconut source)
 
     def __actedOnBy__(self, m: _coconut_typevar_M_0) -> Regular[_coconut_typevar_M_0]:  #55 (line in Coconut source)
         return Regular(mappend(m, self.getRegular))  #55 (line in Coconut source)
@@ -571,6 +574,9 @@ class Conjugate(_coconut_data_fields_Conjugate[_coconut_typevar_M_1], Wrapper, _
         __replace__ = _coconut.data_copy_replace  #62 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getConjugate,) = _coconut.data_field_getters(1)  #62 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #62 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #62 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #62 (line in Coconut source)
+        __iter_getitem__ = None  #62 (line in Coconut source)
 
     def __actedOnBy__(self, m: _coconut_typevar_M_1) -> Conjugate[_coconut_typevar_M_1]:  #68 (line in Coconut source)
         return Conjugate(mappend(mappend(m, self.getConjugate), T.cast(T.Any, inv(m))))  #69 (line in Coconut source)

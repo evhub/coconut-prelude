@@ -1,0 +1,254 @@
+"""
+The files of a pivot table: the table itself, and a cache of what it's made
+from, which has the different values of each field, and then, for each row of
+the source, their positions in those.
+"""
+
+import typing as T
+
+from prelude.Codec.Xlsx.Types import (
+    CellDouble,
+    CellMap,
+    CellText,
+    CellValue,
+    ConsolidateFunction,
+    DataPosition,
+    FieldPosition,
+    PivotFieldInfo,
+    PivotTable,
+    PositionedField,
+    fromRange,
+)
+from prelude.Codec.Xlsx.Types.Internal import codes_of, document, tag
+from prelude.base.types import Just, error
+
+
+data CacheField(name: str, items: CellValue[]):
+    """A field of the source, and its values, each of them once."""
+
+
+case def _item:
+    type(x: CellValue?) -> str
+    case(None) = tag("m", {})
+    case(CellText(s)) = tag("s", {"v": s})
+    case(CellDouble(n)) = tag("n", {"v": n})
+    case(x) = error(f"Unsupported value for pivot tables: {x}")
+
+
+def _source(
+    cells: CellMap,
+    table: PivotTable,
+) -> (T.List[str]; T.List[T.List[CellValue?]]):
+    """The names in the source's first row, and what's in the others."""
+    found = fromRange(table.srcRef)
+    if not found `isinstance` Just:
+        return error(f"Invalid srcRef of pivot table: {table.srcRef}")
+    (top, left), (bottom, right) = found.x
+
+    def value_at(row: int, column: int) -> CellValue? =
+        None if cell is None else cell.value where:
+            cell = cells.get((row, column))
+
+    columns = [
+        (name.text, column) for column in range(left, right + 1)
+        for name in (value_at(top, column),) if name `isinstance` CellText
+    ]
+    return (
+        [name for name, _ in columns],
+        [
+            [value_at(row, column) for _, column in columns]
+            for row in range(top + 1, bottom + 1)
+        ],
+    )
+
+
+def _cache(
+    cells: CellMap,
+    table: PivotTable,
+) -> (T.List[CacheField]; T.List[T.List[CellValue?]]):
+    """The table's fields, and their values in each row."""
+    names, rows = _source(cells, table)
+    wanted = [field.name for field in table.fields if field.name is not None]
+    missing = [name for name in wanted if name not in names]
+    if missing:
+        return error(f"There's no field {missing[0]} in the source of the pivot table")
+    records = [[row[names.index(name)] for name in wanted] for row in rows]
+    columns = zip(*records) if records else [()] * len(wanted)
+    return (
+        [
+            CacheField(name, list(dict.fromkeys(x for x in column if x is not None)))
+            for name, column in zip(wanted, columns)
+        ],
+        records,
+    )
+
+
+def _cache_field(field: CacheField, column: CellValue?[]) -> str:
+    has_numbers = any(x `isinstance` CellDouble for x in field.items)
+    has_strings = any(x `isinstance` CellText for x in field.items)
+    has_blanks = None in column
+    return tag(
+        "cacheField",
+        {"name": field.name},
+        tag(
+            "sharedItems",
+            {
+                "containsBlank": has_blanks or None,
+                "containsSemiMixedTypes": None if has_strings or has_blanks else False,
+                "containsString": None if has_strings else False,
+                "containsNumber": has_numbers or None,
+                "containsMixedTypes": has_numbers and has_strings or None,
+                "count": len(items),
+            },
+            *items,
+        ),
+    ) where:
+        items = [_item(x) for x in (*field.items, *([None] if has_blanks else []))]
+
+
+data PivotTableFiles(table: bytes, cacheDefinition: bytes, cacheRecords: bytes):
+    """data PivotTableFiles"""
+
+
+def renderPivotTableFiles(cells: CellMap, i: int, table: PivotTable) -> PivotTableFiles:
+    """
+    renderPivotTableFiles :: CellMap -> Int -> PivotTable -> PivotTableFiles
+    -- given the cells of the sheet that it's from, and a number for its cache
+    """
+    fields, records = _cache(cells, table)
+    return PivotTableFiles(
+        _table_document(i, fields, table),
+        document(
+            "= r",
+            "pivotCacheDefinition",
+            {
+                "r:id": "rId1", "invalid": True, "refreshOnLoad": True,
+                "recordCount": len(records),
+            },
+            tag(
+                "cacheSource",
+                {"type": "worksheet"},
+                tag("worksheetSource", {"ref": table.srcRef, "sheet": table.srcSheet}),
+            ),
+            tag(
+                "cacheFields",
+                {"count": len(fields)},
+                *[
+                    _cache_field(field, [record[n] for record in records])
+                    for n, field in enumerate(fields)
+                ],
+            ),
+        ),
+        document(
+            "= r",
+            "pivotCacheRecords",
+            {"count": len(records)},
+            *[
+                tag(
+                    "r",
+                    {},
+                    *[
+                        tag("x", {
+                            "v": len(field.items) if x is None else field.items.index(x)
+                        })
+                        for x, field in zip(record, fields)
+                    ],
+                )
+                for record in records
+            ],
+        ),
+    )
+
+
+def _table_document(i: int, cached: T.List[CacheField], table: PivotTable) -> bytes:
+    positions = {field.name: n for n, field in enumerate(cached)}
+    items = {field.name: field.items for field in cached}
+
+    def position(field: str) -> int = (
+        positions[field]
+        if field in positions
+        else error(f"The pivot table has no field {field}")
+    )
+
+    def field_position(field: PositionedField) -> str =
+        tag(
+            "field",
+            {"x": position(field.name) if field `isinstance` FieldPosition else -2},
+        )
+
+    def listed(name: str, elements: T.List[str]) -> str =
+        tag(name, {"count": len(elements)}, *elements) if elements else ""
+
+    def field_element(field: PivotFieldInfo) -> str:
+        axis = (
+            None if field.name is None
+            else "axisRow" if FieldPosition(field.name) in table.rowFields
+            else "axisCol" if FieldPosition(field.name) in table.columnFields
+            else None
+        )
+        is_data = any(x.field == field.name for x in table.dataFields)
+        return tag(
+            "pivotField",
+            {
+                "name": field.name,
+                "axis": axis,
+                "dataField": is_data or None,
+                "showAll": False,
+                "outline": None if field.outline else False,
+                "sortType": None if field.sortType == "manual" else field.sortType,
+            },
+            "" if axis is None else listed(
+                "items",
+                [
+                    tag("item", {"x": n, "h": x in field.hiddenItems or None})
+                    for n, x in enumerate(items[T.cast(str, field.name)])
+                ] + [tag("item", {"t": "default"})],
+            ),
+        )
+
+    several = len(table.dataFields) > 1
+    return document(
+        "=",
+        "pivotTableDefinition",
+        {
+            "name": table.name,
+            "cacheId": i,
+            "dataOnRows": DataPosition() in table.rowFields or None,
+            "dataCaption": table.dataCaption,
+            "rowGrandTotals": None if table.rowGrandTotals else False,
+            "colGrandTotals": None if table.columnGrandTotals else False,
+            "outline": table.outline or None,
+            "outlineData": table.outlineData or None,
+        },
+        tag(
+            "location",
+            {
+                "ref": table.location,
+                "firstHeaderRow": 1,
+                "firstDataRow": 2,
+                "firstDataCol": 1,
+            },
+        ),
+        listed("pivotFields", list(map(field_element, table.fields))),
+        listed("rowFields", [
+            field_position(x) for x in table.rowFields if several or x != DataPosition()
+        ]),
+        listed("colFields", list(map(field_position, table.columnFields))),
+        listed("dataFields", [
+            tag("dataField", {
+                "name": x.name,
+                "fld": position(x.field),
+                "subtotal": None if x.function == "sum" else codes_of(
+                    ConsolidateFunction
+                )[x.function],
+            })
+            for x in table.dataFields
+        ]),
+    )
+
+
+__all__ = [
+    "CacheField",
+    "PivotTableFiles",
+    "renderPivotTableFiles",
+]

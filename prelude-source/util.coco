@@ -191,16 +191,19 @@ case def unalias:
     A generic class is one of Haskell's type families if it has a static
     method called __family__, which gives the type that its arguments stand
     for, or None if they don't say (as Wear does, in base/wearing).
+    What T.Annotated adds to a type is only kept if annotated.
     """
-    type(tp: T.Any) -> T.Any
-    case(tp `is_alias`) = unalias(tp.__value__)
-    case(tp if is_alias(T.get_origin(tp))) = unalias(
-        unalias(T.get_origin(tp))[T.get_args(tp)]
+    type(tp: T.Any, annotated: bool = ...) -> T.Any
+    case(tp `is_alias`, annotated=False) = unalias(tp.__value__, annotated)
+    case(tp, annotated=False if is_alias(T.get_origin(tp))) = unalias(
+        unalias(T.get_origin(tp), True)[T.get_args(tp)], annotated
     )
-    case(tp if T.get_origin(tp) `hasattr` "__family__") =
-        tp if resolved is None else unalias(resolved) where:
+    case(tp, annotated=False if T.get_origin(tp) is T.Annotated) =
+        tp if annotated else unalias(tp.__origin__)
+    case(tp, annotated=False if T.get_origin(tp) `hasattr` "__family__") =
+        tp if resolved is None else unalias(resolved, annotated) where:
             resolved = T.get_origin(tp).__family__(*T.get_args(tp))
-    case(tp) = tp
+    case(tp, _=False) = tp
 
 
 def type_parts(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]) =
@@ -287,7 +290,7 @@ def field_types(
     is only kept if annotated.
     """
     {
-        name: substitute(unalias(hints.get(name, T.Any)), known)
+        name: substitute(unalias(hints.get(name, T.Any), annotated), known)
         for name in field_names(cls)
     } where:
         hints = (

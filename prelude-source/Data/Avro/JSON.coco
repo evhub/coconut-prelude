@@ -1,0 +1,62 @@
+"""
+Data.Avro.JSON (the avro package): values in Avro's JSON, in which something in a
+union has the name of its type with it: {"string": "a"}.
+"""
+
+import typing as T
+
+from prelude.base.types import Either
+from prelude.Data.Aeson import Value
+from prelude.Data.Avro.Schema.Schema import (
+    DNull,
+    DUnion,
+    DefaultValue,
+    Null,
+    Resolve,
+    Schema,
+    SchemaError,
+    attempt,
+    extractBindings,
+    in_namespace_of,
+    option_name,
+    parse_value,
+    plain_json,
+    renderFullname,
+    resolved,
+)
+
+
+def decodeAvroJSON(schema: Schema, json: Value) -> Either[str, DefaultValue] =
+    """
+    decodeAvroJSON :: Schema -> Value -> Result DefaultValue
+    -- (toJSON gives the same JSON back)
+    """
+    attempt(() => parse_value(
+        _in_union, resolved$(extractBindings(schema)), schema, plain_json(json)
+    ))
+
+
+case def _in_union:
+    type(env: Resolve, options: T.Tuple[Schema, ...], v: T.Any) -> DefaultValue
+    case(_, options, None if Null() in options) = DUnion(options, Null(), DNull())
+    case(env, options, v `isinstance` dict if len(v) == 1):
+        name, inner = next(iter(v.items()))
+        found = [
+            option for option in options
+            if option_name(option) in (name, renderFullname(in_namespace_of(None, name)))
+        ]
+        if not found:
+            raise SchemaError(f"{name!r} isn't in the union of {_names(options)}")
+        return DUnion(options, found[0], parse_value(_in_union, env, found[0], inner))
+    case(_, options, v):
+        raise SchemaError(
+            f"expected an object with one key for the union of {_names(options)}, but got {v!r}"
+        )
+
+
+def _names(options: Schema$[]) -> str = ", ".join(map(option_name, options))
+
+
+__all__ = [
+    "decodeAvroJSON",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2195a4dd
+# __coconut_hash__ = 0xfc5c3866
 
-# Compiled with Coconut version 3.4.0-post_dev133
+# Compiled with Coconut version 3.4.0-post_dev135
 # This file was compiled from ../../../prelude-source/Test/Tasty/Hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev135', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -192,6 +192,9 @@ class HedgehogReplay(_coconut.NamedTuple("HedgehogReplay", [("replay", 'Maybe[(_
         __replace__ = _coconut.data_copy_replace  #66 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (replay,) = _coconut.data_field_getters(1)  #66 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #66 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #66 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #66 (line in Coconut source)
+        __iter_getitem__ = None  #66 (line in Coconut source)
     __optionName__ = "hedgehog-replay"  #71 (line in Coconut source)
     __optionHelp__ = "Replay token to use for replaying a previous test run"  #72 (line in Coconut source)
 
@@ -259,6 +262,9 @@ class HedgehogShowReplay(_coconut.NamedTuple("HedgehogShowReplay", [("isShowing"
         __replace__ = _coconut.data_copy_replace  #87 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (isShowing,) = _coconut.data_field_getters(1)  #87 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #87 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #87 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #87 (line in Coconut source)
+        __iter_getitem__ = None  #87 (line in Coconut source)
     __optionName__ = "hedgehog-show-replay"  #91 (line in Coconut source)
     __optionHelp__ = "Show a replay token for replaying tests"  #92 (line in Coconut source)
 
@@ -300,6 +306,9 @@ class HedgehogTestLimit(_coconut.NamedTuple("HedgehogTestLimit", [("limit", 'May
         __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (limit,) = _coconut.data_field_getters(1)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #103 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #103 (line in Coconut source)
+        __iter_getitem__ = None  #103 (line in Coconut source)
     __optionName__ = "hedgehog-tests"  #107 (line in Coconut source)
     __optionHelp__ = (  #108 (line in Coconut source)
         "Number of successful test cases required before Hedgehog will pass a test")  #109 (line in Coconut source)
@@ -343,6 +352,9 @@ class HedgehogDiscardLimit(_coconut.NamedTuple("HedgehogDiscardLimit", [("limit"
         __replace__ = _coconut.data_copy_replace  #121 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (limit,) = _coconut.data_field_getters(1)  #121 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #121 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #121 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #121 (line in Coconut source)
+        __iter_getitem__ = None  #121 (line in Coconut source)
     __optionName__ = "hedgehog-discards"  #125 (line in Coconut source)
     __optionHelp__ = "Number of discarded cases allowed before Hedgehog will fail a test"  #126 (line in Coconut source)
 
@@ -385,6 +397,9 @@ class HedgehogShrinkLimit(_coconut.NamedTuple("HedgehogShrinkLimit", [("limit", 
         __replace__ = _coconut.data_copy_replace  #137 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (limit,) = _coconut.data_field_getters(1)  #137 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #137 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #137 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #137 (line in Coconut source)
+        __iter_getitem__ = None  #137 (line in Coconut source)
     __optionName__ = "hedgehog-shrinks"  #141 (line in Coconut source)
     __optionHelp__ = "Number of shrinks allowed before Hedgehog will fail a test"  #142 (line in Coconut source)
 
@@ -427,6 +442,9 @@ class HedgehogShrinkRetries(_coconut.NamedTuple("HedgehogShrinkRetries", [("limi
         __replace__ = _coconut.data_copy_replace  #153 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (limit,) = _coconut.data_field_getters(1)  #153 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #153 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #153 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #153 (line in Coconut source)
+        __iter_getitem__ = None  #153 (line in Coconut source)
     __optionName__ = "hedgehog-retries"  #157 (line in Coconut source)
     __optionHelp__ = "Number of times to re-run a test during shrinking"  #158 (line in Coconut source)
 
@@ -710,6 +728,9 @@ class HP(_coconut.NamedTuple("HP", [("name", 'TestName'), ("prop", 'Property')])
         __replace__ = _coconut.data_copy_replace  #229 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, prop,) = _coconut.data_field_getters(2)  #229 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #229 (line in Coconut source)
+        __reduce_ex__ = _coconut.object.__reduce_ex__  #229 (line in Coconut source)
+        __reversed__ = _coconut.data_reversed  #229 (line in Coconut source)
+        __iter_getitem__ = None  #229 (line in Coconut source)
     __testOptions__ = [  #233 (line in Coconut source)
         Option(HedgehogReplay),  #234 (line in Coconut source)
         Option(HedgehogShowReplay),  #235 (line in Coconut source)

@@ -1,0 +1,10 @@
+"""
+Text.Pandoc: the document type of Pandoc, which converts between most formats
+that documents are written in, and programs that change documents on their way
+through it (the pandoc-types package). Pandoc's own readers and writers aren't
+here, but Markdown can be read with Commonmark.Pandoc.
+    Text.Pandoc.Definition    what a document is, and its JSON
+    Text.Pandoc.Builder       functions that make documents
+    Text.Pandoc.Walk          changing or collecting things anywhere in one
+    Text.Pandoc.JSON          filters, which pandoc runs with --filter
+"""

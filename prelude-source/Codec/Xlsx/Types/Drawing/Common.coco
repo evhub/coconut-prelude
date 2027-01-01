@@ -1,0 +1,342 @@
+"""
+Codec.Xlsx.Types.Drawing.Common (the xlsx package): sizes, places, text, lines,
+and fills in drawings.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.Codec.Xlsx.Types.Internal import (
+    NONE,
+    Attribute,
+    Child,
+    Codes,
+    Content,
+    Each,
+    Element,
+    Invalid,
+    Part,
+    attributes_of,
+    child,
+    children,
+    elements_of,
+    fields_in,
+    in_element,
+    is_named,
+    in_element_or,
+    tag,
+    understood,
+)
+
+#: newtype Angle = Angle Int
+type Angle = int
+
+type TextVertOverflow = T.Literal["overflow", "ellipsis", "clip"]
+#: data TextVertical = TextVerticalHorz | TextVertical | TextVertical270 | ...
+type TextVertical = T.Literal[
+    "horz", "vert", "vert270", "wordArtVert", "eaVert", "mongolianVert", "wordArtVertRtl"
+]
+type TextWrap = T.Literal["none", "square"]
+type TextAnchoring = T.Annotated[
+    T.Literal["top", "center", "bottom", "justified", "distributed"],
+    Codes({
+        "top": "t", "center": "ctr", "bottom": "b", "justified": "just",
+        "distributed": "dist",
+    }),
+]
+
+
+data TextCharacterProperties(
+    bold: bool = False,
+    italic: bool = False,
+    underline: bool = False,
+):
+    """data TextCharacterProperties"""
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {"b": self.bold, "i": self.italic, "u": "sng" if self.underline else "none"},
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> TextCharacterProperties = cls(
+        in_element_or(element, "b", bool, False),
+        in_element_or(element, "i", bool, False),
+        element.get("u", "none") not in ("none", "0", "false"),
+    )
+
+
+data TextRun(
+    text: T.Annotated[str, Content("a:t")],
+    charProps: T.Annotated[TextCharacterProperties?, Child("a:rPr")] = None,
+) from Part:
+    """
+    data TextRun = RegularRun { .. }
+    """
+
+    # (its properties have to come first)
+    def __toXML__(self, name: str, *_: T.Any) -> str =
+        tag(name, {}, elements_of(self, ["charProps"]), elements_of(self, ["text"]))
+
+
+data TextParagraph(
+    runs: TextRun[] = NONE,
+    defCharProps: TextCharacterProperties? = None,
+):
+    """data TextParagraph"""
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {},
+        "" if self.defCharProps is None
+        else tag("a:pPr", {}, self.defCharProps.__toXML__("a:defRPr")),
+        *[run.__toXML__("a:r") for run in self.runs],
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> TextParagraph = cls(
+        understood(TextRun.__fromXML__, children(element, "a:r")),
+        TextCharacterProperties.__fromXML__(found[0]) if found else None,
+    ) where:
+        found = children(element, "a:pPr", "a:defRPr")
+
+
+data TextBody(
+    paragraphs: T.Annotated[TextParagraph[], Each("a:p")],
+    rotation: T.Annotated[Angle, Attribute("rot")] = 0,
+    spcFirstLastPara: bool = False,
+    vertOverflow: TextVertOverflow = "overflow",
+    vertical: T.Annotated[TextVertical, Attribute("vert")] = "horz",
+    wrap: TextWrap = "square",
+    anchor: TextAnchoring = "top",
+    anchorCenter: T.Annotated[bool, Attribute("anchorCtr")] = False,
+) from Part:
+    """
+    data TextBody
+    -- TextBody([TextParagraph([TextRun("Sales")])])
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name, {}, tag("a:bodyPr", attributes_of(self)), elements_of(self)
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> TextBody = cls(
+        **fields_in(cls, element, child(element, "a:bodyPr"))
+    )
+
+
+# Places and sizes:
+
+
+#: data UnitIdentifier = UnitCm | UnitMm | UnitIn | UnitPt | UnitPc | UnitPi
+type UnitIdentifier = T.Literal["cm", "mm", "in", "pt", "pc", "pi"]
+
+
+union Coordinate:
+    """
+    data Coordinate = UnqCoordinate Int | UniversalMeasure UnitIdentifier Double
+    -- a length in EMUs (360000 to a centimeter), or in a unit
+    """
+    data UnqCoordinate(emu: int)
+    data UniversalMeasure(unit: UnitIdentifier, number: float)
+    with:
+        def __toText__(self) -> str = _coordinate_text(self)
+
+        @staticmethod
+        def __fromText__(s: str) -> Coordinate = _read_coordinate(s)
+
+
+case def _coordinate_text:
+    type(x: Coordinate) -> str
+    case(UnqCoordinate(n)) = str(n)
+    case(UniversalMeasure(unit, x)) = f"{x}{unit}"
+
+
+_LENGTH = _re.compile(r"(-?[0-9]+(?:\.[0-9]+)?)(cm|mm|in|pt|pc|pi)?")
+
+
+def _read_coordinate(s: str) -> Coordinate:
+    found = _LENGTH.fullmatch(s)
+    if found is None or found[2] is None and "." in s:
+        raise Invalid(f"invalid coordinate {s}")
+    return (
+        UnqCoordinate(int(s))
+        if found[2] is None
+        else UniversalMeasure(T.cast(T.Any, found[2]), float(found[1]))
+    )
+
+
+data Point2D(x: Coordinate, y: Coordinate) from Part:
+    """data Point2D"""
+
+
+def unqPoint2D(x: int, y: int) -> Point2D =
+    """
+    unqPoint2D :: Int -> Int -> Point2D
+    """
+    Point2D(UnqCoordinate(x), UnqCoordinate(y))
+
+
+data PositiveSize2D(
+    x: T.Annotated[int, Attribute("cx")],
+    y: T.Annotated[int, Attribute("cy")],
+) from Part:
+    """
+    data PositiveSize2D
+    -- in EMUs (Haskell's positiveSize2D is its constructor)
+    """
+
+
+#: positiveSize2D :: Integer -> Integer -> PositiveSize2D
+positiveSize2D = PositiveSize2D
+
+
+def cmSize2D(x: int, y: int) -> PositiveSize2D =
+    """
+    cmSize2D :: Integer -> Integer -> PositiveSize2D
+    """
+    PositiveSize2D(cm2emu(x), cm2emu(y))
+
+
+def cm2emu(cm: int) -> int =
+    """
+    cm2emu :: Integer -> Integer
+    """
+    360000 * cm
+
+
+data Transform2D(
+    rot: Angle = 0,
+    flipH: bool = False,
+    flipV: bool = False,
+    offset: T.Annotated[Point2D?, Child("a:off")] = None,
+    extents: T.Annotated[PositiveSize2D?, Child("a:ext")] = None,
+) from Part:
+    """
+    data Transform2D
+    -- rot is in 60000ths of a degree
+    """
+
+
+# Shapes:
+
+
+#: data ColorChoice = RgbColor Text
+type ColorChoice = str
+
+
+union FillProperties:
+    """
+    data FillProperties = NoFill | SolidFill (Maybe ColorChoice)
+    -- the color is like "ff0000"
+    """
+    data NoFill()
+    data SolidFill(color: ColorChoice? = None)
+    with:
+        # (its element's name says which it is)
+        def __toXML__(self, *_: T.Any) -> str = _fill_element(self)
+
+
+case def _fill_element:
+    type(fill: FillProperties) -> str
+    case(NoFill()) = tag("a:noFill", {})
+    case(SolidFill(None)) = tag("a:solidFill", {})
+    case(SolidFill(color)) = tag("a:solidFill", {}, tag("a:srgbClr", {"val": color}))
+
+
+def _read_fill(element: Element) -> FillProperties? =
+    """The fill that's in an element, if there is one."""
+    found[0] if found else None where:
+        found: T.List[FillProperties] = [
+            NoFill() if el `is_named` "a:noFill" else SolidFill(
+                next((x.get("val") for x in children(el, "a:srgbClr")), None)
+            )
+            for el in element if el `is_named` "a:noFill" or el `is_named` "a:solidFill"
+        ]
+
+
+#: solidRgb :: Text -> FillProperties
+solidRgb = SolidFill
+
+
+data LineProperties(fill: FillProperties? = None, width: int = 0):
+    """
+    data LineProperties
+    -- the width is in EMUs
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {"w": self.width or None},
+        "" if self.fill is None else _fill_element(self.fill),
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> LineProperties = cls(
+        _read_fill(element), in_element_or(element, "w", int, 0)
+    )
+
+
+data ShapeProperties(
+    xfrm: Transform2D? = None,
+    geometry: str? = None,
+    fill: FillProperties? = None,
+    outline: LineProperties? = None,
+):
+    """
+    data ShapeProperties
+    -- geometry is the name of a shape, such as "rect", which is the only one
+    -- that Haskell's PresetGeometry can be
+    """
+
+    def __toXML__(self, name: str, *_: T.Any) -> str = tag(
+        name,
+        {},
+        "" if self.xfrm is None else self.xfrm.__toXML__("a:xfrm"),
+        "" if self.geometry is None else tag("a:prstGeom", {"prst": self.geometry}),
+        "" if self.fill is None else _fill_element(self.fill),
+        "" if self.outline is None else self.outline.__toXML__("a:ln"),
+    )
+
+    @classmethod
+    def __fromXML__(cls, element: Element) -> ShapeProperties = cls(
+        None if xfrm is None else Transform2D.__fromXML__(xfrm),
+        None if geometry is None else in_element(geometry, "prst", str),
+        _read_fill(element),
+        None if outline is None else LineProperties.__fromXML__(outline),
+    ) where:
+        xfrm, geometry, outline = (
+            child(element, name) for name in ("a:xfrm", "a:prstGeom", "a:ln")
+        )
+
+
+__all__ = [
+    "Angle",
+    "TextVertOverflow",
+    "TextVertical",
+    "TextWrap",
+    "TextAnchoring",
+    "TextCharacterProperties",
+    "TextRun",
+    "TextParagraph",
+    "TextBody",
+    "UnitIdentifier",
+    "Coordinate",
+    "UnqCoordinate",
+    "UniversalMeasure",
+    "Point2D",
+    "unqPoint2D",
+    "PositiveSize2D",
+    "positiveSize2D",
+    "cmSize2D",
+    "cm2emu",
+    "Transform2D",
+    "ColorChoice",
+    "FillProperties",
+    "NoFill",
+    "SolidFill",
+    "solidRgb",
+    "LineProperties",
+    "ShapeProperties",
+]

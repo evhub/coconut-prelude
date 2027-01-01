@@ -1,0 +1,115 @@
+"""
+Text.DocTemplates (the doctemplates package): Pandoc's templates, which fill in
+documents from JSON or anything that can be turned into it:
+    from prelude.Text.DocTemplates import compileTemplateWith, renderTemplate
+    from prelude.Text.DocLayout import render
+    from prelude import nothing
+    template = compileTemplateWith(const(""), "hello.txt", (
+        "$for(employee)$Hi, $employee.name$. "
+        + "$if(employee.salary)$You make $employee.salary$."
+        + "$else$No salary data.$endif$$sep$\\n$endfor$"
+    )).x
+    render(nothing, renderTemplate(template, {"employee": [
+        {"name": "John"}, {"name": "Omar", "salary": 30000}
+    ]})) == "Hi, John. No salary data.\\nHi, Omar. You make 30000."
+
+A directive is between $ and $, or between ${ and } (a $ itself is $$, and $--
+starts a comment):
+- $name$, $name.first$: a variable, or a field of one. A list's items are joined,
+  and $names[, ]$ puts what's in the brackets between them.
+- $if(x)$ … $elseif(y)$ … $else$ … $endif$: what counts as false is what's missing
+  or empty, and False.
+- $for(x)$ … $sep$ … $endfor$: once for each item of a list, which is then both x
+  and it, with what's after $sep$ between them.
+- $name()$, $x:name()$: another template, name, from the same directory, by itself
+  or once for each item of x (which is called it).
+- $^$: nests what follows, whose other lines are indented to here (a variable on a
+  line of its own always is).
+- $~$ … $~$: makes spaces ones that a line can be broken at.
+- $x/uppercase$: a variable or partial, through a pipe: pairs, first, last, rest,
+  allbutlast, uppercase, lowercase, length, reverse, chomp, nowrap, alpha, roman,
+  or, with a width and borders, left, right, or center, as in $x/left 20 "| " " |"$.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either
+from prelude.Text.DocLayout import Doc
+from prelude.Text.DocTemplates.Internal import (
+    BoolVal,
+    Context,
+    fromVal,
+    getVariables,
+    ListVal,
+    lookupContext,
+    MapVal,
+    NullVal,
+    renderTemplate,
+    SimpleVal,
+    Template,
+    toContext,
+    toVal,
+    Val,
+)
+from prelude.Text.DocTemplates.Parser import compileTemplateWith
+
+
+def _contents(path: str) -> str:
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def getPartial(path: str) -> IO[str] =
+    """getPartial :: FilePath -> IO Text"""
+    IO(=> _contents(path))
+
+
+def compileTemplate(path: str, template: str) -> IO[Either[str, Template]] =
+    """
+    compileTemplate :: (TemplateMonad m, TemplateTarget a) =>
+                       FilePath -> Text -> m (Either String (Template a))
+    -- where path is where the template is from, so partials are looked for
+    --  next to it, and with the same extension if they have none
+    """
+    IO(=> compileTemplateWith(_contents, path, template))
+
+
+def compileTemplateFile(path: str) -> IO[Either[str, Template]] =
+    """
+    compileTemplateFile :: TemplateTarget a => FilePath -> IO (Either String (Template a))
+    """
+    getPartial(path).__bind__(compileTemplate$(path))
+
+
+def applyTemplate(path: str, template: str, values: T.Any) -> IO[Either[str, Doc]] =
+    """
+    applyTemplate :: (TemplateMonad m, TemplateTarget a, ToContext a b) =>
+                     FilePath -> Text -> b -> m (Either String (Doc a))
+    -- compile a template and render it
+    """
+    compileTemplate(path, template).__fmap__(.__fmap__(renderTemplate$(?, values)))
+
+
+__all__ = [
+    "Template",
+    "Context",
+    "Val",
+    "SimpleVal",
+    "ListVal",
+    "MapVal",
+    "BoolVal",
+    "NullVal",
+    "toVal",
+    "toContext",
+    "fromVal",
+    "lookupContext",
+    "renderTemplate",
+    "getVariables",
+    "compileTemplateWith",
+    "Doc",
+    "getPartial",
+    "compileTemplate",
+    "compileTemplateFile",
+    "applyTemplate",
+]

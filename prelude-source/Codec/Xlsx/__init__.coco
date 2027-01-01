@@ -1,0 +1,31 @@
+"""
+Codec.Xlsx (the xlsx package): reading and writing spreadsheets, as Excel and
+LibreOffice have them: cells, formulas, formats, pictures, charts, pivot
+tables, and so on.
+
+    sheet = Worksheet(cells=frozendict({
+        (1, 1): Cell(value=CellText("Name")), (1, 2): Cell(value=CellText("Born")),
+        (2, 1): Cell(value=CellText("Ada")), (2, 2): Cell(value=CellDouble(1815)),
+    }))
+    contents = fromXlsx(time.time(), Xlsx([("People", sheet)]))
+    toXlsx(contents).sheets[0][1].cells[2, 1].value == CellText("Ada")
+
+Codec.Xlsx.Formatted has formatted cells, Codec.Xlsx.Lens the lenses, and
+Codec.Xlsx.Parser.Stream and Writer.Stream are for large sheets, a row at a
+time.
+"""
+
+import prelude.Codec.Xlsx.Types as _Types
+from prelude.Codec.Xlsx.Types import *  # NOQA (re-exported)
+import prelude.Codec.Xlsx.Lens as _Lens
+from prelude.Codec.Xlsx.Lens import *  # NOQA (re-exported)
+import prelude.Codec.Xlsx.Parser as _Parser
+from prelude.Codec.Xlsx.Parser import *  # NOQA (re-exported)
+from prelude.Codec.Xlsx.Writer import fromXlsx
+
+__all__ = [
+    *_Types.__all__,
+    *_Parser.__all__,
+    *_Lens.__all__,
+    "fromXlsx",
+]

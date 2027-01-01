@@ -21,7 +21,7 @@ def run_main(capsys: T.Any, benchmarks: Benchmark[], *args: str) -> (int; str):
     return (T.cast(T.Any, exited).code or 0, capsys.readouterr().out)
 
 
-fast, slow = B.bench("fast", B.nf(fibo, 3)), B.bench("slow", B.nf(fibo, 14))
+fast, slow = B.bench("fast", B.nf(fibo, 3)), B.bench("slow", B.nf(fibo, 18))
 time = r"[\d.]+ +[nμm]?s ± +[\d.]+ [nμmp]?s"
 
 
