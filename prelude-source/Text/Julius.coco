@@ -1,0 +1,219 @@
+"""
+Text.Julius (the shakespeare package): JavaScript templates.
+
+    julius('''
+        const user = #{name};
+        fetch("@{ApiR}").then(show);
+        ^{analytics}
+    ''', locals(), globals())
+
+A value is put in as a JavaScript literal (a str as a string with quotes around
+it, which is also safe inside of a <script>), so there's no way to break out of
+one. rawJS puts code in as it is.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, nothing
+import prelude.Data.Aeson as _A
+from prelude.Data.Scientific import (
+    Fixed,
+    formatScientific,
+    fromFloatDigits,
+    Generic,
+    Scientific,
+)
+from prelude.Text.Shakespeare import (
+    defaultShakespeareSettings,
+    Deref,
+    RenderUrl,
+    shakespeareFile,
+    shakespeareFileReload,
+    shakespeareFromString,
+    shakespeareUsedIdentifiers,
+    VarType,
+)
+from prelude.Text.Shakespeare.Base import Scope
+
+
+data Javascript(unJavascript: str):
+    """
+    newtype Javascript = Javascript { unJavascript :: Builder }
+    """
+
+    def __mappend__(self, other: Javascript) -> Javascript =
+        Javascript(self.unJavascript + other.unJavascript)
+
+    @staticmethod
+    def __mempty__() -> Javascript = Javascript("")
+
+
+data RawJavascript(code: str):
+    """
+    newtype RawJavascript = RawJavascript Builder
+    -- code to put into a template as it is
+    """
+
+
+#: type JavascriptUrl url = (url -> [(Text, Text)] -> Text) -> Javascript
+type JavascriptUrl[U] = RenderUrl[U] -> Javascript
+
+
+def renderJavascript(code: Javascript) -> str =
+    """
+    renderJavascript :: Javascript -> TL.Text
+    """
+    code.unJavascript
+
+
+def renderJavascriptUrl[U](render: RenderUrl[U], template: JavascriptUrl[U]) -> str =
+    """
+    renderJavascriptUrl :: (url -> [(Text, Text)] -> Text) -> JavascriptUrl url -> TL.Text
+    """
+    template(render).unJavascript
+
+
+def asJavascriptUrl[U](template: JavascriptUrl[U]) -> JavascriptUrl[U] =
+    """
+    asJavascriptUrl :: JavascriptUrl url -> JavascriptUrl url
+    """
+    template
+
+
+case def toJavascript:
+    """
+    toJavascript :: ToJavascript a => a -> Javascript
+    """
+    type(x: T.Any) -> Javascript
+    case(x if x `defines` "__toJavascript__") = method(x, "__toJavascript__")()
+    case(RawJavascript(code)) = Javascript(code)
+    case(b `isinstance` bool) = Javascript("true" if b else "false")
+    case(s `isinstance` str) = Javascript(_string(s))
+    case(v `isinstance` _A.Value) = Javascript(_literal(v))
+    case(x) = noInstance("ToJavascript", x)
+
+
+case def rawJS:
+    """
+    rawJS :: RawJS a => a -> RawJavascript
+    """
+    type(x: T.Any) -> RawJavascript
+    case(x if x `defines` "__rawJS__") = method(x, "__rawJS__")()
+    case(b `isinstance` bool) = RawJavascript("true" if b else "false")
+    case(s `isinstance` str) = RawJavascript(s)
+    case(x) = noInstance("RawJS", x)
+
+
+case def _literal:
+    """A JSON value, where strings are safe inside of HTML."""
+    type(v: _A.Value) -> str
+    case(_A.Null()) = "null"
+    case(_A.Bool(b)) = "true" if b else "false"
+    case(_A.Number(n)) = _number(n)
+    case(_A.String(s)) = _string(s)
+    case(_A.Array(vs)) = "[" + ",".join(map(_literal, vs)) + "]"
+    case(_A.Object(kvs)) =
+        "{" + ",".join(f"{_string(k)}:{_literal(v)}" for k, v in kvs.items()) + "}"
+
+
+case def _number:
+    type(n: int | float | Scientific) -> str
+    case(n `isinstance` int) = str(n)
+    case(x `isinstance` float) = _number(fromFloatDigits(x))
+    case(x `isinstance` Scientific) = (
+        formatScientific(Generic(), nothing, x)
+        if x.base10Exponent < 0
+        else formatScientific(Fixed(), Just(0), x)
+    )
+
+
+_ESCAPES = {ord(c): f"\\u{ord(c):04x}" for c in [*map(chr, range(0x20)), *"<>&"]} | {
+    ord('"'): '\\"',
+    ord("'"): "\\'",
+    ord("\\"): "\\\\",
+    ord("\n"): "\\n",
+    ord("\r"): "\\r",
+    ord("\t"): "\\t",
+}
+
+
+def _string(s: str) -> str = '"' + s.translate(_ESCAPES) + '"'
+
+
+#: javascriptSettings :: ShakespeareSettings
+javascriptSettings = defaultShakespeareSettings._replace(
+    toBuilder=toJavascript, wrap=Javascript, unwrap=.unJavascript
+)
+
+
+def julius(
+    s: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    julius :: QuasiQuoter
+    """
+    shakespeareFromString(javascriptSettings, s, *scopes, **names)
+
+
+def juliusFile(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    juliusFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(javascriptSettings, path, *scopes, **names)
+
+
+def juliusFileReload(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    juliusFileReload :: FilePath -> Q Exp
+    """
+    shakespeareFileReload(javascriptSettings, path, *scopes, **names)
+
+
+js = julius
+jsFile = juliusFile
+jsFileReload = juliusFileReload
+juliusFileDebug = juliusFileReload
+jsFileDebug = juliusFileReload
+
+
+def juliusUsedIdentifiers(s: str) -> (Deref; VarType)[] =
+    """
+    juliusUsedIdentifiers :: String -> [(Deref, VarType)]
+    """
+    shakespeareUsedIdentifiers(defaultShakespeareSettings, s)
+
+
+__all__ = [
+    "js",
+    "julius",
+    "juliusFile",
+    "jsFile",
+    "juliusFileDebug",
+    "jsFileDebug",
+    "juliusFileReload",
+    "jsFileReload",
+    "JavascriptUrl",
+    "Javascript",
+    "RawJavascript",
+    "toJavascript",
+    "rawJS",
+    "renderJavascript",
+    "renderJavascriptUrl",
+    "javascriptSettings",
+    "juliusUsedIdentifiers",
+    "asJavascriptUrl",
+]

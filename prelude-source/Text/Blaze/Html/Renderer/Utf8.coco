@@ -1,0 +1,13 @@
+"""
+Text.Blaze.Html.Renderer.Utf8 (the blaze-html package): what
+prelude.Text.Blaze.Renderer.Utf8 has for HTML.
+"""
+
+from prelude.Text.Blaze.Renderer.Utf8 import (
+    renderHtml,
+    renderHtmlBuilder,
+    renderHtmlToByteStringIO,
+)
+
+
+__all__ = ["renderHtmlBuilder", "renderHtml", "renderHtmlToByteStringIO"]

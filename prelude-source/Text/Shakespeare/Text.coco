@@ -1,0 +1,151 @@
+"""
+Text.Shakespeare.Text (the shakespeare package): templates of plain text.
+
+    stext("Dear #{name},\\n\\nYour balance is #{balance}.", locals())
+
+    text        a TextUrl, a function of what renders its URLs, @{url}
+    stext       a str, which st and lt are as well
+    sbt, lbt    a str, without what's before the | in every line but the first
+    codegen     a str, with ~{x}, *{url}, and &{template}, for code that has
+                many #s and @s in it
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Text.Shakespeare import (
+    defaultShakespeareSettings,
+    RenderUrl,
+    shakespeareFile,
+    shakespeareFileReload,
+    shakespeareFromString,
+)
+from prelude.Text.Shakespeare.Base import Scope
+
+
+#: type TextUrl url = RenderUrl url -> Builder
+type TextUrl[U] = RenderUrl[U] -> str
+
+
+def renderTextUrl[U](render: RenderUrl[U], template: TextUrl[U]) -> str =
+    """
+    renderTextUrl :: RenderUrl url -> TextUrl url -> TL.Text
+    """
+    template(render)
+
+
+case def toText:
+    """
+    toText :: ToText a => a -> Builder
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toText__") = method(x, "__toText__")()
+    case(s `isinstance` str) = s
+    case(n `isinstance` int if not n `isinstance` bool) = str(n)
+    case(x) = noInstance("ToText", x)
+
+
+_settings = defaultShakespeareSettings._replace(toBuilder=toText)
+_strict_settings = _settings._replace(justVarInterpolation=True)
+_codegen_settings = _strict_settings._replace(varChar="~", urlChar="*", intChar="&")
+
+
+def _drop_bars(s: str) -> str =
+    "".join(
+        line + "\n"
+        for line in (*lines[:1], *(line.partition("|")[2] for line in lines[1:-1]))
+    ) where:
+        lines = s.replace("\r\n", "\n").split("\n")
+
+
+def text(s: str, /, *scopes: Scope, **names: T.Any) -> TextUrl[T.Any] =
+    """
+    text :: QuasiQuoter
+    """
+    shakespeareFromString(_settings, s.replace("\r", ""), *scopes, **names)
+
+
+def textFile(path: str, /, *scopes: Scope, **names: T.Any) -> TextUrl[T.Any] =
+    """
+    textFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(_settings, path, *scopes, **names)
+
+
+def textFileReload(path: str, /, *scopes: Scope, **names: T.Any) -> TextUrl[T.Any] =
+    """
+    textFileReload :: FilePath -> Q Exp
+    """
+    shakespeareFileReload(_settings, path, *scopes, **names)
+
+
+textFileDebug = textFileReload
+
+
+def stext(s: str, /, *scopes: Scope, **names: T.Any) -> str =
+    """
+    stext :: QuasiQuoter
+    """
+    shakespeareFromString(_strict_settings, s, *scopes, **names)
+
+
+st = stext
+lt = stext
+
+
+def stextFile(path: str, /, *scopes: Scope, **names: T.Any) -> str =
+    """
+    stextFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(_strict_settings, path, *scopes, **names)
+
+
+def sbt(s: str, /, *scopes: Scope, **names: T.Any) -> str =
+    """
+    sbt :: QuasiQuoter
+    """
+    _drop_bars(stext(s, *scopes, **names))
+
+
+lbt = sbt
+
+
+def codegen(s: str, /, *scopes: Scope, **names: T.Any) -> str =
+    """
+    codegen :: QuasiQuoter
+    """
+    shakespeareFromString(_codegen_settings, s, *scopes, **names)
+
+
+codegenSt = codegen
+
+
+def codegenFile(path: str, /, *scopes: Scope, **names: T.Any) -> str =
+    """
+    codegenFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(_codegen_settings, path, *scopes, **names)
+
+
+codegenFileReload = codegenFile
+
+
+__all__ = [
+    "TextUrl",
+    "toText",
+    "renderTextUrl",
+    "stext",
+    "stextFile",
+    "text",
+    "textFile",
+    "textFileDebug",
+    "textFileReload",
+    "st",
+    "lt",
+    "sbt",
+    "lbt",
+    "codegen",
+    "codegenSt",
+    "codegenFile",
+    "codegenFileReload",
+]

@@ -1,0 +1,232 @@
+"""
+Text.Internal.CssCommon (the shakespeare package): colors and sizes, for
+templates to put into stylesheets.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.types import error
+from prelude.Text.Internal.Css import CssUrl, renderCss
+from prelude.Text.Printf import printfString
+from prelude.Text.Shakespeare import RenderUrl
+
+
+def renderCssUrl[U](render: RenderUrl[U], css: CssUrl[U]) -> str =
+    """
+    renderCssUrl :: (url -> [(Text, Text)] -> Text) -> CssUrl url -> TL.Text
+    """
+    renderCss(css(render))
+
+
+data Color(red: int, green: int, blue: int):
+    """
+    data Color = Color Word8 Word8 Word8
+    """
+
+    def __toCss__(self) -> str = (
+        "#" + digits[::2] if digits[::2] == digits[1::2] else "#" + digits
+    ) where:
+        digits = f"{self.red:02X}{self.green:02X}{self.blue:02X}"
+
+
+#: colorRed :: Color
+colorRed = Color(255, 0, 0)
+#: colorBlack :: Color
+colorBlack = Color(0, 0, 0)
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union AbsoluteUnit:
+    """
+    data AbsoluteUnit = Centimeter | Inch | Millimeter | Pica | Point
+    """
+    data Centimeter()
+    data Inch()
+    data Millimeter()
+    data Pica()
+    data Point()
+
+
+case def _unit:
+    """How many centimeters a unit is, and its name in CSS."""
+    type(unit: AbsoluteUnit) -> (Fraction; str)
+    case(Centimeter()) = (Fraction(1), "cm")
+    case(Inch()) = (Fraction(254, 100), "in")
+    case(Millimeter()) = (Fraction(1, 10), "mm")
+    case(Pica()) = (Fraction(254 * 12, 7200), "pc")
+    case(Point()) = (Fraction(254, 7200), "pt")
+
+
+union CssSize:
+    """
+    The sizes, which all work as numbers: sizes of the same type can be added,
+    subtracted, multiplied, divided, and compared, and a number stands for
+    that many of them (or for a fraction of 1, for a PercentageSize, or for
+    centimeters, for an AbsoluteSize).
+
+        data AbsoluteSize = AbsoluteSize { absoluteSizeUnit :: AbsoluteUnit, absoluteSizeValue :: Rational }
+        data PercentageSize = PercentageSize { percentageSizeValue :: Rational }
+        newtype EmSize = EmSize Rational
+        newtype ExSize = ExSize Rational
+        newtype PixelSize = PixelSize Rational
+    """
+
+    data AbsoluteSize(
+        absoluteSizeUnit: AbsoluteUnit,
+        absoluteSizeValue: int | float | Fraction,
+    )
+
+    data PercentageSize(percentageSizeValue: int | float | Fraction)
+    data EmSize(emSizeValue: int | float | Fraction)
+    data ExSize(exSizeValue: int | float | Fraction)
+    data PixelSize(pixelSizeValue: int | float | Fraction)
+
+    with:
+        def __str__(self) -> str = _shown(T.cast(CssSize, self))
+
+        def __repr__(self) -> str = str(self)
+
+        def __show__(self) -> str = str(self)
+
+        def __toCss__(self) -> str = str(self)
+
+        def __add__(self, other: T.Any) -> T.Any = _with_numbers(self, other, (+))
+
+        def __radd__(self, other: T.Any) -> T.Any = _with_numbers(
+            self, other, (x, y) => y + x
+        )
+
+        def __sub__(self, other: T.Any) -> T.Any = _with_numbers(self, other, (-))
+
+        def __rsub__(self, other: T.Any) -> T.Any = _with_numbers(
+            self, other, (x, y) => y - x
+        )
+
+        def __mul__(self, other: T.Any) -> T.Any = _with_numbers(self, other, (*))
+
+        def __rmul__(self, other: T.Any) -> T.Any = _with_numbers(
+            self, other, (x, y) => y * x
+        )
+
+        def __truediv__(self, other: T.Any) -> T.Any = _with_numbers(self, other, (/))
+
+        def __rtruediv__(self, other: T.Any) -> T.Any = _with_numbers(
+            self, other, (x, y) => y / x
+        )
+
+        def __neg__(self) -> T.Any = _with_numbers(self, 0, (x, _) => -x)
+
+        def __abs__(self) -> T.Any = _with_numbers(self, 0, (x, _) => abs(x))
+
+        def __eq__(self, other: T.Any) -> bool = (
+            type(self) is type(other) and self[-1] == other[-1]
+        )
+
+        def __hash__(self) -> int = hash((type(self), self[-1]))
+
+        def __lt__(self, other: T.Any) -> bool = _compared(self, other, (<))
+
+        def __le__(self, other: T.Any) -> bool = _compared(self, other, (<=))
+
+        def __gt__(self, other: T.Any) -> bool = _compared(self, other, (>))
+
+        def __ge__(self, other: T.Any) -> bool = _compared(self, other, (>=))
+
+
+case def _shown:
+    type(size: CssSize) -> str
+    case(AbsoluteSize(unit, x)) =
+        _number(x / rate) + name where:
+            rate, name = _unit(unit)
+    case(PercentageSize(x)) = _number(x * 100) + "%"
+    case(EmSize(x)) = _number(x) + "em"
+    case(ExSize(x)) = _number(x) + "ex"
+    case(PixelSize(x)) = _number(x) + "px"
+
+
+def _number(x: int | float | Fraction) -> str = printfString("%f", float(x))
+
+
+def _with_numbers(
+    size: T.Any,
+    other: T.Any,
+    func: (T.Any, T.Any) -> T.Any,
+) -> T.Any:
+    """A size of the same type (and unit) as the first one."""
+    if type(other) is type(size):
+        return type(size)(*size[:-1], func(size[-1], other[-1]))
+    if other `isinstance` (int, float, Fraction):
+        return type(size)(*size[:-1], func(size[-1], other))
+    return NotImplemented
+
+
+def _compared(size: T.Any, other: T.Any, func: (T.Any, T.Any) -> bool) -> bool = (
+    func(size[-1], other[-1]) if type(other) is type(size) else NotImplemented
+)
+
+
+def absoluteSize(unit: AbsoluteUnit, value: int | float | Fraction) -> AbsoluteSize =
+    """
+    absoluteSize :: AbsoluteUnit -> Rational -> AbsoluteSize
+    """
+    AbsoluteSize(unit, Fraction(value) * _unit(unit)[0])
+
+
+def percentageSize(value: int | float | Fraction) -> PercentageSize =
+    """
+    percentageSize :: Rational -> PercentageSize
+    -- of a percentage: 100 is all of it
+    """
+    PercentageSize(Fraction(value) / 100)
+
+
+_SIZES: T.Dict[str, Fraction -> CssSize] = {
+    "cm": absoluteSize$(Centimeter()),
+    "em": EmSize,
+    "ex": ExSize,
+    "in": absoluteSize$(Inch()),
+    "mm": absoluteSize$(Millimeter()),
+    "pc": absoluteSize$(Pica()),
+    "pt": absoluteSize$(Point()),
+    "px": PixelSize,
+    "%": percentageSize,
+}
+
+
+def mkSize(s: str) -> CssSize =
+    """
+    mkSize :: String -> ExpQ
+    -- mkSize("1.5em") is EmSize(1.5)
+    """
+    (
+        _SIZES[unit](Fraction(number))
+        if unit in _SIZES
+        else error("In mkSize, invalid unit: " + unit)
+    ) where:
+        number = s.rstrip("%abcdefghijklmnopqrstuvwxyz ")
+        unit = s[len(number) :]
+
+
+__all__ = [
+    "renderCssUrl",
+    "Color",
+    "colorRed",
+    "colorBlack",
+    "mkSize",
+    "AbsoluteUnit",
+    "Centimeter",
+    "Inch",
+    "Millimeter",
+    "Pica",
+    "Point",
+    "CssSize",
+    "AbsoluteSize",
+    "absoluteSize",
+    "EmSize",
+    "ExSize",
+    "PercentageSize",
+    "percentageSize",
+    "PixelSize",
+]

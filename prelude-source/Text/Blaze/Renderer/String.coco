@@ -1,0 +1,20 @@
+"""
+Text.Blaze.Renderer.String (the blaze-markup package): markup as a String. Any
+bytes in it become one character each, as in Haskell.
+"""
+
+from prelude.Text.Blaze.Internal import Markup
+from prelude.Text.Blaze.Renderer.Text import renderMarkupWith
+
+
+def renderMarkup(m: Markup) -> str =
+    """
+    renderMarkup :: Markup -> String
+    """
+    renderMarkupWith(.decode("latin-1"), m)
+
+
+renderHtml = renderMarkup
+
+
+__all__ = ["renderMarkup", "renderHtml"]

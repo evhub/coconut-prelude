@@ -1,0 +1,191 @@
+"""
+Text.Lucius (the shakespeare package): CSS templates, with nested blocks,
+variables, and mixins.
+
+    lucius('''
+        @dark: #222;
+        .menu {
+            background: #{dark};
+            a {
+                color: #{linkColor};
+                &:hover { background-image: url(@{StaticR "a.png"}); }
+            }
+            ^{rounded "4px"}
+        }
+    ''', locals(), globals())
+
+The blocks inside of .menu turn into .menu a and .menu a:hover. rounded is a
+Mixin, or here a function that makes one with luciusMixin: attributes and blocks
+to put into any block. Its attributes come after the block's own, unless it's
+made with Text.Lucius.Ordered, where they stay where they are.
+"""
+
+import typing as T
+
+from prelude.base.types import Either
+from prelude.Text.Internal.Css import (
+    Css,
+    CssUrl,
+    toCss,
+    renderCss,
+    Mixin,
+    TopLevelResolved,
+    TopLevelUnresolved,
+)
+from prelude.Text.Internal.CssCommon import (
+    renderCssUrl,
+    Color,
+    colorRed,
+    colorBlack,
+    mkSize,
+    AbsoluteUnit,
+    Centimeter,
+    Inch,
+    Millimeter,
+    Pica,
+    Point,
+    AbsoluteSize,
+    absoluteSize,
+    EmSize,
+    ExSize,
+    PercentageSize,
+    percentageSize,
+    PixelSize,
+)
+from prelude.Text.Internal.Lucius import (
+    css_from_string,
+    css_reloading,
+    css_used,
+    mixin_from_string,
+    css_runtime,
+    css_runtime_rendered,
+    RTNames,
+    RTValue,
+    RTVMixin,
+    RTVRaw,
+    parseTopLevels as _parseTopLevels,
+    Unordered,
+)
+from prelude.Text.Parsec import Parsec
+from prelude.Text.Shakespeare import VarType
+from prelude.Text.Shakespeare.Base import Deref, Scope, read_template
+
+
+def lucius(s: str, /, *scopes: Scope, **names: T.Any) -> CssUrl[T.Any] =
+    """
+    lucius :: QuasiQuoter
+    """
+    css_from_string(Unordered(), s, scopes, names)
+
+
+def luciusFile(path: str, /, *scopes: Scope, **names: T.Any) -> CssUrl[T.Any] =
+    """
+    luciusFile :: FilePath -> Q Exp
+    """
+    css_from_string(Unordered(), read_template(path), scopes, names)
+
+
+def luciusFileReload(path: str, /, *scopes: Scope, **names: T.Any) -> CssUrl[T.Any] =
+    """
+    luciusFileReload :: FilePath -> Q Exp
+    -- reads the file each time it's rendered, and keeps the result readable
+    """
+    css_reloading(Unordered(), ident, path, scopes, names)
+
+
+luciusFileDebug = luciusFileReload
+
+
+def luciusMixin(s: str, /, *scopes: Scope, **names: T.Any) -> Mixin =
+    """
+    luciusMixin :: QuasiQuoter
+    """
+    mixin_from_string(Unordered(), s, scopes, names)
+
+
+def luciusUsedIdentifiers(s: str) -> (Deref; VarType)[] =
+    """
+    luciusUsedIdentifiers :: String -> [(Deref, VarType)]
+    """
+    css_used(Unordered(), s)
+
+
+def parseTopLevels() -> Parsec[TopLevelUnresolved[]] =
+    """
+    parseTopLevels :: Parser [TopLevel]
+    """
+    _parseTopLevels(Unordered())
+
+
+def luciusRT(s: str, names: (str; str)[]) -> Either[str, str] =
+    """
+    luciusRT :: TL.Text -> [(Text, Text)] -> Either String TL.Text
+    -- a template from anywhere, which can only use the names it's given
+    """
+    css_runtime_rendered(Unordered(), s, False, [(k, RTVRaw(v)) for k, v in names])
+
+
+def luciusRT_(
+    s: str,
+) -> Either[str, (str; str)[] -> Either[str, TopLevelResolved[]]] =
+    """
+    luciusRT' :: TL.Text -> Either String ([(Text, Text)] -> Either String [TopLevel])
+    """
+    css_runtime(Unordered(), s).__fmap__(
+        run => (names) => run([(k, RTVRaw(v)) for k, v in names])
+    )
+
+
+def luciusRTMinified(s: str, names: (str; str)[]) -> Either[str, str] =
+    """
+    luciusRTMinified :: TL.Text -> [(Text, Text)] -> Either String TL.Text
+    """
+    css_runtime_rendered(Unordered(), s, True, [(k, RTVRaw(v)) for k, v in names])
+
+
+def luciusRTMixin(s: str, minify: bool, names: RTNames) -> Either[str, str] =
+    """
+    luciusRTMixin :: TL.Text -> Bool -> [(Text, RTValue)] -> Either String TL.Text
+    """
+    css_runtime_rendered(Unordered(), s, minify, names)
+
+
+__all__ = [
+    "lucius",
+    "luciusFile",
+    "luciusFileDebug",
+    "luciusFileReload",
+    "luciusMixin",
+    "luciusUsedIdentifiers",
+    "luciusRT",
+    "luciusRT_",
+    "luciusRTMinified",
+    "luciusRTMixin",
+    "RTValue",
+    "RTVRaw",
+    "RTVMixin",
+    "parseTopLevels",
+    "Css",
+    "CssUrl",
+    "toCss",
+    "renderCss",
+    "renderCssUrl",
+    "Color",
+    "colorRed",
+    "colorBlack",
+    "mkSize",
+    "AbsoluteUnit",
+    "Centimeter",
+    "Inch",
+    "Millimeter",
+    "Pica",
+    "Point",
+    "AbsoluteSize",
+    "absoluteSize",
+    "EmSize",
+    "ExSize",
+    "PercentageSize",
+    "percentageSize",
+    "PixelSize",
+    "Mixin",
+]

@@ -1,0 +1,13 @@
+"""
+Text.Blaze.XHtml5.Attributes (the blaze-html package): the attributes of
+XHTML 5, as functions from their values, which are anything that
+prelude.Text.Blaze's toValue takes: class_("note"), colspan(2).
+"""
+
+import prelude.Text.Blaze.Html5.Attributes as _Base
+from prelude.Text.Blaze.Html5.Attributes import *  # type: ignore  # NOQA (re-exported)
+
+
+__all__ = [
+    *_Base.__all__,
+]

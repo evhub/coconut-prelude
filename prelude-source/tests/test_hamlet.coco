@@ -1,0 +1,775 @@
+'''
+Tests for Text.Hamlet (the shakespeare package's own, in Haskell).
+'''
+
+import typing as T
+from types import SimpleNamespace
+from urllib.parse import quote_plus
+
+import pytest
+
+from prelude.base.classes import mappend
+from prelude.base.io import unIO
+from prelude.base.operators import operator >>>=
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Text.Blaze.Html import Html, preEscapedString, string
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.Hamlet import (
+    HtmlUrl,
+    defaultHamletSettings,
+    hamlet,
+    hamletFile,
+    hamletFileReload,
+    ihamlet,
+    ihamletFile,
+    ihamletFileReload,
+    shamlet,
+    shamletFile,
+    toAttributes,
+    xhamlet,
+    xhamletFile,
+    xshamlet,
+)
+from prelude.Text.Hamlet.Parse import parseDoc
+import prelude.Text.Hamlet.RT as RT
+from prelude.Text.Hamlet.Runtime import (
+    parseHamletTemplate,
+    readHamletTemplateFile,
+    renderHamletTemplate,
+    toHamletData,
+)
+from prelude.Text.Shakespeare.Base import (
+    DerefBranch,
+    DerefIdent,
+    DerefIntegral,
+    DerefString,
+    flattenDeref,
+    parseDeref,
+)
+from prelude.Text.Parsec import parse
+import prelude.Data.List as L  # NOQA (templates use it)
+from prelude.tests.helpers import raised
+
+
+data Home()
+data SubUrl()
+data Sub(sub: SubUrl)
+data Pair(first: str, second: int)
+data ARecord(field1: int, field2: bool)
+data Hello()
+data Goodbye()
+data ExampleModal(modalHeader: T.Any, modalContent: T.Any)
+
+
+def render(url: T.Any, query: (str; str)[]) -> str =
+    path + (
+        "?" + "&".join(f"{quote_plus(k)}={quote_plus(v)}" for k, v in query)
+        if query
+        else ""
+    ) where:
+        path = "url" if url == Home() else "suburl"
+
+
+def translate(msg: T.Any) -> Html =
+    preEscapedString("Hola" if msg == Hello() else "Adios")
+
+
+def shown(template: HtmlUrl[T.Any]) -> str = renderHtml(template(render))
+
+
+class TheArg:
+    """What Haskell's tests call theArg."""
+    var = string("<var>")
+    url = Home()
+    embed = staticmethod(hamlet("embed"))
+    true = True
+    false = False
+    \nothing = nothing
+    just = Just("just")
+    urlParams = (Home(), [("foo", "bar"), ("foo1", "bar1")])
+
+    @property
+    def getArg(self) -> T.Self = self
+
+    @property
+    def \list(self) -> T.Any = [self, self, self]
+
+
+theArg = TheArg()
+HamletTestTypes = SimpleNamespace(ARecord=ARecord)
+_scope = globals()
+
+
+# Each has the expected result, the template, and the names that it uses:
+CASES: (str; str; T.Dict[str, T.Any])[] = [
+    ("", "", {}),
+    ("some static content", "some static content", {}),
+    (
+        '<p class="foo"><div id="bar">baz</div></p>',
+        "\n$newline text\n<p .foo>\n  <#bar>baz\n",
+        {},
+    ),
+    (
+        '<p class="foo.bar"><div id="bar">baz</div></p>',
+        "\n$newline text\n<p class=foo.bar>\n  <#bar>baz\n",
+        {},
+    ),
+    ("&lt;var&gt;", "#{var theArg}", {}),
+    ("&lt;var&gt;", "#{var (getArg (getArg (getArg theArg)))}", {}),
+    ("url", "@{url theArg}", {}),
+    ("url", "@{url (getArg (getArg (getArg theArg)))}", {}),
+    ("embed", "^{embed theArg}", {}),
+    ("embed", "^{embed (getArg (getArg (getArg theArg)))}", {}),
+    ("if", "\n$if true theArg\n    if\n", {}),
+    ("if", "\n$if true (getArg (getArg (getArg theArg)))\n    if\n", {}),
+    ("else", "\n$if false theArg\n    if\n$else\n    else\n", {}),
+    (
+        "elseif",
+        "\n$if false theArg\n    if\n$elseif true theArg\n    elseif\n$else\n    else\n",
+        {},
+    ),
+    (
+        "elseif",
+        "\n$if false(getArg(getArg(getArg theArg)))\n    if\n"
+        + "$elseif true(getArg(getArg(getArg theArg)))\n    elseif\n$else\n    else\n",
+        {},
+    ),
+    ("xxx", "\n$forall _x <- (theArg.list)\n    x\n", {}),
+    ("urlurlurl", "\n$forall x <-  (getArg(getArg theArg)).list\n    @{url x}\n", {}),
+    ("it's embedded", "\n$with n <- embed theArg\n    it's ^{n}ded\n", {}),
+    (
+        "it's embedded",
+        "\n$with n <- embed theArg, m <- true theArg\n    $if m\n        it's ^{n}ded\n",
+        {},
+    ),
+    ("it's  , something", "\n$with n <- \" , something\"\n    it's #{n}\n", {}),
+    (
+        "it's  , something",
+        "\n$with n <- \" , something\", y <- n\n    it's #{y}\n",
+        {},
+    ),
+    ("<script></script>\n", "<script>", {}),
+    ("<meta>\n", "<meta>", {}),
+    ("<input>\n", "<input>", {}),
+    ('<div class="foo bar"></div>\n', "<.foo.bar>", {}),
+    ("<meta 1 2 3>\n", "<meta 1 2 3>", {}),
+    ("", "\n$maybe _n <- nothing theArg\n    nothing\n", {"nothing": .nothing}),
+    (
+        "nothing",
+        "\n$maybe _n <- theArg.nothing\n    something\n$nothing\n    nothing\n",
+        {},
+    ),
+    ("it's just", "\n$maybe n <- just theArg\n    it's #{n}\n", {}),
+    ("url", "@{Home}", {}),
+    ("suburl", "@{Sub SubUrl}", {}),
+    (
+        "<raw text>",
+        "#{preEscapedString text}",
+        {"text": "<raw text>"},
+    ),
+    ("url?foo=bar&amp;foo1=bar1", "@?{urlParams theArg}", {}),
+    (
+        "#this is raw\n ",
+        "\n$newline never\n\\#this is raw\n\\\n\\ \n",
+        {},
+    ),
+    ("$@^", "\\$@^", {}),
+    ("", "$if True", {}),
+    ("", "$maybe _x <- Nothing", {}),
+    ("", "$forall _x <- emptyList", {"emptyList": []}),
+    ("<select></select>\n", "<select :False:selected>", {}),
+    ("<select selected></select>\n", "<select :True:selected>", {}),
+    ('<meta var="foo:bar">\n', "<meta var=foo:bar>", {}),
+    ("<select selected></select>\n", "<select :true theArg:selected>", {}),
+    ("עִבְרִי", "עִבְרִי", {}),
+    (
+        "url?foo=bar&amp;foo1=bar1",
+        "\n$maybe x <- Just urlParams\n    @?{x theArg}\n",
+        {"urlParams": .urlParams},
+    ),
+    (
+        "trailing space \ndollar sign #",
+        "\n$newline never\ntrailing space #\n\\\ndollar sign #\\\n",
+        {},
+    ),
+    (
+        '<span style="height:100%">foo</span>',
+        "\n$newline never\n<span style=height:100%>foo\n",
+        {},
+    ),
+    (
+        '<input type="submit" value="Submit response">',
+        '\n$newline never\n<input type=submit value="Submit response">\n',
+        {},
+    ),
+    ('<div class="&lt;var&gt;"></div>\n', "<.#{var theArg}>", {}),
+    ('<div id="&lt;var&gt;"></div>\n', "<##{var theArg}>", {}),
+    ('<div f="&lt;var&gt;"></div>\n', "< f=#{var theArg}>", {}),
+    (
+        "&lt;string&gt; <html>",
+        "#{str} #{html}",
+        {"str": "<string>", "html": preEscapedString("<html>")},
+    ),
+    (
+        "<table><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table>",
+        """
+$newline never
+<table>
+  <tbody>
+    $forall user <- users
+        <tr>
+         <td>#{user}
+""",
+        {"users": ["1", "2"]},
+    ),
+    (
+        '<select id="foo" name="foo"><option selected></option>'
+        + '<option value="true">Yes</option><option value="false">No</option></select>',
+        """
+$newline never
+<select #"#{name}" name=#{name}>
+    <option :isBoolBlank val:selected>
+    <option value=true :isBoolTrue val:selected>Yes
+    <option value=false :isBoolFalse val:selected>No
+""",
+        {
+            "name": "foo",
+            "val": 5,
+            "isBoolBlank": x => True,
+            "isBoolTrue": x => False,
+            "isBoolFalse": x => False,
+        },
+    ),
+    ("", "        ", {}),
+    ("eg: 5, $6, €7.01, £75", "#{foo}", {"foo": "eg: 5, $6, €7.01, £75"}),
+    ("xy", "#{(plus x) y}", {"plus": (+), "x": "x", "y": "y"}),
+    ("xxy", "#{plus (plus x x) y}", {"plus": (+), "x": "x", "y": "y"}),
+    (
+        "123",
+        "\n$forall x <- (id id id id alist)\n    #{x}\n",
+        {"alist": ["1", "2", "3"], "id": ident},
+    ),
+    ("123", "#{show 123}", {}),
+    ("123.456", "#{show 123.456}", {}),
+    ("-123", "#{show -123}", {}),
+    ("-123.456", "#{show -123.456}", {}),
+    (
+        "",
+        "\n$if   True   \n$elseif   False   \n$else   \n$maybe x <-   Nothing    \n"
+        + "$nothing  \n$forall   x     <-   empty       \n",
+        {"empty": []},
+    ),
+    ("foo", ' \n    $with (a,b) <- ("foo","bar")\n      #{a}\n   ', {}),
+    ("url", " \n    $with (a,b) <- (Home,Home)\n      @{a}\n   ", {}),
+    ("url", " \n    $with p <- (Home,[])\n      @?{p}\n   ", {}),
+    (
+        "1 2 3 4 5 61 2 3 4 5 6",
+        """
+    $with ((a,b),Just c, () ,True,d@[[e],[f,g]]) <- z
+      $forall h <- d
+        #{a} #{b} #{c} #{e} #{f} #{g}
+    """,
+        {"z": ((1, 2), Just(3), (), True, [[4], [5, 6]])},
+    ),
+    (
+        "10",
+        "\n    $with ARecord { field1, field2 = True } <- z\n        #{field1}\n    ",
+        {"z": ARecord(10, True)},
+    ),
+    (
+        "10 True",
+        "\n    $with ARecord {..} <- z\n        #{field1} #{field2}\n    ",
+        {"z": ARecord(10, True)},
+    ),
+    (
+        "10",
+        "\n    $with ARecord {field2 = True, ..} <- z\n        #{field1}\n    ",
+        {"z": ARecord(10, True)},
+    ),
+    (
+        "10\nTrue",
+        "\n    $case z\n      $of ARecord { field1, field2 = x }\n        #{field1}\n        #{x}\n    ",
+        {"z": ARecord(10, True)},
+    ),
+    ("", "$# this is a comment\n$# another comment\n$#a third one", {}),
+    ("<p>foo</p>\n", "\n<p>\n\n    foo\n\n\n", {}),
+    (
+        '<p class="foo" height="100"><span id="bar" width="50">HELLO</span></p>',
+        '\n$newline never\n<p.foo height="100">\n    <span #bar width=50>HELLO\n',
+        {},
+    ),
+    (
+        "oof oof 3.14 -5",
+        "\n$newline never\n#{Data.List.reverse foo} #\n#{L.reverse foo} #\n#{show 3.14} #{show -5}",
+        {"foo": "foo"},
+    ),
+    ("#{@{^{", "#\\{@\\{^\\{", {}),
+    ("2", "#{ show $ fst $ snd val }", {"val": (1, (2, 3))}),
+    ("2", "#{ show $ fst $ snd $ val}", {"val": (1, (2, 3))}),
+    ("1", "#{ show $ const 1 2 }", {}),
+    ("///", "///", {}),
+    ("string", '#{"string"}', {}),
+    ("gnirts", '#{L.reverse $ id "string"}', {"id": ident}),
+    ("str&quot;ing", '#{"str\\"ing"}', {}),
+    ("str&lt;ing", '#{"str<ing"}', {}),
+    ("3", "#{show $ (+) 1 2}", {}),
+    ("6", "#{show $ sum $ (:) 1 ((:) 2 [3])}", {}),
+    ("5", "#{show $ (4 + 5) - (2 + 2)}", {}),
+    ("5", "#{show ((+) 1 1 + 3)}", {}),
+    (
+        "<p>1</p><p>2 not ignored</p>",
+        "\n$newline never\n<p>1\n<!-- ignored comment -->\n<p>\n    2\n"
+        + "    <!-- ignored --> not ignored<!-- ignored -->\n",
+        {},
+    ),
+    ("<!--# SSI -->", "<!--# SSI -->", {}),
+    (
+        "justnothing",
+        """
+$maybe user <- muser
+    $maybe profile <- mprof
+        First two are Just
+        $maybe desc <- m3
+            \\ and left us a description:
+            <p>#{desc}
+        $nothing
+        and has left us no description.
+    $nothing
+        justnothing
+$nothing
+    <h1>No such Person exists.
+   """,
+        {"muser": Just("User"), "mprof": nothing, "m3": nothing},
+    ),
+    (
+        "5",
+        "\n            $maybe HamletTestTypes.ARecord x y <- Just $ ARecord 5 True\n                \\#{x}\n        ",
+        {},
+    ),
+    (
+        "5",
+        "\n            $maybe HamletTestTypes.ARecord {..} <- Just $ ARecord 5 True\n                \\#{field1}\n        ",
+        {},
+    ),
+    ('<p class="current"></p>\n', "<p :False:.ignored :True:.current>", {}),
+    (
+        '<p class="1 3 2 4"></p>\n',
+        "<p :True:.1 :True:class=2 :False:.a :False:class=b .3 class=4>",
+        {},
+    ),
+    ('<p class="foo bar baz"></p>\n', "<p class=foo class=bar class=baz>", {}),
+    ("12345", "\n$forall x <- set\n  #{x}\n", {"set": s{1, 2, 3, 4, 5}}),
+    (
+        "<h1>url</h1>\n<p>EMBEDDED</p>\n",
+        "\n  <h1>@{Home}\n  ^{embed}\n  ",
+        {"embed": hamlet("<p>EMBEDDED")},
+    ),
+    (
+        "<dl><dt>Michael</dt><dd>26</dd><dt>Miriam</dt><dd>25</dd></dl>",
+        "\n$newline never\n<dl>\n    $forall (name, age) <- people\n        <dt>#{name}\n        <dd>#{show age}\n",
+        {"people": [("Michael", 26), ("Miriam", 25)]},
+    ),
+    (
+        "<ul><li>1</li><li>2</li><li>3</li></ul>",
+        "\n$newline never\n<ul>\n    $forall num <- [1, 2, 3]\n        <li>#{show num}\n",
+        {},
+    ),
+    (
+        "<ul><li>1</li><li>2</li><li>3</li></ul>",
+        """
+$newline never
+<ul>
+    $case example
+        $of (:) x xs
+            <li>#{x}
+            $forall y <- xs
+                <li>#{y}
+""",
+        {"example": [1, 2, 3]},
+    ),
+    (
+        '<!DOCTYPE html>\n<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">\n',
+        "\n$newline never\n$doctype 5\n$doctype strict\n",
+        {},
+    ),
+    (
+        "<br><br><br><br>",
+        """
+$newline never
+$case nothing
+    $of Just val
+    $of Nothing
+        <br>
+$case justTrue
+    $of Just val
+        $if val
+            <br>
+    $of Nothing
+$case (Just $ not False)
+    $of Nothing
+    $of Just val
+        $if val
+            <br>
+$case Nothing
+    $of Just val
+    $of _
+        <br>
+""",
+        {"nothing": nothing, "justTrue": Just(True)},
+    ),
+    (
+        "<br>\n<br>\n",
+        """
+$newline always
+$case url1
+    $of Home
+        <br>
+    $of _
+$case url2
+    $of Sub sub
+        $case sub
+            $of SubUrl
+                <br>
+    $of Home
+""",
+        {"url1": Home(), "url2": Sub(SubUrl())},
+    ),
+    (
+        "<dl><dt>Michael</dt><dd>26</dd><dt>Miriam</dt><dd>25</dd></dl>",
+        "\n$newline text\n<dl>\n    $forall Pair name age <- people\n        <dt>#{name}\n        <dd>#{show age}\n",
+        {"people": [Pair("Michael", 26), Pair("Miriam", 25)]},
+    ),
+    (
+        '<foo bar="baz" bin="bin">content</foo>\n',
+        "\n<foo bar=baz\n     bin=bin>content\n",
+        {},
+    ),
+    (
+        '<foo bar="baz" bin="&lt;&gt;&quot;&amp;">content</foo>\n',
+        "\n<foo *{attrs}>content\n",
+        {"attrs": [("bar", "baz"), ("bin", '<>"&')]},
+    ),
+    ('<foo bar="" baz bin=""></foo>\n', '<foo bar="" baz bin=>', {}),
+    (
+        '<button data-bind="enable: someFunction() > 5">hello</button>\n',
+        '<button data-bind="enable: someFunction() > 5">hello',
+        {},
+    ),
+    ("<!DOCTYPE html>\n", "<!DOCTYPE html>", {}),
+    (
+        "<p>foo</p>\n<pre>bar\nbaz\nbin</pre>\n",
+        "\n$newline always\n<p>foo\n<pre>\n    bar\n    baz\n    bin\n",
+        {},
+    ),
+    (
+        "<p>foo</p><pre>barbazbin</pre>",
+        "\n$newline always\n<p>foo#\n<pre>#\n    bar#\n    baz#\n    bin#\n",
+        {},
+    ),
+    (
+        "<p>foo</p><pre>bar\nbaz\nbin</pre>",
+        "\n$newline never\n<p>foo\n<pre>\n    bar\n    \\\n    baz\n    \\\n    bin\n",
+        {},
+    ),
+    (
+        "<p>foo</p><pre>bar\nbaz\nbin</pre>",
+        "\n    $newline never\n    <p>foo\n    <pre>\n        bar\n        \\\n        baz\n        \\\n        bin\n",
+        {},
+    ),
+    (
+        "<p>Many</p>\n",
+        "\n$case num\n    $of 1\n        <p>1\n    $of 2\n        <p>2\n    $of _\n        <p>Many\n",
+        {"num": 3},
+    ),
+    ("<i>foo</i>\n", "<i :False:.not-present>foo", {}),
+    ("<i>foo</i>\n", "<i :False:.not-present :False:.also-not-here>foo", {}),
+    (
+        '<i class="present">foo</i>\n',
+        "<i :False:.not-present :True:.present>foo",
+        {},
+    ),
+    (
+        "foo",
+        "\n                $if True && True\n                    foo\n                $else\n                    bar\n            ",
+        {},
+    ),
+    (
+        '<a href="[]">foo</a>\n<a href="[1,2]">bar</a>\n',
+        "\n                <a href=#{show []}>foo\n                <a href=#{show [1, 2]}>bar\n            ",
+        {},
+    ),
+    (
+        '<li ng-repeat="addr in msgForm.new.split(/\\\\s/)">{{addr}}</li>\n',
+        '<li ng-repeat="addr in msgForm.new.split(/\\\\s/)">{{addr}}',
+        {},
+    ),
+    (
+        "<div x-data=\"{\r\n  search: '',\r\n\r\n  get x() {\r\n    return i => 1\r\n  }\r\n}\"></div>",
+        "\r\n$newline never\r\n<div\r\n    x-data=\"{\r\n  search: '',\r\n\r\n  get x() {\r\n    return i => 1\r\n  }\r\n}\"\r\n>\r\n",
+        {},
+    ),
+    ('<a id="logoutbutton" href="#"></a>\n', "<a #logoutbutton href=#>", {}),
+    ('<a id="logoutbutton" href="#"></a>\n', '<a #logoutbutton href="#">', {}),
+]
+
+
+@pytest.mark.parametrize("i", range(len(CASES)))
+def test_templates(i: int) -> None:
+    expected, template, names = CASES[i]
+    assert shown(hamlet(template, names, _scope)) == expected
+
+
+def container(clazz: str, x: HtmlUrl[T.Any]) -> HtmlUrl[T.Any] =
+    hamlet(
+        '\n$newline never\n<div class="container #{clazz}">\n    ^{x}\n',
+        clazz=clazz,
+        x=x,
+    )
+
+
+def test_component() -> None:
+    template = """
+$newline never
+$component container "alert"
+  <p>Hello world
+<p>outside
+"""
+    assert shown(hamlet(template, container=container)) == (
+        '<div class="container alert"><p>Hello world</p></div><p>outside</p>'
+    )
+
+
+def _boxed(name: str) -> HtmlUrl[T.Any] -> HtmlUrl[T.Any] =
+    content => hamlet(
+        '\n$newline never\n<div class="#{name}">\n    ^{content}\n',
+        name=name,
+        content=content,
+    )
+
+
+def test_component_with_a_binding() -> None:
+    def modalWidget(body: T.Any) -> HtmlUrl[T.Any] = hamlet(
+        '\n$newline never\n<div class="modal">\n    ^{body exampleModal}\n',
+        body=body,
+        exampleModal=ExampleModal(
+            _boxed("modal-header"), _boxed("modal-content")
+        ),
+    )
+
+    template = """
+$newline never
+$component modal <- modalWidget
+    $component modalHeader modal
+      <h1>This is the title
+
+    $component modalContent modal
+      <p>This is the content
+<p>outside
+"""
+    assert shown(hamlet(template, modalWidget=modalWidget)) == (
+        '<div class="modal"><div class="modal-header"><h1>This is the title</h1></div>'
+        + '<div class="modal-content"><p>This is the content</p></div></div><p>outside</p>'
+    )
+
+
+def test_xhtml() -> None:
+    assert shown(xhamlet("<meta>")) == "<meta/>\n"
+    assert renderHtml(shamlet("<br>")) == "<br>\n"
+    assert renderHtml(xshamlet("<br>")) == "<br/>\n"
+
+
+def test_messages() -> None:
+    template = ihamlet(
+        "\n  <h1>_{Goodbye}\n  ^{embed}\n  @{Home}",
+        _scope,
+        embed=ihamlet("<p>EMBEDDED"),
+    )
+    assert renderHtml(template(translate, render)) == (
+        "<h1>Adios</h1>\n<p>EMBEDDED</p>\n\nurl"
+    )
+
+
+def test_files(tmp_path: T.Any) -> None:
+    path = tmp_path / "a.hamlet"
+    path.write_bytes(b"#{foo}\n<br>\n")
+    assert shown(hamletFile(str(path), foo="foo")) == "foo\n<br>\n"
+    assert shown(xhamletFile(str(path), foo="foo")) == "foo\n<br/>\n"
+    assert renderHtml(shamletFile(str(path), foo="foo")) == "foo\n<br>\n"
+    reloading = hamletFileReload(str(path), foo="foo")
+    assert shown(reloading) == "foo\n<br>\n"
+    path.write_bytes(b"$forall _ <- [1, 2]\n  #{foo}\n")
+    assert shown(reloading) == "foofoo"
+    path.write_bytes(b"<h1>_{Hello}\n")
+    assert (
+        renderHtml(ihamletFile(str(path), _scope)(translate, render))
+        == "<h1>Hola</h1>\n"
+    )
+    assert renderHtml(ihamletFileReload(str(path), _scope)(translate, render)) == (
+        "<h1>Hola</h1>\n"
+    )
+
+
+WRONG: (str; str)[] = [
+    ("<p>\n  Text\n</p>\n", "A tag name may not contain a slash"),
+    ("$fi x", "Received a command I did not understand"),
+    ("$else", "Unexpected else"),
+    ("$of 2", "did you forget a $case?"),
+    ("$case 1\n  <p>", "Inside a $case there may only be $of"),
+    ("\t<p>", "Tabs are not allowed"),
+    ("$doctype 9", "Unknown doctype name: 9"),
+    ("#{x", "unexpected end of input"),
+]
+
+
+@pytest.mark.parametrize("i", range(len(WRONG)))
+def test_what_doesnt_parse(i: int) -> None:
+    template, message = WRONG[i]
+    match parseDoc(defaultHamletSettings, template):
+        case Left(err):
+            assert message in err
+        case _:
+            assert False
+    assert message in str(raised(() => hamlet(template)))
+
+
+def test_mistakes() -> None:
+    assert "not in scope: oops" in str(raised(() => shamlet("#{oops}")))
+    assert "not in scope: oops" in str(raised(() => shamlet("#{oops 1}")))
+    assert "no URL renderer" in str(raised(() => shamlet("@{1}")))
+    assert "no message renderer" in str(raised(() => shown(hamlet("_{1}"))))
+    assert "Non-exhaustive patterns" in str(raised(() => shamlet("$case 1\n  $of 2")))
+    assert "Non-exhaustive patterns" in str(
+        raised(() => shamlet("$with Just x <- Nothing\n  a"))
+    )
+    assert "should have 2 arguments" in str(
+        raised(() => shamlet("$with Pair x <- p\n  a", _scope, p=Pair("a", 1)))
+    )
+    assert "$maybe needs a Maybe" in str(raised(() => shamlet("$maybe x <- 1\n  a")))
+
+
+def test_expressions() -> None:
+    assert parse(parseDeref, "", 'f x "y" $ 3').x == DerefBranch(
+        DerefBranch(DerefBranch(DerefIdent("f"), DerefIdent("x")), DerefString("y")),
+        DerefIntegral(3),
+    )
+    assert parse(parseDeref, "", "c b a").__fmap__(flattenDeref) == Right(nothing)
+    assert parse(parseDeref, "", "c (b a)").__fmap__(flattenDeref) == Right(
+        Just(["a", "b", "c"])
+    )
+
+
+def test_attributes() -> None:
+    assert toAttributes(("a", "b")) == [("a", "b")]
+    assert toAttributes({"a": "b"}) == [("a", "b")]
+    assert renderHtml(shamlet("<a *{x} *{y}>", x=("a", "b"), y=[])) == '<a a="b"></a>\n'
+
+
+def test_currying() -> None:
+    names = {"add": (x, y) => x + y, "twice": f => x => f(f(x))}
+    assert renderHtml(shamlet("#{twice (add 1) 5}", names)) == "7"
+    assert (
+        renderHtml(
+            shamlet(
+                "#{fold' add 0 [1, 2, 3]}", names, fold_=(f, x, xs) => reduce(f, xs, x)
+            )
+        )
+        == "6"
+    )
+    assert renderHtml(shamlet("#{p.second} #{second p}", p=Pair("a", 1))) == "1 1"
+
+
+def test_joining() -> None:
+    both = hamlet("a")(render) `mappend` hamlet("<b>")(render)
+    assert renderHtml(both) == "a<b></b>\n"
+
+
+# Text.Hamlet.RT and Runtime:
+
+
+def _run(template: str, names: T.Dict[str, T.Any]) -> str =
+    renderHtml(
+        unIO(
+            parseHamletTemplate(defaultHamletSettings, template) >>>= (
+                t => renderHamletTemplate(
+                    t, {k: toHamletData(v) for k, v in names.items()}
+                )
+            )
+        )
+    )
+
+
+def test_runtime(tmp_path: T.Any) -> None:
+    template = """
+$newline never
+<p>Hello, #{name}
+$if hungry
+    <p>Hungry
+$else
+    <p>Full
+<ul>
+    $forall food <- foods
+        <li .food>#{food}
+$maybe n <- nick
+    <i>#{n}
+$nothing
+    none
+^{footer}
+"""
+    names = {
+        "name": "<Ann>",
+        "hungry": True,
+        "foods": ["Apples", "Bread"],
+        "nick": Just("An"),
+        "footer": preEscapedString("<hr>"),
+    }
+    expected = (
+        '<p>Hello, &lt;Ann&gt;</p><p>Hungry</p><ul><li class="food">Apples</li>'
+        + '<li class="food">Bread</li></ul><i>An</i><hr>'
+    )
+    assert _run(template, names) == expected
+    assert "<p>Full</p>" in _run(template, names | {"hungry": False})
+    assert "none<hr>" in _run(template, names | {"nick": nothing})
+    path = tmp_path / "a.hamlet"
+    path.write_text("<b>#{x}", encoding="utf-8")
+    read = unIO(readHamletTemplateFile(defaultHamletSettings, str(path)))
+    assert renderHtml(unIO(renderHamletTemplate(read, {"x": toHamletData("1")}))) == (
+        "<b>1</b>\n"
+    )
+
+
+def test_runtime_mistakes() -> None:
+    assert str(raised(() => _run("#{x}", {}))) == "x: not found"
+    assert "expected HDHtml" in str(raised(() => _run("#{x}", {"x": True})))
+    assert raised(() => _run("$else", {})) `isinstance` RT.HamletParseException
+    assert raised(() => _run("#{x 1}", {})) `isinstance` RT.HamletUnsupportedDocException
+    assert "DocWith" in str(raised(() => _run("$with x <- y\n  a", {})))
+
+
+def test_runtime_with_urls() -> None:
+    template = RT.parseHamletRT(
+        defaultHamletSettings,
+        "$forall p <- people\n  #{p.name} @{p.url} @?{p.more}#{p}^{end}",
+    )
+    html = template >>>= (
+        t => RT.renderHamletRT(
+            t,
+            [
+                (
+                    ["people"],
+                    RT.HDList(
+                        [
+                            [
+                                ([], RT.HDHtml(string("!"))),
+                                (["name"], RT.HDHtml(string("Ann"))),
+                                (["url"], RT.HDUrl(Home())),
+                                (["more"], RT.HDUrlParams(Home(), [("a", "b")])),
+                            ]
+                        ]
+                    ),
+                ),
+                (["end"], RT.HDTemplate(RT.HamletRT([RT.SDRaw(".")]))),
+            ],
+            render,
+        )
+    )
+    assert renderHtml(unIO(html)) == "Ann url url?a=b!."

@@ -1,0 +1,476 @@
+"""
+Text.Shakespeare (the shakespeare package): templates of any kind of text, with
+a few things to put in them:
+
+    #{x}        a value
+    @{url}      a URL, which is turned into text when the template is rendered,
+    @?{pair}    and one with a query
+    ^{other}    another template of the same kind
+
+Text.Shakespeare.Text and Text.Julius (JavaScript) are made from this module's
+functions, by way of settings. Text.Hamlet (HTML) and Text.Lucius and
+Text.Cassius (CSS) have languages of their own, but the same expressions, which
+prelude.Text.Shakespeare.Base describes, along with how templates are given the
+names that they use.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, pure
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    nothing,
+    Right,
+    either,
+    error,
+    maybe,
+)
+from prelude.base.operators import operator <|>
+from prelude.System.Exit import ExitFailure, ExitSuccess
+from prelude.System.Process import readProcessWithExitCode
+from prelude.Text.Parsec import (
+    Parsec,
+    char,
+    choice,
+    many,
+    many1,
+    noneOf,
+    oneOf,
+    parse,
+    try_,
+)
+from prelude.Text.Shakespeare.Base import (
+    Deref,
+    Scope,
+    derefValue,
+    make_scope,
+    parseInt,
+    parseIntString,
+    parseUrl,
+    parseUrlString,
+    parseVar,
+    parseVarString,
+    read_template,
+)
+
+
+#: type QueryParameters = [(Text, Text)]
+type QueryParameters = (str; str)[]
+#: type RenderUrl url = url -> QueryParameters -> Text
+type RenderUrl[U] = (U, QueryParameters) -> str
+#: type Shakespeare url = RenderUrl url -> Builder
+type Shakespeare[U] = RenderUrl[U] -> T.Any
+
+
+# Settings:
+
+
+union PreConversion:
+    """
+    data PreConversion = ReadProcess String [String] | Id
+    -- a command that converts a template, or nothing but the wrapping of
+    --  what's put into it
+    """
+    data ReadProcess(command: str, args: str[])
+    data Id()
+
+
+data WrapInsertion(
+    wrapInsertionIndent: Maybe[str],
+    wrapInsertionStartBegin: str,
+    wrapInsertionSeparator: str,
+    wrapInsertionStartClose: str,
+    wrapInsertionEnd: str,
+    wrapInsertionAddParens: bool,
+):
+    """
+    data WrapInsertion = WrapInsertion
+        { wrapInsertionIndent :: Maybe String
+        , wrapInsertionStartBegin :: String
+        , wrapInsertionSeparator :: String
+        , wrapInsertionStartClose :: String
+        , wrapInsertionEnd :: String
+        , wrapInsertionAddParens :: Bool
+        }
+    -- how to wrap a template in a function of what's put into it, which a
+    --  compiler can read, unlike #{x}
+    """
+
+
+data PreConvert(
+    preConvert: PreConversion,
+    preEscapeIgnoreBalanced: str,
+    preEscapeIgnoreLine: str,
+    wrapInsertion: Maybe[WrapInsertion],
+):
+    """
+    data PreConvert = PreConvert
+        { preConvert :: PreConversion
+        , preEscapeIgnoreBalanced :: [Char]
+        , preEscapeIgnoreLine :: [Char]
+        , wrapInsertion :: Maybe WrapInsertion
+        }
+    -- a conversion of templates before they're read, and the characters that
+    --  start what it should leave alone: quotes, and comments
+    """
+
+
+data ShakespeareSettings(
+    toBuilder: T.Any -> T.Any = ident,
+    wrap: str -> T.Any = ident,
+    unwrap: T.Any -> str = ident,
+    varChar: str = "#",
+    urlChar: str = "@",
+    intChar: str = "^",
+    justVarInterpolation: bool = False,
+    preConversion: Maybe[PreConvert] = nothing,
+    modifyFinalValue: Maybe[T.Any -> T.Any] = nothing,
+):
+    """
+    data ShakespeareSettings = ShakespeareSettings
+        { varChar :: Char
+        , urlChar :: Char
+        , intChar :: Char
+        , toBuilder :: Exp
+        , wrap :: Exp
+        , unwrap :: Exp
+        , justVarInterpolation :: Bool
+        , preConversion :: Maybe PreConvert
+        , modifyFinalValue :: Maybe Exp
+        }
+    -- a kind of template: toBuilder makes its type of text from a value, and
+    --  wrap from a str. (These are functions, rather than functions' names.)
+    """
+
+
+#: defaultShakespeareSettings :: ShakespeareSettings
+defaultShakespeareSettings = ShakespeareSettings()
+
+
+# What's in a template:
+
+
+union Content:
+    """
+    data Content = ContentRaw String | ContentVar Deref | ContentUrl Deref
+        | ContentUrlParam Deref | ContentMix Deref
+    """
+    data ContentRaw(text: str)
+    data ContentVar(deref: Deref)
+    data ContentUrl(deref: Deref)
+    data ContentUrlParam(deref: Deref)
+    data ContentMix(deref: Deref)
+
+
+@memoize(maxsize=256)
+def _contents(var_char: str, url_char: str, int_char: str, s: str) -> Content[]:
+    """contentFromString :: ShakespeareSettings -> String -> [Content]"""
+    content = (
+        parseVar(var_char).__fmap__(either$(ContentRaw, ContentVar))
+        <|> parseUrl(url_char, "?").__fmap__(either$(ContentRaw, _url_content))
+        <|> parseInt(int_char).__fmap__(either$(ContentRaw, ContentMix))
+        <|> many1(noneOf(var_char + url_char + int_char)).__fmap__(
+            ContentRaw <.. "".join
+        )
+    )
+    match parse(many(content), s, s):
+        case Right(contents):
+            return contents
+        case Left(err):
+            return error(str(err))
+
+
+def _url_content(found: (Deref; bool)) -> Content = (
+    ContentUrlParam(found[0]) if found[1] else ContentUrl(found[0])
+)
+
+
+def _contents_of(settings: ShakespeareSettings, s: str) -> Content[] =
+    _contents(settings.varChar, settings.urlChar, settings.intChar, s)
+
+
+def _run_contents(
+    settings: ShakespeareSettings,
+    contents: Content[],
+    scope: Scope,
+) -> T.Any:
+    def render_all(render: RenderUrl[T.Any]) -> T.Any:
+        pieces = [_run_content(settings, render, scope, c) for c in contents]
+        return reduce(mappend, pieces) if pieces else settings.wrap("")
+
+    finish = maybe(ident, ident, settings.modifyFinalValue)
+    return finish(
+        render_all(_no_urls) if settings.justVarInterpolation else render_all
+    )
+
+
+def _no_urls(url: T.Any, query: QueryParameters) -> str =
+    error("This kind of template can't have URLs in it")
+
+
+case def _run_content:
+    type(
+        settings: ShakespeareSettings,
+        render: RenderUrl[T.Any],
+        scope: Scope,
+        content: Content,
+    ) -> T.Any
+    case(settings, _, _, ContentRaw(s)) = settings.wrap(s)
+    case(settings, _, scope, ContentVar(deref)) =
+        settings.toBuilder(derefValue(scope, deref))
+    case(settings, render, scope, ContentUrl(deref)) =
+        settings.wrap(render(derefValue(scope, deref), []))
+    case(settings, render, scope, ContentUrlParam(deref)) =
+        settings.wrap(render(*derefValue(scope, deref)))
+    case(settings, render, scope, ContentMix(deref)) = (
+        derefValue(scope, deref)
+        if settings.justVarInterpolation
+        else derefValue(scope, deref)(render)
+    )
+
+
+# Converting a template with a command:
+
+
+@memoize(maxsize=256)
+def _process_output(command: str, args: T.Tuple[str, ...], s: str, path: str?) -> str:
+    """readProcessError :: FilePath -> [String] -> String -> Maybe FilePath -> IO String"""
+    shown = " ".join([command, *map(repr, args), *([path] if path else [])])
+    match unIO(readProcessWithExitCode(command, args, s)):
+        case (ExitSuccess(), output, ""):
+            return output
+        case (ExitSuccess(), _, err):
+            return error(f"stderr received during readProcess:{shown}\n\n{err}")
+        case (ExitFailure(code), _, err):
+            return error(f"exit code {code} from readProcess: {shown}\n\nstderr:\n{err}")
+
+
+def preFilter(
+    path: Maybe[str],
+    settings: ShakespeareSettings,
+    template: str,
+) -> IO[str] =
+    """
+    preFilter :: Maybe FilePath -> ShakespeareSettings -> String -> IO String
+    -- converts a template; the path is only for errors
+    """
+    IO(() => _converted(maybe(None, ident, path), settings, template))
+
+
+case def _converted:
+    type(path: str?, settings: ShakespeareSettings, template: str) -> str
+    case(path, settings, template if template.strip()):
+        match settings.preConversion:
+            case Nothing():
+                return template
+            case Just(pre):
+                pieces = _pieces(settings, pre, template)
+                code = "".join(piece for piece, _ in pieces)
+                variables = [found for _, found in pieces if found is not None]
+                wrapping = pre.wrapInsertion if variables else nothing
+                before = maybe(code, w => _with_parameters(w, variables, code), wrapping)
+                after = _run_conversion(pre.preConvert, before, path)
+                return maybe(after, w => _with_arguments(w, variables, after), wrapping)
+    case(_, _, template) = template
+
+
+case def _run_conversion:
+    type(conversion: PreConversion, code: str, path: str?) -> str
+    case(Id(), code, _) = code
+    case(ReadProcess(command, args), code, path) =
+        _process_output(command, tuple(args), code, path)
+
+
+def _pieces(
+    settings: ShakespeareSettings,
+    pre: PreConvert,
+    template: str,
+) -> (str; str?)[]:
+    """The code in a template, with each thing that it puts in, if any."""
+    rename = _variable_name if pre.wrapInsertion `isinstance` Just else ident
+    recorded = either$(s => (s, None), s => (rename(s), s))
+    special = (
+        settings.varChar
+        + settings.urlChar
+        + settings.intChar
+        + pre.preEscapeIgnoreLine
+        + pre.preEscapeIgnoreBalanced
+    )
+    piece = choice(
+        [
+            *(
+                try_(_quoted(c)).__fmap__(s => (s, None))
+                for c in pre.preEscapeIgnoreBalanced
+            ),
+            parseVarString(settings.varChar).__fmap__(recorded),
+            parseUrlString(settings.urlChar, "?").__fmap__(recorded),
+            parseIntString(settings.intChar).__fmap__(recorded),
+            _comment(pre.preEscapeIgnoreLine).__fmap__(s => (s, None)),
+            many1(noneOf(special)).__fmap__(cs => ("".join(cs), None)),
+        ]
+    )
+    match parse(many1(piece), template, template):
+        case Right(pieces):
+            return pieces
+        case Left(err):
+            return error(str(err))
+
+
+@do
+async def _quoted(quote: str) -> Parsec[str]:
+    await char(quote)
+    inside = await many(noneOf(quote))
+    await char(quote)
+    return pure(quote + "".join(inside) + quote)
+
+
+@do
+async def _comment(starts: str) -> Parsec[str]:
+    start = await oneOf(starts)
+    rest = await many(noneOf("\r\n"))
+    return pure(start + "".join(rest))
+
+
+def _variable_name(found: str) -> str =
+    "shakespeare_var_" + "".join(c for c in found if c.isalnum())
+
+
+def _with_parameters(w: WrapInsertion, variables: str[], code: str) -> str = (
+    w.wrapInsertionStartBegin
+    + w.wrapInsertionSeparator.join(map(_variable_name, variables))
+    + w.wrapInsertionStartClose
+    + indented
+    + w.wrapInsertionEnd
+) where:
+    indented = maybe(
+        code,
+        indent => "".join(indent + line + "\n" for line in code.splitlines()),
+        w.wrapInsertionIndent,
+    )
+
+
+def _with_arguments(w: WrapInsertion, variables: str[], code: str) -> str = (
+    (f"({bare})" if w.wrapInsertionAddParens else bare)
+    + "("
+    + ", ".join(variables)
+    + ");\n"
+) where:
+    bare = code.rstrip("; \t\n\r\f\v")
+
+
+# Templates:
+
+
+def shakespeareFromString(
+    settings: ShakespeareSettings,
+    s: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any =
+    """
+    shakespeareFromString :: ShakespeareSettings -> String -> Q Exp
+    -- a Shakespeare url, or just what it gives if there's justVarInterpolation
+    """
+    _run_contents(
+        settings,
+        _contents_of(settings, _converted(None, settings, s)),
+        make_scope(scopes, names),
+    )
+
+
+shakespeare = shakespeareFromString
+
+
+def shakespeareFile(
+    settings: ShakespeareSettings,
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any =
+    """
+    shakespeareFile :: ShakespeareSettings -> FilePath -> Q Exp
+    """
+    _run_contents(
+        settings,
+        _contents_of(settings, _converted(path, settings, read_template(path))),
+        make_scope(scopes, names),
+    )
+
+
+def shakespeareFileReload(
+    settings: ShakespeareSettings,
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any:
+    """
+    shakespeareFileReload :: ShakespeareSettings -> FilePath -> Q Exp
+    -- reads the file again each time that the template is rendered
+    """
+    if settings.justVarInterpolation:
+        return shakespeareFile(settings, path, *scopes, **names)
+    return render => shakespeareFile(settings, path, *scopes, **names)(render)
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union VarType:
+    """
+    data VarType = VTPlain | VTUrl | VTUrlParam | VTMixin
+    -- how a template uses an expression
+    """
+    data VTPlain()
+    data VTUrl()
+    data VTUrlParam()
+    data VTMixin()
+
+
+def shakespeareUsedIdentifiers(
+    settings: ShakespeareSettings,
+    s: str,
+) -> (Deref; VarType)[] =
+    """
+    shakespeareUsedIdentifiers :: ShakespeareSettings -> String -> [(Deref, VarType)]
+    """
+    [used for content in _contents_of(settings, s) for used in _used(content)]
+
+
+case def _used:
+    type(content: Content) -> (Deref; VarType)[]
+    case(ContentRaw(_)) = []
+    case(ContentVar(deref)) = [(deref, VTPlain())]
+    case(ContentUrl(deref)) = [(deref, VTUrl())]
+    case(ContentUrlParam(deref)) = [(deref, VTUrlParam())]
+    case(ContentMix(deref)) = [(deref, VTMixin())]
+
+
+__all__ = [
+    "ShakespeareSettings",
+    "PreConvert",
+    "WrapInsertion",
+    "PreConversion",
+    "ReadProcess",
+    "Id",
+    "defaultShakespeareSettings",
+    "shakespeare",
+    "shakespeareFile",
+    "shakespeareFileReload",
+    "shakespeareFromString",
+    "shakespeareUsedIdentifiers",
+    "RenderUrl",
+    "VarType",
+    "VTPlain",
+    "VTUrl",
+    "VTUrlParam",
+    "VTMixin",
+    "Deref",
+    "preFilter",
+]

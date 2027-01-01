@@ -1,0 +1,566 @@
+"""
+Text.Shakespeare.Base (the shakespeare package): what the template languages
+share, which is the small expressions inside them, such as the name person in
+#{name person}.
+
+Haskell compiles a template along with the code around it, so an expression
+can use any name that the code can. Here a template is a string that's read
+when the program runs, and is given its names:
+
+    hamlet("<p>#{greeting name}", greeting=greeting, name="Ann")
+    hamlet("<p>#{greeting name}", locals(), globals())
+
+An expression's names are looked up in those, and then in prelude.Prelude. A
+name that's in neither is taken for a field, so #{name person} works for
+anything with a name attribute, as if name were a Haskell record's field
+(#{person.name} always does). Functions are applied as in Haskell: to one
+argument, to all of them, or to some of them now and the others later. A name
+may have a prime, which is an underscore in Python: x' is x_. (Python's locals()
+has only the function's own names, and not those of a function around it.)
+"""
+
+import typing as T
+import unicodedata
+from collections import ChainMap
+from fractions import Fraction
+from importlib import import_module
+
+from prelude.base.classes import mappend, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    nothing,
+    Right,
+    Unit,
+    error,
+)
+from prelude.Data.Function import apply
+from prelude.Data.List import at, chain, cons
+from prelude.Text.Parsec import (
+    Parsec,
+    alphaNum,
+    between,
+    char,
+    choice,
+    digit,
+    eof,
+    lazy,
+    lookAhead,
+    lower,
+    many,
+    many1,
+    noneOf,
+    oneOf,
+    option,
+    parserFail,
+    parserZero,
+    satisfy,
+    sepBy,
+    sepBy1,
+    skipMany,
+    try_,
+    upper,
+    operator <?>,
+)
+from prelude.base.operators import (
+    operator <|>,
+    operator <*,
+    operator *>,
+    operator $>,
+    operator >>>=,
+)
+from prelude.util import of
+
+
+#: newtype Ident = Ident String
+#: -- just a str here
+type Ident = str
+
+
+union Deref:
+    """
+    data Deref = DerefIdent Ident | DerefBranch Deref Deref | ...
+    -- an expression in a template; DerefBranch(f, x) is f applied to x
+    """
+    data DerefModulesIdent(modules: str[], name: Ident)
+    data DerefIdent(name: Ident)
+    data DerefIntegral(value: int)
+    data DerefRational(value: Fraction)
+    data DerefString(value: str)
+    data DerefBranch(func: Deref, arg: Deref)
+    data DerefList(items: Deref[])
+    data DerefTuple(items: Deref[])
+    data DerefGetField(record: Deref, field: str)
+
+
+# What expressions mean:
+
+
+type Scope = T.Mapping[str, T.Any]
+
+
+def make_scope(scopes: T.Tuple[Scope, ...], names: Scope) -> Scope =
+    """The names that a template was given, in the order that they're looked up."""
+    ChainMap(T.cast(T.Any, names), *T.cast(T.Any, scopes))
+
+
+def extended(scope: Scope, names: Scope) -> Scope =
+    """A scope with more names in it."""
+    (
+        scope
+        if not names
+        else scope.new_child(T.cast(T.Any, names))
+        if scope `isinstance` ChainMap
+        else ChainMap(T.cast(T.Any, names), T.cast(T.Any, scope))
+    )
+
+
+_BUILT_IN: Scope = {
+    "True": True,
+    "False": False,
+    "+": (+),
+    "-": (-),
+    "*": (*),
+    "/": (/),
+    "^": (**),
+    "==": (==),
+    "/=": (!=),
+    "<": (<),
+    "<=": (<=),
+    ">": (>),
+    ">=": (>=),
+    "&&": (and),
+    "||": (or),
+    "++": chain,
+    "<>": mappend,
+    ":": cons,
+    "!!": at,
+    "$": apply,
+    ".": (..),
+}
+
+
+def lookup_name(scope: Scope, name: str) -> Maybe[T.Any] =
+    """What a name stands for, if it's in the scope or the Prelude."""
+    next(
+        (
+            Just(names[python_name])
+            for names in (scope, _BUILT_IN, vars(import_module("prelude.Prelude")))
+            for python_name in _python_names(name)
+            if python_name in names
+        ),
+        nothing,
+    )
+
+
+def _python_names(name: str) -> str[] =
+    (name, name.replace("'", "_")) if "'" in name else (name, name + "_")
+
+
+def lookup_module(scope: Scope, modules: str[], name: str) -> T.Any =
+    """
+    What a name after a module's (Data.List.reverse) stands for. The module
+    is one that's in the scope, or else the prelude's.
+    """
+    match lookup_name(scope, modules[0]) if modules[0] in scope else nothing:
+        case Just(module) =
+            _attribute(reduce(_attribute, modules[1:], module), name)
+        case Nothing() =
+            _attribute(import_module(".".join(("prelude", *modules))), name)
+
+
+def _attribute(x: T.Any, name: str) -> T.Any =
+    next(
+        (getattr(x, n) for n in _python_names(name) if x `hasattr` n),
+        None,
+    ) ?? error(f"{name} isn't in {getattr(x, '__name__', x)}")
+
+
+def as_value(x: T.Any) -> T.Any =
+    """
+    A name's value, where a constructor without any fields, which is a class
+    in Python, is the only value it has: Nothing is Nothing().
+    """
+    (
+        x()
+        if x `isinstance` type
+        and issubclass(x, tuple)
+        and getattr(x, "_fields", 1) == ()
+        else x
+    )
+
+
+case def derefValue:
+    """
+    The value of an expression, where Haskell's derefToExp gives its code.
+    """
+    type(scope: Scope, deref: Deref) -> T.Any
+    case(scope, DerefIdent(name)) =
+        match lookup_name(scope, name):
+            case Just(value) = as_value(value)
+            case Nothing() = _not_in_scope(name)
+    case(scope, DerefModulesIdent(modules, name)) =
+        as_value(lookup_module(scope, modules, name))
+    case(_, DerefIntegral(n)) = n
+    case(_, DerefRational(x)) = float(x)
+    case(_, DerefString(s)) = s
+    case(scope, DerefList(items)) = [derefValue(scope, x) for x in items]
+    case(scope, DerefTuple(items)) = tuple(derefValue(scope, x) for x in items)
+    case(scope, DerefGetField(record, field)) =
+        _attribute(derefValue(scope, record), field)
+    case(scope, DerefBranch(_, _) as deref) =
+        _applied(
+            scope, func, [derefValue(scope, arg) for arg in args]
+        ) where:
+            func, args = _spine(deref, ())
+
+
+case def _spine:
+    """The function that's applied, and the arguments it's applied to."""
+    type(deref: Deref, args: T.Any) -> (Deref; Deref[])
+    case(DerefBranch(func, arg), args) = _spine(func, (arg, *args))
+    case(func, args) = (func, args)
+
+
+case def _applied:
+    type(scope: Scope, func: Deref, args: T.Any[]) -> T.Any
+    case(scope, DerefIdent(name), args) =
+        match lookup_name(scope, name):
+            case Just(func) = of(func, *args)
+            case Nothing() = (
+                _rest(getattr(args[0], name), args[1:])
+                if args[0] `hasattr` name
+                else _not_in_scope(name)
+            )
+    case(scope, func, args) = of(derefValue(scope, func), *args)
+
+
+def _rest(func: T.Any, args: T.Any[]) -> T.Any = of(func, *args) if args else func
+
+
+def _not_in_scope(name: str) -> T.Any = error("Variable not in scope: " + name)
+
+
+case def flattenDeref:
+    """
+    flattenDeref :: Deref -> Maybe [String]
+    -- the names of an expression that's only names: c b a is ["a", "b", "c"]
+    """
+    type(deref: Deref) -> Maybe[str[]]
+    case(DerefIdent(x)) = Just([x])
+    case(DerefBranch(DerefIdent(x), y)) = flattenDeref(y).__fmap__((. + [x]) .. list)
+    case(_) = nothing
+
+
+# Reading expressions:
+
+
+_blanks: Parsec[Unit] = skipMany(oneOf(" \t"))
+
+
+@lazy
+def _brackets() -> Parsec[Deref] = (
+    between(char("["), char("]"), sepBy(parseDeref, char(","))).__fmap__(DerefList)
+)
+
+
+@lazy
+@do
+async def _tuple() -> Parsec[Deref]:
+    await char("(")
+    items = await sepBy1(parseDeref, char(","))
+    if len(items) < 2:
+        await parserZero
+    await char(")")
+    return pure(DerefTuple(items))
+
+
+@lazy
+def _parens() -> Parsec[Deref] = between(char("("), char(")"), parseDeref)
+
+
+#: what has to be between a function and its argument
+_delim: Parsec[Unit] = (many1(char(" ")) $> ()) <|> (lookAhead(oneOf('("')) $> ())
+
+
+def _is_operator_char(c: str) -> bool = (
+    c in "!#$%&*+./<=>?@\\^|-~:"
+    if c.isascii()
+    else unicodedata.category(c)[0] in "SP"
+)
+
+
+_operator_name: Parsec[Deref] = try_(
+    between(char("("), char(")"), many1(satisfy(_is_operator_char))).__fmap__(
+        DerefIdent <.. "".join
+    )
+)
+
+
+@do
+async def _read_numeric() -> Parsec[Deref]:
+    sign = await option("", char("-"))
+    whole = await many1(digit)
+    part = await option([], char(".") *> many1(digit))
+    number = sign + "".join(whole)
+    return pure(
+        DerefRational(Fraction(number + "." + "".join(part)))
+        if part
+        else DerefIntegral(int(number))
+    )
+
+
+_numeric = _read_numeric()
+
+_escapes = {"n": "\n", "r": "\r", "b": "\b", "t": "\t", "\\": "\\", '"': '"', "'": "'"}
+
+_string: Parsec[Deref] = (
+    between(
+        char('"'),
+        char('"'),
+        many(
+            (char("\\") *> oneOf("".join(_escapes)).__fmap__(_escapes[]))
+            <|> noneOf('"\\')
+        ),
+    )
+    .__fmap__(DerefString <.. "".join)
+)
+
+
+@do
+async def _read_module() -> Parsec[str]:
+    first = await upper
+    rest = await many(alphaNum <|> char("_"))
+    await char(".")
+    return pure(first + "".join(rest))
+
+
+@do
+async def _read_ident() -> Parsec[Deref]:
+    modules = await many(_module)
+    name = (await many1(alphaNum <|> oneOf("_'"))) |> "".join
+    return pure(DerefModulesIdent(modules, name) if modules else DerefIdent(name))
+
+
+_module = try_(_read_module())
+_ident = _read_ident()
+
+
+@do
+async def _read_field() -> Parsec[str]:
+    await char(".")
+    first = await (lower <|> char("_"))
+    rest = await many(alphaNum <|> oneOf("_'"))
+    return pure(first + "".join(rest))
+
+
+_field = _read_field()
+
+
+@lazy
+@do
+async def _single() -> Parsec[Deref]:
+    x = await choice(
+        [try_(_tuple), _brackets, _operator_name, _parens, _numeric, _string, _ident]
+    )
+    fields = await many(_field)
+    return pure(reduce(DerefGetField, fields, x))
+
+
+@do
+async def _infix(x: Deref) -> Parsec[Deref]:
+    """The rest of an expression with an operator after x and its arguments."""
+    await _delim
+    xs = await many(try_(_single >>>= (arg => _delim $> arg)))
+    op = (await (many1(satisfy(_is_operator_char)) <?> "operator")) |> "".join
+    if op == "$":
+        await parserFail("don't handle $")
+    ys = await many1(try_(_delim *> _single))
+    await _blanks
+    return pure(
+        DerefBranch(
+            DerefBranch(DerefIdent(op), reduce(DerefBranch, [x, *xs])),
+            reduce(DerefBranch, ys),
+        )
+    )
+
+
+@do
+async def _prefix(func: Deref) -> Parsec[Deref]:
+    """The rest of an expression that starts with func."""
+    return (
+        (
+            try_(_delim *> char("$"))
+            *> parseDeref.__fmap__(DerefBranch$(func))
+        )
+        <|> (try_(_delim *> _single) >>>= (arg => _prefix(DerefBranch(func, arg))))
+        <|> pure(func)
+    )
+
+
+@lazy
+@do
+async def _expression() -> Parsec[Deref]:
+    await _blanks
+    return (
+        _brackets
+        <|> try_(_tuple)
+        <|> (_single >>>= (x => try_(_infix(x)) <|> (_prefix(x) <* _blanks)))
+    )
+
+
+#: parseDeref :: UserParser a Deref
+parseDeref: Parsec[Deref] = _expression
+
+_curly: Parsec[Deref] = between(char("{"), char("}"), parseDeref)
+
+# The text in braces, without reading it:
+_curly_text: Parsec[str] = between(char("{"), char("}"), many1(noneOf("}"))).__fmap__(
+    cs => "{" + "".join(cs) + "}"
+)
+
+
+def parseVar(c: str) -> Parsec[Either[str, Deref]] =
+    """
+    parseVar :: Char -> UserParser a (Either String Deref)
+    -- an expression in braces after c, or the text that was there instead: a
+    --  c at the end of a line is no text, and so is a backslash after c
+    """
+    char(c) *> (
+        (char("\\") $> Left(c))
+        <|> _curly.__fmap__(Right)
+        <|> ((lookAhead(oneOf("\r\n")) $> () <|> eof) $> Left(""))
+        <|> pure(Left(c))
+    )
+
+
+def parseUrl(c: str, d: str) -> Parsec[Either[str, (Deref; bool)]] =
+    """
+    parseUrl :: Char -> Char -> UserParser a (Either String (Deref, Bool))
+    -- an expression in braces after c, and whether there was a d in between
+    """
+    char(c) *> (
+        (char("\\") $> Left(c))
+        <|> (
+            option("", char(d))
+            >>>= (
+                x =>
+                _curly.__fmap__(deref => Right((deref, bool(x))))
+                <|> pure(Left(c + x))
+            )
+        )
+    )
+
+
+def parseInt(c: str) -> Parsec[Either[str, Deref]] =
+    """
+    parseInt :: Char -> UserParser a (Either String Deref)
+    """
+    char(c) *> (
+        (try_(char("\\") *> char("{")) $> Left(c + "{"))
+        <|> _curly.__fmap__(Right)
+        <|> pure(Left(c))
+    )
+
+
+@do
+async def _read_under() -> Parsec[Either[str, Deref]]:
+    await char("_")
+    return (char("\\") $> Left("_")) <|> _curly.__fmap__(Right) <|> pure(Left("_"))
+
+
+#: parseHash :: UserParser a (Either String Deref)
+parseHash = parseVar("#")
+#: parseAt :: UserParser a (Either String (Deref, Bool))
+parseAt = parseUrl("@", "?")
+#: parseCaret :: UserParser a (Either String Deref)
+parseCaret = parseInt("^")
+#: parseUnder :: UserParser a (Either String Deref)
+parseUnder = _read_under()
+
+
+def parseVarString(c: str) -> Parsec[Either[str, str]] =
+    """
+    parseVarString :: Char -> UserParser a (Either String String)
+    -- like parseVar, but what's in the braces is only text
+    """
+    char(c) *> (
+        (char("\\") $> Left("\\" + c))
+        <|> _curly_text.__fmap__(s => Right(c + s))
+        <|> pure(Left(c))
+    )
+
+
+parseIntString = parseVarString
+
+
+def parseUrlString(c: str, d: str) -> Parsec[Either[str, str]] =
+    """
+    parseUrlString :: Char -> Char -> UserParser a (Either String String)
+    """
+    char(c) *> (
+        (char("\\") $> Left(c + "\\"))
+        <|> (
+            option("", char(d))
+            >>>= (
+                x =>
+                _curly_text.__fmap__(s => Right(c + x + s))
+                <|> pure(Left(c + x))
+            )
+        )
+    )
+
+
+# Files:
+
+
+def read_template(path: str) -> str:
+    """The text of a template's file, in UTF-8, with any kind of line endings."""
+    with open(path, encoding="utf-8-sig") as file:
+        return file.read()
+
+
+def readUtf8File(path: str) -> IO[str] =
+    """
+    readUtf8File :: FilePath -> IO Text
+    """
+    IO(read_template$(path))
+
+
+readUtf8FileString = readUtf8File
+
+
+__all__ = [
+    "Deref",
+    "DerefModulesIdent",
+    "DerefIdent",
+    "DerefIntegral",
+    "DerefRational",
+    "DerefString",
+    "DerefBranch",
+    "DerefList",
+    "DerefTuple",
+    "DerefGetField",
+    "Ident",
+    "Scope",
+    "parseDeref",
+    "parseHash",
+    "parseVar",
+    "parseVarString",
+    "parseAt",
+    "parseUrl",
+    "parseUrlString",
+    "parseCaret",
+    "parseUnder",
+    "parseInt",
+    "parseIntString",
+    "derefValue",
+    "flattenDeref",
+    "readUtf8File",
+    "readUtf8FileString",
+]

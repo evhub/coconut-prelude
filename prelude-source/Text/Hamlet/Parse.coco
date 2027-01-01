@@ -1,0 +1,1018 @@
+"""
+Text.Hamlet.Parse (the shakespeare package): what a Hamlet template says.
+"""
+
+import itertools as _itertools
+import typing as T
+import unicodedata
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.operators import (
+    operator <|>,
+    operator <*,
+    operator *>,
+    operator $>,
+    operator >>>=,
+)
+from prelude.base.foldable import sequenceA
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    nothing,
+    Right,
+    either,
+)
+from prelude.Control.Monad import guard
+from prelude.Text.Parsec import (
+    Parsec,
+    alphaNum,
+    anyChar,
+    between,
+    char,
+    choice,
+    endBy,
+    eof,
+    lazy,
+    many,
+    many1,
+    manyTill,
+    noneOf,
+    oneOf,
+    option,
+    parse,
+    parserFail,
+    satisfy,
+    sepBy,
+    skipMany,
+    spaces,
+    string,
+    try_,
+    operator <?>,
+)
+from prelude.Text.Shakespeare.Base import (
+    Deref,
+    DerefBranch,
+    DerefIdent,
+    DerefList,
+    Ident,
+    parseAt,
+    parseCaret,
+    parseDeref,
+    parseHash,
+    parseUnder,
+)
+
+
+# What templates are made of:
+
+
+union Content:
+    """
+    data Content
+        = ContentRaw String | ContentVar Deref | ContentUrl Bool Deref
+        | ContentEmbed Deref | ContentMsg Deref | ContentAttrs Deref
+    -- text, #{var}, @{url} (or @?{url}, with parameters), ^{template},
+    --  _{message}, and *{attributes}
+    """
+    data ContentRaw(text: str)
+    data ContentVar(deref: Deref)
+    data ContentUrl(params: bool, deref: Deref)
+    data ContentEmbed(deref: Deref)
+    data ContentMsg(deref: Deref)
+    data ContentAttrs(deref: Deref)
+
+
+union DataConstr:
+    """
+    data DataConstr = DCQualified Module Ident | DCUnqualified Ident
+    """
+    data DCQualified(modules: str[], name: Ident)
+    data DCUnqualified(name: Ident)
+
+
+union Binding:
+    """
+    data Binding
+        = BindVar Ident | BindAs Ident Binding | BindConstr DataConstr [Binding]
+        | BindTuple [Binding] | BindList [Binding]
+        | BindRecord DataConstr [(Ident, Binding)] Bool
+    -- a pattern. BindVar("_") matches anything, and BindVar("12") only 12. The
+    --  Bool is whether a record's pattern has .. in it
+    """
+    data BindVar(name: Ident)
+    data BindAs(name: Ident, binding: Binding)
+    data BindConstr(constr: DataConstr, args: Binding[])
+    data BindTuple(items: Binding[])
+    data BindList(items: Binding[])
+    data BindRecord(constr: DataConstr, fields: (Ident; Binding)[], wild: bool)
+
+
+type Docs = Doc[]
+
+
+union Doc:
+    """
+    data Doc
+        = DocForall Deref Binding [Doc] | DocWith [(Deref, Binding)] [Doc]
+        | DocCond [(Deref, [Doc])] (Maybe [Doc])
+        | DocMaybe Deref Binding [Doc] (Maybe [Doc])
+        | DocCase Deref [(Binding, [Doc])]
+        | DocComponent (Maybe Binding) Deref [Doc] | DocContent Content
+    -- a part of a template
+    """
+    data DocForall(deref: Deref, binding: Binding, docs: Docs)
+    data DocWith(bindings: (Deref; Binding)[], docs: Docs)
+    data DocCond(conds: (Deref; Docs)[], otherwise: Maybe[Docs])
+    data DocMaybe(deref: Deref, binding: Binding, docs: Docs, otherwise: Maybe[Docs])
+    data DocCase(deref: Deref, cases: (Binding; Docs)[])
+    data DocComponent(binding: Maybe[Binding], deref: Deref, docs: Docs)
+    data DocContent(content: Content)
+
+
+# Settings:
+
+
+union NewlineStyle:
+    """
+    data NewlineStyle = NoNewlines | NewlinesText | AlwaysNewlines | DefaultNewlineStyle
+    -- where to add newlines: nowhere, between lines of text, or everywhere.
+    --  A template can say so itself: $newline never, text, or always
+    """
+    data NoNewlines()
+    data NewlinesText()
+    data AlwaysNewlines()
+    data DefaultNewlineStyle()
+
+
+union CloseStyle:
+    """
+    data CloseStyle = NoClose | CloseInside | CloseSeparate
+    -- how to end an element with nothing in it: <br>, <br/>, or <br></br>
+    """
+    data NoClose()
+    data CloseInside()
+    data CloseSeparate()
+
+
+data HamletSettings(
+    hamletDoctype: str,
+    hamletNewlines: NewlineStyle,
+    hamletCloseStyle: str -> CloseStyle,
+    hamletDoctypeNames: (str; str)[],
+):
+    """
+    data HamletSettings = HamletSettings
+        { hamletDoctype :: String  -- what !!! is
+        , hamletNewlines :: NewlineStyle
+        , hamletCloseStyle :: String -> CloseStyle  -- by the tag
+        , hamletDoctypeNames :: [(String, String)]  -- for $doctype
+        }
+    """
+
+
+_empty_tags = s{
+    "area",
+    "base",
+    "basefont",
+    "br",
+    "col",
+    "embed",
+    "frame",
+    "hr",
+    "img",
+    "input",
+    "isindex",
+    "keygen",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+}
+
+
+def htmlCloseStyle(tag: str) -> CloseStyle =
+    """
+    htmlCloseStyle :: String -> CloseStyle
+    """
+    NoClose() if tag in _empty_tags else CloseSeparate()
+
+
+def xhtmlCloseStyle(tag: str) -> CloseStyle =
+    """
+    xhtmlCloseStyle :: String -> CloseStyle
+    """
+    CloseInside() if tag in _empty_tags else CloseSeparate()
+
+
+_strict = (
+    '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" '
+    + '"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">'
+)
+
+_doctype_names = (
+    ("5", "<!DOCTYPE html>"),
+    ("html", "<!DOCTYPE html>"),
+    (
+        "1.1",
+        '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" '
+        + '"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">',
+    ),
+    ("strict", _strict),
+)
+
+#: defaultHamletSettings :: HamletSettings
+#: -- for HTML 5
+defaultHamletSettings = HamletSettings(
+    "<!DOCTYPE html>", DefaultNewlineStyle(), htmlCloseStyle, _doctype_names
+)
+
+#: xhtmlHamletSettings :: HamletSettings
+xhtmlHamletSettings = HamletSettings(
+    _strict, DefaultNewlineStyle(), xhtmlCloseStyle, _doctype_names
+)
+
+
+# Lines:
+
+
+type Contents = Content[]
+
+
+union Line:
+    """A line of a template, whose indentation says what's in it."""
+    data LineForall(deref: Deref, binding: Binding)
+    data LineIf(deref: Deref)
+    data LineElseIf(deref: Deref)
+    data LineElse()
+    data LineWith(bindings: (Deref; Binding)[])
+    data LineMaybe(deref: Deref, binding: Binding)
+    data LineNothing()
+    data LineCase(deref: Deref)
+    data LineOf(binding: Binding)
+    data LineComponent(binding: Maybe[Binding], deref: Deref)
+
+    data LineTag(
+        name: str,
+        attributes: (Maybe[Deref]; str; Maybe[Contents])[],
+        contents: Contents,
+        classes: (Maybe[Deref]; Contents)[],
+        attrs: Deref[],
+        noNewline: bool,
+    )
+
+    data LineContent(contents: Contents, noNewline: bool)
+
+
+_newline: Parsec[T.Any] = char("\n") <|> string("\r\n")
+_eol: Parsec[T.Any] = eof <|> (_newline $> ())
+_space_tabs = many(oneOf(" \t"))
+_line_rest = many(noneOf("\r\n")).__fmap__("".join)
+
+
+def parseLines(
+    settings: HamletSettings,
+    s: str,
+) -> Either[str, (Maybe[NewlineStyle]; HamletSettings; (int; Line)[])] =
+    """
+    parseLines :: HamletSettings -> String -> Result (Maybe NewlineStyle, HamletSettings, [(Int, Line)])
+    -- the template's own newline style, if it has one, the settings with it,
+    --  and its lines, each with how far it's indented
+    """
+    match parse(_lines(settings), "[Hamlet input]", s):
+        case Left(err) = Left(str(err))
+        case Right(result) = Right(result)
+
+
+@do
+async def _lines(settings: HamletSettings) -> Parsec[T.Any]:
+    style = await (
+        try_(many(_newline) *> _space_tabs *> string("$newline "))
+        *> (choice([try_(string(name)) $> Just(x) for name, x in _styles]) <* _newline)
+        <|> pure(nothing)
+    )
+    new_settings = _with_newlines(settings, style)
+    lines = await many(parseLine(new_settings))
+    return pure((style, new_settings, lines))
+
+
+_styles: (str; NewlineStyle)[] = [
+    ("always", AlwaysNewlines()),
+    ("never", NoNewlines()),
+    ("text", NewlinesText()),
+]
+
+
+case def _with_newlines:
+    type(settings: HamletSettings, style: Maybe[NewlineStyle]) -> HamletSettings
+    case(settings, Just(style)) = settings._replace(hamletNewlines=style)
+    case(settings, Nothing() if settings.hamletNewlines == DefaultNewlineStyle()) =
+        settings._replace(hamletNewlines=AlwaysNewlines())
+    case(settings, Nothing()) = settings
+
+
+@do
+async def parseLine(settings: HamletSettings) -> Parsec[(int; Line)]:
+    """
+    parseLine :: HamletSettings -> Parser (Int, Line)
+    """
+    indent = await many(
+        char(" ")
+        <|> (char("\t") *> parserFail("Tabs are not allowed in Hamlet indentation"))
+    )
+    line = await (
+        _doctype(settings)
+        <|> _line_start
+        <|> (_newline $> LineContent([], True))
+        <|> _text_line(len(indent))
+    )
+    return pure((len(indent), line))
+
+
+def _doctype(settings: HamletSettings) -> Parsec[Line] = (
+    (
+        try_(string("!!!") <* _eol)
+        $> LineContent([ContentRaw(settings.hamletDoctype + "\n")], True)
+    )
+    <|> (try_(string("$doctype ")) *> (_line_rest <* _eol) >>>= named)
+) where:
+    names = dict(settings.hamletDoctypeNames)
+    named = name => (
+        pure(LineContent([ContentRaw(names[name] + "\n")], True))
+        if name in names
+        else parserFail("Unknown doctype name: " + name)
+    )
+
+
+@do
+async def _text_line(indent: int) -> Parsec[Line]:
+    contents, avoid = await _content(_InContent())
+    at_end = await ((eof $> True) <|> pure(False))
+    if at_end and not contents and indent == 0:
+        await parserFail("End of Hamlet template")
+    return pure(LineContent(contents, avoid))
+
+
+@do
+async def _html_comment() -> Parsec[Line]:
+    await _comment
+    rest = await many(
+        many1(noneOf("\r\n<")).__fmap__("".join)
+        <|> (char("<") *> ((try_(string("!--")) *> _comment_end $> "") <|> pure("<")))
+    )
+    await _eol
+    return pure(LineContent([ContentRaw("".join(rest))], False))
+
+
+_comment_end = manyTill(anyChar, try_(string("-->")))
+_comment = try_(string("<!--")) *> _comment_end
+
+
+def _command[A](name: str, rest: Parsec[A]) -> Parsec[A] =
+    """A line that starts with a command, and then something else."""
+    try_(string(name)) *> spaces *> (rest <* _space_tabs <* _eol)
+
+
+def _bare_command(name: str, line: Line) -> Parsec[Line] = (
+    try_(string(name) <* _space_tabs <* _eol) $> line
+)
+
+
+@lazy
+def _commands() -> Parsec[Line] = choice(
+    [
+        _command("$if", parseDeref.__fmap__(LineIf)),
+        _command("$elseif", parseDeref.__fmap__(LineElseIf)),
+        _bare_command("$else", LineElse()),
+        _command("$maybe", _binding.__fmap__(pair => LineMaybe(*pair))),
+        _bare_command("$nothing", LineNothing()),
+        _command("$forall", _binding.__fmap__(pair => LineForall(*pair))),
+        try_(string("$with"))
+        *> spaces
+        *> endBy(sepBy(_binding, char(",") *> _space_tabs), _eol).__fmap__(
+            xs => LineWith(list(flatten(xs)))
+        ),
+        _command("$case", parseDeref.__fmap__(LineCase)),
+        _command("$of", _pattern.__fmap__(LineOf)),
+        _command(
+            "$component",
+            try_(_binding).__fmap__(
+                def ((deref, binding)) => LineComponent(Just(binding), deref)
+            )
+            <|> parseDeref.__fmap__(LineComponent$(nothing)),
+        ),
+    ]
+)
+
+
+@do
+async def _read_binding() -> Parsec[(Deref; Binding)]:
+    binding = await _pattern
+    await spaces
+    await string("<-")
+    await spaces
+    deref = await parseDeref
+    await _space_tabs
+    return pure((deref, binding))
+
+
+_binding = lazy(_read_binding)
+
+
+@lazy
+def _line_start() -> Parsec[Line] = choice(
+    [
+        (try_(string("$#")) *> _line_rest <* _eol) $> LineContent([], True),
+        try_(string("<!--#")) *> (_line_rest <* _eol).__fmap__(
+            s => LineContent([ContentRaw("<!--#" + s)], False)
+        ),
+        _html_comment(),
+        try_(string("<!")) *> (_line_rest <* _eol).__fmap__(
+            s => LineContent([ContentRaw("<!" + s + "\n")], True)
+        ),
+        char("\\")
+        *> (
+            (_eol $> LineContent([ContentRaw("\n")], True))
+            <|> _content(_InContent()).__fmap__(pair => LineContent(*pair))
+        ),
+        _commands,
+        _tag(),
+        char("$")
+        *> parserFail(
+            "Received a command I did not understand. If you wanted a literal $,"
+            + " start the line with a backslash."
+        ),
+    ]
+)
+
+
+# Text:
+
+
+union _Place:
+    """Where some text is, which says what ends it, and which characters are text there."""
+    data _InQuotes()
+    data _NotInQuotes()
+    data _NotInQuotesAttr()
+    data _InContent()
+    with:
+        @property
+        def special(self) -> str =
+            match self:
+                case _InQuotes() = '#@^"_'
+                case _NotInQuotes() = "@^#. \t\n\r>_"
+                case _NotInQuotesAttr() = "#@^ \t\n\r>_"
+                case _InContent() = "#@^\r\n_"
+
+
+@do
+async def _content(place: _Place) -> Parsec[(Contents; bool)]:
+    """Text with expressions in it, and whether it says not to add a newline."""
+    pieces = await many(_piece(place))
+    await _place_end(place)
+    return pure((joined([c for c, _ in pieces]), any(avoid for _, avoid in pieces)))
+
+
+case def _place_end:
+    type(place: _Place) -> Parsec[T.Any]
+    case(_InQuotes()) = char('"')
+    case(_InContent()) = _eol
+    case(_) = pure(())
+
+
+def joined(contents: Contents) -> Contents =
+    """Contents where any raw text that's next to other raw text is joined to it."""
+    (
+        flatten(
+            [
+                ContentRaw("".join(x.text for x in group if x `isinstance` ContentRaw))
+            ] if raw else list(group)
+            for raw, group in _itertools.groupby(
+                contents, x => x `isinstance` ContentRaw
+            )
+        )
+        |> list
+    )
+
+
+def _piece(place: _Place) -> Parsec[(Content; bool)] = choice(
+    [
+        parseHash >>>= (x => _hash(place, x)),
+        parseAt.__fmap__(
+            either$(_raw, def ((d, params)) => (ContentUrl(params, d), False))
+        ),
+        parseCaret.__fmap__(either$(_raw, d => (ContentEmbed(d), False))),
+        parseUnder.__fmap__(either$(_raw, d => (ContentMsg(d), False))),
+        many1(noneOf(place.special)).__fmap__(cs => (ContentRaw("".join(cs)), False)),
+    ]
+)
+
+
+def _raw(s: str) -> (Content; bool) = (ContentRaw(s), not s)
+
+
+case def _hash:
+    type(place: _Place, x: Either[str, Deref]) -> Parsec[(Content; bool)]
+    case(_NotInQuotes(), Left("#")) =
+        parserFail("Expected hash at end of line, got Id")
+    case(_, Left("#")) = pure((ContentRaw("#"), False))
+    case(_, Left(s)) = pure(_raw(s))
+    case(_, Right(deref)) = pure((ContentVar(deref), False))
+
+
+# Tags:
+
+
+union _TagPiece:
+    """What can be in a tag."""
+    data _TagIdent(contents: Contents)
+    data _TagClass(cond: Maybe[Deref], contents: Contents)
+    data _TagAttrib(cond: Maybe[Deref], name: str, value: Maybe[Contents])
+    data _TagAttribs(deref: Deref)
+
+
+def _value(place: _Place) -> Parsec[Contents] = (
+    option(place, char('"') $> _InQuotes())
+    >>>= (actual => _content(actual).__fmap__(.[0]))
+)
+
+
+def _tag_class(cond: Maybe[Deref]) -> Parsec[_TagPiece] = char(".") *> _value(
+    _NotInQuotes()
+).__fmap__(_TagClass$(cond))
+
+
+@do
+async def _tag_attrib(cond: Maybe[Deref]) -> Parsec[_TagPiece]:
+    name = await many1(noneOf(" \t=\r\n><"))
+    value = await option(
+        nothing, char("=") *> _value(_NotInQuotesAttr()).__fmap__(Just)
+    )
+    return pure(_TagAttrib(cond, "".join(name), value))
+
+
+_tag_piece: Parsec[_TagPiece] = choice(
+    [
+        char("#") *> _value(_NotInQuotes()).__fmap__(_TagIdent),
+        between(char(":"), char(":"), parseDeref)
+        >>>= (d => _tag_class(Just(d)) <|> _tag_attrib(Just(d))),
+        _tag_class(nothing),
+        char("*") *> between(char("{"), char("}"), parseDeref).__fmap__(_TagAttribs),
+        _tag_attrib(nothing),
+    ]
+)
+
+
+@do
+async def _tag() -> Parsec[Line]:
+    await char("<")
+    name = await many(noneOf(" \t.#\r\n!>"))
+    pieces = await many(try_(_blanks *> _tag_piece))
+    await _blanks
+    await char(">")
+    contents, avoid = await _content(_InContent())
+    if "/" in name:
+        await parserFail(
+            "A tag name may not contain a slash."
+            + " Perhaps you have a closing tag in your HTML."
+        )
+    return pure(
+        LineTag(
+            "".join(name) or "div",
+            [_attribute(x) for x in pieces if x `isinstance` (_TagIdent, _TagAttrib)],
+            contents,
+            [(x.cond, x.contents) for x in pieces if x `isinstance` _TagClass],
+            [x.deref for x in pieces if x `isinstance` _TagAttribs],
+            avoid,
+        )
+    )
+
+
+case def _attribute:
+    type(piece: _TagIdent | _TagAttrib) -> (Maybe[Deref]; str; Maybe[Contents])
+    case(_TagIdent(contents)) = (nothing, "id", Just(contents))
+    case(_TagAttrib(cond, name, value)) = (cond, name, value)
+
+
+_blanks = many(oneOf(" \t\r\n"))
+
+
+# Patterns:
+
+
+_white = skipMany(char(" "))
+
+
+def _symbol(c: str) -> Parsec[str] = char(c) <* _white
+
+
+def _enclosed[A](start: str, end: str, p: Parsec[A]) -> Parsec[A] =
+    between(_symbol(start), _symbol(end), p)
+
+
+_name: Parsec[Ident] = (
+    (
+        many1(alphaNum <|> oneOf("_'"))
+        <|> between(
+            char("("),
+            char(")"),
+            many1(satisfy(c => unicodedata.category(c) == "Po")),
+        )
+    ).__fmap__("".join)
+    <* _white
+    <?> "identifier"
+)
+
+
+def _is_constructor(name: Ident) -> bool =
+    name[0].isupper() or unicodedata.category(name[0]) == "Po"
+
+
+@lazy
+def _pattern() -> Parsec[Binding] = _constructor(True) <|> _simple_pattern
+
+
+@lazy
+def _simple_pattern() -> Parsec[Binding] = choice(
+    [
+        _variable(),
+        _constructor(False),
+        _enclosed(
+            "(",
+            ")",
+            sepBy(_pattern, _symbol(",")).__fmap__(
+                xs => xs[0] if len(xs) == 1 else BindTuple(xs)
+            ),
+        ),
+        _enclosed("[", "]", sepBy(_pattern, _symbol(",")).__fmap__(BindList)),
+    ]
+)
+
+
+def _name_if(pred: Ident -> bool) -> Parsec[Ident] =
+    try_(_name >>>= (x => guard(pred(x)) $> x))
+
+
+@do
+async def _variable() -> Parsec[Binding]:
+    name = await (_name_if(x => not x[0].isupper()) <?> "variable")
+    return option(
+        BindVar(name),
+        _symbol("@") *> _simple_pattern.__fmap__(BindAs$(name)),
+    )
+
+
+@do
+async def _constructor(allow_args: bool) -> Parsec[Binding]:
+    constr = await (
+        try_(
+            (_name >>>= (x => guard(_is_constructor(x)) $> x))
+            >>>= (
+                x => many(char(".") *> _name_if(_is_constructor)).__fmap__(
+                    xs => DCQualified([x, *xs[:-1]], xs[-1]) if xs else DCUnqualified(x)
+                )
+            )
+        )
+        <?> "constructor"
+    )
+    return (
+        _enclosed(
+            "{", "}", option(([], False), _record_fields)
+        ).__fmap__(def ((fields, wild)) => BindRecord(constr, fields, wild))
+        <|> (
+            many(_simple_pattern) if allow_args else pure([])
+        ).__fmap__(BindConstr$(constr))
+    )
+
+
+@lazy
+@do
+async def _read_fields() -> Parsec[((Ident; Binding)[]; bool)]:
+    name = await _name
+    binding = await option(BindVar(name), _symbol("=") *> _pattern)
+    rest, wild = await option(([], False), _symbol(",") *> _record_fields)
+    return pure(([(name, binding), *rest], wild))
+
+
+_record_fields: Parsec[((Ident; Binding)[]; bool)] = (
+    (string("..") *> _white $> ([], True)) <|> _read_fields
+)
+
+
+# From lines to a tree:
+
+
+data Nest(line: Line, inside: Nest[]):
+    """A line, and the lines that are indented below it."""
+
+
+def nestLines(lines: (int; Line)[]) -> Nest[] =
+    """
+    nestLines :: [(Int, Line)] -> [Nest]
+    """
+    [
+        Nest(lines[start][1], nestLines(lines[start + 1 : end]))
+        for start, end in windowsof(2, [*_starts(lines), len(lines)])
+    ]
+
+
+def _starts(lines: (int; Line)[]) -> int[] =
+    """
+    Where the lines are that aren't inside another: those that are indented
+    no more than the last one of them.
+    """
+    reduce(
+        (starts, i) => (
+            [*starts, i] if not starts or lines[i][0] <= lines[starts[-1]][0] else starts
+        ),
+        range(len(lines)),
+        [],
+    )
+
+
+class _Problem(ValueError):
+    """Something wrong with how a template's lines go together."""
+
+
+def nestToDoc(settings: HamletSettings, nests: Nest[]) -> Doc[] =
+    """
+    nestToDoc :: HamletSettings -> [Nest] -> Result [Doc]
+    -- raises an error if something doesn't belong where it is
+    """
+    (
+        unfold(_next_docs$(settings), nests)
+        |> flatten
+        |> list
+    )
+
+
+case def _next_docs:
+    """The first line's Docs, and the lines that are left."""
+    type(settings: HamletSettings, nests: Nest[]) -> (Doc[]; Nest[])?
+    case(_, []) = None
+    case(settings, [Nest(LineForall(deref, binding), inside)] + rest) =
+        ([DocForall(deref, binding, nestToDoc(settings, inside))], rest)
+    case(settings, [Nest(LineWith(bindings), inside)] + rest) =
+        ([DocWith(bindings, nestToDoc(settings, inside))], rest)
+    case(settings, [Nest(LineIf(deref), inside)] + rest):
+        conds = [(deref, nestToDoc(settings, inside)), *_else_ifs(settings, rest)]
+        after = rest[len(conds) - 1 :]
+        match after:
+            case [Nest(LineElse(), other)] + others:
+                return ([DocCond(conds, Just(nestToDoc(settings, other)))], others)
+            case _:
+                return ([DocCond(conds, nothing)], after)
+    case(
+        settings,
+        [Nest(LineMaybe(deref, binding), inside), Nest(LineNothing(), other)] + rest,
+    ) = (
+        [
+            DocMaybe(
+                deref,
+                binding,
+                nestToDoc(settings, inside),
+                Just(nestToDoc(settings, other)),
+            )
+        ],
+        rest,
+    )
+    case(settings, [Nest(LineMaybe(deref, binding), inside)] + rest) =
+        ([DocMaybe(deref, binding, nestToDoc(settings, inside), nothing)], rest)
+    case(settings, [Nest(LineCase(deref), inside)] + rest) =
+        ([DocCase(deref, [_case_of(settings, nest) for nest in inside])], rest)
+    case(settings, [Nest(LineComponent(binding, deref), inside)] + rest) =
+        ([DocComponent(binding, deref, nestToDoc(settings, inside))], rest)
+    case(settings, [Nest(line `isinstance` LineTag, inside)] + rest) =
+        (_tag_docs(settings, line, inside), rest)
+    case(settings, [Nest(LineContent(contents, avoid), inside)] + rest) = (
+        [
+            *map(DocContent, contents),
+            _raw_doc(
+                "\n"
+                if settings.hamletNewlines != NoNewlines()
+                and not inside
+                and not avoid
+                and any(
+                    nest.line `isinstance` (LineContent, LineTag) for nest in rest[:1]
+                )
+                else ""
+            ),
+            *nestToDoc(settings, inside),
+        ],
+        rest,
+    )
+    case(_, [Nest(LineElseIf(_), _)] + _):
+        raise _Problem("Unexpected elseif")
+    case(_, [Nest(LineElse(), _)] + _):
+        raise _Problem("Unexpected else")
+    case(_, [Nest(LineNothing(), _)] + _):
+        raise _Problem("Unexpected nothing")
+    case(_, [Nest(LineOf(_), _)] + _):
+        raise _Problem("Unexpected 'of' (did you forget a $case?)")
+
+
+def _else_ifs(settings: HamletSettings, nests: Nest[]) -> (Deref; Doc[])[] = [
+    (T.cast(LineElseIf, nest.line).deref, nestToDoc(settings, nest.inside))
+    for nest in takewhile(nest => nest.line `isinstance` LineElseIf, nests)
+]
+
+
+case def _case_of:
+    type(settings: HamletSettings, nest: Nest) -> (Binding; Doc[])
+    case(settings, Nest(LineOf(binding), inside)) =
+        (binding, nestToDoc(settings, inside))
+    case(_, _):
+        raise _Problem(
+            "Inside a $case there may only be $of.  Use '$of _' for a wildcard."
+        )
+
+
+def _raw_doc(s: str) -> Doc = DocContent(ContentRaw(s))
+
+
+def _tag_docs(settings: HamletSettings, tag: LineTag, inside: Nest[]) -> Doc[] = [
+    _raw_doc("<" + tag.name),
+    *flatten(starmap(_attribute_docs, attributes)),
+    *map(DocContent <.. ContentAttrs, tag.attrs),
+    _raw_doc("/>" if style == CloseInside() else ">"),
+    *map(DocContent, tag.contents),
+    *nestToDoc(settings, inside),
+    _raw_doc(f"</{tag.name}>" if style == CloseSeparate() else ""),
+    _raw_doc(
+        "\n"
+        if settings.hamletNewlines == AlwaysNewlines() and not tag.noNewline
+        else ""
+    ),
+] where:
+    classes = [
+        *((cond, Just(value)) for cond, value in tag.classes),
+        *(
+            (cond, value <|> Just([]))
+            for cond, name, value in tag.attributes
+            if name == "class"
+        ),
+    ]
+    attributes = [
+        *([(_any_class(classes), "class", classes)] if classes else []),
+        *(
+            (cond, name, [(nothing, value)])
+            for cond, name, value in tag.attributes
+            if name != "class"
+        ),
+    ]
+    style = (
+        CloseSeparate()
+        if tag.contents or inside
+        else settings.hamletCloseStyle(tag.name)
+    )
+
+
+def _any_class(classes: (Maybe[Deref]; T.Any)[]) -> Maybe[Deref] =
+    """Whether there are any classes, if all of them are conditional."""
+    (
+        sequenceA([cond for cond, _ in classes])
+        |> .__fmap__(
+            conds => DerefBranch(DerefIdent(specialOrIdent), DerefList(conds))
+        )
+    )
+
+
+#: specialOrIdent :: Ident
+#: -- what a template calls the function or, without a name that it could have
+specialOrIdent: Ident = "__or__hamlet__special"
+
+
+case def _attribute_docs:
+    """An attribute, whose value is made of pieces, with spaces between them."""
+    type(
+        cond: Maybe[Deref],
+        name: str,
+        values: (Maybe[Deref]; Maybe[Contents])[],
+    ) -> Doc[]
+    case(Just(cond), name, values) =
+        [DocCond([(cond, _attribute_docs(nothing, name, values))], nothing)]
+    case(_, name, [] | [(Nothing(), Nothing())]) = [_raw_doc(" " + name)]
+    case(_, name, values) = [
+        _raw_doc(f' {name}="'),
+        *flatten(_value_docs(cond, value, " ") for cond, value in values[:-1]),
+        *_value_docs(values[-1][0], values[-1][1], ""),
+        _raw_doc('"'),
+    ]
+
+
+case def _value_docs:
+    type(cond: Maybe[Deref], value: Maybe[Contents], end: str) -> Doc[]
+    case(Just(cond), value, end) =
+        [DocCond([(cond, _value_docs(nothing, value, end))], nothing)]
+    case(_, Just(contents), end) = [*map(DocContent, contents), _raw_doc(end)]
+    case(_, Nothing(), end) = [_raw_doc(end)]
+
+
+def compressDoc(docs: Doc[]) -> Doc[] =
+    """
+    compressDoc :: [Doc] -> [Doc]
+    -- joins raw text that's next to other raw text, and conditions that are
+    --  next to the same one
+    """
+    reduce(_compressed, docs, [])
+
+
+case def _compressed:
+    """Adds a Doc to the end of those that came before it."""
+    type(done: Doc[], doc: Doc) -> Doc[]
+    case(done, DocContent(ContentRaw(""))) = done
+    case(done + [DocContent(ContentRaw(x))], DocContent(ContentRaw(y))) =
+        [*done, _raw_doc(x + y)]
+    case(
+        done + [DocCond([(a, xs)], Nothing())],
+        DocCond([(==a, ys)], Nothing()),
+    ) = [*done, DocCond([(a, compressDoc([*xs, *ys]))], nothing)]
+    case(done, DocForall(deref, binding, docs)) =
+        [*done, DocForall(deref, binding, compressDoc(docs))]
+    case(done, DocWith(bindings, docs)) = [*done, DocWith(bindings, compressDoc(docs))]
+    case(done, DocComponent(binding, deref, docs)) =
+        [*done, DocComponent(binding, deref, compressDoc(docs))]
+    case(done, DocMaybe(deref, binding, docs, other)) = [
+        *done,
+        DocMaybe(deref, binding, compressDoc(docs), other.__fmap__(compressDoc)),
+    ]
+    case(done, DocCond(conds, other)) = [
+        *done,
+        DocCond([(a, compressDoc(x)) for a, x in conds], other.__fmap__(compressDoc)),
+    ]
+    case(done, DocCase(deref, cases)) =
+        [*done, DocCase(deref, [(b, compressDoc(x)) for b, x in cases])]
+    case(done, doc) = [*done, doc]
+
+
+def parseDoc(
+    settings: HamletSettings,
+    s: str,
+) -> Either[str, (Maybe[NewlineStyle]; Doc[])]:
+    """
+    parseDoc :: HamletSettings -> String -> Result (Maybe NewlineStyle, [Doc])
+    -- a template, or what's wrong with it. (An Either is Haskell's Result.)
+    """
+    match parseLines(settings, s):
+        case Left(err):
+            return Left(err)
+        case Right((style, new_settings, lines)):
+            nests = nestLines([x for x in lines if not _is_blank(x[1])])
+            try:
+                return Right((style, compressDoc(nestToDoc(new_settings, nests))))
+            except _Problem as problem:
+                return Left(str(problem))
+
+
+case def _is_blank:
+    type(line: Line) -> bool
+    case(LineContent([], _)) = True
+    case(_) = False
+
+
+__all__ = [
+    "Content",
+    "ContentRaw",
+    "ContentVar",
+    "ContentUrl",
+    "ContentEmbed",
+    "ContentMsg",
+    "ContentAttrs",
+    "Doc",
+    "DocForall",
+    "DocWith",
+    "DocCond",
+    "DocMaybe",
+    "DocCase",
+    "DocComponent",
+    "DocContent",
+    "parseDoc",
+    "HamletSettings",
+    "defaultHamletSettings",
+    "xhtmlHamletSettings",
+    "CloseStyle",
+    "NoClose",
+    "CloseInside",
+    "CloseSeparate",
+    "Binding",
+    "BindVar",
+    "BindAs",
+    "BindConstr",
+    "BindTuple",
+    "BindList",
+    "BindRecord",
+    "NewlineStyle",
+    "NoNewlines",
+    "NewlinesText",
+    "AlwaysNewlines",
+    "DefaultNewlineStyle",
+    "specialOrIdent",
+    "DataConstr",
+    "DCQualified",
+    "DCUnqualified",
+]

@@ -1,0 +1,233 @@
+"""
+A book of recipes, as a web application (Web.Scotty) whose pages are made from
+templates (Text.Hamlet), and so are their styles (Text.Lucius) and the little
+bit of code that runs in them (Text.Julius).
+
+The templates have pages in their links, such as @{Recipe "pancakes" 4}, rather
+than addresses: only `address` says what those look like.
+
+    python -m prelude.examples.recipes 3000
+"""
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Network.Wai import Application
+from prelude.System.Environment import getArgs
+from prelude.Text.Blaze.Html.Renderer.Text import renderHtml
+from prelude.Text.Hamlet import hamlet, HtmlUrl
+from prelude.Text.Julius import julius, JavascriptUrl, renderJavascriptUrl
+from prelude.Text.Lucius import (
+    colorBlack,
+    CssUrl,
+    lucius,
+    luciusMixin,
+    Mixin,
+    renderCssUrl,
+)
+import prelude.Web.Scotty as S
+
+
+# The recipes:
+
+
+data Ingredient(amount: float, unit: str, what: str)
+data Dish(key: str, name: str, serves: int, ingredients: Ingredient[], steps: str[])
+
+
+DISHES: Dish[] = [
+    Dish(
+        "pancakes",
+        "Pancakes",
+        2,
+        [
+            Ingredient(150, "g", "flour"),
+            Ingredient(250, "ml", "milk"),
+            Ingredient(1, "", "egg"),
+        ],
+        [
+            "Whisk everything until there are no lumps (or < 3).",
+            "Fry a ladleful at a time until both sides are golden.",
+        ],
+    ),
+    Dish(
+        "soup",
+        "Tomato soup",
+        4,
+        [Ingredient(1, "kg", "tomatoes"), Ingredient(0.5, "l", "stock")],
+        ["Roast the tomatoes.", "Blend them with the stock."],
+    ),
+]
+
+
+def scaled(people: int, dish: Dish) -> Dish =
+    """A dish for another number of people."""
+    dish._replace(
+        serves=people,
+        ingredients=[
+            x._replace(amount=x.amount * people / dish.serves) for x in dish.ingredients
+        ],
+    )
+
+
+# The pages there are:
+
+
+union Page:
+    data Home()
+    data Recipe(key: str, people: int)
+    data Style()
+    data Script()
+
+
+case def address:
+    """Where a page is."""
+    type(page: Page, query: (str; str)[]) -> str
+    case(Home(), _) = "/"
+    case(Recipe(key, people), _) = f"/recipe/{key}/{people}"
+    case(Style(), _) = "/style.css"
+    case(Script(), _) = "/script.js"
+
+
+# What's in them:
+
+
+def layout(title: str, content: HtmlUrl[Page]) -> HtmlUrl[Page] = hamlet(
+    """
+$doctype 5
+<html lang=en>
+    <head>
+        <title>#{title}
+        <link rel=stylesheet href=@{Style}>
+    <body>
+        <nav>
+            <a href=@{Home}>All recipes
+        <h1>#{title}
+        ^{content}
+""",
+    globals(),
+    title=title,
+    content=content,
+)
+
+
+def home(dishes: Dish[]) -> HtmlUrl[Page] = hamlet(
+    """
+$component layout "Recipes"
+    $if null dishes
+        <p>There are none yet.
+    $else
+        <ul>
+            $forall Dish key name serves _ _ <- dishes
+                <li>
+                    <a href=@{Recipe key serves}>#{name}
+""",
+    globals(),
+    dishes=dishes,
+)
+
+
+def shown(amount: float) -> str = f"{amount:g}"
+
+
+def recipe(dish: Dish) -> HtmlUrl[Page] = hamlet(
+    """
+$component layout (name dish)
+    <p>
+        For #{show (serves dish)}:
+        $forall people <- [2, 4, 6]
+            <a :people == serves dish:.chosen href=@{Recipe (key dish) people}>#{people}
+    <table>
+        $forall Ingredient amount unit what <- ingredients dish
+            <tr>
+                <td .amount>#{shown amount} #{unit}
+                <td>#{what}
+    <ol>
+        $forall step <- steps dish
+            <li>#{step}
+    <script src=@{Script}>
+""",
+    globals(),
+    dish=dish,
+)
+
+
+def rounded(size: str) -> Mixin = luciusMixin(
+    """
+    border: 1px solid #{colorBlack};
+    border-radius: #{size};
+    &:hover { background: #eee; }
+""",
+    size=size,
+    colorBlack=colorBlack,
+)
+
+
+style: CssUrl[Page] = lucius(
+    """
+@wide: 40em;
+body { font-family: sans-serif; max-width: #{wide}; margin: auto; }
+nav, p {
+    a {
+        padding: 0 0.5em;
+        ^{rounded "4px"}
+        &.chosen { font-weight: bold; }
+    }
+}
+table .amount { text-align: right; }
+li.done { text-decoration: line-through; }
+""",
+    rounded=rounded,
+)
+
+
+script: JavascriptUrl[Page] = julius(
+    """
+document.querySelectorAll(#{"ol li"}).forEach(step =>
+    step.addEventListener("click", () => step.classList.toggle(#{done})));
+""",
+    done="done",
+)
+
+
+# The application:
+
+
+@do
+async def one_recipe() -> S.ActionM[Unit]:
+    key = await S.captureParam("key")
+    people = await S.captureParam("people", int)
+    match [dish for dish in DISHES if dish.key == key]:
+        case [dish] if 0 < people:
+            return S.html(renderHtml(recipe(scaled(people, dish))(address)))
+        case _:
+            return S.next_
+
+
+def sent(kind: str, body: str) -> S.ActionM[Unit] =
+    S.setHeader("Content-Type", kind + "; charset=utf-8") `seqM` S.raw(body.encode())
+
+
+@do
+async def routes() -> S.ScottyM[Unit]:
+    await S.get("/", S.html(renderHtml(home(DISHES)(address))))
+    await S.get("/recipe/:key/:people", one_recipe())
+    await S.get("/style.css", sent("text/css", renderCssUrl(address, style)))
+    return S.get(
+        "/script.js", sent("text/javascript", renderJavascriptUrl(address, script))
+    )
+
+
+def application() -> IO[Application] = S.scottyApp(routes())
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    match args:
+        case [port]:
+            return S.scotty(int(port), routes())
+        case _:
+            return putStrLn("Usage: recipes PORT")
+
+
+if __name__ == "__main__":
+    unIO(main())

@@ -1,0 +1,460 @@
+"""
+Text.Internal.Lucius (the shakespeare package): the parser of Lucius, and what
+makes templates from it, where mixins' attributes either come after the rest of
+a block's, as in Text.Lucius, or stay where they are, as in Text.Lucius.Ordered.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.operators import (
+    operator *>,
+    operator <*,
+    operator <|>,
+    operator $>,
+    operator >>>=,
+)
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.types import Either, ErrorCall, Left, Right, Unit, either, error
+from prelude.Text.IndentToBrace import i2b
+from prelude.Text.Internal.Css import (
+    AttrUnresolved,
+    BlockUnresolved,
+    Content,
+    ContentMixin,
+    ContentRaw,
+    Contents,
+    ContentUrl,
+    ContentUrlParam,
+    ContentVar,
+    CssNoWhitespace,
+    CssUrl,
+    CssWhitespace,
+    Mixin,
+    TopAtBlock,
+    TopAtDecl,
+    TopBlock,
+    TopLevelResolved,
+    TopLevelUnresolved,
+    TopVar,
+    no_urls,
+    renderCss,
+    run_mixin,
+    run_top_levels,
+    used_identifiers,
+)
+from prelude.Text.Parsec import (
+    Parsec,
+    ParseError,
+    anyChar,
+    char,
+    choice,
+    lazy,
+    lookAhead,
+    many,
+    many1,
+    manyTill,
+    noneOf,
+    oneOf,
+    option,
+    parse,
+    parserFail,
+    satisfy,
+    skipMany,
+    string,
+    try_,
+)
+from prelude.Text.Shakespeare import VarType
+from prelude.Text.Shakespeare.Base import (
+    Deref,
+    Scope,
+    make_scope,
+    parseAt,
+    parseCaret,
+    parseHash,
+    read_template,
+)
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Order:
+    """
+    data Order = Ordered | Unordered
+    -- whether mixins' attributes stay where they are among a block's
+    """
+    data Ordered()
+    data Unordered()
+
+
+# The parser:
+
+
+@lazy
+def _comment() -> Parsec[Unit] =
+    try_(string("/*")) *> manyTill(anyChar, try_(string("*/"))) $> ()
+
+
+_space: Parsec[Unit] = (oneOf(" \t\n\r") $> ()) <|> _comment
+_spaces: Parsec[Unit] = many(_space) $> ()
+
+
+def _keyword(s: str) -> Parsec[str] =
+    """stringCI :: String -> Parser (), which can be backed out of"""
+    try_(reduce((*>), [oneOf(c.lower() + c.upper()) for c in s]))
+
+
+@do
+async def _escape() -> Parsec[Content]:
+    await char("\\")
+    digits = await _at_most(6, satisfy(c => c in "0123456789abcdefABCDEF"))
+    if not digits:
+        await parserFail("a character's code")
+    if len(digits) < 6:
+        await (try_(string("\r\n")) $> "" <|> satisfy(.isspace()))
+    return pure(ContentRaw(chr(int(digits, 16))))
+
+
+@do
+async def _at_most(n: int, c: Parsec[str]) -> Parsec[str]:
+    first = await option("", c) if n else ""
+    rest = (await _at_most(n - 1, c)) if first else ""
+    return pure(first + rest)
+
+
+def _contents(ends: str) -> Parsec[Contents] =
+    """
+    parseContents :: String -> Parser Contents
+    -- text with things to put in it, until one of the characters in ends
+    """
+    many1(
+        choice(
+            [
+                many1(noneOf(ends + "#@/\\")).__fmap__(ContentRaw <.. "".join),
+                parseHash.__fmap__(either$(ContentRaw, ContentVar)),
+                parseAt.__fmap__(either$(ContentRaw, _url)),
+                _comment $> ContentRaw(""),
+                try_(_escape()),
+                noneOf(ends).__fmap__(ContentRaw),
+            ]
+        )
+    ).__fmap__(_compressed)
+
+
+def _url(found: (Deref; bool)) -> Content =
+    ContentUrlParam(found[0]) if found[1] else ContentUrl(found[0])
+
+
+def _compressed(contents: Contents) -> Contents =
+    """Text that's next to each other, joined."""
+    reduce(_joined, contents, [])
+
+
+case def _joined:
+    type(done: Contents, content: Content) -> Contents
+    case([*before, ContentRaw(s)], ContentRaw(t)) = [*before, ContentRaw(s + t)]
+    case(done, content) = [*done, content]
+
+
+def _trimmed(contents: Contents) -> Contents = [
+    c
+    for c in (
+        _stripped(c, i == 0, i == len(contents) - 1) for i, c in enumerate(contents)
+    )
+    if c != ContentRaw("")
+]
+
+
+case def _stripped:
+    type(content: Content, first: bool, last: bool) -> Content
+    case(ContentRaw(s), True, True) = ContentRaw(s.strip())
+    case(ContentRaw(s), True, False) = ContentRaw(s.lstrip())
+    case(ContentRaw(s), False, True) = ContentRaw(s.rstrip())
+    case(content, _, _) = content
+
+
+@do
+async def _selector() -> Parsec[Contents[]]:
+    first = await _contents("{,")
+    rest = await option([], char(",") *> _selector())
+    return pure([_trimmed(first), *rest])
+
+
+@lazy
+@do
+async def _is_block() -> Parsec[bool]:
+    """Whether what's next is a block, rather than an attribute."""
+    await skipMany(noneOf("#@{};"))
+    return (
+        ((parseHash $> () <|> (parseAt $> ())) *> _is_block)
+        <|> (char("{") $> True)
+        <|> (oneOf(";}") $> False)
+        <|> (anyChar *> _is_block)
+    )
+
+
+@do
+async def _mixin() -> Parsec[ContentMixin]:
+    await _spaces
+    found = await parseCaret
+    match found:
+        case Right(deref):
+            await _spaces
+            await option(";", char(";"))
+            await _spaces
+            return pure(ContentMixin(deref))
+        case Left(_):
+            return parserFail("a mixin")
+
+
+@do
+async def _attribute() -> Parsec[AttrUnresolved]:
+    key = await _contents(":")
+    await char(":")
+    await _spaces
+    value = await _contents(";}")
+    await option(";", char(";"))
+    await _spaces
+    return pure(AttrUnresolved(key, value))
+
+
+def _inside(order: Order) -> Parsec[T.Any] =
+    """An attribute, a mixin, or a block in another."""
+    lookAhead(_is_block) >>>= (
+        is_block =>
+        try_(_mixin()) <|> (_block(order) <* _spaces if is_block else _attribute())
+    )
+
+
+@do
+async def _block(order: Order) -> Parsec[BlockUnresolved]:
+    """parseBlock :: Order -> Parser (Block 'Unresolved)"""
+    selector = await _selector()
+    await char("{")
+    await _spaces
+    items = await manyTill(_inside(order), char("}"))
+    await _spaces
+    attrs = [item for item in items if not item `isinstance` BlockUnresolved]
+    blocks = [item for item in items if item `isinstance` BlockUnresolved]
+    return pure(
+        BlockUnresolved(
+            selector,
+            attrs
+            if order == Ordered()
+            else sorted(attrs, key=(. `isinstance` ContentMixin)),
+            [_nested(block) for block in blocks],
+        )
+    )
+
+
+case def _nested:
+    """detectAmp :: Block 'Unresolved -> (Bool, Block 'Unresolved)"""
+    type(block: BlockUnresolved) -> (bool; BlockUnresolved)
+    case(BlockUnresolved([[ContentRaw("&" + s), *rest], *others], attrs, blocks)) =
+        (False, BlockUnresolved([[ContentRaw(s), *rest], *others], attrs, blocks))
+    case(block) = (True, block)
+
+
+def _blocks(order: Order) -> Parsec[BlockUnresolved[]] =
+    _spaces *> manyTill(_block(order), char("}"))
+
+
+@do
+async def _at_block(name: str, order: Order) -> Parsec[TopLevelUnresolved]:
+    await _keyword(f"@{name} ")
+    selector = await _contents("{")
+    await char("{")
+    blocks = await _blocks(order)
+    return pure(TopAtBlock(name, selector, blocks))
+
+
+@do
+async def _declaration(name: str) -> Parsec[TopLevelUnresolved]:
+    await _keyword(f"@{name} ")
+    text = await _contents(";")
+    await char(";")
+    return pure(TopAtDecl(name, text))
+
+
+@do
+async def _keyframes_start() -> Parsec[(str; Contents)]:
+    await char("@")
+    name = "".join(await many1(noneOf(" \t")))
+    await many1(oneOf(" \t"))
+    if not name.endswith("keyframes"):
+        await parserFail("only accepting keyframes")
+    selector = await _contents("{")
+    await char("{")
+    return pure((name, selector))
+
+
+@do
+async def _keyframes(order: Order) -> Parsec[TopLevelUnresolved]:
+    name, selector = await try_(_keyframes_start())
+    blocks = await _blocks(order)
+    return pure(TopAtBlock(name, selector, blocks))
+
+
+@do
+async def _variable() -> Parsec[TopLevelUnresolved]:
+    await char("@")
+    block = await option("", try_(string("page ")) <|> try_(string("font-face ")))
+    if block:
+        await parserFail("page is not a variable")
+    name = "".join(await many1(noneOf(":")))
+    await char(":")
+    value = "".join(await many1(noneOf(";")))
+    await char(";")
+    return pure(TopVar(name.strip(), value.strip()))
+
+
+def parseTopLevels(order: Order) -> Parsec[TopLevelUnresolved[]] =
+    """
+    parseTopLevels :: Order -> Parser [TopLevel 'Unresolved]
+    """
+    ignored *> many(item <* ignored) where:
+        ignored = many(_space <|> (try_(string("<!--")) <|> try_(string("-->")) $> ()))
+        item = choice(
+            [
+                _declaration("charset"),
+                _at_block("media", order),
+                _declaration("import"),
+                _at_block("supports", order),
+                _keyframes(order),
+                try_(_variable()),
+                _block(order).__fmap__(TopBlock),
+            ]
+        )
+
+
+# Templates:
+
+
+@memoize(maxsize=256)
+def _parsed(order: Order, s: str) -> Either[ParseError, TopLevelUnresolved[]] =
+    parse(parseTopLevels(order), s, s)
+
+
+def _top_levels(order: Order, s: str) -> TopLevelUnresolved[] =
+    match _parsed(order, s):
+        case Right(items) = items
+        case Left(err) = error(str(err))
+
+
+def css_from_string(
+    order: Order,
+    s: str,
+    scopes: T.Tuple[Scope, ...],
+    names: Scope,
+) -> CssUrl[T.Any] =
+    """luciusFromString :: Order -> String -> Q Exp"""
+    render => CssNoWhitespace(run_top_levels(render, scope, items)) where:
+        items = _top_levels(order, s)
+        scope = make_scope(scopes, names)
+
+
+def css_reloading(
+    order: Order,
+    convert: str -> str,
+    path: str,
+    scopes: T.Tuple[Scope, ...],
+    names: Scope,
+) -> CssUrl[T.Any] =
+    """cssFileDebug, which reads the file each time, and keeps the whitespace"""
+    render => CssWhitespace(
+        run_top_levels(render, scope, _top_levels(order, convert(read_template(path))))
+    ) where:
+        scope = make_scope(scopes, names)
+
+
+@memoize(maxsize=256)
+def _parsed_mixin(order: Order, s: str) -> Either[ParseError, BlockUnresolved] =
+    parse(_block(order), s, "mixin{" + s + "}")
+
+
+def mixin_from_string(
+    order: Order,
+    s: str,
+    scopes: T.Tuple[Scope, ...],
+    names: Scope,
+) -> Mixin =
+    """luciusMixinFromString :: Order -> String -> Q Exp"""
+    match _parsed_mixin(order, s):
+        case Right(block) = run_mixin(make_scope(scopes, names), block)
+        case Left(err) = error(str(err))
+
+
+def css_used(order: Order, s: str) -> (Deref; VarType)[] =
+    used_identifiers(_top_levels(order, s))
+
+
+# Templates that only get their names when they're rendered:
+
+
+union RTValue:
+    """
+    data RTValue = RTVRaw Text | RTVMixin Mixin
+    """
+    data RTVRaw(text: str)
+    data RTVMixin(mixin: Mixin)
+
+
+type RTNames = (str; RTValue)[]
+
+
+def css_runtime(
+    order: Order,
+    s: str,
+) -> Either[str, RTNames -> Either[str, TopLevelResolved[]]] =
+    """luciusRTInternal"""
+    match _parsed(order, s):
+        case Right(items) = Right(names => _run_with(names, items))
+        case Left(err) = Left(str(err))
+
+
+def _run_with(
+    names: RTNames,
+    items: TopLevelUnresolved[],
+) -> Either[str, TopLevelResolved[]]:
+    try:
+        return Right(
+            run_top_levels(no_urls, {name: value[0] for name, value in names}, items)
+        )
+    except ErrorCall as err:
+        return Left(str(err))
+
+
+def css_runtime_rendered(
+    order: Order,
+    s: str,
+    minify: bool,
+    names: RTNames,
+) -> Either[str, str] =
+    """luciusRTMixinWithOrder"""
+    (
+        css_runtime(order, s)
+        .__bind__(run => run(names))
+        .__fmap__(CssNoWhitespace if minify else CssWhitespace)
+        .__fmap__(renderCss)
+    )
+
+
+def i2b_mixin(s: str) -> str =
+    """i2bMixin :: String -> String"""
+    (
+        i2b("mixin\n" + "".join(f"    {line}\n" for line in s.splitlines()))
+        .strip()
+        .removeprefix("mixin {")
+        .removesuffix("}")
+    )
+
+
+__all__ = [
+    "Order",
+    "Ordered",
+    "Unordered",
+    "parseTopLevels",
+    "RTValue",
+    "RTVRaw",
+    "RTVMixin",
+]

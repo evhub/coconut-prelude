@@ -1,0 +1,101 @@
+"""
+Text.Blaze (the blaze-markup package): markup made from functions. An element
+is a function from what's inside it, and (!) adds attributes to one:
+
+    (div ! id("foo"))(p("banana"), span("split"))
+
+Strings are escaped, and so is anything else that toMarkup takes; functions
+whose names start with preEscaped put in markup as it is. Join markup with
+(<>), or write it in a do block:
+
+    @do
+    async def page() -> Html:
+        await h1("Cats")
+        return ul(*map(li, ["Tom", "Felix"]))
+
+An attribute can also be one of an element's arguments, which isn't so in
+Haskell: div(id("foo"), p("banana")). The elements and attributes of HTML are in
+prelude.Text.Blaze.Html5 and prelude.Text.Blaze.Html5.Attributes, and the
+functions that make strings of it in prelude.Text.Blaze.Html.Renderer.Text and
+the modules next to it. For a type of your own, define __toMarkup__() or
+__toValue__().
+"""
+
+from prelude.Text.Blaze.Internal import (
+    Attribute,
+    AttributeValue,
+    Markup,
+    Tag,
+    contents,
+    customAttribute,
+    dataAttribute,
+    lazyText,
+    lazyTextComment,
+    lazyTextValue,
+    preEscapedLazyText,
+    preEscapedLazyTextValue,
+    preEscapedString,
+    preEscapedStringValue,
+    preEscapedText,
+    preEscapedTextValue,
+    preEscapedToMarkup,
+    preEscapedToValue,
+    string,
+    stringComment,
+    stringTag,
+    stringValue,
+    \text,
+    textComment,
+    textTag,
+    textValue,
+    toMarkup,
+    toValue,
+    unsafeByteString,
+    unsafeByteStringComment,
+    unsafeByteStringValue,
+    unsafeLazyByteString,
+    unsafeLazyByteStringComment,
+    unsafeLazyByteStringValue,
+    operator !,
+    operator !?,
+)
+
+
+__all__ = [
+    "Markup",
+    "Tag",
+    "Attribute",
+    "AttributeValue",
+    "dataAttribute",
+    "customAttribute",
+    "toMarkup",
+    "preEscapedToMarkup",
+    "text",
+    "preEscapedText",
+    "lazyText",
+    "preEscapedLazyText",
+    "string",
+    "preEscapedString",
+    "unsafeByteString",
+    "unsafeLazyByteString",
+    "textComment",
+    "lazyTextComment",
+    "stringComment",
+    "unsafeByteStringComment",
+    "unsafeLazyByteStringComment",
+    "textTag",
+    "stringTag",
+    "toValue",
+    "preEscapedToValue",
+    "textValue",
+    "preEscapedTextValue",
+    "lazyTextValue",
+    "preEscapedLazyTextValue",
+    "stringValue",
+    "preEscapedStringValue",
+    "unsafeByteStringValue",
+    "unsafeLazyByteStringValue",
+    (!).__name__,
+    (!?).__name__,
+    "contents",
+]

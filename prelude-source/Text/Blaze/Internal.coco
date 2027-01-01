@@ -1,0 +1,691 @@
+"""
+Text.Blaze.Internal (the blaze-markup package): what markup is made of, and
+functions that put it together. Text.Blaze has most of them, and the modules
+in Text.Blaze.Html5 and so on have the elements and attributes.
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.classes import Mempty, Monadic, Polymorphic, Pure
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import show
+from prelude.Data.Text.Lazy.Builder import Builder, toLazyText
+
+operator !
+operator !?
+
+
+# What markup is made of:
+
+
+union ChoiceString:
+    """
+    data ChoiceString
+        = Static StaticString | String String | ByteString ByteString
+        | PreEscaped ChoiceString | External ChoiceString
+        | AppendChoiceString ChoiceString ChoiceString | EmptyChoiceString
+    -- a piece of text, which is escaped if it's a String. An External one,
+    --  from inside a <script> or a <style>, isn't, but is left out if it has
+    --  a "</" in it. (Haskell's Text is a String here.)
+    """
+    data Static(text: str)
+    data String(text: str)
+    data ByteString(bytes: bytes)
+    data PreEscaped(string: ChoiceString)
+    data External(string: ChoiceString)
+    data AppendChoiceString(left: ChoiceString, right: ChoiceString)
+    data EmptyChoiceString()
+    with:
+        def __mappend__(self, other: ChoiceString) -> ChoiceString = AppendChoiceString(
+            self, other
+        )
+
+        @staticmethod
+        def __mempty__() -> ChoiceString = EmptyChoiceString()
+
+
+union MarkupM[A] from Monadic[A]:
+    """
+    data MarkupM a
+    -- some markup, and a result. Markup (MarkupM ()) is a Monoid, and a do
+    --  block of it has all of its actions' markup:
+    --
+    --      @do
+    --      async def page() -> Html:
+    --          await h1("Cats")
+    --          return p("They ", em("purr"), ".")
+    """
+    data Parent(tag: str, open: str, close: str, content: MarkupM[A])
+    data CustomParent(tag: ChoiceString, content: MarkupM[A])
+    data Leaf(tag: str, begin: str, end: str, result: A)
+    data CustomLeaf(tag: ChoiceString, close: bool, result: A)
+    data Content(string: ChoiceString, result: A)
+    data Comment(string: ChoiceString, result: A)
+    data Append(first: MarkupM[T.Any], second: MarkupM[A])
+    data AddAttribute(name: str, key: str, value: ChoiceString, markup: MarkupM[A])
+    data AddCustomAttribute(key: ChoiceString, value: ChoiceString, markup: MarkupM[A])
+    data Empty(result: A)
+    data _External(markup: MarkupM[A])
+    with:
+        """What every kind of markup can do."""
+
+        @staticmethod
+        def __pure__(x: T.Any) -> MarkupM[T.Any] = Empty(x)
+
+        def __fmap__[B](self, func: A -> B) -> MarkupM[B] = Append(
+            self, Empty(func(markupValue(self)))
+        )
+
+        def __bind__[B](self, func: A -> MarkupM[B]) -> MarkupM[B] = Append(
+            self, asMarkup(func(markupValue(self)))
+        )
+
+        def __mappend__(self, other: T.Any) -> MarkupM[T.Any] = Append(
+            self, toMarkup(other)
+        )
+
+        @staticmethod
+        def __mempty__() -> MarkupM[(;)] = Empty(())
+
+
+type Markup = MarkupM[(;)]
+
+
+data Attribute(func: Markup -> Markup):
+    """
+    newtype Attribute
+    -- something to add to an element with (!); a Monoid
+    """
+
+    def __mappend__(self, other: Attribute) -> Attribute = Attribute(
+        self.func ..> other.func
+    )
+
+    @staticmethod
+    def __mempty__() -> Attribute = Attribute(ident)
+
+
+data AttributeValue(string: ChoiceString):
+    """
+    newtype AttributeValue
+    -- a Monoid. Functions that take one also take a str, or anything else
+    --  that toValue does
+    """
+
+    def __mappend__(self, other: T.Any) -> AttributeValue = AttributeValue(
+        AppendChoiceString(self.string, toValue(other).string)
+    )
+
+    @staticmethod
+    def __mempty__() -> AttributeValue = AttributeValue(EmptyChoiceString())
+
+
+type Tag = str
+
+
+case def markupValue[A]:
+    """The result of some markup."""
+    type(m: MarkupM[A]) -> A
+    case(Parent(_, _, _, m) | CustomParent(_, m) | Append(_, m) | _External(m)) =
+        markupValue(m)
+    case(AddAttribute(_, _, _, m) | AddCustomAttribute(_, _, m)) = markupValue(m)
+    case(Leaf(_, _, _, x) | CustomLeaf(_, _, x)) = x
+    case(Content(_, x) | Comment(_, x) | Empty(x)) = x
+
+
+# Values as markup, and as attributes' values:
+
+
+case def asMarkup:
+    """A str or a placeholder (pure(x), mempty) as the markup it stands for."""
+    type(x: T.Any) -> MarkupM[T.Any]
+    case(Pure(x)) = Empty(x)
+    case(_ `isinstance` Mempty) = Empty(())
+    case(x `isinstance` Polymorphic) = x.resolve_as(Empty(()))
+    case(x) = toMarkup(x)
+
+
+case def toMarkup:
+    """
+    toMarkup :: ToMarkup a => a -> Markup
+    -- a string is escaped: toMarkup("a < b") is a &lt; b. Numbers and
+    --  Bools are shown, and a list of markup is joined together.
+    """
+    type(x: T.Any) -> Markup
+    case(m `isinstance` MarkupM) = m
+    case(s `isinstance` str) = string(s)
+    case(x if x `defines` "__toMarkup__") = method(x, "__toMarkup__")()
+    case(b `isinstance` Builder) = textBuilder(b)
+    case(x `isinstance` (bool, int, float)) = string(show(x))
+    case(x `isinstance` Polymorphic) = asMarkup(x)
+    case(xs `isinstance` (_builtins.list, tuple, map) if `is_collection` xs) =
+        reduce(Append, map(toMarkup, xs), Empty(()))
+    case(x) = noInstance("ToMarkup", x)
+
+
+case def preEscapedToMarkup:
+    """
+    preEscapedToMarkup :: ToMarkup a => a -> Markup
+    -- a string is taken to be markup already
+    """
+    type(x: T.Any) -> Markup
+    case(s `isinstance` str) = preEscapedString(s)
+    case(x if x `defines` "__preEscapedToMarkup__") =
+        method(x, "__preEscapedToMarkup__")()
+    case(b `isinstance` Builder) = preEscapedTextBuilder(b)
+    case(x) = toMarkup(x)
+
+
+case def toValue:
+    """
+    toValue :: ToValue a => a -> AttributeValue
+    """
+    type(x: T.Any) -> AttributeValue
+    case(value `isinstance` AttributeValue) = value
+    case(s `isinstance` str) = stringValue(s)
+    case(x if x `defines` "__toValue__") = method(x, "__toValue__")()
+    case(b `isinstance` Builder) = textBuilderValue(b)
+    case(x `isinstance` (bool, int, float)) = stringValue(show(x))
+    case(_ `isinstance` Mempty) = AttributeValue(EmptyChoiceString())
+    case(x) = noInstance("ToValue", x)
+
+
+case def preEscapedToValue:
+    """
+    preEscapedToValue :: ToValue a => a -> AttributeValue
+    """
+    type(x: T.Any) -> AttributeValue
+    case(s `isinstance` str) = preEscapedStringValue(s)
+    case(x if x `defines` "__preEscapedToValue__") =
+        method(x, "__preEscapedToValue__")()
+    case(b `isinstance` Builder) = preEscapedTextBuilderValue(b)
+    case(x) = toValue(x)
+
+
+def is_collection(xs: T.Any) -> bool =
+    """Whether xs is a list, rather than a data type's value."""
+    not (xs `isinstance` tuple) or type(xs) is tuple
+
+
+# Elements and attributes:
+
+
+def element(tag: str) -> (...) -> Markup =
+    """
+    The function that makes a kind of element, which takes what's inside it, as
+    any number of things that toMarkup takes. Attributes can be among those too:
+    p(class_("note"), "Hello, ", em("you")).
+    """
+    (*children) => _with_children(
+        content => Parent(tag, "<" + tag, f"</{tag}>", content), children
+    )
+
+
+def external_element(tag: str) -> (...) -> Markup =
+    """Like element, for a <script> or <style>, where nothing is escaped."""
+    (*children) => _with_children(
+        content => Parent(tag, "<" + tag, f"</{tag}>", external(content)), children
+    )
+
+
+def leaf(tag: str, closing: bool) -> Markup =
+    """An element with nothing in it: <br>, or <br /> if it's closing."""
+    Leaf(tag, "<" + tag, " />" if closing else ">", ())
+
+
+def _with_children(make: Markup -> Markup, children: T.Tuple[T.Any, ...]) -> Markup =
+    reduce(
+        (!),
+        [x for x in children if x `isinstance` Attribute],
+        make(toMarkup(contents[0] if len(contents) == 1 else contents)),
+    ) where:
+        contents = [x for x in children if not (x `isinstance` Attribute)]
+
+
+def customParent(tag: Tag, *children: T.Any) -> Markup =
+    """
+    customParent :: Tag -> Markup -> Markup
+    """
+    _with_children(content => CustomParent(Static(tag), content), children)
+
+
+def customLeaf(tag: Tag, close: bool) -> Markup =
+    """
+    customLeaf :: Tag -> Bool -> Markup
+    -- an element with nothing in it, which ends with a slash if close
+    """
+    CustomLeaf(Static(tag), close, ())
+
+
+def attribute(rawKey: Tag, key: Tag, value: T.Any) -> Attribute =
+    """
+    attribute :: Tag -> Tag -> AttributeValue -> Attribute
+    -- key is the start of the attribute: attribute("id", " id=\\"", "x")
+    """
+    Attribute(markup => AddAttribute(rawKey, key, contents, markup)) where:
+        contents = toValue(value).string
+
+
+def attribute_(name: str) -> T.Any -> Attribute =
+    """The function that makes a kind of attribute, from anything that toValue takes."""
+    attribute$(name, f' {name}="')
+
+
+def dataAttribute(tag: Tag, value: T.Any) -> Attribute =
+    """
+    dataAttribute :: Tag -> AttributeValue -> Attribute
+    -- dataAttribute("foo", "bar") is data-foo="bar"
+    """
+    customAttribute("data-" + tag, value)
+
+
+def customAttribute(tag: Tag, value: T.Any) -> Attribute =
+    """
+    customAttribute :: Tag -> AttributeValue -> Attribute
+    """
+    Attribute(markup => AddCustomAttribute(Static(tag), contents, markup)) where:
+        contents = toValue(value).string
+
+
+case def (!):
+    """
+    (!) :: Attributable h => h -> Attribute -> h
+    -- adds an attribute to an element, or to the function that makes it:
+    --  (p ! class_("note"))("Hello")
+    """
+    type(h: Markup, attr: Attribute) -> Markup
+    type(h: (...) -> Markup, attr: Attribute) -> (...) -> Markup
+    case(m `isinstance` MarkupM, Attribute(func)) = T.cast(T.Any, func(m))
+    case(make, attr) = T.cast(
+        T.Any, (*children) => T.cast(T.Any, make)(*children) ! attr
+    )
+
+
+def (h: T.Any) !? (attr: (bool; Attribute)) -> T.Any =
+    """
+    (!?) :: Attributable h => h -> (Bool, Attribute) -> h
+    -- adds an attribute if the condition is True: img !? (big, width("800"))
+    """
+    h ! attr[1] if attr[0] else h
+
+
+# Text:
+
+
+def string(s: str) -> Markup =
+    """
+    string :: String -> Markup
+    -- text, which is escaped
+    """
+    Content(String(s), ())
+
+
+def preEscapedString(s: str) -> Markup =
+    """
+    preEscapedString :: String -> Markup
+    """
+    Content(PreEscaped(String(s)), ())
+
+
+\text = string
+lazyText = string
+preEscapedText = preEscapedString
+preEscapedLazyText = preEscapedString
+
+
+def textBuilder(builder: Builder) -> Markup =
+    """
+    textBuilder :: Builder -> Markup
+    """
+    string(toLazyText(builder))
+
+
+def preEscapedTextBuilder(builder: Builder) -> Markup =
+    """
+    preEscapedTextBuilder :: Builder -> Markup
+    """
+    preEscapedString(toLazyText(builder))
+
+
+def unsafeByteString(b: bytes) -> Markup =
+    """
+    unsafeByteString :: ByteString -> Markup
+    -- puts bytes in as they are, without escaping them
+    """
+    Content(ByteString(b), ())
+
+
+unsafeLazyByteString = unsafeByteString
+
+
+def stringComment(s: str) -> Markup =
+    """
+    stringComment :: String -> Markup
+    -- <!-- s -->, where nothing in s is escaped, so it shouldn't have a --> in it
+    """
+    Comment(PreEscaped(String(s)), ())
+
+
+textComment = stringComment
+lazyTextComment = stringComment
+
+
+def unsafeByteStringComment(b: bytes) -> Markup =
+    """
+    unsafeByteStringComment :: ByteString -> Markup
+    """
+    Comment(PreEscaped(ByteString(b)), ())
+
+
+unsafeLazyByteStringComment = unsafeByteStringComment
+
+
+def stringTag(s: str) -> Tag =
+    """
+    stringTag :: String -> Tag
+    -- a Tag is just a str here
+    """
+    s
+
+
+textTag = stringTag
+
+
+def stringValue(s: str) -> AttributeValue =
+    """
+    stringValue :: String -> AttributeValue
+    """
+    AttributeValue(String(s))
+
+
+def preEscapedStringValue(s: str) -> AttributeValue =
+    """
+    preEscapedStringValue :: String -> AttributeValue
+    """
+    AttributeValue(PreEscaped(String(s)))
+
+
+textValue = stringValue
+lazyTextValue = stringValue
+preEscapedTextValue = preEscapedStringValue
+preEscapedLazyTextValue = preEscapedStringValue
+
+
+def textBuilderValue(builder: Builder) -> AttributeValue =
+    """
+    textBuilderValue :: Builder -> AttributeValue
+    """
+    stringValue(toLazyText(builder))
+
+
+def preEscapedTextBuilderValue(builder: Builder) -> AttributeValue =
+    """
+    preEscapedTextBuilderValue :: Builder -> AttributeValue
+    """
+    preEscapedStringValue(toLazyText(builder))
+
+
+def unsafeByteStringValue(b: bytes) -> AttributeValue =
+    """
+    unsafeByteStringValue :: ByteString -> AttributeValue
+    """
+    AttributeValue(ByteString(b))
+
+
+unsafeLazyByteStringValue = unsafeByteStringValue
+
+
+# Looking into markup. Long markup is a long chain of Appends, so these keep a
+#  linked list, (item, rest) or None, of what's left to do.
+
+
+def external[A](m: MarkupM[A]) -> MarkupM[A] =
+    """
+    external :: MarkupM a -> MarkupM a
+    -- text from outside, as in a <script>: it isn't escaped, but any with a
+    --  "</" in it is left out
+    """
+    _External(m)
+
+
+def contents[A](m: MarkupM[A]) -> MarkupM[A] =
+    """
+    contents :: MarkupM a -> MarkupM a
+    -- only the text, without any tags
+    """
+    reduce(
+        T.cast(T.Any, Append),
+        [piece for piece in _leaves(m) if piece `isinstance` Content],
+        Empty(markupValue(m)),
+    )
+
+
+def \null(m: MarkupM[T.Any]) -> bool =
+    """
+    null :: MarkupM a -> Bool
+    -- whether the markup is empty
+    """
+    all(map(_empty_piece, _leaves(m, False)))
+
+
+def _leaves(m: T.Any, inside: bool = True) -> T.Any$[] =
+    """
+    The markup that m is a chain of, with what's inside elements in place of
+    them if inside is True.
+    """
+    unfold(_next_leaf$(inside), (m, None)) |> flatten
+
+
+case def _next_leaf:
+    """A list of what comes next, and what's left after it."""
+    type(inside: bool, todo: T.Any) -> (T.Any[]; T.Any)?
+    case(_, None) = None
+    case(_, (Append(first, second), rest)) = ([], (first, (second, rest)))
+    case(
+        _,
+        (
+            AddAttribute(_, _, _, m) | AddCustomAttribute(_, _, m) | _External(m),
+            rest,
+        ),
+    ) = ([], (m, rest))
+    case(True, (Parent(_, _, _, m) | CustomParent(_, m), rest)) = ([], (m, rest))
+    case(_, (m, rest)) = ([m], rest)
+
+
+case def _empty_piece:
+    type(piece: MarkupM[T.Any]) -> bool
+    case(Empty(_)) = True
+    case(Content(s, _) | Comment(s, _)) = not any(_string_pieces(s))
+    case(_) = False
+
+
+# Rendering:
+
+
+_escapes: T.Any = str.maketrans(
+    {"<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;"}
+)
+
+
+def escaped(s: str) -> str =
+    """A string with <, >, &, and both kinds of quotes escaped."""
+    s.translate(_escapes)
+
+
+case def _string_pieces:
+    """What to write for a ChoiceString."""
+    type(s: ChoiceString) -> (str | bytes)[]
+    case(String(s)) = [escaped(s)]
+    case(Static(s) | PreEscaped(String(s))) = [s]
+    case(ByteString(b)) = [b]
+    case(External(String(s))) = [] if "</" in s else [s]
+    case(External(ByteString(b))) = [] if b"</" in b else [b]
+    case(PreEscaped(s) | External(s)) = _string_pieces(s)
+    case(EmptyChoiceString()) = []
+    case(s `isinstance` AppendChoiceString) = (
+        unfold(_next_string, (s, None)) |> flatten |> list
+    )
+
+
+case def _next_string:
+    type(todo: T.Any) -> (T.Any[]; T.Any)?
+    case(None) = None
+    case((AppendChoiceString(left, right), rest)) = ([], (left, (right, rest)))
+    case((s, rest)) = (_string_pieces(s), rest)
+
+
+data _Todo(markup: T.Any, attributes: (str | bytes)[], outside: bool, indent: int):
+    """Markup that's still to be rendered, with the attributes to add to it."""
+
+
+data _Line(indent: int, pieces: T.Any[]):
+    """Something to write after that."""
+
+
+def render_pieces(m: MarkupM[T.Any], pretty: bool) -> (str | bytes)$[] =
+    """
+    What to write for some markup: strs, and bytes where there were any. If
+    it's pretty, each thing is on a line of its own, and indented.
+    """
+    (
+        unfold(_render_next$(pretty), (_Todo(m, [], False, 0), None)) |> flatten
+    )
+
+
+case def _render_next:
+    """What to write next, and what's left after it."""
+    type(pretty: bool, todo: T.Any) -> (T.Any[]; T.Any)?
+    case(_, None) = None
+    case(pretty, (_Todo(Append(first, second), attrs, outside, indent), rest)) = (
+        [],
+        (
+            _Todo(first, attrs, outside, indent),
+            (_Todo(second, attrs, outside, indent), rest),
+        ),
+    )
+    case(pretty, (_Todo(Content(s, _), _, outside, indent), rest)) =
+        (_line(pretty, indent, _string_pieces(External(s) if outside else s)), rest)
+    case(pretty, (_Todo(AddAttribute(_, key, value, m), attrs, outside, indent), rest)) =
+        (
+            [],
+            (
+                _Todo(m, [key, *_string_pieces(value), '"', *attrs], outside, indent),
+                rest,
+            ),
+        )
+    case(
+        pretty,
+        (_Todo(AddCustomAttribute(key, value, m), attrs, outside, indent), rest),
+    ) = (
+        [],
+        (
+            _Todo(
+                m,
+                [" ", *_string_pieces(key), '="', *_string_pieces(value), '"', *attrs],
+                outside,
+                indent,
+            ),
+            rest,
+        ),
+    )
+    case(pretty, (_Todo(Parent(_, start, end, m), attrs, outside, indent), rest)) = (
+        _line(pretty, indent, [start, *attrs, ">"]),
+        (_Todo(m, [], outside, indent + 4), (_Line(indent, [end]), rest)),
+    )
+    case(pretty, (_Todo(CustomParent(tag, m), attrs, outside, indent), rest)) = (
+        _line(pretty, indent, ["<", *_string_pieces(tag), *attrs, ">"]),
+        (
+            _Todo(m, [], outside, indent + 4),
+            (_Line(indent, ["</", *_string_pieces(tag), ">"]), rest),
+        ),
+    )
+    case(pretty, (_Todo(Leaf(_, start, end, _), attrs, _, indent), rest)) =
+        (_line(pretty, indent, [start, *attrs, end]), rest)
+    case(pretty, (_Todo(CustomLeaf(tag, close, _), attrs, _, indent), rest)) = (
+        _line(
+            pretty,
+            indent,
+            ["<", *_string_pieces(tag), *attrs, " />" if close else ">"],
+        ),
+        rest,
+    )
+    case(pretty, (_Todo(Comment(s, _), _, _, indent), rest)) =
+        (_line(pretty, indent, ["<!-- ", *_string_pieces(s), " -->"]), rest)
+    case(_, (_Todo(_External(m), attrs, _, indent), rest)) =
+        ([], (_Todo(m, attrs, True, indent), rest))
+    case(_, (_Todo(Empty(_), _, _, _), rest)) = ([], rest)
+    case(pretty, (_Line(indent, pieces), rest)) = (_line(pretty, indent, pieces), rest)
+
+
+def _line(pretty: bool, indent: int, pieces: T.Any[]) -> T.Any[] =
+    [" " * indent, *pieces, "\n"] if pretty else pieces
+
+
+__all__ = [
+    "ChoiceString",
+    "Static",
+    "String",
+    "ByteString",
+    "PreEscaped",
+    "External",
+    "AppendChoiceString",
+    "EmptyChoiceString",
+    "MarkupM",
+    "Parent",
+    "CustomParent",
+    "Leaf",
+    "CustomLeaf",
+    "Content",
+    "Comment",
+    "Append",
+    "AddAttribute",
+    "AddCustomAttribute",
+    "Empty",
+    "Markup",
+    "Tag",
+    "Attribute",
+    "AttributeValue",
+    "markupValue",
+    "toMarkup",
+    "preEscapedToMarkup",
+    "toValue",
+    "preEscapedToValue",
+    "customParent",
+    "customLeaf",
+    "attribute",
+    "dataAttribute",
+    "customAttribute",
+    "text",
+    "preEscapedText",
+    "lazyText",
+    "preEscapedLazyText",
+    "textBuilder",
+    "preEscapedTextBuilder",
+    "string",
+    "preEscapedString",
+    "unsafeByteString",
+    "unsafeLazyByteString",
+    "textComment",
+    "lazyTextComment",
+    "stringComment",
+    "unsafeByteStringComment",
+    "unsafeLazyByteStringComment",
+    "textTag",
+    "stringTag",
+    "textValue",
+    "preEscapedTextValue",
+    "lazyTextValue",
+    "preEscapedLazyTextValue",
+    "textBuilderValue",
+    "preEscapedTextBuilderValue",
+    "stringValue",
+    "preEscapedStringValue",
+    "unsafeByteStringValue",
+    "unsafeLazyByteStringValue",
+    (!).__name__,
+    (!?).__name__,
+    "contents",
+    "external",
+    "null",
+]

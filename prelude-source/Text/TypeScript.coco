@@ -1,0 +1,129 @@
+"""
+Text.TypeScript (the shakespeare package): TypeScript templates, which the tsc
+command turns into JavaScript (by way of sh, as in Haskell). They're like
+Text.Julius's.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.Text.Julius import javascriptSettings, JavascriptUrl
+from prelude.Text.Shakespeare import (
+    PreConvert,
+    ReadProcess,
+    shakespeareFile,
+    shakespeareFileReload,
+    shakespeareFromString,
+    WrapInsertion,
+)
+from prelude.Text.Shakespeare.Base import Scope
+
+
+def _compiled(extension: str, options: str) -> ReadProcess = ReadProcess(
+    "sh",
+    [
+        "-c",
+        f"TMP_IN=$(mktemp XXXXXXXXXX.{extension}); TMP_OUT=$(mktemp XXXXXXXXXX.js); "
+        + "cat /dev/stdin > ${TMP_IN} && tsc "
+        + options
+        + "--out ${TMP_OUT} ${TMP_IN} && cat ${TMP_OUT}; rm ${TMP_IN} && rm ${TMP_OUT}",
+    ],
+)
+
+
+_wrapping = WrapInsertion(
+    wrapInsertionIndent=nothing,
+    wrapInsertionStartBegin=";(function(",
+    wrapInsertionSeparator=", ",
+    wrapInsertionStartClose="){",
+    wrapInsertionEnd="})",
+    wrapInsertionAddParens=False,
+)
+
+#: typeScriptSettings :: ShakespeareSettings
+typeScriptSettings = javascriptSettings._replace(
+    preConversion=Just(PreConvert(_compiled("ts", ""), "'\"", "//", Just(_wrapping)))
+)
+
+#: typeScriptJSXSettings :: ShakespeareSettings
+typeScriptJSXSettings = javascriptSettings._replace(
+    preConversion=Just(
+        PreConvert(
+            _compiled("tsx", "--module amd --jsx react "), "'\"", "//", Just(_wrapping)
+        )
+    )
+)
+
+
+def tsc(s: str, /, *scopes: Scope, **names: T.Any) -> JavascriptUrl[T.Any] =
+    """
+    tsc :: QuasiQuoter
+    """
+    shakespeareFromString(typeScriptSettings, s, *scopes, **names)
+
+
+def typeScriptFile(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    typeScriptFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(typeScriptSettings, path, *scopes, **names)
+
+
+def typeScriptFileReload(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    typeScriptFileReload :: FilePath -> Q Exp
+    """
+    shakespeareFileReload(typeScriptSettings, path, *scopes, **names)
+
+
+def tscJSX(s: str, /, *scopes: Scope, **names: T.Any) -> JavascriptUrl[T.Any] =
+    """
+    tscJSX :: QuasiQuoter
+    """
+    shakespeareFromString(typeScriptJSXSettings, s, *scopes, **names)
+
+
+def typeScriptJSXFile(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    typeScriptJSXFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(typeScriptJSXSettings, path, *scopes, **names)
+
+
+def typeScriptJSXFileReload(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    typeScriptJSXFileReload :: FilePath -> Q Exp
+    """
+    shakespeareFileReload(typeScriptJSXSettings, path, *scopes, **names)
+
+
+__all__ = [
+    "tsc",
+    "typeScriptFile",
+    "typeScriptFileReload",
+    "typeScriptSettings",
+    "tscJSX",
+    "typeScriptJSXFile",
+    "typeScriptJSXFileReload",
+    "typeScriptJSXSettings",
+]

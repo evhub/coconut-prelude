@@ -1,0 +1,20 @@
+"""
+Text.Blaze.Html4.FrameSet.Attributes (the blaze-html package): the attributes of
+HTML 4.01 FrameSet, as functions from their values, which are anything that
+prelude.Text.Blaze's toValue takes: class_("note"), colspan(2).
+"""
+
+import prelude.Text.Blaze.Html4.Transitional.Attributes as _Base
+from prelude.Text.Blaze.Internal import attribute_
+from prelude.Text.Blaze.Html4.Transitional.Attributes import *  # type: ignore  # NOQA (re-exported)
+
+
+frameborder = attribute_("frameborder")
+scrolling = attribute_("scrolling")
+
+
+__all__ = [
+    *_Base.__all__,
+    "frameborder",
+    "scrolling",
+]

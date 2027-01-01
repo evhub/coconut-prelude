@@ -1,0 +1,38 @@
+"""
+Text.Blaze.Html4.Transitional.Attributes (the blaze-html package): the attributes of
+HTML 4.01 Transitional, as functions from their values, which are anything that
+prelude.Text.Blaze's toValue takes: class_("note"), colspan(2).
+"""
+
+import prelude.Text.Blaze.Html4.Strict.Attributes as _Base
+from prelude.Text.Blaze.Internal import attribute_
+from prelude.Text.Blaze.Html4.Strict.Attributes import *  # type: ignore  # NOQA (re-exported)
+
+
+background = attribute_("background")
+bgcolor = attribute_("bgcolor")
+clear = attribute_("clear")
+compact = attribute_("compact")
+hspace = attribute_("hspace")
+language = attribute_("language")
+noshade = attribute_("noshade")
+nowrap = attribute_("nowrap")
+start = attribute_("start")
+target = attribute_("target")
+vspace = attribute_("vspace")
+
+
+__all__ = [
+    *_Base.__all__,
+    "background",
+    "bgcolor",
+    "clear",
+    "compact",
+    "hspace",
+    "language",
+    "noshade",
+    "nowrap",
+    "start",
+    "target",
+    "vspace",
+]

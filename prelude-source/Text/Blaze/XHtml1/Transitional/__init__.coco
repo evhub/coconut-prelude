@@ -1,0 +1,47 @@
+"""
+Text.Blaze.XHtml1.Transitional (the blaze-html package): the elements of XHTML 1.0 Transitional, as
+functions from what's inside them. See prelude.Text.Blaze for how to use them, and
+prelude.Text.Blaze.XHtml1.Transitional.Attributes for the attributes.
+"""
+
+import typing as T
+
+import prelude.Text.Blaze.Html4.Transitional as _Base
+from prelude.Text.Blaze.Internal import preEscapedText, leaf
+from prelude.Text.Blaze.Html4.Transitional import *  # type: ignore  # NOQA (re-exported)
+from prelude.Text.Blaze.Html4.Transitional import html
+
+
+#: docType :: Html
+docType: Html = preEscapedText(
+    '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"\n'
+    + '    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">\n'
+)
+
+
+def docTypeHtml(*children: T.Any) -> Html =
+    """
+    docTypeHtml :: Html -> Html
+    -- html, with the docType before it
+    """
+    docType.__mappend__(html(*children))
+
+
+# Elements with nothing in them (br :: Html):
+
+
+area = leaf("area", True)
+basefont = leaf("basefont", True)
+br = leaf("br", True)
+col = leaf("col", True)
+hr = leaf("hr", True)
+img = leaf("img", True)
+\input = leaf("input", True)
+link = leaf("link", True)
+meta = leaf("meta", True)
+param = leaf("param", True)
+
+
+__all__ = [
+    *_Base.__all__,
+]

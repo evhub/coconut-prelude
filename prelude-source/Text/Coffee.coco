@@ -1,0 +1,80 @@
+"""
+Text.Coffee (the shakespeare package): CoffeeScript templates, which the coffee
+command (version 1, which Haskell's uses too) turns into JavaScript. They're
+like Text.Julius's, with %{x} for a value.
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Text.Julius import javascriptSettings, JavascriptUrl
+from prelude.Text.Shakespeare import (
+    PreConvert,
+    ReadProcess,
+    shakespeareFile,
+    shakespeareFileReload,
+    shakespeareFromString,
+    WrapInsertion,
+)
+from prelude.Text.Shakespeare.Base import Scope
+
+
+#: coffeeSettings :: ShakespeareSettings
+coffeeSettings = javascriptSettings._replace(
+    varChar="%",
+    preConversion=Just(
+        PreConvert(
+            preConvert=ReadProcess("coffee", ["-spb"]),
+            preEscapeIgnoreBalanced="'\"`",
+            preEscapeIgnoreLine="#",
+            wrapInsertion=Just(
+                WrapInsertion(
+                    wrapInsertionIndent=Just("  "),
+                    wrapInsertionStartBegin="(",
+                    wrapInsertionSeparator=", ",
+                    wrapInsertionStartClose=") =>",
+                    wrapInsertionEnd="",
+                    wrapInsertionAddParens=False,
+                )
+            ),
+        )
+    ),
+)
+
+
+def coffee(s: str, /, *scopes: Scope, **names: T.Any) -> JavascriptUrl[T.Any] =
+    """
+    coffee :: QuasiQuoter
+    """
+    shakespeareFromString(coffeeSettings, s, *scopes, **names)
+
+
+def coffeeFile(path: str, /, *scopes: Scope, **names: T.Any) -> JavascriptUrl[T.Any] =
+    """
+    coffeeFile :: FilePath -> Q Exp
+    """
+    shakespeareFile(coffeeSettings, path, *scopes, **names)
+
+
+def coffeeFileReload(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> JavascriptUrl[T.Any] =
+    """
+    coffeeFileReload :: FilePath -> Q Exp
+    """
+    shakespeareFileReload(coffeeSettings, path, *scopes, **names)
+
+
+coffeeFileDebug = coffeeFileReload
+
+
+__all__ = [
+    "coffee",
+    "coffeeFile",
+    "coffeeFileReload",
+    "coffeeSettings",
+    "coffeeFileDebug",
+]

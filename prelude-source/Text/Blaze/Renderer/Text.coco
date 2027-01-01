@@ -1,0 +1,57 @@
+"""
+Text.Blaze.Renderer.Text (the blaze-markup package): markup as Text. Any bytes
+in it are taken to be UTF-8.
+"""
+
+from prelude.Data.Text.Lazy.Builder import Builder
+from prelude.Text.Blaze.Internal import Markup, render_pieces
+
+
+def renderMarkupWith(decoder: bytes -> str, m: Markup) -> str =
+    """
+    renderMarkupWith :: (ByteString -> Text) -> Markup -> Text
+    -- decoder says what to do with any bytes that are in the markup
+    """
+    "".join(
+        piece if piece `isinstance` str else decoder(piece)
+        for piece in render_pieces(m, False)
+    )
+
+
+def renderMarkup(m: Markup) -> str =
+    """
+    renderMarkup :: Markup -> Text
+    """
+    renderMarkupWith(.decode(), m)
+
+
+def renderMarkupBuilderWith(decoder: bytes -> str, m: Markup) -> Builder =
+    """
+    renderMarkupBuilderWith :: (ByteString -> Text) -> Markup -> Builder
+    """
+    Builder(renderMarkupWith(decoder, m))
+
+
+def renderMarkupBuilder(m: Markup) -> Builder =
+    """
+    renderMarkupBuilder :: Markup -> Builder
+    """
+    Builder(renderMarkup(m))
+
+
+renderHtml = renderMarkup
+renderHtmlWith = renderMarkupWith
+renderHtmlBuilder = renderMarkupBuilder
+renderHtmlBuilderWith = renderMarkupBuilderWith
+
+
+__all__ = [
+    "renderMarkupBuilder",
+    "renderMarkupBuilderWith",
+    "renderMarkup",
+    "renderMarkupWith",
+    "renderHtmlBuilder",
+    "renderHtmlBuilderWith",
+    "renderHtml",
+    "renderHtmlWith",
+]

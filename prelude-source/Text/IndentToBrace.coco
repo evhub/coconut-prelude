@@ -1,0 +1,61 @@
+"""
+Text.IndentToBrace (the shakespeare package): turns Cassius, CSS whose blocks
+are indented, into Lucius, where they're in braces.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.Data.Maybe import fromMaybe
+from prelude.base.types import Just, Maybe, Nothing, nothing
+
+
+_comments = _re.compile(r"/\*.*?(?:\*/|\Z)", _re.DOTALL)
+
+
+def i2b(s: str) -> str =
+    """
+    i2b :: String -> String
+    """
+    "".join(line for _, line in scan(_braces, zip(lines, following), ((), ""))) where:
+        bare = _comments.sub(m => "\n" * m.group().count("\n"), s.replace("\r", ""))
+        lines = bare.removesuffix("\n").split("\n") if bare else []
+        # how far the next line that isn't blank is indented, for each line:
+        following = reversed(
+            list(scan(_next_indent, map(_indent, reversed(lines)), -1))[:-1]
+        )
+
+
+def _indent(line: str) -> Maybe[int] = (
+    nothing if not line.strip(" ") else Just(len(line) - len(line.lstrip(" ")))
+)
+
+
+def _next_indent(
+    following: int,
+    indent: Maybe[int],
+) -> int = fromMaybe(following, indent)
+
+
+def _braces(
+    done: (T.Tuple[int, ...]; str),
+    lines: (str; int),
+) -> (T.Tuple[int, ...]; str):
+    """
+    The blocks that are open after a line, by how far their first lines are
+    indented, and the line with its braces.
+    """
+    opened, _ = done
+    line, following = lines
+    match _indent(line):
+        case Nothing():
+            return (opened, line + "\n")
+        case Just(indent):
+            if following > indent:
+                return ((*opened, indent), line + " {\n")
+            still = tuple(takewhile((.<following), opened))
+            end = "" if ";" in line else ";"
+            return (still, line + end + "}" * (len(opened) - len(still)) + "\n")
+
+
+__all__ = ["i2b"]

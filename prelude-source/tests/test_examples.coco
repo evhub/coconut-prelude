@@ -44,6 +44,7 @@ from prelude.examples import (
     library,
     links,
     pendulum,
+    recipes,
     site,
     snake,
     sudoku,
@@ -816,3 +817,20 @@ def test_theater() -> None:
     assert sum(paper.endswith("goes home: sold out") for paper in papers) == 1
     # (two tickets each time)
     assert repairs == 2
+
+
+def test_recipes() -> None:
+    def seen(path: str) -> str = unIO(
+        recipes.application() `bind` W.runWaiSession$(W.get(path))
+    ).simpleBody.decode()
+
+    assert '<li><a href="/recipe/pancakes/2">Pancakes</a>' in seen("/")
+    page = seen("/recipe/pancakes/4")
+    assert '<td class="amount">300 g</td>' in page and "(or &lt; 3)" in page
+    assert '<a class="chosen" href="/recipe/pancakes/4">4</a>' in page
+    assert '<link rel="stylesheet" href="/style.css">' in page
+    assert seen("/recipe/pizza/4") == seen("/recipe/soup/0") == seen("/nothing")
+    style = seen("/style.css")
+    assert "nav a.chosen,p a.chosen{font-weight:bold}" in style
+    assert "nav a,p a{padding:0 0.5em;border:1px solid #000;border-radius:4px}" in style
+    assert 'classList.toggle("done")' in seen("/script.js")

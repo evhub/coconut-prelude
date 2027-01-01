@@ -1,0 +1,195 @@
+"""
+Text.Blaze.Html4.Strict.Attributes (the blaze-html package): the attributes of
+HTML 4.01 Strict, as functions from their values, which are anything that
+prelude.Text.Blaze's toValue takes: class_("note"), colspan(2).
+"""
+
+from prelude.Text.Blaze.Internal import attribute_
+
+
+abbr = attribute_("abbr")
+accept = attribute_("accept")
+accesskey = attribute_("accesskey")
+action = attribute_("action")
+align = attribute_("align")
+alt = attribute_("alt")
+archive = attribute_("archive")
+axis = attribute_("axis")
+border = attribute_("border")
+cellpadding = attribute_("cellpadding")
+cellspacing = attribute_("cellspacing")
+char = attribute_("char")
+charoff = attribute_("charoff")
+charset = attribute_("charset")
+checked = attribute_("checked")
+cite = attribute_("cite")
+class_ = attribute_("class")
+classid = attribute_("classid")
+codebase = attribute_("codebase")
+codetype = attribute_("codetype")
+cols = attribute_("cols")
+colspan = attribute_("colspan")
+content = attribute_("content")
+coords = attribute_("coords")
+data_ = attribute_("data")
+datetime = attribute_("datetime")
+declare = attribute_("declare")
+defer = attribute_("defer")
+\dir = attribute_("dir")
+disabled = attribute_("disabled")
+enctype = attribute_("enctype")
+for_ = attribute_("for")
+frame = attribute_("frame")
+headers = attribute_("headers")
+height = attribute_("height")
+href = attribute_("href")
+hreflang = attribute_("hreflang")
+httpEquiv = attribute_("http-equiv")
+\id = attribute_("id")
+label = attribute_("label")
+lang = attribute_("lang")
+maxlength = attribute_("maxlength")
+media = attribute_("media")
+method = attribute_("method")
+multiple = attribute_("multiple")
+name = attribute_("name")
+nohref = attribute_("nohref")
+onabort = attribute_("onabort")
+onblur = attribute_("onblur")
+onchange = attribute_("onchange")
+onclick = attribute_("onclick")
+ondblclick = attribute_("ondblclick")
+onfocus = attribute_("onfocus")
+onkeydown = attribute_("onkeydown")
+onkeypress = attribute_("onkeypress")
+onkeyup = attribute_("onkeyup")
+onload = attribute_("onload")
+onmousedown = attribute_("onmousedown")
+onmousemove = attribute_("onmousemove")
+onmouseout = attribute_("onmouseout")
+onmouseover = attribute_("onmouseover")
+onmouseup = attribute_("onmouseup")
+onreset = attribute_("onreset")
+onselect = attribute_("onselect")
+onsubmit = attribute_("onsubmit")
+onunload = attribute_("onunload")
+profile = attribute_("profile")
+readonly = attribute_("readonly")
+rel = attribute_("rel")
+rev = attribute_("rev")
+rows = attribute_("rows")
+rowspan = attribute_("rowspan")
+rules = attribute_("rules")
+scheme = attribute_("scheme")
+scope = attribute_("scope")
+selected = attribute_("selected")
+shape = attribute_("shape")
+size = attribute_("size")
+span = attribute_("span")
+src = attribute_("src")
+standby = attribute_("standby")
+style = attribute_("style")
+summary = attribute_("summary")
+tabindex = attribute_("tabindex")
+title = attribute_("title")
+type_ = attribute_("type")
+usemap = attribute_("usemap")
+valign = attribute_("valign")
+value = attribute_("value")
+valuetype = attribute_("valuetype")
+width = attribute_("width")
+
+
+__all__ = [
+    "abbr",
+    "accept",
+    "accesskey",
+    "action",
+    "align",
+    "alt",
+    "archive",
+    "axis",
+    "border",
+    "cellpadding",
+    "cellspacing",
+    "char",
+    "charoff",
+    "charset",
+    "checked",
+    "cite",
+    "class_",
+    "classid",
+    "codebase",
+    "codetype",
+    "cols",
+    "colspan",
+    "content",
+    "coords",
+    "data_",
+    "datetime",
+    "declare",
+    "defer",
+    "dir",
+    "disabled",
+    "enctype",
+    "for_",
+    "frame",
+    "headers",
+    "height",
+    "href",
+    "hreflang",
+    "httpEquiv",
+    "id",
+    "label",
+    "lang",
+    "maxlength",
+    "media",
+    "method",
+    "multiple",
+    "name",
+    "nohref",
+    "onabort",
+    "onblur",
+    "onchange",
+    "onclick",
+    "ondblclick",
+    "onfocus",
+    "onkeydown",
+    "onkeypress",
+    "onkeyup",
+    "onload",
+    "onmousedown",
+    "onmousemove",
+    "onmouseout",
+    "onmouseover",
+    "onmouseup",
+    "onreset",
+    "onselect",
+    "onsubmit",
+    "onunload",
+    "profile",
+    "readonly",
+    "rel",
+    "rev",
+    "rows",
+    "rowspan",
+    "rules",
+    "scheme",
+    "scope",
+    "selected",
+    "shape",
+    "size",
+    "span",
+    "src",
+    "standby",
+    "style",
+    "summary",
+    "tabindex",
+    "title",
+    "type_",
+    "usemap",
+    "valign",
+    "value",
+    "valuetype",
+    "width",
+]

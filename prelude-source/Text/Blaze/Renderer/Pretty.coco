@@ -1,0 +1,23 @@
+"""
+Text.Blaze.Renderer.Pretty (the blaze-markup package): markup with each thing
+on a line of its own, to read while debugging. It doesn't look the same in a
+browser, where the spaces that are added can matter.
+"""
+
+from prelude.Text.Blaze.Internal import Markup, render_pieces
+
+
+def renderMarkup(m: Markup) -> str =
+    """
+    renderMarkup :: Markup -> String
+    """
+    "".join(
+        piece if piece `isinstance` str else piece.decode("latin-1")
+        for piece in render_pieces(m, True)
+    )
+
+
+renderHtml = renderMarkup
+
+
+__all__ = ["renderMarkup", "renderHtml"]

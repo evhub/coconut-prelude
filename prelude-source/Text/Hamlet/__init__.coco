@@ -1,0 +1,688 @@
+"""
+Text.Hamlet (the shakespeare package): HTML templates, where indentation says
+what's inside of what, so there are no closing tags.
+
+    page = hamlet(
+        '''
+$doctype 5
+<html>
+    <head>
+        <title>#{title} - My site
+    <body>
+        <h1 .big #top>#{title}
+        $if null people
+            <p>Nobody is here.
+        $else
+            <ul>
+                $forall person <- people
+                    <li :isAdmin person:.admin>
+                        <a href=@{Person (personId person)}>#{name person}
+        ^{footer}
+''',
+        locals(),
+        globals(),
+    )
+    renderHtml(page(render_url))
+
+#{x} puts in a value, escaped; @{url} a URL, which a function that's given to
+the template later turns into text, and @?{(url, query)} one with a query;
+^{template} another template; and *{attributes} a tag's attributes. Besides
+$if, $elseif, $else, and $forall, there are $maybe x <- y (with $nothing),
+$with x <- y, $case x (with $of pattern), and $component. Attributes can depend
+on a condition between colons, and .a and #b are short for class=a and id=b. A
+line that starts with a backslash can have spaces at its start, and one that
+ends with a # can at its end.
+
+prelude.Text.Shakespeare.Base says what expressions can be, and how a template
+gets its names: in Haskell it can use any that the code around it can, and here
+it's given them, as keyword arguments or in dicts such as locals(). The functions
+here are templates of different types:
+
+    shamlet   Html                                 without URLs
+    hamlet    HtmlUrl url = Render url -> Html
+    ihamlet   HtmlUrlI18n msg url                  with messages, _{msg}, as well
+    xhamlet   like hamlet, but for XHTML (and xshamlet, ixhamlet)
+
+Those that end in File read the template from a file right away, and those that
+end in FileReload read it each time that it's rendered, to work on one while a
+server is running.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    nothing,
+    Right,
+    error,
+    maybe,
+)
+from prelude.Data.Maybe import fromMaybe
+from prelude.Text.Blaze.Html import (
+    Html,
+    preEscapedString,
+    toHtml,
+)
+from prelude.Text.Hamlet.Parse import (
+    AlwaysNewlines,
+    BindAs,
+    BindConstr,
+    Binding,
+    BindList,
+    BindRecord,
+    BindTuple,
+    BindVar,
+    CloseInside,
+    CloseSeparate,
+    CloseStyle,
+    Content,
+    ContentAttrs,
+    ContentEmbed,
+    ContentMsg,
+    ContentRaw,
+    ContentUrl,
+    ContentVar,
+    DataConstr,
+    DCQualified,
+    DCUnqualified,
+    DefaultNewlineStyle,
+    defaultHamletSettings,
+    Doc,
+    DocCase,
+    DocComponent,
+    DocCond,
+    DocContent,
+    DocForall,
+    DocMaybe,
+    DocWith,
+    HamletSettings,
+    NewlinesText,
+    NewlineStyle,
+    NoClose,
+    NoNewlines,
+    parseDoc,
+    specialOrIdent,
+    xhtmlHamletSettings,
+)
+from prelude.Text.Shakespeare.Base import (
+    Scope,
+    derefValue,
+    extended,
+    lookup_module,
+    lookup_name,
+    make_scope,
+    read_template,
+)
+from prelude.util import field_names, of
+
+
+#: type Render url = url -> [(Text, Text)] -> Text
+type Render[U] = (U, (str; str)[]) -> str
+#: type Translate msg = msg -> Html
+type Translate[M] = M -> Html
+#: type HtmlUrl url = Render url -> Html
+type HtmlUrl[U] = Render[U] -> Html
+#: type HtmlUrlI18n msg url = Translate msg -> Render url -> Html
+type HtmlUrlI18n[M, U] = (Translate[M], Render[U]) -> Html
+
+
+# Attributes:
+
+
+case def toAttributes:
+    """
+    toAttributes :: ToAttributes a => a -> [(Text, Text)]
+    -- of a pair, or any number of them in a list or a dict
+    """
+    type(x: T.Any) -> (str; str)[]
+    case(x if x `defines` "__toAttributes__") = method(x, "__toAttributes__")()
+    case((k `isinstance` str, v `isinstance` str)) = [(k, v)]
+    case(d `isinstance` T.Mapping) = list(d.items())
+    case(xs `isinstance` T.Iterable if not xs `isinstance` str) = list(xs)
+    case(x) = noInstance("ToAttributes", x)
+
+
+def attrsToHtml(attributes: (str; str)[]) -> Html =
+    """
+    attrsToHtml :: [(Text, Text)] -> Html
+    """
+    toHtml(
+        [
+            preEscapedString(f' {k}="').__mappend__(v).__mappend__(preEscapedString('"'))
+            for k, v in attributes
+        ]
+    )
+
+
+# What makes one type of template different from another:
+
+
+data Env(urlRender: Maybe[Render[T.Any]], msgRender: Maybe[Translate[T.Any]]):
+    """
+    data Env = Env
+        { urlRender :: Maybe (Render url)
+        , msgRender :: Maybe (Translate msg)
+        }
+    -- what a template can use to render URLs and messages
+    """
+
+
+data HamletRules(
+    hrFromHtml: Html -> T.Any,
+    hrWithEnv: (Env -> T.Any) -> T.Any,
+    hrEmbed: (Env, T.Any) -> T.Any,
+):
+    """
+    data HamletRules = HamletRules
+        { hrFromHtml :: Html -> m ()
+        , hrWithEnv :: (Env -> m ()) -> template
+        , hrEmbed :: Env -> template -> m ()
+        }
+    -- how to make a type of template: m is a monad that has HTML in it, such
+    --  as Html itself. (In Haskell, these are the code that does this.)
+    """
+
+
+_no_env = Env(nothing, nothing)
+
+
+#: htmlRules :: HamletRules
+#: -- for Html
+htmlRules = HamletRules(ident, f => f(_no_env), (_, html) => toHtml(html))
+
+#: hamletRules :: HamletRules
+#: -- for HtmlUrl
+hamletRules = HamletRules(
+    ident,
+    f => render => f(Env(Just(render), nothing)),
+    (env, template) => template(env.urlRender.x),
+)
+
+#: ihamletRules :: HamletRules
+#: -- for HtmlUrlI18n
+ihamletRules = HamletRules(
+    ident,
+    f => (translate, render) => f(Env(Just(render), Just(translate))),
+    (env, template) => template(env.msgRender.x, env.urlRender.x),
+)
+
+
+# Running templates:
+
+
+data _Run(rules: HamletRules, env: Env):
+    """How a template is being run."""
+
+
+def _run_docs(run: _Run, scope: Scope, docs: Doc[]) -> T.Any =
+    reduce(seqM, results) if results else run.rules.hrFromHtml(toHtml("")) where:
+        results = [_run_doc(run, scope, doc) for doc in docs]
+
+
+case def _run_doc:
+    type(run: _Run, scope: Scope, doc: Doc) -> T.Any
+    case(run, scope, DocContent(content)) = _run_content(run, scope, content)
+    case(run, scope, DocForall(deref, binding, docs)) = _joined(
+        run,
+        [
+            _run_docs(run, _bound(scope, binding, x), docs)
+            for x in toList(derefValue(scope, deref))
+        ],
+    )
+    case(run, scope, DocWith(bindings, docs)) = _run_docs(
+        run,
+        reduce(
+            (inner, pair) => _bound(inner, pair[1], derefValue(inner, pair[0])),
+            bindings,
+            scope,
+        ),
+        docs,
+    )
+    case(run, scope, DocComponent(Nothing(), deref, docs)) = run.rules.hrEmbed(
+        run.env,
+        of(
+            derefValue(scope, deref),
+            run.rules.hrWithEnv(env => _run_docs(_Run(run.rules, env), scope, docs)),
+        ),
+    )
+    case(run, scope, DocComponent(Just(binding), deref, docs)) = run.rules.hrEmbed(
+        run.env,
+        of(
+            derefValue(scope, deref),
+            x => run.rules.hrWithEnv(
+                env => _run_docs(_Run(run.rules, env), _bound(scope, binding, x), docs)
+            ),
+        ),
+    )
+    case(run, scope, DocMaybe(deref, binding, docs, otherwise)) =
+        match derefValue(scope, deref):
+            case Just(x) = _run_docs(run, _bound(scope, binding, x), docs)
+            case Nothing() | None = _run_docs(run, scope, fromMaybe([], otherwise))
+            case x = error(f"$maybe needs a Maybe, not {x!r}")
+    case(run, scope, DocCond(conds, otherwise)) = _run_docs(
+        run,
+        scope,
+        next(
+            (docs for deref, docs in conds if derefValue(special, deref)),
+            fromMaybe([], otherwise),
+        ),
+    ) where:
+        special = extended(scope, {specialOrIdent: any})
+    case(run, scope, DocCase(deref, cases)):
+        value = derefValue(scope, deref)
+        matches = (
+            (names, docs)
+            for binding, docs in cases
+            for names in [bindingNames(scope, binding, value)]
+            if names is not None
+        )
+        match next(matches, None):
+            case (names, docs):
+                return _run_docs(run, extended(scope, names), docs)
+            case _:
+                return error(f"Non-exhaustive patterns in $case: {value!r}")
+
+
+def _joined(run: _Run, results: T.Any[]) -> T.Any =
+    reduce(seqM, results) if results else run.rules.hrFromHtml(toHtml(""))
+
+
+case def _run_content:
+    type(run: _Run, scope: Scope, content: Content) -> T.Any
+    case(run, _, ContentRaw(s)) = run.rules.hrFromHtml(preEscapedString(s))
+    case(run, scope, ContentVar(deref)) =
+        run.rules.hrFromHtml(toHtml(derefValue(scope, deref)))
+    case(run, scope, ContentUrl(params, deref)) =
+        match run.env.urlRender:
+            case Just(render) = run.rules.hrFromHtml(
+                toHtml(
+                    render(*derefValue(scope, deref))
+                    if params
+                    else render(derefValue(scope, deref), [])
+                )
+            )
+            case Nothing() =
+                error("URL interpolation used, but no URL renderer provided")
+    case(run, scope, ContentEmbed(deref)) =
+        run.rules.hrEmbed(run.env, derefValue(scope, deref))
+    case(run, scope, ContentMsg(deref)) =
+        match run.env.msgRender:
+            case Just(translate) =
+                run.rules.hrFromHtml(translate(derefValue(scope, deref)))
+            case Nothing() =
+                error("Message interpolation used, but no message renderer provided")
+    case(run, scope, ContentAttrs(deref)) =
+        run.rules.hrFromHtml(attrsToHtml(toAttributes(derefValue(scope, deref))))
+
+
+# Patterns:
+
+
+def _bound(scope: Scope, binding: Binding, x: T.Any) -> Scope =
+    """The scope with the names in a pattern, which x has to match."""
+    extended(
+        scope,
+        bindingNames(scope, binding, x)
+        ?? error(f"Non-exhaustive patterns: {x!r} doesn't match {binding!r}"),
+    )
+
+
+case def bindingNames:
+    """
+    What the names in a pattern stand for when it's matched with a value, or
+    None if it doesn't match. (Haskell's bindingPattern is the pattern's code.)
+    """
+    type(scope: Scope, binding: Binding, value: T.Any) -> T.Mapping[str, T.Any]?
+    case(_, BindVar("_"), _) = {}
+    case(_, BindVar(name), x if name.isdigit()) = {} if x == int(name) else None
+    case(_, BindVar(name), x) = {name: x}
+    case(scope, BindAs(name, binding), x) =
+        _merged([{name: x}, bindingNames(scope, binding, x)])
+    case(scope, BindTuple(items) | BindList(items), xs) = (
+        _match_all(scope, items, list(xs)) if _has_length(xs, len(items)) else None
+    )
+    case(scope, BindConstr(DCUnqualified(":"), [first, rest]), xs) = (
+        _match_all(scope, [first, rest], [xs[0], xs[1:]]) if len(xs) > 0 else None
+    )
+    case(scope, BindConstr(constr, args), x):
+        cls = _constructor(scope, constr)
+        fields = _fields_of(cls)
+        if not _is_made_by(cls, x):
+            return None
+        if len(args) != len(fields):
+            return error(
+                f"The constructor {constr.name} should have {len(fields)} arguments,"
+                + f" but has been given {len(args)}"
+            )
+        return _match_all(scope, args, [getattr(x, name) for name in fields])
+    case(scope, BindRecord(constr, fields, wild), x):
+        cls = _constructor(scope, constr)
+        if not _is_made_by(cls, x):
+            return None
+        named = {name for name, _ in fields}
+        return _merged(
+            [
+                {name: getattr(x, name) for name in _fields_of(cls) if name not in named}
+                if wild
+                else {},
+                _match_all(
+                    scope,
+                    [binding for _, binding in fields],
+                    [getattr(x, name) for name, _ in fields],
+                ),
+            ]
+        )
+
+
+def _match_all(
+    scope: Scope,
+    bindings: Binding[],
+    xs: T.Any[],
+) -> T.Mapping[str, T.Any]? =
+    _merged([bindingNames(scope, b, x) for b, x in zip(bindings, xs)])
+
+
+def _merged(matches: (T.Mapping[str, T.Any]?)[]) -> T.Mapping[str, T.Any]? = (
+    None
+    if None in matches
+    else {name: x for names in matches for name, x in (names ?? {}).items()}
+)
+
+
+def _has_length(xs: T.Any, n: int) -> bool = xs `hasattr` "__len__" and len(xs) == n
+
+
+case def _constructor:
+    type(scope: Scope, constr: DataConstr) -> T.Any
+    case(scope, DCQualified(modules, name)) = lookup_module(scope, modules, name)
+    case(scope, DCUnqualified(name)) =
+        match lookup_name(scope, name):
+            case Just(cls) = cls
+            case Nothing() = error("Data constructor not in scope: " + name)
+
+
+def _is_made_by(constr: T.Any, x: T.Any) -> bool =
+    """Whether constr, which is a class or a value such as True, made x."""
+    x `isinstance` constr if constr `isinstance` type else x == constr
+
+
+def _fields_of(constr: T.Any) -> str[] =
+    field_names(constr) if constr `isinstance` type else []
+
+
+# The kinds of templates:
+
+
+@memoize(maxsize=256)
+def _parsed(settings: HamletSettings, s: str) -> Either[str, Doc[]] =
+    parseDoc(settings, s).__fmap__(.[1])
+
+
+def docFromString(settings: HamletSettings, s: str) -> Doc[] =
+    """
+    docFromString :: HamletSettings -> String -> [Doc]
+    """
+    match _parsed(
+        settings._replace(hamletDoctypeNames=tuple(settings.hamletDoctypeNames)),
+        s,
+    ):
+        case Right(docs) = docs
+        case Left(err) = error(err)
+
+
+def _template(
+    rules: HamletRules,
+    settings: HamletSettings,
+    s: str,
+    scopes: T.Tuple[Scope, ...],
+    names: Scope,
+) -> T.Any = rules.hrWithEnv(env => _run_docs(_Run(rules, env), scope, docs)) where:
+    docs = docFromString(settings, s)
+    scope = make_scope(scopes, names)
+
+
+def hamletWithSettings(
+    rules: HamletRules,
+    settings: HamletSettings,
+    s: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any =
+    """
+    hamletWithSettings :: HamletRules -> HamletSettings -> QuasiQuoter
+    """
+    _template(rules, settings, s, scopes, names)
+
+
+hamletFromString = hamletWithSettings
+
+
+def hamletFileWithSettings(
+    rules: HamletRules,
+    settings: HamletSettings,
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any =
+    """
+    hamletFileWithSettings :: HamletRules -> HamletSettings -> FilePath -> Q Exp
+    """
+    _template(rules, settings, read_template(path), scopes, names)
+
+
+def hamletFileReloadWithSettings(
+    rules: HamletRules,
+    settings: HamletSettings,
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any =
+    """
+    hamletFileReloadWithSettings :: HamletRules -> HamletSettings -> FilePath -> Q Exp
+    """
+    rules.hrWithEnv(
+        env => _run_docs(
+            _Run(rules, env), scope, docFromString(settings, read_template(path))
+        )
+    ) where:
+        scope = make_scope(scopes, names)
+
+
+def shamlet(s: str, /, *scopes: Scope, **names: T.Any) -> Html =
+    """
+    shamlet :: QuasiQuoter
+    -- HTML with no URLs in it
+    """
+    hamletWithSettings(htmlRules, defaultHamletSettings, s, *scopes, **names)
+
+
+def xshamlet(s: str, /, *scopes: Scope, **names: T.Any) -> Html =
+    """
+    xshamlet :: QuasiQuoter
+    -- like shamlet, for XHTML
+    """
+    hamletWithSettings(htmlRules, xhtmlHamletSettings, s, *scopes, **names)
+
+
+def hamlet(s: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrl[T.Any] =
+    """
+    hamlet :: QuasiQuoter
+    -- HTML with URLs in it, as a function of what renders them
+    """
+    hamletWithSettings(hamletRules, defaultHamletSettings, s, *scopes, **names)
+
+
+def xhamlet(s: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrl[T.Any] =
+    """
+    xhamlet :: QuasiQuoter
+    -- like hamlet, for XHTML
+    """
+    hamletWithSettings(hamletRules, xhtmlHamletSettings, s, *scopes, **names)
+
+
+def ihamlet(s: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrlI18n[T.Any, T.Any] =
+    """
+    ihamlet :: QuasiQuoter
+    -- HTML with messages and URLs in it
+    """
+    hamletWithSettings(ihamletRules, defaultHamletSettings, s, *scopes, **names)
+
+
+def ixhamlet(s: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrlI18n[T.Any, T.Any] =
+    """
+    ixhamlet :: QuasiQuoter
+    -- like ihamlet, for XHTML
+    """
+    hamletWithSettings(ihamletRules, xhtmlHamletSettings, s, *scopes, **names)
+
+
+def shamletFile(path: str, /, *scopes: Scope, **names: T.Any) -> Html =
+    """
+    shamletFile :: FilePath -> Q Exp
+    -- shamlet, with a template from a file
+    """
+    hamletFileWithSettings(htmlRules, defaultHamletSettings, path, *scopes, **names)
+
+
+def xshamletFile(path: str, /, *scopes: Scope, **names: T.Any) -> Html =
+    """
+    xshamletFile :: FilePath -> Q Exp
+    -- xshamlet, with a template from a file
+    """
+    hamletFileWithSettings(htmlRules, xhtmlHamletSettings, path, *scopes, **names)
+
+
+def hamletFile(path: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrl[T.Any] =
+    """
+    hamletFile :: FilePath -> Q Exp
+    -- hamlet, with a template from a file
+    """
+    hamletFileWithSettings(hamletRules, defaultHamletSettings, path, *scopes, **names)
+
+
+def xhamletFile(path: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrl[T.Any] =
+    """
+    xhamletFile :: FilePath -> Q Exp
+    -- xhamlet, with a template from a file
+    """
+    hamletFileWithSettings(hamletRules, xhtmlHamletSettings, path, *scopes, **names)
+
+
+def ihamletFile(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> HtmlUrlI18n[T.Any, T.Any] =
+    """
+    ihamletFile :: FilePath -> Q Exp
+    -- ihamlet, with a template from a file
+    """
+    hamletFileWithSettings(ihamletRules, defaultHamletSettings, path, *scopes, **names)
+
+
+def hamletFileReload(path: str, /, *scopes: Scope, **names: T.Any) -> HtmlUrl[T.Any] =
+    """
+    hamletFileReload :: FilePath -> Q Exp
+    -- hamlet, with a file that's read each time it's rendered
+    """
+    hamletFileReloadWithSettings(
+        hamletRules, defaultHamletSettings, path, *scopes, **names
+    )
+
+
+def ihamletFileReload(
+    path: str,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> HtmlUrlI18n[T.Any, T.Any] =
+    """
+    ihamletFileReload :: FilePath -> Q Exp
+    -- ihamlet, with a file that's read each time it's rendered
+    """
+    hamletFileReloadWithSettings(
+        ihamletRules, defaultHamletSettings, path, *scopes, **names
+    )
+
+
+def asHtmlUrl[U](template: HtmlUrl[U]) -> HtmlUrl[U] =
+    """
+    asHtmlUrl :: HtmlUrl url -> HtmlUrl url
+    """
+    template
+
+
+# For code that Haskell's templates are compiled to:
+
+
+def condH(conds: (bool; T.Any)[], otherwise: Maybe[T.Any]) -> T.Any =
+    """
+    condH :: Monad m => [(Bool, m ())] -> Maybe (m ()) -> m ()
+    """
+    next((m for cond, m in conds if cond), fromMaybe(pure(()), otherwise))
+
+
+def maybeH[A](mx: Maybe[A], func: A -> T.Any, otherwise: Maybe[T.Any]) -> T.Any =
+    """
+    maybeH :: Monad m => Maybe v -> (v -> m ()) -> Maybe (m ()) -> m ()
+    """
+    maybe(fromMaybe(pure(()), otherwise), func, mx)
+
+
+__all__ = [
+    "Html",
+    "shamlet",
+    "xshamlet",
+    "hamlet",
+    "xhamlet",
+    "ihamlet",
+    "ixhamlet",
+    "shamletFile",
+    "xshamletFile",
+    "hamletFile",
+    "xhamletFile",
+    "ihamletFile",
+    "hamletFileReload",
+    "ihamletFileReload",
+    "HtmlUrl",
+    "Render",
+    "HtmlUrlI18n",
+    "Translate",
+    "toAttributes",
+    "attrsToHtml",
+    "HamletSettings",
+    "NewlineStyle",
+    "NoNewlines",
+    "NewlinesText",
+    "AlwaysNewlines",
+    "DefaultNewlineStyle",
+    "CloseStyle",
+    "NoClose",
+    "CloseInside",
+    "CloseSeparate",
+    "hamletWithSettings",
+    "hamletFileWithSettings",
+    "hamletFileReloadWithSettings",
+    "defaultHamletSettings",
+    "xhtmlHamletSettings",
+    "Env",
+    "HamletRules",
+    "hamletRules",
+    "ihamletRules",
+    "htmlRules",
+    "condH",
+    "maybeH",
+    "asHtmlUrl",
+    "hamletFromString",
+]

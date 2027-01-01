@@ -1,0 +1,279 @@
+"""
+Text.Blaze.Html5 (the blaze-html package): the elements of HTML 5, as
+functions from what's inside them. See prelude.Text.Blaze for how to use them, and
+prelude.Text.Blaze.Html5.Attributes for the attributes.
+"""
+
+import typing as T
+
+import prelude.Text.Blaze.Html as _Html
+from prelude.Text.Blaze.Internal import (
+    preEscapedText,
+    element,
+    external_element,
+    leaf,
+)
+from prelude.Text.Blaze.Html import *  # type: ignore  # NOQA (re-exported)
+
+
+#: docType :: Html
+docType: Html = preEscapedText(
+    "<!DOCTYPE HTML>\n"
+)
+
+
+def docTypeHtml(*children: T.Any) -> Html =
+    """
+    docTypeHtml :: Html -> Html
+    -- html, with the docType before it
+    """
+    docType.__mappend__(html(*children))
+
+
+# Elements (p :: Html -> Html):
+
+
+a = element("a")
+abbr = element("abbr")
+address = element("address")
+article = element("article")
+aside = element("aside")
+audio = element("audio")
+b = element("b")
+bdi = element("bdi")
+bdo = element("bdo")
+blockquote = element("blockquote")
+body = element("body")
+button = element("button")
+canvas = element("canvas")
+caption = element("caption")
+cite = element("cite")
+code = element("code")
+colgroup = element("colgroup")
+command = element("command")
+data_ = element("data")
+datalist = element("datalist")
+dd = element("dd")
+del_ = element("del")
+details = element("details")
+dfn = element("dfn")
+dialog = element("dialog")
+div = element("div")
+dl = element("dl")
+dt = element("dt")
+em = element("em")
+fieldset = element("fieldset")
+figcaption = element("figcaption")
+figure = element("figure")
+footer = element("footer")
+form = element("form")
+h1 = element("h1")
+h2 = element("h2")
+h3 = element("h3")
+h4 = element("h4")
+h5 = element("h5")
+h6 = element("h6")
+head = element("head")
+header = element("header")
+hgroup = element("hgroup")
+html = element("html")
+i = element("i")
+iframe = element("iframe")
+ins = element("ins")
+kbd = element("kbd")
+label = element("label")
+legend = element("legend")
+li = element("li")
+main = element("main")
+\map = element("map")
+mark = element("mark")
+menu = element("menu")
+meter = element("meter")
+nav = element("nav")
+noscript = element("noscript")
+\object = element("object")
+ol = element("ol")
+optgroup = element("optgroup")
+option = element("option")
+output = element("output")
+p = element("p")
+picture = element("picture")
+pre = element("pre")
+progress = element("progress")
+q = element("q")
+rp = element("rp")
+rt = element("rt")
+ruby = element("ruby")
+s = element("s")
+samp = element("samp")
+script = external_element("script")
+search = element("search")
+section = element("section")
+select = element("select")
+slot = element("slot")
+small = element("small")
+span = element("span")
+strong = element("strong")
+style = external_element("style")
+sub = element("sub")
+summary = element("summary")
+sup = element("sup")
+table = element("table")
+tbody = element("tbody")
+td = element("td")
+template = element("template")
+textarea = element("textarea")
+tfoot = element("tfoot")
+th = element("th")
+thead = element("thead")
+time = element("time")
+title = element("title")
+tr = element("tr")
+u = element("u")
+ul = element("ul")
+var = element("var")
+video = element("video")
+
+
+# Elements with nothing in them (br :: Html):
+
+
+area = leaf("area", False)
+base = leaf("base", False)
+br = leaf("br", False)
+col = leaf("col", False)
+embed = leaf("embed", False)
+hr = leaf("hr", False)
+img = leaf("img", False)
+\input = leaf("input", False)
+keygen = leaf("keygen", False)
+link = leaf("link", False)
+menuitem = leaf("menuitem", False)
+meta = leaf("meta", False)
+param = leaf("param", False)
+source = leaf("source", False)
+track = leaf("track", False)
+wbr = leaf("wbr", False)
+
+
+__all__ = [
+    *_Html.__all__,
+    "docType",
+    "docTypeHtml",
+    "a",
+    "abbr",
+    "address",
+    "article",
+    "aside",
+    "audio",
+    "b",
+    "bdi",
+    "bdo",
+    "blockquote",
+    "body",
+    "button",
+    "canvas",
+    "caption",
+    "cite",
+    "code",
+    "colgroup",
+    "command",
+    "data_",
+    "datalist",
+    "dd",
+    "del_",
+    "details",
+    "dfn",
+    "dialog",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "form",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "head",
+    "header",
+    "hgroup",
+    "html",
+    "i",
+    "iframe",
+    "ins",
+    "kbd",
+    "label",
+    "legend",
+    "li",
+    "main",
+    "map",
+    "mark",
+    "menu",
+    "meter",
+    "nav",
+    "noscript",
+    "object",
+    "ol",
+    "optgroup",
+    "option",
+    "output",
+    "p",
+    "picture",
+    "pre",
+    "progress",
+    "q",
+    "rp",
+    "rt",
+    "ruby",
+    "s",
+    "samp",
+    "script",
+    "search",
+    "section",
+    "select",
+    "slot",
+    "small",
+    "span",
+    "strong",
+    "style",
+    "sub",
+    "summary",
+    "sup",
+    "table",
+    "tbody",
+    "td",
+    "template",
+    "textarea",
+    "tfoot",
+    "th",
+    "thead",
+    "time",
+    "title",
+    "tr",
+    "u",
+    "ul",
+    "var",
+    "video",
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "keygen",
+    "link",
+    "menuitem",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+]

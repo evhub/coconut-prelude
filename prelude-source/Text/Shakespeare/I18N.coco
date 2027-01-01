@@ -1,0 +1,432 @@
+"""
+Text.Shakespeare.I18N (the shakespeare package): an application's messages, in
+any number of languages, from files of them.
+
+messages/en.msg has a message on each line, whose variables have their types in
+the main language's file:
+
+    # a comment
+    Welcome name@Text: Welcome, #{name}!
+    EntryCount count@Int: There #{plural count "is" "are"} #{show count}
+
+and messages/es.msg whichever of those have been translated:
+
+    Welcome name: ¡Bienvenido, #{name}!
+
+mkMessage finds them all, and makes a constructor for each message:
+
+    Msg = mkMessage("App", "messages", "en", globals())
+    renderMessage(app, ["es", "en"], Msg.MsgWelcome("Ana"))
+
+In Haskell it's a splice that defines AppMessage and its constructors in the
+module; here they're attributes of what it returns. ihamlet's templates have
+messages in them, as _{MsgWelcome name}, which Msg's own names, vars(Msg), make
+available.
+"""
+
+import typing as T
+from pathlib import Path
+
+from prelude.base.deriving import constructors_of
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import (
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    nothing,
+    Right,
+    either,
+    error,
+)
+from prelude.Text.Parsec import eof, many, many1, noneOf, parse
+from prelude.base.operators import operator <*, operator <|>
+from prelude.Text.Shakespeare.Base import (
+    Deref,
+    Scope,
+    derefValue,
+    extended,
+    make_scope,
+    parseHash,
+    read_template,
+)
+from prelude.util import field_names
+
+
+#: type Lang = Text
+type Lang = str
+
+
+case def toMessage:
+    """
+    toMessage :: ToMessage a => a -> Text
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toMessage__") = method(x, "__toMessage__")()
+    case(s `isinstance` str) = s
+    case(x) = noInstance("ToMessage", x)
+
+
+case def renderMessage:
+    """
+    renderMessage :: RenderMessage master message => master -> [Lang] -> message -> Text
+    -- a message in the first of the languages that it's been translated to, or
+    --  else in the main one
+    """
+    type(master: T.Any, langs: Lang[], message: T.Any) -> str
+    case(master, langs, m if m `defines` "__renderMessage__") =
+        method(m, "__renderMessage__")(master, langs)
+    case(_, _, s `isinstance` str) = s
+    case(_, _, m) = noInstance("RenderMessage", m)
+
+
+data SomeMessage(message: T.Any):
+    """
+    data SomeMessage master = forall msg. RenderMessage master msg => SomeMessage msg
+    """
+
+    def __renderMessage__(self, master: T.Any, langs: Lang[]) -> str =
+        renderMessage(master, langs, self.message)
+
+
+data MakeMessageOpts(
+    mmGenType: bool = True,
+    mmConPrefix: str = "Msg",
+    mmTypeSuffix: str = "Message",
+    mmUseRecordCons: bool = True,
+):
+    """
+    data MakeMessageOpts = MkMakeMessageOpts
+        { mmGenType :: Bool
+        , mmConPrefix :: String
+        , mmTypeSuffix :: String
+        , mmUseRecordCons :: Bool
+        }
+    -- whether to make constructors, what comes before the messages' names in
+    --  theirs and after the type's in its own, and whether their fields have
+    --  long names (appMessageName) or the variables' own
+    """
+
+
+#: defMakeMessageOpts :: MakeMessageOpts
+defMakeMessageOpts = MakeMessageOpts()
+
+
+def setGenType(x: bool, opts: MakeMessageOpts) -> MakeMessageOpts =
+    """
+    setGenType :: Bool -> MakeMessageOpts -> MakeMessageOpts
+    """
+    opts._replace(mmGenType=x)
+
+
+def setConPrefix(x: str, opts: MakeMessageOpts) -> MakeMessageOpts =
+    """
+    setConPrefix :: String -> MakeMessageOpts -> MakeMessageOpts
+    """
+    opts._replace(mmConPrefix=x)
+
+
+def setTypeSuffix(x: str, opts: MakeMessageOpts) -> MakeMessageOpts =
+    """
+    setTypeSuffix :: String -> MakeMessageOpts -> MakeMessageOpts
+    """
+    opts._replace(mmTypeSuffix=x)
+
+
+def setUseRecordCons(x: bool, opts: MakeMessageOpts) -> MakeMessageOpts =
+    """
+    setUseRecordCons :: Bool -> MakeMessageOpts -> MakeMessageOpts
+    """
+    opts._replace(mmUseRecordCons=x)
+
+
+# Files of messages:
+
+
+data _Def(
+    constr: str,
+    variables: (str; Maybe[str])[],
+    content: (str | _Shown)[],
+):
+    """data Def = Def { constr :: String, vars :: [(String, Maybe String)], content :: [Content] }"""
+
+
+data _Shown(deref: Deref):
+    """An expression in a message."""
+
+
+def _languages(folder: Path) -> T.Dict[Lang, _Def[]] =
+    """Each language's messages: those in en.msg, and in any file in en/."""
+    dict(
+        (lang, [d for _, defs in found for d in defs])
+        for lang, found in collectby(
+            .[0],
+            [
+                found
+                for path in sorted(folder.iterdir())
+                for found in _language(path)
+            ],
+        ).items()
+    )
+
+
+def _language(path: Path) -> (Lang; _Def[])[] = (
+    [(path.stem, _messages(path))]
+    if path.is_file() and path.suffix == ".msg"
+    else [(path.name, _messages(file)) for file in sorted(path.rglob("*.msg"))]
+    if path.is_dir()
+    else []
+)
+
+
+def _messages(path: Path) -> _Def[] = [
+    _message(line)
+    for line in map(.strip(), read_template(str(path)).split("\n"))
+    if line and not line.startswith("#")
+]
+
+
+def _message(line: str) -> _Def:
+    names, colon, text = line.partition(":")
+    if not colon:
+        return error("Missing colon: " + line)
+    match names.split():
+        case [constr, *variables]:
+            return _Def(constr, [_variable(v) for v in variables], _text(text.lstrip()))
+        case _:
+            return error("Missing constructor: " + line)
+
+
+def _variable(s: str) -> (str; Maybe[str]) =
+    (name, Just(tp) if at_sign else nothing) where:
+        name, at_sign, tp = s.partition("@")
+
+
+def _text(s: str) -> (str | _Shown)[] =
+    match parse(many(piece) <* eof, s, s):
+        case Right(pieces) = pieces
+        case Left(err) = error(str(err))
+    where:
+        piece = many1(noneOf("#")).__fmap__("".join) <|> parseHash.__fmap__(
+            either$(ident, x => _Shown(x))
+        )
+
+
+def _check(main: T.Mapping[str, _Def], found: _Def) -> _Def:
+    """checkDef: that a translation has the main language's variables."""
+    if found.constr not in main:
+        return error("Extra message constructor: " + found.constr)
+    expected = main[found.constr].variables
+    if len(expected) != len(found.variables):
+        return error("Mismatched variable count: " + found.constr)
+    if [name for name, _ in expected] != [name for name, _ in found.variables]:
+        return error("Mismatched variable names: " + found.constr)
+    if any(
+        tp `isinstance` Just and tp != main_tp
+        for (_, main_tp), (_, tp) in zip(expected, found.variables)
+    ):
+        return error("Mismatched variable types: " + found.constr)
+    return found
+
+
+# Making their types:
+
+
+def mkMessageOpts(
+    opts: MakeMessageOpts,
+    master: str,
+    dt: T.Any,
+    folder: str,
+    lang: Lang,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any:
+    """
+    mkMessageOpts :: MakeMessageOpts -> String -> String -> FilePath -> Lang -> Q [Dec]
+    """
+    languages = _languages(Path(folder))
+    if lang not in languages:
+        return error("Did not find main language file: " + lang)
+    main = {d.constr: d for d in languages[lang]}
+    for_missing = [
+        (d.constr, name)
+        for d in main.values()
+        for name, tp in d.variables
+        if tp `isinstance` Nothing
+    ]
+    if for_missing:
+        return error(f"Main language missing type for {for_missing[0]}")
+    table = {
+        name: {d.constr: _check(main, d) for d in defs}
+        for name, defs in languages.items()
+    }
+    return _declared(opts, dt, table, lang, make_scope(scopes, names))
+
+
+type _Table = T.Mapping[Lang, T.Mapping[str, _Def]]
+
+
+case def _declared:
+    """
+    The type of the messages: a new one, by its name, or one that there is,
+    which gets to render itself.
+    """
+    type(
+        opts: MakeMessageOpts,
+        dt: T.Any,
+        table: _Table,
+        lang: Lang,
+        scope: Scope,
+    ) -> T.Any
+    case(opts, name `isinstance` str, table, lang, scope):
+        base = type(
+            name.split(" ")[0] + opts.mmTypeSuffix,
+            (),
+            {
+                "__slots__": (),
+                "__renderMessage__": _renderer(opts, table, lang, scope),
+            },
+        )
+        consume(
+            setattr(base, *_constructor(opts, name.split(" ")[0], base, d))
+            for d in table[lang].values()
+        )
+        return base
+    case(opts, tp, table, lang, scope):
+        made = {c.__name__ for c in constructors_of(tp)}
+        missing = [
+            opts.mmConPrefix + name
+            for name in table[lang]
+            if opts.mmConPrefix + name not in made
+        ]
+        if missing:
+            return error("Data constructor not in scope: " + missing[0])
+        setattr(tp, "__renderMessage__", _renderer(opts, table, lang, scope))
+        return tp
+
+
+def _constructor(opts: MakeMessageOpts, dt: str, base: type, d: _Def) -> (str; type) = (
+    name,
+    type(
+        name,
+        (base, T.cast(T.Any, T.NamedTuple)(name, fields)),
+        {"__slots__": (), "__module__": __name__, "__qualname__": name},
+    ),
+) where:
+    name = opts.mmConPrefix + d.constr
+    fields = [
+        (_field_name(dt, v) if opts.mmUseRecordCons else v, T.Any)
+        for v, _ in d.variables
+    ]
+
+
+def _field_name(dt: str, variable: str) -> str =
+    dt[:1].lower() + dt[1:] + "Message" + variable[:1].upper() + variable[1:]
+
+
+def _renderer(
+    opts: MakeMessageOpts,
+    table: _Table,
+    lang: Lang,
+    scope: Scope,
+) -> (T.Any, T.Any, Lang[]) -> str:
+    def render(self: T.Any, master: T.Any, langs: Lang[]) -> str:
+        name = type(self).__name__.removeprefix(opts.mmConPrefix)
+        d = next(
+            table[found][name]
+            for found in (*langs, lang)
+            if name in table.get(found, {})
+        )
+        inside = extended(
+            scope,
+            {
+                v: getattr(self, field)
+                for (v, _), field in zip(d.variables, field_names(type(self)))
+            },
+        )
+        return "".join(
+            piece if piece `isinstance` str else toMessage(
+                derefValue(inside, piece.deref)
+            )
+            for piece in d.content
+        )
+
+    return render
+
+
+def mkMessage(
+    dt: str,
+    folder: str,
+    lang: Lang,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> T.Any =
+    """
+    mkMessage :: String -> FilePath -> Lang -> Q [Dec]
+    -- the messages in a folder, whose main language is lang, for the type with
+    --  the name dt; the rest are the names that the messages can use
+    """
+    mkMessageOpts(defMakeMessageOpts, dt, dt, folder, lang, *scopes, **names)
+
+
+def mkMessageFor(
+    master: str,
+    tp: T.Any,
+    folder: str,
+    lang: Lang,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> type =
+    """
+    mkMessageFor :: String -> String -> FilePath -> Lang -> Q [Dec]
+    -- a translation of a type that there is already, whose constructors have
+    --  the messages' names
+    """
+    mkMessageOpts(
+        MakeMessageOpts(False, "", ""), master, tp, folder, lang, *scopes, **names
+    )
+
+
+def mkMessageVariant(
+    master: str,
+    tp: T.Any,
+    folder: str,
+    lang: Lang,
+    /,
+    *scopes: Scope,
+    **names: T.Any,
+) -> type =
+    """
+    mkMessageVariant :: String -> String -> FilePath -> Lang -> Q [Dec]
+    -- like mkMessageFor, for constructors that start with Msg
+    """
+    mkMessageOpts(
+        MakeMessageOpts(False, "Msg", "Message"),
+        master,
+        tp,
+        folder,
+        lang,
+        *scopes,
+        **names,
+    )
+
+
+__all__ = [
+    "mkMessage",
+    "mkMessageFor",
+    "mkMessageVariant",
+    "renderMessage",
+    "toMessage",
+    "SomeMessage",
+    "Lang",
+    "mkMessageOpts",
+    "MakeMessageOpts",
+    "defMakeMessageOpts",
+    "setGenType",
+    "setConPrefix",
+    "setTypeSuffix",
+    "setUseRecordCons",
+]

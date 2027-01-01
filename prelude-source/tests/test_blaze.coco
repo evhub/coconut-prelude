@@ -1,0 +1,207 @@
+"""
+Tests for Text.Blaze (mostly blaze-markup's and blaze-html's own, in Haskell).
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.classes import mappend, mconcat, mempty, seqM
+from prelude.base.types import Just
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_, sequence_
+from prelude.base.io import unIO
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Test.QuickCheck import isSuccess, quickCheckWithResult, stdArgs
+from prelude.Text.Blaze.Html import (
+    Html,
+    contents,
+    customAttribute,
+    dataAttribute,
+    preEscapedToHtml,
+    preEscapedToValue,
+    string,
+    stringComment,
+    toHtml,
+    toValue,
+    unsafeByteString,
+    operator !,
+    operator !?,
+)
+import prelude.Text.Blaze.Html.Renderer.Pretty as Pretty
+import prelude.Text.Blaze.Html.Renderer.String as String
+import prelude.Text.Blaze.Html.Renderer.Text as Text
+import prelude.Text.Blaze.Html.Renderer.Utf8 as Utf8
+import prelude.Text.Blaze.Html4.Strict as Html4
+import prelude.Text.Blaze.Html5 as H
+import prelude.Text.Blaze.Html5.Attributes as A
+import prelude.Text.Blaze.XHtml1.Transitional as XHtml1
+import prelude.Text.Blaze.XHtml5 as X
+from prelude.Text.Blaze.Internal import (
+    customLeaf,
+    customParent,
+    external,
+    \null,
+)
+from prelude.tests.helpers import raised
+
+
+def _law(prop: T.Any) -> bool =
+    isSuccess(unIO(quickCheckWithResult(stdArgs._replace(chatty=False), prop)))
+
+
+@do
+async def _conditional() -> Html:
+    await (H.p !? (4 > 1, A.class_("foo")))("Hello")
+    return (H.p !? (False, A.class_("bar")) !? (True, A.id("2nd")))("World")
+
+
+@do
+async def _divided() -> Html:
+    await H.p("banana")
+    return H.span("banana")
+
+
+CASES: (str; T.Any)[] = [
+    (
+        '<div id="foo"><p>banana</p><span>banana</span></div>',
+        (H.div ! A.id("foo"))(_divided()),
+    ),
+    (
+        '<div id="foo"><p>banana</p><span>banana</span></div>',
+        H.div(A.id("foo"), H.p("banana"), H.span("banana")),
+    ),
+    ('<img src="foo.png" alt="bar">', H.img ! A.src("foo.png") ! A.alt("bar")),
+    ("&quot;&amp;&quot;", toHtml('"&"')),
+    ("&lt;img&gt;", toHtml("<img>")),
+    ("&quot;&#39;&quot;", toHtml("\"'\"")),
+    ('<img src="&amp;">', H.img ! A.src("&")),
+    ("<u>hello</u>", H.u("hello")),
+    ("<3 Haskell", preEscapedToHtml("<3 Haskell")),
+    (
+        """<p class="'&!;">bad</p>""",
+        (H.p ! A.class_(preEscapedToValue("'&!;")))("bad"),
+    ),
+    ('<span id="&amp;">λ</span>', (H.span ! A.id("&"))("λ")),
+    ("$6, €7.01, £75", toHtml("$6, €7.01, £75")),
+    (
+        "<li>4</li><li>5</li><li>6</li>",
+        mapM_(H.li, [4, 5, 6]),
+    ),
+    ("<br><img><area>", sequence_([H.br, H.img, H.area])),
+    (
+        '<p data-foo="bar">A paragraph</p>',
+        (H.p ! dataAttribute("foo", "bar"))("A paragraph"),
+    ),
+    ("<p>Hello</p>", (H.p ! A.id("x").__mempty__())("Hello")),
+    (
+        '<img src="foo.png" alt="foo">',
+        H.img ! (A.src("foo.png") `mappend` A.alt("foo")),
+    ),
+    ("12345678910", mconcat(list(map(toHtml, range(1, 11))))),
+    (
+        '<img src="funny-picture-4.png">',
+        H.img ! A.src(toValue("funny-picture-") `mappend` toValue(4) `mappend` ".png"),
+    ),
+    ("<p>A paragraph</p>", customParent("p", "A paragraph")),
+    ('<img src="foo.png">', customLeaf("img", False) ! A.src("foo.png")),
+    ("<img />", customLeaf("img", True)),
+    (
+        '<p dojoType="select">A paragraph</p>',
+        (H.p ! customAttribute("dojoType", "select"))("A paragraph"),
+    ),
+    ('<p class="foo">Hello</p><p id="2nd">World</p>', _conditional()),
+    ("<script>1 < 2 && '3'</script>", H.script("1 < 2 && '3'")),
+    ("<script></script>", H.script("</script>")),
+    ("<br /><hr>", X.br `mappend` H.hr),
+    ("<br /><center>x</center>", XHtml1.br `mappend` XHtml1.center("x")),
+    ("True1.0e-2", toHtml([True, 1.0e-2] |> map$(toHtml) |> list)),
+]
+
+
+@pytest.mark.parametrize("i", range(len(CASES)))
+def test_rendering(i: int) -> None:
+    expected, html = CASES[i]
+    assert Text.renderHtml(html) == expected
+    assert Utf8.renderHtml(html) == expected.encode()
+    assert String.renderHtml(html) == expected
+
+
+def test_contents_and_null() -> None:
+    html = H.div(
+        (H.p ! A.id("para"))("Hello "),
+        stringComment("Test test"),
+        H.img ! A.name("An image"),
+        H.p("World!"),
+    )
+    assert Text.renderHtml(contents(html)) == "Hello World!"
+    assert \null(toHtml("") `seqM` toHtml("") `seqM` mempty)
+    assert not \null(toHtml("") `mappend` toHtml("") `mappend` H.p("a"))
+    commented = H.div("Hello ", stringComment("Test"), " World!")
+    assert Text.renderHtml(commented) == "<div>Hello <!-- Test --> World!</div>"
+
+
+def test_bytes() -> None:
+    euro = unsafeByteString("€<".encode())
+    assert Text.renderHtml(euro) == "€<"
+    assert String.renderHtml(euro) == "â\x82¬<"
+    assert Utf8.renderHtml(unsafeByteString(b"\xff\x00")) == b"\xff\x00"
+    assert Text.renderHtmlWith(const(""), H.p(euro)) == "<p></p>"
+
+
+def test_pretty() -> None:
+    html = H.ul(A.class_("x"), H.li("one"), H.li(H.br, stringComment("c")))
+    assert Pretty.renderHtml(html) == """<ul class="x">
+    <li>
+        one
+    </li>
+    <li>
+        <br>
+        <!-- c -->
+    </li>
+</ul>
+"""
+
+
+def test_document() -> None:
+    page = H.docTypeHtml(H.head(H.title("T")), H.body("B"))
+    assert Text.renderHtml(page) == (
+        "<!DOCTYPE HTML>\n<html><head><title>T</title></head><body>B</body></html>"
+    )
+    assert Text.renderHtml(Html4.docType) == (
+        '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"\n'
+        + '    "http://www.w3.org/TR/html4/strict.dtd">\n'
+    )
+
+
+def test_long_markup() -> None:
+    row = H.tr(H.td("x"))
+    table = H.table(*[row for _ in range(20000)])
+    assert len(Text.renderHtml(table)) == 20000 * 19 + 15
+    assert len(Text.renderHtml(mapM_(H.li, range(10000)))) == 128890
+    assert contents(table) |> Text.renderHtml |> len == 20000
+
+
+def test_errors() -> None:
+    assert "ToMarkup" in str(raised(() => H.p(None)))
+    assert "ToMarkup" in str(raised(() => toHtml(Just(1))))
+
+
+def test_laws() -> None:
+    def escapes(s: str) -> bool =
+        not any(c in Text.renderHtml(string(s)) for c in "\"'<>")
+
+    def ends_nothing(s: str) -> bool =
+        "</" not in Text.renderHtml(external(string(s)))
+
+    def keeps_bytes(b: bytes) -> bool = Utf8.renderHtml(unsafeByteString(b)) == b
+
+    assert _law(escapes)
+    assert _law(ends_nothing)
+    assert _law(keeps_bytes)
+
+
+def test_send() -> None:
+    sent = unIO(newIORef([]))
+    unIO(Utf8.renderHtmlToByteStringIO(b => modifyIORef(sent, (. + [b])), H.p("x")))
+    assert unIO(readIORef(sent)) == [b"<p>x</p>"]

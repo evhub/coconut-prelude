@@ -333,6 +333,10 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Network.URI` (`.Lens`) | The network-uri package: `parseURI`, `parseURIReference`, `relativeTo`, `relativeFrom`, `escapeURIString`, `unEscapeString`, `normalizePathSegments`, … |
 | `prelude.URI.ByteString` | URIs as bytes (the uri-bytestring package): `parseURI(strictURIParserOptions, …)`, whose queries are pairs and whose parts are decoded, `normalizeURIRef_(httpNormalization, uri)`, and lenses |
 | `prelude.Lucid` (`.Base`, `.Html5`, `.Bootstrap`) | The lucid package: HTML written as functions, `ul_([class_("menu")], li_("a"), li_("b"))`, joined with `<>` or in a `do` block, and escaped; `renderText`, `renderBS`, `renderToFile`, and `HtmlT`, to do a monad's effects while making it |
+| `prelude.Text.Blaze` (`.Html`, `.Html5`, `.XHtml5`, `.Html4`, `.XHtml1`, `.Renderer`, …) | The blaze-html package: `p("Hi, ", em(name)) ! class_("greeting")`, written quickly as one str, with indentation, or piece by piece |
+| `prelude.Text.Hamlet` (`.Runtime`, `.RT`) | HTML templates (the shakespeare package): indentation in place of closing tags, `#{name person}`, URLs by what they are rather than as text, `@{PersonR 3}`, and `$forall`, `$if`, `$case`, and others |
+| `prelude.Text.Lucius`, `prelude.Text.Cassius` (`.Ordered`) | CSS templates, with nested blocks, variables, and mixins; Cassius has indentation in place of braces |
+| `prelude.Text.Julius`, `prelude.Text.Shakespeare` (`.Text`, `.I18N`), `prelude.Text.Coffee`, `prelude.Text.TypeScript` | Templates of JavaScript, where values are safe literals, and of any other text; and messages in many languages |
 | `prelude.Text.Digestive` (`.Form`, `.View`, `.Lucid.Html5`, `.Scotty`) | Forms in web pages (the digestive-functors packages): `record(User, name=text() \|> check$("Can't be empty", bool))`, `runForm("user", userForm)` |
 | `prelude.Clay` (`.Media`, `.Render`, `.Property`, …) | CSS as code (the clay package): `nav(display(flex), a(color(red), hover(color(blue))))`, with selectors such as `(ul & ".menu") >> li` and typed values such as `pct(100) - px(20)`; styles are values, and a monad |
 | `prelude.Text.XML` (`.Cursor`, `.Stream.Parse`, `.Stream.Render`, `.Unresolved`), `prelude.Data.XML.Types` | The xml-conduit and xml-types packages: documents, with namespaces, entities, and doctypes, `parseText`, `readFile`, `renderText`, parsers and renderers of events for documents of any size, and cursors, whose axes find things as XPath does: `page \|> descendant >=> element("a") >=> attribute("href")` |
@@ -605,6 +609,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.75.0
+
+- New: `Text.Hamlet`, `Text.Lucius`, `Text.Cassius`, `Text.Julius`, `Text.Shakespeare.Text`, and `Text.Shakespeare.I18N` (**shakespeare**): the templates of Yesod. Haskell compiles a template with the code around it; here it's a string that's given its names, `hamlet("<p>Hello, #{name}", name="Ann")` or `hamlet(template, locals(), globals())`, and the expressions in it are still Haskell's, with currying, `$`, operators, and patterns. Those that end in `File` and `FileReload` read files. In Haskell, a template that's read again each time puts mixins' blocks in another order than one that's compiled; here they're the same.
+- New: `Text.Blaze` (**blaze-markup** and **blaze-html**): HTML from functions, for HTML 5, HTML 4, and XHTML. Hamlet's templates give it, so the two can be mixed.
+- A new example, `examples/recipes.coco`: a book of recipes on the web, made from templates.
 
 ## Changes in 0.74.0
 

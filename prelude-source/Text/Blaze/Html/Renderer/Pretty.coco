@@ -1,0 +1,9 @@
+"""
+Text.Blaze.Html.Renderer.Pretty (the blaze-html package): what
+prelude.Text.Blaze.Renderer.Pretty has for HTML.
+"""
+
+from prelude.Text.Blaze.Renderer.Pretty import renderHtml
+
+
+__all__ = ["renderHtml"]

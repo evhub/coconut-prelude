@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6cb18f8a
+# __coconut_hash__ = 0x1d6be5ed
 
 # Compiled with Coconut version 3.4.0-post_dev140
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -34,6 +34,8 @@ Complete programs that use the prelude:
 - fleet: a compose file from a description of some services (Dhall, Data.Yaml)
 - guestbook: a guestbook, as a web application (Scotty) with a form
   (Text.Digestive) that keeps its data in files of its own (Data.Acid)
+- recipes: a book of recipes, as a web application (Scotty) whose pages, styles,
+  and scripts are templates (Hamlet, Lucius, Julius)
 - imports: a drawing of what a package's modules import (Data.GraphViz)
 """
 

@@ -1,0 +1,200 @@
+"""
+Text.Blaze.Html4.Strict (the blaze-html package): the elements of HTML 4.01 Strict, as
+functions from what's inside them. See prelude.Text.Blaze for how to use them, and
+prelude.Text.Blaze.Html4.Strict.Attributes for the attributes.
+"""
+
+import typing as T
+
+import prelude.Text.Blaze.Html as _Html
+from prelude.Text.Blaze.Internal import (
+    preEscapedText,
+    element,
+    external_element,
+    leaf,
+)
+from prelude.Text.Blaze.Html import *  # type: ignore  # NOQA (re-exported)
+
+
+#: docType :: Html
+docType: Html = preEscapedText(
+    '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"\n'
+    + '    "http://www.w3.org/TR/html4/strict.dtd">\n'
+)
+
+
+def docTypeHtml(*children: T.Any) -> Html =
+    """
+    docTypeHtml :: Html -> Html
+    -- html, with the docType before it
+    """
+    docType.__mappend__(html(*children))
+
+
+# Elements (p :: Html -> Html):
+
+
+a = element("a")
+abbr = element("abbr")
+acronym = element("acronym")
+address = element("address")
+b = element("b")
+bdo = element("bdo")
+big = element("big")
+blockquote = element("blockquote")
+body = element("body")
+button = element("button")
+caption = element("caption")
+cite = element("cite")
+code = element("code")
+colgroup = element("colgroup")
+dd = element("dd")
+del_ = element("del")
+dfn = element("dfn")
+div = element("div")
+dl = element("dl")
+dt = element("dt")
+em = element("em")
+fieldset = element("fieldset")
+form = element("form")
+h1 = element("h1")
+h2 = element("h2")
+h3 = element("h3")
+h4 = element("h4")
+h5 = element("h5")
+h6 = element("h6")
+head = element("head")
+html = element("html")
+i = element("i")
+ins = element("ins")
+kbd = element("kbd")
+label = element("label")
+legend = element("legend")
+li = element("li")
+\map = element("map")
+noscript = element("noscript")
+\object = element("object")
+ol = element("ol")
+optgroup = element("optgroup")
+option = element("option")
+p = element("p")
+pre = element("pre")
+q = element("q")
+samp = element("samp")
+script = external_element("script")
+select = element("select")
+small = element("small")
+span = element("span")
+strong = element("strong")
+style = external_element("style")
+sub = element("sub")
+sup = element("sup")
+table = element("table")
+tbody = element("tbody")
+td = element("td")
+textarea = element("textarea")
+tfoot = element("tfoot")
+th = element("th")
+thead = element("thead")
+title = element("title")
+tr = element("tr")
+tt = element("tt")
+ul = element("ul")
+var = element("var")
+
+
+# Elements with nothing in them (br :: Html):
+
+
+area = leaf("area", False)
+br = leaf("br", False)
+col = leaf("col", False)
+hr = leaf("hr", False)
+img = leaf("img", False)
+\input = leaf("input", False)
+link = leaf("link", False)
+meta = leaf("meta", False)
+param = leaf("param", False)
+
+
+__all__ = [
+    *_Html.__all__,
+    "docType",
+    "docTypeHtml",
+    "a",
+    "abbr",
+    "acronym",
+    "address",
+    "b",
+    "bdo",
+    "big",
+    "blockquote",
+    "body",
+    "button",
+    "caption",
+    "cite",
+    "code",
+    "colgroup",
+    "dd",
+    "del_",
+    "dfn",
+    "div",
+    "dl",
+    "dt",
+    "em",
+    "fieldset",
+    "form",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "head",
+    "html",
+    "i",
+    "ins",
+    "kbd",
+    "label",
+    "legend",
+    "li",
+    "map",
+    "noscript",
+    "object",
+    "ol",
+    "optgroup",
+    "option",
+    "p",
+    "pre",
+    "q",
+    "samp",
+    "script",
+    "select",
+    "small",
+    "span",
+    "strong",
+    "style",
+    "sub",
+    "sup",
+    "table",
+    "tbody",
+    "td",
+    "textarea",
+    "tfoot",
+    "th",
+    "thead",
+    "title",
+    "tr",
+    "tt",
+    "ul",
+    "var",
+    "area",
+    "br",
+    "col",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+]

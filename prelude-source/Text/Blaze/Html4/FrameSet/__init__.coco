@@ -1,0 +1,46 @@
+"""
+Text.Blaze.Html4.FrameSet (the blaze-html package): the elements of HTML 4.01 FrameSet, as
+functions from what's inside them. See prelude.Text.Blaze for how to use them, and
+prelude.Text.Blaze.Html4.FrameSet.Attributes for the attributes.
+"""
+
+import typing as T
+
+import prelude.Text.Blaze.Html4.Transitional as _Base
+from prelude.Text.Blaze.Internal import preEscapedText, element, leaf
+from prelude.Text.Blaze.Html4.Transitional import *  # type: ignore  # NOQA (re-exported)
+from prelude.Text.Blaze.Html4.Transitional import html
+
+
+#: docType :: Html
+docType: Html = preEscapedText(
+    '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 FrameSet//EN"\n'
+    + '    "http://www.w3.org/TR/html4/frameset.dtd">\n'
+)
+
+
+def docTypeHtml(*children: T.Any) -> Html =
+    """
+    docTypeHtml :: Html -> Html
+    -- html, with the docType before it
+    """
+    docType.__mappend__(html(*children))
+
+
+# Elements (p :: Html -> Html):
+
+
+frameset = element("frameset")
+
+
+# Elements with nothing in them (br :: Html):
+
+
+frame = leaf("frame", False)
+
+
+__all__ = [
+    *_Base.__all__,
+    "frameset",
+    "frame",
+]

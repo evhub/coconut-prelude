@@ -1,0 +1,331 @@
+"""
+Tests for Text.Shakespeare, its Text, and Text.Julius (the shakespeare
+package's own, in Haskell, and more).
+"""
+
+import os
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import Just, nothing
+from prelude.Data.Aeson import toJSON
+import prelude.Data.List as L  # NOQA (templates use it)
+from prelude.Text.Coffee import coffee
+from prelude.Text.Julius import (
+    JavascriptUrl,
+    julius,
+    juliusFile,
+    juliusFileReload,
+    rawJS,
+    renderJavascriptUrl,
+)
+from prelude.Text.Shakespeare import (
+    defaultShakespeareSettings,
+    Id,
+    PreConvert,
+    preFilter,
+    ReadProcess,
+    shakespeare,
+    shakespeareUsedIdentifiers,
+    VTMixin,
+    VTPlain,
+    VTUrl,
+    VTUrlParam,
+    WrapInsertion,
+)
+from prelude.Text.Shakespeare.I18N import (
+    defMakeMessageOpts,
+    mkMessage,
+    mkMessageFor,
+    mkMessageOpts,
+    renderMessage,
+    setConPrefix,
+    setUseRecordCons,
+    SomeMessage,
+)
+from prelude.Text.Shakespeare.Text import (
+    codegen,
+    lbt,
+    renderTextUrl,
+    sbt,
+    stext,
+    stextFile,
+    text,
+    textFile,
+    textFileReload,
+    TextUrl,
+)
+from prelude.Text.TypeScript import tsc, tscJSX
+from prelude.tests.helpers import needs_sh, raised
+from prelude.tests.test_hamlet import ARecord, Home, render
+
+
+_scope = {**globals(), "rawJS": rawJS, "toJSON": toJSON}
+_urls = {"var": "var", "urlp": (Home(), [("p", "q")]), "foo": "foo"}
+
+
+def plain(template: TextUrl[T.Any]) -> str = renderTextUrl(render, template)
+
+
+def js(template: JavascriptUrl[T.Any]) -> str = renderJavascriptUrl(render, template)
+
+
+TEMPLATE = "שלום\n#{var}\n@{Home}\n@?{urlp}\n^{jmixin}\n"
+
+
+def test_text(tmp_path: T.Any) -> None:
+    names = _urls | {"jmixin": text("var x;")}
+    expected = "שלום\nvar\nurl\nurl?p=q\nvar x;\n"
+    assert plain(text(TEMPLATE, names, _scope)) == expected
+    path = tmp_path / "a.text"
+    path.write_text(TEMPLATE, encoding="utf-8")
+    assert plain(textFile(str(path), names, _scope)) == expected
+    reloading = textFileReload(str(path), names, _scope)
+    assert plain(reloading) == expected
+    path.write_text("var #{var} = 1;", encoding="utf-8")
+    assert plain(reloading) == "var var = 1;"
+    assert stextFile(str(path), var="somevar") == "var somevar = 1;"
+
+
+EXPRESSIONS: (str; str)[] = [
+    (
+        "oof oof 3.14 -5",
+        "#{Data.List.reverse foo} #{L.reverse foo} #{show 3.14} #{show -5}",
+    ),
+    ("$@^", "$@^"),
+    ("#{@{^{", "#\\{@\\{^\\{"),
+    ("2", "#{ show $ fst $ snd val }"),
+    ("2", "#{ show $ fst $ snd $ val}"),
+    ("221", "#{z.field1}#{fromEnum z.field2}"),
+    ("", ""),
+    ("7", "#{n}"),
+]
+
+
+@pytest.mark.parametrize("i", range(len(EXPRESSIONS)))
+def test_expressions(i: int) -> None:
+    expected, template = EXPRESSIONS[i]
+    names = {"val": (1, (2, 3)), "z": ARecord(22, True), "n": 7, **_urls}
+    assert stext(template, names, _scope) == expected
+    assert plain(text(template, names, _scope)) == expected
+
+
+def test_bars() -> None:
+    template = "hoge\n    |#{show val}\n    |1\n    |"
+    assert sbt(template, val=3) == "hoge\n3\n1\n"
+    assert lbt(template, val=3) == "hoge\n3\n1\n"
+
+
+def test_codegen() -> None:
+    assert codegen("#{x} @{y} ^{z} ~{x} &{y}", x="1", y="2") == "#{x} @{y} ^{z} 1 2"
+
+
+def test_other_types() -> None:
+    assert "no ToText instance" in str(raised(() => stext("#{x}", x=1.5)))
+    assert "can't have URLs" in str(raised(() => stext("@{1}")))
+
+
+def test_used_identifiers() -> None:
+    used = shakespeareUsedIdentifiers(defaultShakespeareSettings, TEMPLATE)
+    assert [kind for _, kind in used] == [VTPlain(), VTUrl(), VTUrlParam(), VTMixin()]
+
+
+def test_julius(tmp_path: T.Any) -> None:
+    names = {**_urls, "var": "x=2", "jmixin": julius("f(2)")}
+    assert js(
+        julius(
+            "['שלום', @{Home}, #{rawJS var}, '@?{urlp}', ^{jmixin} ]", names, _scope
+        )
+    ) == "['שלום', url, x=2, 'url?p=q', f(2) ]"
+    path = tmp_path / "a.julius"
+    path.write_text(TEMPLATE.replace("{var}", "{rawJS var}"), encoding="utf-8")
+    assert [
+        js(read(str(path), names, _scope)) for read in (juliusFile, juliusFileReload)
+    ] == ["שלום\nx=2\nurl\nurl?p=q\nf(2)\n"] * 2
+
+
+SCRIPTS: (str; str)[] = [
+    (
+        "[oof, oof, 3.14, -5]",
+        "[#{rawJS $ Data.List.reverse foo}, #{rawJS $ L.reverse foo}, #{rawJS $ show 3.14}, #{rawJS $ show -5}]",
+    ),
+    ("$@^", "$@^"),
+    ("#{@{^{", "#\\{@\\{^\\{"),
+    ("", ""),
+    ('"Hello \\"World!\\""', '#{toJSON "Hello \\"World!\\""}'),
+    ('"\\u003c"', '#{toJSON "<"}'),
+    ('"\\u003e"', '#{toJSON ">"}'),
+    ('"\\u0026"', '#{toJSON "&"}'),
+    (
+        "true false true false true false",
+        "#{True} #{False} #{toJSON True} #{toJSON False} #{rawJS True} #{rawJS False}",
+    ),
+    ("var re = /[^\\r]/;", "var re = /[^\\r]/;"),
+    ("var re = /[^{]/;", "var re = /[^\\{]/;"),
+    ('"yay"', '#{"yay"}'),
+    ('{"a":[1,2.5,null,15000000000,1.0e-3]}', "#{toJSON value}"),
+    ('"\\u0001\\n\\t\\\'"', "#{odd}"),
+]
+
+
+@pytest.mark.parametrize("i", range(len(SCRIPTS)))
+def test_scripts(i: int) -> None:
+    expected, template = SCRIPTS[i]
+    names = {"value": {"a": [1, 2.5, None, 1.5e10, 0.001]}, "odd": "\x01\n\t'"}
+    assert js(julius(template, names, _urls, _scope)) == expected
+
+
+_wrapping = WrapInsertion(Just("  "), "(", ", ", ") =>\n", "", False)
+_converting = PreConvert(Id(), "'\"`", "#", Just(_wrapping))
+_settings = defaultShakespeareSettings._replace(
+    varChar="%", preConversion=Just(_converting)
+)
+
+
+def test_conversion() -> None:
+    template = "# a %{comment}\nf %{x y}, '%{z}', @?{url}"
+    assert unIO(preFilter(nothing, _settings, template)) == (
+        "(shakespeare_var_xy, shakespeare_var_url) =>\n  # a %{comment}\n"
+        + "  f shakespeare_var_xy, '%{z}', shakespeare_var_url(%{x y}, @?{url});\n"
+    )
+    assert unIO(preFilter(nothing, _settings, "f 1")) == "f 1"
+    assert unIO(preFilter(nothing, _settings, "  ")) == "  "
+
+
+@needs_sh
+def test_conversion_by_a_command() -> None:
+    def converted(*args: str) -> T.Any = shakespeare(
+        _settings._replace(
+            preConversion=Just(_converting._replace(preConvert=ReadProcess("sh", args)))
+        ),
+        "f %{x}",
+        x="1",
+    )(render)
+
+    assert converted("-c", "tr a-z A-Z") == (
+        "(SHAKESPEARE_VAR_X) =>\n  F SHAKESPEARE_VAR_X(1);\n"
+    )
+    assert "exit code 3" in str(raised(() => converted("-c", "exit 3")))
+
+
+# Text.Shakespeare.I18N:
+
+
+ENGLISH = """
+# What the site says
+NotAnAdmin: You must be an administrator to access this page.
+
+EntryCreated title@Text: Your new blog post, #{title}, has been created
+Count n@Int: #{plural n "entry" "entries"}: #{show n}
+"""
+
+SPANISH = """
+EntryCreated title: Tu nueva entrada, #{title}, ha sido creada
+"""
+
+
+def _folder(tmp_path: T.Any, **files: str) -> str:
+    """A folder of messages in some languages."""
+    (tmp_path / "es").mkdir()
+    consume(
+        (tmp_path / name).write_text(s, encoding="utf-8")
+        for name, s in {
+            "en.msg": ENGLISH,
+            "es/all.msg": SPANISH,
+            "notes.txt": "x",
+            **files,
+        }.items()
+    )
+    return str(tmp_path)
+
+
+def _plural(n: int, one: str, many: str) -> str = one if n == 1 else many
+
+
+def test_messages(tmp_path: T.Any) -> None:
+    folder = _folder(tmp_path)
+    Msg = mkMessage("SubApp", folder, "en", plural=_plural)
+    created = Msg.MsgEntryCreated(subAppMessageTitle="foo")
+    assert renderMessage(None, [], created) == (
+        "Your new blog post, foo, has been created"
+    )
+    assert renderMessage(None, ["fr", "es", "en"], created) == (
+        "Tu nueva entrada, foo, ha sido creada"
+    )
+    assert renderMessage(None, ["es"], Msg.MsgCount(2)) == "entries: 2"
+    assert renderMessage(None, ["es"], SomeMessage(Msg.MsgCount(1))) == "entry: 1"
+    assert renderMessage(None, ["es"], "text") == "text"
+    assert created == Msg.MsgEntryCreated("foo") != Msg.MsgCount(1)
+    assert created `isinstance` Msg
+    assert show(created) == 'MsgEntryCreated "foo"'
+    opts = setConPrefix("MsgNR", setUseRecordCons(False, defMakeMessageOpts))
+    Short = mkMessageOpts(opts, "App", "App", folder, "en", plural=_plural)
+    assert renderMessage(None, [], Short.MsgNREntryCreated(title="bar")) == (
+        "Your new blog post, bar, has been created"
+    )
+
+
+union Reply:
+    data NotAnAdmin()
+    data EntryCreated(title: str)
+    data Count(n: int)
+
+
+def test_messages_for_a_type(tmp_path: T.Any) -> None:
+    folder = _folder(tmp_path)
+    mkMessageFor("App", Reply, folder, "en", plural=_plural)
+    assert renderMessage(None, ["es"], EntryCreated("x")) == (
+        "Tu nueva entrada, x, ha sido creada"
+    )
+    assert renderMessage(None, [], Count(1)) == "entry: 1"
+
+
+MISTAKES: (str; str)[] = [
+    ("Other: x", "Extra message constructor: Other"),
+    ("EntryCreated name: x", "Mismatched variable names"),
+    ("EntryCreated title@Int: x", "Mismatched variable types"),
+    ("EntryCreated: x", "Mismatched variable count"),
+    ("EntryCreated", "Missing colon"),
+    (": x", "Missing constructor"),
+]
+
+
+@pytest.mark.parametrize("i", range(len(MISTAKES)))
+def test_mistakes_in_messages(i: int, tmp_path: T.Any) -> None:
+    wrong, message = MISTAKES[i]
+    folder = _folder(tmp_path, **{"fr.msg": wrong})
+    assert message in str(raised(() => mkMessage("App", folder, "en")))
+
+
+def test_missing_languages(tmp_path: T.Any) -> None:
+    folder = _folder(tmp_path)
+    assert "main language file: de" in str(raised(() => mkMessage("App", folder, "de")))
+    assert "missing type" in str(raised(() => mkMessage("App", folder, "es")))
+
+
+# Text.Coffee and Text.TypeScript, with commands that stand in for the compilers:
+
+
+@needs_sh
+def test_compiled_languages(tmp_path: T.Any, monkeypatch: T.Any) -> None:
+    def command(name: str, script: str) -> None:
+        path = tmp_path / name
+        path.write_text("#!/bin/sh\n" + script)
+        path.chmod(0o755)
+
+    command("coffee", "cat")
+    command(
+        "tsc",
+        'for last; do :; done\nwhile [ "$1" != --out ]; do shift; done\ncat "$last" > "$2"',
+    )
+    monkeypatch.setenv("PATH", str(tmp_path) + ":" + os.environ["PATH"])
+    monkeypatch.chdir(tmp_path)
+    assert js(coffee("alert %{x}", x="a")) == (
+        '(shakespeare_var_x) =>  alert shakespeare_var_x("a");\n'
+    )
+    assert [js(func("alert(#{x})", x=True)) for func in (tsc, tscJSX)] == [
+        ";(function(shakespeare_var_x){alert(shakespeare_var_x)})(true);\n"
+    ] * 2

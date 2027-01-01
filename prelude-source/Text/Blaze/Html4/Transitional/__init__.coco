@@ -1,0 +1,64 @@
+"""
+Text.Blaze.Html4.Transitional (the blaze-html package): the elements of HTML 4.01 Transitional, as
+functions from what's inside them. See prelude.Text.Blaze for how to use them, and
+prelude.Text.Blaze.Html4.Transitional.Attributes for the attributes.
+"""
+
+import typing as T
+
+import prelude.Text.Blaze.Html4.Strict as _Base
+from prelude.Text.Blaze.Internal import preEscapedText, element, leaf
+from prelude.Text.Blaze.Html4.Strict import *  # type: ignore  # NOQA (re-exported)
+from prelude.Text.Blaze.Html4.Strict import html
+
+
+#: docType :: Html
+docType: Html = preEscapedText(
+    '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"\n'
+    + '    "http://www.w3.org/TR/html4/loose.dtd">\n'
+)
+
+
+def docTypeHtml(*children: T.Any) -> Html =
+    """
+    docTypeHtml :: Html -> Html
+    -- html, with the docType before it
+    """
+    docType.__mappend__(html(*children))
+
+
+# Elements (p :: Html -> Html):
+
+
+applet = element("applet")
+center = element("center")
+\dir = element("dir")
+font = element("font")
+iframe = element("iframe")
+isindex = element("isindex")
+menu = element("menu")
+noframes = element("noframes")
+s = element("s")
+u = element("u")
+
+
+# Elements with nothing in them (br :: Html):
+
+
+basefont = leaf("basefont", False)
+
+
+__all__ = [
+    *_Base.__all__,
+    "applet",
+    "center",
+    "dir",
+    "font",
+    "iframe",
+    "isindex",
+    "menu",
+    "noframes",
+    "s",
+    "u",
+    "basefont",
+]

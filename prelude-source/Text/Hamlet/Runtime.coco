@@ -1,0 +1,99 @@
+"""
+Text.Hamlet.Runtime (the shakespeare package): templates for a program's users
+to write, such as a site's pages. They can use only the values that they're
+given, which are text, HTML, bools, Maybes, and lists of those:
+
+    @do async def page() -> IO[Html]:
+        template = await readHamletTemplateFile(defaultHamletSettings, "page.hamlet")
+        return renderHamletTemplate(template, {"name": toHamletData("Michael")})
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.io import IO
+from prelude.base.types import error, Maybe
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Text.Blaze.Html import toHtml
+from prelude.Text.Blaze.Internal import MarkupM
+from prelude.Text.Hamlet.Parse import defaultHamletSettings, HamletSettings
+import prelude.Text.Hamlet.RT as RT
+from prelude.Text.Shakespeare.Base import read_template
+
+
+data HamletTemplate(template: RT.HamletRT):
+    """
+    newtype HamletTemplate = HamletTemplate HamletRT
+    """
+
+
+data HamletData(unHamletData: RT.HamletData):
+    """
+    newtype HamletData = HamletData { unHamletData :: RT.HamletData Void }
+    -- a value for a template
+    """
+
+
+case def toHamletData:
+    """
+    toHamletData :: ToHamletData a => a -> HamletData
+    """
+    type(x: T.Any) -> HamletData
+    case(HamletData(_) as x) = x
+    case(x if x `defines` "__toHamletData__") = method(x, "__toHamletData__")()
+    case(b `isinstance` bool) = HamletData(RT.HDBool(b))
+    case(s `isinstance` str) = HamletData(RT.HDHtml(toHtml(s)))
+    case(html `isinstance` MarkupM) = HamletData(RT.HDHtml(html))
+    case(mx `isinstance` Maybe) = HamletData(RT.HDMaybe(mx.__fmap__(_item)))
+    case(xs `isinstance` list) = HamletData(RT.HDList([_item(x) for x in xs]))
+    case(x) = noInstance("ToHamletData", x)
+
+
+def _item(x: T.Any) -> RT.HamletMap = [([], toHamletData(x).unHamletData)]
+
+
+def parseHamletTemplate(settings: HamletSettings, s: str) -> T.Any =
+    """
+    parseHamletTemplate :: MonadThrow m => HamletSettings -> String -> m HamletTemplate
+    """
+    RT.parseHamletRT(settings, s).__fmap__(HamletTemplate)
+
+
+@do
+async def readHamletTemplateFile(
+    settings: HamletSettings,
+    path: str,
+) -> T.Any:
+    """
+    readHamletTemplateFile :: (MonadThrow m, MonadIO m) => HamletSettings -> FilePath -> m HamletTemplate
+    """
+    s = await liftIO(IO(read_template$(path)))
+    return parseHamletTemplate(settings, s)
+
+
+def renderHamletTemplate(
+    template: HamletTemplate,
+    names: T.Mapping[str, HamletData],
+) -> T.Any =
+    """
+    renderHamletTemplate :: MonadThrow m => HamletTemplate -> Map Text HamletData -> m Html
+    """
+    RT.renderHamletRT_(
+        True,
+        template.template,
+        [([name], x.unHamletData) for name, x in names.items()],
+        (url, query) => error("absurd"),
+    )
+
+
+__all__ = [
+    "HamletTemplate",
+    "HamletSettings",
+    "defaultHamletSettings",
+    "HamletData",
+    "toHamletData",
+    "parseHamletTemplate",
+    "readHamletTemplateFile",
+    "renderHamletTemplate",
+]

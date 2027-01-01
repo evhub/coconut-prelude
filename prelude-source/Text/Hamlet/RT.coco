@@ -1,0 +1,301 @@
+"""
+Text.Hamlet.RT (the shakespeare package): Hamlet templates that can come from
+anywhere, since they can use only the values that they're given: no functions,
+just names, or several of them, such as person.name, which is ["person",
+"name"]. Text.Hamlet.Runtime has an easier way to use them.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, error
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Maybe import fromMaybe
+from prelude.Text.Blaze.Html import Html, preEscapedString, toHtml
+from prelude.Text.Hamlet.Parse import (
+    Binding,
+    BindVar,
+    Content,
+    ContentEmbed,
+    ContentRaw,
+    ContentUrl,
+    ContentVar,
+    Doc,
+    DocCond,
+    DocContent,
+    DocForall,
+    DocMaybe,
+    HamletSettings,
+    parseDoc,
+    specialOrIdent,
+)
+from prelude.Text.Shakespeare import RenderUrl
+from prelude.Text.Shakespeare.Base import (
+    Deref,
+    DerefBranch,
+    DerefGetField,
+    DerefIdent,
+    flattenDeref,
+)
+
+
+#: type HamletMap url = [([String], HamletData url)]
+type HamletMap = (str[]; HamletData)[]
+
+
+union HamletData:
+    """
+    data HamletData url = HDHtml Html | HDUrl url | HDUrlParams url [(Text, Text)]
+        | HDTemplate HamletRT | HDBool Bool | HDMaybe (Maybe (HamletMap url))
+        | HDList [HamletMap url]
+    -- a value for a template; what's inside of a Maybe or a list is a map,
+    --  whose [] is the thing itself and ["name"] a field of it
+    """
+    data HDHtml(html: Html)
+    data HDUrl(url: T.Any)
+    data HDUrlParams(url: T.Any, params: (str; str)[])
+    data HDTemplate(template: HamletRT)
+    data HDBool(value: bool)
+    data HDMaybe(value: Maybe[HamletMap])
+    data HDList(items: HamletMap[])
+
+
+union SimpleDoc:
+    """
+    data SimpleDoc = SDRaw String | SDVar [String] | SDUrl Bool [String]
+        | SDTemplate [String] | SDForall [String] String [SimpleDoc]
+        | SDMaybe [String] String [SimpleDoc] [SimpleDoc]
+        | SDCond [([String], [SimpleDoc])] [SimpleDoc]
+    """
+    data SDRaw(text: str)
+    data SDVar(name: str[])
+    data SDUrl(params: bool, name: str[])
+    data SDTemplate(name: str[])
+    data SDForall(name: str[], var: str, docs: SimpleDoc[])
+    data SDMaybe(name: str[], var: str, just: SimpleDoc[], otherwise: SimpleDoc[])
+    data SDCond(conds: (str[]; SimpleDoc[])[], otherwise: SimpleDoc[])
+
+
+data HamletRT(docs: SimpleDoc[]):
+    """
+    newtype HamletRT = HamletRT [SimpleDoc]
+    """
+
+
+class HamletException(Exception):
+    """
+    data HamletException = HamletParseException String
+        | HamletUnsupportedDocException Doc | HamletRenderException String
+    """
+
+
+class HamletParseException(HamletException)
+class HamletUnsupportedDocException(HamletException)
+class HamletRenderException(HamletException)
+
+
+def parseHamletRT(settings: HamletSettings, s: str) -> T.Any =
+    """
+    parseHamletRT :: MonadThrow m => HamletSettings -> String -> m HamletRT
+    """
+    match parseDoc(settings, s):
+        case Left(err) = throwM(HamletParseException(err))
+        case Right((_, docs)) = _throwing(() => HamletRT(_simplified(docs)))
+
+
+def _throwing(thunk: () -> T.Any) -> T.Any:
+    """What thunk gives, in any monad that can throw."""
+    try:
+        result = thunk()
+    except HamletException as err:
+        return throwM(err)
+    return pure(result)
+
+
+def _simplified(docs: Doc[]) -> SimpleDoc[] = [_simplify(doc) for doc in docs]
+
+
+case def _simplify:
+    type(doc: Doc) -> SimpleDoc
+    case(DocForall(deref, binding, docs) as doc) =
+        SDForall(_name(doc, deref), _bound(binding), _simplified(docs))
+    case(DocMaybe(deref, binding, docs, otherwise) as doc) = SDMaybe(
+        _name(doc, deref),
+        _bound(binding),
+        _simplified(docs),
+        _simplified(fromMaybe([], otherwise)),
+    )
+    case(DocCond(conds, otherwise) as doc) = SDCond(
+        [(_condition(doc, deref), _simplified(docs)) for deref, docs in conds],
+        _simplified(fromMaybe([], otherwise)),
+    )
+    case(DocContent(content) as doc) = _simplify_content(doc, content)
+    case(doc) = error(f"Runtime Hamlet does not currently support {type(doc).__name__}")
+
+
+case def _simplify_content:
+    type(doc: Doc, content: Content) -> SimpleDoc
+    case(_, ContentRaw(s)) = SDRaw(s)
+    case(doc, ContentVar(deref)) = SDVar(_name(doc, deref))
+    case(doc, ContentUrl(params, deref)) = SDUrl(params, _name(doc, deref))
+    case(doc, ContentEmbed(deref)) = SDTemplate(_name(doc, deref))
+    case(_, content) =
+        error(f"Runtime Hamlet does not currently support {type(content).__name__}")
+
+
+case def _bound:
+    type(binding: Binding) -> str
+    case(BindVar(name)) = name
+    case(_) = error("Runtime Hamlet only supports a name in place of a pattern")
+
+
+case def _condition:
+    type(doc: Doc, deref: Deref) -> str[]
+    # (what adds a class that's always there:)
+    case(_, DerefBranch(DerefIdent(name), _) if name == specialOrIdent) = ["True"]
+    case(doc, deref) = _name(doc, deref)
+
+
+def _name(doc: Doc, deref: Deref) -> str[]:
+    match _names(deref):
+        case Just(names):
+            return names
+        case Nothing():
+            raise HamletUnsupportedDocException(doc)
+
+
+case def _names:
+    """An expression as a name: name person, or person.name."""
+    type(deref: Deref) -> Maybe[str[]]
+    case(DerefGetField(record, field)) = _names(record).__fmap__((. + [field]) .. list)
+    case(deref) = flattenDeref(deref)
+
+
+def renderHamletRT(
+    template: HamletRT,
+    names: HamletMap,
+    render: RenderUrl[T.Any],
+) -> T.Any =
+    """
+    renderHamletRT :: MonadThrow m => HamletRT -> HamletMap url -> UrlRenderer url -> m Html
+    """
+    renderHamletRT_(False, template, names, render)
+
+
+def renderHamletRT_(
+    embedded_html: bool,
+    template: HamletRT,
+    names: HamletMap,
+    render: RenderUrl[T.Any],
+) -> T.Any =
+    """
+    renderHamletRT' :: MonadThrow m => Bool -> HamletRT -> HamletMap url -> UrlRenderer url -> m Html
+    -- where ^{x} is HTML rather than a template if the first argument is True
+    """
+    _throwing(
+        () => _rendered(
+            _Run(embedded_html, render), _added((), names, {}), template.docs
+        )
+    )
+
+
+type _Names = T.Mapping[T.Tuple[str, ...], HamletData]
+
+
+data _Run(embedded_html: bool, render: RenderUrl[T.Any])
+
+
+def _added(before: T.Tuple[str, ...], names: HamletMap, scope: _Names) -> _Names = {
+    **scope,
+    **{(*before, *name): value for name, value in reversed(names)},
+}
+
+
+def _rendered(run: _Run, scope: _Names, docs: SimpleDoc[]) -> Html =
+    toHtml([_render(run, scope, doc) for doc in docs])
+
+
+case def _render:
+    type(run: _Run, scope: _Names, doc: SimpleDoc) -> Html
+    case(_, _, SDRaw(s)) = preEscapedString(s)
+    case(_, scope, SDVar(name)) =
+        match _found(scope, name):
+            case HDHtml(html) = html
+            case _ = _expected(name, "HDHtml")
+    case(run, scope, SDUrl(params, name)) =
+        match (params, _found(scope, name)):
+            case (False, HDUrl(url)) = preEscapedString(run.render(url, []))
+            case (True, HDUrlParams(url, query)) =
+                preEscapedString(run.render(url, query))
+            case _ = _expected(name, "HDUrlParams" if params else "HDUrl")
+    case(run, scope, SDTemplate(name)) =
+        match (run.embedded_html, _found(scope, name)):
+            case (False, HDTemplate(template)) = _rendered(run, scope, template.docs)
+            case (True, HDHtml(html)) = html
+            case _ = _expected(name, "HDHtml" if run.embedded_html else "HDTemplate")
+    case(run, scope, SDForall(name, var, docs)) =
+        match _found(scope, name):
+            case HDList(items) = toHtml(
+                [_rendered(run, _added((var,), item, scope), docs) for item in items]
+            )
+            case _ = _expected(name, "HDList")
+    case(run, scope, SDMaybe(name, var, docs, otherwise)) =
+        match _found(scope, name):
+            case HDMaybe(Just(item)) = _rendered(run, _added((var,), item, scope), docs)
+            case HDMaybe(Nothing()) = _rendered(run, scope, otherwise)
+            case _ = _expected(name, "HDMaybe")
+    case(run, scope, SDCond(conds, otherwise)) = _rendered(
+        run,
+        scope,
+        next((docs for name, docs in conds if _is_true(scope, name)), otherwise),
+    )
+
+
+def _is_true(scope: _Names, name: str[]) -> bool =
+    match _found(scope, name):
+        case HDBool(value) = value
+        case _ = _expected(name, "HDBool")
+
+
+def _found(scope: _Names, name: str[]) -> HamletData:
+    if tuple(name) in scope:
+        return scope[tuple(name)]
+    if list(name) == ["True"]:
+        return HDBool(True)
+    raise HamletRenderException(_shown(name) + ": not found")
+
+
+def _expected(name: str[], what: str) -> T.NoReturn:
+    raise HamletRenderException(f"{_shown(name)}: expected {what}")
+
+
+def _shown(name: str[]) -> str = ".".join(name)
+
+
+__all__ = [
+    "HamletRT",
+    "HamletData",
+    "HDHtml",
+    "HDUrl",
+    "HDUrlParams",
+    "HDTemplate",
+    "HDBool",
+    "HDMaybe",
+    "HDList",
+    "HamletMap",
+    "HamletException",
+    "HamletParseException",
+    "HamletUnsupportedDocException",
+    "HamletRenderException",
+    "parseHamletRT",
+    "renderHamletRT",
+    "renderHamletRT_",
+    "SimpleDoc",
+    "SDRaw",
+    "SDVar",
+    "SDUrl",
+    "SDTemplate",
+    "SDForall",
+    "SDMaybe",
+    "SDCond",
+]

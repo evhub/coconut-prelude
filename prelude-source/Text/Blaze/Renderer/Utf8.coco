@@ -1,0 +1,46 @@
+"""
+Text.Blaze.Renderer.Utf8 (the blaze-markup package): markup as bytes, in UTF-8.
+"""
+
+from prelude.base.io import IO
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Text.Blaze.Internal import Markup, render_pieces
+
+
+def renderMarkup(m: Markup) -> bytes =
+    """
+    renderMarkup :: Markup -> ByteString
+    """
+    b"".join(
+        piece if piece `isinstance` bytes else piece.encode()
+        for piece in render_pieces(m, False)
+    )
+
+
+def renderMarkupToByteStringIO[A](send: bytes -> IO[A], m: Markup) -> IO[A] =
+    """
+    renderMarkupToByteStringIO :: (ByteString -> IO ()) -> Markup -> IO ()
+    """
+    send(renderMarkup(m))
+
+
+def renderMarkupBuilder(m: Markup) -> Builder =
+    """
+    renderMarkupBuilder :: Markup -> Builder
+    """
+    byteString(renderMarkup(m))
+
+
+renderHtml = renderMarkup
+renderHtmlBuilder = renderMarkupBuilder
+renderHtmlToByteStringIO = renderMarkupToByteStringIO
+
+
+__all__ = [
+    "renderMarkupBuilder",
+    "renderMarkup",
+    "renderMarkupToByteStringIO",
+    "renderHtmlBuilder",
+    "renderHtml",
+    "renderHtmlToByteStringIO",
+]

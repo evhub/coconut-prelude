@@ -1,0 +1,363 @@
+"""
+Text.Blaze.Html5.Attributes (the blaze-html package): the attributes of
+HTML 5, as functions from their values, which are anything that
+prelude.Text.Blaze's toValue takes: class_("note"), colspan(2).
+"""
+
+from prelude.Text.Blaze.Internal import attribute_
+
+
+accept = attribute_("accept")
+acceptCharset = attribute_("accept-charset")
+accesskey = attribute_("accesskey")
+action = attribute_("action")
+alt = attribute_("alt")
+async_ = attribute_("async")
+autocomplete = attribute_("autocomplete")
+autofocus = attribute_("autofocus")
+autoplay = attribute_("autoplay")
+challenge = attribute_("challenge")
+charset = attribute_("charset")
+checked = attribute_("checked")
+cite = attribute_("cite")
+class_ = attribute_("class")
+cols = attribute_("cols")
+colspan = attribute_("colspan")
+content = attribute_("content")
+contenteditable = attribute_("contenteditable")
+contextmenu = attribute_("contextmenu")
+controls = attribute_("controls")
+coords = attribute_("coords")
+data_ = attribute_("data")
+datetime = attribute_("datetime")
+defer = attribute_("defer")
+\dir = attribute_("dir")
+disabled = attribute_("disabled")
+download = attribute_("download")
+draggable = attribute_("draggable")
+enctype = attribute_("enctype")
+for_ = attribute_("for")
+form = attribute_("form")
+formaction = attribute_("formaction")
+formenctype = attribute_("formenctype")
+formmethod = attribute_("formmethod")
+formnovalidate = attribute_("formnovalidate")
+formtarget = attribute_("formtarget")
+headers = attribute_("headers")
+height = attribute_("height")
+hidden = attribute_("hidden")
+high = attribute_("high")
+href = attribute_("href")
+hreflang = attribute_("hreflang")
+httpEquiv = attribute_("http-equiv")
+icon = attribute_("icon")
+\id = attribute_("id")
+ismap = attribute_("ismap")
+item = attribute_("item")
+itemprop = attribute_("itemprop")
+itemscope = attribute_("itemscope")
+itemtype = attribute_("itemtype")
+keytype = attribute_("keytype")
+label = attribute_("label")
+lang = attribute_("lang")
+\list = attribute_("list")
+loop = attribute_("loop")
+low = attribute_("low")
+manifest = attribute_("manifest")
+\max = attribute_("max")
+maxlength = attribute_("maxlength")
+media = attribute_("media")
+method = attribute_("method")
+\min = attribute_("min")
+minlength = attribute_("minlength")
+multiple = attribute_("multiple")
+muted = attribute_("muted")
+name = attribute_("name")
+novalidate = attribute_("novalidate")
+onbeforeonload = attribute_("onbeforeonload")
+onbeforeprint = attribute_("onbeforeprint")
+onblur = attribute_("onblur")
+oncanplay = attribute_("oncanplay")
+oncanplaythrough = attribute_("oncanplaythrough")
+onchange = attribute_("onchange")
+onclick = attribute_("onclick")
+oncontextmenu = attribute_("oncontextmenu")
+ondblclick = attribute_("ondblclick")
+ondrag = attribute_("ondrag")
+ondragend = attribute_("ondragend")
+ondragenter = attribute_("ondragenter")
+ondragleave = attribute_("ondragleave")
+ondragover = attribute_("ondragover")
+ondragstart = attribute_("ondragstart")
+ondrop = attribute_("ondrop")
+ondurationchange = attribute_("ondurationchange")
+onemptied = attribute_("onemptied")
+onended = attribute_("onended")
+onerror = attribute_("onerror")
+onfocus = attribute_("onfocus")
+onformchange = attribute_("onformchange")
+onforminput = attribute_("onforminput")
+onhaschange = attribute_("onhaschange")
+oninput = attribute_("oninput")
+oninvalid = attribute_("oninvalid")
+onkeydown = attribute_("onkeydown")
+onkeypress = attribute_("onkeypress")
+onkeyup = attribute_("onkeyup")
+onload = attribute_("onload")
+onloadeddata = attribute_("onloadeddata")
+onloadedmetadata = attribute_("onloadedmetadata")
+onloadstart = attribute_("onloadstart")
+onmessage = attribute_("onmessage")
+onmousedown = attribute_("onmousedown")
+onmousemove = attribute_("onmousemove")
+onmouseout = attribute_("onmouseout")
+onmouseover = attribute_("onmouseover")
+onmouseup = attribute_("onmouseup")
+onmousewheel = attribute_("onmousewheel")
+ononline = attribute_("ononline")
+onpagehide = attribute_("onpagehide")
+onpageshow = attribute_("onpageshow")
+onpause = attribute_("onpause")
+onplay = attribute_("onplay")
+onplaying = attribute_("onplaying")
+onprogress = attribute_("onprogress")
+onpropstate = attribute_("onpropstate")
+onratechange = attribute_("onratechange")
+onreadystatechange = attribute_("onreadystatechange")
+onredo = attribute_("onredo")
+onresize = attribute_("onresize")
+onscroll = attribute_("onscroll")
+onseeked = attribute_("onseeked")
+onseeking = attribute_("onseeking")
+onselect = attribute_("onselect")
+onstalled = attribute_("onstalled")
+onstorage = attribute_("onstorage")
+onsubmit = attribute_("onsubmit")
+onsuspend = attribute_("onsuspend")
+ontimeupdate = attribute_("ontimeupdate")
+onundo = attribute_("onundo")
+onunload = attribute_("onunload")
+onvolumechange = attribute_("onvolumechange")
+onwaiting = attribute_("onwaiting")
+\open = attribute_("open")
+optimum = attribute_("optimum")
+pattern = attribute_("pattern")
+ping = attribute_("ping")
+placeholder = attribute_("placeholder")
+poster = attribute_("poster")
+preload = attribute_("preload")
+\property = attribute_("property")
+pubdate = attribute_("pubdate")
+radiogroup = attribute_("radiogroup")
+readonly = attribute_("readonly")
+rel = attribute_("rel")
+required = attribute_("required")
+\reversed = attribute_("reversed")
+role = attribute_("role")
+rows = attribute_("rows")
+rowspan = attribute_("rowspan")
+sandbox = attribute_("sandbox")
+scope = attribute_("scope")
+scoped = attribute_("scoped")
+seamless = attribute_("seamless")
+selected = attribute_("selected")
+shape = attribute_("shape")
+size = attribute_("size")
+sizes = attribute_("sizes")
+span = attribute_("span")
+spellcheck = attribute_("spellcheck")
+src = attribute_("src")
+srcdoc = attribute_("srcdoc")
+start = attribute_("start")
+step = attribute_("step")
+style = attribute_("style")
+subject = attribute_("subject")
+summary = attribute_("summary")
+tabindex = attribute_("tabindex")
+target = attribute_("target")
+title = attribute_("title")
+type_ = attribute_("type")
+usemap = attribute_("usemap")
+value = attribute_("value")
+width = attribute_("width")
+wrap = attribute_("wrap")
+xmlns = attribute_("xmlns")
+
+
+__all__ = [
+    "accept",
+    "acceptCharset",
+    "accesskey",
+    "action",
+    "alt",
+    "async_",
+    "autocomplete",
+    "autofocus",
+    "autoplay",
+    "challenge",
+    "charset",
+    "checked",
+    "cite",
+    "class_",
+    "cols",
+    "colspan",
+    "content",
+    "contenteditable",
+    "contextmenu",
+    "controls",
+    "coords",
+    "data_",
+    "datetime",
+    "defer",
+    "dir",
+    "disabled",
+    "download",
+    "draggable",
+    "enctype",
+    "for_",
+    "form",
+    "formaction",
+    "formenctype",
+    "formmethod",
+    "formnovalidate",
+    "formtarget",
+    "headers",
+    "height",
+    "hidden",
+    "high",
+    "href",
+    "hreflang",
+    "httpEquiv",
+    "icon",
+    "id",
+    "ismap",
+    "item",
+    "itemprop",
+    "itemscope",
+    "itemtype",
+    "keytype",
+    "label",
+    "lang",
+    "list",
+    "loop",
+    "low",
+    "manifest",
+    "max",
+    "maxlength",
+    "media",
+    "method",
+    "min",
+    "minlength",
+    "multiple",
+    "muted",
+    "name",
+    "novalidate",
+    "onbeforeonload",
+    "onbeforeprint",
+    "onblur",
+    "oncanplay",
+    "oncanplaythrough",
+    "onchange",
+    "onclick",
+    "oncontextmenu",
+    "ondblclick",
+    "ondrag",
+    "ondragend",
+    "ondragenter",
+    "ondragleave",
+    "ondragover",
+    "ondragstart",
+    "ondrop",
+    "ondurationchange",
+    "onemptied",
+    "onended",
+    "onerror",
+    "onfocus",
+    "onformchange",
+    "onforminput",
+    "onhaschange",
+    "oninput",
+    "oninvalid",
+    "onkeydown",
+    "onkeypress",
+    "onkeyup",
+    "onload",
+    "onloadeddata",
+    "onloadedmetadata",
+    "onloadstart",
+    "onmessage",
+    "onmousedown",
+    "onmousemove",
+    "onmouseout",
+    "onmouseover",
+    "onmouseup",
+    "onmousewheel",
+    "ononline",
+    "onpagehide",
+    "onpageshow",
+    "onpause",
+    "onplay",
+    "onplaying",
+    "onprogress",
+    "onpropstate",
+    "onratechange",
+    "onreadystatechange",
+    "onredo",
+    "onresize",
+    "onscroll",
+    "onseeked",
+    "onseeking",
+    "onselect",
+    "onstalled",
+    "onstorage",
+    "onsubmit",
+    "onsuspend",
+    "ontimeupdate",
+    "onundo",
+    "onunload",
+    "onvolumechange",
+    "onwaiting",
+    "open",
+    "optimum",
+    "pattern",
+    "ping",
+    "placeholder",
+    "poster",
+    "preload",
+    "property",
+    "pubdate",
+    "radiogroup",
+    "readonly",
+    "rel",
+    "required",
+    "reversed",
+    "role",
+    "rows",
+    "rowspan",
+    "sandbox",
+    "scope",
+    "scoped",
+    "seamless",
+    "selected",
+    "shape",
+    "size",
+    "sizes",
+    "span",
+    "spellcheck",
+    "src",
+    "srcdoc",
+    "start",
+    "step",
+    "style",
+    "subject",
+    "summary",
+    "tabindex",
+    "target",
+    "title",
+    "type_",
+    "usemap",
+    "value",
+    "width",
+    "wrap",
+    "xmlns",
+]

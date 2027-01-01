@@ -1,0 +1,17 @@
+"""
+Text.Blaze.Html (the blaze-html package): Text.Blaze, where markup is called
+Html. See prelude.Text.Blaze.Html5 for the elements.
+"""
+
+from prelude.Text.Blaze.Internal import Markup, preEscapedToMarkup, toMarkup
+from prelude.Text.Blaze import *  # NOQA (re-exported)
+import prelude.Text.Blaze as _Blaze
+
+
+type Html = Markup
+
+toHtml = toMarkup
+preEscapedToHtml = preEscapedToMarkup
+
+
+__all__ = [*_Blaze.__all__, "Html", "toHtml", "preEscapedToHtml"]

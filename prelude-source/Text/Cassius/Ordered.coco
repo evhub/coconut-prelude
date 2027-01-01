@@ -1,0 +1,111 @@
+"""
+Text.Cassius.Ordered (the shakespeare package): Text.Cassius, where a mixin's
+attributes stay where the mixin is, rather than after the rest of the block's.
+"""
+
+import typing as T
+
+from prelude.Text.IndentToBrace import i2b
+from prelude.Text.Internal.Css import Css, CssUrl, toCss, renderCss, Mixin
+from prelude.Text.Internal.CssCommon import (
+    renderCssUrl,
+    Color,
+    colorRed,
+    colorBlack,
+    mkSize,
+    AbsoluteUnit,
+    Centimeter,
+    Inch,
+    Millimeter,
+    Pica,
+    Point,
+    AbsoluteSize,
+    absoluteSize,
+    EmSize,
+    ExSize,
+    PercentageSize,
+    percentageSize,
+    PixelSize,
+)
+from prelude.Text.Internal.Lucius import (
+    css_from_string,
+    css_reloading,
+    css_used,
+    mixin_from_string,
+    i2b_mixin,
+    Ordered,
+)
+from prelude.Text.Shakespeare import VarType
+from prelude.Text.Shakespeare.Base import Deref, Scope, read_template
+
+
+def cassius(s: str, /, *scopes: Scope, **names: T.Any) -> CssUrl[T.Any] =
+    """
+    cassius :: QuasiQuoter
+    """
+    css_from_string(Ordered(), i2b(s), scopes, names)
+
+
+def cassiusFile(path: str, /, *scopes: Scope, **names: T.Any) -> CssUrl[T.Any] =
+    """
+    cassiusFile :: FilePath -> Q Exp
+    """
+    css_from_string(Ordered(), i2b(read_template(path)), scopes, names)
+
+
+def cassiusFileReload(path: str, /, *scopes: Scope, **names: T.Any) -> CssUrl[T.Any] =
+    """
+    cassiusFileReload :: FilePath -> Q Exp
+    -- reads the file each time it's rendered, and keeps the result readable
+    """
+    css_reloading(Ordered(), i2b, path, scopes, names)
+
+
+cassiusFileDebug = cassiusFileReload
+
+
+def cassiusMixin(s: str, /, *scopes: Scope, **names: T.Any) -> Mixin =
+    """
+    cassiusMixin :: QuasiQuoter
+    """
+    mixin_from_string(Ordered(), i2b_mixin(s), scopes, names)
+
+
+def cassiusUsedIdentifiers(s: str) -> (Deref; VarType)[] =
+    """
+    cassiusUsedIdentifiers :: String -> [(Deref, VarType)]
+    """
+    css_used(Ordered(), i2b(s))
+
+
+__all__ = [
+    "cassius",
+    "cassiusFile",
+    "cassiusFileDebug",
+    "cassiusFileReload",
+    "cassiusMixin",
+    "cassiusUsedIdentifiers",
+    "Css",
+    "CssUrl",
+    "toCss",
+    "renderCss",
+    "renderCssUrl",
+    "Color",
+    "colorRed",
+    "colorBlack",
+    "mkSize",
+    "AbsoluteUnit",
+    "Centimeter",
+    "Inch",
+    "Millimeter",
+    "Pica",
+    "Point",
+    "AbsoluteSize",
+    "absoluteSize",
+    "EmSize",
+    "ExSize",
+    "PercentageSize",
+    "percentageSize",
+    "PixelSize",
+    "Mixin",
+]

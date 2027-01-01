@@ -1,0 +1,384 @@
+"""
+Text.Internal.Css (the shakespeare package): what CSS templates are made of, how
+they're run, and how the result is written.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import error
+from prelude.Text.Shakespeare import (
+    RenderUrl,
+    VarType,
+    VTMixin,
+    VTPlain,
+    VTUrl,
+    VTUrlParam,
+)
+from prelude.Text.Shakespeare.Base import (
+    Deref,
+    DerefIdent,
+    Scope,
+    derefValue,
+    extended,
+)
+
+
+# Templates, where a name's value isn't known yet:
+
+
+union Content:
+    """
+    data Content = ContentRaw String | ContentVar Deref | ContentUrl Deref
+        | ContentUrlParam Deref | ContentMixin Deref
+    """
+    data ContentRaw(text: str)
+    data ContentVar(deref: Deref)
+    data ContentUrl(deref: Deref)
+    data ContentUrlParam(deref: Deref)
+    data ContentMixin(deref: Deref)
+
+
+#: type Contents = [Content]
+type Contents = Content[]
+
+
+data AttrUnresolved(key: Contents, value: Contents):
+    """data Attr 'Unresolved"""
+
+
+data BlockUnresolved(
+    selectors: Contents[],
+    attrsAndMixins: (AttrUnresolved | ContentMixin)[],
+    blocks: (bool; BlockUnresolved)[],
+):
+    """
+    data Block 'Unresolved
+    -- a block, and those inside of it, each with whether there's a space
+    --  between its selector and this one's (there's none after an &)
+    """
+
+
+# What they turn into:
+
+
+data Attr(key: str, value: str):
+    """data Attr 'Resolved"""
+
+
+data Block(selectors: str, attrs: Attr[]):
+    """data Block 'Resolved"""
+
+
+data Mixin(mixinAttrs: Attr[], mixinBlocks: (bool; Block)[]):
+    """
+    data Mixin = Mixin { mixinAttrs :: [Attr], mixinBlocks :: [(Bool, Block)] }
+    -- attributes and blocks that can be put into any other block
+    """
+
+    def __mappend__(self, other: Mixin) -> Mixin = Mixin(
+        [*self.mixinAttrs, *other.mixinAttrs], [*self.mixinBlocks, *other.mixinBlocks]
+    )
+
+    @staticmethod
+    def __mempty__() -> Mixin = Mixin([], [])
+
+
+union TopLevel[C, B]:
+    """
+    data TopLevel = TopBlock Block | TopAtBlock String Str [Block]
+        | TopAtDecl String Str | TopVar String String
+    -- what's in a stylesheet, where C is its text and B its blocks: a block,
+    --  one like @media with more inside, a line like @import, or a variable
+    """
+    data TopBlock(block: B)
+    data TopAtBlock(name: str, selector: C, blocks: B[])
+    data TopAtDecl(name: str, text: C)
+    data TopVar(name: str, text: str)
+
+
+type TopLevelUnresolved = TopLevel[Contents, BlockUnresolved]
+type TopLevelResolved = TopLevel[str, Block]
+
+
+union Css:
+    """
+    data Css = CssWhitespace [TopLevel] | CssNoWhitespace [TopLevel]
+    -- a stylesheet, to write in a way that's easy to read, or as short as it
+    --  can be
+    """
+    data CssWhitespace(items: TopLevelResolved[])
+    data CssNoWhitespace(items: TopLevelResolved[])
+
+
+#: type CssUrl url = (url -> [(Text, Text)] -> Text) -> Css
+type CssUrl[U] = RenderUrl[U] -> Css
+
+
+case def toCss:
+    """
+    toCss :: ToCss a => a -> Builder
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toCss__") = method(x, "__toCss__")()
+    case(s `isinstance` str) = s
+    case(x) = noInstance("ToCss", x)
+
+
+# Running templates:
+
+
+data _Run(render: RenderUrl[T.Any], scope: Scope):
+    """What a template is being run with."""
+
+
+def no_urls(url: T.Any, query: (str; str)[]) -> str =
+    error("Mixins can't have URLs in them")
+
+
+def run_top_levels(
+    render: RenderUrl[T.Any],
+    scope: Scope,
+    items: TopLevelUnresolved[],
+) -> TopLevelResolved[] =
+    """Runs a stylesheet, where a variable can be used in what comes after it."""
+    [
+        result
+        for run, item in zip(runs, items)
+        for result in _run_top_level(run, item)
+    ] where:
+        runs = scan(_with_variable, items, _Run(render, scope))
+
+
+case def _with_variable:
+    type(run: _Run, item: TopLevelUnresolved) -> _Run
+    case(run, TopVar(name, value)) = run._replace(
+        scope=extended(run.scope, {name: value})
+    )
+    case(run, _) = run
+
+
+case def _run_top_level:
+    type(run: _Run, item: TopLevelUnresolved) -> TopLevelResolved[]
+    case(run, TopBlock(block)) = [TopBlock(b) for b in run_block(run, None, block)]
+    case(run, TopAtBlock(name, selector, blocks)) = [
+        TopAtBlock(
+            name,
+            _run_contents(run, selector),
+            [b for block in blocks for b in run_block(run, None, block)],
+        )
+    ]
+    case(run, TopAtDecl(name, text)) = [TopAtDecl(name, _run_contents(run, text))]
+    case(_, TopVar(_, _)) = []
+
+
+def run_block(run: _Run, parents: str[]?, block: BlockUnresolved) -> Block[]:
+    """
+    A block, and then those inside of it, whose selectors have those of the
+    blocks around them before them.
+    """
+    selectors = [_run_contents(run, selector) for selector in block.selectors]
+    full = (
+        selectors
+        if parents is None
+        else [parent + selector for parent in parents for selector in selectors]
+    )
+    selector = ",".join(full)
+    attrs, blocks = _run_inside(run, full, block)
+    return [
+        Block(selector, attrs),
+        *(
+            Block(selector + inner.selectors, inner.attrs)
+            if from_mixin
+            else inner
+            for from_mixin, inner in blocks
+        ),
+    ]
+
+
+def _run_inside(
+    run: _Run,
+    parents: str[],
+    block: BlockUnresolved,
+) -> (Attr[]; (bool; Block)[]):
+    """
+    The attributes of a block, and the blocks inside of it, where those that
+    come from mixins don't have the block's own selectors in theirs yet.
+    """
+    mixins = [_run_attr(run, item) for item in block.attrsAndMixins]
+    return (
+        [attr for mixin in mixins for attr in mixin.mixinAttrs],
+        [
+            *(
+                (False, b)
+                for spaced, inner in block.blocks
+                for b in run_block(
+                    run, [p + " " if spaced else p for p in parents], inner
+                )
+            ),
+            *(
+                (True, b._replace(selectors=" " + b.selectors) if spaced else b)
+                for mixin in mixins
+                for spaced, b in mixin.mixinBlocks
+            ),
+        ],
+    )
+
+
+def run_mixin(scope: Scope, block: BlockUnresolved) -> Mixin =
+    """blockToMixin :: Name -> Scope -> Block 'Unresolved -> Q Exp"""
+    Mixin(
+        [attr for mixin in mixins for attr in mixin.mixinAttrs],
+        [
+            *(
+                (spaced, b)
+                for spaced, inner in block.blocks
+                for b in run_block(run, None, inner)
+            ),
+            *(b for mixin in mixins for b in mixin.mixinBlocks),
+        ],
+    ) where:
+        run = _Run(no_urls, scope)
+        mixins = [_run_attr(run, item) for item in block.attrsAndMixins]
+
+
+case def _run_attr:
+    """A mixin, which an attribute is turned into too."""
+    type(run: _Run, item: AttrUnresolved | ContentMixin) -> Mixin
+    case(run, AttrUnresolved(key, value)) =
+        Mixin([Attr(_run_contents(run, key), _run_contents(run, value))], [])
+    case(run, ContentMixin(deref)) =
+        match derefValue(run.scope, deref):
+            case Mixin(_, _) as mixin = mixin
+            case x = error(f"Expected a Mixin for {deref!r}, not {x!r}")
+
+
+def _run_contents(run: _Run, contents: Contents) -> str =
+    "".join(_run_content(run, content) for content in contents)
+
+
+case def _run_content:
+    type(run: _Run, content: Content) -> str
+    case(_, ContentRaw(s)) = s
+    case(run, ContentVar(deref)) = toCss(derefValue(run.scope, deref))
+    case(run, ContentUrl(deref)) = run.render(derefValue(run.scope, deref), [])
+    case(run, ContentUrlParam(deref)) = run.render(*derefValue(run.scope, deref))
+    case(_, ContentMixin(deref)) = error(f"{deref!r} is a mixin, which can't be here")
+
+
+# What a template uses:
+
+
+def used_identifiers(items: TopLevelUnresolved[]) -> (Deref; VarType)[] =
+    """cssUsedIdentifiers, once the template is parsed"""
+    [
+        found
+        for content in _top_contents(items)
+        for found in _used(content)
+        if found[0] not in variables
+    ] where:
+        variables = {DerefIdent(item.name) for item in items if item `isinstance` TopVar}
+
+
+case def _used:
+    type(content: Content) -> (Deref; VarType)[]
+    case(ContentRaw(_)) = []
+    case(ContentVar(deref)) = [(deref, VTPlain())]
+    case(ContentUrl(deref)) = [(deref, VTUrl())]
+    case(ContentUrlParam(deref)) = [(deref, VTUrlParam())]
+    case(ContentMixin(deref)) = [(deref, VTMixin())]
+
+
+def _top_contents(items: TopLevelUnresolved[]) -> Content$[] =
+    flatten(map(_contents_in, items))
+
+
+case def _contents_in:
+    type(item: TopLevelUnresolved) -> Contents
+    case(TopBlock(block)) = _block_contents(block)
+    case(TopAtBlock(_, selector, blocks)) =
+        [*selector, *flatten(map(_block_contents, blocks))]
+    case(TopAtDecl(_, text)) = text
+    case(TopVar(_, _)) = []
+
+
+def _block_contents(block: BlockUnresolved) -> Contents = [
+    *flatten(block.selectors),
+    *flatten(
+        [item] if item `isinstance` ContentMixin else [*item.key, *item.value]
+        for item in block.attrsAndMixins
+    ),
+    *flatten(_block_contents(inner) for _, inner in block.blocks),
+]
+
+
+# Writing stylesheets:
+
+
+case def renderCss:
+    """
+    renderCss :: Css -> TL.Text
+    """
+    type(css: Css) -> str
+    case(CssWhitespace(items)) = "".join(_render_item(True, item) for item in items)
+    case(CssNoWhitespace(items)) = "".join(_render_item(False, item) for item in items)
+
+
+case def _render_item:
+    type(spaced: bool, item: TopLevelResolved) -> str
+    case(spaced, TopBlock(block)) = _render_block(spaced, "", block)
+    case(True, TopAtBlock(name, selector, blocks)) = (
+        f"@{name} {selector} {{\n"
+        + "".join(_render_block(True, "    ", b) for b in blocks)
+        + "}\n"
+    )
+    case(False, TopAtBlock(name, selector, blocks)) = (
+        f"@{name} {selector}{{"
+        + "".join(_render_block(False, "", b) for b in blocks)
+        + "}"
+    )
+    case(spaced, TopAtDecl(name, text)) =
+        f"@{name} {text};" + ("\n" if spaced else "")
+    case(_, TopVar(_, _)) = ""
+
+
+case def _render_block:
+    type(spaced: bool, indent: str, block: Block) -> str
+    case(_, _, Block(_, attrs) if not attrs) = ""
+    case(True, indent, Block(selectors, attrs)) = (
+        f"{indent}{selectors} {{\n"
+        + "".join(f"{indent}    {key}: {value};\n" for key, value in attrs)
+        + indent
+        + "}\n"
+    )
+    case(False, _, Block(selectors, attrs)) =
+        f"{selectors}{{" + ";".join(f"{key}:{value}" for key, value in attrs) + "}"
+
+
+__all__ = [
+    "Css",
+    "CssWhitespace",
+    "CssNoWhitespace",
+    "CssUrl",
+    "TopLevel",
+    "TopBlock",
+    "TopAtBlock",
+    "TopAtDecl",
+    "TopVar",
+    "TopLevelUnresolved",
+    "TopLevelResolved",
+    "Block",
+    "BlockUnresolved",
+    "Attr",
+    "AttrUnresolved",
+    "Mixin",
+    "Content",
+    "ContentRaw",
+    "ContentVar",
+    "ContentUrl",
+    "ContentUrlParam",
+    "ContentMixin",
+    "Contents",
+    "toCss",
+    "renderCss",
+]
