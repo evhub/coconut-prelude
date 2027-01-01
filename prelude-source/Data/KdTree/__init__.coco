@@ -1,0 +1,4 @@
+"""
+Data.KdTree (the kdt package): sets of points in space, which can find the
+nearest ones. See Data.KdTree.Static, and Data.KdTree.Dynamic for ones that grow.
+"""

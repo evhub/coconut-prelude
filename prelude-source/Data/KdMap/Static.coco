@@ -1,0 +1,419 @@
+"""
+Data.KdMap.Static (the kdt package): a map from points, in any number of
+dimensions, that finds the nearest ones to another point, or those in some
+range, without looking at all of them.
+
+    data Place(lat: float, lon: float)
+
+    places = build(tuple, [(Place(52.5, 13.4), "Berlin"), (Place(48.9, 2.4), "Paris")])
+    nearest(places, Place(50, 4))      # (Place(48.9, 2.4), "Paris")
+    kNearest(places, 2, Place(50, 4))  # both, the nearest first
+
+The first argument is a function to a point's coordinates, for which tuple is
+enough if it has nothing else in it. Another distance than the usual one can be
+given to buildWithDist. It has to be squared, and never less than the square of
+the difference along any one axis.
+
+Import it qualified. Many points at the same place are no problem, and neither
+are those that insertUnbalanced adds in order, except that looking for them
+gets slow; Data.KdMap.Dynamic is for adding many.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import mapM
+from prelude.base.show import show
+from prelude.base.types import error
+
+#: type PointAsListFn a p = p -> [a]
+type PointAsListFn[P] = P -> T.Any$[]
+
+#: type SquaredDistanceFn a p = p -> p -> a
+type SquaredDistanceFn[P] = (P, P) -> T.Any
+
+
+data _Node(i: int, axisValue: T.Any, left: _Node?, right: _Node?):
+    """
+    A point, by its position in the map. Those on its left are nowhere above
+    it along one axis, and those on its right nowhere below, and the axis is
+    another one for each level.
+    """
+
+
+data KdMap[P, V](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+    points: T.List[P],
+    values: T.List[V],
+    root: _Node?,
+):
+    """
+    data KdMap a p v
+    -- Functor, Foldable, and Traversable over the values
+    """
+
+    def __fmap__[W](self, func: V -> W) -> KdMap[P, W] =
+        T.cast(T.Any, self)._replace(values=[func(v) for v in self.values])
+
+    def __toList__(self) -> T.List[V] = self.values
+
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(
+        values => self._replace(values=list(values)), mapM(func, self.values)
+    )
+
+    def __show__(self) -> str = f"KdMap {show(assocs(self))}"
+
+
+def defaultSqrDist[P](pointAsList: PointAsListFn[P]) -> SquaredDistanceFn[P] =
+    """
+    defaultSqrDist :: Num a => PointAsListFn a p -> SquaredDistanceFn a p
+    """
+    (p, q) => sum([(a - b) ** 2 for a, b in zip(pointAsList(p), pointAsList(q))])
+
+
+def emptyWithDist[P](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+) -> KdMap[P, T.Any] =
+    """
+    emptyWithDist :: Real a => PointAsListFn a p -> SquaredDistanceFn a p -> KdMap a p v
+    """
+    KdMap(pointAsList, distSqr, [], [], None)
+
+
+def empty[P](pointAsList: PointAsListFn[P]) -> KdMap[P, T.Any] =
+    """
+    empty :: Real a => PointAsListFn a p -> KdMap a p v
+    """
+    emptyWithDist(pointAsList, defaultSqrDist(pointAsList))
+
+
+def singletonWithDist[P, V](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+    pair: (P; V),
+) -> KdMap[P, V] =
+    """
+    singletonWithDist :: Real a => PointAsListFn a p -> SquaredDistanceFn a p -> (p, v) -> KdMap a p v
+    """
+    buildWithDist(pointAsList, distSqr, [pair])
+
+
+def singleton[P, V](pointAsList: PointAsListFn[P], pair: (P; V)) -> KdMap[P, V] =
+    """
+    singleton :: Real a => PointAsListFn a p -> (p, v) -> KdMap a p v
+    """
+    build(pointAsList, [pair])
+
+
+def buildWithDist[P, V](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+    pairs: (P; V)$[],
+) -> KdMap[P, V] =
+    """
+    buildWithDist :: Real a => PointAsListFn a p -> SquaredDistanceFn a p -> [(p, v)] -> KdMap a p v
+    """
+    KdMap(pointAsList, distSqr, points, [v for _, v in items], root) where:
+        items = list(pairs)
+        points = [p for p, _ in items]
+        root = _balanced(
+            [tuple(pointAsList(p)) for p in points], 0, list(range(len(points)))
+        )
+
+
+def build[P, V](pointAsList: PointAsListFn[P], pairs: (P; V)$[]) -> KdMap[P, V] =
+    """
+    build :: Real a => PointAsListFn a p -> [(p, v)] -> KdMap a p v
+    -- from pairs of points and values
+    """
+    buildWithDist(pointAsList, defaultSqrDist(pointAsList), pairs)
+
+
+case def _balanced:
+    """A tree of some points, given the coordinates of all of them."""
+    type(axes: T.List[T.Tuple[T.Any, ...]], depth: int, members: T.List[int]) -> _Node?
+    case(_, _, []) = None
+    case(axes, depth, members) =
+        _Node(
+            ordered[middle],
+            axes[ordered[middle]][axis],
+            _balanced(axes, depth + 1, ordered[:middle]),
+            _balanced(axes, depth + 1, ordered[middle + 1 :]),
+        ) where:
+            axis = depth % len(axes[members[0]])
+            ordered = sorted(members, key=i => axes[i][axis])
+            middle = len(members) // 2
+
+
+def insertUnbalanced[P, V, Q, W](kdm: KdMap[P, V], p: Q, v: W) -> KdMap[P | Q, V | W] =
+    """
+    insertUnbalanced :: Real a => KdMap a p v -> p -> v -> KdMap a p v
+    """
+    batchInsertUnbalanced(kdm, [(p, v)])
+
+
+def batchInsertUnbalanced[P, V, Q, W](
+    kdm: KdMap[P, V],
+    pairs: (Q; W)$[],
+) -> KdMap[P | Q, V | W] =
+    """
+    batchInsertUnbalanced :: Real a => KdMap a p v -> [(p, v)] -> KdMap a p v
+    """
+    T.cast(T.Any, kdm)._replace(
+        points=points,
+        values=[*kdm.values, *[v for _, v in items]],
+        root=reduce(
+            (root, i) => _with_leaf(tuple(kdm.pointAsList(points[i])), i, root, 0, None),
+            range(size(kdm), len(points)),
+            kdm.root,
+        ),
+    ) where:
+        items = list(pairs)
+        points = [*kdm.points, *[p for p, _ in items]]
+
+
+def _with_leaf(
+    axes: T.Tuple[T.Any, ...],
+    i: int,
+    node: _Node?,
+    depth: int,
+    above: T.Any,
+) -> _Node:
+    """Goes down to where a point belongs, noting the way: (node, whether to the left, above)."""
+    here = axes[depth % len(axes)]
+    if node is None:
+        return _rebuilt(_Node(i, here, None, None), above)
+    to_left = here <= node.axisValue
+    return _with_leaf(
+        axes, i, node.left if to_left else node.right, depth + 1, (node, to_left, above)
+    )
+
+
+def _rebuilt(node: _Node, above: T.Any) -> _Node:
+    if above is None:
+        return node
+    parent, to_left, rest = above
+    return _rebuilt(
+        parent._replace(left=node) if to_left else parent._replace(right=node), rest
+    )
+
+
+# Looking for points:
+
+
+def _pair[P, V](kdm: KdMap[P, V], i: int) -> (P; V) = (kdm.points[i], kdm.values[i])
+
+
+def nearest[P, V](kdm: KdMap[P, V], query: T.Any) -> (P; V) =
+    """
+    nearest :: Real a => KdMap a p v -> p -> (p, v)
+    -- an error if the map is empty
+    """
+    found[0] if found else error("Attempted to call nearest on an empty KdMap.") where:
+        found = kNearest(kdm, 1, query)
+
+
+def kNearest[P, V](kdm: KdMap[P, V], k: int, query: T.Any) -> T.List[(P; V)] =
+    """
+    kNearest :: Real a => KdMap a p v -> Int -> p -> [(p, v)]
+    -- the k nearest ones, or all if there are fewer, the nearest first
+    """
+    [_pair(kdm, i) for _, i in found] where:
+        found: T.List[(T.Any; int)] = _closest(
+            kdm, k, query, tuple(kdm.pointAsList(query)), [], ((0, 0, kdm.root), None)
+        ) if k > 0 else []
+
+
+def _closest(
+    kdm: KdMap[T.Any, T.Any],
+    k: int,
+    query: T.Any,
+    axes: T.Tuple[T.Any, ...],
+    best: T.List[(T.Any; int)],
+    stack: T.Any,
+) -> T.List[(T.Any; int)]:
+    """
+    The best k distances of points so far, with what's left to look at: trees,
+    each with its depth and the least distance that its points can have.
+    """
+    if stack is None:
+        return best
+    (bound, depth, node), rest = stack
+    full = len(best) == k
+    if node is None or (full and bound >= best[-1][0]):
+        return _closest(kdm, k, query, axes, best, rest)
+    offset = axes[depth % len(axes)] - node.axisValue
+    distance = kdm.distSqr(kdm.points[node.i], query)
+    near, far = (node.left, node.right) if offset <= 0 else (node.right, node.left)
+    return _closest(
+        kdm,
+        k,
+        query,
+        axes,
+        best
+        if full and distance >= best[-1][0]
+        else sorted([*best, (distance, node.i)], key=.[0])[:k],
+        ((bound, depth + 1, near), ((max(bound, offset**2), depth + 1, far), rest)),
+    )
+
+
+def _between(
+    lows: T.Tuple[T.Any, ...],
+    highs: T.Tuple[T.Any, ...],
+    root: _Node?,
+) -> T.List[int] =
+    """Every point in a box, and maybe others, by going down from the root a level at a time."""
+    [node.i for _, nodes in levels for node in nodes] where:
+        def below(level: (int; T.List[_Node])) -> (int; T.List[_Node]):
+            depth, nodes = level
+            low, high = lows[depth % len(lows)], highs[depth % len(highs)]
+            children = [
+                child
+                for node in nodes
+                for child in (
+                    node.left if low <= node.axisValue else None,
+                    node.right if high >= node.axisValue else None,
+                )
+                if child is not None
+            ]
+            return depth + 1, children
+
+        start: T.List[_Node] = [] if root is None else [root]
+        levels = takewhile(.[1], iterate(below, (0, start)))
+
+
+def inRadius[P, V](kdm: KdMap[P, V], radius: T.Any, query: T.Any) -> T.List[(P; V)] =
+    """
+    inRadius :: Real a => KdMap a p v -> a -> p -> [(p, v)]
+    -- those that are at most that far away, in any order
+    """
+    [
+        _pair(kdm, i)
+        for i in _between(
+            tuple([x - radius for x in axes]),
+            tuple([x + radius for x in axes]),
+            kdm.root,
+        )
+        if kdm.distSqr(kdm.points[i], query) <= radius * radius
+    ] where:
+        axes = tuple(kdm.pointAsList(query))
+
+
+def inRange[P, V](kdm: KdMap[P, V], lowers: T.Any, uppers: T.Any) -> T.List[(P; V)] =
+    """
+    inRange :: Real a => KdMap a p v -> p -> p -> [(p, v)]
+    -- those between two corners of a box, with its sides, in any order
+    """
+    [
+        _pair(kdm, i)
+        for i in _between(lows, highs, kdm.root)
+        if all(
+            low <= x <= high
+            for low, x, high in zip(lows, kdm.pointAsList(kdm.points[i]), highs)
+        )
+    ] where:
+        lows = tuple(kdm.pointAsList(lowers))
+        highs = tuple(kdm.pointAsList(uppers))
+
+
+# Everything in a map:
+
+
+def assocs[P, V](kdm: KdMap[P, V]) -> T.List[(P; V)] =
+    """
+    assocs :: KdMap a p v -> [(p, v)]
+    -- in the order that they were given in
+    """
+    list(zip(kdm.points, kdm.values))
+
+
+def keys[P](kdm: KdMap[P, T.Any]) -> T.List[P] =
+    """
+    keys :: KdMap a p v -> [p]
+    """
+    kdm.points
+
+
+def elems[V](kdm: KdMap[T.Any, V]) -> T.List[V] =
+    """
+    elems :: KdMap a p v -> [v]
+    """
+    kdm.values
+
+
+def null(kdm: KdMap[T.Any, T.Any]) -> bool =
+    """
+    null :: KdMap a p v -> Bool
+    """
+    not kdm.points
+
+
+def size(kdm: KdMap[T.Any, T.Any]) -> int =
+    """
+    size :: KdMap a p v -> Int
+    """
+    len(kdm.points)
+
+
+def foldrWithKey[P, V, B](
+    func: ((P; V), B) -> B,
+    start: B,
+    kdm: KdMap[P, V],
+) -> B =
+    """
+    foldrWithKey :: ((p, v) -> b -> b) -> b -> KdMap a p v -> b
+    """
+    reduce((acc, pair) => func(pair, acc), reversed(assocs(kdm)), start)
+
+
+def isValid(kdm: KdMap[T.Any, T.Any]) -> bool =
+    """
+    isValid :: Real a => KdMap a p v -> Bool
+    -- whether everything is on the right side of everything else, for tests
+    """
+    _is_valid([tuple(kdm.pointAsList(p)) for p in kdm.points], 0, kdm.root)
+
+
+case def _is_valid:
+    type(axes: T.List[T.Tuple[T.Any, ...]], depth: int, node: _Node?) -> bool
+    case(_, _, None) = True
+    case(axes, depth, node) = (
+        all(axes[i][axis] <= node.axisValue for i in _members(node.left))
+        and all(axes[i][axis] >= node.axisValue for i in _members(node.right))
+        and _is_valid(axes, depth + 1, node.left)
+        and _is_valid(axes, depth + 1, node.right)
+    ) where:
+        axis = depth % len(axes[node.i])
+
+
+def _members(node: _Node?) -> T.List[int] =
+    [] if node is None else [node.i, *_members(node.left), *_members(node.right)]
+
+
+__all__ = [
+    "PointAsListFn",
+    "SquaredDistanceFn",
+    "KdMap",
+    "defaultSqrDist",
+    "emptyWithDist",
+    "empty",
+    "singletonWithDist",
+    "singleton",
+    "buildWithDist",
+    "build",
+    "insertUnbalanced",
+    "batchInsertUnbalanced",
+    "nearest",
+    "kNearest",
+    "inRadius",
+    "inRange",
+    "assocs",
+    "keys",
+    "elems",
+    "null",
+    "size",
+    "foldrWithKey",
+    "isValid",
+]

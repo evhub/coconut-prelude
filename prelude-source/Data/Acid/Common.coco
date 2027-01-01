@@ -1,0 +1,310 @@
+"""
+Data.Acid.Common: Update and Query, and the events that are made of them.
+
+acidEvent takes the place of Haskell's makeAcidic. The action that a decorated
+function returns remembers which function that was, and its arguments, so
+`update` can write those down.
+"""
+
+import functools as _functools
+import inspect as _inspect
+import typing as T
+
+from prelude.base.types import Either, Left, either, error
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import Reader, runReader
+from prelude.Control.Monad.State import State, runState, state
+from prelude.Data.SafeCopy import safeGet, safePut
+from prelude.Data.Serialize import Get, runGet, runPut
+from prelude.Data.Binary import _put_all
+from prelude.util import type_parts
+
+
+data Serialiser[A](
+    serialiserEncode: A -> bytes,
+    serialiserDecode: bytes -> Either[str, A],
+):
+    """
+    data Serialiser a = Serialiser
+        { serialiserEncode :: a -> Lazy.ByteString
+        , serialiserDecode :: Lazy.ByteString -> Either String a
+        }
+    """
+
+
+def safeCopySerialiser(tp: T.Any) -> Serialiser[T.Any] =
+    """
+    safeCopySerialiser :: SafeCopy a => Serialiser a
+    """
+    Serialiser(safePut$(?, tp) ..> runPut, runGet$(safeGet(tp)))
+
+
+data MethodSerialiser(
+    methodSerialiser: Serialiser[T.Tuple[T.Any, ...]],
+    resultSerialiser: Serialiser[T.Any],
+):
+    """
+    data MethodSerialiser method = MethodSerialiser
+        { methodSerialiser :: Serialiser method
+        , resultSerialiser :: Serialiser (MethodResult method)
+        }
+    -- where a method is a tuple of the arguments of an event
+    """
+
+
+def _get_args(tps: T.Any[]) -> Get[T.Tuple[T.Any, ...]] =
+    reduce(
+        (got, tp) => got.__bind__(
+            xs => safeGet(tp).__fmap__(x => (*xs, x))
+        ),
+        tps,
+        T.cast(Get[T.Tuple[T.Any, ...]], Get.__pure__(())),
+    )
+
+
+def _args_serialiser(tps: T.Any[]) -> Serialiser[T.Tuple[T.Any, ...]] = Serialiser(
+    xs => _VERSION + runPut(_put_all(map(safePut, xs, tps))),
+    bs => runGet(_get_args(tps), bs[len(_VERSION) :])
+    if bs.startswith(_VERSION)
+    else Left("not the arguments of an event"),
+)
+
+
+#: of the type of an event, which is always 0
+_VERSION = bytes(4)
+
+
+def safeCopyMethodSerialiser(arguments: T.Any[], result: T.Any) -> MethodSerialiser =
+    """
+    safeCopyMethodSerialiser :: (SafeCopy method, SafeCopy (MethodResult method)) => MethodSerialiser method
+    -- given the types of the event's arguments, and of its result
+    """
+    MethodSerialiser(_args_serialiser(arguments), safeCopySerialiser(result))
+
+
+# Events:
+
+
+type Tag = str
+
+type Tagged = (Tag; bytes)
+
+
+data Method(
+    tag: Tag,
+    func: (...) -> T.Any,
+    stateType: T.Any,
+    isUpdate: bool,
+    serialiser: MethodSerialiser,
+):
+    """
+    data Event st
+        = UpdateEvent (ev -> Update st (EventResult ev)) (MethodSerialiser ev)
+        | QueryEvent (ev -> Query st (EventResult ev)) (MethodSerialiser ev)
+    -- a function that acidEvent decorates, as a log knows it
+    """
+    def __repr__(self) -> str = f"<Method {self.tag}>"
+
+
+data Event(method: Method, arguments: T.Tuple[T.Any, ...]):
+    """One use of a Method."""
+
+    def encoded(self) -> Tagged = (
+        self.method.tag,
+        self.method.serialiser.methodSerialiser.serialiserEncode(self.arguments),
+    )
+
+
+data Update[S, A](unUpdate: State[S, A], event: Event? = None) from MonadNewtype[A]:
+    """
+    newtype Update st a
+    -- something that can look at the state and change it, with get, put, and
+    --  modify. It can't do any IO, because it's done again when the state is
+    --  opened, and has to do the same then.
+    """
+
+
+data Query[S, A](unQuery: Reader[S, A], event: Event? = None) from MonadNewtype[A]:
+    """
+    newtype Query st a
+    -- something that can only look at the state, with ask and asks
+    """
+
+
+def runUpdate[S, A](m: Update[S, A], s: S) -> (A; S) =
+    """
+    runUpdate :: Update s r -> s -> (r, s)
+    """
+    runState(Update.resolve(m).unwrap(), s)
+
+
+def runQuery[S, A](m: Query[S, A], s: S) -> A =
+    """
+    runQuery :: Query s r -> s -> r
+    """
+    runReader(Query.resolve(m).unwrap(), s)
+
+
+def liftQuery[S, A](m: Query[S, A]) -> Update[S, A] =
+    """
+    liftQuery :: Query st a -> Update st a
+    -- does a query as part of an update
+    """
+    Update(state(s => (runQuery(m, s), s)))
+
+
+#: the events of all types of states, by their tags
+_methods: T.Dict[Tag, Method] = {}
+
+
+def _kind_of(returns: T.Any) -> T.Any:
+    origin, _ = type_parts(returns)
+    if origin not in (Update, Query):
+        raise TypeError(
+            f"an acid event has to be annotated as an Update or a Query of some state, not {returns!r}"
+        )
+    return origin
+
+
+def _method(tag: Tag, func: (...) -> T.Any) -> Method =
+    Method(
+        tag,
+        func,
+        state_type,
+        kind is Update,
+        safeCopyMethodSerialiser(
+            [hints.get(name, T.Any) for name in _inspect.signature(func).parameters],
+            result_type,
+        ),
+    ) where:
+        hints = T.get_type_hints(func, include_extras=True)
+        kind = _kind_of(hints.get("return"))
+        state_type, result_type = type_parts(hints["return"])[1]
+
+
+def acidEventAs[F <: (...) -> T.Any](tag: str) -> F -> F =
+    """
+    acidEvent for an event that's called something else in the log, such as
+    what it was called before it was renamed, or by a Haskell program
+    ("Main.InsertKey").
+    """
+    _acid_event$(tag)
+
+
+def acidEvent[F <: (...) -> T.Any](func: F) -> F =
+    """
+    makeAcidic :: Name -> [Name] -> Q [Dec]
+    -- a decorator for the functions that update and query do. What's written
+    --  to the log is the function's name and arguments, so each needs a type
+    --  that Data.SafeCopy knows, as the result does if the state is remote:
+
+        @acidEvent
+        @do
+        async def insertKey(key: str, value: str) -> Update[KeyValue, Unit]:
+            KeyValue(store) = await get
+            return put(KeyValue(fd{**store, key: value}))
+
+        update(acid, insertKey("a", "b"))
+
+    -- An event that's in a log has to stay as it was until there's a
+    --  checkpoint after it, and an archive of what's before that: its name,
+    --  its arguments (or a migration of their types), and what it does.
+    """
+    _acid_event(f"{func.__module__}.{func.__qualname__}", func)
+
+
+def _acid_event(tag: Tag, func: T.Any) -> T.Any:
+    made = _method(tag, func)
+    signature = _inspect.signature(func)
+    kind: T.Any = Update if made.isUpdate else Query
+    _methods[tag] = made  # NOQA (events are looked up by their names)
+
+    @_functools.wraps(func)
+    def event(*args: T.Any, **kwargs: T.Any) -> T.Any:
+        bound = signature.bind(*args, **kwargs)
+        bound.apply_defaults()
+        action = func(*bound.args)
+        return kind(_action_of(kind, action), Event(made, bound.args))
+
+    return event
+
+
+def _action_of(kind: T.Any, action: T.Any) -> T.Any =
+    """What's inside of an Update or a Query, which can also be a plain State's or Reader's action."""
+    (action if action `isinstance` kind else kind.over(action)).unwrap()
+
+
+type MethodMap = T.Dict[Tag, Method]
+
+
+def acidEvents(initial: T.Any) -> MethodMap =
+    """
+    acidEvents :: IsAcidic st => [Event st]
+    -- the events of a state's type, given a state, by their tags
+    """
+    {
+        tag: made
+        for tag, made in _methods.items()
+        if initial `isinstance` type_parts(made.stateType)[0]
+    }
+
+
+def _event_of(m: T.Any, kind: T.Any) -> Event:
+    event = m.event if m `isinstance` kind else None
+    if event is None:
+        raise TypeError(
+            f"only what a function that's decorated with acidEvent returns can be done to an AcidState, not {m!r}"
+        )
+    return event
+
+
+def _lookup(methods: MethodMap, tag: Tag) -> Method =
+    methods.get(tag) ?? error(
+        f"Data.Acid.Core: This method is required but not available: {tag!r}. "
+        + "Did you perhaps remove it before creating a checkpoint?"
+    )
+
+
+def _step(methods: MethodMap, tagged: Tagged) -> T.Any -> (T.Any; T.Any) =
+    """What an event that comes as bytes does to a state, and its result."""
+    _run_method$(made, _right("Data.Acid.Core", decode(tagged[1]))) where:
+        made = _lookup(methods, tagged[0])
+        decode = made.serialiser.methodSerialiser.serialiserDecode
+
+
+def _run_method(made: Method, args: T.Tuple[T.Any, ...], s: T.Any) -> (T.Any; T.Any) = (
+    runUpdate(made.func(*args), s)
+    if made.isUpdate
+    else (runQuery(made.func(*args), s), s)
+)
+
+
+def _right[A](source: str, x: Either[str, A]) -> A =
+    """What was decoded; it's an error if it couldn't be."""
+    either(msg => error(f"{source}: {msg}"), ident, x)
+
+
+def _state_type(initial: T.Any, methods: MethodMap) -> T.Any =
+    """The type of a state, with its arguments, if it has events that say what they are."""
+    next((made.stateType for made in methods.values()), None) ?? type(initial)
+
+
+__all__ = [
+    "Serialiser",
+    "MethodSerialiser",
+    "safeCopySerialiser",
+    "safeCopyMethodSerialiser",
+    "Tag",
+    "Tagged",
+    "Method",
+    "Event",
+    "Update",
+    "Query",
+    "runUpdate",
+    "runQuery",
+    "liftQuery",
+    "acidEvent",
+    "acidEventAs",
+    "MethodMap",
+    "acidEvents",
+]

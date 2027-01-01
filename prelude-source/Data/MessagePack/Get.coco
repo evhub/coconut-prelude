@@ -1,0 +1,177 @@
+"""
+Data.MessagePack.Get (the msgpack package): reading each kind of value.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.Data.Binary.Get import (
+    Get,
+    getByteString,
+    getDoublebe,
+    getFloatbe,
+    getInt8,
+    getInt16be,
+    getInt32be,
+    getInt64be,
+    getWord8,
+    getWord16be,
+    getWord32be,
+    getWord64be,
+)
+
+
+def _expected(what: str, tag: int) -> Get[T.Any] =
+    Get.__fail__(f"expected {what}, but got the tag 0x{tag:02x}")
+
+
+def _after(what: str, choose: int -> Get[T.Any]?) -> Get[T.Any] =
+    """What comes after a tag, or without one, if the tag says it all."""
+    getWord8.__bind__(tag => choose(tag) ?? _expected(what, tag))
+
+
+#: getNil :: Get ()
+getNil: Get[Unit] = _after("nil", {0xc0: Get.__pure__(())}.get)
+
+#: getBool :: Get Bool
+getBool: Get[bool] = _after(
+    "a bool", {0xc2: Get.__pure__(False), 0xc3: Get.__pure__(True)}.get
+)
+
+_numbers: T.Dict[int, Get[int]] = {
+    0xcc: getWord8,
+    0xcd: getWord16be,
+    0xce: getWord32be,
+    0xcf: getWord64be,
+    0xd0: getInt8,
+    0xd1: getInt16be,
+    0xd2: getInt32be,
+    0xd3: getInt64be,
+}
+
+
+def _number(tag: int) -> Get[int]? = (
+    Get.__pure__(tag)
+    if tag < 0x80
+    else Get.__pure__(tag - 0x100)
+    if tag >= 0xe0
+    else _numbers.get(tag)
+)
+
+
+#: getInt :: Get Int
+#: -- of any size
+getInt: Get[int] = _after("an integer", _number)
+
+
+def _within(low: int, high: int) -> Get[int] =
+    getInt.__bind__(
+        n => Get.__pure__(n) if low <= n <= high else Get.__fail__(
+            f"{n} is out of range"
+        )
+    )
+
+
+#: getInt64 :: Get Int64
+getInt64: Get[int] = _within(-1 << 63, (1 << 63) - 1)
+
+#: getWord64 :: Get Word64
+getWord64: Get[int] = _within(0, (1 << 64) - 1)
+
+#: getWord :: Get Word
+getWord = getWord64
+
+#: getFloat :: Get Float
+getFloat: Get[float] = _after("a float", {0xca: getFloatbe}.get)
+
+#: getDouble :: Get Double
+getDouble: Get[float] = _after("a double", {0xcb: getDoublebe}.get)
+
+
+def _sized(short: int, room: int, tags: int?[], tag: int) -> Get[int]? =
+    """A length, in one of the forms of Put's _length."""
+    (
+        Get.__pure__(tag - short)
+        if short <= tag < short + room
+        else dict(zip(tags, (getWord8, getWord16be, getWord32be))).get(tag)
+    )
+
+
+_str_size: Get[int] = _after("a string", _sized$(0xa0, 32, (0xd9, 0xda, 0xdb)))
+
+_bin_size: Get[int] = _after("bytes", _sized$(0, 0, (0xc4, 0xc5, 0xc6)))
+
+_array_size: Get[int] = _after("an array", _sized$(0x90, 16, (None, 0xdc, 0xdd)))
+
+_map_size: Get[int] = _after("a map", _sized$(0x80, 16, (None, 0xde, 0xdf)))
+
+_ext_size: Get[int] = _after(
+    "an extension",
+    tag => (
+        Get.__pure__(1 << tag - 0xd4)
+        if 0xd4 <= tag <= 0xd8
+        else _sized(0, 0, (0xc7, 0xc8, 0xc9), tag)
+    ),
+)
+
+
+@do
+async def _get_str() -> Get[str]:
+    bs = await _str_size.__bind__(getByteString)
+    text = safe_call(bs.decode, "utf-8")
+    return Get.__fail__("not UTF-8") if text.error else Get.__pure__(text.result)
+
+
+#: getStr :: Get Text
+getStr: Get[str] = _get_str()
+
+#: getBin :: Get ByteString
+getBin: Get[bytes] = _bin_size.__bind__(getByteString)
+
+
+@do
+async def _times[A](
+    n: int,
+    get: Get[A],
+    found: T.Any = (),
+) -> Get[T.List[A]]:
+    """That many, which are in a linked list, from the last, until all of them are there."""
+    if n == 0:
+        return Get.__pure__(list(unfold(cell => cell or None, found))[::-1])
+    x = await get
+    return _times(n - 1, get, (x, found))
+
+
+def getArray[A](get: Get[A]) -> Get[T.List[A]] =
+    """getArray :: Get a -> Get (Vector a)"""
+    _array_size.__bind__(_times$(?, get))
+
+
+def getMap[A, B](getKey: Get[A], getValue: Get[B]) -> Get[T.List[(A; B)]] =
+    """getMap :: Get a -> Get b -> Get (Vector (a, b))"""
+    _map_size.__bind__(_times$(?, liftA2((,), getKey, getValue)))
+
+
+#: getExt :: Get (Word8, ByteString)
+getExt: Get[(int; bytes)] = _ext_size.__bind__(
+    n => liftA2((,), getWord8, getByteString(n))
+)
+
+
+__all__ = [
+    "getNil",
+    "getBool",
+    "getInt",
+    "getWord",
+    "getInt64",
+    "getWord64",
+    "getFloat",
+    "getDouble",
+    "getStr",
+    "getBin",
+    "getArray",
+    "getMap",
+    "getExt",
+]

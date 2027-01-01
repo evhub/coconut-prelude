@@ -1,0 +1,155 @@
+"""Tests of Data.KdMap and Data.KdTree, whose answers are compared with going through every point."""
+
+import random
+import typing as T
+
+import pytest
+
+from prelude import Just, \fmap, foldr, mapM, nothing, show, toList
+from prelude.tests.helpers import raised
+import prelude.Data.KdMap.Dynamic as DM
+import prelude.Data.KdMap.Static as SM
+import prelude.Data.KdTree.Dynamic as DT
+import prelude.Data.KdTree.Static as ST
+
+type Point = T.Tuple[int, ...]
+
+
+def points(seed: int, n: int, dims: int, top: int) -> T.List[Point] =
+    [tuple([gen.randint(0, top) for _ in range(dims)]) for _ in range(n)] where:
+        gen = random.Random(seed)
+
+
+def dist(p: Point, q: Point) -> int = sum([(a - b) ** 2 for a, b in zip(p, q)])
+
+def manhattan(p: Point, q: Point) -> int = sum([abs(a - b) for a, b in zip(p, q)]) ** 2
+
+
+def static(d: T.Any, pairs: T.Any) -> T.Any = SM.buildWithDist(ident, d, pairs)
+
+
+def unbalanced(d: T.Any, pairs: T.Any) -> T.Any = SM.batchInsertUnbalanced(
+    SM.buildWithDist(ident, d, pairs[:5]), pairs[5:]
+)
+
+
+def one_by_one(d: T.Any, pairs: T.Any) -> T.Any = reduce(
+    DM.insertPair, pairs, DM.emptyWithDist(ident, d)
+)
+
+
+def in_batches(d: T.Any, pairs: T.Any) -> T.Any = DM.batchInsert(
+    DM.batchInsert(DM.emptyWithDist(ident, d), pairs[:-3]), pairs[-3:]
+)
+
+
+@pytest.mark.parametrize("d", [dist, manhattan])
+@pytest.mark.parametrize("make, M", [
+    (static, SM), (unbalanced, SM), (one_by_one, DM), (in_batches, DM),
+])
+@pytest.mark.parametrize("seed, n, dims, top", [
+    (0, 1, 2, 5), (1, 30, 1, 10), (2, 100, 2, 6), (3, 100, 3, 50), (4, 60, 2, 0),
+])
+def test_against_every_point(
+    d: T.Any,
+    make: T.Any,
+    M: T.Any,
+    seed: int,
+    n: int,
+    dims: int,
+    top: int,
+) -> None:
+    pairs = list(zip(points(seed, n, dims, top), count()))
+    kdm = make(d, pairs)
+    assert M.size(kdm) == n
+    assert sorted(M.assocs(kdm)) == sorted(pairs)
+
+    def agrees(q: Point) -> bool:
+        by_distance = sorted([d(p, q) for p, _ in pairs])
+        corner = tuple([x + 3 for x in q])
+        found = M.kNearest(kdm, 7, q)
+        return (
+            d(M.nearest(kdm, q)[0], q) == by_distance[0]
+            and [d(p, q) for p, _ in found] == by_distance[:7]
+            and set(found) <= set(pairs) and len(set(found)) == len(found)
+            and sorted(M.inRadius(kdm, 3, q)) == sorted(
+                [x for x in pairs if d(x[0], q) <= 9]
+            )
+            and sorted(M.inRange(kdm, q, corner)) == sorted([
+                x for x in pairs if all(a <= b <= c for a, b, c in zip(q, x[0], corner))
+            ])
+        )
+
+    assert all([agrees(q) for q in points(seed + 100, 25, dims, top + 1)])
+
+
+def test_shape() -> None:
+    pairs = list(zip(points(5, 200, 3, 9), count()))
+    assert SM.isValid(SM.build(ident, pairs))
+    assert SM.isValid(unbalanced(dist, pairs))
+    assert DM.subtreeSizes(one_by_one(dist, pairs[:13])) == [1, 4, 8]
+    assert DM.subtreeSizes(in_batches(dist, pairs[:13])) == [1, 4, 8]
+    assert DM.subtreeSizes(DM.empty(ident)) == []
+
+
+def test_many_in_order() -> None:
+    """Neither thousands in order nor thousands at the same place overflow the stack."""
+    line = [(i, i) for i in range(3000)]
+    sorted_ = ST.batchInsertUnbalanced(ST.empty(tuple), line)
+    assert ST.nearest(sorted_, (2500, 2501)) in [(2500, 2500), (2501, 2501)]
+    assert len(ST.inRadius(sorted_, 10, (1500, 1500))) == 15
+    same = ST.build(ident, [(1, 1)] * 5000)
+    assert (ST.size(same), ST.nearest(same, (0, 0))) == (5000, (1, 1))
+
+
+def test_instances() -> None:
+    pairs = [((0, 0), "a"), ((3, 4), "b"), ((6, 1), "c")]
+
+    def same_in(M: T.Any, kdm: T.Any) -> T.Any = (
+        sorted(M.assocs(\fmap(str.upper, kdm))),
+        sorted(toList(kdm)),
+        sorted(M.keys(kdm)),
+        \fmap(sorted ..> list, \fmap(M.elems, mapM(x => Just(x * 2), kdm))),
+        mapM(x => nothing, kdm),
+        M.foldrWithKey((pair, n) => n + pair[0][0], 0, kdm),
+        sorted(foldr((+), "", kdm)),
+        M.null(kdm),
+        raised(() => M.nearest(M.empty(ident), (0, 0))) is not None,
+        M.kNearest(kdm, 0, (0, 0)),
+    )
+
+    expected = (
+        [((0, 0), "A"), ((3, 4), "B"), ((6, 1), "C")], ["a", "b", "c"],
+        [(0, 0), (3, 4), (6, 1)], Just(["aa", "bb", "cc"]), nothing, 9, ["a", "b", "c"],
+        False, True, [],
+    )
+    assert same_in(SM, SM.build(ident, pairs)) == expected
+    assert same_in(DM, DM.batchInsert(DM.empty(tuple), pairs)) == expected
+    assert show(SM.singleton(ident, pairs[0])) == 'KdMap [((0,0),"a")]'
+    assert show(DM.singletonWithDist(ident, dist, pairs[0])) == 'KdMap [((0,0),"a")]'
+
+
+ORIGIN: Point = (0, 0)
+
+
+@pytest.mark.parametrize("tree", [
+    ST.build(ident, [(0, 0), (3, 4), (6, 1)]),
+    ST.insertUnbalanced(
+        ST.insertUnbalanced(ST.singleton(tuple, ORIGIN), (3, 4)), (6, 1)
+    ),
+    DT.insert(DT.insert(DT.singleton(tuple, ORIGIN), (3, 4)), (6, 1)),
+    DT.batchInsert(DT.emptyWithDist(ident, dist), [(0, 0), (3, 4), (6, 1)]),
+])
+def test_trees(tree: T.Any) -> None:
+    M: T.Any = ST if tree `isinstance` ST.KdTree else DT
+    assert M.nearest(tree, (2, 2)) == (3, 4)
+    assert M.kNearest(tree, 2, (6, 0)) == [(6, 1), (3, 4)]
+    assert sorted(M.inRadius(tree, 3, (2, 2))) == [(0, 0), (3, 4)]
+    assert sorted(M.inRange(tree, (1, 1), (6, 4))) == [(3, 4), (6, 1)]
+    assert sorted(toList(tree)) == sorted(M.toList(tree)) == [(0, 0), (3, 4), (6, 1)]
+    assert (M.size(tree), M.null(tree), M.null(M.empty(tuple))) == (3, False, True)
+    assert show(M.singletonWithDist(ident, dist, (1, 2))) == "KdTree [(1,2)]"
+    assert ST.nearest(ST.buildWithDist(ident, manhattan, [(3, 3), (0, 5)]), (0, 0)) == (
+        0,
+        5,
+    )

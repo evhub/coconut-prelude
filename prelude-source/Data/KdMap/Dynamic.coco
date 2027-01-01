@@ -1,0 +1,250 @@
+"""
+Data.KdMap.Dynamic (the kdt package): a Data.KdMap.Static that points can be
+added to, and that still finds others quickly after that.
+
+    places = insert(empty(tuple), Place(52.5, 13.4), "Berlin")
+    nearest(insert(places, Place(48.9, 2.4), "Paris"), Place(50, 4))
+
+It holds a few maps, whose sizes are different powers of two, so that adding a
+point only rebuilds the small ones, most of the time. Import it qualified.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import mapM
+from prelude.base.show import show
+from prelude.base.types import error
+import prelude.Data.KdMap.Static as _S
+from prelude.Data.KdMap.Static import PointAsListFn, SquaredDistanceFn, defaultSqrDist
+
+
+data KdMap[P, V](
+    trees: _S.KdMap[P, V][],  # (the smallest first)
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+):
+    """
+    data KdMap a p v
+    -- Functor, Foldable, and Traversable over the values
+    """
+
+    def __fmap__[W](self, func: V -> W) -> KdMap[P, W] =
+        T.cast(T.Any, self)._replace(trees=[tree.__fmap__(func) for tree in self.trees])
+
+    def __toList__(self) -> T.List[V] = elems(self)
+
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(
+        trees => self._replace(trees=list(trees)),
+        mapM(.__traverse__(func), self.trees),
+    )
+
+    def __show__(self) -> str = f"KdMap {show(assocs(self))}"
+
+
+def emptyWithDist[P](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+) -> KdMap[P, T.Any] =
+    """
+    emptyWithDist :: PointAsListFn a p -> SquaredDistanceFn a p -> KdMap a p v
+    """
+    KdMap([], pointAsList, distSqr)
+
+
+def empty[P](pointAsList: PointAsListFn[P]) -> KdMap[P, T.Any] =
+    """
+    empty :: Real a => PointAsListFn a p -> KdMap a p v
+    """
+    emptyWithDist(pointAsList, defaultSqrDist(pointAsList))
+
+
+def singletonWithDist[P, V](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+    pair: (P; V),
+) -> KdMap[P, V] =
+    """
+    singletonWithDist :: Real a => PointAsListFn a p -> SquaredDistanceFn a p -> (p, v) -> KdMap a p v
+    """
+    insertPair(emptyWithDist(pointAsList, distSqr), pair)
+
+
+def singleton[P, V](pointAsList: PointAsListFn[P], pair: (P; V)) -> KdMap[P, V] =
+    """
+    singleton :: Real a => PointAsListFn a p -> (p, v) -> KdMap a p v
+    """
+    insertPair(empty(pointAsList), pair)
+
+
+def insert[P, V, Q, W](kdm: KdMap[P, V], p: Q, v: W) -> KdMap[P | Q, V | W] =
+    """
+    insert :: Real a => KdMap a p v -> p -> v -> KdMap a p v
+    """
+    insertPair(kdm, (p, v))
+
+
+def insertPair[P, V, Q, W](kdm: KdMap[P, V], pair: (Q; W)) -> KdMap[P | Q, V | W] =
+    """
+    insertPair :: Real a => KdMap a p v -> (p, v) -> KdMap a p v
+    """
+    T.cast(T.Any, kdm)._replace(
+        trees=[_built(kdm, [pair, *together]), *kdm.trees[len(full) :]]
+    ) where:
+        # as when 1 is added to a binary number, and some 1s at its end turn into 0s
+        full = (
+            kdm.trees
+            |> enumerate
+            |> takewhile$(def ((i, tree)) => _S.size(tree) == 1 << i)
+            |> list
+        )
+        together = [pair for _, tree in full for pair in _S.assocs(tree)]
+
+
+def batchInsert[P, V, Q, W](
+    kdm: KdMap[P, V],
+    pairs: (Q; W)$[],
+) -> KdMap[P | Q, V | W] =
+    """
+    batchInsert :: Real a => KdMap a p v -> [(p, v)] -> KdMap a p v
+    """
+    (
+        reduce(insertPair, items, T.cast(T.Any, kdm))
+        if len(items) < size(kdm) // 8
+        else T.cast(T.Any, kdm)._replace(trees=_split_up(kdm, [*assocs(kdm), *items], 0))
+    ) where:
+        items = list(pairs)
+
+
+def _built(
+    kdm: KdMap[T.Any, T.Any],
+    pairs: T.List[(T.Any; T.Any)],
+) -> _S.KdMap[T.Any, T.Any] =
+    _S.buildWithDist(kdm.pointAsList, kdm.distSqr, pairs)
+
+
+def _split_up(
+    kdm: KdMap[T.Any, T.Any],
+    pairs: T.List[(T.Any; T.Any)],
+    i: int,
+) -> T.List[_S.KdMap[T.Any, T.Any]] =
+    """A map for each 1 of the number of pairs in binary."""
+    [] if not pairs else (
+        ([_built(kdm, pairs[: 1 << i])] if odd else [])
+        + _split_up(kdm, pairs[1 << i :] if odd else pairs, i + 1)
+    ) where:
+        odd = len(pairs) >> i & 1
+
+
+def nearest[P, V](kdm: KdMap[P, V], query: T.Any) -> (P; V) =
+    """
+    nearest :: Real a => KdMap a p v -> p -> (p, v)
+    -- an error if the map is empty
+    """
+    found[0] if found else error("Called nearest on empty KdMap.") where:
+        found = kNearest(kdm, 1, query)
+
+
+def kNearest[P, V](kdm: KdMap[P, V], k: int, query: T.Any) -> T.List[(P; V)] =
+    """
+    kNearest :: Real a => KdMap a p v -> Int -> p -> [(p, v)]
+    -- the nearest first
+    """
+    sorted(
+        [pair for tree in kdm.trees for pair in _S.kNearest(tree, k, query)],
+        key=pair => kdm.distSqr(pair[0], query),
+    )[: max(k, 0)]
+
+
+def inRadius[P, V](kdm: KdMap[P, V], radius: T.Any, query: T.Any) -> T.List[(P; V)] =
+    """
+    inRadius :: Real a => KdMap a p v -> a -> p -> [(p, v)]
+    """
+    [pair for tree in kdm.trees for pair in _S.inRadius(tree, radius, query)]
+
+
+def inRange[P, V](kdm: KdMap[P, V], lowers: T.Any, uppers: T.Any) -> T.List[(P; V)] =
+    """
+    inRange :: Real a => KdMap a p v -> p -> p -> [(p, v)]
+    """
+    [pair for tree in kdm.trees for pair in _S.inRange(tree, lowers, uppers)]
+
+
+def assocs[P, V](kdm: KdMap[P, V]) -> T.List[(P; V)] =
+    """
+    assocs :: KdMap a p v -> [(p, v)]
+    """
+    [pair for tree in kdm.trees for pair in _S.assocs(tree)]
+
+
+def keys[P](kdm: KdMap[P, T.Any]) -> T.List[P] =
+    """
+    keys :: KdMap a p v -> [p]
+    """
+    [p for tree in kdm.trees for p in tree.points]
+
+
+def elems[V](kdm: KdMap[T.Any, V]) -> T.List[V] =
+    """
+    elems :: KdMap a p v -> [v]
+    """
+    [v for tree in kdm.trees for v in tree.values]
+
+
+def null(kdm: KdMap[T.Any, T.Any]) -> bool =
+    """
+    null :: KdMap a p v -> Bool
+    """
+    not kdm.trees
+
+
+def size(kdm: KdMap[T.Any, T.Any]) -> int =
+    """
+    size :: KdMap a p v -> Int
+    """
+    sum(subtreeSizes(kdm))
+
+
+def foldrWithKey[P, V, B](
+    func: ((P; V), B) -> B,
+    start: B,
+    kdm: KdMap[P, V],
+) -> B =
+    """
+    foldrWithKey :: ((p, v) -> b -> b) -> b -> KdMap a p v -> b
+    """
+    reduce((acc, pair) => func(pair, acc), reversed(assocs(kdm)), start)
+
+
+def subtreeSizes(kdm: KdMap[T.Any, T.Any]) -> T.List[int] =
+    """
+    subtreeSizes :: KdMap a p v -> [Int]
+    -- for tests
+    """
+    [_S.size(tree) for tree in kdm.trees]
+
+
+__all__ = [
+    "PointAsListFn",
+    "SquaredDistanceFn",
+    "defaultSqrDist",
+    "KdMap",
+    "emptyWithDist",
+    "empty",
+    "singletonWithDist",
+    "singleton",
+    "insert",
+    "insertPair",
+    "batchInsert",
+    "nearest",
+    "kNearest",
+    "inRadius",
+    "inRange",
+    "assocs",
+    "keys",
+    "elems",
+    "null",
+    "size",
+    "foldrWithKey",
+    "subtreeSizes",
+]

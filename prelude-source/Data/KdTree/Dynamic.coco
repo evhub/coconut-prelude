@@ -1,0 +1,149 @@
+"""
+Data.KdTree.Dynamic (the kdt package): a Data.KdTree.Static that points can be
+added to, and that still finds others quickly after that.
+
+    points = insert(insert(empty(tuple), (0, 0)), (3, 4))
+    nearest(points, (2, 2))  # (3, 4)
+
+Import it qualified.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+import prelude.Data.KdMap.Dynamic as _M
+from prelude.Data.KdMap.Static import PointAsListFn, SquaredDistanceFn, defaultSqrDist
+
+
+data KdTree[P](points: _M.KdMap[P, None]):
+    """
+    newtype KdTree a p
+    -- Foldable; it's a map from the points to nothing
+    """
+
+    def __toList__(self) -> T.List[P] = toList(self)
+
+    def __show__(self) -> str = f"KdTree {show(toList(self))}"
+
+
+def emptyWithDist[P](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+) -> KdTree[P] =
+    """
+    emptyWithDist :: Real a => PointAsListFn a p -> SquaredDistanceFn a p -> KdTree a p
+    """
+    KdTree(_M.emptyWithDist(pointAsList, distSqr))
+
+
+def empty[P](pointAsList: PointAsListFn[P]) -> KdTree[P] =
+    """
+    empty :: Real a => PointAsListFn a p -> KdTree a p
+    """
+    KdTree(_M.empty(pointAsList))
+
+
+def singletonWithDist[P](
+    pointAsList: PointAsListFn[P],
+    distSqr: SquaredDistanceFn[P],
+    p: P,
+) -> KdTree[P] =
+    """
+    singletonWithDist :: Real a => PointAsListFn a p -> SquaredDistanceFn a p -> p -> KdTree a p
+    """
+    KdTree(_M.singletonWithDist(pointAsList, distSqr, (p, None)))
+
+
+def singleton[P](pointAsList: PointAsListFn[P], p: P) -> KdTree[P] =
+    """
+    singleton :: Real a => PointAsListFn a p -> p -> KdTree a p
+    """
+    KdTree(_M.singleton(pointAsList, (p, None)))
+
+
+def insert[P, Q](tree: KdTree[P], p: Q) -> KdTree[P | Q] =
+    """
+    insert :: Real a => KdTree a p -> p -> KdTree a p
+    """
+    KdTree(_M.insert(tree.points, p, None))
+
+
+def batchInsert[P, Q](tree: KdTree[P], points: Q$[]) -> KdTree[P | Q] =
+    """
+    -- insert for many points (which isn't in Haskell's)
+    """
+    KdTree(_M.batchInsert(tree.points, [(p, None) for p in points]))
+
+
+def null(tree: KdTree[T.Any]) -> bool =
+    """
+    null :: KdTree a p -> Bool
+    """
+    _M.null(tree.points)
+
+
+def nearest[P](tree: KdTree[P], query: T.Any) -> P =
+    """
+    nearest :: Real a => KdTree a p -> p -> p
+    -- an error if there are no points
+    """
+    _M.nearest(tree.points, query)[0]
+
+
+def kNearest[P](tree: KdTree[P], k: int, query: T.Any) -> T.List[P] =
+    """
+    kNearest :: Real a => KdTree a p -> Int -> p -> [p]
+    -- the k nearest ones, or all if there are fewer, the nearest first
+    """
+    [p for p, _ in _M.kNearest(tree.points, k, query)]
+
+
+def inRadius[P](tree: KdTree[P], radius: T.Any, query: T.Any) -> T.List[P] =
+    """
+    inRadius :: Real a => KdTree a p -> a -> p -> [p]
+    -- those that are at most that far away, in any order
+    """
+    [p for p, _ in _M.inRadius(tree.points, radius, query)]
+
+
+def inRange[P](tree: KdTree[P], lowers: T.Any, uppers: T.Any) -> T.List[P] =
+    """
+    inRange :: Real a => KdTree a p -> p -> p -> [p]
+    -- those between two corners of a box, with its sides, in any order
+    """
+    [p for p, _ in _M.inRange(tree.points, lowers, uppers)]
+
+
+def toList[P](tree: KdTree[P]) -> T.List[P] =
+    """
+    toList :: KdTree a p -> [p]
+    """
+    _M.keys(tree.points)
+
+
+def size(tree: KdTree[T.Any]) -> int =
+    """
+    size :: KdTree a p -> Int
+    """
+    _M.size(tree.points)
+
+
+__all__ = [
+    "PointAsListFn",
+    "SquaredDistanceFn",
+    "defaultSqrDist",
+    "KdTree",
+    "emptyWithDist",
+    "empty",
+    "singletonWithDist",
+    "singleton",
+    "insert",
+    "batchInsert",
+    "null",
+    "nearest",
+    "kNearest",
+    "inRadius",
+    "inRange",
+    "toList",
+    "size",
+]

@@ -201,8 +201,10 @@ def import_each(cwd: Path, names: str[]) -> str =
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
-def test_any_module_can_be_imported_first() -> None:
-    # (modules that import each other might only work if one of them comes first)
+@pytest.mark.parametrize("part", range(8))
+def test_any_module_can_be_imported_first(part: int) -> None:
+    # (modules that import each other might only work if one of them comes first;
+    #  in parts, since all of them together take minutes on a slow machine)
     root = Path(prelude.__file__).parent
     paths = [
         path.relative_to(root.parent).with_suffix("").parts
@@ -215,6 +217,9 @@ def test_any_module_can_be_imported_first() -> None:
         )
     ]
     results = (
-        thread_map(import_each$(root.parent), [names[i::4] for i in range(4)]) |> list
+        thread_map(
+            import_each$(root.parent), [names[part + 8 * i :: 32] for i in range(4)]
+        )
+        |> list
     )
     assert results == [""] * 4 and len(names) > 500

@@ -1,0 +1,112 @@
+"""
+Text.Digestive.Form.Internal.Field: the fields of forms.
+"""
+
+import typing as T
+
+from prelude.Text.Digestive.Types import (
+    FileInput, FormInput, Get, Method, Post, TextInput, toPath,
+)
+
+#: [(group, [(identifier, (value, view))])]
+type Groups = (str; (str; (T.Any; T.Any))[])[]
+
+
+union Field:
+    """
+    data Field v a where
+        Singleton :: a -> Field v a
+        Text :: Text -> Field v Text
+        Choice :: [(Text, [(Text, (a, v))])] -> [Int] -> Field v [(a, Int)]
+        Bool :: Bool -> Field v Bool
+        File :: Field v [FilePath]
+    -- one element of a form, with its default
+    """
+    data Singleton(x: T.Any)
+    data Text(default: str)
+    data Choice(groups: Groups, defaults: int[])
+    data Bool(default: bool)
+    data File()
+
+    with:
+        def __show__(self) -> str = match self:
+            case Singleton(_) = "Singleton _"
+            case Text(s) = f'Text "{s}"'
+            case Choice(_, _) = "Choice _ _"
+            case Bool(b) = f"Bool {b}"
+            case File() = "File"
+
+
+def choicesOf(groups: Groups) -> (str; (T.Any; T.Any))[] =
+    """The choices of every group."""
+    [item for _, items in groups for item in items]
+
+
+case def evalField:
+    """
+    evalField :: Method -> [FormInput] -> Field v a -> a
+    -- a field's value, given what was sent for it
+    """
+    type(method: Method, inputs: FormInput[], field: Field) -> T.Any
+    case(_, _, Singleton(x)) = x
+    case(_, [TextInput(s)] + _, Text(_)) = s
+    case(_, _, Text(s)) = s
+    case(_, [TextInput(_)] + _ as inputs, Choice(groups, _)) =
+        [(items[i][1][0], i) for i in chosen if i is not None] where:
+            items = choicesOf(groups)
+            names = [name for name, _ in items]
+            chosen = [_chosen(names, s.text) for s in inputs if s `isinstance` TextInput]
+    case(Get(), _, Choice(groups, defaults)) =
+        [(items[i][1][0], i) for i in defaults] where:
+            items = choicesOf(groups)
+    case(Post(), _, Choice(_, _)) = []
+    case(Get(), _, Bool(b)) = b
+    case(Post(), [TextInput(s)] + _, Bool(_)) = s == "on"
+    case(Post(), _, Bool(_)) = False
+    case(Post(), inputs, File()) = [s.path for s in inputs if s `isinstance` FileInput]
+    case(_, _, File()) = []
+
+
+def _chosen(names: str[], sent: str) -> int? =
+    """
+    Which choice was sent, as "2" or as "foo.bar.2". Haskell's only looks at
+    what's after the last dot, which misses names that have dots themselves.
+    """
+    names.index(sent) if sent in names else max(
+        [i for i, name in enumerate(names) if name and _ends_with(sent, name)],
+        key=i => len(names[i]),
+        default=None,
+    )
+
+
+def _ends_with(sent: str, name: str) -> bool =
+    ".".join(toPath(sent)).endswith("." + name)
+
+
+case def fieldMapView:
+    """
+    fieldMapView :: (v -> w) -> Field v a -> Field w a
+    """
+    type(func: T.Any -> T.Any, field: Field) -> Field
+    case(func, Choice(groups, defaults)) = Choice(
+        [
+            (group, [(name, (x, func(view))) for name, (x, view) in items])
+            for group, items in groups
+        ],
+        defaults,
+    )
+    case(_, field) = field
+
+
+__all__ = [
+    "Groups",
+    "Field",
+    "Singleton",
+    "Text",
+    "Choice",
+    "Bool",
+    "File",
+    "choicesOf",
+    "evalField",
+    "fieldMapView",
+]

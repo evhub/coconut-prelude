@@ -1,0 +1,63 @@
+"""
+Text.Digestive.Form.Encoding: how a browser has to send a form.
+"""
+
+import typing as T
+
+from prelude.Text.Digestive.Form.Field import Field, File
+from prelude.Text.Digestive.Form.Internal import (
+    Form, _List, _Map, _Metadata, _Ref, children, toField,
+)
+from prelude.base.types import Just
+
+
+union FormEncType:
+    """
+    data FormEncType = UrlEncoded | MultiPart
+    -- a Monoid: files need MultiPart, and so does a form with any of them. It
+    --  is shown as the type that goes into an HTML form
+    """
+    data UrlEncoded()
+    data MultiPart()
+
+    with:
+        @staticmethod
+        def __mempty__() -> FormEncType = UrlEncoded()
+
+        def __mappend__(self, other: FormEncType) -> FormEncType =
+            other if self == UrlEncoded() else self
+
+        def __show__(self) -> str = match self:
+            case UrlEncoded() = "application/x-www-form-urlencoded"
+            case MultiPart() = "multipart/form-data"
+
+
+def formTreeEncType(form: Form) -> FormEncType =
+    """
+    formTreeEncType :: FormTree Identity v m a -> FormEncType
+    -- (in Haskell, a file in a listOf is missed)
+    """
+    MultiPart() if any(f == File() for f in _fields(form)) else UrlEncoded()
+
+
+def _fields(form: Form) -> T.List[Field] =
+    [field for part in _parts(form) for field in _field(part)]
+
+
+def _field(form: Form) -> T.List[Field] =
+    [found.x] if found `isinstance` Just else [] where:
+        found = toField(form)
+
+
+def _parts(form: Form) -> T.List[Form] =
+    [form] + [part for child in _children(form) for part in _parts(child)]
+
+
+case def _children:
+    type(form: Form) -> Form[]
+    case(_Ref(_, form) or _Map(_, form) or _Metadata(_, form)) = _children(form)
+    case(_List(single, _, indices)) = [single, indices]
+    case(form) = children(form)
+
+
+__all__ = ["FormEncType", "UrlEncoded", "MultiPart", "formTreeEncType"]

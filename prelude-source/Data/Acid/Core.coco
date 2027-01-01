@@ -1,0 +1,85 @@
+"""
+Data.Acid.Core: a state that's changed by one thread at a time, and the
+events that are known to change it.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, error, nothing
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar, newMVar
+from prelude.Data.Acid.Common import MethodMap
+
+
+data Core[S](coreState: MVar[Maybe[S]], coreMethods: MethodMap):
+    """
+    data Core st = Core {coreState :: MVar st, coreMethods :: MethodMap st}
+    -- with nothing inside once it's closed
+    """
+
+
+def mkCore[S](methods: MethodMap, initial: S) -> IO[Core[S]] =
+    """
+    mkCore :: [MethodContainer st] -> st -> IO (Core st)
+    """
+    newMVar(T.cast(Maybe[S], Just(initial))).__fmap__(Core$(?, methods))
+
+
+def _open[S](found: Maybe[S]) -> S = (
+    found.x
+    if found `isinstance` Just
+    else error("Data.Acid.Core: Access failure: Core closed.")
+)
+
+
+def modifyCoreState[S, A](core: Core[S], func: S -> IO[(S; A)]) -> IO[A] =
+    """
+    modifyCoreState :: Core st -> (st -> IO (st, a)) -> IO a
+    -- the state stays as it was if this fails
+    """
+    modifyMVar(
+        core.coreState,
+        found => func(_open(found)).__fmap__(def ((s, x)) => (Just(s), x)),
+    )
+
+
+def modifyCoreState_[S](core: Core[S], func: S -> IO[S]) -> IO[Unit] =
+    """
+    modifyCoreState_ :: Core st -> (st -> IO st) -> IO ()
+    """
+    modifyCoreState(core, s => func(s).__fmap__(after => (after, ())))
+
+
+def withCoreState[S, A](core: Core[S], func: S -> IO[A]) -> IO[A] =
+    """
+    withCoreState :: Core st -> (st -> IO a) -> IO a
+    """
+    modifyCoreState(core, s => func(s).__fmap__(x => (s, x)))
+
+
+def closeCore_[S](core: Core[S], action: S -> IO[T.Any]) -> IO[Unit] =
+    """
+    closeCore' :: Core st -> (st -> IO ()) -> IO ()
+    -- does something with the last state first
+    """
+    modifyMVar(
+        core.coreState, found => action(_open(found)).__fmap__(_ => (nothing, ()))
+    )
+
+
+def closeCore(core: Core[T.Any]) -> IO[Unit] =
+    """
+    closeCore :: Core st -> IO ()
+    """
+    closeCore_(core, const(IO.__pure__(())))
+
+
+__all__ = [
+    "Core",
+    "mkCore",
+    "modifyCoreState",
+    "modifyCoreState_",
+    "withCoreState",
+    "closeCore_",
+    "closeCore",
+]

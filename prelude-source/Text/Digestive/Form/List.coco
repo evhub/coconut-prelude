@@ -1,0 +1,32 @@
+"""
+Text.Digestive.Form.List: which items of a dynamic list were sent, as "0,1,4".
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Text.Read import readMaybe
+
+#: the name of the field that says which items there are
+indicesRef = "indices"
+
+
+def parseIndices(s: str) -> T.List[int] =
+    """
+    parseIndices :: Text -> [Int]
+    """
+    [
+        found.x
+        for found in s.split(",") |> map$(readMaybe$(?, int))
+        if found `isinstance` Just
+    ]
+
+
+def unparseIndices(indices: int$[]) -> str =
+    """
+    unparseIndices :: [Int] -> Text
+    """
+    ",".join(map(str, indices))
+
+
+__all__ = ["indicesRef", "parseIndices", "unparseIndices"]

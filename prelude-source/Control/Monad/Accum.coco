@@ -72,7 +72,7 @@ data AccumOp(func) from Polymorphic:
     def __repr__(self) -> str = "<accum>"
 
 
-def accum(func: T.Any -> (T.Any; T.Any)) -> AccumOp =
+def accum(func: T.Any -> (T.Any; T.Any)) -> T.Any =
     """
     accum :: MonadAccum w m => (w -> (a, w)) -> m a
     """
@@ -80,17 +80,17 @@ def accum(func: T.Any -> (T.Any; T.Any)) -> AccumOp =
 
 
 # look :: MonadAccum w m => m w
-look: AccumOp = accum(w => (w, mempty))
+look: T.Any = accum(w => (w, mempty))
 
 
-def looks(func: T.Any -> T.Any) -> AccumOp =
+def looks(func: T.Any -> T.Any) -> T.Any =
     """
     looks :: MonadAccum w m => (w -> a) -> m a
     """
     accum(w => (func(w), mempty))
 
 
-def add(w: T.Any) -> AccumOp =
+def add(w: T.Any) -> T.Any =
     """
     add :: MonadAccum w m => w -> m ()
     """

@@ -58,7 +58,7 @@ class Fake:
     def append(self, child: Fake) -> None:
         child.detach()
         child.parent = self  # NOQA (a mutable element)
-        self.nodes.append(child)
+        self.nodes.append(child)  # NOQA (what the test records)
 
     def detach(self) -> None:
         if self.parent is not None:
@@ -152,7 +152,7 @@ class Page:
     def deRefStablePtr(self, ptr: str) -> T.Any = self.pointers[ptr]
 
     def freeStablePtr(self, ptr: str) -> None:
-        self.pointers.pop(ptr, None)
+        self.pointers.pop(ptr, None)  # NOQA (what the test records)
 
     def \map(self, func: T.Any, xs: T.Any) -> T.List[T.Any] = [func(x) for x in xs]
 
@@ -170,7 +170,7 @@ class Page:
     def step(self) -> None:
         msg = _json.loads(unIO(receiveData(str, self.connection)))
         code = _re.sub(r";+", ";", str(msg.get("contents")).replace("$(", "S("))
-        self.sent.append(code)
+        self.sent.append(code)  # NOQA (what the test records)
         if msg["tag"] == "RunEval":
             exec(code.strip(";"), self.names)
         elif msg["tag"] == "CallEval":

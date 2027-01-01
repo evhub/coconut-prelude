@@ -1,0 +1,607 @@
+"""
+Text.Digestive.Form (the digestive-functors package): forms, and what's made
+of what's sent.
+
+    data User(name: str, mail: str, age: Maybe[int])
+
+    userForm = record(
+        User,
+        name=text() |> check$("Name can't be empty", bool),
+        mail=text() |> check$("Not a valid email address", ("@" in .)),
+        age=optionalStringRead(int, "Age isn't a number"),
+    )
+
+record isn't in Haskell, where that's written with <$> and <*>, as it can be
+here, with ref(name, form) or name ~> form for Haskell's name .: form:
+
+    span = liftA2(Span, "from" ~> dateFormlet("%F"), "to" ~> dateFormlet("%F"))
+
+Most take a default, a Maybe, last. A choice's default is one of its values,
+and that of a function whose name ends with _ (a prime in Haskell) is its
+position in the list instead. Functions that read a value take its type first.
+
+An error can be anything that's a Monoid, such as a str, a list of them, or
+an HtmlT. check, validate, and others change a form's value or give an error,
+and checkM and validateM can do that in the monad that the form is run in.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, \fmap, liftA2, pure
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, error, maybe, nothing
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime, parseTimeM
+from prelude.Data.Time.LocalTime import (
+    LocalTime, TimeOfDay, TimeZone, localTimeToUTC, utcToLocalTime,
+)
+from prelude.Text.Digestive.Form.Field import (
+    Bool,
+    Choice,
+    File,
+    Groups,
+    Singleton,
+    Text,
+    choicesOf,
+)
+from prelude.Text.Digestive.Form.Internal import (
+    Disabled, Form, _List, _Lone, _Metadata, monadic, ref, transform, operator ~>,
+)
+from prelude.Text.Digestive.Form.List import indicesRef, parseIndices, unparseIndices
+from prelude.Text.Digestive.Ref import makeRefs
+from prelude.Text.Digestive.Types import Error, Result, Success
+from prelude.Text.Read import readMaybe
+from prelude.typevars import TypeForm
+
+#: type Formlet v m a = Maybe a -> Form v m a
+type Formlet[V, A] = Maybe[A] -> Form[V, A]
+
+
+def record[A](make: (...) -> A, /, **forms: Form[T.Any, T.Any]) -> Form[T.Any, A] =
+    """
+    A form with a part for each argument of a function or data type, which has
+    the argument's name: record(User, name=text()) is fmap(User, "name" ~> text()).
+    """
+    parts.__fmap__(values => make(**dict(zip(forms, values)))) where:
+        parts: T.Any = reduce(_with_part, forms.items(), _Lone(Singleton(())))
+
+
+def _with_part(made: T.Any, named: (str; Form[T.Any, T.Any])) -> T.Any =
+    liftA2((def (values: T.Any, x: T.Any) => (*values, x)), made, ref(*named))
+
+
+# Text:
+
+
+def text(default: Maybe[str] = nothing) -> Form[T.Any, str] =
+    """
+    text :: (Monad m, Monoid v) => Formlet v m Text
+    """
+    _Lone(Text(maybe("", ident, default)))
+
+
+#: string :: (Monad m, Monoid v) => Formlet v m String
+#: -- (the same, since a str is both)
+string = text
+
+
+def stringRead[A](
+    tp: TypeForm[A],
+    err: T.Any,
+    default: Maybe[A] = nothing,
+) -> Form[T.Any, A] =
+    """
+    stringRead :: (Monad m, Monoid v, Read a, Show a) => v -> Formlet v m a
+    -- a value as read reads it: stringRead(int, "Not a number")
+    """
+    validate(_read$(tp, err), text(\fmap(show, default)))
+
+
+def _read[A](tp: TypeForm[A], err: T.Any, s: str) -> Result[T.Any, A] =
+    maybe(Error(err), Success, readMaybe(s, tp))
+
+
+def optionalText(default: Maybe[str] = nothing) -> Form[T.Any, Maybe[str]] =
+    """
+    optionalText :: (Monad m, Monoid v) => Maybe Text -> Form v m (Maybe Text)
+    -- nothing if it's left empty
+    """
+    text(default).__fmap__(s => Just(s) if s else nothing)
+
+
+#: optionalString :: (Monad m, Monoid v) => Maybe String -> Form v m (Maybe String)
+optionalString = optionalText
+
+
+def optionalStringRead[A](
+    tp: TypeForm[A],
+    err: T.Any,
+    default: Maybe[A] = nothing,
+) -> Form[T.Any, Maybe[A]] =
+    """
+    optionalStringRead :: (Monad m, Monoid v, Read a, Show a) => v -> Maybe a -> Form v m (Maybe a)
+    """
+    validateOptional(_read$(tp, err), optionalText(\fmap(show, default)))
+
+
+# Choices:
+
+
+type _Choices[A] = (A; T.Any)[]
+type _Named[A] = (str; (A; T.Any))[]
+
+
+def _positions(items: _Named[T.Any], xs: T.Any$[]) -> T.List[int] =
+    """Where some values are among the choices, without those that aren't."""
+    [
+        found
+        for x in xs
+        for found in [i for i, value in enumerate(values) if value == x][:1]
+    ] where:
+        values = [value for _, (value, _) in items]
+
+
+def _position(items: _Named[T.Any], default: Maybe[T.Any]) -> Maybe[int] =
+    Just(found[0]) if found else nothing where:
+        found = _positions(items, list(default.__toList__()))
+
+
+def choice[A](items: _Choices[A], default: Maybe[A] = nothing) -> Form[T.Any, A] =
+    """
+    choice :: (Eq a, Monad m, Monoid v) => [(a, v)] -> Formlet v m a
+    -- one of some values, each with how it's shown; without a default, it's the first
+    """
+    choiceWith(list(zip(makeRefs, items)), default)
+
+
+def choice_[A](items: _Choices[A], default: Maybe[int] = nothing) -> Form[T.Any, A] =
+    """
+    choice' :: (Monad m, Monoid v) => [(a, v)] -> Maybe Int -> Form v m a
+    """
+    choiceWith_(list(zip(makeRefs, items)), default)
+
+
+def choiceWith[A](items: _Named[A], default: Maybe[A] = nothing) -> Form[T.Any, A] =
+    """
+    choiceWith :: (Eq a, Monad m, Monoid v) => [(Text, (a, v))] -> Formlet v m a
+    -- with a name for each, which is what's sent, rather than its position,
+    --  which could have changed by then
+    """
+    choiceWith_(items, _position(items, default))
+
+
+def choiceWith_[A](items: _Named[A], default: Maybe[int] = nothing) -> Form[T.Any, A] =
+    """
+    choiceWith' :: (Monad m, Monoid v) => [(Text, (a, v))] -> Maybe Int -> Form v m a
+    """
+    _one_of([("", items)], default)
+
+
+def _one_of(groups: Groups, default: Maybe[int]) -> Form[T.Any, T.Any] = (
+    _Lone(Choice(groups, [i])).__fmap__(
+        found => found[0][0] if found else choices[i][1][0]
+    )
+    if choices
+    else error("choice expects a list with at least one item in it")
+) where:
+    choices = choicesOf(groups)
+    i = maybe(0, ident, default)
+
+
+def _some_of(groups: Groups, defaults: int[]) -> Form[T.Any, T.Any] =
+    _Lone(Choice(groups, defaults)).__fmap__(found => [x for x, _ in found])
+
+
+def choiceMultiple[A](
+    items: _Choices[A],
+    default: Maybe[A[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    choiceMultiple :: (Eq a, Monad m, Monoid v) => [(a, v)] -> Formlet v m [a]
+    -- any number of them
+    """
+    choiceWithMultiple(list(zip(makeRefs, items)), default)
+
+
+def choiceMultiple_[A](
+    items: _Choices[A],
+    default: Maybe[int[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    choiceMultiple' :: (Monad m, Monoid v) => [(a, v)] -> Maybe [Int] -> Form v m [a]
+    """
+    choiceWithMultiple_(list(zip(makeRefs, items)), default)
+
+
+def choiceWithMultiple[A](
+    items: _Named[A],
+    default: Maybe[A[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    choiceWithMultiple :: (Eq a, Monad m, Monoid v) => [(Text, (a, v))] -> Formlet v m [a]
+    """
+    groupedChoiceWithMultiple([("", items)], default)
+
+
+def choiceWithMultiple_[A](
+    items: _Named[A],
+    default: Maybe[int[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    choiceWithMultiple' :: (Monad m, Monoid v) => [(Text, (a, v))] -> Maybe [Int] -> Form v m [a]
+    """
+    groupedChoiceWithMultiple_([("", items)], default)
+
+
+def _named(groups: (str; _Choices[T.Any])[]) -> Groups =
+    """Numbers the choices, through all of the groups."""
+    [
+        (group, [(str(start + i), item) for i, item in enumerate(items)])
+        for (group, items), start in zip(groups, starts)
+    ] where:
+        starts = scan((+), [len(items) for _, items in groups], 0)
+
+
+def groupedChoice[A](
+    groups: (str; _Choices[A])[],
+    default: Maybe[A] = nothing,
+) -> Form[T.Any, A] =
+    """
+    groupedChoice :: (Eq a, Monad m, Monoid v) => [(Text, [(a, v)])] -> Formlet v m a
+    -- choices in groups that have names
+    """
+    groupedChoiceWith(_named(groups), default)
+
+
+def groupedChoice_[A](
+    groups: (str; _Choices[A])[],
+    default: Maybe[int] = nothing,
+) -> Form[T.Any, A] =
+    """
+    groupedChoice' :: (Monad m, Monoid v) => [(Text, [(a, v)])] -> Maybe Int -> Form v m a
+    """
+    groupedChoiceWith_(_named(groups), default)
+
+
+def groupedChoiceWith[A](
+    groups: (str; _Named[A])[],
+    default: Maybe[A] = nothing,
+) -> Form[T.Any, A] =
+    """
+    groupedChoiceWith :: (Eq a, Monad m, Monoid v) => [(Text, [(Text, (a, v))])] -> Formlet v m a
+    """
+    groupedChoiceWith_(groups, _position(choicesOf(groups), default))
+
+
+def groupedChoiceWith_[A](
+    groups: (str; _Named[A])[],
+    default: Maybe[int] = nothing,
+) -> Form[T.Any, A] =
+    """
+    groupedChoiceWith' :: (Monad m, Monoid v) => [(Text, [(Text, (a, v))])] -> Maybe Int -> Form v m a
+    """
+    _one_of(groups, default)
+
+
+def groupedChoiceMultiple[A](
+    groups: (str; _Choices[A])[],
+    default: Maybe[A[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    groupedChoiceMultiple :: (Eq a, Monad m, Monoid v) => [(Text, [(a, v)])] -> Formlet v m [a]
+    """
+    groupedChoiceWithMultiple(_named(groups), default)
+
+
+def groupedChoiceMultiple_[A](
+    groups: (str; _Choices[A])[],
+    default: Maybe[int[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    groupedChoiceMultiple' :: (Monad m, Monoid v) => [(Text, [(a, v)])] -> Maybe [Int] -> Form v m [a]
+    """
+    groupedChoiceWithMultiple_(_named(groups), default)
+
+
+def groupedChoiceWithMultiple[A](
+    groups: (str; _Named[A])[],
+    default: Maybe[A[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    groupedChoiceWithMultiple :: (Eq a, Monad m, Monoid v) => [(Text, [(Text, (a, v))])] -> Formlet v m [a]
+    """
+    groupedChoiceWithMultiple_(
+        groups, \fmap(_positions$(choicesOf(groups)), default)
+    )
+
+
+def groupedChoiceWithMultiple_[A](
+    groups: (str; _Named[A])[],
+    default: Maybe[int[]] = nothing,
+) -> Form[T.Any, T.List[A]] =
+    """
+    groupedChoiceWithMultiple' :: (Monad m, Monoid v) => [(Text, [(Text, (a, v))])] -> Maybe [Int] -> Form v m [a]
+    """
+    _some_of(groups, maybe([], ident, default))
+
+
+# Other fields:
+
+
+def bool_(default: Maybe[bool] = nothing) -> Form[T.Any, bool] =
+    """
+    bool :: (Monad m, Monoid v) => Formlet v m Bool
+    """
+    _Lone(Bool(maybe(False, ident, default)))
+
+
+#: file :: (Monad m, Monoid v) => Form v m (Maybe FilePath)
+file: Form[T.Any, Maybe[str]] = _Lone(File()).__fmap__(
+    paths => Just(paths[0]) if paths else nothing
+)
+
+#: fileMultiple :: (Monad m, Monoid v) => Form v m [FilePath]
+fileMultiple: Form[T.Any, T.List[str]] = _Lone(File())
+
+
+# Validation:
+
+
+def check[V, A](err: V, predicate: A -> T.Any, form: Form[V, A]) -> Form[V, A] =
+    """
+    check :: (Monad m, Monoid v) => v -> (a -> Bool) -> Form v m a -> Form v m a
+    -- gives the error unless the value is right:
+    --  text() |> check$("Can't be empty", bool)
+    """
+    validate(x => Success(x) if predicate(x) else Error(err), form)
+
+
+def checkM[V, A](err: V, predicate: A -> T.Any, form: Form[V, A]) -> Form[V, A] =
+    """
+    checkM :: (Monad m, Monoid v) => v -> (a -> m Bool) -> Form v m a -> Form v m a
+    """
+    validateM(
+        x => \fmap(ok => Success(x) if ok else Error(err), predicate(x)), form
+    )
+
+
+def validate[V, A, B](func: A -> Result[V, B], form: Form[V, A]) -> Form[V, B] =
+    """
+    validate :: (Monad m, Monoid v) => (a -> Result v b) -> Form v m a -> Form v m b
+    -- check for functions that also change the value, which >=> can join
+    """
+    validateM(func ..> pure, form)
+
+
+def validateOptional[V, A, B](
+    func: A -> Result[V, B],
+    form: Form[V, Maybe[A]],
+) -> Form[V, Maybe[B]] =
+    """
+    validateOptional :: (Monad m, Monoid v) => (a -> Result v b) -> Form v m (Maybe a) -> Form v m (Maybe b)
+    """
+    validate(
+        x => func(x.x).__fmap__(Just) if x `isinstance` Just else Success(nothing), form
+    )
+
+
+def validateM[V, A, B](func: A -> T.Any, form: Form[V, A]) -> Form[V, B] =
+    """
+    validateM :: (Monad m, Monoid v) => (a -> m (Result v b)) -> Form v m a -> Form v m b
+    """
+    transform(func, form)
+
+
+def conditions[V, A](funcs: (A -> Result[V, T.Any])[], x: A) -> Result[T.List[V], A] =
+    """
+    conditions :: [(a -> Result e b)] -> a -> (Result [e] a)
+    -- the errors of all of them, in order, or else x
+    """
+    Error(errs) if errs else Success(x) where:
+        errs = [r.error for r in map((|>)$(x), funcs) if r `isinstance` Error]
+
+
+def disable[V, A](form: Form[V, A]) -> Form[V, A] =
+    """
+    disable :: Form v m a -> Form v m a
+    -- notes that it can't be changed, for viewDisabled
+    """
+    _Metadata([Disabled()], form)
+
+
+# Lists:
+
+
+def listOf[V, A](
+    single: Formlet[V, A],
+    default: Maybe[A[]] = nothing,
+) -> Form[V, T.List[A]] =
+    """
+    listOf :: (Monad m, Monoid v) => (Maybe a -> Form v m b) -> (Maybe [a] -> Form v m [b])
+    -- as many of a form as there are; the page says which ones, in a hidden
+    --  field called "indices". Without a default, there's one
+    """
+    _List(single(nothing), [single(Just(x)) for x in items], indices) where:
+        items: T.List[A] = maybe([], list, default)
+        n = 1 if default == nothing else len(items)
+        indices = ref(
+            indicesRef, text(Just(unparseIndices(range(n)))).__fmap__(parseIndices)
+        )
+
+
+# Dates and times:
+
+
+def dateFormlet(fmt: str, default: Maybe[Day] = nothing) -> Form[str, Day] =
+    """
+    dateFormlet :: Monad m => String -> Formlet Text m Day
+    -- in a format such as "%F"
+    """
+    _time(Day, fmt, "invalid date", default)
+
+
+def timeFormlet(fmt: str, default: Maybe[TimeOfDay] = nothing) -> Form[str, TimeOfDay] =
+    """
+    timeFormlet :: Monad m => String -> Formlet Text m TimeOfDay
+    -- in a format such as "%H:%M"
+    """
+    _time(TimeOfDay, fmt, "invalid time", default)
+
+
+def localTimeFormlet(
+    dateFormat: str,
+    timeFormat: str,
+    default: Maybe[LocalTime] = nothing,
+) -> Form[str, LocalTime] =
+    """
+    localTimeFormlet :: Monad m => String -> String -> Formlet Text m LocalTime
+    -- two fields, "date" and "time"
+    """
+    liftA2(
+        LocalTime,
+        "date" ~> dateFormlet(dateFormat, \fmap(.localDay, default)),
+        "time" ~> timeFormlet(timeFormat, \fmap(.localTimeOfDay, default)),
+    )
+
+
+def utcTimeFormlet(
+    dateFormat: str,
+    timeFormat: str,
+    tz: TimeZone,
+    default: Maybe[UTCTime] = nothing,
+) -> Form[str, UTCTime] =
+    """
+    utcTimeFormlet :: Monad m => String -> String -> TimeZone -> Formlet Text m UTCTime
+    """
+    localTimeFormlet(
+        dateFormat, timeFormat, \fmap(utcToLocalTime$(tz), default)
+    ).__fmap__(localTimeToUTC$(tz))
+
+
+def optionalDateFormlet(
+    fmt: str,
+    default: Maybe[Day] = nothing,
+) -> Form[str, Maybe[Day]] =
+    """
+    optionalDateFormlet :: Monad m => String -> Maybe Day -> Form Text m (Maybe Day)
+    """
+    _optional_time(Day, fmt, "invalid date", default)
+
+
+def optionalTimeFormlet(
+    fmt: str,
+    default: Maybe[TimeOfDay] = nothing,
+) -> Form[str, Maybe[TimeOfDay]] =
+    """
+    optionalTimeFormlet :: Monad m => String -> Maybe TimeOfDay -> Form Text m (Maybe TimeOfDay)
+    """
+    _optional_time(TimeOfDay, fmt, "invalid time", default)
+
+
+def optionalLocalTimeFormlet(
+    dateFormat: str,
+    timeFormat: str,
+    default: Maybe[LocalTime] = nothing,
+) -> Form[str, Maybe[LocalTime]] =
+    """
+    optionalLocalTimeFormlet :: Monad m => String -> String -> Maybe LocalTime -> Form Text m (Maybe LocalTime)
+    -- nothing if either is left empty
+    """
+    liftA2(
+        liftA2$(LocalTime),
+        "date" ~> optionalDateFormlet(dateFormat, \fmap(.localDay, default)),
+        "time" ~> optionalTimeFormlet(timeFormat, \fmap(.localTimeOfDay, default)),
+    )
+
+
+def optionalUtcTimeFormlet(
+    dateFormat: str,
+    timeFormat: str,
+    tz: TimeZone,
+    default: Maybe[UTCTime] = nothing,
+) -> Form[str, Maybe[UTCTime]] =
+    """
+    optionalUtcTimeFormlet :: Monad m => String -> String -> TimeZone -> Maybe UTCTime -> Form Text m (Maybe UTCTime)
+    """
+    optionalLocalTimeFormlet(
+        dateFormat, timeFormat, \fmap(utcToLocalTime$(tz), default)
+    ).__fmap__(\fmap$(localTimeToUTC$(tz)))
+
+
+def _time(tp: T.Any, fmt: str, err: str, default: Maybe[T.Any]) -> Form[str, T.Any] =
+    validate(
+        _parse_time$(tp, fmt, err),
+        text(\fmap(formatTime$(defaultTimeLocale, fmt), default)),
+    )
+
+
+def _optional_time(
+    tp: T.Any,
+    fmt: str,
+    err: str,
+    default: Maybe[T.Any],
+) -> Form[str, T.Any] =
+    validateOptional(
+        _parse_time$(tp, fmt, err),
+        optionalText(\fmap(formatTime$(defaultTimeLocale, fmt), default)),
+    )
+
+
+def _parse_time(tp: T.Any, fmt: str, err: str, s: str) -> Result[str, T.Any] = (
+    maybe(Error(err), Success, parsed `asTypeOf` nothing)
+    if len(s) < 40
+    else Error("Not a valid date/time string")
+) where:
+    parsed = parseTimeM(tp, True, defaultTimeLocale, fmt, s[:40])
+
+
+__all__ = [
+    "Form",
+    "monadic",
+    "ref",
+    (~>).__name__,
+    "Formlet",
+    "record",
+    "text",
+    "string",
+    "stringRead",
+    "optionalText",
+    "optionalString",
+    "optionalStringRead",
+    "choice",
+    "choice_",
+    "choiceWith",
+    "choiceWith_",
+    "choiceMultiple",
+    "choiceMultiple_",
+    "choiceWithMultiple",
+    "choiceWithMultiple_",
+    "groupedChoice",
+    "groupedChoice_",
+    "groupedChoiceWith",
+    "groupedChoiceWith_",
+    "groupedChoiceMultiple",
+    "groupedChoiceMultiple_",
+    "groupedChoiceWithMultiple",
+    "groupedChoiceWithMultiple_",
+    "bool_",
+    "file",
+    "fileMultiple",
+    "check",
+    "checkM",
+    "validate",
+    "validateOptional",
+    "validateM",
+    "conditions",
+    "disable",
+    "listOf",
+    "dateFormlet",
+    "timeFormlet",
+    "localTimeFormlet",
+    "utcTimeFormlet",
+    "optionalDateFormlet",
+    "optionalTimeFormlet",
+    "optionalLocalTimeFormlet",
+    "optionalUtcTimeFormlet",
+]

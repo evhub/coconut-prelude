@@ -70,7 +70,7 @@ data ReaderOp(func) from Polymorphic:
     def __repr__(self) -> str = "<reader>"
 
 
-def reader(func: T.Any -> T.Any) -> ReaderOp =
+def reader(func: T.Any -> T.Any) -> T.Any =
     """
     reader :: MonadReader r m => (r -> a) -> m a
     """
@@ -78,7 +78,7 @@ def reader(func: T.Any -> T.Any) -> ReaderOp =
 
 
 # ask :: MonadReader r m => m r
-ask: ReaderOp = reader(ident)
+ask: T.Any = reader(ident)
 
 asks = reader
 

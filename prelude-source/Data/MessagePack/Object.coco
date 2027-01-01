@@ -1,0 +1,366 @@
+"""
+Data.MessagePack.Object (the msgpack package): what can be written in
+MessagePack, and which types can be turned into that.
+
+An Object is a plain value: None, a bool, an int, a float, a str, bytes, a list
+of Objects, a dict of them (or an Assoc of pairs, if some of its keys can't be
+in a dict, or are there twice), or an ObjectExt. In Haskell, it's a type with a
+constructor for each of these.
+
+Any data type, union, or dataclass can be written too, as Haskell's derived
+instances do it: its fields are a list, or on their own if there's just one,
+and a union's constructor is its number, in a pair with the fields if it has
+any. A type of your own can be written in another way by defining
+__toObject__, and __fromObject__, a static method that takes an Object (and the
+type's arguments, if it's generic) and returns a Maybe:
+
+    data Color(red: int, green: int, blue: int):
+        def __toObject__(self) -> Object = bytes(self)
+
+        @staticmethod
+        def __fromObject__(obj: Object) -> Maybe[Color] =
+            fromObject(bytes, obj).__fmap__(bs => Color(*bs))
+"""
+
+import collections.abc as _abc
+import dataclasses as _dataclasses
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Binary.Get import Get, getWord8, lookAhead
+from prelude.Data.Binary.Put import Put
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.MessagePack.Assoc import Assoc
+from prelude.Data.MessagePack.Get import (
+    getArray,
+    getBin,
+    getBool,
+    getDouble,
+    getExt,
+    getFloat,
+    getInt,
+    getMap,
+    getNil,
+    getStr,
+)
+from prelude.Data.MessagePack.Put import (
+    putArray,
+    putBin,
+    putBool,
+    putDouble,
+    putExt,
+    putInt,
+    putMap,
+    putNil,
+    putStr,
+)
+from prelude.typevars import TypeForm
+from prelude.util import _union_of, _union_variants, field_names, field_types, type_parts
+
+
+data ObjectExt(kind: int, contents: bytes):
+    """
+    ObjectExt :: Word8 -> ByteString -> Object
+    -- something else, whose kind is a number
+    """
+
+
+#: data Object
+type Object = T.Any
+
+
+class MessagePack(T.Protocol):
+    """
+    class MessagePack a where
+        toObject   :: a -> Object
+        fromObject :: Object -> Maybe a
+    -- overridden by __toObject__ and __fromObject__
+    """
+    def __toObject__(self) -> Object: ...
+
+    @staticmethod
+    def __fromObject__(obj: Object, /) -> Maybe[T.Any]: ...
+
+
+# Bytes:
+
+
+case def putObject:
+    """putObject :: Object -> Put"""
+    type(obj: Object) -> Put
+    case(None) = putNil
+    case(b `isinstance` bool) = putBool(b)
+    case(n `isinstance` int) = putInt(n)
+    case(x `isinstance` float) = putDouble(x)
+    case(s `isinstance` str) = putStr(s)
+    case(bs `isinstance` bytes) = putBin(bs)
+    case(ObjectExt(kind, bs)) = putExt(kind, bs)
+    case(xs `isinstance` list) = putArray(putObject, xs)
+    case(xs `isinstance` _abc.Mapping) = putMap(putObject, putObject, list(xs.items()))
+    case(Assoc(pairs)) = putMap(putObject, putObject, pairs)
+    case(obj):
+        raise TypeError(f"not an Object: {obj!r}")
+
+
+def _object_after(tag: int) -> Get[Object] =
+    """The one kind of thing that can start with that byte."""
+    if tag < 0x80 or tag >= 0xe0 or 0xcc <= tag <= 0xd3 then getInt else if (
+        tag < 0x90
+    ) then _map else if tag < 0xa0 or 0xdc <= tag <= 0xdd then _array else if (
+        tag < 0xc0 or 0xd9 <= tag <= 0xdb
+    ) then getStr else if 0xde <= tag <= 0xdf then _map else _others.get(
+        tag, Get.__fail__(f"nothing starts with the byte 0x{tag:02x}")
+    )
+
+
+def _as_map(pairs: T.List[(Object; Object)]) -> Object:
+    """A dict, if it can be one."""
+    found = safe_call(dict, pairs)
+    return (
+        found.result
+        if found and len(T.cast(T.Any, found.result)) == len(pairs)
+        else Assoc(pairs)
+    )
+
+
+#: getObject :: Get Object
+getObject: Get[Object] = lookAhead(getWord8).__bind__(_object_after)
+
+_array: Get[Object] = getArray(getObject)
+
+_map: Get[Object] = getMap(getObject, getObject).__fmap__(_as_map)
+
+_ext: Get[Object] = getExt.__fmap__(ext => ObjectExt(*ext))
+
+_others: T.Dict[int, Get[Object]] = {
+    0xc0: getNil.__fmap__(const(None)),
+    0xc2: getBool,
+    0xc3: getBool,
+    **{tag: getBin for tag in range(0xc4, 0xc7)},
+    **{tag: _ext for tag in (*range(0xc7, 0xca), *range(0xd4, 0xd9))},
+    0xca: getFloat,
+    0xcb: getDouble,
+}
+
+
+# Values to Objects:
+
+
+case def toObject:
+    """
+    toObject :: MessagePack a => a -> Object
+    """
+    type(x: T.Any) -> Object
+    case(x if x `defines` "__toObject__") = method(x, "__toObject__")()
+    case(x if x is None or type(x) is tuple and not x) = None
+    case(x `isinstance` (bool, int, float, str, bytes, ObjectExt)) = x
+    case(Nothing()) = None
+    case(Just(x)) = toObject(x)
+    case(Assoc(pairs)) = Assoc([(toObject(k), toObject(x)) for k, x in _pairs(pairs)])
+    case(x `isinstance` _abc.Mapping) =
+        _as_map([(toObject(k), toObject(v)) for k, v in x.items()])
+    case(x `isinstance` Wrapper) = toObject(x.unwrap())
+    case(x `isinstance` _Fraction) = [x.numerator, x.denominator]
+    case(x `isinstance` NonEmpty) = list(map(toObject, [x.head, *x.tail]))
+    case(
+        x,
+        if type(x) is not tuple
+        and (type(x) `hasattr` "_fields" or _dataclasses.is_dataclass(x))
+    ):
+        fields = _on_its_own([
+            toObject(getattr(x, name)) for name in field_names(type(x))
+        ])
+        cons = _constructors(type(x))
+        which = cons.index(type(x))
+        return (
+            fields
+            if len(cons) == 1
+            else which
+            if not field_names(type(x))
+            else [which, fields]
+        )
+    case(x `isinstance` _abc.Iterable) = list(map(toObject, x))
+    case(x) = noInstance("MessagePack", x)
+
+
+def _pairs(x: T.Any) -> T.Any$[] = x.items() if x `isinstance` _abc.Mapping else x
+
+
+case def _on_its_own:
+    """How a constructor's fields are written."""
+    type(fields: T.List[Object]) -> Object
+    case([]) = None
+    case([x]) = x
+    case(xs) = xs
+
+
+def _constructors(cls: T.Any) -> T.Tuple[T.Any, ...] =
+    """A union's constructors, given it or one of them, or just the type itself."""
+    _union_variants(_union_of(cls) ?? cls) or (cls,)
+
+
+# Objects to values:
+
+
+class _Mismatch(Exception):
+    """This isn't how a value of that type is written."""
+
+
+def fromObject[A](tp: TypeForm[A], obj: Object) -> Maybe[A]:
+    """
+    fromObject :: MessagePack a => Object -> Maybe a
+    """
+    try:
+        return Just(_read(tp, obj))
+    except _Mismatch:
+        return nothing
+
+
+def _read(tp: T.Any, obj: Object) -> T.Any =
+    _from(origin, args, obj) where:
+        origin, args = type_parts(tp)
+
+
+def _need(condition: T.Any) -> None:
+    if not condition:
+        raise _Mismatch()
+
+
+def _of_type(cls: T.Any, obj: Object) -> T.Any:
+    _need(obj `isinstance` cls)
+    return obj
+
+
+def _arg(args: T.Any[], i: int) -> T.Any = args[i] if i < len(args) else T.Any
+
+
+def _elements(args: T.Any[], obj: Object) -> T.List[T.Any] =
+    list(map(_read$(_arg(args, 0)), _of_type(list, obj)))
+
+
+def _each(tps: T.Any[], obj: Object) -> T.List[T.Any]:
+    """As many as there are types."""
+    _need(obj `isinstance` list and len(obj) == len(tps))
+    return list(map(_read, tps, obj))
+
+
+def _entries(args: T.Any[], obj: Object) -> T.List[(T.Any; T.Any)] = [
+    (_read(_arg(args, 0), k), _read(_arg(args, 1), x))
+    for k, x in _pairs(
+        obj.unAssoc if obj `isinstance` Assoc else _of_type(_abc.Mapping, obj)
+    )
+]
+
+
+def _is_class(origin: T.Any, classes: T.Any) -> bool =
+    origin `isinstance` type and origin `issubclass` classes
+
+
+case def _from:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], obj: Object) -> T.Any
+    case(origin, args, obj if origin `defines` "__fromObject__"):
+        found = method(origin, "__fromObject__")(obj, *args)
+        _need(found `isinstance` Just)
+        return found.x
+    case(origin, _, obj if origin in (T.Any, object)) = obj
+    case(origin, _, obj if origin in (None, type(None))) = _of_type(type(None), obj)
+    case(==bool, _, obj) = _of_type(bool, obj)
+    case(==float, _, obj):
+        # (whole numbers can be written as integers)
+        _need(obj `isinstance` (int, float) and not obj `isinstance` bool)
+        return float(obj)
+    case(origin, _, obj if origin `_is_class` int):
+        _need(obj `isinstance` int and not obj `isinstance` bool)
+        x = origin(obj)
+        _need(x == obj)
+        return x
+    case(origin, _, obj if origin in (str, bytes, ObjectExt)) = _of_type(origin, obj)
+    case(==_Fraction, _, obj):
+        n, d = _each((int, int), obj)
+        _need(d)
+        return _Fraction(n, d)
+    case(==T.Union, args, obj):
+        found = [x for x in map(fromObject$(?, obj), args) if x `isinstance` Just]
+        _need(found)
+        return found[0].x
+    case(origin, _, None if origin is Maybe) = nothing
+    case(origin, args, obj if origin in (Maybe, Just)) = Just(_read(_arg(args, 0), obj))
+    case(==Assoc, args, obj) = _assoc(*type_parts(_arg(args, 0)), obj)
+    case(==tuple, (tp, ==(...)), obj) = tuple(_elements((tp,), obj))
+    case(==tuple, (), obj):
+        _of_type(type(None), obj)
+        return ()
+    case(==tuple, args, obj) = tuple(_each(args, obj))
+    case(==NonEmpty, args, obj):
+        xs = _elements(args, obj)
+        _need(xs)
+        return NonEmpty(xs[0], xs[1:])
+    case(origin, args, obj if origin `_is_class` Wrapper) =
+        origin(_read(next(iter(field_types(origin, args).values())), obj))
+    case(
+        origin,
+        args,
+        obj,
+        if origin `hasattr` "_fields"
+        or _dataclasses.is_dataclass(origin)
+        or _union_variants(origin)
+    ) = _data(origin, args, _constructors(origin), obj)
+    case(origin, args, obj if origin `_is_class` _abc.Mapping) =
+        frozendict(_entries(args, obj))
+    case(origin, args, obj if origin `_is_class` _abc.Set) =
+        frozenset(_elements(args, obj))
+    case(
+        origin,
+        args,
+        obj,
+        if origin `_is_class` (list, _abc.Sequence) or origin is _abc.Iterable
+    ) = _elements(args, obj)
+    case(origin, _, _) = noInstance("MessagePack", origin)
+
+
+case def _assoc:
+    """Pairs, or a mapping, from a map."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], obj: Object) -> Assoc[T.Any]
+    case(origin, args, obj if origin `_is_class` _abc.Mapping) =
+        Assoc(frozendict(_entries(args, obj)))
+    case(_, args, obj) =
+        Assoc(_entries(type_parts(_arg(args, 0))[1], obj))
+
+
+case def _data:
+    """A value of a type with these constructors."""
+    type(
+        origin: T.Any,
+        args: T.Any[],
+        cons: T.Tuple[T.Any, ...],
+        obj: Object,
+    ) -> T.Any
+    case(origin, args, (con,), obj) = _fields(origin, args, con, obj)
+    case(origin, args, cons, which `isinstance` int):
+        _need(0 <= which < len(cons) and not field_names(cons[which]))
+        return cons[which]()
+    case(origin, args, cons, [which `isinstance` int, fields]):
+        _need(0 <= which < len(cons) and field_names(cons[which]))
+        return _fields(origin, args, cons[which], fields)
+    case(_, _, _, _):
+        raise _Mismatch()
+
+
+def _fields(origin: T.Any, args: T.Any[], con: T.Any, obj: Object) -> T.Any:
+    tps = list(field_types(con, tuple(args), origin).values())
+    _need(tps or obj is None)
+    return con(*(_each(tps, obj) if len(tps) > 1 else [_read(tp, obj) for tp in tps]))
+
+
+__all__ = [
+    "Object",
+    "ObjectExt",
+    "MessagePack",
+    "putObject",
+    "getObject",
+    "toObject",
+    "fromObject",
+]

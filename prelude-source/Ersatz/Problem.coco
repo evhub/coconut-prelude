@@ -331,7 +331,7 @@ def _add_quant(runs: T.List[T.List[Quant]], quant: Quant) -> T.List[T.List[Quant
     if runs and type(runs[-1][-1]) is type(quant):
         runs[-1].append(quant)
     else:
-        runs.append([quant])
+        runs.append([quant])  # NOQA (a local list)
     return runs
 
 

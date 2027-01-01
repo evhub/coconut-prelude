@@ -1,0 +1,167 @@
+"""
+A guestbook: a web application (Web.Scotty) with a form (Text.Digestive,
+Lucid), which keeps what guests write in a data type of its own rather than in
+a database (Data.Acid). Everything's still there when it's started again.
+
+    python -m prelude.examples.guestbook guestbook 3000
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.classes import liftIO
+from prelude.Control.Exception import bracket
+from prelude.Control.Monad.Reader.Class import asks
+from prelude.Control.Monad.State.Class import get, put
+from prelude.Data.Acid import (
+    AcidState,
+    Query,
+    Update,
+    acidEvent,
+    closeAcidState,
+    openLocalStateFrom,
+    query,
+    update,
+)
+from prelude.Data.SafeCopy import base, deriveSafeCopy, extension
+from prelude.Lucid import (
+    Html,
+    blockquote_,
+    body_,
+    cite_,
+    div_,
+    doctypehtml_,
+    h1_,
+    head_,
+    p_,
+    renderText,
+    title_,
+)
+from prelude.Network.Wai import Application
+from prelude.System.Environment import getArgs
+from prelude.Text.Digestive import (
+    Form, View, check, choice, optionalText, record, text,
+)
+from prelude.Text.Digestive.Lucid.Html5 import (
+    errorList, form, inputRadio, inputSubmit, inputText, inputTextArea, label,
+)
+from prelude.Text.Digestive.Scotty import runForm
+import prelude.Web.Scotty as S
+from prelude.Web.Scotty import ActionM
+
+
+# What's kept. The first version of this had nowhere for the town, and what was
+#  written down then can still be read:
+
+
+@deriveSafeCopy(1, base)
+data Entry_v1(name: str, message: str)
+
+
+@deriveSafeCopy(2, extension(Entry_v1, old => Entry(old.name, nothing, old.message)))
+data Entry(name: str, town: Maybe[str], message: str)
+
+
+@deriveSafeCopy(1, base)
+data Guestbook(entries: T.List[Entry])
+
+
+@acidEvent
+@do
+async def sign(entry: Entry) -> Update[Guestbook, Unit]:
+    book = await get
+    return put(Guestbook([entry, *book.entries]))
+
+
+@acidEvent
+def latest(n: int) -> Query[Guestbook, T.List[Entry]] = Query(asks(.entries[:n]))
+
+
+# The page:
+
+
+guestForm: Form[str, Entry] = (
+    record(
+        (name, town, message, week) => Entry(name, town, message),
+        name=text() |> check$("Who are you?", .strip()),
+        town=optionalText(),
+        message=(
+            text()
+            |> check$("Write something!", .strip())
+            |> check$("That's a bit long.", s => len(s) <= 500)
+        ),
+        week=choice([(n, str(n)) for n in range(5, 9)]) |> check$(
+            "Count again.", (.==7)
+        ),
+    )
+)
+
+
+def page(view: View[str], entries: T.List[Entry]) -> Html[Unit] =
+    doctypehtml_(
+        head_(title_("Guestbook")),
+        body_(
+            h1_("Guestbook"),
+            form(view, "/", div_(
+                p_(label("name", view, "Name "), inputText("name", view)),
+                errorList("name", view),
+                p_(label("town", view, "Town "), inputText("town", view)),
+                p_(inputTextArea(Just(5), Just(60), "message", view)),
+                errorList("message", view),
+                p_(
+                    "How many days are there in a week? ",
+                    inputRadio(False, "week", view),
+                ),
+                errorList("week", view),
+                inputSubmit("Sign"),
+            )),
+            *map(shown, entries),
+        ),
+    )
+
+
+def shown(entry: Entry) -> Html[Unit] =
+    blockquote_(
+        p_(entry.message),
+        cite_(entry.name + maybe("", (", "+.), entry.town)),
+    )
+
+
+# The application:
+
+
+@do
+async def guestbook(acid: AcidState[Guestbook]) -> ActionM[Unit]:
+    view, entry = await runForm("guest", guestForm)
+    if entry `isinstance` Just:
+        await liftIO(update(acid, sign(entry.x)))
+        return S.redirect("/")
+    entries = await liftIO(query(acid, latest(50)))
+    return S.html(renderText(page(view, entries)))
+
+
+def routes(acid: AcidState[Guestbook]) -> S.ScottyM[Unit] =
+    S.get("/", guestbook(acid)) `seqM` S.post("/", guestbook(acid))
+
+
+def application(
+    acid: AcidState[Guestbook],
+) -> IO[Application] = S.scottyApp(routes(acid))
+
+
+def withGuestbook[A](directory: str, use: AcidState[Guestbook] -> IO[A]) -> IO[A] =
+    bracket(openLocalStateFrom(directory, Guestbook([])), closeAcidState, use)
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    match args:
+        case [directory, port]:
+            return withGuestbook(directory, routes ..> S.scotty$(int(port)))
+        case _:
+            return putStrLn("Usage: guestbook DIRECTORY PORT")
+
+
+if __name__ == "__main__":
+    unIO(main())

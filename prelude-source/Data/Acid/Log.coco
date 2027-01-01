@@ -1,0 +1,511 @@
+"""
+Data.Acid.Log: entries in files, that are only announced as written once
+they're really on the disk.
+
+One thread does the writing. While it waits for the disk, more entries come
+together in the queue, and those are written at once. The files are called
+events-0000000000.log and so on, by the number of their first entry.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either, ErrorCall, Just, Left, Maybe, Unit, either, nothing,
+)
+from prelude.Control.Concurrent import ThreadId, forkIO, killThread
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    modifyMVar_,
+    newEmptyMVar,
+    newMVar,
+    putMVar,
+    takeMVar,
+    withMVar,
+)
+from prelude.Control.Concurrent.STM import (
+    STM, TVar, atomically, modifyTVar, newTVarIO, readTVar, readTVarIO, retry, writeTVar,
+)
+from prelude.Control.Exception import throwIO, try_
+from prelude.Data.Acid.Archive import Archiver, entriesToList
+from prelude.Data.Acid.Common import Serialiser, _right
+from prelude.System.Directory import (
+    createDirectoryIfMissing, doesFileExist, listDirectory, removeFile, renameFile,
+)
+
+type EntryId = int
+
+#: what's done once an entry is written, or can't be
+type Done = Either[BaseException, Unit] -> IO[Unit]
+
+#: entries to write, and what to do afterwards, from the last to the first
+type _Queue = ((Maybe[bytes]; Done); T.Any)?
+
+
+data LogKey[A](
+    logDirectory: str,
+    logPrefix: str,
+    logSerialiser: Serialiser[A],
+    logArchiver: Archiver,
+):
+    """
+    data LogKey object = LogKey
+        { logDirectory :: FilePath
+        , logPrefix :: String
+        , logSerialiser :: Serialiser object
+        , logArchiver :: Archiver
+        }
+    """
+
+
+data FileLog[A](
+    logIdentifier: LogKey[A],
+    logCurrent: MVar[int],
+    logNextEntryId: TVar[EntryId],
+    logQueue: TVar[_Queue],
+    logProblem: TVar[Maybe[BaseException]],
+    logThread: ThreadId,
+):
+    """
+    data FileLog object
+    -- a log that's open. If something can't be written, neither can anything
+    --  after it, so what's in the files is always what happened up to
+    --  some time.
+    """
+
+
+# Files:
+
+
+def _name(prefix: str, first: EntryId) -> str = f"{prefix}-{first:010d}.log"
+
+
+def _path(key: LogKey[T.Any], first: EntryId) -> str =
+    _os.path.join(key.logDirectory, _name(key.logPrefix, first))
+
+
+def _first_of(prefix: str, name: str) -> T.List[EntryId] =
+    """The number in the name of a log file, if it is one."""
+    [int(digits)] if (
+        name.startswith(prefix + "-") and name.endswith(".log") and digits.isdecimal()
+    ) else [] where:
+        digits = name[len(prefix) + 1 : -len(".log")]
+
+
+def findLogFiles(key: LogKey[T.Any]) -> IO[T.List[(EntryId; str)]] =
+    """
+    findLogFiles :: LogKey object -> IO [(EntryId, FilePath)]
+    -- in order, with the number of the first entry in each
+    """
+    createDirectoryIfMissing(True, key.logDirectory).__bind__(
+        _ => listDirectory(key.logDirectory)
+    ).__fmap__(names => sorted(
+        (first, _os.path.join(key.logDirectory, name))
+        for name in names
+        for first in _first_of(key.logPrefix, name)
+    ))
+
+
+def _read_file(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def _write_file(path: str, bs: bytes) -> Unit:
+    with open(path, "wb") as file:
+        file.write(bs)
+        file.flush()
+        _os.fsync(file.fileno())
+    return ()
+
+
+def _entries_in(key: LogKey[T.Any], path: str) -> IO[T.List[bytes]] =
+    IO(() => entriesToList(key.logArchiver.archiveRead(_read_file(path))))
+
+
+def _open_new(key: LogKey[T.Any], first: EntryId) -> int =
+    # (if it's there, it's empty)
+    _os.open(
+        _path(key, first),
+        _os.O_WRONLY | _os.O_CREAT | getattr(_os, "O_BINARY", 0),
+        0o644,
+    )
+
+
+def _write_all(fd: int, bs: bytes) -> None:
+    if bs:
+        _write_all(fd, bs[_os.write(fd, bs) :])
+
+
+def _write_to_disk(fd: int, bs: bytes) -> Unit:
+    if not bs:
+        return ()
+    start = _os.lseek(fd, 0, _os.SEEK_CUR)
+    try:
+        _write_all(fd, bs)
+        _os.fsync(fd)
+    except OSError:
+        # (the disk may be full: half of an entry would have to be repaired)
+        safe_call(_os.ftruncate, fd, start)
+        raise
+    return ()
+
+
+def _decoded[A](key: LogKey[A], bs: bytes) -> A =
+    _right("Data.Acid.Log", key.logSerialiser.serialiserDecode(bs))
+
+
+# Writing:
+
+
+def _in_order(queue: _Queue) -> T.List[(Maybe[bytes]; Done)] =
+    list(unfold(ident, queue))[::-1]
+
+
+def _take_queue(queue: TVar[_Queue]) -> STM[T.List[(Maybe[bytes]; Done)]] =
+    readTVar(queue).__bind__(items =>
+        retry if items is None else writeTVar(queue, None).__fmap__(
+            _ => _in_order(items)
+        )
+    )
+
+
+@do
+async def _writer(
+    archiver: Archiver,
+    current: MVar[int],
+    queue: TVar[_Queue],
+    problem: TVar[Maybe[BaseException]],
+) -> IO[Unit]:
+    items = await atomically(_take_queue(queue))
+    before = await readTVarIO(problem)
+    bs = archiver.archiveWrite(
+        [entry.x for entry, _ in items if entry `isinstance` Just]
+    )
+    outcome: Either[BaseException, Unit] = await (
+        IO.__pure__(Left(before.x))
+        if before `isinstance` Just
+        else try_(withMVar(current, fd => IO(() => _write_to_disk(fd, bs))), OSError)
+    )
+    if outcome `isinstance` Left:
+        await atomically(writeTVar(problem, Just(outcome.x)))
+    await mapM_(item => item[1](outcome), items)
+    return _writer(archiver, current, queue, problem)
+
+
+def _push(queue: TVar[_Queue], entry: Maybe[bytes], done: Done) -> STM[Unit] =
+    modifyTVar(queue, items => ((entry, done), items))
+
+
+def _push_bytes(log: FileLog[T.Any], bs: bytes, done: Done) -> IO[Unit] =
+    atomically(readTVar(log.logProblem).__bind__(problem =>
+        STM.__pure__(problem)
+        if problem `isinstance` Just
+        else (
+            modifyTVar(log.logNextEntryId, (.+1))
+            .__bind__(_ => _push(log.logQueue, Just(bs), done))
+            .__fmap__(_ => nothing)
+        )
+    )).__bind__(problem => (
+        throwIO(problem.x) if problem `isinstance` Just else IO.__pure__(())
+    ))
+
+
+def pushEntry[A](log: FileLog[A], entry: A, done: Done) -> IO[Unit] =
+    """
+    pushEntry :: FileLog object -> object -> IO () -> IO ()
+    -- returns before it's written, and does something once it is; that's
+    --  given Left, with what's wrong, if it can't be
+    """
+    IO(() => log.logIdentifier.logSerialiser.serialiserEncode(entry)).__bind__(
+        bs => _push_bytes(log, bs, done)
+    )
+
+
+def pushAction(log: FileLog[T.Any], done: Done) -> IO[Unit] =
+    """
+    pushAction :: FileLog object -> IO () -> IO ()
+    -- does something once everything before it is written
+    """
+    atomically(_push(log.logQueue, nothing, done))
+
+
+def _result[A](mvar: MVar[Either[BaseException, A]]) -> IO[A] =
+    takeMVar(mvar).__bind__(
+        found => T.cast(IO[A], either(throwIO, IO.__pure__, found))
+    )
+
+
+@do
+async def _when_written[A](log: FileLog[T.Any], action: IO[A]) -> IO[A]:
+    """Does something in the thread that writes, once everything before it is written, and waits for it."""
+    mvar: MVar[Either[BaseException, A]] = await newEmptyMVar
+    await pushAction(log, outcome => (
+        putMVar(mvar, Left(outcome.x))
+        if outcome `isinstance` Left
+        else try_(action).__bind__(putMVar$(mvar))
+    ))
+    return _result(mvar)
+
+
+# Logs:
+
+
+@do
+async def openFileLog[A](key: LogKey[A]) -> IO[FileLog[A]]:
+    """
+    openFileLog :: LogKey object -> IO (FileLog object)
+    -- what's written goes into a new file
+    """
+    files = await findLogFiles(key)
+    await _save_version(key)
+    first = 0 if not files else files[-1][0] + len(
+        await _entries_in(key, files[-1][1])
+    )
+    fd = await IO(() => _open_new(key, first))
+    current = await newMVar(fd)
+    next_id = await newTVarIO(first)
+    queue: TVar[_Queue] = await newTVarIO(None)
+    problem: TVar[Maybe[BaseException]] = await newTVarIO(nothing)
+    thread = await forkIO(_writer(key.logArchiver, current, queue, problem))
+    return IO.__pure__(FileLog(key, current, next_id, queue, problem, thread))
+
+
+@do
+async def _save_version(key: LogKey[T.Any]) -> IO[Unit]:
+    path = _os.path.join(key.logDirectory, key.logPrefix + ".version")
+    there = await doesFileExist(path)
+    return IO.__pure__(()) if there else IO(() => _write_file(path, _VERSION))
+
+
+#: that of the acid-state package whose format this is
+_VERSION = b"0.17.0"
+
+
+@do
+async def closeFileLog(log: FileLog[T.Any]) -> IO[Unit]:
+    """
+    closeFileLog :: FileLog object -> IO ()
+    -- after everything that's waiting is written
+    """
+    mvar: MVar[Either[BaseException, Unit]] = await newEmptyMVar
+    await pushAction(log, outcome => (
+        withMVar(log.logCurrent, fd => IO(() => _os.close(fd)))
+        .__bind__(_ => atomically(writeTVar(log.logProblem, Just(_CLOSED))))
+        .__bind__(_ => putMVar(mvar, outcome))
+    ))
+    outcome = await takeMVar(mvar)
+    await killThread(log.logThread)
+    return throwIO(outcome.x) if outcome `isinstance` Left else IO.__pure__(())
+
+
+_CLOSED = ErrorCall("Data.Acid.Log: FileLog has been closed")
+
+
+def _count(queue: _Queue) -> int =
+    sum(1 for entry, _ in _in_order(queue) if entry `isinstance` Just)
+
+
+def _next_durable(log: FileLog[T.Any]) -> STM[EntryId] =
+    """The number of the first entry that isn't written yet."""
+    readTVar(log.logQueue).__bind__(
+        queue => readTVar(log.logNextEntryId).__fmap__(. - _count(queue))
+    )
+
+
+@do
+async def _cut(log: FileLog[T.Any]) -> IO[EntryId]:
+    first = await atomically(_next_durable(log))
+    await modifyMVar_(
+        log.logCurrent,
+        fd => IO(() => _reopened(log.logIdentifier, fd, first)),
+    )
+    return IO.__pure__(first)
+
+
+def _reopened(key: LogKey[T.Any], fd: int, first: EntryId) -> int:
+    after = _open_new(key, first)
+    _os.close(fd)
+    return after
+
+
+def cutFileLog(log: FileLog[T.Any]) -> IO[EntryId] =
+    """
+    cutFileLog :: FileLog object -> IO EntryId
+    -- goes on in a new file, and gives the number of its first entry
+    """
+    _when_written(log, _cut(log))
+
+
+def ensureLeastEntryId(log: FileLog[T.Any], least: EntryId) -> IO[Unit] =
+    """
+    ensureLeastEntryId :: FileLog object -> EntryId -> IO ()
+    -- the numbers of new entries are at least that
+    """
+    atomically(modifyTVar(log.logNextEntryId, max$(?, least))).__bind__(
+        _ => cutFileLog(log)
+    ).__fmap__(const(()))
+
+
+def _relevant(
+    least: Maybe[EntryId],
+    limit: Maybe[EntryId],
+    files: T.List[(EntryId; str)],
+) -> T.List[(EntryId; str)] =
+    """The files that have any entries from the least one up to, but not including, the limit."""
+    [
+        (first, path)
+        for (first, path), after in zip(files, [*firsts[1:], None])
+        if not (least `isinstance` Just and after is not None and after <= least.x)
+        and not (limit `isinstance` Just and first >= limit.x)
+    ] where:
+        firsts: T.List[T.Any] = [first for first, _ in files]
+
+
+@do
+async def readEntriesFrom[A](log: FileLog[A], least: EntryId) -> IO[T.List[A]]:
+    """
+    readEntriesFrom :: FileLog object -> EntryId -> IO [object]
+    -- all entries that are at least that new
+    """
+    key = log.logIdentifier
+    limit = await cutFileLog(log)
+    files = _relevant(Just(least), Just(limit), await findLogFiles(key))
+    found = await IO(() => [
+        entry
+        for _, path in files
+        for entry in entriesToList(key.logArchiver.archiveRead(_read_file(path)))
+    ])
+    start = files[0][0] if files else 0
+    return IO(() => [
+        _decoded(key, bs)
+        for bs in found[max(0, least - start) :][: max(0, limit - least)]
+    ])
+
+
+@do
+async def newestEntry[A](key: LogKey[A]) -> IO[Maybe[A]]:
+    """
+    newestEntry :: LogKey object -> IO (Maybe object)
+    """
+    files = await findLogFiles(key)
+    return IO(() => _newest(key, [path for _, path in files]))
+
+
+def _newest[A](key: LogKey[A], paths: T.List[str]) -> Maybe[A]:
+    if not paths:
+        return nothing
+    entries = entriesToList(key.logArchiver.archiveRead(_read_file(paths[-1])))
+    return Just(_decoded(key, entries[-1])) if entries else _newest(key, paths[:-1])
+
+
+def askCurrentEntryId(log: FileLog[T.Any]) -> IO[EntryId] =
+    """
+    askCurrentEntryId :: FileLog object -> IO EntryId
+    -- the number that the next entry will have
+    """
+    readTVarIO(log.logNextEntryId)
+
+
+@do
+async def archiveFileLog(log: FileLog[T.Any], limit: EntryId) -> IO[Unit]:
+    """
+    archiveFileLog :: FileLog object -> EntryId -> IO ()
+    -- moves the files that only have entries older than that to a directory
+    --  called Archive
+    """
+    key = log.logIdentifier
+    files = await findLogFiles(key)
+    needed = _relevant(Just(limit), Just(limit + 1), files)
+    old = [file for file in _relevant(nothing, Just(limit), files) if file not in needed]
+    archive = _os.path.join(key.logDirectory, "Archive")
+    await createDirectoryIfMissing(True, archive)
+    return mapM_(
+        path => renameFile(path, _os.path.join(archive, _os.path.basename(path))),
+        [path for _, path in old],
+    )
+
+
+# Logs that aren't open:
+
+
+def _keep(key: LogKey[T.Any], path: str, entries: T.List[bytes]) -> Unit:
+    """Shortens a file to its first entries."""
+    _os.truncate(path, len(key.logArchiver.archiveWrite(entries)))
+    return ()
+
+
+@do
+async def rollbackTo(key: LogKey[T.Any], first: EntryId) -> IO[Unit]:
+    """
+    rollbackTo :: LogKey object -> EntryId -> IO ()
+    -- removes the entry with that number, and all those after it
+    """
+    files = await findLogFiles(key)
+    return mapM_(_roll_back$(key, first), files[::-1])
+
+
+def _roll_back(key: LogKey[T.Any], first: EntryId, file: (EntryId; str)) -> IO[Unit] =
+    removeFile(path) if start >= first else _entries_in(key, path).__bind__(
+        entries => IO(() => _keep(key, path, entries[: first - start]))
+    ) where:
+        start, path = file
+
+
+@do
+async def rollbackWhile[A](key: LogKey[A], pred: A -> bool) -> IO[Unit]:
+    """
+    rollbackWhile :: LogKey object -> (object -> Bool) -> IO ()
+    -- removes entries from the end for as long as pred is true of them
+    """
+    files = await findLogFiles(key)
+    return _roll_back_while(key, pred, [path for _, path in files])
+
+
+@do
+async def _roll_back_while(
+    key: LogKey[T.Any],
+    pred: T.Any -> bool,
+    paths: T.List[str],
+) -> IO[Unit]:
+    entries: T.List[bytes] = (await _entries_in(key, paths[-1])) if paths else []
+    unwanted = (
+        entries
+        |> reversed
+        |> takewhile$(_decoded$(key) ..> pred)
+        |> list
+        |> len
+    )
+    return (
+        IO.__pure__(())
+        if not paths
+        else IO(() => _keep(key, paths[-1], entries[: len(entries) - unwanted]))
+        if unwanted < len(entries)
+        else removeFile(paths[-1]).__bind__(
+            _ => _roll_back_while(key, pred, paths[:-1])
+        )
+    )
+
+
+__all__ = [
+    "EntryId",
+    "Done",
+    "LogKey",
+    "FileLog",
+    "findLogFiles",
+    "pushEntry",
+    "pushAction",
+    "openFileLog",
+    "closeFileLog",
+    "cutFileLog",
+    "ensureLeastEntryId",
+    "readEntriesFrom",
+    "newestEntry",
+    "askCurrentEntryId",
+    "archiveFileLog",
+    "rollbackTo",
+    "rollbackWhile",
+]

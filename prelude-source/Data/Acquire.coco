@@ -19,7 +19,7 @@ import typing as T
 from prelude.base.classes import Monadic, asActionOf, pure, seqM
 from prelude.base.io import IO
 from prelude.base.types import Unit
-from prelude.Control.Exception import catch, finally_, mask, throwIO
+from prelude.Control.Exception import _calling, catch, finally_, mask, throwIO
 from prelude.Control.Monad.Trans.Control import control
 
 type _Free = ReleaseType -> IO[Unit]
@@ -108,7 +108,7 @@ def with_[A](resource: Acquire[A], use: A -> T.Any) -> T.Any =
     """
     control(run => mask(restore => (
         asAcquire(resource).run(restore).__bind__(def ((x, free)) => (
-            _freeing(free, restore(run(use(x)))).__bind__(
+            _freeing(free, restore(_calling(use ..> run, x))).__bind__(
                 result => free(ReleaseNormal()) `seqM` pure(result)
             )
         ))

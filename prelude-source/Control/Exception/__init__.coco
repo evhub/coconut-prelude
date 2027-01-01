@@ -381,6 +381,22 @@ def tryJust[B, A](pred: T.Any -> Maybe[B], action: IO[A]) -> IO[Either[B, A]] =
     IO(_catch_just$(e => fmap(Left, pred(e)), fmap(Right, action), IO.__pure__))
 
 
+def _calling(
+    func: (...) -> T.Any,
+    *args: T.Any,
+    throw: BaseException -> T.Any = throwIO,
+) -> T.Any:
+    """
+    func(*args), or, if that raises an exception itself, rather than in the
+    action that it returns, an action that does. In Haskell, that's how it is
+    by itself, because func(x) is only worked out when it's run.
+    """
+    try:
+        return func(*args)
+    except BaseException as err:
+        return throw(err)
+
+
 def bracket[A, C](acquire: IO[A], release: A -> IO[T.Any], use: A -> IO[C]) -> IO[C] =
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
@@ -390,7 +406,7 @@ def bracket[A, C](acquire: IO[A], release: A -> IO[T.Any], use: A -> IO[C]) -> I
     """
     mask(restore => (
         acquire `bind` (resource =>
-            onException(restore(use(resource)), release(resource))
+            onException(restore(_calling(use, resource)), release(resource))
             `bind` (result => release(resource) `seqM` pure(result))
         )
     ))
@@ -414,7 +430,7 @@ def bracketOnError[A, C](
     """
     mask(
         restore => acquire `bind` (
-            resource => onException(restore(use(resource)), release(resource))
+            resource => onException(restore(_calling(use, resource)), release(resource))
         )
     )
 

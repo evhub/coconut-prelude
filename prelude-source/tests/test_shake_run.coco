@@ -276,7 +276,7 @@ def test_parallel() -> None:
 
     def act() -> None:
         with active:
-            peaks.append(T.cast(T.Any, active)._value)
+            peaks.append(T.cast(T.Any, active)._value)  # NOQA (what the test records)
             time.sleep(0.05)
 
     rules = all_of(

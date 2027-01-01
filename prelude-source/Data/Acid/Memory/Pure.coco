@@ -1,0 +1,71 @@
+"""
+Data.Acid.Memory.Pure: a state that's a value, without any IO.
+"""
+
+import typing as T
+
+from prelude.Data.Acid.Common import (
+    Event,
+    MethodMap,
+    Query,
+    Update,
+    _event_of,
+    _lookup,
+    acidEvent,
+    acidEvents,
+    liftQuery,
+    runQuery,
+    runUpdate,
+)
+
+
+data AcidState[S](localMethods: MethodMap, localState: S):
+    """data AcidState st"""
+
+
+def openAcidState[S](initial: S) -> AcidState[S] =
+    """
+    openAcidState :: IsAcidic st => st -> AcidState st
+    """
+    AcidState(acidEvents(initial), initial)
+
+
+def update[S, A](acid: AcidState[S], event: Update[S, A]) -> (AcidState[S]; A):
+    """
+    update :: UpdateEvent event => AcidState (EventState event) -> event -> (AcidState (EventState event), EventResult event)
+    """
+    _lookup(acid.localMethods, _event_of(event, Update).method.tag)
+    result, after = runUpdate(event, acid.localState)
+    return (AcidState(acid.localMethods, after), result)
+
+
+def update_[S](acid: AcidState[S], event: Update[S, T.Any]) -> AcidState[S] =
+    """
+    update_ :: UpdateEvent event => AcidState (EventState event) -> event -> AcidState (EventState event)
+    """
+    update(acid, event)[0]
+
+
+def query[S, A](acid: AcidState[S], event: Query[S, A]) -> A:
+    """
+    query :: QueryEvent event => AcidState (EventState event) -> event -> EventResult event
+    """
+    _lookup(acid.localMethods, _event_of(event, Query).method.tag)
+    return runQuery(event, acid.localState)
+
+
+__all__ = [
+    "AcidState",
+    "Event",
+    "Update",
+    "Query",
+    "acidEvent",
+    "acidEvents",
+    "openAcidState",
+    "update",
+    "update_",
+    "query",
+    "liftQuery",
+    "runUpdate",
+    "runQuery",
+]

@@ -10,7 +10,7 @@ from prelude.base.foldable import mapM_
 from prelude.base.io import IO
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.Control.Concurrent.MVar import MVar, modifyMVar, newMVar, swapMVar
-from prelude.Control.Exception import finally_, mask, throwIO
+from prelude.Control.Exception import _calling, finally_, mask, throwIO
 from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
 from prelude.Data.Traversable import mapM
 from prelude.Development.Shake.Internal.Core import Rules
@@ -68,7 +68,7 @@ def _with_open[A](
     act: _Open -> IO[A],
 ) -> IO[A] =
     mask(restore => modifyMVar(use, _start_using$(name)) `bind` (
-        opened => restore(act(opened)) `finally_` swapMVar(use, after(opened))
+        opened => restore(_calling(act, opened)) `finally_` swapMVar(use, after(opened))
     ))
 
 

@@ -42,7 +42,7 @@ class Map(Store):
         self.contents[ety] = x  # NOQA (stores are what changes)
 
     def __explDestroy__(self, ety: int) -> None:
-        self.contents.pop(ety, None)
+        self.contents.pop(ety, None)  # NOQA (a store)
 
     def __explMembers__(self) -> int[] = sorted(self.contents)
 
@@ -145,7 +145,7 @@ class Cache(Store):
 
     def __explDestroy__(self, ety: int) -> None:
         if self._cached(ety) `isinstance` Just:
-            self.places.pop(ety & self.mask)
+            self.places.pop(ety & self.mask)  # NOQA (a store)
         self.inner.__explDestroy__(ety)
 
     def __explMembers__(

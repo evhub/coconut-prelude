@@ -435,7 +435,7 @@ def _operator_of(i: AnyInterval[T.Any]) -> str =
 
 
 readable_function(interval, 2)
-readable_infix_constructors.update({
+readable_infix_constructors.update({  # NOQA (what `read` knows about)
     "<=..<=": (5, closed),
     "<=..<": (5, closedOpen),
     "<..<=": (5, openClosed),

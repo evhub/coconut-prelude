@@ -1,0 +1,105 @@
+"""
+Text.Digestive.Types: what the rest of Text.Digestive is made of.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, mappend
+
+#: type Path = [Text]
+type Path = T.Tuple[str, ...]
+
+
+union Result[V, A] from Monadic[A]:
+    """
+    data Result v a = Success a | Error v
+    -- like an Either, except that <*> joins the errors of both sides, for
+    --  which they have to be a Monoid, such as a str or a list
+    """
+    data Success(x: A)
+    data Error(error: V)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Result[T.Any, T.Any] = Success(x)
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Result[V, B]
+            case(Success(x), func) = Success(func(x))
+            case(Error(err), _) = Error(err)
+
+        case def __bind__[B]:
+            type(self, func: A -> Result[V, B]) -> Result[V, B]
+            case(Success(x), func) = T.cast(T.Any, func(x) `asTypeOf` Success(x))
+            case(Error(err), _) = Error(err)
+
+        case def __ap__:
+            type(self, other: T.Any) -> Result[V, T.Any]
+            case(Success(f), Success(x)) = Success(T.cast(T.Any, f)(x))
+            case(Error(a), Error(b)) = Error(a `mappend` b)
+            case(Success(_), Error(b)) = Error(b)
+            case(Error(a), _) = Error(a)
+
+
+case def resultMapError[V, W, A]:
+    """
+    resultMapError :: (v -> w) -> Result v a -> Result w a
+    """
+    type(func: V -> W, result: Result[V, A]) -> Result[W, A]
+    case(func, Error(err)) = Error(func(err))
+    case(_, Success(x)) = Success(x)
+
+
+def toPath(ref: str) -> Path =
+    """
+    toPath :: Text -> Path
+    -- "order.product" is ("order", "product")
+    """
+    tuple(filter(None, ref.split(".")))
+
+
+def fromPath(path: Path) -> str =
+    """
+    fromPath :: Path -> Text
+    """
+    ".".join(path)
+
+
+union Method:
+    """
+    data Method = Get | Post
+    """
+    data Get()
+    data Post()
+
+
+union FormInput:
+    """
+    data FormInput = TextInput Text | FileInput FilePath
+    -- what a browser has sent for one element
+    """
+    data TextInput(text: str)
+    data FileInput(path: str)
+
+
+#: type Env m = Path -> m [FormInput]
+#: -- where a form's input comes from
+type Env = Path -> T.Any
+
+
+__all__ = [
+    "Result",
+    "Success",
+    "Error",
+    "resultMapError",
+    "Path",
+    "toPath",
+    "fromPath",
+    "Method",
+    "Get",
+    "Post",
+    "FormInput",
+    "TextInput",
+    "FileInput",
+    "Env",
+]

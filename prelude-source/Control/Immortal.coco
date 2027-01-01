@@ -23,7 +23,7 @@ from prelude.base.io import IO
 from prelude.base.types import Either, Unit
 from prelude.Control.Concurrent import ThreadId, forkIO, killThread, myThreadId
 from prelude.Control.Concurrent.STM.TVar import TVar, newTVarIO, readTVar, writeTVar
-from prelude.Control.Exception import try_, uninterruptibleMask
+from prelude.Control.Exception import _calling, try_, uninterruptibleMask
 from prelude.Control.Monad import when
 from prelude.Control.Monad.IO.Unlift import withRunInIO
 from prelude.Control.Monad.STM import STM, atomically, check
@@ -59,7 +59,7 @@ async def _created(
     @do
     async def going() -> IO[Unit]:
         tid = await myThreadId
-        await try_(restore(run(action(made(tid)))), BaseException)
+        await try_(restore(_calling(action ..> run, made(tid))), BaseException)
         stop_now = await readIORef(stopping)
         return atomically(writeTVar(finished, True)) if stop_now else going()
 

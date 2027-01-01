@@ -1,0 +1,148 @@
+"""
+Data.MessagePack.Put (the msgpack package): writing each kind of value, in the
+fewest bytes that it can be in.
+"""
+
+from prelude.base.foldable import mapM_
+from prelude.Data.Binary.Put import (
+    Put,
+    putByteString,
+    putDoublebe,
+    putFloatbe,
+    putInt8,
+    putInt16be,
+    putInt32be,
+    putInt64be,
+    putWord8,
+    putWord16be,
+    putWord32be,
+    putWord64be,
+)
+
+
+def _tagged(tag: int, put: Put) -> Put = putWord8(tag).__bind__(_ => put)
+
+
+#: putNil :: Put
+putNil: Put = putWord8(0xc0)
+
+
+def putBool(b: bool) -> Put =
+    """putBool :: Bool -> Put"""
+    putWord8(0xc3 if b else 0xc2)
+
+
+case def putInt:
+    """
+    putInt :: Int -> Put
+    -- from -2^63 to 2^64 - 1, or it's an OverflowError
+    """
+    type(n: int) -> Put
+    case(n if -32 <= n < 0) = putInt8(n)
+    case(n if 0 <= n < 1 << 64) = putWord(n)
+    case(n if -1 << 7 <= n < 0) = _tagged(0xd0, putInt8(n))
+    case(n if -1 << 15 <= n < 0) = _tagged(0xd1, putInt16be(n))
+    case(n if -1 << 31 <= n < 0) = _tagged(0xd2, putInt32be(n))
+    case(n if -1 << 63 <= n < 0) = _tagged(0xd3, putInt64be(n))
+    case(n):
+        raise OverflowError(f"MessagePack can't hold {n}")
+
+
+case def putWord:
+    """putWord :: Word -> Put"""
+    type(n: int) -> Put
+    case(n if n < 1 << 7) = putWord8(n)
+    case(n if n < 1 << 8) = _tagged(0xcc, putWord8(n))
+    case(n if n < 1 << 16) = _tagged(0xcd, putWord16be(n))
+    case(n if n < 1 << 32) = _tagged(0xce, putWord32be(n))
+    case(n) = _tagged(0xcf, putWord64be(n))
+
+
+#: putInt64 :: Int64 -> Put
+putInt64 = putInt
+
+#: putWord64 :: Word64 -> Put
+putWord64 = putWord
+
+
+def putFloat(x: float) -> Put =
+    """
+    putFloat :: Float -> Put
+    -- in four bytes
+    """
+    _tagged(0xca, putFloatbe(x))
+
+
+def putDouble(x: float) -> Put =
+    """putDouble :: Double -> Put"""
+    _tagged(0xcb, putDoublebe(x))
+
+
+case def _length:
+    """
+    How long something is. The short form is in the tag itself, if there's room; the tags
+    are for a length in one byte (if there's one for that), two, and four.
+    """
+    type(n: int, short: int, room: int, tags: (int?; int; int)) -> Put
+    case(n, short, room, _ if n < room) = putWord8(short | n)
+    case(n, _, _, (tag8, _, _) if n < 1 << 8 and tag8 is not None) =
+        _tagged(tag8, putWord8(n))
+    case(n, _, _, (_, tag16, _) if n < 1 << 16) = _tagged(tag16, putWord16be(n))
+    case(n, _, _, (_, _, tag32)) = _tagged(tag32, putWord32be(n))
+
+
+def putStr(s: str) -> Put =
+    """putStr :: Text -> Put"""
+    _length(len(bs), 0xa0, 32, (0xd9, 0xda, 0xdb)).__bind__(
+        _ => putByteString(bs)
+    ) where:
+        bs = s.encode("utf-8")
+
+
+def putBin(bs: bytes) -> Put =
+    """putBin :: ByteString -> Put"""
+    _length(len(bs), 0, 0, (0xc4, 0xc5, 0xc6)).__bind__(_ => putByteString(bs))
+
+
+def putArray[A](put: A -> Put, xs: A[]) -> Put =
+    """putArray :: (a -> Put) -> Vector a -> Put"""
+    _length(len(xs), 0x90, 16, (None, 0xdc, 0xdd)).__bind__(_ => mapM_(put, xs))
+
+
+def putMap[A, B](putKey: A -> Put, putValue: B -> Put, xs: (A; B)[]) -> Put =
+    """putMap :: (a -> Put) -> (b -> Put) -> Vector (a, b) -> Put"""
+    _length(len(xs), 0x80, 16, (None, 0xde, 0xdf)).__bind__(
+        _ => mapM_(
+            pair => putKey(pair[0]).__bind__(_ => putValue(pair[1])), xs
+        )
+    )
+
+
+def putExt(kind: int, bs: bytes) -> Put =
+    """
+    putExt :: Word8 -> ByteString -> Put
+    -- some bytes, and what they mean: a number that applications choose from 0 to 127
+    """
+    size.__bind__(_ => putWord8(kind)).__bind__(_ => putByteString(bs)) where:
+        size = (
+            putWord8(0xd4 + (1, 2, 4, 8, 16).index(len(bs)))
+            if len(bs) in (1, 2, 4, 8, 16)
+            else _length(len(bs), 0, 0, (0xc7, 0xc8, 0xc9))
+        )
+
+
+__all__ = [
+    "putNil",
+    "putBool",
+    "putInt",
+    "putWord",
+    "putInt64",
+    "putWord64",
+    "putFloat",
+    "putDouble",
+    "putStr",
+    "putBin",
+    "putArray",
+    "putMap",
+    "putExt",
+]

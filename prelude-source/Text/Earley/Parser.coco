@@ -53,7 +53,7 @@ def once[A](func: () -> A) -> () -> A:
 
     def result() -> A:
         if not found:
-            found.append(func())
+            found.append(func())  # NOQA (the parser's own state)
         return found[0]
 
     return result

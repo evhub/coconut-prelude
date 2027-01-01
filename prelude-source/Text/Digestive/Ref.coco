@@ -1,0 +1,19 @@
+"""
+Text.Digestive.Ref: names for parts of forms.
+"""
+
+
+def makeRef(s: str) -> str =
+    """
+    makeRef :: Text -> Text
+    -- a name that can be used in a form, from any text
+    """
+    "df-" + s.encode("utf-8").hex()
+
+
+#: makeRefs :: [Text]
+#: -- "0", "1", "2", ...
+makeRefs = count() |> map$(str)
+
+
+__all__ = ["makeRef", "makeRefs"]

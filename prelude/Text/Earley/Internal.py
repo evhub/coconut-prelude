@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1240b1d9
+# __coconut_hash__ = 0x249610e4
 
-# Compiled with Coconut version 3.4.0-post_dev130
+# Compiled with Coconut version 3.4.0-post_dev133
 # This file was compiled from ../../../prelude-source/Text/Earley/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev130', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -65,7 +65,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -693,8 +693,8 @@ def tableOf(p: T.Any) -> Table:  #101 (line in Coconut source)
 
     def number(prod: Prod) -> int:  #109 (line in Coconut source)
         if id(prod) not in numbers:  #110 (line in Coconut source)
-            numbers.setdefault(id(prod), len(rules))  #111 (line in Coconut source)
-            rules.append((prod, list(map(_flat, _lines_of(prod)))))  #112 (line in Coconut source)
+            numbers.setdefault(id(prod), len(rules))  # NOQA (the parser's own state)  #111 (line in Coconut source)
+            rules.append((prod, list(map(_flat, _lines_of(prod)))))  # NOQA (the parser's own state)  #112 (line in Coconut source)
         return numbers[id(prod)]  #113 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(number, None, lambda: {"Prod": lambda: Prod, "int": lambda: int})  #109 (line in Coconut source)
@@ -1411,18 +1411,18 @@ def _work_on(build: Build, todo: T.List[Results]) -> None:  #262 (line in Coconu
     """Work out the last of these, or what it needs first."""  #263 (line in Coconut source)
     results = todo[-1]  #264 (line in Coconut source)
     if results.found:  #265 (line in Coconut source)
-        todo.pop()  #266 (line in Coconut source)
+        todo.pop()  # NOQA (the parser's own state)  #266 (line in Coconut source)
         return  #267 (line in Coconut source)
     missing = [x for x in _needs(results) if not x.found]  #268 (line in Coconut source)
     if not missing:  #269 (line in Coconut source)
-        results.found.append(_results(build, results))  #270 (line in Coconut source)
-        todo.pop()  #271 (line in Coconut source)
+        results.found.append(_results(build, results))  # NOQA (the parser's own state)  #270 (line in Coconut source)
+        todo.pop()  # NOQA (the parser's own state)  #271 (line in Coconut source)
     elif results.begun:  #272 (line in Coconut source)
         # (it's in itself: there's no end to how the input can be parsed)
         raise NonTermination()  #274 (line in Coconut source)
     else:  #275 (line in Coconut source)
-        results.begun.append(True)  #276 (line in Coconut source)
-        todo.extend(missing)  #277 (line in Coconut source)
+        results.begun.append(True)  # NOQA (the parser's own state)  #276 (line in Coconut source)
+        todo.extend(missing)  # NOQA (the parser's own state)  #277 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_work_on)  #262 (line in Coconut source)
@@ -1632,7 +1632,7 @@ def _advance(table: Table, plain: _coconut.typing.Callable[[T.Any], T.Any], here
     if _coconut_case_match_check_0 is True:  #352 (line in Coconut source)
         found = here.look(test)  #353 (line in Coconut source)
         if found:  #354 (line in Coconut source)
-            here.later.append(State(line, at + 1, (found, got), conts, False))  #355 (line in Coconut source)
+            here.later.append(State(line, at + 1, (found, got), conts, False))  # NOQA (the parser's own state)  #355 (line in Coconut source)
     else:  #356 (line in Coconut source)
         if TYPE_CHECKING:  #356 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #356 (line in Coconut source)
@@ -1646,8 +1646,8 @@ def _advance(table: Table, plain: _coconut.typing.Callable[[T.Any], T.Any], here
         if _coconut_case_match_check_0:  #356 (line in Coconut source)
             name = _coconut_match_set_name_name  #356 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #356 (line in Coconut source)
-            here.names.append(name)  #357 (line in Coconut source)
-            here.todo.append(State(line, at + 1, got, conts, is_new))  #358 (line in Coconut source)
+            here.names.append(name)  # NOQA (the parser's own state)  #357 (line in Coconut source)
+            here.todo.append(State(line, at + 1, got, conts, is_new))  # NOQA (the parser's own state)  #358 (line in Coconut source)
         else:  #359 (line in Coconut source)
             if TYPE_CHECKING:  #359 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #359 (line in Coconut source)
@@ -1664,14 +1664,12 @@ def _advance(table: Table, plain: _coconut.typing.Callable[[T.Any], T.Any], here
                 options, nulls = table[number]  #360 (line in Coconut source)
                 cont = _Cont(line, at, got, conts)  #361 (line in Coconut source)
                 if number in here.waiting:  #362 (line in Coconut source)
-                    here.waiting[number].append(cont)  #363 (line in Coconut source)
+                    here.waiting[number].append(cont)  # NOQA (the parser's own state)  #363 (line in Coconut source)
                 else:  #364 (line in Coconut source)
                     begun: _Conts = here.waiting.setdefault(number, [cont,])  #365 (line in Coconut source)
-                    here.todo.extend(  #366 (line in Coconut source)
-                        (State(option, 0, None, begun, True) for option in reversed(options)))  #367 (line in Coconut source)
+                    here.todo.extend((State(option, 0, None, begun, True) for option in reversed(options)))  # NOQA (the parser's own state)  #366 (line in Coconut source)
                 if nulls:  #369 (line in Coconut source)
-                    here.todo.append(  #370 (line in Coconut source)
-                        State(line, at + 1, (list(map(plain, nulls)), got), conts, is_new))  #371 (line in Coconut source)
+                    here.todo.append(State(line, at + 1, (list(map(plain, nulls)), got), conts, is_new))  # NOQA (the parser's own state)  #370 (line in Coconut source)
 
 
             else:  #351 (line in Coconut source)
@@ -1712,7 +1710,7 @@ def _go_on(here: Here, results: Results, cont: _coconut.typing.Union[_Cont, _Don
         if _coconut_match_temp_54 is not None:  #391 (line in Coconut source)
             _coconut_case_match_check_1 = True  #391 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #391 (line in Coconut source)
-        here.done.append(inner)  #392 (line in Coconut source)
+        here.done.append(inner)  # NOQA (the parser's own state)  #392 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #393 (line in Coconut source)
         if TYPE_CHECKING:  #393 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #393 (line in Coconut source)
@@ -1738,7 +1736,7 @@ def _go_on(here: Here, results: Results, cont: _coconut.typing.Union[_Cont, _Don
             got = _coconut_match_set_name_got  #393 (line in Coconut source)
             conts = _coconut_match_set_name_conts  #393 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #393 (line in Coconut source)
-            here.todo.append(State(line, at + 1, (inner, got), conts, False))  #394 (line in Coconut source)
+            here.todo.append(State(line, at + 1, (inner, got), conts, False))  # NOQA (the parser's own state)  #394 (line in Coconut source)
 
 
     if _coconut_case_match_check_1 is False:  #390 (line in Coconut source)
@@ -1815,8 +1813,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shorten)  #397 (line in Coconu
 def _replaced(outer: _Conts, conts: _Conts) -> _Conts:  #411 (line in Coconut source)
     """Have what waits for the only one of conts, which is outer, wait for conts' results instead."""  #412 (line in Coconut source)
     only = T.cast(_Cont, conts.pop())  #413 (line in Coconut source)
-    conts.extend(  #414 (line in Coconut source)
-        (cont._replace(around=((only.line, only.got), cont.around)) for cont in outer))  #415 (line in Coconut source)
+    conts.extend((cont._replace(around=((only.line, only.got), cont.around)) for cont in outer))  # NOQA (the parser's own state)  #414 (line in Coconut source)
     return conts  #417 (line in Coconut source)
 
 

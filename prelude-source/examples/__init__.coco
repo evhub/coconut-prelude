@@ -24,5 +24,7 @@ Complete programs that use the prelude:
 - pendulum: how strong gravity is, from some pendulums' swings (Control.Monad.Bayes,
   Numeric.Units.Dimensional)
 - fleet: a compose file from a description of some services (Dhall, Data.Yaml)
+- guestbook: a guestbook, as a web application (Scotty) with a form
+  (Text.Digestive) that keeps its data in files of its own (Data.Acid)
 - imports: a drawing of what a package's modules import (Data.GraphViz)
 """

@@ -710,7 +710,7 @@ def test_retrying() -> None:
     tries: T.List[int] = []
 
     def attempt() -> int:
-        tries.append(1)
+        tries.append(1)  # NOQA (what the test records)
         if len(tries) < 4:
             raise sqlite3.OperationalError("database is locked")
         return len(tries)

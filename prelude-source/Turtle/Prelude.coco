@@ -1195,7 +1195,7 @@ def _pasted[A, B](first: Shell[A], step: ((A; B)) -> bool) -> ((() -> Maybe[B]) 
         def each(x: A) -> bool:
             y = ask()
             if y `isinstance` Just:
-                answers.append(step((x, y.x)))
+                answers.append(step((x, y.x)))  # NOQA (a local list)
                 return answers[0]
             return False
 

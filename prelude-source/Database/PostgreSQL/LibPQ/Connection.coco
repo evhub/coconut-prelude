@@ -234,13 +234,13 @@ class Connection:
 
     def _noted_notice(self, body: bytes) -> None:
         notice = _diagnostics(body)
-        self.notices.append(notice)
+        self.notices.append(notice)  # NOQA (what the server sent)
         if self.on_notice is not None:
             self.on_notice(notice)
 
     def _noted_notification(self, body: bytes) -> None:
         name, extra, _ = body[4:].split(b"\0")
-        self.notifications.append(Notify(name, _INT32.unpack_from(body)[0], extra))
+        self.notifications.append(Notify(name, _INT32.unpack_from(body)[0], extra))  # NOQA (what the server sent)
 
     def look(self) -> None:
         """Read whatever's there already, for notifications, which can come at any time."""

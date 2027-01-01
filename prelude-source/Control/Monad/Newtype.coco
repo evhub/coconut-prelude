@@ -45,7 +45,7 @@ from prelude.util import field_types
 @memoize(None)
 def _null_inside(cls: type) -> T.Any:
     """An action of the monad that's inside of a newtype, or None if its field's type doesn't say what that is."""
-    inside, = field_types(cls).values()
+    inside, *_ = field_types(cls).values()
     monad = T.get_origin(inside) ?? inside
     if monad is list:
         return []
@@ -57,7 +57,8 @@ def _null_inside(cls: type) -> T.Any:
 class MonadNewtype[A](Monadic[A]):
     """
     The base class of data types with one field, an action of some other
-    monad, that are monads in the same way as it is.
+    monad, that are monads in the same way as it is. Any more fields need
+    defaults, which is what they are in the actions that are made from others.
     """
     __slots__ = ()
 

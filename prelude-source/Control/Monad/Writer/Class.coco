@@ -69,14 +69,14 @@ data WriterOp(aw) from Polymorphic:
     def __repr__(self) -> str = "<writer>"
 
 
-def writer(aw: (T.Any; T.Any)) -> WriterOp =
+def writer(aw: (T.Any; T.Any)) -> T.Any =
     """
     writer :: MonadWriter w m => (a, w) -> m a
     """
     WriterOp(aw)
 
 
-def tell(w: T.Any) -> WriterOp =
+def tell(w: T.Any) -> T.Any =
     """
     tell :: MonadWriter w m => w -> m ()
     """

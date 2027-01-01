@@ -1,0 +1,65 @@
+"""
+Data.Acid (the acid-state package): keeping a program's state in ordinary
+values, that are safe on the disk.
+
+What changes the state is a function that's decorated with acidEvent:
+
+    from prelude.Control.Monad.Reader.Class import ask
+    from prelude.Control.Monad.State.Class import get, put
+
+    data KeyValue(store: T.Mapping[str, str])
+
+    @acidEvent
+    @do
+    async def insertKey(key: str, value: str) -> Update[KeyValue, Unit]:
+        kv = await get
+        return put(KeyValue(fd{**kv.store, key: value}))
+
+    @acidEvent
+    @do
+    async def lookupKey(key: str) -> Query[KeyValue, Maybe[str]]:
+        kv = await ask
+        return pure(nothing if key not in kv.store else Just(kv.store[key]))
+
+    @do
+    async def main() -> IO[Unit]:
+        acid = await openLocalState(KeyValue(fd{}))
+        await update(acid, insertKey("a", "1"))
+        print(await query(acid, lookupKey("a")))
+        return closeAcidState(acid)
+
+Each event is written down (its name and its arguments, with Data.SafeCopy),
+and when the state is opened again, they're all done again. createCheckpoint
+writes the state itself, so that there's less to do. The files are the same as
+those of Haskell's acid-state, if the events are called the same (see
+Data.Acid.Advanced's acidEventAs).
+
+Data.Acid.Memory has a state that's only in memory, Data.Acid.Remote shares
+one with other programs, and Data.Acid.Repair repairs files.
+"""
+
+from prelude.Data.Acid.Abstract import (
+    AcidState,
+    closeAcidState,
+    createArchive,
+    createCheckpoint,
+    query,
+    update,
+)
+from prelude.Data.Acid.Common import Query, Update, acidEvent, liftQuery
+from prelude.Data.Acid.Local import openLocalState, openLocalStateFrom
+
+__all__ = [
+    "AcidState",
+    "openLocalState",
+    "openLocalStateFrom",
+    "closeAcidState",
+    "createCheckpoint",
+    "createArchive",
+    "update",
+    "query",
+    "Update",
+    "Query",
+    "acidEvent",
+    "liftQuery",
+]

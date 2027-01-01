@@ -1,0 +1,78 @@
+"""
+Data.SafeCopy (the safecopy package): writing values in a binary format that
+knows the version of each type, so that what an old version of a program wrote
+can be read by a new one, whose types have changed.
+
+A type starts out as version 0, without having to declare anything:
+
+    data Contacts(contacts: T.List[(str; str)])
+
+    old = runPut(safePut(Contacts([("Ada", "London")])))
+
+When it has to change, keep the old one under another name, and give the new
+one the next version and a function that makes one from the other:
+
+    data Contacts_v0(contacts: T.List[(str; str)])
+
+    data Contact(name: str, address: str, phone: str)
+
+    @deriveSafeCopy(1, extension(Contacts_v0, old => Contacts(
+        [Contact(name, address, "") for name, address in old.contacts]
+    )))
+    data Contacts(contacts: T.List[Contact])
+
+    runGet(safeGet(Contacts), old)
+    # Right(Contacts([Contact("Ada", "London", "")]))
+
+Contacts_v0 can go once nothing that it wrote is left. The bytes are the same
+as those that Haskell's safecopy makes for the matching types: an int is an
+Integer (Data.Int and Data.Word have the others), a str is a Text, and
+tuple[A, ...] is a Vector.
+"""
+
+from prelude.Data.SafeCopy.SafeCopy import (
+    AnyProfile,
+    InvalidProfile,
+    Kind,
+    PrimitiveProfile,
+    Profile,
+    SafeCopy,
+    base,
+    deriveSafeCopy,
+    deriveSafeCopyHappstackData,
+    deriveSafeCopySimple,
+    errorTypeName,
+    extended_base,
+    extended_extension,
+    extension,
+    getSafeGet,
+    getSafePut,
+    objectProfile,
+    primitive,
+    safeGet,
+    safePut,
+)
+
+
+__all__ = [
+    "safeGet",
+    "safePut",
+    "SafeCopy",
+    "Kind",
+    "extension",
+    "extended_extension",
+    "extended_base",
+    "base",
+    "primitive",
+    "deriveSafeCopy",
+    "deriveSafeCopySimple",
+    "deriveSafeCopyHappstackData",
+    "getSafeGet",
+    "getSafePut",
+    "objectProfile",
+    "AnyProfile",
+    "PrimitiveProfile",
+    "InvalidProfile",
+    "Profile",
+    "errorTypeName",
+]

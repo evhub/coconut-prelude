@@ -1,0 +1,167 @@
+"""
+Data.Acid.Abstract: what can be done with a state, wherever it is.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Either, Unit, either
+from prelude.Control.Concurrent import myThreadId, throwTo
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import throwIO
+from prelude.Data.Acid.Common import Query, Tagged, Update
+
+#: where the result of an update goes, or why there isn't one
+type Outcome[A] = Either[BaseException, A] -> IO[Unit]
+
+
+data AcidState[S](
+    scheduleWith: (Update[S, T.Any], Outcome[T.Any]) -> IO[Unit],
+    scheduleColdWith: (Tagged, Outcome[bytes]) -> IO[Unit],
+    queryWith: Query[S, T.Any] -> IO[T.Any],
+    queryCold: Tagged -> IO[bytes],
+    checkpoint: IO[Unit],
+    archive: IO[Unit],
+    close: IO[Unit],
+    acidSubState: T.Any,
+):
+    """
+    data AcidState st
+    -- a state that events can be done to, each one entirely or not at all, and
+    --  one after another. `update` returns only once the event would survive
+    --  the power going out.
+    """
+    def __repr__(self) -> str = f"<AcidState {self.acidSubState!r}>"
+
+
+@do
+async def _waiting_for(schedule: Outcome[T.Any] -> IO[Unit]) -> IO[T.Any]:
+    mvar: MVar[Either[BaseException, T.Any]] = await newEmptyMVar
+    await schedule(putMVar$(mvar))
+    outcome = await takeMVar(mvar)
+    return either(throwIO, IO.__pure__, outcome)
+
+
+@do
+async def _result_mvar(schedule: Outcome[T.Any] -> IO[Unit]) -> IO[MVar[T.Any]]:
+    """An MVar that only gets a result; an error goes to this thread."""
+    mvar: MVar[T.Any] = await newEmptyMVar
+    me = await myThreadId
+    await schedule(either$(throwTo$(me), putMVar$(mvar)))
+    return IO.__pure__(mvar)
+
+
+def scheduleUpdate[S, A](acid: AcidState[S], event: Update[S, A]) -> IO[MVar[A]] =
+    """
+    scheduleUpdate :: UpdateEvent event => AcidState (EventState event) -> event -> IO (MVar (EventResult event))
+    -- an update whose result comes later, in the MVar, once it's been written;
+    --  until then, a query doesn't see what it did either. If it can't be
+    --  written, the error is thrown to this thread.
+    """
+    _result_mvar(acid.scheduleWith$(event))
+
+
+def scheduleColdUpdate(acid: AcidState[T.Any], tagged: Tagged) -> IO[MVar[bytes]] =
+    """
+    scheduleColdUpdate :: AcidState st -> Tagged ByteString -> IO (MVar ByteString)
+    -- an event that's bytes already, as is its result
+    """
+    _result_mvar(acid.scheduleColdWith$(tagged))
+
+
+def update[S, A](acid: AcidState[S], event: Update[S, A]) -> IO[A] =
+    """
+    update :: UpdateEvent event => AcidState (EventState event) -> event -> IO (EventResult event)
+    -- does an event, and waits until it's written; that takes as long as the
+    --  disk does, but many threads can do it at once. If the event fails
+    --  with an exception, nothing has changed.
+    """
+    _waiting_for(acid.scheduleWith$(event))
+
+
+def update_[S](acid: AcidState[S], event: Update[S, T.Any]) -> T.Any =
+    """
+    update' :: (UpdateEvent event, MonadIO m) => AcidState (EventState event) -> event -> m (EventResult event)
+    """
+    liftIO(update(acid, event))
+
+
+def groupUpdates[S](acid: AcidState[S], events: Update[S, T.Any][]) -> IO[Unit] =
+    """
+    groupUpdates :: UpdateEvent event => AcidState (EventState event) -> [event] -> IO ()
+    -- many updates, which only waits for the last one to be written
+    """
+    IO.__pure__(()) if not events else (
+        mapM_(event => acid.scheduleWith(event, _ => IO.__pure__(())), events[:-1])
+        .__bind__(_ => update(acid, events[-1]))
+        .__fmap__(const(()))
+    )
+
+
+def query[S, A](acid: AcidState[S], event: Query[S, A]) -> IO[A] =
+    """
+    query :: QueryEvent event => AcidState (EventState event) -> event -> IO (EventResult event)
+    -- never waits for an update
+    """
+    acid.queryWith(event)
+
+
+def query_[S](acid: AcidState[S], event: Query[S, T.Any]) -> T.Any =
+    """
+    query' :: (QueryEvent event, MonadIO m) => AcidState (EventState event) -> event -> m (EventResult event)
+    """
+    liftIO(query(acid, event))
+
+
+def queryCold(acid: AcidState[T.Any], tagged: Tagged) -> IO[bytes] =
+    """
+    queryCold :: AcidState st -> Tagged ByteString -> IO ByteString
+    """
+    acid.queryCold(tagged)
+
+
+def createCheckpoint(acid: AcidState[T.Any]) -> IO[Unit] =
+    """
+    createCheckpoint :: AcidState st -> IO ()
+    -- writes the state itself, so that the events until now don't have to be
+    --  done again when it's opened
+    """
+    acid.checkpoint
+
+
+def createArchive(acid: AcidState[T.Any]) -> IO[Unit] =
+    """
+    createArchive :: AcidState st -> IO ()
+    -- moves everything that isn't needed since the last checkpoint to a
+    --  directory called Archive, which can be removed, or kept as a backup
+    """
+    acid.archive
+
+
+def closeAcidState(acid: AcidState[T.Any]) -> IO[Unit] =
+    """
+    closeAcidState :: AcidState st -> IO ()
+    -- after this, nothing can be done to it. That it isn't called, because
+    --  the program was killed, doesn't lose anything.
+    """
+    acid.close
+
+
+__all__ = [
+    "Outcome",
+    "AcidState",
+    "scheduleUpdate",
+    "scheduleColdUpdate",
+    "update",
+    "update_",
+    "groupUpdates",
+    "query",
+    "query_",
+    "queryCold",
+    "createCheckpoint",
+    "createArchive",
+    "closeAcidState",
+]

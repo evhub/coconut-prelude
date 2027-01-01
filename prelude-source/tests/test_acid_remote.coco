@@ -1,0 +1,218 @@
+"""Tests of Data.Acid.Remote."""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import cancel, async_, forConcurrently_, withAsync
+from prelude.Control.Exception import bracket, finally_
+from prelude.Control.Monad.Reader import asks
+from prelude.Control.Monad.State import modify, state
+from prelude.Data.Acid import (
+    AcidState,
+    Query,
+    Update,
+    acidEvent,
+    closeAcidState,
+    createArchive,
+    createCheckpoint,
+    openLocalStateFrom,
+    query,
+    update,
+)
+from prelude.Data.Acid.Advanced import groupUpdates
+from prelude.Data.Acid.Memory import openMemoryState
+from prelude.Data.Acid.Remote import (
+    AcidStateClosed,
+    AuthenticationError,
+    CommChannel,
+    RemoteConnectionError,
+    acidServer_,
+    openRemoteState,
+    processRemoteState,
+    sharedSecretCheck,
+    sharedSecretPerform,
+    skipAuthenticationCheck,
+    skipAuthenticationPerform,
+)
+from prelude.Network.Socket import (
+    AF_INET,
+    ReuseAddr,
+    SockAddrInet,
+    Socket,
+    Stream,
+    bind,
+    close,
+    connect,
+    defaultProtocol,
+    listen,
+    setSocketOption,
+    socket,
+    socketPort,
+    tupleToHostAddress,
+)
+from prelude.Network.Socket.ByteString import recv, sendAll
+from prelude.tests.helpers import raised
+
+
+data Total(n: int)
+
+
+@acidEvent
+def add(n: int) -> Update[Total, int] =
+    Update(state(s => (s.n + n, Total(s.n + n))))
+
+
+@acidEvent
+def divide(n: int) -> Update[Total, Unit] = Update(modify(s => Total(s.n // n)))
+
+@acidEvent
+def total() -> Query[Total, int] = Query(asks(.n))
+
+@acidEvent
+def divided(n: int) -> Query[Total, int] = Query(asks(s => s.n // n))
+
+
+LOCALHOST = tupleToHostAddress((127, 0, 0, 1))
+
+
+@do
+async def _listener(port: int = 0) -> IO[Socket]:
+    s = await socket(AF_INET, Stream, defaultProtocol)
+    await setSocketOption(s, ReuseAddr, 1)
+    await bind(s, SockAddrInet(port, LOCALHOST))
+    await listen(s, 5)
+    return IO.__pure__(s)
+
+
+def serving[A](
+    acid: AcidState[Total],
+    use: AcidState[Total] -> IO[A],
+    allows: CommChannel -> IO[bool] = skipAuthenticationCheck,
+    authenticate: CommChannel -> IO[Unit] = skipAuthenticationPerform,
+) -> A =
+    """Uses a state over a connection."""
+    unIO(bracket(_listener(), close, listener => withAsync(
+        acidServer_(allows, listener, acid),
+        _ => socketPort(listener).__bind__(port => bracket(
+            openRemoteState(authenticate, "127.0.0.1", port, Total(0)),
+            closeAcidState,
+            use,
+        )),
+    )) `finally_` closeAcidState(acid))
+
+
+def test_a_remote_state(tmp_path: T.Any) -> None:
+    @do
+    async def using(remote: AcidState[Total]) -> IO[T.List[int]]:
+        a = await update(remote, add(3))
+        b = await query(remote, total())
+        await createCheckpoint(remote)
+        await createArchive(remote)
+        await groupUpdates(remote, [add(1)] * 50)
+        c = await query(remote, total())
+        return IO.__pure__([a, b, c])
+
+    directory = str(tmp_path)
+    assert serving(unIO(openLocalStateFrom(directory, Total(0))), using) == [3, 3, 53]
+    assert (tmp_path / "Archive").exists()
+    acid = unIO(openLocalStateFrom(directory, Total(0)))
+    assert unIO(query(acid, total())) == 53
+    unIO(closeAcidState(acid))
+
+
+def test_many_at_once() -> None:
+    use = remote => forConcurrently_(range(1, 6), n => (
+        mapM_(_ => update(remote, add(n)), range(20))
+    )).__bind__(_ => query(remote, total()))
+    assert serving(unIO(openMemoryState(Total(0))), use) == 300
+
+
+def test_an_event_that_fails() -> None:
+    def using(remote: AcidState[Total]) -> IO[int]:
+        assert (
+            raised(() => unIO(update(remote, divide(0))))
+            `isinstance` RemoteConnectionError
+        )
+        assert (
+            raised(() => unIO(query(remote, divided(0))))
+            `isinstance` RemoteConnectionError
+        )
+        return update(remote, add(1))
+
+    assert serving(unIO(openMemoryState(Total(0))), using) == 1
+
+
+def test_a_shared_secret() -> None:
+    allows = sharedSecretCheck(frozenset({b"open", b"sesame"}))
+    assert serving(
+        unIO(openMemoryState(Total(0))),
+        update$(?, add(1)),
+        allows,
+        sharedSecretPerform(b"sesame"),
+    ) == 1
+    assert raised(() => serving(
+        unIO(openMemoryState(Total(0))),
+        update$(?, add(1)),
+        allows,
+        sharedSecretPerform(b"guess"),
+    )) `isinstance` AuthenticationError
+
+
+def test_after_closing() -> None:
+    def using(remote: AcidState[Total]) -> IO[None]:
+        unIO(closeAcidState(remote))
+        assert raised(() => unIO(update(remote, add(1)))) `isinstance` AcidStateClosed
+        assert raised(() => unIO(query(remote, total()))) `isinstance` AcidStateClosed
+        return IO.__pure__(None)
+
+    assert serving(unIO(openMemoryState(Total(0))), using) is None
+
+
+def test_a_connection_that_is_lost() -> None:
+    """A query is asked again on the next connection, but an update isn't."""
+    acid = unIO(openMemoryState(Total(7)))
+    sockets: T.List[Socket] = []
+
+    @do
+    async def connecting(port: int) -> IO[CommChannel]:
+        s = await socket(AF_INET, Stream, defaultProtocol)
+        await connect(s, SockAddrInet(port, LOCALHOST))
+        await IO(() => sockets.append(s))
+        # the first connection doesn't pass anything on
+        silent = len(sockets) in (1, 3)
+        return IO.__pure__(CommChannel(
+            (_ => IO.__pure__(())) if silent else sendAll$(s),
+            (_ => threadDelay(100_000).__fmap__(const(b""))) if silent else recv$(s),
+            close(s),
+        ))
+
+    @do
+    async def losing() -> IO[(int; int)]:
+        listener = await _listener()
+        server = await async_(acidServer_(skipAuthenticationCheck, listener, acid))
+        port = await socketPort(listener)
+        remote = await processRemoteState(connecting(port), Total(0))
+        n = await query(remote, total())
+        connections = len(sockets)
+        await closeAcidState(remote)
+        await cancel(server)
+        await close(listener)
+        return IO.__pure__((n, connections))
+
+    assert unIO(losing()) == (7, 2)
+
+    @do
+    async def silent_server() -> IO[T.Any]:
+        listener = await _listener()
+        port = await socketPort(listener)
+        remote = await processRemoteState(connecting(port), Total(0))
+        return (
+            (update(remote, add(1)) `finally_` closeAcidState(remote))
+            `finally_` close(listener)
+        )
+
+    assert raised(() => unIO(silent_server())) `isinstance` RemoteConnectionError

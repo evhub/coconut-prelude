@@ -1,0 +1,25 @@
+"""
+Text.Digestive (the digestive-functors package): forms in web pages, that are
+described once and used both for showing them and for checking what's sent.
+Text.Digestive.Form has the parts of forms, and Text.Digestive.View what to do
+with them.
+
+    data User(name: str, age: int)
+
+    userForm = record(
+        User,
+        name=text() |> check$("Name can't be empty", bool),
+        age=stringRead(int, "Age isn't a number"),
+    )
+"""
+
+import prelude.Text.Digestive.Form as _Form
+import prelude.Text.Digestive.Ref as _Ref
+import prelude.Text.Digestive.Types as _Types
+import prelude.Text.Digestive.View as _View
+from prelude.Text.Digestive.Form import *  # NOQA (re-exported)
+from prelude.Text.Digestive.Ref import *  # NOQA (re-exported)
+from prelude.Text.Digestive.Types import *  # NOQA (re-exported)
+from prelude.Text.Digestive.View import *  # NOQA (re-exported)
+
+__all__ = [*_Form.__all__, *_Ref.__all__, *_Types.__all__, *_View.__all__]

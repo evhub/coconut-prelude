@@ -1,0 +1,81 @@
+"""
+Data.Acid.Repair: what to do if a state can't be opened, because the end of a
+log is broken: the entries before that are kept. What was there is still in
+files that end in .bak.
+"""
+
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Data.Acid.Archive import defaultArchiver, packEntries, readEntries
+from prelude.Data.Acid.Common import Serialiser
+from prelude.Data.Acid.Log import LogKey, _read_file, _write_file, findLogFiles
+from prelude.base.do_notation import do
+from prelude.base.types import Left
+from prelude.System.Directory import doesFileExist, renameFile
+
+
+#: (the entries aren't decoded, so their types don't matter)
+_as_bytes: Serialiser[bytes] = Serialiser(ident, _ => Left("not decoded"))
+
+
+def _backup(path: str, n: int) -> IO[str] =
+    """The first name for a backup that's free."""
+    doesFileExist(name).__bind__(
+        taken => _backup(path, n + 1) if taken else IO.__pure__(name)
+    ) where:
+        name = f"{path}.bak" + (f".{n}" if n else "")
+
+
+def _drop(path: str) -> IO[Unit] = _backup(path, 0).__bind__(renameFile$(path))
+
+
+@do
+async def repairFile(path: str) -> IO[Unit]:
+    """
+    repairFile :: FilePath -> IO ()
+    -- leaves only the entries before the first that's broken
+    """
+    entries = await IO(() => readEntries(_read_file(path)).entries)
+    fixed = path + ".repaired"
+    await IO(() => _write_file(fixed, packEntries(entries)))
+    await _drop(path)
+    return renameFile(fixed, path)
+
+
+def _is_broken(path: str) -> bool =
+    readEntries(_read_file(path)).problem `isinstance` Just
+
+
+@do
+async def _repair_log(key: LogKey[bytes]) -> IO[Unit]:
+    paths = [path for _, path in await findLogFiles(key)]
+    broken = await IO(() => list(dropwhile(path => not _is_broken(path), paths)))
+    # (what's after the first broken entry can't be used without it)
+    await mapM_(_drop, broken[:0:-1])
+    return mapM_(repairFile, broken[:1])
+
+
+def repairEvents(directory: str) -> IO[Unit] =
+    """
+    repairEvents :: FilePath -> IO ()
+    -- the events before the first that's broken; the files after it are only
+    --  backups then
+    """
+    _repair_log(LogKey(directory, "events", _as_bytes, defaultArchiver))
+
+
+@do
+async def repairCheckpoints(directory: str) -> IO[Unit]:
+    """
+    repairCheckpoints :: FilePath -> IO ()
+    -- every checkpoint that isn't broken: any one of them is enough, together
+    --  with the events after it
+    """
+    files = await findLogFiles(
+        LogKey(directory, "checkpoints", _as_bytes, defaultArchiver)
+    )
+    return mapM_(repairFile, [path for _, path in files])
+
+
+__all__ = ["repairFile", "repairEvents", "repairCheckpoints"]

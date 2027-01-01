@@ -1,0 +1,87 @@
+"""
+Data.Acid.Memory: a state that's only in memory, for tests, or for trying out
+what a program does without changing its real state.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Right, Unit
+from prelude.Data.Acid.Abstract import AcidState, Outcome
+from prelude.Data.Acid.Common import (
+    Tagged,
+    Update,
+    _event_of,
+    _step,
+    acidEvents,
+    runUpdate,
+)
+from prelude.Data.Acid.Core import Core, closeCore, mkCore, modifyCoreState
+from prelude.Data.Acid.Local import _encoding, _known, _query_cold, _query_hot
+from prelude.Data.IORef import IORef, newIORef, writeIORef
+
+
+data MemoryState[S](localCore: Core[S], localCopy: IORef[S]):
+    """data MemoryState st"""
+
+    def __repr__(self) -> str = "<MemoryState>"
+
+
+def _schedule(
+    memory: MemoryState[T.Any],
+    step: T.Any -> (T.Any; T.Any),
+    encode: T.Any -> T.Any,
+    done: Outcome[T.Any],
+) -> IO[Unit] =
+    modifyCoreState(memory.localCore, s => _after(memory, *step(s))).__bind__(
+        result => IO(() => encode(result)).__bind__(x => done(Right(x)))
+    )
+
+
+def _after(memory: MemoryState[T.Any], result: T.Any, s: T.Any) -> IO[(T.Any; T.Any)] =
+    writeIORef(memory.localCopy, s).__fmap__(const((s, result)))
+
+
+def _schedule_hot(
+    memory: MemoryState[T.Any],
+    m: Update[T.Any, T.Any],
+    done: Outcome[T.Any],
+) -> IO[Unit] =
+    IO(() => _known(memory.localCore, _event_of(m, Update))).__bind__(
+        _ => _schedule(memory, runUpdate$(m), ident, done)
+    )
+
+
+def _schedule_cold(
+    memory: MemoryState[T.Any],
+    tagged: Tagged,
+    done: Outcome[bytes],
+) -> IO[Unit] =
+    IO(() => (_step(methods, tagged), _encoding(methods, tagged))).__bind__(
+        def ((step, encode)) => _schedule(memory, step, encode, done)
+    ) where:
+        methods = memory.localCore.coreMethods
+
+
+def openMemoryState[S](initial: S) -> IO[AcidState[S]] =
+    """
+    openMemoryState :: IsAcidic st => st -> IO (AcidState st)
+    """
+    mkCore(acidEvents(initial), initial).__bind__(
+        core => newIORef(initial).__fmap__(MemoryState$(core) ..> _acid_state)
+    )
+
+
+def _acid_state(memory: MemoryState[T.Any]) -> AcidState[T.Any] = AcidState(
+    scheduleWith=_schedule_hot$(memory),
+    scheduleColdWith=_schedule_cold$(memory),
+    queryWith=_query_hot$(memory.localCopy),
+    queryCold=_query_cold$(memory.localCore.coreMethods, memory.localCopy),
+    checkpoint=IO.__pure__(()),
+    archive=IO.__pure__(()),
+    close=closeCore(memory.localCore),
+    acidSubState=memory,
+)
+
+
+__all__ = ["openMemoryState"]

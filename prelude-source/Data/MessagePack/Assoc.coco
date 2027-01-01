@@ -1,0 +1,14 @@
+"""
+Data.MessagePack.Assoc (the msgpack package): lists of pairs that are written
+as maps.
+"""
+
+
+data Assoc[A](unAssoc: A):
+    """
+    newtype Assoc a = Assoc { unAssoc :: a }
+    -- Assoc([("b", 1), ("a", 2)]) keeps the order, and can have keys that a dict can't
+    """
+
+
+__all__ = ["Assoc"]

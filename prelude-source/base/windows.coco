@@ -107,15 +107,6 @@ _OPEN_ALWAYS = 4
 _FILE_ATTRIBUTE_NORMAL = 0x80
 
 
-__all__ = [
-    "is_pipe",
-    "can_read",
-    "is_closed",
-    "open_appending",
-    "write_report",
-]
-
-
 def dns_servers() -> str[]:
     """The addresses of the servers that Windows asks for the addresses of hosts."""
     ctypes: T.Any = _importlib.import_module("ctypes")
@@ -142,3 +133,52 @@ def _addresses_in(raw: bytes, base: int, start: int) -> str[]:
     address = raw[start + pointer : start + pointer + 16].split(b"\0")[0].decode("ascii")
     others = _addresses_in(raw, base, following - base) if following else ()
     return [address, *others] if address else others
+
+
+def lock_file(fd: int, exclusive: bool) -> bool:
+    """
+    Locks a file, for this descriptor's owner alone or for those that share it,
+    without waiting: whether nobody else has it. Closing the file unlocks it.
+    """
+    if _os.name != "nt":
+        import fcntl
+        try:
+            fcntl.flock(
+                fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB
+            )
+        except BlockingIOError:
+            return False
+        return True
+    msvcrt: T.Any = _importlib.import_module("msvcrt")
+    ctypes: T.Any = _importlib.import_module("ctypes")
+    # (an OVERLAPPED: where the lock starts, which is the start of the file)
+    overlapped = ctypes.create_string_buffer(
+        2 * _struct.calcsize("P") + 8 + _struct.calcsize("P")
+    )
+    locked = ctypes.WinDLL("kernel32", use_last_error=True).LockFileEx(
+        ctypes.c_void_p(msvcrt.get_osfhandle(fd)),
+        _LOCKFILE_FAIL_IMMEDIATELY | (_LOCKFILE_EXCLUSIVE_LOCK if exclusive else 0),
+        0,
+        1,
+        0,
+        overlapped,
+    )
+    if not locked and ctypes.get_last_error() != _ERROR_LOCK_VIOLATION:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return bool(locked)
+
+
+_LOCKFILE_FAIL_IMMEDIATELY = 1
+_LOCKFILE_EXCLUSIVE_LOCK = 2
+_ERROR_LOCK_VIOLATION = 33
+
+
+__all__ = [
+    "is_pipe",
+    "can_read",
+    "is_closed",
+    "open_appending",
+    "write_report",
+    "dns_servers",
+    "lock_file",
+]

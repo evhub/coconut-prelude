@@ -1,0 +1,487 @@
+"""Tests of Data.Acid (some are the acid-state package's own)."""
+
+import os
+import threading
+import typing as T
+
+import pytest
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import ErrorCall, Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent import killThread
+from prelude.Control.Concurrent.Async import forConcurrently_
+from prelude.Control.Concurrent.MVar import takeMVar
+from prelude.Control.Monad.Reader import asks
+from prelude.Control.Monad.State.Class import get, gets, modify, put
+from prelude.Data.Acid import (
+    AcidState,
+    Query,
+    Update,
+    acidEvent,
+    closeAcidState,
+    createArchive,
+    createCheckpoint,
+    liftQuery,
+    openLocalState,
+    openLocalStateFrom,
+    query,
+    update,
+)
+from prelude.Data.Acid.Advanced import (
+    Archiver, acidEventAs, defaultArchiver, groupUpdates, scheduleUpdate, update_,
+)
+from prelude.Data.Acid.Abstract import queryCold, scheduleColdUpdate
+from prelude.Data.Acid.Archive import Entries, entriesToList, packEntries, readEntries
+from prelude.Data.Acid.CRC import crc16
+from prelude.Data.Acid.Local import (
+    StateIsLocked,
+    createCheckpointAndClose,
+    defaultSerialisationLayer,
+    mkCheckpointsLogKey,
+    mkEventsLogKey,
+    openLocalStateWithSerialiser,
+    prepareLocalStateFrom,
+)
+from prelude.Data.Acid.Log import (
+    askCurrentEntryId,
+    closeFileLog,
+    findLogFiles,
+    newestEntry,
+    openFileLog,
+    rollbackTo,
+    rollbackWhile,
+)
+from prelude.Data.Acid.Memory import openMemoryState
+from prelude.Data.Acid.Repair import repairCheckpoints, repairEvents
+import prelude.Data.Acid.Memory.Pure as Pure
+from prelude.Data.SafeCopy import deriveSafeCopy, extension, safePut
+from prelude.Data.Serialize import runPut
+from prelude.tests.helpers import raised
+
+
+data Counter(n: int)
+
+
+@acidEvent
+@do
+async def increment(by: int = 1) -> Update[Counter, int]:
+    before = await get
+    await put(Counter(before.n + by))
+    return gets(.n)
+
+
+@acidEvent
+def current() -> Query[Counter, int] = Query(asks(.n))
+
+@acidEvent
+def breaking() -> Update[Counter, Unit] = Update(modify(s => Counter(s.n // 0)))
+
+
+@acidEvent
+@do
+async def twice(by: int) -> Update[Counter, int]:
+    """Events can use others, and queries."""
+    await increment(by)
+    await increment(by)
+    return liftQuery(current())
+
+
+@pytest.fixture(autouse=True)
+def no_threads_left() -> T.Iterator[None]:
+    """Everything that writes a log stops when it's closed, or couldn't be opened."""
+    before = set(threading.enumerate())
+    yield
+    new = [t for t in threading.enumerate() if t not in before]
+    consume(t.join(5) for t in new)
+    assert not any(t.is_alive() for t in new)
+
+
+def opened(directory: T.Any, initial: int = 0) -> AcidState[Counter] =
+    unIO(openLocalStateFrom(str(directory), Counter(initial)))
+
+
+def value_in(directory: T.Any) -> int:
+    acid = opened(directory)
+    n = unIO(query(acid, current()))
+    unIO(closeAcidState(acid))
+    return n
+
+
+def test_a_state_is_still_there_later(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    assert unIO(query(acid, current())) == 0
+    assert unIO(update(acid, increment())) == 1
+    assert unIO(update(acid, increment(by=5))) == 6
+    assert unIO(update(acid, twice(2))) == 10
+    assert unIO(query(acid, current())) == 10
+    unIO(closeAcidState(acid))
+    assert value_in(tmp_path) == 10
+    # and if it isn't closed (but what holds the lock has gone)
+    again = opened(tmp_path)
+    assert unIO(update(again, increment())) == 11
+    unIO(again.acidSubState.localLock |> (lock => IO(() => lock._release())))
+    assert value_in(tmp_path) == 11
+    unIO(killThread(again.acidSubState.localEvents.logThread))
+    unIO(killThread(again.acidSubState.localCheckpoints.logThread))
+
+
+def test_an_update_that_fails(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(update(acid, increment()))
+    assert raised(() => unIO(update(acid, breaking()))) `isinstance` ZeroDivisionError
+    assert unIO(update(acid, increment())) == 2
+    unIO(closeAcidState(acid))
+    assert value_in(tmp_path) == 2
+
+
+def test_only_events_can_be_done(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    plain: Update[Counter, Unit] = Update(modify(s => Counter(s.n + 1)))
+    assert raised(() => unIO(update(acid, plain))) `isinstance` TypeError
+    assert (
+        raised(() => unIO(update(acid, increment().__fmap__((.+1)))))
+        `isinstance` TypeError
+    )
+    assert (
+        raised(() => unIO(update(acid, T.cast(T.Any, current())))) `isinstance` TypeError
+    )
+    with pytest.raises(TypeError, match="annotated"):
+        acidEvent(def (x: int) -> int => x)
+    # another state's events
+    assert (
+        raised(() => unIO(update(acid, T.cast(T.Any, insertKey("a", "b")))))
+        `isinstance` ErrorCall
+    )
+    unIO(closeAcidState(acid))
+
+
+def test_closing(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(closeAcidState(acid))
+    assert "Core closed" in str(raised(() => unIO(update(acid, increment()))))
+    assert "Core closed" in str(raised(() => unIO(closeAcidState(acid))))
+
+
+def test_the_state_is_locked(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    assert raised(() => opened(tmp_path)) `isinstance` StateIsLocked
+    unIO(closeAcidState(acid))
+    assert value_in(tmp_path) == 0
+
+
+def test_many_threads(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(forConcurrently_(range(8), _ => groupUpdates(acid, [increment()] * 25)))
+    assert unIO(query(acid, current())) == 200
+    unIO(closeAcidState(acid))
+    assert value_in(tmp_path) == 200
+
+
+def test_scheduling(tmp_path: T.Any) -> None:
+    @do
+    async def scheduling(acid: AcidState[Counter]) -> IO[T.List[int]]:
+        first = await scheduleUpdate(acid, increment())
+        second = await scheduleUpdate(acid, increment())
+        b = await takeMVar(second)
+        a = await takeMVar(first)
+        c = await update_(acid, increment())
+        return IO.__pure__([a, b, c])
+
+    acid = opened(tmp_path)
+    assert unIO(scheduling(acid)) == [1, 2, 3]
+    unIO(groupUpdates(acid, []))
+    unIO(closeAcidState(acid))
+
+
+# Checkpoints:
+
+
+def checkpoints(directory: T.Any) -> int:
+    log = unIO(
+        openFileLog(
+            mkCheckpointsLogKey(str(directory), defaultSerialisationLayer(Counter))
+        )
+    )
+    n = unIO(askCurrentEntryId(log))
+    unIO(closeFileLog(log))
+    return n
+
+
+def written_by(directory: T.Any, action: AcidState[Counter] -> IO[T.Any]) -> int:
+    """How many checkpoints an action and createCheckpointAndClose write."""
+    before = checkpoints(directory)
+    acid = opened(directory)
+    unIO(action(acid))
+    unIO(createCheckpointAndClose(acid))
+    return checkpoints(directory) - before
+
+
+def _increment(acid: AcidState[Counter]) -> IO[T.Any] = update(acid, increment())
+
+
+def test_a_checkpoint_when_closing(tmp_path: T.Any) -> None:
+    """As in acid-state's CheckpointSpec."""
+    new = [str(tmp_path / str(i)) for i in range(6)]
+    # when there were events, or not
+    assert written_by(new[0], _increment) == 1
+    assert value_in(new[0]) == 1
+    assert written_by(new[1], _ => IO.__pure__(())) == 1
+    reopened = opened(new[1], 42)
+    assert unIO(query(reopened, current())) == 0
+    unIO(closeAcidState(reopened))
+    # the one that was read is written again, since it may have an old version
+    assert written_by(new[0], _ => IO.__pure__(())) == 1
+    assert value_in(new[0]) == 1
+    # but there's none right after createCheckpoint
+    assert written_by(new[2], acid => _increment(acid) `seq` createCheckpoint(acid)) == 1
+    assert value_in(new[2]) == 1
+    assert written_by(
+        new[3],
+        acid => _increment(acid) `seq` createCheckpoint(acid) `seq` createCheckpoint(
+            acid
+        ),
+    ) == 2
+    assert written_by(
+        new[4],
+        acid => _increment(acid) `seq` createCheckpoint(acid) `seq` _increment(acid),
+    ) == 2
+    assert value_in(new[4]) == 2
+    assert [
+        written_by(new[5], acid => _increment(acid) `seq` createCheckpoint(acid))
+        for _ in range(3)
+    ] == [1, 1, 1]
+    assert value_in(new[5]) == 3
+
+
+def seq(a: IO[T.Any], b: IO[T.Any]) -> IO[T.Any] = a.__bind__(_ => b)
+
+
+def test_archives(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(mapM_(_ => update(acid, increment()), range(3)))
+    unIO(createArchive(acid))
+    assert not (tmp_path / "Archive").exists()  # (there's no checkpoint)
+    unIO(createCheckpoint(acid))
+    unIO(update(acid, increment()))
+    unIO(createArchive(acid))
+    archived = sorted(os.listdir(tmp_path / "Archive"))
+    assert "events-0000000000.log" in archived
+    assert "events-0000000003.log" not in archived
+    unIO(closeAcidState(acid))
+    assert value_in(tmp_path) == 4
+
+
+def test_preparing(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(update(acid, increment()))
+    unIO(createCheckpoint(acid))
+    ready = unIO(prepareLocalStateFrom(str(tmp_path), Counter(0)))
+    unIO(update(acid, increment()))
+    assert raised(() => unIO(ready)) `isinstance` StateIsLocked
+    unIO(closeAcidState(acid))
+    after = unIO(ready)
+    assert unIO(query(after, current())) == 2
+    unIO(closeAcidState(after))
+
+
+# A state with a version:
+
+
+data KeyValue_v0(store: T.List[(str; str)])
+
+@deriveSafeCopy(1, extension(KeyValue_v0, old => KeyValue(frozendict(old.store))))
+data KeyValue(store: T.Mapping[str, str])
+
+
+@acidEvent
+@do
+async def insertKey(key: str, value: str) -> Update[KeyValue, Unit]:
+    kv = await get
+    return put(KeyValue(fd{**kv.store, key: value}))
+
+
+@acidEvent
+def lookupKey(key: str) -> Query[KeyValue, Maybe[str]] = Query(
+    asks(kv => Just(kv.store[key]) if key in kv.store else nothing)
+)
+
+
+@acidEventAs("Main.InsertOld")
+def insertOld(key: str) -> Update[KeyValue_v0, Unit] =
+    Update(modify(kv => KeyValue_v0([(key, "old"), *kv.store])))
+
+
+def test_migrating_a_state(tmp_path: T.Any) -> None:
+    old = unIO(openLocalStateFrom(str(tmp_path), KeyValue_v0([])))
+    unIO(update(old, insertOld("a")))
+    unIO(createCheckpointAndClose(old))
+    acid = unIO(openLocalStateFrom(str(tmp_path), KeyValue(fd{})))
+    assert unIO(query(acid, lookupKey("a"))) == Just("old")
+    unIO(update(acid, insertKey("b", "new")))
+    assert unIO(query(acid, lookupKey("b"))) == Just("new")
+    assert unIO(query(acid, lookupKey("c"))) == nothing
+    unIO(closeAcidState(acid))
+
+
+def test_an_event_that_is_gone(tmp_path: T.Any) -> None:
+    old = unIO(openLocalStateFrom(str(tmp_path), KeyValue_v0([])))
+    unIO(update(old, insertOld("a")))
+    unIO(closeAcidState(old))
+    # there's no checkpoint, so its event is needed, but it's not one of a KeyValue's
+    problem = raised(() => unIO(openLocalStateFrom(str(tmp_path), KeyValue(fd{}))))
+    assert "This method is required but not available: 'Main.InsertOld'" in str(problem)
+    # that didn't leave it locked
+    unIO(closeAcidState(unIO(openLocalStateFrom(str(tmp_path), KeyValue_v0([])))))
+
+
+def test_events_as_bytes() -> None:
+    tag = f"{__name__}.increment"
+    arguments = bytes(4) + runPut(safePut(5, int))
+    acid = unIO(openMemoryState(Counter(1)))
+    result = unIO(scheduleColdUpdate(acid, (tag, arguments)).__bind__(takeMVar))
+    assert result == runPut(safePut(6, int))
+    assert unIO(queryCold(acid, (f"{__name__}.current", bytes(4)))) == result
+
+
+def test_the_default_directory(tmp_path: T.Any, monkeypatch: T.Any) -> None:
+    monkeypatch.chdir(tmp_path)
+    acid = unIO(openLocalState(Counter(0)))
+    unIO(closeAcidState(acid))
+    assert (tmp_path / "state" / "Counter" / "events-0000000000.log").exists()
+
+
+# Without files:
+
+
+def test_memory() -> None:
+    acid = unIO(openMemoryState(Counter(0)))
+    assert unIO(update(acid, increment(3))) == 3
+    assert raised(() => unIO(update(acid, breaking()))) `isinstance` ZeroDivisionError
+    unIO(createCheckpoint(acid) `seq` createArchive(acid))
+    assert unIO(query(acid, current())) == 3
+    unIO(closeAcidState(acid))
+    assert "Core closed" in str(raised(() => unIO(update(acid, increment()))))
+
+
+def test_pure() -> None:
+    acid = Pure.openAcidState(Counter(1))
+    after, n = Pure.update(acid, increment(4))
+    assert n == 5
+    assert Pure.query(Pure.update_(after, twice(1)), current()) == 7
+    assert Pure.query(acid, current()) == 1
+
+
+# Files:
+
+
+def test_crc16() -> None:
+    assert crc16(b"") == 0
+    assert crc16(b"123456789") == 0x906e
+
+
+def test_the_format(tmp_path: T.Any) -> None:
+    """As acid-state 0.17 writes it: the size, the checksum, and a pair of ByteStrings."""
+    old = unIO(openLocalStateFrom(str(tmp_path), KeyValue_v0([])))
+    unIO(update(old, insertOld("k")))
+    unIO(closeAcidState(old))
+    text = bytes(8) + bytes(7) + b"\1k"
+    event = bytes(4) + text
+    entry = (
+        bytes(4)
+        + bytes(4) + (14).to_bytes(8, "big") + b"Main.InsertOld"
+        + bytes(4) + len(event).to_bytes(8, "big") + event
+    )
+    assert (tmp_path / "events-0000000000.log").read_bytes() == (
+        len(entry).to_bytes(8, "little") + crc16(entry).to_bytes(2, "little") + entry
+    )
+    assert (tmp_path / "events.version").read_text() == "0.17.0"
+
+
+def test_archive() -> None:
+    entries = [b"", b"a", bytes(1000)]
+    packed = packEntries(entries)
+    assert readEntries(packed) == Entries(entries)
+    assert entriesToList(readEntries(packed)) == entries
+    broken = readEntries(packed[:-1])
+    assert broken.entries == entries[:2]
+    assert raised(() => entriesToList(broken)) `isinstance` ErrorCall
+    changed = readEntries(packed[:10] + packed[10:-1] + b"\1")
+    assert changed.entries == entries[:2]
+    assert readEntries(packed + b"abc").problem == Just(
+        f"Invalid entry at byte {len(packed)}"
+    )
+    many = [bytes([i % 256]) for i in range(5000)]
+    assert entriesToList(readEntries(packEntries(many))) == many
+
+
+def test_repairing(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(mapM_(_ => update(acid, increment()), range(3)))
+    unIO(createCheckpoint(acid))
+    unIO(update(acid, increment()))
+    unIO(update(acid, increment()))
+    unIO(closeAcidState(acid))
+    broken = tmp_path / "events-0000000003.log"
+    broken.write_bytes(broken.read_bytes()[:-3])
+    assert "Invalid entry" in str(raised(() => opened(tmp_path)))
+    unIO(repairEvents(str(tmp_path)))
+    unIO(repairCheckpoints(str(tmp_path)))
+    assert (tmp_path / "events-0000000003.log.bak").exists()
+    assert value_in(tmp_path) == 4
+    # nothing needs to be repaired now
+    unIO(repairEvents(str(tmp_path)))
+    assert not (tmp_path / "events-0000000003.log.bak.1").exists()
+
+
+def test_rolling_back(tmp_path: T.Any) -> None:
+    acid = opened(tmp_path)
+    unIO(mapM_(n => update(acid, increment(n)), [1, 2, 3, 4, 5]))
+    unIO(closeAcidState(acid))
+    key = mkEventsLogKey(str(tmp_path), defaultSerialisationLayer(Counter))
+    unIO(rollbackTo(key, 4))
+    assert value_in(tmp_path) == 10
+    is_two = event => event[1].endswith(b"\2")
+    unIO(rollbackWhile(key, event => not is_two(event)))
+    assert unIO(newestEntry(key)).__fmap__(is_two) == Just(True)
+    assert value_in(tmp_path) == 3
+    unIO(rollbackTo(key, 0))
+    assert unIO(findLogFiles(key)) == []
+    assert unIO(newestEntry(key)) == nothing
+
+
+def test_another_archiver(tmp_path: T.Any) -> None:
+    flipped = bs => bytes(b ^ 0xff for b in bs)
+    hidden = Archiver(
+        defaultArchiver.archiveWrite ..> flipped, flipped ..> defaultArchiver.archiveRead
+    )
+    layer = defaultSerialisationLayer(Counter)._replace(archiver=hidden)
+    open_hidden = openLocalStateWithSerialiser(str(tmp_path), Counter(0), layer)
+    acid = unIO(open_hidden)
+    unIO(update(acid, increment(7)))
+    unIO(createCheckpoint(acid))
+    unIO(update(acid, increment(7)))
+    unIO(closeAcidState(acid))
+    again = unIO(open_hidden)
+    assert unIO(query(again, current())) == 14
+    unIO(closeAcidState(again))
+    assert raised(() => opened(tmp_path)) `isinstance` ErrorCall
+
+
+def test_a_disk_that_fails(tmp_path: T.Any, monkeypatch: T.Any) -> None:
+    """What wasn't written is reported to everybody who waits for it, and isn't there later."""
+    acid = opened(tmp_path)
+    unIO(update(acid, increment()))
+    working = os.fsync
+
+    def failing(fd: int) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(os, "fsync", failing)
+    assert raised(() => unIO(update(acid, increment()))) `isinstance` OSError
+    monkeypatch.setattr(os, "fsync", working)
+    assert raised(() => unIO(update(acid, increment()))) `isinstance` OSError
+    assert unIO(query(acid, current())) == 1
+    assert raised(() => unIO(closeAcidState(acid))) `isinstance` OSError
+    assert value_in(tmp_path) == 1

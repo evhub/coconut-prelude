@@ -1,0 +1,486 @@
+"""Tests of Text.Digestive, most of them from the digestive-functors package's own."""
+
+import typing as T
+
+from prelude import (
+    Just, Maybe, Unit, bind, \fmap, liftA2, maybe, nothing, pure, seqM, show, unIO,
+)
+from prelude.base.do_notation import do
+from prelude.base.operators import operator >=>
+from prelude.Control.Monad.Reader import asks, runReader
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Data.Time.Clock import secondsToDiffTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, hoursToTimeZone
+from prelude.Lucid import multiple_, renderText, strong_
+from prelude.Test.Hspec.Core.Formatters import silent
+from prelude.Test.Hspec.Core.Runner import defaultConfig, runSpec
+from prelude.Test.Hspec.Wai import shouldRespondWith
+from prelude.Text.Digestive import *  # NOQA (all of it is tested)
+from prelude.Text.Digestive import operator ~>
+from prelude.Text.Digestive.Form.Encoding import MultiPart, UrlEncoded
+from prelude.Text.Digestive.Lucid.Html5 import (
+    childErrorList,
+    errorList,
+    form,
+    inputCheckbox,
+    inputFile,
+    inputHidden,
+    inputPassword,
+    inputRadio,
+    inputSelect,
+    inputSelectGroup,
+    inputSelectWith,
+    inputSubmit,
+    inputText,
+    inputTextArea,
+    inputWithType,
+    label,
+)
+from prelude.Text.Digestive.Scotty import runForm
+from prelude.Text.Read import readMaybe
+from prelude.tests.helpers import raised
+import prelude.Test.Hspec as H
+import prelude.Test.Hspec.Wai as W
+import prelude.Web.Scotty as S
+
+
+union Type:
+    data Water()
+    data Fire()
+    data Leaf()
+    data Rock()
+
+
+data Pokemon(
+    name: str,
+    level: Maybe[int],
+    type: Type,
+    weakness: T.List[Type],
+    rare: bool,
+)
+
+
+data Caught(pokemon: Pokemon, ball: str)
+
+data Product(id: str, name: str)
+
+data Order(product: Product, quantity: int)
+
+
+TYPES = [(Water(), "Water"), (Fire(), "Fire"), (Leaf(), "Leaf"), (Rock(), "Rock")]
+
+
+def is_pokemon(name: str) -> Result[str, str] =
+    Error(f"{name} is not a pokemon!") if name in ("dog", "cat") else Success(name)
+
+
+levelForm: Form[str, Maybe[int]] = (
+    optionalStringRead(int, "Cannot parse level")
+    |> check$("Level should be at least 1", n => maybe(True, (.>1), n))
+    |> checkM$("This pokemon will not obey you!", n => (
+        asks(top => maybe(True, (<=)$(?, top), n))
+    ))
+)
+
+pokemonForm: Form[str, Pokemon] = record(
+    Pokemon,
+    name=validate(is_pokemon, text()),
+    level=levelForm,
+    type=choice(TYPES),
+    weakness=choiceMultiple(TYPES),
+    rare=bool_(),
+)
+
+catchForm: Form[str, Caught] = check(
+    "You need a better ball",
+    x => not x.pokemon.rare or x.ball in ("Ultra", "Master"),
+    record(
+        Caught,
+        pokemon=pokemonForm,
+        ball=choice([(b, b) for b in ("Poke", "Great", "Ultra", "Master")]),
+    ),
+)
+
+SECTOR9 = Product("s9_ao", "Sector 9 Agent Orange")
+EARTHWING = Product("ew_br", "Earthwing Belly Racer")
+COMET = Product("cm_gs", "Comet Grease Shark")
+
+
+def productForm(default: Maybe[Product]) -> Form[str, Product] =
+    monadic(
+        asks(
+            products => choiceWith(
+                [(p.id, (p, p.name)) for p in T.cast(T.List[Product], products)], default
+            )
+        )
+    )
+
+
+def orderForm(default: Maybe[Order]) -> Form[str, Order] = record(
+    Order,
+    product=productForm(\fmap(.product, default)),
+    quantity=stringRead(int, "Can't parse", \fmap(.quantity, default)),
+)
+
+
+def ordersForm(default: Maybe[(str; T.List[Order])]) -> Form[str, (str; T.List[Order])] =
+    liftA2(
+        (,),
+        disable("name" ~> text(\fmap(.[0], default))),
+        ("orders" ~> listOf(orderForm, \fmap(.[1], default))).__fmap__(ident),
+    )
+
+
+def env(sent: T.Any[]) -> T.Any =
+    """What's sent for a form."""
+    _ => pure(path => pure([
+        TextInput(x) if x `isinstance` str else x
+        for k, x in sent if k == fromPath(path)
+    ]))
+
+
+def training(m: T.Any) -> T.Any = runReader(m, 20)
+
+def shopping(m: T.Any) -> T.Any = runReader(m, [SECTOR9, EARTHWING, COMET])
+
+def plainly(m: T.Any) -> T.Any = runIdentity(m)
+
+
+def posting(run: T.Any -> T.Any, a_form: Form, *sent: T.Any) -> T.Any =
+    run(postForm("f", a_form, env(sent)))
+
+
+def selection(choices: T.Any) -> T.Any =
+    [(name, shown) for name, shown, chosen in choices if chosen][0]
+
+
+CHARMANDER = Pokemon("charmander", Just(5), Fire(), [Water(), Rock()], False)
+
+
+def test_post() -> None:
+    sent = [("f.name", "charmander"), ("f.level", "5"), ("f.type", "type.1"),
+            ("f.weakness", "0"), ("f.weakness", "weakness.3")]
+    assert posting(training, pokemonForm, *sent)[1] == Just(CHARMANDER)
+    assert posting(
+        training, pokemonForm, *[(k, x) for k, x in sent if k != "f.level"]
+    )[1] == Just(CHARMANDER._replace(level=nothing))
+    assert posting(training, pokemonForm, *sent, ("f.rare", "on"))[1] == Just(
+        CHARMANDER._replace(rare=True)
+    )
+    nested = [("f.pokemon" + k[1:], x) for k, x in sent]
+    assert posting(training, catchForm, *nested, ("f.ball", "ball.2"))[1] == Just(
+        Caught(CHARMANDER, "Ultra")
+    )
+    view, caught = posting(training, catchForm, *nested, ("f.pokemon.rare", "on"))
+    assert (caught, errors("", view)) == (nothing, ["You need a better ball"])
+
+
+def test_errors() -> None:
+    def errors_of(*sent: T.Any) -> T.Any = childErrors(
+        "", posting(training, pokemonForm, *sent)[0]
+    )
+
+    assert errors_of(("f.name", "x"), ("f.level", "9000")) == [
+        "This pokemon will not obey you!"
+    ]
+    assert errors_of(("f.name", "dog")) == ["dog is not a pokemon!"]
+    assert errors_of(("f.name", "dog"), ("f.level", "0")) == [
+        "dog is not a pokemon!", "Level should be at least 1",
+    ]
+    view = posting(
+        training, catchForm, ("f.pokemon.level", "hah."), ("f.pokemon.type", "type.2")
+    )[0]
+    inside = subView("pokemon", view)
+    assert errors("level", inside) == childErrors("", inside) == ["Cannot parse level"]
+    assert errors("", inside) == []
+    assert selection(fieldInputChoice("type", inside)) == ("2", "Leaf")
+    assert fieldInputText("level", inside) == "hah."
+    assert \fmap(str.upper, view) |> errors$("pokemon.level") == ["CANNOT PARSE LEVEL"]
+    assert \fmap(str.upper, view) |> fieldInputChoice$("pokemon.type") |> selection == (
+        "2",
+        "LEAF",
+    )
+
+
+def test_validation() -> None:
+    integer = s => maybe(Error(["not an integer"]), Success, readMaybe(s, int))
+    even = n => Success(n) if n % 2 == 0 else Error("odd")
+    above = (least, n) => Success(n) if n > least else Error("too small")
+    both = "n" ~> validate(integer >=> conditions$([even, above$(10)]), text())
+    assert [
+        childErrors("", posting(plainly, both, ("f.n", s))[0])
+        for s in ("x", "9", "11", "12")
+    ] == [[["not an integer"]], [["odd", "too small"]], [["odd"]], []]
+    optional = "n" ~> validateOptional(integer, optionalString())
+    assert [posting(plainly, optional, ("f.n", s))[1] for s in ("", "8", "x")] == [
+        Just(nothing), Just(Just(8)), nothing,
+    ]
+    assert posting(plainly, "n" ~> stringRead(float, "no"), ("f.n", "4.323"))[1] == Just(
+        4.323
+    )
+
+
+def test_views() -> None:
+    view = training(getForm("f", catchForm))
+    assert [v.viewContext for v in subViews(view)] == [("pokemon",), ("ball",)]
+    assert len(subViews(subView("pokemon", view))) == 5
+    assert absoluteRef("level", subView("pokemon", view)) == "f.pokemon.level"
+    pokemon = training(getForm("f", pokemonForm))
+    assert [
+        raised(() => use(ref, pokemon)) `isinstance` Exception
+        for use, ref in [(fieldInputText, "type"), (fieldInputChoice, "rare"),
+                         (fieldInputBool, "name"), (fieldInputFile, "name"), (fieldInputText, "nope")]
+    ] == [True] * 5
+    missing = subView("nope", view)
+    assert errors("", missing) == []
+    assert raised(() => subViews(missing)) is not None
+    assert ("pokemon", "name") in debugViewPaths(view)
+    assert "Get" in show(view)
+
+
+def test_monadic_forms() -> None:
+    assert posting(
+        shopping, orderForm(nothing), ("f.product", "cm_gs"), ("f.quantity", "2")
+    )[1] == Just(Order(COMET, 2))
+    view = shopping(getForm("f", orderForm(Just(Order(EARTHWING, 10)))))
+    assert selection(fieldInputChoice("product", view)) == (
+        "ew_br",
+        "Earthwing Belly Racer",
+    )
+    assert fieldInputText("quantity", view) == "10"
+
+
+def test_lists() -> None:
+    view, orders = posting(
+        shopping,
+        ordersForm(nothing),
+        ("f.name", "Jasper"),
+        ("f.orders.indices", "0,10,x"),
+        ("f.orders.0.product", "cm_gs"),
+        ("f.orders.0.quantity", "2"),
+        ("f.orders.10.product", "f.orders.10.product.s9_ao"),
+        ("f.orders.10.quantity", "1"),
+    )
+    assert orders == Just(("Jasper", [Order(COMET, 2), Order(SECTOR9, 1)]))
+    items = listSubViews("orders", view)
+    assert [fieldInputText("quantity", v) for v in items] == ["2", "1"]
+    assert absoluteRef("quantity", items[1]) == "f.orders.10.quantity"
+
+    default = shopping(
+        getForm("f", ordersForm(Just(("Jasper", [Order(COMET, 2), Order(SECTOR9, 3)]))))
+    )
+    assert [
+        selection(fieldInputChoice("product", v))[0]
+        for v in listSubViews("orders", default)
+    ] == ["cm_gs", "s9_ao"]
+    assert fieldInputText("quantity", makeListSubView("orders", 7, default)) == ""
+    assert (viewDisabled("name", default), viewDisabled("orders", default)) == (
+        True,
+        False,
+    )
+    assert viewDisabled("a", plainly(getForm("f", "a" ~> disable(text()))))
+
+    wrong = posting(
+        shopping,
+        ordersForm(nothing),
+        ("f.orders.indices", "0,1"),
+        ("f.orders.1.quantity", "x"),
+    )[0]
+    assert wrong.viewErrors == [
+        (("orders", "0", "quantity"), "Can't parse"),
+        (("orders", "1", "quantity"), "Can't parse"),
+    ]
+    assert posting(
+        shopping, ordersForm(nothing), ("f.name", "J"), ("f.orders.indices", "")
+    )[1] == Just(("J", []))
+
+
+def test_choices() -> None:
+    groups = [("warm", [("r", "Red"), ("o", "Orange")]), ("cold", [("b", "Blue")])]
+    grouped = "c" ~> groupedChoice(groups, Just("b"))
+    view = plainly(getForm("f", grouped))
+    assert fieldInputChoiceGroup("c", view) == [
+        ("warm", [("0", "Red", False), ("1", "Orange", False)]),
+        ("cold", [("2", "Blue", True)]),
+    ]
+    assert [posting(plainly, grouped, ("f.c", s))[1] for s in ("f.c.1", "2", "9")] == [
+        Just("o"), Just("b"), Just("b"),
+    ]
+    several = "c" ~> groupedChoiceMultiple(groups, Just(["o", "b", "x"]))
+    assert [chosen for _, _, chosen in fieldInputChoice("c", plainly(getForm("f", several)))] == [
+        False, True, True,
+    ]
+    assert posting(plainly, several)[1] == Just([])
+    assert posting(plainly, several, ("f.c", "2"), ("f.c", "0"))[1] == Just(["b", "r"])
+    assert raised(() => choice([])) is not None
+    # names with dots, and one that another ends with
+    dotted = "c" ~> choiceWith([("b", (1, "")), ("a.b", (2, "")), ("c", (3, ""))])
+    assert [posting(plainly, dotted, ("f.c", s))[1] for s in ("f.c.b", "f.c.a.b", "a.b", "c")] == [
+        Just(1), Just(2), Just(2), Just(3),
+    ]
+    by_position = [choice_, choiceMultiple_, groupedChoice_, groupedChoiceMultiple_]
+    assert [
+        posting(plainly, "c" ~> f(xs, Just(i)), ("f.c", "1"))[1]
+        for f, xs, i in zip(
+            by_position, [groups[0][1]] * 2 + [groups] * 2, [1, [1], 1, [1]]
+        )
+    ] == [Just("o"), Just(["o"]), Just("o"), Just(["o"])]
+
+
+def test_files() -> None:
+    upload = record((name, photo) => (name, photo), name=text(), photo=file)
+    view, found = posting(
+        plainly, upload, ("f.name", "a"), ("f.photo", FileInput("a.png"))
+    )
+    assert found == Just(("a", Just("a.png")))
+    assert fieldInputFile("photo", view) == ["a.png"]
+    assert viewEncType(view) == MultiPart()
+    assert (
+        viewEncType(plainly(getForm("f", "xs" ~> listOf(_ => fileMultiple))))
+        == MultiPart()
+    )
+    assert viewEncType(training(getForm("f", catchForm))) == UrlEncoded()
+    assert (
+        posting(
+            plainly,
+            "xs" ~> fileMultiple,
+            ("f.xs", FileInput("a")),
+            ("f.xs", FileInput("b")),
+        )[1]
+        == Just(["a", "b"])
+    )
+
+
+def test_times() -> None:
+    day, tod = fromGregorian(2026, 12, 31), TimeOfDay(23, 5, 0)
+    local = localTimeFormlet("%F", "%H:%M")
+    sent = [("f.date", "2026-12-31"), ("f.time", "23:05")]
+    assert posting(plainly, local, *sent)[1] == Just(LocalTime(day, tod))
+    assert childErrors("", posting(plainly, local, ("f.date", "2026-12-32"), ("f.time", "1"))[0]) == [
+        "invalid date", "invalid time",
+    ]
+    assert childErrors("", posting(plainly, "d" ~> dateFormlet("%F"), ("f.d", "1" * 50))[0]) == [
+        "Not a valid date/time string"
+    ]
+    zoned = utcTimeFormlet$("%F", "%H:%M", hoursToTimeZone(2))
+    at = posting(plainly, zoned(), *sent)[1]
+    assert at == Just(UTCTime(day, secondsToDiffTime(21 * 3600 + 300)))
+    view = plainly(getForm("f", zoned(at)))
+    assert [fieldInputText(ref, view) for ref in ("date", "time")] == [
+        "2026-12-31",
+        "23:05",
+    ]
+    optional = optionalUtcTimeFormlet("%F", "%H:%M", hoursToTimeZone(2))
+    assert [
+        posting(plainly, optional, *xs)[1] for xs in (sent, sent[:1], [("f.date", "x")])
+    ] == [Just(at), Just(nothing), nothing]
+
+
+def test_refs() -> None:
+    assert makeRef("a.b é") == "df-612e6220c3a9"
+    assert list(makeRefs$[:3]) == ["0", "1", "2"]
+    assert (toPath("a..b."), fromPath(("a", "b"))) == (("a", "b"), "a.b")
+
+
+def test_result() -> None:
+    assert Success((.+1)).__ap__(Success(1)) == Success(2)
+    assert Error("a").__ap__(Error("b")) == Error("ab")
+    assert resultMapError(len, Error("abc")) == Error(3)
+    assert Success(1) `bind` (x => Success(x + 1)) == Success(2)
+
+
+data Signup(name: str, bio: str, color: str, terms: bool, secret: str)
+
+signupForm: Form[T.Any, Signup] = record(
+    Signup,
+    name=text() |> check$(strong_("Who?"), bool),
+    bio=text(Just("<script>")),
+    color=choice([("r", "Red & hot"), ("b", "Blue")], Just("b")),
+    terms=bool_(Just(True)),
+    secret=text(Just("s")),
+)
+
+
+def test_lucid() -> None:
+    view = plainly(getForm("f", signupForm))
+    rendered = html => renderText(html)
+    assert rendered(form(view, "/go", inputText("name", view))) == (
+        '<form method="POST" enctype="application/x-www-form-urlencoded" action="/go">'
+        + '<input type="text" id="f.name" name="f.name" value></form>'
+    )
+    assert rendered(inputTextArea(Just(2), nothing, "bio", view)) == (
+        '<textarea id="f.bio" name="f.bio" rows="2">&lt;script&gt;</textarea>'
+    )
+    assert rendered(inputSelect("color", view)) == (
+        '<select id="f.color" name="f.color"><option value="f.color.0">Red &amp; hot</option>'
+        + '<option value="f.color.1" selected="selected">Blue</option></select>'
+    )
+    assert rendered(inputRadio(True, "color", view)).endswith(
+        '<input type="radio" value="f.color.1" id="f.color.1" name="f.color" checked>'
+        + '<label for="f.color.1">Blue</label><br>'
+    )
+    assert rendered(inputCheckbox("terms", view)) == (
+        '<input type="checkbox" id="f.terms" name="f.terms" checked>'
+    )
+    assert [rendered(f("secret", view)) for f in (inputPassword, inputHidden, inputFile)] == [
+        '<input type="password" id="f.secret" name="f.secret" value="s">',
+        '<input type="hidden" id="f.secret" name="f.secret" value="s">',
+        '<input type="file" id="f.secret" name="f.secret">',
+    ]
+    assert rendered(inputWithType("email", [multiple_("")], "name", view)) == (
+        '<input type="email" id="f.name" name="f.name" value multiple>'
+    )
+    assert rendered(inputSubmit("Go")) == '<input type="submit" value="Go">'
+    assert rendered(label("name", view, "Name")) == '<label for="f.name">Name</label>'
+    assert rendered(errorList("name", view)) == ""
+    sent = posting(plainly, signupForm, ("f.name", ""))[0]
+    listed = (
+        '<ul class="digestive-functors-error-list"><li class="digestive-functors-error">'
+        + "<strong>Who?</strong></li></ul>"
+    )
+    assert (
+        rendered(errorList("name", sent)) == rendered(childErrorList("", sent)) == listed
+    )
+    groups = plainly(getForm("f", "c" ~> groupedChoice([("warm", [("r", "Red")])])))
+    assert rendered(inputSelectGroup("c", groups)) == (
+        '<select id="f.c" name="f.c"><optgroup label="warm">'
+        + '<option value="f.c.0" selected="selected">Red</option></optgroup></select>'
+    )
+    many = plainly(getForm("f", "c" ~> choiceMultiple([("r", "Red")])))
+    assert rendered(inputSelectWith([multiple_("multiple")], "c", many)).startswith(
+        '<select id="f.c" name="f.c" multiple="multiple">'
+    )
+
+
+@do
+async def _page() -> S.ActionM[Unit]:
+    view, found = await runForm("f", record((name, photo) => (name, photo), name=(
+        text() |> check$("empty", bool)
+    ), photo=file))
+    return S.text(show((childErrors("", view), found)))
+
+
+def test_scotty() -> None:
+    app = S.scottyApp(seqM(S.get("/", _page()), S.post("/", _page())))
+    multipart = "\r\n".join([
+        "--x", 'Content-Disposition: form-data; name="f.name"', "", "Ann",
+        "--x", 'Content-Disposition: form-data; name="f.photo"; filename="a.png"',
+        "Content-Type: image/png", "", "...", "--x--", "",
+    ]).encode()
+    spec = W.with_(
+        app,
+        H.it("shows one", W.get("/") `shouldRespondWith` "([],Nothing)"),
+        H.it(
+            "checks one",
+            W.postHtmlForm(
+                "/", [("f.name", "")]
+            ) `shouldRespondWith` '(["empty"],Nothing)',
+        ),
+        H.it("takes files", W.request(
+            "POST", "/", [("Content-Type", "multipart/form-data; boundary=x")], multipart
+        ) `shouldRespondWith` '([],Just ("Ann",Just "a.png"))'),
+    )
+    summary = unIO(runSpec(spec, defaultConfig._replace(configFormatter=Just(silent))))
+    assert (summary.summaryExamples, summary.summaryFailures) == (3, 0)

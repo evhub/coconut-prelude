@@ -1,0 +1,350 @@
+"""Tests of Data.SafeCopy (some are the safecopy package's own)."""
+
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude.base.instances import instance
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.Fixed import Centi, Pico
+from prelude.Data.Int import Int, Int32
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.SafeCopy import (
+    InvalidProfile,
+    PrimitiveProfile,
+    Profile,
+    base,
+    deriveSafeCopy,
+    deriveSafeCopyHappstackData,
+    deriveSafeCopySimple,
+    extended_base,
+    extended_extension,
+    extension,
+    getSafeGet,
+    getSafePut,
+    objectProfile,
+    primitive,
+    safeGet,
+    safePut,
+)
+from prelude.Data.Sequence import Seq
+from prelude.Data.Serialize import Get, Put, get, put, runGet, runPut
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, NominalDiffTime, UTCTime, UniversalTime
+from prelude.Data.Time.Clock.TAI import AbsoluteTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone, ZonedTime
+from prelude.Data.Tree import Node
+from prelude.Data.Word import Word32, Word8
+from prelude.Numeric.Natural import Natural
+
+
+def there_and_back(tp: T.Any, x: T.Any) -> T.Any = runGet(
+    safeGet(tp), runPut(safePut(x, tp))
+)
+
+
+def v(n: int) -> bytes = n.to_bytes(4, "big")
+
+
+@deriveSafeCopy(3, base)
+data Foo(n: Int, c: str)
+
+@deriveSafeCopy(4, base)
+data Bar(x: float, foo: Foo)
+
+
+@deriveSafeCopy(5, base)
+union Baz:
+    data Baz1(n: Int)
+    data Baz2(b: bool)
+
+
+data Pair[A, B](a: A, b: B)
+
+data Stack[A](items: T.List[A], under: Maybe[Stack[A]])
+
+
+@pytest.mark.parametrize("tp, x", [
+    (type(None), None),
+    (int, 2**70),
+    (int, -5),
+    (Int, Int(-5)),
+    (Word8, Word8(200)),
+    (Natural, Natural(3)),
+    (bool, True),
+    (float, 1.25),
+    (str, "héllo"),
+    (bytes, b"\0\1"),
+    (Fraction, Fraction(1, 3)),
+    (Centi, Centi("1.25")),
+    (T.List[int], []),
+    (T.List[T.List[str]], [["a"], [], ["b", "c"]]),
+    (T.Tuple[int, ...], (1, 2, 3)),
+    (T.Tuple[int, str, bool], (1, "a", False)),
+    (Maybe[int], Just(1)),
+    (Maybe[Maybe[int]], Just(nothing)),
+    (Either[int, str], Left(1)),
+    (Either[int, str], Right("a")),
+    (T.Dict[str, T.List[int]], fd{"b": [1], "a": []}),
+    (T.FrozenSet[int], frozenset({3, 1, 2})),
+    (NonEmpty[int], NonEmpty(1, [2, 3])),
+    (Seq[str], Seq("a", "b")),
+    (Node[int], Node(1, [Node(2, []), Node(3, [Node(4, [])])])),
+    (Foo, Foo(Int(2**62), "x")),
+    (Bar, Bar(1.5, Foo(Int(1), "x"))),
+    (Baz, Baz1(Int(3))),
+    (Baz, Baz2(True)),
+    (Pair[int, str], Pair(1, "a")),
+    (Stack[int], Stack([1], Just(Stack([], nothing)))),
+    (Day, Day(60000)),
+    (DiffTime, DiffTime(1500000000001)),
+    (NominalDiffTime, NominalDiffTime(-1)),
+    (UniversalTime, UniversalTime(Fraction(1, 2))),
+    (AbsoluteTime, AbsoluteTime(DiffTime(7))),
+    (UTCTime, UTCTime(Day(60000), DiffTime(10**12))),
+    (LocalTime, LocalTime(Day(1), TimeOfDay(1, 2, Pico("3.5")))),
+    (
+        ZonedTime,
+        ZonedTime(
+            LocalTime(Day(1), TimeOfDay(1, 2, Pico(3))), TimeZone(60, True, "BST")
+        ),
+    ),
+])
+def test_there_and_back(tp: T.Any, x: T.Any) -> None:
+    assert there_and_back(tp, x) == Right(x)
+
+
+def test_the_bytes() -> None:
+    assert runPut(safePut(Int(1))) == v(0) + bytes(7) + b"\1"
+    assert (
+        runPut(safePut([Word8(1), Word8(2)])) == v(0) + bytes(7) + b"\2" + v(0) + b"\1\2"
+    )
+    # a double is version 1, because of how cereal used to write them
+    assert runPut(safePut(1.0)) == v(1) + b"\x3f\xf0" + bytes(6)
+    assert runPut(safePut("a")) == v(0) + v(0) + bytes(7) + b"\1a"
+    assert runPut(safePut(Just(Word8(9)))) == v(0) + b"\1" + v(0) + b"\x09"
+    assert runPut(safePut(Baz2(True))) == v(5) + b"\1" + v(0) + b"\1"
+    assert runPut(safePut((Word8(1), Word8(2)))) == v(0) + v(0) + b"\1" + v(0) + b"\2"
+    # a map is a list of pairs
+    assert (
+        runPut(safePut(fd{Word8(1): Word8(2)}))
+        == v(0) + v(0) + bytes(7) + b"\1" + v(0) + v(0) + b"\1" + v(0) + b"\2"
+    )
+
+
+def test_the_order_of_fields() -> None:
+    """The type, then its fields' types, once each, and then the fields (as in safecopy's own test)."""
+    @deriveSafeCopy(4, base)
+    data B(c: Word8)
+
+    @deriveSafeCopy(5, base)
+    data C(c: Word8)
+
+    @deriveSafeCopy(3, base)
+    data A(c: Word8, b: B, c2: C, d: Word8)
+
+    assert (
+        runPut(safePut(A(Word8(97), B(Word8(98)), C(Word8(99)), Word8(100))))
+        == v(3) + v(0) + v(4) + v(5) + b"a" + v(0) + b"b" + v(0) + b"c" + b"d"
+    )
+
+
+def test_the_other_formats() -> None:
+    @deriveSafeCopySimple(1, base)
+    data Simple(a: Word8, b: Word8)
+
+    @deriveSafeCopyHappstackData(1, base)
+    data Happstack(a: Word8, b: Word8)
+
+    x = Simple(Word8(1), Word8(2))
+    y = Happstack(Word8(1), Word8(2))
+    assert runPut(safePut(x)) == v(1) + v(0) + b"\1" + v(0) + b"\2"
+    assert runPut(safePut(y)) == v(1) + b"\0" + v(0) + b"\1" + v(0) + b"\2"
+    assert there_and_back(Simple, x) == Right(x)
+    assert there_and_back(Happstack, y) == Right(y)
+
+
+# Migrations:
+
+
+data Contacts_v0(contacts: T.List[(str; str)])
+
+data Contact(name: str, address: str, phone: str)
+
+@deriveSafeCopy(1, extension(Contacts_v0, old => Contacts_v1(
+    [Contact(name, address, "") for name, address in old.contacts]
+)))
+data Contacts_v1(contacts: T.List[Contact])
+
+@deriveSafeCopy(2, extension(Contacts_v1, old => Contacts(
+    fd{c.name: c for c in old.contacts}
+)))
+data Contacts(contacts: T.Mapping[str, Contact])
+
+
+def test_migrating() -> None:
+    ada = Contact("Ada", "London", "")
+    old = runPut(safePut(Contacts_v0([("Ada", "London")])))
+    newer = runPut(safePut(Contacts_v1([ada])))
+    assert runGet(safeGet(Contacts), old) == Right(Contacts(fd{"Ada": ada}))
+    assert runGet(safeGet(Contacts), newer) == Right(Contacts(fd{"Ada": ada}))
+    assert runGet(safeGet(Contacts_v1), old) == Right(Contacts_v1([ada]))
+    # inside of other things too, where the version is written once
+    assert there_and_back(T.List[Contacts_v0], [Contacts_v0([])]) == Right(
+        [Contacts_v0([])]
+    )
+    assert (
+        runGet(
+            safeGet(T.List[Contacts]),
+            runPut(safePut([Contacts_v0([]), Contacts_v0([])])),
+        )
+        == Right([Contacts(fd{})] * 2)
+    )
+    assert objectProfile(Contacts) == Profile(2, [2, 1, 0])
+
+
+def test_an_old_version_cannot_read_a_new_one() -> None:
+    match runGet(safeGet(Contacts_v0), runPut(safePut(Contacts_v1([])))):
+        case Left(msg):
+            assert (
+                "safecopy: Contacts_v0: Cannot find getter associated with this version number"
+                in msg
+            )
+        case Right(_):
+            assert False
+
+
+def test_generic_types_migrate() -> None:
+    data Old[A](xs: T.List[A])
+
+    @deriveSafeCopy(1, extension(Old, old => New(tuple(old.xs), len(old.xs))))
+    data New[A](xs: T.Tuple[A, ...], size: int)
+
+    bs = runPut(safePut(Old([1, 2])))
+    assert runGet(safeGet(New[int]), bs) == Right(New((1, 2), 2))
+
+
+def test_going_back() -> None:
+    @deriveSafeCopy(1, extended_base(() => Celsius2, new => Celsius1(int(new.degrees))))
+    data Celsius1(degrees: int)
+
+    @deriveSafeCopy(2, extended_extension(
+        Celsius1,
+        old => Celsius2(float(old.degrees)),
+        () => Celsius3,
+        new => Celsius2(new.kelvin - 273),
+    ))
+    data Celsius2(degrees: float)
+
+    @deriveSafeCopy(3, extension(Celsius2, old => Celsius3(old.degrees + 273)))
+    data Celsius3(kelvin: float)
+
+    one, two, three = map(
+        safePut ..> runPut, (Celsius1(20), Celsius2(20.5), Celsius3(300.0))
+    )
+    assert runGet(safeGet(Celsius1), two) == Right(Celsius1(20))
+    assert runGet(safeGet(Celsius2), one) == Right(Celsius2(20.0))
+    assert runGet(safeGet(Celsius2), three) == Right(Celsius2(27.0))
+    assert runGet(safeGet(Celsius3), one) == Right(Celsius3(293.0))
+    assert runGet(safeGet(Celsius3), two) == Right(Celsius3(293.5))
+    # only one version forward, as in Haskell
+    assert runGet(safeGet(Celsius1), three) `isinstance` Left
+
+
+def test_an_old_double() -> None:
+    """Version 0, from before cereal 0.5, is a decodeFloat pair."""
+    bs = v(0) + runPut(put(3, int)) + (-1).to_bytes(8, "big", signed=True)
+    assert runGet(safeGet(float), bs) == Right(1.5)
+    assert objectProfile(float) == Profile(1, [1, 0])
+
+
+def test_consistency() -> None:
+    data A(x: int)
+
+    @deriveSafeCopy(0, extension(A, old => B(old.x)))
+    data B(x: int)
+
+    @deriveSafeCopy(0, primitive)
+    data P(x: int)
+
+    @deriveSafeCopy(1, extension(P, old => Q(old.x)))
+    data Q(x: int)
+
+    assert objectProfile(B) == InvalidProfile(
+        "Duplicate version tags for test_consistency.<locals>.B: [0, 0]"
+    )
+    assert objectProfile(P) == PrimitiveProfile()
+    assert objectProfile(Q) == InvalidProfile(
+        "Primitive types cannot be extended as they have no version tag."
+    )
+    assert runGet(safeGet(B), bytes(20)) `isinstance` Left
+    with pytest.raises(Exception, match="Duplicate version tags"):
+        safePut(B(1))
+    # a primitive type is written without a version
+    assert runPut(safePut(P(1))) == v(0) + runPut(put(1, int))
+    assert there_and_back(P, P(1)) == Right(P(1))
+
+
+def test_corrupted_data() -> None:
+    match runGet(safeGet(Baz), v(5) + b"\7"):
+        case Left(msg):
+            assert (
+                'Could not identify tag "7" for type "Baz" that has only 2 constructors.'
+                in msg
+            )
+        case Right(_):
+            assert False
+    assert runGet(safeGet(Foo), v(3) + b"\0") `isinstance` Left
+
+
+def test_a_type_that_writes_itself() -> None:
+    @deriveSafeCopy(6, base)
+    data Secret(n: int):
+        def __putCopy__(self) -> Put = put(self.n ^ 255, Word8)
+
+        @staticmethod
+        def __getCopy__() -> Get[Secret] = get(Word8).__fmap__(n => Secret(n ^ 255))
+
+    assert runPut(safePut(Secret(1))) == v(6) + b"\xfe"
+    assert there_and_back(Secret, Secret(1)) == Right(Secret(1))
+    assert there_and_back(T.List[Secret], [Secret(1), Secret(2)]) == Right(
+        [Secret(1), Secret(2)]
+    )
+
+
+def test_an_instance_for_another_type() -> None:
+    @instance(complex)
+    class _ComplexSafeCopy(complex):
+        def __putCopy__(self) -> Put = safePut((self.real, self.imag))
+
+        @staticmethod
+        def __getCopy__() -> Get[complex] =
+            safeGet(T.Tuple[float, float]).__fmap__(pair => complex(*pair))
+
+    assert there_and_back(complex, 1 + 2j) == Right(1 + 2j)
+
+
+def test_types_that_are_not_clear() -> None:
+    with pytest.raises(TypeError, match="empty list"):
+        safePut([])
+    with pytest.raises(TypeError, match="specific type"):
+        runGet(safeGet(T.List), v(0) + bytes(12))
+    # what's in a field has a type
+    assert there_and_back(Contacts_v0, Contacts_v0([])) == Right(Contacts_v0([]))
+
+
+def test_many_with_one_version() -> None:
+    writes = getSafePut(Int32).__bind__(p => p(Int32(1)).__mappend__(p(Int32(2))))
+    reads = getSafeGet(Int32).__bind__(
+        m => m.__bind__(
+            x => m.__fmap__(y => (x, y))
+        )
+    )
+    assert runPut(writes) == v(0) + v(1) + v(2)
+    assert runGet(reads, runPut(writes)) == Right((1, 2))
+
+
+def test_long_lists() -> None:
+    xs = list(range(5000))
+    assert there_and_back(T.List[Word32], xs) == Right(xs)

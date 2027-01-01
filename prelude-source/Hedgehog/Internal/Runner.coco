@@ -170,7 +170,7 @@ def _tests(
     coverage: Coverage[int],
 ) -> Report[Result]:
     """Runs the rest of a property's tests, after so many."""
-    run.update(Report(tests, discards, coverage, run.seed, Running()))
+    run.update(Report(tests, discards, coverage, run.seed, Running()))  # NOQA (a shared report)
     ending = _ending(run, tests, coverage)
     if ending is not None:
         return Report(tests, discards, coverage, run.seed, ending)

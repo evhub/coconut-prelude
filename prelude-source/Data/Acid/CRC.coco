@@ -1,0 +1,20 @@
+"""
+Data.Acid.CRC: the checksum that's written with each entry of a log.
+"""
+
+import binascii as _binascii
+
+#: each byte with its bits the other way round, since this CRC takes them from the lowest
+_REVERSED = bytes(int(f"{n:08b}"[::-1], 2) for n in range(256))
+
+
+def crc16(bs: bytes) -> int =
+    """
+    crc16 :: Lazy.ByteString -> Word16
+    -- the one that's also known as CRC-16/X-25
+    """
+    int(f"{crc:016b}"[::-1], 2) ^ 0xffff where:
+        crc = _binascii.crc_hqx(bs.translate(_REVERSED), 0xffff)
+
+
+__all__ = ["crc16"]

@@ -101,7 +101,7 @@ class Unseekable(io.RawIOBase):
     def writable(self) -> bool = True
 
     def write(self, b: T.Any, /) -> int:
-        self.written.extend(b)
+        self.written.extend(b)  # NOQA (what the test records)
         return len(b)
 
 

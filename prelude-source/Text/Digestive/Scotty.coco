@@ -1,0 +1,58 @@
+"""
+Text.Digestive.Scotty (the digestive-functors-scotty package): forms in a
+Scotty application.
+
+    @do
+    async def user_page() -> ActionM[Unit]:
+        view, user = await runForm("user", userForm)
+        return lucid(page(view)) if user == nothing else redirect("/")
+
+    app = get("/user", user_page()) `seqM` post("/user", user_page())
+
+For a file, the form's value is the name that it was sent with, and what's in
+it is in Scotty's files.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.types import Maybe, nothing
+from prelude.Network.HTTP.Types import methodGet
+from prelude.Text.Digestive.Form.Internal import Form
+from prelude.Text.Digestive.Types import FileInput, FormInput, Path, TextInput, fromPath
+from prelude.Text.Digestive.View import View, getForm, postForm
+from prelude.Web.Scotty import ActionM, files, formParams, request
+
+
+def runForm[V, A](name: str, form: Form[V, A]) -> ActionM[(View[V]; Maybe[A])] =
+    """
+    runForm :: Text -> Form v ActionM a -> ActionM (View v, Maybe a)
+    -- the form as it's first shown, for a GET request, or else with what was
+    --  sent, and its value if that's right
+    """
+    request.__bind__(req => (
+        getForm(name, form) `bind` (view => pure((view, nothing)))
+        if req.requestMethod == methodGet
+        else postForm(name, form, _ => pure(_sent))
+    ))
+
+
+def _sent(path: Path) -> ActionM[T.List[FormInput]] =
+    formParams.__bind__(params => files.__fmap__(
+        uploads => (
+            [TextInput(x) for k, x in params if k == name]
+            + [
+                FileInput(_text(upload.fileName))
+                for k, upload in uploads
+                if k == name
+            ]
+        )
+    )) where:
+        name = fromPath(path)
+
+
+def _text(x: str | bytes) -> str =
+    x.decode("utf-8", "replace") if x `isinstance` bytes else x
+
+
+__all__ = ["runForm"]

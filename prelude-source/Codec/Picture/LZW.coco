@@ -63,7 +63,7 @@ def lzw_encode(contents: bytes, key_size: int) -> bytes:
         code, until = longest(contents[at], at + 1)
         if free == 4095:
             # there's no room for more
-            seen.clear()
+            seen.clear()  # NOQA (a local table)
             return ([(code, width), (clear, 12)], (until, key_size + 1, end + 1))
         if until < total:
             seen[code, contents[until]] = free  # NOQA (only while it's being written)

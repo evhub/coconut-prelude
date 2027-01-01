@@ -47,7 +47,7 @@ from prelude.base.types import Unit, Either, Left, Maybe, Right, nothing
 from prelude.Control.Concurrent import forkIO
 from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, takeMVar
 from prelude.Control.Exception import (
-    \catch, finally_, mask, onException, throwIO,
+    _calling, \catch, finally_, mask, onException, throwIO,
 )
 from prelude.Haxl.Core.Exception import rethrowAsyncExceptions, tryWithRethrow
 from prelude.Haxl.Core.Flags import Flags
@@ -419,7 +419,9 @@ def asyncFetchAcquireRelease(
         acquired = await tryWithRethrow(acquire)
         await (restore(inner) if acquired `isinstance` Left else _unit)
         service = await _orThrow(acquired)
-        return restore(use(fetches, inner, service)) `finally_` release(service)
+        return restore(_calling(use, fetches, inner, service)) `finally_` release(
+            service
+        )
 
     return AsyncFetch((fetches, inner) => mask(restore => run(restore, fetches, inner)))
 

@@ -1,0 +1,497 @@
+"""
+Data.Acid.Local: a state in memory, whose events are in files.
+
+There's a directory with two logs, events and checkpoints. An update changes
+the state in memory at once, so that the next one can go on from there, but
+its result, and what queries see, only follow once it's on the disk.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Exception import finally_, onException, throwIO
+from prelude.Data.Acid.Abstract import AcidState, Outcome
+from prelude.Data.Acid.Archive import Archiver, defaultArchiver
+from prelude.Data.Acid.Common import (
+    MethodMap,
+    Query,
+    Serialiser,
+    Tagged,
+    Update,
+    _event_of,
+    _lookup,
+    _right,
+    _state_type,
+    _step,
+    acidEvents,
+    runQuery,
+    runUpdate,
+)
+from prelude.Data.Acid.Core import (
+    Core,
+    closeCore,
+    closeCore_,
+    mkCore,
+    modifyCoreState_,
+    withCoreState,
+)
+from prelude.Data.Acid.Log import (
+    EntryId,
+    FileLog,
+    LogKey,
+    _when_written,
+    archiveFileLog,
+    askCurrentEntryId,
+    closeFileLog,
+    cutFileLog,
+    ensureLeastEntryId,
+    newestEntry,
+    openFileLog,
+    pushEntry,
+    readEntriesFrom,
+)
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.Int import Int
+from prelude.Data.SafeCopy import safeGet, safePut
+from prelude.Data.Serialize import Get, Put, runGet, runPut
+from prelude.System.Directory import createDirectoryIfMissing
+from prelude.System.FileLock import Exclusive, FileLock, tryLockFile, unlockFile
+
+
+class StateIsLocked(Exception):
+    """
+    newtype StateIsLocked = StateIsLocked FilePath
+    -- another program, or another part of this one, has the state open
+    """
+
+
+data Checkpoint[S](eventCutOff: EntryId, content: S):
+    """
+    data Checkpoint s = Checkpoint EntryId s
+    -- a state, and the number of the first event that isn't part of it
+    """
+
+
+def _checkpoint_serialiser(tp: T.Any) -> Serialiser[Checkpoint[T.Any]] = Serialiser(
+    checkpoint => runPut(_put_checkpoint(tp, checkpoint)),
+    runGet$(_get_checkpoint(tp)),
+)
+
+
+def _put_checkpoint(tp: T.Any, checkpoint: Checkpoint[T.Any]) -> Put =
+    safePut(Int(checkpoint.eventCutOff)).__mappend__(
+        safePut(runPut(safePut(checkpoint.content, tp)))
+    )
+
+
+def _get_checkpoint(tp: T.Any) -> Get[Checkpoint[T.Any]] =
+    safeGet(Int).__bind__(cut_off => safeGet(bytes).__fmap__(
+        bs => Checkpoint(int(cut_off), _right(
+            "Could not parse saved checkpoint due to the following error",
+            runGet(safeGet(tp), bs),
+        ))
+    ))
+
+
+data SerialisationLayer(
+    checkpointSerialiser: Serialiser[Checkpoint[T.Any]],
+    eventSerialiser: Serialiser[Tagged],
+    archiver: Archiver,
+):
+    """
+    data SerialisationLayer st = SerialisationLayer
+        { checkpointSerialiser :: Serialiser (Checkpoint st)
+        , eventSerialiser :: Serialiser (Tagged ByteString)
+        , archiver :: Archiver
+        }
+    -- how everything is written
+    """
+
+
+_tagged: Serialiser[Tagged] = Serialiser(
+    tagged => runPut(safePut((tagged[0].encode("utf-8"), tagged[1]))),
+    bs => runGet(safeGet(T.Tuple[bytes, bytes]), bs).__fmap__(
+        def ((tag, content)) => (tag.decode("utf-8"), content)
+    ),
+)
+
+
+def defaultSerialisationLayer(tp: T.Any) -> SerialisationLayer =
+    """
+    defaultSerialisationLayer :: SafeCopy st => SerialisationLayer st
+    -- given the state's type
+    """
+    SerialisationLayer(_checkpoint_serialiser(tp), _tagged, defaultArchiver)
+
+
+def mkEventsLogKey(directory: str, layer: SerialisationLayer) -> LogKey[Tagged] =
+    """
+    mkEventsLogKey :: FilePath -> SerialisationLayer object -> LogKey (Tagged ByteString)
+    """
+    LogKey(directory, "events", layer.eventSerialiser, layer.archiver)
+
+
+def mkCheckpointsLogKey(
+    directory: str,
+    layer: SerialisationLayer,
+) -> LogKey[Checkpoint[T.Any]] =
+    """
+    mkCheckpointsLogKey :: FilePath -> SerialisationLayer object -> LogKey (Checkpoint object)
+    """
+    LogKey(directory, "checkpoints", layer.checkpointSerialiser, layer.archiver)
+
+
+data LocalState[S](
+    localCore: Core[S],
+    localCopy: IORef[S],
+    localEvents: FileLog[Tagged],
+    localCheckpoints: FileLog[Checkpoint[S]],
+    localLock: FileLock,
+    localLastCheckpoint: IORef[Maybe[EntryId]],
+):
+    """data LocalState st"""
+
+    def __repr__(self) -> str = (
+        f"<LocalState {self.localEvents.logIdentifier.logDirectory!r}>"
+    )
+
+
+# Events:
+
+
+def _schedule(
+    local: LocalState[T.Any],
+    tagged: Tagged,
+    step: T.Any -> (T.Any; T.Any),
+    done: Outcome[T.Any],
+) -> IO[Unit] =
+    modifyCoreState_(local.localCore, s => _after(local, tagged, step(s), done))
+
+
+def _after(
+    local: LocalState[T.Any],
+    tagged: Tagged,
+    stepped: (T.Any; T.Any),
+    done: Outcome[T.Any],
+) -> IO[T.Any] =
+    pushEntry(local.localEvents, tagged, outcome => (
+        done(outcome)
+        if outcome `isinstance` Left
+        else writeIORef(local.localCopy, s).__bind__(_ => done(Right(result)))
+    )).__fmap__(const(s)) where:
+        result, s = stepped
+
+
+def _schedule_hot(
+    local: LocalState[T.Any],
+    m: Update[T.Any, T.Any],
+    done: Outcome[T.Any],
+) -> IO[Unit] =
+    IO(() => _known(local.localCore, _event_of(m, Update)).encoded()).__bind__(
+        tagged => _schedule(local, tagged, runUpdate$(m), done)
+    )
+
+
+def _known(core: Core[T.Any], event: T.Any) -> T.Any:
+    """An event, if it's one of this state's."""
+    _lookup(core.coreMethods, event.method.tag)
+    return event
+
+
+def _encoding(methods: MethodMap, tagged: Tagged) -> T.Any -> bytes =
+    """How the result of an event is written."""
+    _lookup(methods, tagged[0]).serialiser.resultSerialiser.serialiserEncode
+
+
+def _schedule_cold(
+    local: LocalState[T.Any],
+    tagged: Tagged,
+    done: Outcome[bytes],
+) -> IO[Unit] =
+    IO(() => (_step(methods, tagged), _encoding(methods, tagged))).__bind__(
+        def ((step, encode)) => _schedule(
+            local, tagged, step, outcome => done(\fmap(encode, outcome))
+        )
+    ) where:
+        methods = local.localCore.coreMethods
+
+
+def _query_cold(
+    methods: MethodMap,
+    current: IORef[T.Any],
+    tagged: Tagged,
+) -> IO[bytes] =
+    readIORef(current).__bind__(
+        s => IO(() => _encoding(methods, tagged)(_step(methods, tagged)(s)[0]))
+    )
+
+
+def _query_hot(current: IORef[T.Any], m: Query[T.Any, T.Any]) -> IO[T.Any] =
+    readIORef(current).__bind__(s => IO(() => _queried(m, s)))
+
+
+def _queried(m: Query[T.Any, T.Any], s: T.Any) -> T.Any:
+    _event_of(m, Query)
+    return runQuery(m, s)
+
+
+# Checkpoints:
+
+
+@do
+async def _write_checkpoint(
+    local: LocalState[T.Any],
+    cut_off: EntryId,
+    s: T.Any,
+) -> IO[Unit]:
+    """Writes a state, but not until all of its events are written."""
+    await _when_written(local.localEvents, IO.__pure__(()))
+    # (so that it's in a file, whatever is in the queue after it)
+    await pushEntry(local.localCheckpoints, Checkpoint(cut_off, s), _ => IO.__pure__(()))
+    await _when_written(local.localCheckpoints, IO.__pure__(()))
+    return atomicModifyIORef(
+        local.localLastCheckpoint,
+        old => (Just(max(cut_off, old.x) if old `isinstance` Just else cut_off), ()),
+    )
+
+
+@do
+async def _create_checkpoint(local: LocalState[T.Any]) -> IO[Unit]:
+    await cutFileLog(local.localEvents)
+    cut_off, s = await withCoreState(
+        local.localCore,
+        now => askCurrentEntryId(local.localEvents).__fmap__(n => (n, now)),
+    )
+    return _write_checkpoint(local, cut_off, s)
+
+
+@do
+async def _create_archive(local: LocalState[T.Any]) -> IO[Unit]:
+    newest = (await cutFileLog(local.localCheckpoints)) - 1
+    checkpoints = await readEntriesFrom(local.localCheckpoints, newest)
+    if checkpoints:
+        await archiveFileLog(local.localEvents, checkpoints[0].eventCutOff)
+        await archiveFileLog(local.localCheckpoints, newest)
+    return IO.__pure__(())
+
+
+def _close_files(local: LocalState[T.Any]) -> IO[Unit] =
+    """Closes all of them, even if one of them can't be written to."""
+    closeFileLog(local.localEvents) `finally_` (
+        closeFileLog(local.localCheckpoints) `finally_` unlockFile(local.localLock)
+    )
+
+
+@do
+async def _close(local: LocalState[T.Any]) -> IO[Unit]:
+    await closeCore(local.localCore)
+    return _close_files(local)
+
+
+@do
+async def createCheckpointAndClose(acid: AcidState[T.Any]) -> IO[Unit]:
+    """
+    createCheckpointAndClose :: (IsAcidic st, Typeable st) => AcidState st -> IO ()
+    -- the two at once, so that no event can come in between. There's no
+    --  checkpoint if nothing has happened since createCheckpoint; if that
+    --  hasn't been used since the state was opened, there always is one, with
+    --  the state's newest version.
+    """
+    local = acid.acidSubState
+    if not local `isinstance` LocalState:
+        raise TypeError(
+            f"createCheckpointAndClose is only for a local state, not {acid!r}"
+        )
+    await closeCore_(local.localCore, _last_checkpoint$(local))
+    return _close_files(local)
+
+
+@do
+async def _last_checkpoint(local: LocalState[T.Any], s: T.Any) -> IO[Unit]:
+    cut_off = await askCurrentEntryId(local.localEvents)
+    last = await readIORef(local.localLastCheckpoint)
+    return (
+        IO.__pure__(())
+        if last == Just(cut_off)
+        else _write_checkpoint(local, cut_off, s)
+    )
+
+
+# Opening:
+
+
+def defaultStateDirectory(initial: T.Any) -> str =
+    """
+    defaultStateDirectory :: Typeable st => st -> FilePath
+    -- "state", and the name of its type
+    """
+    _os.path.join("state", type(initial).__name__)
+
+
+def openLocalState[S](initial: S) -> IO[AcidState[S]] =
+    """
+    openLocalState :: (Typeable st, IsAcidic st, SafeCopy st) => st -> IO (AcidState st)
+    -- opens the state in defaultStateDirectory, or makes it, with an initial
+    --  value
+    """
+    openLocalStateFrom(defaultStateDirectory(initial), initial)
+
+
+def openLocalStateFrom[S](directory: str, initial: S) -> IO[AcidState[S]] =
+    """
+    openLocalStateFrom :: (IsAcidic st, SafeCopy st) => FilePath -> st -> IO (AcidState st)
+    -- the initial value has to stay the same until there's a checkpoint,
+    --  since the events are done to it again
+    """
+    _default_layer(initial).__bind__(
+        openLocalStateWithSerialiser$(directory, initial)
+    )
+
+
+def _default_layer(initial: T.Any) -> IO[SerialisationLayer] =
+    IO(() => defaultSerialisationLayer(_state_type(initial, acidEvents(initial))))
+
+
+def openLocalStateWithSerialiser[S](
+    directory: str,
+    initial: S,
+    layer: SerialisationLayer,
+) -> IO[AcidState[S]] =
+    """
+    openLocalStateWithSerialiser :: IsAcidic st => FilePath -> st -> SerialisationLayer st -> IO (AcidState st)
+    """
+    _lock(directory).__bind__(lock => (
+        _load(directory, initial, layer)
+        .__bind__(def ((n, s)) => _replay(directory, layer, lock, n, s))
+    ) `onException` unlockFile(lock))
+
+
+def prepareLocalState[S](initial: S) -> IO[IO[AcidState[S]]] =
+    """
+    prepareLocalState :: (Typeable st, IsAcidic st, SafeCopy st) => st -> IO (IO (AcidState st))
+    -- reads the checkpoint, and gives an action that opens the state, for
+    --  taking over from another program with less of a pause: only that
+    --  action locks the state
+    """
+    prepareLocalStateFrom(defaultStateDirectory(initial), initial)
+
+
+def prepareLocalStateFrom[S](directory: str, initial: S) -> IO[IO[AcidState[S]]] =
+    """
+    prepareLocalStateFrom :: (IsAcidic st, SafeCopy st) => FilePath -> st -> IO (IO (AcidState st))
+    """
+    _default_layer(initial).__bind__(
+        prepareLocalStateWithSerialiser$(directory, initial)
+    )
+
+
+def prepareLocalStateWithSerialiser[S](
+    directory: str,
+    initial: S,
+    layer: SerialisationLayer,
+) -> IO[IO[AcidState[S]]] =
+    """
+    prepareLocalStateWithSerialiser :: IsAcidic st => FilePath -> st -> SerialisationLayer st -> IO (IO (AcidState st))
+    """
+    _load(directory, initial, layer).__fmap__(def ((n, s)) => (
+        _lock(directory).__bind__(
+            lock => _replay(directory, layer, lock, n, s) `onException` unlockFile(lock)
+        )
+    ))
+
+
+def _load(
+    directory: str,
+    initial: T.Any,
+    layer: SerialisationLayer,
+) -> IO[(EntryId; T.Any)] =
+    """The last checkpoint, or the initial state."""
+    newestEntry(mkCheckpointsLogKey(directory, layer)).__fmap__(
+        found => (found.x.eventCutOff, found.x.content)
+        if found `isinstance` Just
+        else (0, initial)
+    )
+
+
+@do
+async def _lock(directory: str) -> IO[FileLock]:
+    path = _os.path.join(directory, "open.lock")
+    await createDirectoryIfMissing(True, directory)
+    found = await tryLockFile(path, Exclusive())
+    return IO.__pure__(found.x) if found `isinstance` Just else throwIO(
+        StateIsLocked(path)
+    )
+
+
+@do
+async def _replay(
+    directory: str,
+    layer: SerialisationLayer,
+    lock: FileLock,
+    start: EntryId,
+    s: T.Any,
+) -> IO[AcidState[T.Any]]:
+    """Does the events since a checkpoint again."""
+    events = await openFileLog(mkEventsLogKey(directory, layer))
+    return (
+        _replay_from(directory, layer, lock, events, start, s)
+        `onException` closeFileLog(events)
+    )
+
+
+@do
+async def _replay_from(
+    directory: str,
+    layer: SerialisationLayer,
+    lock: FileLock,
+    events: FileLog[T.Any],
+    start: EntryId,
+    s: T.Any,
+) -> IO[AcidState[T.Any]]:
+    methods = acidEvents(s)
+    entries = await readEntriesFrom(events, start)
+    now = await IO(
+        () => reduce((before, tagged) => _step(methods, tagged)(before)[1], entries, s)
+    )
+    await ensureLeastEntryId(events, start)
+    checkpoints = await openFileLog(mkCheckpointsLogKey(directory, layer))
+    core = await mkCore(methods, now)
+    current = await newIORef(now)
+    last: IORef[Maybe[EntryId]] = await newIORef(nothing)
+    return IO.__pure__(_acid_state(
+        LocalState(core, current, events, checkpoints, lock, last)
+    ))
+
+
+def _acid_state(local: LocalState[T.Any]) -> AcidState[T.Any] = AcidState(
+    scheduleWith=_schedule_hot$(local),
+    scheduleColdWith=_schedule_cold$(local),
+    queryWith=_query_hot$(local.localCopy),
+    queryCold=_query_cold$(local.localCore.coreMethods, local.localCopy),
+    checkpoint=_create_checkpoint(local),
+    archive=_create_archive(local),
+    close=_close(local),
+    acidSubState=local,
+)
+
+
+__all__ = [
+    "StateIsLocked",
+    "Checkpoint",
+    "SerialisationLayer",
+    "defaultSerialisationLayer",
+    "mkEventsLogKey",
+    "mkCheckpointsLogKey",
+    "LocalState",
+    "createCheckpointAndClose",
+    "defaultStateDirectory",
+    "openLocalState",
+    "openLocalStateFrom",
+    "openLocalStateWithSerialiser",
+    "prepareLocalState",
+    "prepareLocalStateFrom",
+    "prepareLocalStateWithSerialiser",
+]

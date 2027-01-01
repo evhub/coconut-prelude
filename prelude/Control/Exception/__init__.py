@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb6233217
+# __coconut_hash__ = 0x8fa04a9e
 
-# Compiled with Coconut version 3.4.0-post_dev130
+# Compiled with Coconut version 3.4.0-post_dev133
 # This file was compiled from ../../../prelude-source/Control/Exception/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev130', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -80,7 +80,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -872,245 +872,265 @@ def tryJust(pred: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_B_5]]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryJust)  #377 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #384 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #384 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
+def _calling(  #384 (line in Coconut source)
+    func: _coconut.typing.Callable[..., T.Any],  #385 (line in Coconut source)
+    *args: T.Any,  #386 (line in Coconut source)
+    throw: _coconut.typing.Callable[[BaseException], T.Any]=throwIO  #387 (line in Coconut source)
+    ) -> T.Any:  #388 (line in Coconut source)
+    """
+    func(*args), or, if that raises an exception itself, rather than in the
+    action that it returns, an action that does. In Haskell, that's how it is
+    by itself, because func(x) is only worked out when it's run.
+    """  #393 (line in Coconut source)
+    try:  #394 (line in Coconut source)
+        return func(*args)  #395 (line in Coconut source)
+    except BaseException as err:  #396 (line in Coconut source)
+        return _coconut_tail_call_of(throw)(err)  #397 (line in Coconut source)
 
-@_coconut_tco  #390 (line in Coconut source)
-def bracket(acquire: IO[_coconut_typevar_A_11], release: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[T.Any]], use: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[_coconut_typevar_C_0]]) -> IO[_coconut_typevar_C_0]:  #384 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_calling)  #384 (line in Coconut source)
+
+
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #400 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #400 (line in Coconut source)
+
+@_coconut_tco  #406 (line in Coconut source)
+def bracket(acquire: IO[_coconut_typevar_A_11], release: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[T.Any]], use: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[_coconut_typevar_C_0]]) -> IO[_coconut_typevar_C_0]:  #400 (line in Coconut source)
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- e.g. bracket(openFile(path, ReadMode()), hClose, hGetContents); as in
     --  base, acquire and release run masked, so an exception thrown to the
     --  thread can't come between acquiring the resource and releasing it
-    """  #390 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore:  #391 (line in Coconut source)
-        ((bind)(acquire, (lambda resource:  #392 (line in Coconut source)
-            (bind)(  #394 (line in Coconut source)
-            onException(restore(use(resource)), release(resource)),  #393 (line in Coconut source)
-            (lambda result: (seqM)(release(resource), pure(result))))))))  #394 (line in Coconut source)
+    """  #406 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore:  #407 (line in Coconut source)
+        ((bind)(acquire, (lambda resource:  #408 (line in Coconut source)
+            (bind)(  #410 (line in Coconut source)
+            onException(restore(_calling(use, resource)), release(resource)),  #409 (line in Coconut source)
+            (lambda result: (seqM)(release(resource), pure(result))))))))  #410 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket)  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket)  #400 (line in Coconut source)
 
 
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #399 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #415 (line in Coconut source)
 
-@_coconut_tco  #402 (line in Coconut source)
-def bracket_(before: IO[T.Any], after: IO[T.Any], action: IO[_coconut_typevar_C_1]) -> IO[_coconut_typevar_C_1]:  #399 (line in Coconut source)
+@_coconut_tco  #418 (line in Coconut source)
+def bracket_(before: IO[T.Any], after: IO[T.Any], action: IO[_coconut_typevar_C_1]) -> IO[_coconut_typevar_C_1]:  #415 (line in Coconut source)
     """
     bracket_ :: IO a -> IO b -> IO c -> IO c
-    """  #402 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(before, lambda _: after, lambda _: action)  #403 (line in Coconut source)
+    """  #418 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(before, lambda _: after, lambda _: action)  #419 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket_)  #399 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket_)  #415 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #406 (line in Coconut source)
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #406 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #422 (line in Coconut source)
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #422 (line in Coconut source)
 
-@_coconut_tco  #414 (line in Coconut source)
-def bracketOnError(  #406 (line in Coconut source)
-    acquire: IO[_coconut_typevar_A_12],  #407 (line in Coconut source)
-    release: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[T.Any]],  #408 (line in Coconut source)
-    use: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[_coconut_typevar_C_2]]  #409 (line in Coconut source)
-    ) -> IO[_coconut_typevar_C_2]:  #410 (line in Coconut source)
+@_coconut_tco  #430 (line in Coconut source)
+def bracketOnError(  #422 (line in Coconut source)
+    acquire: IO[_coconut_typevar_A_12],  #423 (line in Coconut source)
+    release: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[T.Any]],  #424 (line in Coconut source)
+    use: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[_coconut_typevar_C_2]]  #425 (line in Coconut source)
+    ) -> IO[_coconut_typevar_C_2]:  #426 (line in Coconut source)
     """
     bracketOnError :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
     -- like bracket, but only runs release if use raises an exception
-    """  #414 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(  #415 (line in Coconut source)
-        lambda restore: (bind)(acquire,  #416 (line in Coconut source)
-            (lambda resource: onException(restore(use(resource)), release(resource)))))  #417 (line in Coconut source)
+    """  #430 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(  #431 (line in Coconut source)
+        lambda restore: (bind)(acquire,  #432 (line in Coconut source)
+            (lambda resource: onException(restore(_calling(use, resource)), release(resource)))))  #433 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError)  #406 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError)  #422 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #422 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #438 (line in Coconut source)
 
-@_coconut_tco  #425 (line in Coconut source)
-def finally_(action: IO[_coconut_typevar_A_13], finalizer: IO[T.Any]) -> IO[_coconut_typevar_A_13]:  #422 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
+def finally_(action: IO[_coconut_typevar_A_13], finalizer: IO[T.Any]) -> IO[_coconut_typevar_A_13]:  #438 (line in Coconut source)
     """
     finally :: IO a -> IO b -> IO a
-    """  #425 (line in Coconut source)
-    io = asIO(action)  #426 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(  #427 (line in Coconut source)
-        lambda restore: (bind)(onException(restore(io), finalizer),  #428 (line in Coconut source)
-            (lambda result: (seqM)(finalizer, pure(result)))))  #429 (line in Coconut source)
+    """  #441 (line in Coconut source)
+    io = asIO(action)  #442 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(  #443 (line in Coconut source)
+        lambda restore: (bind)(onException(restore(io), finalizer),  #444 (line in Coconut source)
+            (lambda result: (seqM)(finalizer, pure(result)))))  #445 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(finally_)  #422 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(finally_)  #438 (line in Coconut source)
 
 
-def _on_exception(io: T.Any, handler: T.Any) -> T.Any:  #434 (line in Coconut source)
-    try:  #435 (line in Coconut source)
-        return unIO(io)  #436 (line in Coconut source)
-    except BaseException:  #437 (line in Coconut source)
-        unIO(handler)  #438 (line in Coconut source)
-        raise  #439 (line in Coconut source)
+def _on_exception(io: T.Any, handler: T.Any) -> T.Any:  #450 (line in Coconut source)
+    try:  #451 (line in Coconut source)
+        return unIO(io)  #452 (line in Coconut source)
+    except BaseException:  #453 (line in Coconut source)
+        unIO(handler)  #454 (line in Coconut source)
+        raise  #455 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_exception)  #434 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_exception)  #450 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #442 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #458 (line in Coconut source)
 
-@_coconut_tco  #446 (line in Coconut source)
-def onException(action: IO[_coconut_typevar_A_14], handler: IO[T.Any]) -> IO[_coconut_typevar_A_14]:  #442 (line in Coconut source)
+@_coconut_tco  #462 (line in Coconut source)
+def onException(action: IO[_coconut_typevar_A_14], handler: IO[T.Any]) -> IO[_coconut_typevar_A_14]:  #458 (line in Coconut source)
     """
     onException :: IO a -> IO b -> IO a
     -- runs handler and re-raises if action raises an exception
-    """  #446 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(_coconut_partial(_on_exception, asIO(action), handler))  #447 (line in Coconut source)
+    """  #462 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(_coconut_partial(_on_exception, asIO(action), handler))  #463 (line in Coconut source)
 
 
 # Asynchronous exceptions and masking:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(onException)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onException)  #458 (line in Coconut source)
 
 
-@_coconut_tco  #453 (line in Coconut source)
-def _running_with_mask(state: MaskingState, action: T.Any) -> T.Any:  #453 (line in Coconut source)
-    return _coconut_tail_call_of(_with_mask)(state, lambda: unIO(action))  #454 (line in Coconut source)
+@_coconut_tco  #469 (line in Coconut source)
+def _running_with_mask(state: MaskingState, action: T.Any) -> T.Any:  #469 (line in Coconut source)
+    return _coconut_tail_call_of(_with_mask)(state, lambda: unIO(action))  #470 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_running_with_mask)  #453 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_running_with_mask)  #469 (line in Coconut source)
 
 
-@_coconut_tco  #457 (line in Coconut source)
-def _masking(state: MaskingState, body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO]) -> T.Any:  #457 (line in Coconut source)
-    old = _masking_state()  #458 (line in Coconut source)
-    return _coconut_tail_call_of(_with_mask)(  #459 (line in Coconut source)
-        _stronger(old, state),  #460 (line in Coconut source)
-        lambda: unIO(body(lambda action: IO(_coconut_partial(_running_with_mask, old, action)))))  #461 (line in Coconut source)
+@_coconut_tco  #473 (line in Coconut source)
+def _masking(state: MaskingState, body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO]) -> T.Any:  #473 (line in Coconut source)
+    old = _masking_state()  #474 (line in Coconut source)
+    return _coconut_tail_call_of(_with_mask)(  #475 (line in Coconut source)
+        _stronger(old, state),  #476 (line in Coconut source)
+        lambda: unIO(body(lambda action: IO(_coconut_partial(_running_with_mask, old, action)))))  #477 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_masking)  #457 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_masking)  #473 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #465 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #481 (line in Coconut source)
 
-@_coconut_tco  #470 (line in Coconut source)
-def mask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[_coconut_typevar_A_15]]) -> IO[_coconut_typevar_A_15]:  #465 (line in Coconut source)
+@_coconut_tco  #486 (line in Coconut source)
+def mask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[_coconut_typevar_A_15]]) -> IO[_coconut_typevar_A_15]:  #481 (line in Coconut source)
     """
     mask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
     -- runs body with asynchronous exceptions deferred; body gets a restore
     --  function that runs an action with the masking state from outside
-    """  #470 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(_coconut_partial(_masking, MaskedInterruptible(), body))  #471 (line in Coconut source)
+    """  #486 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(_coconut_partial(_masking, MaskedInterruptible(), body))  #487 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask)  #465 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask)  #481 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #474 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #490 (line in Coconut source)
 
-@_coconut_tco  #477 (line in Coconut source)
-def mask_(action: IO[_coconut_typevar_A_16]) -> IO[_coconut_typevar_A_16]:  #474 (line in Coconut source)
+@_coconut_tco  #493 (line in Coconut source)
+def mask_(action: IO[_coconut_typevar_A_16]) -> IO[_coconut_typevar_A_16]:  #490 (line in Coconut source)
     """
     mask_ :: IO a -> IO a
-    """  #477 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda _: action)  #478 (line in Coconut source)
+    """  #493 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda _: action)  #494 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask_)  #474 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask_)  #490 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #481 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #497 (line in Coconut source)
 
-@_coconut_tco  #485 (line in Coconut source)
-def uninterruptibleMask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[_coconut_typevar_A_17]]) -> IO[_coconut_typevar_A_17]:  #481 (line in Coconut source)
+@_coconut_tco  #501 (line in Coconut source)
+def uninterruptibleMask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[_coconut_typevar_A_17]]) -> IO[_coconut_typevar_A_17]:  #497 (line in Coconut source)
     """
     uninterruptibleMask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
     -- like mask, but even waiting for an MVar can't be interrupted
-    """  #485 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(_coconut_partial(_masking, MaskedUninterruptible(), body))  #486 (line in Coconut source)
+    """  #501 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(_coconut_partial(_masking, MaskedUninterruptible(), body))  #502 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uninterruptibleMask)  #481 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uninterruptibleMask)  #497 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #489 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #505 (line in Coconut source)
 
-@_coconut_tco  #492 (line in Coconut source)
-def uninterruptibleMask_(action: IO[_coconut_typevar_A_18]) -> IO[_coconut_typevar_A_18]:  #489 (line in Coconut source)
+@_coconut_tco  #508 (line in Coconut source)
+def uninterruptibleMask_(action: IO[_coconut_typevar_A_18]) -> IO[_coconut_typevar_A_18]:  #505 (line in Coconut source)
     """
     uninterruptibleMask_ :: IO a -> IO a
-    """  #492 (line in Coconut source)
-    return _coconut_tail_call_of(uninterruptibleMask)(lambda _: action)  #493 (line in Coconut source)
+    """  #508 (line in Coconut source)
+    return _coconut_tail_call_of(uninterruptibleMask)(lambda _: action)  #509 (line in Coconut source)
 
 
 #: getMaskingState :: IO MaskingState
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uninterruptibleMask_)  #489 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uninterruptibleMask_)  #505 (line in Coconut source)
 
 
-getMaskingState: IO[MaskingState] = IO(_masking_state)  #497 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #497 (line in Coconut source)
+getMaskingState: IO[MaskingState] = IO(_masking_state)  #513 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #513 (line in Coconut source)
 
 
-@_coconut_tco  #500 (line in Coconut source)
-def _interruptible(action: T.Any) -> T.Any:  #500 (line in Coconut source)
-    if (isinstance)(_masking_state(), MaskedInterruptible):  #502 (line in Coconut source)
-        return _coconut_tail_call_of(_with_mask)(Unmasked(), lambda: unIO(action))  #501 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(action)  #502 (line in Coconut source)
+@_coconut_tco  #516 (line in Coconut source)
+def _interruptible(action: T.Any) -> T.Any:  #516 (line in Coconut source)
+    if (isinstance)(_masking_state(), MaskedInterruptible):  #518 (line in Coconut source)
+        return _coconut_tail_call_of(_with_mask)(Unmasked(), lambda: unIO(action))  #517 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(action)  #518 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interruptible)  #500 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interruptible)  #516 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #507 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #523 (line in Coconut source)
 
-@_coconut_tco  #511 (line in Coconut source)
-def interruptible(action: IO[_coconut_typevar_A_19]) -> IO[_coconut_typevar_A_19]:  #507 (line in Coconut source)
+@_coconut_tco  #527 (line in Coconut source)
+def interruptible(action: IO[_coconut_typevar_A_19]) -> IO[_coconut_typevar_A_19]:  #523 (line in Coconut source)
     """
     interruptible :: IO a -> IO a
     -- runs action unmasked if the thread is masked interruptibly
-    """  #511 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(_coconut_partial(_interruptible, action))  #512 (line in Coconut source)
+    """  #527 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(_coconut_partial(_interruptible, action))  #528 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(interruptible)  #507 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(interruptible)  #523 (line in Coconut source)
 
 
-def _allow_interrupt() -> Unit:  #515 (line in Coconut source)
-    return _interruptible_point() or ()  #515 (line in Coconut source)
+def _allow_interrupt() -> Unit:  #531 (line in Coconut source)
+    return _interruptible_point() or ()  #531 (line in Coconut source)
 
 
 #: allowInterrupt :: IO ()
 #: -- raises an exception that's been thrown to the thread, if there is one,
 #: --  even inside mask
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_allow_interrupt)  #515 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_allow_interrupt)  #531 (line in Coconut source)
 
 
-allowInterrupt: IO[Unit] = IO(_allow_interrupt)  #521 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #521 (line in Coconut source)
+allowInterrupt: IO[Unit] = IO(_allow_interrupt)  #537 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #537 (line in Coconut source)
 
 
-def _run_thread(state: MaskingState, action: T.Any) -> None:  #524 (line in Coconut source)
+def _run_thread(state: MaskingState, action: T.Any) -> None:  #540 (line in Coconut source)
     """
     Runs a forked thread's action with the given masking state (as in GHC,
     being killed or blocked indefinitely ends it quietly).
-    """  #528 (line in Coconut source)
-    try:  #529 (line in Coconut source)
-        _run_forked(state, lambda: unIO(action))  #530 (line in Coconut source)
-    except (ThreadKilled, BlockedIndefinitelyOnMVar, BlockedIndefinitelyOnSTM):  #531 (line in Coconut source)
-        pass  #532 (line in Coconut source)
+    """  #544 (line in Coconut source)
+    try:  #545 (line in Coconut source)
+        _run_forked(state, lambda: unIO(action))  #546 (line in Coconut source)
+    except (ThreadKilled, BlockedIndefinitelyOnMVar, BlockedIndefinitelyOnSTM):  #547 (line in Coconut source)
+        pass  #548 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_thread)  #524 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_thread)  #540 (line in Coconut source)
 
 
-def _throw_to_thread(thread: T.Any, exc: BaseException) -> Unit:  #535 (line in Coconut source)
-    return _throw_to(thread.thread if (hasattr)(thread, "thread") else thread, exc) or ()  #536 (line in Coconut source)
+def _throw_to_thread(thread: T.Any, exc: BaseException) -> Unit:  #551 (line in Coconut source)
+    return _throw_to(thread.thread if (hasattr)(thread, "thread") else thread, exc) or ()  #552 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw_to_thread)  #535 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw_to_thread)  #551 (line in Coconut source)
 
 
-@_coconut_tco  #539 (line in Coconut source)
-def throwTo(thread: T.Any, exc: BaseException) -> IO[Unit]:  #539 (line in Coconut source)
+@_coconut_tco  #555 (line in Coconut source)
+def throwTo(thread: T.Any, exc: BaseException) -> IO[Unit]:  #555 (line in Coconut source)
     """
     throwTo :: Exception e => ThreadId -> e -> IO ()
     -- raises exc in thread (a Control.Concurrent ThreadId or a
@@ -1118,92 +1138,92 @@ def throwTo(thread: T.Any, exc: BaseException) -> IO[Unit]:  #539 (line in Cocon
     --  it's masked (if several exceptions are thrown to a masked thread, it
     --  gets the first); throwing to the current thread raises exc directly,
     --  and throwing to a thread that has finished does nothing
-    """  #547 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(_coconut_partial(_throw_to_thread, thread, exc))  #548 (line in Coconut source)
+    """  #563 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(_coconut_partial(_throw_to_thread, thread, exc))  #564 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwTo)  #539 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwTo)  #555 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #551 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #567 (line in Coconut source)
 
-def assert_(cond: bool, x: _coconut_typevar_A_20) -> _coconut_typevar_A_20:  #551 (line in Coconut source)
+def assert_(cond: bool, x: _coconut_typevar_A_20) -> _coconut_typevar_A_20:  #567 (line in Coconut source)
     """
     assert :: Bool -> a -> a
-    """  #554 (line in Coconut source)
-    if not cond:  #555 (line in Coconut source)
-        raise AssertionError("Assertion failed")  #556 (line in Coconut source)
-    return x  #557 (line in Coconut source)
+    """  #570 (line in Coconut source)
+    if not cond:  #571 (line in Coconut source)
+        raise AssertionError("Assertion failed")  #572 (line in Coconut source)
+    return x  #573 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #551 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #567 (line in Coconut source)
 
 
-__all__ = [  #560 (line in Coconut source)
-    "SomeException",  #561 (line in Coconut source)
-    "IOException",  #562 (line in Coconut source)
-    "ArithException",  #563 (line in Coconut source)
-    "ArrayException",  #564 (line in Coconut source)
-    "AssertionFailed",  #565 (line in Coconut source)
-    "StackOverflow",  #566 (line in Coconut source)
-    "HeapOverflow",  #567 (line in Coconut source)
-    "UserInterrupt",  #568 (line in Coconut source)
-    "PatternMatchFail",  #569 (line in Coconut source)
-    "NoMethodError",  #570 (line in Coconut source)
-    "RecConError",  #571 (line in Coconut source)
-    "RecSelError",  #572 (line in Coconut source)
-    "TypeError",  #573 (line in Coconut source)
-    "NestedAtomically",  #574 (line in Coconut source)
-    "BlockedIndefinitelyOnMVar",  #575 (line in Coconut source)
-    "BlockedIndefinitelyOnSTM",  #576 (line in Coconut source)
-    "Deadlock",  #577 (line in Coconut source)
-    "SomeAsyncException",  #578 (line in Coconut source)
-    "AsyncException",  #579 (line in Coconut source)
-    "ThreadKilled",  #580 (line in Coconut source)
-    "toException",  #581 (line in Coconut source)
-    "fromException",  #582 (line in Coconut source)
-    "asyncExceptionToException",  #583 (line in Coconut source)
-    "asyncExceptionFromException",  #584 (line in Coconut source)
-    "displayException",  #585 (line in Coconut source)
-    "Handler",  #586 (line in Coconut source)
-    "catches",  #587 (line in Coconut source)
-    "ErrorCall",  #588 (line in Coconut source)
-    "NonTermination",  #589 (line in Coconut source)
-    "FixIOException",  #590 (line in Coconut source)
-    "Overflow",  #591 (line in Coconut source)
-    "Underflow",  #592 (line in Coconut source)
-    "LossOfPrecision",  #593 (line in Coconut source)
-    "DivideByZero",  #594 (line in Coconut source)
-    "Denormal",  #595 (line in Coconut source)
-    "RatioZeroDenominator",  #596 (line in Coconut source)
-    "IOError",  #597 (line in Coconut source)
-    "ioError",  #598 (line in Coconut source)
-    "userError",  #599 (line in Coconut source)
-    "throw",  #600 (line in Coconut source)
-    "throwIO",  #601 (line in Coconut source)
-    "evaluate",  #602 (line in Coconut source)
-    "mapException",  #603 (line in Coconut source)
-    "catch",  #604 (line in Coconut source)
-    "handle",  #605 (line in Coconut source)
-    "catchJust",  #606 (line in Coconut source)
-    "handleJust",  #607 (line in Coconut source)
-    "try_",  #608 (line in Coconut source)
-    "tryJust",  #609 (line in Coconut source)
-    "bracket",  #610 (line in Coconut source)
-    "bracket_",  #611 (line in Coconut source)
-    "bracketOnError",  #612 (line in Coconut source)
-    "finally_",  #613 (line in Coconut source)
-    "onException",  #614 (line in Coconut source)
-    "MaskingState",  #615 (line in Coconut source)
-    "Unmasked",  #616 (line in Coconut source)
-    "MaskedInterruptible",  #617 (line in Coconut source)
-    "MaskedUninterruptible",  #618 (line in Coconut source)
-    "mask",  #619 (line in Coconut source)
-    "mask_",  #620 (line in Coconut source)
-    "uninterruptibleMask",  #621 (line in Coconut source)
-    "uninterruptibleMask_",  #622 (line in Coconut source)
-    "getMaskingState",  #623 (line in Coconut source)
-    "interruptible",  #624 (line in Coconut source)
-    "allowInterrupt",  #625 (line in Coconut source)
-    "throwTo",  #626 (line in Coconut source)
-    "assert_"]  #627 (line in Coconut source)
+__all__ = [  #576 (line in Coconut source)
+    "SomeException",  #577 (line in Coconut source)
+    "IOException",  #578 (line in Coconut source)
+    "ArithException",  #579 (line in Coconut source)
+    "ArrayException",  #580 (line in Coconut source)
+    "AssertionFailed",  #581 (line in Coconut source)
+    "StackOverflow",  #582 (line in Coconut source)
+    "HeapOverflow",  #583 (line in Coconut source)
+    "UserInterrupt",  #584 (line in Coconut source)
+    "PatternMatchFail",  #585 (line in Coconut source)
+    "NoMethodError",  #586 (line in Coconut source)
+    "RecConError",  #587 (line in Coconut source)
+    "RecSelError",  #588 (line in Coconut source)
+    "TypeError",  #589 (line in Coconut source)
+    "NestedAtomically",  #590 (line in Coconut source)
+    "BlockedIndefinitelyOnMVar",  #591 (line in Coconut source)
+    "BlockedIndefinitelyOnSTM",  #592 (line in Coconut source)
+    "Deadlock",  #593 (line in Coconut source)
+    "SomeAsyncException",  #594 (line in Coconut source)
+    "AsyncException",  #595 (line in Coconut source)
+    "ThreadKilled",  #596 (line in Coconut source)
+    "toException",  #597 (line in Coconut source)
+    "fromException",  #598 (line in Coconut source)
+    "asyncExceptionToException",  #599 (line in Coconut source)
+    "asyncExceptionFromException",  #600 (line in Coconut source)
+    "displayException",  #601 (line in Coconut source)
+    "Handler",  #602 (line in Coconut source)
+    "catches",  #603 (line in Coconut source)
+    "ErrorCall",  #604 (line in Coconut source)
+    "NonTermination",  #605 (line in Coconut source)
+    "FixIOException",  #606 (line in Coconut source)
+    "Overflow",  #607 (line in Coconut source)
+    "Underflow",  #608 (line in Coconut source)
+    "LossOfPrecision",  #609 (line in Coconut source)
+    "DivideByZero",  #610 (line in Coconut source)
+    "Denormal",  #611 (line in Coconut source)
+    "RatioZeroDenominator",  #612 (line in Coconut source)
+    "IOError",  #613 (line in Coconut source)
+    "ioError",  #614 (line in Coconut source)
+    "userError",  #615 (line in Coconut source)
+    "throw",  #616 (line in Coconut source)
+    "throwIO",  #617 (line in Coconut source)
+    "evaluate",  #618 (line in Coconut source)
+    "mapException",  #619 (line in Coconut source)
+    "catch",  #620 (line in Coconut source)
+    "handle",  #621 (line in Coconut source)
+    "catchJust",  #622 (line in Coconut source)
+    "handleJust",  #623 (line in Coconut source)
+    "try_",  #624 (line in Coconut source)
+    "tryJust",  #625 (line in Coconut source)
+    "bracket",  #626 (line in Coconut source)
+    "bracket_",  #627 (line in Coconut source)
+    "bracketOnError",  #628 (line in Coconut source)
+    "finally_",  #629 (line in Coconut source)
+    "onException",  #630 (line in Coconut source)
+    "MaskingState",  #631 (line in Coconut source)
+    "Unmasked",  #632 (line in Coconut source)
+    "MaskedInterruptible",  #633 (line in Coconut source)
+    "MaskedUninterruptible",  #634 (line in Coconut source)
+    "mask",  #635 (line in Coconut source)
+    "mask_",  #636 (line in Coconut source)
+    "uninterruptibleMask",  #637 (line in Coconut source)
+    "uninterruptibleMask_",  #638 (line in Coconut source)
+    "getMaskingState",  #639 (line in Coconut source)
+    "interruptible",  #640 (line in Coconut source)
+    "allowInterrupt",  #641 (line in Coconut source)
+    "throwTo",  #642 (line in Coconut source)
+    "assert_"]  #643 (line in Coconut source)

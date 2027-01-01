@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa4f77b6d
+# __coconut_hash__ = 0xd0bbf9c9
 
-# Compiled with Coconut version 3.4.0-post_dev130
+# Compiled with Coconut version 3.4.0-post_dev133
 # This file was compiled from ../../prelude-source/base/windows.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev130', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -63,7 +63,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -219,43 +219,84 @@ _OPEN_ALWAYS = 4  #106 (line in Coconut source)
 _FILE_ATTRIBUTE_NORMAL = 0x80  #107 (line in Coconut source)
 
 
-__all__ = [  #110 (line in Coconut source)
-    "is_pipe",  #111 (line in Coconut source)
-    "can_read",  #112 (line in Coconut source)
-    "is_closed",  #113 (line in Coconut source)
-    "open_appending",  #114 (line in Coconut source)
-    "write_report"]  #115 (line in Coconut source)
-
-
-@_coconut_tco  #119 (line in Coconut source)
-def dns_servers() -> _coconut.typing.Sequence[str]:  #119 (line in Coconut source)
-    """The addresses of the servers that Windows asks for the addresses of hosts."""  #120 (line in Coconut source)
-    ctypes: T.Any = _importlib.import_module("ctypes")  #121 (line in Coconut source)
-    get_params = ctypes.windll.iphlpapi.GetNetworkParams  #122 (line in Coconut source)
-    size = ctypes.c_ulong(0)  #123 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def dns_servers() -> _coconut.typing.Sequence[str]:  #110 (line in Coconut source)
+    """The addresses of the servers that Windows asks for the addresses of hosts."""  #111 (line in Coconut source)
+    ctypes: T.Any = _importlib.import_module("ctypes")  #112 (line in Coconut source)
+    get_params = ctypes.windll.iphlpapi.GetNetworkParams  #113 (line in Coconut source)
+    size = ctypes.c_ulong(0)  #114 (line in Coconut source)
     # (first, it only says how much room it needs)
-    get_params(None, ctypes.byref(size))  #125 (line in Coconut source)
-    info = ctypes.create_string_buffer(size.value)  #126 (line in Coconut source)
-    failed = get_params(info, ctypes.byref(size))  #127 (line in Coconut source)
-    if failed:  #128 (line in Coconut source)
-        raise ctypes.WinError(failed)  #129 (line in Coconut source)
-    return _coconut_tail_call_of(_addresses_in)(info.raw, ctypes.addressof(info), _SERVERS)  #130 (line in Coconut source)
+    get_params(None, ctypes.byref(size))  #116 (line in Coconut source)
+    info = ctypes.create_string_buffer(size.value)  #117 (line in Coconut source)
+    failed = get_params(info, ctypes.byref(size))  #118 (line in Coconut source)
+    if failed:  #119 (line in Coconut source)
+        raise ctypes.WinError(failed)  #120 (line in Coconut source)
+    return _coconut_tail_call_of(_addresses_in)(info.raw, ctypes.addressof(info), _SERVERS)  #121 (line in Coconut source)
 
 
 #: where a FIXED_INFO has its first IP_ADDR_STRING: after two names of 132 bytes, and a
 #: pointer
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dns_servers)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dns_servers)  #110 (line in Coconut source)
 
 
-_SERVERS = 264 + _struct.calcsize("P")  #135 (line in Coconut source)
+_SERVERS = 264 + _struct.calcsize("P")  #126 (line in Coconut source)
 
 
-def _addresses_in(raw: bytes, base: int, start: int) -> _coconut.typing.Sequence[str]:  #138 (line in Coconut source)
-    """A list of IP_ADDR_STRINGs: each has a pointer to the next, and an address in 16 bytes."""  #139 (line in Coconut source)
-    pointer = _struct.calcsize("P")  #140 (line in Coconut source)
-    (following,) = _struct.unpack_from("P", raw, start)  #141 (line in Coconut source)
-    address = raw[start + pointer:start + pointer + 16].split(b"\0")[0].decode("ascii")  #142 (line in Coconut source)
-    others = _addresses_in(raw, base, following - base) if following else ()  #143 (line in Coconut source)
-    return [address, *others] if address else others  #144 (line in Coconut source)
+def _addresses_in(raw: bytes, base: int, start: int) -> _coconut.typing.Sequence[str]:  #129 (line in Coconut source)
+    """A list of IP_ADDR_STRINGs: each has a pointer to the next, and an address in 16 bytes."""  #130 (line in Coconut source)
+    pointer = _struct.calcsize("P")  #131 (line in Coconut source)
+    (following,) = _struct.unpack_from("P", raw, start)  #132 (line in Coconut source)
+    address = raw[start + pointer:start + pointer + 16].split(b"\0")[0].decode("ascii")  #133 (line in Coconut source)
+    others = _addresses_in(raw, base, following - base) if following else ()  #134 (line in Coconut source)
+    return [address, *others] if address else others  #135 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_addresses_in)  #138 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_addresses_in)  #129 (line in Coconut source)
+
+
+def lock_file(fd: int, exclusive: bool) -> bool:  #138 (line in Coconut source)
+    """
+    Locks a file, for this descriptor's owner alone or for those that share it,
+    without waiting: whether nobody else has it. Closing the file unlocks it.
+    """  #142 (line in Coconut source)
+    if _os.name != "nt":  #143 (line in Coconut source)
+        import fcntl  #144 (line in Coconut source)
+        try:  #145 (line in Coconut source)
+            fcntl.flock(  #146 (line in Coconut source)
+                fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)  #147 (line in Coconut source)
+        except BlockingIOError:  #149 (line in Coconut source)
+            return False  #150 (line in Coconut source)
+        return True  #151 (line in Coconut source)
+    msvcrt: T.Any = _importlib.import_module("msvcrt")  #152 (line in Coconut source)
+    ctypes: T.Any = _importlib.import_module("ctypes")  #153 (line in Coconut source)
+    # (an OVERLAPPED: where the lock starts, which is the start of the file)
+    overlapped = ctypes.create_string_buffer(  #155 (line in Coconut source)
+        2 * _struct.calcsize("P") + 8 + _struct.calcsize("P"))  #156 (line in Coconut source)
+    locked = ctypes.WinDLL("kernel32", use_last_error=True).LockFileEx(  #158 (line in Coconut source)
+        ctypes.c_void_p(msvcrt.get_osfhandle(fd)),  #159 (line in Coconut source)
+        _LOCKFILE_FAIL_IMMEDIATELY | (_LOCKFILE_EXCLUSIVE_LOCK if exclusive else 0),  #160 (line in Coconut source)
+        0,  #161 (line in Coconut source)
+        1,  #162 (line in Coconut source)
+        0,  #163 (line in Coconut source)
+        overlapped)  #164 (line in Coconut source)
+    if not locked and ctypes.get_last_error() != _ERROR_LOCK_VIOLATION:  #166 (line in Coconut source)
+        raise ctypes.WinError(ctypes.get_last_error())  #167 (line in Coconut source)
+    return bool(locked)  #168 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lock_file)  #138 (line in Coconut source)
+
+
+_LOCKFILE_FAIL_IMMEDIATELY = 1  #171 (line in Coconut source)
+_LOCKFILE_EXCLUSIVE_LOCK = 2  #172 (line in Coconut source)
+_ERROR_LOCK_VIOLATION = 33  #173 (line in Coconut source)
+
+
+__all__ = [  #176 (line in Coconut source)
+    "is_pipe",  #177 (line in Coconut source)
+    "can_read",  #178 (line in Coconut source)
+    "is_closed",  #179 (line in Coconut source)
+    "open_appending",  #180 (line in Coconut source)
+    "write_report",  #181 (line in Coconut source)
+    "dns_servers",  #182 (line in Coconut source)
+    "lock_file"]  #183 (line in Coconut source)

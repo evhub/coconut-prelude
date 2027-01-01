@@ -249,6 +249,8 @@ def test_timers(on) -> None:
         await sleep(milliSeconds(450))
         not_yet = await expectTimeout(0, str)
         at_last = await expect(str)
+        # (it goes on, so it could come again if this machine is slow)
+        await flushTimer(slow, "slow", Infinity())
         done = await sendAfter(milliSeconds(5), us, "flushed")
         await sleep(milliSeconds(50))
         await flushTimer(done, "flushed", Infinity())

@@ -97,15 +97,15 @@ class _Search:
             self.assign(clause[0], None)
 
     def watch(self, clause: _Clause) -> None:
-        self.watches[clause[0]].append(clause)
-        self.watches[clause[1]].append(clause)
+        self.watches[clause[0]].append(clause)  # NOQA (the solver's state)
+        self.watches[clause[1]].append(clause)  # NOQA (the solver's state)
 
     def assign(self, literal: int, reason: _Clause?) -> None:
         self.values[literal] = True  # NOQA (a search is mutable)
         self.values[-literal] = False  # NOQA (a search is mutable)
         self.levels[abs(literal)] = len(self.starts)  # NOQA (a search is mutable)
         self.reasons[abs(literal)] = reason  # NOQA (a search is mutable)
-        self.trail.append(literal)
+        self.trail.append(literal)  # NOQA (the solver's state)
 
     def propagate(self) -> None:
         """Follow what the newest literals imply, until there's nothing more or a conflict."""
@@ -134,7 +134,7 @@ class _Search:
         )
         if found:
             clause[1], clause[found] = clause[found], literal  # NOQA (a search is mutable)
-            self.watches[clause[1]].append(clause)
+            self.watches[clause[1]].append(clause)  # NOQA (the solver's state)
             return False
         if self.values[clause[0]] is None:
             self.assign(clause[0], clause)
@@ -190,7 +190,7 @@ class _Search:
         self.backtrack(self.levels[abs(new[1])] if needed else 0)
         if needed:
             self.watch(new)
-            self.learned.append(new)
+            self.learned.append(new)  # NOQA (the solver's state)
         self.assign(-literal, new if needed else None)
         self.decay()
 
@@ -255,7 +255,7 @@ class _Search:
         """Give the most active variable that has no value its last one."""
         atom = heappop(self.order)[1]
         if self.values[atom] is None:
-            self.starts.append(len(self.trail))
+            self.starts.append(len(self.trail))  # NOQA (the solver's state)
             self.assign(atom if self.phase[atom] else -atom, None)
 
     def step(self) -> None:

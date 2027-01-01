@@ -1,0 +1,54 @@
+"""
+Data.MessagePack (the msgpack package): values in MessagePack's compact bytes,
+which most languages can read.
+
+    pack({"compact": True, "schema": 0})  # 18 bytes
+    unpack(type Dict[str, int], bs)       # a Maybe
+
+Data.MessagePack.Object says how each type is written. Data.MessagePack.Get and
+Put are for reading and writing one part at a time.
+"""
+
+import typing as T
+
+import prelude.Data.MessagePack.Get as _Get
+import prelude.Data.MessagePack.Object as _Object
+import prelude.Data.MessagePack.Put as _Put
+from prelude.base.types import Maybe, Right, nothing
+from prelude.Data.Binary.Get import runGetOrFail
+from prelude.Data.Binary.Put import runPut
+from prelude.Data.MessagePack.Assoc import Assoc
+from prelude.Data.MessagePack.Get import *  # NOQA (re-exported)
+from prelude.Data.MessagePack.Object import *  # NOQA (re-exported)
+from prelude.Data.MessagePack.Put import *  # NOQA (re-exported)
+from prelude.typevars import TypeForm
+
+
+def pack(x: T.Any) -> bytes =
+    """
+    pack :: MessagePack a => a -> ByteString
+    """
+    runPut(putObject(toObject(x)))
+
+
+def unpack[A](tp: TypeForm[A], bs: bytes) -> Maybe[A]:
+    """
+    unpack :: MessagePack a => ByteString -> Maybe a
+    -- unpack(int, pack(3)) is Just(3). (Haskell's raises an error if the bytes aren't
+    --  MessagePack; here it's Nothing too, as it is if there's more after the value)
+    """
+    match runGetOrFail(getObject, bs):
+        case Right((b"", _, obj)):
+            return fromObject(tp, obj)
+        case _:
+            return nothing
+
+
+__all__ = [
+    "pack",
+    "unpack",
+    "Assoc",
+    *_Get.__all__,
+    *_Object.__all__,
+    *_Put.__all__,
+]

@@ -353,34 +353,34 @@ def _follow(
     match program[at]:
         case _Take(_) | _Skip(_):
             if at not in seen:
-                seen.add(at)
-                found.append(here)
+                seen.add(at)  # NOQA (the matcher's own state)
+                found.append(here)  # NOQA (the matcher's own state)
         case _Do(op):
-            todo.append(_Thread(at + 1, (op, ops), entered, start))
+            todo.append(_Thread(at + 1, (op, ops), entered, start))  # NOQA (the matcher's own state)
         case _Split(first, second):
-            todo.append(_Thread(second, ops, entered, start))
-            todo.append(_Thread(first, ops, entered, start))
+            todo.append(_Thread(second, ops, entered, start))  # NOQA (the matcher's own state)
+            todo.append(_Thread(first, ops, entered, start))  # NOQA (the matcher's own state)
         case _Jump(target):
-            todo.append(_Thread(target, ops, entered, start))
+            todo.append(_Thread(target, ops, entered, start))  # NOQA (the matcher's own state)
         case _Enter():
-            todo.append(_Thread(at + 1, ops, (index, entered), start))
+            todo.append(_Thread(at + 1, ops, (index, entered), start))  # NOQA (the matcher's own state)
         case _Leave():
             if entered[0] != index:
-                todo.append(_Thread(at + 1, ops, entered[1], start))
+                todo.append(_Thread(at + 1, ops, entered[1], start))  # NOQA (the matcher's own state)
         case _DropNothing():
             result, stack = _made(between, ops)
             if result `isinstance` Just:
-                todo.append(
+                todo.append(  # NOQA (the matcher's own state)
                     _Thread(at + 1, (_Known((result.x, stack)), None), entered, start)
                 )
         case _Position():
-            todo.append(_Thread(at + 1, (_Push(index), ops), entered, start))
+            todo.append(_Thread(at + 1, (_Push(index), ops), entered, start))  # NOQA (the matcher's own state)
         case _EndSlice():
-            todo.append(_Thread(at + 1, (_Slice(index), ops), entered, start))
+            todo.append(_Thread(at + 1, (_Slice(index), ops), entered, start))  # NOQA (the matcher's own state)
         case _Start():
-            todo.append(_Thread(at + 1, ops, entered, index))
+            todo.append(_Thread(at + 1, ops, entered, index))  # NOQA (the matcher's own state)
         case _Accept():
-            found.append(here)
+            found.append(here)  # NOQA (the matcher's own state)
         case _Stop() | _Here(_):
             pass
 
@@ -418,7 +418,7 @@ def _unconsed(uncons: T.Any -> Maybe[(T.Any; T.Any)], xs: T.Any) -> _Input:
     def once(rest: T.Any) -> Maybe[(T.Any; T.Any)]:
         found = uncons(rest)
         if found `isinstance` Just:
-            used.append(found.x[0])
+            used.append(found.x[0])  # NOQA (the matcher's own state)
         return found
 
     return _Input(once, xs, (i, j) => used[i:j])

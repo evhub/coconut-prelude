@@ -160,7 +160,7 @@ def nonterminal[A](production: () -> Prod[A]) -> Prod[A]:
 
     def once() -> Prod:
         if not found:
-            found.append(asProd(production()))
+            found.append(asProd(production()))  # NOQA (the parser's own state)
         return found[0]
 
     return NonTerminal(once)

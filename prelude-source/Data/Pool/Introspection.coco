@@ -9,7 +9,7 @@ from prelude.base.classes import \fmap, bind, pure
 from prelude.base.do_notation import do
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Nothing, nothing
-from prelude.Control.Exception import mask, mask_, onException
+from prelude.Control.Exception import _calling, mask, mask_, onException
 from prelude.Data.Maybe import fromJust
 from prelude.Data.Pool.Internal import (
     Acquisition,
@@ -63,7 +63,7 @@ async def _use_taken[A, B](
     match taken:
         case Just((res, local)):
             result = await (
-                restore(action(res))
+                restore(_calling(action, res))
                 `onException` destroyResource(pool, local, res.resource)
             )
             await putResource(local, res.resource)

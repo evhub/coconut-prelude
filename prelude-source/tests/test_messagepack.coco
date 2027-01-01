@@ -1,0 +1,253 @@
+"""
+Tests for Data.MessagePack (the msgpack package).
+"""
+
+import dataclasses
+import math
+import typing as T
+from fractions import Fraction
+from random import Random
+
+import pytest
+
+from prelude.base.types import (
+    Either,
+    GT,
+    Just,
+    Left,
+    Maybe,
+    Ordering,
+    Right,
+    Unit,
+    nothing,
+)
+from prelude.Data.Binary.Get import runGetOrFail
+from prelude.Data.Binary.Put import runPut
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.MessagePack import *  # NOQA (all of it is tested)
+from prelude.Data.Monoid import Sum
+from prelude.tests.helpers import raised
+
+
+union Shape:
+    data Circle(radius: float)
+
+    data Rectangle(width: float, height: float)
+
+    data Everything()
+
+
+data Pair[A](first: A, second: A[])
+
+
+data Only(name: str)
+
+
+@dataclasses.dataclass(frozen=True)
+class Person:
+    name: str
+    age: Maybe[int]
+
+
+data Color(red: int, green: int, blue: int):
+    """A type that says how it's written."""
+    def __toObject__(self) -> Object = bytes(self)
+
+    @staticmethod
+    def __fromObject__(obj: Object) -> Maybe[Color] =
+        fromObject(bytes, obj).__bind__(
+            bs => Just(Color(*bs)) if len(bs) == 3 else nothing
+        )
+
+
+# From the format's specification:
+
+_known: T.List[(T.Any; str)] = [
+    ({"compact": True, "schema": 0}, "82a7636f6d70616374c3a6736368656d6100"),
+    (None, "c0"),
+    (False, "c2"),
+    (True, "c3"),
+    (0, "00"),
+    (127, "7f"),
+    (128, "cc80"),
+    (255, "ccff"),
+    (256, "cd0100"),
+    (65535, "cdffff"),
+    (65536, "ce00010000"),
+    (2**32, "cf0000000100000000"),
+    (2**64 - 1, "cfffffffffffffffff"),
+    (-1, "ff"),
+    (-32, "e0"),
+    (-33, "d0df"),
+    (-128, "d080"),
+    (-129, "d1ff7f"),
+    (-32769, "d2ffff7fff"),
+    (-2**31 - 1, "d3ffffffff7fffffff"),
+    (-2**63, "d38000000000000000"),
+    (1.5, "cb3ff8000000000000"),
+    ("", "a0"),
+    ("é", "a2c3a9"),
+    ("a" * 32, "d920" + "61" * 32),
+    ("a" * 256, "da0100" + "61" * 256),
+    ("a" * 65536, "db00010000" + "61" * 65536),
+    (b"\1", "c40101"),
+    (bytes(256), "c50100" + "00" * 256),
+    (bytes(65536), "c600010000" + "00" * 65536),
+    ([1, [2]], "92019102"),
+    ([0] * 16, "dc0010" + "00" * 16),
+    ({i: 0 for i in range(16)}, "de0010" + "".join(f"{i:02x}00" for i in range(16))),
+    (ObjectExt(5, b"\1"), "d40501"),
+    (ObjectExt(5, bytes(16)), "d805" + "00" * 16),
+    (ObjectExt(255, b"\1\2\3"), "c703ff010203"),
+    (ObjectExt(1, bytes(256)), "c8010001" + "00" * 256),
+]
+
+
+def test_known_bytes() -> None:
+    assert [pack(x).hex() for x, _ in _known] == [raw for _, raw in _known]
+    assert [unpack(T.Any, bytes.fromhex(raw)) for _, raw in _known] == [
+        Just(x) for x, _ in _known
+    ]
+
+
+def test_other_ways_to_write_the_same() -> None:
+    raws = [
+        "cc01",
+        "cd0001",
+        "ce00000001",
+        "cf0000000000000001",
+        "d001",
+        "d30000000000000001",
+    ]
+    assert [unpack(int, bytes.fromhex(raw)) for raw in raws] == [Just(1)] * 6
+    assert unpack(float, bytes.fromhex("ca3fc00000")) == Just(1.5)
+    assert unpack(str, bytes.fromhex("d90161")) == Just("a")
+    assert unpack(type int[], bytes.fromhex("dc000101")) == Just([1])
+
+
+@pytest.mark.parametrize(
+    "tp, x",
+    [
+        (int, 3),
+        (Unit, ()),
+        (float, 0.1),
+        (type Maybe[int], nothing),
+        (type Maybe[int], Just(3)),
+        (type (int; str; bool), (1, "a", True)),
+        (type T.List[(str; float)], [("a", 1.0), ("b", 2.0)]),
+        (type T.Tuple[int, ...], (1, 2, 3)),
+        (type T.Dict[(int; int), str], fd{(1, 2): "a", (3, 4): "b"}),
+        (type T.FrozenSet[int], frozenset({1, 2})),
+        (type NonEmpty[int], NonEmpty(1, [2])),
+        (type Assoc[T.List[(str; int)]], Assoc([("b", 1), ("a", 2), ("b", 3)])),
+        (type Assoc[T.Dict[str, int]], Assoc(fd{"a": 1})),
+        (Fraction, Fraction(1, 3)),
+        (type Sum[int], Sum(3)),
+        (type Either[str, int], Left("a")),
+        (type Either[str, int], Right(1)),
+        (type int | str, "a"),
+        (Ordering, GT()),
+        (Shape, Circle(1.5)),
+        (Shape, Rectangle(1.0, 2.0)),
+        (Shape, Everything()),
+        (type Pair[int], Pair(1, [2, 3])),
+        (type Pair[Shape], Pair(Everything(), [Circle(1.0)])),
+        (Only, Only("a")),
+        (Person, Person("a", Just(3))),
+        (type T.List[Person], [Person("a", nothing)]),
+        (Color, Color(1, 2, 3)),
+    ],
+)
+def test_there_and_back(tp: T.Any, x: T.Any) -> None:
+    assert unpack(tp, pack(x)) == Just(x)
+
+
+def test_how_types_are_written() -> None:
+    values = [
+        Circle(1.5),
+        Rectangle(1.0, 2.0),
+        Everything(),
+        Only("a"),
+        Person("a", Just(3)),
+        Color(1, 2, 3),
+    ]
+    assert list(map(toObject, values)) == [
+        [0, 1.5], [1, [1.0, 2.0]], 2, "a", ["a", 3], b"\1\2\3"
+    ]
+
+
+def test_what_is_something_else() -> None:
+    cases: T.List[(T.Any; T.Any)] = [
+        (int, "a"),
+        (int, True),
+        (int, 1.0),
+        (float, True),
+        (str, b"a"),
+        (type T.List[int], [1, "a"]),
+        (type (int; int), [1]),
+        (Unit, []),
+        (type NonEmpty[int], []),
+        (Fraction, [1, 0]),
+        (Shape, 0),
+        (Shape, 3),
+        (Shape, -1),
+        (Shape, [2, None]),
+        (Shape, [1, [1.0]]),
+        (Shape, "a"),
+        (type T.Dict[str, int], {1: 1}),
+        (Color, b"\1\2"),
+        (type int | str, 1.5),
+    ]
+    assert [fromObject(tp, obj) for tp, obj in cases] == [nothing] * len(cases)
+    assert fromObject(float, 1) == Just(1.0)
+
+
+def test_bytes_that_are_wrong() -> None:
+    raws = ["", "c1", "a261", "a1ff", "9201", "8101", "cc", "0000", "d405", "dc0002"]
+    assert [unpack(T.Any, bytes.fromhex(raw)) for raw in raws] == [nothing] * 10
+    # (which mustn't take long)
+    assert unpack(T.Any, b"\xdd\xff\xff\xff\xff\0") == nothing
+    rng = Random(1)
+    assert all(
+        unpack(T.Any, rng.randbytes(30)) `isinstance` (Just, type(nothing))
+        for _ in range(300)
+    )
+
+
+def test_what_cannot_be_written() -> None:
+    assert raised(() => pack(2**64)) `isinstance` OverflowError
+    assert raised(() => pack(-2**63 - 1)) `isinstance` OverflowError
+    assert raised(() => pack(object())) `isinstance` TypeError
+
+
+def test_deep_values() -> None:
+    # (writing takes some of the stack for each level, but reading doesn't)
+    raw = b"\x91" * 50 + b"\0"
+    obj: T.Any = unpack(T.Any, raw)
+    assert runPut(putObject(obj.x)) == raw
+    assert unpack(T.Any, b"\x91" * 3000 + b"\0") `isinstance` Just
+
+
+def test_parts() -> None:
+    def there_and_back(put: T.Any, get: T.Any) -> T.Any =
+        match runGetOrFail(get, runPut(put)):
+            case Right((b"", _, x)) = x
+            case x = x
+
+    assert there_and_back(putFloat(1.5), getFloat) == 1.5
+    assert math.isnan(there_and_back(putDouble(math.nan), getDouble))
+    assert there_and_back(putArray(putStr, ["a", "b"]), getArray(getStr)) == ["a", "b"]
+    assert there_and_back(
+        putMap(putInt, putBool, [(1, True), (1, False)]), getMap(getInt, getBool)
+    ) == [(1, True), (1, False)]
+    assert there_and_back(putExt(3, b"abc"), getExt) == (3, b"abc")
+    assert there_and_back(putNil, getNil) == ()
+    assert there_and_back(putBin(b"a"), getBin) == b"a"
+    assert there_and_back(putInt64(-5), getInt64) == -5
+    assert there_and_back(putWord(5), getWord) == 5
+    assert there_and_back(putInt(-5), getWord64) `isinstance` Left
+    assert there_and_back(putWord64(2**63), getInt64) `isinstance` Left
+    assert (
+        there_and_back(putStr("a"), getInt).x[2]
+        == "expected an integer, but got the tag 0xa1"
+    )

@@ -1,0 +1,100 @@
+"""
+Data.Acid.Archive: how entries are written to a log: the length of each one,
+its checksum, and the entry.
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Data.Acid.CRC import crc16
+
+type Entry = bytes
+
+_header = _struct.Struct("<QH")
+
+
+data Entries(entries: T.List[Entry], problem: Maybe[str] = nothing):
+    """
+    data Entries = Done | Next Entry Entries | Fail String
+    -- what could be read, and what's wrong after that, if anything is
+    """
+
+
+data Archiver(
+    archiveWrite: Entry[] -> bytes,
+    archiveRead: bytes -> Entries,
+):
+    """
+    data Archiver = Archiver {archiveWrite :: [Entry] -> ByteString, archiveRead :: ByteString -> Entries}
+    -- a way to write entries, such as compressed, or encrypted. What's
+    --  written at two times has to be readable when it's put together.
+    """
+
+
+def packEntries(entries: Entry[]) -> bytes =
+    """
+    packEntries :: [Entry] -> Lazy.ByteString
+    """
+    b"".join(
+        _header.pack(len(entry), crc16(entry)) + entry for entry in entries
+    )
+
+
+def _entry_at(bs: bytes, start: int) -> Maybe[Entry]:
+    """The entry that starts somewhere, if it's whole and hasn't changed."""
+    if start + _header.size > len(bs):
+        return nothing
+    size, checksum = _header.unpack_from(bs, start)
+    entry = bs[start + _header.size : start + _header.size + size]
+    return Just(entry) if len(entry) == size and crc16(entry) == checksum else nothing
+
+
+def _read_from(bs: bytes, start: int, before: T.List[Entry]) -> Entries:
+    if start == len(bs):
+        return Entries(before)
+    match _entry_at(bs, start):
+        case Just(entry):
+            before.append(entry)  # NOQA (only this function has it)
+            return _read_from(bs, start + _header.size + len(entry), before)
+        case _:
+            return Entries(before, Just(f"Invalid entry at byte {start}"))
+
+
+def readEntries(bs: bytes) -> Entries =
+    """
+    readEntries :: Lazy.ByteString -> Entries
+    """
+    _read_from(bs, 0, [])
+
+
+def entriesToList(entries: Entries) -> T.List[Entry]:
+    """
+    entriesToList :: Entries -> [Entry]
+    -- it's an error if anything is wrong
+    """
+    match entries.problem:
+        case Just(msg):
+            return error(f"Data.Acid.Archive: {msg}")
+        case _:
+            return entries.entries
+
+
+#: entriesToListNoFail :: Entries -> [Entry]
+#: -- just those before anything that's wrong
+entriesToListNoFail = .entries
+
+#: defaultArchiver :: Archiver
+defaultArchiver: Archiver = Archiver(packEntries, readEntries)
+
+
+__all__ = [
+    "Entry",
+    "Entries",
+    "Archiver",
+    "packEntries",
+    "readEntries",
+    "entriesToList",
+    "entriesToListNoFail",
+    "defaultArchiver",
+]

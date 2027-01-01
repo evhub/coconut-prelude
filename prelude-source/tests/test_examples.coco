@@ -35,6 +35,7 @@ from prelude.examples import (
     drawing,
     essays,
     fleet,
+    guestbook,
     imports,
     jobs,
     language,
@@ -69,6 +70,9 @@ from prelude.Network.WebSockets import (
     sendTextData,
 )
 import prelude.Test.Hspec.Wai as W
+from prelude.Data.SafeCopy import safeGet, safePut
+from prelude.Data.Serialize.Get import runGet
+from prelude.Data.Serialize.Put import runPut
 from prelude.Control.Monad.State import evalState
 from prelude.tests.brick_helpers import press
 from prelude.tests.helpers import raised
@@ -314,6 +318,40 @@ def test_links(request_: T.Any, response: T.Any) -> None:
             )
         )
         == ()
+    )
+
+
+def _seen(directory: str, session: T.Any) -> str =
+    """What the guestbook's page is after some requests."""
+    unIO(guestbook.withGuestbook(directory, acid => (
+        guestbook.application(acid) `bind` W.runWaiSession$(session `seqM` W.get("/"))
+    ))).simpleBody.decode()
+
+
+def test_guestbook(tmp_path: T.Any) -> None:
+    signing = (message, week) => W.postHtmlForm("/", [
+        ("guest.name", "Ann"), ("guest.town", "Oslo"), ("guest.message", message),
+        ("guest.week", week),
+    ])
+    directory = str(tmp_path / "book")
+    first = _seen(directory, signing("I <3 it", "guest.week.2"))
+    assert "<blockquote><p>I &lt;3 it</p><cite>Ann, Oslo</cite></blockquote>" in first
+    assert "digestive-functors-error" not in first
+    wrong = signing("Sell <b>pills</b>", "guest.week.0") `bind` (
+        r => pure(r.simpleBody.decode())
+    )
+    refused = unIO(guestbook.withGuestbook(directory, acid => (
+        guestbook.application(acid) `bind` W.runWaiSession$(wrong)
+    )))
+    assert "Count again." in refused and "Sell &lt;b&gt;pills" in refused
+    again = _seen(directory, W.get("/"))
+    assert again.count("<blockquote>") == 1 and "Ann, Oslo" in again
+
+
+def test_old_guestbook_entries() -> None:
+    old = safePut(guestbook.Entry_v1("Ann", "Hi"))
+    assert runGet(safeGet(guestbook.Entry), runPut(old)) == Right(
+        guestbook.Entry("Ann", nothing, "Hi")
     )
 
 
@@ -704,7 +742,7 @@ def test_counting(dying: int) -> None:
 
     def start(there: T.Any) -> T.Any:
         address = there.nodeAddress.endPointAddressToByteString.decode()
-        started.append(subprocess.Popen(
+        started.append(subprocess.Popen(  # NOQA (what the test records)
             [sys.executable, "-c", _DYING, address] if len(started) < dying
             else [sys.executable, "-m", "prelude.examples.counting", "--worker", address]
         ))

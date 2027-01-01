@@ -394,7 +394,7 @@ case def generalBracket:
         if acquire `isinstance` (IO, STM, Left, Right) or acquire `defines` "__catch__"
     ) =
         mask(restore => acquire `bind` (x =>
-            _exited(restore(use(x))) `bind` (
+            _used(restore, use, x) `bind` (
                 exited => release(x, exited) `bind` _finish$(exited)
             )
         )) `asTypeOf` acquire
@@ -405,6 +405,15 @@ case def generalBracket:
             acquired => run(_restored(acquire, acquired) `bind` use),
         ) `bind` (def ((used, released)) => run(_finish_layer(acquire, _result(acquire, used), used, released))))
     case(acquire, _, _) = noInstance("MonadMask", acquire)
+
+
+def _used(restore: T.Any -> T.Any, use: T.Any -> T.Any, x: T.Any) -> T.Any:
+    """How using a resource ended, which can also be when use itself is called."""
+    try:
+        m = use(x)
+    except BaseException as err:
+        return pure(ExitCaseException(err))
+    return _exited(restore(m))
 
 
 def _exited(m: T.Any) -> T.Any =

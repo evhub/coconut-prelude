@@ -89,7 +89,7 @@ class Children(Store):
         self._leave(ety)
         self.inner.__explSet__(ety, x.component)
         self.parents[ety] = x.parent.unEntity  # NOQA (stores are what changes)
-        self.families[x.parent.unEntity].add(ety)
+        self.families[x.parent.unEntity].add(ety)  # NOQA (a store)
 
     def __explDestroy__(self, ety: int) -> None:
         self._leave(ety)
@@ -101,9 +101,9 @@ class Children(Store):
         """Forget whose child an entity is."""
         parent = self.parents.pop(ety, None)
         if parent is not None:
-            self.families[parent].discard(ety)
+            self.families[parent].discard(ety)  # NOQA (a store)
             if not self.families[parent]:
-                self.families.pop(parent)
+                self.families.pop(parent)  # NOQA (a store)
 
 
 def _no_parent(tp: T.Any, ety: int) -> T.Any = error(

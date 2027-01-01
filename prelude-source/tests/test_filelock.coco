@@ -1,0 +1,148 @@
+"""Tests of System.FileLock, and of cleaning up after a function that raises."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import withAsync, wait, poll
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    modifyMVar,
+    modifyMVar_,
+    modifyMVarMasked,
+    modifyMVarMasked_,
+    newMVar,
+    tryReadMVar,
+    withMVar,
+    withMVarMasked,
+)
+from prelude.Control.Exception import bracket, bracketOnError
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.State import StateT, runStateT
+from prelude.Data.Pool import defaultPoolConfig, newPool, withResource
+from prelude.System.FileLock import (
+    Exclusive, Shared, lockFile, tryLockFile, unlockFile, withFileLock, withTryFileLock,
+)
+from prelude.tests.helpers import raised
+import prelude.Control.Monad.Catch as Catch
+
+
+def test_exclusive_locks(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "lock")
+
+    @do
+    async def locking() -> IO[T.List[bool]]:
+        lock = await lockFile(path, Exclusive())
+        second = await tryLockFile(path, Exclusive())
+        shared = await tryLockFile(path, Shared())
+        await unlockFile(lock)
+        await unlockFile(lock)
+        third = await withTryFileLock(
+            path, Exclusive(), _ => tryLockFile(path, Shared())
+        )
+        return IO.__pure__(
+            [second == nothing, shared == nothing, third == Just(nothing)]
+        )
+
+    assert unIO(locking()) == [True, True, True]
+
+
+def test_shared_locks(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "lock")
+    inside: IO[Maybe[Maybe[Unit]]] = withTryFileLock(path, Shared(), _ => (
+        withTryFileLock(path, Exclusive(), _ => IO.__pure__(()))
+    ))
+    assert unIO(withFileLock(path, Shared(), _ => inside)) == Just(nothing)
+
+
+def test_waiting_for_a_lock(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "lock")
+
+    @do
+    async def waiting() -> IO[(bool; int)]:
+        lock = await lockFile(path, Exclusive())
+        return withAsync(
+            withFileLock(path, Exclusive(), _ => IO.__pure__(1)), then$(lock)
+        )
+
+    @do
+    async def then(lock: T.Any, other: T.Any) -> IO[(bool; int)]:
+        await threadDelay(50_000)
+        before = await poll(other)
+        await unlockFile(lock)
+        after = await wait(other)
+        return IO.__pure__((before == nothing, after))
+
+    assert unIO(waiting()) == (True, 1)
+    # it's let go of if there's an exception too
+    assert (
+        raised(() => unIO(withFileLock(path, Exclusive(), _fails)))
+        `isinstance` ZeroDivisionError
+    )
+    assert unIO(withTryFileLock(path, Exclusive(), _ => IO.__pure__(2))) == Just(2)
+
+
+def _fails(_: T.Any) -> T.Any = 1 // 0
+
+
+@pytest.mark.parametrize("func", [
+    modifyMVar,
+    modifyMVar_,
+    withMVar,
+    modifyMVarMasked,
+    modifyMVarMasked_,
+    withMVarMasked,
+])
+def test_an_mvar_keeps_its_value(func: T.Any) -> None:
+    """Even if the function raises when it's called, not when its action is run."""
+    mvar: MVar[int] = unIO(newMVar(1))
+    assert raised(() => unIO(func(mvar, _fails))) `isinstance` ZeroDivisionError
+    assert unIO(tryReadMVar(mvar)) == Just(1)
+
+
+def test_brackets_release() -> None:
+    log: T.List[str] = []
+
+    def note(x: str) -> IO[None] = IO(() => log.append(x))
+
+    def using(run: T.Any, func: T.Any) -> T.List[str]:
+        log.clear()  # NOQA (what the test records)
+        assert (
+            raised(
+                () => unIO(run(func(note("acquired"), _ => note("released"), _fails)))
+            )
+            `isinstance` ZeroDivisionError
+        )
+        return list(log)
+
+    lifted = func => (acquire, release, use) => func(
+        ReaderT(_ => acquire), x => ReaderT(_ => release(x)), use
+    )
+    stateful = func => (acquire, release, use) => func(
+        StateT(s => acquire.__fmap__(x => (x, s))),
+        x => StateT(
+            s => release(x).__fmap__(y => (y, s))
+        ),
+        use,
+    )
+    assert [
+        using(ident, bracket),
+        using(ident, bracketOnError),
+        using(ident, Catch.bracket),
+        using(runReaderT$(?, 0), lifted(Catch.bracket)),
+        using(runStateT$(?, 0), stateful(Catch.bracket)),
+    ] == [["acquired", "released"]] * 5
+
+
+def test_a_pool_destroys_the_resource() -> None:
+    log: T.List[str] = []
+    pool = unIO(newPool(defaultPoolConfig(
+        IO(() => 1), _ => IO(() => log.append("destroyed")), 60, 1
+    )))
+    assert raised(() => unIO(withResource(pool, _fails))) `isinstance` ZeroDivisionError
+    assert log == ["destroyed"]
+    assert unIO(withResource(pool, IO.__pure__)) == 1

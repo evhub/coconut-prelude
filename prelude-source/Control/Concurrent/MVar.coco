@@ -10,7 +10,13 @@ from collections import deque as _deque
 from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
 from prelude.base.classes import bind, seqM, pure
-from prelude.Control.Exception import mask, mask_, onException, BlockedIndefinitelyOnMVar
+from prelude.Control.Exception import (
+    mask,
+    mask_,
+    onException,
+    _calling,
+    BlockedIndefinitelyOnMVar,
+)
 from prelude.base.masking import _masked, _wait_on
 from prelude.System.Mem.Weak import Weak, mkWeakPtr
 
@@ -203,7 +209,7 @@ def withMVar[A, B](mvar: MVar[A], func: A -> IO[B]) -> IO[B] =
     """
     mask(restore => (
         takeMVar(mvar) `bind` (value =>
-            onException(restore(func(value)), putMVar(mvar, value))
+            onException(restore(_calling(func, value)), putMVar(mvar, value))
             `bind` (result => putMVar(mvar, value) `seqM` pure(result))
         )
     ))
@@ -216,7 +222,7 @@ def withMVarMasked[A, B](mvar: MVar[A], func: A -> IO[B]) -> IO[B] =
     """
     mask_(
         takeMVar(mvar) `bind` (value =>
-            onException(func(value), putMVar(mvar, value))
+            onException(_calling(func, value), putMVar(mvar, value))
             `bind` (result => putMVar(mvar, value) `seqM` pure(result))
         )
     )
@@ -229,7 +235,7 @@ def modifyMVar[A, B](mvar: MVar[A], func: A -> IO[(A; B)]) -> IO[B] =
     """
     mask(restore => (
         takeMVar(mvar) `bind` (value =>
-            onException(restore(func(value)), putMVar(mvar, value))
+            onException(restore(_calling(func, value)), putMVar(mvar, value))
             `bind` (
                 def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result)
             )
@@ -243,7 +249,7 @@ def modifyMVar_[A](mvar: MVar[A], func: A -> IO[A]) -> IO[Unit] =
     """
     mask(restore => (
         takeMVar(mvar) `bind` (value =>
-            onException(restore(func(value)), putMVar(mvar, value))
+            onException(restore(_calling(func, value)), putMVar(mvar, value))
             `bind` putMVar$(mvar)
         )
     ))
@@ -256,7 +262,7 @@ def modifyMVarMasked[A, B](mvar: MVar[A], func: A -> IO[(A; B)]) -> IO[B] =
     """
     mask_(
         takeMVar(mvar) `bind` (value =>
-            onException(func(value), putMVar(mvar, value))
+            onException(_calling(func, value), putMVar(mvar, value))
             `bind` (
                 def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result)
             )
@@ -271,7 +277,9 @@ def modifyMVarMasked_[A](mvar: MVar[A], func: A -> IO[A]) -> IO[Unit] =
     mask_(
         takeMVar(mvar)
         `bind` (
-            value => onException(func(value), putMVar(mvar, value)) `bind` putMVar$(mvar)
+            value => onException(
+                _calling(func, value), putMVar(mvar, value)
+            ) `bind` putMVar$(mvar)
         )
     )
 

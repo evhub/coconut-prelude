@@ -1711,7 +1711,7 @@ data Pretended(replies: Redis.Reply[], sent: T.List[str]):
     def hooks(self) -> Redis.Hooks = Redis.defaultHooks
 
     def exchange(self, requests: bytes[][]) -> T.List[Redis.Reply]:
-        self.sent.extend(b" ".join(request).decode() for request in requests)
+        self.sent.extend(b" ".join(request).decode() for request in requests)  # NOQA (what the test records)
         return list(self.replies)
 
 

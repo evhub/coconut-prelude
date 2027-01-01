@@ -1,0 +1,422 @@
+"""
+Text.Digestive.Form.Internal: forms as trees, and how to look things up in
+them and work them out.
+
+A form that has been through toFormTree has no Effectful in it any more.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, \fmap, liftA2, pure
+from prelude.base.deriving import Ord, deriving
+from prelude.base.foldable import mapM
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Text.Digestive.Form.Field import (
+    Field, Singleton, evalField, fieldMapView,
+)
+from prelude.Text.Digestive.Types import (
+    Env, Error, FormInput, Method, Path, Result, Success, fromPath, resultMapError,
+)
+
+operator ~>
+
+
+@deriving(Ord)
+union Metadata:
+    """
+    data Metadata = Disabled
+    """
+    data Disabled()
+
+
+#: a path to something that was sent, and that
+type Inputs = T.List[(Path; FormInput)]
+
+
+union Form[V, A]:
+    """
+    type Form v m a
+    -- something that can be shown as a form, and that makes an a of what's
+    --  sent. Its errors are vs, and its validations can be in any monad, m,
+    --  which isn't part of the type here. It's an Applicative
+    """
+    data _Ref(ref: str, form: T.Any)
+    data _Lone(field: Field)
+    data _Ap(func: T.Any, arg: T.Any)
+    data _Map(func: T.Any -> T.Any, form: T.Any)
+    data _Effectful(make: T.Any)
+    data _List(single: T.Any, defaults: T.Any[], indices: T.Any)
+    data _Metadata(metadata: Metadata[], form: T.Any)
+    data _Missing(message: str)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Form[T.Any, T.Any] = _Lone(Singleton(x))
+
+        def __fmap__[B](self, func: A -> B) -> Form[V, B] =
+            transform(func ..> Success ..> pure, self)
+
+        def __ap__(self, other: T.Any) -> Form[V, T.Any] = _Ap(
+            self, other `asTypeOf` self
+        )
+
+        def __show__(self) -> str = "".join([line + "\n" for line in _shown(self)])
+
+
+case def _shown:
+    type(form: Form) -> T.List[str]
+    case(_Ref(ref, form)) = [f"Ref {show(ref)}"] + _indented(form)
+    case(_Lone(field)) = [f"Pure ({show(field)})"]
+    case(_Ap(f, x)) = ["App"] + _indented(f) + _indented(x)
+    case(_Map(_, form)) = ["Map _"] + _indented(form)
+    case(_Effectful(_)) = ["Monadic"]
+    case(_List(_, _, indices)) = ["List <defaults>"] + _indented(indices)
+    case(_Metadata(metadata, form)) =
+        [f"Metadata {show(list(metadata))}"] + _indented(form)
+    case(_Missing(message)) = [message]
+
+
+def _indented(form: Form) -> T.List[str] = ["  " + line for line in _shown(form)]
+
+
+case def transform[V, A, B]:
+    """
+    transform :: (Monad m, Monoid v) => (a -> m (Result v b)) -> FormTree t v m a -> FormTree t v m b
+    """
+    type(func: A -> T.Any, form: Form[V, A]) -> Form[V, B]
+    case(func, _Map(before, form)) = _Map(x => before(x) `_then` func, form)
+    case(func, form) = _Map(func, form)
+
+
+def _then(result: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """Goes on with the value of a Result in a monad, if it isn't an Error."""
+    result `bind` (r => func(r.x) if r `isinstance` Success else pure(r))
+
+
+def monadic(m: T.Any) -> Form[T.Any, T.Any] =
+    """
+    monadic :: m (Form v m a) -> Form v m a
+    """
+    _Effectful(m)
+
+
+case def toFormTree:
+    """
+    toFormTree :: Monad m => Form v m a -> m (FormTree Identity v m a)
+    -- finds out what the monadic parts of a form are
+    """
+    type(form: Form) -> T.Any
+    case(_Ref(ref, form)) = \fmap(_Ref$(ref), toFormTree(form))
+    case(_Ap(f, x)) = liftA2(_Ap, toFormTree(f), toFormTree(x))
+    case(_Map(func, form)) = \fmap(_Map$(func), toFormTree(form))
+    case(_Effectful(m)) = m `bind` toFormTree
+    case(_List(single, defaults, indices)) =
+        mapM(toFormTree, [single, *defaults]) `bind` (made => \fmap(
+            _List$(made[0], made[1:]), toFormTree(indices)
+        ))
+    case(_Metadata(metadata, form)) = \fmap(_Metadata$(metadata), toFormTree(form))
+    case(form) = pure(form)
+
+
+case def children:
+    """
+    children :: FormTree Identity v m a -> [SomeForm v m]
+    -- the parts of the topmost <*> or list
+    """
+    type(form: Form) -> Form[]
+    case(_Ref(_, form) or _Map(_, form) or _Metadata(_, form)) = children(form)
+    case(_Ap(f, x)) = [f, x]
+    case(_List(_, _, indices)) = [indices]
+    case(_Missing(message)) = error(message)
+    case(_) = []
+
+
+def ref[V, A](name: str, form: Form[V, A]) -> Form[V, A] =
+    """
+    (.:) :: Monad m => Text -> Form v m a -> Form v m a
+    -- gives a part of a form a name; ~> is the same
+    """
+    _Ref(name, form)
+
+
+def (~>)[V, A](name: str, form: Form[V, A]) -> Form[V, A] =
+    """
+    (.:) :: Monad m => Text -> Form v m a -> Form v m a
+    -- gives a part of a form a name (an operator can't have a colon here)
+    """
+    ref(name, form)
+
+
+case def popRef:
+    """
+    popRef :: FormTree Identity v m a -> (Maybe Ref, FormTree Identity v m a)
+    -- the topmost name in a form, if there's one, and the form without it
+    """
+    type(form: Form) -> (Maybe[str]; Form)
+    case(_Ref(ref, form)) = (Just(ref), form)
+    case(_Map(func, form)) =
+        (name, _Map(func, rest)) where:
+            name, rest = popRef(form)
+    case(_Metadata(metadata, form)) =
+        (name, _Metadata(metadata, rest)) where:
+            name, rest = popRef(form)
+    case(_Missing(message)) = error(message)
+    case(form) = (nothing, form)
+
+
+def getRef(form: Form) -> Maybe[str] =
+    """
+    getRef :: FormTree Identity v m a -> Maybe Ref
+    """
+    popRef(form)[0]
+
+
+case def getMetadata:
+    """
+    getMetadata :: FormTree Identity v m a -> [Metadata]
+    """
+    type(form: Form) -> T.List[Metadata]
+    case(_Map(_, form)) = getMetadata(form)
+    case(_Metadata(metadata, form)) = [*metadata, *getMetadata(form)]
+    case(_) = []
+
+
+def lookupForm(path: Path, form: Form) -> T.List[Form] =
+    """
+    lookupForm :: Path -> FormTree Identity v m a -> [SomeForm v m]
+    -- the forms at a path
+    """
+    [found for found, _ in lookupFormMetadata(path, form)]
+
+
+def lookupFormMetadata(path: Path, form: Form) -> T.List[(Form; T.List[Metadata])] =
+    """
+    lookupFormMetadata :: Path -> FormTree Identity v m a -> [(SomeForm v m, [Metadata])]
+    -- with everything that's noted on the way there (and, unlike in Haskell,
+    --  between the name and the form: ref("a", disable(text())) is disabled)
+    """
+    _look_up([], path, form)
+
+
+case def _look_up:
+    type(
+        above: T.List[Metadata],
+        path: Path,
+        form: Form,
+    ) -> T.List[(Form; T.List[Metadata])]
+    case(above, (), form) = [(form, getMetadata(form) + above)]
+    case(above, (name,) + rest as path, form):
+        found, stripped = popRef(form)
+        noted = getMetadata(stripped) + above
+        if found == nothing:
+            return _look_up_in(noted, path, stripped)
+        if found != Just(name):
+            return []
+        return _look_up_in(noted, rest, stripped) if rest else [(stripped, noted)]
+
+
+def _look_up_in(
+    above: T.List[Metadata],
+    path: Path,
+    form: Form,
+) -> T.List[(Form; T.List[Metadata])] =
+    [found for child in children(form) for found in _look_up(above, path, child)]
+
+
+def lookupList(path: Path, form: Form) -> Form =
+    """
+    lookupList :: Path -> FormTree Identity v m a -> SomeForm v m
+    -- the list at a path
+    """
+    (
+        lists[0]
+        if lists
+        else error(f"{fromPath(path)}: expected List, but got another form")
+    ) where:
+        lists = [found for x in lookupForm(path, form) for found in _lists(x)]
+
+
+case def _lists:
+    type(form: Form) -> T.List[Form]
+    case(_Ap(f, x)) = _lists(f) + _lists(x)
+    case(_Map(_, form) or _Metadata(_, form)) = _lists(form)
+    case(_List(_, _, _) as form) = [form]
+    case(_) = []
+
+
+case def itemOf:
+    """The form of an item of a list, which starts out as the default that it has."""
+    type(form: Form, i: int) -> Form
+    case(_List(single, defaults, _), i) = (
+        defaults[i] if 0 <= i < len(defaults) else single
+    )
+    case(form, _) = error(f"expected List, but got {show(form)}")
+
+
+case def toField:
+    """
+    toField :: FormTree Identity v m a -> Maybe (SomeField v)
+    -- a form's field, if it's only one
+    """
+    type(form: Form) -> Maybe[Field]
+    case(_Ref(_, form) or _Map(_, form) or _Metadata(_, form)) = toField(form)
+    case(_Lone(field)) = Just(field)
+    case(_) = nothing
+
+
+def queryField(path: Path, form: Form) -> Field =
+    """
+    queryField :: Path -> FormTree Identity v m a -> (forall b. Field v b -> c) -> c
+    -- the field at a path (as an ordinary result)
+    """
+    _only_field(fromPath(path), lookupForm(path, form))
+
+
+def _only_field(name: str, forms: Form[]) -> Field = (
+    error(f"{name} does not exist")
+    if not forms
+    else found.x
+    if found `isinstance` Just
+    else error(f"{name} is not a field")
+) where:
+    found = toField(forms[0]) if forms else nothing
+
+
+def eval_(method: Method, env: Env, form: Form) -> T.Any =
+    """
+    eval :: Monad m => Method -> Env m -> FormTree Identity v m a -> m (Result [(Path, v)] a, [(Path, FormInput)])
+    -- a form's value, or its errors with where they are, and what was sent
+    """
+    _eval((), method, env, form)
+
+
+case def _eval:
+    type(path: Path, method: Method, env: Env, form: Form) -> T.Any
+    case(path, method, env, _Ref(ref, form)) = _eval((*path, ref), method, env, form)
+    case(path, method, env, _Lone(field)) = \fmap(
+        inputs => (
+            Success(evalField(method, list(inputs), field)),
+            [(path, sent) for sent in inputs],
+        ),
+        env(path),
+    )
+    case(path, method, env, _Ap(f, x)) = liftA2(
+        _applied, _eval(path, method, env, f), _eval(path, method, env, x)
+    )
+    case(path, method, env, _Map(func, form)) =
+        _eval(path, method, env, form) `bind` _mapped$(path, func)
+    case(path, method, env, _List(_, _, indices) as form) =
+        _eval(path, method, env, indices) `bind` _items$(path, method, env, form)
+    case(path, method, env, _Metadata(_, form)) = _eval(path, method, env, form)
+    case(path, method, env, _Effectful(m)) =
+        m `bind` _eval$(path, method, env)
+    case(_, _, _, _Missing(message)) = error(message)
+
+
+type _Evaluated = (Result[T.List[(Path; T.Any)], T.Any]; Inputs)
+
+
+def _applied(f: _Evaluated, x: _Evaluated) -> _Evaluated =
+    (f[0].__ap__(x[0]), f[1] + x[1])
+
+
+def _mapped(path: Path, func: T.Any -> T.Any, evaluated: _Evaluated) -> T.Any =
+    \fmap(
+        r => (resultMapError(err => [(path, err)], r), evaluated[1]),
+        func(evaluated[0].x),
+    ) if evaluated[0] `isinstance` Success else pure(evaluated)
+
+
+def _items(
+    path: Path,
+    method: Method,
+    env: Env,
+    form: Form,
+    evaluated: _Evaluated,
+) -> T.Any =
+    \fmap(
+        _collected$(evaluated[1]),
+        mapM(
+            i => _eval((*path, str(i)), method, env, itemOf(form, i)),
+            list(evaluated[0].x),
+        ),
+    ) if evaluated[0] `isinstance` Success else pure(evaluated)
+
+
+def _collected(inputs: Inputs, found: _Evaluated[]) -> _Evaluated = (
+    Error(errs) if errs else Success(
+        [r.x for r, _ in found if r `isinstance` Success]
+    ),
+    all_inputs,
+) where:
+    errs = [err for r, _ in found if r `isinstance` Error for err in r.error]
+    all_inputs = inputs + [sent for _, more in found for sent in more]
+
+
+case def formMapView:
+    """
+    formMapView :: Monad m => (v -> w) -> FormTree Identity v m a -> FormTree Identity w m a
+    """
+    type(func: T.Any -> T.Any, form: Form) -> Form
+    case(func, _Ref(ref, form)) = _Ref(ref, formMapView(func, form))
+    case(func, _Lone(field)) = _Lone(fieldMapView(func, field))
+    case(func, _Ap(f, x)) = _Ap(formMapView(func, f), formMapView(func, x))
+    case(func, _Map(g, form)) = _Map(
+        g ..> \fmap$(resultMapError$(func)), formMapView(func, form)
+    )
+    case(func, _Effectful(m)) = _Effectful(\fmap(formMapView$(func), m))
+    case(func, _List(single, defaults, indices)) = _List(
+        formMapView(func, single),
+        [formMapView(func, x) for x in defaults],
+        formMapView(func, indices),
+    )
+    case(func, _Metadata(metadata, form)) = _Metadata(metadata, formMapView(func, form))
+    case(_, _Missing(_) as form) = form
+
+
+case def debugFormPaths:
+    """
+    debugFormPaths :: (Monad m, Monoid v) => FormTree Identity v m a -> [Path]
+    """
+    type(form: Form) -> T.List[Path]
+    case(_Ref(ref, form)) = [(ref, *path) for path in debugFormPaths(form)]
+    case(_Ap(f, x)) = debugFormPaths(f) + debugFormPaths(x)
+    case(_Map(_, form) or _Metadata(_, form)) = debugFormPaths(form)
+    case(_List(_, _, indices) as form) =
+        debugFormPaths(indices) + [
+            ("0", *path) for path in debugFormPaths(itemOf(form, 0))
+        ]
+    case(_) = [()]
+
+
+__all__ = [
+    "Metadata",
+    "Disabled",
+    "Inputs",
+    "Form",
+    "_Ref",
+    "_Lone",
+    "_List",
+    "_Map",
+    "_Metadata",
+    "_Missing",
+    "transform",
+    "monadic",
+    "toFormTree",
+    "children",
+    "ref",
+    (~>).__name__,
+    "popRef",
+    "getRef",
+    "getMetadata",
+    "lookupForm",
+    "lookupFormMetadata",
+    "lookupList",
+    "itemOf",
+    "toField",
+    "queryField",
+    "eval_",
+    "formMapView",
+    "debugFormPaths",
+]

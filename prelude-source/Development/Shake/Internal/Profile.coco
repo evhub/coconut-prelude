@@ -44,7 +44,7 @@ case def _put_in_order:
             for e in group
             if e in results and e not in done
         ]
-        stack.extend(waiting) if waiting else done.setdefault(stack.pop())
+        stack.extend(waiting) if waiting else done.setdefault(stack.pop())  # NOQA (a local stack)
         _put_in_order(results, done, stack)
 
 

@@ -53,7 +53,7 @@ data StateOp(func) from Polymorphic:
     def __repr__(self) -> str = "<state>"
 
 
-def state(func: T.Any -> (T.Any; T.Any)) -> StateOp =
+def state(func: T.Any -> (T.Any; T.Any)) -> T.Any =
     """
     state :: MonadState s m => (s -> (a, s)) -> m a
     """
@@ -61,17 +61,17 @@ def state(func: T.Any -> (T.Any; T.Any)) -> StateOp =
 
 
 # get :: MonadState s m => m s
-get: StateOp = state(s => (s, s))
+get: T.Any = state(s => (s, s))
 
 
-def put(s: T.Any) -> StateOp =
+def put(s: T.Any) -> T.Any =
     """
     put :: MonadState s m => s -> m ()
     """
     state(_ => ((), s))
 
 
-def modify(func: T.Any -> T.Any) -> StateOp =
+def modify(func: T.Any -> T.Any) -> T.Any =
     """
     modify :: MonadState s m => (s -> s) -> m ()
     """
@@ -81,7 +81,7 @@ def modify(func: T.Any -> T.Any) -> StateOp =
 modify_ = modify
 
 
-def gets(func: T.Any -> T.Any) -> StateOp =
+def gets(func: T.Any -> T.Any) -> T.Any =
     """
     gets :: MonadState s m => (s -> a) -> m a
     """

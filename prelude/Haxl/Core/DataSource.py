@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9549ec5f
+# __coconut_hash__ = 0xa14e225a
 
-# Compiled with Coconut version 3.4.0-post_dev130
+# Compiled with Coconut version 3.4.0-post_dev133
 # This file was compiled from ../../../prelude-source/Haxl/Core/DataSource.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev130', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev133', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -90,7 +90,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -150,6 +150,7 @@ from prelude.Control.Concurrent import forkIO  #47 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import MVar  #48 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import newEmptyMVar  #48 (line in Coconut source)
 from prelude.Control.Concurrent.MVar import takeMVar  #48 (line in Coconut source)
+from prelude.Control.Exception import _calling  #49 (line in Coconut source)
 from prelude.Control.Exception import catch  #49 (line in Coconut source)
 from prelude.Control.Exception import finally_  #49 (line in Coconut source)
 from prelude.Control.Exception import mask  #49 (line in Coconut source)
@@ -932,178 +933,179 @@ def asyncFetchAcquireRelease(  #376 (line in Coconut source)
         acquired = await tryWithRethrow(acquire)  #419 (line in Coconut source)
         await (restore(inner) if (isinstance)(acquired, Left) else _unit)  #420 (line in Coconut source)
         service = await _orThrow(acquired)  #421 (line in Coconut source)
-        return (finally_)(restore(use(fetches, inner, service)), release(service))  #422 (line in Coconut source)
+        return (finally_)(restore(_calling(use, fetches, inner, service)), release(  #422 (line in Coconut source)
+            service))  #423 (line in Coconut source)
 
 
-    return AsyncFetch(lambda fetches, inner: mask(lambda restore: run(restore, fetches, inner)))  #424 (line in Coconut source)
+    return AsyncFetch(lambda fetches, inner: mask(lambda restore: run(restore, fetches, inner)))  #426 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asyncFetchAcquireRelease)  #376 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #427 (line in Coconut source)
-    _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #427 (line in Coconut source)
-    @_coconut_tco  #427 (line in Coconut source)
-    def _orThrow(result: Either[BaseException, _coconut_typevar_A_8]) -> IO[_coconut_typevar_A_8]:  #427 (line in Coconut source)
+if TYPE_CHECKING:  #429 (line in Coconut source)
+    _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #429 (line in Coconut source)
+    @_coconut_tco  #429 (line in Coconut source)
+    def _orThrow(result: Either[BaseException, _coconut_typevar_A_8]) -> IO[_coconut_typevar_A_8]:  #429 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #427 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #427 (line in Coconut source)
-                pass  #427 (line in Coconut source)
-            else:  #427 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #427 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #429 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #430 (line in Coconut source)
-        if _coconut.isinstance(result, Right):  #429 (line in Coconut source)
-            x = _coconut.data_fields_tuple(_coconut.fields_of(Right)(result))[0]  #429 (line in Coconut source)
-            return IO(lambda: x)  #429 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #430 (line in Coconut source)
-            exc = _coconut.data_fields_tuple(_coconut.fields_of(Left)(result))[0]  #430 (line in Coconut source)
-            return throwIO(exc)  #430 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #429 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #429 (line in Coconut source)
+                pass  #429 (line in Coconut source)
+            else:  #429 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #429 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #431 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #432 (line in Coconut source)
+        if _coconut.isinstance(result, Right):  #431 (line in Coconut source)
+            x = _coconut.data_fields_tuple(_coconut.fields_of(Right)(result))[0]  #431 (line in Coconut source)
+            return IO(lambda: x)  #431 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #432 (line in Coconut source)
+            exc = _coconut.data_fields_tuple(_coconut.fields_of(Left)(result))[0]  #432 (line in Coconut source)
+            return throwIO(exc)  #432 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #427 (line in Coconut source)
-else:  #427 (line in Coconut source)
-    @_coconut_tco  #427 (line in Coconut source)
-    @_coconut_match_params('1 result')  #427 (line in Coconut source)
-    def _orThrow(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #427 (line in Coconut source)
+        raise _coconut.NotImplementedError  #429 (line in Coconut source)
+else:  #429 (line in Coconut source)
+    @_coconut_tco  #429 (line in Coconut source)
+    @_coconut_match_params('1 result')  #429 (line in Coconut source)
+    def _orThrow(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #429 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #427 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #427 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #429 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #429 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #427 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #429 (line in Coconut source)
+        if not _coconut_match_check_0:  #431 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #431 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #431 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Right):  #431 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #431 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #431 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #431 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #431 (line in Coconut source)
+                            _coconut_match_check_0 = True  #431 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #431 (line in Coconut source)
+                        _coconut_match_check_0 = None  #431 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Right, 'Right', 1, ())  #431 (line in Coconut source)
+            if _coconut_match_check_0:  #431 (line in Coconut source)
+                x = _coconut_match_set_name_x  #431 (line in Coconut source)
+
+                return _coconut_tail_call_of(IO)(lambda: x)  #431 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #432 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #432 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #432 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Left):  #432 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #432 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #432 (line in Coconut source)
+                        _coconut_match_set_name_exc = _coconut_match_temp_3[0]  #432 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #432 (line in Coconut source)
+                            _coconut_match_check_0 = True  #432 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #432 (line in Coconut source)
+                        _coconut_match_check_0 = None  #432 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Left, 'Left', 1, ())  #432 (line in Coconut source)
+            if _coconut_match_check_0:  #432 (line in Coconut source)
+                exc = _coconut_match_set_name_exc  #432 (line in Coconut source)
+
+                return _coconut_tail_call_of(throwIO)(exc)  #432 (line in Coconut source)
+
+
+
         if not _coconut_match_check_0:  #429 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #429 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #429 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Right):  #429 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #429 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #429 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #429 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #429 (line in Coconut source)
-                            _coconut_match_check_0 = True  #429 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #429 (line in Coconut source)
-                        _coconut_match_check_0 = None  #429 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Right, 'Right', 1, ())  #429 (line in Coconut source)
-            if _coconut_match_check_0:  #429 (line in Coconut source)
-                x = _coconut_match_set_name_x  #429 (line in Coconut source)
-
-                return _coconut_tail_call_of(IO)(lambda: x)  #429 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #430 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #430 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #430 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Left):  #430 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #430 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #430 (line in Coconut source)
-                        _coconut_match_set_name_exc = _coconut_match_temp_3[0]  #430 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #430 (line in Coconut source)
-                            _coconut_match_check_0 = True  #430 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #430 (line in Coconut source)
-                        _coconut_match_check_0 = None  #430 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Left, 'Left', 1, ())  #430 (line in Coconut source)
-            if _coconut_match_check_0:  #430 (line in Coconut source)
-                exc = _coconut_match_set_name_exc  #430 (line in Coconut source)
-
-                return _coconut_tail_call_of(throwIO)(exc)  #430 (line in Coconut source)
-
-
-
-        if not _coconut_match_check_0:  #427 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _orThrow[A]', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #427 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _orThrow[A]', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #429 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #433 (line in Coconut source)
-def _rethrowFromBg(fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]], exc: BaseException) -> IO[Unit]:  #433 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((asActionOf)(mapM_(lambda fetch: putFailure(fetch.result, exc), fetches), _unit), (  #434 (line in Coconut source)
-        const(rethrowAsyncExceptions(exc))))  #435 (line in Coconut source)
+@_coconut_tco  #435 (line in Coconut source)
+def _rethrowFromBg(fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]], exc: BaseException) -> IO[Unit]:  #435 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((asActionOf)(mapM_(lambda fetch: putFailure(fetch.result, exc), fetches), _unit), (  #436 (line in Coconut source)
+        const(rethrowAsyncExceptions(exc))))  #437 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rethrowFromBg)  #433 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rethrowFromBg)  #435 (line in Coconut source)
 
 
-@_coconut_tco  #439 (line in Coconut source)
-def _runInBackground(fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]], io: IO[T.Any]) -> IO[Unit]:  #439 (line in Coconut source)
-    """Runs io in another thread, where the requests fail if it does."""  #440 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #441 (line in Coconut source)
-        if TYPE_CHECKING:  #441 (line in Coconut source)
-            restore = _coconut.typing.cast(_coconut.typing.Any, None)  #441 (line in Coconut source)
-        else:  #441 (line in Coconut source)
-            try: restore = _coconut_lambda_locals_0['restore'] if 'restore' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #441 (line in Coconut source)
-            except _coconut.NameError: pass  #441 (line in Coconut source)
-        @_coconut_tco  #441 (line in Coconut source)
-        def _coconut_lambda_0(e: BaseException):  #443 (line in Coconut source)
-            return _coconut_tail_call_of(_rethrowFromBg)(fetches, e)  #443 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #441 (line in Coconut source)
-                lambda: {"BaseException": lambda: BaseException})  #443 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
+def _runInBackground(fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]], io: IO[T.Any]) -> IO[Unit]:  #441 (line in Coconut source)
+    """Runs io in another thread, where the requests fail if it does."""  #442 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #443 (line in Coconut source)
+        if TYPE_CHECKING:  #443 (line in Coconut source)
+            restore = _coconut.typing.cast(_coconut.typing.Any, None)  #443 (line in Coconut source)
+        else:  #443 (line in Coconut source)
+            try: restore = _coconut_lambda_locals_0['restore'] if 'restore' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #443 (line in Coconut source)
+            except _coconut.NameError: pass  #443 (line in Coconut source)
+        @_coconut_tco  #443 (line in Coconut source)
+        def _coconut_lambda_0(e: BaseException):  #445 (line in Coconut source)
+            return _coconut_tail_call_of(_rethrowFromBg)(fetches, e)  #445 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #443 (line in Coconut source)
+                lambda: {"BaseException": lambda: BaseException})  #445 (line in Coconut source)
 
 
 
 
-        return _coconut_lambda_0  #441 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(  #441 (line in Coconut source)
-        lambda restore:  #442 (line in Coconut source)
-        (bind)(  #444 (line in Coconut source)
-        forkIO(  #442 (line in Coconut source)
-            (catch)(restore(io), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, )))))),  #443 (line in Coconut source)
-        const(_unit)))  #444 (line in Coconut source)
+        return _coconut_lambda_0  #443 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(  #443 (line in Coconut source)
+        lambda restore:  #444 (line in Coconut source)
+        (bind)(  #446 (line in Coconut source)
+        forkIO(  #444 (line in Coconut source)
+            (catch)(restore(io), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, )))))),  #445 (line in Coconut source)
+        const(_unit)))  #446 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_runInBackground)  #439 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_runInBackground)  #441 (line in Coconut source)
 
 
-def backgroundFetchSeq(run: _coconut.typing.Callable[[T.Any], IO[Either[BaseException, T.Any]]]) -> PerformFetch:  #448 (line in Coconut source)
+def backgroundFetchSeq(run: _coconut.typing.Callable[[T.Any], IO[Either[BaseException, T.Any]]]) -> PerformFetch:  #450 (line in Coconut source)
     """
     backgroundFetchSeq
         :: (forall a. request a -> IO (Either SomeException a))
         -> PerformFetch request
     -- fetches a batch's requests one after another, in another thread
-    """  #454 (line in Coconut source)
-    return BackgroundFetch(  #455 (line in Coconut source)
-        lambda fetches: _runInBackground(  #456 (line in Coconut source)
-            fetches, (asActionOf)(mapM_(_coconut_partial(_runOne, run), fetches), _unit)))  #457 (line in Coconut source)
+    """  #456 (line in Coconut source)
+    return BackgroundFetch(  #457 (line in Coconut source)
+        lambda fetches: _runInBackground(  #458 (line in Coconut source)
+            fetches, (asActionOf)(mapM_(_coconut_partial(_runOne, run), fetches), _unit)))  #459 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(backgroundFetchSeq)  #448 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(backgroundFetchSeq)  #450 (line in Coconut source)
 
 
-def backgroundFetchPar(run: _coconut.typing.Callable[[T.Any], IO[Either[BaseException, T.Any]]]) -> PerformFetch:  #462 (line in Coconut source)
+def backgroundFetchPar(run: _coconut.typing.Callable[[T.Any], IO[Either[BaseException, T.Any]]]) -> PerformFetch:  #464 (line in Coconut source)
     """
     backgroundFetchPar
         :: (forall a. request a -> IO (Either SomeException a))
         -> PerformFetch request
     -- fetches a batch's requests all at the same time, each in a thread of its own
-    """  #468 (line in Coconut source)
-    return BackgroundFetch(  #469 (line in Coconut source)
-        lambda fetches:  #470 (line in Coconut source)
-        (asActionOf)(  #473 (line in Coconut source)
-        mapM_(  #470 (line in Coconut source)
-            lambda fetch: _runInBackground([fetch,], _runOne(run, fetch)),  #471 (line in Coconut source)
-            fetches),  #472 (line in Coconut source)
-        _unit))  #473 (line in Coconut source)
+    """  #470 (line in Coconut source)
+    return BackgroundFetch(  #471 (line in Coconut source)
+        lambda fetches:  #472 (line in Coconut source)
+        (asActionOf)(  #475 (line in Coconut source)
+        mapM_(  #472 (line in Coconut source)
+            lambda fetch: _runInBackground([fetch,], _runOne(run, fetch)),  #473 (line in Coconut source)
+            fetches),  #474 (line in Coconut source)
+        _unit))  #475 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(backgroundFetchPar)  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(backgroundFetchPar)  #464 (line in Coconut source)
 
 
-@_coconut_tco  #477 (line in Coconut source)
-def _runOne(  #477 (line in Coconut source)
-    run: _coconut.typing.Callable[[T.Any], IO[Either[BaseException, T.Any]]],  #478 (line in Coconut source)
-    fetch: BlockedFetch[T.Any]  #479 (line in Coconut source)
-    ) -> IO[Unit]:  #480 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(run(fetch.req), _coconut_partial(putResult, fetch.result))  #480 (line in Coconut source)
+@_coconut_tco  #479 (line in Coconut source)
+def _runOne(  #479 (line in Coconut source)
+    run: _coconut.typing.Callable[[T.Any], IO[Either[BaseException, T.Any]]],  #480 (line in Coconut source)
+    fetch: BlockedFetch[T.Any]  #481 (line in Coconut source)
+    ) -> IO[Unit]:  #482 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(run(fetch.req), _coconut_partial(putResult, fetch.result))  #482 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_runOne)  #477 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_runOne)  #479 (line in Coconut source)
 
 
-def backgroundFetchAcquireReleaseMVar(  #483 (line in Coconut source)
-    acquire: IO[T.Any],  #484 (line in Coconut source)
-    release: _coconut.typing.Callable[[T.Any], IO[Unit]],  #485 (line in Coconut source)
-    dispatch: _coconut.typing.Callable[[T.Any, MVar[Unit]], IO[Unit]],  #486 (line in Coconut source)
-    process: _coconut.typing.Callable[[T.Any], IO[Unit]],  #487 (line in Coconut source)
-    enqueue: _Enqueue  #488 (line in Coconut source)
-    ) -> PerformFetch:  #489 (line in Coconut source)
+def backgroundFetchAcquireReleaseMVar(  #485 (line in Coconut source)
+    acquire: IO[T.Any],  #486 (line in Coconut source)
+    release: _coconut.typing.Callable[[T.Any], IO[Unit]],  #487 (line in Coconut source)
+    dispatch: _coconut.typing.Callable[[T.Any, MVar[Unit]], IO[Unit]],  #488 (line in Coconut source)
+    process: _coconut.typing.Callable[[T.Any], IO[Unit]],  #489 (line in Coconut source)
+    enqueue: _Enqueue  #490 (line in Coconut source)
+    ) -> PerformFetch:  #491 (line in Coconut source)
     """
     backgroundFetchAcquireReleaseMVar
         :: IO service
@@ -1114,99 +1116,99 @@ def backgroundFetchAcquireReleaseMVar(  #483 (line in Coconut source)
         -> PerformFetch request
     -- for a service that does its work in the background, and fills the MVar when
     --  it's done, which is when process and the actions that get the answers are run
-    """  #500 (line in Coconut source)
+    """  #502 (line in Coconut source)
 
-    @do  #502 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "BlockedFetch": lambda: not TYPE_CHECKING and  #503 (line in Coconut source)
-        BlockedFetch, "T": lambda: not TYPE_CHECKING and T, "MVar": lambda: not TYPE_CHECKING and  #504 (line in Coconut source)
-        MVar, "Unit": lambda: not TYPE_CHECKING and Unit, "IO": lambda: not TYPE_CHECKING and  #507 (line in Coconut source)
-        IO})  #508 (line in Coconut source)
-    async def submit(  #503 (line in Coconut source)
-        fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]],  #504 (line in Coconut source)
-        restore: T.Any,  #505 (line in Coconut source)
-        service: T.Any,  #506 (line in Coconut source)
-        done: MVar[Unit]  #507 (line in Coconut source)
-        ) -> IO[T.Any]:  #508 (line in Coconut source)
-        getResults = await restore(_submitAll(service, enqueue, fetches))  #509 (line in Coconut source)
-        await dispatch(service, done)  #510 (line in Coconut source)
-        return pure((asActionOf)(sequence_(getResults), _unit))  #511 (line in Coconut source)
-
-
-    @do  #513 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "BlockedFetch": lambda: not TYPE_CHECKING and  #514 (line in Coconut source)
-        BlockedFetch, "T": lambda: not TYPE_CHECKING and T, "MVar": lambda: not TYPE_CHECKING and  #515 (line in Coconut source)
-        MVar, "Unit": lambda: not TYPE_CHECKING and Unit, "IO": lambda: not TYPE_CHECKING and IO})  #518 (line in Coconut source)
-    async def answer(  #514 (line in Coconut source)
-        fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]],  #515 (line in Coconut source)
-        restore: T.Any,  #516 (line in Coconut source)
-        service: T.Any,  #517 (line in Coconut source)
-        done: MVar[Unit],  #518 (line in Coconut source)
-        getResults: IO[Unit]  #519 (line in Coconut source)
-        ) -> IO[Unit]:  #520 (line in Coconut source)
-        await takeMVar(done)  #521 (line in Coconut source)
-        @_coconut_tco  #526 (line in Coconut source)
-        def _coconut_lambda_1(e: BaseException):  #526 (line in Coconut source)
-            return _coconut_tail_call_of(_rethrowFromBg)(fetches, e)  #526 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"BaseException": lambda: BaseException})  #526 (line in Coconut source)
+    @do  #504 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "BlockedFetch": lambda: not TYPE_CHECKING and  #505 (line in Coconut source)
+        BlockedFetch, "T": lambda: not TYPE_CHECKING and T, "MVar": lambda: not TYPE_CHECKING and  #506 (line in Coconut source)
+        MVar, "Unit": lambda: not TYPE_CHECKING and Unit, "IO": lambda: not TYPE_CHECKING and  #509 (line in Coconut source)
+        IO})  #510 (line in Coconut source)
+    async def submit(  #505 (line in Coconut source)
+        fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]],  #506 (line in Coconut source)
+        restore: T.Any,  #507 (line in Coconut source)
+        service: T.Any,  #508 (line in Coconut source)
+        done: MVar[Unit]  #509 (line in Coconut source)
+        ) -> IO[T.Any]:  #510 (line in Coconut source)
+        getResults = await restore(_submitAll(service, enqueue, fetches))  #511 (line in Coconut source)
+        await dispatch(service, done)  #512 (line in Coconut source)
+        return pure((asActionOf)(sequence_(getResults), _unit))  #513 (line in Coconut source)
 
 
-
-        _coconut_where_handler_0 = _coconut_lambda_1  #526 (line in Coconut source)
-
-        return ((  #522 (line in Coconut source)
-            finally_)(  #524 (line in Coconut source)
-            ((catch)(restore((bind)(process(service), const(getResults))), _coconut_where_handler_0)),  #523 (line in Coconut source)
-            ((catch)(release(service), _coconut_where_handler_0))))  #524 (line in Coconut source)
-
-
-    @do  #528 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "BlockedFetch": lambda: not TYPE_CHECKING and BlockedFetch, "T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #529 (line in Coconut source)
-    async def run(fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]], restore: T.Any) -> IO[Unit]:  #529 (line in Coconut source)
-        done: MVar[Unit] = await newEmptyMVar  #530 (line in Coconut source)
-        service = await acquire  #531 (line in Coconut source)
-        getResults = await (  #532 (line in Coconut source)
-            (onException)(submit(fetches, restore, service, done), release(service)))  #533 (line in Coconut source)
-        await forkIO(answer(fetches, restore, service, done, getResults))  #535 (line in Coconut source)
-        return pure(())  #536 (line in Coconut source)
+    @do  #515 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "BlockedFetch": lambda: not TYPE_CHECKING and  #516 (line in Coconut source)
+        BlockedFetch, "T": lambda: not TYPE_CHECKING and T, "MVar": lambda: not TYPE_CHECKING and  #517 (line in Coconut source)
+        MVar, "Unit": lambda: not TYPE_CHECKING and Unit, "IO": lambda: not TYPE_CHECKING and IO})  #520 (line in Coconut source)
+    async def answer(  #516 (line in Coconut source)
+        fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]],  #517 (line in Coconut source)
+        restore: T.Any,  #518 (line in Coconut source)
+        service: T.Any,  #519 (line in Coconut source)
+        done: MVar[Unit],  #520 (line in Coconut source)
+        getResults: IO[Unit]  #521 (line in Coconut source)
+        ) -> IO[Unit]:  #522 (line in Coconut source)
+        await takeMVar(done)  #523 (line in Coconut source)
+        @_coconut_tco  #528 (line in Coconut source)
+        def _coconut_lambda_1(e: BaseException):  #528 (line in Coconut source)
+            return _coconut_tail_call_of(_rethrowFromBg)(fetches, e)  #528 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"BaseException": lambda: BaseException})  #528 (line in Coconut source)
 
 
-    return BackgroundFetch(lambda fetches: mask(_coconut_partial(run, fetches)))  #538 (line in Coconut source)
+
+        _coconut_where_handler_0 = _coconut_lambda_1  #528 (line in Coconut source)
+
+        return ((  #524 (line in Coconut source)
+            finally_)(  #526 (line in Coconut source)
+            ((catch)(restore((bind)(process(service), const(getResults))), _coconut_where_handler_0)),  #525 (line in Coconut source)
+            ((catch)(release(service), _coconut_where_handler_0))))  #526 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(backgroundFetchAcquireReleaseMVar)  #483 (line in Coconut source)
+    @do  #530 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "BlockedFetch": lambda: not TYPE_CHECKING and BlockedFetch, "T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #531 (line in Coconut source)
+    async def run(fetches: _coconut.typing.Sequence[BlockedFetch[T.Any]], restore: T.Any) -> IO[Unit]:  #531 (line in Coconut source)
+        done: MVar[Unit] = await newEmptyMVar  #532 (line in Coconut source)
+        service = await acquire  #533 (line in Coconut source)
+        getResults = await (  #534 (line in Coconut source)
+            (onException)(submit(fetches, restore, service, done), release(service)))  #535 (line in Coconut source)
+        await forkIO(answer(fetches, restore, service, done, getResults))  #537 (line in Coconut source)
+        return pure(())  #538 (line in Coconut source)
 
 
-__all__ = [  #541 (line in Coconut source)
-    "SchedulerHint",  #542 (line in Coconut source)
-    "TryToBatch",  #543 (line in Coconut source)
-    "SubmitImmediately",  #544 (line in Coconut source)
-    "FailureClassification",  #545 (line in Coconut source)
-    "StandardFailure",  #546 (line in Coconut source)
-    "IgnoredForStatsFailure",  #547 (line in Coconut source)
-    "ResultVar",  #548 (line in Coconut source)
-    "mkResultVar",  #549 (line in Coconut source)
-    "BlockedFetch",  #550 (line in Coconut source)
-    "PerformFetch",  #551 (line in Coconut source)
-    "SyncFetch",  #552 (line in Coconut source)
-    "AsyncFetch",  #553 (line in Coconut source)
-    "BackgroundFetch",  #554 (line in Coconut source)
-    "Computation",  #555 (line in Coconut source)
-    "DataSource",  #556 (line in Coconut source)
-    "sourceOf",  #557 (line in Coconut source)
-    "dataSourceName",  #558 (line in Coconut source)
-    "except_",  #559 (line in Coconut source)
-    "putResult",  #560 (line in Coconut source)
-    "putSuccess",  #561 (line in Coconut source)
-    "putFailure",  #562 (line in Coconut source)
-    "putResultWithStats",  #563 (line in Coconut source)
-    "putResultFromChildThread",  #564 (line in Coconut source)
-    "putResultWithStatsFromChildThread",  #565 (line in Coconut source)
-    "setError",  #566 (line in Coconut source)
-    "stubFetch",  #567 (line in Coconut source)
-    "syncFetch",  #568 (line in Coconut source)
-    "asyncFetchWithDispatch",  #569 (line in Coconut source)
-    "asyncFetch",  #570 (line in Coconut source)
-    "asyncFetchAcquireRelease",  #571 (line in Coconut source)
-    "backgroundFetchSeq",  #572 (line in Coconut source)
-    "backgroundFetchPar",  #573 (line in Coconut source)
-    "backgroundFetchAcquireReleaseMVar"]  #574 (line in Coconut source)
+    return BackgroundFetch(lambda fetches: mask(_coconut_partial(run, fetches)))  #540 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(backgroundFetchAcquireReleaseMVar)  #485 (line in Coconut source)
+
+
+__all__ = [  #543 (line in Coconut source)
+    "SchedulerHint",  #544 (line in Coconut source)
+    "TryToBatch",  #545 (line in Coconut source)
+    "SubmitImmediately",  #546 (line in Coconut source)
+    "FailureClassification",  #547 (line in Coconut source)
+    "StandardFailure",  #548 (line in Coconut source)
+    "IgnoredForStatsFailure",  #549 (line in Coconut source)
+    "ResultVar",  #550 (line in Coconut source)
+    "mkResultVar",  #551 (line in Coconut source)
+    "BlockedFetch",  #552 (line in Coconut source)
+    "PerformFetch",  #553 (line in Coconut source)
+    "SyncFetch",  #554 (line in Coconut source)
+    "AsyncFetch",  #555 (line in Coconut source)
+    "BackgroundFetch",  #556 (line in Coconut source)
+    "Computation",  #557 (line in Coconut source)
+    "DataSource",  #558 (line in Coconut source)
+    "sourceOf",  #559 (line in Coconut source)
+    "dataSourceName",  #560 (line in Coconut source)
+    "except_",  #561 (line in Coconut source)
+    "putResult",  #562 (line in Coconut source)
+    "putSuccess",  #563 (line in Coconut source)
+    "putFailure",  #564 (line in Coconut source)
+    "putResultWithStats",  #565 (line in Coconut source)
+    "putResultFromChildThread",  #566 (line in Coconut source)
+    "putResultWithStatsFromChildThread",  #567 (line in Coconut source)
+    "setError",  #568 (line in Coconut source)
+    "stubFetch",  #569 (line in Coconut source)
+    "syncFetch",  #570 (line in Coconut source)
+    "asyncFetchWithDispatch",  #571 (line in Coconut source)
+    "asyncFetch",  #572 (line in Coconut source)
+    "asyncFetchAcquireRelease",  #573 (line in Coconut source)
+    "backgroundFetchSeq",  #574 (line in Coconut source)
+    "backgroundFetchPar",  #575 (line in Coconut source)
+    "backgroundFetchAcquireReleaseMVar"]  #576 (line in Coconut source)

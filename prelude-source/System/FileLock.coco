@@ -1,0 +1,145 @@
+"""
+System.FileLock (the filelock package): locking files, so that programs can
+take turns with what they share. Only programs that lock a file too are kept
+out: it can still be read and written.
+
+    unIO(withFileLock("state/open.lock", Exclusive(), _ => migrate))
+
+The file is made if there isn't one, and it's left there. A lock is gone when
+the program that has it ends, however that happens.
+"""
+
+import os as _os
+import time as _time
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.masking import _interruptible_point, _masked
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.base.windows import lock_file
+from prelude.Control.Exception import bracket
+from prelude.Data.Foldable import mapM_
+
+
+union SharedLock:
+    """
+    data SharedLock = Shared | Exclusive
+    -- any number can have a Shared lock of a file, but only if nobody has an
+    --  Exclusive one
+    """
+    data Shared()
+    data Exclusive()
+
+
+class FileLock:
+    """
+    data FileLock
+    -- a lock that's held, until unlockFile
+    """
+    __slots__ = ("_fd", "path")
+
+    def __init__(self, fd: int, path: str) -> None:
+        self._fd: int? = fd
+        self.path = path
+
+    def _release(self) -> Unit:
+        fd = self._fd
+        self._fd = None  # NOQA (it can only be closed once)
+        if fd is not None:
+            _os.close(fd)
+        return ()
+
+    def __repr__(self) -> str = f"<FileLock {self.path!r}>"
+
+
+def _try(path: str, lock: SharedLock) -> FileLock?:
+    # (Python's files aren't inherited by other programs, which would keep the lock)
+    fd = _os.open(path, _os.O_RDWR | _os.O_CREAT, 0o666)
+    held = FileLock(fd, path)
+    try:
+        if lock_file(fd, lock `isinstance` Exclusive):
+            return held
+    except BaseException:
+        held._release()
+        raise
+    held._release()
+    return None
+
+
+def _wait(path: str, lock: SharedLock) -> FileLock =
+    _try(path, lock) ?? _wait_again(path, lock)
+
+
+def _wait_again(path: str, lock: SharedLock) -> FileLock:
+    _interruptible_point()
+    _time.sleep(0.01)
+    return _wait(path, lock)
+
+
+def lockFile(path: str, lock: SharedLock) -> IO[FileLock] =
+    """
+    lockFile :: FilePath -> SharedLock -> IO FileLock
+    -- waits for as long as it's locked by somebody else, which another part
+    --  of the same program is too
+    """
+    IO(() => _masked(() => _wait(path, lock)))
+
+
+def tryLockFile(path: str, lock: SharedLock) -> IO[Maybe[FileLock]] =
+    """
+    tryLockFile :: FilePath -> SharedLock -> IO (Maybe FileLock)
+    """
+    IO(() => _masked(() => _maybe(_try(path, lock))))
+
+
+def _maybe[A](x: A?) -> Maybe[A] = nothing if x is None else Just(x)
+
+
+def unlockFile(lock: FileLock) -> IO[Unit] =
+    """
+    unlockFile :: FileLock -> IO ()
+    -- does nothing the second time
+    """
+    IO(() => _masked(lock._release))
+
+
+def withFileLock[A](path: str, lock: SharedLock, func: FileLock -> IO[A]) -> IO[A] =
+    """
+    withFileLock :: FilePath -> SharedLock -> (FileLock -> IO a) -> IO a
+    """
+    bracket(lockFile(path, lock), unlockFile, func)
+
+
+def withTryFileLock[A](
+    path: str,
+    lock: SharedLock,
+    func: FileLock -> IO[A],
+) -> IO[Maybe[A]] =
+    """
+    withTryFileLock :: FilePath -> SharedLock -> (FileLock -> IO a) -> IO (Maybe a)
+    -- does nothing if the file is locked
+    """
+    bracket(
+        tryLockFile(path, lock),
+        mapM_$(unlockFile),
+        found => _with(found, func),
+    )
+
+
+case def _with:
+    type(found: Maybe[FileLock], func: FileLock -> IO[T.Any]) -> IO[Maybe[T.Any]]
+    case(Just(held), func) = func(held).__fmap__(Just)
+    case(_, _) = IO.__pure__(nothing)
+
+
+__all__ = [
+    "SharedLock",
+    "Shared",
+    "Exclusive",
+    "FileLock",
+    "lockFile",
+    "tryLockFile",
+    "unlockFile",
+    "withFileLock",
+    "withTryFileLock",
+]

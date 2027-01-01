@@ -1,0 +1,4 @@
+"""
+Data.KdMap (the kdt package): maps from points in space, which can find the
+nearest ones. See Data.KdMap.Static, and Data.KdMap.Dynamic for ones that grow.
+"""

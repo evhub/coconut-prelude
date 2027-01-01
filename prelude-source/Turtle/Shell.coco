@@ -186,8 +186,8 @@ def scanning[A, B, X](
 
         def each(x: A) -> bool:
             after, found, more = step(state[0], x)
-            state.append(after)
-            wanted.append(all(map(out, found)))
+            state.append(after)  # NOQA (a local list)
+            wanted.append(all(map(out, found)))  # NOQA (a local list)
             return wanted[0] and more
 
         asShell(s).feed(each)

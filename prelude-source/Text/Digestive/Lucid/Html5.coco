@@ -1,0 +1,271 @@
+"""
+Text.Digestive.Lucid.Html5 (the digestive-functors-lucid package): the
+elements of a form's page, in Lucid's HTML.
+
+    def page(view: View[Html[Unit]]) -> Html[Unit] = form(view, "/users", mconcat([
+        label("name", view, "Name: "),
+        inputText("name", view),
+        errorList("name", view),
+        inputSubmit("Save"),
+    ]))
+
+The view's errors and choices are shown as HTML, or as text if they're strs.
+"""
+
+import typing as T
+
+from prelude.base.classes import mempty
+from prelude.base.operators import operator <>
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe
+from prelude.Lucid.Base import HtmlT, asHtmlT, toHtml
+from prelude.Lucid.Html5 import (
+    action_,
+    br_,
+    checked_,
+    class_,
+    cols_,
+    enctype_,
+    for_,
+    form_,
+    id_,
+    input_,
+    label_,
+    li_,
+    method_,
+    name_,
+    optgroup_,
+    option_,
+    rows_,
+    select_,
+    selected_,
+    textarea_,
+    type_,
+    ul_,
+    value_,
+)
+from prelude.Lucid.Html5 import label_ as _label_attribute
+from prelude.Text.Digestive.View import (
+    View, absoluteRef, childErrors, errors, fieldInputBool, fieldInputChoice,
+    fieldInputChoiceGroup, fieldInputText, viewEncType,
+)
+
+type _Html = HtmlT[T.Any, T.Any]
+
+
+def ifSingleton[A](b: bool, x: A) -> T.List[A] =
+    """
+    ifSingleton :: Bool -> a -> [a]
+    """
+    [x] if b else []
+
+
+def _all(parts: T.Any$[]) -> _Html = asHtmlT(reduce((<>), map(toHtml, parts), mempty))
+
+
+def _named(ref: str, view: View[T.Any]) -> T.List[T.Any] =
+    [id_(name), name_(name)] where:
+        name = absoluteRef(ref, view)
+
+
+def inputWithType(
+    kind: str,
+    attributes: T.Any[],
+    ref: str,
+    view: View[T.Any],
+) -> _Html =
+    """
+    inputWithType :: Monad m => Text -> [Attribute] -> Text -> View v -> HtmlT m ()
+    -- for HTML's other types: inputWithType("email", [], "mail", view)
+    """
+    input_([
+        type_(kind),
+        *_named(ref, view),
+        value_(fieldInputText(ref, view)),
+        *attributes,
+    ])
+
+
+#: inputText :: Monad m => Text -> View v -> HtmlT m ()
+inputText: (str, View[T.Any]) -> _Html = inputWithType$("text", [])
+
+#: inputPassword :: Monad m => Text -> View v -> HtmlT m ()
+inputPassword: (str, View[T.Any]) -> _Html = inputWithType$("password", [])
+
+#: inputHidden :: Monad m => Text -> View v -> HtmlT m ()
+inputHidden: (str, View[T.Any]) -> _Html = inputWithType$("hidden", [])
+
+
+def inputTextArea(
+    rows: Maybe[int],
+    cols: Maybe[int],
+    ref: str,
+    view: View[T.Any],
+) -> _Html =
+    """
+    inputTextArea :: Monad m => Maybe Int -> Maybe Int -> Text -> View (HtmlT m ()) -> HtmlT m ()
+    -- (what's in it is escaped, which it isn't in Haskell, where someone could
+    --  put a script in there)
+    """
+    textarea_(
+        _named(ref, view) + [
+            attribute(show(n.x))
+            for attribute, n in [(rows_, rows), (cols_, cols)]
+            if n `isinstance` Just
+        ],
+        fieldInputText(ref, view),
+    )
+
+
+type _Item = (str; T.Any; bool)
+
+
+def _option(name: str, item: _Item) -> _Html =
+    option_(
+        [value_(f"{name}.{i}"), *ifSingleton(chosen, selected_("selected"))], shown
+    ) where:
+        i, shown, chosen = item
+
+
+def inputSelect(ref: str, view: View[T.Any]) -> _Html =
+    """
+    inputSelect :: Monad m => Text -> View (HtmlT m ()) -> HtmlT m ()
+    -- a choice as a list to choose from
+    """
+    inputSelectWith([], ref, view)
+
+
+def inputSelectWith(attributes: T.Any[], ref: str, view: View[T.Any]) -> _Html =
+    """
+    -- inputSelect with attributes, such as multiple_("multiple") for a
+    --  choiceMultiple (which isn't in Haskell)
+    """
+    select_(
+        [*_named(ref, view), *attributes],
+        _all(_option$(absoluteRef(ref, view)) |> map$(?, fieldInputChoice(ref, view))),
+    )
+
+
+def inputSelectGroup(ref: str, view: View[T.Any]) -> _Html =
+    """
+    inputSelectGroup :: Monad m => Text -> View (HtmlT m ()) -> HtmlT m ()
+    -- the same with groups that have names
+    """
+    select_(_named(ref, view), _all([
+        optgroup_([_label_attribute(group)], _all(map(_option$(name), items)))
+        for group, items in fieldInputChoiceGroup(ref, view)
+    ])) where:
+        name = absoluteRef(ref, view)
+
+
+def inputRadio(breaks: bool, ref: str, view: View[T.Any]) -> _Html =
+    """
+    inputRadio :: Monad m => Bool -> Text -> View (HtmlT m ()) -> HtmlT m ()
+    -- a choice as buttons with labels, each on a line of its own if breaks
+    """
+    _all([
+        _radio(breaks, absoluteRef(ref, view), item)
+        for item in fieldInputChoice(ref, view)
+    ])
+
+
+def _radio(breaks: bool, name: str, item: _Item) -> _Html =
+    _all([
+        input_([
+            type_("radio"),
+            value_(value),
+            id_(value),
+            name_(name),
+            *ifSingleton(chosen, checked_),
+        ]),
+        label_([for_(value)], shown),
+        *ifSingleton(breaks, br_([])),
+    ]) where:
+        i, shown, chosen = item
+        value = f"{name}.{i}"
+
+
+def inputCheckbox(ref: str, view: View[T.Any]) -> _Html =
+    """
+    inputCheckbox :: Monad m => Text -> View (HtmlT m ()) -> HtmlT m ()
+    """
+    input_([
+        type_("checkbox"),
+        *_named(ref, view),
+        *ifSingleton(fieldInputBool(ref, view), checked_),
+    ])
+
+
+def inputFile(ref: str, view: View[T.Any]) -> _Html =
+    """
+    inputFile :: Monad m => Text -> View (HtmlT m ()) -> HtmlT m ()
+    """
+    input_([type_("file"), *_named(ref, view)])
+
+
+def inputSubmit(value: str) -> _Html =
+    """
+    inputSubmit :: Monad m => Text -> HtmlT m ()
+    """
+    input_([type_("submit"), value_(value)])
+
+
+def label(ref: str, view: View[T.Any], shown: T.Any) -> _Html =
+    """
+    label :: Monad m => Text -> View v -> HtmlT m () -> HtmlT m ()
+    """
+    label_([for_(absoluteRef(ref, view))], shown)
+
+
+def form(view: View[T.Any], action: str, inside: T.Any) -> _Html =
+    """
+    form :: Monad m => View (HtmlT m ()) -> Text -> HtmlT m () -> HtmlT m ()
+    -- the form itself, with what's in it, which is sent to action
+    """
+    form_(
+        [method_("POST"), enctype_(show(viewEncType(view))), action_(action)], inside
+    )
+
+
+def errorList(ref: str, view: View[T.Any]) -> _Html =
+    """
+    errorList :: Monad m => Text -> View (HtmlT m ()) -> HtmlT m ()
+    -- what's wrong with a part of the form, or nothing
+    """
+    _listed(errors(ref, view))
+
+
+def childErrorList(ref: str, view: View[T.Any]) -> _Html =
+    """
+    childErrorList :: Monad m => Text -> View (HtmlT m ()) -> HtmlT m ()
+    -- also with what's wrong with what's in it; "" is the whole form
+    """
+    _listed(childErrors(ref, view))
+
+
+def _listed(errs: T.List[T.Any]) -> _Html =
+    ul_(
+        [class_("digestive-functors-error-list")],
+        _all([li_([class_("digestive-functors-error")], err) for err in errs]),
+    ) if errs else _all([])
+
+
+__all__ = [
+    "ifSingleton",
+    "inputWithType",
+    "inputText",
+    "inputPassword",
+    "inputHidden",
+    "inputTextArea",
+    "inputSelect",
+    "inputSelectWith",
+    "inputSelectGroup",
+    "inputRadio",
+    "inputCheckbox",
+    "inputFile",
+    "inputSubmit",
+    "label",
+    "form",
+    "errorList",
+    "childErrorList",
+]

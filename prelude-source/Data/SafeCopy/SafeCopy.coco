@@ -1,0 +1,680 @@
+"""
+Data.SafeCopy.SafeCopy: what Data.SafeCopy is made of.
+
+How a type is written is a _Body, which `_body` finds: what it's made from,
+and how to read one. The versions of a type are a chain of Kinds, and
+`_reader` looks along it for the one that wrote some bytes, and migrates from
+there. That's all as in Haskell, except that a Kind holds the functions that
+migrate, rather than instances of Migrate.
+"""
+
+import collections.abc as _abc
+import dataclasses as _dataclasses
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.num import decodeFloat, encodeFloat, fromRational, toRational
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    nothing,
+    Right,
+    either,
+    error,
+)
+from prelude.Data.Binary import _get_many, _put_all, _then
+from prelude.Data.Fixed import Fixed, Pico
+from prelude.Data.Int import FixedInt, Int
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import (
+    DiffTime,
+    NominalDiffTime,
+    UniversalTime,
+    UTCTime,
+    diffTimeToPicoseconds,
+    nominalDiffTimeToSeconds,
+    secondsToDiffTime,
+    secondsToNominalDiffTime,
+)
+from prelude.Data.Time.Clock.TAI import AbsoluteTime
+from prelude.Data.Time.LocalTime import LocalTime, TimeOfDay, TimeZone, ZonedTime
+from prelude.Data.Tree import Node
+from prelude.Data.Serialize.Get import Get, getInt32be, getInt64be, getWord8, label
+from prelude.Data.Serialize.Put import (
+    Put, PutM, asPutM, putInt32be, putInt64be, putWord8,
+)
+from prelude.Numeric.Natural import Natural
+from prelude.typevars import TypeForm
+from prelude.util import _union_of, _union_variants, field_names, field_types, type_parts
+import prelude.Data.Serialize as _S
+
+
+# Declaring versions:
+
+
+union Kind:
+    """
+    data Kind a
+    -- what a version of a type comes after: nothing (base), an older version
+    --  (extension), or also a newer one (extended_base, extended_extension);
+    --  primitive types have no versions at all
+    """
+    data _Primitive()
+    data _Base()
+    data _Extends(source: T.Any, migrate: T.Any -> T.Any)
+    data _Extended(kind: Kind, newer: () -> T.Any, migrate: T.Any -> T.Any)
+
+
+#: base :: Kind a
+#: -- the first version of a type, or the oldest one that's still supported
+base: Kind = _Base()
+
+#: primitive :: Kind a
+#: -- a type that will never change, and so isn't written with a version
+primitive: Kind = _Primitive()
+
+
+def extension[A](source: TypeForm[A], migrate: A -> T.Any) -> Kind =
+    """
+    extension :: (SafeCopy a, Migrate a) => Kind a
+    -- what comes after an older type, and the function from that one to this
+    """
+    _Extends(source, migrate)
+
+
+def extended_base[A](newer: () -> TypeForm[A], migrate: A -> T.Any) -> Kind =
+    """
+    extended_base :: Migrate (Reverse a) => Kind a
+    -- a first version that can read what the one after it wrote too, for
+    --  programs that have to be able to go back. The newer type is given as
+    --  a function, since it's only defined later: () => Contacts
+    """
+    _Extended(base, newer, migrate)
+
+
+def extended_extension[A, B](
+    source: TypeForm[A],
+    migrate: A -> T.Any,
+    newer: () -> TypeForm[B],
+    migrate_back: B -> T.Any,
+) -> Kind =
+    """
+    extended_extension :: (SafeCopy a, Migrate a, Migrate (Reverse a)) => Kind a
+    -- both extension and extended_base
+    """
+    _Extended(extension(source, migrate), newer, migrate_back)
+
+
+data _Declared(
+    version: int = 0,
+    kind: Kind = base,
+    together: bool = True,
+    tagged: bool = False,
+):
+    """
+    What's known about a type: whether the versions of its fields' types are
+    written together, once each, and whether it says which constructor it is
+    even if there's only one.
+    """
+
+
+class SafeCopy(T.Protocol):
+    """
+    class SafeCopy a where
+        version :: Version a
+        kind :: Kind a
+        getCopy :: Contained (Get a)
+        putCopy :: a -> Contained Put
+    -- version and kind are what deriveSafeCopy is given, and any type of data
+    --  can be written, unless it defines __putCopy__, which returns a Put, and
+    --  a static __getCopy__, which is given the type's arguments, and returns a
+    --  Get; those shouldn't write or read the version themselves
+    """
+    def __putCopy__(self) -> Put: ...
+
+    @staticmethod
+    def __getCopy__(*args: T.Any) -> Get[T.Any]: ...
+
+
+def _declaring[C](declared: _Declared, cls: C) -> C:
+    setattr(cls, "__safeCopy__", staticmethod(() => declared))
+    return cls
+
+
+def deriveSafeCopy[C](version: int, kind: Kind) -> C -> C =
+    """
+    deriveSafeCopy :: Version a -> Name -> Name -> Q [Dec]
+    -- a decorator for a data type, union, or dataclass:
+
+        @deriveSafeCopy(2, extension(Point_v1, old => Point(old.x, old.y, 0)))
+        data Point(x: int, y: int, z: int)
+
+    -- each version of a type needs a number of its own. A type with no
+    --  decorator is version 0, with the kind base.
+    """
+    _declaring$(_Declared(version, kind))
+
+
+def deriveSafeCopySimple[C](version: int, kind: Kind) -> C -> C =
+    """
+    deriveSafeCopySimple :: Version a -> Name -> Name -> Q [Dec]
+    -- writes the version of each field just before it, which takes more space
+    --  if there are more fields of the same type
+    """
+    _declaring$(_Declared(version, kind, together=False))
+
+
+def deriveSafeCopyHappstackData[C](version: int, kind: Kind) -> C -> C =
+    """
+    deriveSafeCopyHappstackData :: Version a -> Name -> Name -> Q [Dec]
+    -- the format of the happstack-data package, which also writes which
+    --  constructor it is if there's only one
+    """
+    _declaring$(_Declared(version, kind, together=False, tagged=True))
+
+
+data _OldDouble(unOldDouble: float):
+    """How cereal wrote a Double before version 0.5."""
+
+    def __putCopy__(self) -> Put = _S.put(m, int) `_then` putInt64be(e) where:
+        m, e = decodeFloat(self.unOldDouble)
+
+    @staticmethod
+    def __getCopy__() -> Get[_OldDouble] =
+        _S.get(int).__bind__(
+            m => getInt64be.__fmap__(e => _OldDouble(encodeFloat(m, e)))
+        )
+
+
+_float = _Declared(1, extension(_OldDouble, .unOldDouble))
+
+
+def _origin(tp: T.Any) -> T.Any = type_parts(tp)[0]
+
+
+case def _declared:
+    type(tp: T.Any) -> _Declared
+    case(==float) = _float
+    case(tp if _origin(tp) `defines` "__safeCopy__") =
+        method(_origin(tp), "__safeCopy__")()
+    case(_) = _Declared()
+
+
+# How types are written, without their versions:
+
+
+data _Body(put: T.Any -> Put, get: () -> Get[T.Any])
+
+
+def _arg(args: T.Any[], i: int) -> T.Any = args[i] if i < len(args) else T.Any
+
+
+def _raw(tp: T.Any) -> _Body =
+    """Just as Data.Serialize writes it."""
+    _Body(_S.put$(?, tp), () => _S.get(tp))
+
+
+def _via(tp: T.Any, there: T.Any -> T.Any, back: T.Any -> T.Any) -> _Body =
+    """As a value of another type."""
+    _Body(
+        x => safePut(there(x), tp),
+        () => safeGet(tp).__fmap__(back),
+    )
+
+
+def _each(tps: T.Any[], parts: T.Any -> T.Any$[], back: (...) -> T.Any) -> _Body =
+    """Some values, one after another."""
+    _Body(
+        x => _put_all(map(safePut, parts(x), tps)),
+        () => _in_turn(map(safeGet, tps)).__fmap__(xs => back(*xs)),
+    )
+
+
+def _in_turn(ms: Get[T.Any]$[]) -> Get[T.List[T.Any]] =
+    reduce(
+        (got, m) => got.__bind__(
+            xs => m.__fmap__(x => [*xs, x])
+        ),
+        ms,
+        T.cast(Get[T.List[T.Any]], Get.__pure__([])),
+    )
+
+
+def _many(tp: T.Any, items: T.Any -> T.Any$[], back: T.List[T.Any] -> T.Any) -> _Body =
+    """How many there are, the version of their type, and then each of them."""
+    _Body(
+        x => _put_many(tp, list(items(x))),
+        () => getInt64be.__bind__(
+            n => getSafeGet(tp).__bind__(m => _get_many(n, m, None))
+        ).__fmap__(back),
+    )
+
+
+def _put_many(tp: T.Any, xs: T.List[T.Any]) -> Put = (
+    putInt64be(len(xs))
+    `_then` _put_version(elem)
+    `_then` _put_all(map(body.put, xs))
+) where:
+    elem = _known(tp, xs)
+    body = _body(elem)
+
+
+case def _known:
+    """The type of a list's elements."""
+    type(tp: T.Any, xs: T.List[T.Any]) -> T.Any
+    case(tp, _ if tp not in (T.Any, object)) = tp
+    case(_, [x] + _) = _type_of(x)
+    case(_, _):
+        raise TypeError(
+            "safePut has to know the type of the elements of an empty list: "
+            + "give it the list's type too"
+        )
+
+
+case def _type_of:
+    type(x: T.Any) -> T.Any
+    case(None) = type(None)
+    case(x if type(x) is tuple) =
+        T.Tuple[(T.Any,) * len(x)] if x else type(None)  # type: ignore
+    case(x) = _union_of(type(x)) ?? type(x)
+
+
+def _is_class(origin: T.Any, classes: T.Any) -> bool =
+    origin `isinstance` type and origin `issubclass` classes
+
+
+def _body(tp: T.Any) -> _Body =
+    _body_of(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+def _fst(pair: T.Any) -> T.Any = pair[0]
+
+
+case def _body_of:
+    """The instance of SafeCopy for a type, given its origin and arguments too."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> _Body
+    case(origin, args, _ if origin `defines` "__getCopy__") = _Body(
+        x => asPutM(method(x, "__putCopy__")()),
+        () => method(origin, "__getCopy__")(*args),
+    )
+    case(origin, _, _ if origin in (T.Any, object)):
+        raise TypeError("SafeCopy needs a specific type")
+    case(origin, _, _ if origin in (None, type(None), bool, float, bytes)) = _raw(origin)
+    case(==tuple, (), _) = _raw(type(None))
+    case(origin, _, _ if origin `_is_class` (FixedInt, Natural)) = _raw(origin)
+    case(origin, _, _ if origin `_is_class` int) = _raw(int)
+    case(==str, _, _) = _via(bytes, .encode("utf-8"), .decode("utf-8"))
+    case(==_Fraction, _, _) = _each(
+        (int, int), x => (x.numerator, x.denominator), _Fraction
+    )
+    case(origin, _, _ if origin `_is_class` Fixed) = _via(
+        _Fraction, toRational, origin.__fromRational__
+    )
+    case(origin, args, _ if origin `_is_class` Maybe) = _Body(
+        _put_maybe$(_arg(args, 0)),
+        () => _S.get(bool).__bind__(there =>
+            safeGet(_arg(args, 0)).__fmap__(Just) if there else Get.__pure__(nothing)
+        ),
+    )
+    case(origin, args, _ if origin `_is_class` Either) = _Body(
+        _put_either$(args),
+        () => _S.get(bool).__bind__(right =>
+            safeGet(_arg(args, 1)).__fmap__(Right) if right
+            else safeGet(_arg(args, 0)).__fmap__(Left)
+        ),
+    )
+    case(==tuple, (tp, ==Ellipsis), _) = _many(tp, ident, tuple)
+    case(==tuple, args, _) = _each(args, ident, (,))
+    case(==NonEmpty, args, _) = _via(
+        T.List[_arg(args, 0)],
+        xs => [xs.head, *xs.tail],
+        xs => NonEmpty(xs[0], xs[1:]),
+    )
+    case(==Seq, args, _) = _via(T.List[_arg(args, 0)], list, xs => Seq(*xs))
+    case(==Node, args, _) = _each(
+        (elem, T.List[Node[elem]]), x => (x.rootLabel, x.subForest), Node
+    ) where:
+        elem = _arg(args, 0)
+    case(==Day, _, _) = _via(int, .toModifiedJulianDay, Day)
+    case(==DiffTime, _, _) = _via(
+        _Fraction, x => _Fraction(diffTimeToPicoseconds(x), 10**12), secondsToDiffTime
+    )
+    case(==NominalDiffTime, _, _) = _via(
+        _Fraction, nominalDiffTimeToSeconds, secondsToNominalDiffTime
+    )
+    case(==UniversalTime, _, _) = _via(
+        _Fraction, .getModJulianDate, UniversalTime
+    )
+    case(==AbsoluteTime, _, _) = _via(DiffTime, .sinceEpoch, AbsoluteTime)
+    case(==UTCTime, _, _) = _each((Day, DiffTime), ident, UTCTime)
+    case(==TimeOfDay, _, _) = _each(
+        (Int, Int, Pico),
+        t => (t.todHour, t.todMin, fromRational(toRational(t.todSec))),
+        (h, m, s) => TimeOfDay(int(h), int(m), s),
+    )
+    case(==TimeZone, _, _) = _each(
+        (Int, bool, str),
+        ident,
+        (minutes, summer, name) => TimeZone(int(minutes), summer, name),
+    )
+    case(==LocalTime, _, _) = _each((Day, TimeOfDay), ident, LocalTime)
+    case(==ZonedTime, _, _) = _each((LocalTime, TimeZone), ident, ZonedTime)
+    case(
+        origin,
+        args,
+        tp,
+        if origin `hasattr` "_fields"
+        or _dataclasses.is_dataclass(origin)
+        or _union_variants(origin)
+    ) = _data(origin, args, _constructors(origin), _declared(tp))
+    case(origin, args, _ if origin `_is_class` _abc.Mapping) = _via(
+        T.List[T.Tuple[_arg(args, 0), _arg(args, 1)]],
+        x => sorted(x.items(), key=_fst),
+        frozendict,
+    )
+    case(origin, args, _ if origin `_is_class` _abc.Set) =
+        _via(T.List[_arg(args, 0)], sorted, frozenset)
+    case(
+        origin,
+        args,
+        _,
+        if origin `_is_class` (list, _abc.Sequence) or origin is _abc.Iterable
+    ) =
+        _many(_arg(args, 0), ident, ident)
+    case(origin, _, _) = noInstance("SafeCopy", origin)
+
+
+case def _put_maybe:
+    type(tp: T.Any, x: Maybe[T.Any]) -> Put
+    case(_, Nothing()) = _S.put(False)
+    case(tp, Just(x)) = _S.put(True) `_then` safePut(x, tp)
+
+
+case def _put_either:
+    type(args: T.Any[], x: Either[T.Any, T.Any]) -> Put
+    case(args, Left(x)) = _S.put(False) `_then` safePut(x, _arg(args, 0))
+    case(args, Right(x)) = _S.put(True) `_then` safePut(x, _arg(args, 1))
+
+
+# Data types:
+
+
+def _constructors(cls: T.Any) -> T.Tuple[T.Any, ...] =
+    """A union's constructors, given it or one of them, or just the type itself."""
+    _union_variants(_union_of(cls) ?? cls) or (cls,)
+
+
+def _data(
+    owner: T.Any,
+    args: T.Tuple[T.Any, ...],
+    cons: T.Any[],
+    declared: _Declared,
+) -> _Body =
+    _Body(put, get) where:
+        tagged = declared.tagged or len(cons) > 1
+
+        def types_of(con: T.Any) -> T.Tuple[T.Any, ...] = tuple(
+            field_types(con, args, owner).values()
+        )
+
+        def put(x: T.Any) -> Put:
+            con = type(x)
+            fields = [getattr(x, name) for name in field_names(con)]
+            tag: Put = putWord8(cons.index(con)) if tagged else PutM.__mempty__()
+            return tag `_then` _put_fields(declared.together, types_of(con), fields)
+
+        def get() -> Get[T.Any] = label(
+            f"{errorTypeName(owner)}:",
+            getWord8.__bind__(tag =>
+                _get_fields(declared.together, cons[tag], types_of(cons[tag]))
+                if tag < len(cons)
+                else Get.__fail__(
+                    f'Could not identify tag "{tag}" for type "{errorTypeName(owner)}" that has only '
+                    + f"{len(cons)} constructors.  Maybe your data is corrupted?"
+                )
+            )
+            if tagged
+            else _get_fields(declared.together, cons[0], types_of(cons[0])),
+        )
+
+
+def _put_fields(together: bool, tps: T.Any[], xs: T.Any[]) -> Put =
+    _put_all(map(safePut, xs, tps)) if not together else (
+        _put_all(map(_put_version, _distinct(known)))
+        `_then` _put_all(_body(tp).put(x) for tp, x in zip(known, xs))
+    ) where:
+        known = [_known(tp, [x]) for tp, x in zip(tps, xs)]
+
+
+def _get_fields(together: bool, con: T.Any, tps: T.Any[]) -> Get[T.Any] =
+    _in_turn(map(safeGet, tps)).__fmap__(xs => con(*xs)) if not together else (
+        _in_turn(map(getSafeGet, distinct))
+        .__bind__(ms => _in_turn(ms[distinct.index(tp)] for tp in tps))
+        .__fmap__(xs => con(*xs))
+    ) where:
+        distinct = _distinct(tps)
+
+
+def _distinct(tps: T.Any$[]) -> T.List[T.Any] = list(dict.fromkeys(tps))
+
+
+# Versions:
+
+
+def errorTypeName(tp: T.Any) -> str =
+    """
+    errorTypeName :: SafeCopy a => Proxy a -> String
+    -- what a type is called in errors
+    """
+    getattr(origin, "__qualname__", str(origin)) where:
+        origin = _origin(tp)
+
+
+def _older(tp: T.Any, source: T.Any) -> T.Any =
+    """The type that a type migrates from, which has the same arguments if it's as generic."""
+    source[args] if (
+        args and getattr(source, "__parameters__", ()) and T.get_origin(source) is None
+    ) else source where:
+        _, args = type_parts(tp)
+
+
+def _versions(tp: T.Any, kind: Kind, forward: bool = True) -> T.List[int]:
+    """The version of a type, and of those that it can migrate from."""
+    match kind:
+        case _Primitive():
+            return []
+        case _Base():
+            return [_declared(tp).version]
+        case _Extends(source, _):
+            older = _older(tp, source)
+            return [
+                _declared(tp).version,
+                *_versions(older, _declared(older).kind, False),
+            ]
+        case _Extended(inner, newer, _) if forward:
+            later = _older(tp, newer())
+            return [
+                _declared(later).version,
+                *_versions(tp, inner, False),
+            ]
+        case _Extended(inner, _, _):
+            return _versions(tp, inner, False)
+
+
+def _extends_primitive(tp: T.Any, kind: Kind) -> bool:
+    match kind:
+        case _Primitive() | _Base():
+            return False
+        case _Extends(source, _):
+            older = _older(tp, source)
+            return (
+                _declared(older).kind `isinstance` _Primitive
+                or _extends_primitive(older, _declared(older).kind)
+            )
+        case _Extended(inner, _, _):
+            return _extends_primitive(tp, inner)
+
+
+@memoize(1024)
+def _inconsistency(tp: T.Any) -> str?:
+    """What's wrong with the versions of a type, if anything."""
+    kind = _declared(tp).kind
+    if kind `isinstance` (_Primitive, _Base):
+        return None
+    versions = _versions(tp, kind)
+    if len(frozenset(versions)) < len(versions):
+        return f"Duplicate version tags for {errorTypeName(tp)}: {versions}"
+    if _extends_primitive(tp, kind):
+        return "Primitive types cannot be extended as they have no version tag."
+    return None
+
+
+def _reader(
+    tp: T.Any,
+    version: int,
+    kind: Kind,
+    forward: bool = False,
+) -> Either[str, Get[T.Any]]:
+    """What reads a tp from what a version of it wrote."""
+    if _declared(tp).version == version:
+        return Right(_body(tp).get())
+    not_found = Left(
+        f"safecopy: {errorTypeName(tp)}: Cannot find getter associated with this version number: "
+        + f"Version {{unVersion = {version}}}"
+    )
+    match kind:
+        case _Primitive():
+            return Left(
+                f"safecopy: {errorTypeName(tp)}: Cannot migrate from primitive types."
+            )
+        case _Base():
+            return not_found
+        case _Extends(source, migrate):
+            older = _older(tp, source)
+            return _reader(older, version, _declared(older).kind, forward).__fmap__(
+                .__fmap__(migrate)
+            )
+        case _Extended(inner, newer, migrate):
+            if forward:
+                return not_found
+            later = _older(tp, newer())
+            found = _reader(later, version, _declared(later).kind, True)
+            return (
+                found.__fmap__(.__fmap__(migrate))
+                if found `isinstance` Right
+                else _reader(tp, version, inner)
+            )
+
+
+def _put_version(tp: T.Any) -> Put:
+    problem = _inconsistency(tp)
+    if problem is not None:
+        return error(f"SafeCopy: {problem}")
+    declared = _declared(tp)
+    return (
+        PutM.__mempty__()
+        if declared.kind `isinstance` _Primitive
+        else putInt32be(declared.version)
+    )
+
+
+def getSafePut(tp: T.Any) -> PutM[T.Any -> Put] =
+    """
+    getSafePut :: SafeCopy a => PutM (a -> Put)
+    -- writes the version of a type, and gives what writes the values, for
+    --  writing many of them but the version just once
+    """
+    _put_version(tp).__fmap__(const(_body(tp).put))
+
+
+def safePut(x: T.Any, tp: T.Any = T.Any) -> Put =
+    """
+    safePut :: SafeCopy a => a -> Put
+    -- writes a value, after the version of its type. The type can be given
+    --  if it isn't clear from the value (as an empty list's isn't).
+    """
+    _put_version(known) `_then` _body(known).put(x) where:
+        known = _known(tp, [x])
+
+
+def getSafeGet[A](tp: TypeForm[A]) -> Get[Get[A]]:
+    """
+    getSafeGet :: SafeCopy a => Get (Get a)
+    -- reads the version of a type, and gives what reads the values
+    """
+    problem = _inconsistency(tp)
+    if problem is not None:
+        return Get.__fail__(problem)
+    kind = _declared(tp).kind
+    if kind `isinstance` _Primitive:
+        return Get.__pure__(_body(tp).get())
+    return getInt32be.__bind__(
+        version => either(Get.__fail__, Get.__pure__, _reader(tp, version, kind))
+    )
+
+
+def safeGet[A](tp: TypeForm[A]) -> Get[A] =
+    """
+    safeGet :: SafeCopy a => Get a
+    -- reads a tp, from what it or any version of it that it can migrate from
+    --  wrote
+    """
+    getSafeGet(tp).__bind__(ident)
+
+
+union AnyProfile:
+    """data Profile a = PrimitiveProfile | InvalidProfile String | Profile {profileCurrentVersion :: Int32, profileSupportedVersions :: [Int32]}"""
+    data PrimitiveProfile()
+    data InvalidProfile(message: str)
+
+    data Profile(
+        profileCurrentVersion: int,
+        profileSupportedVersions: T.List[int],
+    )
+
+
+def objectProfile(tp: T.Any) -> AnyProfile:
+    """
+    objectProfile :: SafeCopy a => Profile a
+    -- the version of a type, and all those that can be read
+    """
+    declared = _declared(tp)
+    problem = _inconsistency(tp)
+    return (
+        InvalidProfile(problem)
+        if problem is not None
+        else PrimitiveProfile()
+        if declared.kind `isinstance` _Primitive
+        else Profile(declared.version, _versions(tp, declared.kind))
+    )
+
+
+__all__ = [
+    "Kind",
+    "base",
+    "primitive",
+    "extension",
+    "extended_base",
+    "extended_extension",
+    "SafeCopy",
+    "deriveSafeCopy",
+    "deriveSafeCopySimple",
+    "deriveSafeCopyHappstackData",
+    "errorTypeName",
+    "getSafePut",
+    "safePut",
+    "getSafeGet",
+    "safeGet",
+    "AnyProfile",
+    "PrimitiveProfile",
+    "InvalidProfile",
+    "Profile",
+    "objectProfile",
+]

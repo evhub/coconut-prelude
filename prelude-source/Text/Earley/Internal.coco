@@ -108,8 +108,8 @@ def tableOf(p: T.Any) -> Table:
 
     def number(prod: Prod) -> int:
         if id(prod) not in numbers:
-            numbers.setdefault(id(prod), len(rules))
-            rules.append((prod, list(map(_flat, _lines_of(prod)))))
+            numbers.setdefault(id(prod), len(rules))  # NOQA (the parser's own state)
+            rules.append((prod, list(map(_flat, _lines_of(prod)))))  # NOQA (the parser's own state)
         return numbers[id(prod)]
 
     case def step_of:
@@ -263,18 +263,18 @@ def _work_on(build: Build, todo: T.List[Results]) -> None:
     """Work out the last of these, or what it needs first."""
     results = todo[-1]
     if results.found:
-        todo.pop()
+        todo.pop()  # NOQA (the parser's own state)
         return
     missing = [x for x in _needs(results) if not x.found]
     if not missing:
-        results.found.append(_results(build, results))
-        todo.pop()
+        results.found.append(_results(build, results))  # NOQA (the parser's own state)
+        todo.pop()  # NOQA (the parser's own state)
     elif results.begun:
         # (it's in itself: there's no end to how the input can be parsed)
         raise NonTermination()
     else:
-        results.begun.append(True)
-        todo.extend(missing)
+        results.begun.append(True)  # NOQA (the parser's own state)
+        todo.extend(missing)  # NOQA (the parser's own state)
 
 
 def resultsOf(build: Build, done: T.List[Results]) -> T.List[T.Any]:
@@ -352,22 +352,22 @@ def _advance(table: Table, plain: T.Any -> T.Any, here: Here, st: State) -> None
         case _Match(test):
             found = here.look(test)
             if found:
-                here.later.append(State(line, at + 1, (found, got), conts, False))
+                here.later.append(State(line, at + 1, (found, got), conts, False))  # NOQA (the parser's own state)
         case _Say(name):
-            here.names.append(name)
-            here.todo.append(State(line, at + 1, got, conts, is_new))
+            here.names.append(name)  # NOQA (the parser's own state)
+            here.todo.append(State(line, at + 1, got, conts, is_new))  # NOQA (the parser's own state)
         case _Use(number):
             options, nulls = table[number]
             cont = _Cont(line, at, got, conts)
             if number in here.waiting:
-                here.waiting[number].append(cont)
+                here.waiting[number].append(cont)  # NOQA (the parser's own state)
             else:
                 begun: _Conts = here.waiting.setdefault(number, [cont])
-                here.todo.extend(
+                here.todo.extend(  # NOQA (the parser's own state)
                     State(option, 0, None, begun, True) for option in reversed(options)
                 )
             if nulls:
-                here.todo.append(
+                here.todo.append(  # NOQA (the parser's own state)
                     State(line, at + 1, (list(map(plain, nulls)), got), conts, is_new)
                 )
 
@@ -389,9 +389,9 @@ def _go_on(here: Here, results: Results, cont: _Cont | _Done) -> None:
     inner = results if cont.around is None else _Around(results, cont.around, [], [])
     match cont:
         case _Done(_):
-            here.done.append(inner)
+            here.done.append(inner)  # NOQA (the parser's own state)
         case _Cont(line, at, got, conts, _):
-            here.todo.append(State(line, at + 1, (inner, got), conts, False))
+            here.todo.append(State(line, at + 1, (inner, got), conts, False))  # NOQA (the parser's own state)
 
 
 def _shorten(conts: _Conts, chain: T.Any) -> None:
@@ -411,7 +411,7 @@ def _shorten(conts: _Conts, chain: T.Any) -> None:
 def _replaced(outer: _Conts, conts: _Conts) -> _Conts:
     """Have what waits for the only one of conts, which is outer, wait for conts' results instead."""
     only = T.cast(_Cont, conts.pop())
-    conts.extend(
+    conts.extend(  # NOQA (the parser's own state)
         cont._replace(around=((only.line, only.got), cont.around)) for cont in outer
     )
     return conts

@@ -519,7 +519,7 @@ class _Parts:
     def _more(self) -> bool:
         """Read another piece, if there is one."""
         piece = next(self.pieces, b"")
-        self.buffer.extend(piece)
+        self.buffer.extend(piece)  # NOQA (a buffer)
         return bool(piece)
 
     def _take(self, n: int) -> bytes:
@@ -606,7 +606,7 @@ class _Parts:
         after = self._line()
         if after is None or after.startswith(b"--"):
             # (whatever's after the last one is ignored too, but it has to be read)
-            self.buffer.clear()
+            self.buffer.clear()  # NOQA (a buffer)
             consume(self.pieces)
             return None
         headers = self._headers()

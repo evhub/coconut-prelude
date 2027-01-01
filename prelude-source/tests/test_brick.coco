@@ -464,7 +464,7 @@ def test_cache():
     calls: T.List[int] = []
 
     def draw(n: int) -> Widget[T.Any]:
-        calls.append(n)
+        calls.append(n)  # NOQA (what the test records)
         return cached("c", str_(str(n)))
 
     def handle(event: Event) -> EventM[T.Any, int, Unit] =

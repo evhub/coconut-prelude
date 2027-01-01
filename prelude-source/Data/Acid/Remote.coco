@@ -1,0 +1,721 @@
+"""
+Data.Acid.Remote: a state that's used by programs other than the one that has
+it open, over a socket.
+
+In the program that has it:
+
+    forkIO(acidServer(sharedSecretCheck(frozenset({b"s3cret"})), 8080, acid))
+
+And in the others, which know the same events (decorated with acidEvent, for
+their names and types; what they do is only done by the server):
+
+    remote = await openRemoteState(sharedSecretPerform(b"s3cret"), "localhost", 8080, KeyValue(fd{}))
+    await update(remote, insertKey("a", "1"))
+
+What's sent isn't encrypted, not even the secret, and whoever may use the
+state can do anything with it, so this is for programs on one computer, or in
+a network that's trusted. acidServerSockAddr can use a Unix socket.
+
+It's the protocol of Haskell's acid-state.
+"""
+
+import errno as _errno
+import hmac as _hmac
+import os as _os
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, nothing
+from prelude.Control.Concurrent import ThreadId, forkFinally, killThread, threadDelay
+from prelude.Control.Concurrent.Async import race_, withAsync
+from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.STM import (
+    STM, TVar, atomically, check, newTVarIO, readTVar, writeTVar,
+)
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue, flushTQueue, newTQueueIO, readTQueue, writeTQueue,
+)
+from prelude.Control.Exception import (
+    bracket, bracketOnError, \catch, finally_, onException, throwIO, try_,
+)
+from prelude.Control.Monad import forever
+from prelude.Data.Acid.Abstract import (
+    AcidState, Outcome, createArchive, createCheckpoint, queryCold,
+)
+from prelude.Data.Acid.Common import (
+    Event, MethodMap, Query, Tagged, Update, _event_of, _lookup, _right, acidEvents,
+)
+from prelude.Data.Serialize.Get import (
+    Done,
+    Fail,
+    Get,
+    Partial,
+    Result,
+    getWord8,
+    runGetPartial,
+)
+from prelude.Data.Serialize.Put import Put, putWord8, runPut
+from prelude.Network.Socket import (
+    AF_INET,
+    AF_INET6,
+    AF_UNIX,
+    AddrInfo,
+    ReuseAddr,
+    SockAddr,
+    SockAddrInet,
+    SockAddrInet6,
+    SockAddrUnix,
+    Socket,
+    Stream,
+    accept,
+    bind,
+    close,
+    connect,
+    defaultProtocol,
+    getAddrInfo,
+    listen,
+    maxListenQueue,
+    setSocketOption,
+    socket,
+)
+from prelude.Network.Socket.ByteString import recv, sendAll
+import prelude.Data.Serialize as _S
+
+
+data CommChannel(
+    ccPut: bytes -> IO[Unit],
+    ccGetSome: int -> IO[bytes],
+    ccClose: IO[Unit],
+):
+    """
+    data CommChannel = CommChannel
+        { ccPut :: ByteString -> IO ()
+        , ccGetSome :: Int -> IO ByteString  -- b"" at the end
+        , ccClose :: IO ()
+        }
+    -- anything that bytes can be sent over, both ways
+    """
+
+
+class AcidRemoteException(Exception):
+    """
+    data AcidRemoteException
+        = RemoteConnectionError
+        | AcidStateClosed
+        | SerializeError String
+        | AuthenticationError String
+    """
+
+
+class RemoteConnectionError(AcidRemoteException):
+    """
+    The connection was lost before there was an answer, so an update may have
+    been done, or not; or the event failed there.
+    """
+
+
+class AcidStateClosed(AcidRemoteException):
+    """It was closed on this side."""
+
+
+class SerializeError(AcidRemoteException):
+    """What was received isn't in the right format."""
+
+
+class AuthenticationError(AcidRemoteException):
+    """The server didn't accept the secret."""
+
+
+def _channel(s: Socket) -> CommChannel = CommChannel(sendAll$(s), recv$(s), close(s))
+
+
+# Who may use the state:
+
+
+def skipAuthenticationCheck(_: CommChannel) -> IO[bool] =
+    """
+    skipAuthenticationCheck :: CommChannel -> IO Bool
+    -- anyone, for servers
+    """
+    IO.__pure__(True)
+
+
+def skipAuthenticationPerform(_: CommChannel) -> IO[Unit] =
+    """
+    skipAuthenticationPerform :: CommChannel -> IO ()
+    -- the same for clients
+    """
+    IO.__pure__(())
+
+
+def sharedSecretCheck(secrets: T.AbstractSet[bytes]) -> CommChannel -> IO[bool] =
+    """
+    sharedSecretCheck :: Set ByteString -> CommChannel -> IO Bool
+    -- anyone who has one of some secrets, for servers
+    """
+    channel => channel.ccGetSome(1024).__bind__(
+        given => channel.ccPut(b"OK" if _matches(given, secrets) else b"FAIL").__fmap__(
+            _ => _matches(given, secrets)
+        )
+    )
+
+
+def _matches(given: bytes, secrets: T.AbstractSet[bytes]) -> bool:
+    """Whether it's one of the secrets, in a time that doesn't tell how much of it is right."""
+    return any([_hmac.compare_digest(given, secret) for secret in secrets])
+
+
+def sharedSecretPerform(secret: bytes) -> CommChannel -> IO[Unit] =
+    """
+    sharedSecretPerform :: ByteString -> CommChannel -> IO ()
+    -- the same for clients
+    """
+    channel => channel.ccPut(secret).__bind__(_ => channel.ccGetSome(1024)).__bind__(
+        answer => IO.__pure__(()) if answer == b"OK" else throwIO(
+            AuthenticationError("shared secret authentication failed.")
+        )
+    )
+
+
+# What's sent:
+
+
+union Command:
+    data RunQuery(tagged: Tagged)
+    data RunUpdate(tagged: Tagged)
+    data CreateCheckpoint()
+    data CreateArchive()
+
+
+union Response:
+    data ResultOf(result: bytes)
+    data Acknowledgement()
+    data ConnectionFailed()
+
+
+def _put_tagged(tagged: Tagged) -> Put =
+    _S.put(tagged[0].encode("utf-8")).__mappend__(_S.put(tagged[1]))
+
+
+_get_tagged: Get[Tagged] = _S.get(bytes).__bind__(
+    tag => _S.get(bytes).__fmap__(bs => (tag.decode("utf-8"), bs))
+)
+
+
+case def _put_command:
+    type(command: Command) -> Put
+    case(RunQuery(tagged)) = putWord8(0).__mappend__(_put_tagged(tagged))
+    case(RunUpdate(tagged)) = putWord8(1).__mappend__(_put_tagged(tagged))
+    case(CreateCheckpoint()) = putWord8(2)
+    case(CreateArchive()) = putWord8(3)
+
+
+case def _command_after:
+    type(tag: int) -> Get[Command]
+    case(0) = _get_tagged.__fmap__(RunQuery)
+    case(1) = _get_tagged.__fmap__(RunUpdate)
+    case(2) = Get.__pure__(CreateCheckpoint())
+    case(3) = Get.__pure__(CreateArchive())
+    case(tag) = Get.__fail__(f"no command has the tag {tag}")
+
+
+case def _put_response:
+    type(response: Response) -> Put
+    case(ResultOf(bs)) = putWord8(0).__mappend__(_S.put(bs))
+    case(Acknowledgement()) = putWord8(1)
+    case(ConnectionFailed()) = putWord8(2)
+
+
+case def _response_after:
+    type(tag: int) -> Get[Response]
+    case(0) = _S.get(bytes).__fmap__(ResultOf)
+    case(1) = Get.__pure__(Acknowledgement())
+    case(2) = Get.__pure__(ConnectionFailed())
+    case(tag) = Get.__fail__(f"no response has the tag {tag}")
+
+
+_get_command: Get[Command] = getWord8.__bind__(_command_after)
+_get_response: Get[Response] = getWord8.__bind__(_response_after)
+
+
+def _receive_all(
+    channel: CommChannel,
+    decoder: Get[T.Any],
+    use: T.Any -> IO[T.Any],
+) -> IO[Unit] =
+    """Decodes values, one after another, until the other side has nothing more to send."""
+    _receiving(channel, decoder, use, runGetPartial(decoder, b""))
+
+
+@do
+async def _receiving(
+    channel: CommChannel,
+    decoder: Get[T.Any],
+    use: T.Any -> IO[T.Any],
+    so_far: Result[T.Any],
+) -> IO[Unit]:
+    match so_far:
+        case Fail(msg, _):
+            return throwIO(SerializeError(msg))
+        case Partial(resume):
+            bs = await channel.ccGetSome(4096)
+            return (
+                _receiving(channel, decoder, use, resume(bs)) if bs else IO.__pure__(())
+            )
+        case Done(x, rest):
+            await use(x)
+            return _receiving(channel, decoder, use, runGetPartial(decoder, rest))
+
+
+# Servers:
+
+
+def process(channel: CommChannel, acid: AcidState[T.Any]) -> IO[Unit] =
+    """
+    process :: CommChannel -> AcidState st -> IO ()
+    -- does what the other side of a channel asks for, until it's closed
+    """
+    newChan.__bind__(answers => withAsync(
+        _answering(channel, answers),
+        _ => _receive_all(channel, _get_command, _do_command$(acid, answers)),
+    ))
+
+
+def _answering(channel: CommChannel, answers: Chan[IO[Response]]) -> IO[T.Any] =
+    """Sends answers in the order of what was asked, once there are any."""
+    forever(readChan(answers).__bind__(ident).__bind__(
+        response => channel.ccPut(runPut(_put_response(response)))
+    ))
+
+
+case def _do_command:
+    type(
+        acid: AcidState[T.Any],
+        answers: Chan[IO[Response]],
+        command: Command,
+    ) -> IO[Unit]
+    case(acid, answers, RunUpdate(tagged)) = _do_update(acid, answers, tagged)
+    case(acid, answers, RunQuery(tagged)) =
+        _answered(queryCold(acid, tagged).__fmap__(ResultOf)).__bind__(
+            response => writeChan(answers, IO.__pure__(response))
+        )
+    case(acid, answers, CreateCheckpoint()) = _acknowledged(
+        answers, createCheckpoint(acid)
+    )
+    case(acid, answers, CreateArchive()) = _acknowledged(answers, createArchive(acid))
+
+
+def _answered(action: IO[Response]) -> IO[Response] =
+    """An event can fail, but that shouldn't end the connection."""
+    catch(action, def (_: Exception) => IO.__pure__(ConnectionFailed()))
+
+
+def _acknowledged(answers: Chan[IO[Response]], action: IO[Unit]) -> IO[Unit] =
+    _answered(action.__fmap__(_ => Acknowledgement())).__bind__(
+        response => writeChan(answers, IO.__pure__(response))
+    )
+
+
+@do
+async def _do_update(
+    acid: AcidState[T.Any],
+    answers: Chan[IO[Response]],
+    tagged: Tagged,
+) -> IO[Unit]:
+    """Goes on with the next one before this one is written, so many can be written at once."""
+    mvar: MVar[Response] = await newEmptyMVar
+    failed = await try_(
+        acid.scheduleColdWith(tagged, outcome => putMVar(mvar, _response_to(outcome)))
+    )
+    return writeChan(
+        answers,
+        IO.__pure__(ConnectionFailed()) if failed `isinstance` Left else takeMVar(mvar),
+    )
+
+
+case def _response_to:
+    type(outcome: Either[BaseException, bytes]) -> Response
+    case(Right(bs)) = ResultOf(bs)
+    case(Left(_)) = ConnectionFailed()
+
+
+def _socket_for(address: SockAddr) -> IO[Socket] =
+    socket(
+        AF_INET
+        if address `isinstance` SockAddrInet
+        else AF_INET6
+        if address `isinstance` SockAddrInet6
+        else AF_UNIX,
+        Stream,
+        defaultProtocol,
+    )
+
+
+@do
+async def _listening(address: SockAddr, s: Socket) -> IO[Socket]:
+    await setSocketOption(s, ReuseAddr, 1)
+    await bind(s, address)
+    await listen(s, maxListenQueue)
+    return IO.__pure__(s)
+
+
+def _remove_unix_socket(address: SockAddr) -> Unit:
+    if address `isinstance` SockAddrUnix:
+        _os.remove(address.path)
+    return ()
+
+
+def acidServerSockAddr(
+    allows: CommChannel -> IO[bool],
+    address: SockAddr,
+    acid: AcidState[T.Any],
+) -> IO[Unit] =
+    """
+    acidServerSockAddr :: (CommChannel -> IO Bool) -> SockAddr -> AcidState st -> IO ()
+    -- serves a state at some address, until the thread is killed
+    """
+    bracket(
+        bracketOnError(_socket_for(address), close, _listening$(address)),
+        s => close(s) `finally_` IO(() => _remove_unix_socket(address)),
+        s => acidServer_(allows, s, acid),
+    )
+
+
+def acidServer(
+    allows: CommChannel -> IO[bool],
+    port: int,
+    acid: AcidState[T.Any],
+) -> IO[Unit] =
+    """
+    acidServer :: (CommChannel -> IO Bool) -> PortNumber -> AcidState st -> IO ()
+    -- serves a state at a port of every address of this computer
+    """
+    acidServerSockAddr(allows, SockAddrInet(port, 0), acid)
+
+
+def acidServer_(
+    allows: CommChannel -> IO[bool],
+    listener: Socket,
+    acid: AcidState[T.Any],
+) -> IO[Unit] =
+    """
+    acidServer' :: (CommChannel -> IO Bool) -> Socket -> AcidState st -> IO ()
+    -- given a socket that's listening
+    """
+    forever(try_(accept(listener), OSError).__bind__(accepted => (
+        _serve(allows, acid, _channel(accepted.x[0]))
+        if accepted `isinstance` Right
+        else threadDelay(100_000)
+        if _will_pass(accepted.x)
+        else throwIO(accepted.x)
+    )))
+
+
+def _will_pass(err: OSError) -> bool =
+    """Whether it can be better soon: the client has gone, or there are too many connections."""
+    err `isinstance` ConnectionError or err.errno in (_errno.EMFILE, _errno.ENFILE)
+
+
+def _serve(
+    allows: CommChannel -> IO[bool],
+    acid: AcidState[T.Any],
+    channel: CommChannel,
+) -> IO[Unit] =
+    forkFinally(
+        allows(channel).__bind__(
+            allowed => process(channel, acid) if allowed else IO.__pure__(())
+        ),
+        _ => channel.ccClose,
+    ).__fmap__(const(()))
+
+
+# Clients:
+
+
+#: what to do with a response, or without one
+type _Callback = Either[BaseException, Response] -> IO[Unit]
+
+
+data _Remote(
+    commands: TQueue[(Command; _Callback)],
+    waiting: TQueue[_Callback],
+    closed: TVar[Maybe[BaseException]],
+):
+    """
+    What's to be sent, those whose commands have been sent and that wait for
+    an answer, and why nothing more can be done, once that's so.
+    """
+    def __repr__(self) -> str = "<RemoteState>"
+
+
+@do
+async def _send_next(remote: _Remote, channel: CommChannel) -> IO[Unit]:
+    command, callback = await atomically(readTQueue(remote.commands).__bind__(
+        def ((command, callback)) => (
+            writeTQueue(remote.waiting, callback).__fmap__(_ => (command, callback))
+        )
+    ))
+    return channel.ccPut(runPut(_put_command(command)))
+
+
+def _give_response(remote: _Remote, response: Response) -> IO[Unit] =
+    atomically(readTQueue(remote.waiting)).__bind__(
+        callback => callback(Right(response))
+    )
+
+
+def _give_up_on(
+    queue: TQueue[T.Any],
+    callback_of: T.Any -> _Callback,
+    err: BaseException,
+) -> IO[Unit] =
+    atomically(flushTQueue(queue)).__bind__(
+        mapM_$(x => callback_of(x)(Left(err)))
+    )
+
+
+def _talk(remote: _Remote, channel: CommChannel) -> IO[Unit] =
+    """Sends commands and gets responses until the connection is lost."""
+    try_(race_(
+        forever(_send_next(remote, channel)),
+        _receive_all(channel, _get_response, _give_response$(remote)),
+    )).__bind__(_ => channel.ccClose).__bind__(
+        _ => _give_up_on(
+            remote.waiting, ident, RemoteConnectionError("the connection was lost")
+        )
+    )
+
+
+@do
+async def _connected(reconnect: IO[CommChannel]) -> IO[CommChannel]:
+    """Tries again every second for as long as there's nobody to talk to."""
+    found = await try_(reconnect, OSError)
+    if found `isinstance` Right:
+        return IO.__pure__(found.x)
+    await threadDelay(1_000_000)
+    return _connected(reconnect)
+
+
+def _keep_talking(
+    remote: _Remote,
+    reconnect: IO[CommChannel],
+    channel: CommChannel,
+) -> IO[T.Any] =
+    (_talk(remote, channel) `onException` channel.ccClose).__bind__(
+        _ => _connected(reconnect)
+    ).__bind__(_keep_talking$(remote, reconnect))
+
+
+case def _finished:
+    """What happens to commands that come after the thread for the connection has ended."""
+    type(remote: _Remote, how: Either[BaseException, T.Any]) -> IO[Unit]
+    case(remote, Left(err `isinstance` AcidRemoteException)) = _shut(remote, err)
+    case(remote, _) = _shut(remote, AcidStateClosed("the state is closed"))
+
+
+@do
+async def _shut(remote: _Remote, err: BaseException) -> IO[Unit]:
+    await atomically(writeTVar(remote.closed, Just(err)))
+    await _give_up_on(remote.waiting, ident, err)
+    return _give_up_on(remote.commands, .[1], err)
+
+
+def _ask(remote: _Remote, command: Command, callback: _Callback) -> IO[Unit] =
+    atomically(readTVar(remote.closed).__bind__(why => (
+        STM.__pure__(why)
+        if why `isinstance` Just
+        else writeTQueue(remote.commands, (command, callback)).__fmap__(_ => nothing)
+    ))).__bind__(
+        why => throwIO(why.x) if why `isinstance` Just else IO.__pure__(())
+    )
+
+
+@do
+async def _answer_to(
+    remote: _Remote,
+    command: Command,
+) -> IO[Either[BaseException, Response]]:
+    mvar: MVar[Either[BaseException, Response]] = await newEmptyMVar
+    await _ask(remote, command, putMVar$(mvar))
+    return takeMVar(mvar)
+
+
+case def _result_of:
+    """The bytes in a response, or why there are none."""
+    type(answer: Either[BaseException, Response]) -> Either[BaseException, bytes]
+    case(Left(err)) = Left(err)
+    case(Right(ResultOf(bs))) = Right(bs)
+    case(Right(_)) = Left(RemoteConnectionError("the event failed on the server"))
+
+
+@do
+async def _query_cold(remote: _Remote, tagged: Tagged) -> IO[bytes]:
+    answer = await _answer_to(remote, RunQuery(tagged))
+    return (
+        # (asking again does no harm)
+        _query_cold(remote, tagged)
+        if answer `isinstance` Left and answer.x `isinstance` RemoteConnectionError
+        else either(throwIO, IO.__pure__, _result_of(answer))
+    )
+
+
+@do
+async def _wait_for(remote: _Remote, command: Command) -> IO[Unit]:
+    answer = await _answer_to(remote, command)
+    return IO.__pure__(()) if answer == Right(Acknowledgement()) else throwIO(
+        answer.x
+        if answer `isinstance` Left
+        else RemoteConnectionError("it failed on the server")
+    )
+
+
+def _schedule_cold(remote: _Remote, tagged: Tagged, done: Outcome[bytes]) -> IO[Unit] =
+    _ask(remote, RunUpdate(tagged), _result_of ..> done)
+
+
+def _decode_result(methods: MethodMap, tag: str, bs: bytes) -> T.Any =
+    _right(
+        "Data.Acid.Remote",
+        _lookup(methods, tag).serialiser.resultSerialiser.serialiserDecode(bs),
+    )
+
+
+def _encoded(methods: MethodMap, m: T.Any, kind: T.Any) -> IO[Tagged] =
+    IO(() => _encode(methods, _event_of(m, kind)))
+
+
+def _encode(methods: MethodMap, event: Event) -> Tagged:
+    _lookup(methods, event.method.tag)
+    return event.encoded()
+
+
+def _schedule_hot(
+    remote: _Remote,
+    methods: MethodMap,
+    m: Update[T.Any, T.Any],
+    done: Outcome[T.Any],
+) -> IO[Unit] =
+    _encoded(methods, m, Update).__bind__(tagged => _schedule_cold(
+        remote,
+        tagged,
+        outcome => try_(
+            either(
+                throwIO, bs => IO(() => _decode_result(methods, tagged[0], bs)), outcome
+            ),
+            BaseException,
+        ).__bind__(done),
+    ))
+
+
+def _query_hot(
+    remote: _Remote,
+    methods: MethodMap,
+    m: Query[T.Any, T.Any],
+) -> IO[T.Any] =
+    _encoded(methods, m, Query).__bind__(tagged => (
+        _query_cold(remote, tagged).__bind__(
+            bs => IO(() => _decode_result(methods, tagged[0], bs))
+        )
+    ))
+
+
+def _close(remote: _Remote, thread: ThreadId) -> IO[Unit] =
+    killThread(thread).__bind__(_ => atomically(
+        readTVar(remote.closed).__bind__(why => check(why `isinstance` Just))
+    ))
+
+
+@do
+async def processRemoteState[S](
+    reconnect: IO[CommChannel],
+    example: S,
+) -> IO[AcidState[S]]:
+    """
+    processRemoteState :: IsAcidic st => IO CommChannel -> IO (AcidState st)
+    -- a state at the other end of a channel, given what connects to it, also
+    --  again if the connection is lost, and any value of the state's type
+    """
+    commands: TQueue[(Command; _Callback)] = await newTQueueIO
+    waiting: TQueue[_Callback] = await newTQueueIO
+    closed: TVar[Maybe[BaseException]] = await newTVarIO(nothing)
+    remote = _Remote(commands, waiting, closed)
+    methods = acidEvents(example)
+    channel = await _connected(reconnect)
+    thread = await forkFinally(
+        _keep_talking(remote, reconnect, channel), _finished$(remote)
+    )
+    return IO.__pure__(AcidState(
+        scheduleWith=_schedule_hot$(remote, methods),
+        scheduleColdWith=_schedule_cold$(remote),
+        queryWith=_query_hot$(remote, methods),
+        queryCold=_query_cold$(remote),
+        checkpoint=_wait_for(remote, CreateCheckpoint()),
+        archive=_wait_for(remote, CreateArchive()),
+        close=_close(remote, thread),
+        acidSubState=remote,
+    ))
+
+
+def openRemoteStateSockAddr[S](
+    authenticate: CommChannel -> IO[Unit],
+    address: SockAddr,
+    example: S,
+) -> IO[AcidState[S]] =
+    """
+    openRemoteStateSockAddr :: IsAcidic st => (CommChannel -> IO ()) -> SockAddr -> IO (AcidState st)
+    """
+    processRemoteState(
+        bracketOnError(_socket_for(address), close, s => (
+            connect(s, address)
+            .__bind__(_ => authenticate(_channel(s)))
+            .__fmap__(_ => _channel(s))
+        )),
+        example,
+    )
+
+
+def openRemoteState[S](
+    authenticate: CommChannel -> IO[Unit],
+    host: str,
+    port: int,
+    example: S,
+) -> IO[AcidState[S]] =
+    """
+    openRemoteState :: IsAcidic st => (CommChannel -> IO ()) -> HostName -> PortNumber -> IO (AcidState st)
+    -- the state of a program that uses acidServer, for which this waits if
+    --  it isn't there yet. The last argument is any value of the state's
+    --  type, to say what type that is. A query that a lost connection got in
+    --  the way of is done again, but an update gives a RemoteConnectionError,
+    --  since it isn't known whether it was done.
+    """
+    getAddrInfo(
+        Just(AddrInfo(addrFamily=AF_INET, addrSocketType=Stream)),
+        Just(host),
+        Just(str(port)),
+    ).__bind__(
+        found => openRemoteStateSockAddr(authenticate, found[0].addrAddress, example)
+    )
+
+
+__all__ = [
+    "CommChannel",
+    "AcidRemoteException",
+    "RemoteConnectionError",
+    "AcidStateClosed",
+    "SerializeError",
+    "AuthenticationError",
+    "skipAuthenticationCheck",
+    "skipAuthenticationPerform",
+    "sharedSecretCheck",
+    "sharedSecretPerform",
+    "process",
+    "acidServer",
+    "acidServer_",
+    "acidServerSockAddr",
+    "openRemoteState",
+    "openRemoteStateSockAddr",
+    "processRemoteState",
+]

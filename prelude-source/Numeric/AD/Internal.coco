@@ -582,7 +582,7 @@ case def derivatives:
     type(level: int, y: T.Any) -> T.Any$[]
     case(level, y `isinstance` Tower if y.level == level):
         def derivative(n: int) -> T.Any:
-            y.tape.extend(n)
+            y.tape.extend(n)  # NOQA (the tape)
             return y.entry.known[n]
 
         return map(

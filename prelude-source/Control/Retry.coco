@@ -34,6 +34,7 @@ from prelude.Control.Exception import (
     AsyncException,
     Handler,
     SomeAsyncException,
+    _calling,
     _handled_type,
 )
 from prelude.Control.Lens.Lens import lens
@@ -366,7 +367,7 @@ def resumeRecoveringDynamic(
         known = tuple(handlers)
 
         def go(restore: T.Any, current: RetryStatus) -> T.Any =
-            try_(restore(action(current)), BaseException) `bind` _recovered$(
+            try_(restore(_calling(action, current, throw=throwM)), BaseException) `bind` _recovered$(
                 policy, known, current, go$(restore)
             )
 

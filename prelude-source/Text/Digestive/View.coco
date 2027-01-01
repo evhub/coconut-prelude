@@ -1,0 +1,319 @@
+"""
+Text.Digestive.View (the digestive-functors package): a form as it's shown,
+with its defaults or what was sent for it, and what's wrong with that.
+
+    view = await getForm("user", userForm)                 # to show it
+    view, user = await postForm("user", userForm, getEnv)  # when it's sent
+
+user is nothing if there are errors, which the view has then, so that the
+same page can show it again. Text.Digestive.Lucid.Html5 has the elements of
+such a page, and Text.Digestive.Scotty does all of this in a web application.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Text.Digestive.Form.Encoding import FormEncType, formTreeEncType
+from prelude.Text.Digestive.Form.Field import (
+    Bool, Choice, Field, File, Groups, Text, evalField,
+)
+from prelude.Text.Digestive.Form.Internal import (
+    Disabled,
+    Form,
+    Inputs,
+    _Missing,
+    children,
+    debugFormPaths,
+    eval_,
+    formMapView,
+    getRef,
+    itemOf,
+    lookupForm,
+    lookupFormMetadata,
+    lookupList,
+    queryField,
+    toFormTree,
+)
+from prelude.Text.Digestive.Form.List import indicesRef, parseIndices
+from prelude.Text.Digestive.Types import (
+    Error, Get, Method, Path, Post, Result, fromPath, toPath,
+)
+
+
+data View[V](
+    viewName: str,
+    viewContext: Path,
+    viewForm: Form,
+    viewInput: Inputs,
+    viewErrors: T.List[(Path; V)],
+    viewMethod: Method,
+):
+    """
+    data View v = forall a m. Monad m => View
+        { viewName :: Text
+        , viewContext :: Path
+        , viewForm :: FormTree Identity v m a
+        , viewInput :: [(Path, FormInput)]
+        , viewErrors :: [(Path, v)]
+        , viewMethod :: Method
+        }
+    -- fmap changes the errors, and how choices are shown
+    """
+
+    def __fmap__[W](self, func: V -> W) -> View[W] = View(
+        self.viewName,
+        self.viewContext,
+        formMapView(func, self.viewForm),
+        self.viewInput,
+        [(path, func(err)) for path, err in self.viewErrors],
+        self.viewMethod,
+    )
+
+    def __show__(self) -> str = "View " + " ".join(map(show, self))
+
+
+def getForm(name: str, form: Form) -> T.Any =
+    """
+    getForm :: Monad m => Text -> Form v m a -> m (View v)
+    -- a form that nothing has been sent for yet
+    """
+    \fmap(tree => View(name, (), tree, [], [], Get()), toFormTree(form))
+
+
+def postForm(name: str, form: Form, makeEnv: FormEncType -> T.Any) -> T.Any =
+    """
+    postForm :: Monad m => Text -> Form v m a -> (FormEncType -> m (Env m)) -> m (View v, Maybe a)
+    -- a form with what was sent, and its value if that's right
+    """
+    toFormTree(form) `bind` (tree => (
+        makeEnv(formTreeEncType(tree)) `bind` (env => \fmap(
+            _posted$(name, tree),
+            eval_(Post(), path => env((name, *path)), tree),
+        ))
+    ))
+
+
+def _posted(
+    name: str,
+    tree: Form,
+    evaluated: (Result[T.Any, T.Any]; Inputs),
+) -> (View[T.Any]; Maybe[T.Any]) =
+    (
+        View(name, (), tree, evaluated[1], errs, Post()),
+        nothing if result `isinstance` Error else Just(result.x),
+    ) where:
+        result = evaluated[0]
+        errs = result.error if result `isinstance` Error else []
+
+
+def subView[V](ref: str, view: View[V]) -> View[V] =
+    """
+    subView :: Text -> View v -> View v
+    -- the view of a part of the form
+    """
+    view._replace(
+        viewContext=(*view.viewContext, *path),
+        viewForm=forms[0] if forms else _Missing(f"subView: no such subView: {ref}"),
+        viewInput=_below(path, view.viewInput),
+        viewErrors=_below(path, view.viewErrors),
+    ) where:
+        path = toPath(ref)
+        forms = lookupForm(path, view.viewForm)
+
+
+def _below(path: Path, xs: T.List[T.Any]) -> T.List[T.Any] =
+    [(p[len(path) :], x) for p, x in xs if p[: len(path)] == path]
+
+
+def subViews[V](view: View[V]) -> T.List[View[V]] =
+    """
+    subViews :: View v -> [View v]
+    -- the views of the parts right below it that have names
+    """
+    [subView(ref, view) for ref in _refs(view.viewForm)]
+
+
+def _refs(form: Form) -> T.List[str] = (
+    [found.x]
+    if found `isinstance` Just
+    else [ref for child in children(form) for ref in _refs(child)]
+) where:
+    found = getRef(form)
+
+
+def absolutePath(ref: str, view: View[T.Any]) -> Path =
+    """
+    absolutePath :: Text -> View v -> Path
+    """
+    (view.viewName, *view.viewContext, *toPath(ref))
+
+
+def absoluteRef(ref: str, view: View[T.Any]) -> str =
+    """
+    absoluteRef :: Text -> View v -> Text
+    -- the name that an element has in the page
+    """
+    fromPath(absolutePath(ref, view))
+
+
+def viewEncType(view: View[T.Any]) -> FormEncType =
+    """
+    viewEncType :: View v -> FormEncType
+    """
+    formTreeEncType(view.viewForm)
+
+
+# What's in a field:
+
+
+def _input[A](kind: T.Any, ref: str, view: View[T.Any], use: (Field, T.Any) -> A) -> A =
+    """Uses a field and its value, which has to be of one kind."""
+    (
+        use(field, evalField(view.viewMethod, given, field))
+        if field `isinstance` kind
+        else error(f"{ref}: expected {kind.__name__}, but got: ({show(field)})")
+    ) where:
+        path = toPath(ref)
+        field = queryField(path, view.viewForm)
+        given = [sent for p, sent in view.viewInput if p == path]
+
+
+def fieldInputText(ref: str, view: View[T.Any]) -> str =
+    """
+    fieldInputText :: Text -> View v -> Text
+    """
+    _input(Text, ref, view, (_, s) => s)
+
+
+def fieldInputChoice[V](ref: str, view: View[V]) -> T.List[(str; V; bool)] =
+    """
+    fieldInputChoice :: Text -> View v -> [(Text, v, Bool)]
+    -- each choice's name, how it's shown, and whether it's chosen
+    """
+    [item for _, items in fieldInputChoiceGroup(ref, view) for item in items]
+
+
+def fieldInputChoiceGroup[V](
+    ref: str,
+    view: View[V],
+) -> T.List[(str; T.List[(str; V; bool)])] =
+    """
+    fieldInputChoiceGroup :: Text -> View v -> [(Text, [(Text, v, Bool)])]
+    """
+    _input(Choice, ref, view, (field, found) => _marked(
+        T.cast(Choice, field).groups, {i for _, i in found}
+    ))
+
+
+def _marked(
+    groups: Groups,
+    chosen: T.AbstractSet[int],
+) -> T.List[(str; T.List[(str; T.Any; bool)])] =
+    [
+        (group, [
+            (name, shown, start + i in chosen)
+            for i, (name, (_, shown)) in enumerate(items)
+        ])
+        for (group, items), start in zip(groups, starts)
+    ] where:
+        starts = scan((+), [len(items) for _, items in groups], 0)
+
+
+def fieldInputBool(ref: str, view: View[T.Any]) -> bool =
+    """
+    fieldInputBool :: Text -> View v -> Bool
+    """
+    _input(Bool, ref, view, (_, b) => b)
+
+
+def fieldInputFile(ref: str, view: View[T.Any]) -> T.List[str] =
+    """
+    fieldInputFile :: Text -> View v -> [FilePath]
+    """
+    _input(File, ref, view, (_, paths) => paths)
+
+
+# Lists:
+
+
+def listSubViews[V](ref: str, view: View[V]) -> T.List[View[V]] =
+    """
+    listSubViews :: Text -> View v -> [View v]
+    -- the views of the items of a listOf
+    """
+    [
+        makeListSubView(ref, i, view)
+        for i in parseIndices(fieldInputText(fromPath((*toPath(ref), indicesRef)), view))
+    ]
+
+
+def makeListSubView[V](ref: str, i: int, view: View[V]) -> View[V] =
+    """
+    makeListSubView :: Text -> Int -> View v -> View v
+    -- the view of one, also of one that isn't there yet, for a page that can
+    --  add some
+    """
+    subView(fromPath((*toPath(ref), str(i))), view)._replace(
+        viewForm=itemOf(lookupList(toPath(ref), view.viewForm), i)
+    )
+
+
+# Errors:
+
+
+def errors[V](ref: str, view: View[V]) -> T.List[V] =
+    """
+    errors :: Text -> View v -> [v]
+    -- what's wrong with just this part
+    """
+    [err for path, err in view.viewErrors if path == toPath(ref)]
+
+
+def childErrors[V](ref: str, view: View[V]) -> T.List[V] =
+    """
+    childErrors :: Text -> View v -> [v]
+    -- what's wrong with this part, or anything in it; "" is the whole view
+    """
+    [err for _, err in _below(toPath(ref), view.viewErrors)]
+
+
+def viewDisabled(ref: str, view: View[T.Any]) -> bool =
+    """
+    viewDisabled :: Text -> View v -> Bool
+    """
+    any(
+        Disabled() in metadata
+        for _, metadata in lookupFormMetadata(toPath(ref), view.viewForm)
+    )
+
+
+def debugViewPaths(view: View[T.Any]) -> T.List[Path] =
+    """
+    debugViewPaths :: Monoid v => View v -> [Path]
+    """
+    debugFormPaths(view.viewForm)
+
+
+__all__ = [
+    "View",
+    "getForm",
+    "postForm",
+    "subView",
+    "subViews",
+    "absolutePath",
+    "absoluteRef",
+    "viewEncType",
+    "fieldInputText",
+    "fieldInputChoice",
+    "fieldInputChoiceGroup",
+    "fieldInputBool",
+    "fieldInputFile",
+    "listSubViews",
+    "makeListSubView",
+    "errors",
+    "childErrors",
+    "viewDisabled",
+    "debugViewPaths",
+]
