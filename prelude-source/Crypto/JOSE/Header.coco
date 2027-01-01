@@ -68,13 +68,13 @@ def headerOptional[A](
             return Left(f'duplicate header "{name}"')
         case (True, False):
             return parser(headers.protected[name]).__fmap__(
-                HeaderParam$(headers.support) ..> Just
+                x => Just(HeaderParam(headers.support, x))
             )
         case (False, True) if headers.support == RequiredProtection():
             return Left("unprotected header not supported")
         case (False, True):
             return parser(headers.unprotected[name]).__fmap__(
-                HeaderParam$(Unprotected()) ..> Just
+                x => Just(HeaderParam(Unprotected(), x))
             )
         case _:
             return Right(nothing)

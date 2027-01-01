@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c4a6f3b
+# __coconut_hash__ = 0x716ee81
 
 # Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Dynamic.coco by the Coconut compiler; edit that file rather than this one.
@@ -137,7 +137,6 @@ else:  #32 (line in Coconut source)
 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #85 (line in Coconut source)
 class DynQuantity(FloatingNumber, _coconut.typing.Generic[_coconut_typevar_A_1]):  #35 (line in Coconut source)
     """
     data DynQuantity a
@@ -234,7 +233,7 @@ class DynQuantity(FloatingNumber, _coconut.typing.Generic[_coconut_typevar_A_1])
         return _coconut_tail_call_of(_attempted)(_num.signum, self)  #83 (line in Coconut source)
 
 
-    def __mappend__(self, other: DynQuantity[_coconut_typevar_B_0]) -> DynQuantity[_coconut.Union[_coconut_typevar_A_1, _coconut_typevar_B_0]]:  #85 (line in Coconut source)
+    def __mappend__(self, other: DynQuantity[T.Any]) -> DynQuantity[_coconut_typevar_A_1]:  #85 (line in Coconut source)
         return self * other  #85 (line in Coconut source)
 
 

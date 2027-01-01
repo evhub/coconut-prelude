@@ -26,8 +26,8 @@ data BiMap[E, A, B](forward: A -> Either[E, B], backward: B -> Either[E, A]):
 
     def __andThen__[C](self, other: BiMap[E, B, C]) -> BiMap[E, A, C] =
         BiMap(
-            x => bind(self.forward(x), other.forward),
-            y => T.cast(T.Any, bind(other.backward(y), self.backward)),
+            x => bind(T.cast(T.Any, self.forward(x)), other.forward),
+            y => bind(T.cast(T.Any, other.backward(y)), self.backward),
         )
 
 

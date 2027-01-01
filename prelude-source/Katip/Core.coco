@@ -261,11 +261,10 @@ data Loc(
         async def parse(o: T.Mapping[str, Value]) -> Either[str, Loc]:
             line = await at(o, "loc_ln", int)
             column = await at(o, "loc_col", int)
-            return at(o, "loc_fn", str) `bind` (fn => at(o, "loc_pkg", str) `bind` (
-                pkg => at(o, "loc_mod", str) |> fmap$(
-                    mod => Loc(fn, pkg, mod, (line, column), (line, column))
-                )
-            ))
+            filename = await at(o, "loc_fn", str)
+            package = await at(o, "loc_pkg", str)
+            module = await at(o, "loc_mod", str)
+            return pure(Loc(filename, package, module, (line, column), (line, column)))
 
         withObject("Loc", parse, v)
 

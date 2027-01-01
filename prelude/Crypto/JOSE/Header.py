@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec98b523
+# __coconut_hash__ = 0xc48455e6
 
 # Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../prelude-source/Crypto/JOSE/Header.coco by the Coconut compiler; edit that file rather than this one.
@@ -340,8 +340,8 @@ def headerOptional(  #58 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #69 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (True, False)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #69 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #69 (line in Coconut source)
-            return _coconut_tail_call_of(parser(headers.protected[name]).__fmap__)(_coconut_base_compose(_coconut_partial(  #70 (line in Coconut source)
-                HeaderParam, headers.support), (Just, 0, False)))  #71 (line in Coconut source)
+            return _coconut_tail_call_of(parser(headers.protected[name]).__fmap__)(  #70 (line in Coconut source)
+                lambda x: Just(HeaderParam(headers.support, x)))  #71 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #73 (line in Coconut source)
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #73 (line in Coconut source)
             if TYPE_CHECKING:  #73 (line in Coconut source)
@@ -366,8 +366,8 @@ def headerOptional(  #58 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #75 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (False, True)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #75 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #75 (line in Coconut source)
-            return _coconut_tail_call_of(parser(headers.unprotected[name]).__fmap__)(_coconut_base_compose(_coconut_partial(  #76 (line in Coconut source)
-                HeaderParam, Unprotected()), (Just, 0, False)))  #77 (line in Coconut source)
+            return _coconut_tail_call_of(parser(headers.unprotected[name]).__fmap__)(  #76 (line in Coconut source)
+                lambda x: Just(HeaderParam(Unprotected(), x)))  #77 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #79 (line in Coconut source)
         return _coconut_tail_call_of(Right)(nothing)  #80 (line in Coconut source)
 

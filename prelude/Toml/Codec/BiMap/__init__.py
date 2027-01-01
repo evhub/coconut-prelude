@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec4435cc
+# __coconut_hash__ = 0x29efd402
 
 # Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../../../prelude-source/Toml/Codec/BiMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -164,8 +164,8 @@ class BiMap(_coconut_data_fields_BiMap[_coconut_typevar_E_0, _coconut_typevar_A_
 
     def __andThen__(self, other: BiMap[_coconut_typevar_E_0, _coconut_typevar_B_0, _coconut_typevar_C_0]) -> BiMap[_coconut_typevar_E_0, _coconut_typevar_A_0, _coconut_typevar_C_0]:  #27 (line in Coconut source)
         return BiMap(  #28 (line in Coconut source)
-            lambda x: bind(self.forward(x), other.forward),  #29 (line in Coconut source)
-            lambda y: T.cast(T.Any, bind(other.backward(y), self.backward)))  #30 (line in Coconut source)
+            lambda x: bind(T.cast(T.Any, self.forward(x)), other.forward),  #29 (line in Coconut source)
+            lambda y: bind(T.cast(T.Any, other.backward(y)), self.backward))  #30 (line in Coconut source)
 
 
 
