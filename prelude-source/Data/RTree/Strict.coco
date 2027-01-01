@@ -1,0 +1,35 @@
+"""
+Data.RTree.Strict: the same as Data.RTree, whose values are always evaluated
+here, with map. toLazy and toStrict change nothing.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+import prelude.Data.RTree as _RTree
+from prelude.Data.RTree import *  # NOQA (re-exported)
+from prelude.Data.RTree import RTree
+
+
+def toLazy[A](t: RTree[A]) -> RTree[A] =
+    """
+    toLazy :: RTree a -> Lazy.RTree a
+    """
+    t
+
+
+def toStrict[A](t: RTree[A]) -> RTree[A] =
+    """
+    toStrict :: Lazy.RTree a -> RTree a
+    """
+    t
+
+
+def \map[A, B](f: A -> B, t: RTree[A]) -> RTree[B] =
+    """
+    map :: (a -> b) -> RTree a -> RTree b
+    """
+    T.cast(T.Any, \fmap(f, t))
+
+
+__all__ = [*_RTree.__all__, "toLazy", "toStrict", "map"]

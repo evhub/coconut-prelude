@@ -1,0 +1,69 @@
+"""
+Data.RTree (the data-r-tree package): a map whose keys are rectangles, which
+finds those that are at some place without looking at all of them.
+
+    import prelude.Data.RTree as R
+    from prelude.Data.RTree import mbb
+
+    city = R.fromList([(mbb(0, 0, 4, 3), "park"), (mbb(1, 1, 2, 2), "pond"), (mbb(6, 0, 8, 1), "shop")])
+    R.intersect(mbb(3, 0, 7, 1), city)            # ["park", "shop"], in some order
+    R.lookupRange(mbb(0, 0, 5, 5), city)          # what's inside: ["park", "pond"]
+    R.lookupContainsRange(mbb(1, 1, 1, 1), city)  # what's around a point: ["park", "pond"]
+
+Import it qualified. Everything in it is found in some order, which isn't
+Haskell's. Where that loses entries whose nodes have the same box, or has one
+key twice, this doesn't.
+"""
+
+from prelude.Data.RTree.Base import (
+    delete,
+    empty,
+    fromList,
+    insert,
+    insertWith,
+    intersect,
+    intersectWithKey,
+    keys,
+    length,
+    lookup,
+    lookupContainsRange,
+    lookupContainsRangeWithKey,
+    lookupRange,
+    lookupRangeWithKey,
+    mapMaybe,
+    null,
+    RTree,
+    singleton,
+    toList,
+    \union,
+    unionWith,
+    values,
+)
+from prelude.Data.RTree.MBB import mbb, MBB
+
+__all__ = [
+    "MBB",
+    "mbb",
+    "RTree",
+    "empty",
+    "singleton",
+    "insert",
+    "insertWith",
+    "delete",
+    "mapMaybe",
+    "union",
+    "unionWith",
+    "lookup",
+    "intersectWithKey",
+    "intersect",
+    "lookupRange",
+    "lookupRangeWithKey",
+    "lookupContainsRange",
+    "lookupContainsRangeWithKey",
+    "length",
+    "null",
+    "keys",
+    "values",
+    "fromList",
+    "toList",
+]

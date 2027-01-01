@@ -1,0 +1,207 @@
+"""Tests of Data.RTree, whose answers are compared with going through every key."""
+
+import random
+import typing as T
+
+import pytest
+
+from prelude import Just, \fmap, mapM, mempty, nothing, operator <>, show, unIO
+from prelude.Data.Binary import decode, encode
+from prelude.Data.RTree.Base import depth, foldWithMBB, isValid, unionDistinct
+from prelude.Data.RTree.MBB import (
+    area,
+    containsMBB,
+    intersectMBB,
+    isPointMBB,
+    isValidMBB,
+    unionMBB,
+    unionsMBB,
+)
+from prelude.Test.QuickCheck import isSuccess, quickCheckWithResult, stdArgs
+from prelude.tests.helpers import raised
+import prelude.Data.RTree as R
+import prelude.Data.RTree.Strict as Strict
+from prelude.Data.RTree import mbb, MBB
+
+# (the package's own examples)
+A, B, C, D = mbb(0, 0, 1, 1), mbb(5, 0, 6, 1), mbb(1, 2, 2, 3), mbb(6, 2, 7, 3)
+E, F, G, H = mbb(3, 3, 4, 4), mbb(0, 0, 0, 0), mbb(1, 2, 5, 4), mbb(4, 0, 6, 3)
+FEW = dict(zip([A, B, C, D], "abcd"))
+MORE = {**FEW, E: "e", F: "f"}
+ALL = {**MORE, G: "g", H: "h"}
+
+
+def boxes(seed: int, n: int, top: int, size: int) -> T.List[MBB] =
+    """Rectangles with corners at whole numbers, some of which are the same."""
+    [
+        mbb(x, y, x + gen.randint(0, size), y + gen.randint(0, size))
+        for x, y in [(gen.randint(0, top), gen.randint(0, top)) for _ in range(n)]
+    ] where:
+        gen = random.Random(seed)
+
+
+def grown(keys: MBB$[]) -> T.Any =
+    """A tree made by inserting one key at a time, with its position."""
+    reduce(
+        (def (t, (i, k)) => R.insert(k, i, t)), enumerate(keys), T.cast(T.Any, R.empty())
+    )
+
+
+SHAPES = [(60, 30, 5), (60, 3, 2), (60, 20, 0), (60, 1, 20), (7, 10, 10)]
+
+
+def same(t: T.Any, expected: T.Mapping[MBB, T.Any]) -> bool =
+    """Whether a tree is valid, and has just these keys and values, each of them once."""
+    isValid(t) and R.length(t) == len(expected) and dict(R.toList(t)) == expected
+
+
+def test_boxes() -> None:
+    assert area(mbb(1, 2, 4, 6)) == 12 and unionMBB(A, D) == mbb(0, 0, 7, 3)
+    assert unionsMBB([B, C, F]) == mbb(0, 0, 6, 3)
+    assert containsMBB(G, E) and containsMBB(G, G) and not containsMBB(E, G)
+    assert intersectMBB(G, H) == Just(mbb(4, 2, 5, 3))
+    assert intersectMBB(mbb(0, 0, 1, 1), mbb(1, 1, 2, 2)) == Just(mbb(1, 1, 1, 1))
+    assert intersectMBB(A, D) == nothing
+    assert isPointMBB(F) and not isPointMBB(A)
+    assert isValidMBB(A) and not isValidMBB(mbb(1, 0, 0, 0))
+    assert show(mbb(0, -1, 1, 2)) == "mbb 0.0 (-1.0) 1.0 2.0"
+    assert str(raised(() => unionsMBB([]))) == "unionsMBB: []"
+
+
+def test_the_packages_examples() -> None:
+    few, more, everything = map(ks => R.fromList(ks.items()), [FEW, MORE, ALL])
+    assert R.null(R.empty()) and not R.null(few)
+    assert all(R.lookup(k, everything) == Just(x) for k, x in ALL.items())
+    assert R.lookup(F, few) == nothing == R.lookup(A, R.empty())
+    assert [sorted(R.lookupRange(k, everything)) for k in (G, H)] == [
+        ["c", "e", "g"], ["b", "h"]
+    ]
+    assert sorted(R.lookupRange(mbb(0, 0, 7, 4), more)) == [*"abcdef"]
+    assert R.lookupContainsRange(mbb(0.5, 0.5, 0.5, 0.5), more) == ["a"]
+    assert sorted(R.lookupContainsRange(mbb(4.5, 2.5, 4.5, 2.5), everything)) == [
+        "g",
+        "h",
+    ]
+    assert sorted(R.keys(more)) == sorted(MORE) and sorted(R.values(more)) == [*"abcdef"]
+    assert same(R.union(more, few), MORE)
+    assert R.unionWith((+), more, few) == R.fromList(
+        {**MORE, **{k: x * 2 for k, x in FEW.items()}}.items()
+    )
+    assert same(R.delete(E, more), {k: x for k, x in MORE.items() if k != E})
+
+
+@pytest.mark.parametrize("n, top, size", SHAPES)
+@pytest.mark.parametrize(
+    "make",
+    [
+        grown,
+        ks => R.fromList(
+            reversed([*enumerate(ks)] |> map$(def ((i, k)) => (k, i)) |> list)
+        ),
+    ],
+)
+def test_finding(make, n: int, top: int, size: int) -> None:
+    keys = boxes(n * top, n, top, size)
+    t = make(keys)
+    there = {k: i for i, k in enumerate(keys)}
+    assert same(t, there)
+    questions = [*boxes(1, 40, top, 6), *keys[:10]]
+    assert [R.lookup(q, t) for q in questions] == [
+        Just(there[q]) if q in there else nothing for q in questions
+    ]
+    assert [
+        [dict(f(q, t)) for q in questions]
+        for f in (
+            R.intersectWithKey, R.lookupRangeWithKey, R.lookupContainsRangeWithKey
+        )
+    ] == [
+        [{k: i for k, i in there.items() if wanted(q, k)} for q in questions]
+        for wanted in (
+            (q, k) => intersectMBB(q, k) != nothing,
+            containsMBB,
+            (q, k) => containsMBB(k, q),
+        )
+    ]
+
+
+@pytest.mark.parametrize("n, top, size", SHAPES)
+def test_every_step_of_growing_and_shrinking(n: int, top: int, size: int) -> None:
+    keys = boxes(n + top, n, top, size)
+    growing = [grown(keys[:i]) for i in range(n + 1)]
+    assert all(
+        same(t, {k: j for j, k in enumerate(keys[:i])}) for i, t in enumerate(growing)
+    )
+    gone = random.Random(n).sample(keys, n)
+    shrinking = list(scan((t, k) => R.delete(k, t), gone, growing[-1]))
+    there = {k: j for j, k in enumerate(keys)}
+    assert all(
+        same(t, {k: j for k, j in there.items() if k not in gone[:i]})
+        for i, t in enumerate(shrinking)
+    )
+    assert R.null(shrinking[-1])
+
+
+@pytest.mark.parametrize("n, m", [(40, 40), (3, 60), (60, 3), (0, 5), (5, 0)])
+def test_union(n: int, m: int) -> None:
+    left, right = (
+        {k: f"{name}{i}" for i, k in enumerate(boxes(size, size, 4, 2))}
+        for name, size in (("l", n), ("r", m))
+    )
+    t = R.unionWith((+), R.fromList(left.items()), R.fromList(right.items()))
+    both = [*left, *(k for k in right if k not in left)]
+    assert same(t, {k: left.get(k, "") + right.get(k, "") for k in both})
+    assert same(
+        R.union(R.fromList(left.items()), R.fromList(right.items())), {**right, **left}
+    )
+    assert R.fromList(left.items()) <> R.fromList(right.items()) == t
+
+
+def test_joining_trees_of_any_depth() -> None:
+    far = mbb(100, 100, 101, 101)
+    sizes = [1, 2, 4, 5, 16, 17, 64, 70]
+    trees = [
+        R.fromList((mbb(i, 0, i + 1, 1), i) for i in range(size)) for size in sizes
+    ]
+    assert [depth(t) for t in trees] == [1, 2, 2, 3, 3, 4, 4, 5]
+    joined = [unionDistinct(t, R.singleton(far, 0)) for t in trees]
+    assert all(isValid(t) for t in joined)
+    assert [R.length(t) for t in joined] == [size + 1 for size in sizes]
+    assert all(
+        isValid(unionDistinct(t, \fmap((+)$(1), u))) for t in trees for u in trees
+    )
+
+
+def test_instances() -> None:
+    t = R.fromList(ALL.items())
+    assert \fmap(str.upper, t) == R.fromList((k, x.upper()) for k, x in ALL.items())
+    assert mapM(x => Just(x * 2), t) == Just(\fmap(x => x * 2, t))
+    assert mapM(x => nothing if x == "c" else Just(x), t) == nothing
+    assert R.mapMaybe(x => Just(ord(x)) if x < "c" else nothing, t) == R.fromList([
+        (A, 97), (B, 98)
+    ])
+    assert t <> mempty == t and hash(grown(ALL)) == hash(R.fromList(zip(ALL, range(8))))
+    assert t != R.fromList(MORE.items()) and t != 1
+    assert show(R.singleton(A, "a")) == 'fromList [(mbb 0.0 0.0 1.0 1.0,"a")]'
+    assert show(Just(R.empty())) == "Just (fromList [])"
+    assert foldWithMBB((k, x) => 1, (k, ns) => sum(ns), 0, t) == 8
+    assert Strict.toLazy(Strict.toStrict(t)) == t == Strict.map(ident, t)
+
+
+def test_binary() -> None:
+    t = R.fromList(MORE.items())
+    assert decode(R.RTree[str], encode(t)) == t
+    # (as in Haskell: which constructor it is, and then its fields)
+    assert encode(R.empty()) == b"\0"
+    assert encode(R.singleton(F, ())) == b"\1" + encode(F)
+
+
+def test_quickcheck() -> None:
+    def law(t: R.RTree[int], box: MBB) -> bool = (
+        isValid(t)
+        and isValidMBB(box)
+        and R.delete(box, R.insert(box, 1, t)) == R.delete(box, t)
+    )
+
+    assert isSuccess(
+        unIO(quickCheckWithResult(stdArgs._replace(chatty=False), law))
+    )

@@ -59,6 +59,7 @@ import prelude.Data.OrdPSQ as _OrdPSQ
 import prelude.Data.Poly as _Poly
 import prelude.Data.Poly.Laurent as _Laurent
 import prelude.Data.Poly.Multi as _MultiPoly
+import prelude.Data.RTree as _RTree
 import prelude.Data.Set.Ordered as _OSet
 import prelude.Data.SortedList as _SortedList
 import prelude.Money as _Money
@@ -242,6 +243,27 @@ _via(
     (k=int, a=int) => T.List[T.Tuple[_I.Interval[k], a]],
     _IntervalMap.fromList,
     _IntervalMap.toList,
+)
+
+
+# Rectangles, and maps from them:
+
+
+type _Corners = (float; float; float; float)
+
+
+def _rectangle(corners: _Corners) -> _RTree.MBB =
+    """The rectangle between two corners, whichever of them is first."""
+    _RTree.mbb(min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)) where:
+        x1, y1, x2, y2 = corners
+
+
+_via(_RTree.MBB, () => _Corners, _rectangle, tuple)
+_via(
+    _RTree.RTree,
+    (a=int) => T.List[T.Tuple[_RTree.MBB, a]],
+    _RTree.fromList,
+    _RTree.toList,
 )
 
 

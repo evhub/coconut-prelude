@@ -1,0 +1,119 @@
+"""
+Data.RTree.MBB (the data-r-tree package): minimal bounding boxes, the rectangles
+that an R-tree finds things by.
+"""
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showPrec
+from prelude.base.types import error, Just, Maybe, nothing
+
+
+@deriving(Ord)
+data MBB(ulx: float, uly: float, brx: float, bry: float):
+    """
+    data MBB = MBB {getUlx :: Double, getUly :: Double, getBrx :: Double, getBry :: Double}
+    -- from the corner with the least coordinates to the one with the greatest
+    """
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(d > 10, ("mbb " + " ".join(showPrec(11, x) for x in self) + .))
+
+
+def mbb(ulx: float, uly: float, brx: float, bry: float) -> MBB =
+    """
+    mbb :: Double -> Double -> Double -> Double -> MBB
+    -- the first two are a corner that's no greater than the other, which
+    --  isn't checked (see isValidMBB)
+    """
+    MBB(float(ulx), float(uly), float(brx), float(bry))
+
+
+def isValidMBB(box: MBB) -> bool =
+    """
+    isValidMBB :: MBB -> Bool
+    """
+    box.ulx <= box.brx and box.uly <= box.bry
+
+
+def isPointMBB(box: MBB) -> bool =
+    """
+    isPointMBB :: MBB -> Bool
+    """
+    box.ulx == box.brx and box.uly == box.bry
+
+
+def area(box: MBB) -> float =
+    """
+    area :: MBB -> Double
+    """
+    (box.brx - box.ulx) * (box.bry - box.uly)
+
+
+def containsMBB(box: MBB, other: MBB) -> bool =
+    """
+    containsMBB :: MBB -> MBB -> Bool
+    -- whether the second one is inside of the first
+    """
+    (
+        box.ulx <= other.ulx
+        and box.uly <= other.uly
+        and box.brx >= other.brx
+        and box.bry >= other.bry
+    )
+
+
+def unionMBB(box: MBB, other: MBB) -> MBB =
+    """
+    unionMBB :: MBB -> MBB -> MBB
+    """
+    MBB(
+        min(box.ulx, other.ulx),
+        min(box.uly, other.uly),
+        max(box.brx, other.brx),
+        max(box.bry, other.bry),
+    )
+
+
+def unionsMBB(boxes: MBB$[]) -> MBB =
+    """
+    unionsMBB :: [MBB] -> MBB
+    """
+    reduce(unionMBB, found) if found else error("unionsMBB: []") where:
+        found = list(boxes)
+
+
+def intersectMBB(box: MBB, other: MBB) -> Maybe[MBB] =
+    """
+    intersectMBB :: MBB -> MBB -> Maybe MBB
+    -- also if they only touch
+    """
+    Just(common) if isValidMBB(common) else nothing where:
+        common = MBB(
+            max(box.ulx, other.ulx),
+            max(box.uly, other.uly),
+            min(box.brx, other.brx),
+            min(box.bry, other.bry),
+        )
+
+
+def _touches(box: MBB, other: MBB) -> bool =
+    """Whether two boxes have anything in common, without making it."""
+    (
+        box.ulx <= other.brx
+        and other.ulx <= box.brx
+        and box.uly <= other.bry
+        and other.uly <= box.bry
+    )
+
+
+__all__ = [
+    "MBB",
+    "mbb",
+    "area",
+    "containsMBB",
+    "unionMBB",
+    "unionsMBB",
+    "intersectMBB",
+    "isValidMBB",
+    "isPointMBB",
+]

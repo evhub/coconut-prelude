@@ -1,0 +1,500 @@
+"""
+Data.RTree.Base: the trees of Data.RTree. All leaves are at the same depth, and
+any other node has two to four children, with the box around them.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import \fmap, mappend
+from prelude.base.foldable import mapM
+from prelude.base.show import showParen, showPrec
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.RTree.MBB import (
+    _touches,
+    area,
+    containsMBB,
+    isValidMBB,
+    MBB,
+    unionMBB,
+    unionsMBB,
+)
+
+#: how many children a node has at least and at most
+_FEWEST, _MOST = 2, 4
+
+
+union RTree[A]:
+    """
+    data RTree a = Empty | Leaf MBB a | Node MBB [RTree a]
+    -- Functor, Foldable, and Traversable over the values, and Semigroup and
+    --  Monoid, which join the values that are at the same key. Trees are the
+    --  same if they have the same keys and values.
+    """
+    data Empty()
+    data Leaf(box: MBB, value: A)
+    data Node(box: MBB, children: RTree[A][])
+
+    with:
+        def __fmap__[B](self, func: A -> B) -> RTree[B] = _mapped(func, self)
+
+        def __toList__(self) -> A[] = values(self)
+
+        def __traverse__(self, func: T.Any) -> T.Any =
+            found = toList(self)
+            \fmap(
+                ys => fromList((k, y) for (k, _), y in zip(found, ys)),
+                mapM(func, [x for _, x in found]),
+            )
+
+        def __mappend__[B](self, other: RTree[B]) -> RTree[A | B] =
+            unionWith(mappend, T.cast(T.Any, self), other)
+
+        @staticmethod
+        def __mempty__() -> RTree[T.Any] = Empty()
+
+        def __eq__(self, other: T.Any) -> bool = (
+            other `isinstance` _TREES
+            and dict(toList(self)) == dict(toList(T.cast(T.Any, other)))
+        )
+
+        def __hash__(self) -> int = hash(frozenset(toList(self)))
+
+        def __showsPrec__(self, d: int) -> str -> str =
+            showParen(d > 10, ("fromList " + showPrec(11, toList(self)) + .))
+
+
+_TREES = (Empty, Leaf, Node)
+
+
+case def _mapped[A, B]:
+    type(func: A -> B, t: RTree[A]) -> RTree[B]
+    case(_, Empty()) = Empty()
+    case(func, Leaf(box, x)) = Leaf(box, func(x))
+    case(func, Node(box, ts)) = Node(box, [_mapped(func, t) for t in ts])
+
+
+def _node(children: RTree[T.Any][]) -> RTree[T.Any] =
+    Node(unionsMBB(_box(t) for t in children), children)
+
+
+def _box(t: RTree[T.Any]) -> MBB = T.cast(T.Any, t).box
+
+
+def empty() -> RTree[T.Any] =
+    """
+    empty :: RTree a
+    """
+    Empty()
+
+
+def singleton[A](box: MBB, x: A) -> RTree[A] =
+    """
+    singleton :: MBB -> a -> RTree a
+    """
+    Leaf(box, x)
+
+
+def null(t: RTree[T.Any]) -> bool =
+    """
+    null :: RTree a -> Bool
+    """
+    t `isinstance` Empty
+
+
+case def length:
+    """
+    length :: RTree a -> Int
+    """
+    type(t: RTree[T.Any]) -> int
+    case(Empty()) = 0
+    case(Leaf(_, _)) = 1
+    case(Node(_, ts)) = sum(length(t) for t in ts)
+
+
+case def depth:
+    """
+    depth :: RTree a -> Int
+    """
+    type(t: RTree[T.Any]) -> int
+    case(Empty()) = 0
+    case(Leaf(_, _)) = 1
+    case(Node(_, ts)) = 1 + depth(ts[0])
+
+
+# Lists:
+
+
+def _evenly[A](xs: A[], parts: int) -> A[][] =
+    """The elements in as many parts as that, whose lengths differ by one at most."""
+    [xs[len(xs) * i // parts : len(xs) * (i + 1) // parts] for i in range(parts)]
+
+
+def _packed(ts: RTree[T.Any][]) -> RTree[T.Any]:
+    """
+    A tree of trees of the same depth: what's in the same vertical strip and
+    at about the same height in it goes into one node (Leutenegger's
+    sort-tile-recursive way).
+    """
+    if len(ts) == 1:
+        return ts[0]
+    nodes = -(-len(ts) // _MOST)
+    strips = _evenly(
+        sorted(ts, key=t => _box(t).ulx + _box(t).brx), _math.ceil(_math.sqrt(nodes))
+    )
+    return _packed([
+        _node(group)
+        for strip in strips
+        for group in _evenly(
+            sorted(strip, key=t => _box(t).uly + _box(t).bry),
+            -(-len(strip) // _MOST),
+        )
+    ])
+
+
+def fromList[A](pairs: (MBB; A)$[]) -> RTree[A] =
+    """
+    fromList :: [(MBB, a)] -> RTree a
+    -- with the first value for a key that's there more than once. This is much
+    --  faster than inserting each, and makes a tree that's faster to look in.
+    """
+    _packed([Leaf(k, x) for k, x in found.items()]) if found else Empty() where:
+        found = dict(reversed(list(pairs)))
+
+
+case def toList[A]:
+    """
+    toList :: RTree a -> [(MBB, a)]
+    """
+    type(t: RTree[A]) -> T.List[(MBB; A)]
+    case(Empty()) = []
+    case(Leaf(box, x)) = [(box, x)]
+    case(Node(_, ts)) = [pair for t in ts for pair in toList(t)]
+
+
+def keys(t: RTree[T.Any]) -> T.List[MBB] =
+    """
+    keys :: RTree a -> [MBB]
+    """
+    [k for k, _ in toList(t)]
+
+
+def values[A](t: RTree[A]) -> T.List[A] =
+    """
+    values :: RTree a -> [a]
+    """
+    [x for _, x in toList(t)]
+
+
+case def foldWithMBB[A, B]:
+    """
+    foldWithMBB :: (MBB -> a -> b) -> (MBB -> [b] -> b) -> b -> RTree a -> b
+    """
+    type(leaf: (MBB, A) -> B, node: (MBB, B[]) -> B, none: B, t: RTree[A]) -> B
+    case(_, _, none, Empty()) = none
+    case(leaf, _, _, Leaf(box, x)) = leaf(box, x)
+    case(leaf, node, none, Node(box, ts)) = node(
+        box, [foldWithMBB(leaf, node, none, t) for t in ts]
+    )
+
+
+# Changing:
+
+
+def _growth(box: MBB, t: RTree[T.Any]) -> (float; float) =
+    """How much larger a tree's box gets with another in it, and how large it is."""
+    (area(unionMBB(_box(t), box)) - area(_box(t)), area(_box(t)))
+
+
+def _seeds(ts: RTree[T.Any][]) -> (int; int) =
+    """The positions of the two that waste the most space if they're together."""
+    max(
+        ((i, j) for j in range(len(ts)) for i in range(j)),
+        key=(def ((i, j)) => (
+            area(unionMBB(_box(ts[i]), _box(ts[j])))
+            - area(_box(ts[i]))
+            - area(_box(ts[j]))
+        )),
+    )
+
+
+def _split(ts: RTree[T.Any][]) -> RTree[T.Any][] =
+    """Two nodes for children that are too many for one (Guttman's quadratic way)."""
+    i, j = _seeds(ts)
+    _shared([ts[i]], [ts[j]], [t for k, t in enumerate(ts) if k not in (i, j)])
+
+
+def _shared(
+    left: RTree[T.Any][],
+    right: RTree[T.Any][],
+    rest: RTree[T.Any][],
+) -> RTree[T.Any][]:
+    """The nodes that two lists of children become with the rest, each of which goes where it fits better."""
+    if not rest:
+        return [_node(left), _node(right)]
+    if len(left) + len(rest) <= _FEWEST:
+        return [_node([*left, *rest]), _node(right)]
+    if len(right) + len(rest) <= _FEWEST:
+        return [_node(left), _node([*right, *rest])]
+    box1, box2 = unionsMBB(map(_box, left)), unionsMBB(map(_box, right))
+    growths = [
+        (
+            area(unionMBB(box1, _box(t))) - area(box1),
+            area(unionMBB(box2, _box(t))) - area(box2),
+        )
+        for t in rest
+    ]
+    # (the one that it matters the most for comes first)
+    i = max(range(len(rest)), key=i => abs(growths[i][0] - growths[i][1]))
+    others = [*rest[:i], *rest[i + 1 :]]
+    if (growths[i][0], len(left)) < (growths[i][1], len(right)):
+        return _shared([*left, rest[i]], right, others)
+    return _shared(left, [*right, rest[i]], others)
+
+
+def _added(new: RTree[T.Any], levels: int, t: RTree[T.Any]) -> RTree[T.Any][]:
+    """What a node becomes, one or two nodes, with a tree in it that belongs that many levels below it."""
+    ts = T.cast(T.Any, t).children
+    if levels == 1:
+        return _node_or_two([new, *ts])
+    i = min(range(len(ts)), key=i => _growth(_box(new), ts[i]))
+    return _node_or_two([*ts[:i], *_added(new, levels - 1, ts[i]), *ts[i + 1 :]])
+
+
+def _node_or_two(ts: RTree[T.Any][]) -> RTree[T.Any][] =
+    """The nodes that children become, which are two if they're too many for one."""
+    [_node(ts)] if len(ts) <= _MOST else _split(ts)
+
+
+def unionDistinct[A, B](left: RTree[A], right: RTree[B]) -> RTree[A | B]:
+    """
+    unionDistinct :: RTree a -> RTree a -> RTree a
+    -- faster than union, for trees that have no key in common
+    """
+    less, more = sorted([left, right], key=depth)
+    if null(less):
+        return more
+    levels = depth(more) - depth(less)
+    found = [less, more] if levels == 0 else _added(less, levels, more)
+    return found[0] if len(found) == 1 else _node(found)
+
+
+case def _with_value:
+    """The tree with the value at a key changed, or None if the key isn't there."""
+    type(box: MBB, change: T.Any -> T.Any, t: RTree[T.Any]) -> RTree[T.Any]?
+    case(_, _, Empty()) = None
+    case(box, change, Leaf(there, x)) =
+        Leaf(box, change(x)) if there == box else None
+    case(box, change, Node(whole, ts)) = next(
+        (
+            Node(whole, [*ts[:i], changed, *ts[i + 1 :]])
+            for i, t in enumerate(ts) if containsMBB(_box(t), box)
+            for changed in (_with_value(box, change, t),) if changed is not None
+        ),
+        None,
+    )
+
+
+def insertWith[A, B](f: (B, A) -> A | B, box: MBB, x: B, t: RTree[A]) -> RTree[A | B] =
+    """
+    insertWith :: (a -> a -> a) -> MBB -> a -> RTree a -> RTree a
+    -- f gets the new value first, and then the one that's there already
+    """
+    _with_value(box, f$(x), t) ?? unionDistinct(Leaf(box, x), t)
+
+
+def insert[A, B](box: MBB, x: B, t: RTree[A]) -> RTree[A | B] =
+    """
+    insert :: MBB -> a -> RTree a -> RTree a
+    """
+    insertWith((new, _) => new, box, x, t)
+
+
+case def _without:
+    """
+    What's left of a tree, if it's still enough for a node, without what's at a
+    key, and the trees that have to be put somewhere else; or None if the key
+    isn't there.
+    """
+    type(box: MBB, t: RTree[T.Any]) -> (RTree[T.Any][]; RTree[T.Any][])?
+    case(_, Empty()) = None
+    case(box, Leaf(there, _)) = ([], []) if there == box else None
+    case(box, Node(_, ts)) = next(
+        (
+            ([_node(left)], orphans) if len(left) >= _FEWEST else ([], [*left, *orphans])
+            for i, t in enumerate(ts) if containsMBB(_box(t), box)
+            for found in (_without(box, t),) if found is not None
+            for left, orphans in (([*ts[:i], *found[0], *ts[i + 1 :]], found[1]),)
+        ),
+        None,
+    )
+
+
+def delete[A](box: MBB, t: RTree[A]) -> RTree[A] =
+    """
+    delete :: MBB -> RTree a -> RTree a
+    """
+    t if found is None else reduce(unionDistinct, [*found[0], *found[1]], Empty()) where:
+        found = _without(box, t)
+
+
+def unionWith[A, B](f: (A, B) -> A | B, left: RTree[A], right: RTree[B]) -> RTree[A | B]:
+    """
+    unionWith :: (a -> a -> a) -> RTree a -> RTree a -> RTree a
+    """
+    n, m = length(left), length(right)
+    joined: T.Any = f
+    if 8 * n < m:
+        return reduce(
+            (def (t, (k, x)) => insertWith(joined, k, x, t)),
+            toList(left),
+            T.cast(T.Any, right),
+        )
+    if 8 * m < n:
+        return reduce(
+            (def (t, (k, y)) => insertWith((new, old) => joined(old, new), k, y, t)),
+            toList(right),
+            T.cast(T.Any, left),
+        )
+    # (if neither is much smaller than the other, it's faster to begin again)
+    xs: T.Dict[MBB, T.Any] = dict(toList(left))
+    ys: T.Dict[MBB, T.Any] = dict(toList(right))
+    return fromList([
+        *((k, f(x, ys[k]) if k in ys else x) for k, x in xs.items()),
+        *((k, y) for k, y in ys.items() if k not in xs),
+    ])
+
+
+def \union[A, B](left: RTree[A], right: RTree[B]) -> RTree[A | B] =
+    """
+    union :: RTree a -> RTree a -> RTree a
+    -- with the left one's value for a key that's in both
+    """
+    unionWith((x, _) => x, left, right)
+
+
+def mapMaybe[A, B](f: A -> Maybe[B], t: RTree[A]) -> RTree[B] =
+    """
+    mapMaybe :: (a -> Maybe b) -> RTree a -> RTree b
+    """
+    fromList(
+        (k, y.x) for k, y in ((k, f(x)) for k, x in toList(t)) if y `isinstance` Just
+    )
+
+
+# Looking for keys:
+
+
+case def _search[A]:
+    """
+    The leaves that are wanted, by their boxes, in the nodes that could have
+    some, by theirs.
+    """
+    type(might: MBB -> bool, wanted: MBB -> bool, t: RTree[A]) -> T.List[(MBB; A)]
+    case(_, _, Empty()) = []
+    case(_, wanted, Leaf(box, x)) = [(box, x)] if wanted(box) else []
+    case(might, wanted, Node(box, ts)) = (
+        [pair for t in ts for pair in _search(might, wanted, t)] if might(box) else []
+    )
+
+
+def lookup[A](box: MBB, t: RTree[A]) -> Maybe[A] =
+    """
+    lookup :: MBB -> RTree a -> Maybe a
+    """
+    Just(found[0][1]) if found else nothing where:
+        found = _search((. `containsMBB` box), (.==box), t)
+
+
+def intersectWithKey[A](box: MBB, t: RTree[A]) -> T.List[(MBB; A)] =
+    """
+    intersectWithKey :: MBB -> RTree a -> [(MBB, a)]
+    -- what has anything in common with a box, also if they only touch
+    """
+    _search(_touches$(box), _touches$(box), t)
+
+
+def intersect[A](box: MBB, t: RTree[A]) -> T.List[A] =
+    """
+    intersect :: MBB -> RTree a -> [a]
+    """
+    [x for _, x in intersectWithKey(box, t)]
+
+
+def lookupRangeWithKey[A](box: MBB, t: RTree[A]) -> T.List[(MBB; A)] =
+    """
+    lookupRangeWithKey :: MBB -> RTree a -> [(MBB, a)]
+    -- what's inside of a box
+    """
+    _search(_touches$(box), containsMBB$(box), t)
+
+
+def lookupRange[A](box: MBB, t: RTree[A]) -> T.List[A] =
+    """
+    lookupRange :: MBB -> RTree a -> [a]
+    """
+    [x for _, x in lookupRangeWithKey(box, t)]
+
+
+def lookupContainsRangeWithKey[A](box: MBB, t: RTree[A]) -> T.List[(MBB; A)] =
+    """
+    lookupContainsRangeWithKey :: MBB -> RTree a -> [(MBB, a)]
+    -- what a box is inside of
+    """
+    _search((. `containsMBB` box), (. `containsMBB` box), t)
+
+
+def lookupContainsRange[A](box: MBB, t: RTree[A]) -> T.List[A] =
+    """
+    lookupContainsRange :: MBB -> RTree a -> [a]
+    """
+    [x for _, x in lookupContainsRangeWithKey(box, t)]
+
+
+case def isValid:
+    """
+    isValid :: RTree a -> Bool
+    -- whether a tree is as all of these functions make them
+    """
+    type(t: RTree[T.Any]) -> bool
+    case(Empty()) = True
+    case(Leaf(box, _)) = isValidMBB(box)
+    case(Node(box, ts)) = (
+        _FEWEST <= len(ts) <= _MOST
+        and box == unionsMBB(_box(t) for t in ts)
+        and len({depth(t) for t in ts}) == 1
+        and all(isValid(t) for t in ts)
+    )
+
+
+__all__ = [
+    "RTree",
+    "Empty",
+    "Leaf",
+    "Node",
+    "empty",
+    "singleton",
+    "insert",
+    "insertWith",
+    "delete",
+    "mapMaybe",
+    "union",
+    "unionWith",
+    "unionDistinct",
+    "lookup",
+    "intersectWithKey",
+    "intersect",
+    "lookupRange",
+    "lookupRangeWithKey",
+    "lookupContainsRange",
+    "lookupContainsRangeWithKey",
+    "length",
+    "null",
+    "keys",
+    "values",
+    "fromList",
+    "toList",
+    "foldWithMBB",
+    "isValid",
+    "depth",
+]
