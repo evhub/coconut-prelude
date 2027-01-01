@@ -28,6 +28,7 @@ from prelude import (
 )
 from prelude import operator <>, operator <$>
 from prelude.base.do_notation import do, among
+from prelude.base.instances import defines, method
 from prelude.Data.Bifunctor import bimap
 from prelude.Data.Monoid import Sum
 from prelude.Data.Aeson import encode, String
@@ -209,6 +210,25 @@ def test_overloaded_on_types() -> None:
     # an instance's ordinary methods apply to its values, not to the type itself
     assert describe(int) == "a type"
     assert str(raised(() => example(str))) == "no Example instance for <class 'str'>"
+
+
+data Labelled[A](value: A):
+    @staticmethod
+    def __label__() -> str = "labelled"
+
+
+@instance(list)
+class _LabelledList(list):
+    @staticmethod
+    def __label__() -> str = "list"
+
+
+def test_types_with_arguments() -> None:
+    types = [Labelled, Labelled[int], list, T.List[int], int, T.Union[int, str], T.Any]
+    assert [tp `defines` "__label__" for tp in types] == [True] * 4 + [False] * 3
+    assert [method(tp, "__label__")() for tp in types[:4]] == [
+        "labelled", "labelled", "list", "list"
+    ]
 
 
 def test_instance_errors() -> None:

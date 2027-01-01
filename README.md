@@ -612,6 +612,8 @@ make watch    # recompile on changes
 - New: `Money` (**safe-money**): fractions of a currency to calculate with, whole numbers of its units to pay with, and exchange rates, where no conversion loses anything without saying so. It knows the units of 181 currencies, and `defineCurrency` adds others.
 - `bmempty` uses the functor's own `mempty`, so a record of `Last`s starts out empty.
 - More types are covariant for Pyright: a `Seq[int]` can be used as a `Seq[int | str]`, and so can an `Either`'s, `NonEmpty`'s, `Tree`'s, `Validation`'s, `Heap`'s, `DList`'s, `SCC`'s, and dozens of others' (unions whose constructors hold the union itself, such as `Parsec`, aren't yet). `+`, `<|>`, and `bind` on them join types: binding an `Either[str, int]` to a function that gives an `Either[int, int]` is an `Either[str | int, int]`. For that, the fields and results that are always lists, such as a `NonEmpty`'s `tail` and a tree's `subForest`, are typed as sequences; write `list(...)` to have one that can be changed.
+- Fixed: a type's static class methods weren't found on the type with arguments if it was compiled for Python 3.12 or newer, so that `read(s, AddrRange[IPv4])` was `no parse`. Instances declared with `@instance(list)` now also apply to `list[int]`.
+- Fixed: on Windows, an absolute path in a Dhall import lost the separator after its drive, and so depended on that drive's current directory.
 - A new example, `examples/snake.coco`: the game, which can also play by itself and make a GIF of that.
 
 ## Changes in 0.72.0

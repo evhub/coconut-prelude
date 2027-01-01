@@ -3,6 +3,7 @@ Instances: looking up the dunder methods that implement type classes, on the
 types that define them or in instances declared for them with @instance.
 """
 
+import types as _types
 import typing as T
 import functools as _functools
 
@@ -11,6 +12,9 @@ import functools as _functools
 _instances: T.Dict[type, T.Dict[str, T.Any]] = {}
 
 _STATIC = (staticmethod, classmethod)
+
+#: what types with arguments, such as Maybe[int] and list[int], are instances of
+_ALIASES = (type(T.List[int]), _types.GenericAlias)
 
 
 @memoize(4096)
@@ -38,19 +42,35 @@ def _declared(x: T.Any, name: str) -> T.Any:
     return found.__get__(None if cls is x else x, cls)
 
 
+def _has_class(x: T.Any) -> bool =
+    """Whether x is a class with type arguments, which doesn't always have the class's dunder methods."""
+    x `isinstance` _ALIASES and T.cast(T.Any, x).__origin__ `isinstance` type
+
+
 def declares(x: T.Any, name: str) -> bool =
     """Whether an instance declared for x's type with @instance has a method called name."""
-    bool(_instances) and _declared(x, name) is not None
+    bool(_instances) and (
+        _declared(x, name) is not None
+        or _has_class(x) and declares(x.__origin__, name)
+    )
 
 
 def defines(x: T.Any, name: str) -> bool =
     """Whether x has the type class method called name, its own or from @instance."""
-    hasattr(x, name) or declares(x, name)
+    (
+        hasattr(x, name)
+        or declares(x, name)
+        or _has_class(x) and hasattr(x.__origin__, name)
+    )
 
 
 def method(x: T.Any, name: str) -> T.Any =
     """x's type class method called name, its own or (if it has none) from @instance."""
-    getattr(x, name, None) ?? _declared(x, name)
+    (
+        getattr(x, name, None)
+        ?? _declared(x, name)
+        ?? (method(x.__origin__, name) if _has_class(x) else None)
+    )
 
 
 def noInstance(cls_name: str, x: T.Any) -> T.NoReturn:

@@ -369,7 +369,9 @@ case def _location:
 def _path_of(tp: Local) -> str =
     """The path of a file."""
     _os.path.join(
-        _os.path.expanduser("~") if tp.prefix == "~" else tp.prefix or _os.sep, *tp.path
+        _os.path.expanduser("~") if tp.prefix == "~" else tp.prefix or _os.sep,
+        # (on Windows, what comes after a drive without a separator is relative to where that drive is)
+        *(part + _os.sep if _os.path.splitdrive(part)[0] else part for part in tp.path),
     )
 
 

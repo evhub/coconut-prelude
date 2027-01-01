@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad9562e4
+# __coconut_hash__ = 0x6bdb30bd
 
 # Compiled with Coconut version 3.4.0-post_dev138
 # This file was compiled from ../../prelude-source/tests/test_instances.coco by the Coconut compiler; edit that file rather than this one.
@@ -122,355 +122,420 @@ from prelude import _coconut_op_U3c_U3e  #29 (line in Coconut source)
 from prelude import _coconut_op_U3c_U24_U3e  #29 (line in Coconut source)
 from prelude.base.do_notation import do  #30 (line in Coconut source)
 from prelude.base.do_notation import among  #30 (line in Coconut source)
-from prelude.Data.Bifunctor import bimap  #31 (line in Coconut source)
-from prelude.Data.Monoid import Sum  #32 (line in Coconut source)
-from prelude.Data.Aeson import encode  #33 (line in Coconut source)
-from prelude.Data.Aeson import String  #33 (line in Coconut source)
-from prelude.tests.helpers import raised  #34 (line in Coconut source)
+from prelude.base.instances import defines  #31 (line in Coconut source)
+from prelude.base.instances import method  #31 (line in Coconut source)
+from prelude.Data.Bifunctor import bimap  #32 (line in Coconut source)
+from prelude.Data.Monoid import Sum  #33 (line in Coconut source)
+from prelude.Data.Aeson import encode  #34 (line in Coconut source)
+from prelude.Data.Aeson import String  #34 (line in Coconut source)
+from prelude.tests.helpers import raised  #35 (line in Coconut source)
 
 
-class Money():  #37 (line in Coconut source)
-    """A type from some other library: neither a tuple nor an iterable, and with no Haskell methods."""  #38 (line in Coconut source)
+class Money():  #38 (line in Coconut source)
+    """A type from some other library: neither a tuple nor an iterable, and with no Haskell methods."""  #39 (line in Coconut source)
 
-    def __init__(self, cents: int) -> None:  #40 (line in Coconut source)
-        self.cents = cents  # NOQA (initialization)  #41 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (initialization)  #41 (line in Coconut source)
-
-@instance(Money)  #44 (line in Coconut source)
-class MoneyInstances(Money):  #45 (line in Coconut source)
-    @staticmethod  #46 (line in Coconut source)
-    def __mempty__() -> Money:  #47 (line in Coconut source)
-        return Money(0)  #47 (line in Coconut source)
-
-
-    def __mappend__(self, other: Money) -> Money:  #49 (line in Coconut source)
-        return Money(self.cents + other.cents)  #49 (line in Coconut source)
-
-
-    def __show__(self) -> str:  #51 (line in Coconut source)
-        return f"${self.cents / 100:.2f}"  #51 (line in Coconut source)
-
-
-    @staticmethod  #53 (line in Coconut source)
-    def __minBound__() -> Money:  #54 (line in Coconut source)
-        return Money(0)  #54 (line in Coconut source)
-
-
-    @_coconut_tco  #56 (line in Coconut source)
-    def __toJSON__(self) -> T.Any:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(String)(show(self))  #56 (line in Coconut source)
+    def __init__(self, cents: int) -> None:  #41 (line in Coconut source)
+        self.cents = cents  # NOQA (initialization)  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #56 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (initialization)  #42 (line in Coconut source)
 
-def test_instance_for_a_class() -> None:  #59 (line in Coconut source)
-    assert show((_coconut_op_U3c_U3e)(Money(150), Money(275))) == "$4.25"  #60 (line in Coconut source)
-    assert show(mconcat([Money(1), Money(2), Money(3)])) == "$0.06"  #61 (line in Coconut source)
-    assert show(mappend(Money(5), mempty)) == "$0.05"  #62 (line in Coconut source)
-    assert show(foldMap(Money, [100, 200])) == "$3.00"  #63 (line in Coconut source)
-    assert show(Just([Money(1),])) == "Just [$0.01]"  #64 (line in Coconut source)
-    assert minBound(Money).cents == 0  #65 (line in Coconut source)
-    assert encode([Money(1),]) == b'["$0.01"]'  #66 (line in Coconut source)
-    assert not (hasattr)(Money(1), "__show__")  #67 (line in Coconut source)
+@instance(Money)  #45 (line in Coconut source)
+class MoneyInstances(Money):  #46 (line in Coconut source)
+    @staticmethod  #47 (line in Coconut source)
+    def __mempty__() -> Money:  #48 (line in Coconut source)
+        return Money(0)  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instance_for_a_class)  #59 (line in Coconut source)
+    def __mappend__(self, other: Money) -> Money:  #50 (line in Coconut source)
+        return Money(self.cents + other.cents)  #50 (line in Coconut source)
 
 
-class Premium(Money):  #70 (line in Coconut source)
-    """Instances apply to subclasses, unless they have methods of their own."""  #71 (line in Coconut source)
-
-    def __show__(self) -> str:  #73 (line in Coconut source)
-        return "a premium of " + str(self.cents)  #73 (line in Coconut source)
+    def __show__(self) -> str:  #52 (line in Coconut source)
+        return f"${self.cents / 100:.2f}"  #52 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #73 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #73 (line in Coconut source)
-
-class Fee(Money):  #76 (line in Coconut source)
-    pass  #77 (line in Coconut source)
+    @staticmethod  #54 (line in Coconut source)
+    def __minBound__() -> Money:  #55 (line in Coconut source)
+        return Money(0)  #55 (line in Coconut source)
 
 
-def test_instance_inheritance() -> None:  #80 (line in Coconut source)
-    assert show(Premium(3)) == "a premium of 3"  #81 (line in Coconut source)
-    assert show(Fee(3)) == "$0.03"  #82 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instance_inheritance)  #80 (line in Coconut source)
-
-
-class Box(_coconut.collections.namedtuple("Box", ('value',))):  #85 (line in Coconut source)
-    __slots__ = ()  #85 (line in Coconut source)
-    _coconut_is_data = True  #85 (line in Coconut source)
-    __match_args__ = ('value',)  #85 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #85 (line in Coconut source)
-    def __eq__(self, other):  #85 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #85 (line in Coconut source)
-    def __hash__(self):  #85 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #85 (line in Coconut source)
-    if not TYPE_CHECKING:  #85 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #85 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #85 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #85 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #85 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #85 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #85 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #85 (line in Coconut source)
+    @_coconut_tco  #57 (line in Coconut source)
+    def __toJSON__(self) -> T.Any:  #57 (line in Coconut source)
+        return _coconut_tail_call_of(String)(show(self))  #57 (line in Coconut source)
 
 
 
-@instance(Box)  #88 (line in Coconut source)
-class BoxMonad(Box):  #89 (line in Coconut source)
-    @staticmethod  #90 (line in Coconut source)
-    def __pure__(x: T.Any) -> Box:  #91 (line in Coconut source)
-        return Box(x)  #91 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #57 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #57 (line in Coconut source)
+
+def test_instance_for_a_class() -> None:  #60 (line in Coconut source)
+    assert show((_coconut_op_U3c_U3e)(Money(150), Money(275))) == "$4.25"  #61 (line in Coconut source)
+    assert show(mconcat([Money(1), Money(2), Money(3)])) == "$0.06"  #62 (line in Coconut source)
+    assert show(mappend(Money(5), mempty)) == "$0.05"  #63 (line in Coconut source)
+    assert show(foldMap(Money, [100, 200])) == "$3.00"  #64 (line in Coconut source)
+    assert show(Just([Money(1),])) == "Just [$0.01]"  #65 (line in Coconut source)
+    assert minBound(Money).cents == 0  #66 (line in Coconut source)
+    assert encode([Money(1),]) == b'["$0.01"]'  #67 (line in Coconut source)
+    assert not (hasattr)(Money(1), "__show__")  #68 (line in Coconut source)
 
 
-    def __fmap__(self, func: T.Any) -> Box:  #93 (line in Coconut source)
-        return Box(func(self.value))  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instance_for_a_class)  #60 (line in Coconut source)
 
 
-    @_coconut_tco  #95 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> Box:  #95 (line in Coconut source)
-        return _coconut_tail_call_of(func)(self.value)  #95 (line in Coconut source)
+class Premium(Money):  #71 (line in Coconut source)
+    """Instances apply to subclasses, unless they have methods of their own."""  #72 (line in Coconut source)
 
-
-    def __bimap__(self, f: T.Any, g: T.Any) -> Box:  #97 (line in Coconut source)
-        return Box((f(self.value), g(self.value)))  #97 (line in Coconut source)
+    def __show__(self) -> str:  #74 (line in Coconut source)
+        return "a premium of " + str(self.cents)  #74 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #97 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #97 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #74 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #74 (line in Coconut source)
 
-def test_functor_and_monad_instances() -> None:  #100 (line in Coconut source)
-    assert (_coconut_op_U3c_U24_U3e)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Box(1)) == Box(2)  #101 (line in Coconut source)
-    assert (bind)(Box(1), (lambda x: pure(x + 1))) == Box(2)  #102 (line in Coconut source)
-    assert join(Box(Box(3))) == Box(3)  #103 (line in Coconut source)
-    assert (ap)(Box((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), Box(1)) == Box(2)  #104 (line in Coconut source)
-    assert bimap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), Box(5)) == Box((6, 10))  #105 (line in Coconut source)
-
-    @do  #107 (line in Coconut source)
-    @_coconut_lazy_annotated_in(None, lambda: {"T": lambda: not TYPE_CHECKING and T})  #108 (line in Coconut source)
-    async def added() -> T.Any:  #108 (line in Coconut source)
-        x = await among(Box(1))  # type: ignore  #109 (line in Coconut source)
-        y = await among(Box(2))  # type: ignore  #110 (line in Coconut source)
-        return pure(x + y)  #111 (line in Coconut source)
+class Fee(Money):  #77 (line in Coconut source)
+    pass  #78 (line in Coconut source)
 
 
-    assert added() == Box(3)  #113 (line in Coconut source)
+def test_instance_inheritance() -> None:  #81 (line in Coconut source)
+    assert show(Premium(3)) == "a premium of 3"  #82 (line in Coconut source)
+    assert show(Fee(3)) == "$0.03"  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instance_inheritance)  #81 (line in Coconut source)
+
+
+class Box(_coconut.collections.namedtuple("Box", ('value',))):  #86 (line in Coconut source)
+    __slots__ = ()  #86 (line in Coconut source)
+    _coconut_is_data = True  #86 (line in Coconut source)
+    __match_args__ = ('value',)  #86 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #86 (line in Coconut source)
+    def __eq__(self, other):  #86 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #86 (line in Coconut source)
+    def __hash__(self):  #86 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #86 (line in Coconut source)
+    if not TYPE_CHECKING:  #86 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #86 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #86 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #86 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #86 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
+
+
+
+@instance(Box)  #89 (line in Coconut source)
+class BoxMonad(Box):  #90 (line in Coconut source)
+    @staticmethod  #91 (line in Coconut source)
+    def __pure__(x: T.Any) -> Box:  #92 (line in Coconut source)
+        return Box(x)  #92 (line in Coconut source)
+
+
+    def __fmap__(self, func: T.Any) -> Box:  #94 (line in Coconut source)
+        return Box(func(self.value))  #94 (line in Coconut source)
+
+
+    @_coconut_tco  #96 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> Box:  #96 (line in Coconut source)
+        return _coconut_tail_call_of(func)(self.value)  #96 (line in Coconut source)
+
+
+    def __bimap__(self, f: T.Any, g: T.Any) -> Box:  #98 (line in Coconut source)
+        return Box((f(self.value), g(self.value)))  #98 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #98 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #98 (line in Coconut source)
+
+def test_functor_and_monad_instances() -> None:  #101 (line in Coconut source)
+    assert (_coconut_op_U3c_U24_U3e)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Box(1)) == Box(2)  #102 (line in Coconut source)
+    assert (bind)(Box(1), (lambda x: pure(x + 1))) == Box(2)  #103 (line in Coconut source)
+    assert join(Box(Box(3))) == Box(3)  #104 (line in Coconut source)
+    assert (ap)(Box((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), Box(1)) == Box(2)  #105 (line in Coconut source)
+    assert bimap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), Box(5)) == Box((6, 10))  #106 (line in Coconut source)
+
+    @do  #108 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"T": lambda: not TYPE_CHECKING and T})  #109 (line in Coconut source)
+    async def added() -> T.Any:  #109 (line in Coconut source)
+        x = await among(Box(1))  # type: ignore  #110 (line in Coconut source)
+        y = await among(Box(2))  # type: ignore  #111 (line in Coconut source)
+        return pure(x + y)  #112 (line in Coconut source)
+
+
+    assert added() == Box(3)  #114 (line in Coconut source)
 
 
 # an instance for a type written in C, which can't have attributes set on it
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functor_and_monad_instances)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functor_and_monad_instances)  #101 (line in Coconut source)
 
 
-@instance(Decimal)  #117 (line in Coconut source)
-class DecimalInstances(Decimal):  #118 (line in Coconut source)
-    @staticmethod  #119 (line in Coconut source)
-    @_coconut_tco  #120 (line in Coconut source)
-    def __mempty__() -> Decimal:  #120 (line in Coconut source)
-        return _coconut_tail_call_of(Decimal)(0)  #120 (line in Coconut source)
+@instance(Decimal)  #118 (line in Coconut source)
+class DecimalInstances(Decimal):  #119 (line in Coconut source)
+    @staticmethod  #120 (line in Coconut source)
+    @_coconut_tco  #121 (line in Coconut source)
+    def __mempty__() -> Decimal:  #121 (line in Coconut source)
+        return _coconut_tail_call_of(Decimal)(0)  #121 (line in Coconut source)
 
 
-    def __mappend__(self, other: Decimal) -> Decimal:  #122 (line in Coconut source)
-        return self + other  #122 (line in Coconut source)
+    def __mappend__(self, other: Decimal) -> Decimal:  #123 (line in Coconut source)
+        return self + other  #123 (line in Coconut source)
 
 
-    def __show__(self) -> str:  #124 (line in Coconut source)
-        return str(self)  #124 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #124 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #124 (line in Coconut source)
-
-@instance(Counter)  #127 (line in Coconut source)
-class CounterMonoid(Counter):  #128 (line in Coconut source)
-    def __mappend__(self, other: T.Any) -> T.Any:  #129 (line in Coconut source)
-        return self + other  #129 (line in Coconut source)
+    def __show__(self) -> str:  #125 (line in Coconut source)
+        return str(self)  #125 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #129 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #129 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #125 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #125 (line in Coconut source)
 
-def test_instances_for_builtin_types() -> None:  #132 (line in Coconut source)
-    assert mconcat([Decimal("1.5"), Decimal("2.25")]) == Decimal("3.75")  #133 (line in Coconut source)
-    assert show(Just(Decimal("1.5"))) == "Just 1.5"  #134 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(Counter("aab"), Counter("ab")) == Counter("aaabb")  #135 (line in Coconut source)
+@instance(Counter)  #128 (line in Coconut source)
+class CounterMonoid(Counter):  #129 (line in Coconut source)
+    def __mappend__(self, other: T.Any) -> T.Any:  #130 (line in Coconut source)
+        return self + other  #130 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #130 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #130 (line in Coconut source)
+
+def test_instances_for_builtin_types() -> None:  #133 (line in Coconut source)
+    assert mconcat([Decimal("1.5"), Decimal("2.25")]) == Decimal("3.75")  #134 (line in Coconut source)
+    assert show(Just(Decimal("1.5"))) == "Just 1.5"  #135 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(Counter("aab"), Counter("ab")) == Counter("aaabb")  #136 (line in Coconut source)
     # the default instances still apply to everything else
-    assert (_coconut_op_U3c_U3e)(deque([1,]), deque([2,])) == deque([1, 2])  #137 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)({"a": 1}, {"a": 2}) == {"a": 1}  #138 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(deque([1,]), deque([2,])) == deque([1, 2])  #138 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)({"a": 1}, {"a": 2}) == {"a": 1}  #139 (line in Coconut source)
 
 
 # Type classes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances_for_builtin_types)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances_for_builtin_types)  #133 (line in Coconut source)
 
 
-@overloaded  #144 (line in Coconut source)
-@_coconut_lazy_annotated  #145 (line in Coconut source)
-def describe(x: T.Any, loudly: bool=False) -> str:  #145 (line in Coconut source)
-    """describe has a default implementation."""  #146 (line in Coconut source)
-    return f"a {type(x).__name__}" + ("!" if loudly else "")  #147 (line in Coconut source)
-
-
-
-@overloaded  #150 (line in Coconut source)
-@_coconut_tco  #151 (line in Coconut source)
-@_coconut_lazy_annotated  #151 (line in Coconut source)
-def area(shape: T.Any) -> float:  #151 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Shape", shape)  #151 (line in Coconut source)
+@overloaded  #145 (line in Coconut source)
+@_coconut_lazy_annotated  #146 (line in Coconut source)
+def describe(x: T.Any, loudly: bool=False) -> str:  #146 (line in Coconut source)
+    """describe has a default implementation."""  #147 (line in Coconut source)
+    return f"a {type(x).__name__}" + ("!" if loudly else "")  #148 (line in Coconut source)
 
 
 
-@overloaded  #154 (line in Coconut source)
-@_coconut_tco  #155 (line in Coconut source)
-@_coconut_lazy_annotated  #155 (line in Coconut source)
-def example(tp: type) -> T.Any:  #155 (line in Coconut source)
-    return _coconut_tail_call_of(noInstance)("Example", tp)  #155 (line in Coconut source)
+@overloaded  #151 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+@_coconut_lazy_annotated  #152 (line in Coconut source)
+def area(shape: T.Any) -> float:  #152 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Shape", shape)  #152 (line in Coconut source)
 
 
 
-class Square(_coconut.NamedTuple("Square", [("side", 'float')])):  #158 (line in Coconut source)
-    __slots__ = ()  #158 (line in Coconut source)
-    _coconut_is_data = True  #158 (line in Coconut source)
-    __match_args__ = ('side',)  #158 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #158 (line in Coconut source)
-    def __eq__(self, other):  #158 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #158 (line in Coconut source)
-    def __hash__(self):  #158 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #158 (line in Coconut source)
-    if not TYPE_CHECKING:  #158 (line in Coconut source)
-        side: float  #158 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #158 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #158 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #158 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #158 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #158 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (side,) = _coconut.data_field_getters(1)  #158 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #158 (line in Coconut source)
-
-    def __area__(self) -> float:  #159 (line in Coconut source)
-        return self.side**2  #159 (line in Coconut source)
-
-
-    def __describe__(self, loudly: bool=False) -> str:  #161 (line in Coconut source)
-        return f"a square of side {self.side}"  #162 (line in Coconut source)
-
-
-    @staticmethod  #164 (line in Coconut source)
-    def __example__() -> Square:  #165 (line in Coconut source)
-        return Square(1)  #165 (line in Coconut source)
+@overloaded  #155 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+@_coconut_lazy_annotated  #156 (line in Coconut source)
+def example(tp: type) -> T.Any:  #156 (line in Coconut source)
+    return _coconut_tail_call_of(noInstance)("Example", tp)  #156 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('side',))  #165 (line in Coconut source)
+class Square(_coconut.NamedTuple("Square", [("side", 'float')])):  #159 (line in Coconut source)
+    __slots__ = ()  #159 (line in Coconut source)
+    _coconut_is_data = True  #159 (line in Coconut source)
+    __match_args__ = ('side',)  #159 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #159 (line in Coconut source)
+    def __eq__(self, other):  #159 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #159 (line in Coconut source)
+    def __hash__(self):  #159 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #159 (line in Coconut source)
+    if not TYPE_CHECKING:  #159 (line in Coconut source)
+        side: float  #159 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #159 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #159 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #159 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #159 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #159 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (side,) = _coconut.data_field_getters(1)  #159 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #159 (line in Coconut source)
 
-@instance(int, float)  #168 (line in Coconut source)
-class NumberInstances():  #169 (line in Coconut source)
-    def __describe__(self: T.Any, loudly: bool=False) -> str:  #170 (line in Coconut source)
-        return f"the number {self}" + (  #170 (line in Coconut source)
-            "!!" if loudly else "")  #171 (line in Coconut source)
+    def __area__(self) -> float:  #160 (line in Coconut source)
+        return self.side**2  #160 (line in Coconut source)
 
 
-    @staticmethod  #174 (line in Coconut source)
-    def __example__() -> int:  #175 (line in Coconut source)
-        return 42  #175 (line in Coconut source)
+    def __describe__(self, loudly: bool=False) -> str:  #162 (line in Coconut source)
+        return f"a square of side {self.side}"  #163 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #175 (line in Coconut source)
-
-@instance(list)  #178 (line in Coconut source)
-class ListInstances(list):  #179 (line in Coconut source)
-    def __describe__(self, loudly: bool=False) -> str:  #180 (line in Coconut source)
-        return "a list of " + ", ".join(  #180 (line in Coconut source)
-            [describe(x, loudly=loudly) for x in self])  #181 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #180 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #180 (line in Coconut source)
-
-@instance(Maybe)  #185 (line in Coconut source)
-class MaybeInstances():  #186 (line in Coconut source)
-    def __describe__(self: T.Any, loudly: bool=False) -> str:  #187 (line in Coconut source)
-        _coconut_case_match_to_0 = self  #188 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #189 (line in Coconut source)
-        if TYPE_CHECKING:  #189 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #189 (line in Coconut source)
-            x = _coconut_sentinel  #189 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #189 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #189 (line in Coconut source)
-            if _coconut_match_temp_0 is not None:  #189 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #189 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #189 (line in Coconut source)
-        if _coconut_case_match_check_0:  #189 (line in Coconut source)
-            x = _coconut_match_set_name_x  #189 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #189 (line in Coconut source)
-            return "just " + describe(x)  #189 (line in Coconut source)
-        return "nothing"  #190 (line in Coconut source)
+    @staticmethod  #165 (line in Coconut source)
+    def __example__() -> Square:  #166 (line in Coconut source)
+        return Square(1)  #166 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #190 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('side',))  #166 (line in Coconut source)
 
-def test_overloaded() -> None:  #193 (line in Coconut source)
-    assert describe("s") == "a str"  #194 (line in Coconut source)
-    assert describe("s", loudly=True) == "a str!"  #195 (line in Coconut source)
-    assert describe(3, True) == "the number 3!!"  #196 (line in Coconut source)
-    assert describe([1, "s", 2.5]) == "a list of the number 1, a str, the number 2.5"  #197 (line in Coconut source)
-    assert describe(Just(1)) == "just the number 1"  #198 (line in Coconut source)
-    assert describe(nothing) == "nothing"  #199 (line in Coconut source)
-    assert describe(Square(2)) == "a square of side 2"  #200 (line in Coconut source)
-    assert describe.__doc__ == "describe has a default implementation.", TYPE_CHECKING or _coconut_assert_msg('describe.__doc__ == "describe has a default implementation."', 'describe.__doc__', describe.__doc__)  #201 (line in Coconut source)
-    assert area(Square(3)) == 9  #202 (line in Coconut source)
-    assert str(raised(lambda: area("s"))) == "no Shape instance for <class 'str'>"  #203 (line in Coconut source)
+@instance(int, float)  #169 (line in Coconut source)
+class NumberInstances():  #170 (line in Coconut source)
+    def __describe__(self: T.Any, loudly: bool=False) -> str:  #171 (line in Coconut source)
+        return f"the number {self}" + (  #171 (line in Coconut source)
+            "!!" if loudly else "")  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_overloaded)  #193 (line in Coconut source)
+    @staticmethod  #175 (line in Coconut source)
+    def __example__() -> int:  #176 (line in Coconut source)
+        return 42  #176 (line in Coconut source)
 
 
-def test_overloaded_on_types() -> None:  #206 (line in Coconut source)
-    assert example(int) == 42  #207 (line in Coconut source)
-    assert example(Square) == Square(1)  #208 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #176 (line in Coconut source)
+
+@instance(list)  #179 (line in Coconut source)
+class ListInstances(list):  #180 (line in Coconut source)
+    def __describe__(self, loudly: bool=False) -> str:  #181 (line in Coconut source)
+        return "a list of " + ", ".join(  #181 (line in Coconut source)
+            [describe(x, loudly=loudly) for x in self])  #182 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #181 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #181 (line in Coconut source)
+
+@instance(Maybe)  #186 (line in Coconut source)
+class MaybeInstances():  #187 (line in Coconut source)
+    def __describe__(self: T.Any, loudly: bool=False) -> str:  #188 (line in Coconut source)
+        _coconut_case_match_to_0 = self  #189 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #190 (line in Coconut source)
+        if TYPE_CHECKING:  #190 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #190 (line in Coconut source)
+            x = _coconut_sentinel  #190 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just if TYPE_CHECKING or _coconut_type(Just) is _coconut_type else _coconut_checkable(Just)):  #190 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #190 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #190 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #190 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #190 (line in Coconut source)
+        if _coconut_case_match_check_0:  #190 (line in Coconut source)
+            x = _coconut_match_set_name_x  #190 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #190 (line in Coconut source)
+            return "just " + describe(x)  #190 (line in Coconut source)
+        return "nothing"  #191 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #191 (line in Coconut source)
+
+def test_overloaded() -> None:  #194 (line in Coconut source)
+    assert describe("s") == "a str"  #195 (line in Coconut source)
+    assert describe("s", loudly=True) == "a str!"  #196 (line in Coconut source)
+    assert describe(3, True) == "the number 3!!"  #197 (line in Coconut source)
+    assert describe([1, "s", 2.5]) == "a list of the number 1, a str, the number 2.5"  #198 (line in Coconut source)
+    assert describe(Just(1)) == "just the number 1"  #199 (line in Coconut source)
+    assert describe(nothing) == "nothing"  #200 (line in Coconut source)
+    assert describe(Square(2)) == "a square of side 2"  #201 (line in Coconut source)
+    assert describe.__doc__ == "describe has a default implementation.", TYPE_CHECKING or _coconut_assert_msg('describe.__doc__ == "describe has a default implementation."', 'describe.__doc__', describe.__doc__)  #202 (line in Coconut source)
+    assert area(Square(3)) == 9  #203 (line in Coconut source)
+    assert str(raised(lambda: area("s"))) == "no Shape instance for <class 'str'>"  #204 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_overloaded)  #194 (line in Coconut source)
+
+
+def test_overloaded_on_types() -> None:  #207 (line in Coconut source)
+    assert example(int) == 42  #208 (line in Coconut source)
+    assert example(Square) == Square(1)  #209 (line in Coconut source)
     # an instance's ordinary methods apply to its values, not to the type itself
-    assert describe(int) == "a type"  #210 (line in Coconut source)
-    assert str(raised(lambda: example(str))) == "no Example instance for <class 'str'>"  #211 (line in Coconut source)
+    assert describe(int) == "a type"  #211 (line in Coconut source)
+    assert str(raised(lambda: example(str))) == "no Example instance for <class 'str'>"  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_overloaded_on_types)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_overloaded_on_types)  #207 (line in Coconut source)
 
 
-def test_instance_errors() -> None:  #214 (line in Coconut source)
-    assert (_coconut.isinstance)(raised(lambda: instance()), TypeError)  #215 (line in Coconut source)
-    assert (  #216 (line in Coconut source)
-        str(raised(lambda: instance("Money")))  #217 (line in Coconut source)
-        == "instance takes the types to declare instances for, not 'Money'")  #218 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #215 (line in Coconut source)
+if TYPE_CHECKING:  #215 (line in Coconut source)
+    class _coconut_data_fields_Labelled(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #215 (line in Coconut source)
+        __match_args__ = ('value',)  #215 (line in Coconut source)
+        def __new__(cls, value: '_coconut_typevar_A_0'):  #215 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #215 (line in Coconut source)
+        @_coconut.property  #215 (line in Coconut source)
+        def value(self) -> '_coconut_typevar_A_0':  #215 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #215 (line in Coconut source)
+else:  #215 (line in Coconut source)
+    class _coconut_data_fields_Labelled(_coconut.NamedTuple("Labelled", [("value", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #215 (line in Coconut source)
+        __slots__ = ()  #215 (line in Coconut source)
+class Labelled(_coconut_data_fields_Labelled[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #215 (line in Coconut source)
+    __slots__ = ()  #215 (line in Coconut source)
+    _coconut_is_data = True  #215 (line in Coconut source)
+    __match_args__ = ('value',)  #215 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #215 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #215 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #215 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #215 (line in Coconut source)
+    def __eq__(self, other):  #215 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #215 (line in Coconut source)
+    def __hash__(self):  #215 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #215 (line in Coconut source)
+    if not TYPE_CHECKING:  #215 (line in Coconut source)
+        value: _coconut_typevar_A_0  #215 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #215 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #215 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #215 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #215 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #215 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #215 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #215 (line in Coconut source)
+
+    @staticmethod  #216 (line in Coconut source)
+    def __label__() -> str:  #217 (line in Coconut source)
+        return "labelled"  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instance_errors)  #214 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #217 (line in Coconut source)
+
+@instance(list)  #220 (line in Coconut source)
+class _LabelledList(list):  #221 (line in Coconut source)
+    @staticmethod  #222 (line in Coconut source)
+    def __label__() -> str:  #223 (line in Coconut source)
+        return "list"  #223 (line in Coconut source)
 
 
-def test_default_instances_unaffected() -> None:  #222 (line in Coconut source)
-    assert toList([1,]) == [1,]  #223 (line in Coconut source)
-    assert traverse(lambda x: Just(x), [1, 2]) == Just([1, 2])  #224 (line in Coconut source)
-    assert alt(nothing, empty) == nothing  #225 (line in Coconut source)
-    assert (_coconut_op_U3c_U3e)(Sum(1), Sum(2)) == Sum(3)  #226 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_default_instances_unaffected)  #222 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #223 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #223 (line in Coconut source)
+
+def test_types_with_arguments() -> None:  #226 (line in Coconut source)
+    types = [Labelled, Labelled[int], list, T.List[int], int, T.Union[int, str], T.Any]  #227 (line in Coconut source)
+    assert [(defines)(tp, "__label__") for tp in types] == [True,] * 4 + [False,] * 3  #228 (line in Coconut source)
+    assert [method(tp, "__label__")() for tp in types[:4]] == [  #229 (line in Coconut source)
+        "labelled", "labelled", "list", "list"]  #230 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_types_with_arguments)  #226 (line in Coconut source)
+
+
+def test_instance_errors() -> None:  #234 (line in Coconut source)
+    assert (_coconut.isinstance)(raised(lambda: instance()), TypeError)  #235 (line in Coconut source)
+    assert (  #236 (line in Coconut source)
+        str(raised(lambda: instance("Money")))  #237 (line in Coconut source)
+        == "instance takes the types to declare instances for, not 'Money'")  #238 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instance_errors)  #234 (line in Coconut source)
+
+
+def test_default_instances_unaffected() -> None:  #242 (line in Coconut source)
+    assert toList([1,]) == [1,]  #243 (line in Coconut source)
+    assert traverse(lambda x: Just(x), [1, 2]) == Just([1, 2])  #244 (line in Coconut source)
+    assert alt(nothing, empty) == nothing  #245 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(Sum(1), Sum(2)) == Sum(3)  #246 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_default_instances_unaffected)  #242 (line in Coconut source)
