@@ -1,0 +1,185 @@
+"""
+Text.Ginger.Run.FuncUtils: making functions that templates can call, and
+getting at their arguments.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Scientific import Scientific
+from prelude.Text.Ginger.GVal import Arguments, GVal, null, toGVal
+from prelude.Text.Ginger.Run.Type import (
+    _Pure,  # NOQA (private)
+    ArgumentsError,
+    NotAFunctionError,
+    Run,
+    throwHere,
+    warn,
+)
+
+
+def _called(func: GVal, args: Arguments) -> Run[GVal] =
+    """What a function gives for some arguments."""
+    maybe(throwHere(NotAFunctionError()), f => f(args), func.asFunction)
+
+
+def _warned(taken: str, given: str, result: GVal) -> Run[GVal] =
+    warn(ArgumentsError(
+        nothing, f"expected exactly {taken} ({given} given)"
+    )).__bind__(_ => _Pure(result))
+
+
+case def unaryFunc:
+    """
+    unaryFunc :: Monad m => (GVal (Run p m h) -> GVal (Run p m h)) -> Function (Run p m h)
+    -- a function of one argument, which warns if it gets any other number of
+    --  them
+    """
+    type(func: GVal -> GVal, args: Arguments) -> Run[GVal]
+    case(_, []) = _warned("one argument", "zero", null)
+    case(func, [(_, x)]) = _Pure(func(x))
+    case(func, [(_, x), *_]) = _warned("one argument", "more", func(x))
+
+
+case def binaryFunc:
+    """
+    binaryFunc :: Monad m => (GVal (Run p m h) -> GVal (Run p m h) -> GVal (Run p m h)) -> Function (Run p m h)
+    """
+    type(func: (GVal, GVal) -> GVal, args: Arguments) -> Run[GVal]
+    case(_, []) = _warned("two arguments", "zero", null)
+    case(_, [_]) = _warned("two arguments", "one", null)
+    case(func, [(_, x), (_, y)]) = _Pure(func(x, y))
+    case(func, [(_, x), (_, y), *_]) = _warned("two arguments", "more", func(x, y))
+
+
+def ignoreArgNames[A, B](func: A[] -> B) -> (T.Any; A)[] -> B =
+    """
+    ignoreArgNames :: ([a] -> b) -> ([(c, a)] -> b)
+    """
+    args => func([x for _, x in args])
+
+
+def variadicNumericFunc(
+    zero: int,
+    func: Scientific[] -> T.Any,
+    args: Arguments,
+) -> Run[GVal] =
+    """
+    variadicNumericFunc :: Monad m => Scientific -> ([Scientific] -> Scientific) -> Function (Run p m h)
+    -- a function of any number of numbers, where whatever isn't one is zero
+    """
+    _Pure(toGVal(func([fromMaybe(Scientific(zero), x.asNumber) for _, x in args])))
+
+
+def unaryNumericFunc(
+    zero: int,
+    func: Scientific -> T.Any,
+    args: Arguments,
+) -> Run[GVal] =
+    """
+    unaryNumericFunc :: Monad m => Scientific -> (Scientific -> Scientific) -> Function (Run p m h)
+    """
+    _Pure(toGVal(func(
+        fromMaybe(Scientific(zero), args[0][1].asNumber) if args else Scientific(0)
+    )))
+
+
+def variadicStringFunc(func: str[] -> str, args: Arguments) -> Run[GVal] =
+    """
+    variadicStringFunc :: Monad m => ([Text] -> Text) -> Function (Run p m h)
+    """
+    _Pure(toGVal(func([x.asText for _, x in args])))
+
+
+def extractArgs[A](
+    names: str[],
+    args: (Maybe[str]; A)[],
+) -> (T.Dict[str, A]; T.List[A]; T.Dict[str, A]; T.List[str]) =
+    """
+    extractArgs :: [Text] -> [(Maybe Text, a)] -> (HashMap Text a, [a], HashMap Text a, [Text])
+    -- the parameters that have arguments, the arguments that are left,
+    --  without names and with them, and the parameters that have none. The
+    --  first arguments go by their places, until there's one with another
+    --  name than the parameter in its place.
+    """
+    (
+        {**by_place, **by_name},
+        [x for name, x in rest if not name `isinstance` Just],
+        {name: x for name, x in named.items() if name not in by_name},
+        [name for name in names if name not in by_place and name not in by_name],
+    ) where:
+        fitting = [
+            (name, x) for name, (own, x) in takewhile(
+                pair => pair[1][0] in (nothing, Just(pair[0])), zip(names, args)
+            )
+        ]
+        by_place = dict(fitting)
+        rest = args[len(fitting) :]
+        # (the first one with a name is the one)
+        named = {name.x: x for name, x in reversed(rest) if name `isinstance` Just}
+        by_name = {name: named[name] for name in names[len(fitting) :] if name in named}
+
+
+type _Unmatched[A] = (A[]; T.Mapping[str, A]; str[])
+
+
+def extractArgsT[A, B](
+    func: Maybe[A][] -> B,
+    names: str[],
+    args: (Maybe[str]; A)[],
+) -> Either[_Unmatched[A], B] =
+    """
+    extractArgsT :: ([Maybe a] -> b) -> [Text] -> [(Maybe Text, a)] -> Either ([a], HashMap Text a, [Text]) b
+    -- what a function makes of the arguments of some parameters, if there
+    --  aren't any others
+    """
+    Left((free, free_named, unmatched)) if free or free_named else Right(
+        func([Just(known[name]) if name in known else nothing for name in names])
+    ) where:
+        known, free, free_named, unmatched = extractArgs(names, args)
+
+
+def extractArgsL[A](
+    names: str[],
+    args: (Maybe[str]; A)[],
+) -> Either[_Unmatched[A], Maybe[A][]] =
+    """
+    extractArgsL :: [Text] -> [(Maybe Text, a)] -> Either ([a], HashMap Text a, [Text]) [Maybe a]
+    """
+    extractArgsT(ident, names, args)
+
+
+def extractArgsDefL[A](
+    spec: (str; A)[],
+    args: (Maybe[str]; A)[],
+) -> Either[_Unmatched[A], A[]] =
+    """
+    extractArgsDefL :: [(Text, a)] -> [(Maybe Text, a)] -> Either ([a], HashMap Text a, [Text]) [a]
+    -- the arguments of some parameters, with a default for each
+    """
+    extractArgsL([name for name, _ in spec], args).__fmap__(
+        injectDefaults$([default for _, default in spec])
+    )
+
+
+def injectDefaults[A](defaults: A[], xs: Maybe[A][]) -> A[] =
+    """
+    injectDefaults :: [a] -> [Maybe a] -> [a]
+    """
+    [*map(fromMaybe, defaults, xs)]
+
+
+__all__ = [
+    "binaryFunc",
+    "extractArgs",
+    "extractArgsDefL",
+    "extractArgsL",
+    "extractArgsT",
+    "ignoreArgNames",
+    "injectDefaults",
+    "unaryFunc",
+    "unaryNumericFunc",
+    "variadicNumericFunc",
+    "variadicStringFunc",
+]

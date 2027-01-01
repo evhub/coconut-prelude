@@ -111,3 +111,4 @@ ENV/
 
 # Coconut
 __coconut_cache__/
+.pyright.log

@@ -1,0 +1,238 @@
+"""Tests of Text.Colour, a port of safe-coloured-text and the packages around it."""
+
+import io as _io
+import struct as _struct
+import typing as T
+
+import pytest
+
+from contextlib import redirect_stdout
+
+from prelude.base.io import unIO
+from prelude.Test.QuickCheck import assertProperty
+from prelude.Text.Colour import *  # NOQA (all of it is tested)
+from prelude.Text.Colour.Capabilities.FromEnv import getTerminalCapabilitiesFromEnv
+from prelude.Text.Colour.Chunk import chunkWidth, plainChunk
+from prelude.Text.Colour.Chunk.Parsing import (
+    CarriageReturn,
+    OscHyperlink,
+    OscOther,
+    OscSequence,
+    OtherCsiSequence,
+    parseAnsiChunks,
+    parseAnsiTokens,
+    PlainText,
+    SgrSequence,
+)
+from prelude.Text.Colour.Code import (
+    Black,
+    Dull,
+    NormalIntensity,
+    Red,
+    terminalColourFromIndex,
+)
+from prelude.Text.Colour.Layout import (
+    Bicolour,
+    layoutAsTable,
+    renderTable,
+    SingleColour,
+    Table,
+)
+from prelude.Text.Colour.Term import putChunksLocale, putChunksUtf8
+
+ALL = With24BitColours()
+
+
+def test_chunks():
+    cases = [
+        ("plain", "plain"),
+        (chunk("plain"), "plain"),
+        (fore(red, "x"), "\x1b[31mx\x1b[m"),
+        (back(brightBlue, "x"), "\x1b[104mx\x1b[m"),
+        (fore(red, back(green, "x")), "\x1b[31;42mx\x1b[m"),
+        (bold(underline("x")), "\x1b[4;1mx\x1b[m"),
+        (faint(italic("x")), "\x1b[3;2mx\x1b[m"),
+        (strikethrough(concealed(overlined("x"))), "\x1b[9;8;53mx\x1b[m"),
+        (slowBlinking(doubleUnderline("x")), "\x1b[21;5mx\x1b[m"),
+        (rapidBlinking(noUnderline("x")), "\x1b[24;6mx\x1b[m"),
+        (noBlinking(swapForegroundBackground("x")), "\x1b[7;25mx\x1b[m"),
+        (fore(colour256(200), "x"), "\x1b[38;5;200mx\x1b[m"),
+        (back(colourRGB(1, 2, 3), "x"), "\x1b[48;2;1;2;3mx\x1b[m"),
+        (
+            hyperlink("https://example.com", "x"),
+            "\x1b]8;;https://example.com\x1b\\\x1b[mx\x1b[m\x1b]8;;\x1b\\",
+        ),
+    ]
+    assert [renderChunkText(ALL, c) for c, _ in cases] == [s for _, s in cases]
+
+
+def test_capabilities():
+    chunks = [fore(red, "a"), fore(colour256(9), "b"), fore(colourRGB(1, 2, 3), "c")]
+    assert [renderChunksText(tc, chunks) for tc in (
+        WithoutColours(), With8Colours(), With8BitColours(), ALL,
+    )] == [
+        "abc",
+        "\x1b[31ma\x1b[mbc",
+        "\x1b[31ma\x1b[m\x1b[38;5;9mb\x1b[mc",
+        "\x1b[31ma\x1b[m\x1b[38;5;9mb\x1b[m\x1b[38;2;1;2;3mc\x1b[m",
+    ]
+    assert plainChunk(With8Colours(), chunks[1]) and not plainChunk(ALL, chunks[1])
+
+
+def test_lines_and_words():
+    assert renderChunksText(ALL, unlinesChunks([["a", "b"], ["c"]])) == "ab\nc\n"
+    assert renderChunksUtf8BS(ALL, unwordsChunks([["a", "b"], ["é"]])) == "ab é".encode()
+    assert chunkWidth(bold("four")) == 4
+
+
+def _terminfo(folder, **colours):
+    """Entries for terminals with these numbers of colours (of which systems have different ones)."""
+
+    def entry(name, n):
+        names = name.encode() + b"\0"
+        numbers = [-1] * 13 + [n]
+        return _struct.pack("<6h", 0o432, len(names), 0, len(numbers), 0, 0) + names + (
+            b"\0" * (len(names) % 2)
+        ) + _struct.pack(f"<{len(numbers)}h", *numbers)
+
+    consume(
+        ident((folder / first / name), side_effect=(
+            path => (path.parent.mkdir(exist_ok=True), path.write_bytes(entry(name, n)))
+        ))
+        for name, n in colours.items()
+        for first in (name[0], f"{ord(name[0]):x}")
+    )
+
+
+@pytest.mark.parametrize("env, expected", [
+    ({"TERM": "many"}, With8BitColours()),
+    ({"TERM": "few"}, With8Colours()),
+    ({"TERM": "none"}, WithoutColours()),
+    ({"TERM": "there-is-no-such-terminal"}, WithoutColours()),
+    ({"TERM": "few", "COLORTERM": "truecolor"}, With24BitColours()),
+    ({"TERM": "many", "NO_COLOR": "1"}, WithoutColours()),
+])
+def test_capabilities_of_the_environment(monkeypatch, tmp_path, env, expected):
+    _terminfo(tmp_path, many=256, few=8, none=-1)
+    monkeypatch.setenv("TERMINFO", str(tmp_path))
+    consume(
+        monkeypatch.delenv(name, raising=False) for name in ("NO_COLOR", "COLORTERM")
+    )
+    consume(monkeypatch.setenv(name, x) for name, x in env.items())
+    assert unIO(getTerminalCapabilitiesFromEnv()) == expected
+
+
+class _Output(_io.TextIOWrapper):
+    """A terminal, or not."""
+
+    def __init__(self, terminal):
+        super().__init__(_io.BytesIO(), encoding="utf-8", newline="")
+        self.terminal = terminal  # NOQA (a test's stand-in)
+
+    def isatty(self) = self.terminal
+
+
+def _printed(terminal, io):
+    out = _Output(terminal)
+    with redirect_stdout(out):
+        unIO(io)
+    out.flush()
+    return T.cast(T.Any, out.buffer).getvalue().decode()
+
+
+def test_printing(monkeypatch):
+    consume(
+        monkeypatch.setenv(name, x)
+        for name, x in {"TERM": "xterm", "COLORTERM": "24bit"}.items()
+    )
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    line = [fore(red, "é"), "\n"]
+    assert _printed(False, putChunksLocale(line)) == "é\n"
+    assert _printed(False, putChunksUtf8(line)) == "é\n"
+    assert _printed(False, putChunksUtf8With(ALL, line)) == "\x1b[31mé\x1b[m\n"
+    assert _printed(False, putChunksLocaleWith(ALL, line)) == "\x1b[31mé\x1b[m\n"
+
+
+def test_tables():
+    rows = [[[bold("a")], ["long"]], [["abc"], [fore(red, "x"), "y"]], [["last"]]]
+    assert renderChunksText(WithoutColours(), [
+        c._replace(style=noStyle) for c in layoutAsTable(rows)
+    ]) == "a    long\nabc  xy  \nlast     \n"
+    assert layoutAsTable([]) == []
+
+
+def test_table_backgrounds():
+    def lines_of(background) = renderChunksText(
+        ALL,
+        renderTable(Table([[["a"], [back(red, "b")]], [["c"], ["d"]]], "|", background)),
+    ).replace("\x1b", "").splitlines()
+
+    plain = lines_of(None)
+    assert plain[1] == "c|d"
+    assert "[44m" not in plain[0]
+    one = lines_of(SingleColour(blue))
+    assert "[44ma" in one[0] and "[41mb" in one[0] and "[44md" in one[1]
+    two = lines_of(Bicolour(None, blue))
+    assert "[44m" not in two[0] and "[44mc" in two[1]
+
+
+def test_tokens():
+    text = "a\x1b[1;31mb\x1b[2Jc\x1b]8;id=1;http://x\x1b\\d\x1b]0;title\x07\r\x1b[x\x1b"
+    assert parseAnsiTokens(text) == [
+        PlainText("a"),
+        SgrSequence([1, 31]),
+        PlainText("b"),
+        OtherCsiSequence(),
+        PlainText("c"),
+        OscSequence(OscHyperlink("id=1", "http://x")),
+        PlainText("d"),
+        OscSequence(OscOther(0, "title")),
+        CarriageReturn(),
+        OtherCsiSequence(),
+        PlainText("\x1b"),
+    ]
+
+
+def test_parsing_chunks():
+    assert parseAnsiChunks(noStyle, "a \x1b[31mred\x1b[m word") == (
+        noStyle, [chunk("a "), fore(red, "red"), chunk(" word")],
+    )
+    style, chunks = parseAnsiChunks(noStyle, "\x1b[1mb\x1b[22mn\rnext")
+    assert style == ChunkStyle(consoleIntensity=NormalIntensity())
+    assert [c.text for c in chunks] == ["b", "n", "\n", "next"]
+    # what one piece of output ends with goes on in the next
+    later, _ = parseAnsiChunks(noStyle, "\x1b[38;5;7m")
+    assert parseAnsiChunks(later, "x")[1] == [fore(colour256(7), "x")]
+    assert parseAnsiChunks(later, "\x1b[39mx")[1] == [chunk("x")]
+
+
+STYLES = [
+    bold, faint, italic, strikethrough, swapForegroundBackground, concealed, overlined,
+    underline, doubleUnderline, noUnderline, slowBlinking, rapidBlinking, noBlinking,
+    fore$(red),
+    fore$(brightCyan),
+    back$(white),
+    back$(brightBlack),
+    fore$(colour256(77)),
+    back$(colourRGB(7, 8, 9)), hyperlink$("http://example.com/a?b=c"),
+]
+
+
+def test_parsing_what_was_rendered():
+    def there_and_back(numbers: int[]) -> bool:
+        chunks = [
+            STYLES[n % len(STYLES)](STYLES[n // 7 % len(STYLES)](f"t{n}"))
+            for n in numbers
+        ]
+        return parseAnsiChunks(noStyle, renderChunksText(ALL, chunks)) == (
+            noStyle,
+            chunks,
+        )
+
+    assertProperty(there_and_back)
+
+
+def test_the_colours_of_a_terminal():
+    assert terminalColourFromIndex(1) == Red()
+    assert terminalColourFromIndex(8) is None
+    assert black == Colour8(Dull(), Black())

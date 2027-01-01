@@ -1,0 +1,162 @@
+"""
+Text.LaTeX.Base.Types (the HaTeX package): the types that commands'
+arguments have.
+"""
+
+from prelude.Text.LaTeX.Base.Internal import (
+    LaTeX,
+    Measure,
+    Pt,
+    Mm,
+    Cm,
+    In,
+    Ex,
+    Em,
+    CustomMeasure,
+)
+from prelude.Text.LaTeX.Base.Render import render
+
+
+type ClassName = str
+type PackageName = str
+type PageStyle = str
+
+
+data Label(name: str):
+    """
+    newtype Label = Label String
+    """
+    def __render__(self) -> str = self.name
+
+    @staticmethod
+    def __fromString__(s: str) -> Label = Label(s)
+
+
+#: createLabel :: String -> Label
+createLabel = Label
+
+#: labelName :: Label -> String
+labelName: Label -> str = .name
+
+
+union Pos:
+    """
+    data Pos = Bottom | Center | Top | Here | ForcePos
+    -- where something goes vertically
+    """
+    data Bottom()
+    data Center()
+    data Top()
+    data Here()
+    data ForcePos()
+
+    with:
+        def __render__(self) -> str = match self:
+            case Bottom() = "b"
+            case Center() = "c"
+            case Top() = "t"
+            case Here() = "h"
+            case ForcePos() = "!"
+
+
+union HPos:
+    """
+    data HPos = HLeft | HCenter | HRight
+    """
+    data HLeft()
+    data HCenter()
+    data HRight()
+
+    with:
+        def __render__(self) -> str = match self:
+            case HLeft() = "l"
+            case HCenter() = "c"
+            case HRight() = "r"
+
+
+union TableSpec:
+    """
+    data TableSpec = LeftColumn | CenterColumn | RightColumn | ParColumnTop LaTeX | ParColumnMid LaTeX
+                   | ParColumnBot LaTeX | NameColumn String | BeforeColumn LaTeX | AfterColumn LaTeX
+                   | VerticalLine | DVerticalLine | Separator LaTeX
+    -- a column of a table, or what's between two. A ParColumn is a paragraph
+    --  with a width; BeforeColumn and AfterColumn go before the kind of a column
+    --  and after it, and hold LaTeX to put around each of its cells. NameColumn,
+    --  ParColumnMid, ParColumnBot, and the ones with cells or a separator need
+    --  the array package
+    """
+    data LeftColumn()
+    data CenterColumn()
+    data RightColumn()
+    data ParColumnTop(width: str | LaTeX)
+    data ParColumnMid(width: str | LaTeX)
+    data ParColumnBot(width: str | LaTeX)
+    data NameColumn(name: str)
+    data BeforeColumn(code: str | LaTeX)
+    data AfterColumn(code: str | LaTeX)
+    data VerticalLine()
+    data DVerticalLine()
+    data Separator(code: str | LaTeX)
+
+    with:
+        def __render__(self) -> str = _render_spec(self)
+
+
+case def _render_spec:
+    type(spec: TableSpec) -> str
+    case(LeftColumn()) = "l"
+    case(CenterColumn()) = "c"
+    case(RightColumn()) = "r"
+    case(ParColumnTop(l)) = "p" + _in_braces(l)
+    case(ParColumnMid(l)) = "m" + _in_braces(l)
+    case(ParColumnBot(l)) = "b" + _in_braces(l)
+    case(NameColumn(name)) = name
+    case(BeforeColumn(l)) = ">" + _in_braces(l)
+    case(AfterColumn(l)) = "<" + _in_braces(l)
+    case(VerticalLine()) = "|"
+    case(DVerticalLine()) = "||"
+    case(Separator(l)) = "@" + _in_braces(l)
+
+
+def _in_braces(l: str | LaTeX) -> str = "{" + render(l) + "}"
+
+
+__all__ = [
+    "AfterColumn",
+    "BeforeColumn",
+    "Bottom",
+    "Center",
+    "CenterColumn",
+    "ClassName",
+    "Cm",
+    "createLabel",
+    "CustomMeasure",
+    "DVerticalLine",
+    "Em",
+    "Ex",
+    "ForcePos",
+    "HCenter",
+    "Here",
+    "HLeft",
+    "HPos",
+    "HRight",
+    "In",
+    "Label",
+    "labelName",
+    "LeftColumn",
+    "Measure",
+    "Mm",
+    "NameColumn",
+    "PackageName",
+    "PageStyle",
+    "ParColumnBot",
+    "ParColumnMid",
+    "ParColumnTop",
+    "Pos",
+    "Pt",
+    "RightColumn",
+    "Separator",
+    "TableSpec",
+    "Top",
+    "VerticalLine",
+]

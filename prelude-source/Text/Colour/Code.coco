@@ -1,0 +1,218 @@
+"""
+Text.Colour.Code: the escape codes that change how a terminal shows text, from
+the safe-coloured-text package.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union Underlining:
+    """
+    data Underlining = SingleUnderline | DoubleUnderline | NoUnderline
+    """
+
+    data SingleUnderline()
+    data DoubleUnderline()
+    data NoUnderline()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union Blinking:
+    """
+    data Blinking = SlowBlinking | RapidBlinking | NoBlinking
+    """
+
+    data SlowBlinking()
+    data RapidBlinking()
+    data NoBlinking()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union ConsoleIntensity:
+    """
+    data ConsoleIntensity = BoldIntensity | FaintIntensity | NormalIntensity
+    """
+
+    data BoldIntensity()
+    data FaintIntensity()
+    data NormalIntensity()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union ColourIntensity:
+    """
+    data ColourIntensity = Dull | Bright
+    """
+
+    data Dull()
+    data Bright()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union ConsoleLayer:
+    """
+    data ConsoleLayer = Foreground | Background
+    """
+
+    data Foreground()
+    data Background()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union TerminalColour:
+    """
+    data TerminalColour = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White
+    """
+
+    data Black()
+    data Red()
+    data Green()
+    data Yellow()
+    data Blue()
+    data Magenta()
+    data Cyan()
+    data White()
+
+
+@deriving(Read)
+union SGR:
+    """
+    data SGR = Reset | SetItalic Bool | SetStrikethrough Bool | ...
+    -- one thing to change (Select Graphic Rendition)
+    """
+
+    data Reset()
+    data SetItalic(on: bool)
+    data SetStrikethrough(on: bool)
+    data SetSwapForegroundBackground(on: bool)
+    data SetConcealed(on: bool)
+    data SetOverlined(on: bool)
+    data SetUnderlining(underlining: Underlining)
+    data SetBlinking(blinking: Blinking)
+    data SetConsoleIntensity(intensity: ConsoleIntensity)
+
+    data SetColour(
+        intensity: ColourIntensity,
+        layer: ConsoleLayer,
+        colour: TerminalColour,
+    )
+
+    data Set8BitColour(layer: ConsoleLayer, colour: int)
+    data Set24BitColour(layer: ConsoleLayer, red: int, green: int, blue: int)
+
+
+_COLOURS: T.Tuple[TerminalColour, ...] = (
+    Black(), Red(), Green(), Yellow(), Blue(), Magenta(), Cyan(), White(),
+)
+
+
+def terminalColourSGRParameter(colour: TerminalColour) -> int =
+    """
+    terminalColourSGRParameter :: TerminalColour -> Word8
+    """
+    _COLOURS.index(colour)
+
+
+def terminalColourFromIndex(i: int) -> TerminalColour? =
+    """
+    terminalColourFromIndex :: Word8 -> Maybe TerminalColour
+    """
+    _COLOURS[i] if 0 <= i < len(_COLOURS) else None
+
+
+case def _first_of:
+    """The first parameter for a colour in a layer: the 8 ordinary ones' come after it."""
+    type(intensity: ColourIntensity, layer: ConsoleLayer) -> int
+    case(Dull(), Foreground()) = 30
+    case(Dull(), Background()) = 40
+    case(Bright(), Foreground()) = 90
+    case(Bright(), Background()) = 100
+
+
+def _other(layer: ConsoleLayer) -> int = _first_of(Dull(), layer) + 8
+
+
+case def sgrToCSIParams:
+    """
+    sgrToCSIParams :: SGR -> [Word8]
+    """
+    type(sgr: SGR) -> int[]
+    case(Reset()) = []
+    case(SetItalic(on)) = [3 if on else 23]
+    case(SetStrikethrough(on)) = [9 if on else 29]
+    case(SetSwapForegroundBackground(on)) = [7 if on else 27]
+    case(SetConcealed(on)) = [8 if on else 28]
+    case(SetOverlined(on)) = [53 if on else 55]
+    case(SetUnderlining(SingleUnderline())) = [4]
+    case(SetUnderlining(DoubleUnderline())) = [21]
+    case(SetUnderlining(NoUnderline())) = [24]
+    case(SetBlinking(SlowBlinking())) = [5]
+    case(SetBlinking(RapidBlinking())) = [6]
+    case(SetBlinking(NoBlinking())) = [25]
+    case(SetConsoleIntensity(BoldIntensity())) = [1]
+    case(SetConsoleIntensity(FaintIntensity())) = [2]
+    case(SetConsoleIntensity(NormalIntensity())) = [22]
+    case(SetColour(intensity, layer, colour)) = [
+        _first_of(intensity, layer) + terminalColourSGRParameter(colour)
+    ]
+    case(Set8BitColour(layer, colour)) = [_other(layer), 5, colour]
+    case(Set24BitColour(layer, r, g, b)) = [_other(layer), 2, r, g, b]
+
+
+def renderCSI(sgrs: SGR[]) -> str =
+    """
+    renderCSI :: CSI -> Text.Builder
+    -- what to print for all of these at once
+    """
+    "\x1b[" + ";".join(str(n) for sgr in sgrs for n in sgrToCSIParams(sgr)) + "m"
+
+
+__all__ = [
+    "Background",
+    "Black",
+    "Blinking",
+    "Blue",
+    "BoldIntensity",
+    "Bright",
+    "ColourIntensity",
+    "ConsoleIntensity",
+    "ConsoleLayer",
+    "Cyan",
+    "DoubleUnderline",
+    "Dull",
+    "FaintIntensity",
+    "Foreground",
+    "Green",
+    "Magenta",
+    "NoBlinking",
+    "NormalIntensity",
+    "NoUnderline",
+    "RapidBlinking",
+    "Red",
+    "renderCSI",
+    "Reset",
+    "Set24BitColour",
+    "Set8BitColour",
+    "SetBlinking",
+    "SetColour",
+    "SetConcealed",
+    "SetConsoleIntensity",
+    "SetItalic",
+    "SetOverlined",
+    "SetStrikethrough",
+    "SetSwapForegroundBackground",
+    "SetUnderlining",
+    "SGR",
+    "sgrToCSIParams",
+    "SingleUnderline",
+    "SlowBlinking",
+    "TerminalColour",
+    "terminalColourFromIndex",
+    "terminalColourSGRParameter",
+    "Underlining",
+    "White",
+    "Yellow",
+]

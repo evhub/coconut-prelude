@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee6700b5
+# __coconut_hash__ = 0x73c9947a
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../prelude-source/Data/MonadicStreamFunction/ReactHandle.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -156,7 +156,7 @@ def react(handle: ReactHandle) -> T.Any:  #25 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, after))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #30 (line in Coconut source)
         return _coconut_tail_call_of(liftIO)(writeIORef(handle, after))  #31 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))((bind)(liftIO(readIORef(handle)), _coconut.operator.methodcaller("unMSF", ())), (_coconut_lambda_0))  #30 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(liftIO(readIORef(handle)), ((lambda _coconut_obj: _coconut_obj.unMSF(())) if TYPE_CHECKING else _coconut.operator.methodcaller("unMSF", ()))), (_coconut_lambda_0))  #30 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(react)  #25 (line in Coconut source)

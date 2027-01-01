@@ -1,0 +1,170 @@
+"""
+Text.BibTeX.Parse (the bibtex package): parsers (of prelude.Text.Parsec) for
+files of references.
+
+    parse(file, "", '@misc{x, title = "A {B}", year = 2010}')
+    # Right(x=[Entry(entryType='misc', identifier='x', fields=[('title', 'A {B}'), ('year', '2010')])])
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, alt, pure, seqM
+from prelude.base.do_notation import do
+from prelude.Data.List.Split import splitWhen
+from prelude.Text.BibTeX.Entry import Entry
+from prelude.Text.Parsec import (
+    Parsec,
+    alphaNum,
+    between,
+    char,
+    choice,
+    digit,
+    lazy,
+    letter,
+    many,
+    many1,
+    noneOf,
+    oneOf,
+    sepEndBy,
+    skipMany,
+    space,
+    try_,
+)
+from prelude.Text.Parsec.Language import emptyDef
+from prelude.Text.Parsec.Token import makeTokenParser
+
+
+_lexer: T.Any = makeTokenParser(
+    emptyDef._replace(commentLine="%", identStart=alphaNum, identLetter=alphaNum)
+)
+
+
+def _chars(p: Parsec[str[]]) -> Parsec[str] = fmap("".join, p)
+
+
+def skippingSpace[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    skippingSpace :: Parser a -> Parser a
+    -- p, and then any space
+    """
+    p.__bind__(x => seqM(skipMany(space), pure(x)))
+
+
+def skippingLeadingSpace[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    skippingLeadingSpace :: Parser a -> Parser a
+    """
+    seqM(skipMany(space), p)
+
+
+#: identifier :: Parser String
+identifier: Parsec[str] = _lexer.identifier
+
+#: bibIdentifier :: Parser String -- the name of a reference or a field
+bibIdentifier: Parsec[str] = _lexer.lexeme(
+    (alphaNum `alt` char("_")).__bind__(
+        c => fmap((c+.), _chars(many(alphaNum `alt` oneOf("&;:-_.?+/"))))
+    )
+)
+
+
+def texSequence(close: str) -> Parsec[str] =
+    """
+    texSequence :: Char -> Parser String
+    -- LaTeX up to a character that ends it
+    """
+    _chars(many(texBlock(close)))
+
+
+def texBlock(close: str) -> Parsec[str] =
+    """
+    texBlock :: Char -> Parser String
+    -- something in braces, a command of one character, or any other character
+    """
+    choice([
+        between(
+            char("{"), char("}"), lazy(() => texSequence("}"))
+        ) |> fmap$(s => "{" + s + "}"),
+        seqM(char("\\"), oneOf("_{}[]$|'`^&%\".,~# ") `alt` letter) |> fmap$(
+            c => "\\" + c
+        ),
+        noneOf(close),
+    ])
+
+
+#: value :: Parser String -- a word, a number, or something in braces or quotes
+value: Parsec[str] = choice([
+    _lexer.lexeme(_chars(many1(letter))),
+    _lexer.lexeme(_chars(many1(digit))),
+    _lexer.braces(texSequence("}")),
+    _lexer.lexeme(between(char('"'), char('"'), texSequence('"'))),
+])
+
+#: assignment :: Parser (String, String)
+assignment: Parsec[(str; str)] = bibIdentifier.__bind__(
+    name => seqM(_lexer.symbol("="), fmap((,)$(name), value))
+)
+
+
+@do
+async def _entry() -> Parsec[Entry]:
+    entry_type = await seqM(char("@"), identifier)
+    return _lexer.braces(_record(entry_type))
+
+
+@do
+async def _record(entry_type: str) -> Parsec[Entry]:
+    name = await try_(bibIdentifier)
+    await _lexer.comma
+    fields = await sepEndBy(assignment, _lexer.comma)
+    return pure(Entry(entry_type, name, fields))
+
+
+#: entry :: Parser Entry.T
+entry: Parsec[Entry] = _entry()
+
+#: comment :: Parser String -- anything that's between references
+comment: Parsec[str] = _chars(many(noneOf("@")))
+
+#: file :: Parser [Entry.T]
+file: Parsec[Entry[]] = seqM(comment, sepEndBy(entry, comment))
+
+
+# What fields hold:
+
+
+def splitSepList(sep: str, s: str) -> str[] =
+    """
+    splitSepList :: Char -> String -> [String]
+    """
+    [part.lstrip(" ") for part in s.split(sep)]
+
+
+#: splitCommaSepList :: String -> [String]
+splitCommaSepList = splitSepList$(",")
+
+
+def splitAuthorList(s: str) -> str[] =
+    """
+    splitAuthorList :: String -> [String]
+    -- the names that have "and" between them
+    """
+    [" ".join(name) for name in splitWhen((.=="and"), s.split())]
+
+
+__all__ = [
+    "assignment",
+    "bibIdentifier",
+    "comment",
+    "entry",
+    "file",
+    "identifier",
+    "skippingLeadingSpace",
+    "skippingSpace",
+    "splitAuthorList",
+    "splitCommaSepList",
+    "splitSepList",
+    "texBlock",
+    "texSequence",
+    "value",
+]

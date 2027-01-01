@@ -1,0 +1,79 @@
+"""
+Text.Colour: text with colours and styles for terminals (the safe-coloured-text
+packages).
+
+A Chunk is a piece of text with a style, which functions like fore and bold
+change. A str is a chunk without any. What's printed for them depends on what a
+terminal can show, so the same chunks can go to a file:
+
+    from prelude.Text.Colour.Term import putChunksLocale
+
+    line = ["it's ", bold(fore(red, "broken")), ", see ", underline("the log"), "\\n"]
+    putChunksLocale(line)                    # an IO, in colour if stdout is a terminal that has them
+    renderChunksText(With8Colours(), line)   # "it's \\x1b[1;31mbroken\\x1b[m, see \\x1b[4mthe log\\x1b[m\\n"
+    renderChunksText(WithoutColours(), line)
+
+Text.Colour.Layout makes tables, and Text.Colour.Chunk.Parsing chunks from text
+with escape codes. Without colours, what isn't a colour (such as bold) is still
+there, as in Haskell.
+"""
+
+import prelude.Text.Colour.Capabilities as _Capabilities
+import prelude.Text.Colour.Chunk as _ChunkModule
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.ByteString import hPut
+from prelude.System.IO import Handle, hPutStr, stdout
+from prelude.Text.Colour.Capabilities import *  # NOQA (re-exported)
+from prelude.Text.Colour.Chunk import *  # NOQA (re-exported)
+from prelude.Text.Colour.Chunk import _Chunk, renderChunksText, renderChunksUtf8BS
+from prelude.Text.Colour.Capabilities import TerminalCapabilities
+
+
+def putChunksUtf8With(tc: TerminalCapabilities, chunks: _Chunk[]) -> IO[Unit] =
+    """
+    putChunksUtf8With :: TerminalCapabilities -> [Chunk] -> IO ()
+    """
+    hPutChunksUtf8With(tc, stdout, chunks)
+
+
+def putChunksLocaleWith(tc: TerminalCapabilities, chunks: _Chunk[]) -> IO[Unit] =
+    """
+    putChunksLocaleWith :: TerminalCapabilities -> [Chunk] -> IO ()
+    """
+    hPutChunksLocaleWith(tc, stdout, chunks)
+
+
+def hPutChunksUtf8With(
+    tc: TerminalCapabilities,
+    h: Handle,
+    chunks: _Chunk[],
+) -> IO[Unit] =
+    """
+    hPutChunksUtf8With :: TerminalCapabilities -> Handle -> [Chunk] -> IO ()
+    -- as UTF-8, whatever the handle's encoding
+    """
+    hPut(h, renderChunksUtf8BS(tc, chunks))
+
+
+def hPutChunksLocaleWith(
+    tc: TerminalCapabilities,
+    h: Handle,
+    chunks: _Chunk[],
+) -> IO[Unit] =
+    """
+    hPutChunksLocaleWith :: TerminalCapabilities -> Handle -> [Chunk] -> IO ()
+    -- in the handle's encoding
+    """
+    hPutStr(h, renderChunksText(tc, chunks))
+
+
+__all__ = [
+    "putChunksUtf8With",
+    "putChunksLocaleWith",
+    "hPutChunksUtf8With",
+    "hPutChunksLocaleWith",
+]
+__all__.extend(_Capabilities.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_ChunkModule.__all__)  # NOQA (re-exported; pyright reads this form)

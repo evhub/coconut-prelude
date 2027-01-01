@@ -1,0 +1,580 @@
+"""
+Autodocodec.Schema: the JSON schemas of codecs (the autodocodec-schema package).
+
+    jsonSchemaViaCodec(Person)                            # a JSONSchema
+    encodePretty(jsonSchemaViaCodec(Person))              # as JSON
+    value `validateAccordingTo` jsonSchemaViaCodec(Person)
+
+JSONSchema's ObjectSchema holds another type of schemas, which has the same name
+in Haskell, and is AnyObjectSchema here.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.deriving import deriving, Read
+from prelude.base.types import Either, Left, Right
+from prelude.Autodocodec.Aeson import _misplaced, toJSONVia
+from prelude.Autodocodec.Class import codec, objectCodec
+from prelude.Autodocodec.Codec import (
+    _AnyCodec,
+    _seen,
+    _snoc,
+    ApCodec,
+    ArrayOfCodec,
+    BimapCodec,
+    BoolCodec,
+    Bounds,
+    checkBounds,
+    checkStringBounds,
+    CodecOf,
+    CommentCodec,
+    DiscriminatedUnionCodec,
+    DisjointUnion,
+    EitherCodec,
+    EqCodec,
+    found,
+    IntegerCodec,
+    literalTextCodec,
+    MapCodec,
+    NullCodec,
+    NumberCodec,
+    ObjectOfCodec,
+    OptionalKeyCodec,
+    OptionalKeyWithDefaultCodec,
+    OptionalKeyWithOmittedDefaultCodec,
+    PossiblyJointUnion,
+    PureCodec,
+    ReferenceCodec,
+    RequiredKeyCodec,
+    StringBounds,
+    StringCodec,
+    Union,
+    ValueCodec,
+)
+from prelude.Control.Monad.State import evalState, modify, State
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    parseJSON,
+    String,
+    toJSON,
+    Value,
+    withObject,
+)
+from prelude.Data.Scientific import _as_scientific, isInteger, Scientific
+from prelude.typevars import TypeForm
+
+_DEFS = "#/$defs/"
+
+
+@deriving(Read)
+union KeyRequirement:
+    """
+    data KeyRequirement = Required | Optional (Maybe Value)
+    -- with the default, if it has one
+    """
+
+    data Required()
+    data Optional(default: Value? = None)
+
+
+@deriving(Read)
+union JSONSchema:
+    """
+    data JSONSchema = AnySchema | NullSchema | BoolSchema | StringSchema StringBounds | IntegerSchema (Bounds Integer) | ...
+    """
+
+    data AnySchema()
+    data NullSchema()
+    data BoolSchema()
+    data StringSchema(bounds: StringBounds)
+    data IntegerSchema(bounds: Bounds[int])
+    data NumberSchema(bounds: Bounds[Scientific])
+    data ArraySchema(elements: JSONSchema)
+    data MapSchema(values: JSONSchema)
+    data ObjectSchema(schema: AnyObjectSchema)
+    data ValueSchema(value: Value)
+    data AnyOfSchema(schemas: T.Tuple[JSONSchema, ...])
+    data OneOfSchema(schemas: T.Tuple[JSONSchema, ...])
+    data CommentSchema(comment: str, schema: JSONSchema)
+    data RefSchema(name: str)
+    data WithDefSchema(defs: T.Mapping[str, JSONSchema], schema: JSONSchema)
+
+    with:
+        def __toJSON__(self) -> Value = Object(frozendict(_schema_to_json(self)))
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, JSONSchema] = withObject(
+            "JSONSchema", _schema_from_json, v
+        )
+
+
+@deriving(Read)
+union AnyObjectSchema:
+    """
+    data ObjectSchema = ObjectKeySchema Text KeyRequirement JSONSchema (Maybe Text) | ObjectAnySchema | ...
+    """
+
+    data ObjectKeySchema(
+        key: str,
+        requirement: KeyRequirement,
+        schema: JSONSchema,
+        doc: str? = None,
+    )
+
+    data ObjectAnySchema()
+    data ObjectAnyOfSchema(schemas: T.Tuple[AnyObjectSchema, ...])
+    data ObjectOneOfSchema(schemas: T.Tuple[AnyObjectSchema, ...])
+    data ObjectAllOfSchema(schemas: T.Tuple[AnyObjectSchema, ...])
+
+    with:
+        def __toJSON__(self) -> Value = Object(frozendict(_object_schema_to_json(self)))
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, AnyObjectSchema] = withObject(
+            "ObjectSchema", _object_schema_from_json, v
+        )
+
+
+# Schemas as JSON:
+
+type _Json = dict[str, Value]
+
+
+def _limits(least: str, most: str, bounds: (T.Any; T.Any)) -> _Json = {
+    name: toJSON(limit)
+    for name, limit in zip((least, most), bounds)
+    if limit is not None
+}
+
+
+case def _schema_to_json:
+    type(schema: JSONSchema) -> _Json
+    case(AnySchema()) = {}
+    case(NullSchema()) = {"type": String("null")}
+    case(BoolSchema()) = {"type": String("boolean")}
+    case(StringSchema(bounds)) = {
+        "type": String("string"), **_limits("minLength", "maxLength", bounds),
+    }
+    case(IntegerSchema(bounds)) = {
+        "type": String("integer"), **_limits("minimum", "maximum", bounds),
+    }
+    case(NumberSchema(bounds)) = {
+        "type": String("number"), **_limits("minimum", "maximum", bounds),
+    }
+    case(ArraySchema(s)) = {"type": String("array"), "items": toJSON(s)}
+    case(MapSchema(s)) = {"type": String("object"), "additionalProperties": toJSON(s)}
+    case(ObjectSchema(s)) = _object_schema_to_json(s)
+    case(ValueSchema(v)) = {"const": v}
+    case(AnyOfSchema(ss)) = {"anyOf": toJSON(list(ss))}
+    case(OneOfSchema(ss)) = {"oneOf": toJSON(list(ss))}
+    case(CommentSchema(outer, CommentSchema(inner, s))) = _schema_to_json(
+        CommentSchema(f"{outer}\n{inner}", s)
+    )
+    case(CommentSchema(comment, s)) = {"$comment": String(comment), **_schema_to_json(s)}
+    case(RefSchema(name)) = {"$ref": String(_DEFS + name)}
+    case(WithDefSchema(defs, s)) = {
+        "$defs": Object(frozendict({name: toJSON(d) for name, d in defs.items()})),
+        **_schema_to_json(s),
+    }
+
+
+def _object_schema_to_json(schema: AnyObjectSchema) -> _Json =
+    {"type": String("object"), **_fields_to_json(schema)}
+
+
+case def _fields_to_json:
+    type(schema: AnyObjectSchema) -> _Json
+    case(ObjectAnySchema()) = {}
+    case(ObjectAnyOfSchema(ss)) = {"anyOf": toJSON(list(ss))}
+    case(ObjectOneOfSchema(ss)) = {"oneOf": toJSON(list(ss))}
+    case(
+        schema,
+    ) = {"allOf": toJSON(list(T.cast(T.Any, schema).schemas))} if keys is None else {
+        "properties": Object(frozendict({
+            key: toJSON(s if doc is None else CommentSchema(doc, s))
+            for key, _, s, doc in keys
+        })),
+        **({"required": toJSON(required)} if required else {}),
+    } where:
+        keys = _only_keys(schema)
+        required = [
+            key for key, requirement, _, _ in keys or ()
+            if requirement `isinstance` Required
+        ]
+
+
+case def _only_keys:
+    """The fields of an object that has all of these, if there's nothing else to it."""
+    type(schema: AnyObjectSchema) -> T.List[ObjectKeySchema]?
+    case(ObjectKeySchema(_, _, _, _) as schema) = [schema]
+    case(ObjectAllOfSchema(ss)) = (
+        None if None in keys else [key for some in keys for key in some or ()]
+    ) where:
+        keys = [_only_keys(s) for s in ss]
+    case(_) = None
+
+
+type _Object = T.Mapping[str, Value]
+
+
+def _get(tp: T.Any, obj: _Object, key: str) -> Either[str, T.Any] =
+    """(.:?), with None for what isn't there."""
+    parseJSON(tp, obj[key]) if key in obj else Right(None)
+
+
+def _schema_from_json(obj: _Object) -> Either[str, JSONSchema] =
+    liftA2(
+        _with_defs_and_comment(obj),
+        _get(type T.Mapping[str, JSONSchema], obj, "$defs"),
+        _get(str, obj, "type").__bind__(_typed$(?, obj)),
+    )
+
+
+def _with_defs_and_comment(obj: _Object) -> (T.Any, JSONSchema) -> JSONSchema =
+    (defs, s) => commented(
+        s if defs is None else WithDefSchema(frozendict(defs), s)
+    ) where:
+        comment = obj.get("$comment")
+        commented = (
+            s => CommentSchema(T.cast(String, comment).text, s)
+            if comment `isinstance` String else s
+        )
+
+
+def _bounds(
+    tp: T.Any,
+    make: T.Any,
+    obj: _Object,
+    least: str,
+    most: str,
+) -> Either[str, T.Any] =
+    liftA2(make, _get(tp, obj, least), _get(tp, obj, most))
+
+
+case def _typed:
+    """A schema of this "type"."""
+    type(name: str?, obj: _Object) -> Either[str, JSONSchema]
+    case("null", _) = Right(NullSchema())
+    case("boolean", _) = Right(BoolSchema())
+    case("string", obj) = (
+        _bounds(int, StringBounds, obj, "minLength", "maxLength") |> fmap$(StringSchema)
+    )
+    case("integer", obj) = (
+        _bounds(int, Bounds, obj, "minimum", "maximum") |> fmap$(IntegerSchema)
+    )
+    case("number", obj) = (
+        _bounds(Scientific, Bounds, obj, "minimum", "maximum") |> fmap$(NumberSchema)
+    )
+    case("array", obj) = (
+        _get(JSONSchema, obj, "items") |> fmap$(s => ArraySchema(s ?? AnySchema()))
+    )
+    case("object", {"additionalProperties": s, **_}) = (
+        parseJSON(JSONSchema, s) |> fmap$(MapSchema)
+    )
+    case("object", obj) = _object_schema_from_json(obj) |> fmap$(ObjectSchema)
+    case(None, {"anyOf": ss, **_}) = _several(JSONSchema, AnyOfSchema, ss)
+    case(None, {"oneOf": ss, **_}) = _several(JSONSchema, OneOfSchema, ss)
+    case(None, {"const": v, **_}) = Right(ValueSchema(v))
+    case(None, {"$ref": String(ref), **_} if ref.startswith(_DEFS)) = Right(
+        RefSchema(ref[len(_DEFS) :])
+    )
+    case(None, _) = Right(AnySchema())
+    case(name, _) = Left(f"unknown schema type: {name}")
+
+
+def _several(tp: T.Any, make: T.Any, ss: Value) -> Either[str, T.Any] =
+    parseJSON(T.cast(T.Any, type tp[]), ss) |> fmap$(tuple ..> make)
+
+
+case def _object_schema_from_json:
+    type(obj: _Object) -> Either[str, AnyObjectSchema]
+    case({"type": type_, **_} if type_ != String("object")) = Left(
+        "expected an object's schema"
+    )
+    case({"allOf": ss, **_}) = _several(AnyObjectSchema, ObjectAllOfSchema, ss)
+    case({"anyOf": ss, **_}) = _several(AnyObjectSchema, ObjectAnyOfSchema, ss)
+    case({"oneOf": ss, **_}) = _several(AnyObjectSchema, ObjectOneOfSchema, ss)
+    case(obj) = liftA2(
+        _all_of_keys,
+        _get(type T.Mapping[str, JSONSchema], obj, "properties"),
+        _get(type str[], obj, "required"),
+    )
+
+
+def _all_of_keys(
+    properties: T.Mapping[str, JSONSchema]?,
+    required: str[]?,
+) -> AnyObjectSchema = (
+    ObjectAnySchema() if not keys
+    else keys[0] if len(keys) == 1
+    else ObjectAllOfSchema(keys)
+) where:
+    keys = tuple(
+        _key(name, Required() if name in (required or ()) else Optional(), s)
+        for name, s in (properties or {}).items()
+    )
+
+
+case def _key:
+    type(name: str, requirement: KeyRequirement, s: JSONSchema) -> AnyObjectSchema
+    case(name, requirement, CommentSchema(doc, s)) = ObjectKeySchema(
+        name, requirement, s, doc
+    )
+    case(name, requirement, s) = ObjectKeySchema(name, requirement, s)
+
+
+# Codecs' schemas:
+
+
+def jsonSchemaViaCodec(tp: TypeForm[T.Any]) -> JSONSchema =
+    """
+    jsonSchemaViaCodec :: HasCodec a => JSONSchema
+    """
+    jsonSchemaVia(codec(tp))
+
+
+def jsonSchemaVia(c: _AnyCodec) -> JSONSchema =
+    """
+    jsonSchemaVia :: ValueCodec input output -> JSONSchema
+    """
+    evalState(_schema(c), frozenset())
+
+
+def jsonObjectSchemaViaCodec(tp: TypeForm[T.Any]) -> AnyObjectSchema =
+    """
+    jsonObjectSchemaViaCodec :: HasObjectCodec a => ObjectSchema
+    """
+    jsonObjectSchemaVia(objectCodec(tp))
+
+
+def jsonObjectSchemaVia(c: _AnyCodec) -> AnyObjectSchema =
+    """
+    jsonObjectSchemaVia :: ObjectCodec input output -> ObjectSchema
+    """
+    evalState(_object_schema(c), frozenset())
+
+
+# (the state is the names that have been defined already)
+type _Named[A] = State[frozenset[str], A]
+
+
+def _commented(name: str?, schema: JSONSchema) -> JSONSchema =
+    schema if name is None else CommentSchema(name, schema)
+
+
+case def _schema:
+    type(c: _AnyCodec) -> _Named[JSONSchema]
+    case(NullCodec()) = pure(NullSchema())
+    case(BoolCodec(name)) = pure(_commented(name, BoolSchema()))
+    case(StringCodec(name, bounds)) = pure(_commented(name, StringSchema(bounds)))
+    case(IntegerCodec(name, bounds)) = pure(_commented(name, IntegerSchema(bounds)))
+    case(NumberCodec(name, bounds)) = pure(_commented(name, NumberSchema(bounds)))
+    case(ArrayOfCodec(name, c)) = _schema(c) |> fmap$(ArraySchema ..> _commented$(name))
+    case(ObjectOfCodec(name, c)) = (
+        _object_schema(c) |> fmap$(ObjectSchema ..> _commented$(name))
+    )
+    case(MapCodec(_, c)) = _schema(c) |> fmap$(MapSchema)
+    case(ValueCodec()) = pure(AnySchema())
+    case(EqCodec(value, c)) = pure(ValueSchema(toJSONVia(c, value)))
+    case(EitherCodec(union_, c1, c2)) = _schema(c1).__bind__(s1 => (
+        _schema(c2) |> fmap$(s2 => _either_schema(union_, s1, s2))
+    ))
+    case(BimapCodec(_, _, c)) = _schema(c)
+    case(CommentCodec(comment, c)) = _schema(c) |> fmap$(CommentSchema$(comment))
+    case(ReferenceCodec(name, c)) = _seen(name).__bind__(known => (
+        pure(RefSchema(name)) if known
+        else modify((. | {name})).__bind__(_ => (
+            _schema(c) |> fmap$(s => WithDefSchema(fd{name: s}, RefSchema(name)))
+        ))
+    ))
+    case(CodecOf(_, _) as c) = _schema(found(c))
+    case(c) = _misplaced(c, "a value")
+
+
+case def _either_schema:
+    type(union_: Union, s1: JSONSchema, s2: JSONSchema) -> JSONSchema
+    case(DisjointUnion(), s1, s2) = OneOfSchema(_flat(OneOfSchema, s1, s2))
+    case(PossiblyJointUnion(), s1, s2) = AnyOfSchema(_flat(AnyOfSchema, s1, s2))
+
+
+def _flat(kind: T.Any, *schemas: T.Any) -> T.Tuple[T.Any, ...] = tuple(
+    s for schema in schemas
+    for s in (_flat(kind, *schema.schemas) if schema `isinstance` kind else [schema])
+)
+
+
+case def _object_schema:
+    type(c: _AnyCodec) -> _Named[AnyObjectSchema]
+    case(RequiredKeyCodec(key, c, doc)) = (
+        _schema(c) |> fmap$(s => ObjectKeySchema(key, Required(), s, doc))
+    )
+    case(OptionalKeyCodec(key, c, doc)) = (
+        _schema(c) |> fmap$(s => ObjectKeySchema(key, Optional(), s, doc))
+    )
+    case(OptionalKeyWithDefaultCodec(key, c, default, doc)) = (
+        _schema(c) |> fmap$(s => (
+            ObjectKeySchema(key, Optional(toJSONVia(c, default)), s, doc)
+        ))
+    )
+    case(OptionalKeyWithOmittedDefaultCodec(key, c, default, doc)) = _object_schema(
+        OptionalKeyWithDefaultCodec(key, c, default, doc)
+    )
+    case(BimapCodec(_, _, c)) = _object_schema(c)
+    case(EitherCodec(union_, c1, c2)) = _object_schema(c1).__bind__(s1 => (
+        _object_schema(c2) |> fmap$(s2 => _either_object_schema(union_, s1, s2))
+    ))
+    case(DiscriminatedUnionCodec(name, _, decoders)) = (
+        reduce(
+            (before, variant) => liftA2(
+                _snoc, before, variant
+            ),
+            [
+                _object_schema(with_discriminator(name, discriminator, c))
+                for discriminator, (_, c) in decoders.items()
+            ],
+            T.cast(_Named[T.Any], pure(())),
+        ) |> fmap$(ss => (
+            ObjectOneOfSchema(_flat(ObjectOneOfSchema, *ss)) if ss else ObjectAnySchema()
+        ))
+    )
+    case(PureCodec(_)) = pure(ObjectAnySchema())
+    case(ApCodec(c1, c2)) = liftA2(
+        (s1, s2) => ObjectAllOfSchema(_flat(ObjectAllOfSchema, s1, s2)),
+        _object_schema(c1),
+        _object_schema(c2),
+    )
+    case(CodecOf(_, _) as c) = _object_schema(found(c))
+    case(c) = _misplaced(c, "an object's fields")
+
+
+def with_discriminator(name: str, discriminator: str, c: _AnyCodec) -> _AnyCodec =
+    """One of a discriminated union's codecs, with the property that says which it is."""
+    ApCodec(c, RequiredKeyCodec(name, literalTextCodec(discriminator), None))
+
+
+case def _either_object_schema:
+    type(union_: Union, s1: AnyObjectSchema, s2: AnyObjectSchema) -> AnyObjectSchema
+    case(DisjointUnion(), s1, s2) = ObjectOneOfSchema(_flat(ObjectOneOfSchema, s1, s2))
+    case(PossiblyJointUnion(), s1, s2) = ObjectAnyOfSchema(
+        _flat(ObjectAnyOfSchema, s1, s2)
+    )
+
+
+# Checking values:
+
+
+def validateAccordingTo(value: Value, schema: JSONSchema) -> bool =
+    """
+    validateAccordingTo :: Value -> JSONSchema -> Bool
+    """
+    _valid(_definitions(schema), schema, value)
+
+
+def validateObjectAccordingTo(obj: _Object, schema: AnyObjectSchema) -> bool =
+    """
+    validateObjectAccordingTo :: Object -> ObjectSchema -> Bool
+    """
+    _valid_object(_definitions(schema), schema, obj)
+
+
+case def _definitions:
+    """
+    What's defined anywhere in a schema: what a codec calls by its name is
+    defined where it's first used, which can be beside the next place.
+    """
+    type(x: T.Any) -> T.Mapping[str, JSONSchema]
+    case(WithDefSchema(defs, s)) = {
+        **_definitions(tuple(defs.values())),
+        **defs,
+        **_definitions(s),
+    }
+    case(x `isinstance` tuple) = {
+        name: s for part in x for name, s in _definitions(part).items()
+    }
+    case(_) = {}
+
+
+case def _valid:
+    """Whether a value is as the schema says, given what's been defined."""
+    type(defs: T.Mapping[str, JSONSchema], schema: JSONSchema, value: Value) -> bool
+    case(_, AnySchema(), _) = True
+    case(_, NullSchema(), v) = v == Null()
+    case(_, BoolSchema(), v) = v `isinstance` Bool
+    case(_, StringSchema(bounds), String(s)) = (
+        checkStringBounds(bounds, s) `isinstance` Right
+    )
+    case(_, IntegerSchema(bounds), Number(n)) = (
+        isInteger(_as_scientific(n)) and checkBounds(bounds, n) `isinstance` Right
+    )
+    case(_, NumberSchema(bounds), Number(n)) = (
+        checkBounds(bounds, _as_scientific(n)) `isinstance` Right
+    )
+    case(defs, ArraySchema(s), Array(elems)) = all(
+        _valid(defs, s, elem) for elem in elems
+    )
+    case(defs, MapSchema(s), Object(items)) = all(
+        _valid(defs, s, x) for x in items.values()
+    )
+    case(defs, ObjectSchema(s), Object(items)) = _valid_object(defs, s, items)
+    case(_, ValueSchema(expected), v) = v == expected
+    case(defs, AnyOfSchema(ss), v) = any(_valid(defs, s, v) for s in ss)
+    case(defs, OneOfSchema(ss), v) = sum(_valid(defs, s, v) for s in ss) == 1
+    case(defs, CommentSchema(_, s), v) = _valid(defs, s, v)
+    case(defs, RefSchema(name), v) = name in defs and _valid(defs, defs[name], v)
+    case(defs, WithDefSchema(_, s), v) = _valid(defs, s, v)
+    case(_, _, _) = False
+
+
+case def _valid_object:
+    type(defs: T.Mapping[str, JSONSchema], schema: AnyObjectSchema, obj: _Object) -> bool
+    case(_, ObjectAnySchema(), _) = True
+    case(defs, ObjectKeySchema(key, _, s, _), obj if key in obj) = _valid(
+        defs, s, obj[key]
+    )
+    case(_, ObjectKeySchema(_, requirement, _, _), _) = requirement `isinstance` Optional
+    case(defs, ObjectAllOfSchema(ss), obj) = all(_valid_object(defs, s, obj) for s in ss)
+    case(defs, ObjectAnyOfSchema(ss), obj) = any(_valid_object(defs, s, obj) for s in ss)
+    case(defs, ObjectOneOfSchema(ss), obj) = (
+        sum(_valid_object(defs, s, obj) for s in ss) == 1
+    )
+
+
+__all__ = [
+    "AnyObjectSchema",
+    "AnyOfSchema",
+    "AnySchema",
+    "ArraySchema",
+    "BoolSchema",
+    "CommentSchema",
+    "IntegerSchema",
+    "jsonObjectSchemaVia",
+    "jsonObjectSchemaViaCodec",
+    "JSONSchema",
+    "jsonSchemaVia",
+    "jsonSchemaViaCodec",
+    "KeyRequirement",
+    "MapSchema",
+    "NullSchema",
+    "NumberSchema",
+    "ObjectAllOfSchema",
+    "ObjectAnyOfSchema",
+    "ObjectAnySchema",
+    "ObjectKeySchema",
+    "ObjectOneOfSchema",
+    "ObjectSchema",
+    "OneOfSchema",
+    "Optional",
+    "RefSchema",
+    "Required",
+    "StringSchema",
+    "validateAccordingTo",
+    "validateObjectAccordingTo",
+    "ValueSchema",
+    "with_discriminator",
+    "WithDefSchema",
+]

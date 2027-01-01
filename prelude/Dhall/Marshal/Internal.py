@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x79425d93
+# __coconut_hash__ = 0x3e84fc3d
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../prelude-source/Dhall/Marshal/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -2616,7 +2616,7 @@ _collections: T.Dict[T.Any, _coconut.typing.Callable[[Decoder[T.Any]], Decoder[T
     T.Iterable: list_,  #958 (line in Coconut source)
     Seq: sequence,  #959 (line in Coconut source)
     NonEmpty: nonEmpty,  #960 (line in Coconut source)
-    set: _coconut_base_compose(list_, (_coconut.operator.methodcaller("__fmap__", set), 0, False)),  #961 (line in Coconut source)
+    set: _coconut_base_compose(list_, (((lambda _coconut_obj: _coconut_obj.__fmap__(set)) if TYPE_CHECKING else _coconut.operator.methodcaller("__fmap__", set)), 0, False)),  #961 (line in Coconut source)
     frozenset: setIgnoringDuplicates,  #962 (line in Coconut source)
     T.AbstractSet: setIgnoringDuplicates}  #963 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #955 (line in Coconut source)

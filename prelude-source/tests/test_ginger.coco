@@ -1,0 +1,480 @@
+"""
+Text.Ginger: Haskell's own examples, before and after optimizing, and the rest.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.classes import pure
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import either, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Monad.State import execState, modify
+from prelude.Data.Aeson import encode as encodeJSON, toJSON
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time import (
+    fromGregorian, LocalTime, TimeOfDay, TimeZone, ZonedTime,
+)
+from prelude.Test.QuickCheck import (
+    arbitrary, assertProperty, choose, forAll, Gen, oneof, vectorOf,
+)
+from prelude.Text.Ginger import *  # NOQA (all of it is tested)
+from prelude.Text.Ginger import operator ~!, operator ~>
+from prelude.tests.ginger_examples import html_examples, text_examples
+from prelude.tests.helpers import raised
+from prelude.Text.Printf import printfString
+
+
+def _raise(err: BaseException) -> T.Any:
+    raise err
+
+
+def _template(
+    source: str,
+    includes: T.Mapping[str, str] = frozendict(),
+    options: ParserOptions -> ParserOptions = ident,
+) -> Template[T.Any]:
+    def resolver(name: str) -> IO[Maybe[str]] =
+        IO.__pure__(Just(includes[name]) if name in includes else nothing)
+
+    return either(
+        _raise,
+        ident,
+        unIO(parseGinger_(options(mkParserOptions(resolver)), source)),
+    )
+
+
+def _render(
+    tp: T.Any,
+    source: str,
+    variables: T.Any = frozendict(),
+    includes: T.Mapping[str, str] = frozendict(),
+    options: ParserOptions -> ParserOptions = ident,
+) -> str:
+    """What a template writes, which is the same after it's optimized."""
+    template = _template(source, includes, options)
+    plain, optimized = [
+        _written(tp, variables, t) for t in (template, optimize(template))
+    ]
+    assert plain == optimized
+    return plain
+
+
+def _written(tp: T.Any, variables: T.Any, template: Template[T.Any]) -> str:
+    output = unIO(newIORef(""))
+    unIO(easyRenderM(
+        tp,
+        x => modifyIORef(output, (. + (x.unHtml if x `isinstance` Html else x))),
+        variables,
+        template,
+    ))
+    return unIO(readIORef(output))
+
+
+def _html(source: str, variables: T.Any = frozendict(), **rest: T.Any) -> str =
+    _render(Html, source, variables, **rest)
+
+
+def _result(source: str, variables: T.Any = frozendict()) -> T.Any =
+    """How rendering ends, and what was written."""
+    unIO(
+        runGingerT(easyContext(str, _ => IO.__pure__(()), variables), _template(source))
+    )
+
+
+def _warnings(source: str, variables: T.Any = frozendict()) -> T.List[str]:
+    found = unIO(newIORef(T.cast(T.Any, ())))
+    unIO(runGingerT(
+        easyContextEx(
+            str,
+            _ => IO.__pure__(()),
+            err => modifyIORef(found, xs => (*xs, runtimeErrorMessage(err))),
+            variables,
+        ),
+        _template(source),
+    ))
+    return list(unIO(readIORef(found)))
+
+
+@pytest.mark.parametrize(
+    "source, expected",
+    [pytest.param(source, expected, id=f"{i}") for i, (_, source, expected) in
+     enumerate(html_examples)],
+)
+def test_haskells_html(source, expected):
+    assert _html(source) == expected
+
+
+@pytest.mark.parametrize("name, source, expected", text_examples)
+def test_haskells_text(name, source, expected):
+    assert _render(str, source) == expected
+
+
+def test_options_for_whitespace():
+    lstrip = ._replace(poLStripBlocks=True)
+    trim = ._replace(poTrimBlocks=True)
+    cases = [
+        (lstrip, "- {# Comment #}", "-"),
+        (lstrip, "- {{ '' }}", "-"),
+        (lstrip, "- {% set x=1 %}", "-"),
+        (lstrip, "- {{ 'a' }} -", "-a -"),
+        (trim, "{# Comment #} -", "-"),
+        (trim, "{{ '' }} -", "-"),
+        (trim, "{% set x=1 %} -", "-"),
+        (trim, "- {{ 'a' }} -", "- a-"),
+        (lstrip ..> trim, "- {#+ Comment +#} -", "-  -"),
+        (lstrip ..> trim, "- {{+ '' +}} -", "-  -"),
+        (lstrip ..> trim, "- {%+ set x=1 +%} -", "-  -"),
+        (
+            ._replace(poKeepTrailingNewline=True),
+            "{% if true %}\nHello!\n{% endif %}\n",
+            "\nHello!\n\n",
+        ),
+    ]
+    assert [_html(source, options=options) for options, source, _ in cases] == [
+        expected for _, _, expected in cases
+    ]
+
+
+def test_other_delimiters():
+    def using(*delimiters: str) -> ParserOptions -> ParserOptions = (
+        ._replace(poDelimiters=Delimiters(*delimiters))
+    )
+
+    assert _html(
+        "<% for i in [1,2,3] %><# Comment! -#> << i >> <%- endfor %>",
+        options=using("<<", ">>", "<%", "%>", "<#", "#>"),
+    ) == "123"
+    assert _html(
+        "<?for i in [1,2,3] ?><!-- Comment! ---> <?= i ?> <?- endfor ?>",
+        options=using("<?=", "?>", "<?", "?>", "<!--", "-->"),
+    ) == "123"
+
+
+def test_includes_and_inheritance():
+    def including(source: str) -> T.Dict[str, str] = {"./included.html": source}
+    include = "{% include 'included.html' %}"
+    cases = [
+        (include, including("This is included"), "This is included"),
+        (
+            "{% set user='world' %}" + include,
+            including("Hello, {{ user }}!"),
+            "Hello, world!",
+        ),
+        (
+            include + "Hello, {{ user }}!",
+            including("{% set user = 'foobar' %}"),
+            "Hello, foobar!",
+        ),
+        (
+            "{% script %}include('included.html');{% endscript %}",
+            including("This is included"),
+            "This is included",
+        ),
+        (
+            '{% include "child.html" %}',
+            {
+                "./child.html": '{% extends "parent.html" %}{% block test -%}'
+                + "This is right.{% endblock %}",
+                "./parent.html": "{%- block test -%}This is wrong.{% endblock -%}",
+            },
+            "This is right.",
+        ),
+        (
+            '{%- extends "parent.html" -%}{%- block inner %} Space{%- endblock -%}',
+            {
+                "./parent.html": '{%- extends "grandparent.html" %}{%- block outer -%}'
+                + "Outer{%- block inner -%}{%- endblock -%}{%- endblock -%}",
+                "./grandparent.html": "*{% block outer -%}{%- endblock %}*",
+            },
+            "*Outer Space*",
+        ),
+    ]
+    assert [_html(source, includes=files) for source, files, _ in cases] == [
+        expected for _, _, expected in cases
+    ]
+    assert _html(
+        "{% set user='world' %}" + include,
+        includes=including("Hello, {% if true %}\n{{ user }}{% endif %}\n!"),
+        options=._replace(poKeepTrailingNewline=True),
+    ) == "Hello, \nworld\n!"
+
+
+def test_files(tmp_path):
+    (tmp_path / "page.html").write_text(
+        '{% extends "base.html" %}{% block title %}{{ name }}{% endblock %}',
+        encoding="utf-8",
+    )
+    (tmp_path / "base.html").write_text(
+        "<h1>{% block title %}?{% endblock %}</h1>", encoding="utf-8"
+    )
+
+    def resolver(name: str) -> IO[Maybe[str]] =
+        IO(() => Just((tmp_path / name).read_text(encoding="utf-8")))
+
+    match unIO(parseGingerFile(resolver, str(tmp_path / "page.html"))):
+        case Right(template):
+            assert htmlSource(easyRender(Html, {"name": "a<b"}, template)) == (
+                "<h1>a&lt;b</h1>"
+            )
+        case Left(err):
+            raise err
+
+
+def test_parser_errors():
+    sources = [
+        "{{ 1 + }}", "{% if x %}", "a\n{% nope %}", "{% include 'x.html' %}", "{{ 'a",
+    ]
+    errors: T.List[T.Any] = [raised(() => _template(source)) for source in sources]  # NOQA (used at once)
+    assert all(err `isinstance` ParserError for err in errors)
+    assert [err.peSourcePosition.x.sourceLine for err in errors] == [1, 1, 2, 1, 1]
+    shown = formatParserError(Just(sources[2]), errors[2])
+    assert "{% nope %}" in shown
+
+
+def test_any_type_of_output():
+    template = _template("{{ '<>' }}{{ 1 }}{{ {'foo': true} }}")
+    output = unIO(newIORef(()))
+    unIO(runGingerT(
+        makeContextM_(
+            _ => pure(null),
+            x => modifyIORef(output, (.+x)),
+            x => (toJSON(x),),
+        ),
+        template,
+    ))
+    assert encodeJSON(list(unIO(readIORef(output)))) == b'["<>",1,{"foo":true}]'
+
+
+def test_any_monad():
+    """A function of the context can be an action of the monad below."""
+
+    def count_up(args: T.Any) -> Run[GVal] =
+        liftRun(modify((. + len(args)))).__fmap__(const(null))
+
+    counted = runGingerT(
+        easyContext(str, _ => modify((.+100)), {"up": fromFunction(count_up)}),
+        _template("{% script %}up(1, 2); echo('-'); up(1);{% endscript %}"),
+    )
+    assert execState(counted, 0) == 103
+
+
+def test_any_number_of_steps():
+    assert len(_html(
+        "{% for x in xs %}{{ x + 1 }}{% endfor %}", {"xs": range(3000)}
+    )) == sum(len(str(x + 1)) for x in range(3000))
+    deep = "{{ " + "(" * 50 + "1" + ")" * 50 + " }}"
+    assert _html(deep) == "1"
+
+
+def test_records_and_functions_as_variables():
+    data Person(name: str, age: int)
+    assert _html(
+        "{{ p.name }} {{ p.age }}{{ shout(p.name) }}{{ n }}{{ html }}",
+        {
+            "p": Person("Ada <3", 36),
+            "shout": fromFunction(unaryShout),
+            "n": None,
+            "html": unsafeRawHtml("<br>"),
+        },
+    ) == "Ada &lt;3 36ADA &lt;3!<br>"
+
+
+def unaryShout(args: T.Any) -> Run[GVal] =
+    pure(toGVal(args[0][1].asText.upper() + "!"))
+
+
+def test_runtime_errors():
+    match _result("a\n{{ throw('oh', ' no') }}"):
+        case Left(err):
+            assert runtimeErrorWhat(err) == "RuntimeError"
+            assert runtimeErrorMessage(err) == "oh no"
+            assert {at.sourceLine for at in runtimeErrorWhere(err)} == {1, 2}
+        case Right(_):
+            assert False
+    messages = [
+        runtimeErrorMessage(_result(source).x) for source in (
+            "{{ 1 % 0 }}",
+            "{{ split() | dictsort(1, 2, 3, 4) }}",
+            "{{ eval('{{') }}",
+            "{{ filter([1], 2) }}",
+        )
+    ]
+    assert messages[0] == "division by zero"
+    assert messages[1].startswith("invalid arguments to function 'dictsort'")
+    assert messages[2].startswith("parser error in eval()-ed code: ")
+    assert messages[3] == "attempted to call something that is not a function"
+
+
+def test_state_after_errors():
+    """What was changed for a part of a template is undone, also by an error."""
+    assert _render(
+        str,
+        "{% set x = 1 %}{% try %}{% scope %}{% set x = 2 %}{{ throw('') }}"
+        + "{% endscope %}{% catch * %}{{ x }}{% endtry %}",
+    ) == "1"
+    assert _render(
+        str,
+        "{% macro m() %}lost{{ throw('') }}{% endmacro %}"
+        + "{% try %}{{ m() }}{% catch * %}kept{% endtry %}",
+    ) == "kept"
+
+
+def test_warnings():
+    assert _warnings("{{ {'a': 1}.b }}{% for x in 3 %}{% endfor %}{{ 3() }}") == [
+        'invalid index "b"',
+        "wrong type, expected list or dictionary, found 3",
+        "attempted to call something that is not a function",
+    ]
+    assert _warnings("{{ raw(1, 2) }}{{ {'a': 1}.a }}") == [
+        "invalid arguments: expected exactly one argument (more given)"
+    ]
+
+
+def test_locales():
+    silly = {
+        "dateTimeFmt": "It be %A, in the year %y, the clock striketh %H",
+        "wDays": [
+            [f"The Day Of {name}", name[:3]] for name in (
+                "Sunshine", "Monning", "Two", "Woden", "Thor", "Freya", "Saturn"
+            )
+        ],
+    }
+    source = "{{ '2015-06-13 12:05:43'|date('%c', locale=silly) }}"
+    expected = "It be The Day Of Saturn, in the year 15, the clock striketh 12"
+    assert _html(source, {"silly": silly}) == expected
+
+    # (or from a function of the context, by its name)
+    def getlocale(args: T.Any) -> Run[GVal] = pure(
+        toGVal(silly if args[1][1].asText == "silly" else None)
+    )
+
+    assert _html(
+        source.replace("=silly", "='silly'"), {"getlocale": fromFunction(getlocale)}
+    ) == expected
+
+
+def test_filters_that_haskell_has_no_examples_of():
+    cases = [
+        ("{{ 'a b'|urlencode }}", "a%20b"),
+        ("{{ 1500|filesizeformat }} {{ 2048|filesizeformat(true) }}", "1.5 kB 2 kiB"),
+        ("{{ 'a<b'|length }}", "3"),
+        ("{{ [3, 1, 2]|sort(reverse=true) }}", "321"),
+        ("{{ reverse([1, 2]) }}", "21"),
+        ("{{ zip([1, 2], [3, 4])|json(pretty=false) }}", "[[1,3],[2,4]]"),
+        ("{{ zipwith(sum, [1, 2], [3, 4])|json(pretty=false) }}", "[4,6]"),
+        ("{{ apply(sum, [1, 2], 3) }}", "6"),
+        ("{{ partial(sum, 1)(2) }}", "3"),
+        ("{{ [{'a': 1}, {'a': 2}]|map(attribute='a') }}", "12"),
+        ("{{ printf('%03i|%5.1f|%s', 7, 2.25, 'x') }}", "007|  2.2|x"),
+        ("{{ 2 is in [1, 2] }}{{ 'b' is in {'a': 1} }}", "1"),
+        ("{% if 4 is divisibleby 2 %}yes{% endif %}", "yes"),
+        ("{{ 'aXbX'|replace('X', '-') }}", "a-b-"),
+        ("{{ 2.5|round }}{{ -2.5|truncate }}{{ -2.5|floor }}", "2-2-3"),
+    ]
+    assert [_render(str, source) for source, _ in cases] == [e for _, e in cases]
+
+
+def test_eval():
+    assert _html("{{ eval('<b>{{ x }}</b>', {'x': '<'}) }}{{ x }}") == "<b>&lt;</b>"
+
+
+def test_gvals():
+    g = dict([("name" ~> "Ada"), ("langs" ~> ["en", "fr"]), ("n" ~> 3)])
+    assert show(g) == '{"name": "Ada", "langs": ["en", "fr"], "n": 3}'
+    assert keys(g) == Just(["name", "langs", "n"])
+    assert (g ~! "name").__bind__(fromGVal$(str)) == Just("Ada")
+    assert (g ~! "langs").__bind__(fromGVal$(type str[])) == Just(["en", "fr"])
+    assert lookupIndex(1, toGVal(["a", "b"])).__fmap__(.asText) == Just("b")
+    assert [toInt(toGVal(x)) for x in (3, 2.5, "7", "x", None)] == [
+        Just(3), nothing, Just(7), nothing, nothing,
+    ]
+    assert gappend(toGVal("a"), toGVal(1)).asText == "a1"
+    assert toJSON(gappend(toGVal([1]), toGVal([2]))) == toJSON([1, 2])
+    assert show(list_(gcons(1, [toGVal("x")]))) == '[1, "x"]'
+    assert printfString("%s is %d", toGVal("x"), toGVal(3.0)) == "x is 3"
+    assert show(marshalGVal(toGVal([fromFunction(unaryShout)]))) == '[""]'
+    assert fromGValEither(int, toGVal("x")) == Left("Conversion from GVal failed")
+    data Point(x: int, y: int)
+    assert fromGVal(Point, toGVal(Point(1, 2))) == Just(Point(1, 2))
+
+
+def test_arguments():
+    args = [(nothing, 1), (Just("c"), 3), (Just("z"), 26), (nothing, 2)]
+    assert extractArgs(["a", "b", "c"], args) == (
+        {"a": 1, "c": 3}, [2], {"z": 26}, ["b"],
+    )
+    assert extractArgsDefL([("a", 0), ("b", 0), ("c", 0)], args[:2]) == Right([1, 0, 3])
+    assert extractArgsL(["a"], args) == Left(([2], {"c": 3, "z": 26}, []))
+
+
+def test_hoisting():
+    """A context for text, used by a template for HTML."""
+    output = unIO(newIORef(""))
+    context = easyContext(str, x => modifyIORef(output, (.+x)), {"x": "<"})
+    unIO(runGingerT(
+        hoistContext(Html, .unHtml, context), _template("{{ x }}{% set y = 2 %}{{ y }}")
+    ))
+    assert unIO(readIORef(output)) == "<2"
+
+
+def test_round_trips():
+    time = TimeOfDay(3, 4, 5)
+    zoned = ZonedTime(
+        LocalTime(fromGregorian(-20, 2, 3), time), TimeZone(-90, True, "X")
+    )
+    def ok(tp: T.Any, x: T.Any) -> bool = fromGVal(tp, toGVal(x)) == Just(x)
+    assert ok(LocalTime, zoned.zonedTimeToLocalTime)
+    assert ok(TimeZone, zoned.zonedTimeZone)
+    assert ok(ZonedTime, zoned)
+    assert ok(type str?, "x") and ok(type(None), None)
+    assertProperty(forAll(arbitrary(int), ok$(int)))
+    assertProperty(forAll(arbitrary(bool), ok$(bool)))
+    assertProperty(forAll(arbitrary(str), ok$(str)))
+    assertProperty(forAll(arbitrary(bytes), ok$(bytes)))
+    assertProperty(forAll(arbitrary(type str[]), ok$(type str[])))
+    assertProperty(forAll(
+        arbitrary(Maybe[int]), x => fromGVal(Maybe[int], toGVal(x)) == Just(x)
+    ))
+
+
+def _statements(depth: int) -> Gen[Statement[Unit]] =
+    oneof([simple, *([many_] if depth else [])]) where:
+        text = arbitrary(str).__fmap__(s => LiteralS((), html(s)))
+        simple = oneof([
+            Gen.__pure__(NullS(())),
+            text,
+            *([_statements(depth - 1).__fmap__(ScopedS$(()))] if depth else []),
+        ])
+        many_ = choose((0, 5)).__bind__(
+            n => vectorOf(n, _statements(depth - 1))
+        ).__fmap__(MultiS$(())) if depth else simple
+
+
+def test_optimizing_changes_nothing():
+    context = makeContextText(_ => null)
+    assertProperty(forAll(
+        _statements(3).__fmap__(s => Template(s)),
+        t => runGinger(context, t) == runGinger(context, optimize(t)),
+    ))
+
+
+def test_what_the_optimizer_does():
+    def optimized(source: str) -> T.Any =
+        \fmap(const(()), optimize(_template(source))).templateBody
+
+    assert optimized("a{# - #}b{% if 1 + 1 == 2 %}c{% else %}d{% endif %}") `isinstance` (
+        LiteralS
+    )
+    assert optimized("{{ 2 * 3 }}") == InterpolationS(
+        (), NumberLiteralE((), Scientific(6))
+    )
+    # not if the function could be another one
+    assert not (
+        optimized("{% set product = raw %}{{ 2 * 3 }}").statements[-1].expression
+        `isinstance` NumberLiteralE
+    )
+    # an error is still there
+    assert _result("{{ 1 // 0 }}") `isinstance` Left

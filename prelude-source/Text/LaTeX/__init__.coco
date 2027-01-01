@@ -1,0 +1,24 @@
+r"""
+Text.LaTeX (the HaTeX package): writes documents in LaTeX. What its functions
+make is LaTeX that can't be wrong syntactically, whose text is escaped:
+
+    example = documentclass([a4paper], article) <> document(
+        section("Results"),
+        "We gained 5% & ", textbf("more"), ".",
+        enumerate(item(nothing), "One", item(nothing), "Two"),
+    )
+    unIO(renderFile("example.tex", example))
+
+Put pieces together with <>, or as the arguments of a function; or write them
+one at a time in an @do block of a LaTeXT (see prelude.Text.LaTeX.Base.Writer).
+The modules of prelude.Text.LaTeX.Packages have what LaTeX's packages add, such
+as AMSMath, TikZ (for drawings), Beamer (for slides), and Hyperref, and
+prelude.Text.LaTeX.Base.Parser reads LaTeX.
+"""
+
+from prelude.Text.LaTeX.Base import *  # NOQA (re-exported)
+import prelude.Text.LaTeX.Base as _Base
+
+
+__all__ = ["LaTeX"]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

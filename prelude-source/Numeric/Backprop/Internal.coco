@@ -8,6 +8,7 @@ import itertools as _itertools
 import typing as T
 
 from prelude.base.classes import _is_data, rebuild  # NOQA (private)
+from prelude.base.instances import defines, method
 from prelude.base.types import Maybe
 from prelude.Control.Lens.Fold import toListOf
 from prelude.Control.Lens.Getter import view
@@ -115,12 +116,22 @@ class BVar[A](ADNumber):
 
     def __iter__(self) -> T.Iterator[BVar[T.Any]] = iter(elements(splitBV(self)))
 
+    def __matmul__(self, other: T.Any) -> BVar[T.Any] = _product_of(self, other)
+
+    def __rmatmul__(self, other: T.Any) -> BVar[T.Any] = _product_of(other, self)
+
     def __len__(self) -> int = len(self.primal)  # type: ignore
 
     # (since there's a __len__, but a variable of a number is as true as it is)
     def __bool__(self) -> bool = bool(value(self))
 
     def __repr__(self) -> str = f"BVar({value(self)!r})"
+
+
+def _product_of(x: T.Any, y: T.Any) -> BVar[T.Any]:
+    """x @ y, for prelude.Numeric.LinearAlgebra's vectors and matrices."""
+    from prelude.Numeric.LinearAlgebra.Backprop import product_of
+    return product_of(x, y)
 
 
 def _names(x: T.Any) -> T.List[str] = (
@@ -132,6 +143,7 @@ def _names(x: T.Any) -> T.List[str] = (
 
 case def _with_item:
     type(xs: T.Any, i: T.Any, x: T.Any) -> T.Any
+    case(xs, i, x if xs `defines` "__bpWith__") = method(xs, "__bpWith__")(i, x)
     case(xs `isinstance` T.Mapping, i, x) = type(xs)({**xs, i: x})  # type: ignore
     case(xs, i, x) = rebuild(xs, _replaced(list(xs), i, x))
 

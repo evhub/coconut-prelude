@@ -1,0 +1,110 @@
+"""
+Text.LaTeX.Packages.TikZ.PathBuilder (the HaTeX package): a monad that makes
+paths.
+
+    @do
+    async def triangle() -> PathBuilder[Unit]:
+        await line(pointAtXY(1, 0))
+        await line(pointAtXY(0, 1))
+        return pcycle
+
+    bpath(pointAtXY(0, 0), triangle())
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.State import State, execState, modify
+from prelude.Text.LaTeX.Base.Class import Inline
+from prelude.Text.LaTeX.Packages.TikZ.Syntax import (
+    Circle,
+    Cycle,
+    Ellipse,
+    Grid,
+    GridOption,
+    Line,
+    Node,
+    Rectangle,
+    Start,
+    TPath,
+    TPoint,
+)
+
+
+data PathBuilder[A](pathBuilder: State[TPath, A]) from MonadNewtype[A]:
+    """
+    newtype PathBuilder a = PB {pathBuilder :: State PathState a}
+    """
+
+
+def _then(func: TPath -> TPath) -> PathBuilder[Unit] = PathBuilder(modify(func))
+
+
+#: pcycle :: PathBuilder () -- a line back to the start
+pcycle = _then(Cycle)
+
+
+def line(p: TPoint) -> PathBuilder[Unit] =
+    """
+    line :: TPoint -> PathBuilder ()
+    """
+    _then(Line$(?, p))
+
+
+def rectangle(p: TPoint) -> PathBuilder[Unit] =
+    """
+    rectangle :: TPoint -> PathBuilder ()
+    -- whose other corner is p
+    """
+    _then(Rectangle$(?, p))
+
+
+def circle(r: float) -> PathBuilder[Unit] =
+    """
+    circle :: Double -> PathBuilder ()
+    """
+    _then(Circle$(?, r))
+
+
+def ellipse(r1: float, r2: float) -> PathBuilder[Unit] =
+    """
+    ellipse :: Double -> Double -> PathBuilder ()
+    -- half its width, and half its height
+    """
+    _then(Ellipse$(?, r1, r2))
+
+
+def grid(options: GridOption[], p: TPoint) -> PathBuilder[Unit] =
+    """
+    grid :: [GridOption] -> TPoint -> PathBuilder ()
+    """
+    _then(Grid$(?, options, p))
+
+
+def node(l: Inline) -> PathBuilder[Unit] =
+    """
+    node :: LaTeX -> PathBuilder ()
+    """
+    _then(Node$(?, l))
+
+
+def bpath(p: TPoint, builder: PathBuilder[T.Any]) -> TPath =
+    """
+    bpath :: TPoint -> PathBuilder a -> TPath
+    -- the path that starts at p
+    """
+    execState(builder.unwrap(), Start(p))
+
+
+__all__ = [
+    "bpath",
+    "circle",
+    "ellipse",
+    "grid",
+    "line",
+    "node",
+    "PathBuilder",
+    "pcycle",
+    "rectangle",
+]

@@ -3,7 +3,9 @@
 import typing as T
 
 from prelude.base.types import Just, nothing, Right, Left
-from prelude.base.classes import \fmap, fmapConstFlipped, pure, asTypeOf, empty, mempty
+from prelude.base.classes import (
+    \fmap, fmapConstFlipped, pure, asTypeOf, empty, mempty, seqM,
+)
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, unIO
 from prelude.base.do_notation import do
@@ -473,3 +475,28 @@ def test_empty_errors():
     assert runExceptT(empty <|> throwE("x")) `asTypeOf` Just(1) == Just(Left("x"))
     caught = runCatchT(CatchPure.throwM(ValueError("x")) <|> pure(5) <|> pure(6))
     assert caught `asTypeOf` Just(1) == Just(Right(5))
+
+
+def test_any_number_of_writers():
+    def noted(n: int) = modify((.+n)) `seqM` tlift(Writer.tell([n]))
+    expected = list(range(5000))
+    assert Writer.runWriter(runStateT(mapM_(noted, expected), 0)) == (
+        ((), sum(expected)),
+        expected,
+    )
+
+    @do
+    async def count_to(n: int, last: int) -> Writer.Writer[T.List[int], int]:
+        await Writer.tell([n])
+        return pure(n) if n == last else count_to(n + 1, last)
+
+    counting = count_to(0, 4999)
+    assert Writer.runWriter(counting) == (4999, expected) == counting.runWriter
+    # one that's bound to another can be looked at before the whole is run
+    inner = Writer.tell("a").__bind__(_ => (
+        pure((Writer.tell("b") `seqM` Writer.writer((5, "c"))).runWriter)
+    ))
+    assert Writer.runWriter(inner) == ((5, "bc"), "a")
+    assert Writer.runWriter(Writer.tell("a") `seqM` Writer.listen(Writer.tell("b") `seqM` Writer.tell("c"))) == (
+        ((), "bc"), "abc"
+    )

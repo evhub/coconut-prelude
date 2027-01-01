@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe0484eab
+# __coconut_hash__ = 0x4124e326
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Action.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1662,7 +1662,7 @@ else:  #558 (line in Coconut source)
 def _fill_cache(act: Action[T.Any], fence: Fence[T.Any]) -> Action[T.Any]:  #568 (line in Coconut source)
     return _coconut_tail_call_of((bind))(getLocal(ident), (lambda before: ((bind)(  #569 (line in Coconut source)
         (seqM)(  #571 (line in Coconut source)
-        modifyLocal(_coconut.operator.methodcaller("_replace", depends=())),  #570 (line in Coconut source)
+        modifyLocal(((lambda _coconut_obj: _coconut_obj._replace(depends=())) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", depends=()))),  #570 (line in Coconut source)
         tryAction(act)),  #571 (line in Coconut source)
         (lambda result:  #572 (line in Coconut source)
         (seqM)(  #577 (line in Coconut source)

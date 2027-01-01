@@ -1,0 +1,300 @@
+r"""
+Text.LaTeX.Packages.BibLaTeX (the HaTeX package): references, which are in a
+file for BibTeX (see prelude.Text.BibTeX).
+
+    usepackage(["backend=biber"], biblatex) <> addbibresource("papers.bib")
+
+With documentWithDOIReferences, a document can cite papers by their DOIs, and
+the file of those that it needs is made for it:
+
+    @do
+    async def body() -> ReferenceQueryT[LaTeXT[IO], Unit]:
+        await fromLaTeX("As we know from ")
+        await textc(citeDOI("10.1000/182", "J Doe et al. 1950: Foo"))
+        return fromLaTeX(printbibliography)
+
+    documentWithDOIReferences(masterBibFile("library.bib"), body())
+"""
+
+import hashlib
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.classes import \fmap, \lift, asActionOf, liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.io import writeFile
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, error
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, tell
+from prelude.Data.Maybe import listToMaybe
+import prelude.Text.BibTeX.Format as _Format
+import prelude.Text.BibTeX.Parse as _Parse
+from prelude.Text.BibTeX.Entry import Entry
+from prelude.Text.LaTeX.Base.Class import Inline, comm0, raw
+from prelude.Text.LaTeX.Base.Commands import document, footnote
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    LaTeXC,
+    TeXComm,
+    TeXEmpty,
+    TeXRaw,
+    joined,
+    liftListL,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Writer import LaTeXT, asLaTeXT, textell
+from prelude.Text.Parsec import parseFromFile
+
+
+#: biblatex :: PackageName
+biblatex = "biblatex"
+
+
+def addbibresource(path: str) -> LaTeX =
+    """
+    addbibresource :: LaTeXC l => FilePath -> l
+    """
+    TeXComm("addbibresource", (FixArg(TeXRaw(path)),))
+
+
+#: printbibliography :: LaTeXC l => l
+printbibliography = comm0("printbibliography")
+
+
+# Citing papers by their DOIs:
+
+
+#: type PlainDOI = String
+type PlainDOI = str
+
+
+data DOIReference(doi: str, synopsis: LaTeX):
+    """
+    data DOIReference = DOIReference {_referenceDOI :: PlainDOI, _referenceSynopsis :: LaTeX}
+    -- two are equal if their DOIs are
+    """
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` DOIReference and self.doi == other.doi
+    )
+
+    def __hash__(self) -> int = hash(self.doi)
+
+
+union CitationFlavour:
+    """
+    data CitationFlavour = Flavour_cite | Flavour_textcite | Flavour_Textcite
+    """
+    data Flavour_cite()
+    data Flavour_textcite()
+    data Flavour_Textcite()
+
+
+#: What a reference is replaced by
+type _Citing = (DOIReference, CitationFlavour) -> LaTeXT[T.Any, Unit]
+
+
+data _Part(references: DOIReference[], written: _Citing -> LaTeXT[T.Any, Unit]):
+    """Part of a document, which is written once it's known what's cited where."""
+
+
+class _Parts(Rope):
+    """A document, in parts."""
+    _empty = _Part((), const(textell(TeXEmpty())))
+
+
+case def _parts_of:
+    type(w: T.Any) -> _Part[]
+    case(w `isinstance` _Parts) = list(w.chunks())
+    case(_) = []
+
+
+def _all_of(parts: _Part[], citing: _Citing) -> LaTeXT[T.Any, Unit] = (
+    asLaTeXT(traverse(.written(citing), parts)).__fmap__(const(()))
+)
+
+
+data ReferenceQueryT[M, A](
+    runReferenceQueryT: WriterT[_Parts, M, A],
+) from LaTeXC, TransNewtype[A]:
+    """
+    newtype ReferenceQueryT r m a = ReferenceQueryT {runReferenceQueryT :: m ([r], a, (r -> CitationFlavour -> m ()) -> m ())}
+    -- an action that writes a document with citations, in the monad m, which is a
+    --  LaTeXT: a MonadTrans, MonadIO, and LaTeXC
+    """
+
+    @staticmethod
+    def __fromLaTeX__(l: LaTeX) -> ReferenceQueryT[T.Any, Unit] = _wrote(
+        _Part((), const(textell(l)))
+    )
+
+    @staticmethod
+    def __fromString__(s: str) -> ReferenceQueryT[T.Any, Unit] =
+        ReferenceQueryT.__fromLaTeX__(toLaTeXC(s))
+
+    @staticmethod
+    def __liftListL__(
+        func: LaTeX[] -> LaTeX,
+        ls: T.Any[],
+    ) -> ReferenceQueryT[T.Any, Unit] = traverse(_parts, ls).__bind__(
+        pieces => _wrote(
+            _Part(
+                [r for parts in pieces for part in parts for r in part.references],
+                citing => liftListL(func, map(_all_of$(?, citing), pieces)),
+            )
+        )
+    )
+
+    def __mappend__(self, other: T.Any) -> ReferenceQueryT[M, T.Any] =
+        self.__bind__(const(_as_query(other)))
+
+    @staticmethod
+    def __mempty__() -> ReferenceQueryT[T.Any, Unit] = _null
+
+
+def _wrote(part: _Part) -> ReferenceQueryT[T.Any, Unit] = ReferenceQueryT(
+    tell(_Parts(part))
+)
+
+
+_null: ReferenceQueryT[T.Any, Unit] = ReferenceQueryT(
+    WriterT(pure(((), _Parts(_Parts._empty))))
+)
+
+
+def _as_query(m: T.Any) -> ReferenceQueryT[T.Any, T.Any] = (
+    T.cast(T.Any, toLaTeXC(m)) `asActionOf` _null
+)
+
+
+def _parts(m: T.Any) -> ReferenceQueryT[T.Any, _Part[]] =
+    """What an action would have written."""
+    (
+        lift(fmap(_parts_of <.. .[1], runWriterT(_as_query(m).runReferenceQueryT)))
+        `asActionOf` _null
+    )
+
+
+def citeDOI(doi: str, synopsis: Inline) -> ReferenceQueryT[T.Any, Unit] =
+    """
+    citeDOI :: PlainDOI -> String -> ReferenceQueryT DOIReference m ()
+    -- the second is for if the paper isn't found, such as "J Doe et al. 1950: Investigation of Foo"
+    """
+    _wrote(_Part([ref], citing => citing(ref, Flavour_cite()))) where:
+        ref = DOIReference(doi, toLaTeXC(synopsis))
+
+
+def _flavored(
+    flavour: CitationFlavour,
+    m: ReferenceQueryT[T.Any, Unit],
+) -> ReferenceQueryT[T.Any, Unit] = _parts(m).__bind__(
+    parts => _wrote(
+        _Part(
+            [r for part in parts for r in part.references],
+            citing => _all_of(parts, (ref, _) => citing(ref, flavour)),
+        )
+    )
+)
+
+
+#: textc :: ReferenceQueryT DOIReference m () -> ReferenceQueryT DOIReference m ()
+#: -- for a citation that's part of a sentence: \textcite
+textc = _flavored$(Flavour_textcite())
+
+#: textC :: ReferenceQueryT DOIReference m () -> ReferenceQueryT DOIReference m ()
+#: -- one that starts a sentence: \Textcite
+textC = _flavored$(Flavour_Textcite())
+
+
+@do
+async def applyDOIReferenceResolves(
+    resolver: DOIReference -> T.Any,
+    content: ReferenceQueryT[T.Any, Unit],
+) -> LaTeXT[T.Any, (T.Dict[DOIReference, Entry]; LaTeXT[T.Any, Unit])]:
+    """
+    applyDOIReferenceResolves :: (MonadIO m, LaTeXC (m ())) => (DOIReference -> m (Maybe BibTeX.T)) ->
+        ReferenceQueryT DOIReference m () -> m (Map DOIReference BibTeX.T, m ())
+    -- the references that the resolver finds, and the document with its citations
+    """
+    _, written = await asLaTeXT(runWriterT(_as_query(content).runReferenceQueryT))
+    parts = _parts_of(written)
+    references = list({r: None for part in parts for r in part.references})
+    resolved = await asLaTeXT(traverse(resolver, references))
+    found = {r: mx.x for r, mx in zip(references, resolved) if mx `isinstance` Just}
+    return pure((found, _all_of(parts, _cited$(found))))
+
+
+def _cited(
+    found: T.Dict[DOIReference, Entry],
+    ref: DOIReference,
+    flavour: CitationFlavour,
+) -> LaTeXT[T.Any, Unit] = textell(
+    TeXComm(
+        type(flavour).__name__.removeprefix("Flavour_"),
+        (FixArg(raw(found[ref].identifier)),),
+    ) if ref in found else footnote(
+        joined([ref.synopsis, TeXRaw(". DOI:"), toLaTeXC(ref.doi)])
+    )
+)
+
+
+@do
+async def documentWithDOIReferences(
+    resolver: DOIReference -> T.Any,
+    content: ReferenceQueryT[T.Any, Unit],
+) -> LaTeXT[T.Any, Unit]:
+    """
+    documentWithDOIReferences :: (MonadIO m, LaTeXC (m ())) => (DOIReference -> m (Maybe BibTeX.T)) ->
+        ReferenceQueryT DOIReference m () -> m ()
+    -- a whole document, whose references are looked up with the resolver, and written
+    --  to a file whose name is their hash
+    """
+    found, body = await applyDOIReferenceResolves(resolver, content)
+    entries = "".join(
+        _Format.entry(found[r]) + "\n" for r in sorted(found, key=.doi)
+    )
+    name = hashlib.sha256(entries.encode("utf-8")).hexdigest()[:16] + ".bib"
+    await liftIO(writeFile(name, entries))
+    await addbibresource(name)
+    return document(body)
+
+
+case def _with_doi:
+    type(doi: str, parsed: Either[T.Any, Entry[]]) -> Maybe[Entry]
+    case(doi, Right(entries)) = listToMaybe([
+        entry for entry in entries
+        if ("doi", doi.lower()) in [
+            (name, value.lower()) for name, value in entry.fields
+        ]
+    ])
+    case(_, Left(err)) = error(str(err))
+
+
+def masterBibFile(path: str) -> (DOIReference -> T.Any) =
+    """
+    masterBibFile :: MonadIO m => FilePath -> (DOIReference -> m (Maybe BibTeX.T))
+    -- a resolver that looks for the doi fields of a file's references
+    """
+    ref => liftIO(parseFromFile(_Parse.file, path).__fmap__(_with_doi$(ref.doi)))
+
+
+__all__ = [
+    "addbibresource",
+    "applyDOIReferenceResolves",
+    "biblatex",
+    "CitationFlavour",
+    "citeDOI",
+    "documentWithDOIReferences",
+    "DOIReference",
+    "Flavour_cite",
+    "Flavour_Textcite",
+    "Flavour_textcite",
+    "masterBibFile",
+    "PlainDOI",
+    "printbibliography",
+    "ReferenceQueryT",
+    "textC",
+    "textc",
+]

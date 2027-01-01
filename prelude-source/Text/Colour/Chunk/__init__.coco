@@ -1,0 +1,478 @@
+"""
+Text.Colour.Chunk: pieces of text with a style, from the safe-coloured-text
+package. Text.Colour has the overview.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Read
+from prelude.Text.Colour.Capabilities import (
+    TerminalCapabilities,
+    With24BitColours,
+    With8BitColours,
+    With8Colours,
+)
+from prelude.Text.Colour.Code import (
+    Background,
+    Black,
+    Blinking,
+    Blue,
+    BoldIntensity,
+    Bright,
+    ColourIntensity,
+    ConsoleIntensity,
+    ConsoleLayer,
+    Cyan,
+    DoubleUnderline,
+    Dull,
+    FaintIntensity,
+    Foreground,
+    Green,
+    Magenta,
+    NoBlinking,
+    NoUnderline,
+    RapidBlinking,
+    Red,
+    renderCSI,
+    Reset,
+    Set24BitColour,
+    Set8BitColour,
+    SetBlinking,
+    SetColour,
+    SetConcealed,
+    SetConsoleIntensity,
+    SetItalic,
+    SetOverlined,
+    SetStrikethrough,
+    SetSwapForegroundBackground,
+    SetUnderlining,
+    SGR,
+    SingleUnderline,
+    SlowBlinking,
+    TerminalColour,
+    Underlining,
+    White,
+    Yellow,
+)
+
+
+@deriving(Read)
+union Colour:
+    """
+    data Colour = Colour8 ColourIntensity TerminalColour | Colour8Bit Word8 | Colour24Bit Word8 Word8 Word8
+    """
+
+    data Colour8(intensity: ColourIntensity, colour: TerminalColour)
+    data Colour8Bit(n: int)
+    data Colour24Bit(red: int, green: int, blue: int)
+
+
+case def colourSGR:
+    """
+    colourSGR :: TerminalCapabilities -> ConsoleLayer -> Colour -> Maybe SGR
+    -- None if the terminal can't show it
+    """
+    type(tc: TerminalCapabilities, layer: ConsoleLayer, colour: Colour) -> SGR?
+    case(tc, layer, Colour8(intensity, c) if tc >= With8Colours()) = SetColour(
+        intensity, layer, c
+    )
+    case(tc, layer, Colour8Bit(n) if tc >= With8BitColours()) = Set8BitColour(layer, n)
+    case(tc, layer, Colour24Bit(r, g, b) if tc >= With24BitColours()) = Set24BitColour(
+        layer, r, g, b
+    )
+    case(_, _, _) = None
+
+
+def plainColour(tc: TerminalCapabilities, colour: Colour) -> bool =
+    """
+    plainColour :: TerminalCapabilities -> Colour -> Bool
+    -- whether the terminal shows it as no colour at all
+    """
+    colourSGR(tc, Foreground(), colour) is None
+
+
+@deriving(Read)
+data ChunkStyle(
+    italic: bool? = None,
+    strikethrough: bool? = None,
+    swapForegroundBackground: bool? = None,
+    concealed: bool? = None,
+    overlined: bool? = None,
+    consoleIntensity: ConsoleIntensity? = None,
+    underlining: Underlining? = None,
+    blinking: Blinking? = None,
+    foreground: Colour? = None,
+    background: Colour? = None,
+    hyperlink: str? = None,
+):
+    """
+    data ChunkStyle = ChunkStyle {chunkStyleItalic :: Maybe Bool, ...}
+    -- None for what isn't said, which is then as the terminal has it
+    """
+
+
+noStyle = ChunkStyle()
+
+
+def styleSGR(tc: TerminalCapabilities, style: ChunkStyle) -> SGR[] =
+    """
+    styleSGR :: TerminalCapabilities -> ChunkStyle -> [SGR]
+    -- what to change for it
+    """
+    [sgr for sgr in (
+        *(
+            None if getattr(style, name) is None else change(getattr(style, name))
+            for name, change in _CHANGES.items()
+        ),
+        *(
+            None if colour is None else colourSGR(tc, layer, colour)
+            for layer, colour in layers
+        ),
+    ) if sgr is not None] where:
+        layers: (ConsoleLayer; Colour?)[] = [
+            (Foreground(), style.foreground),
+            (Background(), style.background),
+        ]
+
+
+# (in the order that Haskell writes them)
+_CHANGES: dict[str, T.Any -> SGR] = {
+    "italic": SetItalic,
+    "strikethrough": SetStrikethrough,
+    "swapForegroundBackground": SetSwapForegroundBackground,
+    "concealed": SetConcealed,
+    "overlined": SetOverlined,
+    "underlining": SetUnderlining,
+    "blinking": SetBlinking,
+    "consoleIntensity": SetConsoleIntensity,
+}
+
+
+def plainStyle(tc: TerminalCapabilities, style: ChunkStyle) -> bool =
+    """
+    plainStyle :: TerminalCapabilities -> ChunkStyle -> Bool
+    -- whether it makes no difference
+    """
+    style.hyperlink is None and not styleSGR(tc, style)
+
+
+@deriving(Read)
+data Chunk(text: str, style: ChunkStyle = noStyle):
+    """
+    data Chunk = Chunk {chunkText :: Text, chunkStyle :: ChunkStyle}
+    """
+
+    @staticmethod
+    def __fromString__(text: str) -> Chunk = Chunk(text)
+
+    def _but(self, **changes: T.Any) -> Chunk =
+        Chunk(self.text, self.style._replace(**changes))
+
+
+# (Haskell's strings can be Chunks, so all of these functions take a str for one without a style)
+type _Chunk = Chunk | str
+
+
+def chunk(text: str) -> Chunk =
+    """
+    chunk :: Text -> Chunk
+    -- without any style
+    """
+    Chunk(text)
+
+
+case def _as_chunk:
+    type(c: _Chunk) -> Chunk
+    case(c `isinstance` str) = Chunk(c)
+    case(c) = c
+
+
+def chunkWidth(c: _Chunk) -> int =
+    """
+    chunkWidth :: Chunk -> Int
+    """
+    len(_as_chunk(c).text)
+
+
+def plainChunk(tc: TerminalCapabilities, c: _Chunk) -> bool =
+    """
+    plainChunk :: TerminalCapabilities -> Chunk -> Bool
+    """
+    plainStyle(tc, _as_chunk(c).style)
+
+
+def renderChunkText(tc: TerminalCapabilities, c: _Chunk) -> str =
+    """
+    renderChunkText :: TerminalCapabilities -> Chunk -> Text
+    """
+    (
+        text if plainStyle(tc, style)
+        else (
+            (_link(style.hyperlink) if style.hyperlink is not None else "")
+            + renderCSI(styleSGR(tc, style))
+            + text
+            + renderCSI([Reset()])
+            + (_link("") if style.hyperlink is not None else "")
+        )
+    ) where:
+        text, style = _as_chunk(c)
+
+
+def _link(url: str) -> str = f"\x1b]8;;{url}\x1b\\"
+
+
+def renderChunksText(tc: TerminalCapabilities, chunks: _Chunk$[]) -> str =
+    """
+    renderChunksText :: Foldable f => TerminalCapabilities -> f Chunk -> Text
+    """
+    (
+        chunks
+        |> map$(renderChunkText$(tc))
+        |> "".join
+    )
+
+
+def renderChunkUtf8BS(tc: TerminalCapabilities, c: _Chunk) -> bytes =
+    """
+    renderChunkUtf8BS :: TerminalCapabilities -> Chunk -> ByteString
+    """
+    renderChunkText(tc, c).encode("utf-8")
+
+
+def renderChunksUtf8BS(tc: TerminalCapabilities, chunks: _Chunk$[]) -> bytes =
+    """
+    renderChunksUtf8BS :: Foldable f => TerminalCapabilities -> f Chunk -> ByteString
+    """
+    renderChunksText(tc, chunks).encode("utf-8")
+
+
+def unlinesChunks(liness: _Chunk$[]$[]) -> Chunk[] =
+    """
+    unlinesChunks :: [[Chunk]] -> [Chunk]
+    -- lines, with a newline after each
+    """
+    [_as_chunk(c) for line in liness for c in (*line, "\n")]
+
+
+def unwordsChunks(wordss: _Chunk$[]$[]) -> Chunk[] =
+    """
+    unwordsChunks :: [[Chunk]] -> [Chunk]
+    -- with a space between each two
+    """
+    [
+        _as_chunk(c)
+        for i, word in enumerate(wordss)
+        for c in (*([" "] if i else []), *word)
+    ]
+
+
+# What changes a chunk's style:
+
+
+def fore(colour: Colour, c: _Chunk) -> Chunk =
+    """
+    fore :: Colour -> Chunk -> Chunk
+    """
+    _as_chunk(c)._but(foreground=colour)
+
+
+def back(colour: Colour, c: _Chunk) -> Chunk =
+    """
+    back :: Colour -> Chunk -> Chunk
+    """
+    _as_chunk(c)._but(background=colour)
+
+
+def bold(c: _Chunk) -> Chunk =
+    """
+    bold :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(consoleIntensity=BoldIntensity())
+
+
+def faint(c: _Chunk) -> Chunk =
+    """
+    faint :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(consoleIntensity=FaintIntensity())
+
+
+def italic(c: _Chunk) -> Chunk =
+    """
+    italic :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(italic=True)
+
+
+def strikethrough(c: _Chunk) -> Chunk =
+    """
+    strikethrough :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(strikethrough=True)
+
+
+def swapForegroundBackground(c: _Chunk) -> Chunk =
+    """
+    swapForegroundBackground :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(swapForegroundBackground=True)
+
+
+def concealed(c: _Chunk) -> Chunk =
+    """
+    concealed :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(concealed=True)
+
+
+def overlined(c: _Chunk) -> Chunk =
+    """
+    overlined :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(overlined=True)
+
+
+def underline(c: _Chunk) -> Chunk =
+    """
+    underline :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(underlining=SingleUnderline())
+
+
+def doubleUnderline(c: _Chunk) -> Chunk =
+    """
+    doubleUnderline :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(underlining=DoubleUnderline())
+
+
+def noUnderline(c: _Chunk) -> Chunk =
+    """
+    noUnderline :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(underlining=NoUnderline())
+
+
+def slowBlinking(c: _Chunk) -> Chunk =
+    """
+    slowBlinking :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(blinking=SlowBlinking())
+
+
+def rapidBlinking(c: _Chunk) -> Chunk =
+    """
+    rapidBlinking :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(blinking=RapidBlinking())
+
+
+def noBlinking(c: _Chunk) -> Chunk =
+    """
+    noBlinking :: Chunk -> Chunk
+    """
+    _as_chunk(c)._but(blinking=NoBlinking())
+
+
+def hyperlink(url: str, c: _Chunk) -> Chunk =
+    """A chunk that leads to url, in terminals that have links."""
+    _as_chunk(c)._but(hyperlink=url)
+
+
+# The colours:
+
+black: Colour = Colour8(Dull(), Black())
+red: Colour = Colour8(Dull(), Red())
+green: Colour = Colour8(Dull(), Green())
+yellow: Colour = Colour8(Dull(), Yellow())
+blue: Colour = Colour8(Dull(), Blue())
+magenta: Colour = Colour8(Dull(), Magenta())
+cyan: Colour = Colour8(Dull(), Cyan())
+white: Colour = Colour8(Dull(), White())
+brightBlack: Colour = Colour8(Bright(), Black())
+brightRed: Colour = Colour8(Bright(), Red())
+brightGreen: Colour = Colour8(Bright(), Green())
+brightYellow: Colour = Colour8(Bright(), Yellow())
+brightBlue: Colour = Colour8(Bright(), Blue())
+brightMagenta: Colour = Colour8(Bright(), Magenta())
+brightCyan: Colour = Colour8(Bright(), Cyan())
+brightWhite: Colour = Colour8(Bright(), White())
+
+
+def colour256(n: int) -> Colour =
+    """
+    colour256 :: Word8 -> Colour
+    -- one of the 256 that most terminals number in the same way
+    """
+    Colour8Bit(n)
+
+
+def colourRGB(r: int, g: int, b: int) -> Colour =
+    """
+    colourRGB :: Word8 -> Word8 -> Word8 -> Colour
+    """
+    Colour24Bit(r, g, b)
+
+
+color256 = colour256
+colorRGB = colourRGB
+
+
+__all__ = [
+    "back",
+    "black",
+    "blue",
+    "bold",
+    "brightBlack",
+    "brightBlue",
+    "brightCyan",
+    "brightGreen",
+    "brightMagenta",
+    "brightRed",
+    "brightWhite",
+    "brightYellow",
+    "Chunk",
+    "chunk",
+    "ChunkStyle",
+    "chunkWidth",
+    "color256",
+    "colorRGB",
+    "Colour",
+    "Colour24Bit",
+    "colour256",
+    "Colour8",
+    "Colour8Bit",
+    "colourRGB",
+    "colourSGR",
+    "concealed",
+    "cyan",
+    "doubleUnderline",
+    "faint",
+    "fore",
+    "green",
+    "hyperlink",
+    "italic",
+    "magenta",
+    "noBlinking",
+    "noStyle",
+    "noUnderline",
+    "overlined",
+    "plainChunk",
+    "plainColour",
+    "plainStyle",
+    "rapidBlinking",
+    "red",
+    "renderChunksText",
+    "renderChunksUtf8BS",
+    "renderChunkText",
+    "renderChunkUtf8BS",
+    "slowBlinking",
+    "strikethrough",
+    "styleSGR",
+    "swapForegroundBackground",
+    "underline",
+    "unlinesChunks",
+    "unwordsChunks",
+    "white",
+    "yellow",
+]

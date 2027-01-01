@@ -1,0 +1,165 @@
+"""
+Text.LaTeX.Packages.Acronym (the HaTeX package): acronyms, which are written
+out the first time.
+"""
+
+import typing as T
+
+from prelude.Text.LaTeX.Base.Class import comm0, command, environment, Inline, raw
+from prelude.Text.LaTeX.Base.Internal import FixArg, LaTeX, OptArg, TeXComm, toLaTeXC
+from prelude.Text.LaTeX.Base.Writer import LaTeXT, textell
+
+
+#: pacronym :: PackageName
+pacronym = "acronym"
+
+#: footnote, nohyperlinks, ... :: LaTeXC l => l -- its options
+footnote = raw("footnote")
+nohyperlinks = raw("nohyperlinks")
+printonlyused = raw("printonlyused")
+withpage = raw("withpage")
+smaller = raw("smaller")
+dua = raw("dua")
+nolist = raw("nolist")
+
+
+data Acronym(acronymLabel: str):
+    """
+    newtype Acronym = Acronym {acronymLabel :: String}
+    """
+
+
+def _using(name: str) -> (Acronym -> LaTeX) = (
+    acronym => TeXComm(name, (FixArg(toLaTeXC(acronym.acronymLabel)),))
+)
+
+
+#: ac, acf, ... :: LaTeXC l => Acronym -> l -- the acronym: as it should be the first time it's used and after
+#:  that, in full, short, long, in the plural, ...; those ending in _ (Haskell's ') don't count as using it
+ac = _using("ac")
+acf = _using("acf")
+acs = _using("acs")
+acl = _using("acl")
+acp = _using("acp")
+acfp = _using("acfp")
+acsp = _using("acsp")
+aclp = _using("aclp")
+acfi = _using("acfi")
+acsu = _using("acsu")
+aclu = _using("aclu")
+iac = _using("iac")
+iac2 = _using("Iac")
+ac_ = _using("ac*")
+acf_ = _using("acf*")
+acs_ = _using("acs*")
+acl_ = _using("acl*")
+acp_ = _using("acp*")
+acfp_ = _using("acfp*")
+acsp_ = _using("acsp*")
+aclp_ = _using("aclp*")
+acfi_ = _using("acfi*")
+acsu_ = _using("acsu*")
+aclu_ = _using("aclu*")
+iac_ = _using("iac*")
+iac2_ = _using("Iac*")
+acused = _using("acused")
+
+#: acresetall :: LaTeXC l => l
+acresetall = comm0("acresetall")
+
+#: acroextra :: LaTeXC l => l -> l
+acroextra = command("acroextra")
+
+#: acronym :: LaTeXC l => l -> l -- the list of acronyms
+acronym = environment("acronym")
+
+
+def acro(name: str, short: Inline, long: Inline) -> (LaTeX; Acronym) =
+    """
+    acro :: LaTeXC l => String -> l -> l -> (l, Acronym)
+    -- declares an acronym, which the second result is for using
+    """
+    (
+        TeXComm(
+            "acro",
+            (FixArg(toLaTeXC(name)), OptArg(toLaTeXC(short)), FixArg(toLaTeXC(long))),
+        ),
+        Acronym(name),
+    )
+
+
+def acro_(name: str, long: Inline) -> (LaTeX; Acronym) =
+    """
+    acro' :: LaTeXC l => String -> l -> (l, Acronym)
+    -- the same, for one whose name is how it's written
+    """
+    (
+        TeXComm("acro", (FixArg(toLaTeXC(name)), FixArg(toLaTeXC(long)))),
+        Acronym(name),
+    )
+
+
+def acroM(name: str, short: Inline, long: Inline) -> LaTeXT[T.Any, Acronym] =
+    """
+    acroM :: Monad m => String -> LaTeXT m () -> LaTeXT m () -> LaTeXT m Acronym
+    """
+    _declared(*acro(name, short, long))
+
+
+def acroM_(name: str, long: Inline) -> LaTeXT[T.Any, Acronym] =
+    """
+    acroM' :: Monad m => String -> LaTeXT m () -> LaTeXT m Acronym
+    """
+    _declared(*acro_(name, long))
+
+
+def _declared(l: LaTeX, name: Acronym) -> LaTeXT[T.Any, Acronym] = textell(l).__fmap__(
+    const(name)
+)
+
+
+__all__ = [
+    "ac",
+    "ac_",
+    "acf",
+    "acf_",
+    "acfi",
+    "acfi_",
+    "acfp",
+    "acfp_",
+    "acl",
+    "acl_",
+    "aclp",
+    "aclp_",
+    "aclu",
+    "aclu_",
+    "acp",
+    "acp_",
+    "acresetall",
+    "acro",
+    "acro_",
+    "acroextra",
+    "acroM",
+    "acroM_",
+    "acronym",
+    "Acronym",
+    "acs",
+    "acs_",
+    "acsp",
+    "acsp_",
+    "acsu",
+    "acsu_",
+    "acused",
+    "dua",
+    "footnote",
+    "iac",
+    "iac2",
+    "iac2_",
+    "iac_",
+    "nohyperlinks",
+    "nolist",
+    "pacronym",
+    "printonlyused",
+    "smaller",
+    "withpage",
+]

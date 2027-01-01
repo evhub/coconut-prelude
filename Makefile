@@ -1,12 +1,17 @@
 # the version of Coconut that everything is compiled, formatted, and checked with; a new one
 # can format or check things differently, so raise it along with whatever that changes
-COCONUT_VERSION = 3.4.0.post0.dev141
+COCONUT_VERSION = 3.4.0.post0.dev142
 
 # target, --strict, and --pure come from [tool.coconut] in pyproject.toml
 COCONUT = coconut "prelude-source" prelude --jobs sys
 
 # Pyright needs more memory for all of the modules than Node's default limit
 export NODE_OPTIONS := --max-old-space-size=12288 $(NODE_OPTIONS)
+
+# Pyright sometimes crashes ("Debug Failure. False expression: ..."), which says nothing
+# about the code, so only then is it run again; what it finds always counts
+PYRIGHT_LOG = .pyright.log
+CRASHED = An internal error occurred while type checking
 
 .PHONY: all
 all: test docs
@@ -18,8 +23,11 @@ setup:
 
 # compile and type check with Pyright
 .PHONY: build
+build: SHELL = bash -o pipefail
 build:
-	$(COCONUT) --pyright
+	$(COCONUT) --pyright 2>&1 | tee $(PYRIGHT_LOG) || { \
+		grep -q "$(CRASHED)" $(PYRIGHT_LOG) && $(COCONUT) --pyright; \
+	}
 	touch prelude/py.typed
 
 # compile without type checking

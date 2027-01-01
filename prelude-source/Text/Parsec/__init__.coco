@@ -34,6 +34,7 @@ or, with do notation, where expr is then a parser rather than a function,
         ...
 """
 
+import re as _re
 import typing as T
 
 from prelude.base.classes import Monadic, asTypeOf
@@ -793,6 +794,30 @@ def tokenPrim[A](
     --  one's position, this token, and the ones after it
     """
     _Prim(_token$(showTok, (pos, toks, i) => nextPos(pos, toks[i], toks[i + 1 :]), test))
+
+
+def _matching(pattern: str, *expected: str) -> Parsec[str] =
+    """
+    Whatever a (Python) regular expression matches here, all at once, which is
+    much faster than a character at a time; if it doesn't match, nothing is
+    consumed, and what was expected is in the message.
+    """
+    _Prim(_matched$(_re.compile(pattern, _re.DOTALL), tuple(map(Expect, expected))))
+
+
+def _matched(
+    pattern: _re.Pattern[str],
+    expected: T.Tuple[Message, ...],
+    st: _State,
+    idx: int,
+) -> _Reply:
+    found = pattern.match(st.inp, idx - st.base)
+    if found is not None:
+        end = found.end() + st.base
+        return _Ok(found.group(), end, st, _unknown(end, st))
+    at = idx - st.base
+    here = _show_token(st.inp[at]) if at < len(st.inp) else ""
+    return _Error(_Err(idx, (SysUnExpect(here), *expected), st), False)
 
 
 def string_(s: str) -> Parsec =

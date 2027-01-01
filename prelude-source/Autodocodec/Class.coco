@@ -1,0 +1,297 @@
+"""
+Autodocodec.Class: which codec a type has.
+"""
+
+import collections.abc as _abc
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Just, Maybe, nothing, Ordering
+from prelude.Autodocodec.Codec import (
+    bimapCodec,
+    boolCodec,
+    boundedIntegralCodec,
+    Codec,
+    CodecOf,
+    dimapCodec,
+    disjointEitherCodec,
+    floatCodec,
+    integerCodec,
+    JSONCodec,
+    JSONObjectCodec,
+    listCodec,
+    mapCodec,
+    matchChoicesCodec,
+    maybeCodec,
+    naturalCodec,
+    nonEmptyCodec,
+    nullCodec,
+    ObjectOfCodec,
+    optionalCodec,
+    optionalFieldOrNullWith,
+    optionalFieldOrNullWithDefaultWith,
+    optionalFieldOrNullWithOmittedDefaultWith,
+    optionalFieldWith,
+    optionalFieldWithDefaultWith,
+    optionalFieldWithOmittedDefaultWith,
+    requiredFieldWith,
+    rmapCodec,
+    scientificCodec,
+    shownBoundedEnumCodec,
+    textCodec,
+    unsafeCodecViaAesonString,
+    valueCodec,
+    vectorCodec,
+)
+from prelude.Data.Aeson import Number, parseJSON, toJSON, Value
+from prelude.Data.DList import DList, fromList as dlist_from_list
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Sequence import fromList as seq_from_list, Seq
+from prelude.Data.Time import (
+    Day,
+    DiffTime,
+    LocalTime,
+    NominalDiffTime,
+    TimeOfDay,
+    UTCTime,
+    ZonedTime,
+)
+from prelude.Numeric.Natural import Natural
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+type _AnyCodec = Codec[T.Any, T.Any]
+
+
+def codec[A](tp: TypeForm[A]) -> JSONCodec[A] =
+    """
+    codec :: HasCodec value => JSONCodec value
+    -- a type defines its own as a static __codec__ (which is given the type's
+    --  arguments, if it has any)
+    """
+    _codec(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+def objectCodec[A](tp: TypeForm[A]) -> JSONObjectCodec[A] =
+    """
+    objectCodec :: HasObjectCodec object => JSONObjectCodec object
+    -- a type defines its own as a static __objectCodec__, which makes its
+    --  fields easy to put into another object
+    """
+    (
+        CodecOf(tp, _own$("__objectCodec__"))
+        if type_parts(tp)[0] `defines` "__objectCodec__"
+        else _has_none("HasObjectCodec", "__objectCodec__", tp)
+    )
+
+
+@memoize(1024)
+def _own(name: str, tp: T.Any) -> _AnyCodec = method(origin, name)(*args) where:
+    origin, args = type_parts(tp)
+
+
+def _has_none(cls: str, name: str, tp: T.Any) -> T.NoReturn:
+    raise TypeError(
+        f"no {cls} instance for {getattr(tp, "__name__", None) or repr(tp)} (which a static {name} would be)"
+    )
+
+
+_AS_TEXT = (Day, LocalTime, UTCTime, TimeOfDay, ZonedTime)
+
+
+case def _codec:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> _AnyCodec
+    case(origin, _, tp if origin `defines` "__codec__") = CodecOf(tp, _own$("__codec__"))
+    case(==bool, _, _) = boolCodec
+    case(==int, _, _) = integerCodec
+    case(==str, _, _) = textCodec
+    case(==float, _, _) = floatCodec
+    case(==Scientific, _, _) = scientificCodec
+    case(==Value, _, _) = valueCodec
+    case(origin, _, _ if origin is T.Any or origin is object) = bimapCodec(
+        parseJSON$(T.Any), toJSON, valueCodec
+    )
+    case(origin, _, _ if origin is None or origin is type(None)) = dimapCodec(
+        const(None), const(()), nullCodec
+    )
+    case(==T.Union, args, _) = _of_union(
+        [arg for arg in args if arg is not type(None)], type(None) in args
+    )
+    case(==Maybe, args, _) = maybeCodec(_argument(args))
+    case(==Either, (left, right), _) = disjointEitherCodec(
+        ObjectOfCodec(None, requiredField("Left", left)),
+        ObjectOfCodec(None, requiredField("Right", right)),
+    )
+    case(==Ordering, _, _) = shownBoundedEnumCodec(Ordering)
+    case(==tuple, (elem, ==...), _) = vectorCodec(codec(elem))
+    case(==tuple, ==(), ==tuple) = vectorCodec(codec(T.Any))
+    case(origin, args, _ if origin in _LISTS) = listCodec(_argument(args))
+    case(origin, args, _ if origin in _SETS) = dimapCodec(
+        frozenset, sorted, vectorCodec(_argument(args))
+    )
+    case(==Seq, args, _) = dimapCodec(
+        seq_from_list, toList, vectorCodec(_argument(args))
+    )
+    case(==DList, args, _) = dimapCodec(
+        dlist_from_list, toList, vectorCodec(_argument(args))
+    )
+    case(==NonEmpty, args, _) = nonEmptyCodec(_argument(args))
+    case(origin, args, _ if origin in _MAPPINGS) = (
+        rmapCodec(frozendict, T.cast(_AnyCodec, mapCodec(codec(value), key)))
+        if origin is frozendict
+        else mapCodec(codec(value), key)
+    ) where:
+        key, value = args or (str, T.Any)
+    case(==Natural, _, _) = naturalCodec
+    case(origin, _, _ if _is_subclass(origin, FixedInt)) = boundedIntegralCodec(origin)
+    case(origin, _, _ if origin in _AS_TEXT) = unsafeCodecViaAesonString(
+        origin, origin.__name__
+    )
+    case(
+        origin,
+        _,
+        _,
+        if origin in (NominalDiffTime, DiffTime)
+    ) = T.cast(T.Any, bimapCodec)(
+        n => parseJSON(origin, Number(n)),
+        x => T.cast(Number, toJSON(x)).n,
+        scientificCodec,
+    )
+    case(_, _, tp) = _has_none("HasCodec", "__codec__", tp)
+
+
+_LISTS = (list, _abc.Sequence, _abc.Iterable, _abc.Collection)
+_SETS = (frozenset, set, _abc.Set)
+_MAPPINGS = (dict, frozendict, _abc.Mapping)
+
+
+def _argument(args: T.Tuple[T.Any, ...]) -> _AnyCodec =
+    codec(args[0] if args else T.Any)
+
+
+def _is_subclass(origin: T.Any, cls: type) -> bool =
+    origin `isinstance` type and origin `issubclass` cls
+
+
+case def _of_union:
+    """A Python union: the first type that can read something does, and a value's own type writes it."""
+    type(types: T.List[T.Any], optional: bool) -> _AnyCodec
+    case(types, True) = optionalCodec(_of_union(types, False))
+    case([tp], _) = codec(tp)
+    case(types, _) = matchChoicesCodec(
+        [
+            (_if_is$(type_parts(tp)[0]), codec(tp))
+            for tp in types[:-1]
+        ],
+        codec(types[-1]),
+    )
+
+
+def _if_is(origin: T.Any, x: T.Any) -> Maybe[T.Any] =
+    # (True is an int for Python, but not for what's written)
+    (
+        Just(x)
+        if x `isinstance` origin and (origin is bool or not x `isinstance` bool)
+        else nothing
+    )
+
+
+# An object's fields:
+
+
+def requiredField[A](key: str, tp: TypeForm[A], doc: str? = None) -> JSONObjectCodec[A] =
+    """
+    requiredField :: HasCodec output => Text -> Text -> ObjectCodec output output
+    """
+    requiredFieldWith(key, codec(tp), doc)
+
+
+def optionalField[A](
+    key: str,
+    tp: TypeForm[A],
+    doc: str? = None,
+) -> JSONObjectCodec[Maybe[A]] =
+    """
+    optionalField :: HasCodec output => Text -> Text -> ObjectCodec (Maybe output) (Maybe output)
+    -- a field that's left out for Nothing (so tp is what it is if it's there)
+    """
+    optionalFieldWith(key, codec(tp), doc)
+
+
+def optionalFieldOrNull[A](
+    key: str,
+    tp: TypeForm[A],
+    doc: str? = None,
+) -> JSONObjectCodec[Maybe[A]] =
+    """
+    optionalFieldOrNull :: HasCodec output => Text -> Text -> ObjectCodec (Maybe output) (Maybe output)
+    -- the field can also be null when it's read
+    """
+    optionalFieldOrNullWith(key, codec(tp), doc)
+
+
+def optionalFieldWithDefault[A](
+    key: str,
+    tp: TypeForm[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldWithDefault :: HasCodec output => Text -> output -> Text -> ObjectCodec output output
+    -- default if it isn't there, but it's always written
+    """
+    optionalFieldWithDefaultWith(key, codec(tp), default, doc)
+
+
+def optionalFieldOrNullWithDefault[A](
+    key: str,
+    tp: TypeForm[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldOrNullWithDefault :: (Eq output, HasCodec output) => Text -> output -> Text -> ObjectCodec output output
+    """
+    optionalFieldOrNullWithDefaultWith(key, codec(tp), default, doc)
+
+
+def optionalFieldWithOmittedDefault[A](
+    key: str,
+    tp: TypeForm[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldWithOmittedDefault :: (Eq output, HasCodec output) => Text -> output -> Text -> ObjectCodec output output
+    -- left out if it's the default
+    """
+    optionalFieldWithOmittedDefaultWith(key, codec(tp), default, doc)
+
+
+def optionalFieldOrNullWithOmittedDefault[A](
+    key: str,
+    tp: TypeForm[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldOrNullWithOmittedDefault :: (Eq output, HasCodec output) => Text -> output -> Text -> ObjectCodec output output
+    """
+    optionalFieldOrNullWithOmittedDefaultWith(key, codec(tp), default, doc)
+
+
+__all__ = [
+    "codec",
+    "objectCodec",
+    "optionalField",
+    "optionalFieldOrNull",
+    "optionalFieldOrNullWithDefault",
+    "optionalFieldOrNullWithOmittedDefault",
+    "optionalFieldWithDefault",
+    "optionalFieldWithOmittedDefault",
+    "requiredField",
+]

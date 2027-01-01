@@ -1,0 +1,722 @@
+"""Tests of Autodocodec, a port of the autodocodec packages."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.types import Either, GT, Just, Left, Maybe, nothing, Ordering, Right
+from prelude.Autodocodec import *  # NOQA (all of it is tested)
+from prelude.Autodocodec import operator =., operator <?>, operator <??>
+from prelude.Autodocodec.OpenAPI import declareNamedSchemaVia
+from prelude.Autodocodec.Schema import (
+    AnyObjectSchema,
+    AnySchema,
+    BoolSchema,
+    CommentSchema,
+    jsonObjectSchemaViaCodec,
+    JSONSchema,
+    jsonSchemaVia,
+    jsonSchemaViaCodec,
+    NullSchema,
+    ObjectAllOfSchema,
+    ObjectKeySchema,
+    OneOfSchema,
+    Optional,
+    RefSchema,
+    Required,
+    StringSchema,
+    validateAccordingTo,
+    validateObjectAccordingTo,
+    WithDefSchema,
+)
+from prelude.Autodocodec.Yaml import (
+    eitherDecodeYamlViaCodec,
+    encodeYamlViaCodec,
+    readFirstYamlConfigFile,
+    readYamlConfigFile,
+    renderColouredSchemaViaCodec,
+    renderPlainObjectSchemaViaCodec,
+    renderPlainSchemaVia,
+    renderPlainSchemaViaCodec,
+)
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    decode as aeson_decode,
+    eitherDecode,
+    encode,
+    Null,
+    Number,
+    Object,
+    String,
+    toJSON,
+)
+from prelude.Data.DList import DList
+from prelude.Data.Int import Int16
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.OpenApi import Ref, toSchema
+from prelude.Data.OpenApi.Declare import runDeclare
+from prelude.Data.OpenApi.Schema.Validation import validateJSON
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Sequence import fromList as seq_from_list, Seq
+from prelude.Data.Time import Day, NominalDiffTime, secondsToNominalDiffTime, UTCTime
+from prelude.Data.Word import Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Test.QuickCheck import assertProperty, forAll
+from prelude.Test.QuickCheck import arbitrary
+from prelude.base.io import unIO
+from prelude.tests.helpers import raised
+
+
+@deriving(Autodocodec)
+data Example(
+    text: str,
+    bool_: bool,
+    requiredMaybe: Maybe[str],
+    optional: Maybe[str],
+    optionalOrNull: Maybe[str],
+    withDefault: str,
+    withNullDefault: str,
+    single: str[],
+    fruit: str,
+):
+    """(what autodocodec's own tests use)"""
+
+    @staticmethod
+    def __codec__() -> JSONCodec[Example] = object("Example", record(
+        Example,
+        requiredField("text", str, "a text"),
+        requiredField("bool", bool, "a bool"),
+        requiredField("maybe", type Maybe[str], "a maybe text"),
+        optionalField("optional", str, "an optional text"),
+        optionalFieldOrNull("optional-or-null", str, "an optional-or-null text"),
+        optionalFieldWithDefault(
+            "optional-with-default", str, "foobar", "an optional text with a default"
+        ),
+        optionalFieldOrNullWithDefault("optional-with-null-default", str, "foobar"),
+        optionalFieldWithOmittedDefaultWith(
+            "single-or-list",
+            singleOrListCodec(textCodec),
+            [],
+            "an optional list that can also be specified as a single element",
+        ),
+        requiredFieldWith(
+            "fruit",
+            stringConstCodec([("Apple", "apple"), ("Orange", "orange")]),
+            "fruit!!",
+        ),
+    ))
+
+
+full = Example("t", True, Just("m"), Just("o"), nothing, "d", "foobar", ["one"], "Apple")
+
+
+def test_writing_an_object():
+    assert encodeJSONViaCodec(full) == (
+        b'{"text":"t","bool":true,"maybe":"m","optional":"o","optional-with-default":"d",'
+        + b'"optional-with-null-default":null,"single-or-list":"one","fruit":"apple"}'
+    )
+    assert encode(full._replace(single=[], optional=nothing, fruit="Orange")) == (
+        b'{"text":"t","bool":true,"maybe":"m","optional-with-default":"d",'
+        + b'"optional-with-null-default":null,"fruit":"orange"}'
+    )
+
+
+def test_reading_an_object():
+    assert eitherDecode(Example, encode(full)) == Right(full)
+    least = b'{"text": "", "bool": false, "maybe": null, "fruit": "orange"}'
+    assert eitherDecodeJSONViaCodec(Example, least) == Right(
+        Example("", False, nothing, nothing, nothing, "foobar", "foobar", [], "Orange")
+    )
+    assert eitherDecodeJSONViaCodec(Example, least[:-1] + b', "optional-or-null": null}') == (
+        eitherDecodeJSONViaCodec(Example, least)
+    )
+    assert aeson_decode(Example, least[:-1] + b', "optional": null}') == nothing
+
+
+@pytest.mark.parametrize("tp, text, message", [
+    (
+        Example,
+        "[]",
+        "Error in $: parsing Example failed, expected Object, but encountered Array",
+    ),
+    (Example, "{}", 'Error in $: key "text" not found'),
+    (
+        Example,
+        '{"text": 1}',
+        "Error in $.text: parsing Text failed, expected String, but encountered Number",
+    ),
+    (Word8, "256", "Error in $: Number 256 is bigger than the upper bound 255"),
+    (Word8, "-1", "Error in $: Number -1 is smaller than the lower bound 0"),
+    (int, "1.5", "Error in $: Number was not integer: 1.5"),
+    (
+        int,
+        "1e5000",
+        "Error in $: Number 1.0e5000 is bigger than the upper bound 1.0e1024",
+    ),
+    (
+        list[int],
+        '[1, "x"]',
+        "Error in $[1]: parsing Integer failed, expected Number, but encountered String",
+    ),
+    (
+        dict[str, bool],
+        '{"a": {}}',
+        "Error in $.a: parsing Bool failed, expected Bool, but encountered Object",
+    ),
+    (
+        type NonEmpty[int],
+        "[]",
+        "Error in $: Expected a nonempty list, but got an empty list.",
+    ),
+    (type Maybe[bool], "1", (
+        "Error in $:   Previous branch failure: Error in $: expected Null, but encountered Number\n"
+        + "parsing Bool failed, expected Bool, but encountered Number"
+    )),
+    (int, "[", None),
+])
+def test_what_is_wrong(tp, text, message):
+    wrong = eitherDecodeJSONViaCodec(tp, text)
+    assert wrong `isinstance` Left
+    assert message is None or wrong.x.replace("$: \n", "$: ") == message
+
+
+@pytest.mark.parametrize("tp, x, written", [
+    (bool, True, Bool(True)),
+    (int, -5, Number(-5)),
+    (str, "é", String("é")),
+    (float, 1.5, Number(1.5)),
+    (Scientific, Scientific(1, 400), Number(Scientific(1, 400))),
+    (Natural, Natural(5), Number(5)),
+    (Int16, Int16(-5), Number(-5)),
+    (type(None), None, Null()),
+    (type int?, None, Null()),
+    (type int?, 1, Number(1)),
+    (type int | bool | str, True, Bool(True)),
+    (type int | bool | str, 1, Number(1)),
+    (type int | bool | str, "1", String("1")),
+    (type Maybe[int], Just(1), Number(1)),
+    (type Maybe[int], nothing, Null()),
+    (type Either[int, str], Left(1), Object(fd{"Left": Number(1)})),
+    (type Either[int, str], Right("1"), Object(fd{"Right": String("1")})),
+    (Ordering, GT(), String("GT")),
+    (list[int], [1, 2], Array((Number(1), Number(2)))),
+    (tuple[int, ...], (1, 2), Array((Number(1), Number(2)))),
+    (type frozenset[int], frozenset({2, 1}), Array((Number(1), Number(2)))),
+    (type Seq[int], seq_from_list([1]), Array((Number(1),))),
+    (type NonEmpty[int], NonEmpty(1, [2]), Array((Number(1), Number(2)))),
+    (type DList[int], DList([1]), Array((Number(1),))),
+    (dict[str, int], {"a": 1}, Object(fd{"a": Number(1)})),
+    (dict[int, bool], {1: True}, Object(fd{"1": Bool(True)})),
+    (type frozendict[str, int], frozendict(a=1), Object(fd{"a": Number(1)})),
+    (Day, Day(0), String("1858-11-17")),
+    (NominalDiffTime, secondsToNominalDiffTime(5), Number(5)),
+    (type T.Any, {"a": [1, None]}, Object(fd{"a": Array((Number(1), Null()))})),
+])
+def test_types_with_codecs(tp, x, written):
+    assert toJSONViaCodec(x, tp) == written
+    got = parseJSONViaCodec(tp, written)
+    assert got == Right(x)
+    assert type(got.x) is type(x)
+    assert written `validateAccordingTo` jsonSchemaViaCodec(tp)
+    assert eitherDecodeYamlViaCodec(tp, encodeYamlViaCodec(x, tp)) == Right(x)
+
+
+def test_keys_that_are_not_text():
+    written = Array((Array((Array((Number(1), Number(2))), Number(3))),))
+    tp = dict[tuple[int, int], int]
+    assert toJSONViaCodec({(1, 2): 3}, tp) == written
+    assert parseJSONViaCodec(tp, written) == Right({(1, 2): 3})
+    assert parseJSONViaCodec(tp, toJSON([1])) `isinstance` Left
+    assert parseJSONViaCodec(tp, toJSON([[1]])) `isinstance` Left
+
+
+def test_types_without_a_codec():
+    class Nobody
+    exc = raised(() => codec(Nobody))
+    assert exc `isinstance` TypeError
+    assert "no HasCodec instance for Nobody (which a static __codec__ would be)" in str(
+        exc
+    )
+    assert "HasObjectCodec" in str(raised(() => objectCodec(Nobody)))
+
+
+data Person(name: str, age: int):
+    @staticmethod
+    def __objectCodec__() -> JSONObjectCodec[Person] = fields(
+        Person,
+        requiredField("name", str) =. .name,
+        requiredField("age", int) =. .age,
+    )
+
+
+data Employee(person: Person, job: str):
+    @staticmethod
+    def __codec__() -> JSONCodec[Employee] = object("Employee", fields(
+        Employee,
+        objectCodec(Person) =. .person,
+        requiredField("job", str) =. .job,
+    ))
+
+
+def test_objects_in_objects():
+    ada = Employee(Person("Ada", 36), "programmer")
+    written = b'{"name":"Ada","age":36,"job":"programmer"}'
+    assert encodeJSONViaCodec(ada) == written
+    assert eitherDecodeJSONViaCodec(Employee, written) == Right(ada)
+    obj = toJSONObjectViaCodec(ada.person)
+    assert obj == {"name": String("Ada"), "age": Number(36)}
+    assert parseJSONObjectViaCodec(Person, obj) == Right(ada.person)
+    assert obj `validateObjectAccordingTo` jsonObjectSchemaViaCodec(Person)
+    assert not ({} `validateObjectAccordingTo` jsonObjectSchemaViaCodec(Person))
+    assert renderPlainObjectSchemaViaCodec(Person) == (
+        "name: # required\n  <string>\nage: # required\n  <integer>\n"
+    )
+
+
+def test_codecs_are_functors():
+    pair = (
+        requiredField("a", int) =. .[0]
+        |> fmap$(x => y => (x, y))
+        |> apCodec$(?, requiredField("b", int) =. .[1])
+    )
+    assert toJSONObjectVia(pair, (1, 2)) == {"a": Number(1), "b": Number(2)}
+    assert parseJSONObjectVia(pair, {"a": Number(1), "b": Number(2)}) == Right((1, 2))
+    assert toJSONObjectVia(pureCodec(5), ()) == {}
+    assert parseJSONObjectVia(pureCodec(5), {}) == Right(5)
+    assert toJSONObjectVia(fields(() => 5), ()) == {}
+    # the first of two fields with the same key is the one that's written
+    twice = fields(
+        (x, y) => (x, y),
+        requiredField("a", int) =. .[0],
+        requiredField("a", int) =. .[1],
+    )
+    assert toJSONObjectVia(twice, (1, 2)) == {"a": Number(1)}
+
+
+@deriving(Autodocodec)
+data Tree[A](value: A, children: list[Tree[A]]):
+    @staticmethod
+    def __codec__(
+        a: T.Any,
+    ) -> JSONCodec[Tree[T.Any]] = named("Tree", object("Tree", record(
+        Tree,
+        requiredField("value", a),
+        optionalFieldWithOmittedDefaultWith(
+            "children", listCodec(codec(T.cast(T.Any, Tree)[a])), []
+        ),
+    )))
+
+
+def test_types_with_themselves_inside():
+    tree = Tree(1, [Tree(2, []), Tree(3, [Tree(4, [])])])
+    written = (
+        b'{"value":1,"children":[{"value":2},{"value":3,"children":[{"value":4}]}]}'
+    )
+    assert encodeJSONViaCodec(tree, type Tree[int]) == written
+    assert eitherDecode(type Tree[int], written) == Right(tree)
+    schema = jsonSchemaViaCodec(type Tree[int])
+    assert schema `isinstance` WithDefSchema and schema.schema == RefSchema("Tree")
+    assert (
+        toJSON(eitherDecodeJSONViaCodec(type T.Any, written).x)
+        `validateAccordingTo` schema
+    )
+    assert not (toJSON({"value": 1, "children": [{}]}) `validateAccordingTo` schema)
+    assert renderPlainSchemaViaCodec(type Tree[int]) == "\n".join([
+        "def: Tree",
+        "# Tree",
+        "value: # required",
+        "  <integer>",
+        "children: # optional",
+        "  # default: []",
+        "  - ref: Tree",
+        "",
+    ])
+
+
+def test_a_name_used_twice():
+    """A schema is defined where it's first used, which isn't around the second place."""
+    c = object("Two", fields(
+        (x, y) => (x, y),
+        requiredField("a", type Tree[int]) =. .[0],
+        requiredField("b", type Tree[int]) =. .[1],
+    ))
+    value = toJSONVia(c, (Tree(1, []), Tree(2, [])))
+    assert value `validateAccordingTo` jsonSchemaVia(c)
+
+
+@deriving(Autodocodec)
+union Shape:
+    data Circle(radius: float)
+    data Rectangle(width: float, height: float)
+    data Dot()
+
+    with:
+        @staticmethod
+        def __codec__() -> JSONCodec[Shape] = object("Shape", variantsCodec("type", {
+            "circle": (Circle, record(Circle, requiredField("radius", float))),
+            "rectangle": (Rectangle, record(
+                Rectangle, requiredField("width", float), requiredField("height", float),
+            )),
+            "dot": (Dot, record(Dot)),
+        }))
+
+
+def test_unions_by_a_property():
+    shapes = [Circle(1.0), Rectangle(1.0, 2.0), Dot()]
+    written = [
+        b'{"type":"circle","radius":1.0}',
+        b'{"type":"rectangle","width":1.0,"height":2.0}',
+        b'{"type":"dot"}',
+    ]
+    assert [encode(x) for x in shapes] == written
+    assert [eitherDecode(Shape, s) for s in written] == [Right(x) for x in shapes]
+    schema = jsonSchemaViaCodec(Shape)
+    assert all(toJSON(x) `validateAccordingTo` schema for x in shapes)
+    assert not (toJSON({"type": "circle"}) `validateAccordingTo` schema)
+    assert eitherDecode(Shape, '{"type": "oval"}') == Left(
+        'Error in $: Unexpected discriminator value: "oval"'
+    )
+    assert eitherDecode(Shape, "{}") == Left('Error in $: key "type" not found')
+
+
+union Ainur:
+    data Valar(domain: str, name: str)
+    data Maiar(name: str)
+
+
+case def _which:
+    case(Valar(domain, name)) = Left((domain, name))
+    case(Maiar(name)) = Right(name)
+
+
+def test_unions_by_what_can_be_read():
+    valar = fields(
+        (d, n) => (d, n),
+        requiredField("domain", str) =. .[0],
+        requiredField("name", str) =. .[1],
+    )
+    maiar = requiredField("name", str)
+    c = dimapCodec(
+        x => Valar(*x.x) if x `isinstance` Left else Maiar(x.x),
+        _which,
+        possiblyJointEitherCodec(valar, maiar),
+    ) |> object$("Ainur")
+    assert toJSONVia(c, Valar("Stars", "Varda")) == toJSON(
+        {"domain": "Stars", "name": "Varda"}
+    )
+    assert parseJSONVia(c, toJSON({"name": "Olorin"})) == Right(Maiar("Olorin"))
+    assert parseJSONVia(c, toJSON({"domain": "Stars", "name": "Varda"})) == Right(
+        Valar("Stars", "Varda")
+    )
+
+
+def test_choices():
+    c = disjointEitherCodec(codec(int), codec(int))
+    assert toJSONVia(c, Left(5)) == Number(5) == toJSONVia(c, Right(5))
+    assert parseJSONVia(c, Number(5)) == Left(
+        "Both branches of a disjoint union succeeded."
+    )
+    assert str(parseJSONVia(c, Null()).x).startswith(
+        "\nBoth branches of a disjoint union failed: \nLeft:   Error in $:"
+    )
+    old = parseAlternatives(codec(int), [
+        rmapCodec(int, codec(str)), rmapCodec(len, codec(list[int])),
+    ])
+    assert toJSONVia(old, 5) == Number(5)
+    assert [parseJSONVia(old, toJSON(x)) for x in (5, "6", [1, 2])] == list(
+        map(Right, (5, 6, 2))
+    )
+    assert parseAlternatives(textCodec, []) is textCodec
+    even = matchChoicesCodec(
+        [
+            (
+                x => Just(x) if x % 2 == 0 else nothing,
+                lmapCodec(str, rmapCodec(int, textCodec)),
+            )
+        ],
+        integerCodec,
+    )
+    assert [toJSONVia(even, x) for x in (1, 2)] == [Number(1), String("2")]
+    assert [parseJSONVia(even, v) for v in (Number(1), String("2"))] == [
+        Right(1),
+        Right(2),
+    ]
+
+
+def test_enumerations():
+    c = shownBoundedEnumCodec(Ordering)
+    assert renderPlainSchemaVia(c) == "# one of\n[ LT\n, EQ\n, GT\n]\n"
+    assert parseJSONVia(c, String("no")) `isinstance` Left
+    assert jsonSchemaVia(c) `isinstance` OneOfSchema
+    assert toSchema_of(c).enum_ == [String("LT"), String("EQ"), String("GT")]
+
+
+def toSchema_of(c) = runDeclare(declareNamedSchemaVia(c))[1].schema
+
+
+def test_lists_or_singles():
+    c = singleOrNonEmptyCodec(codec(int))
+    assert toJSONVia(c, NonEmpty(5, [])) == Number(5)
+    assert toJSONVia(c, NonEmpty(5, [6])) == toJSON([5, 6])
+    assert parseJSONVia(c, Number(5)) == Right(NonEmpty(5, []))
+    assert parseJSONVia(c, toJSON([5, 6])) == Right(NonEmpty(5, [6]))
+    many = singleOrListCodec(codec(int))
+    assert [toJSONVia(many, xs) for xs in ([], [5], [5, 6])] == [
+        toJSON([]), Number(5), toJSON([5, 6]),
+    ]
+
+
+def test_bounds():
+    short = textWithBoundsCodec(StringBounds(1, 3))
+    assert [parseJSONVia(short, String(s)) for s in ("", "ab", "abcd")] == [
+        Left('String "" is shorter than the lower bound 1'),
+        Right("ab"),
+        Left('String "abcd" is longer than the upper bound 3'),
+    ]
+    assert renderPlainSchemaVia(short) == "<string> # between 1 and 3 characters\n"
+    cases = [
+        (Bounds(), "<integer>"),
+        (Bounds(0, 255), "<integer> # 8 bit unsigned integer"),
+        (Bounds(-(2**31), 2**31 - 1), "<integer> # 32 bit signed integer"),
+        (Bounds(0), "<integer> # 0 or more"),
+        (Bounds(None, 1024), "<integer> # 2^10 or less"),
+        (Bounds(-7, 100), "<integer> # between - (2^3-1) and 100"),
+        (Bounds(-8, 100), "<integer> # between -2^3 and 100"),
+    ]
+    assert [renderPlainSchemaVia(integerWithBoundsCodec(b)).strip() for b, _ in cases] == (
+        [s for _, s in cases]
+    )
+
+
+def test_guessing_integers():
+    def same(n: int) -> bool =
+        match guessIntegerSymbolic(n):
+            case Zero() = n == 0
+            case PowerOf2(w) = n == 2**w
+            case PowerOf2MinusOne(w) = n == 2**w - 1
+            case MinusPowerOf2(w) = n == -(2**w)
+            case MinusPowerOf2MinusOne(w) = n == 1 - 2**w
+            case OtherInteger(m) = n == m
+
+    assert all(map(same, range(-300, 300)))
+    assert not any(
+        guessIntegerSymbolic(sign * (2**w - d)) `isinstance` OtherInteger
+        for sign in (1, -1) for w in range(70) for d in (0, 1)
+    )
+
+
+def test_literals_and_comments():
+    c = literalTextValueCodec(5, "five") <?> "always five"
+    assert toJSONVia(c, 7) == String("five")
+    assert parseJSONVia(c, String("five")) == Right(5)
+    assert parseJSONVia(c, String("six")) == Left('Expected "five" but got "six"')
+    assert renderPlainSchemaVia(c) == "# always five\nfive\n"
+    lines = boolCodec <??> ["one", "two"]
+    assert jsonSchemaVia(lines) == CommentSchema("one\ntwo\n", BoolSchema())
+    assert renderPlainSchemaVia(lines) == "# one\n# two\n<boolean>\n"
+
+
+def test_via_aeson():
+    c = codecViaAeson(type Either[int, str], "either")
+    assert toJSONVia(c, Left(1)) == toJSON(Left(1))
+    assert parseJSONVia(c, toJSON(Left(1))) == Right(Left(1))
+    assert jsonSchemaVia(c) == CommentSchema("either", AnySchema())
+
+
+def test_showing_codecs():
+    assert showCodecABit(maybeCodec(boolCodec)) == (
+        "BimapCodec _ _ (EitherCodec PossiblyJointUnion NullCodec (BoolCodec Nothing))"
+    )
+    assert repr(named("N", nullCodec)) == 'ReferenceCodec "N" NullCodec'
+    assert "DiscriminatedUnionCodec \"type\" _ [(\"circle\"," in repr(codec(Shape))
+    assert 'ReferenceCodec "Tree"))' in repr(codec(type Tree[int]))
+    assert str(raised(() => toJSONVia(requiredField("a", int), 1))).startswith(
+        "RequiredKeyCodec isn't a codec for a value: RequiredKeyCodec \"a\""
+    )
+
+
+def test_schemas_of_objects():
+    schema: T.Any = jsonSchemaViaCodec(Example)
+    assert schema.comment == "Example"
+    keys = {s.key: s for s in schema.schema.schema.schemas}
+    assert keys["text"] == ObjectKeySchema(
+        "text", Required(), StringSchema(StringBounds()), "a text"
+    )
+    assert keys["optional"].requirement == Optional()
+    assert keys["optional-with-default"].requirement == Optional(String("foobar"))
+    assert toJSON(full) `validateAccordingTo` schema
+    assert not (toJSON({"text": "a"}) `validateAccordingTo` schema)
+    assert validateAccordingTo(Null(), NullSchema())
+
+
+def test_schemas_in_json():
+    """A schema is read back, but for defaults, which aren't written (in Haskell either)."""
+    types: T.Any[] = (
+        Word8,
+        type Tree[int],
+        Shape,
+        Employee,
+        type Maybe[int],
+        type Either[int, str],
+        Ordering,
+        dict[str, Day],
+    )
+    schemas = [jsonSchemaViaCodec(T.cast(T.Any, tp)) for tp in types]
+    assert [_without_defaults(s) == _without_defaults(eitherDecode(JSONSchema, encode(s)).x) for s in schemas] == (
+        [True] * len(types)
+    )
+    assert eitherDecode(JSONSchema, '{"type": "what"}') == Left(
+        "Error in $: unknown schema type: what"
+    )
+    assert eitherDecode(JSONSchema, "{}") == Right(AnySchema())
+    person = jsonObjectSchemaViaCodec(Person)
+    assert person `isinstance` ObjectAllOfSchema
+    assert eitherDecode(AnyObjectSchema, encode(person)) == Right(person)
+
+
+case def _without_defaults:
+    case(Optional(_)) = Optional()
+    case(x `isinstance` T.Mapping) = {key: _without_defaults(y) for key, y in x.items()}
+    case(x if x `isinstance` tuple and type(x) is not tuple) = (
+        type(x)(*map(_without_defaults, x))
+    )
+    case(x `isinstance` tuple) = tuple(map(_without_defaults, x))
+    case(x) = x
+
+
+def test_documentation():
+    assert renderPlainSchemaViaCodec(Example) == """
+# Example
+text: # required
+  # a text
+  <string>
+bool: # required
+  # a bool
+  <boolean>
+maybe: # required
+  # a maybe text
+  # or null
+  <string>
+optional: # optional
+  # an optional text
+  <string>
+optional-or-null: # optional
+  # an optional-or-null text
+  # or null
+  <string>
+optional-with-default: # optional
+  # default: foobar
+  # an optional text with a default
+  <string>
+optional-with-null-default: # optional
+  # default: foobar
+  # or null
+  <string>
+single-or-list: # optional
+  # default: []
+  # an optional list that can also be specified as a single element
+  # any of
+  [ <string>
+  , - <string>
+  ]
+fruit: # required
+  # fruit!!
+  # one of
+  [ apple
+  , orange
+  ]
+"""[1:]
+    assert (
+        "\x1b[37mtext\x1b[m: # \x1b[31mrequired\x1b[m\n  # a text\n"
+        in renderColouredSchemaViaCodec(Example)
+    )
+    assert renderPlainSchemaViaCodec(dict[str, int]) == "<key>: \n  <integer>\n"
+
+
+def test_yaml_files(tmp_path, capfd):
+    good = tmp_path / "good.yaml"
+    good.write_text("name: Ada\nage: 36\njob: programmer\n", encoding="utf-8")
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("name: Ada\nage: old\n", encoding="utf-8")
+    ada = Employee(Person("Ada", 36), "programmer")
+    missing = tmp_path / "missing.yaml"
+    assert unIO(readYamlConfigFile(Employee, good)) == Just(ada)
+    assert unIO(readYamlConfigFile(Employee, str(missing))) == nothing
+    assert unIO(readFirstYamlConfigFile(Employee, [missing, good, bad])) == Just(ada)
+    assert (
+        raised(() => unIO(readFirstYamlConfigFile(Employee, [missing, bad])))
+        `isinstance` SystemExit
+    )
+    err = capfd.readouterr().err
+    assert "Error in $.age: parsing Integer failed, expected Number" in err
+    assert f"While parsing files:\n* {missing}\n* {bad}\n" in err
+    assert "\x1b[37mjob\x1b[m: " in err
+
+
+def test_openapi():
+    schema: T.Any = toSchema(Example)
+    assert schema.required == ["text", "bool", "maybe", "fruit"]
+    assert schema.properties["text"].description == "a text"
+    assert schema.properties["maybe"].nullable is True
+    assert schema.properties["optional-with-default"].default_ == String("foobar")
+    assert schema.properties["fruit"].enum_ == [String("apple"), String("orange")]
+    assert len(schema.properties["single-or-list"].anyOf) == 2
+    assert validateJSON({}, schema, toJSON(full)) == []
+    small = toSchema(Word8_)
+    assert (small.minimum_, small.maximum_) == (0, 255)
+
+
+@deriving(Autodocodec)
+data Word8_(n: Word8):
+    @staticmethod
+    def __codec__() -> JSONCodec[Word8_] = dimapCodec(Word8_, .n, codec(Word8))
+
+
+def test_openapi_definitions():
+    definitions, named_schema = runDeclare(declareNamedSchemaVia(codec(type Tree[int])))
+    assert named_schema.name == "Tree"
+    tree = definitions["Tree"]
+    assert tree == named_schema.schema
+    assert tree.properties["children"].items == Ref("Tree")
+    assert (
+        validateJSON(definitions, tree, toJSON({"value": 1, "children": [{"value": 2}]}))
+        == []
+    )
+    assert validateJSON(definitions, tree, toJSON({"value": 1, "children": [{}]})) != []
+
+
+def test_openapi_of_unions():
+    found_: T.Any = runDeclare(declareNamedSchemaVia(codec(Shape)))
+    definitions, named_schema = found_
+    assert set(definitions) == {"Circle", "Rectangle", "Dot"}
+    assert named_schema.schema.oneOf == [Ref("Circle"), Ref("Rectangle"), Ref("Dot")]
+    assert (
+        named_schema.schema.discriminator.mapping["circle"]
+        == "#/components/schemas/Circle"
+    )
+
+
+@pytest.mark.parametrize("tp", [
+    int,
+    str,
+    bool,
+    Word8,
+    Ordering,
+    type Maybe[int],
+    type Either[int, str[]],
+    dict[str, type Maybe[bool]],
+    type NonEmpty[str],
+    UTCTime,
+])
+def test_whatever_is_written_is_read(tp):
+    schema = jsonSchemaViaCodec(tp)
+
+    def right(x) -> bool:
+        value = toJSONViaCodec(x, tp)
+        return (
+            parseJSONViaCodec(tp, value) == Right(x)
+            and value `validateAccordingTo` schema
+        )
+
+    assertProperty(forAll(arbitrary(tp), right))

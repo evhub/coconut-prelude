@@ -1,0 +1,585 @@
+"""
+Text.Ginger.Run: running templates.
+
+Haskell finds out which type of output to make from the type of the result.
+Here, easyRender and easyRenderM take it first: Html, where every value is
+escaped unless it's HTML already, or str, where none are. Any other Monoid can
+define a static __encodeGVal__(g).
+"""
+
+import typing as T
+
+import prelude.Text.Ginger.Run.FuncUtils  # NOQA (so that its name is the module's)
+from prelude.base.classes import asTypeOf, \fmap
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Control.Monad.Writer import execWriter, tell
+from prelude.Data.Maybe import fromMaybe
+from prelude.Text.Ginger.AST import (
+    annotation, Block, BlockRefS, BoolLiteralE, CallE, CatchBlock, DefMacroS,
+    DoE, Expression, ExpressionS, ForS, IfS, IndentS, InterpolationS, LambdaE,
+    ListE, LiteralS, Macro, MemberLookupE, MultiS, NullLiteralE, NullS,
+    NumberLiteralE, ObjectE, PreprocessedIncludeS, ScopedS, SetVarS, Statement,
+    StringLiteralE, SwitchS, Template, TernaryE, TryCatchS, VarE,
+)
+from prelude.Text.Ginger.GVal import (
+    _from_dict,  # NOQA (private)
+    _from_list,  # NOQA (private)
+    Arguments,
+    fromFunction,
+    GVal,
+    lookupLoose,
+    lookupLooseDef,
+    matchFuncArgs,
+    null,
+    toGVal,
+)
+from prelude.Text.Ginger.Parse import parseGinger
+from prelude.Text.Ginger.Run.Builtins import (
+    _with_args,  # NOQA (private)
+    builtins_,
+    looseEquals,
+)
+from prelude.Text.Ginger.Run.FuncUtils import (
+    extractArgs, extractArgsDefL, extractArgsL, extractArgsT,
+)
+from prelude.Text.Ginger.Run.Type import (
+    _Choosing,  # NOQA (private)
+    _gets,  # NOQA (private)
+    _Pure,  # NOQA (private)
+    _Stating,  # NOQA (private)
+    _Within,  # NOQA (private)
+    AnyRuntimeError,
+    ArgumentsError,
+    easyContext,
+    easyContextEx,
+    encode,
+    EvalParseError,
+    GingerContext,
+    hoistContext,
+    hoistNewlines,
+    hoistRun,
+    hoistRunState,
+    IndexError_,
+    liftRun,
+    liftRun2,
+    makeContext,
+    makeContext_,
+    makeContextExM_,
+    makeContextHtml,
+    makeContextHtmlExM,
+    makeContextHtmlM,
+    makeContextM,
+    makeContextM_,
+    makeContextText,
+    makeContextTextExM,
+    makeContextTextM,
+    NotAFunctionError,
+    Run,
+    runRun,
+    runtimeErrorMessage,
+    runtimeErrorWhat,
+    runtimeErrorWhere,
+    RuntimeError_,
+    RuntimeErrorAt,
+    RunState,
+    throwHere,
+    TypeError_,
+    UndefinedBlockError,
+    warn,
+    warnFromMaybe,
+    withSourcePos,
+)
+from prelude.Text.Ginger.Run.VM import (
+    _as_before,  # NOQA (private)
+    capturing, getVar, setVar, setVars, withLocalScope, withLocalState,
+)
+from prelude.base.show import show
+
+type _Result = Run[GVal]
+type _Expr = Expression[T.Any]
+type _Stmt = Statement[T.Any]
+
+
+def easyRenderM(
+    tp: T.Any,
+    emit: T.Any -> T.Any,
+    context: T.Any,
+    template: Template[T.Any],
+) -> T.Any =
+    """
+    easyRenderM :: (Monad m, ContextEncodable h, Monoid h, …) => (h -> m ()) -> v -> Template p -> m (Either (RuntimeError p) (GVal (Run p m h)))
+    -- render a template, whose variables are what's in a dict or a record,
+    --  with an action that writes each piece of its output
+    """
+    runGingerT(easyContext(tp, emit, context), template)
+
+
+def easyRender(tp: T.Any, context: T.Any, template: Template[T.Any]) -> T.Any =
+    """
+    easyRender :: (ContextEncodable h, Monoid h, …) => v -> Template p -> h
+    -- a template's output; if it has an error, that's what came before it
+    """
+    runGinger(easyContext(tp, tell, context), template)
+
+
+def runGinger(context: GingerContext[T.Any], template: Template[T.Any]) -> T.Any =
+    """
+    runGinger :: (Monoid h, …) => GingerContext p (Writer h) h -> Template p -> h
+    """
+    execWriter(runGingerT(context, template)) `asTypeOf` context.contextEncode(null)
+
+
+def runGingerT(context: GingerContext[T.Any], template: Template[T.Any]) -> T.Any =
+    """
+    runGingerT :: (Monoid h, Monad m, …) => GingerContext p m h -> Template p -> m (Either (RuntimeError p) (GVal (Run p m h)))
+    """
+    runRun(
+        runTemplate(template), _starting(template)._replace(rsContext=context)
+    ).__fmap__(.[0])
+
+
+def _starting(template: Template[T.Any]) -> RunState = RunState(
+    rsScope=_SCOPE,
+    rsCapture=None,
+    rsCurrentTemplate=template,
+    rsCurrentBlockName=nothing,
+    rsIndentation=nothing,
+    rsAtLineStart=True,
+    rsCurrentSourcePos=annotation(template),
+    rsContext=T.cast(T.Any, None),
+)
+
+
+case def baseTemplate:
+    """The template at the end of a chain of {% extends %}."""
+    type(template: Template[T.Any]) -> Template[T.Any]
+    case(Template(_, _, Just(parent))) = baseTemplate(parent)
+    case(template) = template
+
+
+def runTemplate(template: Template[T.Any]) -> _Result =
+    """
+    runTemplate :: … => Template p -> Run p m h (GVal (Run p m h))
+    """
+    runStatement(baseTemplate(template).templateBody)
+
+
+def _including(template: Template[T.Any]) -> _Result =
+    """Another template, which has its own blocks, but not its own variables."""
+    _Within(
+        ._replace(rsCurrentTemplate=template, rsCurrentBlockName=nothing),
+        withSourcePos(annotation(template), runTemplate(template)),
+        (outside, inside) => inside._replace(
+            rsCurrentTemplate=outside.rsCurrentTemplate,
+            rsCurrentBlockName=outside.rsCurrentBlockName,
+        ),
+    )
+
+
+def _run_block(name: str) -> _Result =
+    _Choosing(st => maybe(
+        throwHere(UndefinedBlockError(name)),
+        block => _Within(
+            ._replace(rsCurrentBlockName=Just(name)),
+            runStatement(block.blockBody),
+            (outside, inside) => inside._replace(
+                rsCurrentBlockName=outside.rsCurrentBlockName
+            ),
+        ),
+        _block_in(name, st.rsCurrentTemplate),
+    ))
+
+
+def _block_in(name: str, template: Template[T.Any]) -> Maybe[Block[T.Any]] =
+    Just(template.templateBlocks[name]) if name in template.templateBlocks else (
+        template.templateParent.__bind__(_block_in$(name))
+    )
+
+
+def runStatement(statement: _Stmt) -> _Result =
+    """
+    runStatement :: … => Statement p -> Run p m h (GVal (Run p m h))
+    """
+    withSourcePos(statement.at, _statement(statement))
+
+
+case def _statement:
+    type(statement: _Stmt) -> _Result
+    case(NullS(_)) = _Pure(null)
+    case(MultiS(_, statements)) = _each(runStatement, statements, 0)
+    case(LiteralS(_, text)) = _echo(toGVal(text))
+    case(InterpolationS(_, expr)) = runExpression(expr).__bind__(_echo)
+    case(ExpressionS(_, expr)) = runExpression(expr)
+    case(IfS(_, condition, yes, no)) = runExpression(condition).__bind__(
+        x => runStatement(yes if x.asBoolean else no)
+    )
+    case(SwitchS(_, pivot, cases, default)) = runExpression(pivot).__bind__(
+        x => _switch(x, cases, default, 0)
+    )
+    case(ForS(_, index, name, iteree, body)) = runExpression(iteree).__bind__(
+        _loop$(index, name, body, 0)
+    )
+    case(SetVarS(_, name, value)) = runExpression(value).__bind__(
+        x => setVar(name, x).__bind__(_nothing)
+    )
+    case(DefMacroS(_, name, macro)) = setVar(name, macroToGVal(macro)).__bind__(
+        _nothing
+    )
+    case(BlockRefS(_, name)) = _run_block(name)
+    case(ScopedS(_, body)) = withLocalScope(runStatement(body))
+    case(IndentS(_, indentation, body)) = runExpression(indentation).__bind__(
+        x => _indented(x, runStatement(body))
+    )
+    case(PreprocessedIncludeS(_, template)) = _including(template)
+    case(TryCatchS(_, tried, catches, last)) = (
+        runStatement(tried).__catchError__(_caught$(catches)).__bind__(
+            x => runStatement(last).__bind__(_ => _Pure(x))
+        )
+    )
+
+
+def _nothing(_: T.Any) -> _Result = _Pure(null)
+
+
+def _each(func: T.Any -> _Result, xs: T.Any[], i: int) -> _Result =
+    """All of them, one after the other, for the result of the last one."""
+    _Pure(null) if i == len(xs) else func(xs[i]).__bind__(
+        x => _Pure(x) if i == len(xs) - 1 else _each(func, xs, i + 1)
+    )
+
+
+def _switch(
+    pivot: GVal,
+    cases: (_Expr; _Stmt)[],
+    default: _Stmt,
+    i: int,
+) -> _Result:
+    if i == len(cases):
+        return runStatement(default)
+    value, body = cases[i]
+    return runExpression(value).__bind__(x => (
+        runStatement(body) if looseEquals(pivot, x)
+        else _switch(pivot, cases, default, i + 1)
+    ))
+
+
+case def _caught:
+    """The first {% catch %} that fits the error."""
+    type(catches: CatchBlock[T.Any][], err: AnyRuntimeError[T.Any]) -> _Result
+    case([], _) = _Pure(null)
+    case(
+        [CatchBlock(what, name, body), *_],
+        err,
+        if what in (nothing, Just(runtimeErrorWhat(err)))
+    ) = withLocalScope(
+        maybe(_Pure(()), n => setVar(n, toGVal(err)), name)
+        .__bind__(_ => runStatement(body))
+    )
+    case([_, *rest], err) = _caught(rest, err)
+
+
+def _loop(
+    index: Maybe[str],
+    name: str,
+    body: _Stmt,
+    depth: int,
+    iteree: GVal,
+) -> _Result =
+    """{% for index, name in iteree %}body{% endfor %}, inside of depth others"""
+    _items_of(iteree).__bind__(items => withLocalScope(_each(
+        i_item => _iteration(
+            index, name, body, depth, len(items), i_item[0], *i_item[1]
+        ),
+        list(enumerate(items)),
+        0,
+    )))
+
+
+def _items_of(iteree: GVal) -> Run[T.List[(GVal; GVal)]] = (
+    _Pure([(toGVal(key), x) for key, x in iteree.asDictItems.x])
+    if iteree.asDictItems `isinstance` Just
+    else _Pure([(toGVal(i), x) for i, x in enumerate(iteree.asList.x)])
+    if iteree.asList `isinstance` Just
+    else warn(
+        TypeError_(["list", "dictionary"], Just(show(iteree)))
+    ).__bind__(_ => _Pure([]))
+)
+
+
+def _iteration(
+    index: Maybe[str],
+    name: str,
+    body: _Stmt,
+    depth: int,
+    count_: int,
+    i: int,
+    key: GVal,
+    x: GVal,
+) -> _Result =
+    setVars({
+        name: x,
+        "loop": _loop_variable(_loop$(index, name, body, depth + 1), depth, count_, i),
+        **maybe({}, n => {n: key}, index),
+    }).__bind__(_ => runStatement(body))
+
+
+def _loop_variable(again: GVal -> _Result, depth: int, count_: int, i: int) -> GVal =
+    """
+    The loop variable, which says where a loop is, and can be called to go on
+    with the same loop over something inside of this.
+    """
+    _from_dict([
+        ("index", i + 1),
+        ("index0", i),
+        ("revindex", count_ - i),
+        ("revindex0", count_ - i - 1),
+        ("depth", depth + 1),
+        ("depth0", depth),
+        ("first", i == 0),
+        ("last", i + 1 == count_),
+        ("length", count_),
+        ("cycle", fromFunction(
+            args => _Pure(args[i % len(args)][1] if args else null)
+        )),
+    ])._replace(asFunction=Just(args => (
+        again(args[0][1]) if args
+        else throwHere(
+            ArgumentsError(Just("loop"), "at least one argument is required")
+        )
+    )))
+
+
+def macroToGVal(macro: Macro[T.Any]) -> GVal =
+    """
+    macroToGVal :: … => Macro p -> GVal (Run p m h)
+    -- a function whose result is what the macro writes
+    """
+    fromFunction(call_macro) where:
+        def call_macro(args: Arguments) -> _Result = (
+            capturing(
+                setVars({
+                    **matched,
+                    "varargs": toGVal(positional),
+                    "kwargs": toGVal(named),
+                }).__bind__(_ => runStatement(macro.macroBody))
+            ).__bind__(_captured_value)
+        ) where:
+            matched, positional, named = matchFuncArgs(macro.macroArgs, args)
+
+
+def _captured_value(x: T.Any) -> _Result =
+    """What was captured, even if that's nothing at all."""
+    _gets(
+        st => toGVal(x `asTypeOf` st.rsContext.contextEncode(null))
+    )
+
+
+def runExpression(expr: _Expr) -> _Result =
+    """
+    runExpression :: … => Expression p -> Run p m h (GVal (Run p m h))
+    """
+    _expression(expr) if expr `isinstance` _SIMPLE else (
+        withSourcePos(expr.at, _expression(expr))
+    )
+
+
+#: what can't have an error
+_SIMPLE = (
+    StringLiteralE, NumberLiteralE, BoolLiteralE, NullLiteralE, LambdaE,
+)
+
+
+def _all_of[A](func: T.Any -> Run[A], xs: T.Any[]) -> Run[T.List[A]] =
+    """traverse, for Run"""
+    go(0, ()) where:
+        def go(i: int, done: T.Any) -> Run[T.List[A]] =
+            _Pure(list(done)) if i == len(xs) else func(xs[i]).__bind__(
+                x => go(i + 1, (*done, x))
+            )
+
+
+case def _expression:
+    type(expr: _Expr) -> _Result
+    case(StringLiteralE(_, text)) = _Pure(toGVal(text))
+    case(NumberLiteralE(_, number)) = _Pure(toGVal(number))
+    case(BoolLiteralE(_, truth)) = _Pure(toGVal(truth))
+    case(NullLiteralE(_)) = _Pure(null)
+    case(VarE(_, name)) = getVar(name)
+    case(ListE(_, items)) = _all_of(runExpression, items).__fmap__(_from_list)
+    case(ObjectE(_, pairs)) = _all_of(_pair, pairs).__fmap__(
+        items => _from_dict([*dict(items).items()])
+    )
+    case(MemberLookupE(_, base, member)) = runExpression(base).__bind__(
+        x => runExpression(member).__bind__(
+            key => warnFromMaybe(
+                IndexError_(show(key.asText)), null, lookupLoose(key, x)
+            )
+        )
+    )
+    case(CallE(_, func, args)) = _all_of(_argument, args).__bind__(
+        xs => runExpression(func).__bind__(f => (
+            f.asFunction.x(xs) if f.asFunction `isinstance` Just
+            else warn(NotAFunctionError()).__bind__(_nothing)
+        ))
+    )
+    case(LambdaE(_, params, body)) = _Pure(fromFunction(
+        args => withLocalScope(
+            setVars({param: x for param, (_, x) in zip(params, args)})
+            .__bind__(_ => runExpression(body))
+        )
+    ))
+    case(TernaryE(_, condition, yes, no)) = runExpression(condition).__bind__(
+        x => runExpression(yes if x.asBoolean else no)
+    )
+    case(DoE(_, statement)) = runStatement(statement)
+
+
+def _pair(pair: (_Expr; _Expr)) -> Run[(str; GVal)] =
+    runExpression(pair[0]).__bind__(
+        key => runExpression(pair[1]).__fmap__((,)$(key.asText))
+    )
+
+
+def _argument(arg: (Maybe[str]; _Expr)) -> Run[(Maybe[str]; GVal)] =
+    runExpression(arg[1]).__fmap__((,)$(arg[0]))
+
+
+# Output:
+
+
+def _echo(x: GVal) -> _Result =
+    """Write a value, with the indentation at the start of each line."""
+    _Choosing(st => _write(st, st.rsContext, st.rsContext.contextEncode(x)))
+
+
+def _write(state: RunState, context: GingerContext[T.Any], text: T.Any) -> _Result:
+    if not context.contextNewlines `isinstance` Just:
+        return context.contextWrite(text).__bind__(_nothing)
+    newlines = context.contextNewlines.x
+    lines = newlines.splitLines(text)
+    if not lines:
+        return _Pure(null)
+    indentation = fromMaybe([], state.rsIndentation)
+    before = newlines.joinLines([*indentation[::-1]])
+    indented = text if not indentation else newlines.joinLines([
+        piece
+        for i, line in enumerate(lines)
+        for piece in ((before, line) if i or state.rsAtLineStart else (line,))
+    ])
+    at_end = newlines.endsWithNewline(lines[-1])
+    written = context.contextWrite(indented)
+    return written.__bind__(
+        _nothing if at_end == state.rsAtLineStart
+        else _ => _Stating(st => (null, st._replace(rsAtLineStart=at_end)))
+    )
+
+
+def _indented(x: GVal, action: _Result) -> _Result =
+    """
+    An action whose lines are indented by x, and by what's outside of it. The
+    outermost indentation is none at all.
+    """
+    _Within(
+        st => st._replace(rsIndentation=Just(maybe(
+            [], xs => [st.rsContext.contextEncode(x), *xs], st.rsIndentation
+        ))),
+        action,
+        (outside, inside) => inside._replace(rsIndentation=outside.rsIndentation),
+    )
+
+
+# Running templates in templates:
+
+
+def _eval(source: GVal, context: GVal) -> _Result =
+    """eval(source, context): what a template writes, with only its own variables"""
+    _gets(.rsCurrentSourcePos).__bind__(place => parseGinger(
+        _ => _Pure(nothing), nothing, source.asText
+    ).__bind__(either_template => _evaluated(
+        context, either_template.__fmap__(t => \fmap(const(place), t))
+    )))
+
+
+case def _evaluated:
+    type(context: GVal, parsed: Either[T.Any, Template[T.Any]]) -> _Result
+    case(_, Left(err)) = throwHere(EvalParseError(err))
+    case(context, Right(template)) = withLocalState(_Within(
+        outside => _starting(template)._replace(
+            rsContext=outside.rsContext._replace(
+                contextLookup=name => _Pure(
+                    lookupLooseDef(null, toGVal(name), context)
+                )
+            )
+        ),
+        capturing(runTemplate(template)).__bind__(_captured_value),
+        _as_before,
+    ))
+
+
+#: the variables of every template. What a template writes with eval is HTML
+#: already, if that's what it's for.
+_SCOPE: frozendict[str, GVal] = builtins_ | {
+    "eval": fromFunction(_with_args$(
+        "eval", "expected: (src, context)", [("src", null), ("context", null)], _eval
+    ))
+}
+
+
+def defaultScope() -> frozendict[str, GVal] =
+    """
+    defaultScope :: [(Text, GVal (Run p m h))]
+    """
+    _SCOPE
+
+
+__all__ = [
+    "AnyRuntimeError",
+    "ArgumentsError",
+    "baseTemplate",
+    "defaultScope",
+    "easyContext",
+    "easyContextEx",
+    "easyRender",
+    "easyRenderM",
+    "encode",
+    "EvalParseError",
+    "extractArgs",
+    "extractArgsDefL",
+    "extractArgsL",
+    "extractArgsT",
+    "GingerContext",
+    "hoistContext",
+    "hoistNewlines",
+    "hoistRun",
+    "hoistRunState",
+    "IndexError_",
+    "liftRun",
+    "liftRun2",
+    "macroToGVal",
+    "makeContext",
+    "makeContext_",
+    "makeContextExM_",
+    "makeContextHtml",
+    "makeContextHtmlExM",
+    "makeContextHtmlM",
+    "makeContextM",
+    "makeContextM_",
+    "makeContextText",
+    "makeContextTextExM",
+    "makeContextTextM",
+    "NotAFunctionError",
+    "Run",
+    "runExpression",
+    "runGinger",
+    "runGingerT",
+    "RunState",
+    "runStatement",
+    "runTemplate",
+    "RuntimeError_",
+    "RuntimeErrorAt",
+    "runtimeErrorMessage",
+    "runtimeErrorWhat",
+    "runtimeErrorWhere",
+    "TypeError_",
+    "UndefinedBlockError",
+]

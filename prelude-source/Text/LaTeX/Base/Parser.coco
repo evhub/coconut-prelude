@@ -1,0 +1,312 @@
+r"""
+Text.LaTeX.Base.Parser (the HaTeX package): reads LaTeX.
+
+    parseLaTeX(r"\emph{Hi}%")
+    # Right(x=TeXSeq(first=TeXComm(name='emph', args=(FixArg(arg=TeXRaw(text='Hi')),)), rest=TeXComment(text='')))
+
+LaTeX can change its own syntax, so this is only what it usually means: a
+command's arguments are all of the brackets and braces right after it.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, alt, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Maybe, Nothing, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Text.Parsec import (
+    Message,
+    ParseError,
+    Parsec,
+    SourcePos,
+    \count,
+    anyChar,
+    char,
+    choice,
+    digit,
+    eof,
+    errorMessages,
+    errorPos,
+    getState,
+    label,
+    lazy,
+    lookAhead,
+    many,
+    many1,
+    manyTill,
+    messageString,
+    noneOf,
+    oneOf,
+    option,
+    optionMaybe,
+    parserFail,
+    runParser,
+    satisfy,
+    sourceColumn,
+    sourceLine,
+    sourceName,
+    spaces,
+    string,
+    try_,
+)
+from prelude.Text.LaTeX.Base.Internal import *  # NOQA (all of LaTeX's syntax)
+from prelude.Text.LaTeX.Base.Render import readFileTex
+
+
+data ParserConf(verbatimEnvironments: str[]):
+    """
+    newtype ParserConf = ParserConf {verbatimEnvironments :: [String]}
+    -- the environments whose insides aren't LaTeX
+    """
+
+
+#: defaultParserConf :: ParserConf
+defaultParserConf = ParserConf(["verbatim"])
+
+
+def parseLaTeX(text: str) -> Either[ParseError, LaTeX] =
+    """
+    parseLaTeX :: Text -> Either ParseError LaTeX
+    """
+    parseLaTeXWith(defaultParserConf, text)
+
+
+def parseLaTeXWith(conf: ParserConf, text: str) -> Either[ParseError, LaTeX] =
+    """
+    parseLaTeXWith :: ParserConf -> Text -> Either ParseError LaTeX
+    """
+    runParser(latexParser, conf, "parseLaTeX input", text)
+
+
+def parseLaTeXFile(path: str) -> IO[Either[ParseError, LaTeX]] =
+    """
+    parseLaTeXFile :: FilePath -> IO (Either ParseError LaTeX)
+    """
+    parseLaTeXFileWith(defaultParserConf, path)
+
+
+def parseLaTeXFileWith(
+    conf: ParserConf,
+    path: str,
+) -> IO[Either[ParseError, LaTeX]] =
+    """
+    parseLaTeXFileWith :: ParserConf -> FilePath -> IO (Either ParseError LaTeX)
+    """
+    fmap(runParser$(latexParser, conf, path), readFileTex(path))
+
+
+# The parsers:
+
+
+def _joining(p: Parsec[LaTeX[]]) -> Parsec[LaTeX] = fmap(joined, p)
+
+
+def _blocks_till(end: Parsec[T.Any]) -> Parsec[LaTeX] = _joining(
+    manyTill(latexBlockParser, end)
+)
+
+
+def _chars(p: Parsec[str[]]) -> Parsec[str] = fmap("".join, p)
+
+
+#: characters that can't be in plain text
+_NOT_TEXT = r"$%\{]}"
+
+_text: Parsec[LaTeX] = fmap(TeXRaw, _chars(many1(noneOf(_NOT_TEXT))))
+
+#: a ] that isn't the end of an argument, and the text after it
+_closing: Parsec[LaTeX] = seqM(
+    char("]"),
+    fmap(l => TeXSeq(TeXRaw("]"), l), option(TeXRaw(""), _text)),
+)
+
+
+@do
+async def _comment() -> Parsec[LaTeX]:
+    await char("%")
+    text = await _chars(many(noneOf("\n")))
+    await option("", string("\n"))
+    return pure(TeXComment(text))
+
+
+@do
+async def _dollars() -> Parsec[LaTeX]:
+    await char("$")
+    match await optionMaybe(char("$")):
+        case Just(_):
+            return fmap(TeXMath$(DoubleDollar()), _blocks_till(try_(string("$$"))))
+        case Nothing():
+            return fmap(TeXMath$(Dollar()), _blocks_till(char("$")))
+
+
+@do
+async def _braces() -> Parsec[LaTeX]:
+    await char("{")
+    body = await _joining(many(latexBlockParser))
+    await char("}")
+    return pure(TeXBraces(body))
+
+
+def _end_of(name: str) -> Parsec[T.Any] = try_(
+    string("\\end") `seqM` spaces `seqM` string("{" + name + "}")
+)
+
+
+@do
+async def _named_environment() -> Parsec[LaTeX]:
+    await string("\\begin{")
+    name = await _chars(many(noneOf("}")))
+    await char("}")
+    blanks = await _chars(many(char(" ")))
+    args = await _arguments
+    conf = await getState
+    if name in conf.verbatimEnvironments:
+        text = await _chars(manyTill(anyChar, _end_of(name)))
+        return pure(TeXEnv(name, fromMaybe((), args), TeXRaw(text)))
+    body = await _blocks_till(_end_of(name))
+    return pure(TeXEnv(name, fromMaybe((), args), _body_after(args, blanks, body)))
+
+
+case def _body_after:
+    """What's in an environment, along with the spaces at its start, unless they're before arguments."""
+    type(args: Maybe[TeXArg[]], blanks: str, body: LaTeX) -> LaTeX
+    case(Just(==()), blanks, body) = joined([_raw(blanks), TeXBraces(TeXEmpty()), body])
+    case(Just(_), _, body) = body
+    case(Nothing(), blanks, body) = joined([_raw(blanks), body])
+
+
+def _raw(text: str) -> LaTeX = TeXRaw(text) if text else TeXEmpty()
+
+
+# Commands:
+
+
+#: characters that are a command's name all by themselves
+_SPECIAL = "'(),.-\"!^$&#{}%~|/:;=[]\\` "
+
+_is_letter: str -> bool = c => "a" <= c <= "z" or "A" <= c <= "Z"
+
+
+_argument: Parsec[TeXArg] = (
+    lazy(() => seqM(char("["), fmap(OptArg, _blocks_till(char("]")))))
+    `alt` lazy(() => seqM(char("{"), fmap(FixArg, _blocks_till(char("}")))))
+)
+
+#: a command's arguments, which can be {}, for none; or Nothing, if there aren't even any braces
+_arguments: Parsec[Maybe[TeXArg[]]] = choice([
+    fmap(const(Just(())), try_(string("{}"))),
+    fmap(Just <.. tuple, try_(many1(_argument))),
+    pure(nothing),
+])
+
+
+@do
+async def _command() -> Parsec[LaTeX]:
+    await char("\\")
+    match await optionMaybe(oneOf(_SPECIAL)):
+        case Just(c):
+            return _special(c)
+        case Nothing():
+            pass
+    name = await _chars(many(satisfy(_is_letter)))
+    match await _arguments:
+        case Just(args):
+            return pure(TeXComm(name, args))
+        case Nothing():
+            return pure(TeXCommS(name))
+
+
+case def _special:
+    """What's after a backslash and a character that isn't a letter."""
+    type(c: str) -> Parsec[LaTeX]
+    case("(") = fmap(TeXMath$(Parentheses()), _blocks_till(try_(string("\\)"))))
+    case("[") = fmap(TeXMath$(Square()), _blocks_till(try_(string("\\]"))))
+    case("\\") = _line_break()
+    case(c) = pure(TeXCommS(c))
+
+
+@do
+async def _line_break() -> Parsec[LaTeX]:
+    starred = await option(False, fmap(const(True), char("*")))
+    match await optionMaybe(char("[")):
+        case Nothing():
+            return pure(TeXLineBreak(nothing, starred))
+        case Just(_):
+            pass
+    space = await label(_measure, "measure")
+    await char("]")
+    starred_after = await option(False, fmap(const(True), char("*")))
+    return pure(TeXLineBreak(Just(space), starred or starred_after))
+
+
+_UNITS = {"pt": Pt, "mm": Mm, "cm": Cm, "in": In, "ex": Ex, "em": Em}
+
+
+@do
+async def _with_unit() -> Parsec[Measure]:
+    size = await _floating()
+    unit = (await _chars(count(2, anyChar))).lower()
+    return pure(_UNITS[unit](size)) if unit in _UNITS else parserFail("NaN")
+
+
+_measure: Parsec[Measure] = try_(lazy(_with_unit)) `alt` lazy(
+    () => fmap(CustomMeasure, _blocks_till(lookAhead(char("]"))))
+)
+
+
+@do
+async def _floating() -> Parsec[float]:
+    """A number with a fraction or an exponent."""
+    whole = await _chars(many1(digit))
+    fraction = await option("", _fraction)
+    exponent = await (option("", _exponent()) if fraction else _exponent())
+    return pure(float(whole + fraction + exponent))
+
+
+_fraction: Parsec[str] = seqM(
+    char("."), fmap(("."+.), _chars(label(many1(digit), "fraction")))
+)
+
+
+@do
+async def _exponent() -> Parsec[str]:
+    await oneOf("eE")
+    sign = await option("", fmap(str, oneOf("+-")))
+    return fmap(("e" + sign + .), _chars(label(many1(digit), "exponent")))
+
+
+#: latexBlockParser :: Parser LaTeX -- one piece of LaTeX
+latexBlockParser: Parsec[LaTeX] = choice([
+    label(_text, "text"),
+    label(lazy(_dollars), "inline math ($)"),
+    label(lazy(_comment), "comment"),
+    label(_closing, "text2"),
+    label(lazy(_braces), "environment"),
+    label(try_(lazy(_named_environment)), "environment"),
+    label(lazy(_command), "command"),
+])
+
+#: latexParser :: Parser LaTeX
+latexParser: Parsec[LaTeX] = _blocks_till(eof)
+
+
+__all__ = [
+    "defaultParserConf",
+    "errorMessages",
+    "errorPos",
+    "latexBlockParser",
+    "latexParser",
+    "Message",
+    "messageString",
+    "ParseError",
+    "parseLaTeX",
+    "parseLaTeXFile",
+    "parseLaTeXFileWith",
+    "parseLaTeXWith",
+    "ParserConf",
+    "sourceColumn",
+    "sourceLine",
+    "sourceName",
+    "SourcePos",
+]

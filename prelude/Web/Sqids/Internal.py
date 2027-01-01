@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x680ddbcd
+# __coconut_hash__ = 0xf83a063
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../prelude-source/Web/Sqids/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -383,7 +383,7 @@ if TYPE_CHECKING:  #72 (line in Coconut source)
             if not 0 <= _coconut_case_shortest_0 <= 255:  #79 (line in Coconut source)
                 return Left(SqidsInvalidMinLength())  #80 (line in Coconut source)
         if _coconut.isinstance(options, SqidsOptions):  #81 (line in Coconut source)
-            _coconut_case_chars_3 = _coconut_sentinel  #81 (line in Coconut source)
+            _coconut_case_chars_3 = options.alphabet  #81 (line in Coconut source)
             _coconut_case_shortest_1 = options.minLength  #81 (line in Coconut source)
             words = options.blocklist  #81 (line in Coconut source)
             return Right(  #81 (line in Coconut source)

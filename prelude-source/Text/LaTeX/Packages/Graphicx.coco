@@ -1,0 +1,143 @@
+"""
+Text.LaTeX.Packages.Graphicx (the HaTeX package): images, and turning and
+scaling things.
+
+    includegraphics([IGWidth(Cm(5))], "cat.png")
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import command, Inline, Inside, raw
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    liftL,
+    Measure,
+    MOptArg,
+    OptArg,
+    TeXComm,
+    TeXRaw,
+)
+from prelude.Text.LaTeX.Base.Render import render, renderChars, rendertex
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: graphicx :: PackageName
+graphicx = "graphicx"
+
+#: dvips, dvipdfm, pdftex :: LaTeXC l => l -- its options
+dvips = raw("dvips")
+dvipdfm = raw("dvipdfm")
+pdftex = raw("pdftex")
+
+
+union IGOption:
+    """
+    data IGOption = IGWidth Measure | IGHeight Measure | KeepAspectRatio Bool | IGScale Float | IGAngle Int
+                  | IGTrim Measure Measure Measure Measure | IGClip Bool | IGPage Int
+    -- IGAngle is in degrees; IGTrim cuts that much off of the left, the bottom, the
+    --  right, and the top, if there's IGClip(True) too; and IGPage is a PDF's page
+    """
+    data IGWidth(width: Measure)
+    data IGHeight(height: Measure)
+    data KeepAspectRatio(keep: bool)
+    data IGScale(scale: float)
+    data IGAngle(angle: int)
+    data IGTrim(left: Measure, bottom: Measure, right: Measure, top: Measure)
+    data IGClip(clip: bool)
+    data IGPage(page: int)
+
+    with:
+        def __render__(self) -> str = match self:
+            case IGWidth(x) = "width=" + render(x)
+            case IGHeight(x) = "height=" + render(x)
+            case KeepAspectRatio(x) = "keepaspectratio=" + render(x)
+            case IGScale(x) = "scale=" + render(x)
+            case IGAngle(x) = "angle=" + render(x)
+            case IGTrim(*sides) = "trim=" + renderChars(" ", sides)
+            case IGClip(x) = "clip=" + render(x)
+            case IGPage(x) = "page=" + render(x)
+
+
+def includegraphics(options: IGOption$[], path: str) -> LaTeX =
+    """
+    includegraphics :: LaTeXC l => [IGOption] -> FilePath -> l
+    """
+    TeXComm(
+        "includegraphics",
+        (MOptArg(tuple(map(rendertex, options))), FixArg(TeXRaw(path))),
+    )
+
+
+case def rotatebox:
+    """
+    rotatebox :: LaTeXC l => Float -> l -> l
+    """
+    type(angle: float, *ls: Inline) -> LaTeX
+    type(angle: float, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(angle, *ls) = liftL(
+        l => TeXComm("rotatebox", (FixArg(rendertex(angle)), FixArg(l))), *ls
+    )
+
+
+case def scalebox:
+    """
+    scalebox :: LaTeXC l => Float -> Maybe Float -> l -> l
+    -- (HaTeX 3.23 makes this a \\rotatebox, which looks like a mistake)
+    """
+    type(horizontal: float, vertical: Maybe[float], *ls: Inline) -> LaTeX
+    type(horizontal: float, vertical: Maybe[float], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(horizontal, vertical, *ls) = liftL(
+        l => TeXComm(
+            "scalebox",
+            (
+                FixArg(rendertex(horizontal)),
+                *maybe((), x => (OptArg(rendertex(x)),), vertical),
+                FixArg(l),
+            ),
+        ),
+        *ls,
+    )
+
+
+#: reflectbox :: LaTeXC l => l -> l
+reflectbox = command("reflectbox")
+
+
+case def resizebox:
+    """
+    resizebox :: LaTeXC l => Measure -> Measure -> l -> l
+    """
+    type(width: Measure, height: Measure, *ls: Inline) -> LaTeX
+    type(width: Measure, height: Measure, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(width, height, *ls) = liftL(
+        l => TeXComm(
+            "resizebox",
+            (FixArg(rendertex(width)), FixArg(rendertex(height)), FixArg(l)),
+        ),
+        *ls,
+    )
+
+
+__all__ = [
+    "dvipdfm",
+    "dvips",
+    "graphicx",
+    "IGAngle",
+    "IGClip",
+    "IGHeight",
+    "IGOption",
+    "IGPage",
+    "IGScale",
+    "IGTrim",
+    "IGWidth",
+    "includegraphics",
+    "KeepAspectRatio",
+    "pdftex",
+    "reflectbox",
+    "resizebox",
+    "rotatebox",
+    "scalebox",
+]

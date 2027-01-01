@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ab83c03
+# __coconut_hash__ = 0xe72e4538
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../prelude-source/Text/Internal/Css.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1764,15 +1764,15 @@ if TYPE_CHECKING:  #345 (line in Coconut source)
             if not _coconut_case_attrs_0:  #347 (line in Coconut source)
                 return ""  #347 (line in Coconut source)
         if _coconut.isinstance(spaced, _coconut.bool) and spaced is True and _coconut.isinstance(block, Block):  #348 (line in Coconut source)
-            _coconut_case_attrs_1 = _coconut_sentinel  #348 (line in Coconut source)
             _coconut_case_selectors_0 = block.selectors  #348 (line in Coconut source)
+            _coconut_case_attrs_1 = block.attrs  #349 (line in Coconut source)
             return (f"{indent}{_coconut_case_selectors_0} {{\n"  #349 (line in Coconut source)
                 + "".join([f"{indent}    {key}: {value};\n" for key, value in _coconut_case_attrs_1])  #350 (line in Coconut source)
                 + indent  #351 (line in Coconut source)
                 + "}\n")  #352 (line in Coconut source)
         if _coconut.isinstance(spaced, _coconut.bool) and spaced is False and _coconut.isinstance(block, Block):  #354 (line in Coconut source)
-            _coconut_case_attrs_2 = _coconut_sentinel  #354 (line in Coconut source)
             _coconut_case_selectors_1 = block.selectors  #354 (line in Coconut source)
+            _coconut_case_attrs_2 = block.attrs  #354 (line in Coconut source)
             return f"{_coconut_case_selectors_1}{{" + ";".join([f"{key}:{value}" for key, value in _coconut_case_attrs_2]) + "}"  #355 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x343ad02c
+# __coconut_hash__ = 0x8caad6a1
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/tests/test_threepenny.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -684,7 +684,7 @@ def test_what_is_not_used_is_let_go_of() -> None:  #460 (line in Coconut source)
         page.by_id("more").fire("click", [])  #479 (line in Coconut source)
         page.until(lambda: freed() > 0)  #480 (line in Coconut source)
         page.until(lambda: (gc.collect(), len(page.pointers) == known)[1])  #481 (line in Coconut source)
-        assert page.by_id("many").shown() == "onetwo"  #482 (line in Coconut source)
+        page.shows("many", "onetwo")  #482 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(clicks, None, lambda: {"Page": lambda: Page})  #470 (line in Coconut source)
 

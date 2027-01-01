@@ -1,0 +1,59 @@
+"""
+Text.LaTeX.Packages.AMSFonts (the HaTeX package): fonts for sets of numbers.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Text.LaTeX.Base.Class import comm0, command, Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import joined, LaTeX, liftListL
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: amsfonts :: PackageName
+amsfonts = "amsfonts"
+
+#: mathbb, mathfrak :: LaTeXC l => l -> l
+mathbb = command("mathbb")
+mathfrak = command("mathfrak")
+
+#: naturals, integers, ... :: LaTeXC l => l
+naturals = mathbb("N")
+integers = mathbb("Z")
+rationals = mathbb("Q")
+reals = mathbb("R")
+complexes = mathbb("C")
+quaternions = mathbb("H")
+
+
+case def trealPart:
+    """
+    trealPart :: LaTeXC l => l -> l
+    """
+    type(*ls: Inline) -> LaTeX
+    type(*ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(*ls) = liftListL(joined, (comm0("Re"), *ls))
+
+
+case def timagPart:
+    """
+    timagPart :: LaTeXC l => l -> l
+    """
+    type(*ls: Inline) -> LaTeX
+    type(*ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(*ls) = liftListL(joined, (comm0("Im"), *ls))
+
+
+__all__ = [
+    "amsfonts",
+    "complexes",
+    "integers",
+    "mathbb",
+    "mathfrak",
+    "naturals",
+    "quaternions",
+    "rationals",
+    "reals",
+    "timagPart",
+    "trealPart",
+]

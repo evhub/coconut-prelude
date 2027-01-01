@@ -1,0 +1,68 @@
+"""
+Text.LaTeX.Base.Texy (the HaTeX package): values as LaTeX, in the way that
+math is written. Your own types can be, if they have a __texy__() method.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.types import nothing
+from prelude.Data.Fixed import Fixed
+from prelude.Numeric import showFFloat
+from prelude.base.show import show
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    Measure,
+    TeXComm,
+    TeXCommS,
+    TeXRaw,
+    joined,
+    protectString,
+)
+from prelude.Text.LaTeX.Base.Render import render, rendertex
+
+
+class Texy(T.Protocol):
+    """
+    class Texy t where
+        texy :: LaTeXC l => t -> l
+    -- implemented by the __texy__() method
+    """
+    def __texy__(self) -> LaTeX: ...
+
+
+case def texy:
+    """
+    texy :: (Texy t, LaTeXC l) => t -> l
+    -- a str is escaped, a Fraction is a fraction (which takes math), and a tuple
+    --  or a list is between parentheses or square brackets that are big enough
+    """
+    type(x: T.Any) -> LaTeX
+    case(x if x `defines` "__texy__") = method(x, "__texy__")()
+    case(x `isinstance` str) = TeXRaw(protectString(x))
+    case(x `isinstance` (bool, Fixed)) = TeXRaw(protectString(show(x)))
+    case(x `isinstance` (int, Measure)) = rendertex(x)
+    case(x `isinstance` float) = TeXRaw(showFFloat(nothing, x)(""))
+    case(x `isinstance` _Fraction) = TeXComm(
+        "frac", (FixArg(texy(x.numerator)), FixArg(texy(x.denominator)))
+    )
+    case(xs `isinstance` tuple if type(xs) is tuple) = _enclosed("()", xs)
+    case(xs `isinstance` list) = _enclosed("[]", xs)
+    case(x if x `defines` "__render__") = TeXRaw(protectString(render(x)))
+    case(x) = noInstance("Texy", x)
+
+
+def _enclosed(ends: str, xs: T.Any[]) -> LaTeX = joined([
+    TeXCommS("left" + ends[0]),
+    *(l for i, x in enumerate(xs) for l in ([TeXRaw(","), texy(x)] if i else [texy(x)])),
+    TeXCommS("right" + ends[1]),
+])
+
+
+__all__ = [
+    "Texy",
+    "texy",
+]

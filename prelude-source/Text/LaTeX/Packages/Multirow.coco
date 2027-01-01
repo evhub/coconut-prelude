@@ -1,0 +1,95 @@
+"""
+Text.LaTeX.Packages.Multirow (the HaTeX package): cells that are several
+rows high.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    liftL,
+    Measure,
+    OptArg,
+    TeXArg,
+    TeXComm,
+)
+from prelude.Text.LaTeX.Base.Render import rendertex
+from prelude.Text.LaTeX.Base.Types import Pos
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: multirowp :: PackageName
+multirowp = "multirow"
+
+
+union BigStrutsCount:
+    """
+    data BigStrutsCount = BigStruts Int | BigStrutsTop Int | BigStrutsBottom Int | BigStrutsTopBottom Int
+    """
+    data BigStruts(n: int)
+    data BigStrutsTop(n: int)
+    data BigStrutsBottom(n: int)
+    data BigStrutsTopBottom(n: int)
+
+    with:
+        def __render__(self) -> str = match self:
+            case BigStruts(n) = str(n)
+            case BigStrutsTop(n) = f"t{n}"
+            case BigStrutsBottom(n) = f"b{n}"
+            case BigStrutsTopBottom(n) = f"tb{n}"
+
+
+def _optional(mx: Maybe[T.Any]) -> TeXArg[] = maybe((), x => (OptArg(rendertex(x)),), mx)
+
+
+case def multirow:
+    """
+    multirow :: LaTeXC l => Maybe Pos -> Double -> Maybe BigStrutsCount -> Measure -> Maybe Measure -> l -> l
+    -- where the text is vertically, how many rows there are, how many bigstruts are in
+    --  them, the text's width (or CustomMeasure("*")), and how much it's raised
+    """
+    type(
+        pos: Maybe[Pos],
+        rows: float,
+        struts: Maybe[BigStrutsCount],
+        width: Measure,
+        up: Maybe[Measure],
+        *ls: Inline,
+    ) -> LaTeX
+    type(
+        pos: Maybe[Pos],
+        rows: float,
+        struts: Maybe[BigStrutsCount],
+        width: Measure,
+        up: Maybe[Measure],
+        *ls: Inside,
+    ) -> LaTeXT[T.Any, Unit]
+    case(pos, rows, struts, width, up, *ls) = liftL(
+        l => TeXComm(
+            "multirow",
+            (
+                *_optional(pos),
+                FixArg(rendertex(rows)),
+                *_optional(struts),
+                FixArg(rendertex(width)),
+                *_optional(up),
+                FixArg(l),
+            ),
+        ),
+        *ls,
+    )
+
+
+__all__ = [
+    "BigStruts",
+    "BigStrutsBottom",
+    "BigStrutsCount",
+    "BigStrutsTop",
+    "BigStrutsTopBottom",
+    "multirow",
+    "multirowp",
+]

@@ -9,7 +9,6 @@ from prelude import *  # NOQA
 from prelude.base.classes import guard
 from prelude import operator <>
 import prelude.Data.Tree as Tree
-from prelude.System.Console.ANSI import Dull
 from prelude.tests.helpers import raised
 from prelude.util import constructors_of
 from prelude import (
@@ -836,7 +835,7 @@ def test_reading_constructors_with_the_same_name() -> None:
     assert [type(read("Rouge", tp)) `issubclass` tp for tp in types] == [True, True]
     assert read("Bottles 2").n == 2
     # the prelude's own constructors don't get in the way of a program's
-    assert type(read("Vivid")) `issubclass` types[0] and read("Dull") == Dull()
+    assert type(read("Vivid")) `issubclass` types[0] and read("LT") == LT()
     assert (
         read("Node 5").x == 5
         and read("Node {rootLabel = 1, subForest = []}") == Tree.Node(1, [])

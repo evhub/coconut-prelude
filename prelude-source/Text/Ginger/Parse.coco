@@ -1,0 +1,1087 @@
+"""
+Text.Ginger.Parse: templates from text.
+
+The functions take a resolver, an IncludeResolver: a function from the name of
+a template to an action, in any monad, that gives Just its source, or nothing.
+"""
+
+import re
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.operators import operator <*, operator *>, operator <|>, operator <$
+from prelude.base.types import (
+    either, Just, Maybe, maybe, Nothing, nothing, Right, Unit,
+)
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE
+from prelude.Data.Generics.Uniplate import transformBiM
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Scientific import Scientific
+from prelude.System.FilePath import takeDirectory, operator </>
+from prelude.Text.Ginger.AST import (
+    BlockRefS, Block, BoolLiteralE, CallE, CatchBlock, DefMacroS, DoE, Expression,
+    ExpressionS, ForS, IfS, IndentS, InterpolationS, LambdaE, ListE, LiteralS,
+    Macro, MemberLookupE, MultiS, NullLiteralE, NullS, NumberLiteralE, ObjectE,
+    PreprocessedIncludeS, ScopedS, SetVarS, Statement, StringLiteralE, SwitchS,
+    Template, TernaryE, TryCatchS, VarE,
+)
+from prelude.Text.Ginger.Html import unsafeRawHtml
+from prelude.Text.Parsec import (
+    _matching,  # NOQA (private)
+    between, char, choice, eof, getInput, getPosition, getState, lazy, many,
+    modifyState, option, optional, optionMaybe, Parsec, parserZero, runParser,
+    sepBy, showErrorMessages, skipMany, SourcePos, spaces, string, string_, try_,
+    unexpected, operator <?>,
+)
+from prelude.Text.Read import read
+from prelude.base.show import show
+
+type Source = str
+type SourceName = str
+type IncludeResolver = str -> T.Any
+type _Expr = Expression[SourcePos]
+type _Stmt = Statement[SourcePos]
+
+
+# Options and errors:
+
+
+data Delimiters(
+    delimOpenInterpolation: str = "{{",
+    delimCloseInterpolation: str = "}}",
+    delimOpenTag: str = "{%",
+    delimCloseTag: str = "%}",
+    delimOpenComment: str = "{#",
+    delimCloseComment: str = "#}",
+):
+    """
+    data Delimiters
+    -- what's around the different kinds of tags
+    """
+    __record_syntax__ = True
+
+
+defDelimiters = Delimiters()
+
+
+data ParserOptions(
+    poIncludeResolver: str -> T.Any,
+    poSourceName: Maybe[str] = nothing,
+    poKeepTrailingNewline: bool = False,
+    poLStripBlocks: bool = False,
+    poTrimBlocks: bool = False,
+    poDelimiters: Delimiters = defDelimiters,
+):
+    """
+    data ParserOptions m
+    -- how to load templates, the name of this one (which others' names are
+    --  relative to), whether to keep the newline after a {% tag %}, and
+    --  whether to take away the whitespace before and after every tag, as
+    --  {%- and -%} do ({%+ and +%} keep it)
+    """
+
+
+def mkParserOptions(resolver: str -> T.Any) -> ParserOptions =
+    """
+    mkParserOptions :: Monad m => IncludeResolver m -> ParserOptions m
+    """
+    ParserOptions(resolver)
+
+
+class ParserError(Exception):
+    """
+    data ParserError = ParserError
+        { peErrorMessage :: String, peSourcePosition :: Maybe SourcePos }
+    """
+
+    def __init__(
+        self,
+        peErrorMessage: str,
+        peSourcePosition: Maybe[SourcePos] = nothing,
+    ) -> None:
+        super().__init__(peErrorMessage, peSourcePosition)
+
+    @property
+    def peErrorMessage(self) -> str = self.args[0]
+
+    @property
+    def peSourcePosition(self) -> Maybe[SourcePos] = self.args[1]
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` ParserError and self.args == other.args
+    )
+
+    def __hash__(self) -> int = hash(self.args)
+
+    def __str__(self) -> str = formatParserError(nothing, self).rstrip("\n")
+
+
+def formatParserError(source: Maybe[str], err: ParserError) -> str =
+    """
+    formatParserError :: Maybe String -> ParserError -> String
+    -- where the error is, that line (if there's a source) with the place
+    --  marked, and the message
+    """
+    "".join(part + "\n" for part in parts) where:
+        parts = [
+            *maybe([], pos => [_location(pos)], err.peSourcePosition),
+            *maybe(
+                [], pos => maybe([], _marked$(pos), source), err.peSourcePosition
+            ),
+            err.peErrorMessage,
+        ]
+
+
+def _location(pos: SourcePos) -> str =
+    f"{pos.sourceName}:{pos.sourceLine}:{pos.sourceColumn}"
+
+
+def _marked(pos: SourcePos, source: str) -> T.List[str] =
+    [line + "\n" + " " * (pos.sourceColumn - 1) + "^\n" for line in there] where:
+        there = source.split("\n")[pos.sourceLine - 1 : pos.sourceLine]
+
+
+# Parsing:
+
+
+data _State(
+    options: ParserOptions,
+    blocks: frozendict[str, Block[SourcePos]] = fd{},
+    stripIndent: str = "",
+):
+    """
+    What the parser knows: its options, the blocks so far, and the
+    indentation to take away from each line.
+    """
+
+    @property
+    def delimiters(self) -> Delimiters = self.options.poDelimiters
+
+
+data _Include(name: str, at: SourcePos):
+    """A template that's to be loaded once the one that it's in is parsed."""
+
+
+def _inState[A](func: _State -> Parsec[A]) -> Parsec[A] = getState.__bind__(func)
+
+
+_IDENT = "[A-Za-z_][A-Za-z_0-9]*"
+_END = "(?![A-Za-z_0-9])"
+
+#: whitespace, and comments of a script, from a # to the end of a line
+_BLANK = r"(?:[ \t\r\n]+|#(?!\})[^\n]*\n)*"
+
+_identifier = _matching(_IDENT, "identifier")
+_blank = _matching(_BLANK)
+
+
+@memoize()
+def _keyword(name: str) -> Parsec[str] = _matching(name + _END, name)
+
+
+def _token[A](p: Parsec[A]) -> Parsec[A] = p <* _blank
+
+
+@memoize()
+def _sign(c: str) -> Parsec[str] = _token(_matching(re.escape(c), show(c)))
+
+
+@memoize()
+def _opening(c: str, strip: bool, inside: str, expected: str) -> Parsec[str] =
+    """
+    What starts a tag: c, or c- and the whitespace before it (which goes away
+    anyway, if it's to be stripped), or c+; and then what matches inside.
+    """
+    _matching(
+        rf"(?:\s*{sign}-|{sign}\+|{space}{sign}(?![+-])){_BLANK}{inside}", expected
+    ) where:
+        sign = re.escape(c)
+        space = r"\s*" if strip else ""
+
+
+@memoize()
+def _closing(c: str, strip: bool, after: str) -> Parsec[str] =
+    """What ends a tag, in the same way, and then after."""
+    _matching(rf"{_BLANK}(?:-{sign}\s*|\+{sign}|{sign}{space}){after}", show(c)) where:
+        sign = re.escape(c)
+        space = r"\s*" if strip else ""
+
+
+def _open(which: Delimiters -> str, inside: str = "") -> Parsec[str] = _inState(
+    st => _opening(
+        which(st.delimiters),
+        st.options.poLStripBlocks,
+        inside,
+        show(which(st.delimiters)),
+    )
+)
+
+
+def _close(which: Delimiters -> str) -> Parsec[str] =
+    _inState(st => _closing(which(st.delimiters), st.options.poTrimBlocks, ""))
+
+
+#: the end of a tag, and of its line, and the indentation of the next line that
+#: is to be taken away
+_close_tag = _inState(st => _closing(
+    st.delimiters.delimCloseTag,
+    st.options.poTrimBlocks,
+    "" if st.options.poKeepTrailingNewline
+    else rf"(?:\n(?:{re.escape(st.stripIndent)})?)?",
+))
+
+
+@memoize()
+def _start_tag(name: str) -> Parsec[str] = _inState(st => _opening(
+    st.delimiters.delimOpenTag,
+    st.options.poLStripBlocks,
+    name + _END + _BLANK,
+    show(f"{st.delimiters.delimOpenTag} {name}"),
+))
+
+
+def _tag[A](name: str, inside: Parsec[A]) -> Parsec[A] =
+    """{% name inside %}"""
+    _start_tag(name) *> inside <* _close_tag
+
+
+_nothing_inside: Parsec[Unit] = pure(())
+
+
+@memoize()
+def _simple_tag(name: str) -> Parsec[Unit] = _tag(name, _nothing_inside)
+
+
+_null: Parsec[_Stmt] = getPosition.__fmap__(NullS)
+
+
+def _joined(pos: SourcePos, statements: _Stmt[]) -> _Stmt =
+    """Statements as one, without those that do nothing."""
+    (
+        NullS(pos) if not real
+        else real[0] if len(real) == 1
+        else MultiS(pos, real)
+    ) where:
+        real = [s for s in statements if not s `isinstance` NullS]
+
+
+@lazy
+@do
+async def _template() -> Parsec[Template[SourcePos]]:
+    pos = await getPosition
+    parent = await optionMaybe(
+        try_(spaces *> _start_tag("extends")) *> _string_literal <* _close_tag
+    )
+    match parent:
+        case Just(name):
+            own = await (_between_blocks *> many(_block <* _between_blocks))
+            return getState.__fmap__(st => Template(
+                NullS(pos),
+                {**st.blocks, **dict(own)} |> frozendict,
+                T.cast(T.Any, Just(_Include(name, pos))),
+            ))
+        case Nothing():
+            body = await _statements
+            return getState.__fmap__(st => Template(body, st.blocks))
+
+
+_between_blocks = lazy(() => spaces *> skipMany(_comment *> spaces))
+
+
+_statements: Parsec[_Stmt] = lazy(() => getPosition.__bind__(
+    pos => many(try_(_statement)).__fmap__(_joined$(pos))
+))
+
+
+_statement: Parsec[_Stmt] = lazy(() => (
+    _interpolation <|> _comment <|> _tag_statement <|> _literal
+))
+
+
+@lazy
+@do
+async def _interpolation() -> Parsec[_Stmt]:
+    pos = await getPosition
+    await _open(.delimOpenInterpolation)
+    expr = await _token(_expression)
+    await _close(.delimCloseInterpolation)
+    return pure(InterpolationS(pos, expr))
+
+
+@memoize()
+def _any_opening(delimiters: Delimiters) -> re.Pattern[str] =
+    re.compile("|".join(re.escape(c) for c in sorted((
+        delimiters.delimOpenInterpolation,
+        delimiters.delimOpenTag,
+        delimiters.delimOpenComment,
+    ), key=len, reverse=True)))
+
+
+def _literal_of(state: _State, rest: str) -> str:
+    """The text up to the next tag, and the whitespace that it takes away."""
+    found = _any_opening(state.delimiters).search(rest)
+    if found is None:
+        return rest
+    text = rest[: found.start()]
+    sign = rest[found.end() : found.end() + 1]
+    strips = sign == "-" or (state.options.poLStripBlocks and sign != "+")
+    return text.rstrip() if strips else text
+
+
+@lazy
+@do
+async def _literal() -> Parsec[_Stmt]:
+    pos = await getPosition
+    state = await getState
+    rest = await getInput
+    text = _literal_of(state, rest)
+    if not text:
+        return unexpected(repr(rest[:2])) if rest else parserZero
+    await string(text)
+    return pure(LiteralS(
+        pos, unsafeRawHtml(text.replace("\n" + state.stripIndent, "\n"))
+    ))
+
+
+@lazy
+@do
+async def _comment() -> Parsec[_Stmt]:
+    pos = await getPosition
+    await _open(.delimOpenComment)
+    state = await getState
+    rest = await getInput
+    end = re.search(f"[-+]?{re.escape(state.delimiters.delimCloseComment)}", rest)
+    await string(rest if end is None else rest[: end.start()])
+    await _close(.delimCloseComment)
+    return pure(NullS(pos))
+
+
+@lazy
+@do
+async def _tag_statement() -> Parsec[_Stmt]:
+    """
+    Any statement in a tag: the tag's name says which parser to go on with.
+    """
+    pos = await getPosition
+    name = await try_(
+        (_open(.delimOpenTag) *> _token(_identifier)).__bind__(name => (
+            pure(name) if name in _STATEMENTS else unexpected(f"tag {show(name)}")
+        ))
+    )
+    return _STATEMENTS[name](pos)
+
+
+@do
+async def _if(pos: SourcePos) -> Parsec[_Stmt]:
+    condition = await (_expression <* _close_tag)
+    yes = await _statements
+    no = await _else_branch
+    await _simple_tag("endif")
+    return pure(IfS(pos, condition, yes, no))
+
+
+@lazy
+@do
+async def _elif() -> Parsec[_Stmt]:
+    pos = await getPosition
+    condition = await _tag("elif", _expression)
+    yes = await _statements
+    no = await _else_branch
+    return pure(IfS(pos, condition, yes, no))
+
+
+_else = lazy(() => _simple_tag("else") *> _statements)
+_else_branch: Parsec[_Stmt] = lazy(() => _elif <|> _else <|> _null)
+
+
+@do
+async def _try(pos: SourcePos) -> Parsec[_Stmt]:
+    await _close_tag
+    tried = await _statements
+    catches = await many(_catch)
+    last = await (_simple_tag("finally") *> _statements <|> _null)
+    await _simple_tag("endtry")
+    return pure(TryCatchS(pos, tried, catches, last))
+
+
+@lazy
+@do
+async def _catch() -> Parsec[CatchBlock[SourcePos]]:
+    await _start_tag("catch")
+    what, name = await option((nothing, nothing), _catch_head)
+    await _close_tag
+    body = await _statements
+    return pure(CatchBlock(what, name, body))
+
+
+@lazy
+@do
+async def _catch_head() -> Parsec[(Maybe[str]; Maybe[str])]:
+    what = await _token(
+        (nothing <$ char("*")) <|> (_string_literal <|> _identifier).__fmap__(Just)
+    )
+    name = await optionMaybe(_token(_keyword("as")) *> _identifier)
+    return pure((what, name))
+
+
+@do
+async def _switch(pos: SourcePos) -> Parsec[_Stmt]:
+    pivot = await (_expression <* _close_tag)
+    cases = await (spaces *> many(_case <* spaces))
+    default = await (
+        between(_simple_tag("default"), _simple_tag("enddefault") <* spaces, _statements)
+        <|> _null
+    )
+    await _simple_tag("endswitch")
+    return pure(SwitchS(pos, pivot, cases, default))
+
+
+@lazy
+@do
+async def _case() -> Parsec[(_Expr; _Stmt)]:
+    value = await _tag("case", _expression)
+    body = await _statements
+    await _simple_tag("endcase")
+    return pure((value, body))
+
+
+@do
+async def _assignment(pos: SourcePos) -> Parsec[_Stmt]:
+    name = await _token(_identifier)
+    await _sign("=")
+    value = await _token(_expression)
+    return pure(SetVarS(pos, name, value))
+
+
+@do
+async def _block_statement(pos: SourcePos) -> Parsec[_Stmt]:
+    name, block = await _rest_of_block
+    await modifyState(st => st._replace(blocks=st.blocks | {name: block}))
+    return pure(BlockRefS(pos, name))
+
+
+_block = lazy(() => _start_tag("block") *> _rest_of_block)
+
+
+@lazy
+@do
+async def _rest_of_block() -> Parsec[(str; Block[SourcePos])]:
+    name = await (_identifier <* _close_tag)
+    body = await _statements
+    await _end_of("endblock", name)
+    return pure((name, Block(body)))
+
+
+def _end_of(tag: str, name: str) -> Parsec[Unit] =
+    """{% endblock %}, or {% endblock name %}"""
+    _tag(tag, optional(_token(string_(name))))
+
+
+_params = option([], lazy(() => _group("(", ")", _identifier)))
+
+
+@do
+async def _macro(pos: SourcePos) -> Parsec[_Stmt]:
+    name = await _token(_identifier)
+    params = await (_params <* _close_tag)
+    body = await _statements
+    await _end_of("endmacro", name)
+    return pure(DefMacroS(pos, name, Macro(params, body)))
+
+
+@do
+async def _call(pos: SourcePos) -> Parsec[_Stmt]:
+    params = await _params
+    called = await (_expression <* _close_tag)
+    body = await _statements
+    await _simple_tag("endcall")
+    return pure(ScopedS(pos, MultiS(pos, [
+        DefMacroS(pos, "caller", Macro(params, body)),
+        InterpolationS(pos, called),
+    ])))
+
+
+def _enclosed(
+    name: str,
+    make: (SourcePos, _Stmt) -> _Stmt,
+    inside: Parsec[_Stmt],
+    pos: SourcePos,
+) -> Parsec[_Stmt] =
+    """{% name %}inside{% endname %}"""
+    (_close_tag *> inside <* _simple_tag("end" + name)).__fmap__(make$(pos))
+
+
+@do
+async def _indent(pos: SourcePos) -> Parsec[_Stmt]:
+    indentation = await (
+        (_expression <|> pure(StringLiteralE(pos, "  "))) <* _close_tag
+    )
+    before = await _matching(r"[ \t]*")
+    outside = await getState
+    await modifyState(._replace(stripIndent=before))
+    body = await _statements
+    await modifyState(._replace(stripIndent=outside.stripIndent))
+    await _simple_tag("endindent")
+    return pure(IndentS(pos, indentation, body))
+
+
+@do
+async def _for(pos: SourcePos) -> Parsec[_Stmt]:
+    head = await (_for_head <* _close_tag)
+    body = await _statements
+    otherwise = await optionMaybe(_else)
+    await _simple_tag("endfor")
+    return pure(_loop(pos, head, body, otherwise))
+
+
+type _ForHead = (_Expr; str; Maybe[str])
+
+
+def _loop(
+    pos: SourcePos,
+    head: _ForHead,
+    body: _Stmt,
+    otherwise: Maybe[_Stmt],
+) -> _Stmt =
+    maybe(loop, no => IfS(pos, iteree, loop, no), otherwise) where:
+        iteree, name, index = head
+        loop: _Stmt = ForS(pos, index, name, iteree, body)
+
+
+def _include(pos: SourcePos, name: str) -> _Stmt =
+    PreprocessedIncludeS(pos, T.cast(T.Any, _Include(name, pos)))
+
+
+@lazy
+@do
+async def _for_head() -> Parsec[_ForHead]:
+    head = await (try_(_for_in) <|> _for_as)
+    await optional(_token(_keyword("recursive")))
+    return pure(head)
+
+
+@lazy
+@do
+async def _iterator() -> Parsec[(str; Maybe[str])]:
+    first = await _token(_identifier)
+    second = await optionMaybe(_sign(",") *> _token(_identifier))
+    return pure(maybe((first, nothing), name => (name, Just(first)), second))
+
+
+@lazy
+@do
+async def _for_in() -> Parsec[_ForHead]:
+    name, index = await (_iterator <?> "iteration variables")
+    await _token(_keyword("in"))
+    iteree = await _expression
+    return pure((iteree, name, index))
+
+
+@lazy
+@do
+async def _for_as() -> Parsec[_ForHead]:
+    iteree = await _token(_expression)
+    await _token(_keyword("as"))
+    name, index = await (_iterator <?> "iteration variables")
+    return pure((iteree, name, index))
+
+
+_STATEMENTS: T.Dict[str, SourcePos -> Parsec[_Stmt]] = {
+    "if": _if,
+    "try": _try,
+    "switch": _switch,
+    "set": pos => _assignment(pos) <* _close_tag,
+    "for": _for,
+    "include": pos => (_string_literal <* _close_tag).__fmap__(_include$(pos)),
+    "macro": _macro,
+    "block": _block_statement,
+    "call": _call,
+    "scope": _enclosed$("scope", ScopedS, _statements),
+    "indent": _indent,
+    "script": _enclosed$("script", (_, s) => s, lazy(() => _script_statements)),
+}
+
+
+# Scripts:
+
+
+_script_statements: Parsec[_Stmt] = lazy(() => _blank *> getPosition.__bind__(
+    pos => many(try_(_script_statement)).__fmap__(_joined$(pos))
+))
+
+
+_script_statement: Parsec[_Stmt] = lazy(() => (
+    between(_sign("{"), _sign("}"), _script_statements)
+    <|> _script_keyword
+    <|> _script_expression
+))
+
+
+@lazy
+@do
+async def _script_keyword() -> Parsec[_Stmt]:
+    pos = await getPosition
+    name = await choice([_keyword(name) for name in _SCRIPT_STATEMENTS])
+    await _blank
+    return _SCRIPT_STATEMENTS[name](pos)
+
+
+@lazy
+@do
+async def _script_expression() -> Parsec[_Stmt]:
+    pos = await getPosition
+    expr = await (_token(_expression) <* _sign(";"))
+    return pure(ExpressionS(pos, expr))
+
+
+def _parenthesized[A](p: Parsec[A]) -> Parsec[A] =
+    between(_sign("("), _sign(")"), _token(p))
+
+
+@do
+async def _script_if(pos: SourcePos) -> Parsec[_Stmt]:
+    condition = await _parenthesized(_expression)
+    yes = await _script_statement
+    no = await (
+        getPosition.__bind__(pos => _token(_keyword("elif")) *> _script_if(pos))
+        <|> _script_else
+        <|> _null
+    )
+    return pure(IfS(pos, condition, yes, no))
+
+
+_script_else = lazy(() => _token(_keyword("else")) *> _script_statement)
+
+
+@do
+async def _script_switch(pos: SourcePos) -> Parsec[_Stmt]:
+    pivot = await _parenthesized(_expression)
+    await _sign("{")
+    cases = await many(_script_case)
+    default = await (
+        (_token(_keyword("default")) *> _sign(":") *> _script_statement) <|> _null
+    )
+    await _sign("}")
+    return pure(SwitchS(pos, pivot, cases, default))
+
+
+@lazy
+@do
+async def _script_case() -> Parsec[(_Expr; _Stmt)]:
+    await _token(_keyword("case"))
+    value = await _token(_expression)
+    await _sign(":")
+    body = await _script_statement
+    return pure((value, body))
+
+
+@do
+async def _script_macro(pos: SourcePos) -> Parsec[_Stmt]:
+    name = await _token(_identifier)
+    params = await _token(_params)
+    body = await _script_statement
+    return pure(DefMacroS(pos, name, Macro(params, body)))
+
+
+@do
+async def _script_for(pos: SourcePos) -> Parsec[_Stmt]:
+    head = await _parenthesized(_for_head)
+    body = await _script_statement
+    otherwise = await optionMaybe(_script_else)
+    return pure(_loop(pos, head, body, otherwise))
+
+
+_SCRIPT_STATEMENTS: T.Dict[str, SourcePos -> Parsec[_Stmt]] = {
+    "echo": pos => (
+        _parenthesized(_expression) <* _sign(";")
+    ).__fmap__(InterpolationS$(pos)),
+    "if": _script_if,
+    "switch": _script_switch,
+    "set": pos => _assignment(pos) <* _sign(";"),
+    "for": _script_for,
+    "include": pos => (
+        _parenthesized(_string_literal) <* _sign(";")
+    ).__fmap__(_include$(pos)),
+    "macro": _script_macro,
+    "scope": pos => _script_statement.__fmap__(s => ScopedS(pos, s)),
+}
+
+
+# Expressions:
+
+
+_expression: Parsec[_Expr] = lazy(() => _lambda <|> _ternary)
+
+
+@lazy
+@do
+async def _lambda() -> Parsec[_Expr]:
+    pos = await getPosition
+    params = await try_(_group("(", ")", _identifier) <* _sign("->"))
+    body = await _expression
+    return pure(LambdaE(pos, params, body))
+
+
+@lazy
+@do
+async def _ternary() -> Parsec[_Expr]:
+    pos = await getPosition
+    first = await _token(_boolean)
+    return _c_ternary(pos, first) <|> _python_ternary(pos, first) <|> pure(first)
+
+
+@do
+async def _c_ternary(pos: SourcePos, condition: _Expr) -> Parsec[_Expr]:
+    yes = await try_(_sign("?") *> _token(_expression) <* _sign(":"))
+    no = await _expression
+    return pure(TernaryE(pos, condition, yes, no))
+
+
+@do
+async def _python_ternary(pos: SourcePos, yes: _Expr) -> Parsec[_Expr]:
+    await _token(_keyword("if"))
+    condition = await _token(_boolean)
+    await _token(_keyword("else"))
+    no = await _expression
+    return pure(TernaryE(pos, condition, yes, no))
+
+
+def _call_of(pos: SourcePos, name: str, *args: _Expr) -> _Expr =
+    CallE(pos, VarE(pos, name), [(nothing, arg) for arg in args])
+
+
+#: the operators, each of them a function, from the ones that bind tightest
+_OPERATORS: T.Tuple[T.Dict[str, str], ...] = (
+    {"*": "product", "//": "int_ratio", "/": "ratio", "%": "modulo"},
+    {"+": "sum", "-": "difference", "~": "concat"},
+    {
+        "==": "equals",
+        "!=": "nequals",
+        ">=": "greaterEquals",
+        "<=": "lessEquals",
+        ">": "greater",
+        "<": "less",
+    },
+    {"or": "any", "||": "any", "and": "all", "&&": "all"},
+)
+
+
+def _any_of(table: T.Dict[str, str]) -> str =
+    """A pattern for operators that none of the same kind's characters follow."""
+    f"(?:{signs})(?![{others}])" where:
+        signs = "|".join(map(re.escape, table))
+        others = re.escape("".join(table))
+
+
+_operator = _matching("|".join(map(_any_of, _OPERATORS)), "operator")
+
+#: an operator and its position, which starts an operand does, and the operand
+type _Term = ((SourcePos; str); SourcePos; _Expr)
+
+
+@lazy
+@do
+async def _term() -> Parsec[_Term]:
+    at = await getPosition
+    sign = await _token(_operator)
+    start = await getPosition
+    right = await _token(_postfix)
+    return pure(((at, sign), start, right))
+
+
+@lazy
+@do
+async def _boolean() -> Parsec[_Expr]:
+    """Operands with operators between them."""
+    pos = await getPosition
+    first = await _token(_postfix)
+    rest = await many(try_(_term))
+    if not rest:
+        return pure(first)
+    return pure(reduce(_grouped, _OPERATORS, (((pos, ""), pos, first), *rest))[0][2])
+
+
+def _grouped(
+    terms: T.Tuple[_Term, ...],
+    table: T.Dict[str, str],
+) -> T.Tuple[_Term, ...] =
+    """Terms with those that one kind of operators joins put together."""
+    reduce(join, terms, ()) where:
+        def join(done: T.Tuple[_Term, ...], term: _Term) -> T.Tuple[_Term, ...]:
+            (at, sign), _, right = term
+            if sign not in table:
+                return (*done, term)
+            before, start, left = done[-1]
+            called: _Expr = CallE(
+                start, VarE(at, table[sign]), [(nothing, left), (nothing, right)]
+            )
+            return (*done[:-1], (before, start, called))
+
+
+@lazy
+@do
+async def _postfix() -> Parsec[_Expr]:
+    pos = await getPosition
+    base = await _token(_atom)
+    changes = await many(try_(_token(_postfix_operator(pos))))
+    return pure(reduce((e, change) => change(e), changes, base))
+
+
+type _Change = _Expr -> _Expr
+type _Args = (Maybe[str]; _Expr)[]
+
+
+@do
+async def _postfix_operator(pos: SourcePos) -> Parsec[_Change]:
+    at = await getPosition
+    sign = await _token(_matching(rf"[.\[(]|\|(?!\|)|is{_END}", "operator"))
+    return _POSTFIX[sign](pos, at)
+
+
+@do
+async def _member(pos: SourcePos, _: SourcePos) -> Parsec[_Change]:
+    at = await getPosition
+    name = await _identifier
+    return pure(e => MemberLookupE(pos, e, StringLiteralE(at, name)))
+
+
+_end_or_null = lazy(() => try_(_expression) <|> getPosition.__fmap__(NullLiteralE))
+
+
+def _subscript(_: SourcePos, at: SourcePos) -> Parsec[_Change] =
+    (try_(_slice(at)) <|> _index(at)) <* _sign("]")
+
+
+@do
+async def _slice(pos: SourcePos) -> Parsec[_Change]:
+    start = await _token(_end_or_null)
+    await _sign(":")
+    length = await _token(_end_or_null)
+    return pure(e => _call_of(pos, "slice", e, start, length))
+
+
+@do
+async def _index(pos: SourcePos) -> Parsec[_Change]:
+    i = await _token(_expression)
+    return pure(e => MemberLookupE(pos, e, i))
+
+
+_rest_of_arguments: Parsec[_Args] = lazy(
+    () => sepBy(_token(_argument), _sign(",")) <* _sign(")")
+)
+_arguments = _sign("(") *> _rest_of_arguments
+
+
+@lazy
+@do
+async def _argument() -> Parsec[(Maybe[str]; _Expr)]:
+    name = await optionMaybe(
+        try_(_token(_identifier) <* _token(_matching("=(?!=)")))
+    )
+    value = await _expression
+    return pure((name, value))
+
+
+def _call_postfix(_: SourcePos, at: SourcePos) -> Parsec[_Change] =
+    _rest_of_arguments.__fmap__(args => e => CallE(at, e, args))
+
+
+@do
+async def _filter(_: SourcePos, pos: SourcePos) -> Parsec[_Change]:
+    func = await _token(_atom)
+    args = await option([], _arguments)
+    return pure(e => CallE(pos, func, [(nothing, e), *args]))
+
+
+@do
+async def _test(_: SourcePos, pos: SourcePos) -> Parsec[_Change]:
+    test = await _token(_atom)
+    args = await (_arguments <|> option([], try_(_argument).__fmap__(a => [a])))
+    return pure(e => CallE(pos, _is_(test), [(nothing, e), *args]))
+
+
+_POSTFIX: T.Dict[str, (SourcePos, SourcePos) -> Parsec[_Change]] = {
+    ".": _member,
+    "[": _subscript,
+    "(": _call_postfix,
+    "|": _filter,
+    "is": _test,
+}
+
+
+case def _is_:
+    type(test: _Expr) -> _Expr
+    case(VarE(at, name)) = VarE(at, "is_" + name)
+    case(test) = test
+
+
+def _group[A](start: str, end: str, inside: Parsec[A]) -> Parsec[T.List[A]] =
+    between(_sign(start), _sign(end), sepBy(_token(inside), _sign(",")))
+
+
+@lazy
+@do
+async def _pair() -> Parsec[(_Expr; _Expr)]:
+    key = await _token(_expression)
+    await _sign(":")
+    value = await _expression
+    return pure((key, value))
+
+
+@lazy
+@do
+async def _do() -> Parsec[_Expr]:
+    pos = await getPosition
+    await _token(_keyword("do"))
+    statement = await _script_statement
+    return pure(DoE(pos, statement))
+
+
+_atom: Parsec[_Expr] = lazy(() => (
+    _do
+    <|> between(_sign("("), _sign(")"), _token(_expression))
+    <|> _with_position(ObjectE, _group("{", "}", _pair))
+    <|> _with_position(ListE, _group("[", "]", _expression))
+    <|> _with_position(StringLiteralE, _string_literal)
+    <|> _with_position(NumberLiteralE, _number)
+    <|> _with_position(_named, _identifier)
+))
+
+
+def _with_position[A](make: (SourcePos, A) -> _Expr, p: Parsec[A]) -> Parsec[_Expr] =
+    getPosition.__bind__(pos => p.__fmap__(make$(pos)))
+
+
+case def _named:
+    type(pos: SourcePos, name: str) -> _Expr
+    case(pos, "True" or "true") = BoolLiteralE(pos, True)
+    case(pos, "False" or "false") = BoolLiteralE(pos, False)
+    case(pos, "null") = NullLiteralE(pos)
+    case(pos, name) = VarE(pos, name)
+
+
+_ESCAPED = {"n": "\n", "r": "\r", "b": "\b", "v": "\v", "0": "\0", "t": "\t"}
+
+
+def _unescaped(text: str) -> str =
+    re.sub(r"(?s)\\(.)", found => _ESCAPED.get(found[1], found[1]), text)
+
+
+@lazy
+@do
+async def _string_literal() -> Parsec[str]:
+    text = await _matching(r"""'(?:[^'\\]|\\.)*|"(?:[^"\\]|\\.)*""", "string")
+    await char(text[0])
+    return pure(_unescaped(text[1:]))
+
+
+_number = _matching(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", "number").__fmap__(
+    read$(?, Scientific)
+)
+
+
+# Loading:
+
+
+def _from_parsec(err: T.Any) -> ParserError =
+    ParserError(showErrorMessages(err.messages).lstrip("\n"), Just(err.errorPos))
+
+
+def parseGinger_(
+    opts: ParserOptions,
+    source: str,
+) -> T.Any =
+    """
+    parseGinger' :: Monad m => ParserOptions m -> Source -> m (Either ParserError (Template SourcePos))
+    """
+    runExceptT(_parse(opts, (), source))
+
+
+def _parse(opts: ParserOptions, inside: str[], source: str) -> T.Any =
+    """
+    An ExceptT of a template, with those that it includes, when it's inside of
+    some others itself.
+    """
+    either(
+        _from_parsec ..> throwE,
+        transformBiM$(_Include, _load$(opts, inside)) if (
+            "include" in source or "extends" in source
+        ) else pure,
+        runParser(
+            _template <* eof,
+            _State(opts),
+            fromMaybe("<<unknown>>", opts.poSourceName),
+            source,
+        ),
+    )
+
+
+def _load(opts: ParserOptions, inside: str[], include: _Include) -> T.Any =
+    throwE(ParserError(f"{path} includes itself", here)) if path in inside else (
+        _read(opts, (*inside, path), here, path)
+    ) where:
+        path = takeDirectory(fromMaybe("", opts.poSourceName)) </> include.name
+        here = Just(include.at)
+
+
+def _read(
+    opts: ParserOptions,
+    inside: str[],
+    here: Maybe[SourcePos],
+    path: str,
+) -> T.Any =
+    ExceptT(opts.poIncludeResolver(path).__fmap__(Right)).__bind__(maybe$(
+        throwE(ParserError("Template source not found: " + path, here)),
+        _parse$(opts._replace(poSourceName=Just(path)), inside),
+    ))
+
+
+def parseGingerFile_(
+    opts: ParserOptions,
+    path: str,
+) -> T.Any =
+    """
+    parseGingerFile' :: Monad m => ParserOptions m -> SourceName -> m (Either ParserError (Template SourcePos))
+    """
+    runExceptT(_read(opts, (path,), nothing, path))
+
+
+def parseGinger(
+    resolver: str -> T.Any,
+    sourceName: Maybe[str],
+    source: str,
+) -> T.Any =
+    """
+    parseGinger :: Monad m => IncludeResolver m -> Maybe SourceName -> Source -> m (Either ParserError (Template SourcePos))
+    -- a template from its source
+    """
+    parseGinger_(ParserOptions(resolver, sourceName), source)
+
+
+def parseGingerFile(
+    resolver: str -> T.Any,
+    path: str,
+) -> T.Any =
+    """
+    parseGingerFile :: Monad m => IncludeResolver m -> SourceName -> m (Either ParserError (Template SourcePos))
+    -- a template that the resolver finds, whose includes are relative to it
+    """
+    parseGingerFile_(ParserOptions(resolver), path)
+
+
+__all__ = [
+    "defDelimiters",
+    "Delimiters",
+    "formatParserError",
+    "IncludeResolver",
+    "mkParserOptions",
+    "parseGinger",
+    "parseGinger_",
+    "parseGingerFile",
+    "parseGingerFile_",
+    "ParserError",
+    "ParserOptions",
+    "Source",
+    "SourceName",
+]

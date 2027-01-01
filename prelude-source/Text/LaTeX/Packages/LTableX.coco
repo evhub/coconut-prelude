@@ -1,0 +1,21 @@
+"""
+Text.LaTeX.Packages.LTableX (the HaTeX package): tables that are both
+TabularX's and LongTable's.
+"""
+
+from prelude.Text.LaTeX.Base.Class import comm0
+
+
+#: ltablex :: PackageName
+ltablex = "ltablex"
+
+#: keepXColumns, convertXColumns :: LaTeXC l => l
+keepXColumns = comm0("keepXColumns")
+convertXColumns = comm0("convertXColumns")
+
+
+__all__ = [
+    "convertXColumns",
+    "keepXColumns",
+    "ltablex",
+]

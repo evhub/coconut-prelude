@@ -1,0 +1,22 @@
+"""
+Text.LaTeX.Packages.Lscape (the HaTeX package): pages that are turned.
+"""
+
+from prelude.Text.LaTeX.Base.Class import environment, raw
+
+
+#: lscape :: PackageName
+lscape = "lscape"
+
+#: pdftex :: LaTeXC l => l
+pdftex = raw("pdftex")
+
+#: landscape :: LaTeXC l => l -> l
+landscape = environment("landscape")
+
+
+__all__ = [
+    "landscape",
+    "lscape",
+    "pdftex",
+]

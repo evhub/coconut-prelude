@@ -1,0 +1,378 @@
+"""
+Text.LaTeX.Packages.TikZ.Syntax (the HaTeX package): drawings, as actions on
+paths.
+
+    draw(Cycle(Start(pointAtXY(0, 0)) ->- pointAtXY(1, 0) ->- pointAtXY(0, 1)))
+"""
+
+import typing as T
+
+from prelude.Text.LaTeX.Base.Class import Inline
+from prelude.Text.LaTeX.Base.Internal import Measure, TeXBraces, toLaTeXC
+from prelude.Text.LaTeX.Base.Render import render, renderAppend, renderCommas
+from prelude.Text.LaTeX.Packages.Color import (
+    Black,
+    Blue,
+    Color,
+    Cyan,
+    Green,
+    Magenta,
+    Red,
+    White,
+    Yellow,
+)
+
+
+# Points:
+
+
+union TPoint:
+    """
+    data TPoint = DimPoint Measure Measure | XYPoint Double Double | XYZPoint Double Double Double
+                | RelPoint TPoint | RelPoint_ TPoint
+    """
+    data DimPoint(x: Measure, y: Measure)
+    data XYPoint(x: float, y: float)
+    data XYZPoint(x: float, y: float, z: float)
+    data RelPoint(point: TPoint)
+    data RelPoint_(point: TPoint)
+
+    with:
+        def __render__(self) -> str = match self:
+            case RelPoint(p) = "++" + render(p)
+            case RelPoint_(p) = "+" + render(p)
+            case coordinates = f"({renderCommas(tuple(coordinates))})"
+
+
+#: pointAt :: Measure -> Measure -> TPoint
+pointAt = DimPoint
+
+#: pointAtXY :: Double -> Double -> TPoint -- in centimeters, if nothing else is said
+pointAtXY = XYPoint
+
+#: pointAtXYZ :: Double -> Double -> Double -> TPoint
+pointAtXYZ = XYZPoint
+
+
+case def _absolute:
+    type(p: TPoint) -> TPoint
+    case(RelPoint(p)) = p
+    case(RelPoint_(p)) = p
+    case(p) = p
+
+
+def relPoint(p: TPoint) -> TPoint =
+    """
+    relPoint :: TPoint -> TPoint
+    -- a point relative to the one before, and that the next is relative to
+    """
+    RelPoint(_absolute(p))
+
+
+def relPoint_(p: TPoint) -> TPoint =
+    """
+    relPoint_ :: TPoint -> TPoint
+    -- a point relative to the one before, which the next is relative to as well
+    """
+    RelPoint_(_absolute(p))
+
+
+# Paths:
+
+
+union Step:
+    """
+    data Step = DimStep Measure | XYStep Double | PointStep TPoint
+    """
+    data DimStep(size: Measure)
+    data XYStep(size: float)
+    data PointStep(point: TPoint)
+
+    with:
+        def __render__(self) -> str = render(self[0])
+
+
+data GridOption(step: Step):
+    """
+    newtype GridOption = GridStep Step
+    """
+    def __render__(self) -> str = "step=" + render(self.step)
+
+
+GridStep = GridOption
+
+
+union TPath:
+    """
+    data TPath = Start TPoint | Cycle TPath | Line TPath TPoint | Rectangle TPath TPoint | Circle TPath Double
+               | Ellipse TPath Double Double | Grid TPath [GridOption] TPoint | Node TPath LaTeX
+    -- where a path starts, or a path and what comes after it: back to the start, a
+    --  line, a rectangle whose other corner is the point, a circle or an ellipse
+    --  around the last point, a grid, or text
+    """
+    data Start(point: TPoint)
+    data Cycle(path: TPath)
+    data Line(path: TPath, point: TPoint)
+    data Rectangle(path: TPath, point: TPoint)
+    data Circle(path: TPath, radius: float)
+    data Ellipse(path: TPath, horizontal: float, vertical: float)
+    data Grid(path: TPath, options: GridOption[], point: TPoint)
+    data Node(path: TPath, text: Inline)
+
+    with:
+        def __render__(self) -> str = (
+            self
+            |> _steps
+            |> reversed
+            |> map$(_step)
+            |> "".join
+        )
+
+
+def _steps(p: TPath) -> TPath[] =
+    """A path, the path that it goes on from, and so on, which can be thousands of them."""
+    list(
+        unfold(
+            q => None if q is None else (q, None if q `isinstance` Start else q.path),
+            p,
+        )
+    )
+
+
+case def _step:
+    """What a path adds to the one that it goes on from."""
+    type(p: TPath) -> str
+    case(Start(p)) = render(p)
+    case(Cycle(_)) = " -- cycle"
+    case(Line(_, p)) = " -- " + render(p)
+    case(Rectangle(_, p)) = " rectangle " + render(p)
+    case(Circle(_, r)) = f" circle ({render(r)})"
+    case(Ellipse(_, r1, r2)) = f" ellipse ({render(r1)} and {render(r2)})"
+    case(Grid(_, options, p)) = (
+        " grid " + "".join([f"{_listed(options)} "] if options else []) + render(p)
+    )
+    case(Node(_, l)) = " node[transform shape] " + render(TeXBraces(toLaTeXC(l)))
+
+
+def _listed(xs: T.Any[]) -> str = f"[{renderCommas(xs)}]"
+
+
+def startingPoint(p: TPath) -> TPoint =
+    """
+    startingPoint :: TPath -> TPoint
+    """
+    T.cast(Start, _steps(p)[-1]).point
+
+
+case def lastPoint:
+    """
+    lastPoint :: TPath -> TPoint
+    -- the one that's relevant to what comes next
+    """
+    type(p: TPath) -> TPoint
+    case(Start(p)) = p
+    case(Cycle(x)) = startingPoint(x)
+    case(Line(_, p)) = p
+    case(Rectangle(_, p)) = p
+    case(Grid(_, _, p)) = p
+    case(Circle(x, _)) = lastPoint(x)
+    case(Ellipse(x, _, _)) = lastPoint(x)
+    case(Node(x, _)) = lastPoint(x)
+
+
+operator ->-
+
+
+def (path: TPath) ->- (point: TPoint) -> TPath =
+    """
+    (->-) :: TPath -> TPoint -> TPath
+    -- a line to a point
+    """
+    Line(path, point)
+
+
+# Drawings:
+
+
+union TikZColor:
+    """
+    data TikZColor = BasicColor Color | RGBColor Word8 Word8 Word8
+    """
+    data BasicColor(color: Color)
+    data RGBColor(red: int, green: int, blue: int)
+
+    with:
+        def __render__(self) -> str = match self:
+            case BasicColor(c) = render(c)
+            case RGBColor(r, g, b) = f"{{rgb,255:red,{r};green,{g};blue,{b}}}"
+
+
+union Parameter:
+    """
+    data Parameter = TWidth Measure | TColor TikZColor | TScale Double | TRotate Double
+    -- (in degrees)
+    """
+    data TWidth(width: Measure)
+    data TColor(color: TikZColor)
+    data TScale(scale: float)
+    data TRotate(angle: float)
+
+    with:
+        def __render__(self) -> str = match self:
+            case TWidth(x) = "line width=" + render(x)
+            case TColor(x) = "color=" + render(x)
+            case TScale(x) = "scale=" + render(x)
+            case TRotate(x) = "rotate=" + render(x)
+
+
+union ActionType:
+    """
+    data ActionType = Draw | Fill | Clip | Shade
+    """
+    data Draw()
+    data Fill()
+    data Clip()
+    data Shade()
+
+    with:
+        def __render__(self) -> str = type(self).__name__.lower()
+
+
+union TikZ:
+    """
+    data TikZ = PathAction [ActionType] TPath | Scope [Parameter] TikZ | TikZSeq (Seq TikZ)
+    """
+    data PathAction(actions: ActionType[], path: TPath)
+    data Scope(parameters: Parameter[], drawing: TikZ)
+    data TikZSeq(drawings: TikZ[])
+
+    with:
+        def __render__(self) -> str = match self:
+            case PathAction(actions, p) = (
+                f"\\path{_listed(actions)} {render(p)} ; "
+            )
+            case Scope(parameters, t) = (
+                f"\\begin{{scope}}{_listed(parameters)}{render(t)}\\end{{scope}}"
+            )
+            case TikZSeq(ts) = renderAppend(ts)
+
+        def __mappend__(self, other: TikZ) -> TikZ = TikZSeq(
+            (*_drawings(self), *_drawings(other))
+        )
+
+        @staticmethod
+        def __mempty__() -> TikZ = emptytikz
+
+
+case def _drawings:
+    type(t: TikZ) -> TikZ[]
+    case(TikZSeq(ts)) = ts
+    case(t) = (t,)
+
+
+#: emptytikz :: TikZ
+emptytikz = TikZSeq(())
+
+
+operator ->>
+
+
+def (x: TikZ) ->> (y: TikZ) -> TikZ =
+    """
+    (->>) :: TikZ -> TikZ -> TikZ
+    -- two drawings, one after the other; it's also their (<>)
+    """
+    x.__mappend__(y)
+
+
+def path(actions: ActionType$[], p: TPath) -> TikZ =
+    """
+    path :: [ActionType] -> TPath -> TikZ
+    """
+    PathAction(tuple(actions), p)
+
+
+def scope(parameters: Parameter$[], drawing: TikZ) -> TikZ =
+    """
+    scope :: [Parameter] -> TikZ -> TikZ
+    -- a drawing with its own colors, widths, and so on
+    """
+    Scope(tuple(parameters), drawing)
+
+
+#: draw, fill, clip, shade, filldraw, shadedraw :: TPath -> TikZ
+draw = path$([Draw()])
+fill = path$([Fill()])
+clip = path$([Clip()])
+shade = path$([Shade()])
+filldraw = path$([Fill(), Draw()])
+shadedraw = path$([Shade(), Draw()])
+
+
+__all__ = [
+    "ActionType",
+    "BasicColor",
+    "Black",
+    "Blue",
+    "Circle",
+    "Clip",
+    "clip",
+    "Color",
+    "Cyan",
+    "Cycle",
+    "DimPoint",
+    "DimStep",
+    "Draw",
+    "draw",
+    "Ellipse",
+    "emptytikz",
+    "Fill",
+    "fill",
+    "filldraw",
+    "Green",
+    "Grid",
+    "GridOption",
+    "GridStep",
+    "lastPoint",
+    "Line",
+    "Magenta",
+    "Node",
+    "Parameter",
+    "path",
+    "PathAction",
+    "pointAt",
+    "pointAtXY",
+    "pointAtXYZ",
+    "PointStep",
+    "Rectangle",
+    "Red",
+    "relPoint",
+    "RelPoint",
+    "relPoint_",
+    "RelPoint_",
+    "RGBColor",
+    "Scope",
+    "scope",
+    "shade",
+    "Shade",
+    "shadedraw",
+    "Start",
+    "startingPoint",
+    "Step",
+    "TColor",
+    "TikZ",
+    "TikZColor",
+    "TikZSeq",
+    "TPath",
+    "TPoint",
+    "TRotate",
+    "TScale",
+    "TWidth",
+    "White",
+    "XYPoint",
+    "XYStep",
+    "XYZPoint",
+    "Yellow",
+    (->-).__name__,
+    (->>).__name__,
+]

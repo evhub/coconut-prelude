@@ -1,0 +1,124 @@
+"""
+Text.Colour.Layout: tables of chunks (the safe-coloured-text-layout package).
+
+    renderTable(table([
+        [[fore(green, "ok")], ["test_list"]],
+        [[fore(red, "failed")], ["test_map"]],
+    ]))
+"""
+
+from prelude.base.deriving import deriving, Read
+from prelude.Text.Colour.Chunk import (
+    _as_chunk,
+    _Chunk,
+    Chunk,
+    chunk,
+    chunkWidth,
+    Colour,
+    unlinesChunks,
+)
+
+
+@deriving(Read)
+union TableBackground:
+    """
+    data TableBackground = SingleColour Colour | Bicolour (Maybe Colour) (Maybe Colour)
+    -- one colour, or one for even rows (starting with the first) and another for odd ones
+    """
+
+    data SingleColour(colour: Colour)
+    data Bicolour(even: Colour?, odd: Colour?)
+
+
+data Table(
+    cells: _Chunk[][][],
+    columnSeparator: _Chunk = chunk(" "),
+    background: TableBackground? = None,
+):
+    """
+    data Table = Table {tableCells :: [[[Chunk]]], tableColumnSeparator :: Chunk, tableBackground :: Maybe TableBackground}
+    -- rows of cells, each of which is some chunks
+    """
+
+
+def table(cells: _Chunk[][][]) -> Table =
+    """
+    table :: [[[Chunk]]] -> Table
+    """
+    Table(cells)
+
+
+case def _background:
+    type(background: TableBackground?, row: int) -> Colour?
+    case(None, _) = None
+    case(SingleColour(colour), _) = colour
+    case(Bicolour(even, odd), row) = odd if row % 2 else even
+
+
+def _over(background: Colour?, c: _Chunk) -> Chunk =
+    """c, on this background unless it has its own."""
+    Chunk(text, style._replace(background=style.background ?? background)) where:
+        text, style = _as_chunk(c)
+
+
+def _width(cell: _Chunk[]) -> int = (
+    cell
+    |> map$(chunkWidth)
+    |> sum
+)
+
+
+def renderTableLines(t: Table) -> Chunk[][] =
+    """
+    renderTableLines :: Table -> [[Chunk]]
+    """
+    [
+        [
+            _over(_background(t.background, i), c)
+            for j, (cell, width) in enumerate(zip_longest(row, widths, fillvalue=()))
+            for c in (
+                *([t.columnSeparator] if j else []),
+                *cell,
+                " " * (int(width or 0) - _width(cell)),
+            )
+        ]
+        for i, row in enumerate(t.cells)
+    ] where:
+        widths = [
+            column |> map$(_width) |> max
+            for column in zip_longest(*t.cells, fillvalue=())
+        ]
+
+
+def renderTable(t: Table) -> Chunk[] =
+    """
+    renderTable :: Table -> [Chunk]
+    """
+    unlinesChunks(renderTableLines(t))
+
+
+def layoutAsTable(cells: _Chunk[][][]) -> Chunk[] =
+    """
+    layoutAsTable :: [[[Chunk]]] -> [Chunk]
+    """
+    renderTable(table(cells))
+
+
+def layoutAsTableLines(cells: _Chunk[][][]) -> Chunk[][] =
+    """
+    layoutAsTableLines :: [[[Chunk]]] -> [[Chunk]]
+    """
+    renderTableLines(table(cells))
+
+
+__all__ = [
+    "Bicolour",
+    "layoutAsTable",
+    "layoutAsTableLines",
+    "renderTable",
+    "renderTableLines",
+    "SingleColour",
+    "table",
+    "Table",
+    "TableBackground",
+]

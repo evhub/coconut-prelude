@@ -1,0 +1,272 @@
+r"""
+Text.LaTeX.Base.Syntax (the HaTeX package): LaTeX as a tree, and functions
+that look for things in it or change them.
+
+    lookForCommand("section", section("One") <> section("Two"))
+    # [(FixArg(arg=TeXRaw(text='One')),), (FixArg(arg=TeXRaw(text='Two')),)]
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.base.foldable import traverse
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Text.LaTeX.Base.Internal import (
+    CustomMeasure,
+    Cm,
+    Dollar,
+    DoubleDollar,
+    Em,
+    Ex,
+    FixArg,
+    In,
+    LaTeX,
+    MathType,
+    Measure,
+    Mm,
+    MOptArg,
+    MParArg,
+    MSymArg,
+    OptArg,
+    ParArg,
+    Parentheses,
+    Pt,
+    Square,
+    SymArg,
+    TeXArg,
+    TeXBraces,
+    TeXComm,
+    TeXComment,
+    TeXCommS,
+    TeXEmpty,
+    TeXEnv,
+    TeXLineBreak,
+    TeXMath,
+    TeXRaw,
+    TeXSeq,
+    joined,
+    liftListL,
+    protectString,
+    spine,
+)
+
+
+def between(c: T.Any, l1: T.Any, l2: T.Any) -> T.Any =
+    """
+    between :: Monoid m => m -> m -> m -> m
+    -- l1 and l2, with c between them
+    """
+    liftListL(joined, (l1, c, l2))
+
+
+#: protectText :: Text -> Text
+protectText = protectString
+
+
+# Looking for things:
+
+
+case def insides:
+    """What's in a piece of LaTeX, except for its arguments."""
+    type(l: LaTeX) -> LaTeX$[]
+    case(TeXEnv(_, _, body)) = [body]
+    case(TeXMath(_, body)) = [body]
+    case(TeXBraces(body)) = [body]
+    case(TeXSeq(_, _) as l) = spine(l)
+    case(_) = []
+
+
+case def _arguments:
+    type(l: LaTeX) -> TeXArg[]
+    case(TeXComm(_, args)) = args
+    case(TeXEnv(_, args, _)) = args
+    case(_) = ()
+
+
+case def in_argument:
+    """The pieces of LaTeX in an argument."""
+    type(arg: TeXArg) -> LaTeX[]
+    case(MOptArg(ls)) = ls
+    case(MSymArg(ls)) = ls
+    case(MParArg(ls)) = ls
+    case(arg) = (arg.arg,)
+
+
+def _everything(l: LaTeX) -> LaTeX$[] =
+    """A piece of LaTeX and all that's in it, from left to right."""
+    [l] :: flatten(
+        map(_everything, flatten(map(in_argument, _arguments(l))) :: insides(l))
+    )
+
+
+type _Command = (str; TeXArg[])
+type _Environment = (str; TeXArg[]; LaTeX)
+
+
+def matchCommand(func: str -> bool, l: LaTeX) -> _Command[] =
+    """
+    matchCommand :: (String -> Bool) -> LaTeX -> [(String, [TeXArg])]
+    -- the commands whose names match, with their arguments
+    """
+    [
+        found for x in _everything(l) for found in _as_command(x) if func(found[0])
+    ]
+
+
+case def _as_command:
+    type(l: LaTeX) -> _Command[]
+    case(TeXComm(name, args)) = [(name, args)]
+    case(TeXCommS(name)) = [(name, ())]
+    case(_) = []
+
+
+def lookForCommand(name: str, l: LaTeX) -> TeXArg[][] =
+    """
+    lookForCommand :: String -> LaTeX -> [[TeXArg]]
+    -- the arguments of each use of a command
+    """
+    [args for _, args in matchCommand((.==name), l)]
+
+
+def matchEnv(func: str -> bool, l: LaTeX) -> _Environment[] =
+    """
+    matchEnv :: (String -> Bool) -> LaTeX -> [(String, [TeXArg], LaTeX)]
+    -- the environments whose names match, with their arguments and what's in them
+    """
+    [
+        (x.name, x.args, x.body)
+        for x in _everything(l)
+        if x `isinstance` TeXEnv and func(x.name)
+    ]
+
+
+def lookForEnv(name: str, l: LaTeX) -> (TeXArg[]; LaTeX)[] =
+    """
+    lookForEnv :: String -> LaTeX -> [([TeXArg], LaTeX)]
+    """
+    [(args, body) for _, args, body in matchEnv((.==name), l)]
+
+
+def getBody(l: LaTeX) -> Maybe[LaTeX] =
+    """
+    getBody :: LaTeX -> Maybe LaTeX
+    -- what's in the first document environment
+    """
+    next((Just(body) for _, body in lookForEnv("document", l)), nothing)
+
+
+case def getPreamble:
+    """
+    getPreamble :: LaTeX -> LaTeX
+    -- everything that isn't in the document environment
+    """
+    type(l: LaTeX) -> LaTeX
+    case(TeXEnv(=="document", _, _)) = TeXEmpty()
+    case(TeXSeq(_, _) as l) = joined(map(getPreamble, spine(l)))
+    case(l) = l
+
+
+# Changing things:
+
+
+def texmap(cond: LaTeX -> bool, func: LaTeX -> LaTeX, l: LaTeX) -> LaTeX =
+    """
+    texmap :: (LaTeX -> Bool) -> (LaTeX -> LaTeX) -> LaTeX -> LaTeX
+    -- changes each piece of LaTeX that matches, but nothing that's in one
+    """
+    runIdentity(texmapM(cond, func ..> Identity, l))
+
+
+case def texmapM:
+    """
+    texmapM :: (Applicative m, Monad m) => (LaTeX -> Bool) -> (LaTeX -> m LaTeX) -> LaTeX -> m LaTeX
+    """
+    type(cond: LaTeX -> bool, func: LaTeX -> T.Any, l: LaTeX) -> T.Any
+    case(cond, func, l if cond(l)) = func(l)
+    case(cond, func, TeXComm(name, args)) = fmap(
+        TeXComm$(name) <.. tuple, traverse(_in_arg$(cond, func), args)
+    )
+    case(cond, func, TeXEnv(name, args, body)) = liftA2(
+        (def (args: T.Any, body: T.Any) -> LaTeX => TeXEnv(name, tuple(args), body)),
+        traverse(_in_arg$(cond, func), args),
+        texmapM(cond, func, body),
+    )
+    case(cond, func, TeXMath(kind, body)) = fmap(
+        TeXMath$(kind), texmapM(cond, func, body)
+    )
+    case(cond, func, TeXBraces(body)) = fmap(TeXBraces, texmapM(cond, func, body))
+    case(cond, func, TeXSeq(_, _) as l) = fmap(
+        _sequence, traverse(texmapM$(cond, func), tuple(unfold(_until$(cond), l)))
+    )
+    case(_, _, l) = pure(l)
+
+
+case def _until:
+    """What's in a sequence, up to a rest of it that matches as a whole."""
+    type(cond: LaTeX -> bool, l: LaTeX?) -> (LaTeX; LaTeX?)?
+    case(_, None) = None
+    case(cond, TeXSeq(first, rest) as l if not cond(l)) = (first, rest)
+    case(_, l) = (l, None)
+
+
+def _sequence(ls: LaTeX[]) -> LaTeX = reduce(
+    (def (rest: LaTeX, first: LaTeX) -> LaTeX => TeXSeq(first, rest)), reversed(ls)
+)
+
+
+case def _in_arg:
+    type(cond: LaTeX -> bool, func: LaTeX -> T.Any, arg: TeXArg) -> T.Any
+    case(cond, func, arg `isinstance` (MOptArg, MSymArg, MParArg)) = fmap(
+        type(arg) <.. tuple, traverse(texmapM$(cond, func), arg.args)
+    )
+    case(cond, func, arg) = fmap(type(arg), texmapM(cond, func, arg.arg))
+
+
+__all__ = [
+    "between",
+    "Cm",
+    "CustomMeasure",
+    "Dollar",
+    "DoubleDollar",
+    "Em",
+    "Ex",
+    "FixArg",
+    "getBody",
+    "getPreamble",
+    "In",
+    "in_argument",
+    "insides",
+    "LaTeX",
+    "lookForCommand",
+    "lookForEnv",
+    "matchCommand",
+    "matchEnv",
+    "MathType",
+    "Measure",
+    "Mm",
+    "MOptArg",
+    "MParArg",
+    "MSymArg",
+    "OptArg",
+    "ParArg",
+    "Parentheses",
+    "protectString",
+    "protectText",
+    "Pt",
+    "Square",
+    "SymArg",
+    "TeXArg",
+    "TeXBraces",
+    "TeXComm",
+    "TeXComment",
+    "TeXCommS",
+    "TeXEmpty",
+    "TeXEnv",
+    "TeXLineBreak",
+    "texmap",
+    "texmapM",
+    "TeXMath",
+    "TeXRaw",
+    "TeXSeq",
+]

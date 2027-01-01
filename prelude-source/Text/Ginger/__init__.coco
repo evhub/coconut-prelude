@@ -1,0 +1,51 @@
+"""
+Text.Ginger (the ginger package): templates in the language of Jinja2, for
+HTML or any other text.
+
+    from prelude.base.io import IO, unIO
+    from prelude.base.types import Left, nothing, Right
+    from prelude.Text.Ginger import easyRender, formatParserError, htmlSource, Html, parseGinger
+
+    source = "{% for name in names %}Hello, {{ name }}!\\n{% endfor %}"
+    match unIO(parseGinger(_ => IO.pure(nothing), nothing, source)):
+        case Left(err):
+            print(formatParserError(nothing, err))
+        case Right(template):
+            print(htmlSource(easyRender(Html, {"names": ["Ada", "<Grace>"]}, template)))
+
+The parser's first argument finds the source of a template by its name, which
+{% include %} and {% extends %} need; parseGingerFile reads files. It can work
+in any monad.
+
+Variables can be anything that toGVal knows: numbers, text, dates, lists,
+dicts, records, whatever can be JSON, and functions made with fromFunction.
+Values are escaped as HTML, unless they're HTML already; `easyRender(str, …)`
+makes text, where nothing is. Operators, from the tightest: . [] () | and
+calls; * / // %; + - ~; == != < <= > >= in is; not; and, or; if.
+"""
+
+# (modules with the names of types, which have to come before those)
+import prelude.Text.Ginger.AST as _AST
+import prelude.Text.Ginger.GVal as _GVal
+import prelude.Text.Ginger.Html as _Html
+import prelude.Text.Ginger.Optimizer as _Optimizer
+import prelude.Text.Ginger.Parse as _Parse
+import prelude.Text.Ginger.Run as _Run
+from prelude.Text.Ginger.AST import *  # NOQA (re-exported)
+from prelude.Text.Ginger.GVal import *  # NOQA (re-exported)
+from prelude.Text.Ginger.GVal import (
+    operator ~!,  # NOQA (re-exported)
+    operator ~>,  # NOQA (re-exported)
+)
+from prelude.Text.Ginger.Html import *  # NOQA (re-exported)
+from prelude.Text.Ginger.Optimizer import *  # NOQA (re-exported)
+from prelude.Text.Ginger.Parse import *  # NOQA (re-exported)
+from prelude.Text.Ginger.Run import *  # NOQA (re-exported)
+
+__all__ = []
+__all__.extend(_AST.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_GVal.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Html.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Optimizer.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Parse.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Run.__all__)  # NOQA (re-exported; pyright reads this form)

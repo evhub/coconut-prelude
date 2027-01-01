@@ -37,7 +37,7 @@ from prelude.base.instances import defines, method
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.show import show
 from prelude.base.io import IO, putStr
-from prelude.base.classes import _is_plain_tuple
+from prelude.base.classes import Mempty, _is_plain_tuple
 
 
 # Docs:
@@ -78,7 +78,12 @@ union Doc:
         def __show__(self) -> str = str(self)
 
 
-def _doc(x: T.Any) -> Doc = x if x `isinstance` Doc else pretty(x)
+case def _doc:
+    """A Doc, or a value to make into one."""
+    type(x: T.Any) -> Doc
+    case(x `isinstance` Doc) = x
+    case(Mempty()) = _Empty()
+    case(x) = pretty(x)
 
 
 def _cat(*docs: T.Any) -> Doc = (

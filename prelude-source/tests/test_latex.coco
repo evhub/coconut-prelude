@@ -1,0 +1,319 @@
+r"""Tests for Text.LaTeX (the HaTeX package)."""
+
+import typing as T
+from fractions import Fraction
+
+
+from prelude import (
+    IO,
+    Just,
+    Left,
+    Right,
+    Unit,
+    mapM_,
+    mempty,
+    nothing,
+    putStr,
+    sin,
+    unIO,
+    operator <>,
+)
+from prelude.base.classes import \lift, liftIO
+from prelude.base.do_notation import do
+from prelude.Control.Monad.State import StateT, evalStateT, get, modify
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Numeric.LinearAlgebra import matrix
+from prelude.Test.QuickCheck import assertProperty, forAll, arbitrary
+from prelude.Text.LaTeX import *  # NOQA (all of it is tested)
+from prelude.Text.LaTeX.Base.Arbitrary import *  # NOQA (all of it is tested)
+from prelude.Text.LaTeX.Base.Parser import *  # NOQA (all of it is tested)
+from prelude.Text.LaTeX.Base.Internal import TeXRaw
+from prelude.Text.LaTeX.Base.Pretty import prettyLaTeX
+from prelude.Text.LaTeX.Base.Syntax import (
+    getBody,
+    getPreamble,
+    lookForCommand,
+    lookForEnv,
+    matchCommand,
+    texmap,
+)
+from prelude.Text.LaTeX.Base.Warnings import *  # NOQA (all of it is tested)
+import prelude.Text.LaTeX.Packages.AMSMath as M
+
+
+# Syntax and rendering:
+
+
+def test_strs_are_escaped_and_raw_is_not():
+    assert render("50% & #1_a ~" <> textbf("$")) == (
+        r"50\% \& \#1\_{}a \~{}\textbf{\$}"
+    )
+    assert render(raw("50% & 1")) == "50% & 1"
+    assert render("a" <> raw("b") <> "c") == "abc"
+
+
+def test_laws():
+    assertProperty(
+        forAll(arbitraryLaTeX(False), l => mempty <> l == l and l <> mempty == l)
+    )
+    assertProperty(
+        forAll(
+            arbitrary(type (LaTeX; LaTeX; LaTeX)),
+            (def ((x, y, z)) => x <> (y <> z) == (x <> y) <> z),
+        )
+    )
+
+
+def test_arithmetic():
+    x = raw("x")
+    cases = [
+        (x + 1, "x+1"),
+        (1 - x, "1-x"),
+        (2 * x, "2x"),
+        (x / 2, r"\frac{x}{2}"),
+        (x**2, "{x}^{2}"),
+        (-x, "-x"),
+        (sin(x), r"\sin{}x"),
+    ]
+    assert [render(l) for l, _ in cases] == [s for _, s in cases]
+
+
+# Commands:
+
+
+def test_document():
+    doc = (
+        documentclass([a4paper, FontSize(Pt(11))], article)
+        <> usepackage([utf8], "inputenc")
+        <> title("A title")
+        <> document(
+            maketitle,
+            section("One"),
+            "Look at ",
+            ref("t"),
+            itemize(item(nothing), "a", item(Just("b")), "c"),
+        )
+    )
+    assert render(doc) == (
+        r"\documentclass[a4paper,11pt]{article}\usepackage[utf8]{inputenc}"
+        + r"\title{A title}\begin{document}\maketitle{}\section{One}Look at "
+        + r"\ref{t}\begin{itemize}\item a\item[b]c\end{itemize}\end{document}"
+    )
+    assert getBody(doc) == Just(doc |> lookForEnv$("document") |> .[0][1])
+    assert render(getPreamble(doc)).endswith(r"\title{A title}")
+
+
+utf8 = raw("utf8")
+
+
+def test_tables():
+    assert render(
+        tabular(nothing, [RightColumn(), VerticalLine(), LeftColumn()], (
+            textbf("n") & "value" <> lnbk <> hline <> (1 & textbf(2))
+        ))
+    ) == (
+        r"\begin{tabular}{r|l}\textbf{n}&value\\[0em]\hline 1&\textbf{2}\end{tabular}"
+    )
+    assert render(matrixTabular(map(textbf, ["x", "y"]), [[1, 2.5], [Fraction(1, 2), "z"]])) == (
+        r"\begin{tabular}{|c|c|}\hline \textbf{x}&\textbf{y}\\[0em]\hline 1&2.5\\[0em]\hline "
+        + r"\frac{1}{2}&z\\[0em]\hline \end{tabular}"
+    )
+
+
+def test_comments():
+    assert render("text" `commented` "one\ntwo" <> "more") == "text%one\n%two\nmore"
+
+
+def test_texy():
+    cases = [
+        ((2, 3), r"\left(2,3\right)"),
+        ([True, False], r"\left[True,False\right]"),
+        ((Fraction(1, 2), 2.5), r"\left(\frac{1}{2},2.5\right)"),
+        ("a_b", r"a\_{}b"),
+        (
+            matrix(2, [1, 2, 3, 4]),
+            r"\begin{pmatrix}1.0&2.0\\[0em]3.0&4.0\\[0em]\end{pmatrix}",
+        ),
+    ]
+    assert [render(texy(x)) for x, _ in cases] == [s for _, s in cases]
+
+
+def test_accents_and_math():
+    assert render(M.math("a" `M.superscript` 2)) == "${a}^{2}$"
+    assert render(M.equation(M.alpha `M.atMost` 1)) == (
+        r"\begin{equation}\alpha{}\leq{}1\end{equation}"
+    )
+
+
+def test_changing_latex():
+    l: T.Any = section("One") <> "text" <> emph(section("Two"))
+    assert [render(arg) for args in lookForCommand("section", l) for arg in args] == [
+        "{One}", "{Two}",
+    ]
+    shouted = texmap(
+        (. `isinstance` TeXRaw),
+        (def (x: T.Any) -> LaTeX => TeXRaw(x.text.upper())),
+        l,
+    )
+    assert render(shouted) == r"\section{ONE}TEXT\emph{\section{TWO}}"
+    assert len(matchCommand((.=="emph"), l)) == 1
+
+
+# The monad:
+
+
+def test_do_notation():
+    @do
+    async def body() -> LaTeXT[IO, Unit]:
+        await section("One")
+        await liftIO(putStr(""))
+        await fromLaTeX("text")
+        await textbf(inner())
+        return lift(IO(() => ()))
+
+    @do
+    async def inner() -> LaTeXT[IO, Unit]:
+        await fromLaTeX("a&")
+        return textell(emph("b"))
+
+    assert render(unIO(execLaTeXT(document(body())))) == (
+        r"\begin{document}\section{One}text\textbf{a\&\emph{b}}\end{document}"
+    )
+
+
+def test_actions_are_latex_too():
+    m = textell("y")
+    assert render(execLaTeXM(m + 1)) == "y+1"
+    assert render(execLaTeXM(1 / m)) == r"\frac{1}{y}"
+    assert render(execLaTeXM("a" <> m <> "b")) == "ayb"
+    assert render(execLaTeXM(m & "b")) == "y&b"
+    assert render(execLaTeXM(mapM_(textbf, ["a", "b"]))) == r"\textbf{a}\textbf{b}"
+
+
+def test_under_another_transformer():
+    @do
+    async def counted() -> StateT[int, LaTeXT[Identity, T.Any], Unit]:
+        await modify((.+1))
+        n = await get
+        await section(str(n))
+        await modify((.+1))
+        n_ = await get
+        return fromLaTeX(str(n_))
+
+    assert render(execLaTeXM(evalStateT(counted(), 0))) == r"\section{1}2"
+
+
+def test_warnings():
+    l = (
+        ref("missing")
+        <> label("unused")
+        <> label("twice")
+        <> label("twice")
+        <> ref("twice")
+    )
+    warnings = check(checkAll, l)
+    assert UnusedLabel("unused") in warnings
+    assert UndefinedLabel("missing") in warnings
+    assert NoClassSelected() in warnings and NoDocumentInserted() in warnings
+    assert runIdentity(execLaTeXTWarn(textell(l))) == (l, warnings)
+
+
+# The parser (the first files are from HaTeX's own tests):
+
+
+_FILES = [
+    r"""\documentclass{article}
+
+\newenvironment{foo}{\begin{center}}{\end{center}}
+
+\begin{document}
+
+\end{document}""",
+    r"""\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+$A \\cap [j_n, \\omega)$
+
+\end{document}""",
+    r"""\documentclass{article}
+\begin{document}
+
+\section{Math formulae}
+
+$\lambda (2+2) = 4$
+
+\[\lambda (2+2) = 4\]
+
+\(\lambda (2+2) = 4\)
+
+\begin{displaymath}
+\lambda (2+2) = 4
+\end{displaymath}
+\end{document}
+""",
+    r"""
+\documentclass{article}
+
+\begin{document}
+
+Interval: $[0,1)$.
+
+\end{document}
+""",
+    r"""\documentclass{article}
+\begin{document}
+Let $x \in[0,1)$ be a number.
+\end{document}
+""",
+    r"""\documentclass{article}
+\begin{document}
+\begin{verbatim}
+$ ls
+$ cd directory
+$ emacs file
+\end{verbatim}
+\end{document}
+""",
+    "\\documentclass{article}\n\\begin{document}\nHello % comment\n\\end{document}\n",
+    "\\(\\int_0^1 x\\,dx\\) \\[a\\] $b$ $$c$$\n",
+    "\\begin{a}[x]{y}\\begin{b}z\\end{b}\\end{a}",
+    "a\\\\[1em] b\\\\* c\\\\[2pt]",
+    "\\cmd<1->[a,b]{c} \\% \\item",
+    "\\begin{verbatim}\n\\foo{ $ % \n\\end{verbatim}",
+    "{\\bf bold} ''quotes''",
+]
+
+
+def test_parse():
+    rendered = [render(parseLaTeX(s).x) for s in _FILES]
+    # (a line break always has its space after it, in case what's next is a [ or a *)
+    assert [
+        s == t or "[0em]" in s and s.replace("[0em]", "") == t
+        for s, t in zip(rendered, _FILES)
+    ] == [True] * len(_FILES)
+    assert [render(parseLaTeX(s).x) for s in rendered] == rendered
+    assert parseLaTeX("{a") `isinstance` Left
+    assert parseLaTeX(r"\textbf{a}b") == Right(textbf("a") <> "b")
+
+
+def test_whatever_is_rendered_can_be_parsed():
+    assertProperty(
+        forAll(arbitraryLaTeX(False), l => parseLaTeX(render(l)) `isinstance` Right)
+    )
+
+
+def test_pretty():
+    assert prettyLaTeX(section("One") <> document("text")) == (
+        "\\section{One} \n\\begin{document}     text\n\\end{document} "
+    )
+
+
+# A file:
+
+
+def test_files(tmp_path):
+    path = str(tmp_path / "x.tex")
+    unIO(renderFile(path, textbf("ä")))
+    assert unIO(readFileTex(path)) == r"\textbf{ä}"

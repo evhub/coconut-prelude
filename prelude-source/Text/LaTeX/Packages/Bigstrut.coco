@@ -1,0 +1,24 @@
+"""
+Text.LaTeX.Packages.Bigstrut (the HaTeX package): space above and below a
+row of a table.
+"""
+
+from prelude.Text.LaTeX.Base.Class import comm0
+from prelude.Text.LaTeX.Base.Internal import LaTeX, OptArg, TeXComm, TeXRaw
+
+
+#: bigstrutp :: PackageName
+bigstrutp = "bigstrut"
+
+#: bigstrut, bigstrutTop, bigstrutBottom :: LaTeXC l => l
+bigstrut = comm0("bigstrut")
+bigstrutTop: LaTeX = TeXComm("bigstrut", (OptArg(TeXRaw("t")),))
+bigstrutBottom: LaTeX = TeXComm("bigstrut", (OptArg(TeXRaw("b")),))
+
+
+__all__ = [
+    "bigstrut",
+    "bigstrutBottom",
+    "bigstrutp",
+    "bigstrutTop",
+]

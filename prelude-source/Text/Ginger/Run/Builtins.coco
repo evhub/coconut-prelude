@@ -1,0 +1,866 @@
+"""
+Text.Ginger.Run.Builtins: the functions, filters, and tests that every
+template has.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import asTypeOf, liftA2
+from prelude.base.foldable import toList, traverse
+from prelude.base.types import Just, Left, Maybe, maybe, nothing, Right
+from prelude.Control.Monad import filterM, foldM
+from prelude.Data.Aeson import encode, toJSON
+from prelude.Data.Aeson.Encode.Pretty import encodePretty
+from prelude.Data.Maybe import fromMaybe, isJust
+from prelude.Data.Scientific import (
+    Fixed, formatScientific, fromFloatDigits, Scientific, toRealFloat,
+)
+from prelude.Data.Time import (
+    defaultTimeLocale, formatTime, fromGregorian, LocalTime, parseTimeM,
+    TimeLocale, TimeOfDay, TimeZone, utc, utcToZonedTime, ZonedTime,
+    zonedTimeToUTC,
+)
+from prelude.Network.HTTP.Types import urlEncode
+from prelude.Text.Ginger.GVal import (
+    Arguments, \dict, fromFunction, fromGVal, gappend, GVal, isDict, isList,
+    lookupKey, lookupLooseDef, null, orderedDict, toGVal, toInt,
+    toInteger, operator ~>, operator ~!,
+)
+from prelude.Text.Ginger.Html import html, unsafeRawHtml
+from prelude.Text.Ginger.Run.FuncUtils import (
+    _called,  # NOQA (private)
+    binaryFunc, extractArgsDefL, extractArgsL, unaryFunc, unaryNumericFunc,
+    variadicNumericFunc, variadicStringFunc,
+)
+from prelude.Text.Ginger.Run.Type import (
+    _Pure,  # NOQA (private)
+    ArgumentsError,
+    NotAFunctionError,
+    Run,
+    RuntimeError_,
+    throwHere,
+    TypeError_,
+    warn,
+    warnFromMaybe,
+)
+from prelude.Text.Ginger.Run.VM import getVar
+from prelude.Text.Printf import printfString
+from prelude.base.show import show
+import prelude.Text.Regex.TDFA as _RE
+
+type _Result = Run[GVal]
+
+
+def _result(x: T.Any) -> _Result = _Pure(toGVal(x))
+
+
+def _wrong(name: str, explanation: str) -> Run[T.Any] =
+    throwHere(ArgumentsError(Just(name), explanation))
+
+
+def _values(args: Arguments) -> T.List[GVal] = [x for _, x in args]
+
+
+def _with_args(
+    name: str,
+    expected: str,
+    spec: (str; T.Any)[],
+    func: (...) -> _Result,
+    args: Arguments,
+) -> _Result:
+    """Call a function with the arguments of some parameters, with defaults."""
+    match extractArgsDefL([(param, toGVal(x)) for param, x in spec], args):
+        case Right(xs):
+            return func(*xs)
+        case Left(_):
+            return _wrong(name, expected)
+
+
+# Text and HTML:
+
+
+gfnRawHtml = unaryFunc$(.asText ..> unsafeRawHtml ..> toGVal)
+
+gfnUrlEncode = unaryFunc$(
+    x => toGVal(urlEncode(True, x.asText.encode()).decode("ascii"))
+)
+
+
+def gfnEscape(args: Arguments) -> _Result =
+    """The HTML of a text, as text that isn't escaped again."""
+    _result(html("".join(x.asText for x in _values(args))))
+
+
+def gfnEscaped(args: Arguments) -> _Result =
+    """Whether a value's HTML is just its text, escaped."""
+    _result(all(html(x.asText) == x.asHtml for x in _values(args)))
+
+
+def capitalize(text: str) -> str = text[:1].upper() + text[1:]
+
+
+case def gfnCenter:
+    """center(text, width=80, pad=" ")"""
+    type(args: Arguments) -> _Result
+    case([]) = _result(center("", 80, " "))
+    case([(_, text)]) = _result(center(text.asText, 80, " "))
+    case([(_, text), (_, width)]) = _result(center(text.asText, _width(width), " "))
+    case([(_, text), (_, width), (_, pad), *_]) = _result(
+        center(text.asText, _width(width), pad.asText)
+    )
+
+
+def _width(x: GVal) -> int = maybe(80, int, x.asNumber)
+
+
+def center(text: str, width: int, pad: str) -> str =
+    """
+    center :: Text -> Int -> Text -> Text
+    """
+    text if missing <= 0 or not pad else (
+        _times(missing // 2) + text + _times(missing - missing // 2)
+    ) where:
+        missing = width - len(text)
+        def _times(n: int) -> str = (pad * (n // len(pad) + 1))[:n]
+
+
+gfnReplace = _with_args$(
+    "replace",
+    "expected: (str, search, replace)",
+    [("str", null), ("search", null), ("replace", null)],
+    (text, search, new) => _result(
+        text.asText.replace(search.asText, new.asText) if search.asText else text.asText
+    ),
+)
+
+gfnSplit = _with_args$(
+    "split",
+    "expected: (str, sep=null)",
+    [("str", null), ("sep", null)],
+    (text, sep) => _result(text.asText.split(sep.asText or None)),
+)
+
+
+def gfnPrintf(args: Arguments) -> _Result:
+    """printf(format, …)"""
+    if not args:
+        return warn(
+            ArgumentsError(Just("printf"), "No format string provided")
+        ).__bind__(_ => _Pure(null))
+    fmt, *xs = _values(args)
+    if not xs:
+        return _Pure(fmt)
+    try:
+        return _result(printfString(fmt.asText, *xs))
+    except Exception as err:
+        return _wrong("printf", str(err))
+
+
+# Logic and comparisons:
+
+
+def gfnDefault(args: Arguments) -> _Result =
+    """The first argument that's true, or null."""
+    _Pure(next((x for x in _values(args) if x.asBoolean), null))
+
+
+def gfnAny(args: Arguments) -> _Result = _result(any(x.asBoolean for x in _values(args)))
+
+
+def gfnAll(args: Arguments) -> _Result = _result(all(x.asBoolean for x in _values(args)))
+
+
+case def looseEquals:
+    """
+    looseEquals :: GVal m -> GVal m -> Bool
+    -- whether two values are the same number, or the same text. A function is
+    --  never equal to anything.
+    """
+    type(a: GVal, b: GVal) -> bool
+    case(a, b if isJust(a.asFunction) or isJust(b.asFunction)) = False
+    case(a, b if isList(a) != isList(b) or isDict(a) != isDict(b)) = False
+    case(a, b if isJust(a.asNumber) and isJust(b.asNumber)) = a.asNumber == b.asNumber
+    case(a, b if a.isNull or b.isNull) = a.asBoolean == b.asBoolean
+    case(a, b) = a.asText == b.asText
+
+
+case def gfnEquals:
+    type(args: Arguments) -> _Result
+    case([]) = _result(True)
+    case([(_, x), *rest]) = _result(all(looseEquals(x, y) for y in _values(rest)))
+
+
+case def gfnNEquals:
+    """Whether any argument isn't equal to the first one."""
+    type(args: Arguments) -> _Result
+    case([] or [_]) = _result(True)
+    case([(_, x), *rest]) = _result(any(not looseEquals(x, y) for y in _values(rest)))
+
+
+def _ordered(compare: (Scientific, Scientific) -> bool, args: Arguments) -> _Result =
+    """Whether each number compares like this to the next one."""
+    _result(len(args) > 0 and all(
+        fromMaybe(False, liftA2(compare, x.asNumber, y.asNumber))
+        for x, y in windowsof(2, _values(args))
+    ))
+
+
+gfnLess = _ordered$((<))
+gfnGreater = _ordered$((>))
+gfnLessEquals = _ordered$((<=))
+gfnGreaterEquals = _ordered$((>=))
+
+
+case def gfnIn:
+    """Whether the first argument is a key or an item of the second one."""
+    type(args: Arguments) -> _Result
+    case([(_, needle), (_, haystack)]) = _result(
+        isJust(lookupKey(needle.asText, haystack))
+        or any(looseEquals(needle, x) for x in fromMaybe([], haystack.asList))
+    )
+    case([_]) = _result(False)
+    case(_) = _Pure(null)
+
+
+case def gfnContains:
+    """Whether a list has all of the other arguments in it."""
+    type(args: Arguments) -> _Result
+    case([]) = _result(False)
+    case([(_, xs), *rest]) = warnFromMaybe(
+        TypeError_(["list"], Just(show(xs))), [], xs.asList
+    ).__fmap__(items => toGVal(
+        all(any(looseEquals(x, item) for item in items) for x in _values(rest))
+    ))
+
+
+# Numbers:
+
+
+def _divided(
+    name: str,
+    divide: (T.Any, T.Any) -> T.Any,
+    args: Arguments,
+) -> _Result:
+    """A number divided by all of the others."""
+    first, *rest = [int_or(name, x) for x in _values(args)] or [0]
+    below = reduce((*), rest, 1)
+    if below == 0:
+        return throwHere(RuntimeError_("division by zero"))
+    return _result(divide(first, below))
+
+
+def int_or(name: str, x: GVal) -> T.Any =
+    """A number, which is a whole one for the operators that need those."""
+    (
+        toRealFloat(number) if name == "ratio" else _math.floor(number)
+    ) where:
+        number = fromMaybe(Scientific(1), x.asNumber)
+
+
+def difference(xs: Scientific[]) -> Scientific =
+    """
+    difference :: Num a => [a] -> a
+    """
+    sum(map((-), xs[1:]), xs[0]) if xs else Scientific(0)
+
+
+gfnDivisibleBy = binaryFunc$((x, y) => toGVal(
+    toInteger(x).__bind__(m => toInteger(y).__bind__(
+        n => Just(m % n == 0) if n else nothing
+    ))
+))
+
+gfnEven = unaryFunc$(x => toGVal(toInteger(x).__fmap__(n => n % 2 == 0)))
+gfnOdd = unaryFunc$(x => toGVal(toInteger(x).__fmap__(n => n % 2 == 1)))
+
+
+case def gfnFileSizeFormat:
+    """filesizeformat(size, binary=false)"""
+    type(args: Arguments) -> _Result
+    case([(_, size)]) = _result(size.asNumber.__fmap__(round ..> formatFileSize$(False)))
+    case([(_, size), (_, binary)]) = _result(
+        size.asNumber.__fmap__(round ..> formatFileSize$(binary.asBoolean))
+    )
+    case(_) = _Pure(null)
+
+
+def formatFileSize(binary: bool, size: int) -> str =
+    """
+    formatFileSize :: Bool -> Integer -> String
+    """
+    shown + " " + name where:
+        units = (
+            ("B", "kiB", "MiB", "GiB", "TiB", "PiB") if binary
+            else ("B", "kB", "MB", "GB", "TB", "PB")
+        )
+        base = 1024 if binary else 1000
+        power = max((i for i in range(len(units)) if base**i <= size), default=0)
+        name = units[power]
+        # (in tenths, rounded as Haskell does)
+        whole, rest = divmod(size, base**power)
+        shown = str(whole) if rest == 0 else formatScientific(
+            Fixed(), Just(1), fromFloatDigits(size / base**power)
+        )
+
+
+# Lists and dicts:
+
+
+def gfnConcat(args: Arguments) -> _Result =
+    _Pure(reduce(gappend, _values(args))) if args else _result(False)
+
+
+case def gfnLength:
+    type(args: Arguments) -> _Result
+    case([]) = _Pure(null)
+    case([(_, x), *_]) = _result(len(
+        x.asDictItems.x if x.asDictItems `isinstance` Just
+        else x.asList.x if x.asList `isinstance` Just
+        else x.asText
+    ))
+
+
+def _slice(xs: T.Any, start: int, size: Maybe[int]) -> T.Any =
+    maybe(rest, n => rest[: max(n, 0)], size) where:
+        rest = xs[max(start + len(xs) if start < 0 else start, 0) :]
+
+
+def _sliced(x: GVal, start: GVal, length: GVal) -> _Result =
+    _Pure(
+        orderedDict(cut(x.asDictItems.x)) if x.asDictItems `isinstance` Just
+        else toGVal(cut(x.asList.x)) if x.asList `isinstance` Just
+        else toGVal(cut(x.asText))
+    ) where:
+        cut = _slice$(
+            ?, maybe(0, round, start.asNumber), length.asNumber.__fmap__(round)
+        )
+
+
+gfnSlice = _with_args$(
+    "slice",
+    "expected: (slicee, start=0, length=null)",
+    [("slicee", null), ("start", null), ("length", null)],
+    _sliced,
+)
+
+gfnReverse = _with_args$(
+    "reverse",
+    "expected: (reversee)",
+    [("reversee", null)],
+    xs => _result(xs.asList.__fmap__(.[::-1])),
+)
+
+
+def _lists(args: Arguments) -> T.List[GVal[]] =
+    [fromMaybe([], x.asList) for x in _values(args)]
+
+
+def gfnZip(args: Arguments) -> _Result =
+    _result([[*xs] for xs in zip(*_lists(args))])
+
+
+case def gfnZipWith:
+    """zipwith(f, xs, ys, …)"""
+    type(args: Arguments) -> _Result
+    case([(_, func), *rest] if isJust(func.asFunction)) = traverse(
+        xs => _called(func, [*zip(names, xs)]), list(zip(*_lists(rest)))
+    ).__fmap__(toGVal) if rest else _result([]) where:
+        names = [name for name, _ in rest]
+    case(_) = _wrong("zipwith", "")
+
+
+def _mapped(xs: GVal, func: GVal, attribute: GVal) -> _Result = (
+    traverse(
+        pair => func_of([(nothing, pair[1])]).__fmap__(y => (pair[0], y)),
+        [*xs.asDictItems.x],
+    ).__fmap__(orderedDict) if xs.asDictItems `isinstance` Just
+    else traverse(x => func_of([(nothing, x)]), [*xs.asList.x]).__fmap__(toGVal)
+    if xs.asList `isinstance` Just
+    else _Pure(null)
+) where:
+    func_of = fromMaybe(
+        args => _Pure(lookupLooseDef(null, attribute, args[0][1])), func.asFunction
+    )
+
+
+gfnMap = _with_args$(
+    "map",
+    "expected: (collection, function) or (collection, attribute=…)",
+    [("collection", null), ("function", null), ("attribute", null)],
+    _mapped,
+)
+
+
+case def gfnFilter:
+    """filter(list, predicate, …), whose other arguments go to the predicate"""
+    type(args: Arguments) -> _Result
+    case([]) = _Pure(null)
+    case([(_, xs)]) = _Pure(xs)
+    case([(_, xs), (_, test), *rest] if isJust(test.asFunction)) = filterM(
+        x => _called(test, [(nothing, x), *rest]).__fmap__(.asBoolean),
+        [*fromMaybe([], xs.asList)],
+    ).__fmap__(toGVal)
+    case(_) = throwHere(NotAFunctionError())
+
+
+def _sorted(xs: GVal, by: GVal, backwards: GVal) -> _Result =
+    """
+    By a function, a path of keys, the key of a dict ("__key"), or the value at
+    a key; and always by its text.
+    """
+    traverse(
+        item => key_of(item).__fmap__(key => (key.asText, item)), items
+    ).__fmap__(keyed => pack(
+        [item for _, item in sorted(keyed, key=.[0], reverse=backwards.asBoolean)]
+    )) where:
+        def key_of(item: (str; GVal)) -> _Result = (
+            _called(by, [(nothing, item[1])]) if by.asFunction `isinstance` Just
+            else _Pure(
+                reduce((x, key) => lookupLooseDef(null, key, x), by.asList.x, item[1])
+            ) if by.asList `isinstance` Just
+            else _result(item[0]) if by.asText == "__key"
+            else _Pure(item[1]) if by.isNull
+            else _Pure(lookupLooseDef(null, by, item[1]))
+        )
+
+        items: T.List[(str; GVal)] = [*fromMaybe(
+            [(str(i), x) for i, x in enumerate(fromMaybe([], xs.asList))], xs.asDictItems
+        )]
+        pack: T.List[(str; GVal)] -> GVal = (
+            orderedDict if isDict(xs)
+            else (pairs => toGVal([x for _, x in pairs])) if isList(xs)
+            else const(null)
+        )
+
+
+gfnSort = _with_args$(
+    "sort",
+    "expected: (sortee, by, reverse)",
+    [("sortee", null), ("by", null), ("reverse", False)],
+    _sorted,
+)
+
+
+case def _dictsorted:
+    type(xs: GVal, case_sensitive: GVal, by: GVal) -> _Result
+    case(xs, case_sensitive, by if by.asText in ("key", "value", "val")) = _Pure(
+        orderedDict(sorted(fromMaybe([], xs.asDictItems), key=by_what))
+    ) where:
+        def by_what(item: (str; GVal)) -> str = (
+            what if case_sensitive.asBoolean else what.upper()
+        ) where:
+            what = item[0] if by.asText == "key" else item[1].asText
+    case(_, _, by) = _wrong(
+        "dictsort",
+        "argument 'by' must be one of 'key', 'value', 'val', but found "
+        + f"'{by.asText}'",
+    )
+
+
+gfnDictsort = _with_args$(
+    "dictsort",
+    "expected: (dict, case_sensitive=false, by=null)",
+    [("dict", null), ("case_sensitive", null), ("by", "key")],
+    _dictsorted,
+)
+
+gfnJSON = _with_args$(
+    "json",
+    "expected: one argument",
+    [("val", null), ("pretty", True)],
+    (x, pretty) => _result(
+        (encodePretty if pretty.asBoolean else encode)(toJSON(x)).decode()
+    ),
+)
+
+
+# Functions:
+
+
+case def gfnApply:
+    """apply(f, list, …), which calls f with what's in the list, and the rest"""
+    type(args: Arguments) -> _Result
+    case([] or [_]) = _Pure(null)
+    case([(_, func), (_, xs), *rest] if isJust(func.asFunction)) = _called(func,
+        [*((nothing, x) for x in fromMaybe([], xs.asList)), *rest]
+    )
+    case(_) = _wrong("apply", "Tried to call something that isn't a function")
+
+
+case def gfnCompose:
+    """compose(f, g, …), which is x -> f(g(…(x)))"""
+    type(args: Arguments) -> _Result
+    case([]) = _wrong("compose", "expected at least one function")
+    case(args if not all(isJust(x.asFunction) for _, x in args)) =
+        throwHere(NotAFunctionError())
+    case([(_, func)]) = _Pure(func)
+    case([*rest, (_, last)]) = _Pure(fromFunction(xs => reduce(
+        (result, func) => result.__bind__(x => func([(nothing, x)])),
+        [_called$(func) for _, func in reversed(rest)],
+        _called(last, xs),
+    )))
+
+
+case def gfnPartial:
+    """partial(f, x, …), which is f with its first arguments"""
+    type(args: Arguments) -> _Result
+    case([(_, func), *given] if isJust(func.asFunction)) = _Pure(
+        fromFunction(args => _called(func, [*given, *args]))
+    )
+    case(_) = _wrong("partial", "Argument must be a function")
+
+
+def gfnThrow(args: Arguments) -> _Result =
+    """throw(message, …)"""
+    throwHere(RuntimeError_("".join(x.asText for x in _values(args))))
+
+
+# Dates:
+
+
+def gvalToDate(tz: TimeZone, g: GVal) -> Maybe[ZonedTime] =
+    """
+    gvalToDate :: TimeZone -> GVal m -> Maybe ZonedTime
+    -- the time that a dict, a list, or a text stands for, in a time zone if it
+    --  doesn't say
+    """
+    (
+        by_dict if isJust(by_dict := gvalDictToDate(tz, g))
+        else by_list if isJust(by_list := gvalListToDate(tz, g))
+        else gvalAutoParseDate(tz, g)
+    )
+
+
+def gvalDictToDate(tz: TimeZone, g: GVal) -> Maybe[ZonedTime] =
+    """
+    gvalDictToDate :: TimeZone -> GVal m -> Maybe ZonedTime
+    """
+    nothing if day == nothing and time == nothing else Just(ZonedTime(
+        LocalTime(
+            fromMaybe(fromGregorian(1970, 1, 1), day),
+            fromMaybe(TimeOfDay(12, 0, 0), time),
+        ),
+        fromMaybe(tz, (g ~! "tz").__bind__(fromGVal$(TimeZone))),
+    )) where:
+        from prelude.Text.Ginger.GVal import _to_day, _to_time
+        day = _to_day(g)
+        time = _to_time(g)
+
+
+case def _list_to_date:
+    type(tz: TimeZone, parts: GVal[]) -> Maybe[ZonedTime]
+    case(tz, [year, month, day]) = _list_to_date(
+        tz, [year, month, day, toGVal(12), toGVal(0)]
+    )
+    case(tz, [*parts] if len(parts) in (5, 6)) = _list_to_date(
+        tz, [*parts, toGVal(0 if len(parts) == 5 else tz)]
+    )
+    case(_, [*parts, zone] if len(parts) == 6) = traverse(toInt, parts).__bind__(
+        ns => fromGVal(TimeZone, zone).__fmap__(ZonedTime$(
+            LocalTime(fromGregorian(*ns[:3]), TimeOfDay(ns[3], ns[4], ns[5]))
+        ))
+    )
+    case(_, _) = nothing
+
+
+def gvalListToDate(tz: TimeZone, g: GVal) -> Maybe[ZonedTime] =
+    """
+    gvalListToDate :: TimeZone -> GVal m -> Maybe ZonedTime
+    -- from [year, month, day], and hours and minutes, seconds, and a time
+    --  zone, as far as there are any
+    """
+    g.asList.__bind__(_list_to_date$(tz))
+
+
+_DATE_FORMATS = (
+    (ZonedTime, "%Y-%m-%dT%H:%M:%S%Q%Z"),
+    (LocalTime, "%Y-%m-%d %H:%M:%S%Q"),
+    (ZonedTime, "%Y-%m-%d %H:%M:%S%Q%z"),
+    (ZonedTime, "%Y-%m-%d %H:%M:%S%Q%Z"),
+    (LocalTime, "%Y-%m-%d"),
+)
+
+
+def gvalAutoParseDate(tz: TimeZone, g: GVal) -> Maybe[ZonedTime] =
+    """
+    gvalAutoParseDate :: TimeZone -> GVal m -> Maybe ZonedTime
+    """
+    next(filter(isJust, parsed), nothing) where:
+        parsed = (
+            _parsed(tp, fmt, g.asText).__fmap__(
+                t => ZonedTime(t, tz) if t `isinstance` LocalTime else t
+            )
+            for tp, fmt in _DATE_FORMATS
+        )
+
+
+def _parsed(tp: T.Any, fmt: str, text: str) -> Maybe[T.Any] =
+    parseTimeM(tp, True, defaultTimeLocale, fmt, text) `asTypeOf` nothing
+
+
+def gvalToTZ(g: GVal) -> Maybe[TimeZone] =
+    """
+    gvalToTZ :: GVal m -> Maybe TimeZone
+    """
+    own if isJust(own := fromGVal(TimeZone, g)) else _parsed(TimeZone, "%z", g.asText)
+
+
+def _dated(date: GVal, fmt: GVal, zone: GVal, locale: GVal) -> _Result = (
+    _result(time) if fmt.isNull
+    else _get_locale(locale).__fmap__(own => toGVal(
+        time.__fmap__(formatTime$(own, fmt.asText))
+    ))
+) where:
+    tz = gvalToTZ(zone)
+    time = gvalToDate(fromMaybe(utc, tz), date).__fmap__(
+        t => maybe(t, z => utcToZonedTime(z, zonedTimeToUTC(t)), tz)
+    )
+
+
+gfnDateFormat = _with_args$(
+    "date",
+    "expected: (date, format, tz=null, locale=null)",
+    [("date", null), ("format", null), ("tz", null), ("locale", null)],
+    _dated,
+)
+
+
+def _get_locale(locale: GVal) -> Run[TimeLocale] =
+    """
+    A locale that's given, or the one that a function of the context called
+    getlocale finds by its name.
+    """
+    maybe(
+        getVar("getlocale").__bind__(getter => maybe(
+            _Pure(defaultTimeLocale),
+            get => get([
+                (Just("category"), toGVal("LC_TIME")), (Just("locale"), locale),
+            ]).__fmap__(
+                found => fromMaybe(defaultTimeLocale, fromGVal(TimeLocale, found))
+            ),
+            getter.asFunction,
+        )),
+        _Pure,
+        fromGVal(TimeLocale, locale),
+    )
+
+
+# Regular expressions:
+
+
+def _matching(func: (T.Any, str) -> T.Any, args: Arguments) -> Run[T.Any]:
+    """What a function makes of a regular expression and a text."""
+    match extractArgsL(["re", "haystack", "opts"], args):
+        case Right([Just(regex), Just(haystack), opts]):
+            return _options(fromMaybe(null, opts)).__bind__(comp => maybe(
+                _wrong("re.match", "invalid regex: " + regex.asText),
+                compiled => _Pure(func(compiled, haystack.asText)),
+                _compiled(comp, regex.asText),
+            ))
+        case _:
+            return _wrong("re.match", "expected: regex, haystack, [opts]")
+
+
+def _compiled(comp: _RE.CompOption, regex: str) -> Maybe[_RE.Regex]:
+    try:
+        return Just(_RE.makeRegexOpts(comp, _RE.defaultExecOpt, regex))
+    except Exception:
+        return nothing
+
+
+def _options(opts: GVal) -> Run[_RE.CompOption] =
+    foldM(_option, _RE.blankCompOpt, [*opts.asText])
+
+
+case def _option:
+    type(comp: _RE.CompOption, letter: str) -> Run[_RE.CompOption]
+    case(comp, "i") = _Pure(comp._replace(caseSensitive=False))
+    case(comp, "m") = _Pure(comp._replace(multiline=True))
+    case(comp, letter) = warn(
+        ArgumentsError(nothing, "unexpected regex modifier: " + show(letter))
+    ).__bind__(_ => _Pure(comp))
+
+
+def matchTextToGVal(found: T.Any) -> GVal =
+    """
+    matchTextToGVal :: MatchText String -> GVal m
+    -- the groups of a match, whose text is the whole of it
+    """
+    toGVal(texts)._replace(asText=texts[0], asHtml=html(texts[0])) where:
+        texts = [text for text, _ in toList(found)]
+
+
+gfnReMatchOne = args => _matching(_RE.matchOnceText, args).__fmap__(
+    found => toGVal(found.__fmap__(.[1] ..> matchTextToGVal))
+)
+gfnReMatch = args => _matching(_RE.matchAllText, args).__fmap__(
+    found => toGVal([*map(matchTextToGVal, found)])
+)
+gfnReTest = args => _matching(_RE.matchTest, args).__fmap__(toGVal)
+
+gfoRegex: GVal = dict([
+    ("match" ~> fromFunction(gfnReMatchOne)),
+    ("matches" ~> fromFunction(gfnReMatch)),
+    ("test" ~> fromFunction(gfnReTest)),
+])
+
+
+# All of them:
+
+
+#: the variables that every template starts with (besides eval)
+builtins_: frozendict[str, GVal] = frozendict({
+    "regex": gfoRegex,
+    **{name: fromFunction(func) for name, func in {
+        "raw": gfnRawHtml,
+        "abs": unaryNumericFunc$(0, abs),
+        "any": gfnAny,
+        "all": gfnAll,
+        "apply": gfnApply,
+        "capitalize": variadicStringFunc$(map$(capitalize) ..> "".join),
+        "ceil": unaryNumericFunc$(0, _math.ceil),
+        "center": gfnCenter,
+        "compose": gfnCompose,
+        "concat": gfnConcat,
+        "contains": gfnContains,
+        "d": gfnDefault,
+        "date": gfnDateFormat,
+        "dateformat": gfnDateFormat,
+        "default": gfnDefault,
+        "dictsort": gfnDictsort,
+        "difference": variadicNumericFunc$(0, difference),
+        "divisibleby": gfnDivisibleBy,
+        "e": gfnEscape,
+        "eq": gfnEquals,
+        "equals": gfnEquals,
+        "equalto": gfnEquals,
+        "escape": gfnEscape,
+        "escaped": gfnEscaped,
+        "even": gfnEven,
+        "filesizeformat": gfnFileSizeFormat,
+        "filter": gfnFilter,
+        "floor": unaryNumericFunc$(0, _math.floor),
+        "format": gfnPrintf,
+        "ge": gfnGreaterEquals,
+        "gt": gfnGreater,
+        "greater": gfnGreater,
+        "greaterthan": gfnGreater,
+        "greaterEquals": gfnGreaterEquals,
+        "in": gfnIn,
+        "int": unaryFunc$(x => toGVal(x.asNumber.__fmap__(int))),
+        "int_ratio": _divided$("int_ratio", (//)),
+        "iterable": unaryFunc$(x => toGVal(isList(x) or isDict(x))),
+        "json": gfnJSON,
+        "length": gfnLength,
+        "le": gfnLessEquals,
+        "less": gfnLess,
+        "lessthan": gfnLess,
+        "lessEquals": gfnLessEquals,
+        "lower": variadicStringFunc$(map$(.lower()) ..> "".join),
+        "lt": gfnLess,
+        "map": gfnMap,
+        "modulo": _divided$("modulo", (%)),
+        "ne": gfnNEquals,
+        "nequals": gfnNEquals,
+        "num": unaryFunc$(x => toGVal(x.asNumber)),
+        "odd": gfnOdd,
+        "partial": gfnPartial,
+        "printf": gfnPrintf,
+        "product": variadicNumericFunc$(1, xs => reduce((*), xs, Scientific(1))),
+        "ratio": _divided$("ratio", (/)),
+        "replace": gfnReplace,
+        "reverse": gfnReverse,
+        "round": unaryNumericFunc$(0, round),
+        "show": unaryFunc$(show ..> toGVal),
+        "slice": gfnSlice,
+        "sort": gfnSort,
+        "split": gfnSplit,
+        "str": unaryFunc$(x => toGVal(x.asText)),
+        "sum": variadicNumericFunc$(0, xs => sum(xs, Scientific(0))),
+        "throw": gfnThrow,
+        "truncate": unaryNumericFunc$(0, int),
+        "upper": variadicStringFunc$(map$(.upper()) ..> "".join),
+        "urlencode": gfnUrlEncode,
+        "zip": gfnZip,
+        "zipwith": gfnZipWith,
+    }.items()},
+    # the tests that x is … can use. (Haskell has only is_lt.)
+    **{"is_" + name: fromFunction(func) for name, func in {
+        "divisibleby": gfnDivisibleBy,
+        "eq": gfnEquals,
+        "equalto": gfnEquals,
+        "escaped": gfnEscaped,
+        "even": gfnEven,
+        "ge": gfnGreaterEquals,
+        "greaterthan": gfnGreater,
+        "gt": gfnGreater,
+        "in": gfnIn,
+        "iterable": unaryFunc$(x => toGVal(isList(x) or isDict(x))),
+        "le": gfnLessEquals,
+        "lessthan": gfnLess,
+        "lt": gfnLess,
+        "ne": gfnNEquals,
+        "odd": gfnOdd,
+    }.items()},
+})
+
+
+__all__ = [
+    "builtins_",
+    "capitalize",
+    "center",
+    "difference",
+    "formatFileSize",
+    "gfnAll",
+    "gfnAny",
+    "gfnApply",
+    "gfnCenter",
+    "gfnCompose",
+    "gfnConcat",
+    "gfnContains",
+    "gfnDateFormat",
+    "gfnDefault",
+    "gfnDictsort",
+    "gfnDivisibleBy",
+    "gfnEquals",
+    "gfnEscape",
+    "gfnEscaped",
+    "gfnEven",
+    "gfnFileSizeFormat",
+    "gfnFilter",
+    "gfnGreater",
+    "gfnGreaterEquals",
+    "gfnIn",
+    "gfnJSON",
+    "gfnLength",
+    "gfnLess",
+    "gfnLessEquals",
+    "gfnMap",
+    "gfnNEquals",
+    "gfnOdd",
+    "gfnPartial",
+    "gfnPrintf",
+    "gfnRawHtml",
+    "gfnReMatch",
+    "gfnReMatchOne",
+    "gfnReplace",
+    "gfnReTest",
+    "gfnReverse",
+    "gfnSlice",
+    "gfnSort",
+    "gfnSplit",
+    "gfnThrow",
+    "gfnUrlEncode",
+    "gfnZip",
+    "gfnZipWith",
+    "gfoRegex",
+    "gvalAutoParseDate",
+    "gvalDictToDate",
+    "gvalListToDate",
+    "gvalToDate",
+    "gvalToTZ",
+    "int_or",
+    "looseEquals",
+    "matchTextToGVal",
+]

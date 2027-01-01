@@ -1,0 +1,28 @@
+"""
+Text.Colour.Capabilities: which colours a terminal can show, from the
+safe-coloured-text package.
+"""
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union TerminalCapabilities:
+    """
+    data TerminalCapabilities = WithoutColours | With8Colours | With8BitColours | With24BitColours
+    -- each can show what the ones before it can
+    """
+
+    data WithoutColours()
+    data With8Colours()
+    data With8BitColours()
+    data With24BitColours()
+
+
+__all__ = [
+    "TerminalCapabilities",
+    "With24BitColours",
+    "With8BitColours",
+    "With8Colours",
+    "WithoutColours",
+]

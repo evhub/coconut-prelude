@@ -1,0 +1,94 @@
+"""
+Text.LaTeX.Base.Pretty (the HaTeX package): LaTeX laid out to be read, with
+what's in an environment indented. render gives something that's closer to
+what was written, and much faster.
+"""
+
+from prelude.base.classes import mconcat
+from prelude.Data.List import lines
+from prelude.Data.Maybe import maybe
+from prelude.Prettyprinter import (
+    AvailablePerLine,
+    Doc,
+    LayoutOptions,
+    align,
+    braces,
+    brackets,
+    encloseSep,
+    hardline,
+    indent,
+    layoutSmart,
+    line,
+    list as \list,
+    pretty,
+    softline,
+    vsep,
+)
+from prelude.Prettyprinter.Render.String import renderString
+from prelude.Text.LaTeX.Base.Internal import *  # NOQA (all of LaTeX's syntax)
+from prelude.Text.LaTeX.Base.Render import render
+
+
+case def docLaTeX:
+    """
+    docLaTeX :: LaTeX -> Doc ()
+    """
+    type(l: LaTeX) -> Doc
+    case(TeXRaw(text)) = pretty(text)
+    case(TeXComm(name, args)) = mconcat([
+        pretty("\\" + name), align(mconcat(map(_doc_arg, args))), softline
+    ])
+    case(TeXCommS(name)) = mconcat([pretty("\\" + name), softline])
+    case(TeXEnv(name, args, body)) = mconcat([
+        line,
+        docLaTeX(TeXComm("begin", (FixArg(TeXRaw(protectString(name))), *args))),
+        indent(4, docLaTeX(body)),
+        line,
+        docLaTeX(TeXComm("end", (FixArg(TeXRaw(protectString(name))),))),
+    ])
+    case(TeXMath(kind, body)) = mconcat([
+        pretty(start), docLaTeX(body), pretty(end)
+    ]) where:
+        start, end = delimiters(kind)
+    case(TeXLineBreak(space, starred)) = mconcat([
+        pretty("\\\\"),
+        maybe(pretty(""), brackets <.. pretty <.. render, space),
+        pretty("*" if starred else ""),
+    ])
+    case(TeXBraces(body)) = braces(docLaTeX(body))
+    case(TeXComment("")) = mconcat([pretty("%"), hardline])
+    case(TeXComment(text)) = mconcat([
+        align(vsep([pretty("% " + l) for l in lines(text)])), hardline
+    ])
+    case(TeXSeq(_, _) as l) = mconcat(map(docLaTeX, spine(l)))
+    case(TeXEmpty()) = pretty("")
+
+
+case def _doc_arg:
+    type(arg: TeXArg) -> Doc
+    case(FixArg(l)) = braces(docLaTeX(l))
+    case(OptArg(l)) = brackets(docLaTeX(l))
+    case(MOptArg(ls)) = list([*map(docLaTeX, ls)]) if ls else pretty("")
+    case(SymArg(l)) = _between("<>", [l])
+    case(MSymArg(ls)) = _between("<>", ls)
+    case(ParArg(l)) = _between("()", [l])
+    case(MParArg(ls)) = _between("()", ls)
+
+
+def _between(ends: str, ls: LaTeX[]) -> Doc = encloseSep(
+    pretty(ends[0]), pretty(ends[1]), pretty(","), [*map(docLaTeX, ls)]
+)
+
+
+def prettyLaTeX(l: LaTeX) -> str =
+    """
+    prettyLaTeX :: LaTeX -> String
+    -- in lines of 60 characters, if possible
+    """
+    renderString(layoutSmart(LayoutOptions(AvailablePerLine(60, 1)), docLaTeX(l)))
+
+
+__all__ = [
+    "docLaTeX",
+    "prettyLaTeX",
+]

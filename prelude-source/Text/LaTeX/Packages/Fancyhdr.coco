@@ -1,0 +1,101 @@
+"""
+Text.LaTeX.Packages.Fancyhdr (the HaTeX package): what's at the top and the
+bottom of each page.
+
+    applyHdrSettings(defaultHdrSettings._replace(centerHeader=textbf("My life")))
+"""
+
+from prelude.Text.LaTeX.Base.Class import command, commS, Inline
+from prelude.Text.LaTeX.Base.Commands import pagestyle, thePage, usepackage
+from prelude.Text.LaTeX.Base.Internal import FixArg, joined, LaTeX, Measure, Pt, TeXComm
+from prelude.Text.LaTeX.Base.Render import rendertex
+
+
+#: fancyhdr :: PackageName
+fancyhdr = "fancyhdr"
+
+#: lhead, chead, ... :: LaTeXC l => l -> l
+lhead = command("lhead")
+chead = command("chead")
+rhead = command("rhead")
+lfoot = command("lfoot")
+cfoot = command("cfoot")
+rfoot = command("rfoot")
+
+#: fancy :: PageStyle
+fancy = "fancy"
+
+
+data HdrSettings(
+    leftHeader: Inline,
+    centerHeader: Inline,
+    rightHeader: Inline,
+    leftFooter: Inline,
+    centerFooter: Inline,
+    rightFooter: Inline,
+    headRuleWidth: Measure,
+    footRuleWidth: Measure,
+):
+    """
+    data HdrSettings = HdrSettings {leftHeader, centerHeader, rightHeader, leftFooter, centerFooter,
+                                    rightFooter :: LaTeX, headRuleWidth, footRuleWidth :: Measure}
+    """
+
+
+#: defaultHdrSettings :: HdrSettings -- a line at the top, and the page's number at the bottom
+defaultHdrSettings = HdrSettings("", "", "", "", thePage, "", Pt(0.4), Pt(0))
+
+
+def applyHdrSettings(settings: HdrSettings) -> LaTeX =
+    """
+    applyHdrSettings :: LaTeXC l => HdrSettings -> l
+    -- uses the package with these settings
+    """
+    joined([
+        usepackage([], fancyhdr),
+        pagestyle(fancy),
+        lhead(settings.leftHeader),
+        chead(settings.centerHeader),
+        rhead(settings.rightHeader),
+        lfoot(settings.leftFooter),
+        cfoot(settings.centerFooter),
+        rfoot(settings.rightFooter),
+        renewheadrulewidth(settings.headRuleWidth),
+        renewfootrulewidth(settings.footRuleWidth),
+    ])
+
+
+def _renewed(name: str, width: Measure) -> LaTeX = TeXComm(
+    "renewcommand", (FixArg(commS(name)), FixArg(rendertex(width)))
+)
+
+
+def renewheadrulewidth(width: Measure) -> LaTeX =
+    """
+    renewheadrulewidth :: LaTeXC l => Measure -> l
+    """
+    _renewed("headrulewidth", width)
+
+
+def renewfootrulewidth(width: Measure) -> LaTeX =
+    """
+    renewfootrulewidth :: LaTeXC l => Measure -> l
+    """
+    _renewed("footrulewidth", width)
+
+
+__all__ = [
+    "applyHdrSettings",
+    "cfoot",
+    "chead",
+    "defaultHdrSettings",
+    "fancy",
+    "fancyhdr",
+    "HdrSettings",
+    "lfoot",
+    "lhead",
+    "renewfootrulewidth",
+    "renewheadrulewidth",
+    "rfoot",
+    "rhead",
+]

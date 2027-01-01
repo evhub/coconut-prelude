@@ -1,0 +1,136 @@
+"""
+Text.LaTeX.Packages.Babel (the HaTeX package): languages other than English.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Text.LaTeX.Base.Class import Inline, Inside
+from prelude.Text.LaTeX.Base.Commands import usepackage
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    joined,
+    LaTeX,
+    liftL,
+    OptArg,
+    TeXComm,
+    TeXEnv,
+    TeXRaw,
+)
+from prelude.Text.LaTeX.Base.Texy import texy
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: babel :: PackageName
+babel = "babel"
+
+
+union Language:
+    """
+    data Language = Bulgarian | Brazilian | ...
+    """
+    data Bulgarian()
+    data Brazilian()
+    data Canadien()
+    data Czech()
+    data Dutch()
+    data English()
+    data Finnish()
+    data Francais()
+    data French()
+    data FrenchB()
+    data German()
+    data NGerman()
+    data Icelandic()
+    data Italian()
+    data Magyar()
+    data Portuguese()
+    data Russian()
+    data Spanish()
+    data Ukranian()
+
+    with:
+        def __render__(self) -> str = type(self).__name__.lower()
+
+
+def uselanguage(lang: Language) -> LaTeX =
+    """
+    uselanguage :: LaTeXC l => Language -> l
+    """
+    usepackage([texy(lang)], babel)
+
+
+data LangConf(mainLang: Language, otherLangs: Language[]):
+    """
+    data LangConf = LangConf {mainLang :: Language, otherLangs :: [Language]}
+    """
+
+
+def uselanguageconf(conf: LangConf) -> LaTeX =
+    """
+    uselanguageconf :: LaTeXC l => LangConf -> l
+    """
+    usepackage(
+        [joined([TeXRaw("main="), texy(conf.mainLang)]), *map(texy, conf.otherLangs)],
+        babel,
+    )
+
+
+def selectlanguage(lang: Language) -> LaTeX =
+    """
+    selectlanguage :: LaTeXC l => Language -> l
+    """
+    TeXComm("selectlanguage", (FixArg(texy(lang)),))
+
+
+case def otherlanguage:
+    """
+    otherlanguage :: LaTeXC l => Language -> l -> l
+    """
+    type(lang: Language, *ls: Inline) -> LaTeX
+    type(lang: Language, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(lang, *ls) = liftL(
+        TeXEnv$("otherlanguage", (FixArg(texy(lang)),)), *ls
+    )
+
+
+case def foreignlanguage:
+    """
+    foreignlanguage :: LaTeXC l => Language -> l -> l
+    """
+    type(lang: Language, *ls: Inline) -> LaTeX
+    type(lang: Language, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(lang, *ls) = liftL(
+        l => TeXComm("foreignlanguage", (OptArg(texy(lang)), FixArg(l))), *ls
+    )
+
+
+__all__ = [
+    "babel",
+    "Brazilian",
+    "Bulgarian",
+    "Canadien",
+    "Czech",
+    "Dutch",
+    "English",
+    "Finnish",
+    "foreignlanguage",
+    "Francais",
+    "French",
+    "FrenchB",
+    "German",
+    "Icelandic",
+    "Italian",
+    "LangConf",
+    "Language",
+    "Magyar",
+    "NGerman",
+    "otherlanguage",
+    "Portuguese",
+    "Russian",
+    "selectlanguage",
+    "Spanish",
+    "Ukranian",
+    "uselanguage",
+    "uselanguageconf",
+]

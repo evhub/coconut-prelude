@@ -1,0 +1,495 @@
+"""
+System.Console.Concurrent.Internal (the concurrent-output package): who may
+write to the console, and what's waiting to be written to it.
+"""
+
+import codecs as _codecs
+import io as _io
+import locale as _locale
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.classes import liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_, traverse
+from prelude.base.instances import method
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Control.Concurrent.Async import async_
+from prelude.Control.Concurrent.STM.TVar import (
+    TVar,
+    modifyTVar,
+    newTVarIO,
+    readTVar,
+    swapTVar,
+    writeTVar,
+)
+from prelude.Control.Exception import bracket, mask_, onException, try_
+from prelude.Control.Monad.Catch import bracket_, finally_
+from prelude.Control.Monad.STM import STM, atomically, check, orElse
+from prelude.System.Exit import ExitCode
+from prelude.System.IO import hClose, hFlush, hPutStr, stderr, stdout
+from prelude.System.Process import (
+    CreatePipe,
+    CreateProcess,
+    Inherit,
+    ProcessHandle,
+    StdStream,
+    createProcess,
+    waitForProcess,
+)
+
+
+# What's waiting:
+
+
+class OutputBuffer(Rope):
+    """
+    data OutputBuffer
+    -- text that hasn't been written yet: a Monoid, whose build() is the text
+    """
+    _empty = ""
+
+
+_nothing_yet = OutputBuffer("")
+
+
+union StdHandle:
+    """
+    data StdHandle = StdOut | StdErr
+    """
+    data StdOut()
+    data StdErr()
+
+
+#: whether someone is writing to the console
+_locked: TVar[bool] = unIO(newTVarIO(False))
+
+#: what's waiting for stdout and for stderr
+_waiting_out: TVar[OutputBuffer] = unIO(newTVarIO(_nothing_yet))
+_waiting_err: TVar[OutputBuffer] = unIO(newTVarIO(_nothing_yet))
+
+#: how many processes are running that have something to write, or might
+_writers: TVar[int] = unIO(newTVarIO(0))
+
+type _Buffers = (StdHandle; TVar[OutputBuffer])[]
+
+_buffers: _Buffers = [(StdOut(), _waiting_out), (StdErr(), _waiting_err)]
+
+#: Some text for each of them
+type _Output = (StdHandle; OutputBuffer)[]
+
+
+def _take_all(buffers: _Buffers) -> STM[_Output] =
+    """Everything that's in some buffers."""
+    traverse(_take, buffers)
+
+
+@do
+async def _take(
+    source: (StdHandle; TVar[OutputBuffer]),
+) -> STM[(StdHandle; OutputBuffer)]:
+    h, buffer = source
+    return pure((h, await swapTVar(buffer, _nothing_yet)))
+
+
+def _add(buffer: TVar[OutputBuffer], output: OutputBuffer) -> STM[Unit] = modifyTVar(
+    buffer, .__mappend__(output)
+)
+
+
+def emitOutputBuffer(h: StdHandle, buffer: OutputBuffer) -> IO[Unit] =
+    """
+    emitOutputBuffer :: StdHandle -> OutputBuffer -> IO ()
+    -- writes it, which should be done with the lock; errors are ignored, such as
+    --  if nothing reads the output any more
+    """
+    _emit(h, buffer.build())
+
+
+def _emit(h: StdHandle, text: str) -> IO[Unit] = (
+    try_(hPutStr(handle, text) `seqM` hFlush(handle), OSError).__fmap__(const(()))
+    if text else IO(() => ())
+) where:
+    handle = stderr if h `isinstance` StdErr else stdout
+
+
+def _emit_all(output: _Output) -> IO[Unit] = mapM_(
+    (def ((h, buffer)) => emitOutputBuffer(h, buffer)), output
+)
+
+
+# The lock:
+
+
+case def _emit_taken:
+    type(taken: Maybe[_Output]) -> IO[bool]
+    case(Just(output)) = _emit_all(output).__fmap__(const(True))
+    case(Nothing()) = pure(False)
+
+
+#: Takes the lock, and what was waiting for it, which has to be written first
+_taking: STM[_Output] = (
+    readTVar(_locked).__bind__(locked => check(not locked))
+    `seqM` writeTVar(_locked, True)
+    `seqM` _take_all(_buffers)
+)
+
+#: takeOutputLock :: IO () -- waits for the lock
+takeOutputLock: IO[Unit] = atomically(_taking).__bind__(_emit_all)
+
+#: tryTakeOutputLock :: IO Bool -- takes the lock if nobody else has it
+tryTakeOutputLock: IO[bool] = atomically(
+    _taking.__fmap__(Just) `orElse` pure(nothing)
+).__bind__(_emit_taken)
+
+#: dropOutputLock :: IO () -- writes what was waiting for the lock, and gives it up
+dropOutputLock: IO[Unit] = (
+    atomically(_take_all(_buffers)).__bind__(_emit_all)
+    `seqM` atomically(writeTVar(_locked, False))
+)
+
+
+def lockOutput(m: T.Any) -> T.Any =
+    """
+    lockOutput :: (MonadIO m, MonadMask m) => m a -> m a
+    -- an action that's the only one to write to the console, in any way it likes:
+    --  what others write meanwhile is shown when it's over
+    """
+    bracket_(liftIO(takeOutputLock), liftIO(dropOutputLock), m)
+
+
+#: flushConcurrentOutput :: IO () -- waits for processes that write to the console, and for the lock
+flushConcurrentOutput: IO[Unit] = (
+    atomically(readTVar(_writers).__bind__(n => check(n <= 0)))
+    `seqM` takeOutputLock
+    `seqM` dropOutputLock
+)
+
+
+def withConcurrentOutput(m: T.Any) -> T.Any =
+    """
+    withConcurrentOutput :: (MonadIO m, MonadMask m) => m a -> m a
+    -- an action that uses outputConcurrent or createProcessConcurrent, so that
+    --  everything has been written before it's over; displayConsoleRegions, of
+    --  prelude.System.Console.Regions, does that by itself
+    """
+    finally_(m, liftIO(flushConcurrentOutput))
+
+
+# Writing:
+
+
+class Outputable(T.Protocol):
+    """
+    class Outputable v where
+        toOutput :: v -> Text
+    -- implemented by the __toOutput__() method; strs are
+    """
+    def __toOutput__(self) -> str: ...
+
+
+def toOutput(v: str | Outputable) -> str =
+    """
+    toOutput :: Outputable v => v -> Text
+    """
+    v if v `isinstance` str else method(v, "__toOutput__")()
+
+
+def outputConcurrent(v: str | Outputable) -> IO[Unit] =
+    """
+    outputConcurrent :: Outputable v => v -> IO ()
+    -- writes to stdout, all in one piece and without a newline; if someone else
+    --  is writing, it doesn't wait, and v is shown after that. During
+    --  displayConsoleRegions, it's shown above the regions, once its line ends
+    """
+    _output(StdOut(), toOutput(v))
+
+
+def errorConcurrent(v: str | Outputable) -> IO[Unit] =
+    """
+    errorConcurrent :: Outputable v => v -> IO ()
+    -- the same, to stderr
+    """
+    _output(StdErr(), toOutput(v))
+
+
+def _output(h: StdHandle, text: str) -> IO[Unit] = bracket(
+    atomically(_taking.__fmap__(Just) `orElse` queued),
+    _drop_taken,
+    _write$(h, text),
+) where:
+    queued: STM[Maybe[_Output]] = bufferOutputSTM(h, text).__fmap__(const(nothing))
+
+
+case def _drop_taken:
+    type(taken: Maybe[_Output]) -> IO[Unit]
+    case(Just(_)) = dropOutputLock
+    case(Nothing()) = pure(())
+
+
+case def _write:
+    type(h: StdHandle, text: str, taken: Maybe[_Output]) -> IO[Unit]
+    case(h, text, Just(output)) = _emit_all(output) `seqM` _emit(h, text)
+    case(_, _, Nothing()) = pure(())
+
+
+case def _waiting_for:
+    type(h: StdHandle) -> TVar[OutputBuffer]
+    case(StdOut()) = _waiting_out
+    case(StdErr()) = _waiting_err
+
+
+def bufferOutputSTM(h: StdHandle, v: str | Outputable) -> STM[Unit] =
+    """
+    bufferOutputSTM :: Outputable v => StdHandle -> v -> STM ()
+    -- something to write later
+    """
+    _add(_waiting_for(h), OutputBuffer(toOutput(v)))
+
+
+type _Selector = OutputBuffer -> (OutputBuffer; OutputBuffer)
+
+
+def outputBufferWaiterSTM(selector: _Selector) -> STM[(StdHandle; OutputBuffer)] =
+    """
+    outputBufferWaiterSTM :: (OutputBuffer -> (OutputBuffer, OutputBuffer)) -> STM (StdHandle, OutputBuffer)
+    -- waits for something to write, and takes the first of the two parts that the
+    --  function splits it into, for emitOutputBuffer
+    """
+    selected(StdOut()) `orElse` selected(StdErr()) where:
+        selected = _selected$(selector)
+
+
+@do
+async def _selected(
+    selector: _Selector,
+    h: StdHandle,
+) -> STM[(StdHandle; OutputBuffer)]:
+    output, rest = await readTVar(_waiting_for(h)).__fmap__(selector)
+    await check(output.build() != "")
+    await writeTVar(_waiting_for(h), rest)
+    return pure((h, output))
+
+
+def waitAnyBuffer(buffer: OutputBuffer) -> (OutputBuffer; OutputBuffer) =
+    """
+    waitAnyBuffer :: OutputBuffer -> (OutputBuffer, OutputBuffer)
+    -- all of it, for outputBufferWaiterSTM
+    """
+    (buffer, _nothing_yet)
+
+
+def waitCompleteLines(buffer: OutputBuffer) -> (OutputBuffer; OutputBuffer) =
+    """
+    waitCompleteLines :: OutputBuffer -> (OutputBuffer, OutputBuffer)
+    -- only whole lines
+    """
+    (OutputBuffer(lines + newline), OutputBuffer(rest)) where:
+        lines, newline, rest = buffer.build().rpartition("\n")
+
+
+# Processes:
+
+
+type ConcurrentProcessHandle = ProcessHandle
+
+type _Created = (Maybe[T.Any]; Maybe[T.Any]; Maybe[T.Any]; ProcessHandle)
+
+
+def waitForProcessConcurrent(h: ProcessHandle) -> IO[ExitCode] =
+    """
+    waitForProcessConcurrent :: ConcurrentProcessHandle -> IO ExitCode
+    -- the same as waitForProcess
+    """
+    waitForProcess(h)
+
+
+def _will_output(stream: StdStream) -> bool = stream `isinstance` Inherit
+
+
+def _in_background(io: IO[T.Any]) -> IO[Unit] = async_(io).__fmap__(const(()))
+
+
+@do
+async def _create_silent(p: CreateProcess) -> IO[_Created]:
+    created = await createProcess(p)
+    await _in_background(waitForProcess(created[3]))
+    return pure(created)
+
+
+def createProcessConcurrent(p: CreateProcess) -> IO[_Created] =
+    """
+    createProcessConcurrent :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
+    -- starts a process that doesn't write to the console at the same time as
+    --  others: if someone else is writing, its output is shown after that
+    """
+    mask_(
+        tryTakeOutputLock.__bind__(
+            taken => _in_foreground(p) if taken else _buffered(p)
+        )
+    ) if _will_output(p.std_out) or _will_output(p.std_err) else _create_silent(p)
+
+
+def createProcessForeground(p: CreateProcess) -> IO[_Created] =
+    """
+    createProcessForeground :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
+    -- waits until nobody is writing, and starts a process that has the console
+    --  until it ends, such as an editor
+    """
+    mask_(takeOutputLock `seqM` _in_foreground(p))
+
+
+_one_more: IO[Unit] = atomically(modifyTVar(_writers, (.+1)))
+_one_less: IO[Unit] = atomically(modifyTVar(_writers, (.-1)))
+
+
+@do
+async def _in_foreground(p: CreateProcess) -> IO[_Created]:
+    """Starts a process that writes to the console itself, which is locked until it ends."""
+    created = await (createProcess(p) `onException` dropOutputLock)
+    await _one_more
+    await _in_background(
+        finally_(waitForProcess(created[3]), _one_less `seqM` dropOutputLock)
+    )
+    return pure(created)
+
+
+@do
+async def _buffered(p: CreateProcess) -> IO[_Created]:
+    """Starts a process whose output goes to buffers of its own, until the console is free."""
+    await _one_more
+    stdin_h, stdout_h, stderr_h, h = await (
+        createProcess(
+            p._replace(std_out=_piped(p.std_out), std_err=_piped(p.std_err))
+        )
+        `onException` _one_less
+    )
+    await _in_background(waitForProcess(h))
+    out = await _drained(StdOut(), stdout_h if _will_output(p.std_out) else nothing)
+    err = await _drained(StdErr(), stderr_h if _will_output(p.std_err) else nothing)
+    await _in_background(finally_(_written([out, err]), _one_less))
+    return pure((
+        stdin_h,
+        nothing if _will_output(p.std_out) else stdout_h,
+        nothing if _will_output(p.std_err) else stderr_h,
+        h,
+    ))
+
+
+def _piped(stream: StdStream) -> StdStream = (
+    CreatePipe() if _will_output(stream) else stream
+)
+
+
+data _Drain(h: StdHandle, buffer: TVar[OutputBuffer], ended: TVar[bool]):
+    """What a process has written to a pipe, and whether that's all of it."""
+
+
+@do
+async def _drained(h: StdHandle, pipe: Maybe[T.Any]) -> IO[_Drain]:
+    """Starts a thread that reads a pipe."""
+    buffer = await newTVarIO(_nothing_yet)
+    ended = await newTVarIO(False)
+    end = atomically(writeTVar(ended, True))
+    await (
+        _in_background(
+            finally_(_read_all(pipe.x, _decoder(), buffer) `seqM` hClose(pipe.x), end)
+        )
+        if pipe `isinstance` Just
+        else end
+    )
+    return pure(_Drain(h, buffer, ended))
+
+
+def _decoder() -> _io.IncrementalNewlineDecoder = _io.IncrementalNewlineDecoder(
+    _codecs.getincrementaldecoder(_locale.getpreferredencoding(False))("replace"), True
+)
+
+
+@do
+async def _read_all(
+    pipe: T.Any,
+    decoder: _io.IncrementalNewlineDecoder,
+    buffer: TVar[OutputBuffer],
+) -> IO[Unit]:
+    data = await IO(() => pipe.buffer.read1(65536))
+    text = decoder.decode(data, final=not data)
+    await atomically(_add(buffer, OutputBuffer(text)))
+    return _read_all(pipe, decoder, buffer) if data else pure(())
+
+
+@do
+async def _all_ended(drains: _Drain[]) -> STM[bool]:
+    ended = await traverse(d => readTVar(d.ended), drains)
+    return pure(all(ended))
+
+
+def _written(drains: _Drain[]) -> IO[Unit] =
+    """
+    Writes what a process writes, from when the console is free; if the process has ended
+    before that, its output waits with everyone else's.
+    """
+    bracket(
+        atomically(_taking.__fmap__(Just) `orElse` _handed_over(drains)),
+        _drop_taken,
+        _copied$(drains),
+    )
+
+
+@do
+async def _handed_over(drains: _Drain[]) -> STM[Maybe[_Output]]:
+    await _all_ended(drains).__bind__(check)
+    await mapM_(
+        d => readTVar(d.buffer).__bind__(_add$(_waiting_for(d.h))), drains
+    )
+    return pure(nothing)
+
+
+case def _copied:
+    type(drains: _Drain[], taken: Maybe[_Output]) -> IO[Unit]
+    case(drains, Just(output)) = _emit_all(output) `seqM` _copy(drains)
+    case(_, Nothing()) = pure(())
+
+
+@do
+async def _copy(drains: _Drain[]) -> IO[Unit]:
+    output, ended = await atomically(_next_output(drains))
+    await _emit_all(output)
+    return pure(()) if ended else _copy(drains)
+
+
+@do
+async def _next_output(drains: _Drain[]) -> STM[(_Output; bool)]:
+    """What's new, and whether it's the last of it."""
+    output = await _take_all([(d.h, d.buffer) for d in drains])
+    ended = await _all_ended(drains)
+    await check(ended or any(buffer.build() for _, buffer in output))
+    return pure((output, ended))
+
+
+__all__ = [
+    "bufferOutputSTM",
+    "ConcurrentProcessHandle",
+    "createProcessConcurrent",
+    "createProcessForeground",
+    "dropOutputLock",
+    "emitOutputBuffer",
+    "errorConcurrent",
+    "flushConcurrentOutput",
+    "lockOutput",
+    "Outputable",
+    "OutputBuffer",
+    "outputBufferWaiterSTM",
+    "outputConcurrent",
+    "StdErr",
+    "StdHandle",
+    "StdOut",
+    "takeOutputLock",
+    "toOutput",
+    "tryTakeOutputLock",
+    "waitAnyBuffer",
+    "waitCompleteLines",
+    "waitForProcessConcurrent",
+    "withConcurrentOutput",
+]

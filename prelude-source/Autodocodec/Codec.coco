@@ -1,0 +1,1236 @@
+"""
+Autodocodec.Codec: codecs, which say how a type is written as JSON, how it's
+read, and what its schema is. Autodocodec has the overview.
+
+Where Haskell has a second version of a function with a prime for when there's
+no documentation, the documentation is an argument here that can be left out.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.base.foldable import toList
+from prelude.base.show import show, showParen, showsPrec, ShowS, showString
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Nothing, Right, Unit
+from prelude.Control.Monad.State import evalState, modify, State
+from prelude.Data.Aeson import parseJSON, String, toJSON, Value
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Scientific import Scientific, floatingOrInteger
+from prelude.Numeric.Natural import Natural
+from prelude.typevars import TypeForm
+
+# What limits strings and numbers:
+
+
+@deriving(Ord, Read)
+data StringBounds(minLength: int? = None, maxLength: int? = None):
+    """
+    data StringBounds = StringBounds {stringBoundsMinLength :: Maybe Natural, stringBoundsMaxLength :: Maybe Natural}
+    -- both inclusive
+    """
+
+
+emptyStringBounds = StringBounds()
+
+
+case def checkStringBounds:
+    """
+    checkStringBounds :: StringBounds -> Text -> Either String Text
+    """
+    type(bounds: StringBounds, s: str) -> Either[str, str]
+    case(StringBounds(lo, _), s if lo is not None and len(s) < lo) = Left(
+        f"String {show(s)} is shorter than the lower bound {lo}"
+    )
+    case(StringBounds(_, hi), s if hi is not None and len(s) > hi) = Left(
+        f"String {show(s)} is longer than the upper bound {hi}"
+    )
+    case(_, s) = Right(s)
+
+
+@deriving(Ord, Read)
+data Bounds[A](lower: A? = None, upper: A? = None):
+    """
+    data Bounds a = Bounds {boundsLower :: Maybe a, boundsUpper :: Maybe a}
+    -- both inclusive
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Bounds[B] = Bounds(
+        None if self.lower is None else func(self.lower),
+        None if self.upper is None else func(self.upper),
+    )
+
+
+emptyBounds: Bounds[T.Any] = Bounds()
+
+
+def boundedBounds[A](tp: type[A]) -> Bounds[A] =
+    """
+    boundedBounds :: Bounded a => Bounds a
+    """
+    Bounds(minBound(tp), maxBound(tp))
+
+
+case def checkBounds[A]:
+    """
+    checkBounds :: (Show a, Ord a) => Bounds a -> a -> Either String a
+    """
+    type(bounds: Bounds[T.Any], n: A) -> Either[str, A]
+    case(Bounds(lo, _), n if lo is not None and n < lo) = Left(
+        f"Number {show(n)} is smaller than the lower bound {show(lo)}"
+    )
+    case(Bounds(_, hi), n if hi is not None and n > hi) = Left(
+        f"Number {show(n)} is bigger than the upper bound {show(hi)}"
+    )
+    case(_, n) = Right(n)
+
+
+union IntegerSymbolic:
+    """
+    data IntegerSymbolic = Zero | PowerOf2 Word8 | PowerOf2MinusOne Word8 | ...
+    -- a number, said in the shortest way
+    """
+
+    data Zero()
+    data PowerOf2(w: int)
+    data PowerOf2MinusOne(w: int)
+    data MinusPowerOf2(w: int)
+    data MinusPowerOf2MinusOne(w: int)
+    data OtherInteger(n: int)
+
+
+def guessIntegerSymbolic(n: int) -> IntegerSymbolic =
+    """
+    guessIntegerSymbolic :: Integer -> IntegerSymbolic
+    """
+    Zero() if n == 0 else _symbolic(n, max(
+        # (of the two powers next to it, the one that it or its successor is)
+        (abs(n) + 1).bit_length() - 1, 0
+    ))
+
+
+def _symbolic(n: int, w: int) -> IntegerSymbolic = (
+    PowerOf2(w) if n == 2**w
+    else MinusPowerOf2(w) if n == -(2**w)
+    else PowerOf2MinusOne(w) if n == 2**w - 1
+    else MinusPowerOf2MinusOne(w) if n == -(2**w - 1)
+    else OtherInteger(n)
+)
+
+
+union IntegerBoundsSymbolic:
+    """
+    data IntegerBoundsSymbolic = BitUInt Word8 | BitSInt Word8 | OtherIntegerBounds (Maybe IntegerSymbolic) (Maybe IntegerSymbolic)
+    """
+
+    data BitUInt(w: int)
+    data BitSInt(w: int)
+    data OtherIntegerBounds(lower: IntegerSymbolic?, upper: IntegerSymbolic?)
+
+
+case def guessIntegerBoundsSymbolic:
+    """
+    guessIntegerBoundsSymbolic :: Bounds Integer -> IntegerBoundsSymbolic
+    -- such as BitUInt(8) for 0 to 255
+    """
+    type(bounds: Bounds[int]) -> IntegerBoundsSymbolic
+    case(Bounds(lo, hi)) =
+        match lo |> _maybe_symbolic, hi |> _maybe_symbolic:
+            case (Zero(), PowerOf2MinusOne(w)) = BitUInt(w)
+            case (MinusPowerOf2(w), PowerOf2MinusOne(==w)) = BitSInt(w + 1)
+            case (l, u) = OtherIntegerBounds(l, u)
+
+
+def _maybe_symbolic(n: int?) -> IntegerSymbolic? =
+    None if n is None else guessIntegerSymbolic(n)
+
+
+# Codecs:
+
+
+@deriving(Ord, Read)
+union Union:
+    """
+    data Union = PossiblyJointUnion | DisjointUnion
+    -- whether what's read can be right for both of two codecs, where the first
+    --  is then taken, or only for one
+    """
+
+    data PossiblyJointUnion()
+    data DisjointUnion()
+
+
+union Codec[I, O]:
+    """
+    data Codec context input output
+    -- how to write an input and read an output, which most codecs have the same
+    --  type for (JSONCodec[A]). A codec is for values, or for (some of) an
+    --  object's fields (JSONObjectCodec[A]), which is what Haskell's context
+    --  says.
+    """
+
+    # (for values)
+    data NullCodec()
+    data BoolCodec(name: str?)
+    data StringCodec(name: str?, bounds: StringBounds)
+    data IntegerCodec(name: str?, bounds: Bounds[int])
+    data NumberCodec(name: str?, bounds: Bounds[Scientific])
+    data MapCodec(key: T.Any, codec: Codec[T.Any, T.Any])
+    data ValueCodec()
+    data ArrayOfCodec(name: str?, codec: Codec[T.Any, T.Any])
+    data ObjectOfCodec(name: str?, codec: Codec[T.Any, T.Any])
+    data EqCodec(value: T.Any, codec: Codec[T.Any, T.Any])
+    data CommentCodec(comment: str, codec: Codec[T.Any, T.Any])
+    data ReferenceCodec(name: str, codec: Codec[T.Any, T.Any])
+
+    # (for either)
+    data BimapCodec(
+        reading: T.Any -> Either[str, T.Any],
+        writing: T.Any -> T.Any,
+        codec: Codec[T.Any, T.Any],
+    )
+
+    data EitherCodec(
+        union: Union,
+        left: Codec[T.Any, T.Any],
+        right: Codec[T.Any, T.Any],
+    )
+
+    # (for objects)
+    data DiscriminatedUnionCodec(
+        propertyName: str,
+        encoder: T.Any -> (str; Codec[T.Any, T.Any]),
+        decoders: T.Mapping[str, (str; Codec[T.Any, T.Any])],
+    )
+
+    data RequiredKeyCodec(key: str, codec: Codec[T.Any, T.Any], doc: str?)
+    data OptionalKeyCodec(key: str, codec: Codec[T.Any, T.Any], doc: str?)
+
+    data OptionalKeyWithDefaultCodec(
+        key: str,
+        codec: Codec[T.Any, T.Any],
+        default: T.Any,
+        doc: str?,
+    )
+
+    data OptionalKeyWithOmittedDefaultCodec(
+        key: str,
+        codec: Codec[T.Any, T.Any],
+        default: T.Any,
+        doc: str?,
+    )
+
+    data PureCodec(x: T.Any)
+    data ApCodec(func: Codec[T.Any, T.Any], codec: Codec[T.Any, T.Any])
+    # (what Haskell's laziness is for: a type's own codec, which is only looked
+    #  at when something gets to it, since it can have itself inside)
+    data CodecOf(type_: T.Any, find: T.Any -> Codec[T.Any, T.Any])
+
+    with:
+        def __fmap__[B](self, func: O -> B) -> Codec[I, B] = rmapCodec(func, self)
+
+        @staticmethod
+        def __pure__[B](x: B) -> Codec[T.Any, B] = PureCodec(x)
+
+        def __ap__(self, other: T.Any) -> Codec[I, T.Any] = apCodec(self, other)
+
+        def getting[J](self, func: J -> I) -> Codec[J, O] =
+            """(.=), as a method."""
+            lmapCodec(func, self)
+
+        def __show__(self) -> str = showCodecABit(self)
+
+        def __repr__(self) -> str = showCodecABit(self)
+
+
+type JSONCodec[A] = Codec[A, A]
+type JSONObjectCodec[A] = Codec[A, A]
+type _AnyCodec = Codec[T.Any, T.Any]
+
+
+def found(codec: _AnyCodec) -> _AnyCodec =
+    """The codec itself, if it's a type's own that hasn't been looked at yet."""
+    found(codec.find(codec.type_)) if codec `isinstance` CodecOf else codec
+
+
+def showCodecABit(codec: _AnyCodec) -> str =
+    """
+    showCodecABit :: Codec context input output -> String
+    -- what a codec is made of, except for functions
+    """
+    evalState(_shown(0, codec), frozenset())("")
+
+
+type _Shown = State[frozenset[str], ShowS]
+
+
+def _constructor(d: int, name: str, *args: ShowS) -> ShowS =
+    showParen(d > 10, reduce((..), (
+        showString(name),
+        *(showString(" ") .. arg for arg in args),
+    )))
+
+
+def _arg(x: T.Any) -> ShowS = showsPrec(11, x)
+
+
+def _optional(x: T.Any) -> ShowS = _arg(nothing if x is None else Just(x))
+
+
+def _around(
+    d: int,
+    name: str,
+    codec: _AnyCodec,
+    *args: ShowS,
+    after: ShowS[] = (),
+) -> _Shown =
+    _shown(11, codec) |> fmap$(s => _constructor(d, name, *args, s, *after))
+
+
+def _snoc(xs: T.Any, x: T.Any) -> T.Any = (*xs, x)
+
+
+def _seen(name: str) -> State[frozenset[str], bool] =
+    """Whether a ReferenceCodec's name has come up already."""
+    State(names => (name in names, names))
+
+
+_HOLE = showString("_")
+
+
+case def _shown:
+    type(d: int, codec: _AnyCodec) -> _Shown
+    case(d, CodecOf(_, _) as codec) = _shown(d, found(codec))
+    case(_, NullCodec()) = pure(showString("NullCodec"))
+    case(_, ValueCodec()) = pure(showString("ValueCodec"))
+    case(d, BoolCodec(name)) = pure(_constructor(d, "BoolCodec", _optional(name)))
+    case(d, StringCodec(name, bounds)) = pure(
+        _constructor(d, "StringCodec", _optional(name), _arg(bounds))
+    )
+    case(d, IntegerCodec(name, bounds)) = pure(
+        _constructor(d, "IntegerCodec", _optional(name), _arg(bounds))
+    )
+    case(d, NumberCodec(name, bounds)) = pure(
+        _constructor(d, "NumberCodec", _optional(name), _arg(bounds))
+    )
+    case(d, ArrayOfCodec(name, c)) = _around(d, "ArrayOfCodec", c, _optional(name))
+    case(d, ObjectOfCodec(name, c)) = _around(d, "ObjectOfCodec", c, _optional(name))
+    case(d, MapCodec(_, c)) = _around(d, "MapCodec", c)
+    case(d, EqCodec(value, c)) = _around(d, "EqCodec", c, _arg(value))
+    case(d, BimapCodec(_, _, c)) = _around(d, "BimapCodec", c, _HOLE, _HOLE)
+    case(d, CommentCodec(comment, c)) = _around(d, "CommentCodec", c, _arg(comment))
+    case(d, EitherCodec(union, c1, c2)) = _shown(11, c1).__bind__(s1 => (
+        _around(d, "EitherCodec", c2, _arg(union), s1)
+    ))
+    case(d, ApCodec(c1, c2)) = _shown(11, c1).__bind__(s1 => (
+        _around(d, "ApCodec", c2, s1)
+    ))
+    case(_, PureCodec(_)) = pure(showString("PureCodec _"))
+    case(d, ReferenceCodec(name, c)) = _seen(name).__bind__(known => (
+        pure(_constructor(d, "ReferenceCodec", _arg(name))) if known
+        else modify((. | {name})).__bind__(_ => (
+            _around(d, "ReferenceCodec", c, _arg(name))
+        ))
+    ))
+    case(d, RequiredKeyCodec(key, c, doc)) = _around(
+        d, "RequiredKeyCodec", c, _arg(key), _optional(doc)
+    )
+    case(d, OptionalKeyCodec(key, c, doc)) = _around(
+        d, "OptionalKeyCodec", c, _arg(key), _optional(doc)
+    )
+    case(d, OptionalKeyWithDefaultCodec(key, c, _, doc)) = _around(
+        d, "OptionalKeyWithDefaultCodec", c, _arg(key), after=[_HOLE, _optional(doc)]
+    )
+    case(d, OptionalKeyWithOmittedDefaultCodec(key, c, _, doc)) = _around(
+        d,
+        "OptionalKeyWithOmittedDefaultCodec",
+        c,
+        _arg(key),
+        after=[_HOLE, _optional(doc)],
+    )
+    case(d, DiscriminatedUnionCodec(property_name, _, decoders)) = (
+        reduce(_and_variant, decoders.items(), T.cast(_Shown, pure(showString("[")))) |> fmap$(
+            variants => _constructor(
+                d,
+                "DiscriminatedUnionCodec",
+                _arg(property_name),
+                _HOLE,
+                variants .. showString("]"),
+            )
+        )
+    )
+
+
+def _and_variant(before: _Shown, variant: (str; (str; _AnyCodec))) -> _Shown =
+    before.__bind__(s => _shown(11, codec) |> fmap$(one => (
+        (x => s("") + ("" if s("") == "[" else ", ") + x)
+        .. showParen(True, _arg(name) .. showString(", ") .. one)
+    ))) where:
+        name, (_, codec) = variant
+
+
+# Changing what's read and written:
+
+
+def rmapCodec[I, O, B](func: O -> B, codec: Codec[I, O]) -> Codec[I, B] =
+    """
+    rmapCodec :: (oldOutput -> newOutput) -> Codec context input oldOutput -> Codec context input newOutput
+    """
+    dimapCodec(func, ident, codec)
+
+
+def lmapCodec[I, J, O](func: J -> I, codec: Codec[I, O]) -> Codec[J, O] =
+    """
+    lmapCodec :: (newInput -> oldInput) -> Codec context oldInput output -> Codec context newInput output
+    """
+    dimapCodec(ident, func, codec)
+
+
+operator =.
+
+
+def (codec: T.Any) =. (func: T.Any) -> Codec[T.Any, T.Any] =
+    """
+    (.=) :: ObjectCodec oldInput output -> (newInput -> oldInput) -> ObjectCodec newInput output
+    -- where to get what a field's codec writes, as in
+    --  requiredField("name", str) =. .name (.= is one of Coconut's own
+    --  operators)
+    """
+    lmapCodec(func, codec)
+
+
+def dimapCodec[I, J, O, B](
+    func: O -> B,
+    getter: J -> I,
+    codec: Codec[I, O],
+) -> Codec[J, B] =
+    """
+    dimapCodec :: (oldOutput -> newOutput) -> (newInput -> oldInput) -> Codec context oldInput oldOutput -> Codec context newInput newOutput
+    """
+    bimapCodec(func ..> Right, getter, codec)
+
+
+case def bimapCodec[I, J, O, B]:
+    """
+    bimapCodec :: (oldOutput -> Either String newOutput) -> (newInput -> oldInput) -> Codec context oldInput oldOutput -> Codec context newInput newOutput
+    -- with a function that can fail for reading
+    """
+    type(
+        func: O -> Either[str, B],
+        getter: J -> I,
+        codec: Codec[I, O],
+    ) -> Codec[J, B]
+    case(func, getter, BimapCodec(reading, writing, codec)) = BimapCodec(
+        reading ..> .__bind__(func), getter ..> writing, codec
+    )
+    case(func, getter, codec) = BimapCodec(func, getter, codec)
+
+
+def pureCodec[O](x: O) -> Codec[T.Any, O] =
+    """
+    pureCodec :: output -> ObjectCodec input output
+    -- no fields at all
+    """
+    PureCodec(x)
+
+
+def apCodec[I](func: Codec[I, T.Any], codec: Codec[I, T.Any]) -> Codec[I, T.Any] =
+    """
+    apCodec :: ObjectCodec input (output -> newOutput) -> ObjectCodec input output -> ObjectCodec input newOutput
+    """
+    ApCodec(func, codec)
+
+
+def record[A](make: (...) -> A, *codecs: T.Any) -> JSONObjectCodec[A] =
+    """
+    The codec of a data type, from one for each of its fields, in order:
+
+        record(Person, requiredField("name", str), requiredField("age", int))
+
+    which is this, in Haskell:
+
+        Person <$> requiredField "name" .= name <*> requiredField "age" .= age
+    """
+    fields(make, *(
+        codec =. _nth$(i)
+        for i, codec in enumerate(codecs)
+    ))
+
+
+def _nth(i: int, x: T.Any) -> T.Any = tuple.__getitem__(x, i)
+
+
+def fields[A](make: (...) -> A, *codecs: T.Any) -> Codec[T.Any, A] =
+    """
+    What make gives when it's called with what each of the codecs reads, as
+    Haskell's make <$> codec1 <*> codec2 <*> ... does. (=.) says what to write.
+    """
+    reduce(
+        apCodec, codecs[1:], rmapCodec(_taking(make, len(codecs)), codecs[0])
+    ) if codecs else PureCodec(make())
+
+
+def _taking(make: (...) -> T.Any, n: int, *got: T.Any) -> T.Any =
+    """make, which takes n more arguments, one at a time."""
+    x => make(*got, x) if n == 1 else _taking(make, n - 1, *got, x)
+
+
+# One of several things:
+
+
+def eitherCodec[I, J, O, B](
+    left: Codec[I, O],
+    right: Codec[J, B],
+) -> Codec[Either[I, J], Either[O, B]] =
+    """
+    eitherCodec :: Codec context input1 output1 -> Codec context input2 output2 -> Codec context (Either input1 input2) (Either output1 output2)
+    """
+    possiblyJointEitherCodec(left, right)
+
+
+def possiblyJointEitherCodec[I, J, O, B](
+    left: Codec[I, O],
+    right: Codec[J, B],
+) -> Codec[Either[I, J], Either[O, B]] =
+    """
+    possiblyJointEitherCodec :: Codec context input1 output1 -> Codec context input2 output2 -> Codec context (Either input1 input2) (Either output1 output2)
+    -- reads with left if it can, and otherwise with right
+    """
+    EitherCodec(PossiblyJointUnion(), left, right)
+
+
+def disjointEitherCodec[I, J, O, B](
+    left: Codec[I, O],
+    right: Codec[J, B],
+) -> Codec[Either[I, J], Either[O, B]] =
+    """
+    disjointEitherCodec :: Codec context input1 output1 -> Codec context input2 output2 -> Codec context (Either input1 input2) (Either output1 output2)
+    -- fails if both can read something
+    """
+    EitherCodec(DisjointUnion(), left, right)
+
+
+def maybeCodec[I, O](codec: Codec[I, O]) -> Codec[Maybe[I], Maybe[O]] =
+    """
+    maybeCodec :: ValueCodec input output -> ValueCodec (Maybe input) (Maybe output)
+    -- null for Nothing
+    """
+    dimapCodec(
+        _without_null,
+        _or_null,
+        possiblyJointEitherCodec(nullCodec, codec),
+    )
+
+
+case def _without_null[A]:
+    type(x: Either[T.Any, A]) -> Maybe[A]
+    case(Left(_)) = nothing
+    case(Right(x)) = Just(x)
+
+
+case def _or_null[A]:
+    type(x: Maybe[A]) -> Either[Unit, A]
+    case(Nothing()) = Left(())
+    case(Just(x)) = Right(x)
+
+
+def optionalCodec[I, O](codec: Codec[I, O]) -> Codec[I?, O?] =
+    """maybeCodec, with None for Nothing."""
+    dimapCodec(
+        x => x.x if x `isinstance` Right else None,
+        x => Left(()) if x is None else Right(x),
+        possiblyJointEitherCodec(nullCodec, codec),
+    )
+
+
+def matchChoiceCodec[I](
+    c1: _AnyCodec,
+    c2: _AnyCodec,
+    choose: I -> Either[T.Any, T.Any],
+) -> Codec[I, T.Any] =
+    """
+    matchChoiceCodec :: Codec context input output -> Codec context input' output -> (newInput -> Either input input') -> Codec context newInput output
+    -- choose says which codec writes something, and what it's given
+    """
+    matchChoiceCodecAs(PossiblyJointUnion(), c1, c2, choose)
+
+
+def disjointMatchChoiceCodec[I](
+    c1: _AnyCodec,
+    c2: _AnyCodec,
+    choose: I -> Either[T.Any, T.Any],
+) -> Codec[I, T.Any] =
+    """
+    disjointMatchChoiceCodec :: Codec context input output -> Codec context input' output -> (newInput -> Either input input') -> Codec context newInput output
+    """
+    matchChoiceCodecAs(DisjointUnion(), c1, c2, choose)
+
+
+def matchChoiceCodecAs[I](
+    union_: Union,
+    c1: _AnyCodec,
+    c2: _AnyCodec,
+    choose: I -> Either[T.Any, T.Any],
+) -> Codec[I, T.Any] =
+    """
+    matchChoiceCodecAs :: Union -> Codec context input output -> Codec context input' output -> (newInput -> Either input input') -> Codec context newInput output
+    """
+    dimapCodec(.x, choose, EitherCodec(union_, c1, c2))
+
+
+type _Choices = (T.Any -> Maybe[T.Any]; _AnyCodec)[]
+
+
+def matchChoicesCodec(choices: _Choices, fallback: _AnyCodec) -> _AnyCodec =
+    """
+    matchChoicesCodec :: [(input -> Maybe input, Codec context input output)] -> Codec context input output -> Codec context input output
+    -- writes with the first codec whose function gives a Just
+    """
+    matchChoicesCodecAs(PossiblyJointUnion(), choices, fallback)
+
+
+def disjointMatchChoicesCodec(choices: _Choices, fallback: _AnyCodec) -> _AnyCodec =
+    """
+    disjointMatchChoicesCodec :: [(input -> Maybe input, Codec context input output)] -> Codec context input output -> Codec context input output
+    """
+    matchChoicesCodecAs(DisjointUnion(), choices, fallback)
+
+
+def matchChoicesCodecAs(
+    union_: Union,
+    choices: _Choices,
+    fallback: _AnyCodec,
+) -> _AnyCodec =
+    """
+    matchChoicesCodecAs :: Union -> [(input -> Maybe input, Codec context input output)] -> Codec context input output -> Codec context input output
+    """
+    reduce(
+        (rest, choice) => matchChoiceCodecAs(
+            union_, choice[1], rest, _chosen$(choice[0])
+        ),
+        reversed(choices),
+        fallback,
+    )
+
+
+def _chosen(matches: T.Any -> Maybe[T.Any], x: T.Any) -> Either[T.Any, T.Any] =
+    match matches (x):
+        case Just(y) = Left(y)
+        case Nothing() = Right(x)
+
+
+def parseAlternatives[I, O](
+    codec: Codec[I, O],
+    alternatives: Codec[T.Any, O][],
+) -> Codec[I, O] =
+    """
+    parseAlternatives :: Codec context input output -> [Codec context input output] -> Codec context input output
+    -- codec, but what it can't read, one of the alternatives may
+    """
+    reduce(
+        (rest, c) => parseAlternative(c, rest),
+        reversed([codec, *alternatives[:-1]]),
+        alternatives[-1],
+    ) if alternatives else codec
+
+
+def parseAlternative[I, O](
+    codec: Codec[I, O],
+    alternative: Codec[T.Any, O],
+) -> Codec[I, O] =
+    """
+    parseAlternative :: Codec context input output -> Codec context input' output -> Codec context input output
+    """
+    matchChoiceCodec(codec, alternative, Left)
+
+
+def enumCodec[A](choices: (A; JSONCodec[A])[]) -> JSONCodec[A] =
+    """
+    enumCodec :: Eq enum => NonEmpty (enum, Codec context enum enum) -> Codec context enum enum
+    """
+    reduce(
+        (rest, choice) => disjointMatchChoiceCodec(
+            choice[1], rest, _left_if$(choice[0])
+        ),
+        reversed(before),
+        last,
+    ) where:
+        (*before, (_, last)) = choices
+
+
+def _left_if(y: T.Any, x: T.Any) -> Either[T.Any, T.Any] =
+    Left(x) if x == y else Right(x)
+
+
+def stringConstCodec[A](names: (A; str)[]) -> JSONCodec[A] =
+    """
+    stringConstCodec :: Eq constant => NonEmpty (constant, Text) -> JSONCodec constant
+    -- values, and what each is written as
+    """
+    enumCodec([(x, literalTextValueCodec(x, text)) for x, text in names])
+
+
+def boundedEnumCodec[A](tp: TypeForm[A], func: A -> str) -> JSONCodec[A] =
+    """
+    boundedEnumCodec :: (Eq enum, Enum enum, Bounded enum) => (enum -> Text) -> JSONCodec enum
+    """
+    stringConstCodec([(x, func(x)) for x in _values(tp)])
+
+
+def _values(tp: T.Any) -> T.Any$[] =
+    """Every value of an enumeration, which a union doesn't have to be made an Enum for."""
+    (
+        [variant() for variant in variants]
+        if variants
+        else enumFromTo(minBound(tp), maxBound(tp))
+    ) where:
+        variants = getattr(tp, "__union_variants__", ())
+
+
+def shownBoundedEnumCodec[A](tp: TypeForm[A]) -> JSONCodec[A] =
+    """
+    shownBoundedEnumCodec :: (Show enum, Eq enum, Enum enum, Bounded enum) => JSONCodec enum
+    -- the names of a union's constructors, none of which have fields
+    """
+    boundedEnumCodec(tp, show)
+
+
+def mapToEncoder(x: T.Any, codec: _AnyCodec) -> Codec[T.Any, Unit] =
+    """
+    mapToEncoder :: b -> Codec context b any -> Codec context a ()
+    -- a codec that always writes x
+    """
+    dimapCodec(const(()), const(x), codec)
+
+
+def mapToDecoder[B, A](func: B -> A, codec: Codec[T.Any, B]) -> Codec[T.NoReturn, A] =
+    """
+    mapToDecoder :: (b -> a) -> Codec context any b -> Codec context Void a
+    -- a codec that's only for reading
+    """
+    dimapCodec(func, ident, codec)
+
+
+def discriminatedUnionCodec[A](
+    propertyName: str,
+    encoder: A -> (str; Codec[T.Any, Unit]),
+    decoders: T.Mapping[str, (str; Codec[T.NoReturn, A])],
+) -> JSONObjectCodec[A] =
+    """
+    discriminatedUnionCodec :: Text -> (input -> (Discriminator, ObjectCodec input ())) -> HashMap Discriminator (Text, ObjectCodec Void output) -> ObjectCodec input output
+    -- objects with a property that says which kind they are. encoder gives its
+    --  value and the codec for the rest; decoders has each kind's name for
+    --  schemas, and its codec.
+    """
+    DiscriminatedUnionCodec(propertyName, encoder, decoders)
+
+
+def variantsCodec[A](
+    propertyName: str,
+    variants: T.Mapping[str, (type[A]; JSONObjectCodec[T.Any])],
+) -> JSONObjectCodec[A] =
+    """
+    A discriminatedUnionCodec for a union, from each variant's constructor and
+    the codec of its fields:
+
+        object("Shape", variantsCodec("type", {
+            "circle": (Circle, record(Circle, requiredField("radius", float))),
+            "square": (Square, record(Square, requiredField("side", float))),
+        }))
+    """
+    discriminatedUnionCodec(
+        propertyName,
+        _encoder_of$(variants),
+        {
+            name: (variant.__name__, T.cast(T.Any, codec))
+            for name, (variant, codec) in variants.items()
+        },
+    )
+
+
+def _encoder_of(
+    variants: T.Mapping[str, (type[T.Any]; _AnyCodec)],
+    x: T.Any,
+) -> (str; Codec[T.Any, Unit]) = next(
+    (name, mapToEncoder(x, codec))
+    for name, (variant, codec) in variants.items()
+    if x `isinstance` variant
+)
+
+
+# Several things:
+
+
+def vectorCodec[I, O](codec: Codec[I, O]) -> Codec[I$[], T.Tuple[O, ...]] =
+    """
+    vectorCodec :: ValueCodec input output -> ValueCodec (Vector input) (Vector output)
+    """
+    ArrayOfCodec(None, codec)
+
+
+def listCodec[I, O](codec: Codec[I, O]) -> Codec[I$[], T.List[O]] =
+    """
+    listCodec :: ValueCodec input output -> ValueCodec [input] [output]
+    """
+    rmapCodec(list, vectorCodec(codec))
+
+
+def nonEmptyCodec[I, O](codec: Codec[I, O]) -> Codec[NonEmpty[I], NonEmpty[O]] =
+    """
+    nonEmptyCodec :: ValueCodec input output -> ValueCodec (NonEmpty input) (NonEmpty output)
+    """
+    T.cast(T.Any, bimapCodec)(_non_empty, toList, vectorCodec(codec))
+
+
+case def _non_empty:
+    type(xs: T.Any[]) -> Either[str, NonEmpty[T.Any]]
+    case((x,) + xs) = Right(NonEmpty(x, list(xs)))
+    case(_) = Left("Expected a nonempty list, but got an empty list.")
+
+
+def singleOrListCodec[I, O](codec: Codec[I, O]) -> Codec[I[], T.List[O]] =
+    """
+    singleOrListCodec :: ValueCodec input output -> ValueCodec [input] [output]
+    -- a list of one thing is written as that thing
+    """
+    dimapCodec(
+        x => [x.x] if x `isinstance` Left else x.x,
+        _single_or,
+        eitherCodec(codec, listCodec(codec)),
+    )
+
+
+def singleOrNonEmptyCodec[I, O](codec: Codec[I, O]) -> Codec[NonEmpty[I], NonEmpty[O]] =
+    """
+    singleOrNonEmptyCodec :: ValueCodec input output -> ValueCodec (NonEmpty input) (NonEmpty output)
+    """
+    dimapCodec(
+        x => NonEmpty(x.x, []) if x `isinstance` Left else x.x,
+        _single_or,
+        eitherCodec(codec, nonEmptyCodec(codec)),
+    )
+
+
+def _single_or(xs: T.Any) -> Either[T.Any, T.Any] =
+    Left(items[0]) if len(items) == 1 else Right(xs) where:
+        items = tuple(toList(xs))
+
+
+def mapCodec[V](
+    codec: JSONCodec[V],
+    key: T.Any = str,
+) -> JSONCodec[T.Mapping[T.Any, V]] =
+    """
+    mapCodec :: (Ord k, FromJSONKey k, ToJSONKey k) => JSONCodec v -> JSONCodec (Map k v)
+    -- with a type for the keys
+    """
+    MapCodec(key, codec)
+
+
+#: hashMapCodec :: (Eq k, Hashable k, FromJSONKey k, ToJSONKey k) => JSONCodec v -> JSONCodec (HashMap k v)
+hashMapCodec = mapCodec
+
+
+def keyMapCodec[V](codec: JSONCodec[V]) -> JSONCodec[T.Mapping[str, V]] =
+    """
+    keyMapCodec :: JSONCodec v -> JSONCodec (KeyMap v)
+    """
+    mapCodec(codec)
+
+
+# An object's fields:
+
+
+def requiredFieldWith[I, O](
+    key: str,
+    codec: Codec[I, O],
+    doc: str? = None,
+) -> Codec[I, O] =
+    """
+    requiredFieldWith :: Text -> ValueCodec input output -> Text -> ObjectCodec input output
+    """
+    RequiredKeyCodec(key, codec, doc)
+
+
+def optionalFieldWith[I, O](
+    key: str,
+    codec: Codec[I, O],
+    doc: str? = None,
+) -> Codec[Maybe[I], Maybe[O]] =
+    """
+    optionalFieldWith :: Text -> ValueCodec input output -> Text -> ObjectCodec (Maybe input) (Maybe output)
+    -- a field that's left out for Nothing
+    """
+    OptionalKeyCodec(key, codec, doc)
+
+
+def optionalFieldOrNullWith[I, O](
+    key: str,
+    codec: Codec[I, O],
+    doc: str? = None,
+) -> Codec[Maybe[I], Maybe[O]] =
+    """
+    optionalFieldOrNullWith :: Text -> ValueCodec input output -> Text -> ObjectCodec (Maybe input) (Maybe output)
+    -- the field can also be null when it's read
+    """
+    dimapCodec(
+        m => m.x if m `isinstance` Just else nothing,
+        m => Just(m) if m `isinstance` Just else nothing,
+        optionalFieldWith(key, maybeCodec(codec), doc),
+    )
+
+
+def optionalFieldWithDefaultWith[A](
+    key: str,
+    codec: JSONCodec[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldWithDefaultWith :: Text -> JSONCodec output -> output -> Text -> ObjectCodec output output
+    -- default if it isn't there, but it's always written
+    """
+    OptionalKeyWithDefaultCodec(key, codec, default, doc)
+
+
+def optionalFieldOrNullWithDefaultWith[A](
+    key: str,
+    codec: JSONCodec[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldOrNullWithDefaultWith :: Eq output => Text -> JSONCodec output -> output -> Text -> ObjectCodec output output
+    -- null is also read as the default, which is written as null
+    """
+    dimapCodec(
+        m => m.x if m `isinstance` Just else default,
+        x => nothing if x == default else Just(x),
+        optionalFieldWithDefaultWith(key, maybeCodec(codec), Just(default), doc),
+    )
+
+
+def optionalFieldWithOmittedDefaultWith[A](
+    key: str,
+    codec: JSONCodec[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldWithOmittedDefaultWith :: Eq output => Text -> JSONCodec output -> output -> Text -> ObjectCodec output output
+    -- left out if it's the default
+    """
+    OptionalKeyWithOmittedDefaultCodec(key, codec, default, doc)
+
+
+def optionalFieldOrNullWithOmittedDefaultWith[A](
+    key: str,
+    codec: JSONCodec[A],
+    default: A,
+    doc: str? = None,
+) -> JSONObjectCodec[A] =
+    """
+    optionalFieldOrNullWithOmittedDefaultWith :: Eq output => Text -> JSONCodec output -> output -> Text -> ObjectCodec output output
+    """
+    dimapCodec(
+        m => m.x if m `isinstance` Just else default,
+        Just,
+        optionalFieldWithOmittedDefaultWith(
+            key, maybeCodec(codec), Just(default), doc
+        ),
+    )
+
+
+# Documentation:
+
+
+def named[I, O](name: str, codec: Codec[I, O]) -> Codec[I, O] =
+    """
+    named :: Text -> ValueCodec input output -> ValueCodec input output
+    -- what schemas call it, which a type that has itself inside needs
+    """
+    ReferenceCodec(name, codec)
+
+
+def commented[I, O](codec: Codec[I, O], comment: str) -> Codec[I, O] =
+    """
+    (<?>) :: ValueCodec input output -> Text -> ValueCodec input output
+    """
+    CommentCodec(comment, codec)
+
+
+operator <?>
+operator <??>
+
+
+def (codec: T.Any) <?> (comment: str) -> _AnyCodec =
+    """
+    (<?>) :: ValueCodec input output -> Text -> ValueCodec input output
+    -- documentation
+    """
+    commented(codec, comment)
+
+
+def (codec: T.Any) <??> (comment: str[]) -> _AnyCodec =
+    """
+    (<??>) :: ValueCodec input output -> [Text] -> ValueCodec input output
+    -- several lines of it
+    """
+    commented(codec, "".join(line + "\n" for line in comment))
+
+
+# The simplest codecs:
+
+valueCodec: JSONCodec[Value] = ValueCodec()
+nullCodec: JSONCodec[Unit] = NullCodec()
+boolCodec: JSONCodec[bool] = BoolCodec(None)
+
+
+def textWithBoundsCodec(bounds: StringBounds) -> JSONCodec[str] =
+    """
+    textWithBoundsCodec :: StringBounds -> JSONCodec Text
+    """
+    StringCodec(None, bounds)
+
+
+textCodec = textWithBoundsCodec(emptyStringBounds)
+# (Haskell's String and Text are both str)
+stringCodec = textCodec
+stringWithBoundsCodec = textWithBoundsCodec
+
+
+def scientificWithBoundsCodec(bounds: Bounds[Scientific]) -> JSONCodec[Scientific] =
+    """
+    scientificWithBoundsCodec :: Bounds Scientific -> JSONCodec Scientific
+    """
+    NumberCodec(None, bounds)
+
+
+scientificCodec = scientificWithBoundsCodec(emptyBounds)
+#: a float (which Haskell has no codec for, since JSON has numbers that aren't one exactly)
+floatCodec: JSONCodec[float] = rmapCodec(float, T.cast(T.Any, scientificCodec))
+
+
+def integerWithBoundsCodec(bounds: Bounds[int]) -> JSONCodec[int] =
+    """
+    integerWithBoundsCodec :: Bounds Integer -> JSONCodec Integer
+    """
+    IntegerCodec(None, bounds)
+
+
+integerCodec = integerWithBoundsCodec(emptyBounds)
+naturalCodec: JSONCodec[Natural] = dimapCodec(
+    Natural, int, integerWithBoundsCodec(Bounds(0))
+)
+
+
+def boundedIntegralCodec[A](tp: type[A]) -> JSONCodec[A] =
+    """
+    boundedIntegralCodec :: (Integral i, Bounded i) => JSONCodec i
+    -- one of Data.Int's or Data.Word's types
+    """
+    dimapCodec(
+        T.cast(T.Any, tp),
+        T.cast(T.Any, int),
+        integerWithBoundsCodec(boundedIntegralBounds(tp)),
+    )
+
+
+def boundedIntegralBounds(tp: T.Any) -> Bounds[int] =
+    """
+    boundedIntegralBounds :: (Integral i, Bounded i) => Bounds Integer
+    """
+    boundedBounds(tp).__fmap__(int)
+
+
+def _integral(n: Scientific) -> Either[str, int] =
+    match floatingOrInteger(n):
+        case Left(_) = Left(f"Number is not an integer: {show(n)}")
+        case Right(i) = Right(i)
+
+
+#: unsafeUnboundedIntegerCodec :: JSONCodec Integer -- reading 1e1000000000 with it takes all memory
+unsafeUnboundedIntegerCodec: JSONCodec[int] = bimapCodec(
+    _integral, T.cast(T.Any, Scientific), scientificCodec
+)
+#: unsafeUnboundedNaturalCodec :: JSONCodec Natural
+unsafeUnboundedNaturalCodec: JSONCodec[Natural] = bimapCodec(
+    i => Left(f"Number is negative: {i}") if i < 0 else Right(Natural(i)),
+    int,
+    unsafeUnboundedIntegerCodec,
+)
+
+
+def literalTextCodec(text: str) -> JSONCodec[str] =
+    """
+    literalTextCodec :: Text -> JSONCodec Text
+    -- only this text
+    """
+    EqCodec(text, textCodec)
+
+
+def literalTextValueCodec[A](x: A, text: str) -> JSONCodec[A] =
+    """
+    literalTextValueCodec :: value -> Text -> JSONCodec value
+    -- x, which is written as text
+    """
+    dimapCodec(const(x), const(text), literalTextCodec(text))
+
+
+def \object[I, O](name: str, codec: Codec[I, O]) -> Codec[I, O] =
+    """
+    object :: Text -> ObjectCodec input output -> ValueCodec input output
+    """
+    ObjectOfCodec(name, codec)
+
+
+def codecViaAeson[A](tp: TypeForm[A], doc: str) -> JSONCodec[A] =
+    """
+    codecViaAeson :: (FromJSON a, ToJSON a) => Text -> JSONCodec a
+    -- however Data.Aeson reads and writes it, about which the schema can only
+    --  say doc
+    """
+    commented(
+        bimapCodec(value => parseJSON(tp, value), T.cast(T.Any, toJSON), valueCodec), doc
+    )
+
+
+def unsafeCodecViaAesonString[A](tp: TypeForm[A], doc: str) -> JSONCodec[A] =
+    """
+    unsafeCodecViaAesonString :: (FromJSON a, ToJSON a) => Text -> JSONCodec a
+    -- for a type that Data.Aeson writes as a String
+    """
+    commented(
+        bimapCodec(
+            text => parseJSON(tp, String(text)),
+            x => T.cast(String, toJSON(x)).text,
+            textCodec,
+        ),
+        doc,
+    )
+
+
+__all__ = [
+    "apCodec",
+    "ApCodec",
+    "ArrayOfCodec",
+    "BimapCodec",
+    "bimapCodec",
+    "BitSInt",
+    "BitUInt",
+    "BoolCodec",
+    "boolCodec",
+    "boundedBounds",
+    "boundedEnumCodec",
+    "boundedIntegralBounds",
+    "boundedIntegralCodec",
+    "Bounds",
+    "checkBounds",
+    "checkStringBounds",
+    "Codec",
+    "CodecOf",
+    "codecViaAeson",
+    "CommentCodec",
+    "commented",
+    "dimapCodec",
+    "DiscriminatedUnionCodec",
+    "discriminatedUnionCodec",
+    "disjointEitherCodec",
+    "disjointMatchChoiceCodec",
+    "disjointMatchChoicesCodec",
+    "DisjointUnion",
+    "EitherCodec",
+    "eitherCodec",
+    "emptyBounds",
+    "emptyStringBounds",
+    "enumCodec",
+    "EqCodec",
+    "fields",
+    "floatCodec",
+    "found",
+    "guessIntegerBoundsSymbolic",
+    "guessIntegerSymbolic",
+    "hashMapCodec",
+    "IntegerBoundsSymbolic",
+    "integerCodec",
+    "IntegerCodec",
+    "IntegerSymbolic",
+    "integerWithBoundsCodec",
+    "JSONCodec",
+    "JSONObjectCodec",
+    "keyMapCodec",
+    "listCodec",
+    "literalTextCodec",
+    "literalTextValueCodec",
+    "lmapCodec",
+    "mapCodec",
+    "MapCodec",
+    "mapToDecoder",
+    "mapToEncoder",
+    "matchChoiceCodec",
+    "matchChoiceCodecAs",
+    "matchChoicesCodec",
+    "matchChoicesCodecAs",
+    "maybeCodec",
+    "MinusPowerOf2",
+    "MinusPowerOf2MinusOne",
+    "named",
+    "naturalCodec",
+    "nonEmptyCodec",
+    "nullCodec",
+    "NullCodec",
+    "NumberCodec",
+    "object",
+    "ObjectOfCodec",
+    "optionalCodec",
+    "optionalFieldOrNullWith",
+    "optionalFieldOrNullWithDefaultWith",
+    "optionalFieldOrNullWithOmittedDefaultWith",
+    "optionalFieldWith",
+    "optionalFieldWithDefaultWith",
+    "optionalFieldWithOmittedDefaultWith",
+    "OptionalKeyCodec",
+    "OptionalKeyWithDefaultCodec",
+    "OptionalKeyWithOmittedDefaultCodec",
+    "OtherInteger",
+    "OtherIntegerBounds",
+    "parseAlternative",
+    "parseAlternatives",
+    "possiblyJointEitherCodec",
+    "PossiblyJointUnion",
+    "PowerOf2",
+    "PowerOf2MinusOne",
+    "PureCodec",
+    "pureCodec",
+    "record",
+    "ReferenceCodec",
+    "requiredFieldWith",
+    "RequiredKeyCodec",
+    "rmapCodec",
+    "scientificCodec",
+    "scientificWithBoundsCodec",
+    "showCodecABit",
+    "shownBoundedEnumCodec",
+    "singleOrListCodec",
+    "singleOrNonEmptyCodec",
+    "StringBounds",
+    "StringCodec",
+    "stringCodec",
+    "stringConstCodec",
+    "stringWithBoundsCodec",
+    "textCodec",
+    "textWithBoundsCodec",
+    "Union",
+    "unsafeCodecViaAesonString",
+    "unsafeUnboundedIntegerCodec",
+    "unsafeUnboundedNaturalCodec",
+    "valueCodec",
+    "ValueCodec",
+    "variantsCodec",
+    "vectorCodec",
+    "Zero",
+    (=.).__name__,
+    (<?>).__name__,
+    (<??>).__name__,
+]

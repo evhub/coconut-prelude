@@ -1,0 +1,77 @@
+"""
+Text.Ginger.Html: text that is HTML already, so that it isn't escaped twice.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.instances import defines, method
+
+
+@deriving(Ord)
+data Html(unHtml: str):
+    """
+    newtype Html
+    -- HTML source; html(text) makes it from text, and unsafeRawHtml(source)
+    --  from what's HTML already
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: Html) -> Html = Html(self.unHtml + other.unHtml)
+
+    @staticmethod
+    def __mempty__() -> Html = Html("")
+
+    def __toHtml__(self) -> Html = self
+
+
+def htmlSource(h: Html) -> str =
+    """
+    htmlSource :: Html -> Text
+    """
+    h.unHtml
+
+
+def unsafeRawHtml(source: str) -> Html =
+    """
+    unsafeRawHtml :: Text -> Html
+    """
+    Html(source)
+
+
+_ESCAPES = str.maketrans({
+    "&": "&amp;",
+    '"': "&quot;",
+    "'": "&apos;",
+    "<": "&lt;",
+    ">": "&gt;",
+})
+
+
+def \html(text: str) -> Html =
+    """
+    html :: Text -> Html
+    -- escapes the characters that mean something in HTML
+    """
+    Html(text.translate(_ESCAPES))
+
+
+case def toHtml:
+    """
+    toHtml :: ToHtml s => s -> Html
+    -- instances define __toHtml__; a str is escaped
+    """
+    type(x: T.Any) -> Html
+    case(x `isinstance` str) = html(x)
+    case(x, if x `defines` "__toHtml__") = method(x, "__toHtml__")()
+    case(x):
+        raise TypeError(f"no ToHtml instance for {type(x).__name__}")
+
+
+__all__ = [
+    "Html",
+    "html",
+    "htmlSource",
+    "toHtml",
+    "unsafeRawHtml",
+]

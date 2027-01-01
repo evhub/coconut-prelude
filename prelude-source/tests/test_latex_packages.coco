@@ -1,0 +1,344 @@
+r"""Tests for Text.LaTeX.Packages (the HaTeX package)."""
+
+import math
+
+from prelude import IO, Just, Unit, mapM_, nothing, putStr, unIO, operator <>
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+import prelude.Text.LaTeX.Packages.Acronym as Acronym
+import prelude.Text.LaTeX.Packages.AMSFonts as Fonts
+import prelude.Text.LaTeX.Packages.AMSMath as M
+import prelude.Text.LaTeX.Packages.AMSSymb as Symb
+import prelude.Text.LaTeX.Packages.AMSThm as Thm
+import prelude.Text.LaTeX.Packages.Babel as Babel
+import prelude.Text.LaTeX.Packages.Beamer as Beamer
+import prelude.Text.LaTeX.Packages.Bigstrut as Bigstrut
+import prelude.Text.LaTeX.Packages.Color as Colors
+import prelude.Text.LaTeX.Packages.Fancyhdr as Fancy
+import prelude.Text.LaTeX.Packages.Fontenc as Fontenc
+import prelude.Text.LaTeX.Packages.Geometry as Geometry
+import prelude.Text.LaTeX.Packages.Graphicx as Graphicx
+import prelude.Text.LaTeX.Packages.Hyperref as Hyperref
+import prelude.Text.LaTeX.Packages.Inputenc as Inputenc
+import prelude.Text.LaTeX.Packages.LongTable as LongTable
+import prelude.Text.LaTeX.Packages.Lscape as Lscape
+import prelude.Text.LaTeX.Packages.LTableX as LTableX
+import prelude.Text.LaTeX.Packages.Multirow as Multirow
+import prelude.Text.LaTeX.Packages.QRCode as QRCode
+import prelude.Text.LaTeX.Packages.Relsize as Relsize
+import prelude.Text.LaTeX.Packages.TabularX as TabularX
+import prelude.Text.LaTeX.Packages.TikZ.Simple as Simple
+from prelude.Text.LaTeX import *  # NOQA (all of it is used)
+from prelude.Text.LaTeX.Packages.BibLaTeX import *  # NOQA (all of it is tested)
+from prelude.Text.LaTeX.Packages.TikZ import *  # NOQA (all of it is tested)
+from prelude.Text.LaTeX.Packages.TikZ import operator ->-, operator ->>
+from prelude.Text.LaTeX.Packages.Trees import Leaf, Node
+from prelude.Text.LaTeX.Packages.Trees.Qtree import rendertree, tree
+
+
+def rendered(cases) = [render(l) for l, _ in cases]
+
+
+def expected(cases) = [s for _, s in cases]
+
+
+def test_math():
+    cases = [
+        (
+            M.align_(["x" & (1 `M.equals` raw("y")), "z"]),
+            r"\begin{align*}x&1=y\\[0em]z\end{align*}",
+        ),
+        (
+            M.pmatrix(nothing, [[1, 2], [3, "x"]]),
+            r"\begin{pmatrix}1&2\\[0em]3&x\\[0em]\end{pmatrix}",
+        ),
+        (M.bmatrix(Just(HRight()), [[1]]), r"\begin{bmatrix*}[r]1\\[0em]\end{bmatrix*}"),
+        (M.tfrac(1, 2), r"\tfrac{1}{2}"),
+        (M.eqref("one"), r"\eqref{one}"),
+        (Fonts.reals <> Fonts.trealPart("x"), r"\mathbb{R}\Re{}x"),
+        (Symb.vartriangleleft, r"\vartriangleleft{}"),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_theorems():
+    cases = [
+        (Thm.theoremstyle(Thm.Definition()), r"\theoremstyle{definition}"),
+        (Thm.theoremstyle(Thm.CustomThmStyle("mine")), r"\theoremstyle{mine}"),
+        (Thm.newtheorem("prop", "Proposition"), r"\newtheorem{prop}{Proposition}"),
+        (Thm.theorem("prop", "1 & 2"), r"\begin{prop}1 \& 2\end{prop}"),
+        (
+            Thm.proof(Just("Mine"), "See", Thm.qed),
+            r"\begin{proof}[Mine]See\qed{}\end{proof}",
+        ),
+        (Thm.proof(nothing, "See"), r"\begin{proof}See\end{proof}"),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_slides():
+    cases = [
+        (
+            Beamer.frame(
+                Beamer.frametitle("One"),
+                "Here ",
+                Beamer.alert([Beamer.FromSlide(2)], "it is"),
+                Beamer.pause,
+            ),
+            r"\begin{frame}\frametitle{One}Here \alert<2->{it is}\pause{}\end{frame}",
+        ),
+        (
+            Beamer.uncover(
+                [Beamer.OneSlide(1), Beamer.ToSlide(3), Beamer.FromToSlide(4, 5)], "x"
+            ),
+            r"\uncover<1,-3,4-5>{x}",
+        ),
+        (Beamer.beameritem([Beamer.OneSlide(2)]), r"\item<2>"),
+        (Beamer.block("A", "x", textbf("y")), r"\begin{block}{A}x\textbf{y}\end{block}"),
+        (
+            Beamer.setbeamercovered(
+                [Beamer.Transparent(Just(0.5)), Beamer.HighlyDynamic()]
+            ),
+            r"\setbeamercovered{transparent=0.5,highlydynamic}",
+        ),
+        (Beamer.usetheme(Beamer.CambridgeUS()), r"\usetheme{CambridgeUS}"),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_colors():
+    cases = [
+        (
+            Colors.textcolor(Colors.ModColor(Colors.RGB(1, 0, 0.5)), "x"),
+            r"\textcolor[rgb]{1,0,0.5}{x}",
+        ),
+        (
+            Colors.colorbox(Colors.ModColor(Colors.RGB255(1, 2, 3)), "x"),
+            r"\colorbox[RGB]{1,2,3}{x}",
+        ),
+        (
+            Colors.fcolorbox(
+                Colors.DefColor(Colors.Red()), Colors.DvipsColor(Colors.Apricot()), "x"
+            ),
+            r"\fcolorbox{red}{Apricot}{x}",
+        ),
+        (Colors.color(Colors.ModColor(Colors.HTML("00FF00"))), r"\color[HTML]{00FF00}"),
+        (Colors.normalcolor, r"\normalcolor{}"),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_images_and_links():
+    cases = [
+        (
+            Graphicx.includegraphics(
+                [Graphicx.IGWidth(Cm(5)), Graphicx.KeepAspectRatio(True)], "a_b.png"
+            ),
+            r"\includegraphics[width=5cm,keepaspectratio=true]{a_b.png}",
+        ),
+        (Graphicx.includegraphics([], "a.png"), r"\includegraphics{a.png}"),
+        (Graphicx.rotatebox(45, "x"), r"\rotatebox{45}{x}"),
+        (Graphicx.scalebox(2, Just(0.5), "x"), r"\scalebox{2}[0.5]{x}"),
+        (Graphicx.resizebox(Cm(1), Mm(2), "x"), r"\resizebox{1cm}{2mm}{x}"),
+        (Hyperref.href([], "https://a.b/~c", "50%"), r"\href{https://a.b/~c}{50\%}"),
+        (
+            Hyperref.href([Hyperref.HRefPage(2)], Hyperref.createURL("x"), "y"),
+            r"\href[page=2]{x}{y}",
+        ),
+        (Hyperref.autoref("fig"), r"\autoref{fig}"),
+        (
+            usepackage([Hyperref.pdftitle("T")], Hyperref.hyperref),
+            r"\usepackage[pdftitle={T}]{hyperref}",
+        ),
+        (Hyperref.pdftrapped(Just(True)), r"pdftrapped={True}"),
+        (Hyperref.pdfpagelayout(Hyperref.TwoPageLeft()), r"pdfpagelayout={TwoPageLeft}"),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_tables():
+    cases = [
+        (
+            Multirow.multirow(nothing, 4, nothing, In(1), nothing, "x") & "y",
+            r"\multirow{4}{1in}{x}&y",
+        ),
+        (
+            Multirow.multirow(
+                Just(Top()),
+                3,
+                Just(Multirow.BigStrutsTop(6)),
+                CustomMeasure("*"),
+                Just(Pt(1)),
+                "x",
+            ),
+            r"\multirow[t]{3}[t6]{*}[1pt]{x}",
+        ),
+        (
+            TabularX.tabularx(
+                CustomMeasure(textwidth),
+                nothing,
+                [NameColumn("X"), VerticalLine(), LeftColumn()],
+                "a" & raw("b"),
+            ),
+            r"\begin{tabularx}{\textwidth{}}{X|l}a&b\end{tabularx}",
+        ),
+        (
+            LongTable.longtable(Just(Top()), [LeftColumn()], "a", LongTable.endhead),
+            r"\begin{longtable}[t]{l}a\endhead{}\end{longtable}",
+        ),
+        (LTableX.keepXColumns, r"\keepXColumns{}"),
+        (Bigstrut.bigstrutTop, r"\bigstrut[t]"),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_pages_and_languages():
+    settings = Fancy.defaultHdrSettings._replace(centerHeader=textbf("T"))
+    cases = [
+        (
+            Fancy.applyHdrSettings(settings),
+            r"\usepackage{fancyhdr}\pagestyle{fancy}\lhead{}\chead{\textbf{T}}\rhead{}\lfoot{}"
+            + r"\cfoot{\thepage{}}\rfoot{}\renewcommand{\headrulewidth}{0.4pt}"
+            + r"\renewcommand{\footrulewidth}{0pt}",
+        ),
+        (
+            Geometry.applyGeometry(
+                [Geometry.GPaper(A4()), Geometry.GCentered(), Geometry.GWidth(Cm(9))]
+            ),
+            r"\geometry{a4paper,centered,width=9cm}",
+        ),
+        (Babel.uselanguage(Babel.Spanish()), r"\usepackage[spanish]{babel}"),
+        (
+            Babel.uselanguageconf(Babel.LangConf(Babel.English(), [Babel.German()])),
+            r"\usepackage[main=english,german]{babel}",
+        ),
+        (Babel.foreignlanguage(Babel.French(), "oui"), r"\foreignlanguage[french]{oui}"),
+        (usepackage([Inputenc.utf8], Inputenc.inputenc), r"\usepackage[utf8]{inputenc}"),
+        (Fontenc.useencoding([Fontenc.T1()]), r"\usepackage[T1]{fontenc}"),
+        (Lscape.landscape("x"), r"\begin{landscape}x\end{landscape}"),
+        (
+            Relsize.larger(Just(2)) <> Relsize.textsmaller(nothing, "x"),
+            r"\larger[2]\textsmaller{x}",
+        ),
+        (
+            QRCode.qr(QRCode.defaultOptions, "https://a.b/#c%20"),
+            r"\qrcode[tight,link,level=M]{https://a.b/\#c\%20}",
+        ),
+    ]
+    assert rendered(cases) == expected(cases)
+
+
+def test_acronyms():
+    declared, tex = Acronym.acro("TeX", "T", "long")
+    assert (
+        render(declared <> Acronym.ac(tex) <> Acronym.acl_(tex))
+        == r"\acro{TeX}[T]{long}\ac{TeX}\acl*{TeX}"
+    )
+
+    @do
+    async def body() -> LaTeXM[Unit]:
+        name = await Acronym.acroM_("API", "interface")
+        return textell(Acronym.acfp(name))
+
+    assert render(execLaTeXM(body())) == r"\acro{API}{interface}\acfp{API}"
+
+
+def test_trees():
+    t = Node(
+        Just("root"),
+        [Leaf("one"), Node(nothing, [Leaf("two")]), Node(Just("three"), [])],
+    )
+    assert render(tree(textbf, t)) == (
+        r"\Tree [.{\textbf{root}} {\textbf{one}} [ {\textbf{two}} ] [.{\textbf{three}}  ] ]"
+    )
+    assert render(rendertree(Node(Just(0), [Leaf(1)]))) == r"\Tree [.{0} {1} ]"
+
+
+def test_tikz():
+    triangle = Cycle(Start(pointAtXY(0, 0)) ->- pointAtXY(1, 0) ->- pointAtXY(0, 1))
+    assert render(tikzpicture(draw(triangle))) == (
+        r"\begin{tikzpicture}\path[draw] (0,0) -- (1,0) -- (0,1) -- cycle ; \end{tikzpicture}"
+    )
+    assert (startingPoint(triangle), lastPoint(triangle), lastPoint(triangle.path)) == (
+        XYPoint(0, 0), XYPoint(0, 0), XYPoint(0, 1),
+    )
+    shapes = (
+        draw(Rectangle(Start(pointAtXY(0, 0)), pointAt(Cm(1), Cm(2))))
+        ->> filldraw(Circle(Start(pointAtXY(1.5, 0.5)), 0.5))
+        ->> (shade(Ellipse(Start(pointAtXYZ(3, 0.5, 1)), 1, 0.5)) <> emptytikz)
+    )
+    assert render(scope([TWidth(Pt(1)), TScale(2)], shapes)) == (
+        r"\begin{scope}[line width=1pt,scale=2]\path[draw] (0,0) rectangle (1cm,2cm) ; "
+        + r"\path[fill,draw] (1.5,0.5) circle (0.5) ; \path[shade] (3,0.5,1) ellipse (1 and 0.5) ; "
+        + r"\end{scope}"
+    )
+    assert render(relPoint(relPoint_(pointAtXY(1, 2)))) == "++(1,2)"
+
+
+def test_path_builder():
+    @do
+    async def steps() -> PathBuilder[Unit]:
+        await line(pointAtXY(1, 0))
+        await grid([GridStep(XYStep(0.5))], relPoint(pointAtXY(2, 2)))
+        await node(textbf("x"))
+        return pcycle
+
+    assert render(bpath(pointAtXY(0, 0), steps())) == (
+        r"(0,0) -- (1,0) grid [step=0.5] ++(2,2) node[transform shape] {\textbf{x}} -- cycle"
+    )
+
+
+def test_long_paths():
+    path = bpath(pointAtXY(0, 0), mapM_(line, [pointAtXY(x, x) for x in range(3000)]))
+    assert render(path).count("--") == 3000
+    assert startingPoint(path) == XYPoint(0, 0)
+
+
+def test_figures():
+    figure = Simple.Scale(3, Simple.Figures([
+        Simple.RectangleFilled((0, 0), 1, 1),
+        Simple.Colored(
+            Simple.RGBColor(1, 2, 3),
+            Simple.Rotate(math.pi / 2, Simple.Text((0, 1.4), "it's")),
+        ),
+        Simple.Polygon([(0, 0), (1, 1)]),
+        Simple.Line([]),
+    ]))
+    assert render(Simple.figuretikz(figure)) == (
+        r"\begin{scope}[scale=3]\path[fill] (0,0) rectangle ++(1,-1) ; "
+        + r"\begin{scope}[color={rgb,255:red,1;green,2;blue,3}]\begin{scope}[rotate=90]"
+        + r"\path[draw] (0,1.4) node[transform shape] {it's} ; \end{scope}\end{scope}"
+        + r"\path[draw] (0,0) -- (1,1) -- cycle ; \end{scope}"
+    )
+    assert Simple.pathImage(0.5, (0, 1), t => (t, 2 * t)) == Simple.Line(
+        [(0, 0), (0.5, 1), (1, 2)]
+    )
+
+
+def test_citing_by_doi(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "library.bib").write_text(
+        "@article{doe1, doi={10.1/a}, title={X}} @misc{other, doi={10.1/b}}",
+        encoding="utf-8",
+    )
+
+    @do
+    async def body() -> ReferenceQueryT[LaTeXT[IO, Unit], Unit]:
+        await fromLaTeX("As in ")
+        await textc(citeDOI("10.1/A", "Doe"))
+        await liftIO(putStr(""))
+        await textbf("and ", citeDOI("10.1/A", "Doe"), citeDOI("10.1/c", "Foo & Bar"))
+        return fromLaTeX(printbibliography)
+
+    doc = unIO(
+        execLaTeXT(documentWithDOIReferences(masterBibFile("library.bib"), body()))
+    )
+    bib, = [p for p in tmp_path.iterdir() if p.name != "library.bib"]
+    assert (
+        bib.read_text(encoding="utf-8")
+        == "@article{doe1,\n  doi = {10.1/a},\n  title = {X},\n}\n\n"
+    )
+    assert render(doc) == (
+        rf"\addbibresource{{{bib.name}}}\begin{{document}}As in \textcite{{doe1}}"
+        + r"\textbf{and \cite{doe1}\footnote{Foo \& Bar. DOI:10.1/c}}\printbibliography{}\end{document}"
+    )

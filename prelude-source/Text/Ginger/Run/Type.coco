@@ -1,0 +1,681 @@
+"""
+Text.Ginger.Run.Type: Run, the monad that templates run in, over any other one.
+
+Haskell's Run is an ExceptT over a StateT over a ReaderT over the monad. Here
+it's a program of its own, whose interpreter keeps all of the state in one
+record, since templates take many small steps.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, pure, mempty, mappend, asActionOf
+from prelude.base.types import (
+    Just, Left, Maybe, maybe, Nothing, nothing, Right, Unit,
+)
+from prelude.Control.Monad.Writer import tell
+from prelude.Text.Ginger.AST import Template
+from prelude.Text.Ginger.GVal import (
+    \dict, GVal, lookupLooseDef, marshalGValEx, null, Pair, toGVal, operator ~>,
+)
+from prelude.Text.Ginger.Html import Html, toHtml
+from prelude.Text.Ginger.Parse import ParserError
+
+
+# Errors:
+
+
+union AnyRuntimeError[P]:
+    """
+    data RuntimeError p
+    -- what can go wrong in a template. The ones that are thrown are in
+    --  RuntimeErrorAts, with the places that led there, from the outside in
+    """
+    #: any other error, and those of templates themselves, by way of throw(…)
+    data RuntimeError_(message: str)
+    #: a block that isn't defined
+    data UndefinedBlockError(block: str)
+    #: a function's name, if it's known, and what it takes
+    data ArgumentsError(function: Maybe[str], explanation: str)
+    #: what was expected, and what was there
+    data TypeError_(expected: str[], actual: Maybe[str])
+    data IndexError_(index: str)
+    data EvalParseError(error: ParserError)
+    data NotAFunctionError()
+    data RuntimeErrorAt(at: P, error: AnyRuntimeError[P])
+
+    with:
+        @staticmethod
+        def __def__() -> AnyRuntimeError[T.Any] = RuntimeError_("")
+
+        def __toGVal__(self) -> GVal = runtimeErrorToGVal(self)
+
+
+case def runtimeErrorWhat:
+    """
+    runtimeErrorWhat :: RuntimeError p -> Text
+    -- an error's kind, which {% catch 'kind' %} goes by
+    """
+    type(err: AnyRuntimeError[T.Any]) -> str
+    case(RuntimeError_(_)) = "RuntimeError"
+    case(UndefinedBlockError(_)) = "UndefinedBlockError"
+    case(ArgumentsError(_, _)) = "ArgumentsError"
+    case(TypeError_(_, _)) = "TypeError"
+    case(IndexError_(_)) = "IndexError"
+    case(EvalParseError(_)) = "EvalParseError"
+    case(NotAFunctionError()) = "NotAFunctionError"
+    case(RuntimeErrorAt(_, err)) = runtimeErrorWhat(err)
+
+
+case def runtimeErrorMessage:
+    """
+    runtimeErrorMessage :: RuntimeError p -> Text
+    """
+    type(err: AnyRuntimeError[T.Any]) -> str
+    case(RuntimeError_(message)) = message
+    case(UndefinedBlockError(block)) = f"undefined block: '{block}'"
+    case(ArgumentsError(Nothing(), explanation)) = "invalid arguments: " + explanation
+    case(ArgumentsError(Just(name), explanation)) =
+        f"invalid arguments to function '{name}': {explanation}"
+    case(TypeError_(expected, actual)) = "".join((
+        "wrong type",
+        ", expected " + " or ".join(expected) if expected else "",
+        maybe("", (", found "+.), actual),
+    ))
+    case(IndexError_(index)) = "invalid index " + index
+    case(EvalParseError(err)) = "parser error in eval()-ed code: " + err.peErrorMessage
+    case(NotAFunctionError()) = "attempted to call something that is not a function"
+    case(RuntimeErrorAt(_, err)) = runtimeErrorMessage(err)
+
+
+case def runtimeErrorWhere[P]:
+    """
+    runtimeErrorWhere :: RuntimeError p -> [p]
+    -- the places that led to the error, from the outside in
+    """
+    type(err: AnyRuntimeError[P]) -> T.List[P]
+    case(RuntimeErrorAt(at, err)) = [at, *runtimeErrorWhere(err)]
+    case(_) = []
+
+
+def runtimeErrorToGVal(err: AnyRuntimeError[T.Any]) -> GVal =
+    """
+    runtimeErrorToGVal :: ToGVal m p => RuntimeError p -> GVal m
+    -- a dict of what, callStack, and the details of its kind, whose text is
+    --  the message
+    """
+    dict([
+        ("callStack" ~> runtimeErrorWhere(err)),
+        ("what" ~> runtimeErrorWhat(err)),
+        *_details(err),
+    ])._replace(asText=runtimeErrorMessage(err))
+
+
+case def _details:
+    type(err: AnyRuntimeError[T.Any]) -> T.List[Pair]
+    case(UndefinedBlockError(block)) = [("block" ~> block)]
+    case(ArgumentsError(function, explanation)) = [
+        ("explanation" ~> explanation), ("function" ~> function),
+    ]
+    case(TypeError_(expected, actual)) = [
+        ("expected" ~> [*expected]), *maybe([], a => [("actual" ~> a)], actual),
+    ]
+    case(IndexError_(index)) = [("index" ~> index)]
+    case(EvalParseError(err)) = [("errorMessage" ~> err.peErrorMessage)]
+    case(RuntimeErrorAt(_, err)) = _details(err)
+    case(_) = []
+
+
+# What a template runs in:
+
+
+data Newlines[H](
+    splitLines: H -> H[],
+    joinLines: H[] -> H,
+    stripIndent: H -> H,
+    endsWithNewline: H -> bool,
+):
+    """
+    data Newlines h
+    -- how to take a kind of output apart into lines, which {% indent %} needs
+    """
+
+
+def _lines(text: str) -> T.List[str] = text.split("\n") |> (
+    pieces => [*map((.+"\n"), pieces[:-1]), *filter(None, pieces[-1:])]
+)
+
+
+textNewlines: Newlines[str] = Newlines(
+    _lines, "".join, .lstrip(), .endswith("\n")
+)
+
+htmlNewlines: Newlines[Html] = Newlines(
+    h => [*map(Html, _lines(h.unHtml))],
+    hs => Html("".join(h.unHtml for h in hs)),
+    h => Html(h.unHtml.lstrip()),
+    h => h.unHtml.endswith("\n"),
+)
+
+
+def hoistNewlines(
+    fwd: T.Any -> T.Any,
+    rev: T.Any -> T.Any,
+    newlines: Newlines[T.Any],
+) -> Newlines[T.Any] =
+    """
+    hoistNewlines :: (h -> t) -> (t -> h) -> Newlines h -> Newlines t
+    """
+    Newlines(
+        rev ..> newlines.splitLines ..> map$(fwd) ..> list,
+        hs => fwd(newlines.joinLines([*map(rev, hs)])),
+        rev ..> newlines.stripIndent ..> fwd,
+        rev ..> newlines.endsWithNewline,
+    )
+
+
+data GingerContext[H](
+    contextLookup: str -> Run[GVal],
+    contextWrite: H -> Run[Unit],
+    contextWarn: AnyRuntimeError[T.Any] -> Run[Unit],
+    contextEncode: GVal -> H,
+    contextNewlines: Maybe[Newlines[H]] = nothing,
+):
+    """
+    data GingerContext p m h
+    -- where a template's variables are, and what to do with its output and
+    --  with warnings; and how values become output
+    """
+
+
+data RunState(
+    rsScope: frozendict[str, GVal],
+    rsCapture: (T.Any; T.Any)?,
+    rsCurrentTemplate: Template[T.Any],
+    rsCurrentBlockName: Maybe[str],
+    rsIndentation: Maybe[T.Any[]],
+    rsAtLineStart: bool,
+    rsCurrentSourcePos: T.Any,
+    rsContext: GingerContext[T.Any],
+):
+    """
+    data RunState p m h
+    -- where a template is: its variables, what it has written into a capture
+    --  (the last piece, and the ones before it), the template and the block,
+    --  the indentation, and the place. It has the context too, which isn't
+    --  in Haskell's.
+    """
+
+
+def hoistRunState(
+    fwd: T.Any -> T.Any,
+    rev: T.Any -> T.Any,
+    state: RunState,
+) -> RunState =
+    """
+    hoistRunState :: Monad m => (h -> t) -> (t -> h) -> RunState p m h -> RunState p m t
+    """
+    state._replace(
+        rsScope={
+            name: marshalGValEx(hoistRun$(fwd, rev), hoistRun$(rev, fwd), x)
+            for name, x in state.rsScope.items()
+        } |> frozendict,
+        rsCapture=None if state.rsCapture is None else (
+            fwd(_captured(state.rsCapture)), None
+        ),
+        rsIndentation=state.rsIndentation.__fmap__(xs => [*map(fwd, xs)]),
+        rsContext=hoistContext(fwd, rev, state.rsContext),
+    )
+
+
+def hoistContext(
+    fwd: T.Any -> T.Any,
+    rev: T.Any -> T.Any,
+    context: GingerContext[T.Any],
+) -> GingerContext[T.Any] =
+    """
+    hoistContext :: Monad m => (h -> t) -> (t -> h) -> GingerContext p m h -> GingerContext p m t
+    -- one for another kind of output, given both ways between the two
+    """
+    GingerContext(
+        name => there(context.contextLookup(name)).__fmap__(marshalGValEx$(there, back)),
+        x => there(context.contextWrite(rev(x))),
+        err => there(context.contextWarn(err)),
+        g => fwd(context.contextEncode(marshalGValEx(back, there, g))),
+        context.contextNewlines.__fmap__(hoistNewlines$(fwd, rev)),
+    ) where:
+        there = hoistRun$(fwd, rev)
+        back = hoistRun$(rev, fwd)
+
+
+def hoistRun(
+    fwd: T.Any -> T.Any,
+    rev: T.Any -> T.Any,
+    action: Run[T.Any],
+) -> Run[T.Any] =
+    """
+    hoistRun :: Monad m => (h -> t) -> (t -> h) -> Run p m h a -> Run p m t a
+    """
+    _Within(
+        hoistRunState$(rev, fwd),
+        action,
+        (_, inside) => hoistRunState(fwd, rev, inside),
+    )
+
+
+# The monad:
+
+
+union Run[A] from Monadic[A]:
+    """
+    type Run p m h = ExceptT (RuntimeError p) (StateT (RunState p m h) (ReaderT (GingerContext p m h) m))
+    -- an action of a template; liftRun(m) makes one from any other monad's
+    """
+    data _Pure(result: T.Any)
+    #: a function of the state to a result and the next state
+    data _Stating(func: RunState -> (T.Any; RunState))
+    #: an action that depends on the state
+    data _Choosing(choose: RunState -> Run[T.Any])
+    data _Lifted(action: T.Any)
+    data _Throwing(err: AnyRuntimeError[T.Any])
+    data _Bound(first: Run[T.Any], then: T.Any -> T.Any)
+    data _Catching(first: Run[T.Any], handler: AnyRuntimeError[T.Any] -> T.Any)
+
+    #: an action in another state, and the state to go on with after it, from the
+    #: ones outside and inside (which is what happens when there's an error,
+    #: too, unlike in Haskell, where its variables would stay)
+    data _Within(
+        change: RunState -> RunState,
+        inside: Run[T.Any],
+        after: (RunState, RunState) -> RunState,
+    )
+
+    #: an action at another place, which its errors say
+    data _At(place: T.Any, inside: Run[T.Any])
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Run[B] = _Pure(x)
+
+        def __bind__[B](self, func: A -> Run[B]) -> Run[B] = _Bound(self, func)
+
+        def __fmap__[B](self, func: A -> B) -> Run[B] = _Bound(self, func ..> _Pure)
+
+        @staticmethod
+        def __lift__(action: T.Any) -> Run[T.Any] = _Lifted(action)
+
+        @staticmethod
+        def __liftIO__(action: T.Any) -> Run[T.Any] = _Lifted(action)
+
+        @staticmethod
+        def __throwError__(err: AnyRuntimeError[T.Any]) -> Run[T.Any] = _Throwing(err)
+
+        def __catchError__[B](
+            self,
+            handler: AnyRuntimeError[T.Any] -> Run[B],
+        ) -> Run[A | B] = _Catching(self, handler)
+
+        @staticmethod
+        def __fail__(msg: str) -> Run[T.Any] = throwHere(RuntimeError_(msg))
+
+        def __repr__(self) -> str = "<Run>"
+
+
+data _Then(func: T.Any -> T.Any):
+    """What to do with the result."""
+
+
+data _Handler(handler: AnyRuntimeError[T.Any] -> T.Any):
+    """What to do about an error."""
+
+
+data _Leave(outside: RunState, after: (RunState, RunState) -> RunState):
+    """The end of a _Within."""
+
+
+data _Return(place: T.Any):
+    """The end of an _At."""
+
+
+#: what's left to do, first things first
+type _Frames = (T.Any; T.Any)?
+
+
+def _run(node: T.Any, state: RunState, frames: _Frames) -> T.Any =
+    """
+    An action of the monad below, that gives Either an error or the result, and
+    the state at the end.
+    """
+    match node:
+        case _Bound(first, then) = _run(first, state, (_Then(then), frames))
+        case _Pure(x) = _go_on(x, state, frames)
+        case _Stating(func) =
+            result, next_state = func(state)
+            _go_on(result, next_state, frames)
+        case _Choosing(choose) = _run(choose(state), state, frames)
+        case _At(place, inside) = _run(
+            inside,
+            state._replace(rsCurrentSourcePos=place),
+            (_Return(state.rsCurrentSourcePos), frames),
+        )
+        case _Within(change, inside, after) = _run(
+            inside, change(state), (_Leave(state, after), frames)
+        )
+        case _Lifted(action) = action.__bind__(x => _go_on(x, state, frames))
+        case _Throwing(err) = _unwind(err, state, frames)
+        case _Catching(first, handler) = _run(first, state, (_Handler(handler), frames))
+        case other = _run(asActionOf(other, _A_RUN), state, frames)
+
+
+_A_RUN: Run[T.Any] = _Pure(())
+
+
+def _go_on(x: T.Any, state: RunState, frames: _Frames) -> T.Any =
+    """Give a result to what comes next."""
+    if frames is None:
+        return pure((Right(x), state))
+    frame, rest = frames
+    match frame:
+        case _Then(func) = _run(func(x), state, rest)
+        case _Return(place) = _go_on(x, state._replace(rsCurrentSourcePos=place), rest)
+        case _Leave(outside, after) = _go_on(x, after(outside, state), rest)
+        case _Handler(_) = _go_on(x, state, rest)
+
+
+def _unwind(err: AnyRuntimeError[T.Any], state: RunState, frames: _Frames) -> T.Any =
+    """Look for what handles an error."""
+    if frames is None:
+        return pure((Left(err), state))
+    frame, rest = frames
+    match frame:
+        case _Then(_) = _unwind(err, state, rest)
+        case _Return(place) = _unwind(
+            RuntimeErrorAt(place, err), state._replace(rsCurrentSourcePos=place), rest
+        )
+        case _Leave(outside, after) = _unwind(err, after(outside, state), rest)
+        case _Handler(handler) = _run(handler(err), state, rest)
+
+
+def runRun(action: Run[T.Any], state: RunState) -> T.Any =
+    """
+    Run an action in a state, to an action of the monad below that gives a pair
+    of Either an error or the result, and the state at the end: Haskell's
+    runReaderT (runStateT (runExceptT action) state) context.
+    """
+    _run(action, state, None)
+
+
+def liftRun(action: Monadic[T.Any]) -> Run[T.Any] =
+    """
+    liftRun :: Monad m => m a -> Run p m h a
+    """
+    _Lifted(action)
+
+
+def liftRun2[B](func: B -> T.Any) -> B -> Run[T.Any] =
+    """
+    liftRun2 :: Monad m => (a -> m b) -> a -> Run p m h b
+    """
+    func ..> _Lifted
+
+
+def _gets(func: RunState -> T.Any) -> Run[T.Any] = _Stating(st => (func(st), st))
+
+
+def _modify(func: RunState -> RunState) -> Run[Unit] = _Stating(st => ((), func(st)))
+
+
+def _asks(func: GingerContext[T.Any] -> T.Any) -> Run[T.Any] = _gets(.rsContext ..> func)
+
+
+def _captured(pieces: (T.Any; T.Any)?) -> T.Any =
+    """What a capture holds, all in one."""
+    _joined(list(unfold(ident, pieces))[::-1]) where:
+        def _joined(xs: T.List[T.Any]) -> T.Any = (
+            mempty if not xs
+            else xs[0] if len(xs) == 1
+            else mappend(_joined(xs[: len(xs) // 2]), _joined(xs[len(xs) // 2 :]))
+        )
+
+
+def warn(err: AnyRuntimeError[T.Any]) -> Run[Unit] =
+    """
+    warn :: Monad m => RuntimeError p -> Run p m h ()
+    -- tell the context about something that isn't right, and go on
+    """
+    _Choosing(
+        st => st.rsContext.contextWarn(RuntimeErrorAt(st.rsCurrentSourcePos, err))
+    )
+
+
+case def warnFromMaybe:
+    """
+    warnFromMaybe :: Monad m => RuntimeError p -> a -> Maybe a -> Run p m h a
+    """
+    type(err: AnyRuntimeError[T.Any], default: T.Any, x: Maybe[T.Any]) -> Run[T.Any]
+    case(_, _, Just(x)) = _Pure(x)
+    case(err, default, Nothing()) = warn(err).__bind__(_ => _Pure(default))
+
+
+#: the place of the statement or expression that's running
+getSourcePos: Run[T.Any] = _gets(.rsCurrentSourcePos)
+
+
+def throwHere(err: AnyRuntimeError[T.Any]) -> Run[T.Any] =
+    """
+    throwHere :: Monad m => RuntimeError p -> Run p m h a
+    """
+    _Choosing(st => _Throwing(RuntimeErrorAt(st.rsCurrentSourcePos, err)))
+
+
+def withSourcePos(place: T.Any, action: Run[T.Any]) -> Run[T.Any] =
+    """
+    withSourcePos :: Monad m => p -> Run p m h a -> Run p m h a
+    """
+    _At(place, action)
+
+
+# Making contexts:
+
+
+case def encode:
+    """
+    encode :: ContextEncodable h => GVal m -> h
+    -- a value as a type of output: str, Html, or one with a static
+    --  __encodeGVal__(g)
+    """
+    type(tp: T.Any, g: GVal) -> T.Any
+    case(tp, g if tp is str) = g.asText
+    case(tp, g if tp is Html) = g.asHtml
+    case(tp, g) = tp.__encodeGVal__(g)
+
+
+case def newlines:
+    """
+    newlines :: ContextEncodable h => Maybe (Newlines h)
+    -- an instance can define a static __newlines__()
+    """
+    type(tp: T.Any) -> Maybe[Newlines[T.Any]]
+    case(tp if tp is str) = Just(textNewlines)
+    case(tp if tp is Html) = Just(htmlNewlines)
+    case(tp if tp `hasattr` "__newlines__") = tp.__newlines__()
+    case(_) = nothing
+
+
+def easyContext(
+    tp: T.Any,
+    emit: T.Any -> T.Any,
+    context: T.Any,
+) -> GingerContext[T.Any] =
+    """
+    easyContext :: (Monad m, ContextEncodable h, ToGVal (Run p m h) v) => (h -> m ()) -> v -> GingerContext p m h
+    -- a context whose variables are what's in a dict or a record, for a type
+    --  of output
+    """
+    easyContextEx(tp, emit, _ => pure(()), context)
+
+
+def easyContextEx(
+    tp: T.Any,
+    emit: T.Any -> T.Any,
+    warning: AnyRuntimeError[T.Any] -> T.Any,
+    context: T.Any,
+) -> GingerContext[T.Any] =
+    """
+    easyContextEx :: (Monad m, ContextEncodable h, ToGVal (Run p m h) v) => (h -> m ()) -> (RuntimeError p -> m ()) -> v -> GingerContext p m h
+    """
+    makeContextExM_(
+        name => _Pure(lookupLooseDef(null, toGVal(name), variables)),
+        emit,
+        warning,
+        encode$(tp),
+        newlines(tp),
+    ) where:
+        variables = toGVal(context)
+
+
+def makeContextExM_(
+    lookup: str -> Run[GVal],
+    write: T.Any -> T.Any,
+    warning: AnyRuntimeError[T.Any] -> T.Any,
+    encoder: GVal -> T.Any,
+    lines: Maybe[Newlines[T.Any]] = nothing,
+) -> GingerContext[T.Any] =
+    """
+    makeContextExM' :: Monad m => (VarName -> Run p m h (GVal (Run p m h))) -> (h -> m ()) -> (RuntimeError p -> m ()) -> (GVal (Run p m h) -> h) -> Maybe (Newlines h) -> GingerContext p m h
+    """
+    GingerContext(lookup, liftRun2(write), liftRun2(warning), encoder, lines)
+
+
+def makeContextM_(
+    lookup: str -> Run[GVal],
+    write: T.Any -> T.Any,
+    encoder: GVal -> T.Any,
+    lines: Maybe[Newlines[T.Any]] = nothing,
+) -> GingerContext[T.Any] =
+    """
+    makeContextM' :: Monad m => (VarName -> Run p m h (GVal (Run p m h))) -> (h -> m ()) -> (GVal (Run p m h) -> h) -> Maybe (Newlines h) -> GingerContext p m h
+    """
+    makeContextExM_(lookup, write, _ => pure(()), encoder, lines)
+
+
+def makeContext_(
+    lookup: str -> GVal,
+    encoder: GVal -> T.Any,
+    lines: Maybe[Newlines[T.Any]] = nothing,
+) -> GingerContext[T.Any] =
+    """
+    makeContext' :: Monoid h => (VarName -> GVal (Run p (Writer h) h)) -> (GVal (Run p (Writer h) h) -> h) -> Maybe (Newlines h) -> GingerContext p (Writer h) h
+    """
+    makeContextM_(lookup ..> _Pure, tell, encoder, lines)
+
+
+def makeContextHtml(lookup: str -> GVal) -> GingerContext[Html] =
+    """
+    makeContextHtml :: (VarName -> GVal (Run p (Writer Html) Html)) -> GingerContext p (Writer Html) Html
+    -- a context for runGinger, from a function that finds variables
+    """
+    makeContext_(lookup, toHtml, Just(htmlNewlines))
+
+
+def makeContextHtmlM(
+    lookup: str -> Run[GVal],
+    write: Html -> T.Any,
+) -> GingerContext[Html] =
+    """
+    makeContextHtmlM :: Monad m => (VarName -> Run p m Html (GVal (Run p m Html))) -> (Html -> m ()) -> GingerContext p m Html
+    -- a context for runGingerT, whose variables and output are in any monad
+    """
+    makeContextM_(lookup, write, toHtml, Just(htmlNewlines))
+
+
+def makeContextHtmlExM(
+    lookup: str -> Run[GVal],
+    write: Html -> T.Any,
+    warning: AnyRuntimeError[T.Any] -> T.Any,
+) -> GingerContext[Html] =
+    """
+    makeContextHtmlExM :: Monad m => (VarName -> Run p m Html (GVal (Run p m Html))) -> (Html -> m ()) -> (RuntimeError p -> m ()) -> GingerContext p m Html
+    """
+    makeContextExM_(lookup, write, warning, toHtml, Just(htmlNewlines))
+
+
+def makeContextText(lookup: str -> GVal) -> GingerContext[str] =
+    """
+    makeContextText :: (VarName -> GVal (Run p (Writer Text) Text)) -> GingerContext p (Writer Text) Text
+    """
+    makeContext_(lookup, .asText, Just(textNewlines))
+
+
+def makeContextTextM(
+    lookup: str -> Run[GVal],
+    write: str -> T.Any,
+) -> GingerContext[str] =
+    """
+    makeContextTextM :: Monad m => (VarName -> Run p m Text (GVal (Run p m Text))) -> (Text -> m ()) -> GingerContext p m Text
+    """
+    makeContextM_(lookup, write, .asText, Just(textNewlines))
+
+
+def makeContextTextExM(
+    lookup: str -> Run[GVal],
+    write: str -> T.Any,
+    warning: AnyRuntimeError[T.Any] -> T.Any,
+) -> GingerContext[str] =
+    """
+    makeContextTextExM :: Monad m => (VarName -> Run p m Text (GVal (Run p m Text))) -> (Text -> m ()) -> (RuntimeError p -> m ()) -> GingerContext p m Text
+    """
+    makeContextExM_(lookup, write, warning, .asText, Just(textNewlines))
+
+
+makeContext = makeContextHtml
+makeContextM = makeContextHtmlM
+
+
+__all__ = [
+    "AnyRuntimeError",
+    "ArgumentsError",
+    "easyContext",
+    "easyContextEx",
+    "encode",
+    "EvalParseError",
+    "getSourcePos",
+    "GingerContext",
+    "hoistContext",
+    "hoistNewlines",
+    "hoistRun",
+    "hoistRunState",
+    "htmlNewlines",
+    "IndexError_",
+    "liftRun",
+    "liftRun2",
+    "makeContext",
+    "makeContext_",
+    "makeContextExM_",
+    "makeContextHtml",
+    "makeContextHtmlExM",
+    "makeContextHtmlM",
+    "makeContextM",
+    "makeContextM_",
+    "makeContextText",
+    "makeContextTextExM",
+    "makeContextTextM",
+    "newlines",
+    "Newlines",
+    "NotAFunctionError",
+    "Run",
+    "runRun",
+    "RunState",
+    "RuntimeError_",
+    "RuntimeErrorAt",
+    "runtimeErrorMessage",
+    "runtimeErrorToGVal",
+    "runtimeErrorWhat",
+    "runtimeErrorWhere",
+    "textNewlines",
+    "throwHere",
+    "TypeError_",
+    "UndefinedBlockError",
+    "warn",
+    "warnFromMaybe",
+    "withSourcePos",
+]

@@ -1,0 +1,71 @@
+"""
+Autodocodec: self-documenting codecs (the autodocodec packages).
+
+A codec says at once how a type is written as JSON, how it's read, and what the
+documentation says about it, so these can't come to disagree:
+
+    from prelude import Maybe, nothing
+    from prelude.Autodocodec import *
+
+    @deriving(Autodocodec)
+    data Person(name: str, age: int, email: Maybe[str]):
+        @staticmethod
+        def __codec__() -> JSONCodec[Person] = object("Person", record(
+            Person,
+            requiredField("name", str, "what to call them"),
+            optionalFieldWithDefault("age", int, 18),
+            optionalField("email", str),
+        ))
+
+    encodeJSONViaCodec(Person("Ada", 36, nothing))         # b'{"name":"Ada","age":36}'
+    eitherDecodeJSONViaCodec(Person, b'{"name": "Ada"}')   # Right(Person("Ada", 18, nothing))
+    eitherDecodeJSONViaCodec(Person, b'{"name": 5}')       # Left("Error in $.name: ...")
+
+record gives each field of a constructor to the codec in its place. In general,
+(=.) says where a field's codec gets what it writes, as Haskell's (.=) does, and
+fields is Haskell's f <$> codec1 <*> codec2 <*> ...:
+
+    fields(makePoint, requiredField("x", int) =. .x, requiredField("y", int) =. .y)
+
+With @deriving(Autodocodec), Data.Aeson's functions, and everything that uses
+them, go by the codec too. Then there are
+
+- Autodocodec.Schema: jsonSchemaViaCodec(Person), and checking values with it
+- Autodocodec.Yaml: YAML files, and renderColouredSchemaViaCodec(Person), which
+  explains to someone who writes one what can be in it
+- Autodocodec.OpenAPI: schemas for Data.OpenApi, which are also derived
+
+Built-in types, and containers of them, have codecs already. A type that has
+itself inside needs a name, for schemas to refer to:
+
+    data Tree(value: int, children: list[Tree]):
+        @staticmethod
+        def __codec__() -> JSONCodec[Tree] = named("Tree", object("Tree", record(
+            Tree, requiredField("value", int), requiredField("children", list[Tree]),
+        )))
+
+A union has a codec for each of its variants, by an object's property that says
+which one it is (variantsCodec, or Haskell's discriminatedUnionCodec), by what
+can be read (matchChoiceCodec), or by name if they have no fields
+(shownBoundedEnumCodec).
+"""
+
+import prelude.Autodocodec.Aeson as _Aeson
+import prelude.Autodocodec.Class as _Class
+import prelude.Autodocodec.Codec as _Codec
+import prelude.Autodocodec.DerivingVia as _DerivingVia
+
+from prelude.Autodocodec.Aeson import *  # NOQA (re-exported)
+from prelude.Autodocodec.Class import *  # NOQA (re-exported)
+from prelude.Autodocodec.Codec import *  # NOQA (re-exported)
+from prelude.Autodocodec.Codec import operator =., operator <?>, operator <??>  # NOQA (re-exported)
+from prelude.Autodocodec.DerivingVia import *  # NOQA (re-exported)
+from prelude.base.deriving import deriving
+
+__all__ = [
+    "deriving",
+]
+__all__.extend(_Aeson.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Class.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Codec.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_DerivingVia.__all__)  # NOQA (re-exported; pyright reads this form)

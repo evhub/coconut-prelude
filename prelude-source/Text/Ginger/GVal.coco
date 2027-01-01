@@ -1,0 +1,928 @@
+"""
+Text.Ginger.GVal: what expressions in templates have as their values. A GVal
+is everything that it can be used as at once: a text, HTML, a number, a list,
+a function, and so on, as far as it has one of each. toGVal makes one from any
+value, and fromGVal goes back.
+
+Use ~> to make the pairs of a dict, and ~! to look up what's in one:
+
+    dict([("name" ~> "Ada"), ("age" ~> 36)])
+"""
+
+import typing as T
+from collections import abc as _abc
+from functools import cached_property
+
+from prelude.base.classes import asTypeOf, Monadic, \fmap
+from prelude.base.foldable import traverse, toList as _toList
+from prelude.base.instances import defines, method
+from prelude.base.show import show, showLitString
+from prelude.base.types import (
+    Either, either, Just, Left, Maybe, maybe, Nothing, nothing, Right,
+)
+from prelude.Data.Aeson import (
+    Array, Bool, fromJSON, Null, Number, Object, String, toJSON, Value,
+)
+from prelude.Data.Aeson.Types import Error, Success
+from prelude.Data.ByteString import ByteString
+from prelude.Data.Fixed import Pico
+from prelude.Data.Maybe import catMaybes, fromMaybe, isJust
+from prelude.Data.Scientific import (
+    floatingOrInteger, isInteger, Scientific, scientific, toRealFloat,
+)
+from prelude.Data.Time import (
+    Day, defaultTimeLocale, formatTime, fromGregorian, LocalTime, TimeLocale,
+    TimeOfDay, TimeZone, toGregorian, ZonedTime,
+)
+from prelude.Text.Ginger.Html import Html, html
+from prelude.Text.Parsec import SourcePos
+from prelude.Text.Printf import FieldFormat, formatArg
+from prelude.Text.Read import readMaybe
+from prelude.base.classes import _is_plain_tuple  # NOQA (private)
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+operator ~>
+operator ~!
+
+#: a function's arguments, some with names
+type Arguments = (Maybe[str]; GVal)[]
+type Function = Arguments -> T.Any
+
+
+data _Later(value: () -> T.Any):
+    """A field of a GVal that's only worked out if it's used."""
+
+
+_MISSING = {
+    "asList": nothing,
+    "asDictItems": nothing,
+    "asLookup": nothing,
+    "asText": "",
+    "asBytes": nothing,
+    "asBoolean": False,
+    "asNumber": nothing,
+    "asFunction": nothing,
+    "length": nothing,
+    "isNull": False,
+    "asJSON": nothing,
+}
+
+
+class GVal:
+    """
+    data GVal m
+    -- a value as everything that it can be. Each field can be given to GVal,
+    --  and those that aren't are as they'd be for a value that's nothing but
+    --  text, whose HTML is the text, escaped. g._replace(asText="…") is
+    --  another GVal with some of the fields changed.
+    """
+
+    def __init__(self, **fields: T.Any) -> None:
+        self._given = fields  # NOQA (the only time)
+
+    def _replace(self, **fields: T.Any) -> GVal = GVal(**self._given, **fields) if (
+        not fields.keys() & self._given.keys()
+    ) else GVal(**{**self._given, **fields})
+
+    def _field(self, name: str) -> T.Any =
+        given.value() if given `isinstance` _Later else given where:
+            given = self._given[name] if name in self._given else _MISSING[name]
+
+    @cached_property
+    def asList(self) -> Maybe[GVal[]] = self._field("asList")
+
+    @cached_property
+    def asDictItems(self) -> Maybe[(str; GVal)[]] = self._field("asDictItems")
+
+    @cached_property
+    def asLookup(self) -> Maybe[str -> Maybe[GVal]] = self._field("asLookup")
+
+    @cached_property
+    def asHtml(self) -> Html = (
+        self._field("asHtml") if "asHtml" in self._given else html(self.asText)
+    )
+
+    @cached_property
+    def asText(self) -> str = self._field("asText")
+
+    @cached_property
+    def asBytes(self) -> Maybe[bytes] = self._field("asBytes")
+
+    @cached_property
+    def asBoolean(self) -> bool = self._field("asBoolean")
+
+    @cached_property
+    def asNumber(self) -> Maybe[Scientific] = self._field("asNumber")
+
+    @cached_property
+    def asFunction(self) -> Maybe[Function] = self._field("asFunction")
+
+    @cached_property
+    def \length(self) -> Maybe[int] = self._field("length")
+
+    @cached_property
+    def isNull(self) -> bool = self._field("isNull")
+
+    @cached_property
+    def asJSON(self) -> Maybe[Value] = self._field("asJSON")
+
+    @staticmethod
+    def __def__() -> GVal = null
+
+    def __toGVal__(self) -> GVal = self
+
+    def __toHtml__(self) -> Html = self.asHtml
+
+    def __toJSON__(self) -> Value = (
+        Null() if self.isNull
+        else self.asJSON.x if self.asJSON `isinstance` Just
+        else Array(tuple(map(toJSON, self.asList.x))) if self.asList `isinstance` Just
+        else Object(frozendict(
+            (key, toJSON(value)) for key, value in self.asDictItems.x
+        )) if self.asDictItems `isinstance` Just
+        else Number(self.asNumber.x) if self.asNumber `isinstance` Just
+        else String(self.asText)
+    )
+
+    def __formatArg__(self, fmt: FieldFormat) -> str = (
+        formatArg(self.asText, fmt._replace(fmtChar="s", fmtPrecision=nothing))
+        if fmt.fmtChar in "sv"
+        else formatArg(self.asText, fmt) if fmt.fmtChar == "c"
+        else formatArg(toRealFloat(number), fmt) if fmt.fmtChar in "fFgGeE"
+        else formatArg(round(number), fmt)
+    ) where:
+        number = fromMaybe(Scientific(0), self.asNumber)
+
+    def __show__(self) -> str = (
+        "null" if self.isNull
+        else "<<function>>" if isJust(self.asFunction)
+        else f"{{{_shown_items(self.asDictItems.x, fromMaybe([], self.asList))}}}"
+        if self.asDictItems `isinstance` Just
+        else "[" + ", ".join(map(show, self.asList.x)) + "]"
+        if self.asList `isinstance` Just
+        else _shown_number(self.asNumber.x) if self.asNumber `isinstance` Just
+        else showLitString(self.asText)
+    )
+
+    def __repr__(self) -> str = self.__show__()
+
+
+def _shown_items(items: (str; GVal)[], more: GVal[]) -> str = ", ".join((
+    *(f"{show(key)}: {show(value)}" for key, value in items),
+    *(f"{i}: {show(value)}" for i, value in enumerate(more)),
+))
+
+
+def _shown_number(x: Scientific) -> str =
+    str(int(x)) if isInteger(x) else show(x)
+
+
+#: def :: GVal m, the value that is nothing at all
+null = GVal(isNull=True)
+
+
+def _items(g: GVal) -> GVal[] = fromMaybe([], g.asList)
+
+
+def _pairs(g: GVal) -> (str; GVal)[] = fromMaybe([], g.asDictItems)
+
+
+# Making them:
+
+
+case def toGVal:
+    """
+    toGVal :: ToGVal m a => a -> GVal m
+    -- instances define __toGVal__. A type that has none, but that can be
+    --  turned into JSON, as any record can, is what that JSON is; and lists and
+    --  dicts are only looked into when something's done with them.
+    """
+    type(x: T.Any) -> GVal
+    case(x `isinstance` GVal) = x
+    case(x, if x `defines` "__toGVal__") = method(x, "__toGVal__")()
+    case(None or ==()) = null
+    case(Nothing()) = null._replace(asJSON=Just(Null()))
+    case(Just(x)) = toGVal(x)
+    case(x `isinstance` str) = GVal(
+        asText=x,
+        asBytes=_Later(() => Just(x.encode())),
+        asBoolean=x != "",
+        asNumber=_Later(() => _number_in(x)),
+    )
+    case(x `isinstance` bool) = GVal(
+        asText="1" if x else "",
+        asBytes=Just(b"1" if x else b"0"),
+        asBoolean=x,
+        asNumber=Just(Scientific(int(x))),
+        asJSON=Just(Bool(x)),
+    )
+    case(x `isinstance` int) = _numeric(Scientific(x), _Later(() => str(x)))
+    case(x `isinstance` float) = _from_float(x)
+    case(x `isinstance` Scientific) = _numeric(x, _Later(() => scientificToText(x)))
+    case(x `isinstance` Html) = GVal(
+        asHtml=x,
+        asText=x.unHtml,
+        asBoolean=x.unHtml != "",
+        asNumber=_Later(() => _number_in(x.unHtml)),
+    )
+    case(x `isinstance` (bytes, bytearray)) = GVal(
+        asText=text,
+        asBytes=Just(bytes(x)),
+        asBoolean=len(x) > 0,
+        asNumber=_Later(() => _number_in(text)),
+    ) where:
+        text = x.decode(errors="replace")
+    case(x `isinstance` Value) = _from_json(x)._replace(asJSON=Just(x))
+    case(x `isinstance` Day) = orderedDict(parts)._replace(
+        **_as_text(formatTime(defaultTimeLocale, "%0Y-%m-%d", x)),
+        asNumber=Just(Scientific(x.toModifiedJulianDay)),
+        asList=Just([value for _, value in parts]),
+    ) where:
+        parts = dayToDict(x)
+    case(x `isinstance` TimeOfDay) = orderedDict(parts)._replace(
+        **_as_text(formatTime(defaultTimeLocale, "%H:%M:%S", x)),
+        asList=Just([value for _, value in parts]),
+    ) where:
+        parts = timeToDict(x)
+    case(x `isinstance` LocalTime) = orderedDict(
+        [*parts, ("date" ~> x.localDay), ("time" ~> x.localTimeOfDay)]
+    )._replace(
+        **_as_text(formatTime(defaultTimeLocale, "%0Y-%m-%d %H:%M:%S", x)),
+        asList=Just([value for _, value in parts]),
+    ) where:
+        parts = localTimeToDict(x)
+    case(x `isinstance` TimeZone) = dict(timeZoneToDict(x))
+    case(x `isinstance` ZonedTime) = dict(zonedTimeToDict(x))._replace(
+        **_as_text(formatTime(defaultTimeLocale, "%0Y-%m-%d %H:%M:%S%z", x))
+    )
+    case(x `isinstance` TimeLocale) = dict(timeLocaleToDict(x))._replace(
+        **_as_text(formatTime(
+            x, "%c", LocalTime(fromGregorian(2000, 1, 1), TimeOfDay(13, 15, 0))
+        ))
+    )
+    case(x `isinstance` SourcePos) = dict([
+        ("name" ~> x.sourceName),
+        ("line" ~> x.sourceLine),
+        ("column" ~> x.sourceColumn),
+    ])
+    case(x `isinstance` _abc.Mapping) = _from_dict(
+        [(str(key), value) for key, value in x.items()]
+    )
+    case(x if _is_plain_tuple(x) or x `isinstance` (list, _abc.Iterator)) = _from_list(x)
+    case(x if x `defines` "__toJSON__" or x `hasattr` "_fields") = _from_json(toJSON(x))
+    case(x if x `defines` "__toList__") = _from_list(_toList(x))
+    case(x `isinstance` _abc.Iterable) = _from_list(x)
+    case(x):
+        raise TypeError(f"no ToGVal instance for {type(x).__name__}")
+
+
+def _number_in(text: str) -> Maybe[Scientific] =
+    readMaybe(text, Scientific)
+
+
+def _as_text(text: str) -> T.Dict[str, T.Any] =
+    {
+        "asText": text,
+        "asHtml": html(text),
+        "asBytes": Just(text.encode()),
+        "asBoolean": True,
+    }
+
+
+def _numeric(x: Scientific, text: T.Any) -> GVal =
+    result where:
+        result = GVal(
+            asText=text,
+            asBytes=_Later(() => Just(result.asText.encode())),
+            asBoolean=x != 0,
+            asNumber=Just(x),
+        )
+
+
+def _from_float(x: float) -> GVal = (
+    _numeric(read_, _Later(() => scientificToText(read_)))
+    if x == x and abs(x) != float("inf")
+    else GVal(asText=show(x), asBoolean=True)
+) where:
+    read_ = fromMaybe(Scientific(0), readMaybe(show(x), Scientific)) if (
+        x == x and abs(x) != float("inf")
+    ) else Scientific(0)
+
+
+def _from_list(xs: T.Any$[]) -> GVal =
+    result where:
+        values = list(xs)
+        result = GVal(
+            asHtml=_Later(() => Html("".join(x.asHtml.unHtml for x in _items(result)))),
+            asText=_Later(() => "".join(x.asText for x in _items(result))),
+            asBytes=_Later(() => _joined_bytes(_items(result))),
+            asBoolean=len(values) > 0,
+            asList=_Later(() => Just([*map(toGVal, values)])),
+            length=Just(len(values)),
+        )
+
+
+def _joined_bytes(xs: GVal$[]) -> Maybe[bytes] =
+    Just(b"".join(known)) if known else nothing where:
+        known = catMaybes(x.asBytes for x in xs)
+
+
+def _from_dict(items: (str; T.Any)[]) -> GVal =
+    """
+    A dict, in the order of its items. (Haskell's are in an order of their own.)
+    """
+    result where:
+        known = {**dict_of(items)}
+        result = GVal(
+            asHtml=_Later(
+                () => Html("".join(x.asHtml.unHtml for _, x in _pairs(result)))
+            ),
+            asText=_Later(() => "".join(x.asText for _, x in _pairs(result))),
+            asBytes=_Later(() => _joined_bytes(x for _, x in _pairs(result))),
+            asBoolean=len(items) > 0,
+            asLookup=Just(
+                key => Just(toGVal(known[key])) if key in known else nothing
+            ),
+            asDictItems=_Later(
+                () => Just([(key, toGVal(value)) for key, value in items])
+            ),
+            length=Just(len(items)),
+        )
+
+
+case def _from_json:
+    type(x: Value) -> GVal
+    case(Object(pairs)) = _from_dict([(str(key), value) for key, value in pairs.items()])
+    case(Array(values)) = _from_list(values)
+    case(String(text)) = toGVal(text)
+    case(Number(number)) = toGVal(number)
+    case(Bool(truth)) = toGVal(truth)
+    case(Null()) = null
+
+
+def fromFunction(func: Function) -> GVal =
+    """
+    fromFunction :: Function m -> GVal m
+    -- a function, from its arguments to an action (a Run) that gives its
+    --  result
+    """
+    GVal(
+        asBoolean=True, asFunction=Just(func), asJSON=Just(String("<<function>>"))
+    )
+
+
+#: a name and a value, which ~> makes
+type Pair = (str; GVal)
+
+
+def (key: str) ~> (x: T.Any) -> Pair =
+    """
+    (~>) :: ToGVal m a => Text -> a -> Pair m
+    """
+    (key, toGVal(x))
+
+
+dict_of = dict
+
+
+def \dict(pairs: Pair[]) -> GVal =
+    """
+    dict :: [Pair m] -> GVal m
+    -- a dict, where the last one of pairs with the same key is the one
+    """
+    _from_dict([*dict_of(pairs).items()])
+
+
+def orderedDict(pairs: Pair[]) -> GVal =
+    """
+    orderedDict :: [Pair m] -> GVal m
+    -- a dict that keeps all of the pairs, in order
+    """
+    _from_dict(pairs)
+
+
+def gcons(x: T.Any, rest: GVal[]) -> GVal[] =
+    """
+    gcons :: ToGVal m a => a -> Cons m -> Cons m
+    -- one more value in front of a list of them; list_ makes a GVal of it
+    """
+    [toGVal(x), *rest]
+
+
+def list_(xs: GVal[]) -> GVal =
+    """
+    list :: Cons m -> GVal m
+    """
+    toGVal([*xs])
+
+
+def gappend(a: GVal, b: GVal) -> GVal =
+    """
+    gappend :: GVal m -> GVal m -> GVal m
+    -- both, one after the other, as whatever both of them are
+    """
+    result where:
+        result = GVal(
+            asList=_Later(() => _both((x, y) => [*x, *y], a.asList, b.asList)),
+            asDictItems=_Later(
+                () => _both((x, y) => [*x, *y], a.asDictItems, b.asDictItems)
+            ),
+            asLookup=_Later(() => _both(_either_lookup, a.asLookup, b.asLookup)),
+            asHtml=_Later(() => Html(a.asHtml.unHtml + b.asHtml.unHtml)),
+            asText=_Later(() => a.asText + b.asText),
+            asBytes=_Later(() => _joined_bytes([a, b])),
+            asBoolean=(a.asBoolean or b.asBoolean) and not (a.isNull or b.isNull),
+            asNumber=_Later(() => _number_in(result.asText)),
+            isNull=a.isNull or b.isNull,
+            asJSON=_Later(() => _joined_json(toJSON(a), toJSON(b))),
+            length=_Later(() => _both((+), a.length, b.length)),
+        )
+
+
+def _both[A, B](func: (A, A) -> B, x: Maybe[A], y: Maybe[A]) -> Maybe[B] =
+    Just(func(x.x, y.x)) if x `isinstance` Just and y `isinstance` Just else nothing
+
+
+def _either_lookup(
+    f: str -> Maybe[GVal],
+    g: str -> Maybe[GVal],
+) -> str -> Maybe[GVal] =
+    key => found if isJust(found := f(key)) else g(key)
+
+
+case def _joined_json:
+    type(x: Value, y: Value) -> Maybe[Value]
+    case(Array(x), Array(y)) = Just(Array((*x, *y)))
+    case(Object(x), Object(y)) = Just(Object({**y, **x} |> frozendict))
+    case(String(x), String(y)) = Just(String(x + y))
+    case(Null(), y) = Just(y)
+    case(x, Null()) = Just(x)
+    case(_, _) = nothing
+
+
+def marshalGVal(g: GVal) -> GVal =
+    """
+    marshalGVal :: GVal m -> GVal n
+    -- without its functions, which are in another monad
+    """
+    _marshalled(marshalGVal, _ => nothing, g)
+
+
+def marshalGValEx(
+    hoist: T.Any -> T.Any,
+    unhoist: T.Any -> T.Any,
+    g: GVal,
+) -> GVal =
+    """
+    marshalGValEx :: (forall a. m a -> n a) -> (forall a. n a -> m a) -> GVal m -> GVal n
+    -- with its functions in another monad
+    """
+    _marshalled(
+        marshalGValEx$(hoist, unhoist), \fmap$(marshalFunction$(hoist, unhoist)), g
+    )
+
+
+def _marshalled(
+    change: GVal -> GVal,
+    functions: Maybe[Function] -> Maybe[Function],
+    g: GVal,
+) -> GVal =
+    g._replace(
+        asList=_Later(() => g.asList.__fmap__(xs => [*map(change, xs)])),
+        asDictItems=_Later(() => g.asDictItems.__fmap__(
+            pairs => [(key, change(value)) for key, value in pairs]
+        )),
+        asLookup=_Later(() => g.asLookup.__fmap__(
+            look => key => look(key).__fmap__(change)
+        )),
+        asFunction=functions(g.asFunction),
+    )
+
+
+def marshalFunction(
+    hoist: T.Any -> T.Any,
+    unhoist: T.Any -> T.Any,
+    func: Function,
+) -> Function =
+    """
+    marshalFunction :: (forall a. m a -> n a) -> (forall a. n a -> m a) -> Function m -> Function n
+    """
+    args => \fmap(
+        marshalGValEx$(hoist, unhoist),
+        hoist(func([(name, marshalGValEx(unhoist, hoist, x)) for name, x in args])),
+    )
+
+
+# What they're used as:
+
+
+def asHashMap(g: GVal) -> Maybe[frozendict[str, GVal]] =
+    """
+    asHashMap :: GVal m -> Maybe (HashMap Text (GVal m))
+    """
+    g.asDictItems.__fmap__(frozendict)
+
+
+def isList(g: GVal) -> bool =
+    """
+    isList :: GVal m -> Bool
+    """
+    isJust(g.asList)
+
+
+def isDict(g: GVal) -> bool =
+    """
+    isDict :: GVal m -> Bool
+    """
+    isJust(g.asDictItems)
+
+
+def lookupIndex(i: int, g: GVal) -> Maybe[GVal] =
+    """
+    lookupIndex :: Int -> GVal m -> Maybe (GVal m)
+    """
+    g.asList.__bind__(xs => Just(xs[i]) if 0 <= i < len(xs) else nothing)
+
+
+def lookupKey(key: str, g: GVal) -> Maybe[GVal] =
+    """
+    lookupKey :: Text -> GVal m -> Maybe (GVal m)
+    """
+    g.asLookup.__bind__(look => look(key))
+
+
+def lookupLoose(key: GVal, g: GVal) -> Maybe[GVal] =
+    """
+    lookupLoose :: GVal m -> GVal m -> Maybe (GVal m)
+    -- what's at a key, or, if it's a number, at that place in a list
+    """
+    (
+        found if isJust(found := lookupKey(key.asText, g))
+        else nothing if not isList(g)
+        else key.asNumber.__bind__(i => lookupIndex(i.__floor__(), g))
+    )
+
+
+def lookupLooseDef(default: GVal, key: GVal, g: GVal) -> GVal =
+    """
+    lookupLooseDef :: GVal m -> GVal m -> GVal m -> GVal m
+    """
+    fromMaybe(default, lookupLoose(key, g))
+
+
+def (g: GVal) ~! (key: T.Any) -> Maybe[GVal] =
+    """
+    (~!) :: GVal m -> GVal m -> Maybe (GVal m)
+    -- what's at a key or a place; Haskell's goes on with fromGVal
+    """
+    lookupLoose(toGVal(key), g)
+
+
+def keys(g: GVal) -> Maybe[T.List[str]] =
+    """
+    keys :: GVal m -> Maybe [Text]
+    """
+    g.asDictItems.__fmap__(pairs => [key for key, _ in pairs])
+
+
+def toNumber(g: GVal) -> Maybe[Scientific] =
+    """
+    toNumber :: GVal m -> Maybe Scientific
+    """
+    g.asNumber
+
+
+def toInteger(g: GVal) -> Maybe[int] =
+    """
+    toInteger :: GVal m -> Maybe Integer
+    -- the whole number that it is, if it's one
+    """
+    g.asNumber.__bind__(x => Just(int(x)) if isInteger(x) else nothing)
+
+
+def toInt(g: GVal) -> Maybe[int] =
+    """
+    toInt :: GVal m -> Maybe Int
+    """
+    toInteger(g).__bind__(n => Just(n) if -2**63 <= n < 2**63 else nothing)
+
+
+def toIntDef(default: int, g: GVal) -> int =
+    """
+    toIntDef :: Int -> GVal m -> Int
+    """
+    fromMaybe(default, toInt(g))
+
+
+def toInt0(g: GVal) -> int =
+    """
+    toInt0 :: GVal m -> Int
+    """
+    toIntDef(0, g)
+
+
+def toBoolean(g: GVal) -> bool =
+    """
+    toBoolean :: GVal m -> Bool
+    """
+    g.asBoolean
+
+
+def toFunction(g: GVal) -> Maybe[Function] =
+    """
+    toFunction :: GVal m -> Maybe (Function m)
+    """
+    g.asFunction
+
+
+def matchFuncArgs(
+    names: str[],
+    args: Arguments,
+) -> (T.Dict[str, GVal]; T.List[GVal]; T.Dict[str, GVal]) =
+    """
+    matchFuncArgs :: [Text] -> [(Maybe Text, GVal m)] -> (HashMap Text (GVal m), [GVal m], HashMap Text (GVal m))
+    -- what a function's parameters are, and the arguments that are left,
+    --  without names and with them
+    """
+    (
+        {**by_position, **by_name},
+        positional[len(by_position) :],
+        {name: x for name, x in named.items() if name not in by_name},
+    ) where:
+        positional = [x for name, x in args if not name `isinstance` Just]
+        named = {name.x: x for name, x in args if name `isinstance` Just}
+        by_position = dict_of(zip(names, positional))
+        by_name = {
+            name: named[name] for name in names[len(positional) :] if name in named
+        }
+
+
+# Dates and times:
+
+
+def dayToDict(day: Day) -> T.List[Pair] =
+    """
+    dayToDict :: Day -> [(Text, GVal m)]
+    """
+    [("year" ~> y), ("month" ~> m), ("day" ~> d)] where:
+        y, m, d = toGregorian(day)
+
+
+def timeToDict(time: TimeOfDay) -> T.List[Pair] =
+    """
+    timeToDict :: TimeOfDay -> [(Text, GVal m)]
+    """
+    [
+        ("hours" ~> time.todHour),
+        ("minutes" ~> time.todMin),
+        ("seconds" ~> picoToScientific(time.todSec)),
+    ]
+
+
+def localTimeToDict(time: LocalTime) -> T.List[Pair] =
+    """
+    localTimeToDict :: LocalTime -> [(Text, GVal m)]
+    """
+    [*dayToDict(time.localDay), *timeToDict(time.localTimeOfDay)]
+
+
+def timeZoneToDict(tz: TimeZone) -> T.List[Pair] =
+    """
+    timeZoneToDict :: TimeZone -> [(Text, GVal m)]
+    """
+    [
+        ("minutes" ~> tz.timeZoneMinutes),
+        ("summerOnly" ~> tz.timeZoneSummerOnly),
+        ("name" ~> tz.timeZoneName),
+    ]
+
+
+def zonedTimeToDict(time: ZonedTime) -> T.List[Pair] =
+    """
+    zonedTimeToDict :: ZonedTime -> [(Text, GVal m)]
+    """
+    [("tz" ~> time.zonedTimeZone), *localTimeToDict(time.zonedTimeToLocalTime)]
+
+
+def timeLocaleToDict(locale: TimeLocale) -> T.List[Pair] =
+    """
+    timeLocaleToDict :: TimeLocale -> [(Text, GVal m)]
+    """
+    [
+        ("wDays" ~> [*locale.wDays]),
+        ("months" ~> [*locale.months]),
+        ("amPm" ~> locale.amPm),
+        ("dateTimeFmt" ~> locale.dateTimeFmt),
+        ("dateFmt" ~> locale.dateFmt),
+        ("timeFmt" ~> locale.timeFmt),
+        ("time12Fmt" ~> locale.time12Fmt),
+        ("knownTimeZones" ~> []),
+    ]
+
+
+def picoToScientific(seconds: T.Any) -> Scientific =
+    """
+    picoToScientific :: Pico -> Scientific
+    """
+    scientific(int(seconds * 10**12), -12)
+
+
+def scientificToPico(x: Scientific) -> Pico =
+    """
+    scientificToPico :: Scientific -> Pico
+    """
+    Pico.MkFixed((x * Scientific(1, 12)).__floor__())
+
+
+def scientificToText(x: Scientific) -> str =
+    """
+    scientificToText :: Scientific -> Text
+    -- a whole number, or else what it is as a Double
+    """
+    either(show, str, floatingOrInteger(x))
+
+
+# Going back:
+
+
+_CONVERSIONS: T.Dict[T.Any, GVal -> Maybe[T.Any]] = {
+    GVal: Just,
+    int: toInteger,
+    Scientific: toNumber,
+    float: g => g.asNumber.__fmap__(toRealFloat),
+    str: g => Just(g.asText),
+    bool: g => Just(g.asBoolean),
+    bytes: .asBytes,
+    ByteString: .asBytes,
+    Html: g => Just(g.asHtml),
+    Value: g => Just(toJSON(g)),
+    type(None): g => Just(None) if g.isNull else nothing,
+    (): g => Just(()) if g.isNull else nothing,
+    Day: g => _to_day(g),
+    TimeOfDay: g => _to_time(g),
+    LocalTime: g => _to_local_time(g),
+    TimeZone: g => _to_zone(g),
+    ZonedTime: g => _to_local_time(g).__bind__(
+        time => (g ~! "tz").__bind__(_to_zone).__fmap__(ZonedTime$(time))
+    ),
+    TimeLocale: g => Just(_to_locale(g)) if isDict(g) else nothing,
+}
+
+
+def fromGVal[A](tp: TypeForm[A], g: GVal) -> Maybe[A] =
+    """
+    fromGVal :: FromGVal m a => GVal m -> Maybe a
+    -- instances define a static __fromGVal__(g), which gives a Maybe. A type
+    --  that has none is read as JSON, if that can be done.
+    """
+    T.cast(T.Any, _from_gval(*type_parts(tp), g))
+
+
+def _each_of(func: T.Any -> Maybe[T.Any], xs: T.Any) -> Maybe[T.Any] =
+    traverse(func, xs) `asTypeOf` nothing
+
+
+case def _from_gval:
+    type(tp: T.Any, args: T.Any[], g: GVal) -> Maybe[T.Any]
+    case(tp, _, g if tp `defines` "__fromGVal__") = tp.__fromGVal__(g)
+    case(tp, _, g if tp in _CONVERSIONS) = _CONVERSIONS[tp](g)
+    case(tp, (a,), g if tp == Maybe) =
+        Just(nothing) if g.isNull else fromGVal(a, g).__fmap__(Just)
+    case(tp, (a,), g if tp in (list, _abc.Sequence, _abc.Iterable)) =
+        g.asList.__bind__(xs => _each_of(fromGVal$(a), [*xs]))
+    case(tp, args, g if tp is tuple) = g.asList.__bind__(xs => (
+        _each_of(fromGVal$(args[0]), tuple(xs)) if args[1:] == (...,)
+        else nothing if len(xs) != len(args)
+        else _each_of(a_x => fromGVal(*a_x), tuple(zip(args, xs)))
+    ))
+    case(tp, args, g) = _json_result(
+        fromJSON(tp[args if len(args) > 1 else args[0]] if args else tp, toJSON(g))
+    )
+
+
+case def _json_result:
+    type(result: T.Any) -> Maybe[T.Any]
+    case(Success(x)) = Just(x)
+    case(Error(_)) = nothing
+
+
+def fromGValEither[A](tp: TypeForm[A], g: GVal) -> Either[str, A] =
+    """
+    fromGValEither :: FromGVal m a => GVal m -> Either String a
+    """
+    maybe(Left("Conversion from GVal failed"), Right, fromGVal(tp, g))
+
+
+def fromGValM[A](tp: TypeForm[A], g: GVal) -> Monadic[A] =
+    """
+    fromGValM :: (MonadFail m, FromGVal m a) => GVal m -> m a
+    """
+    from prelude.base.classes import fail, pure
+    either(fail, pure, fromGValEither(tp, g))
+
+
+def _parts(g: GVal, names: str[], types: T.Any[]) -> Maybe[T.List[T.Any]] =
+    """The values at some keys, as some types."""
+    _each_of(
+        name_tp => (g ~! name_tp[0]).__bind__(fromGVal$(name_tp[1])),
+        list(zip(names, types)),
+    )
+
+
+def _to_day(g: GVal) -> Maybe[Day] =
+    _parts(g, ["year", "month", "day"], [int, int, int]).__fmap__(
+        ymd => fromGregorian(*ymd)
+    )
+
+
+def _to_time(g: GVal) -> Maybe[TimeOfDay] =
+    _parts(g, ["hours", "minutes", "seconds"], [int, int, Scientific]).__fmap__(
+        hms => TimeOfDay(hms[0], hms[1], scientificToPico(hms[2]))
+    )
+
+
+def _to_local_time(g: GVal) -> Maybe[LocalTime] =
+    day.__bind__(d => time.__fmap__(LocalTime$(d))) where:
+        own_day = _to_day(g)
+        own_time = _to_time(g)
+        day = own_day if isJust(own_day) else (g ~! "date").__bind__(_to_day)
+        time = own_time if isJust(own_time) else (g ~! "time").__bind__(_to_time)
+
+
+def _to_zone(g: GVal) -> Maybe[TimeZone] =
+    _parts(g, ["minutes", "summerOnly", "name"], [int, bool, str]).__fmap__(
+        parts => TimeZone(*parts)
+    )
+
+
+def _to_locale(g: GVal) -> TimeLocale =
+    """The locale that g describes, with English for what it leaves out."""
+    TimeLocale(**{
+        name: fromMaybe(
+            getattr(defaultTimeLocale, name), (g ~! name).__bind__(fromGVal$(tp))
+        )
+        for name, tp in _LOCALE_TYPES.items()
+    })
+
+
+_LOCALE_TYPES: T.Dict[str, T.Any] = {
+    "wDays": T.List[T.Tuple[str, str]],
+    "months": T.List[T.Tuple[str, str]],
+    "amPm": T.Tuple[str, str],
+    "dateTimeFmt": str,
+    "dateFmt": str,
+    "timeFmt": str,
+    "time12Fmt": str,
+    "knownTimeZones": T.List[TimeZone],
+}
+
+
+__all__ = [
+    "Arguments",
+    "asHashMap",
+    "dayToDict",
+    "dict",
+    "dict_of",
+    "fromFunction",
+    "fromGVal",
+    "fromGValEither",
+    "fromGValM",
+    "Function",
+    "gappend",
+    "gcons",
+    "GVal",
+    "isDict",
+    "isList",
+    "keys",
+    "list_",
+    "localTimeToDict",
+    "lookupIndex",
+    "lookupKey",
+    "lookupLoose",
+    "lookupLooseDef",
+    "marshalFunction",
+    "marshalGVal",
+    "marshalGValEx",
+    "matchFuncArgs",
+    "null",
+    "orderedDict",
+    "Pair",
+    "picoToScientific",
+    "scientificToPico",
+    "scientificToText",
+    "timeLocaleToDict",
+    "timeToDict",
+    "timeZoneToDict",
+    "toBoolean",
+    "toFunction",
+    "toGVal",
+    "toInt",
+    "toInt0",
+    "toIntDef",
+    "toInteger",
+    "toNumber",
+    "zonedTimeToDict",
+    (~>).__name__,
+    (~!).__name__,
+]

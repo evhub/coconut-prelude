@@ -1,0 +1,102 @@
+"""
+Text.LaTeX.Packages.Relsize (the HaTeX package): sizes relative to the one
+before.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    liftL,
+    OptArg,
+    TeXArg,
+    TeXComm,
+)
+from prelude.Text.LaTeX.Base.Render import rendertex
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: prelsize :: PackageName
+prelsize = "relsize"
+
+
+def relsize(steps: int) -> LaTeX =
+    """
+    relsize :: LaTeXC l => Int -> l
+    """
+    TeXComm("relsize", (FixArg(rendertex(steps)),))
+
+
+def _optional(steps: Maybe[int]) -> TeXArg[] = maybe(
+    (), n => (OptArg(rendertex(n)),), steps
+)
+
+
+def larger(steps: Maybe[int]) -> LaTeX =
+    """
+    larger :: LaTeXC l => Maybe Int -> l
+    """
+    TeXComm("larger", _optional(steps))
+
+
+def smaller(steps: Maybe[int]) -> LaTeX =
+    """
+    smaller :: LaTeXC l => Maybe Int -> l
+    """
+    TeXComm("smaller", _optional(steps))
+
+
+def relscale(scale: float) -> LaTeX =
+    """
+    relscale :: LaTeXC l => Float -> l
+    """
+    TeXComm("relscale", (FixArg(rendertex(scale)),))
+
+
+case def textlarger:
+    """
+    textlarger :: LaTeXC l => Maybe Int -> l -> l
+    """
+    type(steps: Maybe[int], *ls: Inline) -> LaTeX
+    type(steps: Maybe[int], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(steps, *ls) = liftL(
+        l => TeXComm("textlarger", (*_optional(steps), FixArg(l))), *ls
+    )
+
+
+case def textsmaller:
+    """
+    textsmaller :: LaTeXC l => Maybe Int -> l -> l
+    """
+    type(steps: Maybe[int], *ls: Inline) -> LaTeX
+    type(steps: Maybe[int], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(steps, *ls) = liftL(
+        l => TeXComm("textsmaller", (*_optional(steps), FixArg(l))), *ls
+    )
+
+
+case def textscale:
+    """
+    textscale :: LaTeXC l => Float -> l -> l
+    """
+    type(scale: float, *ls: Inline) -> LaTeX
+    type(scale: float, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(scale, *ls) = liftL(
+        l => TeXComm("textscale", (FixArg(rendertex(scale)), FixArg(l))), *ls
+    )
+
+
+__all__ = [
+    "larger",
+    "prelsize",
+    "relscale",
+    "relsize",
+    "smaller",
+    "textlarger",
+    "textscale",
+    "textsmaller",
+]

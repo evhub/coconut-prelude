@@ -1,0 +1,278 @@
+r"""
+Text.LaTeX.Base.Class (the HaTeX package): makes commands and environments
+that the package doesn't have.
+
+    render(comm1("heading", "One & ", emph("two")))
+    # '\\heading{One \\& \\emph{two}}'
+
+Everything that takes LaTeX takes strs (which are escaped), numbers, LaTeX,
+or actions that write LaTeX (LaTeXTs), which make it into an action too.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    LaTeXC,
+    OptArg,
+    TeXBraces,
+    TeXComm,
+    TeXCommS,
+    TeXEnv,
+    TeXRaw,
+    joined,
+    liftL,
+    liftListL,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: what can be inside of LaTeX, and what can be inside of an action that writes it
+type Inline = str | int | float | LaTeX
+type Inside = Inline | LaTeXT[T.Any, T.Any]
+
+
+class Command(T.Protocol):
+    """A function from what's inside to LaTeX, or to an action, if there are any inside."""
+
+    @T.overload
+    def __call__(self, *ls: Inline) -> LaTeX: ...  # type: ignore[reportOverlappingOverload]
+
+    @T.overload
+    def __call__(self, *ls: Inside) -> LaTeXT[T.Any, Unit]: ...
+
+    @T.overload
+    def __call__(self, *ls: Inline | LaTeXC) -> T.Any: ...
+
+
+class Command2(T.Protocol):
+    """The same, for two things."""
+
+    @T.overload
+    def __call__(self, l1: Inline, l2: Inline, /) -> LaTeX: ...  # type: ignore[reportOverlappingOverload]
+
+    @T.overload
+    def __call__(self, l1: Inside, l2: Inside, /) -> LaTeXT[T.Any, Unit]: ...
+
+    @T.overload
+    def __call__(self, l1: Inline | LaTeXC, l2: Inline | LaTeXC, /) -> T.Any: ...
+
+
+def fromLaTeX(l: Inline | LaTeXC) -> T.Any =
+    """
+    fromLaTeX :: LaTeXC l => LaTeX -> l
+    -- LaTeX from a str, a number, or LaTeX, which goes anywhere an action that writes
+    --  it does, such as at the end of a do block; an action stays as it is
+    """
+    toLaTeXC(l)
+
+
+case def liftL2:
+    """
+    liftL2 :: LaTeXC l => (LaTeX -> LaTeX -> LaTeX) -> l -> l -> l
+    """
+    type(func: (LaTeX, LaTeX) -> LaTeX, l1: Inline, l2: Inline) -> LaTeX
+    type(
+        func: (LaTeX, LaTeX) -> LaTeX,
+        l1: Inside,
+        l2: Inside,
+    ) -> LaTeXT[T.Any, Unit]
+    case(func, l1, l2) = liftLN(func, l1, l2)
+
+
+def liftLN(func: (...) -> LaTeX, *ls: Inside) -> T.Any =
+    """
+    liftL3, liftL4, ..., liftL9
+    -- a function of any number of pieces of LaTeX, for strs and actions too
+    """
+    liftListL(ls => func(*ls), ls)
+
+
+liftL3 = liftL4 = liftL5 = liftL6 = liftL7 = liftL8 = liftL9 = liftLN
+
+
+# Commands:
+
+
+def fixComm(name: str, ls: T.Any$[]) -> T.Any =
+    """
+    fixComm :: LaTeXC l => String -> [l] -> l
+    -- a command with these arguments, each in braces
+    """
+    liftListL(ls => TeXComm(name, tuple(map(FixArg, ls))), ls)
+
+
+def optFixComm(name: str, n: int, ls: T.Any$[]) -> T.Any =
+    """
+    optFixComm :: LaTeXC l => String -> Int -> [l] -> l
+    -- a command whose first n arguments are optional ones
+    """
+    liftListL(
+        ls => TeXComm(name, (*map(OptArg, ls[:n]), *map(FixArg, ls[n:]))), ls
+    )
+
+
+def comm0(name: str) -> LaTeX =
+    """
+    comm0 :: LaTeXC l => String -> l
+    -- a command without arguments, which is followed by {}
+    """
+    TeXComm(name, ())
+
+
+def commS(name: str) -> LaTeX =
+    r"""
+    commS :: LaTeXC l => String -> l
+    -- a command without arguments, and with nothing after it: commS("item ")
+    """
+    TeXCommS(name)
+
+
+case def comm1:
+    """
+    comm1 :: LaTeXC l => String -> l -> l
+    -- a command with one argument. (If you give it more than one thing, they
+    --  go one after the other)
+    """
+    type(name: str, *ls: Inline) -> LaTeX
+    type(name: str, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftL(l => TeXComm(name, (FixArg(l),)), *ls)
+
+
+def command(name: str) -> Command =
+    """comm1, as a function of only what's inside."""
+    T.cast(Command, comm1$(name))
+
+
+def commN(name: str, *ls: Inside) -> T.Any =
+    """
+    comm2, comm3, ..., comm9
+    -- a command with any number of arguments
+    """
+    fixComm(name, ls)
+
+
+comm2 = comm3 = comm4 = comm5 = comm6 = comm7 = comm8 = comm9 = commN
+
+
+def command2(name: str) -> Command2 =
+    """comm2, as a function of only the arguments."""
+    T.cast(Command2, commN$(name))
+
+
+# Environments:
+
+
+def fixEnv(name: str, args: T.Any[], *ls: Inside) -> T.Any =
+    """
+    fixEnv :: LaTeXC l => String -> [l] -> l -> l
+    -- an environment with these arguments, each in braces, and whatever else in it
+    """
+    liftListL(
+        ls => TeXEnv(
+            name, tuple(map(FixArg, ls[: len(args)])), joined(ls[len(args) :])
+        ),
+        (*args, *ls),
+    )
+
+
+case def env0:
+    """
+    env0 :: LaTeXC l => String -> l -> l
+    -- an environment without arguments
+    """
+    type(name: str, *ls: Inline) -> LaTeX
+    type(name: str, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftL(TeXEnv$(name, ()), *ls)
+
+
+def environment(name: str) -> Command =
+    """env0, as a function of only what's inside."""
+    T.cast(Command, env0$(name))
+
+
+def envN(name: str, *ls: Inside) -> T.Any =
+    """
+    env1, env2, ..., env9
+    -- an environment with any number of arguments, before the last thing, which is inside
+    """
+    fixEnv(name, ls[:-1], ls[-1])
+
+
+env1 = env2 = env3 = env4 = env5 = env6 = env7 = env8 = env9 = envN
+
+
+# Other pieces:
+
+
+#: braces :: LaTeXC l => l -> l -- something in braces, which aren't shown
+braces: Command = T.cast(Command, liftL$(TeXBraces))
+
+#: squareBraces :: LaTeXC l => l -> l
+squareBraces: Command = T.cast(
+    Command, liftL$(l => joined([TeXRaw("["), l, TeXRaw("]")]))
+)
+
+
+def raw(text: str) -> LaTeX =
+    """
+    raw :: LaTeXC l => Text -> l
+    -- text that's LaTeX already, so that it isn't escaped
+    """
+    TeXRaw(text)
+
+
+__all__ = [
+    "braces",
+    "comm0",
+    "comm1",
+    "comm2",
+    "comm3",
+    "comm4",
+    "comm5",
+    "comm6",
+    "comm7",
+    "comm8",
+    "comm9",
+    "Command",
+    "command",
+    "command2",
+    "Command2",
+    "commN",
+    "commS",
+    "env0",
+    "env1",
+    "env2",
+    "env3",
+    "env4",
+    "env5",
+    "env6",
+    "env7",
+    "env8",
+    "env9",
+    "environment",
+    "envN",
+    "fixComm",
+    "fixEnv",
+    "fromLaTeX",
+    "Inline",
+    "Inside",
+    "LaTeXC",
+    "liftL",
+    "liftL2",
+    "liftL3",
+    "liftL4",
+    "liftL5",
+    "liftL6",
+    "liftL7",
+    "liftL8",
+    "liftL9",
+    "liftListL",
+    "liftLN",
+    "optFixComm",
+    "raw",
+    "squareBraces",
+]

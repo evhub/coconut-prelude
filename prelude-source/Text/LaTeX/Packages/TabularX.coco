@@ -1,0 +1,56 @@
+"""
+Text.LaTeX.Packages.TabularX (the HaTeX package): tables that are as wide as
+you like, by way of columns that are NameColumn("X").
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    liftL,
+    Measure,
+    OptArg,
+    TeXEnv,
+    TeXRaw,
+)
+from prelude.Text.LaTeX.Base.Render import renderAppend, rendertex
+from prelude.Text.LaTeX.Base.Types import Pos, TableSpec
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: tabularxp :: PackageName
+tabularxp = "tabularx"
+
+
+case def tabularx:
+    """
+    tabularx :: LaTeXC l => Measure -> Maybe Pos -> [TableSpec] -> l -> l
+    """
+    type(width: Measure, pos: Maybe[Pos], specs: TableSpec[], *ls: Inline) -> LaTeX
+    type(
+        width: Measure,
+        pos: Maybe[Pos],
+        specs: TableSpec[],
+        *ls: Inside,
+    ) -> LaTeXT[T.Any, Unit]
+    case(width, pos, specs, *ls) = liftL(
+        TeXEnv$(
+            "tabularx",
+            (
+                FixArg(rendertex(width)),
+                *maybe((), p => (OptArg(rendertex(p)),), pos),
+                FixArg(TeXRaw(renderAppend(specs))),
+            ),
+        ),
+        *ls,
+    )
+
+
+__all__ = [
+    "tabularx",
+    "tabularxp",
+]

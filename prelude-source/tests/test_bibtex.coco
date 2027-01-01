@@ -1,0 +1,60 @@
+"""Tests for Text.BibTeX (the bibtex package)."""
+
+from prelude import Left, Right
+import prelude.Text.BibTeX.Format as Format
+from prelude.Text.BibTeX.Entry import *  # NOQA (all of it is tested)
+from prelude.Text.BibTeX.Parse import *  # NOQA (all of it is tested)
+from prelude.Text.Parsec import eof, parse
+from prelude.base.classes import seqM
+
+
+_SOURCE = r"""
+This file has some references.
+
+@book{sicp,
+  author = {Harold Abelson and Gerald Jay Sussman and Julie Sussman},
+  title = "Structure and {Interpretation of \LaTeX{} \& Programs}",
+  year = 1996 ,
+  month = jul,
+}
+And another:
+@Misc{x:y-1.0,Note={}}
+"""
+
+_ENTRIES = [
+    Entry("book", "sicp", [
+        ("author", "Harold Abelson and Gerald Jay Sussman and Julie Sussman"),
+        ("title", r"Structure and {Interpretation of \LaTeX{} \& Programs}"),
+        ("year", "1996"),
+        ("month", "jul"),
+    ]),
+    Entry("Misc", "x:y-1.0", [("Note", "")]),
+]
+
+
+def test_parse():
+    assert parse(file, "", _SOURCE) == Right(_ENTRIES)
+    assert parse(file, "", "nothing") == Right([])
+    assert parse(file, "", "@book{a, b}") `isinstance` Left
+    assert parse(skippingLeadingSpace(value), "", "  {a b}") == Right("a b")
+    assert parse(seqM(skippingSpace(comment), eof), "", "abc  ") == Right(())
+
+
+def test_format_gives_what_is_parsed():
+    assert Format.entry(_ENTRIES[1]) == "@Misc{x:y-1.0,\n  Note = {},\n}\n"
+    assert parse(file, "", "\n".join(map(Format.entry, _ENTRIES))) == Right(_ENTRIES)
+
+
+def test_lists():
+    assert splitAuthorList("A B  and C and D E") == ["A B", "C", "D E"]
+    assert splitAuthorList(Format.authorList(["A B", "C"])) == ["A B", "C"]
+    assert splitCommaSepList(Format.commaSepList(["a", "b c"])) == ["a", "b c"]
+    assert splitSepList(";", "a; b") == ["a", "b"]
+    assert [Format.enumerate(xs) for xs in ([], ["a"], ["a", "b"], ["a", "b", "c"])] == [
+        "", "a", "a and b", "a, b and c",
+    ]
+
+
+def test_entries():
+    assert flipName("Lovelace, Ada") == "Ada Lovelace"
+    assert lowerCaseFieldNames(_ENTRIES[1]).fields == [("note", "")]

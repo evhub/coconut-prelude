@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1f08a5ec
+# __coconut_hash__ = 0x9a9da193
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Args.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -541,7 +541,7 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [  #234 (line in Coconut 
     _flag(  #300 (line in Coconut source)
         "l",  #301 (line in Coconut source)
         ["lint",],  #302 (line in Coconut source)
-        _coconut.operator.methodcaller("_replace", shakeLint=Just(LintBasic())),  #303 (line in Coconut source)
+        ((lambda _coconut_obj: _coconut_obj._replace(shakeLint=Just(LintBasic()))) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", shakeLint=Just(LintBasic()))),  #303 (line in Coconut source)
         "Perform limited validation after the run."),  #304 (line in Coconut source)
     _required(  #306 (line in Coconut source)
         "",  #307 (line in Coconut source)
@@ -599,7 +599,7 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [  #234 (line in Coconut 
         lambda x: lambda opts: opts._replace(  #368 (line in Coconut source)
             shakeReport=(*opts.shakeReport, fromMaybe("report.json", x))),  #369 (line in Coconut source)
         "Write out profiling information [to report.json]."),  #371 (line in Coconut source)
-    _flag("", ["no-reports",], _coconut.operator.methodcaller("_replace", shakeReport=()), "Turn off --report."),  #373 (line in Coconut source)
+    _flag("", ["no-reports",], ((lambda _coconut_obj: _coconut_obj._replace(shakeReport=())) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", shakeReport=())), "Turn off --report."),  #373 (line in Coconut source)
     _required(  #374 (line in Coconut source)
         "",  #375 (line in Coconut source)
         ["rule-version",],  #376 (line in Coconut source)
@@ -619,7 +619,7 @@ shakeOptDescrs: T.List[Option[Either[str, _Change]]] = [  #234 (line in Coconut 
         ["share-symlink",],  #393 (line in Coconut source)
         ((lambda _coconut_obj: _coconut_obj._replace(shakeSymlink=True)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", shakeSymlink=True)),  #394 (line in Coconut source)
         "Symlink files into the cache."),  #395 (line in Coconut source)
-    _flag("s", ["silent",], _coconut.operator.methodcaller("_replace", shakeVerbosity=Silent()), "Don't print anything."),  #397 (line in Coconut source)
+    _flag("s", ["silent",], ((lambda _coconut_obj: _coconut_obj._replace(shakeVerbosity=Silent())) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", shakeVerbosity=Silent())), "Don't print anything."),  #397 (line in Coconut source)
     _flag(  #398 (line in Coconut source)
         "S", ["no-keep-going", "stop"], ((lambda _coconut_obj: _coconut_obj._replace(shakeStaunch=False)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", shakeStaunch=False)), "Turns off -k."),  #399 (line in Coconut source)
     _optional_number(  #401 (line in Coconut source)

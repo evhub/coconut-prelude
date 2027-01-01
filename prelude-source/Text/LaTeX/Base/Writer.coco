@@ -1,0 +1,228 @@
+"""
+Text.LaTeX.Base.Writer (the HaTeX package): a monad that writes LaTeX, so
+that do notation can put it together.
+
+    @do
+    async def body() -> LaTeXT[IO, Unit]:
+        await section("Hello")
+        await fromLaTeX("It's ")
+        now = await liftIO(getCurrentTime)
+        return textell(texttt(show(now)))
+
+What the functions of this package give is LaTeX, which await writes, in a
+LaTeXT or any transformer over one; given an action, as in document(body()),
+they give an action.
+"""
+
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.classes import (
+    \fmap,
+    \lift,
+    Mempty,
+    Pure,
+    asActionOf,
+    liftA2,
+    mappend,
+    pure,
+)
+from prelude.base.foldable import traverse
+from prelude.base.types import Unit
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, tell
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Text.LaTeX.Base.Internal import (
+    LaTeX,
+    LaTeXC,
+    TeXEmpty,
+    joined,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Render import rendertex
+from prelude.Text.LaTeX.Base.Warnings import \Warning, check, checkAll
+
+
+class _Pieces(Rope):
+    """LaTeX that's put together when all of it has been written."""
+    _empty = TeXEmpty()
+
+    def build(self) -> T.Any = joined(self.chunks())
+
+
+data LaTeXT[M, A](unwrapLaTeXT: WriterT[_Pieces, M, A]) from LaTeXC, TransNewtype[A]:
+    """
+    newtype LaTeXT m a = LaTeXT {unwrapLaTeXT :: WriterT LaTeX m a}
+    -- an action of the monad m that writes LaTeX too: a MonadTrans, MonadIO,
+    --  and LaTeXC, and a Monoid if its result is one
+    """
+    @staticmethod
+    def __fromLaTeX__(l: LaTeX) -> LaTeXT[T.Any, Unit] = textell(l)
+
+    @staticmethod
+    def __fromString__(s: str) -> LaTeXT[T.Any, Unit] = textell(s)
+
+    @staticmethod
+    def __liftListL__(
+        func: LaTeX[] -> LaTeX,
+        ls: T.Any[],
+    ) -> LaTeXT[T.Any, Unit] = traverse(extractLaTeX_, ls).__bind__(textell <.. func)
+
+    def __mappend__(self, other: T.Any) -> LaTeXT[M, T.Any] = liftA2(
+        mappend, self, asLaTeXT(other)
+    )
+
+    @staticmethod
+    def __mempty__() -> LaTeXT[T.Any, Unit] = textell(TeXEmpty())
+
+    def __repr__(self) -> str =
+        """What's written, if that doesn't need another monad's effects."""
+        match self.unwrapLaTeXT.action:
+            case Pure(_) = f"<LaTeXT {execLaTeXM(self)!r}>"
+            case _ = "<LaTeXT>"
+
+
+#: type LaTeXT_ m = LaTeXT m ()
+type LaTeXT_[M] = LaTeXT[M, Unit]
+
+#: type LaTeXM = LaTeXT Identity
+type LaTeXM[A] = LaTeXT[Identity, A]
+
+
+def asLaTeXT(m: T.Any) -> LaTeXT[T.Any, T.Any] =
+    """
+    asLaTeXT :: LaTeXT m a -> LaTeXT m a
+    -- turns LaTeX, strs, and placeholders like pure(x) and lift(m) into LaTeXTs
+    """
+    T.cast(T.Any, toLaTeXC(m)) `asActionOf` _null
+
+
+_null: LaTeXT[T.Any, T.Any] = LaTeXT(WriterT(pure((None, _Pieces(TeXEmpty())))))
+
+
+case def _written:
+    """Everything that a LaTeXT wrote."""
+    type(w: T.Any) -> LaTeX
+    case(Mempty()) = TeXEmpty()
+    case(w) = w.build()
+
+
+def runLaTeXT(m: T.Any) -> T.Any =
+    """
+    runLaTeXT :: LaTeXT m a -> m (a, LaTeX)
+    """
+    fmap((def ((a, w)) => (a, _written(w))), runWriterT(asLaTeXT(m).unwrapLaTeXT))
+
+
+def execLaTeXT(m: T.Any) -> T.Any =
+    """
+    execLaTeXT :: Monad m => LaTeXT m a -> m LaTeX
+    """
+    fmap(.[1], runLaTeXT(m))
+
+
+def runLaTeXM(m: T.Any) -> (T.Any; LaTeX) =
+    """
+    runLaTeXM :: LaTeXM a -> (a, LaTeX)
+    """
+    runIdentity(runLaTeXT(m))
+
+
+def execLaTeXM(m: T.Any) -> LaTeX =
+    """
+    execLaTeXM :: LaTeXM a -> LaTeX
+    """
+    runIdentity(execLaTeXT(m))
+
+
+def execLaTeXTWarn(m: T.Any) -> T.Any =
+    """
+    execLaTeXTWarn :: Monad m => LaTeXT m a -> m (LaTeX, [Warning])
+    -- with what might be wrong in it
+    """
+    fmap(_with_warnings, execLaTeXT(m))
+
+
+def _with_warnings(l: LaTeX) -> (LaTeX; \Warning[]) = (l, check(checkAll, l))
+
+
+def extractLaTeX[M, A](m: LaTeXT[M, A]) -> LaTeXT[M, (A; LaTeX)] =
+    """
+    extractLaTeX :: Monad m => LaTeXT m a -> LaTeXT m (a, LaTeX)
+    -- runs an action, and gives what it would have written
+    """
+    lift(runLaTeXT(m)) `asActionOf` _null
+
+
+def extractLaTeX_[M](m: LaTeXT[M, T.Any]) -> LaTeXT[M, LaTeX] =
+    """
+    extractLaTeX_ :: Monad m => LaTeXT m a -> LaTeXT m LaTeX
+    """
+    extractLaTeX(asLaTeXT(m)).__fmap__(.[1])
+
+
+def textell(l: str | LaTeX) -> LaTeXT[T.Any, Unit] =
+    """
+    textell :: Monad m => LaTeX -> LaTeXT m ()
+    -- writes LaTeX, or a str
+    """
+    LaTeXT(tell(_Pieces(toLaTeXC(l))))
+
+
+def liftFun[M, A](func: LaTeX -> LaTeX, m: LaTeXT[M, A]) -> LaTeXT[M, A] =
+    """
+    liftFun :: Monad m => (LaTeX -> LaTeX) -> LaTeXT m a -> LaTeXT m a
+    -- changes what an action writes
+    """
+    extractLaTeX(asLaTeXT(m)).__bind__(
+        def ((a, l)) => textell(func(l)).__fmap__(const(a))
+    )
+
+
+def liftOp[M, B](
+    op: (LaTeX, LaTeX) -> LaTeX,
+    m: LaTeXT[M, T.Any],
+    n: LaTeXT[M, B],
+) -> LaTeXT[M, B] =
+    """
+    liftOp :: Monad m => (LaTeX -> LaTeX -> LaTeX) -> LaTeXT m a -> LaTeXT m b -> LaTeXT m b
+    """
+    extractLaTeX_(m).__bind__(l => liftFun(op$(l), n))
+
+
+def mapLaTeXT(func: T.Any -> T.Any, m: LaTeXT[T.Any, T.Any]) -> LaTeXT[T.Any, T.Any] =
+    """
+    mapLaTeXT :: (m (a, LaTeX) -> m (a, LaTeX)) -> LaTeXT m a -> LaTeXT m a
+    """
+    LaTeXT(
+        WriterT(
+            fmap((def ((a, l)) => (a, _Pieces(l))), func(runLaTeXT(m)))
+        )
+    )
+
+
+def rendertexM(x: T.Any) -> LaTeXT[T.Any, Unit] =
+    """
+    rendertexM :: (Render a, Monad m) => a -> LaTeXT m ()
+    """
+    textell(rendertex(x))
+
+
+__all__ = [
+    "asLaTeXT",
+    "execLaTeXM",
+    "execLaTeXT",
+    "execLaTeXTWarn",
+    "extractLaTeX",
+    "extractLaTeX_",
+    "LaTeXM",
+    "LaTeXT",
+    "LaTeXT_",
+    "liftFun",
+    "liftOp",
+    "mapLaTeXT",
+    "rendertexM",
+    "runLaTeXM",
+    "runLaTeXT",
+    "textell",
+]

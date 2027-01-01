@@ -1,0 +1,200 @@
+"""
+Text.Ginger.AST: what templates are made of. Every statement and expression
+has an annotation, which for a parsed template is its SourcePos; fmap changes
+the annotations.
+"""
+
+from prelude.base.deriving import deriving, Functor
+from prelude.base.types import Maybe, nothing
+from prelude.Data.Scientific import Scientific
+from prelude.Text.Ginger.Html import Html
+
+type VarName = str
+
+
+@deriving(Functor)
+union Expression[A]:
+    """
+    data Expression a
+    """
+    #: a string: "foobar"
+    data StringLiteralE(at: A, text: str)
+    #: a number: 123.4
+    data NumberLiteralE(at: A, number: Scientific)
+    #: true or false
+    data BoolLiteralE(at: A, truth: bool)
+    #: null
+    data NullLiteralE(at: A)
+    #: a variable: foobar
+    data VarE(at: A, name: str)
+    #: [expr, expr, expr]
+    data ListE(at: A, items: Expression[A][])
+    #: {expr: expr, expr: expr}
+    data ObjectE(at: A, pairs: (Expression[A]; Expression[A])[])
+    #: foo[bar], and foo.bar
+    data MemberLookupE(at: A, base: Expression[A], member: Expression[A])
+    #: foo(bar=baz, quux)
+    data CallE(at: A, func: Expression[A], args: (Maybe[str]; Expression[A])[])
+    #: (foo, bar) -> expr
+    data LambdaE(at: A, params: str[], body: Expression[A])
+
+    #: cond ? expr : expr, and expr if cond else expr
+    data TernaryE(
+        at: A,
+        condition: Expression[A],
+        yes: Expression[A],
+        no: Expression[A],
+    )
+
+    #: do { statement; }
+    data DoE(at: A, statement: Statement[A])
+
+
+@deriving(Functor)
+union Statement[A]:
+    """
+    data Statement a
+    """
+    #: a sequence of statements
+    data MultiS(at: A, statements: Statement[A][])
+    #: a statement whose variables are its own
+    data ScopedS(at: A, statement: Statement[A])
+    #: a statement whose lines are indented by the value of an expression
+    data IndentS(at: A, indentation: Expression[A], statement: Statement[A])
+    #: text outside of any tag
+    data LiteralS(at: A, text: Html)
+    #: {{ expression }}
+    data InterpolationS(at: A, expression: Expression[A])
+    #: an expression whose value isn't used
+    data ExpressionS(at: A, expression: Expression[A])
+    #: {% if expression %}statement{% else %}statement{% endif %}
+    data IfS(at: A, condition: Expression[A], yes: Statement[A], no: Statement[A])
+
+    #: {% switch expression %}{% case expression %}statement{% endcase %}...{% endswitch %}
+    data SwitchS(
+        at: A,
+        pivot: Expression[A],
+        cases: (Expression[A]; Statement[A])[],
+        default: Statement[A],
+    )
+
+    #: {% for index, name in expression %}statement{% endfor %}
+    data ForS(
+        at: A,
+        index: Maybe[str],
+        name: str,
+        iteree: Expression[A],
+        statement: Statement[A],
+    )
+
+    #: {% set name = expression %}
+    data SetVarS(at: A, name: str, value: Expression[A])
+    #: {% macro name(args) %}statement{% endmacro %}
+    data DefMacroS(at: A, name: str, macro: Macro[A])
+    #: a block, by its name
+    data BlockRefS(at: A, name: str)
+    #: {% include "template" %}
+    data PreprocessedIncludeS(at: A, template: Template[A])
+    #: nothing
+    data NullS(at: A)
+
+    #: {% try %}statement{% catch %}statement{% finally %}statement{% endtry %}
+    data TryCatchS(
+        at: A,
+        tried: Statement[A],
+        catches: CatchBlock[A][],
+        last: Statement[A],
+    )
+
+
+@deriving(Functor)
+data CatchBlock[A](
+    catchWhat: Maybe[str],
+    catchCaptureAs: Maybe[str],
+    catchBody: Statement[A],
+):
+    """
+    data CatchBlock a = Catch
+    -- what kind of error to catch (any, if there isn't one), a variable to
+    --  put it in, and what to do then
+    """
+
+
+@deriving(Functor)
+data Macro[A](macroArgs: str[], macroBody: Statement[A]):
+    """
+    data Macro a
+    """
+
+
+@deriving(Functor)
+data Block[A](blockBody: Statement[A]):
+    """
+    data Block a
+    """
+
+
+@deriving(Functor)
+data Template[A](
+    templateBody: Statement[A],
+    templateBlocks: frozendict[str, Block[A]] = fd{},
+    templateParent: Maybe[Template[A]] = nothing,
+):
+    """
+    data Template a
+    -- a template's statements and its blocks, which replace those of the
+    --  same names in the template that it extends
+    """
+
+
+def annotation[A](
+    x: Expression[A] | Statement[A] | Block[A] | Macro[A] | Template[A],
+) -> A =
+    """
+    annotation :: Annotated f => f p -> p
+    """
+    (
+        annotation(x.blockBody) if x `isinstance` Block
+        else annotation(x.macroBody) if x `isinstance` Macro
+        else annotation(x.templateBody) if x `isinstance` Template
+        else x.at
+    )
+
+
+__all__ = [
+    "annotation",
+    "Block",
+    "BlockRefS",
+    "BoolLiteralE",
+    "CallE",
+    "CatchBlock",
+    "DefMacroS",
+    "DoE",
+    "Expression",
+    "ExpressionS",
+    "ForS",
+    "IfS",
+    "IndentS",
+    "InterpolationS",
+    "LambdaE",
+    "ListE",
+    "LiteralS",
+    "Macro",
+    "MemberLookupE",
+    "MultiS",
+    "NullLiteralE",
+    "NullS",
+    "NumberLiteralE",
+    "ObjectE",
+    "PreprocessedIncludeS",
+    "ScopedS",
+    "SetVarS",
+    "Statement",
+    "StringLiteralE",
+    "SwitchS",
+    "Template",
+    "TernaryE",
+    "TryCatchS",
+    "VarE",
+    "VarName",
+]

@@ -1,0 +1,272 @@
+"""
+Text.Ginger.Optimizer: templates that do less when they run, since what's
+always the same is worked out ahead of time.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Just, Maybe, maybe, nothing, Right
+from prelude.Data.Aeson import Bool
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Generics.Uniplate import universeBi
+from prelude.Data.Maybe import fromMaybe, isJust
+from prelude.Text.Ginger.AST import (
+    Block, BoolLiteralE, CallE, CatchBlock, DefMacroS, DoE, Expression, ExpressionS,
+    ForS, IfS, IndentS, InterpolationS, LambdaE, ListE, LiteralS, Macro,
+    MemberLookupE, MultiS, NullLiteralE, NullS, NumberLiteralE, ObjectE,
+    PreprocessedIncludeS, ScopedS, SetVarS, Statement, StringLiteralE, SwitchS,
+    Template, TernaryE, TryCatchS, VarE,
+)
+from prelude.Text.Ginger.GVal import _each_of, GVal, null, scientificToText
+from prelude.Text.Ginger.Html import Html, html
+from prelude.Text.Ginger.Run import _starting, runExpression
+from prelude.Text.Ginger.Run.Type import (
+    _Pure,  # NOQA (private)
+    _Throwing,  # NOQA (private)
+    GingerContext,
+    runRun,
+)
+
+type _Expr = Expression[T.Any]
+type _Stmt = Statement[T.Any]
+type _Names = T.AbstractSet[str]
+
+
+def optimize[A: (Template, Statement, Expression, Block, Macro)](x: A) -> A =
+    """
+    optimize :: Optimizable a => a -> a
+    -- a template (or a part of one) that does the same
+    """
+    _optimized(_assigned(x), x)
+
+
+def _assigned(x: T.Any) -> _Names =
+    """
+    The variables that a template sets, whose values aren't the functions that
+    they're usually the names of.
+    """
+    {
+        *(name for s in universeBi(T.cast(T.Any, Statement), x) for name in _set_by(s)),
+        *(
+            name for e in universeBi(T.cast(T.Any, Expression), x)
+            if e `isinstance` LambdaE for name in e.params
+        ),
+    }
+
+
+case def _set_by:
+    type(statement: _Stmt) -> str[]
+    case(SetVarS(_, name, _)) = [name]
+    case(DefMacroS(_, name, Macro(params, _))) = [name, *params, "varargs", "kwargs"]
+    case(ForS(_, index, name, _, _)) = [name, "loop", *maybe([], i => [i], index)]
+    case(TryCatchS(_, _, catches, _)) = [
+        name for c in catches for name in maybe([], n => [n], c.catchCaptureAs)
+    ]
+    case(_) = []
+
+
+case def _optimized:
+    """Any part of a template, given the variables that something in it sets."""
+    type(names: _Names, x: T.Any) -> T.Any
+    case(names, Template(body, blocks, parent)) = Template(
+        _optimized(names, body),
+        {name: _optimized(names, b) for name, b in blocks.items()} |> frozendict,
+        parent.__fmap__(_optimized$(names)),
+    )
+    case(names, Block(body)) = Block(_optimized(names, body))
+    case(names, Macro(params, body)) = Macro(params, _optimized(names, body))
+    case(names, CatchBlock(what, name, body)) = CatchBlock(
+        what, name, _optimized(names, body)
+    )
+    case(names, x `isinstance` Statement) = _statement(names, x)
+    case(names, x `isinstance` Expression) = _expression(names, x)
+
+
+case def _statement:
+    type(names: _Names, statement: _Stmt) -> _Stmt
+    case(names, MultiS(at, statements)) = _joined(at, [
+        s for s in map(_optimized$(names), statements) if not s `isinstance` NullS
+    ])
+    case(names, ScopedS(at, body)) = ScopedS(at, _optimized(names, body))
+    case(names, IndentS(at, expr, body)) = IndentS(
+        at, _optimized(names, expr), _optimized(names, body)
+    )
+    case(names, InterpolationS(at, expr)) = InterpolationS(at, _optimized(names, expr))
+    case(names, ExpressionS(at, expr)) = ExpressionS(at, _optimized(names, expr))
+    case(names, IfS(at, condition, yes, no)) = maybe(
+        IfS(at, test, _optimized(names, yes), _optimized(names, no)),
+        x => _optimized(names, yes if x.asBoolean else no),
+        _evaluated(names, test),
+    ) where:
+        test = _optimized(names, condition)
+    case(names, SwitchS(at, pivot, cases, default)) = SwitchS(
+        at,
+        _optimized(names, pivot),
+        [(_optimized(names, x), _optimized(names, body)) for x, body in cases],
+        _optimized(names, default),
+    )
+    case(names, ForS(at, index, name, iteree, body)) = ForS(
+        at, index, name, _optimized(names, iteree), _optimized(names, body)
+    )
+    case(names, SetVarS(at, name, expr)) = SetVarS(at, name, _optimized(names, expr))
+    case(names, DefMacroS(at, name, macro)) = DefMacroS(
+        at, name, _optimized(names, macro)
+    )
+    case(names, PreprocessedIncludeS(at, template)) = PreprocessedIncludeS(
+        at, _optimized(names, template)
+    )
+    case(names, TryCatchS(at, tried, catches, last)) = TryCatchS(
+        at,
+        _optimized(names, tried),
+        [*map(_optimized$(names), catches)],
+        _optimized(names, last),
+    )
+    case(_, statement) = statement
+
+
+case def _joined:
+    """Several statements, where literals that follow each other are one."""
+    type(at: T.Any, statements: _Stmt[]) -> _Stmt
+    case(at, statements) = (
+        NullS(at) if not merged
+        else merged[0] if len(merged) == 1
+        else MultiS(at, merged)
+    ) where:
+        merged = reduce(_add_statement, statements, ())
+
+
+case def _add_statement:
+    type(done: T.Tuple[_Stmt, ...], statement: _Stmt) -> T.Tuple[_Stmt, ...]
+    case((*before, LiteralS(at, text)), LiteralS(_, more)) = (
+        *before, LiteralS(at, Html(text.unHtml + more.unHtml))
+    )
+    case(done, statement) = (*done, statement)
+
+
+def _expression(names: _Names, expr: _Expr) -> _Expr =
+    """An expression, as a literal if it's always the same."""
+    maybe(
+        inside,
+        x => fromMaybe(inside, gvalToExpression(expr.at, x)),
+        _evaluated(names, inside),
+    ) where:
+        inside = _subexpressions(names, expr)
+
+
+case def _subexpressions:
+    type(names: _Names, expr: _Expr) -> _Expr
+    case(names, ListE(at, xs)) = ListE(at, [*map(_optimized$(names), xs)])
+    case(names, ObjectE(at, pairs)) = ObjectE(at, [
+        (_optimized(names, key), _optimized(names, x)) for key, x in pairs
+    ])
+    case(names, MemberLookupE(at, base, member)) = MemberLookupE(
+        at, _optimized(names, base), _optimized(names, member)
+    )
+    case(names, CallE(at, func, args)) = CallE(
+        at, _optimized(names, func), [(name, _optimized(names, x)) for name, x in args]
+    )
+    case(names, LambdaE(at, params, body)) = LambdaE(at, params, _optimized(names, body))
+    case(names, TernaryE(at, condition, yes, no)) = maybe(
+        TernaryE(at, test, _optimized(names, yes), _optimized(names, no)),
+        x => _optimized(names, yes if x.asBoolean else no),
+        _evaluated(names, test),
+    ) where:
+        test = _optimized(names, condition)
+    case(names, DoE(at, statement)) = DoE(at, _optimized(names, statement))
+    case(_, expr) = expr
+
+
+#: the functions whose results are always the same for the same arguments
+_PURE = {
+    "raw", "abs", "any", "all", "capitalize", "ceil", "center", "concat",
+    "contains", "default", "dictsort", "difference", "e", "equals", "escape",
+    "filesizeformat", "filter", "floor", "format", "greater", "greaterEquals", "int",
+    "int_ratio", "iterable", "length", "less", "lessEquals", "modulo", "nequals", "num",
+    "product", "ratio", "replace", "round", "show", "slice", "sort", "str", "sum",
+    "truncate", "urlencode",
+}
+
+
+case def _is_constant:
+    """Whether an expression has nothing in it that could be different."""
+    type(names: _Names, expr: _Expr) -> bool
+    case(
+        _,
+        class StringLiteralE()
+        or class NumberLiteralE()
+        or class BoolLiteralE()
+        or class NullLiteralE(),
+    ) = True
+    case(names, ListE(_, xs)) = all(map(_is_constant$(names), xs))
+    case(names, ObjectE(_, pairs)) = all(
+        _is_constant(names, key) and _is_constant(names, x) for key, x in pairs
+    )
+    case(names, MemberLookupE(_, base, member)) = (
+        _is_constant(names, base) and _is_constant(names, member)
+    )
+    case(names, TernaryE(_, condition, yes, no)) = all(
+        map(_is_constant$(names), (condition, yes, no))
+    )
+    case(names, CallE(_, VarE(_, name), args)) = (
+        name in _PURE and name not in names
+        and all(_is_constant(names, x) for _, x in args)
+    )
+    case(_, _) = False
+
+
+_CONTEXT: GingerContext[T.Any] = GingerContext(
+    const(_Pure(null)), const(_Pure(())), _Throwing, ident
+)
+
+
+def _evaluated(names: _Names, expr: _Expr) -> Maybe[GVal] =
+    """
+    What an expression is, if it's always the same. One that has an error, or a
+    warning, is left alone, so that it still has that when it runs.
+    """
+    nothing if not _is_constant(names, expr) else (
+        Just(result.x) if result `isinstance` Right else nothing
+    ) where:
+        def run() -> T.Any = (runRun(
+            runExpression(expr),
+            _starting(Template(NullS(expr.at)))._replace(rsContext=_CONTEXT),
+        ) `asTypeOf` Identity(())).runIdentity[0]
+
+        result = run() if _is_constant(names, expr) else None
+
+
+case def gvalToExpression:
+    """
+    gvalToExpression :: a -> GVal m -> Maybe (Expression a)
+    -- a literal of a value, if it has one
+    """
+    type(at: T.Any, x: GVal) -> Maybe[_Expr]
+    case(at, x if x.isNull) = Just(NullLiteralE(at))
+    case(at, x if x.asJSON `isinstance` Just) = (
+        Just(BoolLiteralE(at, x.asBoolean)) if x.asJSON.x `isinstance` Bool else nothing
+    )
+    case(_, x if isJust(x.asFunction)) = nothing
+    case(at, x if x.asDictItems `isinstance` Just) = _each_of(
+        pair => gvalToExpression(at, pair[1]).__fmap__(
+            (,)$(StringLiteralE(at, pair[0]))
+        ),
+        [*x.asDictItems.x],
+    ).__fmap__(pairs => ObjectE(at, pairs))
+    case(at, x if x.asList `isinstance` Just) = _each_of(
+        gvalToExpression$(at), [*x.asList.x]
+    ).__fmap__(xs => ListE(at, xs))
+    case(_, x if x.asHtml != html(x.asText)) = nothing
+    case(
+        at,
+        x,
+        if x.asNumber `isinstance` Just
+        and scientificToText(x.asNumber.x) == x.asText
+    ) = Just(NumberLiteralE(at, x.asNumber.x))
+    case(at, x) = Just(StringLiteralE(at, x.asText))
+
+
+__all__ = [
+    "gvalToExpression",
+    "optimize",
+]

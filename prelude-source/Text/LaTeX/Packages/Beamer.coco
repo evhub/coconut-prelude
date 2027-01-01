@@ -1,0 +1,283 @@
+"""
+Text.LaTeX.Packages.Beamer (the HaTeX package): slides.
+
+    documentclass([], beamer) <> usetheme(CambridgeUS()) <> document(
+        frame(frametitle("One"), "Here comes ", alert([FromSlide(2)], "the point!")),
+    )
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Text.LaTeX.Base.Class import comm0, command, environment, Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    joined,
+    LaTeX,
+    liftL,
+    liftListL,
+    MSymArg,
+    TeXComm,
+    TeXEnv,
+    TeXRaw,
+)
+from prelude.Text.LaTeX.Base.Render import render, renderCommas, rendertex
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: beamer :: ClassName
+beamer = "beamer"
+
+#: frame, overprint :: LaTeXC l => l -> l
+frame = environment("frame")
+overprint = environment("overprint")
+
+#: frametitle, framesubtitle :: LaTeXC l => l -> l
+frametitle = command("frametitle")
+framesubtitle = command("framesubtitle")
+
+#: pause :: LaTeXC l => l -- what's after it is only on the next slides
+pause = comm0("pause")
+
+
+union OverlaySpec:
+    """
+    data OverlaySpec = OneSlide Int | FromSlide Int | ToSlide Int | FromToSlide Int Int
+    -- on which slides of a frame something is
+    """
+    data OneSlide(n: int)
+    data FromSlide(start: int)
+    data ToSlide(end: int)
+    data FromToSlide(start: int, end: int)
+
+    with:
+        def __render__(self) -> str = match self:
+            case OneSlide(n) = str(n)
+            case FromSlide(n) = f"{n}-"
+            case ToSlide(n) = f"-{n}"
+            case FromToSlide(n, m) = f"{n}-{m}"
+
+
+def _on(overlays: OverlaySpec$[], name: str, ls: Inside[]) -> T.Any = liftL(
+    l => TeXComm(name, (_overlay(overlays), FixArg(l))), *ls
+) where:
+    _overlay = xs => MSymArg(tuple(map(rendertex, xs)))
+
+
+case def alert:
+    """
+    alert :: LaTeXC l => [OverlaySpec] -> l -> l
+    """
+    type(overlays: OverlaySpec$[], *ls: Inline) -> LaTeX
+    type(overlays: OverlaySpec$[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(overlays, *ls) = _on(overlays, "alert", ls)
+
+
+case def uncover:
+    """
+    uncover :: LaTeXC l => [OverlaySpec] -> l -> l
+    """
+    type(overlays: OverlaySpec$[], *ls: Inline) -> LaTeX
+    type(overlays: OverlaySpec$[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(overlays, *ls) = _on(overlays, "uncover", ls)
+
+
+case def only:
+    """
+    only :: LaTeXC l => [OverlaySpec] -> l -> l
+    """
+    type(overlays: OverlaySpec$[], *ls: Inline) -> LaTeX
+    type(overlays: OverlaySpec$[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(overlays, *ls) = _on(overlays, "only", ls)
+
+
+case def onslide:
+    """
+    onslide :: LaTeXC l => [OverlaySpec] -> l -> l
+    """
+    type(overlays: OverlaySpec$[], *ls: Inline) -> LaTeX
+    type(overlays: OverlaySpec$[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(overlays, *ls) = _on(overlays, "onslide", ls)
+
+
+case def visible:
+    """
+    visible :: LaTeXC l => [OverlaySpec] -> l -> l
+    """
+    type(overlays: OverlaySpec$[], *ls: Inline) -> LaTeX
+    type(overlays: OverlaySpec$[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(overlays, *ls) = _on(overlays, "visible", ls)
+
+
+case def invisible:
+    """
+    invisible :: LaTeXC l => [OverlaySpec] -> l -> l
+    """
+    type(overlays: OverlaySpec$[], *ls: Inline) -> LaTeX
+    type(overlays: OverlaySpec$[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(overlays, *ls) = _on(overlays, "invisible", ls)
+
+
+def beameritem(overlays: OverlaySpec$[]) -> LaTeX =
+    """
+    beameritem :: LaTeXC l => [OverlaySpec] -> l
+    """
+    TeXComm("item", (MSymArg(tuple(map(rendertex, overlays))),))
+
+
+def beamercolor(overlays: OverlaySpec$[]) -> LaTeX =
+    """
+    beamercolor :: LaTeXC l => [OverlaySpec] -> l
+    """
+    TeXComm("color", (MSymArg(tuple(map(rendertex, overlays))),))
+
+
+case def block:
+    """
+    block :: LaTeXC l => l -> l -> l
+    -- block(title, what's in it)
+    """
+    type(title: Inline, *ls: Inline) -> LaTeX
+    type(title: Inside, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(title, *ls) = liftListL(
+        (def ((title,) + ls) => TeXEnv("block", (FixArg(title),), joined(ls))),
+        (title, *ls),
+    )
+
+
+union CoverOption:
+    """
+    data CoverOption = Invisible | Transparent (Maybe Float) | Dynamic | HighlyDynamic
+    -- how things that are covered look
+    """
+    data Invisible()
+    data Transparent(opaqueness: Maybe[float])
+    data Dynamic()
+    data HighlyDynamic()
+
+    with:
+        def __render__(self) -> str = match self:
+            case Transparent(Just(x)) = f"transparent={render(x)}"
+            case _ = type(self).__name__.lower()
+
+
+data Opaqueness(overlays: OverlaySpec[], opaqueness: float):
+    """
+    data Opaqueness = Opaqueness [OverlaySpec] Float
+    """
+
+
+def setbeamercovered(options: CoverOption$[]) -> LaTeX =
+    """
+    setbeamercovered :: LaTeXC l => [CoverOption] -> l
+    """
+    TeXComm("setbeamercovered", (FixArg(TeXRaw(renderCommas(options))),))
+
+
+union Theme:
+    """
+    data Theme = AnnArbor | Antibes | ... | Boxes | Default | CustomTheme String
+    """
+    data AnnArbor()
+    data Antibes()
+    data Bergen()
+    data Berkeley()
+    data Berlin()
+    data Boadilla()
+    data CambridgeUS()
+    data Copenhagen()
+    data Darmstadt()
+    data Dresden()
+    data Frankfurt()
+    data Goettingen()
+    data Hannover()
+    data Ilmenau()
+    data JuanLesPins()
+    data Luebeck()
+    data Madrid()
+    data Malmoe()
+    data Marburg()
+    data Montpellier()
+    data PaloAlto()
+    data Pittsburgh()
+    data Rochester()
+    data Singapore()
+    data Szeged()
+    data Warsaw()
+    data Boxes()
+    data Default()
+    data CustomTheme(name: str)
+
+    with:
+        def __render__(self) -> str = match self:
+            case CustomTheme(name) = name
+            case _ = type(self).__name__
+
+
+def usetheme(theme: Theme) -> LaTeX =
+    """
+    usetheme :: LaTeXC l => Theme -> l
+    """
+    TeXComm("usetheme", (FixArg(rendertex(theme)),))
+
+
+__all__ = [
+    "alert",
+    "AnnArbor",
+    "Antibes",
+    "beamer",
+    "beamercolor",
+    "beameritem",
+    "Bergen",
+    "Berkeley",
+    "Berlin",
+    "block",
+    "Boadilla",
+    "Boxes",
+    "CambridgeUS",
+    "Copenhagen",
+    "CoverOption",
+    "CustomTheme",
+    "Darmstadt",
+    "Default",
+    "Dresden",
+    "Dynamic",
+    "frame",
+    "framesubtitle",
+    "frametitle",
+    "Frankfurt",
+    "FromSlide",
+    "FromToSlide",
+    "Goettingen",
+    "Hannover",
+    "HighlyDynamic",
+    "Ilmenau",
+    "Invisible",
+    "invisible",
+    "JuanLesPins",
+    "Luebeck",
+    "Madrid",
+    "Malmoe",
+    "Marburg",
+    "Montpellier",
+    "OneSlide",
+    "only",
+    "onslide",
+    "Opaqueness",
+    "OverlaySpec",
+    "overprint",
+    "PaloAlto",
+    "pause",
+    "Pittsburgh",
+    "Rochester",
+    "setbeamercovered",
+    "Singapore",
+    "Szeged",
+    "Theme",
+    "ToSlide",
+    "Transparent",
+    "uncover",
+    "usetheme",
+    "visible",
+    "Warsaw",
+]

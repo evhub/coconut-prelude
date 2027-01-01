@@ -1,0 +1,23 @@
+"""
+System.Process.Concurrent (the concurrent-output package): createProcess and
+waitForProcess, for replacing prelude.System.Process's in a program that uses
+prelude.System.Console.Concurrent.
+"""
+
+from prelude.System.Console.Concurrent import (
+    createProcessConcurrent,
+    waitForProcessConcurrent,
+)
+
+
+#: createProcess :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
+createProcess = createProcessConcurrent
+
+#: waitForProcess :: ProcessHandle -> IO ExitCode
+waitForProcess = waitForProcessConcurrent
+
+
+__all__ = [
+    "createProcess",
+    "waitForProcess",
+]

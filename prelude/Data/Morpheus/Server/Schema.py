@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf0b1ec06
+# __coconut_hash__ = 0xf99cfa28
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../../../prelude-source/Data/Morpheus/Server/Schema.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -321,7 +321,9 @@ def _field(tp: T.Any, isInput: bool, field: FieldOf) -> GQLResult[FieldDefinitio
     visitField :: GQLType a => CatType kind a -> FieldDefinition kind CONST -> GQLResult (FieldDefinition kind CONST)
     """  #151 (line in Coconut source)
     _coconut_where__parts_0: _coconut.typing.Sequence[T.Any] = [  #159 (line in Coconut source)
-        fieldDefault(tp, field).__fmap__(_coconut.operator.methodcaller("__fmap__", DefaultInputValue))  #160 (line in Coconut source)
+        fieldDefault(tp, field).__fmap__(((lambda _coconut_obj: _coconut_obj.__fmap__(DefaultInputValue))  #160 (line in Coconut source)
+        if TYPE_CHECKING else  #161 (line in Coconut source)
+        _coconut.operator.methodcaller("__fmap__", DefaultInputValue)))  #160 (line in Coconut source)
         if isInput  #161 (line in Coconut source)
         else _arguments(field.type_).__fmap__(  #162 (line in Coconut source)
             lambda args: Just(FieldArgs(args)) if args else nothing),  #163 (line in Coconut source)

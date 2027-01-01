@@ -819,6 +819,10 @@ case def _mappend:
         raise TypeError(
             "numbers have multiple Semigroup instances; use Sum, Product, Min, Max, Any, or All from prelude.Data.Monoid"
         )
+    # (a str before something that strs can be made into, as with Haskell's OverloadedStrings)
+    case(x `isinstance` str, y if y `defines` "__fromString__") = mappend(
+        method(y, "__fromString__")(x), y
+    )
     case(x `isinstance` (str, bytes, list), y) = x + y
     case(x `isinstance` (set, frozenset), y) = x | y
     case(x `isinstance` _Mapping, y) = rebuild(x, (| y.items(), x.items() |) |> flatten)

@@ -479,7 +479,7 @@ def test_what_is_not_used_is_let_go_of() -> None:
         page.by_id("more").fire("click", [])
         page.until(() => freed() > 0)
         page.until(() => (gc.collect(), len(page.pointers) == known)[1])
-        assert page.by_id("many").shown() == "onetwo"
+        page.shows("many", "onetwo")
 
     with_page(setup, clicks)
 

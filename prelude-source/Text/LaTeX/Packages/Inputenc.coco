@@ -1,0 +1,22 @@
+"""
+Text.LaTeX.Packages.Inputenc (the HaTeX package): a source's encoding.
+
+    usepackage([utf8], inputenc)
+"""
+
+from prelude.Text.LaTeX.Base.Class import raw
+
+
+#: inputenc :: PackageName
+inputenc = "inputenc"
+
+#: utf8, latin1 :: LaTeXC l => l
+utf8 = raw("utf8")
+latin1 = raw("latin1")
+
+
+__all__ = [
+    "inputenc",
+    "latin1",
+    "utf8",
+]

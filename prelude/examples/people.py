@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9759db0b
+# __coconut_hash__ = 0x1a2c698
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/examples/people.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -214,7 +214,7 @@ async def setup(window: Window) -> UI.UI[Unit]:  #69 (line in Coconut source)
     creating, deleting = UI.click(create), UI.click(delete)  #86 (line in Coconut source)
 
     book = await accumB(Book(0, frozendict()), unions([  #88 (line in Coconut source)
-        creating.__fmap__(lambda _: _coconut.operator.methodcaller("add", ("Emil", "Example"))),  #89 (line in Coconut source)
+        creating.__fmap__(lambda _: ((lambda _coconut_obj: _coconut_obj.add(("Emil", "Example"))) if TYPE_CHECKING else _coconut.operator.methodcaller("add", ("Emil", "Example")))),  #89 (line in Coconut source)
         filterJust(rumors(typed).__fmap__(lambda person: (  #90 (line in Coconut source)
             selection.value().__fmap__(lambda key: _coconut.operator.methodcaller("change", key, person))))),  #91 (line in Coconut source)
         filterJust(deleting.__fmap__(lambda _: (  #93 (line in Coconut source)

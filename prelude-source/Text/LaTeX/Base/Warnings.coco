@@ -1,0 +1,128 @@
+"""
+Text.LaTeX.Base.Warnings (the HaTeX package): finds mistakes in LaTeX, such
+as references to labels that aren't there.
+
+    check(checkAll, document(ref("here")))
+    # [UndefinedLabel(name='here'), NoClassSelected()]
+"""
+
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    TeXBraces,
+    TeXComm,
+    TeXEnv,
+    TeXRaw,
+    TeXSeq,
+)
+from prelude.Text.LaTeX.Base.Syntax import insides
+
+
+union \Warning:
+    """
+    data Warning = UnusedLabel Text | UndefinedLabel Text | NoClassSelected | NoDocumentInserted | CustomWarning Text
+    """
+    data UnusedLabel(name: str)
+    data UndefinedLabel(name: str)
+    data NoClassSelected()
+    data NoDocumentInserted()
+    data CustomWarning(text: str)
+
+
+data TeXCheck(check: LaTeX -> \Warning[]):
+    """
+    newtype TeXCheck = TC {check :: LaTeX -> [Warning]}
+    -- a Monoid, whose (<>) does both checks
+    """
+
+    def __mappend__(self, other: TeXCheck) -> TeXCheck = TeXCheck(
+        l => [*self.check(l), *other.check(l)]
+    )
+
+    @staticmethod
+    def __mempty__() -> TeXCheck = TeXCheck(const([]))
+
+
+def check(checks: TeXCheck, l: LaTeX) -> \Warning[] =
+    """
+    check :: TeXCheck -> LaTeX -> [Warning]
+    """
+    checks.check(l)
+
+
+#: checkFromFunction :: (LaTeX -> [Warning]) -> TeXCheck
+checkFromFunction = TeXCheck
+
+
+def _outermost(l: LaTeX) -> LaTeX$[] =
+    """A piece of LaTeX and what's in it, if it's a sequence or in braces."""
+    (
+        flatten(map(_outermost, insides(l)))
+        if l `isinstance` (TeXSeq, TeXBraces)
+        else [l]
+    )
+
+
+def _unless(found: LaTeX -> bool, warning: \Warning) -> TeXCheck = TeXCheck(
+    l => [] if any(map(found, _outermost(l))) else [warning]
+)
+
+
+#: checkClass :: TeXCheck -- is there a documentclass?
+checkClass: TeXCheck = _unless(
+    l => l `isinstance` TeXComm and l.name == "documentclass", NoClassSelected()
+)
+
+#: checkDoc :: TeXCheck -- is there a document?
+checkDoc: TeXCheck = _unless(
+    l => l `isinstance` TeXEnv and l.name == "document", NoDocumentInserted()
+)
+
+
+def _labels(l: LaTeX) -> (str; bool)$[]:
+    """The labels in some LaTeX, each with whether it's used there, not defined."""
+    match TeXComm("label" | "ref" | "pageref" as name, [FixArg(TeXRaw(label))]) in l:
+        return [(label, name != "label")]
+    return (
+        l
+        |> insides
+        |> map$(_labels)
+        |> flatten
+    )
+
+
+case def _about:
+    type(label: str, uses: bool[]) -> \Warning[]
+    case(label, uses if all(uses)) = [UndefinedLabel(label)]
+    case(label, uses if not any(uses)) = [UnusedLabel(label)]
+    case(_, _) = []
+
+
+#: checkLabels :: TeXCheck -- is every label that's used defined, and the other way round?
+checkLabels: TeXCheck = TeXCheck(
+    l => [
+        warning
+        for label, uses in collectby(.[0], _labels(l), .[1]).items()
+        for warning in _about(label, uses)
+    ]
+)
+
+#: checkAll :: TeXCheck
+checkAll: TeXCheck = checkLabels.__mappend__(checkClass).__mappend__(checkDoc)
+
+
+__all__ = [
+    "check",
+    "checkAll",
+    "checkClass",
+    "checkDoc",
+    "checkFromFunction",
+    "checkLabels",
+    "CustomWarning",
+    "NoClassSelected",
+    "NoDocumentInserted",
+    "TeXCheck",
+    "UndefinedLabel",
+    "UnusedLabel",
+    "Warning",
+]

@@ -1,0 +1,60 @@
+"""
+Text.BibTeX.Format (the bibtex package): references, and lists in them, as
+text.
+"""
+
+from prelude.Text.BibTeX.Entry import Entry
+
+
+case def entry:
+    """
+    entry :: Entry.T -> String
+    """
+    type(x: Entry) -> str
+    case(Entry(entry_type, identifier, fields)) = "".join([
+        "@",
+        entry_type,
+        "{",
+        identifier,
+        ",\n",
+        *(f"  {name} = {{{value}}},\n" for name, value in fields),
+        "}\n",
+    ])
+
+
+case def \enumerate:
+    """
+    enumerate :: [String] -> String
+    -- with commas between them, and "and" before the last
+    """
+    type(xs: str[]) -> str
+    case([]) = ""
+    case([x]) = x
+    case(xs) = ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def authorList(authors: str$[]) -> str =
+    """
+    authorList :: [String] -> String
+    """
+    " and ".join(authors)
+
+
+def sepList(sep: str, xs: str$[]) -> str =
+    """
+    sepList :: Char -> [String] -> String
+    """
+    (sep + " ").join(xs)
+
+
+#: commaSepList :: [String] -> String
+commaSepList = sepList$(",")
+
+
+__all__ = [
+    "authorList",
+    "commaSepList",
+    "entry",
+    "enumerate",
+    "sepList",
+]

@@ -1,0 +1,226 @@
+"""
+Text.Colour.Chunk.Parsing: what a program printed for a terminal, as chunks (the
+safe-coloured-text-parsing package).
+
+    parseAnsiChunks(noStyle, "a \\x1b[31mred\\x1b[m word")
+    # (noStyle, [chunk("a "), fore(red, "red"), chunk(" word")])
+"""
+
+import re as _re
+import typing as T
+
+from prelude.Text.Colour.Chunk import (
+    Chunk,
+    ChunkStyle,
+    Colour,
+    Colour24Bit,
+    Colour8,
+    Colour8Bit,
+)
+from prelude.Text.Colour.Code import (
+    BoldIntensity,
+    Bright,
+    Dull,
+    DoubleUnderline,
+    FaintIntensity,
+    NoBlinking,
+    NormalIntensity,
+    NoUnderline,
+    RapidBlinking,
+    SingleUnderline,
+    SlowBlinking,
+    terminalColourFromIndex,
+)
+
+
+union OscCommand:
+    """
+    data OscCommand = OscHyperlink Text Text | OscOther Word Text
+    -- an Operating System Command: a link's parameters and where it goes, or any
+    --  other command's number and parameters
+    """
+
+    data OscHyperlink(params: str, url: str)
+    data OscOther(number: int, params: str)
+
+
+union AnsiToken:
+    """
+    data AnsiToken = PlainText Text | SgrSequence [Word8] | OtherCsiSequence | OscSequence OscCommand | CarriageReturn
+    """
+
+    data PlainText(text: str)
+    data SgrSequence(params: int[])
+    data OtherCsiSequence()
+    data OscSequence(command: OscCommand)
+    data CarriageReturn()
+
+
+_TOKEN = _re.compile(
+    r"""
+    \x1b\[ (?P<csi> [0-9;]* (?P<other> [\x20-\x2f] [0-9;\x20-\x2f]* )? ) (?P<final> [\x40-\x7e] )
+    | \x1b\] (?P<number> [0-9]* ) ;? (?P<params> [^\x1b\x07]* ) (?: \x1b\\ | \x07 )?
+    | (?P<escape> \x1b\[? )
+    | (?P<return> \r )
+    | (?P<text> [^\x1b\r]+ )
+    """,
+    _re.VERBOSE,
+)
+
+
+case def _token:
+    type(kind: str?, found: T.Any) -> AnsiToken
+    case(
+        "final",
+        found,
+        if found["final"] == "m" and found["other"] is None
+    ) = SgrSequence([
+        int(n) for n in found["csi"].split(";") if n and int(n) <= 255
+    ])
+    case("final", _) = OtherCsiSequence()
+    case("params", found) = OscSequence(
+        _command(int(found["number"] or 0), found["params"])
+    )
+    case("return", _) = CarriageReturn()
+    case(_, found) = PlainText(found[0])
+
+
+case def _command:
+    type(number: int, params: str) -> OscCommand
+    case(8, params) = OscHyperlink(*(
+        params.split(";", 1) if ";" in params else ("", params)
+    ))
+    case(number, params) = OscOther(number, params)
+
+
+def parseAnsiTokens(text: str) -> AnsiToken[] =
+    """
+    parseAnsiTokens :: Text -> [AnsiToken]
+    """
+    [_token(found.lastgroup, found) for found in _TOKEN.finditer(text)]
+
+
+def tokensToChunks(style: ChunkStyle, tokens: AnsiToken[]) -> (ChunkStyle; Chunk[]) =
+    """
+    tokensToChunks :: ChunkStyle -> [AnsiToken] -> (ChunkStyle, [Chunk])
+    -- the chunks, after something in style, and the style that's left at the end
+    """
+    (
+        styles[-1],
+        [
+            Chunk(text, now)
+            for now, token, following in zip(styles, tokens, [*tokens[1:], None])
+            for text in _shown(token, following)
+        ],
+    ) where:
+        styles = (
+            tokens
+            |> scan$(_styled, ?, style)
+            |> list
+        )
+
+
+case def _styled:
+    """The style after a token."""
+    type(style: ChunkStyle, token: AnsiToken) -> ChunkStyle
+    case(style, SgrSequence(params)) = applySGRParams(style, params)
+    case(style, OscSequence(OscHyperlink(_, url))) = style._replace(
+        hyperlink=url or None
+    )
+    case(style, _) = style
+
+
+case def _shown:
+    """A token's text. (When a line is printed over the one before, it's shown below it.)"""
+    type(token: AnsiToken, following: AnsiToken?) -> str[]
+    case(PlainText(text), _) = [text]
+    case(CarriageReturn(), PlainText(_)) = ["\n"]
+    case(_, _) = []
+
+
+def parseAnsiChunks(style: ChunkStyle, text: str) -> (ChunkStyle; Chunk[]) =
+    """
+    parseAnsiChunks :: ChunkStyle -> Text -> (ChunkStyle, [Chunk])
+    -- the style to start with and the one at the end are for going on with more
+    """
+    tokensToChunks(style, parseAnsiTokens(text))
+
+
+def applySGRParams(style: ChunkStyle, params: int[]) -> ChunkStyle =
+    """
+    applySGRParams :: ChunkStyle -> [Word8] -> ChunkStyle
+    """
+    _changed(style, tuple(params) or (0,))
+
+
+_SIMPLE: dict[int, dict[str, T.Any]] = {
+    1: {"consoleIntensity": BoldIntensity()},
+    2: {"consoleIntensity": FaintIntensity()},
+    3: {"italic": True},
+    4: {"underlining": SingleUnderline()},
+    5: {"blinking": SlowBlinking()},
+    6: {"blinking": RapidBlinking()},
+    7: {"swapForegroundBackground": True},
+    8: {"concealed": True},
+    9: {"strikethrough": True},
+    21: {"underlining": DoubleUnderline()},
+    22: {"consoleIntensity": NormalIntensity()},
+    23: {"italic": False},
+    24: {"underlining": NoUnderline()},
+    25: {"blinking": NoBlinking()},
+    27: {"swapForegroundBackground": False},
+    28: {"concealed": False},
+    29: {"strikethrough": False},
+    39: {"foreground": None},
+    49: {"background": None},
+    53: {"overlined": True},
+    55: {"overlined": False},
+}
+
+_LAYERS = {38: "foreground", 48: "background"}
+
+# each colour's number, with the name of the layer
+_COLOURS: dict[int, (str; Colour)] = {
+    start + i: (layer, Colour8(intensity, T.cast(T.Any, terminalColourFromIndex(i))))
+    for start, layer, intensity in (
+        (30, "foreground", Dull()),
+        (40, "background", Dull()),
+        (90, "foreground", Bright()),
+        (100, "background", Bright()),
+    )
+    for i in range(8)
+}
+
+
+case def _changed:
+    type(style: ChunkStyle, params: T.Tuple[int, ...]) -> ChunkStyle
+    case(style, ==()) = style
+    # (terminals don't end a link here, though Haskell's package does)
+    case(style, (0,) + rest) = _changed(ChunkStyle(hyperlink=style.hyperlink), rest)
+    case(style, (n, 5, c) + rest if n in _LAYERS) = _changed(
+        style._replace(**{_LAYERS[n]: Colour8Bit(c)}), rest
+    )
+    case(style, (n, 2, r, g, b) + rest if n in _LAYERS) = _changed(
+        style._replace(**{_LAYERS[n]: Colour24Bit(r, g, b)}), rest
+    )
+    case(style, (n,) + rest if n in _COLOURS) = _changed(
+        style._replace(**{_COLOURS[n][0]: _COLOURS[n][1]}), rest
+    )
+    case(style, (n,) + rest) = _changed(style._replace(**_SIMPLE.get(n, {})), rest)
+
+
+__all__ = [
+    "AnsiToken",
+    "applySGRParams",
+    "CarriageReturn",
+    "OscCommand",
+    "OscHyperlink",
+    "OscOther",
+    "OscSequence",
+    "OtherCsiSequence",
+    "parseAnsiChunks",
+    "parseAnsiTokens",
+    "PlainText",
+    "SgrSequence",
+    "tokensToChunks",
+]

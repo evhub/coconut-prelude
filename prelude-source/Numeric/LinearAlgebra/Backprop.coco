@@ -1,0 +1,678 @@
+"""
+Numeric.LinearAlgebra.Backprop: prelude.Numeric.LinearAlgebra's functions for
+variables of prelude.Numeric.Backprop, so that whatever is made of them has
+gradients (the hmatrix-backprop package, where it's
+Numeric.LinearAlgebra.Static.Backprop, since its matrices' types say how big
+they are). Its functions have the same names, so import it qualified:
+
+    import prelude.Numeric.LinearAlgebra.Backprop as L
+    from prelude.Numeric.Backprop import gradBP
+    from prelude.Numeric.LinearAlgebra import matrix, vector
+
+    data Layer(weights: Matrix[float], biases: Vector[float])
+
+    def error(layer) = L.norm_2(
+        logistic(layer.weights @ x + layer.biases) - y
+    ) ** 2 where:
+        x = vector([1, 0])
+        y = vector([1])
+
+    gradBP(error, Layer(matrix(2, [0.1, 0.2]), vector([0.3])))  # another Layer
+
+A variable of a vector or matrix has the arithmetic and functions of numbers
+by itself, each of which goes element by element, and @ is the product of
+matrices and vectors. What isn't a variable is a constant.
+"""
+
+import typing as T
+
+import prelude.Numeric.LinearAlgebra as _L
+from prelude.base.num import signum
+from prelude.base.types import error
+from prelude.Numeric.AD.Internal import value
+from prelude.Numeric.Backprop import (
+    backprop,
+    backprop2,
+    BVar,
+    collectVar,
+    isoVar,
+    liftOp1,
+    liftOp2,
+    op1,
+    op2,
+    sequenceVar,
+)
+from prelude.Numeric.LinearAlgebra import Herm, Matrix, Vector
+
+type _Var = BVar[T.Any]
+
+
+def _step(func: T.Any -> (T.Any; (T.Any -> T.Any)), v: T.Any) -> _Var =
+    """A function of one variable, from one to its result and how to go back."""
+    liftOp1(op1(func), v)
+
+
+def _step2(
+    func: (T.Any, T.Any) -> (T.Any; (T.Any -> (T.Any; T.Any))),
+    v: T.Any,
+    w: T.Any,
+) -> _Var =
+    liftOp2(op2(func), v, w)
+
+
+def _like(x: T.Any, d: T.Any) -> T.Any =
+    """A vector or matrix as big as another, with one number in it."""
+    _L.konst(d, _L.size(x))
+
+
+# Putting vectors and matrices together, and taking them apart:
+
+
+def vector(xs: T.Any$[]) -> _Var =
+    """
+    vector :: Reifies s W => Vector n (BVar s R) -> BVar s (R n)
+    """
+    isoVar(_L.fromList, list, collectVar(list(xs)))
+
+
+def matrix(c: int, xs: T.Any$[]) -> _Var =
+    """
+    matrix :: Reifies s W => [BVar s R] -> BVar s (L m n)
+    -- with c columns
+    """
+    isoVar(_L.reshape$(c), _L.flatten_, vector(xs))
+
+
+def vjoin(vs: T.Any$[]) -> _Var =
+    """
+    vjoin :: Reifies s W => [BVar s (Vector R)] -> BVar s (Vector R)
+    -- Haskell's v # w, for any number of them
+    """
+    _step(
+        ws => (_L.vjoin(ws), d => list(_L.takesV(list(map(len, ws)), d))),
+        collectVar(list(vs)),
+    )
+
+
+def split(n: int, v: T.Any) -> (_Var; _Var) =
+    """
+    split :: Reifies s W => BVar s (R n) -> (BVar s (R p), BVar s (R (n - p)))
+    -- the first n elements, and the rest
+    """
+    _pair(isoVar(
+        x => (_L.subVector(0, n, x), _L.subVector(n, len(x) - n, x)),
+        (def ((a, b)) => _L.vjoin([a, b])),
+        v,
+    ))
+
+
+def headTail(v: T.Any) -> (_Var; _Var) =
+    """
+    headTail :: Reifies s W => BVar s (R n) -> (BVar s R, BVar s (R (n - 1)))
+    """
+    (first[0], rest) where:
+        first, rest = split(1, v)
+
+
+def _pair(v: _Var) -> (_Var; _Var) =
+    (v[0], v[1])
+
+
+def linspace(n: int, ends: (T.Any; T.Any)) -> _Var =
+    """
+    linspace :: Reifies s W => BVar s R -> BVar s R -> BVar s (R n)
+    """
+    _step2((a, b) => (_L.linspace(n, (a, b)), to_ends), *ends) where:
+        def to_ends(d: T.Any) -> (T.Any; T.Any):
+            by_last = sum(i * x for i, x in enumerate(d)) / (n - 1)
+            return (_L.sumElements(d) - by_last, by_last)
+
+
+def asRow(v: T.Any) -> _Var =
+    """
+    row :: Reifies s W => BVar s (R n) -> BVar s (L 1 n)
+    """
+    isoVar(_L.asRow, _L.flatten_, v)
+
+
+def asColumn(v: T.Any) -> _Var =
+    """
+    col :: Reifies s W => BVar s (R n) -> BVar s (L n 1)
+    """
+    isoVar(_L.asColumn, _L.flatten_, v)
+
+
+def flatten_(m: T.Any) -> _Var =
+    """
+    unrow :: Reifies s W => BVar s (L 1 n) -> BVar s (R n)
+    uncol :: Reifies s W => BVar s (L n 1) -> BVar s (R n)
+    -- all of a matrix's elements, row by row
+    """
+    _step(x => (_L.flatten_(x), _L.reshape$(_L.cols(x))), m)
+
+
+def _rows_of(x: T.Any, d: T.Any) -> (T.Any; T.Any) =
+    (_L.takeRows(_L.rows(x), d), _L.dropRows(_L.rows(x), d))
+
+
+def _columns_of(x: T.Any, d: T.Any) -> (T.Any; T.Any) =
+    (_L.takeColumns(_L.cols(x), d), _L.dropColumns(_L.cols(x), d))
+
+
+operator |||
+operator ===
+
+
+def (m: T.Any) ||| (n: T.Any) -> _Var =
+    """
+    (|||) :: Reifies s W => BVar s (L c r1) -> BVar s (L c r2) -> BVar s (L c (r1 + r2))
+    """
+    _step2((x, y) => (_L.fromBlocks([[x, y]]), _columns_of$(x)), m, n)
+
+
+def (m: T.Any) === (n: T.Any) -> _Var =
+    """
+    (===) :: Reifies s W => BVar s (L r1 c) -> BVar s (L r2 c) -> BVar s (L (r1 + r2) c)
+    """
+    _step2((x, y) => (_L.fromBlocks([[x], [y]]), _rows_of$(x)), m, n)
+
+
+def splitRows(n: int, m: T.Any) -> (_Var; _Var) =
+    """
+    splitRows :: Reifies s W => BVar s (L m n) -> (BVar s (L p n), BVar s (L (m - p) n))
+    -- the first n rows, and the rest
+    """
+    _pair(isoVar(
+        x => (_L.takeRows(n, x), _L.dropRows(n, x)),
+        (def ((a, b)) => _L.fromBlocks([[a], [b]])),
+        m,
+    ))
+
+
+def splitCols(n: int, m: T.Any) -> (_Var; _Var) =
+    """
+    splitCols :: Reifies s W => BVar s (L m n) -> (BVar s (L m p), BVar s (L m (n - p)))
+    """
+    _pair(isoVar(
+        x => (_L.takeColumns(n, x), _L.dropColumns(n, x)),
+        (def ((a, b)) => _L.fromBlocks([[a, b]])),
+        m,
+    ))
+
+
+def toRows(m: T.Any) -> T.List[_Var] =
+    """
+    toRows :: Reifies s W => BVar s (L m n) -> Vector m (BVar s (R n))
+    """
+    sequenceVar(isoVar(_L.toRows, _L.fromRows, m))
+
+
+def toColumns(m: T.Any) -> T.List[_Var] =
+    """
+    toColumns :: Reifies s W => BVar s (L m n) -> Vector n (BVar s (R m))
+    """
+    sequenceVar(isoVar(_L.toColumns, _L.fromColumns, m))
+
+
+def fromRows(vs: T.Any$[]) -> _Var =
+    """
+    fromRows :: Reifies s W => Vector m (BVar s (R n)) -> BVar s (L m n)
+    """
+    isoVar(_L.fromRows, _L.toRows, collectVar(list(vs)))
+
+
+def fromColumns(vs: T.Any$[]) -> _Var =
+    """
+    fromColumns :: Reifies s W => Vector n (BVar s (R m)) -> BVar s (L m n)
+    """
+    isoVar(_L.fromColumns, _L.toColumns, collectVar(list(vs)))
+
+
+def konst(x: T.Any, d: T.Any) -> _Var =
+    """
+    konst :: Reifies s W => BVar s t -> BVar s (v t)
+    """
+    _step(y => (_L.konst(y, d), _L.sumElements), x)
+
+
+def sumElements(v: T.Any) -> _Var =
+    """
+    sumElements :: Reifies s W => BVar s (v t) -> BVar s t
+    """
+    _step(x => (_L.sumElements(x), _like$(x)), v)
+
+
+def tr(m: T.Any) -> _Var =
+    """
+    tr :: Reifies s W => BVar s m -> BVar s mt
+    """
+    isoVar(_L.tr, _L.tr, m)
+
+
+def diag(v: T.Any) -> _Var =
+    """
+    diag :: Reifies s W => BVar s (R n) -> BVar s (Sq n)
+    """
+    isoVar(_L.diag, _L.takeDiag, v)
+
+
+def diagRect(z: T.Any, v: T.Any, r: int, c: int) -> _Var =
+    """
+    diagR :: Reifies s W => BVar s field -> BVar s (vec k) -> BVar s (mat m n)
+    -- an r by c matrix with v on the diagonal, and z everywhere else
+    """
+    _step2(
+        (y, x) => (_L.diagRect(y, x, r, c), d => (
+            _L.sumElements(d * _L.diagRect(1.0, x * 0, r, c)),
+            _L.subVector(0, len(x), _L.takeDiag(d)),
+        )),
+        z,
+        v,
+    )
+
+
+def takeDiag(m: T.Any) -> _Var =
+    """
+    takeDiag :: Reifies s W => BVar s (mat n n) -> BVar s (vec n)
+    """
+    _step(x => (_L.takeDiag(x), d => _L.diagRect(0.0, d, *_L.size(x))), m)
+
+
+# Products:
+
+
+def mXm(m: T.Any, n: T.Any) -> _Var =
+    """
+    mul :: Reifies s W => BVar s (mat m k) -> BVar s (mat k n) -> BVar s (mat m n)
+    -- m @ n
+    """
+    _step2((x, y) => (_L.mXm(x, y), d => (d @ _L.tr(y), _L.tr(x) @ d)), m, n)
+
+
+mul = mXm
+
+
+def app(m: T.Any, v: T.Any) -> _Var =
+    """
+    (#>), app :: Reifies s W => BVar s (mat m n) -> BVar s (vec n) -> BVar s (vec m)
+    -- m @ v
+    """
+    _step2((x, y) => (_L.app(x, y), d => (_L.outer(d, y), _L.tr(x) @ d)), m, v)
+
+
+mXv = app
+
+
+def vXm(v: T.Any, m: T.Any) -> _Var =
+    """
+    vXm :: Reifies s W => BVar s (vec m) -> BVar s (mat m n) -> BVar s (vec n)
+    -- v @ m
+    """
+    _step2((x, y) => (_L.vXm(x, y), d => (y @ d, _L.outer(x, d))), v, m)
+
+
+def dot(v: T.Any, w: T.Any) -> _Var =
+    """
+    (<.>), dot :: Reifies s W => BVar s (vec n) -> BVar s (vec n) -> BVar s field
+    -- v @ w
+    """
+    _step2((x, y) => (_L.dot(x, y), d => (y * d, x * d)), v, w)
+
+
+def product_of(x: T.Any, y: T.Any) -> _Var =
+    """x @ y, where at least one of them is a variable."""
+    _product(value(x), value(y))(x, y)
+
+
+case def _product:
+    """Which product two values have."""
+    type(x: T.Any, y: T.Any) -> (T.Any, T.Any) -> _Var
+    case(_ `isinstance` Vector, _ `isinstance` Vector) = dot
+    case(_ `isinstance` Matrix, _ `isinstance` Vector) = app
+    case(_ `isinstance` Vector, _ `isinstance` Matrix) = vXm
+    case(_ `isinstance` Matrix, _ `isinstance` Matrix) = mXm
+    case(x, y) = error(f"there's no product x @ y of {x!r} and {y!r}")
+
+
+def cross(v: T.Any, w: T.Any) -> _Var =
+    """
+    cross :: Reifies s W => BVar s (vec 3) -> BVar s (vec 3) -> BVar s (vec 3)
+    """
+    _step2((x, y) => (_L.cross(x, y), d => (_L.cross(y, d), _L.cross(d, x))), v, w)
+
+
+def outer(v: T.Any, w: T.Any) -> _Var =
+    """
+    outer :: Reifies s W => BVar s (vec n) -> BVar s (vec m) -> BVar s (mat n m)
+    """
+    _step2((x, y) => (_L.outer(x, y), d => (d @ y, _L.tr(d) @ x)), v, w)
+
+
+# Decompositions. What's made from a Herm has a symmetric gradient by it:
+
+
+def sym(m: T.Any) -> _Var =
+    """
+    sym :: Reifies s W => BVar s (Sq n) -> BVar s (Sym n)
+    """
+    _step(x => (_L.sym(x), d => _L.unSym(_L.sym(_L.unSym(d)))), m)
+
+
+def unSym(h: T.Any) -> _Var =
+    """
+    unSym :: Reifies s W => BVar s (Sym n) -> BVar s (Sq n)
+    """
+    _step(x => (_L.unSym(x), _L.sym), h)
+
+
+def mTm(m: T.Any) -> _Var =
+    """
+    mTm :: Reifies s W => BVar s (L m n) -> BVar s (Sym n)
+    """
+    _step(x => (_L.mTm(x), d => x @ _L.unSym(d) * 2), m)
+
+
+def singularValues(m: T.Any) -> _Var =
+    """
+    svd :: Reifies s W => BVar s (L m n) -> BVar s (R n)
+    -- the gradient isn't right if there are some that are the same
+    """
+    _step(singular, m) where:
+        def singular(x: T.Any) -> (T.Any; (T.Any -> T.Any)):
+            u, s, v = _L.svd(x)
+            return (s, d => u @ _L.diagRect(0.0, d, *_L.size(x)) @ _L.tr(v))
+
+
+def svd(m: T.Any) -> (_Var; _Var; _Var) =
+    """
+    svd_ :: Reifies s W => BVar s (L m n) -> (BVar s (L m m), BVar s (R n), BVar s (L n n))
+    -- only the singular values have a gradient; it's an error to need one of the others
+    """
+    (found[0], found[1], found[2]) where:
+        def back(x: T.Any, d: T.Any) -> T.Any:
+            u, _, v = _L.svd(x)
+            du, ds, dv = d
+            if _L.norm_0(du) or _L.norm_0(dv):
+                raise ValueError("svd: there's no gradient by the unitary matrices")
+            return u @ _L.diagRect(0.0, ds, *_L.size(x)) @ _L.tr(v)
+
+        found = _step(x => (_L.svd(x), back$(x)), m)
+
+
+def _by_eigen(
+    values: Vector[float],
+    v: Matrix[float],
+    dv: Matrix[float],
+    dl: Vector[float],
+) -> Herm[float] =
+    """The gradient by a matrix, from those by its eigenvectors and its eigenvalues."""
+    _L.sym(v @ (_L.diag(dl) + apart * (_L.tr(v) @ dv)) @ _L.tr(v)) where:
+        n = len(values)
+        apart = _L.build((n, n), (i, j) => (
+            0.0 if values[i] == values[j] else 1 / (values[j] - values[i])
+        ))
+
+
+def eigSH(h: T.Any) -> (_Var; _Var) =
+    """
+    eigensystem :: Reifies s W => BVar s (Sym n) -> (BVar s (R n), BVar s (L n n))
+    -- the eigenvalues, and the eigenvectors as columns
+    """
+    _pair(_step(eigen, h)) where:
+        def eigen(x: Herm[float]) -> (T.Any; (T.Any -> T.Any)):
+            values, v = _L.eigSH(x)
+            return ((values, v), (def ((dl, dv)) => _by_eigen(values, v, dv, dl)))
+
+
+eigensystem = eigSH
+
+
+def eigenvaluesSH(h: T.Any) -> _Var =
+    """
+    eigenvalues :: Reifies s W => BVar s (Sym n) -> BVar s (R n)
+    """
+    eigSH(h)[0]
+
+
+def chol(h: T.Any) -> _Var =
+    """
+    chol :: Reifies s W => BVar s (Sym n) -> BVar s (Sq n)
+    """
+    _step(cholesky, h) where:
+        def cholesky(x: Herm[float]) -> (T.Any; (T.Any -> T.Any)):
+            c = _L.chol(x)
+            back = _L.inv(c)
+            half = _L.build(
+                _L.size(c), (i, j) => 1.0 if i > j else 0.5 if i == j else 0.0
+            )
+            return (c, d => _L.sym(back @ (half * (c @ _L.tr(d))) @ _L.tr(back)))
+
+
+def det(m: T.Any) -> _Var =
+    """
+    det :: Reifies s W => BVar s (mat n n) -> BVar s field
+    """
+    _step(determinant, m) where:
+        def determinant(x: Matrix[float]) -> (T.Any; (T.Any -> T.Any)):
+            y = _L.det(x)
+            return (y, d => _L.tr(_L.inv(x)) * (d * y))
+
+
+def invlndet(m: T.Any) -> (_Var; (_Var; _Var)) =
+    """
+    invlndet :: Reifies s W => BVar s (mat n n) -> (BVar s (mat n n), (BVar s field, BVar s field))
+    """
+    (found[0], (found[1], found[2])) where:
+        def inverse(x: Matrix[float]) -> (T.Any; (T.Any -> T.Any)):
+            i, (l, s) = _L.invlndet(x)
+            t = _L.tr(i)
+            return ((i, l, s), (def ((di, dl, _)) => t * dl - t @ di @ t))
+
+        found = _step(inverse, m)
+
+
+def lndet(m: T.Any) -> _Var =
+    """
+    lndet :: Reifies s W => BVar s (mat n n) -> BVar s field
+    -- the logarithm of the determinant's magnitude
+    """
+    invlndet(m)[1][0]
+
+
+def inv(m: T.Any) -> _Var =
+    """
+    inv :: Reifies s W => BVar s (mat n n) -> BVar s (mat n n)
+    """
+    invlndet(m)[0]
+
+
+# Norms and statistics:
+
+
+def norm_0(v: T.Any) -> _Var =
+    """
+    norm_0 :: Reifies s W => BVar s a -> BVar s R
+    -- it doesn't change with a small change, so its gradient is zero
+    """
+    _step(x => (_L.norm_0(x), const(x * 0)), v)
+
+
+def _where(chosen: bool, d: T.Any, xs: T.Any) -> T.Any =
+    signum(xs) * d if chosen else xs * 0
+
+
+case def _norm_1:
+    type(x: T.Any) -> (T.Any; (T.Any -> T.Any))
+    case(x `isinstance` Matrix) = (n, d => _L.fromColumns([
+        _where(_L.norm_1(col) == n, d, col) for col in _L.toColumns(x)
+    ])) where:
+        n = _L.norm_1(x)
+    case(x) = (_L.norm_1(x), d => signum(x) * d)
+
+
+def norm_1(v: T.Any) -> _Var =
+    """
+    norm_1V :: Reifies s W => BVar s (R n) -> BVar s R
+    norm_1M :: Reifies s W => BVar s (L n m) -> BVar s R
+    """
+    _step(_norm_1, v)
+
+
+case def _norm_2:
+    type(x: T.Any) -> (T.Any; (T.Any -> T.Any))
+    case(x `isinstance` Matrix):
+        u, s, v = _L.svd(x)
+        return (s[0], d => _L.outer(_L.toColumns(u)[0] * d, _L.toColumns(v)[0]))
+    case(x):
+        n = _L.norm_2(x)
+        return (n, d => x * (d / n if n else 0.0))
+
+
+def norm_2(v: T.Any) -> _Var =
+    """
+    norm_2V :: Reifies s W => BVar s (R n) -> BVar s R
+    norm_2M :: Reifies s W => BVar s (L n m) -> BVar s R
+    """
+    _step(_norm_2, v)
+
+
+case def _norm_Inf:
+    type(x: T.Any) -> (T.Any; (T.Any -> T.Any))
+    case(x `isinstance` Matrix) = (n, d => _L.fromRows([
+        _where(_L.norm_1(row) == n, d, row) for row in _L.toRows(x)
+    ])) where:
+        n = _L.norm_Inf(x)
+    case(x) = (n, d => Vector(_where(abs(y) == n, d, y) for y in x)) where:
+        n = _L.norm_Inf(x)
+
+
+def norm_Inf(v: T.Any) -> _Var =
+    """
+    norm_InfV :: Reifies s W => BVar s (R n) -> BVar s R
+    norm_InfM :: Reifies s W => BVar s (L n m) -> BVar s R
+    """
+    _step(_norm_Inf, v)
+
+
+def mean(v: T.Any) -> _Var =
+    """
+    mean :: Reifies s W => BVar s (R n) -> BVar s R
+    """
+    _step(x => (_L.sumElements(x) / len(x), d => _like(x, d / len(x))), v)
+
+
+def meanCov(m: T.Any) -> (_Var; _Var) =
+    """
+    meanCov :: Reifies s W => BVar s (L m n) -> (BVar s (R n), BVar s (Sym n))
+    -- the mean and the covariance matrix of the rows
+    """
+    _pair(_step(statistics, m)) where:
+        def statistics(x: Matrix[float]) -> (T.Any; (T.Any -> T.Any)):
+            n = _L.rows(x)
+            means, covariance = _L.meanCov(x)
+            away = x - _L.fromRows([means] * n)
+            return ((means, covariance), (def ((dm, dc)) => (
+                _L.fromRows([dm / n] * n) + away @ _L.unSym(dc) * (2 / (n - 1))
+            )))
+
+
+def meanL(m: T.Any) -> _Var =
+    """
+    meanL :: Reifies s W => BVar s (L m n) -> BVar s (R n)
+    """
+    meanCov(m)[0]
+
+
+def cov(m: T.Any) -> _Var =
+    """
+    cov :: Reifies s W => BVar s (L m n) -> BVar s (Sym n)
+    """
+    meanCov(m)[1]
+
+
+# Functions of each element:
+
+
+def _mapped(func: _Var -> T.Any, x: T.Any) -> (T.Any; (T.Any -> T.Any)) =
+    (_L.cmap(.[0], found), d => d * _L.cmap(.[1], found)) where:
+        found = fmap(backprop$(func), x)
+
+
+def cmap(func: _Var -> T.Any, v: T.Any) -> _Var =
+    """
+    vmap', dvmap :: Reifies s W => (forall s'. BVar s' field -> BVar s' field) -> BVar s (vec n) -> BVar s (vec n)
+    mmap', dmmap :: Reifies s W => (forall s'. BVar s' field -> BVar s' field) -> BVar s (mat n m) -> BVar s (mat n m)
+    -- for a function that uses other variables, see prelude.Numeric.Backprop.Prelude's fmap
+    """
+    _step(_mapped$(func), v)
+
+
+def zipVectorWith(func: (_Var, _Var) -> T.Any, v: T.Any, w: T.Any) -> _Var =
+    """
+    zipWithVector' :: Reifies s W => (forall s'. BVar s' field -> BVar s' field -> BVar s' field) -> BVar s (vec n) -> BVar s (vec n) -> BVar s (vec n)
+    """
+    _step2(zipped, v, w) where:
+        def zipped(x: T.Any, y: T.Any) -> (T.Any; (T.Any -> (T.Any; T.Any))):
+            found = [backprop2(func, a, b) for a, b in zip(x, y)]
+            by_x = Vector(dx for _, (dx, _) in found)
+            by_y = Vector(dy for _, (_, dy) in found)
+            return (Vector(z for z, _ in found), d => (d * by_x, d * by_y))
+
+
+__all__ = [
+    "app",
+    "asColumn",
+    "asRow",
+    "chol",
+    "cmap",
+    "cov",
+    "cross",
+    "det",
+    "diag",
+    "diagRect",
+    "dot",
+    "eigensystem",
+    "eigenvaluesSH",
+    "eigSH",
+    "flatten_",
+    "fromColumns",
+    "fromRows",
+    "headTail",
+    "inv",
+    "invlndet",
+    "konst",
+    "linspace",
+    "lndet",
+    "matrix",
+    "mean",
+    "meanCov",
+    "meanL",
+    "mTm",
+    "mul",
+    "mXm",
+    "mXv",
+    "norm_0",
+    "norm_1",
+    "norm_2",
+    "norm_Inf",
+    "outer",
+    "product_of",
+    "singularValues",
+    "split",
+    "splitCols",
+    "splitRows",
+    "sumElements",
+    "svd",
+    "sym",
+    "takeDiag",
+    "toColumns",
+    "toRows",
+    "tr",
+    "unSym",
+    "vector",
+    "vjoin",
+    "vXm",
+    "zipVectorWith",
+    (|||).__name__,
+    (===).__name__,
+]

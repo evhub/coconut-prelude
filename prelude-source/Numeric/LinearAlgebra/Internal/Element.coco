@@ -118,6 +118,12 @@ class Vector[A](Elementwise, T.Tuple[A, ...]):
 
     def _over(self, func: T.Any -> T.Any) -> T.Any = Vector(map(func, self))
 
+    def __bpZero__(self) -> T.Any = self._over(const(zero_like(self)))
+
+    def __bpOne__(self) -> T.Any = self._over(const(one_like(self)))
+
+    def __bpAdd__(self, other: T.Any) -> T.Any = self + other
+
     def __fmap__(self, func: T.Any -> T.Any) -> T.Any = Vector(alike(map(func, self)))
 
     def __toList__(self) -> A[] = self
@@ -159,6 +165,11 @@ data Matrix[A](elements: A[][], width: int) from Elementwise:
     list of indices can say too: m[All(), [0, 2]].
     """
     __slots__ = ()
+
+    def __texy__(self) -> T.Any:
+        """LaTeX, for prelude.Text.LaTeX.Base.Texy."""
+        from prelude.Text.LaTeX.Packages.AMSMath import pmatrix
+        return pmatrix(Nothing(), self.elements)
 
     def _arithmetic(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any =
         """func, of both matrices' elements."""
@@ -211,6 +222,25 @@ data Matrix[A](elements: A[][], width: int) from Elementwise:
     def _over(self, func: T.Any -> T.Any) -> T.Any = Matrix(
         tuple(tuple(map(func, xs)) for xs in self.elements), self.width
     )
+
+    def __bpZero__(self) -> T.Any = self._over(const(zero_like(_first_row(self))))
+
+    def __bpOne__(self) -> T.Any = self._over(const(one_like(_first_row(self))))
+
+    def __bpAdd__(self, other: T.Any) -> T.Any = self + other
+
+    def __bpWith__(self, where: T.Any, d: T.Any) -> T.Any =
+        """This matrix with d in place of self[where]."""
+        reshape_like(
+            self, tuple(new.get(i, x) for i, x in enumerate(flatten_(self)))
+        ) where:
+            places = reshape(self.width, Vector(range(rows(self) * self.width)))
+            chosen = places[where]
+            new = (
+                {chosen: d}
+                if chosen `isinstance` int
+                else dict(zip(_elements(chosen), _elements(d)))
+            )
 
     def __fmap__(self, func: T.Any -> T.Any) -> T.Any = cmap(func, self)
 
@@ -278,6 +308,9 @@ def table(sep: str, cells: str[][]) -> T.List[str] =
 
 
 # Sizes:
+
+
+def _first_row(m: Matrix[T.Any]) -> T.Any[] = m.elements[0] if m.elements else ()
 
 
 def rows(m: Matrix[T.Any]) -> int =

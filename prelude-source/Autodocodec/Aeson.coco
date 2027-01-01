@@ -1,0 +1,358 @@
+"""
+Autodocodec.Aeson: reading and writing JSON with codecs (Haskell's
+Autodocodec.Aeson.Encode and Decode too).
+"""
+
+import typing as T
+
+from prelude.base.types import Either, either, Just, Left, Nothing, nothing, Right
+from prelude.Autodocodec.Class import codec, objectCodec
+from prelude.Autodocodec.Codec import (
+    _AnyCodec,
+    ApCodec,
+    ArrayOfCodec,
+    BimapCodec,
+    BoolCodec,
+    Bounds,
+    checkBounds,
+    checkStringBounds,
+    Codec,
+    CodecOf,
+    CommentCodec,
+    DiscriminatedUnionCodec,
+    DisjointUnion,
+    EitherCodec,
+    EqCodec,
+    found,
+    IntegerCodec,
+    MapCodec,
+    NullCodec,
+    NumberCodec,
+    ObjectOfCodec,
+    OptionalKeyCodec,
+    OptionalKeyWithDefaultCodec,
+    OptionalKeyWithOmittedDefaultCodec,
+    PossiblyJointUnion,
+    PureCodec,
+    ReferenceCodec,
+    RequiredKeyCodec,
+    StringCodec,
+    ValueCodec,
+)
+from prelude.Data.Aeson import (
+    _both,
+    _loads,
+    _sequence,
+    _with_path_prefix,
+    Array,
+    Bool,
+    encode,
+    fromJSONKey,
+    modifyFailure,
+    Null,
+    Number,
+    Object,
+    parseJSON,
+    prependFailure,
+    String,
+    toJSON,
+    toJSONKey,
+    typeMismatch,
+    Value,
+    withArray,
+    withBool,
+    withObject,
+    withPath,
+    withScientific,
+    withText,
+)
+from prelude.Data.Aeson.Path import Index, Key
+from prelude.Data.Scientific import _as_scientific, floatingOrInteger, Scientific
+from prelude.base.show import show
+from prelude.typevars import TypeForm
+
+type _Object = T.Mapping[str, Value]
+
+# Writing:
+
+
+def toJSONViaCodec(x: T.Any, tp: T.Any = None) -> Value =
+    """
+    toJSONViaCodec :: HasCodec a => a -> Value
+    -- x's type only has to be said if x doesn't know it, as for the elements
+    --  of a list
+    """
+    toJSONVia(codec(_type_of(x) if tp is None else tp), x)
+
+
+def _type_of(x: T.Any) -> T.Any = type(x)
+
+
+def toJSONObjectViaCodec(x: T.Any, tp: T.Any = None) -> _Object =
+    """
+    toJSONObjectViaCodec :: HasObjectCodec a => a -> Object
+    """
+    toJSONObjectVia(objectCodec(_type_of(x) if tp is None else tp), x)
+
+
+case def toJSONVia:
+    """
+    toJSONVia :: ValueCodec a void -> a -> Value
+    """
+    type(c: Codec[T.Any, T.Any], x: T.Any) -> Value
+    case(BimapCodec(_, writing, c), x) = toJSONVia(c, writing(x))
+    case(StringCodec(_, _), x) = String(x)
+    case(IntegerCodec(_, _), x) = Number(x)
+    case(NumberCodec(_, _), x) = toJSON(x)
+    case(BoolCodec(_), x) = Bool(x)
+    case(NullCodec(), _) = Null()
+    case(ValueCodec(), x) = x
+    case(ObjectOfCodec(_, c), x) = Object(toJSONObjectVia(c, x))
+    case(ArrayOfCodec(_, c), xs) = Array(tuple(map(toJSONVia$(c), xs)))
+    case(EitherCodec(_, c, _), Left(x)) = toJSONVia(c, x)
+    case(EitherCodec(_, _, c), Right(x)) = toJSONVia(c, x)
+    case(MapCodec(_, c), m) = _mapping_to_json(c, m)
+    case(EqCodec(value, c), _) = toJSONVia(c, value)
+    case(CommentCodec(_, c), x) = toJSONVia(c, x)
+    case(ReferenceCodec(_, c), x) = toJSONVia(c, x)
+    case(CodecOf(_, _) as c, x) = toJSONVia(found(c), x)
+    case(c, _) = _misplaced(c, "a value")
+
+
+def _misplaced(c: _AnyCodec, where_: str) -> T.NoReturn:
+    raise TypeError(f"{type(c).__name__} isn't a codec for {where_}: {c}")
+
+
+def _mapping_to_json(c: _AnyCodec, m: T.Mapping[T.Any, T.Any]) -> Value =
+    # (with keys that can't be text, as Data.Aeson does)
+    Object(fd{T.cast(T.Any, k).x: v for k, v in zip(keys, values)}) if (
+        all(k `isinstance` Just for k in keys)
+    ) else Array(tuple(Array((toJSON(k), v)) for k, v in zip(m, values))) where:
+        keys = [toJSONKey(k) for k in m]
+        values = [toJSONVia(c, x) for x in m.values()]
+
+
+case def toJSONObjectVia:
+    """
+    toJSONObjectVia :: ObjectCodec a void -> a -> Object
+    """
+    type(c: Codec[T.Any, T.Any], x: T.Any) -> _Object
+    case(ApCodec(c1, c2), x) = _joined(toJSONObjectVia(c1, x), toJSONObjectVia(c2, x))
+    case(BimapCodec(_, writing, c), x) = toJSONObjectVia(c, writing(x))
+    case(RequiredKeyCodec(key, c, _), x) = {key: toJSONVia(c, x)}
+    case(OptionalKeyCodec(key, c, _), Just(x)) = {key: toJSONVia(c, x)}
+    case(OptionalKeyCodec(_, _, _), Nothing()) = {}
+    case(OptionalKeyWithDefaultCodec(key, c, _, _), x) = {key: toJSONVia(c, x)}
+    case(OptionalKeyWithOmittedDefaultCodec(key, c, default, _), x) = (
+        {} if x == default else {key: toJSONVia(c, x)}
+    )
+    case(PureCodec(_), _) = {}
+    case(EitherCodec(_, c, _), Left(x)) = toJSONObjectVia(c, x)
+    case(EitherCodec(_, _, c), Right(x)) = toJSONObjectVia(c, x)
+    case(DiscriminatedUnionCodec(name, encoder, _), x) = {
+        name: String(discriminator),
+        **toJSONObjectVia(c, x),
+        name: String(discriminator),
+    } where:
+        discriminator, c = encoder(x)
+    case(CodecOf(_, _) as c, x) = toJSONObjectVia(found(c), x)
+    case(c, _) = _misplaced(c, "an object's fields")
+
+
+def _joined(o1: _Object, o2: _Object) -> _Object =
+    # (the first value for a key is the one that counts)
+    {**o1, **{key: value for key, value in o2.items() if key not in o1}}
+
+
+def encodeJSONViaCodec(x: T.Any, tp: T.Any = None) -> bytes =
+    """
+    encodeJSONViaCodec :: HasCodec a => a -> ByteString
+    """
+    encode(toJSONViaCodec(x, tp))
+
+
+# Reading:
+
+
+def parseJSONViaCodec[A](tp: TypeForm[A], v: Value) -> Either[str, A] =
+    """
+    parseJSONViaCodec :: HasCodec a => Value -> Parser a
+    """
+    parseJSONVia(codec(tp), v)
+
+
+def parseJSONObjectViaCodec[A](tp: TypeForm[A], obj: _Object) -> Either[str, A] =
+    """
+    parseJSONObjectViaCodec :: HasObjectCodec a => Object -> Parser a
+    """
+    parseJSONObjectVia(objectCodec(tp), obj)
+
+
+def parseJSONVia[A](c: Codec[T.Any, A], v: Value) -> Either[str, A] =
+    """
+    parseJSONVia :: ValueCodec void a -> Value -> Parser a
+    """
+    modifyFailure(s => "\n" + s if "\n" in s else s, _parse(c, v))
+
+
+def parseJSONObjectVia[A](c: Codec[T.Any, A], obj: _Object) -> Either[str, A] =
+    """
+    parseJSONObjectVia :: ObjectCodec void a -> Object -> Parser a
+    """
+    modifyFailure(s => "\n" + s if "\n" in s else s, _parse(c, obj))
+
+
+case def _parse:
+    """Reads a Value, or some fields of an object."""
+    type(c: _AnyCodec, v: T.Any) -> Either[str, T.Any]
+    case(BimapCodec(reading, _, c), v) = _parse(c, v).__bind__(reading)
+    case(StringCodec(name, bounds), v) = withText(
+        name ?? "Text", checkStringBounds$(bounds), v
+    )
+    case(IntegerCodec(name, bounds), v) = withScientific(
+        name ?? "Integer", _integer$(bounds), v
+    )
+    case(NumberCodec(name, bounds), v) = withScientific(
+        name ?? "Scientific", _as_scientific ..> checkBounds$(bounds), v
+    )
+    case(BoolCodec(name), v) = withBool(name ?? "Bool", Right, v)
+    case(NullCodec(), v) = Right(()) if v == Null() else typeMismatch("Null", v)
+    case(ValueCodec(), v) = Right(v)
+    case(ObjectOfCodec(name, c), v) = withObject(name ?? "Object", _parse$(c), v)
+    case(ArrayOfCodec(name, c), v) = withArray(
+        name ?? "Vector", _elements$(c), v
+    )
+    case(EitherCodec(PossiblyJointUnion(), c1, c2), v) = _first_or(
+        _parse(c1, v), () => _parse(c2, v)
+    )
+    case(EitherCodec(DisjointUnion(), c1, c2), v) = _only_one(
+        _parse(c1, v), _parse(c2, v)
+    )
+    case(MapCodec(key_tp, c), v) = _mapping_from_json(key_tp, c, v)
+    case(EqCodec(expected, c), v) = _parse(c, v).__bind__(x => (
+        Right(x) if x == expected
+        else Left(f"Expected {show(expected)} but got {show(x)}")
+    ))
+    case(CommentCodec(_, c), v) = _parse(c, v)
+    case(ReferenceCodec(_, c), v) = _parse(c, v)
+    case(CodecOf(_, _) as c, v) = _parse(found(c), v)
+    case(ApCodec(c1, c2), obj) = _parse(c1, obj).__bind__(func => (
+        _parse(c2, obj) |> fmap$(func)
+    ))
+    case(RequiredKeyCodec(key, c, _), obj) = (
+        withPath(_parse(c, obj[key]), Key(key)) if key in obj
+        else Left(f'key "{key}" not found')
+    )
+    case(OptionalKeyCodec(key, c, _), obj) = (
+        withPath(_parse(c, obj[key]), Key(key)) |> fmap$(Just) if key in obj
+        else Right(nothing)
+    )
+    case(OptionalKeyWithDefaultCodec(key, c, default, _), obj) = (
+        withPath(_parse(c, obj[key]), Key(key)) if key in obj
+        else Right(default)
+    )
+    case(OptionalKeyWithOmittedDefaultCodec(key, c, default, doc), obj) = _parse(
+        OptionalKeyWithDefaultCodec(key, c, default, doc), obj
+    )
+    case(PureCodec(x), _) = Right(x)
+    case(DiscriminatedUnionCodec(name, _, decoders), obj) = (
+        withPath(
+            withText("Text", Right, obj[name]), Key(name)
+        ).__bind__(discriminator => (
+            _parse(decoders[discriminator][1], obj) if discriminator in decoders
+            else Left(f"Unexpected discriminator value: {show(discriminator)}")
+        )) if name in obj
+        else Left(f'key "{name}" not found')
+    )
+
+
+# (1e1000000000 is short, but the integer that it is isn't)
+_LIMIT = Scientific(1, 1024)
+
+
+case def _integer:
+    type(bounds: Bounds[int], n: int | float | Scientific) -> Either[str, int]
+    case(bounds, n `isinstance` int) = checkBounds(bounds, n)
+    case(
+        bounds,
+        n,
+    ) = checkBounds(Bounds(-_LIMIT, _LIMIT), _as_scientific(n)).__bind__(s => (
+        floatingOrInteger(s) |> either$(
+            _ => Left(f"Number was not integer: {show(s)}"), checkBounds$(bounds)
+        )
+    ))
+
+
+def _elements(c: _AnyCodec, elems: T.Tuple[Value, ...]) -> Either[str, T.Any] =
+    _sequence(
+        withPath(_parse(c, elem), Index(i)) for i, elem in enumerate(elems)
+    ) |> fmap$(tuple)
+
+
+def _described(failed: Either[str, T.Any]) -> str = _with_path_prefix(failed).x
+
+
+case def _first_or:
+    type(left: Either[str, T.Any], right: () -> Either[str, T.Any]) -> Either[str, T.Any]
+    case(Right(x), _) = Right(Left(x))
+    case(failed, right) = prependFailure(
+        f"  Previous branch failure: {_described(failed)}\n", right()
+    ) |> fmap$(Right)
+
+
+case def _only_one:
+    type(left: Either[str, T.Any], right: Either[str, T.Any]) -> Either[str, T.Any]
+    case(Right(x), Left(_)) = Right(Left(x))
+    case(Left(_), Right(x)) = Right(Right(x))
+    case(Right(_), Right(_)) = Left("Both branches of a disjoint union succeeded.")
+    case(Left(_) as l, Left(_) as r) = Left("\n".join([
+        "Both branches of a disjoint union failed: ",
+        f"Left:   {_described(l)}",
+        f"Right:  {_described(r)}",
+        "",
+    ]))
+
+
+case def _mapping_from_json:
+    type(key_tp: T.Any, c: _AnyCodec, v: Value) -> Either[str, dict[T.Any, T.Any]]
+    case(key_tp, c, Array(elems) if key_tp not in (str, int)) = _sequence(
+        withPath(withArray("Pair", _pair$(key_tp, c), elem), Index(i))
+        for i, elem in enumerate(elems)
+    ) |> fmap$(dict)
+    case(key_tp, c, v) = withObject("Map", items => _sequence(
+        withPath(_both(fromJSONKey(key_tp, key), _parse(c, x)), Key(key))
+        for key, x in items.items()
+    ) |> fmap$(dict), v)
+
+
+case def _pair:
+    type(
+        key_tp: T.Any,
+        c: _AnyCodec,
+        pair: T.Tuple[Value, ...],
+    ) -> Either[str, (T.Any; T.Any)]
+    case(key_tp, c, (key, x)) = _both(parseJSON(key_tp, key), _parse(c, x))
+    case(_, _, pair) = Left(f"expected an array of 2 elements, but it has {len(pair)}")
+
+
+def eitherDecodeJSONViaCodec[A](tp: TypeForm[A], s: bytes | str) -> Either[str, A] =
+    """
+    eitherDecodeJSONViaCodec :: HasCodec a => ByteString -> Either String a
+    """
+    _with_path_prefix(
+        _loads(s).__bind__(parseJSONViaCodec$(tp))
+    )
+
+
+__all__ = [
+    "eitherDecodeJSONViaCodec",
+    "encodeJSONViaCodec",
+    "parseJSONObjectVia",
+    "parseJSONObjectViaCodec",
+    "parseJSONVia",
+    "parseJSONViaCodec",
+    "toJSONObjectVia",
+    "toJSONObjectViaCodec",
+    "toJSONVia",
+    "toJSONViaCodec",
+]

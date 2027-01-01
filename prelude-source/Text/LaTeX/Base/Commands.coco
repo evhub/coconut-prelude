@@ -1,0 +1,1080 @@
+"""
+Text.LaTeX.Base.Commands (the HaTeX package): LaTeX's own commands and
+environments.
+
+    document(
+        maketitle,
+        section("Hello"),
+        "This is ", emph("very"), " simple.",
+    )
+
+What's inside of a command can be any number of things, which go one after
+the other; a command that has nothing inside, such as maketitle, is a value.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import (
+    Command,
+    Inline,
+    Inside,
+    comm0,
+    command,
+    command2,
+    commS,
+    environment,
+    raw,
+)
+from prelude.Text.LaTeX.Base.Internal import (
+    Ex,
+    FixArg,
+    LaTeX,
+    Measure,
+    MOptArg,
+    OptArg,
+    TeXArg,
+    TeXBraces,
+    TeXComm,
+    TeXComment,
+    TeXEnv,
+    TeXLineBreak,
+    TeXRaw,
+    joined,
+    liftL,
+    liftListL,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Render import render, renderAppend, rendertex
+from prelude.Text.LaTeX.Base.Syntax import between
+from prelude.Text.LaTeX.Base.Texy import texy
+from prelude.Text.LaTeX.Base.Types import (
+    ClassName,
+    HPos,
+    PackageName,
+    PageStyle,
+    Pos,
+    TableSpec,
+    CenterColumn,
+    VerticalLine,
+)
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+def _option(x: T.Any) -> TeXArg[] = (OptArg(rendertex(x)),)
+
+
+def _optional(mx: Maybe[T.Any]) -> TeXArg[] =
+    """The optional argument for something that there might be."""
+    maybe((), _option, mx)
+
+
+def _fixed(x: T.Any) -> TeXArg = FixArg(rendertex(x))
+
+
+def _command_with(name: str, args: TeXArg[], ls: Inside[]) -> T.Any =
+    """A command with some arguments, and then one that's whatever is inside."""
+    liftL(l => TeXComm(name, (*args, FixArg(l))), *ls)
+
+
+def _environment_with(name: str, args: TeXArg[], ls: Inside[]) -> T.Any = liftL(
+    TeXEnv$(name, tuple(args)), *ls
+)
+
+
+def _command_maybe(name: str, mx: Maybe[Inline]) -> LaTeX =
+    """A command that might have an optional argument."""
+    TeXComm(name, maybe((), x => (OptArg(toLaTeXC(x)),), mx))
+
+
+# The document:
+
+
+def comment(text: str) -> LaTeX =
+    """
+    comment :: LaTeXC l => Text -> l
+    """
+    TeXComment(text)
+
+
+case def commented:
+    """
+    (%:) :: LaTeXC l => l -> Text -> l
+    -- something, and then a comment: "Some text." `commented` "Why it's here."
+    """
+    type(l: Inline, text: str) -> LaTeX
+    type(l: Inside, text: str) -> LaTeXT[T.Any, Unit]
+    case(l, text) = liftListL(joined, (l, comment(text)))
+
+
+#: maketitle, ... :: LaTeXC l => l
+maketitle = comm0("maketitle")
+tableofcontents = comm0("tableofcontents")
+appendix = comm0("appendix")
+
+#: title, date, ... :: LaTeXC l => l -> l
+title = command("title")
+date = command("date")
+author = command("author")
+thanks = command("thanks")
+
+
+case def institute:
+    """
+    institute :: LaTeXC l => Maybe l -> l -> l
+    """
+    type(short: Maybe[Inline], *ls: Inline) -> LaTeX
+    type(short: Maybe[Inline], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(short, *ls) = _command_with(
+        "institute", maybe((), x => (OptArg(toLaTeXC(x)),), short), ls
+    )
+
+
+def usepackage(options: Inline$[], name: PackageName) -> LaTeX =
+    """
+    usepackage :: LaTeXC l => [l] -> PackageName -> l
+    """
+    TeXComm(
+        "usepackage", (MOptArg(tuple(map(toLaTeXC, options))), FixArg(TeXRaw(name)))
+    )
+
+
+#: LaTeX's own names :: LaTeXC l => l
+latex = comm0("LaTeX")
+laTeX2 = comm0("LaTeX")
+laTeXe = comm0("LaTeXe")
+tex = comm0("TeX")
+today = comm0("today")
+thePage = comm0("thepage")
+
+
+# Sections:
+
+
+#: document, abstract :: LaTeXC l => l -> l
+document = environment("document")
+abstract = environment("abstract")
+
+#: part, chapter, ... :: LaTeXC l => l -> l (and section_ is Haskell's section', without a number)
+part = command("part")
+chapter = command("chapter")
+section = command("section")
+section_ = command("section*")
+subsection = command("subsection")
+subsection_ = command("subsection*")
+subsubsection = command("subsubsection")
+subsubsection_ = command("subsubsection*")
+paragraph = command("paragraph")
+subparagraph = command("subparagraph")
+
+
+# Lists and blocks:
+
+
+case def item:
+    """
+    item :: LaTeXC l => Maybe l -> l
+    -- what starts an item of a list, which can have its own label
+    """
+    type(name: Maybe[Inline]) -> LaTeX
+    type(name: Maybe[Inside]) -> LaTeXT[T.Any, Unit]
+    case(name) = maybe(
+        commS("item "), liftL$(l => TeXComm("item", (OptArg(l),))), name
+    )
+
+
+#: enumerate, itemize, ... :: LaTeXC l => l -> l
+\enumerate = environment("enumerate")
+itemize = environment("itemize")
+description = environment("description")
+flushleft = environment("flushleft")
+flushright = environment("flushright")
+center = environment("center")
+quote = environment("quote")
+verse = environment("verse")
+
+
+case def minipage:
+    """
+    minipage :: LaTeXC l => Maybe Pos -> l -> l -> l
+    -- minipage(position, width, what's in it)
+    """
+    type(pos: Maybe[Pos], width: Inline, *ls: Inline) -> LaTeX
+    type(pos: Maybe[Pos], width: Inside, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(pos, width, *ls) = liftListL(
+        (def ((width,) + ls) => TeXEnv(
+            "minipage", (*_optional(pos), FixArg(width)), joined(ls)
+        )),
+        (width, *ls),
+    )
+
+
+case def figure:
+    """
+    figure :: LaTeXC l => Maybe Pos -> l -> l
+    """
+    type(pos: Maybe[Pos], *ls: Inline) -> LaTeX
+    type(pos: Maybe[Pos], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(pos, *ls) = _environment_with("figure", _optional(pos), ls)
+
+
+case def table:
+    """
+    table :: LaTeXC l => [Pos] -> l -> l
+    -- with the places it can go, or [] for wherever LaTeX likes
+    """
+    type(positions: Pos[], *ls: Inline) -> LaTeX
+    type(positions: Pos[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(positions, *ls) = _environment_with(
+        "table",
+        (OptArg(TeXRaw(renderAppend(positions))),) if positions else (),
+        ls,
+    )
+
+
+# Classes:
+
+
+union PaperType:
+    """
+    data PaperType = A0 | ... | A6 | B0 | ... | B6 | Letter | Executive | Legal
+    """
+    data A0()
+    data A1()
+    data A2()
+    data A3()
+    data A4()
+    data A5()
+    data A6()
+    data B0()
+    data B1()
+    data B2()
+    data B3()
+    data B4()
+    data B5()
+    data B6()
+    data Letter()
+    data Executive()
+    data Legal()
+
+    with:
+        def __render__(self) -> str = type(self).__name__
+
+
+union ClassOption:
+    """
+    data ClassOption = Draft | TitlePage | NoTitlePage | OneColumn | TwoColumn | OneSide | TwoSide | Landscape
+                     | OpenRight | OpenAny | Fleqn | Leqno | FontSize Measure | Paper PaperType | CustomOption String
+    """
+    data Draft()
+    data TitlePage()
+    data NoTitlePage()
+    data OneColumn()
+    data TwoColumn()
+    data OneSide()
+    data TwoSide()
+    data Landscape()
+    data OpenRight()
+    data OpenAny()
+    data Fleqn()
+    data Leqno()
+    data FontSize(size: Measure)
+    data Paper(paper: PaperType)
+    data CustomOption(option: str)
+
+    with:
+        def __render__(self) -> str = _render_option(self)
+
+        @staticmethod
+        def __fromString__(s: str) -> ClassOption = CustomOption(s)
+
+
+case def _render_option:
+    type(option: ClassOption) -> str
+    case(FontSize(size)) = render(size)
+    case(Paper(paper)) = render(paper).lower() + "paper"
+    case(CustomOption(s)) = s
+    case(option) = type(option).__name__.lower()
+
+
+#: customopt :: String -> ClassOption
+customopt = CustomOption
+
+
+def documentclass(options: (str | ClassOption)$[], name: ClassName) -> LaTeX =
+    """
+    documentclass :: LaTeXC l => [ClassOption] -> ClassName -> l
+    """
+    TeXComm(
+        "documentclass",
+        (
+            MOptArg(tuple(
+                TeXRaw(x if x `isinstance` str else render(x)) for x in options
+            )),
+            FixArg(TeXRaw(name)),
+        ),
+    )
+
+
+#: article, proc, ... :: ClassName
+article = "article"
+proc = "proc"
+minimal = "minimal"
+report = "report"
+book = "book"
+slides = "slides"
+
+#: a0paper, a1paper, ... :: ClassOption
+a0paper: ClassOption = Paper(A0())
+a1paper: ClassOption = Paper(A1())
+a2paper: ClassOption = Paper(A2())
+a3paper: ClassOption = Paper(A3())
+a4paper: ClassOption = Paper(A4())
+a5paper: ClassOption = Paper(A5())
+a6paper: ClassOption = Paper(A6())
+b0paper: ClassOption = Paper(B0())
+b1paper: ClassOption = Paper(B1())
+b2paper: ClassOption = Paper(B2())
+b3paper: ClassOption = Paper(B3())
+b4paper: ClassOption = Paper(B4())
+b5paper: ClassOption = Paper(B5())
+b6paper: ClassOption = Paper(B6())
+letterpaper: ClassOption = Paper(Letter())
+executivepaper: ClassOption = Paper(Executive())
+legalpaper: ClassOption = Paper(Legal())
+
+#: draft, titlepage, ... :: ClassOption
+draft: ClassOption = Draft()
+titlepage: ClassOption = TitlePage()
+notitlepage: ClassOption = NoTitlePage()
+onecolumn: ClassOption = OneColumn()
+twocolumn: ClassOption = TwoColumn()
+oneside: ClassOption = OneSide()
+twoside: ClassOption = TwoSide()
+landscape: ClassOption = Landscape()
+openright: ClassOption = OpenRight()
+openany: ClassOption = OpenAny()
+fleqn: ClassOption = Fleqn()
+leqno: ClassOption = Leqno()
+
+
+# Pages:
+
+
+#: pagenumbering :: LaTeXC l => l -> l
+pagenumbering = command("pagenumbering")
+
+#: the styles of pagenumbering: roman_ is Roman, and alph_ is Alph
+arabic = raw("arabic")
+roman = raw("roman")
+roman_ = raw("Roman")
+alph = raw("alph")
+alph_ = raw("Alph")
+
+
+def pagestyle(style: PageStyle) -> LaTeX =
+    """
+    pagestyle :: LaTeXC l => PageStyle -> l
+    """
+    TeXComm("pagestyle", (FixArg(TeXRaw(style)),))
+
+
+def thispagestyle(style: PageStyle) -> LaTeX =
+    """
+    thispagestyle :: LaTeXC l => PageStyle -> l
+    """
+    TeXComm("thispagestyle", (FixArg(TeXRaw(style)),))
+
+
+#: plain, headings, ... :: PageStyle
+plain = "plain"
+headings = "headings"
+empty: PageStyle = "empty"
+myheadings = "myheadings"
+
+#: markboth :: LaTeXC l => l -> l -> l
+markboth = command2("markboth")
+
+#: markright :: LaTeXC l => l -> l
+markright = command("markright")
+
+
+# Breaking lines and pages:
+
+
+#: lnbk, lnbk_ :: LaTeXC l => l -- a new line, and one that doesn't start a new page
+lnbk: LaTeX = TeXLineBreak(nothing, False)
+lnbk_: LaTeX = TeXLineBreak(nothing, True)
+
+
+def lnbkspc(space: Measure) -> LaTeX =
+    """
+    lnbkspc :: LaTeXC l => Measure -> l
+    -- lnbk, with more space
+    """
+    TeXLineBreak(Just(space), False)
+
+
+def lnbkspc_(space: Measure) -> LaTeX =
+    """
+    lnbkspc_ :: LaTeXC l => Measure -> l
+    """
+    TeXLineBreak(Just(space), True)
+
+
+#: hyp :: LaTeXC l => l -- where a word can be split
+hyp = commS("-")
+
+#: newline, newpage, ... :: LaTeXC l => l
+newline = comm0("newline")
+par = comm0("par")
+newpage = comm0("newpage")
+clearpage = comm0("clearpage")
+cleardoublepage = comm0("cleardoublepage")
+
+
+case def linebreak:
+    """
+    linebreak :: LaTeXC l => l -> l
+    -- with how much, from 0 to 4
+    """
+    type(*ls: Inline) -> LaTeX
+    type(*ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(*ls) = liftL(l => TeXComm("linebreak", (OptArg(l),)), *ls)
+
+
+case def nolinebreak:
+    """
+    nolinebreak :: LaTeXC l => l -> l
+    -- with how much, from 0 to 4
+    """
+    type(*ls: Inline) -> LaTeX
+    type(*ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(*ls) = liftL(l => TeXComm("nolinebreak", (OptArg(l),)), *ls)
+
+
+def pagebreak(much: Maybe[Inline]) -> LaTeX =
+    """
+    pagebreak :: LaTeXC l => Maybe l -> l
+    """
+    _command_maybe("pagebreak", much)
+
+
+def nopagebreak(much: Maybe[Inline]) -> LaTeX =
+    """
+    nopagebreak :: LaTeXC l => Maybe l -> l
+    """
+    _command_maybe("nopagebreak", much)
+
+
+#: hyphenation, mbox, fbox :: LaTeXC l => l -> l
+hyphenation = command("hyphenation")
+mbox = command("mbox")
+fbox = command("fbox")
+
+
+# Text:
+
+
+#: ldots, vdots, ddots :: LaTeXC l => l
+ldots = comm0("ldots")
+vdots = comm0("vdots")
+ddots = comm0("ddots")
+
+
+case def qts:
+    """
+    qts :: LaTeXC l => l -> l
+    -- between quotes
+    """
+    type(*ls: Inline) -> LaTeX
+    type(*ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(*ls) = liftListL(joined, (raw("``"), *ls, raw("''")))
+
+
+#: centering, ... :: LaTeXC l => l
+centering = comm0("centering")
+raggedleft = comm0("raggedleft")
+raggedright = comm0("raggedright")
+footnotemark = comm0("footnotemark")
+
+#: footnote, footnotetext, stepcounter :: LaTeXC l => l -> l
+footnote = command("footnote")
+footnotetext = command("footnotetext")
+stepcounter = command("stepcounter")
+
+
+def addtocounter(name: str, n: int) -> LaTeX =
+    """
+    addtocounter :: LaTeXC l => String -> Int -> l
+    """
+    TeXComm("addtocounter", (FixArg(toLaTeXC(name)), _fixed(n)))
+
+
+def linespread(x: float) -> LaTeX =
+    """
+    linespread :: LaTeXC l => Float -> l
+    """
+    TeXComm("linespread", (_fixed(x),))
+
+
+#: baselineskip, indent, ... :: LaTeXC l => l
+baselineskip = comm0("baselineskip")
+indent = comm0("indent")
+noindent = comm0("noindent")
+quad = comm0("quad")
+qquad = comm0("qquad")
+hfill = comm0("hfill")
+vfill = comm0("vfill")
+dotfill = comm0("dotfill")
+hrulefill = comm0("hrulefill")
+textwidth = comm0("textwidth")
+textheight = comm0("textheight")
+linewidth = comm0("linewidth")
+smallskip = comm0("smallskip")
+medskip = comm0("medskip")
+bigskip = comm0("bigskip")
+
+
+def hspace(size: Measure) -> LaTeX =
+    """
+    hspace :: LaTeXC l => Measure -> l
+    """
+    TeXComm("hspace", (_fixed(size),))
+
+
+def hspace_(size: Measure) -> LaTeX =
+    """
+    hspace_ :: LaTeXC l => Measure -> l
+    """
+    TeXComm("hspace*", (_fixed(size),))
+
+
+def stretch(size: float) -> LaTeX =
+    """
+    stretch :: LaTeXC l => Double -> l
+    """
+    TeXComm("stretch", (_fixed(size),))
+
+
+def vspace(size: Measure) -> LaTeX =
+    """
+    vspace :: LaTeXC l => Measure -> l
+    """
+    TeXComm("vspace", (_fixed(size),))
+
+
+def vspace_(size: Measure) -> LaTeX =
+    """
+    vspace_ :: LaTeXC l => Measure -> l
+    """
+    TeXComm("vspace*", (_fixed(size),))
+
+
+def addvspace(size: Measure) -> LaTeX =
+    """
+    addvspace :: LaTeXC l => Measure -> l
+    """
+    TeXComm("addvspace", (_fixed(size),))
+
+
+case def protect:
+    """
+    protect :: LaTeXC l => l -> l
+    """
+    type(*ls: Inline) -> LaTeX
+    type(*ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(*ls) = liftListL(joined, (commS("protect"), *ls))
+
+
+def verbatim(text: str) -> LaTeX =
+    """
+    verbatim :: LaTeXC l => Text -> l
+    -- an environment that shows text just as it's written
+    """
+    TeXEnv("verbatim", (), TeXRaw(text))
+
+
+#: what can be around \\verb's text, if it isn't in it
+_DELIMITERS = "`'\"|=-~$#+/!^_;:,.0123456789ABab"
+
+
+case def verb:
+    """
+    verb :: LaTeXC l => Text -> l
+    -- the same, in a line
+    """
+    type(text: str) -> LaTeX
+    case(text) =
+        match [end] :: _ in (c for c in _DELIMITERS if c not in text):
+            return raw(rf"\verb{end}{text}{end}")
+        half = len(text) // 2
+        joined([verb(text[:half]), verb(text[half:])])
+
+
+# Fonts:
+
+
+#: underline, emph, textbf, ... :: LaTeXC l => l -> l
+underline = command("underline")
+emph = command("emph")
+textrm = command("textrm")
+textsf = command("textsf")
+texttt = command("texttt")
+textmd = command("textmd")
+textbf = command("textbf")
+textup = command("textup")
+textit = command("textit")
+textsl = command("textsl")
+textsc = command("textsc")
+textnormal = command("textnormal")
+
+
+case def sizecomm:
+    """
+    sizecomm :: LaTeXC l => String -> l -> l
+    -- something in the size that a command sets
+    """
+    type(name: str, *ls: Inline) -> LaTeX
+    type(name: str, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftL(l => TeXBraces(joined([comm0(name), l])), *ls)
+
+
+def _size(name: str) -> Command = T.cast(Command, sizecomm$(name))
+
+
+#: tiny, scriptsize, ... :: LaTeXC l => l -> l (and large2 is Large, large3 is LARGE, and huge2 is Huge)
+tiny = _size("tiny")
+scriptsize = _size("scriptsize")
+footnotesize = _size("footnotesize")
+small = _size("small")
+normalsize = _size("normalsize")
+large = _size("large")
+large2 = _size("Large")
+large3 = _size("LARGE")
+huge = _size("huge")
+huge2 = _size("Huge")
+
+
+# Tables:
+
+
+case def tabular:
+    """
+    tabular :: LaTeXC l => Maybe Pos -> [TableSpec] -> l -> l
+    -- a table: its columns, and then its rows, where a & b are two cells (between
+    --  parentheses, in an operator's argument), lnbk ends a row, and hline is a line
+    """
+    type(pos: Maybe[Pos], specs: TableSpec[], *ls: Inline) -> LaTeX
+    type(pos: Maybe[Pos], specs: TableSpec[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(pos, specs, *ls) = _environment_with(
+        "tabular", (*_optional(pos), FixArg(TeXRaw(renderAppend(specs)))), ls
+    )
+
+
+case def array:
+    """
+    array :: LaTeXC l => Maybe Pos -> [TableSpec] -> l -> l
+    -- a table in math
+    """
+    type(pos: Maybe[Pos], specs: TableSpec[], *ls: Inline) -> LaTeX
+    type(pos: Maybe[Pos], specs: TableSpec[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(pos, specs, *ls) = _environment_with(
+        "array", (*_optional(pos), FixArg(TeXRaw(renderAppend(specs)))), ls
+    )
+
+
+#: hline, tabularnewline, arraybackslash :: LaTeXC l => l
+hline = commS("hline ")
+tabularnewline = commS("tabularnewline ")
+arraybackslash = commS("arraybackslash ")
+
+
+def tabularnewlineSpc(space: Measure) -> LaTeX =
+    """
+    tabularnewlineSpc :: LaTeXC l => Measure -> l
+    """
+    TeXComm("tabularnewline", tuple(_option(space)))
+
+
+case def multicolumn:
+    """
+    multicolumn :: LaTeXC l => Int -> [TableSpec] -> l -> l
+    -- a cell that takes n columns
+    """
+    type(n: int, specs: TableSpec[], *ls: Inline) -> LaTeX
+    type(n: int, specs: TableSpec[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(n, specs, *ls) = _command_with(
+        "multicolumn", (_fixed(n), FixArg(TeXRaw(renderAppend(specs)))), ls
+    )
+
+
+def cells(ls: LaTeX$[]) -> LaTeX =
+    """Cells, with & between them."""
+    reduce((&), ls)  # type: ignore
+
+
+def matrixTabular(titles: Inline$[], rows: T.Any$[]$[]) -> LaTeX =
+    """
+    matrixTabular :: (LaTeXC l, Texy a) => [l] -> Matrix a -> l
+    -- a table of a Matrix (of prelude.Numeric.LinearAlgebra) or any other rows,
+    --  below the titles of its columns, with lines between everything
+    """
+    tabular(
+        nothing,
+        [VerticalLine(), *((CenterColumn(), VerticalLine()) * len(names))],
+        hline,
+        cells(names),
+        lnbk,
+        hline,
+        *(l for row in rows for l in (cells(map(texy, row)), lnbk, hline)),
+    ) where:
+        names = tuple(map(toLaTeXC, titles))
+
+
+def cline(i: int, j: int) -> LaTeX =
+    """
+    cline :: LaTeXC l => Int -> Int -> l
+    -- a line below the columns from i to j
+    """
+    TeXComm("cline", (FixArg(TeXRaw(f"{i}-{j}")),))
+
+
+# Boxes:
+
+
+case def parbox:
+    """
+    parbox :: LaTeXC l => Maybe Pos -> Measure -> l -> l
+    """
+    type(pos: Maybe[Pos], width: Measure, *ls: Inline) -> LaTeX
+    type(pos: Maybe[Pos], width: Measure, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(pos, width, *ls) = _command_with("parbox", (*_optional(pos), _fixed(width)), ls)
+
+
+case def makebox:
+    """
+    makebox :: LaTeXC l => Maybe Measure -> Maybe HPos -> l -> l
+    """
+    type(width: Maybe[Measure], pos: Maybe[HPos], *ls: Inline) -> LaTeX
+    type(width: Maybe[Measure], pos: Maybe[HPos], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(width, pos, *ls) = _command_with(
+        "makebox", (*_optional(width), *_optional(pos)), ls
+    )
+
+
+case def framebox:
+    """
+    framebox :: LaTeXC l => Maybe Measure -> Maybe HPos -> l -> l
+    """
+    type(width: Maybe[Measure], pos: Maybe[HPos], *ls: Inline) -> LaTeX
+    type(width: Maybe[Measure], pos: Maybe[HPos], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(width, pos, *ls) = _command_with(
+        "framebox", (*_optional(width), *_optional(pos)), ls
+    )
+
+
+case def raisebox:
+    """
+    raisebox :: LaTeXC l => Measure -> Maybe Measure -> Maybe Measure -> l -> l
+    -- raises something, and says how much it goes above and below the line
+    """
+    type(
+        much: Measure,
+        height: Maybe[Measure],
+        depth: Maybe[Measure],
+        *ls: Inline,
+    ) -> LaTeX
+    type(
+        much: Measure,
+        height: Maybe[Measure],
+        depth: Maybe[Measure],
+        *ls: Inside,
+    ) -> LaTeXT[T.Any, Unit]
+    case(much, height, depth, *ls) = _command_with(
+        "raisebox", (_fixed(much), *_optional(height), *_optional(depth)), ls
+    )
+
+
+def rule(lift_: Maybe[Measure], width: Measure, height: Measure) -> LaTeX =
+    """
+    rule :: LaTeXC l => Maybe Measure -> Measure -> Measure -> l
+    -- a black rectangle, which can be lifted
+    """
+    TeXComm("rule", (*_optional(lift_), _fixed(width), _fixed(height)))
+
+
+# References and files:
+
+
+#: caption, cite :: LaTeXC l => l -> l
+caption = command("caption")
+cite = command("cite")
+
+
+case def _named:
+    """A command with a name inside, which is always text."""
+    type(name: str, l: Inside) -> T.Any
+    case(name, l) = liftL(l => TeXComm(name, (_fixed(l),)), l)
+
+
+#: label, ref, pageref :: LaTeXC l => l -> l
+label: Command = T.cast(Command, _named$("label"))
+ref: Command = T.cast(Command, _named$("ref"))
+pageref: Command = T.cast(Command, _named$("pageref"))
+
+
+def \input(path: str) -> LaTeX =
+    """
+    input :: LaTeXC l => FilePath -> l
+    """
+    TeXComm("input", (FixArg(TeXRaw(path)),))
+
+
+def include(path: str) -> LaTeX =
+    """
+    include :: LaTeXC l => FilePath -> l
+    """
+    TeXComm("include", (FixArg(TeXRaw(path)),))
+
+
+# This package's own name:
+
+
+#: hatex, hatex3 :: LaTeXC l => l
+hatex: LaTeX = mbox("H", hspace(Ex(-0.3)), textsc("a"), hspace(Ex(-0.3)), tex)
+hatex3: LaTeX = joined([hatex, emph(textbf("3"))])
+
+
+__all__ = [
+    "A0",
+    "a0paper",
+    "A1",
+    "a1paper",
+    "A2",
+    "a2paper",
+    "A3",
+    "a3paper",
+    "A4",
+    "a4paper",
+    "A5",
+    "a5paper",
+    "A6",
+    "a6paper",
+    "abstract",
+    "addtocounter",
+    "addvspace",
+    "alph",
+    "alph_",
+    "appendix",
+    "arabic",
+    "array",
+    "arraybackslash",
+    "article",
+    "author",
+    "B0",
+    "b0paper",
+    "B1",
+    "b1paper",
+    "B2",
+    "b2paper",
+    "B3",
+    "b3paper",
+    "B4",
+    "b4paper",
+    "B5",
+    "b5paper",
+    "B6",
+    "b6paper",
+    "baselineskip",
+    "between",
+    "bigskip",
+    "book",
+    "caption",
+    "cells",
+    "center",
+    "centering",
+    "chapter",
+    "cite",
+    "ClassOption",
+    "cleardoublepage",
+    "clearpage",
+    "cline",
+    "comment",
+    "commented",
+    "customopt",
+    "CustomOption",
+    "date",
+    "ddots",
+    "description",
+    "document",
+    "documentclass",
+    "dotfill",
+    "draft",
+    "Draft",
+    "emph",
+    "empty",
+    "enumerate",
+    "Executive",
+    "executivepaper",
+    "fbox",
+    "figure",
+    "Fleqn",
+    "fleqn",
+    "flushleft",
+    "flushright",
+    "FontSize",
+    "footnote",
+    "footnotemark",
+    "footnotesize",
+    "footnotetext",
+    "framebox",
+    "hatex",
+    "hatex3",
+    "headings",
+    "hfill",
+    "hline",
+    "hrulefill",
+    "hspace",
+    "hspace_",
+    "huge",
+    "huge2",
+    "hyp",
+    "hyphenation",
+    "include",
+    "indent",
+    "input",
+    "institute",
+    "item",
+    "itemize",
+    "label",
+    "Landscape",
+    "landscape",
+    "large",
+    "large2",
+    "large3",
+    "latex",
+    "laTeX2",
+    "laTeXe",
+    "ldots",
+    "Legal",
+    "legalpaper",
+    "leqno",
+    "Leqno",
+    "Letter",
+    "letterpaper",
+    "linebreak",
+    "linespread",
+    "linewidth",
+    "lnbk",
+    "lnbk_",
+    "lnbkspc",
+    "lnbkspc_",
+    "makebox",
+    "maketitle",
+    "markboth",
+    "markright",
+    "matrixTabular",
+    "mbox",
+    "medskip",
+    "minimal",
+    "minipage",
+    "multicolumn",
+    "myheadings",
+    "newline",
+    "newpage",
+    "noindent",
+    "nolinebreak",
+    "nopagebreak",
+    "normalsize",
+    "notitlepage",
+    "NoTitlePage",
+    "onecolumn",
+    "OneColumn",
+    "oneside",
+    "OneSide",
+    "OpenAny",
+    "openany",
+    "openright",
+    "OpenRight",
+    "pagebreak",
+    "pagenumbering",
+    "pageref",
+    "pagestyle",
+    "Paper",
+    "PaperType",
+    "par",
+    "paragraph",
+    "parbox",
+    "part",
+    "plain",
+    "proc",
+    "protect",
+    "qquad",
+    "qts",
+    "quad",
+    "quote",
+    "raggedleft",
+    "raggedright",
+    "raisebox",
+    "raw",
+    "ref",
+    "report",
+    "roman",
+    "roman_",
+    "rule",
+    "scriptsize",
+    "section",
+    "section_",
+    "sizecomm",
+    "slides",
+    "small",
+    "smallskip",
+    "stepcounter",
+    "stretch",
+    "subparagraph",
+    "subsection",
+    "subsection_",
+    "subsubsection",
+    "subsubsection_",
+    "table",
+    "tableofcontents",
+    "tabular",
+    "tabularnewline",
+    "tabularnewlineSpc",
+    "tex",
+    "textbf",
+    "textheight",
+    "textit",
+    "textmd",
+    "textnormal",
+    "textrm",
+    "textsc",
+    "textsf",
+    "textsl",
+    "texttt",
+    "textup",
+    "textwidth",
+    "thanks",
+    "thePage",
+    "thispagestyle",
+    "tiny",
+    "title",
+    "titlepage",
+    "TitlePage",
+    "today",
+    "twocolumn",
+    "TwoColumn",
+    "twoside",
+    "TwoSide",
+    "underline",
+    "usepackage",
+    "vdots",
+    "verb",
+    "verbatim",
+    "verse",
+    "vfill",
+    "vspace",
+    "vspace_",
+]

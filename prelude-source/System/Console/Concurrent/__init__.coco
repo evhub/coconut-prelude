@@ -1,0 +1,61 @@
+"""
+System.Console.Concurrent (the concurrent-output package): lets threads and
+processes write to the console at the same time, without mixing up what they
+write.
+
+    withConcurrentOutput(
+        outputConcurrent("washed the car\\n")
+        `concurrently` outputConcurrent("walked the dog\\n")
+        `concurrently` createProcessConcurrent(proc("ls", []))
+    )
+
+prelude.System.Console.Regions has lines at the bottom of the console that
+each thread can change.
+"""
+
+from prelude.System.Console.Concurrent.Internal import (
+    ConcurrentProcessHandle,
+    OutputBuffer,
+    Outputable,
+    StdErr,
+    StdHandle,
+    StdOut,
+    bufferOutputSTM,
+    createProcessConcurrent,
+    createProcessForeground,
+    emitOutputBuffer,
+    errorConcurrent,
+    flushConcurrentOutput,
+    lockOutput,
+    outputBufferWaiterSTM,
+    outputConcurrent,
+    toOutput,
+    waitAnyBuffer,
+    waitCompleteLines,
+    waitForProcessConcurrent,
+    withConcurrentOutput,
+)
+
+
+__all__ = [
+    "bufferOutputSTM",
+    "ConcurrentProcessHandle",
+    "createProcessConcurrent",
+    "createProcessForeground",
+    "emitOutputBuffer",
+    "errorConcurrent",
+    "flushConcurrentOutput",
+    "lockOutput",
+    "Outputable",
+    "OutputBuffer",
+    "outputBufferWaiterSTM",
+    "outputConcurrent",
+    "StdErr",
+    "StdHandle",
+    "StdOut",
+    "toOutput",
+    "waitAnyBuffer",
+    "waitCompleteLines",
+    "waitForProcessConcurrent",
+    "withConcurrentOutput",
+]

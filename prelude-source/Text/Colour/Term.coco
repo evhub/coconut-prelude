@@ -1,0 +1,51 @@
+"""
+Text.Colour.Term: printing chunks with the colours that the terminal has (the
+safe-coloured-text-terminfo package).
+"""
+
+from prelude.base.io import IO
+from prelude.base.operators import operator >>>=
+from prelude.base.types import Unit
+from prelude.System.IO import Handle, stdout
+from prelude.Text.Colour import (
+    _Chunk,
+    hPutChunksLocaleWith,
+    hPutChunksUtf8With,
+)
+from prelude.Text.Colour.Capabilities.FromEnv import getTerminalCapabilitiesFromHandle
+
+
+def putChunksUtf8(chunks: _Chunk[]) -> IO[Unit] =
+    """
+    putChunksUtf8 :: [Chunk] -> IO ()
+    """
+    hPutChunksUtf8(stdout, chunks)
+
+
+def putChunksLocale(chunks: _Chunk[]) -> IO[Unit] =
+    """
+    putChunksLocale :: [Chunk] -> IO ()
+    """
+    hPutChunksLocale(stdout, chunks)
+
+
+def hPutChunksUtf8(h: Handle, chunks: _Chunk[]) -> IO[Unit] =
+    """
+    hPutChunksUtf8 :: Handle -> [Chunk] -> IO ()
+    """
+    getTerminalCapabilitiesFromHandle(h) >>>= hPutChunksUtf8With$(?, h, chunks)
+
+
+def hPutChunksLocale(h: Handle, chunks: _Chunk[]) -> IO[Unit] =
+    """
+    hPutChunksLocale :: Handle -> [Chunk] -> IO ()
+    """
+    getTerminalCapabilitiesFromHandle(h) >>>= hPutChunksLocaleWith$(?, h, chunks)
+
+
+__all__ = [
+    "hPutChunksLocale",
+    "hPutChunksUtf8",
+    "putChunksLocale",
+    "putChunksUtf8",
+]

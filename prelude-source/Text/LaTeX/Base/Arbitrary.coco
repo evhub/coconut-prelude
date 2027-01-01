@@ -1,0 +1,158 @@
+"""
+Text.LaTeX.Base.Arbitrary: random LaTeX for prelude.Test.QuickCheck,
+once this has been imported (HaTeX has it in Text.LaTeX.Base.Syntax).
+"""
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.base.instances import instance
+from prelude.base.types import Maybe
+from prelude.Test.QuickCheck import (
+    Gen,
+    arbitrary,
+    choose,
+    elements,
+    oneof,
+    vectorOf,
+)
+from prelude.Text.LaTeX.Base.Internal import (
+    Cm,
+    Dollar,
+    DoubleDollar,
+    Em,
+    Ex,
+    FixArg,
+    In,
+    LaTeX,
+    MOptArg,
+    MParArg,
+    MSymArg,
+    Measure,
+    Mm,
+    OptArg,
+    ParArg,
+    Parentheses,
+    Pt,
+    Square,
+    SymArg,
+    TeXArg,
+    TeXBraces,
+    TeXComm,
+    TeXCommS,
+    TeXComment,
+    TeXEmpty,
+    TeXEnv,
+    TeXLineBreak,
+    TeXMath,
+    TeXRaw,
+    TeXSeq,
+    protectString,
+)
+
+_LOWER = "".join(map(chr, range(ord("a"), ord("z") + 1)))
+_LETTERS = _LOWER + _LOWER.upper()
+
+
+def _several[A](least: int, most: int, gen: Gen[A]) -> Gen[A[]] = choose((
+    least, most
+)).__bind__(n => vectorOf(n, gen))
+
+
+def _string(most: int, chars: str) -> Gen[str] = fmap(
+    "".join, _several(1, most, elements(chars))
+)
+
+
+#: The name of a command or an environment
+arbitraryName: Gen[str] = _string(10, _LETTERS)
+
+#: Text, with its special characters escaped
+arbitraryRaw: Gen[str] = fmap(protectString, _string(20, _LETTERS + "\n-+*/!\".,:;'@? "))
+
+#: arbitrary :: Gen Measure
+arbitraryMeasure: Gen[Measure] = elements([Pt, Mm, Cm, In, Ex, Em]).__bind__(
+    unit => fmap(unit, arbitrary(float))
+)
+
+
+def arbitraryArg() -> Gen[TeXArg] =
+    """
+    arbitrary :: Gen TeXArg
+    """
+    oneof([
+        fmap(OptArg, one),
+        fmap(MOptArg, some),
+        fmap(SymArg, one),
+        fmap(MSymArg, some),
+        fmap(ParArg, one),
+        fmap(MParArg, some),
+        fmap(FixArg, one),
+    ]) where:
+        one = arbitraryLaTeX(False)
+        some = fmap(tuple, _several(1, 5, one))
+
+
+def arbitraryLaTeX(in_dollars: bool) -> Gen[LaTeX] =
+    """
+    arbitraryLaTeX :: Bool -> Gen LaTeX
+    -- mostly text, so that it doesn't get too big; there's no math inside of dollars
+    """
+    choose((0, 16)).__bind__(_kind$(in_dollars))
+
+
+_args: Gen[TeXArg[]] = choose((0, 5)).__bind__(
+    n => fmap(tuple, vectorOf(n, arbitraryArg()) if n else pure([]))
+)
+
+
+case def _kind:
+    type(in_dollars: bool, n: int) -> Gen[LaTeX]
+    case(False, 0) = pure(TeXEmpty())
+    case(_, 1) = liftA2(TeXComm, arbitraryName, _args)
+    case(_, 2) = fmap(TeXCommS, arbitraryName)
+    case(_, 3) = arbitraryName.__bind__(
+        name => liftA2(TeXEnv$(name), _args, arbitraryLaTeX(False))
+    )
+    case(False, 4) = oneof([
+        fmap(TeXMath$(kind), arbitraryLaTeX(dollars))
+        for kind, dollars in [
+            (Parentheses(), False),
+            (Square(), False),
+            (Dollar(), True),
+            (DoubleDollar(), True),
+        ]
+    ])
+    case(_, 5) = liftA2(
+        TeXLineBreak, arbitrary(Maybe[Measure]), arbitrary(bool)
+    )
+    case(inside, 6) = fmap(TeXBraces, arbitraryLaTeX(inside))
+    case(_, 7) = fmap(TeXComment, arbitraryRaw)
+    case(inside, 8) = liftA2(TeXSeq, arbitraryLaTeX(inside), arbitraryLaTeX(inside))
+    case(True, 0 | 4) = arbitraryLaTeX(True)
+    case(_, _) = fmap(TeXRaw, arbitraryRaw)
+
+
+@instance(Measure)
+class _MeasureArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[Measure] = arbitraryMeasure
+
+
+@instance(LaTeX)
+class _LaTeXArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[LaTeX] = arbitraryLaTeX(False)
+
+
+@instance(TeXArg)
+class _ArgArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[TeXArg] = arbitraryArg()
+
+
+__all__ = [
+    "arbitraryArg",
+    "arbitraryLaTeX",
+    "arbitraryMeasure",
+    "arbitraryName",
+    "arbitraryRaw",
+]

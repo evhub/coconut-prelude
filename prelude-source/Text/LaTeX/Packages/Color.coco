@@ -1,0 +1,298 @@
+"""
+Text.LaTeX.Packages.Color (the HaTeX package): colors.
+
+    textcolor(DefColor(Red()), "a warning")
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Text.LaTeX.Base.Class import comm0, commS, Inline, Inside, raw
+from prelude.Text.LaTeX.Base.Internal import joined, LaTeX, liftL, TeXBraces
+from prelude.Text.LaTeX.Base.Render import render, renderCommas, rendertex
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: pcolor :: PackageName
+pcolor = "color"
+
+#: monochrome, dvipsnames, nodvipsnames, usenames :: LaTeXC l => l -- its options
+monochrome = raw("monochrome")
+dvipsnames = raw("dvipsnames")
+nodvipsnames = raw("nodvipsnames")
+usenames = raw("usenames")
+
+
+union Color:
+    """
+    data Color = Red | Green | Blue | Yellow | Cyan | Magenta | Black | White
+    """
+    data Red()
+    data Green()
+    data Blue()
+    data Yellow()
+    data Cyan()
+    data Magenta()
+    data Black()
+    data White()
+
+    with:
+        def __render__(self) -> str = type(self).__name__.lower()
+
+
+union ColorModel:
+    """
+    data ColorModel = RGB Float Float Float | RGB255 Word8 Word8 Word8 | GrayM Float | HTML String | CMYK Float Float Float Float
+    -- a color made of its parts, which go from 0 to 1, except in RGB255
+    """
+    data RGB(red: float, green: float, blue: float)
+    data RGB255(red: int, green: int, blue: int)
+    data GrayM(gray: float)
+    data HTML(code: str)
+    data CMYK(cyan: float, magenta: float, yellow: float, black: float)
+
+    with:
+        def __render__(self) -> str = match self:
+            case RGB(*parts) = _in_model("rgb", renderCommas(parts))
+            case RGB255(*parts) = _in_model("RGB", renderCommas(parts))
+            case GrayM(k) = _in_model("gray", render(k))
+            case HTML(code) = _in_model("HTML", code)
+            case CMYK(*parts) = _in_model("cmyk", renderCommas(parts))
+
+
+def _in_model(model: str, color: str) -> str = f"[{model}]{{{color}}}"
+
+
+union ColorName:
+    """
+    data ColorName = Apricot | Aquamarine | ...
+    -- the colors that dvipsnames adds
+    """
+    data Apricot()
+    data Aquamarine()
+    data Bittersweet()
+    data BlueGreen()
+    data BlueViolet()
+    data BrickRed()
+    data Brown()
+    data BurntOrange()
+    data CadetBlue()
+    data CarnationPink()
+    data Cerulean()
+    data CornflowerBlue()
+    data Dandelion()
+    data DarkOrchid()
+    data Emerald()
+    data ForestGreen()
+    data Fuchsia()
+    data Goldenrod()
+    data Gray()
+    data GreenYellow()
+    data JungleGreen()
+    data Lavender()
+    data LimeGreen()
+    data Mahogany()
+    data Maroon()
+    data Melon()
+    data MidnightBlue()
+    data Mulberry()
+    data NavyBlue()
+    data OliveGreen()
+    data Orange()
+    data OrangeRed()
+    data Orchid()
+    data Peach()
+    data Periwinkle()
+    data PineGreen()
+    data Plum()
+    data ProcessBlue()
+    data Purple()
+    data RawSienna()
+    data RedOrange()
+    data RedViolet()
+    data Rhodamine()
+    data RoyalBlue()
+    data RubineRed()
+    data Salmon()
+    data SeaGreen()
+    data Sepia()
+    data SkyBlue()
+    data SpringGreen()
+    data Tan()
+    data TealBlue()
+    data Thistle()
+    data Turquoise()
+    data Violet()
+    data VioletRed()
+    data WildStrawberry()
+    data YellowGreen()
+    data YellowOrange()
+
+    with:
+        def __render__(self) -> str = type(self).__name__
+
+
+union ColSpec:
+    """
+    data ColSpec = DefColor Color | ModColor ColorModel | DvipsColor ColorName
+    """
+    data DefColor(color: Color)
+    data ModColor(model: ColorModel)
+    data DvipsColor(name: ColorName)
+
+    with:
+        def __render__(self) -> str = match self:
+            case DefColor(color) = f"{{{render(color)}}}"
+            case ModColor(model) = render(model)
+            case DvipsColor(name) = f"{{{render(name)}}}"
+
+
+def _colored(name: str, *colors: ColSpec) -> LaTeX = joined([
+    commS(name), *map(rendertex, colors)
+])
+
+
+def pagecolor(spec: ColSpec) -> LaTeX =
+    """
+    pagecolor :: LaTeXC l => ColSpec -> l
+    """
+    _colored("pagecolor", spec)
+
+
+def color(spec: ColSpec) -> LaTeX =
+    """
+    color :: LaTeXC l => ColSpec -> l
+    -- for everything after it
+    """
+    _colored("color", spec)
+
+
+case def textcolor:
+    """
+    textcolor :: LaTeXC l => ColSpec -> l -> l
+    """
+    type(spec: ColSpec, *ls: Inline) -> LaTeX
+    type(spec: ColSpec, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(spec, *ls) = liftL(
+        l => joined([_colored("textcolor", spec), TeXBraces(l)]), *ls
+    )
+
+
+case def colorbox:
+    """
+    colorbox :: LaTeXC l => ColSpec -> l -> l
+    """
+    type(spec: ColSpec, *ls: Inline) -> LaTeX
+    type(spec: ColSpec, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(spec, *ls) = liftL(
+        l => joined([_colored("colorbox", spec), TeXBraces(l)]), *ls
+    )
+
+
+case def fcolorbox:
+    """
+    fcolorbox :: LaTeXC l => ColSpec -> ColSpec -> l -> l
+    """
+    type(frame: ColSpec, fill: ColSpec, *ls: Inline) -> LaTeX
+    type(frame: ColSpec, fill: ColSpec, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(frame, fill, *ls) = liftL(
+        l => joined([_colored("fcolorbox", frame, fill), TeXBraces(l)]), *ls
+    )
+
+
+#: normalcolor :: LaTeXC l => l
+normalcolor = comm0("normalcolor")
+
+
+__all__ = [
+    "Apricot",
+    "Aquamarine",
+    "Bittersweet",
+    "Black",
+    "Blue",
+    "BlueGreen",
+    "BlueViolet",
+    "BrickRed",
+    "Brown",
+    "BurntOrange",
+    "CadetBlue",
+    "CarnationPink",
+    "Cerulean",
+    "CMYK",
+    "Color",
+    "color",
+    "colorbox",
+    "ColorModel",
+    "ColorName",
+    "ColSpec",
+    "CornflowerBlue",
+    "Cyan",
+    "Dandelion",
+    "DarkOrchid",
+    "DefColor",
+    "DvipsColor",
+    "dvipsnames",
+    "Emerald",
+    "fcolorbox",
+    "ForestGreen",
+    "Fuchsia",
+    "Goldenrod",
+    "Gray",
+    "GrayM",
+    "Green",
+    "GreenYellow",
+    "HTML",
+    "JungleGreen",
+    "Lavender",
+    "LimeGreen",
+    "Magenta",
+    "Mahogany",
+    "Maroon",
+    "Melon",
+    "MidnightBlue",
+    "ModColor",
+    "monochrome",
+    "Mulberry",
+    "NavyBlue",
+    "nodvipsnames",
+    "normalcolor",
+    "OliveGreen",
+    "Orange",
+    "OrangeRed",
+    "Orchid",
+    "pagecolor",
+    "pcolor",
+    "Peach",
+    "Periwinkle",
+    "PineGreen",
+    "Plum",
+    "ProcessBlue",
+    "Purple",
+    "RawSienna",
+    "Red",
+    "RedOrange",
+    "RedViolet",
+    "RGB",
+    "RGB255",
+    "Rhodamine",
+    "RoyalBlue",
+    "RubineRed",
+    "Salmon",
+    "SeaGreen",
+    "Sepia",
+    "SkyBlue",
+    "SpringGreen",
+    "Tan",
+    "TealBlue",
+    "textcolor",
+    "Thistle",
+    "Turquoise",
+    "usenames",
+    "Violet",
+    "VioletRed",
+    "White",
+    "WildStrawberry",
+    "Yellow",
+    "YellowGreen",
+    "YellowOrange",
+]

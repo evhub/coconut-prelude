@@ -1,0 +1,115 @@
+"""
+Text.Ginger.Run.VM: what a running template does to its state.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Text.Ginger.GVal import GVal
+from prelude.Text.Ginger.Run.Type import (
+    _captured,  # NOQA (private)
+    _Choosing,  # NOQA (private)
+    _gets,  # NOQA (private)
+    _modify,  # NOQA (private)
+    _Pure,  # NOQA (private)
+    _Within,  # NOQA (private)
+    Run,
+    RunState,
+)
+
+
+def _as_before(outside: RunState, _: RunState) -> RunState = outside
+
+
+def withLocalState[A](action: Run[A]) -> Run[A] =
+    """
+    withLocalState :: (Monad m, MonadState s m) => m a -> m a
+    -- an action after which everything is as it was before
+    """
+    _Within(ident, action, _as_before)
+
+
+def withLocalScope[A](action: Run[A]) -> Run[A] =
+    """
+    withLocalScope :: Monad m => Run p m h a -> Run p m h a
+    -- an action whose variables are its own
+    """
+    _Within(
+        ident, action, (outside, inside) => inside._replace(rsScope=outside.rsScope)
+    )
+
+
+def withEncoder[A](encoder: GVal -> T.Any, action: Run[A]) -> Run[A] =
+    """
+    withEncoder :: (ContextEncodable h, Monad m) => (GVal (Run p m h) -> h) -> Run p m h a -> Run p m h a
+    -- an action where values become output in another way
+    """
+    _Within(
+        st => st._replace(rsContext=st.rsContext._replace(contextEncode=encoder)),
+        action,
+        (outside, inside) => inside._replace(rsContext=outside.rsContext),
+    )
+
+
+def setVar(name: str, x: GVal) -> Run[Unit] =
+    """
+    setVar :: Monad m => VarName -> GVal (Run p m h) -> Run p m h ()
+    """
+    _modify(st => st._replace(rsScope=st.rsScope | {name: x}))
+
+
+def setVars(values: T.Mapping[str, GVal]) -> Run[Unit] =
+    """Set several variables at once."""
+    _modify(st => st._replace(rsScope=st.rsScope | values))
+
+
+def getVar(name: str) -> Run[GVal] =
+    """
+    getVar :: Monad m => VarName -> Run p m h (GVal (Run p m h))
+    -- a variable of the template, or else one of the context
+    """
+    _Choosing(st => (
+        _Pure(st.rsScope[name]) if name in st.rsScope
+        else st.rsContext.contextLookup(name)
+    ))
+
+
+#: clearCapture :: (Monoid h, Monad m) => Run p m h ()
+clearCapture: Run[Unit] = _modify(._replace(rsCapture=None))
+
+
+def appendCapture(x: T.Any) -> Run[Unit] =
+    """
+    appendCapture :: (Monoid h, Monad m) => h -> Run p m h ()
+    """
+    _modify(st => st._replace(rsCapture=(x, st.rsCapture)))
+
+
+#: fetchCapture :: Monad m => Run p m h h
+fetchCapture: Run[T.Any] = _gets(.rsCapture ..> _captured)
+
+
+def capturing(action: Run[T.Any]) -> Run[T.Any] =
+    """What an action writes, rather than writing it."""
+    _Within(
+        st => st._replace(
+            rsCapture=None,
+            rsContext=st.rsContext._replace(contextWrite=appendCapture),
+        ),
+        action.__bind__(_ => fetchCapture),
+        _as_before,
+    )
+
+
+__all__ = [
+    "appendCapture",
+    "capturing",
+    "clearCapture",
+    "fetchCapture",
+    "getVar",
+    "setVar",
+    "setVars",
+    "withEncoder",
+    "withLocalScope",
+    "withLocalState",
+]

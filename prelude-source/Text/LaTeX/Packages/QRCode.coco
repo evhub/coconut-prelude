@@ -1,0 +1,76 @@
+"""
+Text.LaTeX.Packages.QRCode (the HaTeX package): QR codes, which LaTeX draws.
+(See prelude.Codec.QRCode for some that Python does.)
+"""
+
+from prelude.Text.LaTeX.Base.Class import raw
+from prelude.Text.LaTeX.Base.Internal import FixArg, LaTeX, MOptArg, TeXComm
+
+
+#: qrcode :: PackageName
+qrcode = "qrcode"
+
+
+union ErrorLevel:
+    """
+    data ErrorLevel = Low | Medium | Quality | High
+    -- how much can be missing: 7%, 15%, 25%, or 30%
+    """
+    data Low()
+    data Medium()
+    data Quality()
+    data High()
+
+
+data CodeOptions(
+    includePadding: bool = False,
+    link: bool = True,
+    errorLevel: ErrorLevel = Medium(),
+):
+    """
+    data CodeOptions = CodeOptions {includePadding :: Bool, link :: Bool, errorLevel :: ErrorLevel}
+    -- includePadding is for some space around the code, and link for making it a
+    --  link too, if that's what it has and there's the hyperref package
+    """
+
+
+#: defaultOptions :: CodeOptions
+defaultOptions = CodeOptions()
+
+#: draft, final :: LaTeXC l => l -- the package's options
+draft = raw("draft")
+final = raw("final")
+
+_ESCAPES = str.maketrans({c: "\\" + c for c in "#$&^_~% \\{}"})
+
+
+def qr(options: CodeOptions, payload: str) -> LaTeX =
+    """
+    qr :: LaTeXC l => CodeOptions -> Text -> l
+    """
+    TeXComm(
+        "qrcode",
+        (
+            MOptArg((
+                raw("padding" if options.includePadding else "tight"),
+                raw("link" if options.link else "nolink"),
+                raw("level=" + type(options.errorLevel).__name__[0]),
+            )),
+            FixArg(raw(payload.translate(_ESCAPES))),
+        ),
+    )
+
+
+__all__ = [
+    "CodeOptions",
+    "defaultOptions",
+    "draft",
+    "ErrorLevel",
+    "final",
+    "High",
+    "Low",
+    "Medium",
+    "qr",
+    "qrcode",
+    "Quality",
+]

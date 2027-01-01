@@ -1,0 +1,447 @@
+"""
+Autodocodec.Yaml: YAML with codecs, and documentation of what a file can have in
+it (the autodocodec-yaml package; Haskell's Autodocodec.Yaml.Encode, IO, and
+Schema too).
+
+    print(renderPlainSchemaViaCodec(Person))
+    # Person
+    name: # required
+      # what to call them
+      <string>
+
+readYamlConfigFile(tp, path) shows that in colour when a file is wrong.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.operators import operator >>>=
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Nothing, Right
+from prelude.Autodocodec.Aeson import parseJSONViaCodec, toJSONVia, toJSONViaCodec
+from prelude.Autodocodec.Class import codec, objectCodec
+from prelude.Autodocodec.Codec import (
+    _AnyCodec,
+    BitSInt,
+    BitUInt,
+    Bounds,
+    guessIntegerBoundsSymbolic,
+    IntegerSymbolic,
+    MinusPowerOf2,
+    MinusPowerOf2MinusOne,
+    OtherInteger,
+    OtherIntegerBounds,
+    PowerOf2,
+    PowerOf2MinusOne,
+    StringBounds,
+    Zero,
+)
+from prelude.Autodocodec.Schema import (
+    AnyObjectSchema,
+    AnyOfSchema,
+    AnySchema,
+    ArraySchema,
+    BoolSchema,
+    CommentSchema,
+    IntegerSchema,
+    jsonObjectSchemaVia,
+    JSONSchema,
+    jsonSchemaVia,
+    KeyRequirement,
+    MapSchema,
+    NullSchema,
+    NumberSchema,
+    ObjectAllOfSchema,
+    ObjectAnyOfSchema,
+    ObjectAnySchema,
+    ObjectKeySchema,
+    ObjectOneOfSchema,
+    ObjectSchema,
+    OneOfSchema,
+    Optional,
+    RefSchema,
+    Required,
+    StringSchema,
+    ValueSchema,
+    WithDefSchema,
+)
+from prelude.Data.Aeson import _with_path_prefix, Value
+from prelude.Data.ByteString import \readFile
+from prelude.Data.Yaml import AesonException, decodeEither_, encode, ParseException
+from prelude.Path.IO import forgivingAbsence
+from prelude.System.Exit import die
+from prelude.Text.Colour import (
+    blue,
+    Chunk,
+    cyan,
+    fore,
+    green,
+    magenta,
+    red,
+    renderChunksText,
+    unlinesChunks,
+    white,
+    With24BitColours,
+    WithoutColours,
+    yellow,
+)
+from prelude.typevars import TypeForm
+
+# Reading and writing:
+
+
+def encodeYamlViaCodec(x: T.Any, tp: T.Any = None) -> bytes =
+    """
+    encodeYamlViaCodec :: HasCodec a => a -> ByteString
+    """
+    encode(toJSONViaCodec(x, tp))
+
+
+def eitherDecodeYamlViaCodec[A](
+    tp: TypeForm[A],
+    document: bytes | str,
+) -> Either[ParseException, A] =
+    """
+    eitherDecodeYamlViaCodec :: HasCodec a => ByteString -> Either ParseException a
+    """
+    match decodeEither_(Value, document):
+        case Left(exc) = Left(exc)
+        case Right(v) =
+            match parseJSONViaCodec(tp, v):
+                case Left(_) as wrong = Left(AesonException(_with_path_prefix(wrong).x))
+                case Right(x) = Right(x)
+
+
+def toYamlVia(c: _AnyCodec, x: T.Any) -> Value =
+    """
+    toYamlVia :: ValueCodec a void -> a -> YamlBuilder
+    -- a Value is something that Data.Yaml.Builder's functions take
+    """
+    toJSONVia(c, x)
+
+
+def toYamlViaCodec(x: T.Any, tp: T.Any = None) -> Value =
+    """
+    toYamlViaCodec :: HasCodec a => a -> YamlBuilder
+    """
+    toJSONViaCodec(x, tp)
+
+
+def readYamlConfigFile[A](tp: TypeForm[A], path: str) -> IO[Maybe[A]] =
+    """
+    readYamlConfigFile :: HasCodec a => Path r File -> IO (Maybe a)
+    -- Nothing if there's no such file. If there's something wrong with it,
+    --  the program ends with an explanation.
+    """
+    readFirstYamlConfigFile(tp, [path])
+
+
+def readFirstYamlConfigFile[A](tp: TypeForm[A], paths: str[]) -> IO[Maybe[A]] =
+    """
+    readFirstYamlConfigFile :: HasCodec a => [Path r File] -> IO (Maybe a)
+    -- the first of them that exists
+    """
+    _read_first(tp, paths, tuple(paths))
+
+
+case def _read_first:
+    type(tp: T.Any, paths: str[], left: T.Tuple[T.Any, ...]) -> IO[T.Any]
+    case(_, _, ==()) = pure(nothing)
+    case(tp, paths, (path,) + rest) = (
+        forgivingAbsence(readFile(str(path))) >>>= (contents => (
+            _read_first(tp, paths, rest) if contents `isinstance` Nothing
+            else _decoded(tp, paths, path, contents.x)
+        ))
+    )
+
+
+def _decoded(tp: T.Any, paths: str[], path: T.Any, contents: bytes) -> IO[T.Any] =
+    match eitherDecodeYamlViaCodec(tp, contents):
+        case Right(x) = pure(Just(x))
+        case Left(exc) = die("\n".join([
+            "Failed to parse yaml file",
+            str(path),
+            "with error:",
+            str(exc),
+            *(
+                [f"While parsing file: {path}"] if len(paths) == 1
+                else ["While parsing files:", *(f"* {p}" for p in paths)]
+            ),
+            "Reference: ",
+            renderColouredSchemaViaCodec(tp),
+        ]))
+
+
+# Documentation:
+
+
+def renderColouredSchemaViaCodec(tp: TypeForm[T.Any]) -> str =
+    """
+    renderColouredSchemaViaCodec :: HasCodec a => Text
+    """
+    renderColouredSchemaVia(codec(tp))
+
+
+def renderColouredSchemaVia(c: _AnyCodec) -> str =
+    """
+    renderColouredSchemaVia :: ValueCodec input output -> Text
+    """
+    renderChunksText(With24BitColours(), schemaChunksVia(c))
+
+
+def renderPlainSchemaViaCodec(tp: TypeForm[T.Any]) -> str =
+    """
+    renderPlainSchemaViaCodec :: HasCodec a => Text
+    """
+    renderPlainSchemaVia(codec(tp))
+
+
+def renderPlainSchemaVia(c: _AnyCodec) -> str =
+    """
+    renderPlainSchemaVia :: ValueCodec input output -> Text
+    """
+    renderChunksText(WithoutColours(), schemaChunksVia(c))
+
+
+def renderColouredObjectSchemaViaCodec(tp: TypeForm[T.Any]) -> str =
+    """
+    renderColouredObjectSchemaViaCodec :: HasObjectCodec a => Text
+    """
+    renderColouredObjectSchemaVia(objectCodec(tp))
+
+
+def renderColouredObjectSchemaVia(c: _AnyCodec) -> str =
+    """
+    renderColouredObjectSchemaVia :: ObjectCodec input output -> Text
+    """
+    renderChunksText(With24BitColours(), objectSchemaChunksVia(c))
+
+
+def renderPlainObjectSchemaViaCodec(tp: TypeForm[T.Any]) -> str =
+    """
+    renderPlainObjectSchemaViaCodec :: HasObjectCodec a => Text
+    """
+    renderPlainObjectSchemaVia(objectCodec(tp))
+
+
+def renderPlainObjectSchemaVia(c: _AnyCodec) -> str =
+    """
+    renderPlainObjectSchemaVia :: ObjectCodec input output -> Text
+    """
+    renderChunksText(WithoutColours(), objectSchemaChunksVia(c))
+
+
+def schemaChunksViaCodec(tp: TypeForm[T.Any]) -> Chunk[] =
+    """
+    schemaChunksViaCodec :: HasCodec a => [Chunk]
+    """
+    schemaChunksVia(codec(tp))
+
+
+def objectSchemaChunksViaCodec(tp: TypeForm[T.Any]) -> Chunk[] =
+    """
+    objectSchemaChunksViaCodec :: HasObjectCodec a => [Chunk]
+    """
+    objectSchemaChunksVia(objectCodec(tp))
+
+
+def schemaChunksVia(c: _AnyCodec) -> Chunk[] =
+    """
+    schemaChunksVia :: ValueCodec input output -> [Chunk]
+    """
+    jsonSchemaChunks(jsonSchemaVia(c))
+
+
+def objectSchemaChunksVia(c: _AnyCodec) -> Chunk[] =
+    """
+    objectSchemaChunksVia :: ObjectCodec input output -> [Chunk]
+    """
+    jsonObjectSchemaChunks(jsonObjectSchemaVia(c))
+
+
+def jsonSchemaChunks(schema: JSONSchema) -> Chunk[] =
+    """
+    jsonSchemaChunks :: JSONSchema -> [Chunk]
+    """
+    unlinesChunks(jsonSchemaChunkLines(schema))
+
+
+def jsonObjectSchemaChunks(schema: AnyObjectSchema) -> Chunk[] =
+    """
+    jsonObjectSchemaChunks :: ObjectSchema -> [Chunk]
+    """
+    unlinesChunks(jsonObjectSchemaChunkLines(schema))
+
+
+type _Line = T.List[Chunk | str]
+type _Lines = T.List[_Line]
+
+
+case def _after:
+    """Lines after something: the rest of them are indented."""
+    type(start: _Line, lines: _Lines) -> _Lines
+    case(start, [line] + lines) = [[*start, *line], *(["  ", *line] for line in lines)]
+    case(start, _) = [start]
+
+
+def _value_lines(v: Value) -> _Lines = (
+    encode(v).decode("utf-8", "replace").strip().splitlines()
+    |> map$(line => [line])
+    |> list
+)
+
+
+def _doc_lines(doc: str) -> _Lines = [["# ", line] for line in doc.splitlines()]
+
+
+def _choices(kind: str, choices: _Lines$[]) -> _Lines = [
+    ["# ", fore(green, kind)],
+    *(
+        line
+        for i, lines in enumerate(choices)
+        for line in _after(["[ " if i == 0 else ", "], lines)
+    ),
+    ["]"],
+]
+
+
+def _or_null(schema: JSONSchema) -> _Lines =
+    [["# ", fore(green, "or null")], *jsonSchemaChunkLines(schema)]
+
+
+def _defined(name: str, schema: JSONSchema) -> _Lines =
+    [[fore(cyan, f"def: {name}")], *jsonSchemaChunkLines(schema)]
+
+
+case def jsonSchemaChunkLines:
+    """
+    jsonSchemaChunkLines :: JSONSchema -> [[Chunk]]
+    """
+    type(schema: JSONSchema) -> T.List[T.List[Chunk | str]]
+    case(AnySchema()) = [[fore(yellow, "<any>")]]
+    case(NullSchema()) = [[fore(yellow, "null")]]
+    case(BoolSchema()) = [[fore(yellow, "<boolean>")]]
+    case(StringSchema(bounds)) = [[fore(yellow, "<string>"), *_string_bounds(bounds)]]
+    case(IntegerSchema(bounds)) = [[fore(yellow, "<integer>"), *_integer_bounds(bounds)]]
+    case(NumberSchema(_)) = [[fore(yellow, "<number>")]]
+    case(ArraySchema(s)) = _after(["- "], jsonSchemaChunkLines(s))
+    case(MapSchema(s)) = _after(
+        [fore(white, "<key>"), ": "], [[], *jsonSchemaChunkLines(s)]
+    )
+    case(ObjectSchema(s)) = jsonObjectSchemaChunkLines(s)
+    case(ValueSchema(v)) = _value_lines(v)
+    case(AnyOfSchema((NullSchema(), s))) = _or_null(s)
+    case(AnyOfSchema((s, NullSchema()))) = _or_null(s)
+    case(AnyOfSchema(ss)) = _choices("any of", map(jsonSchemaChunkLines, ss))
+    case(OneOfSchema((NullSchema(), s))) = _or_null(s)
+    case(OneOfSchema((s, NullSchema()))) = _or_null(s)
+    case(OneOfSchema(ss)) = _choices("one of", map(jsonSchemaChunkLines, ss))
+    case(CommentSchema(comment, s)) = [*_doc_lines(comment), *jsonSchemaChunkLines(s)]
+    case(RefSchema(name)) = [[fore(cyan, f"ref: {name}")]]
+    case(WithDefSchema(defs, s)) = [
+        *(line for name, d in defs.items() for line in _defined(name, d)),
+        *([] if s `isinstance` RefSchema else jsonSchemaChunkLines(s)),
+    ]
+
+
+case def _string_bounds:
+    type(bounds: StringBounds) -> _Line
+    case(StringBounds(None, None)) = []
+    case(StringBounds(lo, None)) = [" # ", fore(green, f"at least {lo} characters")]
+    case(StringBounds(None, hi)) = [" # ", fore(green, f"at most {hi} characters")]
+    case(StringBounds(lo, hi)) = [
+        " # ", fore(green, f"between {lo} and {hi} characters")
+    ]
+
+
+def _integer_bounds(bounds: Bounds[int]) -> _Line =
+    match guessIntegerBoundsSymbolic(bounds):
+        case BitUInt(w) = [" # ", fore(green, f"{w} bit unsigned integer")]
+        case BitSInt(w) = [" # ", fore(green, f"{w} bit signed integer")]
+        case OtherIntegerBounds(None, None) = []
+        case OtherIntegerBounds(lo, None) = [
+            " # ", fore(green, _symbol(lo)), " or more"
+        ]
+        case OtherIntegerBounds(None, hi) = [
+            " # ", fore(green, _symbol(hi)), " or less"
+        ]
+        case OtherIntegerBounds(lo, hi) = [
+            " # between ", fore(green, _symbol(lo)), " and ", fore(green, _symbol(hi))
+        ]
+
+
+case def _symbol:
+    type(n: IntegerSymbolic) -> str
+    case(Zero()) = "0"
+    case(PowerOf2(w)) = f"2^{w}"
+    case(PowerOf2MinusOne(w)) = f"2^{w}-1"
+    case(MinusPowerOf2(w)) = f"-2^{w}"
+    case(MinusPowerOf2MinusOne(w)) = f"- (2^{w}-1)"
+    case(OtherInteger(n)) = str(n)
+
+
+case def jsonObjectSchemaChunkLines:
+    """
+    jsonObjectSchemaChunkLines :: ObjectSchema -> [[Chunk]]
+    """
+    type(schema: AnyObjectSchema) -> T.List[T.List[Chunk | str]]
+    case(ObjectAnySchema()) = [["<object>"]]
+    case(ObjectKeySchema(key, requirement, s, doc)) = _after(
+        [fore(white, key), ": "],
+        [
+            ["# ", _requirement(requirement)],
+            *_default_lines(requirement),
+            *_doc_lines(doc ?? ""),
+            *jsonSchemaChunkLines(s),
+        ],
+    )
+    case(ObjectAllOfSchema(ss)) = [
+        line for s in ss for line in jsonObjectSchemaChunkLines(s)
+    ]
+    case(ObjectAnyOfSchema(ss)) = _choices("any of", map(jsonObjectSchemaChunkLines, ss))
+    case(ObjectOneOfSchema(ss)) = _choices("one of", map(jsonObjectSchemaChunkLines, ss))
+
+
+case def _requirement:
+    type(requirement: KeyRequirement) -> Chunk
+    case(Required()) = fore(red, "required")
+    case(Optional(_)) = fore(blue, "optional")
+
+
+case def _default_lines:
+    type(requirement: KeyRequirement) -> _Lines
+    case(Optional(default) if default is not None) = (
+        [["# default: ", fore(magenta, T.cast(str, lines[0][0]))]] if len(lines) == 1
+        else [
+            ["# default: "],
+            *(["#   ", fore(magenta, T.cast(str, line))] for (line,) in lines),
+        ]
+    ) where:
+        lines = _value_lines(default)
+    case(_) = []
+
+
+__all__ = [
+    "eitherDecodeYamlViaCodec",
+    "encodeYamlViaCodec",
+    "jsonObjectSchemaChunkLines",
+    "jsonObjectSchemaChunks",
+    "jsonSchemaChunkLines",
+    "jsonSchemaChunks",
+    "objectSchemaChunksVia",
+    "objectSchemaChunksViaCodec",
+    "readFirstYamlConfigFile",
+    "readYamlConfigFile",
+    "renderColouredObjectSchemaVia",
+    "renderColouredObjectSchemaViaCodec",
+    "renderColouredSchemaVia",
+    "renderColouredSchemaViaCodec",
+    "renderPlainObjectSchemaVia",
+    "renderPlainObjectSchemaViaCodec",
+    "renderPlainSchemaVia",
+    "renderPlainSchemaViaCodec",
+    "schemaChunksVia",
+    "schemaChunksViaCodec",
+    "toYamlVia",
+    "toYamlViaCodec",
+]

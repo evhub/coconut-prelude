@@ -1,0 +1,109 @@
+"""
+Text.LaTeX.Base.Render (the HaTeX package): LaTeX, and what goes in it, as
+text. Your own types can be rendered if they have a __render__() method.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap, noInstance
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.Data.ByteString import readFile, writeFile
+from prelude.Numeric import showFFloat
+from prelude.base.types import Just, Unit
+from prelude.Text.LaTeX.Base.Internal import (
+    LaTeX,
+    TeXRaw,
+    protectString,
+    render_number,
+)
+
+
+class Render(T.Protocol):
+    """
+    class Show a => Render a where
+        render :: a -> Text
+    -- implemented by the __render__() method
+    """
+    def __render__(self) -> str: ...
+
+
+case def render:
+    """
+    render :: Render a => a -> Text
+    -- a str is escaped, and what's in a list is between square brackets
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__render__") = method(x, "__render__")()
+    case(x `isinstance` str) = protectString(x)
+    case(x `isinstance` bool) = "true" if x else "false"
+    case(x `isinstance` (int, float, _Fraction)) = render_number(x)
+    case(xs `isinstance` (list, tuple)) = f"[{renderCommas(xs)}]"
+    case(x) = noInstance("Render", x)
+
+
+def renderAppend(xs: T.Any$[]) -> str =
+    """
+    renderAppend :: Render a => [a] -> Text
+    """
+    "".join(map(render, xs))
+
+
+def renderChars(c: str, xs: T.Any$[]) -> str =
+    """
+    renderChars :: Render a => Char -> [a] -> Text
+    -- with c between them
+    """
+    c.join(map(render, xs))
+
+
+def renderCommas(xs: T.Any$[]) -> str =
+    """
+    renderCommas :: Render a => [a] -> Text
+    """
+    renderChars(",", xs)
+
+
+def renderFile(path: str, x: T.Any) -> IO[Unit] =
+    """
+    renderFile :: Render a => FilePath -> a -> IO ()
+    -- (in UTF-8)
+    """
+    IO(() => render(x).encode("utf-8")).__bind__(writeFile$(path))
+
+
+def readFileTex(path: str) -> IO[str] =
+    """
+    readFileTex :: FilePath -> IO Text
+    """
+    fmap(.decode("utf-8"), readFile(path))
+
+
+def rendertex(x: T.Any) -> LaTeX =
+    """
+    rendertex :: (Render a, LaTeXC l) => a -> l
+    -- something rendered, as LaTeX
+    """
+    TeXRaw(render(x))
+
+
+def showFloat(x: float) -> str =
+    """
+    showFloat :: RealFloat a => a -> String
+    -- with five digits after the point
+    """
+    showFFloat(Just(5), x)("")
+
+
+__all__ = [
+    "readFileTex",
+    "Render",
+    "render",
+    "renderAppend",
+    "renderChars",
+    "renderCommas",
+    "renderFile",
+    "rendertex",
+    "showFloat",
+]

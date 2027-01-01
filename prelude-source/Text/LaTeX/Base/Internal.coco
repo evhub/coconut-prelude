@@ -1,0 +1,460 @@
+"""
+Text.LaTeX.Base.Internal: LaTeX's syntax, and what makes pieces of it into
+others, which is the same for LaTeX itself and for the monads that write it.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import (
+    ByType,
+    Generalizable,
+    Mempty,
+    Monadic,
+    Polymorphic,
+    asTypeOf,
+    \lift,
+    mappend,
+    noInstance,
+)
+from prelude.base.instances import defines, method
+from prelude.base.num import FloatingNumber
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Data.List import lines
+from prelude.Data.Maybe import maybe
+from prelude.Numeric import showFFloat
+
+
+# The class of what has LaTeX in it:
+
+
+class LaTeXC(FloatingNumber):
+    r"""
+    class (Monoid l, IsString l) => LaTeXC l where
+        liftListL :: ([LaTeX] -> LaTeX) -> [l] -> l
+    -- LaTeX, or an action that writes some: a type with a __liftListL__(func, ls)
+    --  static method. They all have the arithmetic of Haskell's Num, Fractional,
+    --  and Floating instances, where / is \frac, ** is a superscript, and * puts
+    --  two things next to each other; and x & y are two cells of a table. Strs,
+    --  which are escaped, and numbers can be on either side
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __liftListL__(func: LaTeX[] -> LaTeX, ls: T.Any[]) -> T.Any:
+        raise NotImplementedError
+
+    def __add__(self, other: T.Any) -> T.Any = _between("+", self, other)
+
+    def __radd__(self, other: T.Any) -> T.Any = _between("+", other, self)
+
+    def __sub__(self, other: T.Any) -> T.Any = _between("-", self, other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = _between("-", other, self)
+
+    def __and__(self, other: T.Any) -> T.Any = _between("&", self, other)
+
+    def __rand__(self, other: T.Any) -> T.Any = _between("&", other, self)
+
+    def __mul__(self, other: T.Any) -> T.Any = _beside(self, other)
+
+    def __rmul__(self, other: T.Any) -> T.Any = _beside(other, self)
+
+    def __truediv__(self, other: T.Any) -> T.Any = _fraction(self, other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = _fraction(other, self)
+
+    def __pow__(self, other: T.Any) -> T.Any = _superscript(self, other)
+
+    def __rpow__(self, other: T.Any) -> T.Any = _superscript(other, self)
+
+    def __neg__(self) -> T.Any = _between("-", TeXEmpty(), self)
+
+    def __pos__(self) -> T.Any = self
+
+    def __abs__(self) -> T.Any = liftL(
+        l => joined([TeXCommS("left"), TeXRaw("|"), l, TeXCommS("right"), TeXRaw("|")]),
+        self,
+    )
+
+    def __sqrt__(self) -> T.Any = liftL(l => TeXComm("sqrt", (FixArg(l),)), self)
+
+    def __signum__(self) -> T.Any = _beside(_operator("sgn"), self)
+
+    def __exp__(self) -> T.Any = _beside(TeXComm("exp", ()), self)
+
+    def __log__(self) -> T.Any = _beside(TeXComm("log", ()), self)
+
+    def __sin__(self) -> T.Any = _beside(TeXComm("sin", ()), self)
+
+    def __cos__(self) -> T.Any = _beside(TeXComm("cos", ()), self)
+
+    def __tan__(self) -> T.Any = _beside(TeXComm("tan", ()), self)
+
+    def __asin__(self) -> T.Any = _beside(TeXComm("arcsin", ()), self)
+
+    def __acos__(self) -> T.Any = _beside(TeXComm("arccos", ()), self)
+
+    def __atan__(self) -> T.Any = _beside(TeXComm("arctan", ()), self)
+
+    def __sinh__(self) -> T.Any = _beside(TeXComm("sinh", ()), self)
+
+    def __cosh__(self) -> T.Any = _beside(TeXComm("cosh", ()), self)
+
+    def __tanh__(self) -> T.Any = _beside(TeXComm("tanh", ()), self)
+
+    def __asinh__(self) -> T.Any = _beside(_operator("arsinh"), self)
+
+    def __acosh__(self) -> T.Any = _beside(_operator("arcosh"), self)
+
+    def __atanh__(self) -> T.Any = _beside(_operator("artanh"), self)
+
+
+# LaTeX's syntax:
+
+
+union MathType:
+    """
+    data MathType = Parentheses | Square | Dollar | DoubleDollar
+    -- what math is between: \\( \\), \\[ \\], $ $, or $$ $$
+    """
+    data Parentheses()
+    data Square()
+    data Dollar()
+    data DoubleDollar()
+
+
+union Measure:
+    """
+    data Measure = Pt Double | Mm Double | Cm Double | In Double | Ex Double | Em Double | CustomMeasure LaTeX
+    -- a length: in points, millimeters, centimeters, inches, the height of an
+    --  x, the width of an M, or anything else, such as CustomMeasure(linewidth)
+    """
+    data Pt(size: float)
+    data Mm(size: float)
+    data Cm(size: float)
+    data In(size: float)
+    data Ex(size: float)
+    data Em(size: float)
+    data CustomMeasure(size: str | LaTeX)
+
+    with:
+        def __render__(self) -> str = "".join(_measure_pieces(self))
+
+
+union LaTeX from Monadic[Unit], Generalizable, LaTeXC:
+    """
+    data LaTeX = TeXRaw Text | TeXComm String [TeXArg] | TeXCommS String | TeXEnv String [TeXArg] LaTeX
+               | TeXMath MathType LaTeX | TeXLineBreak (Maybe Measure) Bool | TeXBraces LaTeX
+               | TeXComment Text | TeXSeq LaTeX LaTeX | TeXEmpty
+    -- a piece of LaTeX, which is a Monoid. Usually, the functions of
+    --  prelude.Text.LaTeX make it, and render makes it into text. In an @do
+    --  block of a LaTeXT, await writes it
+    """
+    data TeXRaw(text: str)
+    data TeXComm(name: str, args: TeXArg[])
+    data TeXCommS(name: str)
+    data TeXEnv(name: str, args: TeXArg[], body: LaTeX)
+    data TeXMath(kind: MathType, body: LaTeX)
+    data TeXLineBreak(space: Maybe[Measure], starred: bool)
+    data TeXBraces(body: LaTeX)
+    data TeXComment(text: str)
+    data TeXSeq(first: LaTeX, rest: LaTeX)
+    data TeXEmpty()
+
+    with:
+        _primitive = "__fromLaTeX__"
+
+        def generalize(self) -> T.Any = ByType(
+            "LaTeX",
+            example => (
+                method(example, "__fromLaTeX__")(self)
+                if example `defines` "__fromLaTeX__"
+                else lift(self.generalize())
+            ),
+        )
+
+        def __bind__(self, func: T.Any) -> T.Any = self.generalize().__bind__(func)
+
+        def __fmap__(self, func: T.Any) -> T.Any = self.generalize().__fmap__(func)
+
+        def __mappend__(self, other: T.Any) -> T.Any = _mappend(self, toLaTeXC(other))
+
+        @staticmethod
+        def __mempty__() -> LaTeX = TeXEmpty()
+
+        @staticmethod
+        def __fromString__(s: str) -> LaTeX = TeXRaw(protectString(s))
+
+        @staticmethod
+        def __liftListL__(func: LaTeX[] -> LaTeX, ls: T.Any[]) -> LaTeX = func(ls)
+
+        def __render__(self) -> str = "".join(pieces(self))
+
+        def __texy__(self) -> LaTeX = self
+
+
+union TeXArg:
+    """
+    data TeXArg = FixArg LaTeX | OptArg LaTeX | MOptArg [LaTeX] | SymArg LaTeX | MSymArg [LaTeX] | ParArg LaTeX | MParArg [LaTeX]
+    -- an argument, in braces; square brackets, if it's optional; <>; or ().
+    --  Those with an M are any number of them, with commas between them, or
+    --  nothing at all if there aren't any
+    """
+    data FixArg(arg: LaTeX)
+    data OptArg(arg: LaTeX)
+    data MOptArg(args: LaTeX[])
+    data SymArg(arg: LaTeX)
+    data MSymArg(args: LaTeX[])
+    data ParArg(arg: LaTeX)
+    data MParArg(args: LaTeX[])
+
+    with:
+        def __render__(self) -> str = "".join(_arg_pieces(self))
+
+
+def spine(l: LaTeX) -> LaTeX$[] =
+    """What a piece of LaTeX is a sequence of, which is only itself if it's not a TeXSeq."""
+    unfold(_off_the_front, l)
+
+
+case def _off_the_front:
+    type(l: LaTeX?) -> (LaTeX; LaTeX?)?
+    case(None) = None
+    case(TeXSeq(first, rest)) = (first, rest)
+    case(l) = (l, None)
+
+
+def _followed_by(rest: LaTeX, first: LaTeX) -> LaTeX = TeXSeq(first, rest)
+
+
+case def _append:
+    """(<>), which keeps sequences nested to the right, however they were put together."""
+    type(l: LaTeX, other: LaTeX) -> LaTeX
+    case(l, TeXEmpty()) = l
+    case(l, other) = reduce(_followed_by, reversed(parts), other) where:
+        *front, last = spine(l)
+        parts = front if last == TeXEmpty() else [*front, last]
+
+
+case def _mappend:
+    type(l: LaTeX, other: T.Any) -> T.Any
+    case(l, other `isinstance` LaTeX) = _append(l, other)
+    # (an action that writes LaTeX, which this turns into too)
+    case(l, other) = mappend(l `asTypeOf` other, other)
+
+
+def joined(ls: LaTeX$[]) -> LaTeX =
+    """mconcat, for LaTeX."""
+    reduce((rest, l) => _append(l, rest), reversed(tuple(ls)), TeXEmpty())
+
+
+# Anything as LaTeX:
+
+
+case def toLaTeXC:
+    """
+    What a str (which is escaped), a number, or a placeholder is, as LaTeX or an action
+    that writes it; anything that's one of those already stays as it is.
+    """
+    type(x: str | int | float | LaTeX) -> LaTeX
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` LaTeX) = x
+    case(x `isinstance` str) = TeXRaw(protectString(x))
+    case(x `isinstance` (int, float, _Fraction) if not x `isinstance` bool) = TeXRaw(
+        render_number(x)
+    )
+    case(Mempty()) = TeXEmpty()
+    case(x if x `defines` "__liftListL__") = x
+    case(x `isinstance` Polymorphic) = x `asTypeOf` _an_action()
+    case(x) = noInstance("LaTeXC", x)
+
+
+def _an_action() -> T.Any:
+    from prelude.Text.LaTeX.Base.Writer import LaTeXT
+    return LaTeXT.__pure__(())
+
+
+def liftListL(func: LaTeX[] -> LaTeX, ls: T.Any$[]) -> T.Any =
+    """
+    liftListL :: LaTeXC l => ([LaTeX] -> LaTeX) -> [l] -> l
+    -- a function of pieces of LaTeX, for anything that's LaTeX: the result is an
+    --  action if any of the arguments are
+    """
+    method(example, "__liftListL__")(func, parts) where:
+        parts = tuple(map(toLaTeXC, ls))
+        example = next((x for x in parts if not x `isinstance` LaTeX), TeXEmpty())
+
+
+def liftL(func: LaTeX -> LaTeX, *ls: T.Any) -> T.Any =
+    """
+    liftL :: LaTeXC l => (LaTeX -> LaTeX) -> l -> l
+    -- (if there are more arguments, they go one after the other)
+    """
+    liftListL(joined ..> func, ls)
+
+
+def _between(symbol: str, x: T.Any, y: T.Any) -> T.Any = liftListL(
+    (def ((x, y)) => joined([x, TeXRaw(symbol), y])), (x, y)
+)
+
+
+def _beside(x: T.Any, y: T.Any) -> T.Any = liftListL(joined, (x, y))
+
+
+def _operator(name: str) -> LaTeX = TeXComm("operatorname", (FixArg(TeXRaw(name)),))
+
+
+def _fraction(x: T.Any, y: T.Any) -> T.Any = liftListL(
+    (def ((x, y)) => TeXComm("frac", (FixArg(x), FixArg(y)))), (x, y)
+)
+
+
+def _superscript(x: T.Any, y: T.Any) -> T.Any = liftListL(
+    (def ((x, y)) => joined([TeXBraces(x), TeXRaw("^"), TeXBraces(y)])), (x, y)
+)
+
+
+# Text:
+
+
+_ESCAPES = str.maketrans({
+    "#": r"\#",
+    "$": r"\$",
+    "%": r"\%",
+    "^": r"\^{}",
+    "&": r"\&",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\~{}",
+    "\\": r"\textbackslash{}",
+    "_": r"\_{}",
+})
+
+
+def protectString(s: str) -> str =
+    """
+    protectString :: String -> String
+    -- escapes the characters that mean something in LaTeX
+    """
+    s.translate(_ESCAPES)
+
+
+case def render_number:
+    """A number with at most five digits after the point."""
+    type(x: int | float | _Fraction) -> str
+    case(x `isinstance` int) = str(x)
+    case(x) = showFFloat(Just(5), float(x))("").rstrip("0").rstrip(".")
+
+
+def between_commas(xs: T.Any$[], pieces_of: T.Any -> str$[]) -> str$[] = flatten(
+    ("," if i else "",) :: pieces_of(x) for i, x in enumerate(xs)
+)
+
+
+case def pieces:
+    """The text that LaTeX is rendered as, in many strs."""
+    type(l: LaTeX) -> str$[]
+    case(TeXRaw(text)) = [text]
+    case(TeXComm(name, args)) =
+        ["\\", name] :: (flatten(map(_arg_pieces, args)) if args else ["{}"])
+    case(TeXCommS(name)) = ["\\", name]
+    case(TeXEnv(name, args, body)) = flatten([
+        ["\\begin{", name, "}"],
+        flatten(map(_arg_pieces, args)),
+        pieces(body),
+        ["\\end{", name, "}"],
+    ])
+    case(TeXMath(kind, body)) = [start] :: pieces(body) :: [end] where:
+        start, end = delimiters(kind)
+    case(TeXLineBreak(space, starred)) = flatten([
+        ["\\\\*[" if starred else "\\\\["],
+        maybe(["0em"], _measure_pieces, space),
+        ["]"],
+    ])
+    case(TeXBraces(body)) = ["{"] :: pieces(body) :: ["}"]
+    case(TeXComment(text)) = (f"%{line}\n" for line in lines(text) or [""])
+    case(TeXSeq(_, _) as l) = flatten(map(pieces, spine(l)))
+    case(TeXEmpty()) = []
+
+
+case def delimiters:
+    """What math is between."""
+    type(kind: MathType) -> (str; str)
+    case(Parentheses()) = (r"\(", r"\)")
+    case(Square()) = (r"\[", r"\]")
+    case(Dollar()) = ("$", "$")
+    case(DoubleDollar()) = ("$$", "$$")
+
+
+case def _arg_pieces:
+    type(arg: TeXArg) -> str$[]
+    case(FixArg(l)) = _enclosed("{}", [l])
+    case(OptArg(l)) = _enclosed("[]", [l])
+    case(SymArg(l)) = _enclosed("<>", [l])
+    case(ParArg(l)) = _enclosed("()", [l])
+    case(MOptArg(ls)) = _enclosed("[]", ls)
+    case(MSymArg(ls)) = _enclosed("<>", ls)
+    case(MParArg(ls)) = _enclosed("()", ls)
+
+
+def _enclosed(ends: str, ls: LaTeX[]) -> str$[] =
+    [ends[0]] :: between_commas(ls, pieces) :: [ends[1]] if ls else []
+
+
+case def _measure_pieces:
+    type(measure: Measure) -> str$[]
+    case(Pt(x)) = [render_number(x), "pt"]
+    case(Mm(x)) = [render_number(x), "mm"]
+    case(Cm(x)) = [render_number(x), "cm"]
+    case(In(x)) = [render_number(x), "in"]
+    case(Ex(x)) = [render_number(x), "ex"]
+    case(Em(x)) = [render_number(x), "em"]
+    case(CustomMeasure(l)) = pieces(toLaTeXC(l))
+
+
+__all__ = [
+    "between_commas",
+    "Cm",
+    "CustomMeasure",
+    "delimiters",
+    "Dollar",
+    "DoubleDollar",
+    "Em",
+    "Ex",
+    "FixArg",
+    "In",
+    "joined",
+    "LaTeX",
+    "LaTeXC",
+    "liftL",
+    "liftListL",
+    "MathType",
+    "Measure",
+    "Mm",
+    "MOptArg",
+    "MParArg",
+    "MSymArg",
+    "OptArg",
+    "ParArg",
+    "Parentheses",
+    "pieces",
+    "protectString",
+    "Pt",
+    "render_number",
+    "spine",
+    "Square",
+    "SymArg",
+    "TeXArg",
+    "TeXBraces",
+    "TeXComm",
+    "TeXComment",
+    "TeXCommS",
+    "TeXEmpty",
+    "TeXEnv",
+    "TeXLineBreak",
+    "TeXMath",
+    "TeXRaw",
+    "TeXSeq",
+    "toLaTeXC",
+]

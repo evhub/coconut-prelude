@@ -1,0 +1,677 @@
+r"""
+System.Console.Regions (the concurrent-output package): regions at the bottom
+of the console, which threads can change at the same time, such as the progress
+of downloads. What's written with prelude.System.Console.Concurrent scrolls up
+above them.
+
+    @do
+    async def download(n: int) -> IO[Unit]:
+        return withConsoleRegion(Linear(), region => progress(region, n))
+
+    @do
+    async def progress(region: ConsoleRegion, n: int) -> IO[Unit]:
+        await setConsoleRegion(region, f"Download {n}")
+        await replicateM_(n, threadDelay(1000000) `seqM` appendConsoleRegion(region, " ..."))
+        return finishConsoleRegion(region, f"Download {n} done!")
+
+    displayConsoleRegions(mapConcurrently_(download, [1, 2, 3]))
+
+A region can also show an STM action's result, which changes as soon as
+anything that it reads does:
+
+    setConsoleRegion(region, consoleWidth.__fmap__(w => f"{w} columns"))
+
+If stdout isn't a terminal, there are no regions, only what's finished.
+"""
+
+import os as _os
+import re as _re
+import typing as T
+
+from prelude.base.classes import ByType, bind, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import Async, async_, cancel, wait
+from prelude.Control.Concurrent.STM.TMVar import (
+    TMVar,
+    isEmptyTMVar,
+    newEmptyTMVarIO,
+    putTMVar,
+    readTMVar,
+    takeTMVar,
+    tryReadTMVar,
+    swapTMVar,
+)
+from prelude.Control.Concurrent.STM.TVar import (
+    TVar,
+    modifyTVar,
+    newTVar,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+)
+from prelude.Control.Monad.Catch import bracket
+from prelude.Control.Exception import uninterruptibleMask_
+from prelude.Control.Monad.STM import STM, atomically, check, orElse
+from prelude.Data.List import groupBy
+from prelude.Graphics.Text.Width import safeWcwidth
+from prelude.System.Console.ANSI import hGetTerminalSize, hSupportsANSI
+from prelude.System.Console.ANSI.Codes import (
+    clearFromCursorToLineEndCode,
+    clearFromCursorToScreenEndCode,
+    clearLineCode,
+    cursorDownCode,
+    cursorForwardCode,
+    cursorUpCode,
+    setCursorColumnCode,
+    setCursorPositionCode,
+)
+from prelude.System.Console.Concurrent.Internal import (
+    OutputBuffer,
+    Outputable,
+    StdHandle,
+    StdOut,
+    bufferOutputSTM,
+    emitOutputBuffer,
+    lockOutput,
+    outputBufferWaiterSTM,
+    toOutput,
+    waitCompleteLines,
+)
+from prelude.System.IO import stdout
+
+
+# Actions in both IO and STM:
+
+
+def _lifted(stm: STM[T.Any], example: T.Any) -> T.Any = (
+    stm if example `isinstance` STM else liftIO(atomically(stm))
+)
+
+
+def liftRegion(stm: STM[T.Any]) -> T.Any =
+    """
+    class LiftRegion m where
+        liftRegion :: STM a -> m a
+    -- an action in STM, to change several regions at once, or in IO (or any other
+    --  MonadIO)
+    """
+    ByType("liftRegion", _lifted$(stm))
+
+
+# Regions:
+
+
+data ConsoleRegion(state: TVar[_Region]):
+    """
+    newtype ConsoleRegion
+    -- part of the console
+    """
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` ConsoleRegion and self.state is other.state
+    )
+
+    def __hash__(self) -> int = id(self.state)
+
+    def __repr__(self) -> str = "<ConsoleRegion>"
+
+
+union RegionLayout:
+    """
+    data RegionLayout = Linear | InLine ConsoleRegion
+    -- where a region goes: on lines of its own, or after what's in another one
+    """
+    data Linear()
+    data InLine(parent: ConsoleRegion)
+
+
+data RegionContent(content: STM[str]):
+    """
+    newtype RegionContent = RegionContent (STM Text)
+    """
+
+
+type ToRegionContent = str | STM[str] | Outputable | RegionContent
+
+
+case def toRegionContent:
+    """
+    class ToRegionContent v where
+        toRegionContent :: v -> RegionContent
+    -- of a str, an action that gives one, or anything that's Outputable
+    """
+    type(v: ToRegionContent) -> RegionContent
+    case(v `isinstance` RegionContent) = v
+    case(v `isinstance` STM) = RegionContent(v)
+    case(v) = RegionContent(pure(toOutput(v)))
+
+
+data _Region(
+    content: STM[str],
+    render: str -> STM[str],
+    layout: RegionLayout,
+    children: ConsoleRegion[],
+)
+
+
+#: regionList :: TMVar [ConsoleRegion] -- the regions that are shown, from the bottom up, or nothing at all
+#:  outside of displayConsoleRegions. They can be put in another order, or taken out for a while
+regionList: TMVar[ConsoleRegion[]] = unIO(newEmptyTMVarIO)
+
+
+def _change(region: ConsoleRegion, func: _Region -> _Region) -> STM[Unit] =
+    modifyTVar(region.state, func)
+
+
+def _change_list(func: ConsoleRegion[] -> ConsoleRegion[]) -> STM[Unit] =
+    tryReadTMVar(regionList).__bind__(_changed$(func))
+
+
+case def _changed:
+    type(
+        func: ConsoleRegion[] -> ConsoleRegion[],
+        regions: Maybe[ConsoleRegion[]],
+    ) -> STM[Unit]
+    case(func, Just(regions)) = swapTMVar(regionList, func(regions)).__fmap__(const(()))
+    case(_, Nothing()) = pure(())
+
+
+@do
+async def _rendered(region: ConsoleRegion) -> STM[str]:
+    """What a region shows, with the regions in it."""
+    r = await readTVar(region.state)
+    content = await r.content
+    children = await traverse(_rendered, r.children)
+    return r.render("".join([content, *children]))
+
+
+def newConsoleRegion(
+    layout: RegionLayout,
+    v: ToRegionContent,
+) -> T.Any =
+    """
+    newConsoleRegion :: (LiftRegion m, ToRegionContent v) => RegionLayout -> v -> m ConsoleRegion
+    -- a region that isn't shown, unless it's put in regionList
+    """
+    liftRegion(
+        newTVar(
+            _Region(toRegionContent(v).content, pure, layout, ())
+        ).__fmap__(ConsoleRegion)
+    )
+
+
+def openConsoleRegion(layout: RegionLayout) -> T.Any =
+    """
+    openConsoleRegion :: LiftRegion m => RegionLayout -> m ConsoleRegion
+    -- an empty region, which is shown
+    """
+    liftRegion(_opened(layout))
+
+
+@do
+async def _opened(layout: RegionLayout) -> STM[ConsoleRegion]:
+    region = await newConsoleRegion(layout, "")
+    await (
+        _change(layout.parent, r => r._replace(children=(*r.children, region)))
+        if layout `isinstance` InLine
+        else _change_list(regions => [region, *regions])
+    )
+    return pure(region)
+
+
+def closeConsoleRegion(region: ConsoleRegion) -> T.Any =
+    """
+    closeConsoleRegion :: LiftRegion m => ConsoleRegion -> m ()
+    """
+    liftRegion(_closed(region))
+
+
+@do
+async def _closed(region: ConsoleRegion) -> STM[Unit]:
+    await _change_list(_without$(region))
+    layout = (await readTVar(region.state)).layout
+    return (
+        _change(
+            layout.parent, r => r._replace(children=_without(region, r.children))
+        )
+        if layout `isinstance` InLine
+        else pure(())
+    )
+
+
+def _without(region: ConsoleRegion, regions: ConsoleRegion[]) -> ConsoleRegion[] =
+    tuple(r for r in regions if r != region)
+
+
+def withConsoleRegion(layout: RegionLayout, use: ConsoleRegion -> T.Any) -> T.Any =
+    """
+    withConsoleRegion :: (MonadIO m, MonadMask m) => RegionLayout -> (ConsoleRegion -> m a) -> m a
+    -- an action with a region that's closed when it's over
+    """
+    bracket(
+        liftIO(atomically(_opened(layout))),
+        region => liftIO(atomically(_closed(region))),
+        use,
+    )
+
+
+def setConsoleRegion(region: ConsoleRegion, v: ToRegionContent) -> T.Any =
+    r"""
+    setConsoleRegion :: (ToRegionContent v, LiftRegion m) => ConsoleRegion -> v -> m ()
+    -- it can have several lines, or lines that are too long for the console, which go
+    --  on in the next; and colors, from setSGRCode, but no other escape codes
+    """
+    liftRegion(_change(region, ._replace(content=toRegionContent(v).content)))
+
+
+def appendConsoleRegion(region: ConsoleRegion, v: str | Outputable) -> T.Any =
+    """
+    appendConsoleRegion :: (Outputable v, LiftRegion m) => ConsoleRegion -> v -> m ()
+    """
+    liftRegion(
+        _change(
+            region,
+            r => r._replace(content=r.content.__fmap__((. + toOutput(v)))),
+        )
+    )
+
+
+def finishConsoleRegion(region: ConsoleRegion, v: str | Outputable) -> T.Any =
+    """
+    finishConsoleRegion :: (Outputable v, LiftRegion m) => ConsoleRegion -> v -> m ()
+    -- closes a region, and writes a line above the others
+    """
+    liftRegion(
+        _closed(region) `seqM` bufferOutputSTM(StdOut(), toOutput(v) + "\n")
+    )
+
+
+def getConsoleRegion(region: ConsoleRegion) -> T.Any =
+    """
+    getConsoleRegion :: LiftRegion m => ConsoleRegion -> m Text
+    """
+    liftRegion(readTVar(region.state).__bind__(.content))
+
+
+def tuneDisplay(region: ConsoleRegion, func: str -> STM[str]) -> T.Any =
+    """
+    tuneDisplay :: LiftRegion m => ConsoleRegion -> (Text -> STM Text) -> m ()
+    -- changes how a region's content is shown, after any other changes, such as with
+    --  s => consoleWidth.__fmap__(w => s.rjust(w))
+    """
+    liftRegion(
+        _change(
+            region,
+            r => r._replace(render=(s => r.render(s) `bind` func)),
+        )
+    )
+
+
+# The console:
+
+
+_size: TVar[(int; int)] = unIO(newTVarIO((25, 80)))
+
+#: consoleHeight :: STM Int
+consoleHeight: STM[int] = readTVar(_size).__fmap__(.[0])
+
+#: consoleWidth :: STM Int -- (one less than it is on Windows, where the last column makes a new line)
+consoleWidth: STM[int] = readTVar(_size).__fmap__(
+    (def ((_, width)) => width - 1 if _os.name == "nt" else width)
+)
+
+
+def _measured(size: Maybe[(int; int)]) -> IO[Unit] = atomically(
+    writeTVar(_size, size.x) if size `isinstance` Just else pure(())
+)
+
+
+_measure: IO[Unit] = IO(() => unIO(hGetTerminalSize(stdout))).__bind__(_measured)
+
+
+def _keep_measuring() -> IO[Unit] = (
+    threadDelay(250000) `seqM` _measure
+).__bind__(_ => _keep_measuring())
+
+
+# Lines:
+
+
+#: Escape codes, and characters with what's put on top of them
+_TOKENS = _re.compile(
+    "\n|\x1b\\[[^\x40-\x7e]*[\x40-\x7e]|\x1b\\][^\x07]*\x07|.[\u0300-\u036f\u200d\ufe0f]*",
+    _re.DOTALL,
+)
+
+_RESET = "\x1b[0m"
+
+
+def _styled(style: str, token: str) -> str =
+    """The colors after a token, as the escape codes that give them."""
+    (
+        style if not (token.startswith("\x1b[") and token.endswith("m"))
+        else "" if token in (_RESET, "\x1b[m")
+        else style + token
+    )
+
+
+def _width(token: str) -> int =
+    """How many columns a token takes."""
+    safeWcwidth(token[0]) if token[0].isprintable() else 0
+
+
+data _Wrap(lines: str[], line: str, style: str, width: int):
+    """Lines that are done, and one that isn't, with its colors and width."""
+
+
+def calcLines(text: str, width: int) -> str[] =
+    """
+    calcLines :: Text -> Width -> [Text]
+    -- the lines that a text takes on a console, each of which starts and ends
+    --  without any colors
+    """
+    (
+        [text] if width < 1 or not text
+        else done.lines if done.lines and not done.width
+        else [*done.lines, _finished(done)]
+    ) where:
+        done: _Wrap = reduce(
+            _wrap$(width), _TOKENS.findall(text), _Wrap((), "", "", 0)
+        )
+
+
+def _finished(w: _Wrap) -> str = w.line + (_RESET if w.style else "")
+
+
+def _wrap(width: int, w: _Wrap, token: str) -> _Wrap = (
+    _Wrap((*w.lines, _finished(w)), w.style, w.style, 0) if token == "\n"
+    else _wrap(width, _wrap(width, w, "\n"), token)
+    if w.width and w.width + _width(token) > width
+    else _Wrap(
+        w.lines, w.line + token, _styled(w.style, token), w.width + _width(token)
+    )
+)
+
+
+#: What's in a column: what has to be written for it, its colors, and what it's part of, if a
+#:  character takes two columns
+type _Cell = (str; str; str)
+
+
+def _cells(line: str) -> _Cell[] = (
+    [
+        cell
+        for token, style in zip(tokens, scan(_styled, tokens, ""))
+        for cell in [(token, style, ""), ("", style, token)][: _width(token)]
+    ]
+) where:
+    tokens = _TOKENS.findall(line)
+
+
+data _Pen(text: str, style: str):
+    """What's been written of a line, and the colors that are on after that."""
+
+
+def _write_cell(pen: _Pen, cell: _Cell) -> _Pen = (
+    _Pen(pen.text + text, style) if style == pen.style
+    else _Pen(pen.text + (_RESET if pen.style else "") + style + text, style)
+) where:
+    text, style, _ = cell
+
+
+def _drawn(cells: _Cell$[]) -> str = pen.text + (_RESET if pen.style else "") where:
+    pen: _Pen = reduce(_write_cell, cells, _Pen("", ""))
+
+
+def _passed(cells: _Cell[]) -> str =
+    """Moves past what's there already, or writes it again if that's shorter."""
+    min(cursorForwardCode(len(cells)), _drawn(cells), key=len)
+
+
+type _Change = (bool; _Cell)
+
+
+def _run_drawn(run: _Change[]) -> str =
+    (_drawn if run[0][0] else _passed)([cell for _, cell in run])
+
+
+def calcLineUpdate(old: str, new: str) -> str =
+    """
+    calcLineUpdate :: Text -> Text -> Text
+    -- what turns a line on the console into another, if it's written from the start
+    --  of the line: it goes past what stays the same
+    """
+    (
+        "".join(map(_run_drawn, runs if not runs or runs[-1][0][0] else runs[:-1]))
+        + (
+            _passed(new_cells[last_change:]) + clearFromCursorToLineEndCode
+            if len(old_cells) > len(new_cells)
+            else ""
+        )
+    ) where:
+        old_cells = _cells(old)
+        new_cells = _cells(new)
+        changes: _Change[] = [
+            (i >= len(old_cells) or cell != old_cells[i], cell)
+            for i, cell in enumerate(new_cells)
+        ]
+        runs: _Change[][] = groupBy((def ((a, _), (b, _)) => a == b), changes)
+        last_change = len(new_cells) - (
+            len(runs[-1]) if runs and not runs[-1][0][0] else 0
+        )
+
+
+def _line_update(below: int, old: str, new: str) -> str =
+    """Changes the line that's so many lines up, and comes back to where the cursor was."""
+    (
+        "" if old == new
+        else "".join([
+            cursorUpCode(below),
+            calcLineUpdate(old, new),
+            cursorDownCode(below),
+            setCursorColumnCode(0),
+        ])
+    )
+
+
+def _each_changed(old: str[], new: str[]) -> str = "".join(
+    _line_update(len(new) - i, o, n) for i, (o, n) in enumerate(zip(old, new))
+)
+
+
+def _all_lines(lines: str[]) -> str = "".join(line + "\n" for line in lines)
+
+
+def changedLines(old: str[], new: str[]) -> str =
+    """
+    changedLines :: [Text] -> [Text] -> Text
+    -- what turns the lines at the bottom of a console, above the cursor, into others
+    """
+    (
+        _all_lines(new[len(new) - more :]) + _each_changed(
+            [*old, *new[len(new) - more :]], new
+        )
+        if more > 0
+        else (setCursorColumnCode(0) + cursorUpCode(1) + clearLineCode) * -more
+        + _each_changed(old[: len(new)], new)
+    ) where:
+        more = len(new) - len(old)
+
+
+# Showing regions:
+
+
+#: whether displayConsoleRegions is about to be over
+_ending: TVar[bool] = unIO(newTVarIO(False))
+
+#: how many times something has waited to be shown, and how many of those are done
+_asked: TVar[int] = unIO(newTVarIO(0))
+_shown: TVar[int] = unIO(newTVarIO(0))
+
+
+data _Screen(lines: str[], width: int, asked: int):
+    """What the regions look like, and who has been waiting for that."""
+
+
+data _News(screen: _Screen, output: (StdHandle; OutputBuffer)?, ending: bool):
+    """What has to be shown next."""
+
+
+@do
+async def _looks() -> STM[_Screen]:
+    """What the regions should look like now."""
+    regions = await readTMVar(regionList)
+    width = await consoleWidth
+    height = await consoleHeight
+    texts = await traverse(_rendered, regions)
+    lines = flatten(calcLines(text, width) for text in reversed(texts)) |> tuple
+    asked = await readTVar(_asked)
+    return pure(_Screen(lines[max(0, len(lines) - height + 1) :], width, asked))
+
+
+@do
+async def _news(old: _Screen) -> STM[_News]:
+    """Waits for something to show."""
+    output: (StdHandle; OutputBuffer)? = await (
+        outputBufferWaiterSTM(waitCompleteLines) `orElse` pure(None)
+    )
+    new = await _looks()
+    ending = await readTVar(_ending)
+    await check(output is not None or ending or new != old)
+    return pure(_News(new, output, ending))
+
+
+def _put(text: str) -> IO[Unit] = emitOutputBuffer(StdOut(), OutputBuffer(text))
+
+
+@do
+async def _display(is_terminal: bool, old: _Screen) -> IO[Unit]:
+    """Shows everything that changes, until it's over."""
+    screen, output, ending = await atomically(_news(old))
+    await (_drawn_news if is_terminal else _only_output)(old, screen, output)
+    await atomically(writeTVar(_shown, screen.asked))
+    return pure(()) if ending and output is None else _display(is_terminal, screen)
+
+
+def _only_output(
+    _old: _Screen,
+    _new: _Screen,
+    output: (StdHandle; OutputBuffer)?,
+) -> IO[Unit] =
+    pure(()) if output is None else emitOutputBuffer(*output)
+
+
+case def _drawn_news:
+    """
+    Draws the console again if its width has changed, since that can have moved the cursor;
+    writes output above the regions; or only changes them.
+    """
+    type(
+        old: _Screen,
+        new: _Screen,
+        output: (StdHandle; OutputBuffer)?,
+    ) -> IO[Unit]
+    case(old, new, output if new.width != old.width) = (
+        _put(setCursorPositionCode(0, 0) + clearFromCursorToScreenEndCode)
+        `seqM` _only_output(old, new, output)
+        `seqM` _put(setCursorColumnCode(0) + _all_lines(new.lines))
+    )
+    case(old, new, None) = _put(changedLines(old.lines, new.lines))
+    case(old, new, output) = (
+        _put(
+            (cursorUpCode(len(old.lines)) if old.lines else "")
+            + clearFromCursorToScreenEndCode
+        )
+        `seqM` emitOutputBuffer(*output)
+        `seqM` _put(setCursorColumnCode(0) + _all_lines(new.lines))
+    )
+
+
+def displayConsoleRegions(m: T.Any) -> T.Any =
+    """
+    displayConsoleRegions :: (MonadIO m, MonadMask m) => m a -> m a
+    -- shows regions during an action. It has the console meanwhile (see lockOutput),
+    --  so only what's written with outputConcurrent and createProcessConcurrent is
+    --  shown, above the regions
+    """
+    liftIO(atomically(isEmptyTMVar(regionList))).__bind__(
+        inactive => lockOutput(
+            bracket(liftIO(_started()), d => liftIO(_stopped(d)), const(m))
+        ) if inactive else m
+    )
+
+
+@do
+async def _started() -> IO[(Async[Unit]; Async[Unit])]:
+    is_terminal = await hSupportsANSI(stdout)
+    await (_measure if is_terminal else pure(()))
+    await atomically(writeTVar(_ending, False) `seqM` putTMVar(regionList, ()))
+    start = await atomically(_looks())
+    measuring = await async_(_keep_measuring() if is_terminal else pure(()))
+    display = await async_(_display(is_terminal, start))
+    return pure((display, measuring))
+
+
+def _stopped(threads: (Async[Unit]; Async[Unit])) -> IO[Unit] = uninterruptibleMask_(
+    atomically(writeTVar(_ending, True))
+    `seqM` wait(display)
+    `seqM` cancel(measuring)
+    `seqM` atomically(takeTMVar(regionList))
+    `seqM` pure(())
+) where:
+    display, measuring = threads
+
+
+@do
+async def waitDisplayChange[A](m: STM[A]) -> IO[A]:
+    """
+    waitDisplayChange :: STM a -> IO a
+    -- runs m, and waits until the changes that it makes to regions have been shown
+    """
+    result, ticket = await atomically(_ask(m))
+    await atomically(
+        readTVar(_shown).__bind__(shown => check(shown >= ticket))
+        `orElse` isEmptyTMVar(regionList).__bind__(check)
+    )
+    return pure(result)
+
+
+@do
+async def _ask[A](m: STM[A]) -> STM[(A; int)]:
+    result = await m
+    ticket = await readTVar(_asked)
+    await writeTVar(_asked, ticket + 1)
+    return pure((result, ticket + 1))
+
+
+__all__ = [
+    "appendConsoleRegion",
+    "calcLines",
+    "calcLineUpdate",
+    "changedLines",
+    "closeConsoleRegion",
+    "consoleHeight",
+    "ConsoleRegion",
+    "consoleWidth",
+    "displayConsoleRegions",
+    "finishConsoleRegion",
+    "getConsoleRegion",
+    "InLine",
+    "liftRegion",
+    "Linear",
+    "newConsoleRegion",
+    "openConsoleRegion",
+    "RegionContent",
+    "RegionLayout",
+    "regionList",
+    "setConsoleRegion",
+    "ToRegionContent",
+    "toRegionContent",
+    "tuneDisplay",
+    "waitDisplayChange",
+    "withConsoleRegion",
+]

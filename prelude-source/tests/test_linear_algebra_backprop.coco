@@ -1,0 +1,259 @@
+"""
+Tests for Numeric.LinearAlgebra.Backprop: each gradient has to be how much the
+result changes when an element of the argument does.
+"""
+
+import random
+import typing as T
+
+import pytest
+
+import prelude.Numeric.Backprop.Prelude as B
+import prelude.Numeric.LinearAlgebra as LA
+import prelude.Numeric.LinearAlgebra.Backprop as L
+from prelude import exp, sin
+from prelude.Numeric.Backprop import backprop, evalBP, gradBP, gradBP2
+from prelude.Numeric.LinearAlgebra import (
+    Herm,
+    Matrix,
+    matrix,
+    reshape,
+    sumElements,
+    Vector,
+    vector,
+)
+from prelude.Numeric.LinearAlgebra.Backprop import operator |||, operator ===
+from prelude.tests.helpers import raised
+
+
+_numbers = random.Random(5)
+
+
+def some(n: int) -> Vector[float] = vector([_numbers.uniform(-2, 2) for _ in range(n)])
+
+
+def some_matrix(r: int, c: int) -> Matrix[float] = reshape(c, some(r * c))
+
+
+def _flat(x: T.Any) -> T.Any = LA.flatten_(x) if x `isinstance` Matrix else x
+
+
+def _similar(x: T.Any, v: Vector[float]) -> T.Any =
+    reshape(LA.cols(x), v) if x `isinstance` Matrix else v
+
+
+def _nudged(x: T.Any, i: int, by: float) -> T.Any =
+    _similar(x, Vector(y + (by if i == j else 0) for j, y in enumerate(_flat(x))))
+
+
+def differences(func: T.Any -> float, x: T.Any) -> Vector[float] =
+    """The gradient by each element, from values of the function on either side."""
+    Vector(
+        (func(_nudged(x, i, 1e-5)) - func(_nudged(x, i, -1e-5))) / 2e-5
+        for i in range(len(_flat(x)))
+    )
+
+
+def weighted(y: T.Any) -> T.Any =
+    """A number that depends on each element of a variable in its own way."""
+    (
+        y if value `isinstance` (int, float)
+        else L.sumElements(y * _similar(value, Vector(
+            1 + i * 0.3 for i in range(len(_flat(value)))
+        )))
+    ) where:
+        value = y.primal
+
+
+def check(func: T.Any -> T.Any, x: T.Any) -> None:
+    def whole(v: T.Any) -> T.Any = weighted(func(v))
+
+    found = gradBP(whole, x)
+    assert type(found) is type(x)
+    assert LA.size(found) == LA.size(x)
+    assert list(_flat(found)) == pytest.approx(
+        list(differences(evalBP$(whole), x)), rel=1e-5, abs=1e-5
+    )
+
+
+v = some(4)
+w = some(4)
+m = some_matrix(4, 3)
+sq = some_matrix(3, 3)
+
+
+OF_VECTORS: (T.Any -> T.Any)[] = [
+    x => x * 2 + w,
+    x => sin(x) * x + exp(x) / 3,
+    x => L.split(1, x)[1],
+    x => L.headTail(x)[0],
+    x => L.headTail(x)[1],
+    x => L.vjoin([x, w, x * x]),
+    L.asRow,
+    L.asColumn,
+    L.diag,
+    x => L.diagRect(x[0], x, 4, 5),
+    x => L.konst(x[1], (2, 3)),
+    x => L.linspace(5, (x[0], x[2])),
+    x => L.vector([x[3], x[0] * x[1]]),
+    x => L.matrix(2, list(x)),
+    x => L.fromRows([x, w, x * x]),
+    x => L.fromColumns([w, x]),
+    L.sumElements,
+    L.mean,
+    L.norm_0,
+    L.norm_1,
+    L.norm_2,
+    L.norm_Inf,
+    L.dot$(w),
+    x => x @ x,
+    x => x @ m,
+    x => L.tr(m) @ x,
+    x => L.outer(x, w),
+    x => L.outer(w, x),
+    x => L.cross(L.split(3, x)[0], vector([1, 2, 3])),
+    x => L.cross(vector([1, 2, 3]), L.split(3, x)[0]),
+    L.cmap$(y => sin(y) * y),
+    L.zipVectorWith$((a, b) => a * b * b, ?, w),
+    L.zipVectorWith$((a, b) => a * b * b, w),
+    x => B.fmap(y => y * x[0], x),
+]
+
+
+@pytest.mark.parametrize("i", range(len(OF_VECTORS)))
+def test_of_vectors(i: int) -> None = check(OF_VECTORS[i], v)
+
+
+OF_MATRICES: (T.Any -> T.Any)[] = [
+    x => x * 2 + m,
+    x => exp(x) * x,
+    L.tr,
+    L.flatten_,
+    L.takeDiag,
+    L.sumElements,
+    x => x ||| m ||| x * x,
+    x => x === m === x * x,
+    x => L.splitRows(1, x)[0],
+    x => L.splitRows(1, x)[1],
+    x => L.splitCols(1, x)[0],
+    x => L.splitCols(1, x)[1],
+    x => L.toRows(x)[2],
+    x => L.toColumns(x)[1],
+    x => x[1],
+    x => x[1 :, [0, 2]],
+    x => x[2, 1] * x[0],
+    x => L.tr(x) @ x,
+    x => x @ sq,
+    x => x @ vector([1, 2, 3]),
+    x => w @ x,
+    L.unSym <.. L.mTm,
+    L.singularValues,
+    L.singularValues <.. L.tr,
+    x => L.svd(x)[1],
+    L.norm_0,
+    L.norm_1,
+    L.norm_2,
+    L.norm_Inf,
+    L.meanL,
+    L.unSym <.. L.cov,
+    L.cmap$(y => sin(y) * y),
+]
+
+
+@pytest.mark.parametrize("i", range(len(OF_MATRICES)))
+def test_of_matrices(i: int) -> None = check(OF_MATRICES[i], m)
+
+
+def positive(x: T.Any) -> T.Any =
+    """A Herm that's positive definite."""
+    L.sym(L.tr(x) @ x + LA.ident_(3))
+
+
+OF_SQUARES: (T.Any -> T.Any)[] = [
+    L.det,
+    L.lndet,
+    L.inv,
+    x => L.invlndet(x)[1][1],
+    L.unSym <.. L.sym,
+    L.eigenvaluesSH <.. positive,
+    x => L.eigSH(positive(x))[1],
+    L.chol <.. positive,
+]
+
+
+@pytest.mark.parametrize("i", range(len(OF_SQUARES)))
+def test_of_square_matrices(i: int) -> None = check(OF_SQUARES[i], sq)
+
+
+def test_values() -> None:
+    """The results are those of the functions of plain vectors and matrices."""
+    assert evalBP(L.meanCov, m)[1] == LA.meanCov(m)[1]
+    assert evalBP(L.inv, sq) == LA.inv(sq)
+    assert evalBP(x => x ||| m, m) == LA.fromBlocks([[m, m]])
+    assert evalBP(L.norm_2, m) == LA.norm_2(m)
+    # a constant on either side of a product
+    assert gradBP2((x, y) => L.sumElements(x @ y), m, sq) == (
+        LA.konst(1.0, (4, 3)) @ LA.tr(sq),
+        LA.tr(m) @ LA.konst(1.0, (4, 3)),
+    )
+    # a symmetric matrix has a symmetric gradient
+    assert gradBP(h => L.sumElements(L.unSym(h)), LA.mTm(m)) == Herm(
+        LA.konst(1.0, (3, 3))
+    )
+
+
+def test_no_gradient() -> None:
+    exc = raised(() => gradBP(x => L.sumElements(L.svd(x)[0]), m))
+    assert exc `isinstance` ValueError
+    assert raised(() => evalBP(x => x @ 2, v)) is not None
+
+
+# Learning:
+
+
+data Layer(weights: Matrix[float], biases: Vector[float]):
+    """Part of a neural network."""
+
+
+def logistic(x: T.Any) -> T.Any = 1 / (1 + exp(-x))
+
+
+def run_layer(layer: T.Any, x: T.Any) -> T.Any =
+    logistic(layer.weights @ x + layer.biases)
+
+
+def network(layers: T.Any, x: T.Any) -> T.Any = reduce(
+    (y, l) => run_layer(l, y), layers, x
+)
+
+
+XOR = [
+    (vector([a, b]), vector([float(a != b)])) for a in (0.0, 1.0) for b in (0.0, 1.0)
+]
+
+
+def squared_error(layers: T.Any) -> T.Any =
+    reduce((+), [L.norm_2(network(layers, x) - y) ** 2 for x, y in XOR])
+
+
+def learned(layers: T.Any, _: int) -> T.Any = (
+    Layer(l.weights - dl.weights * 4, l.biases - dl.biases * 4)
+    for l, dl in zip(layers, gradBP(squared_error, layers))
+) |> tuple
+
+
+def test_a_neural_network_learns_xor() -> None:
+    random_layers = (
+        Layer(matrix(2, [1.2, -0.7, -0.9, 1.1, 0.4, 0.8]), vector([0.1, -0.2, 0.3])),
+        Layer(matrix(3, [0.5, 0.9, -0.6]), vector([0.0])),
+    )
+    before, _ = backprop(squared_error, random_layers)
+    layers: T.Any = reduce(learned, range(300), random_layers)
+    assert before > 0.9
+    assert evalBP(squared_error, layers) < 0.05
+    assert [round(sumElements(evalBP(network$(?, x), layers))) for x, _ in XOR] == [
+        0,
+        1,
+        1,
+        0,
+    ]

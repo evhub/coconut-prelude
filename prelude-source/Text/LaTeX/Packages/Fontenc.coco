@@ -1,0 +1,38 @@
+"""
+Text.LaTeX.Packages.Fontenc (the HaTeX package): fonts' encodings.
+"""
+
+from prelude.Text.LaTeX.Base.Commands import usepackage
+from prelude.Text.LaTeX.Base.Internal import LaTeX
+from prelude.Text.LaTeX.Base.Texy import texy
+
+
+#: fontenc :: PackageName
+fontenc = "fontenc"
+
+
+union FontEnc:
+    """
+    data FontEnc = T1 | OT1
+    """
+    data T1()
+    data OT1()
+
+    with:
+        def __render__(self) -> str = type(self).__name__
+
+
+def useencoding(encodings: FontEnc$[]) -> LaTeX =
+    """
+    useencoding :: LaTeXC l => [FontEnc] -> l
+    """
+    usepackage(map(texy, encodings), fontenc)
+
+
+__all__ = [
+    "fontenc",
+    "FontEnc",
+    "OT1",
+    "T1",
+    "useencoding",
+]

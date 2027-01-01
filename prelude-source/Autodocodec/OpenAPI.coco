@@ -1,0 +1,265 @@
+"""
+Autodocodec.OpenAPI: the OpenAPI 3 schemas of codecs (the autodocodec-openapi3
+package), which a type with @deriving(Autodocodec) has as its own:
+
+    from prelude.Data.OpenApi import toSchema
+
+    toSchema(Person)
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2, mappend, pure
+from prelude.base.do_notation import do
+from prelude.Autodocodec.Aeson import _misplaced, toJSONVia
+from prelude.Autodocodec.Class import codec
+from prelude.Autodocodec.Codec import (
+    _AnyCodec,
+    _snoc,
+    ApCodec,
+    ArrayOfCodec,
+    BimapCodec,
+    BoolCodec,
+    Bounds,
+    CodecOf,
+    CommentCodec,
+    DiscriminatedUnionCodec,
+    EitherCodec,
+    EqCodec,
+    found,
+    IntegerCodec,
+    MapCodec,
+    NullCodec,
+    NumberCodec,
+    ObjectOfCodec,
+    OptionalKeyCodec,
+    OptionalKeyWithDefaultCodec,
+    OptionalKeyWithOmittedDefaultCodec,
+    PossiblyJointUnion,
+    PureCodec,
+    ReferenceCodec,
+    RequiredKeyCodec,
+    StringBounds,
+    StringCodec,
+    Union,
+    ValueCodec,
+)
+from prelude.Autodocodec.Schema import with_discriminator
+from prelude.Control.Monad.State import State
+from prelude.Data.Aeson import Array, Bool, Null, Number, Object, String, Value
+from prelude.Data.OpenApi.Declare import Declare, declare, looks, Note
+from prelude.Data.OpenApi.Internal import (
+    Discriminator,
+    NamedSchema,
+    OpenApiArray,
+    OpenApiBoolean,
+    OpenApiInteger,
+    OpenApiNull,
+    OpenApiNumber,
+    OpenApiObject,
+    OpenApiString,
+    OpenApiType,
+    Ref,
+    Referenced,
+    Schema,
+)
+from prelude.typevars import TypeForm
+
+
+def declareNamedSchemaViaCodec(tp: TypeForm[T.Any]) -> Declare[NamedSchema] =
+    """
+    declareNamedSchemaViaCodec :: HasCodec value => Proxy value -> Declare (Definitions Schema) NamedSchema
+    """
+    declareNamedSchemaVia(codec(tp))
+
+
+data _Name(name: str):
+    """What a ReferenceCodec's Note is of."""
+
+
+case def declareNamedSchemaVia:
+    """
+    declareNamedSchemaVia :: JSONCodec value -> Proxy value -> Declare (Definitions Schema) NamedSchema
+    """
+    type(c: _AnyCodec) -> Declare[NamedSchema]
+    case(NullCodec()) = _plain(None, Schema(OpenApiNull()))
+    case(BoolCodec(name)) = _plain(name, Schema(OpenApiBoolean()))
+    case(StringCodec(name, StringBounds(least, most))) = _plain(
+        name, Schema(OpenApiString(), minLength=least, maxLength=most)
+    )
+    case(IntegerCodec(name, Bounds(least, most))) = _plain(
+        name, Schema(OpenApiInteger(), minimum_=least, maximum_=most)
+    )
+    case(NumberCodec(name, Bounds(least, most))) = _plain(
+        name, Schema(
+            OpenApiNumber(),
+            minimum_=T.cast(T.Any, least),
+            maximum_=T.cast(T.Any, most),
+        )
+    )
+    case(ArrayOfCodec(name, c)) = _inside(c) |> fmap$(s => (
+        NamedSchema(name, Schema(OpenApiArray(), items=s))
+    ))
+    case(MapCodec(_, c)) = _inside(c) |> fmap$(s => (
+        NamedSchema(None, Schema(OpenApiObject(), additionalProperties=s))
+    ))
+    case(ValueCodec()) = _plain(None, Schema(additionalProperties=True))
+    case(EqCodec(value, c)) = _plain(None, Schema(_type_of(json), enum_=[json])) where:
+        json = toJSONVia(c, value)
+    case(BimapCodec(_, _, c)) = declareNamedSchemaVia(c)
+    case(ObjectOfCodec(name, c)) = _fields(c) |> fmap$(NamedSchema$(name))
+    case(EitherCodec(_, NullCodec(), c)) = _nullable(c)
+    case(EitherCodec(_, c, NullCodec())) = _nullable(c)
+    case(EitherCodec(union_, c1, c2)) = _either(
+        union_, declareNamedSchemaVia(c1), declareNamedSchemaVia(c2)
+    ) |> fmap$(NamedSchema$(None))
+    case(CommentCodec(comment, c)) = declareNamedSchemaVia(c) |> fmap$(
+        named => NamedSchema(named.name, _documented(comment, named.schema))
+    )
+    case(ReferenceCodec(name, c)) = _by_name(name, c)
+    case(CodecOf(_, _) as c) = declareNamedSchemaVia(found(c))
+    case(c) = _misplaced(c, "a value")
+
+
+def _plain(name: str?, schema: Schema) -> Declare[NamedSchema] =
+    pure(NamedSchema(name, schema))
+
+
+case def _type_of:
+    type(json: Value) -> OpenApiType
+    case(Object(_)) = OpenApiObject()
+    case(Array(_)) = OpenApiArray()
+    case(String(_)) = OpenApiString()
+    case(Number(_)) = OpenApiNumber()
+    case(Bool(_)) = OpenApiBoolean()
+    case(Null()) = OpenApiNull()
+
+
+def _nullable(c: _AnyCodec) -> Declare[NamedSchema] =
+    declareNamedSchemaVia(c) |> fmap$(
+        named => NamedSchema(named.name, named.schema._replace(nullable=True))
+    )
+
+
+def _documented(doc: str?, schema: Schema) -> Schema = (
+    schema if doc is None
+    else schema._replace(
+        description=doc if schema.description is None else f"{doc}\n{schema.description}"
+    )
+)
+
+
+@do
+async def _by_name(name: str, c: _AnyCodec) -> Declare[NamedSchema]:
+    note = Note(_Name(name))
+    known = await looks(ident)
+    if note in known:
+        return pure(NamedSchema(name, known[note]))
+    # (nothing, for now, if it's in itself)
+    await State(before => ((), frozendict({**before, note: Schema()})))
+    named = await declareNamedSchemaVia(c)
+    await State(after => ((), frozendict({
+        **after, note: named.schema, name: named.schema,
+    })))
+    return pure(NamedSchema(name, named.schema))
+
+
+def _ref_to(named: NamedSchema) -> Declare[Referenced[Schema]] =
+    """A Ref to a schema that has a name, after declaring it."""
+    pure(named.schema) if named.name is None else declare(
+        fd{named.name: named.schema}
+    ).__bind__(_ => pure(Ref(T.cast(str, named.name))))
+
+
+def _inside(c: _AnyCodec) -> Declare[Referenced[Schema]] =
+    declareNamedSchemaVia(c).__bind__(_ref_to)
+
+
+def _unless_ref(func: Schema -> Schema, s: Referenced[Schema]) -> Referenced[Schema] =
+    s if s `isinstance` Ref else func(s)
+
+
+case def _fields:
+    """An object's schema, from the codec of its fields."""
+    type(c: _AnyCodec) -> Declare[Schema]
+    case(RequiredKeyCodec(key, c, doc)) = _field(key, c, doc, ident) |> fmap$(
+        ._replace(required=[key])
+    )
+    case(OptionalKeyCodec(key, c, doc)) = _field(key, c, doc, ident)
+    case(OptionalKeyWithDefaultCodec(key, c, default, doc)) = _field(
+        key, c, doc, ._replace(default_=toJSONVia(c, default))
+    )
+    case(OptionalKeyWithOmittedDefaultCodec(key, c, default, doc)) = _fields(
+        OptionalKeyWithDefaultCodec(key, c, default, doc)
+    )
+    case(PureCodec(_)) = pure(Schema())
+    case(ApCodec(c1, c2)) = liftA2(mappend, _fields(c1), _fields(c2))
+    case(BimapCodec(_, _, c)) = _fields(c)
+    case(EitherCodec(union_, c1, c2)) = _either(
+        union_,
+        _fields(c1) |> fmap$(NamedSchema$(None)),
+        _fields(c2) |> fmap$(NamedSchema$(None)),
+    )
+    case(DiscriminatedUnionCodec(name, _, decoders)) = reduce(
+        (before, variant) => liftA2(_snoc, before, variant),
+        [_variant(name, key, variant) for key, variant in decoders.items()],
+        T.cast(Declare[T.Any], pure(())),
+    ) |> fmap$(ss => Schema(
+        discriminator=Discriminator(name, {
+            key: f"#/components/schemas/{schema_name}"
+            for key, (schema_name, _) in decoders.items()
+        }),
+        oneOf=list(ss),
+    ))
+    case(CodecOf(_, _) as c) = _fields(found(c))
+    case(c) = _misplaced(c, "an object's fields")
+
+
+def _field(
+    key: str,
+    c: _AnyCodec,
+    doc: str?,
+    change: Schema -> Schema,
+) -> Declare[Schema] = _inside(c) |> fmap$(s => Schema(
+    OpenApiObject(),
+    properties=fd{key: _unless_ref(_documented$(doc) ..> change, s)},
+))
+
+
+def _variant(
+    name: str,
+    discriminator: str,
+    variant: (str; _AnyCodec),
+) -> Declare[Referenced[Schema]] =
+    _fields(with_discriminator(name, discriminator, c)).__bind__(
+        NamedSchema$(schema_name) ..> _ref_to
+    ) where:
+        schema_name, c = variant
+
+
+@do
+async def _either(
+    union_: Union,
+    left: Declare[NamedSchema],
+    right: Declare[NamedSchema],
+) -> Declare[Schema]:
+    """What's as one of two schemas says."""
+    named1 = await left
+    named2 = await right
+    ref1 = await _ref_to(named1)
+    ref2 = await _ref_to(named2)
+    joint = union_ `isinstance` PossiblyJointUnion
+    name = "anyOf" if joint else "oneOf"
+    s1, s2 = named1.schema, named2.schema
+    whole = Schema(additionalProperties=True if joint else None)
+    if s1.enum_ is not None and s2.enum_ is not None and s1.type_ == s2.type_:
+        return pure(whole._replace(type_=s1.type_, enum_=[*s1.enum_, *s2.enum_]))
+    return pure(whole._replace(**{name: [
+        *(getattr(s1, name) ?? [ref1]), *(getattr(s2, name) ?? [ref2]),
+    ]}))
+
+
+__all__ = [
+    "declareNamedSchemaVia",
+    "declareNamedSchemaViaCodec",
+]

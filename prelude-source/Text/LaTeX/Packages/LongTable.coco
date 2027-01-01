@@ -1,0 +1,51 @@
+"""
+Text.LaTeX.Packages.LongTable (the HaTeX package): tables of several pages.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import comm0, Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import FixArg, LaTeX, liftL, OptArg, TeXEnv, TeXRaw
+from prelude.Text.LaTeX.Base.Render import renderAppend, rendertex
+from prelude.Text.LaTeX.Base.Types import Pos, TableSpec
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: longtablep :: PackageName
+longtablep = "longtable"
+
+#: endfirsthead, endhead, endfoot, endlastfoot :: LaTeXC l => l -- what's before each is the first page's head, the other pages', ...
+endfirsthead = comm0("endfirsthead")
+endhead = comm0("endhead")
+endfoot = comm0("endfoot")
+endlastfoot = comm0("endlastfoot")
+
+
+case def longtable:
+    """
+    longtable :: LaTeXC l => Maybe Pos -> [TableSpec] -> l -> l
+    """
+    type(pos: Maybe[Pos], specs: TableSpec[], *ls: Inline) -> LaTeX
+    type(pos: Maybe[Pos], specs: TableSpec[], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(pos, specs, *ls) = liftL(
+        TeXEnv$(
+            "longtable",
+            (
+                *maybe((), p => (OptArg(rendertex(p)),), pos),
+                FixArg(TeXRaw(renderAppend(specs))),
+            ),
+        ),
+        *ls,
+    )
+
+
+__all__ = [
+    "endfirsthead",
+    "endfoot",
+    "endhead",
+    "endlastfoot",
+    "longtable",
+    "longtablep",
+]

@@ -1,0 +1,103 @@
+"""
+Text.LaTeX.Packages.AMSThm (the HaTeX package): theorems and proofs.
+
+    newtheorem("prop", "Proposition")
+    theorem("prop", "This is it.")
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import comm0, Inline, Inside
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    LaTeX,
+    liftL,
+    OptArg,
+    TeXComm,
+    TeXEnv,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Render import rendertex
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: amsthm :: PackageName
+amsthm = "amsthm"
+
+
+case def newtheorem:
+    """
+    newtheorem :: LaTeXC l => String -> l -> l
+    -- makes an environment, and says what it's called
+    """
+    type(name: str, *ls: Inline) -> LaTeX
+    type(name: str, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftL(
+        l => TeXComm("newtheorem", (FixArg(toLaTeXC(name)), FixArg(l))), *ls
+    )
+
+
+case def theorem:
+    """
+    theorem :: LaTeXC l => String -> l -> l
+    """
+    type(name: str, *ls: Inline) -> LaTeX
+    type(name: str, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftL(TeXEnv$(name, ()), *ls)
+
+
+case def proof:
+    """
+    proof :: LaTeXC l => Maybe l -> l -> l
+    """
+    type(name: Maybe[Inline], *ls: Inline) -> LaTeX
+    type(name: Maybe[Inline], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftL(
+        TeXEnv$("proof", maybe((), x => (OptArg(toLaTeXC(x)),), name)), *ls
+    )
+
+
+#: qed, qedhere :: LaTeXC l => l
+qed = comm0("qed")
+qedhere = comm0("qedhere")
+
+
+union TheoremStyle:
+    """
+    data TheoremStyle = Plain | Definition | Remark | CustomThmStyle String
+    """
+    data Plain()
+    data Definition()
+    data Remark()
+    data CustomThmStyle(name: str)
+
+    with:
+        def __render__(self) -> str = match self:
+            case CustomThmStyle(name) = name
+            case _ = type(self).__name__.lower()
+
+
+def theoremstyle(style: TheoremStyle) -> LaTeX =
+    """
+    theoremstyle :: LaTeXC l => TheoremStyle -> l
+    -- how the theorems that are declared after it look
+    """
+    TeXComm("theoremstyle", (FixArg(rendertex(style)),))
+
+
+__all__ = [
+    "amsthm",
+    "CustomThmStyle",
+    "Definition",
+    "newtheorem",
+    "Plain",
+    "proof",
+    "qed",
+    "qedhere",
+    "Remark",
+    "theorem",
+    "TheoremStyle",
+    "theoremstyle",
+]

@@ -1,0 +1,74 @@
+"""
+Text.Colour.Capabilities.FromEnv: what the terminal that a program runs in can
+show, from its entry in terminfo and from some environment variables (the
+safe-coloured-text-terminfo package).
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.operators import operator >>>=
+from prelude.base.types import Just
+from prelude.Control.Exception import try_
+from prelude.Data.Either import fromRight
+from prelude.System.Console.Terminfo.Base import (
+    getCapability,
+    setupTermFromEnv,
+    SetupTermError,
+    tiGetNum,
+)
+from prelude.Data.Maybe import fromMaybe
+from prelude.System.Environment import lookupEnv
+from prelude.System.IO import Handle, hIsTerminalDevice
+from prelude.Text.Colour.Capabilities import (
+    TerminalCapabilities,
+    With24BitColours,
+    With8BitColours,
+    With8Colours,
+    WithoutColours,
+)
+
+
+@do
+async def _from_terminfo() -> IO[TerminalCapabilities]:
+    terminal = await setupTermFromEnv
+    no_colour = await lookupEnv("NO_COLOR")
+    colour_term = await lookupEnv("COLORTERM")
+    return pure(
+        WithoutColours() if no_colour `isinstance` Just
+        else With24BitColours() if colour_term in (Just("truecolor"), Just("24bit"))
+        else _with_colours(fromMaybe(0, getCapability(terminal, tiGetNum("colors"))))
+    )
+
+
+case def _with_colours:
+    type(n: int) -> TerminalCapabilities
+    case(n if n > 256) = With24BitColours()
+    case(n if n >= 256) = With8BitColours()
+    case(n if n >= 8) = With8Colours()
+    case(_) = WithoutColours()
+
+
+def getTerminalCapabilitiesFromEnv() -> IO[TerminalCapabilities] =
+    """
+    getTerminalCapabilitiesFromEnv :: IO TerminalCapabilities
+    -- by TERM, NO_COLOR, and COLORTERM
+    """
+    try_(_from_terminfo(), SetupTermError) |> fmap$(e => fromRight(WithoutColours(), e))
+
+
+def getTerminalCapabilitiesFromHandle(h: Handle) -> IO[TerminalCapabilities] =
+    """
+    getTerminalCapabilitiesFromHandle :: Handle -> IO TerminalCapabilities
+    -- without colours if it isn't a terminal
+    """
+    hIsTerminalDevice(h) >>>= (is_terminal => (
+        getTerminalCapabilitiesFromEnv() if is_terminal
+        else pure(WithoutColours())
+    ))
+
+
+__all__ = [
+    "getTerminalCapabilitiesFromEnv",
+    "getTerminalCapabilitiesFromHandle",
+]

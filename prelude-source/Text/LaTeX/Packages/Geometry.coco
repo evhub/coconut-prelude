@@ -1,0 +1,58 @@
+"""
+Text.LaTeX.Packages.Geometry (the HaTeX package): the sizes of pages.
+
+    applyGeometry([GPaper(A4()), GLandscape(True)])
+"""
+
+from prelude.Text.LaTeX.Base.Commands import Paper, PaperType
+from prelude.Text.LaTeX.Base.Internal import FixArg, LaTeX, Measure, TeXComm, TeXRaw
+from prelude.Text.LaTeX.Base.Render import render, renderCommas
+
+
+#: geometry :: PackageName
+geometry = "geometry"
+
+
+union GeometryOption:
+    """
+    data GeometryOption = GHeight Measure | GWidth Measure | GPaper PaperType | GCentered | GPaperHeight Measure
+                        | GPaperWidth Measure | GLandscape Bool
+    """
+    data GHeight(height: Measure)
+    data GWidth(width: Measure)
+    data GPaper(paper: PaperType)
+    data GCentered()
+    data GPaperHeight(height: Measure)
+    data GPaperWidth(width: Measure)
+    data GLandscape(landscape: bool)
+
+    with:
+        def __render__(self) -> str = match self:
+            case GHeight(x) = "height=" + render(x)
+            case GWidth(x) = "width=" + render(x)
+            case GPaper(x) = render(Paper(x))
+            case GCentered() = "centered"
+            case GPaperHeight(x) = "paperheight=" + render(x)
+            case GPaperWidth(x) = "paperwidth=" + render(x)
+            case GLandscape(x) = "landscape=" + render(x)
+
+
+def applyGeometry(options: GeometryOption$[]) -> LaTeX =
+    """
+    applyGeometry :: LaTeXC l => [GeometryOption] -> l
+    """
+    TeXComm("geometry", (FixArg(TeXRaw(renderCommas(options))),))
+
+
+__all__ = [
+    "applyGeometry",
+    "GCentered",
+    "geometry",
+    "GeometryOption",
+    "GHeight",
+    "GLandscape",
+    "GPaper",
+    "GPaperHeight",
+    "GPaperWidth",
+    "GWidth",
+]

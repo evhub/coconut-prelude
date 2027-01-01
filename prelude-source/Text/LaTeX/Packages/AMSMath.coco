@@ -1,0 +1,157 @@
+"""
+Text.LaTeX.Packages.AMSMath (the HaTeX package): math, with everything in
+prelude.Text.LaTeX.Base.Math too, such as symbols and Greek letters.
+
+    align_([x & (1 `equals` y), ...])
+    pmatrix(nothing, [[1, 2], [3, 4]])
+
+Matrices are any rows, or a Matrix of prelude.Numeric.LinearAlgebra.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Math import *  # NOQA (re-exported)
+import prelude.Text.LaTeX.Base.Math as _Math
+from prelude.Text.LaTeX.Base.Class import comm0, command, command2, environment, Inside
+from prelude.Text.LaTeX.Base.Commands import cells, lnbk
+from prelude.Text.LaTeX.Base.Internal import joined, LaTeX, liftListL, OptArg, TeXEnv
+from prelude.Text.LaTeX.Base.Render import rendertex
+from prelude.Text.LaTeX.Base.Types import HPos
+from prelude.Text.LaTeX.Base.Texy import texy
+
+
+#: amsmath :: PackageName
+amsmath = "amsmath"
+
+#: eqref :: LaTeXC l => l -> l
+eqref = command("eqref")
+
+
+def _lines(name: str, ls: T.Any$[]) -> T.Any = liftListL(
+    (ls => TeXEnv(name, (), reduce((above, below) => joined([above, lnbk, below]), ls))),
+    ls,
+)
+
+
+def align(ls: Inside$[]) -> T.Any =
+    """
+    align :: LaTeXC l => [l] -> l
+    -- equations, each in a line, where & is before the place to align
+    """
+    _lines("align", ls)
+
+
+def align_(ls: Inside$[]) -> T.Any =
+    """
+    align_ :: LaTeXC l => [l] -> l
+    -- the same, without numbers
+    """
+    _lines("align*", ls)
+
+
+#: cases :: LaTeXC l => l -> l
+cases = environment("cases")
+
+#: tfrac :: LaTeXC l => l -> l -> l
+tfrac = command2("tfrac")
+
+#: ddot, dddot, text :: LaTeXC l => l -> l
+ddot = command("ddot")
+dddot = command("dddot")
+text = command("text")
+
+
+# Matrices:
+
+
+def matrix2tex(rows: T.Any$[]$[]) -> LaTeX =
+    """
+    matrix2tex :: (Texy a, LaTeXC l) => Matrix a -> l
+    -- only the cells
+    """
+    joined(l for row in rows for l in (cells(map(texy, row)), lnbk))
+
+
+def _matrix(name: str, pos: Maybe[HPos], rows: T.Any$[]$[]) -> LaTeX = maybe(
+    TeXEnv(name, (), matrix2tex(rows)),
+    p => TeXEnv(name + "*", (OptArg(rendertex(p)),), matrix2tex(rows)),
+    pos,
+)
+
+
+def pmatrix(pos: Maybe[HPos], rows: T.Any$[]$[]) -> LaTeX =
+    """
+    pmatrix :: (Texy a, LaTeXC l) => Maybe HPos -> Matrix a -> l
+    -- between parentheses; the position is for its columns, which takes the mathtools package
+    """
+    _matrix("pmatrix", pos, rows)
+
+
+def bmatrix(pos: Maybe[HPos], rows: T.Any$[]$[]) -> LaTeX =
+    """
+    bmatrix :: (Texy a, LaTeXC l) => Maybe HPos -> Matrix a -> l
+    -- between square brackets; the position is for its columns, which takes the mathtools package
+    """
+    _matrix("bmatrix", pos, rows)
+
+
+def b2matrix(pos: Maybe[HPos], rows: T.Any$[]$[]) -> LaTeX =
+    """
+    b2matrix :: (Texy a, LaTeXC l) => Maybe HPos -> Matrix a -> l
+    -- between braces; the position is for its columns, which takes the mathtools package
+    """
+    _matrix("Bmatrix", pos, rows)
+
+
+def vmatrix(pos: Maybe[HPos], rows: T.Any$[]$[]) -> LaTeX =
+    """
+    vmatrix :: (Texy a, LaTeXC l) => Maybe HPos -> Matrix a -> l
+    -- between lines; the position is for its columns, which takes the mathtools package
+    """
+    _matrix("vmatrix", pos, rows)
+
+
+def v2matrix(pos: Maybe[HPos], rows: T.Any$[]$[]) -> LaTeX =
+    """
+    v2matrix :: (Texy a, LaTeXC l) => Maybe HPos -> Matrix a -> l
+    -- between double lines; the position is for its columns, which takes the mathtools package
+    """
+    _matrix("Vmatrix", pos, rows)
+
+
+# Spaces:
+
+
+#: thinspace, medspace, ... :: LaTeXC l => l
+thinspace = comm0(",")
+medspace = comm0(":")
+thickspace = comm0(";")
+negspace = comm0("!")
+space = comm0(" ")
+
+
+__all__ = [
+    "align",
+    "align_",
+    "amsmath",
+    "b2matrix",
+    "bmatrix",
+    "cases",
+    "dddot",
+    "ddot",
+    "eqref",
+    "matrix2tex",
+    "medspace",
+    "negspace",
+    "pmatrix",
+    "space",
+    "text",
+    "tfrac",
+    "thickspace",
+    "thinspace",
+    "v2matrix",
+    "vmatrix",
+]
+__all__.extend(_Math.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,23 @@
+"""
+Text.LaTeX.Packages.Trees (the HaTeX package): trees to draw, with
+prelude.Text.LaTeX.Packages.Trees.Qtree.
+"""
+
+from prelude.base.deriving import Foldable, Functor, Traversable, deriving
+from prelude.base.types import Maybe
+
+
+@deriving(Functor, Foldable, Traversable)
+union Tree[A]:
+    """
+    data Tree a = Leaf a | Node (Maybe a) [Tree a]
+    """
+    data Leaf(value: A)
+    data Node(value: Maybe[A], children: Tree[A][])
+
+
+__all__ = [
+    "Leaf",
+    "Node",
+    "Tree",
+]

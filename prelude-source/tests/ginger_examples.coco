@@ -1,0 +1,1386 @@
+"""
+Templates and what they make, from the tests of Haskell's ginger.
+"""
+
+#: names, templates, and results, for HTML
+html_examples: (str; str; str)[] = [
+    (
+        "Smoke Test",
+        "Hello",
+        "Hello",
+    ),
+    (
+        "Comment does not appear in output",
+        "- {# Comments #} -",
+        "-  -",
+    ),
+    (
+        "comments",
+        "- {#- Comment -#} -",
+        "--",
+    ),
+    (
+        "interpolations",
+        "- {{- '' -}} -",
+        "--",
+    ),
+    (
+        "flow",
+        "- {%- set x=1 -%} -",
+        "--",
+    ),
+    (
+        "eaten after blocks",
+        "{% if true %}\nHello!\n{% endif %}\n",
+        "Hello!\n",
+    ),
+    (
+        "not eaten after interpolations",
+        "{{'---'}}\nHello!\n{{'---'}}\n",
+        "---\nHello!\n---\n",
+    ),
+    (
+        "String: \"foobar\"",
+        "{{ \"foobar\" }}",
+        "foobar",
+    ),
+    (
+        "String: \"\\r\\n\\t\\b\"",
+        "{{ \"\\r\\n\\t\\b\" }}",
+        "\r\n\t\b",
+    ),
+    (
+        "123",
+        "{{ 123 }}",
+        "123",
+    ),
+    (
+        "3.1415",
+        "{{ 3.1415 }}",
+        "3.1415",
+    ),
+    (
+        "true",
+        "{{ true }}",
+        "1",
+    ),
+    (
+        "True",
+        "{{ True }}",
+        "1",
+    ),
+    (
+        "false",
+        "{{ false }}",
+        "",
+    ),
+    (
+        "False",
+        "{{ False }}",
+        "",
+    ),
+    (
+        "Null",
+        "{{ null }}",
+        "",
+    ),
+    (
+        "Lists",
+        "{{ [\"foo\",\"bar\",\"baz\" ] }}",
+        "foobarbaz",
+    ),
+    (
+        "Nested lists",
+        "{{ [ \"foo\", \"bar\", [ 1, 2, 3 ], \"baz\" ] }}",
+        "foobar123baz",
+    ),
+    (
+        "Objects",
+        "{{ { \"foo\":\"bar\" } }}",
+        "bar",
+    ),
+    (
+        "Nested object/list constructs",
+        "{{ { \"foo\":[\"foo\", {\"asdf\" : \"bar\"}, [\"baz\" ]] } }}",
+        "foobarbaz",
+    ),
+    (
+        "by integer index",
+        "{{ [ \"foo\", \"bar\" ][1] }}",
+        "bar",
+    ),
+    (
+        "by string key",
+        "{{ { \"foo\": \"bar\", \"baz\": \"quux\" }['foo'] }}",
+        "bar",
+    ),
+    (
+        "by property name",
+        "{{ { \"foo\": \"bar\", \"baz\": \"quux\" }.foo }}",
+        "bar",
+    ),
+    (
+        "multi-level mixed",
+        "{{ { \"foo\": { \"oink\": \"nope\", \"baz\": { \"boop\": [], \"quux\": \"bar\" }}}.foo.baz[\"quux\"] }}",
+        "bar",
+    ),
+    (
+        "1 + 1 = 2",
+        "{{ sum(1, 1) }}",
+        "2",
+    ),
+    (
+        "1 + 1 = 2",
+        "{{ 1 + 1 }}",
+        "2",
+    ),
+    (
+        "1 - 1 = 0",
+        "{{ 1 - 1 }}",
+        "0",
+    ),
+    (
+        "1 ~ \"foo\" = 1foo",
+        "{{ 1 ~ \"foo\" }}",
+        "1foo",
+    ),
+    (
+        "5 * 5 = 25",
+        "{{ 5 * 5 }}",
+        "25",
+    ),
+    (
+        "24 / 6 = 4",
+        "{{ 24 / 6 }}",
+        "4",
+    ),
+    (
+        "3 / 2 = 1.5",
+        "{{ 3 / 2 }}",
+        "1.5",
+    ),
+    (
+        "24 // 6 = 4",
+        "{{ 24 // 6 }}",
+        "4",
+    ),
+    (
+        "3 // 2 = 1",
+        "{{ 3 // 2 }}",
+        "1",
+    ),
+    (
+        "7 % 3 = 2",
+        "{{ 7 % 3 }}",
+        "1",
+    ),
+    (
+        "for x in [ \"foo\", \"bar\", \"baz\" ]: <x>",
+        "{% for x in [ \"foo\", \"bar\", \"baz\" ] %}<{{x}}>{% endfor %}",
+        "<foo><bar><baz>",
+    ),
+    (
+        "for x in []: <x> else <no>",
+        "{% for x in [] %}<{{x}}>{% else %}<no>{% endfor %}",
+        "<no>",
+    ),
+    (
+        "for x in [a]: <x> else <no>",
+        "{% for x in [\"a\"] %}<{{x}}>{% else %}<no>{% endfor %}",
+        "<a>",
+    ),
+    (
+        "loop.cycle",
+        "{% for x in [\"foo\", \"bar\", \"baz\"] recursive -%}({{ loop.cycle(\"red\", \"green\") }}/{{ x }}){%- endfor %}",
+        "(red/foo)(green/bar)(red/baz)",
+    ),
+    (
+        "recursive loops",
+        "{% for k, x in {\"a\":{\"b\":null,\"c\":{\"d\":null}}} -%}{{ k }}@{{ loop.depth }}({{ loop(x) }}){%- endfor %}",
+        "a@1(b@2()c@2(d@3()))",
+    ),
+    (
+        "if true then \"yes\" else \"no\"",
+        "{% if true %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "if false then \"yes\" else if false then \"maybe\" else \"no\"",
+        "{% if false %}yes{% elif false %}maybe{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "if false then \"yes\" else if true then \"maybe\" else \"no\"",
+        "{% if false %}yes{% elif true %}maybe{% else %}no{% endif %}",
+        "maybe",
+    ),
+    (
+        "if null should be false",
+        "{% if null %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "try/catch, no exception",
+        "{% try %}Hello{% catch %}World{% endtry %}",
+        "Hello",
+    ),
+    (
+        "try/finally, no exception",
+        "{% try %}Hello{% finally %} world{% endtry %}",
+        "Hello world",
+    ),
+    (
+        "try/catch, trigger arguments exception",
+        "{% try %}{{ dictsort(1, 2, 3, 4, 5) }}{% catch * as exception %}Caught: {{ exception.what }}{% endtry %}",
+        "Caught: ArgumentsError",
+    ),
+    (
+        "try/finally, trigger arguments exception",
+        "{% try %}{{ dictsort(1, 2, 3, 4, 5) }} Nope!{% finally %}All clear{% endtry %}",
+        "All clear",
+    ),
+    (
+        "try/catch, catch selectively (string syntax)",
+        "{% try %}{{ dictsort(1, 2, 3, 4, 5) }}{% catch * as exception %}Caught: {{ exception.what }}{% endtry %}",
+        "Caught: ArgumentsError",
+    ),
+    (
+        "try/catch, catch selectively (identifier syntax)",
+        "{% try %}{{ dictsort(1, 2, 3, 4, 5) }}{% catch 'ArgumentsError' as exception %}Caught: {{ exception.what }}{% endtry %}",
+        "Caught: ArgumentsError",
+    ),
+    (
+        "try/catch, skip non-matching catches",
+        "{% try %}{{ dictsort(1, 2, 3, 4, 5) }}{% catch 'SomeOtherError' as exception %}This is wrong{% catch * as exception %}Caught: {{ exception.what }}{% endtry %}",
+        "Caught: ArgumentsError",
+    ),
+    (
+        "switch 1 of 1, 2, default",
+        "{% switch 1 %}\n{% case 1 %}One{% endcase %}\n{% case 2 %}Two{% endcase %}\n{% default %}Default{% enddefault %}\n{% endswitch %}\n",
+        "One",
+    ),
+    (
+        "switch 1 of 1, 2",
+        "{% switch 1 %}\n{% case 1 %}One{% endcase %}\n{% case 2 %}Two{% endcase %}\n{% endswitch %}\n",
+        "One",
+    ),
+    (
+        "if 1 == 1 then \"yes\" else \"no\"",
+        "{% if (1 == 1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "if 1 > 0 then \"yes\" else \"no\"",
+        "{% if (1 > 0) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "if 1 > null then \"yes\" else \"no\"",
+        "{% if (1 > null) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "if 1 < 2 then \"yes\" else \"no\"",
+        "{% if (1 < 2) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "if null < 1 then \"yes\" else \"no\"",
+        "{% if (null < 1) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "AND (both) (and)",
+        "{% if 1 and 2 %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "AND (only one) (and)",
+        "{% if 1 and 0 %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "AND (neither) (and)",
+        "{% if 0 and 0 %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "AND (both) (&&)",
+        "{% if 1 && 2 %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "AND (only one) (&&)",
+        "{% if 1 && 0 %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "AND (neither) (&&)",
+        "{% if 0 && 0 %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "OR (both) (or)",
+        "{% if 1 or 2 %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "OR (only one) (or)",
+        "{% if 1 or 0 %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "OR (either) (or)",
+        "{% if 0 or 0 %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "OR (both) (||)",
+        "{% if 1 || 2 %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "OR (only one) (||)",
+        "{% if 1 || 0 %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "OR (either) (||)",
+        "{% if 0 || 0 %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "from/to, both positive",
+        "{{ 'abcdef'[1:2] }}",
+        "bc",
+    ),
+    (
+        "from/to, from negative",
+        "{{ 'abcdef'[-3:2] }}",
+        "de",
+    ),
+    (
+        "from/to, to implicit",
+        "{{ 'abcdef'[1:] }}",
+        "bcdef",
+    ),
+    (
+        "from/to, from implicit",
+        "{{ 'abcdef'[:2] }}",
+        "ab",
+    ),
+    (
+        "divisibleby(14,7)",
+        "{% if divisibleby(14,7) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "divisibleby(14,6)",
+        "{% if divisibleby(14,6) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "even(3)",
+        "{% if even(3) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "even(\"2\")",
+        "{% if even(\"2\") %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "even(\"3\")",
+        "{% if even(\"3\") %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "even(\"two\")",
+        "{% if even(\"two\") %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "\"eq\"",
+        "{% if eq(1,1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"equalto\"",
+        "{% if equalto(1,1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"ge\"",
+        "{% if ge(2,2) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"greaterthan\"",
+        "{% if greaterthan(2,1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"gt\"",
+        "{% if ge(2,1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"le\"",
+        "{% if le(2,2) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"lessthan\"",
+        "{% if lessthan(2,2) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "\"lt\"",
+        "{% if lt(1,2) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"ne\"",
+        "{% if ne(1,2) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "odd(2)",
+        "{% if odd(2) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "odd(3)",
+        "{% if odd(3) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "odd(\"2\")",
+        "{% if odd(\"2\") %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "odd(\"3\")",
+        "{% if odd(\"3\") %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"abs\"",
+        "{{ -2|abs }}",
+        "2",
+    ),
+    (
+        "\"any\" (both)",
+        "{% if any(1, 1, true) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"any\" (just one)",
+        "{% if any(0, 1, false) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"any\" (neither)",
+        "{% if any(0, 0, false) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "\"all\" (both)",
+        "{% if all(1, 1, true) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "\"all\" (just one)",
+        "{% if all(0, 1, false) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "\"all\" (neither)",
+        "{% if all(0, 0, false) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "14.1",
+        "{{ 14.1|ceil }}",
+        "15",
+    ),
+    (
+        "-14.1",
+        "{{ -14.1|ceil }}",
+        "-14",
+    ),
+    (
+        "-14.8",
+        "{{ -14.8|ceil }}",
+        "-14",
+    ),
+    (
+        "\"capitalize\"",
+        "{{ \"this is the end of the world\"|capitalize }}",
+        "This is the end of the world",
+    ),
+    (
+        "\"upper\"",
+        "{{ \"this is the end of the world\"|upper }}",
+        "THIS IS THE END OF THE WORLD",
+    ),
+    (
+        "\"lower\"",
+        "{{ \"This is the END OF THE WORLD\"|lower }}",
+        "this is the end of the world",
+    ),
+    (
+        "extra space",
+        "{{ \"asdf\"|center(12) }}",
+        "    asdf    ",
+    ),
+    (
+        "no extra space",
+        "{{ \"foobar\"|center(2) }}",
+        "foobar",
+    ),
+    (
+        "\"concat\"",
+        "{{ [\"hello\", \"world\"]|concat }}",
+        "helloworld",
+    ),
+    (
+        "single match",
+        "{% if ['hello', 'world']|contains('hello') %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "multi match",
+        "{% if ['hello', 'world']|contains('hello', 'world') %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "non-match",
+        "{% if ['hello', 'world']|contains('hello', 'you', 'world') %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "format a date",
+        "{{ {'year':2015, 'month':6, 'day':13}|date('%Y-%m-%d') }}",
+        "2015-06-13",
+    ),
+    (
+        "format a list as a date",
+        "{{ [2015, 6, 13, 12, 45, 21]|date('%Y-%m-%d') }}",
+        "2015-06-13",
+    ),
+    (
+        "format a 5-element list as a date",
+        "{{ [2015, 6, 13, 12, 45]|date('%Y-%m-%d') }}",
+        "2015-06-13",
+    ),
+    (
+        "format a 3-element list as a date",
+        "{{ [2015, 6, 13]|date('%Y-%m-%d') }}",
+        "2015-06-13",
+    ),
+    (
+        "use correct default time (noon) with 3-element list",
+        "{{ [2015, 6, 13]|date('%H:%M:%S') }}",
+        "12:00:00",
+    ),
+    (
+        "format a string as a date",
+        "{{ '2015-06-13 12:05:43'|date('%Y-%m-%d') }}",
+        "2015-06-13",
+    ),
+    (
+        "format a string as a date (JSON-style formatting)",
+        "{{ '2015-06-13T12:05:43Z'|date('%Y-%m-%d %H:%M:%S') }}",
+        "2015-06-13 12:05:43",
+    ),
+    (
+        "format a string with fractional seconds as a date (all variants)",
+        "{{ '2015-06-13T12:05:43.271828Z'|date('%Y-%m-%d %H:%M:%S%Q') }}",
+        "2015-06-13 12:05:43.271828",
+    ),
+    (
+        "format a string with fractional seconds as a date (all variants)",
+        "{{ '2015-06-13 12:05:43.271828'|date('%Y-%m-%d %H:%M:%S%Q') }}",
+        "2015-06-13 12:05:43.271828",
+    ),
+    (
+        "format a string with fractional seconds as a date (all variants)",
+        "{{ '2015-06-13 12:05:43.271828z'|date('%Y-%m-%d %H:%M:%S%Q') }}",
+        "2015-06-13 12:05:43.271828",
+    ),
+    (
+        "format a string with fractional seconds as a date (all variants)",
+        "{{ '2015-06-13 12:05:43.271828Z'|date('%Y-%m-%d %H:%M:%S%Q') }}",
+        "2015-06-13 12:05:43.271828",
+    ),
+    (
+        "format a string with fractional seconds as a date (all variants)",
+        "{{ '2015-06-13 12:05:43.271828+0200'|date('%Y-%m-%d %H:%M:%S%Q%z') }}",
+        "2015-06-13 12:05:43.271828+0200",
+    ),
+    (
+        "format a string as a time-of-day",
+        "{{ '2015-06-13 12:05:43'|date('%H-%M-%S') }}",
+        "12-05-43",
+    ),
+    (
+        "format a string as a date, with timezone",
+        "{{ '2015-06-13 12:05:43-05:00'|date('%Y-%m-%d %z') }}",
+        "2015-06-13 -0500",
+    ),
+    (
+        "format a local-time string as a date + time, with explicit timezone",
+        "{{ '2015-06-13 12:05:43'|date('%Y-%m-%d %H:%M %z', tz='+0200') }}",
+        "2015-06-13 12:05 +0200",
+    ),
+    (
+        "format a zoned-time string as a date, with explicit timezone",
+        "{{ '2015-06-13 12:05:43-05:00'|date('%Y-%m-%d %H:%M %z', tz='+0200') }}",
+        "2015-06-13 19:05 +0200",
+    ),
+    (
+        "trigger default",
+        "{{ 0|default(\"hi\") }}",
+        "hi",
+    ),
+    (
+        "use truthy value",
+        "{{ \"hi\"|default(\"nope\") }}",
+        "hi",
+    ),
+    (
+        "\"difference\"",
+        "{{ difference(5,2) }}",
+        "3",
+    ),
+    (
+        "by key",
+        "{{ dictsort({4:4, 1:5}, by='key') }}",
+        "54",
+    ),
+    (
+        "by value",
+        "{{ dictsort({4:4, 1:5}, by='value') }}",
+        "45",
+    ),
+    (
+        "single item",
+        "{{ escape('<')|raw }}",
+        "&lt;",
+    ),
+    (
+        "multiple items",
+        "{{ escape('<', '>')|raw }}",
+        "&lt;&gt;",
+    ),
+    (
+        "two equal",
+        "{% if equals(1, 1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "all equal",
+        "{% if equals(1, 1, 1) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "some equal",
+        "{% if equals(1, 1, 2) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "simple",
+        "{{ eval('{% set x = 1 %}{{x}}') }}",
+        "1",
+    ),
+    (
+        "with extra state",
+        "{{ eval('{{x}}', { 'x': 1 }) }}",
+        "1",
+    ),
+    (
+        "outside state does not bleed into eval()",
+        "{% set x = 1 %}{{ eval('{{x}}') }}",
+        "",
+    ),
+    (
+        "standard functions available inside eval",
+        "{{ eval(\"{{'foobar'|capitalize()}}\") }}",
+        "Foobar",
+    ),
+    (
+        "bytes",
+        "{{ 100|filesizeformat }}",
+        "100 B",
+    ),
+    (
+        "kilobytes",
+        "{{ 12000|filesizeformat }}",
+        "12 kB",
+    ),
+    (
+        "megabytes",
+        "{{ 1500000|filesizeformat }}",
+        "1.5 MB",
+    ),
+    (
+        "bytes (2-based)",
+        "{{ 100|filesizeformat(true) }}",
+        "100 B",
+    ),
+    (
+        "kibibytes",
+        "{{ 12000|filesizeformat(true) }}",
+        "11.7 kiB",
+    ),
+    (
+        "mebibytes",
+        "{{ 1500000|filesizeformat(true) }}",
+        "1.4 MiB",
+    ),
+    (
+        "simple case",
+        "{{ [1, 0, 3]|filter(int) }}",
+        "13",
+    ),
+    (
+        "with extra argument",
+        "{{ [1, 2, 3]|filter(greater, 2) }}",
+        "3",
+    ),
+    (
+        "jinja.pocoo.org example",
+        "{{ \"%s - %s\"|format('Hello?', 'Foo!') }}",
+        "Hello? - Foo!",
+    ),
+    (
+        "map function over list",
+        "{{ map(['FOO', 'BAR'], lower) }}",
+        "foobar",
+    ),
+    (
+        "map function over dictionary",
+        "{{ map({'foo': 'bar'}, upper)['foo'] }}",
+        "BAR",
+    ),
+    (
+        "map to extract attribute",
+        "{{ map([{'name':'foo'}, {'name': 'bar'}], attribute='name') }}",
+        "foobar",
+    ),
+    (
+        "all equal",
+        "{% if nequals(1, 1, 1) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "not all equal",
+        "{% if nequals(1, 1, 2) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "14.1",
+        "{{ 14.1|floor }}",
+        "14",
+    ),
+    (
+        "14.8",
+        "{{ 14.8|floor }}",
+        "14",
+    ),
+    (
+        "-14.1",
+        "{{ -14.1|floor }}",
+        "-15",
+    ),
+    (
+        "-14.8",
+        "{{ -14.8|floor }}",
+        "-15",
+    ),
+    (
+        "14.1",
+        "{{ 14.1|int }}",
+        "14",
+    ),
+    (
+        "14.8",
+        "{{ 14.8|int }}",
+        "14",
+    ),
+    (
+        "-14.1",
+        "{{ -14.1|int }}",
+        "-14",
+    ),
+    (
+        "-14.8",
+        "{{ -14.8|int }}",
+        "-14",
+    ),
+    (
+        "list",
+        "{{ [1,2,3]|length }}",
+        "3",
+    ),
+    (
+        "dict",
+        "{{ {'foo':'bar', 'baz':'quux'}|length }}",
+        "2",
+    ),
+    (
+        "string",
+        "{{ 'foo'|length }}",
+        "3",
+    ),
+    (
+        "partial",
+        "{{ partial(sum, 1)(2) }}",
+        "3",
+    ),
+    (
+        "%i, passed as int",
+        "{{ printf(\"%i\", 1) }}",
+        "1",
+    ),
+    (
+        "%i, passed as string",
+        "{{ printf(\"%i\", \"1\") }}",
+        "1",
+    ),
+    (
+        "%i, passed as float",
+        "{{ printf(\"%i\", 1.3) }}",
+        "1",
+    ),
+    (
+        "%f, passed as int",
+        "{{ printf(\"%f\", 1) }}",
+        "1.0",
+    ),
+    (
+        "%.3f, passed as int",
+        "{{ printf(\"%.3f\", 1) }}",
+        "1.000",
+    ),
+    (
+        "%s, string",
+        "{{ printf(\"%s\", \"Hello\") }}",
+        "Hello",
+    ),
+    (
+        "\"product\"",
+        "{{ product(1,2,3) }}",
+        "6",
+    ),
+    (
+        "\"ratio\"",
+        "{{ ratio(6, 1.5, 2) }}",
+        "2",
+    ),
+    (
+        "14.1",
+        "{{ 14.1|round }}",
+        "14",
+    ),
+    (
+        "14.8",
+        "{{ 14.8|round }}",
+        "15",
+    ),
+    (
+        "-14.1",
+        "{{ -14.1|round }}",
+        "-14",
+    ),
+    (
+        "-14.8",
+        "{{ -14.8|round }}",
+        "-15",
+    ),
+    (
+        "\"str\"",
+        "{{ str(123) }}",
+        "123",
+    ),
+    (
+        "\"sum\"",
+        "{{sum(1, 2, 3)}}",
+        "6",
+    ),
+    (
+        "14.1",
+        "{{ 14.1|truncate }}",
+        "14",
+    ),
+    (
+        "14.8",
+        "{{ 14.8|truncate }}",
+        "14",
+    ),
+    (
+        "-14.1",
+        "{{ -14.1|truncate }}",
+        "-14",
+    ),
+    (
+        "-14.8",
+        "{{ -14.8|truncate }}",
+        "-14",
+    ),
+    (
+        "\"urlencode\"",
+        "{{ \"a/b c\"|urlencode }}",
+        "a%2Fb%20c",
+    ),
+    (
+        "simple",
+        "{{ [2,3,1]|sort }}",
+        "123",
+    ),
+    (
+        "reverse",
+        "{{ [2,3,1]|sort(reverse=true) }}",
+        "321",
+    ),
+    (
+        "sort by key",
+        "{{ ([ {\"age\":30, \"name\":\"zzz\"}, {\"age\":41, \"name\":\"aaa\"} ]|sort(by=\"name\"))[0]['name'] }}",
+        "aaa",
+    ),
+    (
+        "sort by key, reverse",
+        "{{ ([ {\"age\":30, \"name\":\"zzz\"}, {\"age\":41, \"name\":\"aaa\"} ]|sort(by=\"age\", reverse=true))[0]['name'] }}",
+        "aaa",
+    ),
+    (
+        "sort dictionary by keys",
+        "{{ {'foo': 1, 'bar': 2}|sort(by='__key') }}",
+        "21",
+    ),
+    (
+        "sort by a projection function",
+        "{{ ['foo', 'bar', 'quux']|sort(by=(str) -> str[1:]) }}",
+        "barfooquux",
+    ),
+    (
+        "sort by a path",
+        "{{ [{'main':{'sub': 2}, 'msg':'no'},{'main':{'sub': 1}, 'msg':'yes'}]|sort(by=['main', 'sub']) }}",
+        "1yes2no",
+    ),
+    (
+        "full positional args",
+        "{{ [1, 2, 3, 4, 5]|slice(1,3) }}",
+        "234",
+    ),
+    (
+        "implicit 'to end'",
+        "{{ [1, 2, 3, 4, 5]|slice(1) }}",
+        "2345",
+    ),
+    (
+        "full named args",
+        "{{ [1, 2, 3, 4, 5]|slice(length=3,start=1) }}",
+        "234",
+    ),
+    (
+        "negative offset",
+        "{{ [1, 2, 3, 4, 5]|slice(start=-1) }}",
+        "5",
+    ),
+    (
+        "call on string subject",
+        "{{ \"12345\"|slice(1,3) }}",
+        "234",
+    ),
+    (
+        "simple case",
+        "{{ replace('foobar', 'a', 'e') }}",
+        "foober",
+    ),
+    (
+        "multiple replacements",
+        "{{ replace('foobar', 'o', 'e') }}",
+        "feebar",
+    ),
+    (
+        "longer replacements",
+        "{{ replace('foobar', 'oo', 'e') }}",
+        "febar",
+    ),
+    (
+        "deletion",
+        "{{ replace('foobar', 'o') }}",
+        "fbar",
+    ),
+    (
+        "lists",
+        "{{ zip([1,2,3], [4,5,6])|json(pretty=false) }}",
+        "[[1,4],[2,5],[3,6]]",
+    ),
+    (
+        "sum",
+        "{{ zipwith(sum, [1,2,3], [4,5,6])|json(pretty=false) }}",
+        "[5,7,9]",
+    ),
+    (
+        "null",
+        "{{ null|json }}",
+        "null",
+    ),
+    (
+        "[1,2,3]",
+        "{{ [1,2,3]|json(false) }}",
+        "[1,2,3]",
+    ),
+    (
+        "elem in list",
+        "{% if 'foo'|in(['bar', 'baz', 'foo']) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "elem not in list",
+        "{% if 'foo'|in(['bar', 'baz', 'fooq']) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "elem in dict",
+        "{% if 'foo'|in({'bar': false, 'baz': false, 'foo': false}) %}yes{% else %}no{% endif %}",
+        "yes",
+    ),
+    (
+        "elem not in dict",
+        "{% if 'foo'|in({'bar': false, 'baz': false, 'fooq': false}) %}yes{% else %}no{% endif %}",
+        "no",
+    ),
+    (
+        "sum",
+        "{{ apply(sum, [1,2,3]) }}",
+        "6",
+    ),
+    (
+        "plain",
+        "{% set x = \"world\" %}Hello, {{ x }}!",
+        "Hello, world!",
+    ),
+    (
+        "self-referential",
+        "{% set x = { \"foo\":\"bar\" } %}{% set x = x[\"foo\"] %}Hello, {{ x }}!",
+        "Hello, bar!",
+    ),
+    (
+        "no encoding outside of constructs",
+        "<foo bar=\"baz\"/>Ampersand is '&'</foo>.",
+        "<foo bar=\"baz\"/>Ampersand is '&'</foo>.",
+    ),
+    (
+        "auto-encode inside interpolations",
+        "{{ \"<foo bar=\\\"baz\\\"/>amp is '&'</foo>.\" }}",
+        "&lt;foo bar=&quot;baz&quot;/&gt;amp is &apos;&amp;&apos;&lt;/foo&gt;.",
+    ),
+    (
+        "raw filter bypasses encoding",
+        "{{ \"<a>&amp;\"|raw }}",
+        "<a>&amp;",
+    ),
+    (
+        "baseline",
+        "{% set bedazzle = \"no\" %}{{ bedazzle }}",
+        "no",
+    ),
+    (
+        "inside local scope",
+        "{% set bedazzle = \"no\" %}{% scope %}{% set bedazzle = \"ya\" %}{{ bedazzle }}{% endscope %}",
+        "ya",
+    ),
+    (
+        "after exiting local scope",
+        "{% set bedazzle = \"no\" %}{% scope %}{% set bedazzle = \"ya\" %}{% endscope %}{{ bedazzle }}",
+        "no",
+    ),
+    (
+        "stripping leading spaces",
+        "{% indent %}\n  aaaaa\n  aaaaa\n{% endindent %}\n",
+        "aaaaa\naaaaa\n",
+    ),
+    (
+        "explicit indent string",
+        "{% indent %}\n    aaaaa\n{% indent '    ' %}\n    aaaaa\n{% endindent %}\n    aaaaa\n{% endindent %}\n",
+        "aaaaa\n    aaaaa\naaaaa\n",
+    ),
+    (
+        "implicit indent string",
+        "{% indent %}\n    aaaaa\n{% indent %}\n  aaaaa\n{% endindent %}\n    aaaaa\n{% endindent %}\n",
+        "aaaaa\n  aaaaa\naaaaa\n",
+    ),
+    (
+        "explicit non-whitespace indent string",
+        "{% indent %}\n    aaaaa\n{% indent '--- ' %}\n    aaaaa\n{% endindent %}\n    aaaaa\n{% endindent %}\n",
+        "aaaaa\n--- aaaaa\naaaaa\n",
+    ),
+    (
+        "explicit indent string from more complex expression",
+        "{% indent %}\n  aaaaa\n{% indent (17 + 4) ~ ' '%}\n  aaaaa\n{% endindent %}\n  aaaaa\n{% endindent %}\n",
+        "aaaaa\n21 aaaaa\naaaaa\n",
+    ),
+    (
+        "discarding level-0 indents",
+        "{% indent 'nope' %}\n  aaaaa\n{% indent %}\n  aaaaa\n{% endindent %}\n  aaaaa\n{% endindent %}\n",
+        "aaaaa\n  aaaaa\naaaaa\n",
+    ),
+    (
+        "indentation levels inherited at runtime (dynamic)",
+        "{%- macro foobar() %}\n{% indent '  ' %}\n<div>\n{% indent '  ' %}\n<h1>Hello!</h1>\n{% endindent %}\n</div>\n{% endindent %}\n{% endmacro -%}\n\n{% indent '' %}\n<body>\n{{ foobar() -}}\n</body>\n{% endindent %}\n",
+        "<body>\n  <div>\n    <h1>Hello!</h1>\n  </div>\n</body>\n",
+    ),
+    (
+        "simple",
+        "{% macro foobar -%}baz{%- endmacro %}{{ foobar() }}",
+        "baz",
+    ),
+    (
+        "with args",
+        "{% macro foobar2(baz) -%}{{ baz }}oo{%- endmacro %}{{ foobar2(boink=\"nope\", baz=\"blabber\") }}",
+        "blabberoo",
+    ),
+    (
+        "single arg",
+        "{{ ((x) -> x * x)(2) }}",
+        "4",
+    ),
+    (
+        "two args",
+        "{{ ((greeting, name) -> greeting ~ \", \" ~ name ~ \"!\")(\"Hello\", \"world\") }}",
+        "Hello, world!",
+    ),
+    (
+        "C syntax",
+        "{{ 1 ? \"yes\" : \"no\" }}",
+        "yes",
+    ),
+    (
+        "python syntax",
+        "{{ \"yes\" if 1 else \"no\" }}",
+        "yes",
+    ),
+    (
+        "C syntax, nested, true/false",
+        "{{ true ? false ? \"a\" : \"b\" : \"c\" }}",
+        "b",
+    ),
+    (
+        "Python syntax, nested, true/false",
+        "{{ \"a\" if false else \"b\" if true else \"c\" }}",
+        "b",
+    ),
+    (
+        "C syntax, nested, true/true",
+        "{{ true ? true ? \"a\" : \"b\" : \"c\" }}",
+        "a",
+    ),
+    (
+        "Python syntax, nested, true/true",
+        "{{ false ? true ? \"a\" : \"b\" : \"c\" }}",
+        "c",
+    ),
+    (
+        "\"caller\"",
+        "{% macro foobar3(a) -%}{{ a }}({{ caller(\"asdf\") }}){%- endmacro %}{% call (a) foobar3(\"hey\") %}<{{a}}>{% endcall %}",
+        "hey(<asdf>)",
+    ),
+    (
+        "empty script block",
+        "{% script %}{% endscript %}",
+        "",
+    ),
+    (
+        "simple",
+        "{% script %}  # this is a comment\n{% endscript %}",
+        "",
+    ),
+    (
+        "multiple",
+        "{% script %}\n23; # this is a comment\n ## this is a comment, too\n{% endscript %}\n",
+        "",
+    ),
+    (
+        "inside expressions",
+        "{% script %}\n23 # this is a comment\n ## this is a comment, too\n ;\n{% endscript %}\n",
+        "",
+    ),
+    (
+        "echo",
+        "{% script %}echo('Hi!');{% endscript %}",
+        "Hi!",
+    ),
+    (
+        "expression statement",
+        "{% script %}12 + 15;{% endscript %}",
+        "",
+    ),
+    (
+        "grouped statements",
+        "{% script %}{ \n 1; 2; 3; 4; }{% endscript %}",
+        "",
+    ),
+    (
+        "if",
+        "{% script %}if (true) { echo('Hi!'); }{% endscript %}",
+        "Hi!",
+    ),
+    (
+        "if/else",
+        "{% script %}if (false) echo ('nope'); else { echo('Hi!'); }{% endscript %}",
+        "Hi!",
+    ),
+    (
+        "switch",
+        "{% script %}switch ('hi') { case 'hi': echo('Hello'); case 'no': echo('Nope'); default: echo('Default'); }{% endscript %}",
+        "Hello",
+    ),
+    (
+        "for",
+        "{% script %}for (i in [1,2,3]) echo(i);{% endscript %}",
+        "123",
+    ),
+    (
+        "for/else (loop)",
+        "{% script %}for (i in [1,2,3]) echo(i); else echo('none');{% endscript %}",
+        "123",
+    ),
+    (
+        "for/else (recover)",
+        "{% script %}for (i in null) echo(i); else echo('none');{% endscript %}",
+        "none",
+    ),
+    (
+        "set",
+        "{% script %}set a = 'Hi' ~ '!'; echo(a);{% endscript %}",
+        "Hi!",
+    ),
+    (
+        "macro",
+        "{% script %}\nmacro greet(name) {\necho('Hello, ');\necho(name);\n}\n\necho(greet('tobias'));\n{% endscript %}\n",
+        "Hello, tobias",
+    ),
+    (
+        "baseline",
+        "{% script %}\nset bedazzle = 'no';\necho(bedazzle);\n{% endscript %}\n",
+        "no",
+    ),
+    (
+        "inside local scope",
+        "{% script %}\nset bedazzle = 'no';\n{\n    set bedazzle = 'ya';\n    echo(bedazzle);\n}\n{% endscript %}\n",
+        "ya",
+    ),
+    (
+        "after exiting block",
+        "{% script %}\nset bedazzle = 'no';\n{\n    set bedazzle = 'ya';\n}\necho(bedazzle);\n{% endscript %}\n",
+        "ya",
+    ),
+    (
+        "baseline",
+        "{% script %}\nset bedazzle = 'no';\necho(bedazzle);\n{% endscript %}\n",
+        "no",
+    ),
+    (
+        "inside local scope",
+        "{% script %}\nset bedazzle = 'no';\nscope {\n    set bedazzle = 'ya';\n    echo(bedazzle);\n}\n{% endscript %}\n",
+        "ya",
+    ),
+    (
+        "after exiting local scope",
+        "{% script %}\nset bedazzle = 'no';\nscope {\n    set bedazzle = 'ya';\n}\necho(bedazzle);\n{% endscript %}\n",
+        "no",
+    ),
+    (
+        "single statement",
+        "{{ do 'hello'; }}",
+        "hello",
+    ),
+    (
+        "statement block",
+        "{{ do { 'hello'; 'world'; } }}",
+        "world",
+    ),
+    (
+        "basic is-test, true",
+        "{% if 1 is lt(2) %}true{% else %}false{% endif %}",
+        "true",
+    ),
+    (
+        "basic is-test, false",
+        "{% if 1 is lt(1) %}true{% else %}false{% endif %}",
+        "false",
+    ),
+    (
+        "parens-less argument syntax",
+        "{% if 1 is lt 2 %}true{% else %}false{% endif %}",
+        "true",
+    ),
+    (
+        "precedence vs booleans",
+        "{% if false && 1 is lt(1) %}true{% else %}false{% endif %}",
+        "false",
+    ),
+    (
+        "precedence vs addition",
+        "{% if 1 + 1 is lt(2) %}true{% else %}false{% endif %}",
+        "true",
+    ),
+    (
+        "html representation of multiple matches returns only whole match",
+        "{{ regex.match('(foo)(bar)', 'foobar') }}",
+        "foobar",
+    ),
+]
+
+#: names, templates, and results, for text
+text_examples: (str; str; str)[] = [
+    (
+        "\"compose\"",
+        "{{ (compose(json, capitalize))('hello') }}",
+        "\"Hello\"",
+    ),
+    (
+        "word-splitting",
+        "{{ split('foo bar')|json(pretty=0) }}",
+        "[\"foo\",\"bar\"]",
+    ),
+    (
+        "word-splitting, more spaces",
+        "{{ split('  foo  bar ')|json(pretty=0) }}",
+        "[\"foo\",\"bar\"]",
+    ),
+    (
+        "word-splitting, more spaces, explicit delim",
+        "{{ split('  foo  bar ','')|json(pretty=0) }}",
+        "[\"foo\",\"bar\"]",
+    ),
+    (
+        "text",
+        "<>{{ '<>' }}<>",
+        "<><><>",
+    ),
+    (
+        "simple match",
+        "{{ regex.test('[a-z]', 'abcde') ? 'yes' : 'no' }}",
+        "yes",
+    ),
+    (
+        "simple match",
+        "{{ regex.test('[a-z]', '12345') ? 'yes' : 'no' }}",
+        "no",
+    ),
+    (
+        "simple match",
+        "{{ regex.match('[a-z]', 'abcde') }}",
+        "a",
+    ),
+    (
+        "string representation of multiple matches returns only whole match",
+        "{{ regex.match('(foo)(bar)', 'foobar') }}",
+        "foobar",
+    ),
+]

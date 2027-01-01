@@ -2,12 +2,14 @@
 Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 """
 
+import threading as _threading
 import typing as T
 
 import prelude.Control.Monad.Writer.Class as _class
 from prelude.base.classes import (
     Generalizable,
     asActionOf,
+    Mempty,
     Monadic,
     Polymorphic,
     Pure,
@@ -16,8 +18,17 @@ from prelude.base.classes import (
     mempty,
 )
 from prelude.base.instances import defines
+from prelude.base.trampoline import Bind, go_on
 from prelude.base.types import Unit
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT, writerT  # NOQA (re-exported, as mtl does)
+
+
+class _Inside(_threading.local):
+    """Whether this thread is running a function that an action was bound to."""
+    running = False
+
+
+_inside = _Inside()
 
 
 data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
@@ -30,22 +41,32 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
 
     __record_syntax__ = True
 
+    # An action that's bound while another one's function is running is only
+    # noted down (as a Bind), for the first one's _drive to go on with, so that
+    # any number of actions can follow each other without filling the stack.
+
+    @property
+    def runWriter(self) -> (A; W) =
+        """
+        runWriter :: Writer w a -> (a, w)
+        """
+        noted = tuple.__getitem__(self, 0)
+        (
+            _drive(noted.m, (noted.cont, ()), ()).runWriter
+            if noted `isinstance` Bind
+            else noted
+        )
+
     @staticmethod
     def __pure__(x: T.Any) -> Writer[T.Any, T.Any] = Writer((x, mempty))
 
     def __fmap__[B](self, func: A -> B) -> Writer[W, B] = Writer((func(a), w)) where:
         a, w = self.runWriter
 
-    def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B]:
-        a, w1 = self.runWriter
-        next_m: T.Any = func(a)
-        if not next_m `isinstance` (Writer, Pure) and (
-            next_m `isinstance` Polymorphic or next_m `defines` "__bind__"
-        ):
-            # a do block whose first action is of Writer, but which is in a transformer
-            return self.generalize() `bind` (_ => next_m)
-        b, w2 = asWriter(next_m).runWriter
-        return Writer((b, mappend(w1, w2)))
+    def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B] = (
+        Writer(T.cast(T.Any, Bind(self, func))) if _inside.running
+        else _drive(self, (func, ()), ())
+    )
 
     @staticmethod
     def __writer__(aw: (T.Any; T.Any)) -> Writer = Writer(aw)
@@ -56,6 +77,60 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     def __listen__(self) -> Writer = listen(self)
 
     def __pass__(self) -> Writer = pass_(T.cast(T.Any, self))
+
+
+def _drive(m: T.Any, conts: T.Tuple[T.Any, ...], outputs: T.Tuple[T.Any, ...]) -> T.Any:
+    """Run an action and then the functions in conts, after some outputs (the last one first)."""
+    noted = tuple.__getitem__(m, 0)
+    if noted `isinstance` Bind:
+        return _drive(noted.m, (noted.cont, conts), outputs)
+    x, output = noted
+    so_far = outputs if output `isinstance` Mempty else (output, outputs)
+    if not conts:
+        return Writer((x, _joined(so_far)))
+    cont, rest = conts
+    next_m = _noting(cont, x)
+    if not next_m `isinstance` (Writer, Pure) and (
+        next_m `isinstance` Polymorphic or next_m `defines` "__bind__"
+    ):
+        # a do block whose first action is of Writer, but which is in a transformer
+        return _class.writer((x, _joined(so_far))) `bind` (_ => go_on(next_m, rest))
+    return _drive(asWriter(next_m), rest, so_far)
+
+
+def _noting(cont: T.Any -> T.Any, x: T.Any) -> T.Any:
+    """cont(x), where binds are only noted down."""
+    if _inside.running:
+        return cont(x)
+    _inside.running = True  # NOQA (this thread's own)
+    try:
+        return cont(x)
+    finally:
+        _inside.running = False  # NOQA (this thread's own)
+
+
+def _joined(outputs: T.Tuple[T.Any, ...]) -> T.Any =
+    """All of the outputs, of which the last one comes first."""
+    _mconcat(
+        outputs
+        |> iterate$(.[1])
+        |> takewhile$(bool)
+        |> map$(.[0])
+        |> list
+        |> .[::-1]
+    )
+
+
+case def _mconcat:
+    """
+    Their mconcat, by halves: one at a time, each would copy all of the text
+    or lists that came before it.
+    """
+    type(outputs: T.List[T.Any]) -> T.Any
+    case([]) = mempty
+    case([output]) = output
+    case(outputs) = mappend(_mconcat(outputs[:half]), _mconcat(outputs[half:])) where:
+        half = len(outputs) // 2
 
 
 def asWriter(m: T.Any) -> Writer =
@@ -100,7 +175,8 @@ case def listen[W, A]:
     """
     type(m: Writer[W, A]) -> Writer[W, (A; W)]
     type(m: T.Any) -> T.Any
-    case(Writer((a, w))) = Writer(((a, w), w))
+    case(m `isinstance` Writer) = Writer(((a, w), w)) where:
+        a, w = m.runWriter
     case(m) = _class.listen(m)
 
 
@@ -110,7 +186,8 @@ case def listens[W, A, B]:
     """
     type(func: W -> B, m: Writer[W, A]) -> Writer[W, (A; B)]
     type(func: T.Any -> T.Any, m: T.Any) -> T.Any
-    case(func, Writer((a, w))) = Writer(((a, func(w)), w))
+    case(func, m `isinstance` Writer) = Writer(((a, func(w)), w)) where:
+        a, w = m.runWriter
     case(func, m) = _class.listens(func, m)
 
 
@@ -120,7 +197,8 @@ case def pass_[W, A]:
     """
     type(m: Writer[W, (A; W -> W)]) -> Writer[W, A]
     type(m: T.Any) -> T.Any
-    case(Writer(((a, f), w))) = Writer((a, f(w)))
+    case(m `isinstance` Writer) = Writer((a, f(w))) where:
+        (a, f), w = m.runWriter
     case(m) = _class.pass_(m)
 
 
@@ -137,7 +215,8 @@ case def censor[W, A]:
     """
     type(func: W -> W, m: Writer[W, A]) -> Writer[W, A]
     type(func: T.Any -> T.Any, m: T.Any) -> T.Any
-    case(func, Writer((a, w))) = Writer((a, func(w)))
+    case(func, m `isinstance` Writer) = Writer((a, func(w))) where:
+        a, w = m.runWriter
     case(func, m) = _class.censor(func, m)
 
 

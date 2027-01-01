@@ -1,0 +1,63 @@
+"""
+Text.LaTeX.Packages.Trees.Qtree (the HaTeX package): draws trees.
+
+    tree(textbf, Node(Just("root"), [Leaf("one"), Leaf("two")]))
+"""
+
+import typing as T
+
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import Inline
+from prelude.Text.LaTeX.Base.Internal import (
+    LaTeX,
+    TeXBraces,
+    TeXCommS,
+    TeXEmpty,
+    TeXRaw,
+    joined,
+    protectString,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Render import render
+from prelude.Text.LaTeX.Packages.Trees import Leaf, Node, Tree
+
+
+#: qtree :: PackageName
+qtree = "qtree"
+
+
+case def _drawn[A]:
+    type(func: A -> Inline, t: Tree[A]) -> LaTeX
+    case(func, Leaf(x)) = TeXBraces(toLaTeXC(func(x)))
+    case(func, Node(value, children)) = joined([
+        TeXRaw("["),
+        maybe(
+            TeXEmpty(),
+            x => joined([TeXRaw("."), TeXBraces(toLaTeXC(func(x)))]),
+            value,
+        ),
+        *(l for child in children for l in (TeXRaw(" "), _drawn(func, child))),
+        *([] if children else [TeXRaw(" ")]),
+        TeXRaw(" ]"),
+    ])
+
+
+def tree[A](func: A -> Inline, t: Tree[A]) -> LaTeX =
+    """
+    tree :: LaTeXC l => (a -> l) -> Tree a -> l
+    """
+    joined([TeXCommS("Tree"), TeXRaw(" "), _drawn(func, t)])
+
+
+def rendertree(t: Tree[T.Any]) -> LaTeX =
+    """
+    rendertree :: (Render a, LaTeXC l) => Tree a -> l
+    """
+    tree(x => TeXRaw(protectString(render(x))), t)
+
+
+__all__ = [
+    "qtree",
+    "rendertree",
+    "tree",
+]

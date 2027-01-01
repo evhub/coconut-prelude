@@ -1,0 +1,37 @@
+"""
+Text.BibTeX.Entry (the bibtex package): a reference, such as
+
+    Entry("book", "sicp", [("title", "Structure and Interpretation of Computer Programs")])
+"""
+
+
+data Entry(entryType: str, identifier: str, fields: (str; str)[]):
+    """
+    data T = Cons {entryType :: String, identifier :: String, fields :: [(String, String)]}
+    """
+
+
+def flipName(name: str) -> str =
+    """
+    flipName :: String -> String
+    -- "Lovelace, Ada" as "Ada Lovelace"
+    """
+    first_name.lstrip(", ") + " " + surname where:
+        surname, _, first_name = name.partition(",")
+
+
+case def lowerCaseFieldNames:
+    """
+    lowerCaseFieldNames :: T -> T
+    """
+    type(entry: Entry) -> Entry
+    case(Entry(entry_type, identifier, fields)) = Entry(
+        entry_type, identifier, [(name.lower(), value) for name, value in fields]
+    )
+
+
+__all__ = [
+    "Entry",
+    "flipName",
+    "lowerCaseFieldNames",
+]

@@ -1,0 +1,359 @@
+"""Tests for System.Console.Concurrent and System.Console.Regions."""
+
+import io as _io
+import re as _re
+import sys as _sys
+import typing as T
+from contextlib import redirect_stdout
+
+import pytest
+
+from prelude.base.classes import liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.types import error, Unit
+from prelude.Control.Concurrent.Async import mapConcurrently_
+from prelude.Control.Concurrent.STM.TMVar import swapTMVar
+from prelude.Control.Concurrent.STM.TVar import newTVarIO, readTVar, writeTVar
+from prelude.Control.Monad.Reader import ask, runReaderT
+from prelude.Control.Monad.STM import atomically
+from prelude.System.Console.Concurrent import (
+    StdOut,
+    bufferOutputSTM,
+    createProcessConcurrent,
+    createProcessForeground,
+    errorConcurrent,
+    lockOutput,
+    outputConcurrent,
+    waitForProcessConcurrent,
+    withConcurrentOutput,
+)
+from prelude.System.Console.Regions import (
+    ConsoleRegion,
+    InLine,
+    Linear,
+    appendConsoleRegion,
+    calcLines,
+    calcLineUpdate,
+    changedLines,
+    closeConsoleRegion,
+    consoleWidth,
+    displayConsoleRegions,
+    finishConsoleRegion,
+    getConsoleRegion,
+    openConsoleRegion,
+    regionList,
+    setConsoleRegion,
+    tuneDisplay,
+    waitDisplayChange,
+    withConsoleRegion,
+)
+from prelude.System.Exit import ExitFailure, ExitSuccess
+from prelude.System.IO import hPutStr, stdout
+from prelude.System.Process import proc
+from prelude.Test.QuickCheck import assertProperty, elements, forAll, listOf
+
+GREEN = "\x1b[92m"
+RED = "\x1b[91m"
+RESET = "\x1b[0m"
+
+
+# A terminal:
+
+
+data Terminal(rows: str[], row: int, column: int):
+    """What's on a terminal, and where its cursor is."""
+
+
+_CODE = _re.compile("\x1b\\[([0-9;]*)([A-Za-z])|.", _re.DOTALL)
+
+
+def put_at(row: str, column: int, text: str) -> str =
+    row.ljust(column)[:column] + text + row[column + len(text) :]
+
+
+def with_row(t: Terminal, text: str) -> str[] =
+    tuple(text if i == t.row else row for i, row in enumerate(t.rows))
+
+
+case def run_code:
+    type(t: Terminal, n: int, code: str) -> Terminal
+    case(t, n, "A") = t._replace(row=max(0, t.row - n))
+    case(t, n, "B") = t._replace(row=min(len(t.rows) - 1, t.row + n))
+    case(t, n, "C") = t._replace(column=t.column + n)
+    case(t, n, "G") = t._replace(column=n - 1)
+    case(t, _, "H") = t._replace(row=0, column=0)
+    case(t, 2, "K") = t._replace(rows=with_row(t, ""))
+    case(t, _, "K") = t._replace(rows=with_row(t, t.rows[t.row][: t.column]))
+    case(t, _, "J") = t._replace(
+        rows=(*t.rows[: t.row], t.rows[t.row][: t.column])
+    )
+    case(t, _, "m") = t
+    case(_, _, code) = error(f"an unexpected code: {code}")
+
+
+def step(t: Terminal, m: _re.Match[str]) -> Terminal = (
+    run_code(t, int(m[1].split(";")[0] or 0), m[2]) if m[2]
+    else Terminal(
+        t.rows if t.row + 1 < len(t.rows) else (*t.rows, ""), t.row + 1, 0
+    ) if m[0] == "\n"
+    else Terminal(
+        with_row(t, put_at(t.rows[t.row], t.column, m[0])), t.row, t.column + 1
+    )
+)
+
+
+def on_terminal(written: str, start: str[] = ("",)) -> str[] =
+    """What a terminal shows, except for spaces at the ends of lines."""
+    [row.rstrip() for row in shown.rows] where:
+        shown: Terminal = reduce(
+            step, _CODE.finditer(written), Terminal(tuple(start), len(start) - 1, 0)
+        )
+
+
+class Tty(_io.StringIO):
+    """A terminal that nobody knows the size of."""
+    def isatty(self) -> bool = True
+
+
+@pytest.fixture
+def tty(monkeypatch: pytest.MonkeyPatch) -> Tty:
+    monkeypatch.setenv("TERM", "xterm")
+    return Tty()
+
+
+def run_on(tty: Tty, io: IO[T.Any]) -> None:
+    """Runs displayConsoleRegions(io) on a terminal."""
+    with redirect_stdout(tty):
+        unIO(displayConsoleRegions(io))
+
+
+# Lines:
+
+
+def test_lines() -> None:
+    assert calcLines("", 5) == [""]
+    assert list(calcLines("abcdefg", 3)) == ["abc", "def", "g"]
+    assert list(calcLines("abc", 3)) == ["abc"]
+    assert list(calcLines("ab\n\ncd", 3)) == ["ab", "", "cd"]
+    assert list(calcLines("ab\n", 3)) == ["ab"]
+    assert list(calcLines("abcd", 0)) == ["abcd"]
+    # wide characters, and ones with something on top of them
+    assert list(calcLines("日本語", 5)) == ["日本", "語"]
+    assert list(calcLines("e\u0301e\u0301e", 2)) == ["e\u0301e\u0301", "e"]
+
+
+def test_colored_lines() -> None:
+    assert list(calcLines(f"foo{RED}bar baz{RESET}", 7)) == [
+        f"foo{RED}bar {RESET}",
+        f"{RED}baz{RESET}",
+    ]
+    assert list(calcLines(f"{RED}a\nb{RESET}c", 9)) == [
+        f"{RED}a{RESET}",
+        f"{RED}b{RESET}c",
+    ]
+
+
+def test_line_updates() -> None:
+    assert calcLineUpdate("same", "same") == ""
+    assert calcLineUpdate("Download 1 ...", "Download 2 ...") == "\x1b[9C2"
+    assert calcLineUpdate("abc", "abX") == "abX"
+    assert calcLineUpdate("abcdefgh", "abcdefg") == "\x1b[7C\x1b[0K"
+    # a color that changes, even if the text doesn't
+    assert calcLineUpdate("abcdefgh", f"abcdef{RED}gh{RESET}") == (
+        f"\x1b[6C{RED}gh{RESET}"
+    )
+    assert calcLineUpdate("日本語日本語", "日本語日本人") == "\x1b[10C人"
+
+
+def test_changed_lines_draw_what_they_should() -> None:
+    lines = listOf(listOf(elements("ab c")).__fmap__("".join))
+
+    def drawn(old: str[], new: str[]) -> bool =
+        on_terminal(changedLines(old, new), ["above", *old, ""]) == [
+            "above",
+            *(line.rstrip() for line in new),
+            *([""] * max(1, len(old) - len(new) + 1)),
+        ]
+
+    assertProperty(
+        forAll(lines, old => forAll(lines, new => drawn(old, new)))
+    )
+
+
+# Regions:
+
+
+@do
+async def _demo() -> IO[Unit]:
+    one = await openConsoleRegion(Linear())
+    two = await openConsoleRegion(Linear())
+    await waitDisplayChange(
+        setConsoleRegion(one, "one") `seqM` setConsoleRegion(two, f"{GREEN}two{RESET}")
+    )
+    await outputConcurrent("hello\n")
+    await waitDisplayChange(appendConsoleRegion(one, "!"))
+    await finishConsoleRegion(two, "two is done")
+    return waitDisplayChange(pure(()))
+
+
+def test_regions(tty: Tty) -> None:
+    run_on(tty, _demo())
+    assert on_terminal(tty.getvalue())[:3] == ["hello", "two is done", "one!"]
+    assert f"{GREEN}two{RESET}" in tty.getvalue()
+
+
+def test_regions_without_a_terminal(capsys: pytest.CaptureFixture[str]) -> None:
+    unIO(displayConsoleRegions(_demo()))
+    assert capsys.readouterr().out == "hello\ntwo is done\n"
+
+
+def test_regions_in_regions(tty: Tty) -> None:
+    @do
+    async def inside(r: ConsoleRegion) -> IO[Unit]:
+        await setConsoleRegion(r, "[")
+        a = await openConsoleRegion(InLine(r))
+        b = await openConsoleRegion(InLine(r))
+        await setConsoleRegion(b, "b]")
+        await setConsoleRegion(a, "a")
+        await tuneDisplay(r, s => pure(s.upper()))
+        await waitDisplayChange(pure(()))
+        assert on_terminal(tty.getvalue()) == ["[AB]", ""]
+        await closeConsoleRegion(a)
+        await waitDisplayChange(pure(()))
+        assert on_terminal(tty.getvalue()) == ["[B]", ""]
+        assert (await getConsoleRegion(r)) == "["
+        return pure(())
+
+    run_on(tty, withConsoleRegion(Linear(), inside))
+    assert on_terminal(tty.getvalue()) == ["", ""]
+
+
+def test_regions_from_stm(tty: Tty) -> None:
+    @do
+    async def counting() -> IO[Unit]:
+        count_var = await newTVarIO(1)
+        r = await openConsoleRegion(Linear())
+        await setConsoleRegion(r, readTVar(count_var).__fmap__(str))
+        await tuneDisplay(r, s => consoleWidth.__fmap__(w => s.rjust(w)))
+        await waitDisplayChange(writeTVar(count_var, 22))
+        assert on_terminal(tty.getvalue())[0].endswith(" 22")
+        # taken out for a while
+        regions = await waitDisplayChange(swapTMVar(regionList, []))
+        assert on_terminal(tty.getvalue()) == ["", ""]
+        await waitDisplayChange(swapTMVar(regionList, regions))
+        assert on_terminal(tty.getvalue())[0].endswith(" 22")
+        return pure(())
+
+    run_on(tty, counting())
+
+
+def test_regions_of_many_threads(tty: Tty) -> None:
+    @do
+    async def download(n: int) -> IO[Unit]:
+        r = await openConsoleRegion(Linear())
+        await setConsoleRegion(r, f"Download {n}")
+        await mapM_(_ => appendConsoleRegion(r, "."), range(5 * n))
+        return finishConsoleRegion(r, f"Downloaded {n}")
+
+    run_on(tty, mapConcurrently_(download, range(1, 9)))
+    assert sorted(on_terminal(tty.getvalue())) == sorted([
+        *(f"Downloaded {n}" for n in range(1, 9)),
+        *([""] * (len(on_terminal(tty.getvalue())) - 8)),
+    ])
+
+
+def test_in_a_transformer(tty: Tty) -> None:
+    @do
+    async def app() -> T.Any:
+        name = await ask
+        await withConsoleRegion(
+            Linear(),
+            r => setConsoleRegion(r, name) `seqM` liftIO(waitDisplayChange(pure(()))),
+        )
+        return liftIO(outputConcurrent(name + "\n"))
+
+    with redirect_stdout(tty):
+        unIO(runReaderT(displayConsoleRegions(app()), "reader"))
+    assert on_terminal(tty.getvalue())[0] == "reader"
+
+
+# Output:
+
+
+def test_output_waits_for_the_lock(capsys: pytest.CaptureFixture[str]) -> None:
+    @do
+    async def writing() -> IO[Unit]:
+        await hPutStr(stdout, "a")
+        await outputConcurrent("c")
+        await errorConcurrent("e")
+        await atomically(bufferOutputSTM(StdOut(), "d\n"))
+        return hPutStr(stdout, "b")
+
+    unIO(withConcurrentOutput(lockOutput(writing())))
+    assert capsys.readouterr() == ("abcd\n", "e")
+    unIO(withConcurrentOutput(
+        mapConcurrently_(n => outputConcurrent(f"{n}" * 50 + "\n"), range(10))
+    ))
+    assert sorted(capsys.readouterr().out.split()) == [f"{n}" * 50 for n in range(10)]
+
+
+def _python(code: str) -> T.Any = proc(_sys.executable, ["-c", code])
+
+
+def test_processes(capfd: pytest.CaptureFixture[str]) -> None:
+    @do
+    async def running() -> IO[T.Any]:
+        first = await createProcessConcurrent(
+            _python("import time; print('1a', flush=True); time.sleep(0.3); print('1b')")
+        )
+        second = await createProcessConcurrent(
+            _python(
+                "import sys; print('2a'); print('2b'); print('é', file=sys.stderr); sys.exit(3)"
+            )
+        )
+        code = await waitForProcessConcurrent(second[3])
+        await outputConcurrent("3\n")
+        return pure((code, first[1], second[1]))
+
+    code, *pipes = unIO(withConcurrentOutput(running()))
+    assert code == ExitFailure(3)
+    assert [len(tuple(pipe)) for pipe in pipes] == [0, 0]
+    lines = capfd.readouterr().out.split()
+    assert sorted(lines) == ["1a", "1b", "2a", "2b", "3"]
+    # what each writes is in one piece
+    assert lines[lines.index("1a") + 1] == "1b"
+    assert lines[lines.index("2a") + 1] == "2b"
+
+
+def test_processes_in_the_foreground(capfd: pytest.CaptureFixture[str]) -> None:
+    @do
+    async def running() -> IO[T.Any]:
+        _, _, _, h = await createProcessForeground(_python("print('first')"))
+        await outputConcurrent("second\n")
+        return waitForProcessConcurrent(h)
+
+    assert unIO(withConcurrentOutput(running())) == ExitSuccess()
+    assert capfd.readouterr().out.split() == ["first", "second"]
+    # one that can't be started doesn't keep the lock
+    with pytest.raises(OSError):
+        unIO(createProcessForeground(proc("/there/is/no/such/program", [])))
+    unIO(withConcurrentOutput(outputConcurrent("third\n")))
+    assert capfd.readouterr().out == "third\n"
+
+
+def test_processes_above_regions(tty: Tty) -> None:
+    @do
+    async def running() -> IO[Unit]:
+        r = await openConsoleRegion(Linear())
+        await setConsoleRegion(r, "region")
+        _, _, _, h = await createProcessConcurrent(_python("print('out'); print('put')"))
+        await waitForProcessConcurrent(h)
+        return pure(())
+
+    run_on(tty, running())
+    unIO(withConcurrentOutput(pure(())))
+    assert [line for line in on_terminal(tty.getvalue()) if line][-3:] in [
+        ["out", "put", "region"], ["region", "out", "put"]
+    ]

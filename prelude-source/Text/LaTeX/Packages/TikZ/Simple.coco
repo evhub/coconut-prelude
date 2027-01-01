@@ -1,0 +1,160 @@
+"""
+Text.LaTeX.Packages.TikZ.Simple (the HaTeX package): figures, which are
+simpler than TikZ's paths.
+
+    tikzpicture(figuretikz(Figures([Circle((0, 0), 1), Text((0, 0), "round")])))
+"""
+
+import math
+
+from prelude.Text.LaTeX.Base.Class import Inline
+from prelude.Text.LaTeX.Base.Internal import Measure
+from prelude.Text.LaTeX.Packages.TikZ import TikZ, emptytikz, tikz, tikzpicture
+from prelude.Text.LaTeX.Packages.TikZ.Syntax import (
+    BasicColor,
+    Black,
+    Blue,
+    Color,
+    Cyan,
+    Green,
+    Magenta,
+    RGBColor,
+    Red,
+    TColor,
+    TPath,
+    TRotate,
+    TScale,
+    TWidth,
+    TikZColor,
+    White,
+    Yellow,
+    draw,
+    fill,
+    pointAtXY,
+    relPoint,
+    scope,
+    operator ->>,
+)
+import prelude.Text.LaTeX.Packages.TikZ.Syntax as _Syntax
+
+
+type Point = (float; float)
+
+
+union Figure:
+    """
+    data Figure = Line [Point] | Polygon [Point] | PolygonFilled [Point] | Rectangle Point Double Double
+                | RectangleFilled Point Double Double | Circle Point Double | CircleFilled Point Double
+                | Ellipse Point Double Double | EllipseFilled Point Double Double | Text Point LaTeX
+                | Colored TikZColor Figure | LineWidth Measure Figure | Scale Double Figure
+                | Rotate Double Figure | Figures [Figure]
+    -- rectangles have a top left corner, a width, and a height; circles and ellipses
+    --  a center; and Rotate takes radians
+    """
+    data Line(points: Point[])
+    data Polygon(points: Point[])
+    data PolygonFilled(points: Point[])
+    data Rectangle(corner: Point, width: float, height: float)
+    data RectangleFilled(corner: Point, width: float, height: float)
+    data Circle(center: Point, radius: float)
+    data CircleFilled(center: Point, radius: float)
+    data Ellipse(center: Point, width: float, height: float)
+    data EllipseFilled(center: Point, width: float, height: float)
+    data Text(center: Point, text: Inline)
+    data Colored(color: TikZColor, figure: Figure)
+    data LineWidth(width: Measure, figure: Figure)
+    data Scale(scale: float, figure: Figure)
+    data Rotate(angle: float, figure: Figure)
+    data Figures(figures: Figure[])
+
+
+def _start(p: Point) -> TPath = _Syntax.Start(pointAtXY(*p))
+
+
+def _along(points: Point[]) -> TPath = reduce(
+    (path, p) => _Syntax.Line(path, pointAtXY(*p)), points[1:], _start(points[0])
+)
+
+
+def _rectangle(corner: Point, width: float, height: float) -> TPath = _Syntax.Rectangle(
+    _start(corner), relPoint(pointAtXY(width, -height))
+)
+
+
+def _ellipse(center: Point, width: float, height: float) -> TPath = _Syntax.Ellipse(
+    _start(center), width / 2, height / 2
+)
+
+
+case def figuretikz:
+    """
+    figuretikz :: Figure -> TikZ
+    """
+    type(figure: Figure) -> TikZ
+    case(Line([])) = emptytikz
+    case(Polygon([])) = emptytikz
+    case(PolygonFilled([])) = emptytikz
+    case(Line(points)) = draw(_along(points))
+    case(Polygon(points)) = draw(_Syntax.Cycle(_along(points)))
+    case(PolygonFilled(points)) = fill(_Syntax.Cycle(_along(points)))
+    case(Rectangle(corner, w, h)) = draw(_rectangle(corner, w, h))
+    case(RectangleFilled(corner, w, h)) = fill(_rectangle(corner, w, h))
+    case(Circle(center, r)) = draw(_Syntax.Circle(_start(center), r))
+    case(CircleFilled(center, r)) = fill(_Syntax.Circle(_start(center), r))
+    case(Ellipse(center, w, h)) = draw(_ellipse(center, w, h))
+    case(EllipseFilled(center, w, h)) = fill(_ellipse(center, w, h))
+    case(Text(center, l)) = draw(_Syntax.Node(_start(center), l))
+    case(Colored(c, f)) = scope([TColor(c)], figuretikz(f))
+    case(LineWidth(w, f)) = scope([TWidth(w)], figuretikz(f))
+    case(Scale(q, f)) = scope([TScale(q)], figuretikz(f))
+    case(Rotate(a, f)) = scope([TRotate(math.degrees(a))], figuretikz(f))
+    case(Figures(fs)) = reduce((->>), map(figuretikz, fs), emptytikz)
+
+
+def pathImage(eps: float, interval: (float; float), func: float -> Point) -> Figure =
+    """
+    pathImage :: Double -> (Double, Double) -> (Double -> Point) -> Figure
+    -- the line that a function draws between two times, in steps of eps
+    """
+    Line([*(iterate((.+eps), a) |> takewhile$((.<b)) |> map$(func)), func(b)]) where:
+        a, b = interval
+
+
+__all__ = [
+    "BasicColor",
+    "Black",
+    "Blue",
+    "Circle",
+    "CircleFilled",
+    "Color",
+    "Colored",
+    "Cyan",
+    "Ellipse",
+    "EllipseFilled",
+    "emptytikz",
+    "Figure",
+    "Figures",
+    "figuretikz",
+    "Green",
+    "Line",
+    "LineWidth",
+    "Magenta",
+    "pathImage",
+    "Point",
+    "Polygon",
+    "PolygonFilled",
+    "Rectangle",
+    "RectangleFilled",
+    "Red",
+    "RGBColor",
+    "Rotate",
+    "Scale",
+    "Text",
+    "tikz",
+    "TikZ",
+    "TikZColor",
+    "tikzpicture",
+    "White",
+    "Yellow",
+    (->>).__name__,
+]

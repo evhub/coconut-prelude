@@ -1,0 +1,35 @@
+"""
+Text.LaTeX.Packages.TikZ (the HaTeX package): drawings, made of paths.
+
+    tikzpicture(draw(Start(pointAtXY(0, 0)) ->- pointAtXY(1, 1)))
+
+prelude.Text.LaTeX.Packages.TikZ.Simple has figures like circles instead.
+"""
+
+from prelude.Text.LaTeX.Base.Internal import LaTeX, TeXEnv
+from prelude.Text.LaTeX.Base.Render import rendertex
+# (first, since its name is also a type's)
+import prelude.Text.LaTeX.Packages.TikZ.PathBuilder as _PathBuilder
+from prelude.Text.LaTeX.Packages.TikZ.PathBuilder import *  # NOQA (re-exported)
+from prelude.Text.LaTeX.Packages.TikZ.Syntax import *  # NOQA (re-exported)
+from prelude.Text.LaTeX.Packages.TikZ.Syntax import operator ->-, operator ->>  # NOQA (re-exported)
+import prelude.Text.LaTeX.Packages.TikZ.Syntax as _Syntax
+
+
+#: tikz :: PackageName
+tikz = "tikz"
+
+
+def tikzpicture(drawing: TikZ) -> LaTeX =
+    """
+    tikzpicture :: LaTeXC l => TikZ -> l
+    """
+    TeXEnv("tikzpicture", (), rendertex(drawing))
+
+
+__all__ = [
+    "tikz",
+    "tikzpicture",
+]
+__all__.extend(_Syntax.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_PathBuilder.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,219 @@
+"""
+Text.LaTeX.Packages.Hyperref (the HaTeX package): links, and what a PDF
+says about itself.
+
+    usepackage([pdftitle("My life")], hyperref)
+    href([], "https://example.org", "an example")
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import Command, Inline, Inside, raw
+from prelude.Text.LaTeX.Base.Internal import (
+    FixArg,
+    joined,
+    LaTeX,
+    liftL,
+    liftListL,
+    MOptArg,
+    TeXArg,
+    TeXComm,
+    TeXEmpty,
+    TeXRaw,
+)
+from prelude.Text.LaTeX.Base.Render import rendertex
+from prelude.Text.LaTeX.Base.Types import Label
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+#: hyperref :: PackageName
+hyperref = "hyperref"
+
+
+union HRefOption:
+    """
+    data HRefOption = PDFRemoteStartView | PDFNewWindow | HRefPage Int
+    """
+    data PDFRemoteStartView()
+    data PDFNewWindow()
+    data HRefPage(page: int)
+
+    with:
+        def __render__(self) -> str = match self:
+            case HRefPage(n) = f"page={n}"
+            case _ = type(self).__name__.lower()
+
+
+data URL(url: str):
+    """
+    newtype URL = URL String
+    """
+    def __render__(self) -> str = self.url
+
+    @staticmethod
+    def __fromString__(s: str) -> URL = URL(s)
+
+
+#: createURL :: String -> URL
+createURL = URL
+
+
+case def _address:
+    type(u: str | URL) -> TeXArg
+    case(u `isinstance` URL) = FixArg(TeXRaw(u.url))
+    case(u) = FixArg(TeXRaw(u))
+
+
+case def href:
+    """
+    href :: LaTeXC l => [HRefOption] -> URL -> l -> l
+    """
+    type(options: HRefOption$[], u: str | URL, *ls: Inline) -> LaTeX
+    type(options: HRefOption$[], u: str | URL, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(options, u, *ls) = liftL(
+        l => TeXComm(
+            "href", (MOptArg(tuple(map(rendertex, options))), _address(u), FixArg(l))
+        ),
+        *ls,
+    )
+
+
+def url(u: str | URL) -> LaTeX =
+    """
+    url :: LaTeXC l => URL -> l
+    """
+    TeXComm("url", (_address(u),))
+
+
+def nolinkurl(u: str | URL) -> LaTeX =
+    """
+    nolinkurl :: LaTeXC l => URL -> l
+    """
+    TeXComm("nolinkurl", (_address(u),))
+
+
+def hyperbaseurl(u: str | URL) -> LaTeX =
+    """
+    hyperbaseurl :: LaTeXC l => URL -> l
+    """
+    TeXComm("hyperbaseurl", (_address(u),))
+
+
+case def hyperimage:
+    """
+    hyperimage :: LaTeXC l => URL -> l -> l
+    """
+    type(u: str | URL, *ls: Inline) -> LaTeX
+    type(u: str | URL, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(u, *ls) = liftL(l => TeXComm("hyperimage", (_address(u), FixArg(l))), *ls)
+
+
+def _name_of(x: str | Label) -> TeXArg = FixArg(
+    TeXRaw(x) if x `isinstance` str else rendertex(x)
+)
+
+
+def autoref(name: str | Label) -> LaTeX =
+    """
+    autoref :: LaTeXC l => Label -> l
+    """
+    TeXComm("autoref", (_name_of(name),))
+
+
+def nameref(name: str | Label) -> LaTeX =
+    """
+    nameref :: LaTeXC l => Label -> l
+    """
+    TeXComm("nameref", (_name_of(name),))
+
+
+# Options:
+
+
+case def packageOption:
+    """
+    packageOption :: LaTeXC l => Text -> l -> l
+    """
+    type(name: str, *ls: Inline) -> LaTeX
+    type(name: str, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(name, *ls) = liftListL(joined, (raw(name + "={"), *ls, raw("}")))
+
+
+def _option(name: str) -> Command = T.cast(Command, packageOption$(name))
+
+
+#: pdftex :: LaTeXC l => l
+pdftex = raw("pdftex")
+
+#: pdftitle, pdfauthor, ... :: LaTeXC l => l -> l
+pdftitle = _option("pdftitle")
+pdfauthor = _option("pdfauthor")
+pdfsubject = _option("pdfsubject")
+pdfcreator = _option("pdfcreator")
+pdfproducer = _option("pdfproducer")
+pdfkeywords = _option("pdfkeywords")
+pdfstartpage = _option("pdfstartpage")
+
+
+def pdftrapped(trapped: Maybe[bool]) -> LaTeX =
+    """
+    pdftrapped :: LaTeXC l => Maybe Bool -> l
+    """
+    packageOption("pdftrapped", maybe(TeXEmpty(), x => raw(str(x)), trapped))
+
+
+union PdfPageLayout:
+    """
+    data PdfPageLayout = SinglePage | OneColumn | TwoColumnLeft | TwoColumnRight | TwoPageLeft | TwoPageRight
+    """
+    data SinglePage()
+    data OneColumn()
+    data TwoColumnLeft()
+    data TwoColumnRight()
+    data TwoPageLeft()
+    data TwoPageRight()
+
+
+def pdfpagelayout(layout: PdfPageLayout) -> LaTeX =
+    """
+    pdfpagelayout :: LaTeXC l => PdfPageLayout -> l
+    """
+    packageOption("pdfpagelayout", raw(type(layout).__name__))
+
+
+__all__ = [
+    "autoref",
+    "createURL",
+    "href",
+    "HRefOption",
+    "HRefPage",
+    "hyperbaseurl",
+    "hyperimage",
+    "hyperref",
+    "nameref",
+    "nolinkurl",
+    "OneColumn",
+    "packageOption",
+    "pdfauthor",
+    "pdfcreator",
+    "pdfkeywords",
+    "PDFNewWindow",
+    "pdfpagelayout",
+    "PdfPageLayout",
+    "pdfproducer",
+    "PDFRemoteStartView",
+    "pdfstartpage",
+    "pdfsubject",
+    "pdftex",
+    "pdftitle",
+    "pdftrapped",
+    "SinglePage",
+    "TwoColumnLeft",
+    "TwoColumnRight",
+    "TwoPageLeft",
+    "TwoPageRight",
+    "url",
+    "URL",
+]

@@ -1,0 +1,60 @@
+"""
+Autodocodec.DerivingVia: a type's instances of other classes, from its codec.
+
+    @deriving(Autodocodec)
+    data Person(name: str, age: int):
+        @staticmethod
+        def __codec__() -> JSONCodec[Person] = object("Person", record(
+            Person, requiredField("name", str), requiredField("age", int),
+        ))
+
+has the ToJSON and FromJSON of Data.Aeson (so that Data.Yaml, Servant, and
+anything else that uses them goes by the codec too) and the ToSchema of
+Data.OpenApi.
+"""
+
+import typing as T
+
+from prelude.base.deriving import derivable
+from prelude.base.types import Either
+from prelude.Autodocodec.Aeson import parseJSONVia, toJSONVia
+from prelude.Autodocodec.Class import codec
+from prelude.Data.Aeson import Value
+
+
+class Autodocodec(T.Protocol):
+    """
+    newtype Autodocodec a = Autodocodec {unAutodocodec :: a}
+    -- what to derive, where Haskell derives ToJSON, FromJSON, and ToSchema via
+    --  this newtype
+    """
+
+    @staticmethod
+    def __codec__(*args: T.Any) -> T.Any = ...
+
+
+def _applied(tp: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
+    tp[args] if args else tp
+
+
+@derivable(Autodocodec)
+def _(tp: T.Any) -> None:
+    def __toJSON__(self: T.Any) -> Value = toJSONVia(codec(tp), self)
+
+    def __parseJSON__(v: Value, *args: T.Any) -> Either[str, T.Any] = parseJSONVia(
+        codec(_applied(tp, args)), v
+    )
+
+    def __declareNamedSchema__(*args: T.Any) -> T.Any:
+        # (here, since most programs with codecs don't need OpenAPI)
+        from prelude.Autodocodec.OpenAPI import declareNamedSchemaViaCodec
+        return declareNamedSchemaViaCodec(_applied(tp, args))
+
+    tp.__toJSON__ = __toJSON__  # NOQA (deriving the class)
+    tp.__parseJSON__ = staticmethod(__parseJSON__)  # NOQA (deriving the class)
+    tp.__declareNamedSchema__ = staticmethod(__declareNamedSchema__)  # NOQA (deriving the class)
+
+
+__all__ = [
+    "Autodocodec",
+]

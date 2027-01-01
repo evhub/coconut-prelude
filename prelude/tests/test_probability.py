@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5790f8e0
+# __coconut_hash__ = 0xfcdd7691
 
-# Compiled with Coconut version 3.4.0-post_dev141
+# Compiled with Coconut version 3.4.0-post_dev142
 # This file was compiled from ../../prelude-source/tests/test_probability.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev141', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev142', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -288,7 +288,7 @@ def test_boys() -> None:  #118 (line in Coconut source)
     family = replicateM(2, birth)  #120 (line in Coconut source)
     with_boy = (_coconut_op_U3f_U3d_U3c_U3c)((lambda xs: Boy() in xs), family)  #121 (line in Coconut source)
     assert probability((_coconut_complex_partial(_coconut.operator.eq, {1: [Boy(), Boy()]}, 2, ())), with_boy) == over(1, 3)  #122 (line in Coconut source)
-    assert Dist.map(_coconut.operator.methodcaller("count", Boy()), (_coconut_op_U3e_U3e_U3d_U3f)(family, (lambda xs: Boy() in xs))) == Dist.enum(  #123 (line in Coconut source)
+    assert Dist.map(((lambda _coconut_obj: _coconut_obj.count(Boy())) if TYPE_CHECKING else _coconut.operator.methodcaller("count", Boy())), (_coconut_op_U3e_U3e_U3d_U3f)(family, (lambda xs: Boy() in xs))) == Dist.enum(  #123 (line in Coconut source)
         [2, 1], [1, 2])  #124 (line in Coconut source)
 
 

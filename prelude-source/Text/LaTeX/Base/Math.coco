@@ -1,0 +1,597 @@
+r"""
+Text.LaTeX.Base.Math: mathematical LaTeX, which prelude.Text.LaTeX.Packages.AMSMath
+has too. LaTeX has Python's arithmetic, and the functions of numbers, so that
+
+    math(sin(x) ** 2 + cos(x) ** 2 == 1)
+
+is almost right: == compares, as always, so that's `equals`, as in
+math((sin(x) ** 2 + cos(x) ** 2) `equals` 1). In Haskell, it's (=:).
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Maybe import maybe
+from prelude.Text.LaTeX.Base.Class import (
+    Command,
+    Command2,
+    Inline,
+    Inside,
+    comm0,
+    command,
+    command2,
+    commS,
+    environment,
+)
+from prelude.Text.LaTeX.Base.Internal import (
+    Dollar,
+    FixArg,
+    LaTeX,
+    OptArg,
+    Square,
+    TeXBraces,
+    TeXComm,
+    TeXCommS,
+    TeXMath,
+    TeXRaw,
+    joined,
+    liftL,
+    liftListL,
+    toLaTeXC,
+)
+from prelude.Text.LaTeX.Base.Writer import LaTeXT
+
+
+# Math in text:
+
+
+#: math, mathDisplay :: LaTeXC l => l -> l -- between $ and $, or \\[ and \\], in lines of its own
+math: Command = T.cast(Command, liftL$(TeXMath$(Dollar())))
+mathDisplay: Command = T.cast(Command, liftL$(TeXMath$(Square())))
+
+#: equation, equation_ :: LaTeXC l => l -> l -- with a number, and without one
+equation = environment("equation")
+equation_ = environment("equation*")
+
+#: nonumber :: LaTeXC l => l
+nonumber = comm0("nonumber")
+
+
+# Brackets that are as big as what's between them:
+
+
+def _delimited(start: LaTeX[], end: LaTeX[], *ls: Inside) -> T.Any = liftListL(
+    joined, (TeXCommS("left"), *start, *ls, TeXCommS("right"), *end)
+)
+
+
+case def autoBrackets:
+    """
+    autoBrackets :: LaTeXC l => LaTeX -> LaTeX -> l -> l
+    """
+    type(left: Inline, right: Inline, *ls: Inline) -> LaTeX
+    type(left: Inline, right: Inline, *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(left, right, *ls) = _delimited([toLaTeXC(left)], [toLaTeXC(right)], *ls)
+
+
+def _brackets(left: str, right: str) -> Command = T.cast(
+    Command, _delimited$([TeXRaw(left)], [TeXRaw(right)])
+)
+
+
+#: autoParens, autoSquareBrackets, autoBraces, autoAngleBrackets :: LaTeXC l => l -> l
+autoParens = _brackets("(", ")")
+autoSquareBrackets = _brackets("[", "]")
+autoBraces = _brackets(r"\{", r"\}")
+autoAngleBrackets = _brackets(r"\langle{}", r"\rangle{}")
+
+#: langle, rangle, ... :: LaTeXC l => l
+langle = comm0("langle")
+rangle = comm0("rangle")
+lfloor = comm0("lfloor")
+rfloor = comm0("rfloor")
+lceil = comm0("lceil")
+rceil = comm0("rceil")
+dblPipe = comm0("|")
+
+
+# Superscripts and subscripts:
+
+
+def _raised(mark: str, x: LaTeX, y: LaTeX) -> LaTeX = joined([
+    TeXBraces(x), TeXRaw(mark), TeXBraces(y)
+])
+
+
+#: superscript :: LaTeXC l => l -> l -> l -- Haskell's (^:), which x ** y is too
+superscript: Command2 = T.cast(
+    Command2, (def (x, y) => liftListL((def ((x, y)) => _raised("^", x, y)), (x, y)))
+)
+
+#: subscript :: LaTeXC l => l -> l -> l -- Haskell's (!:)
+subscript: Command2 = T.cast(
+    Command2, (def (x, y) => liftListL((def ((x, y)) => _raised("_", x, y)), (x, y)))
+)
+
+
+case def scripts:
+    """
+    (!^) :: LaTeXC l => l -> (l, l) -> l
+    -- scripts(x, below, above) has both a subscript and a superscript
+    """
+    type(x: Inline, below: Inline, above: Inline) -> LaTeX
+    type(x: Inside, below: Inside, above: Inside) -> LaTeXT[T.Any, Unit]
+    case(x, below, above) = liftListL(
+        (def ((x, below, above)) => joined([
+            _raised("_", x, below), TeXRaw("^"), TeXBraces(above)
+        ])),
+        (x, below, above),
+    )
+
+
+# Functions, which have a t before their names if Haskell has one with the same name already:
+
+
+tsin = comm0("sin")
+arcsin = comm0("arcsin")
+tcos = comm0("cos")
+arccos = comm0("arccos")
+ttan = comm0("tan")
+arctan = comm0("arctan")
+cot = comm0("cot")
+arccot = comm0("arccot")
+tsinh = comm0("sinh")
+tcosh = comm0("cosh")
+ttanh = comm0("tanh")
+coth = comm0("coth")
+sec = comm0("sec")
+csc = comm0("csc")
+texp = comm0("exp")
+tlog = comm0("log")
+ln = comm0("ln")
+
+
+case def tsqrt:
+    """
+    tsqrt :: LaTeXC l => Maybe l -> l -> l
+    -- a root, which can be another than the square one
+    """
+    type(n: Maybe[Inline], *ls: Inline) -> LaTeX
+    type(n: Maybe[Inline], *ls: Inside) -> LaTeXT[T.Any, Unit]
+    case(n, *ls) = liftL(
+        l => TeXComm("sqrt", (*maybe((), n => (OptArg(toLaTeXC(n)),), n), FixArg(l))),
+        *ls,
+    )
+
+
+#: operatorname :: LaTeXC l => l -> l -- the name of a function that LaTeX doesn't know
+operatorname = command("operatorname")
+
+
+# Sums, products, and integrals:
+
+
+def _from_to(names: str[]) -> Command2:
+    """A symbol (the commands of these names) with something below it and above it."""
+    return T.cast(Command2, (below, above) => liftListL(
+        (def ((below, above)) => joined([
+            *map(TeXCommS, names),
+            TeXRaw("_"),
+            TeXBraces(below),
+            TeXRaw("^"),
+            TeXBraces(above),
+        ])),
+        (below, above),
+    ))
+
+
+#: tsum, prod, ... :: LaTeXC l => l
+tsum = comm0("sum")
+prod = comm0("prod")
+coprod = comm0("coprod")
+bigcup = comm0("bigcup")
+bigcap = comm0("bigcap")
+integral = comm0("int")
+partial = comm0("partial")
+totald = command("mathrm")("d")
+
+#: sumFromTo, prodFromTo, ... :: LaTeXC l => l -> l -> l -- with what's below and above
+sumFromTo = _from_to(["sum"])
+prodFromTo = _from_to(["prod"])
+coprodFromTo = _from_to(["coprod"])
+bigcupFromTo = _from_to(["bigcup"])
+bigcapFromTo = _from_to(["bigcap"])
+integralFromTo = _from_to(["int", "limits"])
+
+
+def _after(symbol: LaTeX) -> Command = T.cast(
+    Command, (*ls) => liftListL(joined, (symbol, *ls))
+)
+
+
+#: partialOf, totaldOf :: LaTeXC l => l -> l
+partialOf = _after(partial)
+totaldOf = _after(totald)
+
+
+# Operators and relations, which are functions of two things, or of any number of them, to put
+# between backticks or not: "x" `times` "y", or cdot("x", "y", "z")
+
+
+def _symbol(symbol: LaTeX) -> Command = T.cast(
+    Command,
+    (*ls) => liftListL(
+        joined, [l for i, x in enumerate(ls) for l in ((symbol, x) if i else (x,))]
+    ),
+)
+
+
+def _infix(name: str) -> Command = _symbol(comm0(name))
+
+
+#: frac :: LaTeXC l => l -> l -> l -- which x / y is too
+frac = command2("frac")
+
+#: plusMinus, minusPlus, ast, equals, ... -- Haskell's (+-), (-+), (*:), (=:), (<:), (<=:), (>:), and (>=:)
+plusMinus = _infix("pm")
+minusPlus = _infix("mp")
+ast = _infix("ast")
+equals = _symbol(TeXRaw("="))
+lessThan = _symbol(TeXRaw("<"))
+atMost = _infix("leq")
+greaterThan = _symbol(TeXRaw(">"))
+atLeast = _infix("geq")
+
+#: notEquals -- Haskell's (/=:)
+notEquals = _symbol(joined([commS("not"), TeXRaw("=")]))
+
+#: cdot, times, ... :: LaTeXC l => l -> l -> l
+cdot = _infix("cdot")
+times = _infix("times")
+div_ = _infix("div")
+star = _infix("star")
+circ = _infix("circ")
+bullet = _infix("bullet")
+ll = _infix("ll")
+gg = _infix("gg")
+propto = _infix("propto")
+perp = _infix("perp")
+approx = _infix("approx")
+sim = _infix("sim")
+simeq = _infix("simeq")
+cong = _infix("cong")
+parallel = _infix("parallel")
+equiv = _infix("equiv")
+in_ = _infix("in")
+ni = _infix("ni")
+notin = _infix("notin")
+subset = _infix("subset")
+subseteq = _infix("subseteq")
+supset = _infix("supset")
+supseteq = _infix("supseteq")
+cap = _infix("cap")
+cup = _infix("cup")
+setminus = _infix("setminus")
+vee = _infix("vee")
+wedge = _infix("wedge")
+oplus = _infix("oplus")
+ominus = _infix("ominus")
+otimes = _infix("otimes")
+oslash = _infix("oslash")
+odot = _infix("odot")
+uplus = _infix("uplus")
+
+
+# Accents and fonts:
+
+
+#: hat, tilde, ... :: LaTeXC l => l -> l
+hat = command("hat")
+tilde = command("tilde")
+bar = command("bar")
+vec = command("vec")
+widehat = command("widehat")
+widetilde = command("widetilde")
+dot = command("dot")
+overline = command("overline")
+mathdefault = command("mathdefault")
+mathbf = command("mathbf")
+mathrm = command("mathrm")
+mathcal = command("mathcal")
+mathsf = command("mathsf")
+mathtt = command("mathtt")
+mathit = command("mathit")
+
+
+# Greek letters (those that end in u are uppercase):
+
+
+#: alpha, beta, ... :: LaTeXC l => l
+alpha = comm0("alpha")
+beta = comm0("beta")
+gamma = comm0("gamma")
+gammau = comm0("Gamma")
+delta = comm0("delta")
+deltau = comm0("Delta")
+epsilon = comm0("epsilon")
+varepsilon = comm0("varepsilon")
+zeta = comm0("zeta")
+eta = comm0("eta")
+theta = comm0("theta")
+vartheta = comm0("vartheta")
+thetau = comm0("Theta")
+iota = comm0("iota")
+kappa = comm0("kappa")
+lambda_ = comm0("lambda")
+lambdau = comm0("Lambda")
+mu = comm0("mu")
+nu = comm0("nu")
+xi = comm0("xi")
+xiu = comm0("Xi")
+pi_ = comm0("pi")
+varpi = comm0("varpi")
+piu = comm0("Pi")
+rho = comm0("rho")
+varrho = comm0("varrho")
+sigma = comm0("sigma")
+varsigma = comm0("varsigma")
+sigmau = comm0("Sigma")
+tau = comm0("tau")
+upsilon = comm0("upsilon")
+upsilonu = comm0("Upsilon")
+phi = comm0("phi")
+varphi = comm0("varphi")
+phiu = comm0("Phi")
+chi = comm0("chi")
+psi = comm0("psi")
+psiu = comm0("Psi")
+omega = comm0("omega")
+omegau = comm0("Omega")
+
+
+# Arrows and other symbols (a 2 is for two lines):
+
+
+#: uparrow, downarrow, ... :: LaTeXC l => l
+pm = comm0("pm")
+mp = comm0("mp")
+to = comm0("to")
+mapsto = comm0("mapsto")
+implies = comm0("implies")
+forall_ = comm0("forall")
+exists = comm0("exists")
+dagger = comm0("dagger")
+ddagger = comm0("ddagger")
+infty = comm0("infty")
+imath = comm0("imath")
+jmath = comm0("jmath")
+bot = comm0("bot")
+uparrow = comm0("uparrow")
+downarrow = comm0("downarrow")
+uparrow2 = comm0("Uparrow")
+downarrow2 = comm0("Downarrow")
+updownarrow = comm0("updownarrow")
+updownarrow2 = comm0("Updownarrow")
+leftarrow = comm0("leftarrow")
+rightarrow = comm0("rightarrow")
+leftrightarrow = comm0("leftrightarrow")
+leftrightarrow2 = comm0("Leftrightarrow")
+leftarrow2 = comm0("Leftarrow")
+rightarrow2 = comm0("Rightarrow")
+longleftarrow = comm0("longleftarrow")
+longrightarrow = comm0("longrightarrow")
+longleftarrow2 = comm0("Longleftarrow")
+longrightarrow2 = comm0("Longrightarrow")
+longleftrightarrow = comm0("longleftrightarrow")
+longleftrightarrow2 = comm0("Longleftrightarrow")
+nwarrow = comm0("nwarrow")
+nearrow = comm0("nearrow")
+swarrow = comm0("swarrow")
+searrow = comm0("searrow")
+longmapsto = comm0("longmapsto")
+hookleftarrow = comm0("hookleftarrow")
+hookrightarrow = comm0("hookrightarrow")
+leftharpoonup = comm0("leftharpoonup")
+rightharpoonup = comm0("rightharpoonup")
+leftharpoondown = comm0("leftharpoondown")
+rightharpoondown = comm0("rightharpoondown")
+
+
+__all__ = [
+    "alpha",
+    "approx",
+    "arccos",
+    "arccot",
+    "arcsin",
+    "arctan",
+    "ast",
+    "atLeast",
+    "atMost",
+    "autoAngleBrackets",
+    "autoBraces",
+    "autoBrackets",
+    "autoParens",
+    "autoSquareBrackets",
+    "bar",
+    "beta",
+    "bigcap",
+    "bigcapFromTo",
+    "bigcup",
+    "bigcupFromTo",
+    "bot",
+    "bullet",
+    "cap",
+    "cdot",
+    "chi",
+    "circ",
+    "cong",
+    "coprod",
+    "coprodFromTo",
+    "cot",
+    "coth",
+    "csc",
+    "cup",
+    "dagger",
+    "dblPipe",
+    "ddagger",
+    "delta",
+    "deltau",
+    "div_",
+    "dot",
+    "downarrow",
+    "downarrow2",
+    "epsilon",
+    "equals",
+    "equation",
+    "equation_",
+    "equiv",
+    "eta",
+    "exists",
+    "forall_",
+    "frac",
+    "gamma",
+    "gammau",
+    "gg",
+    "greaterThan",
+    "hat",
+    "hookleftarrow",
+    "hookrightarrow",
+    "imath",
+    "implies",
+    "in_",
+    "infty",
+    "integral",
+    "integralFromTo",
+    "iota",
+    "jmath",
+    "kappa",
+    "lambda_",
+    "lambdau",
+    "langle",
+    "lceil",
+    "leftarrow",
+    "leftarrow2",
+    "leftharpoondown",
+    "leftharpoonup",
+    "leftrightarrow",
+    "leftrightarrow2",
+    "lessThan",
+    "lfloor",
+    "ll",
+    "ln",
+    "longleftarrow",
+    "longleftarrow2",
+    "longleftrightarrow",
+    "longleftrightarrow2",
+    "longmapsto",
+    "longrightarrow",
+    "longrightarrow2",
+    "mapsto",
+    "math",
+    "mathbf",
+    "mathcal",
+    "mathdefault",
+    "mathDisplay",
+    "mathit",
+    "mathrm",
+    "mathsf",
+    "mathtt",
+    "minusPlus",
+    "mp",
+    "mu",
+    "nearrow",
+    "ni",
+    "nonumber",
+    "notEquals",
+    "notin",
+    "nu",
+    "nwarrow",
+    "odot",
+    "omega",
+    "omegau",
+    "ominus",
+    "operatorname",
+    "oplus",
+    "oslash",
+    "otimes",
+    "overline",
+    "parallel",
+    "partial",
+    "partialOf",
+    "perp",
+    "phi",
+    "phiu",
+    "pi_",
+    "piu",
+    "plusMinus",
+    "pm",
+    "prod",
+    "prodFromTo",
+    "propto",
+    "psi",
+    "psiu",
+    "rangle",
+    "rceil",
+    "rfloor",
+    "rho",
+    "rightarrow",
+    "rightarrow2",
+    "rightharpoondown",
+    "rightharpoonup",
+    "scripts",
+    "searrow",
+    "sec",
+    "setminus",
+    "sigma",
+    "sigmau",
+    "sim",
+    "simeq",
+    "star",
+    "subscript",
+    "subset",
+    "subseteq",
+    "sumFromTo",
+    "superscript",
+    "supset",
+    "supseteq",
+    "swarrow",
+    "tau",
+    "tcos",
+    "tcosh",
+    "texp",
+    "theta",
+    "thetau",
+    "tilde",
+    "times",
+    "tlog",
+    "to",
+    "totald",
+    "totaldOf",
+    "tsin",
+    "tsinh",
+    "tsqrt",
+    "tsum",
+    "ttan",
+    "ttanh",
+    "uparrow",
+    "uparrow2",
+    "updownarrow",
+    "updownarrow2",
+    "uplus",
+    "upsilon",
+    "upsilonu",
+    "varepsilon",
+    "varphi",
+    "varpi",
+    "varrho",
+    "varsigma",
+    "vartheta",
+    "vec",
+    "vee",
+    "wedge",
+    "widehat",
+    "widetilde",
+    "xi",
+    "xiu",
+    "zeta",
+]
