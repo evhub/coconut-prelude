@@ -1077,7 +1077,8 @@ def test_interactive() -> None:
     ).x
     assert history[-1] == 100 and history == sorted(history, reverse=True)
     found = unIO(Interactive.falsify(prop_sorted()))
-    assert T.cast(T.Any, found).x.startswith("(xs !! 0) > (xs !! 1)")
+    # (from any seed, so it can end with [0, 1, 0], which only changing two things shrinks)
+    assert T.cast(T.Any, found).x.startswith("(xs !! ")
 
 
 def test_samples() -> None:
